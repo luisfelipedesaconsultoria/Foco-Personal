@@ -1,7 +1,7 @@
 -- Curtidas (kudos) no feed — quem curtiu o quê, pra permitir alternar
 -- curtir/descurtir sem contar duas vezes.
 
-create table notificacao_curtidas (
+create table if not exists notificacao_curtidas (
   notificacao_id uuid not null references notificacoes(id) on delete cascade,
   aluno_id uuid not null references alunos(id) on delete cascade,
   created_at timestamptz not null default now(),
