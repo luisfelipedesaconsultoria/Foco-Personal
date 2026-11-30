@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
+import { apiGet } from "../lib/api";
 import { Spinner, Logo } from "../components/ui";
 
 export default function Confirmando() {
@@ -10,11 +11,22 @@ export default function Confirmando() {
 
   useEffect(() => {
     (async () => {
+      let ok;
       try {
-        const ok = await completeSignIn();
-        if (!ok) navigate("/", { replace: true });
+        ok = await completeSignIn();
       } catch (err) {
         setError("Link inválido ou expirado: " + err.message);
+        return;
+      }
+      if (!ok) {
+        navigate("/", { replace: true });
+        return;
+      }
+      try {
+        const me = await apiGet("/api/me");
+        navigate(me.role === "treinador" ? "/treinador" : "/aluno", { replace: true });
+      } catch (err) {
+        setError(err.message || "Não foi possível concluir o acesso.");
       }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps

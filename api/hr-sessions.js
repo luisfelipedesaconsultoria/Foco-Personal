@@ -1,5 +1,5 @@
 const { getSupabaseAdmin, getOrCreateDefaultTreinador } = require('../lib/supabase-admin');
-const { verifyRequestAuth } = require('../lib/auth-server');
+const { verifyRequestAuth, assertAlunoDoTreinador } = require('../lib/auth-server');
 
 module.exports = async (req, res) => {
   const supabase = getSupabaseAdmin();
@@ -17,6 +17,7 @@ module.exports = async (req, res) => {
         res.status(400).json({ error: 'alunoId é obrigatório' });
         return;
       }
+      if (auth.role === 'treinador') await assertAlunoDoTreinador(supabase, auth.treinadorId, alunoId);
       const { data, error } = await supabase
         .from('hr_sessions')
         .select('*')
@@ -49,6 +50,7 @@ module.exports = async (req, res) => {
         res.status(400).json({ error: 'alunoId é obrigatório' });
         return;
       }
+      if (!isAluno) await assertAlunoDoTreinador(supabase, auth.treinadorId, alunoId);
       const { error } = await supabase.from('hr_sessions').insert({
         aluno_id: alunoId,
         treinador_id: auth.treinadorId,

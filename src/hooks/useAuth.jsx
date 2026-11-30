@@ -17,6 +17,7 @@ export function AuthProvider({ children }) {
       return;
     }
     const unsub = onAuthStateChanged(auth, async (u) => {
+      setLoading(true);
       setFirebaseUser(u);
       if (u) {
         try {

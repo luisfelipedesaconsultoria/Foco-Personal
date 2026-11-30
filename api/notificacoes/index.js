@@ -17,7 +17,9 @@ module.exports = async (req, res) => {
 
     let query = supabase.from('notificacoes').select('*').eq('treinador_id', auth.treinadorId).order('enviado_em', { ascending: false });
     if (auth.role === 'aluno') {
-      query = query.or(`aluno_id.eq.${auth.alunoId},aluno_id.is.null`);
+      // checkin_recebido é o aviso que o próprio check-in do aluno gera pro
+      // treinador ver — não deve aparecer no feed de quem respondeu.
+      query = query.or(`aluno_id.eq.${auth.alunoId},aluno_id.is.null`).neq('tipo', 'checkin_recebido');
     }
     const { data, error } = await query;
     if (error) throw error;

@@ -30,6 +30,12 @@ export const demoPagamentos = [
   { id: "pg3", referencia: "Mensalidade — junho", status: "pago", data: "2026-06-12" },
 ];
 
+// Pendências que o treinador vê em Financeiro — sem isso, o demo de
+// treinador nunca mostra esse recurso.
+export const demoPendencias = [
+  { id: "pd1", alunoNome: "João Pedro", referencia: "Mensalidade — agosto", data: "2026-08-12" },
+];
+
 export const demoHRSessions = [
   { id: "hr1", createdAt: "2026-08-28T18:30:00Z", modo: "individual", avgBpm: 138, maxBpm: 172, minBpm: 98, calorias: 410, duracaoSeg: 2640 },
   { id: "hr2", createdAt: "2026-08-25T18:10:00Z", modo: "turma", avgBpm: 145, maxBpm: 180, minBpm: 102, calorias: 380, duracaoSeg: 2400 },

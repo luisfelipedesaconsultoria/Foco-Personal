@@ -8,9 +8,10 @@ import { apiPost } from "../../lib/api";
 import { joinHRRoom, leaveHRRoom, broadcastHR } from "../../lib/liveHRSession";
 import { formatDuration } from "../../lib/format";
 import { IconPeople } from "../../icons";
+import BlockedScreen from "./BlockedScreen";
 
 export default function Cardio() {
-  const { aluno } = useOutletContext();
+  const { aluno, isBlocked } = useOutletContext();
   const { isDemo } = useAuth();
   const { data: sessoes, loading, refetch } = useHRSessions(aluno.id);
   const [roomCode, setRoomCode] = useState("");
@@ -63,6 +64,8 @@ export default function Cardio() {
     channelRef.current = null;
     setRoom(null);
   };
+
+  if (isBlocked) return <BlockedScreen />;
 
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">

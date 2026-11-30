@@ -1,15 +1,21 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import { PrimaryButton, OutlineButton, Logo } from "../components/ui";
 import { FIREBASE_CONFIGURED } from "../lib/firebase";
 
 export default function Login() {
-  const { sendMagicLink, enterDemo } = useAuth();
+  const { sendMagicLink, enterDemo, loading, role } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [feedback, setFeedback] = useState("");
   const [sending, setSending] = useState(false);
+
+  useEffect(() => {
+    if (!loading && role) {
+      navigate(role === "treinador" ? "/treinador" : "/aluno", { replace: true });
+    }
+  }, [loading, role, navigate]);
 
   const handleSend = async () => {
     if (!email.trim()) {

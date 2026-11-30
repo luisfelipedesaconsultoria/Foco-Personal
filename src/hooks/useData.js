@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "./useAuth";
 import { apiGet, apiPost } from "../lib/api";
-import { demoAlunos, demoPeriodos, demoNotificacoes, demoPagamentos, demoHRSessions } from "../lib/demoData";
+import { demoAlunos, demoPeriodos, demoNotificacoes, demoPagamentos, demoPendencias, demoHRSessions } from "../lib/demoData";
 
 function useResource(demoValue, fetcher, deps) {
   const { isDemo } = useAuth();
@@ -52,9 +52,9 @@ export function useNotificacoes() {
 }
 
 export function usePagamentos() {
-  const { isDemo, role } = useAuth();
+  const { role } = useAuth();
   return useResource(
-    role === "treinador" ? [] : demoPagamentos,
+    role === "treinador" ? demoPendencias : demoPagamentos,
     async () => {
       const res = await apiGet("/api/pagamentos");
       return role === "treinador" ? res.pendencias : res.pagamentos;

@@ -1,5 +1,5 @@
 const { getSupabaseAdmin, getOrCreateDefaultTreinador } = require('../lib/supabase-admin');
-const { verifyRequestAuth } = require('../lib/auth-server');
+const { verifyRequestAuth, assertAlunoDoTreinador } = require('../lib/auth-server');
 
 function mapPeriodo(p) {
   return {
@@ -17,15 +17,6 @@ function mapPeriodo(p) {
     notasTreinador: p.notas_treinador,
     createdAt: p.created_at,
   };
-}
-
-async function assertAlunoDoTreinador(supabase, treinadorId, alunoId) {
-  const { data } = await supabase.from('alunos').select('id').eq('id', alunoId).eq('treinador_id', treinadorId).maybeSingle();
-  if (!data) {
-    const err = new Error('Aluno não encontrado');
-    err.status = 404;
-    throw err;
-  }
 }
 
 module.exports = async (req, res) => {

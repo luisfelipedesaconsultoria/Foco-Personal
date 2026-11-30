@@ -1,26 +1,15 @@
 // Vercel Serverless Function — Endpoint: /api/save-push-token
 // Chamado pelo app.js depois que o aluno ativa push (setupPush()) e recebe
-// o token do FCM. Verifica o ID token do Firebase Auth do aluno logado
-// (nunca confia num aluno_id mandado direto pelo cliente) e salva o token
-// de push na linha correspondente em `alunos`.
+// o token do FCM. Usa o mesmo verifyRequestAuth de todo o resto da API —
+// o ID token vem do header Authorization (já anexado por lib/api.js), nunca
+// de um alunoId mandado direto pelo cliente.
 
-const admin = require('firebase-admin');
-const { getSupabaseAdmin } = require('../lib/supabase-admin');
-
-if (!admin.apps.length && process.env.FIREBASE_SERVICE_ACCOUNT) {
-  admin.initializeApp({
-    credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)),
-  });
-}
+const { getSupabaseAdmin, getOrCreateDefaultTreinador } = require('../lib/supabase-admin');
+const { verifyRequestAuth } = require('../lib/auth-server');
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'Method not allowed' });
-    return;
-  }
-
-  if (!admin.apps.length) {
-    res.status(200).json({ warning: 'Firebase ainda não configurado (FIREBASE_SERVICE_ACCOUNT ausente).' });
     return;
   }
 
@@ -30,18 +19,23 @@ module.exports = async (req, res) => {
     return;
   }
 
-  const { idToken, token } = req.body || {};
-  if (!idToken || !token) {
-    res.status(400).json({ error: 'idToken e token são obrigatórios' });
-    return;
-  }
-
   try {
-    const decoded = await admin.auth().verifyIdToken(idToken);
-    const { error } = await supabase.from('alunos').update({ push_token: token }).eq('firebase_uid', decoded.uid);
+    const auth = await verifyRequestAuth(req, supabase, getOrCreateDefaultTreinador);
+    if (auth.role !== 'aluno') {
+      res.status(403).json({ error: 'Só o aluno salva token de push' });
+      return;
+    }
+
+    const { token } = req.body || {};
+    if (!token) {
+      res.status(400).json({ error: 'token é obrigatório' });
+      return;
+    }
+
+    const { error } = await supabase.from('alunos').update({ push_token: token }).eq('id', auth.alunoId);
     if (error) throw error;
     res.status(200).json({ success: true });
   } catch (err) {
-    res.status(401).json({ error: 'Token inválido: ' + err.message });
+    res.status(err.status || 500).json({ error: err.message });
   }
 };

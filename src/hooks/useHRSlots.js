@@ -34,7 +34,18 @@ export function useHRSlots() {
 
   const connectSlot = useCallback(
     async (id) => {
-      updateSlot(id, { status: "connecting", error: null });
+      updateSlot(id, {
+        status: "connecting",
+        error: null,
+        bpm: null,
+        calories: 0,
+        elapsedSec: 0,
+        battery: null,
+        avg: null,
+        max: null,
+        min: null,
+        zone: null,
+      });
       try {
         const monitor = new HeartRateMonitor();
         const state = { monitor, samples: [], startedAt: Date.now(), lastSampleAt: Date.now(), caloriesAcc: 0, baseEnergy: null, interval: null };

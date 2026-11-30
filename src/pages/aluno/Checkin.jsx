@@ -1,8 +1,9 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useOutletContext } from "react-router-dom";
 import { useEnviarCheckin } from "../../hooks/useData";
 import { PrimaryButton, OutlineButton } from "../../components/ui";
 import { IconClose, IconCheck } from "../../icons";
+import BlockedScreen from "./BlockedScreen";
 
 const STEPS = [
   { field: "adesao", title: "Como está sua adesão à rotina esse mês?" },
@@ -12,6 +13,7 @@ const STEPS = [
 
 export default function Checkin() {
   const navigate = useNavigate();
+  const { isBlocked } = useOutletContext();
   const enviarCheckin = useEnviarCheckin();
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState({ adesao: null, energia: null, satisfacao: null, texto: "" });
@@ -33,6 +35,8 @@ export default function Checkin() {
   };
 
   const progress = step === 4 ? 100 : ((step + 1) / 4) * 100;
+
+  if (isBlocked) return <BlockedScreen />;
 
   return (
     <div className="px-[18px] pt-6 page-enter">

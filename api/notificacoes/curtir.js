@@ -24,6 +24,20 @@ module.exports = async (req, res) => {
       return;
     }
 
+    const { data: notificacao } = await supabase
+      .from('notificacoes')
+      .select('id, treinador_id, aluno_id')
+      .eq('id', notificacaoId)
+      .maybeSingle();
+    if (
+      !notificacao ||
+      notificacao.treinador_id !== auth.treinadorId ||
+      (notificacao.aluno_id && notificacao.aluno_id !== auth.alunoId)
+    ) {
+      res.status(404).json({ error: 'Notificação não encontrada' });
+      return;
+    }
+
     const { data: existing } = await supabase
       .from('notificacao_curtidas')
       .select('*')

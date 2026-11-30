@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import { getMessaging, getToken } from "firebase/messaging";
-import { firebaseApp, FIREBASE_CONFIGURED, VAPID_KEY, auth } from "../../lib/firebase";
+import { firebaseApp, FIREBASE_CONFIGURED, VAPID_KEY } from "../../lib/firebase";
 import { apiPost } from "../../lib/api";
 import { useAuth } from "../../hooks/useAuth";
 import { Card, PrimaryButton, Avatar } from "../../components/ui";
@@ -36,8 +36,7 @@ export default function Perfil() {
       }
       const messaging = getMessaging(firebaseApp);
       const token = await getToken(messaging, { vapidKey: VAPID_KEY, serviceWorkerRegistration: registration });
-      const idToken = await auth.currentUser.getIdToken();
-      await apiPost("/api/save-push-token", { idToken, token });
+      await apiPost("/api/save-push-token", { token });
       setStatus("Ativadas");
     } catch (err) {
       setStatus("Erro ao ativar: " + err.message);
