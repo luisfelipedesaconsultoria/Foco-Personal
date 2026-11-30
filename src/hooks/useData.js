@@ -1,7 +1,20 @@
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "./useAuth";
 import { apiGet, apiPost } from "../lib/api";
-import { demoAlunos, demoPeriodos, demoNotificacoes, demoPagamentos, demoPendencias, demoHRSessions } from "../lib/demoData";
+import {
+  demoAlunos,
+  demoPeriodos,
+  demoNotificacoes,
+  demoPagamentos,
+  demoPendencias,
+  demoHRSessions,
+  demoTreinadoresAdmin,
+  demoAdminStats,
+  demoExercicios,
+  demoTreinosTemplates,
+  demoTreinoAtribuido,
+  demoRevisoesVideo,
+} from "../lib/demoData";
 
 function useResource(demoValue, fetcher, deps) {
   const { isDemo } = useAuth();
@@ -88,6 +101,148 @@ export function useEnviarCheckin() {
     async (payload) => {
       if (isDemo) return { success: true };
       return apiPost("/api/checkin", payload);
+    },
+    [isDemo]
+  );
+}
+
+// --- Unificação: admin + prescrição de treino ---
+
+export function useAdminTreinadores() {
+  return useResource(
+    demoTreinadoresAdmin,
+    async () => (await apiGet("/api/admin/treinadores")).treinadores,
+    []
+  );
+}
+
+export function useAdminStats() {
+  const { isDemo } = useAuth();
+  const [stats, setStats] = useState(isDemo ? demoAdminStats : null);
+  useEffect(() => {
+    if (isDemo) {
+      setStats(demoAdminStats);
+      return;
+    }
+    apiGet("/api/admin/treinadores").then((r) => setStats(r.stats)).catch(() => setStats(null));
+  }, [isDemo]);
+  return stats;
+}
+
+export function useInviteTreinador() {
+  const { isDemo } = useAuth();
+  return useCallback(
+    async (payload) => {
+      if (isDemo) return { success: true, link: "https://exemplo.com/link-demo" };
+      return apiPost("/api/admin/invite-treinador", payload);
+    },
+    [isDemo]
+  );
+}
+
+export function useExercicios() {
+  return useResource(demoExercicios, async () => (await apiGet("/api/exercicios")).exercicios, []);
+}
+
+export function useTreinosTemplates() {
+  return useResource(demoTreinosTemplates, async () => (await apiGet("/api/treinos-templates")).templates, []);
+}
+
+export function useDuplicarTemplate() {
+  const { isDemo } = useAuth();
+  return useCallback(
+    async (id) => {
+      if (isDemo) return { success: true };
+      return apiPost(`/api/treinos-templates?duplicar=${id}`, {});
+    },
+    [isDemo]
+  );
+}
+
+export function useTreinoAtribuido(alunoId) {
+  return useResource(
+    demoTreinoAtribuido,
+    async () => (await apiGet(`/api/treinos-atribuidos${alunoId ? `?alunoId=${alunoId}` : ""}`)).treino,
+    [alunoId]
+  );
+}
+
+export function useAtribuirTreino() {
+  const { isDemo } = useAuth();
+  return useCallback(
+    async (payload) => {
+      if (isDemo) return { success: true };
+      return apiPost("/api/treinos-atribuidos", payload);
+    },
+    [isDemo]
+  );
+}
+
+export function useMarcarSerie() {
+  const { isDemo } = useAuth();
+  return useCallback(
+    async (payload) => {
+      if (isDemo) return { success: true };
+      return apiPost("/api/treinos-atribuidos?acao=marcar-serie", payload);
+    },
+    [isDemo]
+  );
+}
+
+export function useConcluirExercicio() {
+  const { isDemo } = useAuth();
+  return useCallback(
+    async (exercicioId) => {
+      if (isDemo) return { success: true };
+      return apiPost("/api/treinos-atribuidos?acao=concluir-exercicio", { exercicioId });
+    },
+    [isDemo]
+  );
+}
+
+export function useRevisoesVideo() {
+  return useResource(demoRevisoesVideo, async () => (await apiGet("/api/revisoes-video")).revisoes, []);
+}
+
+export function useEnviarVideo() {
+  const { isDemo } = useAuth();
+  return useCallback(
+    async (exercicioNome) => {
+      if (isDemo) return { success: true };
+      return apiPost("/api/revisoes-video", { exercicioNome });
+    },
+    [isDemo]
+  );
+}
+
+export function useResolverRevisao() {
+  const { isDemo } = useAuth();
+  return useCallback(
+    async (id, status) => {
+      if (isDemo) return { success: true };
+      return apiPost("/api/revisoes-video?acao=resolver", { id, status });
+    },
+    [isDemo]
+  );
+}
+
+export function useCriarPeriodizacao() {
+  const { isDemo } = useAuth();
+  return useCallback(
+    async (payload) => {
+      if (isDemo) return { success: true, id: "demo-proposta" };
+      return apiPost("/api/propostas-periodizacao", payload);
+    },
+    [isDemo]
+  );
+}
+
+export function useAprovarPeriodizacao() {
+  const { isDemo } = useAuth();
+  return useCallback(
+    async (id) => {
+      if (isDemo) return { success: true };
+      return apiPost("/api/propostas-periodizacao?acao=aprovar", { id });
     },
     [isDemo]
   );

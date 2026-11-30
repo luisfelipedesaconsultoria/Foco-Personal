@@ -110,3 +110,33 @@ export function Avatar({ initials, size = 36, color = "#31E17A" }) {
 export function Spinner({ size = 20, color = "currentColor" }) {
   return <IconLoader size={size} color={color} />;
 }
+
+// Botão dedicado por função — base do hub estilo Netflix/Strava: cada
+// função principal (Treinos, Comunidade, Financeiro...) ganha seu próprio
+// tile grande e distinto, em vez de ficar escondida num menu genérico.
+export function FeatureTile({ icon: Icon, label, sublabel, onClick, accent = "#31E17A", badge }) {
+  return (
+    <button
+      onClick={onClick}
+      className="relative flex flex-col items-start gap-2.5 rounded-2xl border border-line p-4 text-left active:scale-[0.97] transition-transform"
+      style={{ background: "#0C0F0C" }}
+    >
+      {badge != null && badge > 0 && (
+        <span className="absolute top-3 right-3 bg-green text-[#04140A] text-[10px] font-extrabold rounded-full min-w-[18px] h-[18px] px-1 flex items-center justify-center">
+          {badge}
+        </span>
+      )}
+      <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: `${accent}1E`, color: accent }}>
+        <Icon size={20} />
+      </div>
+      <div>
+        <div className="font-bold text-[12.5px] leading-tight">{label}</div>
+        {sublabel && <div className="text-[10.5px] text-muted mt-0.5">{sublabel}</div>}
+      </div>
+    </button>
+  );
+}
+
+export function FeatureGrid({ children, cols = 2 }) {
+  return <div className={`grid gap-2.5 ${cols === 3 ? "grid-cols-3" : "grid-cols-2"}`}>{children}</div>;
+}

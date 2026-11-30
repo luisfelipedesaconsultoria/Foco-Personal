@@ -40,3 +40,59 @@ export const demoHRSessions = [
   { id: "hr1", createdAt: "2026-08-28T18:30:00Z", modo: "individual", avgBpm: 138, maxBpm: 172, minBpm: 98, calorias: 410, duracaoSeg: 2640 },
   { id: "hr2", createdAt: "2026-08-25T18:10:00Z", modo: "turma", avgBpm: 145, maxBpm: 180, minBpm: 102, calorias: 380, duracaoSeg: 2400 },
 ];
+
+// --- Unificação com o GO-ON: admin da plataforma + prescrição de treino ---
+
+export const demoAdmin = { email: "admin@demo.com" };
+
+export const demoTreinadoresAdmin = [
+  { id: "t1", nome: "Luis Felipe", marca: "GO ON Digital Fit", email: "luis@goon.com", plano: "ativo", trialTerminaEm: null, mensalidade: 19900, totalAlunos: 42, alunosAtivos: 38, createdAt: "2026-02-10T00:00:00Z" },
+  { id: "t2", nome: "Camila Rocha", marca: "Camila Treina", email: "camila@camila.com", plano: "trial", trialTerminaEm: "2026-12-10T00:00:00Z", mensalidade: 14900, totalAlunos: 6, alunosAtivos: 5, createdAt: "2026-11-20T00:00:00Z" },
+];
+
+export const demoAdminStats = {
+  totalTreinadores: demoTreinadoresAdmin.length,
+  emTrial: demoTreinadoresAdmin.filter((t) => t.plano === "trial").length,
+  ativos: demoTreinadoresAdmin.filter((t) => t.plano === "ativo").length,
+  totalAlunos: demoTreinadoresAdmin.reduce((acc, t) => acc + t.totalAlunos, 0),
+  mrr: demoTreinadoresAdmin.filter((t) => t.plano === "ativo").reduce((acc, t) => acc + t.mensalidade, 0),
+};
+
+export const demoExercicios = [
+  { id: "ex1", nome: "Supino reto com barra", categoria: "Peito", grupoMuscular: "Peitoral", explicacao: "Cotovelos a 45°, barra na linha do peito.", compartilhado: true },
+  { id: "ex2", nome: "Remada curvada", categoria: "Costas", grupoMuscular: "Dorsal", explicacao: "Tronco a 45°, puxada até o abdômen.", compartilhado: true },
+  { id: "ex3", nome: "Agachamento livre", categoria: "Pernas", grupoMuscular: "Quadríceps", explicacao: "Joelhos acompanham a ponta dos pés.", compartilhado: false },
+];
+
+export const demoTreinosTemplates = [
+  { id: "tt1", nome: "Push A — Peito/Ombro/Tríceps", modalidade: "musculacao", nivel: "intermediario", usos: 12, compartilhado: true, exercicios: [] },
+  { id: "tt2", nome: "Base aeróbica Z2", modalidade: "corrida", nivel: "iniciante", usos: 4, compartilhado: false, exercicios: [] },
+];
+
+export const demoTreinoAtribuido = {
+  id: "ta1",
+  blocoNome: "Hipertrofia",
+  semanaNumero: 4,
+  semanasTotais: 10,
+  planoSemana: [
+    { day: "S", done: true, today: false },
+    { day: "T", done: true, today: false },
+    { day: "Q", done: false, today: true },
+    { day: "Q", done: false, today: false },
+    { day: "S", done: false, today: false },
+    { day: "S", done: false, today: false },
+    { day: "D", done: false, today: false },
+  ],
+  treinoHoje: {
+    title: "Push A — Peito/Ombro/Tríceps",
+    exercicios: [
+      { id: "e1", nome: "Supino reto com barra", concluido: true, atual: false, series: [{ reps: 10, carga: 60, feita: true }, { reps: 10, carga: 60, feita: true }, { reps: 8, carga: 65, feita: true }] },
+      { id: "e2", nome: "Desenvolvimento com halteres", concluido: false, atual: true, series: [{ reps: 12, carga: 16, feita: false }, { reps: 12, carga: 16, feita: false }, { reps: 10, carga: 18, feita: false }] },
+      { id: "e3", nome: "Tríceps corda", concluido: false, atual: false, series: [{ reps: 15, carga: 20, feita: false }, { reps: 15, carga: 20, feita: false }] },
+    ],
+  },
+};
+
+export const demoRevisoesVideo = [
+  { id: "rv1", alunoId: "demo-2", alunoNome: "João Pedro", exercicioNome: "Agachamento livre", status: "pendente", analiseIA: "Análise em processamento...", enviadoEm: "2026-11-28T14:00:00Z" },
+];

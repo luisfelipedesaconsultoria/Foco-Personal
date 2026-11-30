@@ -13,7 +13,7 @@ export default function Login() {
 
   useEffect(() => {
     if (!loading && role) {
-      navigate(role === "treinador" ? "/treinador" : "/aluno", { replace: true });
+      navigate(role === "admin" ? "/admin" : role === "treinador" ? "/treinador" : "/aluno", { replace: true });
     }
   }, [loading, role, navigate]);
 
@@ -40,7 +40,7 @@ export default function Login() {
 
   const goDemo = (role) => {
     enterDemo(role);
-    navigate(role === "treinador" ? "/treinador" : "/aluno", { replace: true });
+    navigate(role === "admin" ? "/admin" : role === "treinador" ? "/treinador" : "/aluno", { replace: true });
   };
 
   return (
@@ -72,6 +72,7 @@ export default function Login() {
         </div>
         <OutlineButton onClick={() => goDemo("aluno")}>Continuar como aluno (demo)</OutlineButton>
         <OutlineButton onClick={() => goDemo("treinador")}>Continuar como treinador (demo)</OutlineButton>
+        <OutlineButton onClick={() => goDemo("admin")}>Continuar como admin (demo)</OutlineButton>
       </div>
     </div>
   );

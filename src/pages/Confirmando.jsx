@@ -24,7 +24,7 @@ export default function Confirmando() {
       }
       try {
         const me = await apiGet("/api/me");
-        navigate(me.role === "treinador" ? "/treinador" : "/aluno", { replace: true });
+        navigate(me.role === "admin" ? "/admin" : me.role === "treinador" ? "/treinador" : "/aluno", { replace: true });
       } catch (err) {
         setError(err.message || "Não foi possível concluir o acesso.");
       }

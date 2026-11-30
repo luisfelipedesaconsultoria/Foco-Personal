@@ -277,3 +277,47 @@ export function IconLoader(props) {
     </Base>
   );
 }
+
+// Treino — barra de peso angular (haltere estilizado, não ícone de ginásio genérico).
+export function IconDumbbell(props) {
+  return (
+    <Base {...props}>
+      <path d="M5 9v6M3.5 10.5v3M20.5 10.5v3M19 9v6" />
+      <path d="M7.5 12h9" />
+      <rect x="5.5" y="10" width="2.2" height="4" rx="0.6" />
+      <rect x="16.3" y="10" width="2.2" height="4" rx="0.6" />
+    </Base>
+  );
+}
+
+// Vídeo — moldura com play, pra revisão de técnica.
+export function IconVideo(props) {
+  return (
+    <Base {...props}>
+      <rect x="2.5" y="5.5" width="14" height="13" rx="2.5" />
+      <path d="M16.5 10l5-3v10l-5-3z" strokeLinejoin="round" />
+    </Base>
+  );
+}
+
+// Periodização — blocos escalonados (ciclos de treino), não um gráfico de pizza genérico.
+export function IconBlocks(props) {
+  return (
+    <Base {...props}>
+      <rect x="2.5" y="15" width="4.5" height="6" rx="1.2" />
+      <rect x="9.5" y="10.5" width="4.5" height="10.5" rx="1.2" />
+      <rect x="16.5" y="6" width="4.5" height="15" rx="1.2" />
+      <path d="M3 8.5l5.5-4 5 3 5.5-4.5" />
+    </Base>
+  );
+}
+
+// Admin — escudo com marca central, autoridade da plataforma.
+export function IconShield(props) {
+  return (
+    <Base {...props}>
+      <path d="M12 3l7 3v5.5c0 4.5-3 7.8-7 9.5-4-1.7-7-5-7-9.5V6z" />
+      <path d="M9 12l2.2 2.2L15.5 9.5" />
+    </Base>
+  );
+}

@@ -1,8 +1,8 @@
 import React from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { useNotificacoes, useCurtir } from "../../hooks/useData";
-import { Card, EmptyState, Spinner } from "../../components/ui";
-import { IconCheckin, IconBell, IconFlame } from "../../icons";
+import { Card, EmptyState, Spinner, FeatureGrid, FeatureTile } from "../../components/ui";
+import { IconCheckin, IconBell, IconFlame, IconDumbbell, IconHeartbeat } from "../../icons";
 
 function timeAgo(iso) {
   const diff = Date.now() - new Date(iso).getTime();
@@ -32,21 +32,11 @@ export default function Feed() {
         </div>
       </div>
 
-      <Card featured className="mt-5 flex items-center gap-3">
-        <div className="w-10 h-10 rounded-full bg-greenDim text-green flex items-center justify-center flex-shrink-0">
-          <IconCheckin size={18} />
-        </div>
-        <div className="flex-1">
-          <div className="font-bold text-[13px]">Check-in do mês</div>
-          <div className="text-[11px] text-muted mt-0.5">2 minutos. Ajuda a construir seu relatório.</div>
-        </div>
-        <button
-          onClick={() => navigate("/aluno/checkin")}
-          className="bg-green text-[#04140A] font-extrabold text-[11.5px] px-3.5 py-2 rounded-full flex-shrink-0"
-        >
-          Responder
-        </button>
-      </Card>
+      <FeatureGrid cols={3}>
+        <FeatureTile icon={IconDumbbell} label="Treino" sublabel="Hoje" accent="#31E17A" onClick={() => navigate("/aluno/treino")} />
+        <FeatureTile icon={IconCheckin} label="Check-in" sublabel="2 min" accent="#5FA8FF" onClick={() => navigate("/aluno/checkin")} />
+        <FeatureTile icon={IconHeartbeat} label="Cardio" sublabel="Conectar" accent="#FF6B6B" onClick={() => navigate("/aluno/cardio")} />
+      </FeatureGrid>
 
       <div className="text-[11px] font-bold tracking-wider uppercase text-muted mt-7 mb-2.5">Feed</div>
 

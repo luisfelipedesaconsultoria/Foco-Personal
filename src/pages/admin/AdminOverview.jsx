@@ -1,0 +1,48 @@
+import React from "react";
+import { useNavigate } from "react-router-dom";
+import { useAdminStats } from "../../hooks/useData";
+import { Card, FeatureGrid, FeatureTile, SectionLabel } from "../../components/ui";
+import { IconPeople, IconWallet, IconVideo, IconSettings } from "../../icons";
+
+function formatBRL(cents) {
+  return ((cents || 0) / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
+
+export default function AdminOverview() {
+  const navigate = useNavigate();
+  const stats = useAdminStats();
+
+  return (
+    <div className="px-[18px] pt-6 pb-4 page-enter">
+      <div className="font-display text-[21px] font-bold">Plataforma</div>
+      <div className="text-[11.5px] text-muted mt-0.5">Visão geral de todos os treinadores</div>
+
+      <div className="grid grid-cols-2 gap-2.5 mt-5">
+        <Card className="!p-3.5">
+          <div className="font-num text-[26px] text-green">{stats?.totalTreinadores ?? "—"}</div>
+          <div className="text-[10.5px] text-muted">Treinadores</div>
+        </Card>
+        <Card className="!p-3.5">
+          <div className="font-num text-[26px]">{formatBRL(stats?.mrr)}</div>
+          <div className="text-[10.5px] text-muted">MRR</div>
+        </Card>
+        <Card className="!p-3.5">
+          <div className="font-num text-[26px]">{stats?.emTrial ?? "—"}</div>
+          <div className="text-[10.5px] text-muted">Em trial</div>
+        </Card>
+        <Card className="!p-3.5">
+          <div className="font-num text-[26px]">{stats?.totalAlunos ?? "—"}</div>
+          <div className="text-[10.5px] text-muted">Alunos (total)</div>
+        </Card>
+      </div>
+
+      <SectionLabel>Funções</SectionLabel>
+      <FeatureGrid>
+        <FeatureTile icon={IconPeople} label="Treinadores" sublabel="Cadastrar e gerenciar" accent="#31E17A" onClick={() => navigate("/admin/treinadores")} />
+        <FeatureTile icon={IconWallet} label="Faturamento" sublabel="MRR e planos" accent="#5FA8FF" onClick={() => navigate("/admin/faturamento")} />
+        <FeatureTile icon={IconVideo} label="Biblioteca" sublabel="Exercícios compartilhados" accent="#E8A23D" onClick={() => navigate("/admin/biblioteca")} />
+        <FeatureTile icon={IconSettings} label="Configurações" sublabel="Trial e planos padrão" accent="#B98EFF" onClick={() => navigate("/admin/configuracoes")} />
+      </FeatureGrid>
+    </div>
+  );
+}

@@ -10,7 +10,7 @@
 //    FIREBASE_SERVICE_ACCOUNT = (cole o conteúdo do JSON inteiro, em uma linha)
 
 const admin = require('firebase-admin');
-const { getSupabaseAdmin, getOrCreateDefaultTreinador } = require('../lib/supabase-admin');
+const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth } = require('../lib/auth-server');
 
 if (!admin.apps.length && process.env.FIREBASE_SERVICE_ACCOUNT) {
@@ -61,7 +61,7 @@ module.exports = async (req, res) => {
 
   try {
     if (supabase) {
-      const auth = await verifyRequestAuth(req, supabase, getOrCreateDefaultTreinador);
+      const auth = await verifyRequestAuth(req, supabase);
       if (auth.role !== 'treinador') {
         res.status(403).json({ error: 'Só o treinador pode enviar notificações' });
         return;

@@ -1,11 +1,9 @@
-// Vercel Serverless Function — mesma lógica de functions/invite-student.js
-// (versão Netlify, mantida para referência/portabilidade), adaptada para
-// o formato de function do Vercel. Endpoint real: /api/invite-student
-// (o front-end chama /.netlify/functions/invite-student, que o
-// vercel.json reescreve para cá — não foi preciso mexer no app.js).
+// Vercel Serverless Function — cadastra um aluno para o treinador que está
+// chamando (treinadorId vem do próprio auth.treinadorId, nunca de um
+// singleton bootstrap — cada treinador só cadastra alunos no próprio tenant).
 
 const admin = require('firebase-admin');
-const { getSupabaseAdmin, getOrCreateDefaultTreinador } = require('../lib/supabase-admin');
+const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth } = require('../lib/auth-server');
 
 if (!admin.apps.length && process.env.FIREBASE_SERVICE_ACCOUNT) {
@@ -26,20 +24,23 @@ module.exports = async (req, res) => {
   }
 
   const supabase = getSupabaseAdmin();
+  let treinadorId = null;
+
   if (supabase) {
     try {
-      const auth = await verifyRequestAuth(req, supabase, getOrCreateDefaultTreinador);
+      const auth = await verifyRequestAuth(req, supabase);
       if (auth.role !== 'treinador') {
         res.status(403).json({ error: 'Só o treinador pode cadastrar alunos' });
         return;
       }
+      treinadorId = auth.treinadorId;
     } catch (err) {
       res.status(err.status || 401).json({ error: err.message });
       return;
     }
   }
 
-  const { nome, email, telefone, tipo } = req.body || {};
+  const { nome, email, telefone, tipo, modalidade } = req.body || {};
 
   if (!nome || !email) {
     res.status(400).json({ error: 'nome e email são obrigatórios' });
@@ -64,8 +65,7 @@ module.exports = async (req, res) => {
     };
     const link = await admin.auth().generateSignInWithEmailLink(email, actionCodeSettings);
 
-    if (supabase) {
-      const treinadorId = await getOrCreateDefaultTreinador(supabase);
+    if (supabase && treinadorId) {
       const { error: upsertError } = await supabase.from('alunos').upsert(
         {
           treinador_id: treinadorId,
@@ -73,6 +73,7 @@ module.exports = async (req, res) => {
           email,
           telefone: telefone || null,
           tipo: tipo === 'Presencial' ? 'presencial' : 'consultoria',
+          modalidade: modalidade || null,
           firebase_uid: user.uid,
           status: 'convite_enviado',
         },
@@ -81,7 +82,7 @@ module.exports = async (req, res) => {
       if (upsertError) throw upsertError;
     }
 
-    res.status(200).json({ success: true, uid: user.uid, link, savedToDatabase: !!supabase });
+    res.status(200).json({ success: true, uid: user.uid, link, savedToDatabase: !!(supabase && treinadorId) });
   } catch (err) {
     res.status(err.status || 500).json({ error: err.message });
   }

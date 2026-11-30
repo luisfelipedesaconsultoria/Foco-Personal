@@ -4,7 +4,7 @@
 // o ID token vem do header Authorization (já anexado por lib/api.js), nunca
 // de um alunoId mandado direto pelo cliente.
 
-const { getSupabaseAdmin, getOrCreateDefaultTreinador } = require('../lib/supabase-admin');
+const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth } = require('../lib/auth-server');
 
 module.exports = async (req, res) => {
@@ -20,7 +20,7 @@ module.exports = async (req, res) => {
   }
 
   try {
-    const auth = await verifyRequestAuth(req, supabase, getOrCreateDefaultTreinador);
+    const auth = await verifyRequestAuth(req, supabase);
     if (auth.role !== 'aluno') {
       res.status(403).json({ error: 'Só o aluno salva token de push' });
       return;

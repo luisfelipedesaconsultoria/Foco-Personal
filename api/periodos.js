@@ -1,4 +1,4 @@
-const { getSupabaseAdmin, getOrCreateDefaultTreinador } = require('../lib/supabase-admin');
+const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, assertAlunoDoTreinador } = require('../lib/auth-server');
 
 function mapPeriodo(p) {
@@ -27,7 +27,7 @@ module.exports = async (req, res) => {
   }
 
   try {
-    const auth = await verifyRequestAuth(req, supabase, getOrCreateDefaultTreinador);
+    const auth = await verifyRequestAuth(req, supabase);
 
     if (req.method === 'GET') {
       let alunoId = auth.role === 'aluno' ? auth.alunoId : req.query.alunoId;

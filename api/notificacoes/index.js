@@ -1,4 +1,4 @@
-const { getSupabaseAdmin, getOrCreateDefaultTreinador } = require('../../lib/supabase-admin');
+const { getSupabaseAdmin } = require('../../lib/supabase-admin');
 const { verifyRequestAuth } = require('../../lib/auth-server');
 
 module.exports = async (req, res) => {
@@ -13,7 +13,7 @@ module.exports = async (req, res) => {
   }
 
   try {
-    const auth = await verifyRequestAuth(req, supabase, getOrCreateDefaultTreinador);
+    const auth = await verifyRequestAuth(req, supabase);
 
     let query = supabase.from('notificacoes').select('*').eq('treinador_id', auth.treinadorId).order('enviado_em', { ascending: false });
     if (auth.role === 'aluno') {

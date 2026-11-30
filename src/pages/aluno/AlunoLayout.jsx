@@ -5,12 +5,12 @@ import { usePagamentos } from "../../hooks/useData";
 import { demoAluno } from "../../lib/demoData";
 import BottomNav from "../../components/BottomNav";
 import { Spinner } from "../../components/ui";
-import { IconFeed, IconTrend, IconHeartbeat, IconCard, IconAthlete, IconLogout } from "../../icons";
+import { IconFeed, IconDumbbell, IconTrend, IconCard, IconAthlete, IconLogout } from "../../icons";
 
 const NAV_ITEMS = [
   { to: "/aluno", icon: IconFeed, label: "Feed", end: true },
+  { to: "/aluno/treino", icon: IconDumbbell, label: "Treino" },
   { to: "/aluno/avaliacao", icon: IconTrend, label: "Avaliação" },
-  { to: "/aluno/cardio", icon: IconHeartbeat, label: "Cardio" },
   { to: "/aluno/pagamentos", icon: IconCard, label: "Pagamentos" },
   { to: "/aluno/perfil", icon: IconAthlete, label: "Perfil" },
 ];

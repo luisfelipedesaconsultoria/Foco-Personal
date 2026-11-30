@@ -1,4 +1,4 @@
-const { getSupabaseAdmin, getOrCreateDefaultTreinador } = require('../lib/supabase-admin');
+const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth } = require('../lib/auth-server');
 
 module.exports = async (req, res) => {
@@ -13,11 +13,26 @@ module.exports = async (req, res) => {
   }
 
   try {
-    const auth = await verifyRequestAuth(req, supabase, getOrCreateDefaultTreinador);
+    const auth = await verifyRequestAuth(req, supabase);
+
+    if (auth.role === 'admin') {
+      res.status(200).json({ role: 'admin', admin: { email: auth.email } });
+      return;
+    }
 
     if (auth.role === 'treinador') {
       const { data: treinador } = await supabase.from('treinadores').select('*').eq('id', auth.treinadorId).single();
-      res.status(200).json({ role: 'treinador', treinador: { id: treinador.id, nome: treinador.nome, marca: treinador.marca } });
+      res.status(200).json({
+        role: 'treinador',
+        treinador: {
+          id: treinador.id,
+          nome: treinador.nome,
+          marca: treinador.marca,
+          plano: treinador.plano,
+          trialTerminaEm: treinador.trial_termina_em,
+          mensalidade: treinador.mensalidade,
+        },
+      });
       return;
     }
 
