@@ -19,7 +19,7 @@ module.exports = async (req, res) => {
       }
       if (auth.role === 'treinador') await assertAlunoDoTreinador(supabase, auth.treinadorId, alunoId);
       const { data, error } = await supabase
-        .from('hr_sessions')
+        .from('foco_hr_sessions')
         .select('*')
         .eq('aluno_id', alunoId)
         .order('created_at', { ascending: false })
@@ -51,7 +51,7 @@ module.exports = async (req, res) => {
         return;
       }
       if (!isAluno) await assertAlunoDoTreinador(supabase, auth.treinadorId, alunoId);
-      const { error } = await supabase.from('hr_sessions').insert({
+      const { error } = await supabase.from('foco_hr_sessions').insert({
         aluno_id: alunoId,
         treinador_id: auth.treinadorId,
         modo: body.modo || 'individual',
