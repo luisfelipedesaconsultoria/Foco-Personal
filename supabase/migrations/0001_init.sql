@@ -10,14 +10,14 @@
 
 create extension if not exists "pgcrypto";
 
-create table treinadores (
+create table if not exists treinadores (
   id uuid primary key default gen_random_uuid(),
   nome text not null,
   marca text,
   created_at timestamptz not null default now()
 );
 
-create table alunos (
+create table if not exists alunos (
   id uuid primary key default gen_random_uuid(),
   treinador_id uuid not null references treinadores(id) on delete cascade,
   nome text not null,
@@ -29,9 +29,9 @@ create table alunos (
   push_token text,
   created_at timestamptz not null default now()
 );
-create index alunos_treinador_id_idx on alunos(treinador_id);
+create index if not exists alunos_treinador_id_idx on alunos(treinador_id);
 
-create table periodos (
+create table if not exists periodos (
   id uuid primary key default gen_random_uuid(),
   aluno_id uuid not null references alunos(id) on delete cascade,
   label text not null,
@@ -46,9 +46,9 @@ create table periodos (
   notas_treinador text,
   created_at timestamptz not null default now()
 );
-create index periodos_aluno_id_idx on periodos(aluno_id);
+create index if not exists periodos_aluno_id_idx on periodos(aluno_id);
 
-create table notificacoes (
+create table if not exists notificacoes (
   id uuid primary key default gen_random_uuid(),
   treinador_id uuid not null references treinadores(id) on delete cascade,
   aluno_id uuid references alunos(id) on delete cascade,
@@ -59,10 +59,10 @@ create table notificacoes (
   enviado_em timestamptz not null default now(),
   lido boolean not null default false
 );
-create index notificacoes_treinador_id_idx on notificacoes(treinador_id);
-create index notificacoes_aluno_id_idx on notificacoes(aluno_id);
+create index if not exists notificacoes_treinador_id_idx on notificacoes(treinador_id);
+create index if not exists notificacoes_aluno_id_idx on notificacoes(aluno_id);
 
-create table pagamentos (
+create table if not exists pagamentos (
   id uuid primary key default gen_random_uuid(),
   aluno_id uuid not null references alunos(id) on delete cascade,
   referencia text not null,
@@ -71,7 +71,7 @@ create table pagamentos (
   origem_asaas_id text,
   created_at timestamptz not null default now()
 );
-create index pagamentos_aluno_id_idx on pagamentos(aluno_id);
+create index if not exists pagamentos_aluno_id_idx on pagamentos(aluno_id);
 
 alter table treinadores enable row level security;
 alter table alunos enable row level security;
