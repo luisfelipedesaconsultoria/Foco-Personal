@@ -7,12 +7,12 @@ importScripts('https://www.gstatic.com/firebasejs/10.13.0/firebase-messaging-com
 // Repetir aqui as mesmas chaves públicas das VITE_FIREBASE_* (ver README)
 // — o service worker roda isolado e não tem acesso às env vars do build.
 firebase.initializeApp({
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: "",
+  apiKey: "AIzaSyDpZLcw16X-mX2rkIzv-JQYtOx-wgQ_7j4",
+  authDomain: "foco-personal-app.firebaseapp.com",
+  projectId: "foco-personal-app",
+  storageBucket: "foco-personal-app.firebasestorage.app",
+  messagingSenderId: "364000930145",
+  appId: "1:364000930145:web:e7d9fbe492d23e492fbd20",
 });
 
 const messaging = firebase.messaging();
