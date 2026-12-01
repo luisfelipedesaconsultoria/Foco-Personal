@@ -1,23 +1,9 @@
-// Vercel Serverless Function — mesma lógica de functions/send-notification.js
-// (versão Netlify, mantida para referência/portabilidade), adaptada para
-// o formato de function do Vercel. Endpoint real: /api/send-notification
-// (o front-end chama /.netlify/functions/send-notification, que o
-// vercel.json reescreve para cá — não foi preciso mexer no app.js).
-//
-// SETUP NECESSÁRIO (uma vez só):
-// 1. No Firebase Console: Project Settings > Service Accounts > Generate new private key.
-// 2. No painel do Vercel: Project Settings > Environment Variables, crie:
-//    FIREBASE_SERVICE_ACCOUNT = (cole o conteúdo do JSON inteiro, em uma linha)
+// Cloud Function — envia push (FCM) e registra a notificação. Endpoint real:
+// /api/send-notification (via rewrite do Firebase Hosting pra Cloud Functions).
 
-const admin = require('firebase-admin');
+const admin = require('../lib/firebase-admin');
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth } = require('../lib/auth-server');
-
-if (!admin.apps.length && process.env.FIREBASE_SERVICE_ACCOUNT) {
-  admin.initializeApp({
-    credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)),
-  });
-}
 
 // Resolve o texto de audiência escolhido no composer (app.js `audienceLabel()`)
 // para as linhas de `alunos` correspondentes. "especifico" manda o nome do
@@ -39,11 +25,6 @@ async function resolveAudienceAlunos(supabase, treinadorId, audience) {
 module.exports = async (req, res) => {
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'Method not allowed' });
-    return;
-  }
-
-  if (!admin.apps.length) {
-    res.status(200).json({ warning: 'Firebase ainda não configurado (FIREBASE_SERVICE_ACCOUNT ausente).' });
     return;
   }
 

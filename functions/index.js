@@ -1,0 +1,38 @@
+// Cloud Function única (HTTPS, 2ª geração) que serve toda a API.
+// O Firebase Hosting reescreve /api/** pra cá (ver firebase.json), então
+// cada rota é montada com o mesmo caminho que o front-end já chama
+// (src/lib/api.js segue usando `/api/...` sem nenhuma mudança).
+//
+// Cada arquivo em api/*.js exporta exatamente `(req, res) => {...}` — o
+// mesmo formato que já usávamos nas Vercel Functions — então a lógica de
+// cada endpoint foi só movida pra cá, sem reescrever nada por dentro.
+
+const { onRequest } = require('firebase-functions/v2/https');
+const { defineSecret } = require('firebase-functions/params');
+const express = require('express');
+
+const supabaseServiceRoleKey = defineSecret('SUPABASE_SERVICE_ROLE_KEY');
+
+const app = express();
+app.use(express.json());
+
+app.all('/api/me', require('./api/me'));
+app.all('/api/alunos', require('./api/alunos'));
+app.all('/api/periodos', require('./api/periodos'));
+app.all('/api/checkin', require('./api/checkin'));
+app.all('/api/pagamentos', require('./api/pagamentos'));
+app.all('/api/hr-sessions', require('./api/hr-sessions'));
+app.all('/api/notificacoes', require('./api/notificacoes/index'));
+app.all('/api/notificacoes/curtir', require('./api/notificacoes/curtir'));
+app.all('/api/invite-student', require('./api/invite-student'));
+app.all('/api/save-push-token', require('./api/save-push-token'));
+app.all('/api/send-notification', require('./api/send-notification'));
+app.all('/api/exercicios', require('./api/exercicios'));
+app.all('/api/treinos-templates', require('./api/treinos-templates'));
+app.all('/api/treinos-atribuidos', require('./api/treinos-atribuidos'));
+app.all('/api/revisoes-video', require('./api/revisoes-video'));
+app.all('/api/propostas-periodizacao', require('./api/propostas-periodizacao'));
+app.all('/api/admin/treinadores', require('./api/admin/treinadores'));
+app.all('/api/admin/invite-treinador', require('./api/admin/invite-treinador'));
+
+exports.api = onRequest({ secrets: [supabaseServiceRoleKey], region: 'southamerica-east1' }, app);

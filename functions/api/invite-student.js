@@ -1,25 +1,14 @@
-// Vercel Serverless Function — cadastra um aluno para o treinador que está
-// chamando (treinadorId vem do próprio auth.treinadorId, nunca de um
-// singleton bootstrap — cada treinador só cadastra alunos no próprio tenant).
+// Cloud Function — cadastra um aluno para o treinador que está chamando
+// (treinadorId vem do próprio auth.treinadorId, nunca de um singleton
+// bootstrap — cada treinador só cadastra alunos no próprio tenant).
 
-const admin = require('firebase-admin');
+const admin = require('../lib/firebase-admin');
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth } = require('../lib/auth-server');
-
-if (!admin.apps.length && process.env.FIREBASE_SERVICE_ACCOUNT) {
-  admin.initializeApp({
-    credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)),
-  });
-}
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'Method not allowed' });
-    return;
-  }
-
-  if (!admin.apps.length) {
-    res.status(200).json({ warning: 'Firebase ainda não configurado (FIREBASE_SERVICE_ACCOUNT ausente).' });
     return;
   }
 

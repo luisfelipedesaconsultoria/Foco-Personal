@@ -4,13 +4,7 @@
 //   2. treinador  — firebase_uid bate em `treinadores` (multi-tenant: cada treinador tem a própria linha)
 //   3. aluno      — firebase_uid bate em `alunos`
 
-const admin = require('firebase-admin');
-
-if (!admin.apps.length && process.env.FIREBASE_SERVICE_ACCOUNT) {
-  admin.initializeApp({
-    credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)),
-  });
-}
+const admin = require('./firebase-admin');
 
 async function verifyRequestAuth(req, supabase) {
   const authHeader = req.headers.authorization || '';
@@ -18,11 +12,6 @@ async function verifyRequestAuth(req, supabase) {
   if (!idToken) {
     const err = new Error('Não autenticado');
     err.status = 401;
-    throw err;
-  }
-  if (!admin.apps.length) {
-    const err = new Error('Firebase não configurado no servidor');
-    err.status = 500;
     throw err;
   }
 

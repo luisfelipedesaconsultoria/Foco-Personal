@@ -26,20 +26,27 @@ src/
                         Publicar relatório, Perfil
   pages/aluno/          Feed (hub), Treino + TreinoExercicio, Avaliação, Relatório,
                         Check-in, Cardio, Pagamentos, Perfil
-api/                     Vercel Serverless Functions — toda leitura/escrita de
-                        dados passa por aqui (service_role key, nunca exposta
-                        ao navegador), com o Firebase ID token do usuário logado
-                        verificado em cada chamada (lib/auth-server.js).
-                        api/admin/* é só pro admin; o resto resolve treinador/aluno
-                        pelo próprio token (nunca um treinadorId vindo do cliente)
-lib/                     supabase-admin.js, auth-server.js (server-side, resolve
-                        admin/treinador/aluno — sem bootstrap singleton)
+functions/               Cloud Functions (2ª geração) — toda a API roda aqui,
+                        atrás de UMA function Express (index.js) que o
+                        Firebase Hosting reescreve a partir de /api/**
+  functions/api/         endpoints, um arquivo por rota — service_role key
+                        nunca exposta ao navegador, Firebase ID token do
+                        usuário logado verificado em cada chamada
+                        (functions/lib/auth-server.js). functions/api/admin/*
+                        é só pro admin; o resto resolve treinador/aluno pelo
+                        próprio token (nunca um treinadorId vindo do cliente)
+  functions/lib/         supabase-admin.js, auth-server.js (resolve
+                        admin/treinador/aluno — sem bootstrap singleton),
+                        firebase-admin.js (Admin SDK, credenciais automáticas
+                        — Application Default Credentials do próprio Cloud
+                        Functions, não precisa mais de JSON de conta de serviço)
 supabase/migrations/     0001_init.sql .. 0004_treinador_singleton.sql (fase 1,
                         um treinador só) + 0005_unificacao.sql (multi-tenant real:
                         treinadores ganha email/firebase_uid/plano, mais as tabelas
                         de prescrição em português pra não colidir com as do GO-ON
                         no mesmo projeto Supabase: exercicios, treinos_templates,
                         treinos_atribuidos, revisoes_video, propostas_periodizacao)
+firebase.json            Hosting (serve dist/, SPA fallback) + Functions
 ```
 
 O app roda em **modo demonstração** sem nenhuma credencial configurada — login mostra "Continuar como admin/treinador/aluno (demo)", com dados de exemplo, sem nenhuma chamada de API.
@@ -48,17 +55,17 @@ O app roda em **modo demonstração** sem nenhuma credencial configurada — log
 
 ## Setup para sair do modo demonstração
 
-Nenhuma chave vai em arquivo versionado nem em chat — tudo via variáveis de ambiente do Vercel (Project Settings → Environment Variables).
+Nenhuma chave secreta vai em arquivo versionado nem em chat.
 
-### 1. Firebase (login + push)
-- Criar projeto em https://console.firebase.google.com, ativar **Authentication → Email link** e **Cloud Messaging**.
-- Env vars do front-end (Vite): `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID`, `VITE_FIREBASE_VAPID_KEY` (Project Settings → Cloud Messaging → Web Push certificates) — repetir as mesmas chaves em `public/firebase-messaging-sw.js`.
-- Gerar a conta de serviço (Project Settings → Service Accounts → Generate new private key) e colar o JSON inteiro (uma linha) em `FIREBASE_SERVICE_ACCOUNT`.
-- `ADMIN_EMAIL` — o e-mail de quem loga como dono da plataforma (admin). Treinadores não usam mais e-mail fixo: cada um tem a própria linha em `treinadores`, cadastrado pelo admin em `/admin/treinadores` (gera o link mágico, igual o treinador já fazia pra cadastrar aluno).
+### 1. Firebase (projeto único: Hosting + Functions + Auth + push)
+- Criar (ou reaproveitar) o projeto em https://console.firebase.google.com, ativar **Authentication → Email link** e **Cloud Messaging**. É o mesmo projeto usado pra Hosting e Functions — não precisa de mais de um.
+- Env vars do front-end (Vite, arquivo `.env` local ou configuradas no seu CI de build): `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID`, `VITE_FIREBASE_VAPID_KEY` (Project Settings → Cloud Messaging → Web Push certificates) — repetir as mesmas chaves em `public/firebase-messaging-sw.js`.
+- **Não precisa mais de conta de serviço (`FIREBASE_SERVICE_ACCOUNT`)** — rodando em Cloud Functions, o Admin SDK (`functions/lib/firebase-admin.js`) pega as credenciais automaticamente do próprio ambiente.
+- `ADMIN_EMAIL` — o e-mail de quem loga como dono da plataforma (admin). Vai no `functions/.env` (não secreto, mas não versionado — ver `functions/.env.example`). Treinadores não usam mais e-mail fixo: cada um tem a própria linha em `treinadores`, cadastrado pelo admin em `/admin/treinadores` (gera o link mágico, igual o treinador já fazia pra cadastrar aluno).
 
 ### 2. Supabase (dados)
 - Criar projeto em https://supabase.com, rodar as migrations em `supabase/migrations/` **nessa ordem** no SQL Editor (0001 → 0005).
-- `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` (Project Settings → API) — usadas só no servidor.
+- `SUPABASE_URL` vai no `functions/.env`. `SUPABASE_SERVICE_ROLE_KEY` é secreto — configurar via Secret Manager (`firebase functions:secrets:set SUPABASE_SERVICE_ROLE_KEY`, ver seção Deploy). Nenhuma das duas é exposta ao navegador.
 - `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` — únicas chaves Supabase que vão pro navegador, usadas só pra abrir canais Realtime da sala remota de frequência cardíaca (RLS sem policy em nenhuma tabela, então a anon key não dá acesso a dado nenhum).
 
 ### 3. Asaas
@@ -75,6 +82,51 @@ Dois modos na tela "Cardio" do treinador:
 - **Neste aparelho** — conecta vários braceletes direto na tela do treinador, um por aluno (inclusive perfis avulsos, só daquela sessão).
 - **Sala remota** — cada aluno conecta o próprio bracelete pelo app dele, sincronizado via Supabase Realtime.
 
-## Deploy
+## Deploy (Firebase Hosting + Cloud Functions — sem depender da Vercel)
 
-Conectado ao Vercel (build automático a cada push na branch `main`, framework Vite detectado automaticamente).
+Um projeto Firebase só, com tudo dentro: front-end estático (Hosting) e API (Cloud Functions), por trás do mesmo domínio — `src/lib/api.js` continua chamando `/api/...` sem nenhuma mudança, o `firebase.json` reescreve pra function.
+
+Instalação única (uma vez por máquina):
+```bash
+npm install -g firebase-tools
+firebase login
+```
+
+Ligar este diretório ao seu projeto Firebase (troque `SEU_PROJECT_ID` pelo ID real, em Project Settings no console):
+```bash
+firebase use --add
+# escolha o projeto e dê um apelido, ex.: default
+```
+
+Configurar o que o front-end precisa (local, pra build) em `.env`:
+```
+VITE_FIREBASE_API_KEY=...
+VITE_FIREBASE_AUTH_DOMAIN=...
+VITE_FIREBASE_PROJECT_ID=...
+VITE_FIREBASE_STORAGE_BUCKET=...
+VITE_FIREBASE_MESSAGING_SENDER_ID=...
+VITE_FIREBASE_APP_ID=...
+VITE_FIREBASE_VAPID_KEY=...
+VITE_SUPABASE_URL=...
+VITE_SUPABASE_ANON_KEY=...
+```
+
+Configurar o que a API (Cloud Functions) precisa — não secreto, em `functions/.env`:
+```
+ADMIN_EMAIL=seu-email@dominio.com
+SUPABASE_URL=https://xxxx.supabase.co
+APP_URL=https://SEU_PROJECT_ID.web.app
+```
+
+E o que é secreto, via Secret Manager (uma vez só, fica guardado no Google Cloud, nunca em arquivo):
+```bash
+firebase functions:secrets:set SUPABASE_SERVICE_ROLE_KEY
+```
+
+Deploy (builda o front-end e sobe Hosting + Functions juntos):
+```bash
+pnpm install && pnpm build
+firebase deploy --only hosting,functions
+```
+
+O app fica em `https://SEU_PROJECT_ID.web.app` (ou um domínio customizado configurado em Hosting → Add custom domain).

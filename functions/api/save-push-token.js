@@ -1,8 +1,7 @@
-// Vercel Serverless Function — Endpoint: /api/save-push-token
-// Chamado pelo app.js depois que o aluno ativa push (setupPush()) e recebe
-// o token do FCM. Usa o mesmo verifyRequestAuth de todo o resto da API —
-// o ID token vem do header Authorization (já anexado por lib/api.js), nunca
-// de um alunoId mandado direto pelo cliente.
+// Endpoint: /api/save-push-token — chamado depois que o aluno ativa push e
+// recebe o token do FCM. Usa o mesmo verifyRequestAuth de todo o resto da
+// API — o ID token vem do header Authorization (já anexado por lib/api.js),
+// nunca de um alunoId mandado direto pelo cliente.
 
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth } = require('../lib/auth-server');

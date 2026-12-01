@@ -3,23 +3,13 @@
 // `treinadores` com firebase_uid já preenchido (mesmo padrão de
 // invite-student.js, um nível acima na hierarquia).
 
-const admin = require('firebase-admin');
+const admin = require('../../lib/firebase-admin');
 const { getSupabaseAdmin } = require('../../lib/supabase-admin');
 const { verifyRequestAuth, requireRole } = require('../../lib/auth-server');
-
-if (!admin.apps.length && process.env.FIREBASE_SERVICE_ACCOUNT) {
-  admin.initializeApp({
-    credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)),
-  });
-}
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'Method not allowed' });
-    return;
-  }
-  if (!admin.apps.length) {
-    res.status(200).json({ warning: 'Firebase ainda não configurado (FIREBASE_SERVICE_ACCOUNT ausente).' });
     return;
   }
 

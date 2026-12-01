@@ -4,8 +4,8 @@
 importScripts('https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/10.13.0/firebase-messaging-compat.js');
 
-// Repetir aqui as mesmas chaves públicas do firebase-config.js
-// (o service worker roda isolado e não enxerga o app.js).
+// Repetir aqui as mesmas chaves públicas das VITE_FIREBASE_* (ver README)
+// — o service worker roda isolado e não tem acesso às env vars do build.
 firebase.initializeApp({
   apiKey: "",
   authDomain: "",

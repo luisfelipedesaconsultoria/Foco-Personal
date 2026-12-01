@@ -24,7 +24,7 @@ export default function ComunidadeNovo() {
     setFeedback("");
     try {
       if (isDemo) {
-        setLink(`https://foco-personal.vercel.app/?convite=${btoa(form.email)}`);
+        setLink(`${window.location.origin}/?convite=${btoa(form.email)}`);
         setFeedback("Link de demonstração gerado.");
       } else {
         const res = await apiPost("/api/invite-student", form);
