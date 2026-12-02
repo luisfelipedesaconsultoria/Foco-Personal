@@ -9,14 +9,25 @@ async function authHeader() {
 async function handle(res) {
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
-    throw new Error(body.error || body.warning || `Erro ${res.status}`);
+    const err = new Error(body.error || body.warning || `Erro ${res.status}`);
+    err.status = res.status;
+    throw err;
   }
   return res.json();
 }
 
-export async function apiGet(path) {
-  const res = await fetch(path, { headers: await authHeader() });
-  return handle(res);
+// GETs idênticos disparados ao mesmo tempo (ex.: dois hooks que leem
+// /api/admin/treinadores na mesma tela) compartilham uma única requisição.
+const emAndamento = new Map();
+
+export function apiGet(path) {
+  if (emAndamento.has(path)) return emAndamento.get(path);
+  const promise = (async () => {
+    const res = await fetch(path, { headers: await authHeader() });
+    return handle(res);
+  })().finally(() => emAndamento.delete(path));
+  emAndamento.set(path, promise);
+  return promise;
 }
 
 export async function apiPost(path, body) {

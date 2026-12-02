@@ -1,0 +1,40 @@
+import React, { createContext, useCallback, useContext, useRef, useState } from "react";
+
+// Aviso rápido no rodapé. Usado para dizer o que aconteceu quando uma ação
+// falha (antes o botão só voltava ao normal e nada era mostrado).
+const ToastContext = createContext(() => {});
+
+export function ToastProvider({ children }) {
+  const [toast, setToast] = useState(null);
+  const timer = useRef(null);
+
+  const show = useCallback((message, type = "error") => {
+    clearTimeout(timer.current);
+    setToast({ message, type, id: Date.now() });
+    timer.current = setTimeout(() => setToast(null), type === "error" ? 5000 : 2500);
+  }, []);
+
+  return (
+    <ToastContext.Provider value={show}>
+      {children}
+      {toast && (
+        <div
+          key={toast.id}
+          role={toast.type === "error" ? "alert" : "status"}
+          className="fixed left-1/2 -translate-x-1/2 bottom-24 z-[60] w-[calc(100%-36px)] max-w-[380px] rounded-2xl border px-4 py-3 text-[12.5px] font-semibold sheet-enter"
+          style={
+            toast.type === "error"
+              ? { background: "#1a0f0a", borderColor: "#FF7A45", color: "#FFB89A" }
+              : { background: "#0F160F", borderColor: "#31E17A", color: "#8FF0B8" }
+          }
+        >
+          {toast.message}
+        </div>
+      )}
+    </ToastContext.Provider>
+  );
+}
+
+export function useToast() {
+  return useContext(ToastContext);
+}

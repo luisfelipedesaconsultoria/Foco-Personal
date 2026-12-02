@@ -1,8 +1,12 @@
+// GET  /api/alunos — roster do treinador.
+// POST /api/alunos?acao=status — o treinador marca um aluno seu como ativo ou
+//      inativo (aluno inativo não recebe push em grupo e sai da contagem).
+
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
-const { verifyRequestAuth } = require('../lib/auth-server');
+const { verifyRequestAuth, assertAlunoDoTreinador } = require('../lib/auth-server');
 
 module.exports = async (req, res) => {
-  if (req.method !== 'GET') {
+  if (req.method !== 'GET' && req.method !== 'POST') {
     res.status(405).json({ error: 'Method not allowed' });
     return;
   }
@@ -16,6 +20,23 @@ module.exports = async (req, res) => {
     const auth = await verifyRequestAuth(req, supabase);
     if (auth.role !== 'treinador') {
       res.status(403).json({ error: 'Só o treinador pode ver o roster' });
+      return;
+    }
+
+    if (req.method === 'POST') {
+      if (req.query.acao !== 'status') {
+        res.status(400).json({ error: 'acao inválida' });
+        return;
+      }
+      const { alunoId, status } = req.body || {};
+      if (!alunoId || (status !== 'ativo' && status !== 'inativo')) {
+        res.status(400).json({ error: "alunoId e status ('ativo' ou 'inativo') são obrigatórios" });
+        return;
+      }
+      await assertAlunoDoTreinador(supabase, auth.treinadorId, alunoId);
+      const { error } = await supabase.from('alunos').update({ status }).eq('id', alunoId).eq('treinador_id', auth.treinadorId);
+      if (error) throw error;
+      res.status(200).json({ success: true });
       return;
     }
 

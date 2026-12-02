@@ -1,7 +1,8 @@
 import React from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { useNotificacoes, useCurtir } from "../../hooks/useData";
-import { Card, EmptyState, Spinner, FeatureGrid, FeatureTile } from "../../components/ui";
+import { Card, EmptyState, ErrorState, Spinner, FeatureGrid, FeatureTile } from "../../components/ui";
+import { useToast } from "../../components/Toast";
 import { IconCheckin, IconBell, IconFlame, IconDumbbell, IconHeartbeat } from "../../icons";
 
 function timeAgo(iso) {
@@ -15,12 +16,17 @@ function timeAgo(iso) {
 export default function Feed() {
   const { aluno } = useOutletContext();
   const navigate = useNavigate();
-  const { data: notificacoes, loading, refetch } = useNotificacoes();
+  const { data: notificacoes, loading, error, refetch, reload } = useNotificacoes();
   const curtir = useCurtir();
+  const toast = useToast();
 
   const handleCurtir = async (id) => {
-    await curtir(id);
-    refetch();
+    try {
+      await curtir(id);
+      refetch();
+    } catch (err) {
+      toast(err.message || "Não foi possível curtir agora.");
+    }
   };
 
   return (
@@ -44,6 +50,8 @@ export default function Feed() {
         <div className="flex justify-center py-10">
           <Spinner size={22} color="#31E17A" />
         </div>
+      ) : error && !notificacoes ? (
+        <ErrorState message={error} onRetry={reload} />
       ) : !notificacoes?.length ? (
         <EmptyState icon={IconBell} title="Nada por aqui ainda" description="Avisos e conquistas do seu treinador aparecem nesta linha do tempo." />
       ) : (
@@ -60,6 +68,8 @@ export default function Feed() {
               <div className="text-[12.5px] text-muted mt-1 leading-relaxed">{n.corpo}</div>
               <button
                 onClick={() => handleCurtir(n.id)}
+                aria-label={n.curtiPorMim ? "Remover curtida" : "Curtir"}
+                aria-pressed={!!n.curtiPorMim}
                 className={`flex items-center gap-1.5 mt-3 text-[12px] font-semibold ${n.curtiPorMim ? "text-green" : "text-muted"}`}
               >
                 <IconFlame size={16} color={n.curtiPorMim ? "#31E17A" : "currentColor"} />

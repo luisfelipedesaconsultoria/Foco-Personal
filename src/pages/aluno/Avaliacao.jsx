@@ -1,8 +1,11 @@
 import React, { useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { usePeriodos } from "../../hooks/useData";
-import { Card, ProgressRing, SectionLabel, Spinner, EmptyState } from "../../components/ui";
+import { Card, ProgressRing, SectionLabel, Spinner, EmptyState, ErrorState } from "../../components/ui";
 import { IconTrend, IconReport } from "../../icons";
+
+// Medida ainda não registrada aparece como "—", nunca "NaN" nem "kg" solto.
+const med = (v, unit) => (v == null ? "—" : `${v}${unit}`);
 
 const METRICS = [
   { key: "peso", label: "Peso", unit: "kg", lowerBetter: true },
@@ -14,7 +17,7 @@ const METRICS = [
 export default function Avaliacao() {
   const { aluno } = useOutletContext();
   const navigate = useNavigate();
-  const { data: periodos, loading } = usePeriodos(aluno.id);
+  const { data: periodos, loading, error, reload } = usePeriodos(aluno.id);
   const [idx, setIdx] = useState(null);
 
   if (loading) {
@@ -29,7 +32,8 @@ export default function Avaliacao() {
     return (
       <div className="px-[18px] pt-6 page-enter">
         <div className="font-display text-[21px] font-bold mb-4">Avaliação física</div>
-        <EmptyState icon={IconTrend} title="Sem avaliações ainda" description="Seu treinador registra sua primeira avaliação em breve." />
+        {error && <ErrorState message={error} onRetry={reload} />}
+        {!error && <EmptyState icon={IconTrend} title="Sem avaliações ainda" description="Seu treinador registra sua primeira avaliação em breve." />}
       </div>
     );
   }
@@ -38,7 +42,7 @@ export default function Avaliacao() {
   const curIdx = idx ?? periodos.length - 1;
   const prev = periodos[curIdx - 1];
   const first = periodos[0];
-  const pesoDelta = first && cur ? (cur.peso - first.peso).toFixed(1) : null;
+  const pesoDelta = first?.peso != null && cur?.peso != null ? (cur.peso - first.peso).toFixed(1) : null;
 
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
@@ -77,8 +81,8 @@ export default function Avaliacao() {
         {METRICS.map((m) => {
           const val = cur[m.key];
           let deltaEl = <div className="text-[11px] font-bold mt-1 text-muted">Primeiro registro</div>;
-          if (prev) {
-            const diff = (val || 0) - (prev[m.key] || 0);
+          if (prev && val != null && prev[m.key] != null) {
+            const diff = val - prev[m.key];
             const better = m.lowerBetter ? diff < 0 : diff > 0;
             const cls = Math.abs(diff) < 0.05 ? "text-muted" : better ? "text-green" : "text-coral";
             const arrow = diff > 0 ? "▲" : diff < 0 ? "▼" : "=";
@@ -112,7 +116,7 @@ export default function Avaliacao() {
               <div>
                 <div className="font-bold text-[12.5px]">{p.label}</div>
                 <div className="text-[10.5px] text-muted mt-0.5">
-                  {p.peso}kg · {p.cintura}cm · {p.gordura}% gordura
+                  {med(p.peso, "kg")} · {med(p.cintura, "cm")} · {med(p.gordura, "%")} gordura
                 </div>
               </div>
             </Card>

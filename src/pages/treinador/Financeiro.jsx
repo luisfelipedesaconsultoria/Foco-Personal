@@ -1,10 +1,10 @@
 import React from "react";
 import { usePagamentos } from "../../hooks/useData";
-import { Card, Spinner, EmptyState } from "../../components/ui";
+import { Card, Spinner, EmptyState, ErrorState } from "../../components/ui";
 import { IconWallet } from "../../icons";
 
 export default function Financeiro() {
-  const { data: pendencias, loading } = usePagamentos();
+  const { data: pendencias, loading, error, reload } = usePagamentos();
 
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
@@ -15,6 +15,8 @@ export default function Financeiro() {
         <div className="flex justify-center py-10">
           <Spinner size={22} color="#31E17A" />
         </div>
+      ) : error && !pendencias ? (
+        <ErrorState message={error} onRetry={reload} />
       ) : !pendencias?.length ? (
         <EmptyState icon={IconWallet} title="Nenhuma pendência" description="Todos os alunos estão com a mensalidade em dia." />
       ) : (

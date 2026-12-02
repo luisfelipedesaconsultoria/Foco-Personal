@@ -27,13 +27,29 @@ module.exports = async (req, res) => {
     return;
   }
 
-  const { nome, email, marca, mensalidade, diasTrial } = req.body || {};
+  const { nome, marca, mensalidade, diasTrial } = req.body || {};
+  const email = String((req.body || {}).email || '').trim().toLowerCase();
   if (!nome || !email) {
     res.status(400).json({ error: 'nome e email são obrigatórios' });
     return;
   }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    res.status(400).json({ error: 'E-mail inválido' });
+    return;
+  }
 
   try {
+    const adminEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+    if (adminEmail && email === adminEmail) {
+      res.status(409).json({ error: 'Este e-mail é o do admin da plataforma.' });
+      return;
+    }
+    const { data: alunoMesmoEmail } = await supabase.from('alunos').select('id').eq('email', email).maybeSingle();
+    if (alunoMesmoEmail) {
+      res.status(409).json({ error: 'Este e-mail já está cadastrado como aluno.' });
+      return;
+    }
+
     let user;
     try {
       user = await admin.auth().createUser({ email, displayName: nome });
@@ -46,7 +62,7 @@ module.exports = async (req, res) => {
     }
 
     const actionCodeSettings = {
-      url: process.env.APP_URL || `https://${req.headers.host}`,
+      url: `${process.env.APP_URL || `https://${req.headers.host}`}/confirmando`,
       handleCodeInApp: true,
     };
     const link = await admin.auth().generateSignInWithEmailLink(email, actionCodeSettings);

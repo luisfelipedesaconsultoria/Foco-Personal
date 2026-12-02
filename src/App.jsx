@@ -1,42 +1,43 @@
-import React from "react";
+import React, { Suspense, lazy } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "./hooks/useAuth";
 import { Spinner } from "./components/ui";
+import { ToastProvider } from "./components/Toast";
 
 import Login from "./pages/Login";
 import Confirmando from "./pages/Confirmando";
 
-import AlunoLayout from "./pages/aluno/AlunoLayout";
-import Feed from "./pages/aluno/Feed";
-import Avaliacao from "./pages/aluno/Avaliacao";
-import Relatorio from "./pages/aluno/Relatorio";
-import Checkin from "./pages/aluno/Checkin";
-import Cardio from "./pages/aluno/Cardio";
-import Treino from "./pages/aluno/Treino";
-import TreinoExercicio from "./pages/aluno/TreinoExercicio";
-import Pagamentos from "./pages/aluno/Pagamentos";
-import PerfilAluno from "./pages/aluno/Perfil";
+const AlunoLayout = lazy(() => import("./pages/aluno/AlunoLayout"));
+const Feed = lazy(() => import("./pages/aluno/Feed"));
+const Avaliacao = lazy(() => import("./pages/aluno/Avaliacao"));
+const Relatorio = lazy(() => import("./pages/aluno/Relatorio"));
+const Checkin = lazy(() => import("./pages/aluno/Checkin"));
+const Cardio = lazy(() => import("./pages/aluno/Cardio"));
+const Treino = lazy(() => import("./pages/aluno/Treino"));
+const TreinoExercicio = lazy(() => import("./pages/aluno/TreinoExercicio"));
+const Pagamentos = lazy(() => import("./pages/aluno/Pagamentos"));
+const PerfilAluno = lazy(() => import("./pages/aluno/Perfil"));
 
-import TreinadorLayout from "./pages/treinador/TreinadorLayout";
-import Inicio from "./pages/treinador/Inicio";
-import Comunidade from "./pages/treinador/Comunidade";
-import ComunidadeNovo from "./pages/treinador/ComunidadeNovo";
-import CardioTreinador from "./pages/treinador/Cardio";
-import Treinos from "./pages/treinador/Treinos";
-import AlunoDetalhe from "./pages/treinador/AlunoDetalhe";
-import GerarPlano from "./pages/treinador/GerarPlano";
-import Videos from "./pages/treinador/Videos";
-import Financeiro from "./pages/treinador/Financeiro";
-import Notificacao from "./pages/treinador/Notificacao";
-import PublicarRelatorio from "./pages/treinador/PublicarRelatorio";
-import PerfilTreinador from "./pages/treinador/Perfil";
+const TreinadorLayout = lazy(() => import("./pages/treinador/TreinadorLayout"));
+const Inicio = lazy(() => import("./pages/treinador/Inicio"));
+const Comunidade = lazy(() => import("./pages/treinador/Comunidade"));
+const ComunidadeNovo = lazy(() => import("./pages/treinador/ComunidadeNovo"));
+const CardioTreinador = lazy(() => import("./pages/treinador/Cardio"));
+const Treinos = lazy(() => import("./pages/treinador/Treinos"));
+const AlunoDetalhe = lazy(() => import("./pages/treinador/AlunoDetalhe"));
+const GerarPlano = lazy(() => import("./pages/treinador/GerarPlano"));
+const Videos = lazy(() => import("./pages/treinador/Videos"));
+const Financeiro = lazy(() => import("./pages/treinador/Financeiro"));
+const Notificacao = lazy(() => import("./pages/treinador/Notificacao"));
+const PublicarRelatorio = lazy(() => import("./pages/treinador/PublicarRelatorio"));
+const PerfilTreinador = lazy(() => import("./pages/treinador/Perfil"));
 
-import AdminLayout from "./pages/admin/AdminLayout";
-import AdminOverview from "./pages/admin/AdminOverview";
-import AdminTreinadores from "./pages/admin/AdminTreinadores";
-import AdminFaturamento from "./pages/admin/AdminFaturamento";
-import AdminBiblioteca from "./pages/admin/AdminBiblioteca";
-import AdminConfiguracoes from "./pages/admin/AdminConfiguracoes";
+const AdminLayout = lazy(() => import("./pages/admin/AdminLayout"));
+const AdminOverview = lazy(() => import("./pages/admin/AdminOverview"));
+const AdminTreinadores = lazy(() => import("./pages/admin/AdminTreinadores"));
+const AdminFaturamento = lazy(() => import("./pages/admin/AdminFaturamento"));
+const AdminBiblioteca = lazy(() => import("./pages/admin/AdminBiblioteca"));
+const AdminConfiguracoes = lazy(() => import("./pages/admin/AdminConfiguracoes"));
 
 function RequireRole({ role, children }) {
   const { role: currentRole, loading } = useAuth();
@@ -118,10 +119,34 @@ function AppRoutes() {
   );
 }
 
+// Evita a tela em branco quando algum componente quebra: mostra uma saída.
+class ErrorBoundary extends React.Component {
+  state = { erro: false };
+  static getDerivedStateFromError() {
+    return { erro: true };
+  }
+  render() {
+    if (!this.state.erro) return this.props.children;
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4 px-7 text-center">
+        <div className="font-display font-bold text-lg">Algo deu errado</div>
+        <div className="text-[12.5px] text-muted">Tente recarregar a página. Se continuar, avise seu treinador.</div>
+        <button onClick={() => window.location.assign("/")} className="bg-green text-[#04140A] font-extrabold text-[13px] px-6 py-3 rounded-2xl">
+          Recarregar
+        </button>
+      </div>
+    );
+  }
+}
+
 export default function App() {
   return (
-    <AuthProvider>
-      <AppRoutes />
-    </AuthProvider>
+    <ErrorBoundary>
+      <AuthProvider>
+        <ToastProvider>
+          <AppRoutes />
+        </ToastProvider>
+      </AuthProvider>
+    </ErrorBoundary>
   );
 }

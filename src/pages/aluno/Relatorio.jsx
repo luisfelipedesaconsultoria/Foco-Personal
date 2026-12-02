@@ -32,7 +32,7 @@ export default function Relatorio() {
     );
   }
 
-  const deltaPeso = prev ? (p.peso - prev.peso).toFixed(1) : null;
+  const deltaPeso = prev && p.peso != null && prev.peso != null ? (p.peso - prev.peso).toFixed(1) : null;
   const maxPeso = Math.max(...periodos.map((pp) => pp.peso || 0), 1);
 
   return (
@@ -58,7 +58,7 @@ export default function Relatorio() {
 
       <div className="grid grid-cols-2 gap-2.5">
         <Card className="!p-3.5">
-          <div className="font-num text-[22px]">{deltaPeso !== null ? `${deltaPeso > 0 ? "+" : ""}${deltaPeso}kg` : `${p.peso}kg`}</div>
+          <div className="font-num text-[22px]">{deltaPeso !== null ? `${deltaPeso > 0 ? "+" : ""}${deltaPeso}kg` : p.peso != null ? `${p.peso}kg` : "—"}</div>
           <div className="text-[10px] text-muted">{deltaPeso !== null ? "Variação no período" : "Peso registrado"}</div>
         </Card>
         <Card className="!p-3.5">
@@ -80,7 +80,7 @@ export default function Relatorio() {
         <div className="flex items-end gap-2.5 h-36">
           {periodos.map((pp) => (
             <div key={pp.id} className="flex-1 flex flex-col items-center gap-1.5">
-              <div className="text-[10px] text-muted">{pp.peso}kg</div>
+              <div className="text-[10px] text-muted">{pp.peso != null ? `${pp.peso}kg` : "—"}</div>
               <div
                 className="w-full rounded-t-md"
                 style={{ height: `${((pp.peso || 0) / maxPeso) * 100}px`, background: pp.id === p.id ? "#31E17A" : "#232739" }}

@@ -1,15 +1,28 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
-import { PrimaryButton, OutlineButton, Logo } from "../components/ui";
-import { FIREBASE_CONFIGURED } from "../lib/firebase";
+import { isSignInWithEmailLink } from "firebase/auth";
+import { PrimaryButton, OutlineButton, Logo, Spinner } from "../components/ui";
+import { auth, FIREBASE_CONFIGURED } from "../lib/firebase";
+
+// Os botões "demo" só aparecem sem Firebase configurado (ou se alguém ligar de
+// propósito com VITE_ENABLE_DEMO=true) — em produção o usuário real não os vê.
+const MOSTRAR_DEMO = !FIREBASE_CONFIGURED || import.meta.env.VITE_ENABLE_DEMO === "true";
 
 export default function Login() {
-  const { sendMagicLink, enterDemo, loading, role } = useAuth();
+  const { sendMagicLink, enterDemo, loading, role, authError } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [feedback, setFeedback] = useState("");
   const [sending, setSending] = useState(false);
+
+  useEffect(() => {
+    // Links de acesso enviados antes da correção apontavam para "/": encaminha
+    // para a tela que conclui o login, preservando o código do link.
+    if (FIREBASE_CONFIGURED && isSignInWithEmailLink(auth, window.location.href)) {
+      navigate(`/confirmando${window.location.search}`, { replace: true });
+    }
+  }, [navigate]);
 
   useEffect(() => {
     if (!loading && role) {
@@ -30,7 +43,7 @@ export default function Login() {
     setFeedback("");
     try {
       await sendMagicLink(email.trim());
-      setFeedback("Link enviado — confira seu e-mail.");
+      setFeedback("Link enviado — confira seu e-mail (olhe também o spam).");
     } catch (err) {
       setFeedback("Erro ao enviar: " + err.message);
     } finally {
@@ -61,18 +74,31 @@ export default function Login() {
           placeholder="seuemail@exemplo.com"
         />
         <PrimaryButton onClick={handleSend} disabled={sending}>
-          Enviar link de acesso
+          {sending ? <Spinner size={16} color="#04140A" /> : "Enviar link de acesso"}
         </PrimaryButton>
-        {feedback && <div className="text-[11.5px] text-muted mt-3">{feedback}</div>}
+        {authError && (
+          <div role="alert" className="text-[12px] text-coral mt-3 leading-relaxed">
+            {authError}
+          </div>
+        )}
+        {feedback && (
+          <div role="status" className="text-[11.5px] text-muted mt-3 leading-relaxed">
+            {feedback}
+          </div>
+        )}
 
-        <div className="flex items-center gap-2.5 my-5 text-muted text-[11px]">
-          <span className="flex-1 h-px bg-line" />
-          ou
-          <span className="flex-1 h-px bg-line" />
-        </div>
-        <OutlineButton onClick={() => goDemo("aluno")}>Continuar como aluno (demo)</OutlineButton>
-        <OutlineButton onClick={() => goDemo("treinador")}>Continuar como treinador (demo)</OutlineButton>
-        <OutlineButton onClick={() => goDemo("admin")}>Continuar como admin (demo)</OutlineButton>
+        {MOSTRAR_DEMO && (
+          <>
+            <div className="flex items-center gap-2.5 my-5 text-muted text-[11px]">
+              <span className="flex-1 h-px bg-line" />
+              ou
+              <span className="flex-1 h-px bg-line" />
+            </div>
+            <OutlineButton onClick={() => goDemo("aluno")}>Continuar como aluno (demo)</OutlineButton>
+            <OutlineButton onClick={() => goDemo("treinador")}>Continuar como treinador (demo)</OutlineButton>
+            <OutlineButton onClick={() => goDemo("admin")}>Continuar como admin (demo)</OutlineButton>
+          </>
+        )}
       </div>
     </div>
   );

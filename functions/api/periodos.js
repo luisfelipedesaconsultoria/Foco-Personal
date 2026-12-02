@@ -53,23 +53,45 @@ module.exports = async (req, res) => {
       }
       if (!isAluno) await assertAlunoDoTreinador(supabase, auth.treinadorId, alunoId);
 
+      // Medidas: número dentro de uma faixa plausível, ou null (campo vazio).
+      // Evita "abc", negativos e valores absurdos virando NaN nos gráficos.
+      const medida = (v, max) => {
+        if (v === null || v === undefined || v === '') return null;
+        const n = Number(v);
+        return Number.isFinite(n) && n >= 0 && n <= max ? n : undefined;
+      };
+      const peso = medida(body.peso, 500);
+      const cintura = medida(body.cintura, 400);
+      const gordura = medida(body.gordura, 100);
+      const engajamento = medida(body.engajamento, 100);
+      if ([peso, cintura, gordura, engajamento].includes(undefined)) {
+        res.status(400).json({ error: 'Medidas inválidas: use só números (peso e cintura positivos, gordura e engajamento de 0 a 100).' });
+        return;
+      }
+      if (!isAluno && !String(body.label || '').trim()) {
+        res.status(400).json({ error: 'Dê um nome ao período (ex.: Abril/2026).' });
+        return;
+      }
+
       const row = isAluno
-        ? { aluno_id: alunoId, label: body.label || 'Registro avulso', peso: body.peso, origem: 'aluno' }
+        ? { aluno_id: alunoId, label: body.label || 'Registro avulso', peso, origem: 'aluno' }
         : {
             aluno_id: alunoId,
-            label: body.label,
-            peso: body.peso,
-            cintura: body.cintura,
-            gordura: body.gordura,
-            engajamento: body.engajamento,
-            pagamento_status: body.pagamentoStatus,
-            quote: body.quote,
-            notas_treinador: body.notasTreinador,
+            label: String(body.label).trim().slice(0, 60),
+            peso,
+            cintura,
+            gordura,
+            engajamento,
+            pagamento_status: body.pagamentoStatus || null,
+            quote: body.quote ? String(body.quote).slice(0, 500) : null,
+            notas_treinador: body.notasTreinador ? String(body.notasTreinador).slice(0, 1000) : null,
             origem: 'treinador',
           };
 
       const { data, error } = await supabase.from('periodos').insert(row).select('*').single();
       if (error) throw error;
+      // O peso mais recente alimenta o cálculo de calorias do cardio.
+      if (peso !== null) await supabase.from('alunos').update({ peso_kg: peso }).eq('id', alunoId);
       res.status(200).json({ periodo: mapPeriodo(data) });
       return;
     }

@@ -94,7 +94,7 @@ module.exports = async (req, res) => {
       }
 
       requireRole(auth, 'treinador');
-      const { alunoId, blocoNome, semanaNumero, semanasTotais, planoSemana, treinoHoje } = req.body || {};
+      const { alunoId, blocoNome, semanaNumero, semanasTotais, planoSemana, treinoHoje, templateId } = req.body || {};
       if (!alunoId || !treinoHoje) {
         res.status(400).json({ error: 'alunoId e treinoHoje são obrigatórios' });
         return;
@@ -114,6 +114,15 @@ module.exports = async (req, res) => {
         .select()
         .single();
       if (error) throw error;
+
+      // Conta o uso do template (best-effort: falhar aqui não desfaz a atribuição).
+      if (templateId) {
+        const { data: tpl } = await supabase.from('treinos_templates').select('id, usos, treinador_id, compartilhado').eq('id', templateId).maybeSingle();
+        if (tpl && (tpl.treinador_id === auth.treinadorId || tpl.compartilhado)) {
+          await supabase.from('treinos_templates').update({ usos: (tpl.usos || 0) + 1 }).eq('id', tpl.id);
+        }
+      }
+
       res.status(200).json({ success: true, treino: toClient(data) });
       return;
     }

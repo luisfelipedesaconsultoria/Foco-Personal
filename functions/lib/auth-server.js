@@ -18,7 +18,10 @@ async function verifyRequestAuth(req, supabase) {
   const decoded = await admin.auth().verifyIdToken(idToken);
 
   const adminEmail = process.env.ADMIN_EMAIL;
-  if (adminEmail && decoded.email && decoded.email.toLowerCase() === adminEmail.toLowerCase()) {
+  // Só trata como admin se o e-mail estiver verificado — o login por link
+  // mágico verifica o e-mail, mas outro provedor poderia expor um e-mail
+  // não verificado igual ao do admin.
+  if (adminEmail && decoded.email_verified === true && decoded.email && decoded.email.toLowerCase() === adminEmail.toLowerCase()) {
     return { role: 'admin', uid: decoded.uid, email: decoded.email };
   }
 

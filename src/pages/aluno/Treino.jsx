@@ -1,14 +1,14 @@
 import React from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { useTreinoAtribuido } from "../../hooks/useData";
-import { Card, ProgressRing, FeatureGrid, FeatureTile, Spinner, EmptyState } from "../../components/ui";
+import { Card, ProgressRing, FeatureGrid, FeatureTile, Spinner, EmptyState, ErrorState } from "../../components/ui";
 import { IconDumbbell, IconHeartbeat, IconPlay, IconCheck } from "../../icons";
 import BlockedScreen from "./BlockedScreen";
 
 export default function Treino() {
   const { aluno, isBlocked } = useOutletContext();
   const navigate = useNavigate();
-  const { data: treino, loading } = useTreinoAtribuido();
+  const { data: treino, loading, error, reload } = useTreinoAtribuido();
 
   if (isBlocked) return <BlockedScreen />;
 
@@ -36,7 +36,9 @@ export default function Treino() {
 
       <div className="text-[11px] font-bold tracking-wider uppercase text-muted mt-7 mb-2.5">Treino de hoje</div>
 
-      {!treino || !exercicios.length ? (
+      {error && !treino ? (
+        <ErrorState message={error} onRetry={reload} />
+      ) : !treino || !exercicios.length ? (
         <EmptyState icon={IconDumbbell} title="Nenhum treino atribuído" description="Fale com seu treinador pra receber o plano desta semana." />
       ) : (
         <Card featured>

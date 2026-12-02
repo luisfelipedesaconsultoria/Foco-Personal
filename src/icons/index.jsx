@@ -207,6 +207,14 @@ export function IconClose(props) {
   );
 }
 
+export function IconPlus(props) {
+  return (
+    <Base {...props}>
+      <path d="M12 5v14M5 12h14" />
+    </Base>
+  );
+}
+
 export function IconSend(props) {
   return (
     <Base {...props}>

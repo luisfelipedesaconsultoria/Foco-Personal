@@ -1,10 +1,10 @@
 import React from "react";
 import { usePagamentos } from "../../hooks/useData";
-import { Card, Spinner, EmptyState } from "../../components/ui";
+import { Card, Spinner, EmptyState, ErrorState } from "../../components/ui";
 import { IconCard } from "../../icons";
 
 export default function Pagamentos() {
-  const { data: pagamentos, loading } = usePagamentos();
+  const { data: pagamentos, loading, error, reload } = usePagamentos();
   const pendente = (pagamentos || []).find((p) => p.status === "pendente");
 
   return (
@@ -33,6 +33,8 @@ export default function Pagamentos() {
         <div className="flex justify-center py-8">
           <Spinner size={20} color="#31E17A" />
         </div>
+      ) : error && !pagamentos ? (
+        <ErrorState message={error} onRetry={reload} />
       ) : !pagamentos?.length ? (
         <EmptyState icon={IconCard} title="Sem histórico ainda" description="Seus pagamentos aparecem aqui assim que forem registrados." />
       ) : (

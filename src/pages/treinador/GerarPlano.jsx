@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useAlunos, useCriarPeriodizacao, useAprovarPeriodizacao } from "../../hooks/useData";
 import { Card, Badge, PrimaryButton, OutlineButton, Spinner } from "../../components/ui";
+import { useToast } from "../../components/Toast";
 import { IconChevronLeft, IconBlocks, IconCheck } from "../../icons";
 
 // Motor de periodização baseado em regras — não é IA de verdade. O brief do
@@ -49,6 +50,7 @@ export default function GerarPlano() {
   const { data: alunos, loading: loadingAlunos } = useAlunos();
   const criarPeriodizacao = useCriarPeriodizacao();
   const aprovarPeriodizacao = useAprovarPeriodizacao();
+  const toast = useToast();
   const [gerando, setGerando] = useState(true);
   const [aprovando, setAprovando] = useState(false);
   const [aprovado, setAprovado] = useState(false);
@@ -84,6 +86,8 @@ export default function GerarPlano() {
       if (res?.id) await aprovarPeriodizacao(res.id);
       setAprovado(true);
       setTimeout(() => navigate(`/treinador/alunos/${alunoId}`), 1200);
+    } catch (err) {
+      toast(err.message || "Não foi possível aprovar o plano.");
     } finally {
       setAprovando(false);
     }

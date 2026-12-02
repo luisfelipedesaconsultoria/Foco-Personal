@@ -1,14 +1,16 @@
 import React, { useState } from "react";
 import { useRevisoesVideo, useResolverRevisao } from "../../hooks/useData";
-import { Card, Badge, Spinner, EmptyState } from "../../components/ui";
+import { Card, Badge, Spinner, EmptyState, ErrorState } from "../../components/ui";
+import { useToast } from "../../components/Toast";
 import { IconVideo, IconCheck, IconClose } from "../../icons";
 
 const STATUS_LABEL = { pendente: "Pendente", aprovado: "Aprovado", repetir: "Pedir repetição" };
 const STATUS_COLOR = { pendente: "#E8A23D", aprovado: "#31E17A", repetir: "#FF6B6B" };
 
 export default function Videos() {
-  const { data: revisoes, loading, refetch } = useRevisoesVideo();
+  const { data: revisoes, loading, error, refetch, reload } = useRevisoesVideo();
   const resolver = useResolverRevisao();
+  const toast = useToast();
   const [resolvendo, setResolvendo] = useState(null);
 
   const handleResolver = async (id, status) => {
@@ -16,6 +18,8 @@ export default function Videos() {
     try {
       await resolver(id, status);
       refetch();
+    } catch (err) {
+      toast(err.message || "Não foi possível salvar a revisão.");
     } finally {
       setResolvendo(null);
     }
@@ -30,6 +34,8 @@ export default function Videos() {
         <div className="flex justify-center py-10">
           <Spinner size={22} color="#31E17A" />
         </div>
+      ) : error && !revisoes ? (
+        <ErrorState message={error} onRetry={reload} />
       ) : !revisoes?.length ? (
         <EmptyState icon={IconVideo} title="Nenhum vídeo enviado" description="Vídeos enviados pelos alunos pra revisão de técnica aparecem aqui." />
       ) : (

@@ -55,8 +55,12 @@ export default function Notificacao() {
       if (isDemo) {
         setFeedback("Enviado (modo demonstração).");
       } else {
-        await apiPost("/api/send-notification", { title, body, audience: audienceLabel() });
-        setFeedback("Notificação enviada.");
+        // Aluno específico vai por ID (nunca por nome); grupos vão pelo rótulo fixo.
+        const payload = audience === "especifico" ? { title, body, alunoId: alunoEspecifico.id } : { title, body, audience };
+        const res = await apiPost("/api/send-notification", payload);
+        setFeedback(res.warning || `Aviso publicado no feed. Push entregue a ${res.sent} de ${res.total} aluno(s).`);
+        setTitle("");
+        setBody("");
       }
     } catch (err) {
       setFeedback("Erro: " + err.message);

@@ -14,10 +14,12 @@ const express = require('express');
 const supabaseServiceRoleKey = defineSecret('SUPABASE_SERVICE_ROLE_KEY');
 
 const app = express();
-app.use(express.json());
+app.disable('x-powered-by');
+app.use(express.json({ limit: '100kb' }));
 
 app.all('/api/me', require('./api/me'));
 app.all('/api/alunos', require('./api/alunos'));
+app.all('/api/alertas', require('./api/alertas'));
 app.all('/api/periodos', require('./api/periodos'));
 app.all('/api/checkin', require('./api/checkin'));
 app.all('/api/pagamentos', require('./api/pagamentos'));
@@ -34,5 +36,13 @@ app.all('/api/revisoes-video', require('./api/revisoes-video'));
 app.all('/api/propostas-periodizacao', require('./api/propostas-periodizacao'));
 app.all('/api/admin/treinadores', require('./api/admin/treinadores'));
 app.all('/api/admin/invite-treinador', require('./api/admin/invite-treinador'));
+
+// Rota desconhecida e erros de parsing sempre em JSON (o front lê `error`).
+app.use('/api', (req, res) => res.status(404).json({ error: 'Rota não encontrada' }));
+// eslint-disable-next-line no-unused-vars
+app.use((err, req, res, next) => {
+  const status = err.status || err.statusCode || 500;
+  res.status(status).json({ error: status === 400 ? 'Requisição inválida (JSON malformado).' : status === 413 ? 'Requisição grande demais.' : 'Erro interno.' });
+});
 
 exports.api = onRequest({ secrets: [supabaseServiceRoleKey], region: 'southamerica-east1' }, app);

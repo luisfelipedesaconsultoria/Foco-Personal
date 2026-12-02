@@ -31,8 +31,8 @@ export default function PublicarRelatorio() {
       if (isDemo) {
         setFeedback(`Publicado (demo) para ${aluno.nome}.`);
       } else {
-        await apiPost("/api/send-notification", { title, body, audience: aluno.nome, type: "relatorio" });
-        setFeedback(`Publicado e notificação enviada para ${aluno.nome}.`);
+        const res = await apiPost("/api/send-notification", { title, body, alunoId: aluno.id, type: "relatorio" });
+        setFeedback(res.warning || `Publicado e notificação enviada para ${aluno.nome}.`);
       }
     } catch (err) {
       setFeedback("Erro: " + err.message);

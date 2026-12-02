@@ -1,13 +1,28 @@
 import React from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
-import { useAlunos, usePagamentos, useNotificacoes, useRevisoesVideo } from "../../hooks/useData";
+import { useAlunos, useAlertas, usePagamentos, useNotificacoes, useRevisoesVideo } from "../../hooks/useData";
 import { Card, ProgressRing, FeatureGrid, FeatureTile, SectionLabel, EmptyState } from "../../components/ui";
-import { IconMegaphone, IconBell, IconPeople, IconDumbbell, IconWallet, IconHeartbeat, IconVideo, IconReport } from "../../icons";
+import { whatsappUrl } from "../../lib/format";
+import { IconMegaphone, IconBell, IconPeople, IconDumbbell, IconWallet, IconHeartbeat, IconVideo, IconReport, IconSend } from "../../icons";
+
+function textoAlerta(a) {
+  if (a.tipo === "sumiu") return `Sem atividade há ${a.dias} dias`;
+  if (a.tipo === "convite_parado") return `Convite sem acesso há ${a.dias} dias`;
+  return "Sem treino atribuído";
+}
+
+function mensagemAlerta(a) {
+  const nome = String(a.nome || "").split(" ")[0];
+  if (a.tipo === "sumiu") return `Oi, ${nome}! Notei que faz alguns dias que você não treina. Está tudo bem? Posso ajustar algo no seu plano pra ficar mais fácil?`;
+  if (a.tipo === "convite_parado") return `Oi, ${nome}! Você conseguiu entrar no app do Foco? Se o link não funcionou, me avisa que eu te mando outro.`;
+  return `Oi, ${nome}! Vou montar seu treino essa semana. Tem algum objetivo ou limitação que eu deva saber?`;
+}
 
 export default function Inicio() {
   const { treinador } = useOutletContext();
   const navigate = useNavigate();
   const { data: alunos } = useAlunos();
+  const { data: alertas } = useAlertas();
   const { data: pendencias } = usePagamentos();
   const { data: notificacoes } = useNotificacoes();
   const { data: revisoes } = useRevisoesVideo();
@@ -21,7 +36,7 @@ export default function Inicio() {
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
       <div className="font-display text-[21px] font-bold">Painel do treinador</div>
-      <div className="text-[11.5px] text-muted mt-0.5">{total} alunos ativos{treinador?.marca ? ` · ${treinador.marca}` : ""}</div>
+      <div className="text-[11.5px] text-muted mt-0.5">{ativos} {ativos === 1 ? "aluno ativo" : "alunos ativos"} de {total}{treinador?.marca ? ` · ${treinador.marca}` : ""}</div>
 
       <Card featured className="mt-5 flex items-center gap-4">
         <ProgressRing pct={pct} size={92}>
@@ -35,6 +50,34 @@ export default function Inicio() {
           </div>
         </div>
       </Card>
+
+      {alertas?.length > 0 && (
+        <>
+          <SectionLabel>Precisam de atenção ({alertas.length})</SectionLabel>
+          <div className="space-y-2">
+            {alertas.slice(0, 5).map((a) => (
+              <Card key={a.alunoId} className="!p-3.5 flex items-center gap-3">
+                <button onClick={() => navigate(`/treinador/alunos/${a.alunoId}`)} className="flex-1 min-w-0 text-left">
+                  <div className="font-bold text-[12.5px] truncate">{a.nome}</div>
+                  <div className="text-[11px] mt-0.5" style={{ color: a.tipo === "sumiu" ? "#FF7A45" : "#E8A23D" }}>
+                    {textoAlerta(a)}
+                  </div>
+                </button>
+                <a
+                  href={whatsappUrl(a.telefone, mensagemAlerta(a))}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Chamar ${a.nome} no WhatsApp`}
+                  className="text-[11.5px] font-bold text-green flex items-center gap-1 flex-shrink-0"
+                >
+                  <IconSend size={14} /> Chamar
+                </a>
+              </Card>
+            ))}
+            {alertas.length > 5 && <div className="text-[11px] text-muted">+ {alertas.length - 5} outros alunos. Veja a lista em Comunidade.</div>}
+          </div>
+        </>
+      )}
 
       <SectionLabel>Funções</SectionLabel>
       <FeatureGrid>

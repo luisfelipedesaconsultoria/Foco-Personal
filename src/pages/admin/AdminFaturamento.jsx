@@ -1,6 +1,6 @@
 import React from "react";
 import { useAdminTreinadores, useAdminStats } from "../../hooks/useData";
-import { Card, SectionLabel, EmptyState } from "../../components/ui";
+import { Card, SectionLabel, EmptyState, ErrorState } from "../../components/ui";
 import { IconWallet } from "../../icons";
 
 function formatBRL(cents) {
@@ -9,7 +9,7 @@ function formatBRL(cents) {
 
 export default function AdminFaturamento() {
   const stats = useAdminStats();
-  const { data: treinadores, loading } = useAdminTreinadores();
+  const { data: treinadores, loading, error, reload } = useAdminTreinadores();
   const ativos = (treinadores || []).filter((t) => t.plano === "ativo");
 
   return (
@@ -24,7 +24,9 @@ export default function AdminFaturamento() {
       </Card>
 
       <SectionLabel>Por treinador</SectionLabel>
-      {!loading && !ativos.length ? (
+      {error && !treinadores ? (
+        <ErrorState message={error} onRetry={reload} />
+      ) : !loading && !ativos.length ? (
         <EmptyState icon={IconWallet} title="Nenhum treinador ativo ainda" description="Assim que um treinador converter do trial para o plano pago, aparece aqui." />
       ) : (
         <div className="space-y-2">

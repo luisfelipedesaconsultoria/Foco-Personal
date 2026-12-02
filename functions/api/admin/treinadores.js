@@ -1,11 +1,137 @@
-// GET /api/admin/treinadores — lista todos os treinadores da plataforma +
-// estatísticas agregadas (só o admin vê isso).
+// GET  /api/admin/treinadores — lista todos os treinadores da plataforma +
+//      estatísticas agregadas (só o admin vê isso).
+// POST /api/admin/treinadores?acao=atualizar — muda plano (trial/ativo),
+//      mensalidade (em centavos) e/ou estende o trial em N dias.
+// POST /api/admin/treinadores?acao=reenviar-convite — gera um link de acesso
+//      novo para o treinador (o link anterior expira).
 
+const admin = require('../../lib/firebase-admin');
 const { getSupabaseAdmin } = require('../../lib/supabase-admin');
 const { verifyRequestAuth, requireRole } = require('../../lib/auth-server');
 
+const DIA_MS = 24 * 60 * 60 * 1000;
+
+async function listar(supabase, res) {
+  const { data: treinadores, error } = await supabase
+    .from('treinadores')
+    .select('id, nome, marca, email, plano, trial_termina_em, mensalidade, alunos_ativos, created_at')
+    .order('created_at', { ascending: false });
+  if (error) throw error;
+
+  const { data: alunos } = await supabase.from('alunos').select('treinador_id, status');
+  const contagemPorTreinador = {};
+  for (const a of alunos || []) {
+    if (!contagemPorTreinador[a.treinador_id]) contagemPorTreinador[a.treinador_id] = { total: 0, ativos: 0 };
+    contagemPorTreinador[a.treinador_id].total += 1;
+    if (a.status === 'ativo') contagemPorTreinador[a.treinador_id].ativos += 1;
+  }
+
+  const lista = (treinadores || []).map((t) => ({
+    id: t.id,
+    nome: t.nome,
+    marca: t.marca,
+    email: t.email,
+    plano: t.plano,
+    trialTerminaEm: t.trial_termina_em,
+    mensalidade: t.mensalidade,
+    totalAlunos: contagemPorTreinador[t.id]?.total || 0,
+    alunosAtivos: contagemPorTreinador[t.id]?.ativos || 0,
+    createdAt: t.created_at,
+  }));
+
+  const mrr = lista.filter((t) => t.plano === 'ativo').reduce((acc, t) => acc + (t.mensalidade || 0), 0);
+
+  res.status(200).json({
+    treinadores: lista,
+    stats: {
+      totalTreinadores: lista.length,
+      emTrial: lista.filter((t) => t.plano === 'trial').length,
+      ativos: lista.filter((t) => t.plano === 'ativo').length,
+      totalAlunos: lista.reduce((acc, t) => acc + t.totalAlunos, 0),
+      mrr,
+    },
+  });
+}
+
+async function atualizar(supabase, req, res) {
+  const { id, plano, mensalidade, estenderTrialDias } = req.body || {};
+  if (!id) {
+    res.status(400).json({ error: 'id é obrigatório' });
+    return;
+  }
+  const { data: atual, error: atualError } = await supabase.from('treinadores').select('id, plano, trial_termina_em').eq('id', id).maybeSingle();
+  if (atualError) throw atualError;
+  if (!atual) {
+    res.status(404).json({ error: 'Treinador não encontrado' });
+    return;
+  }
+
+  const campos = {};
+  if (plano !== undefined) {
+    if (plano !== 'trial' && plano !== 'ativo') {
+      res.status(400).json({ error: "plano deve ser 'trial' ou 'ativo'" });
+      return;
+    }
+    campos.plano = plano;
+  }
+  if (mensalidade !== undefined) {
+    if (mensalidade === null || mensalidade === '') {
+      campos.mensalidade = null;
+    } else {
+      const valor = Math.round(Number(mensalidade));
+      if (!Number.isFinite(valor) || valor < 0 || valor > 100000000) {
+        res.status(400).json({ error: 'mensalidade inválida' });
+        return;
+      }
+      campos.mensalidade = valor;
+    }
+  }
+  if (estenderTrialDias !== undefined && estenderTrialDias !== null && estenderTrialDias !== '') {
+    const dias = Math.round(Number(estenderTrialDias));
+    if (!Number.isFinite(dias) || dias < 1 || dias > 365) {
+      res.status(400).json({ error: 'estenderTrialDias deve estar entre 1 e 365' });
+      return;
+    }
+    // Estende a partir do fim do trial atual (ou de hoje, se já venceu).
+    const base = Math.max(Date.now(), atual.trial_termina_em ? new Date(atual.trial_termina_em).getTime() : 0);
+    campos.trial_termina_em = new Date(base + dias * DIA_MS).toISOString();
+    if (campos.plano === undefined) campos.plano = 'trial';
+  }
+  // Ao ativar o plano pago o trial deixa de valer.
+  if (campos.plano === 'ativo') campos.trial_termina_em = null;
+
+  if (!Object.keys(campos).length) {
+    res.status(400).json({ error: 'Nada para atualizar' });
+    return;
+  }
+
+  const { error } = await supabase.from('treinadores').update(campos).eq('id', id);
+  if (error) throw error;
+  res.status(200).json({ success: true });
+}
+
+async function reenviarConvite(supabase, req, res) {
+  const { id } = req.body || {};
+  if (!id) {
+    res.status(400).json({ error: 'id é obrigatório' });
+    return;
+  }
+  const { data: treinador, error } = await supabase.from('treinadores').select('id, email').eq('id', id).maybeSingle();
+  if (error) throw error;
+  if (!treinador || !treinador.email) {
+    res.status(404).json({ error: 'Treinador não encontrado' });
+    return;
+  }
+  const actionCodeSettings = {
+    url: `${process.env.APP_URL || `https://${req.headers.host}`}/confirmando`,
+    handleCodeInApp: true,
+  };
+  const link = await admin.auth().generateSignInWithEmailLink(treinador.email, actionCodeSettings);
+  res.status(200).json({ success: true, link });
+}
+
 module.exports = async (req, res) => {
-  if (req.method !== 'GET') {
+  if (req.method !== 'GET' && req.method !== 'POST') {
     res.status(405).json({ error: 'Method not allowed' });
     return;
   }
@@ -19,45 +145,21 @@ module.exports = async (req, res) => {
     const auth = await verifyRequestAuth(req, supabase);
     requireRole(auth, 'admin');
 
-    const { data: treinadores, error } = await supabase
-      .from('treinadores')
-      .select('id, nome, marca, email, plano, trial_termina_em, mensalidade, alunos_ativos, created_at')
-      .order('created_at', { ascending: false });
-    if (error) throw error;
-
-    const { data: alunos } = await supabase.from('alunos').select('treinador_id, status');
-    const contagemPorTreinador = {};
-    for (const a of alunos || []) {
-      if (!contagemPorTreinador[a.treinador_id]) contagemPorTreinador[a.treinador_id] = { total: 0, ativos: 0 };
-      contagemPorTreinador[a.treinador_id].total += 1;
-      if (a.status === 'ativo') contagemPorTreinador[a.treinador_id].ativos += 1;
+    if (req.method === 'GET') {
+      await listar(supabase, res);
+      return;
     }
 
-    const lista = (treinadores || []).map((t) => ({
-      id: t.id,
-      nome: t.nome,
-      marca: t.marca,
-      email: t.email,
-      plano: t.plano,
-      trialTerminaEm: t.trial_termina_em,
-      mensalidade: t.mensalidade,
-      totalAlunos: contagemPorTreinador[t.id]?.total || 0,
-      alunosAtivos: contagemPorTreinador[t.id]?.ativos || 0,
-      createdAt: t.created_at,
-    }));
-
-    const mrr = lista.filter((t) => t.plano === 'ativo').reduce((acc, t) => acc + (t.mensalidade || 0), 0);
-
-    res.status(200).json({
-      treinadores: lista,
-      stats: {
-        totalTreinadores: lista.length,
-        emTrial: lista.filter((t) => t.plano === 'trial').length,
-        ativos: lista.filter((t) => t.plano === 'ativo').length,
-        totalAlunos: lista.reduce((acc, t) => acc + t.totalAlunos, 0),
-        mrr,
-      },
-    });
+    const acao = req.query.acao;
+    if (acao === 'atualizar') {
+      await atualizar(supabase, req, res);
+      return;
+    }
+    if (acao === 'reenviar-convite') {
+      await reenviarConvite(supabase, req, res);
+      return;
+    }
+    res.status(400).json({ error: 'acao inválida' });
   } catch (err) {
     res.status(err.status || 500).json({ error: err.message });
   }

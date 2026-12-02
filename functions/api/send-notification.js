@@ -1,26 +1,18 @@
 // Cloud Function — envia push (FCM) e registra a notificação. Endpoint real:
 // /api/send-notification (via rewrite do Firebase Hosting pra Cloud Functions).
+//
+// Destinatários: ou `alunoId` (aluno específico, sempre do próprio treinador)
+// ou `audience` com um dos grupos fixos abaixo. Nunca por nome — nome repetido
+// ou digitado errado antes virava aviso para todos os alunos — e nunca com
+// tokens vindos do cliente.
 
 const admin = require('../lib/firebase-admin');
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth } = require('../lib/auth-server');
 
-// Resolve o texto de audiência escolhido no composer (app.js `audienceLabel()`)
-// para as linhas de `alunos` correspondentes. "especifico" manda o nome do
-// aluno direto (e o fluxo de publicar relatório também manda o nome).
-async function resolveAudienceAlunos(supabase, treinadorId, audience) {
-  let query = supabase.from('alunos').select('id, nome, push_token').eq('treinador_id', treinadorId);
-  if (audience === 'Somente presencial') {
-    query = query.eq('tipo', 'presencial');
-  } else if (audience === 'Somente consultoria online') {
-    query = query.eq('tipo', 'consultoria');
-  } else if (audience && audience !== 'Todos os alunos') {
-    query = query.eq('nome', audience);
-  }
-  const { data, error } = await query;
-  if (error) throw error;
-  return data || [];
-}
+const GRUPOS = ['Todos os alunos', 'Somente presencial', 'Somente consultoria online'];
+const TIPOS = ['aviso', 'conquista', 'checkin', 'relatorio'];
+const TOKEN_INVALIDO = ['messaging/registration-token-not-registered', 'messaging/invalid-registration-token'];
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') {
@@ -28,51 +20,85 @@ module.exports = async (req, res) => {
     return;
   }
 
-  const { title, body, audience, type, tokens } = req.body || {};
-
-  if (!title || !body) {
-    res.status(400).json({ error: 'title e body são obrigatórios' });
+  const supabase = getSupabaseAdmin();
+  if (!supabase) {
+    res.status(500).json({ error: 'Supabase não configurado' });
     return;
   }
 
-  const supabase = getSupabaseAdmin();
-  let targetTokens = tokens || [];
-  let matchedAlunos = [];
-  let treinadorId = null;
-
   try {
-    if (supabase) {
-      const auth = await verifyRequestAuth(req, supabase);
-      if (auth.role !== 'treinador') {
-        res.status(403).json({ error: 'Só o treinador pode enviar notificações' });
-        return;
-      }
-      treinadorId = auth.treinadorId;
-      if (targetTokens.length === 0 && audience) {
-        matchedAlunos = await resolveAudienceAlunos(supabase, treinadorId, audience);
-        targetTokens = matchedAlunos.filter((a) => a.push_token).map((a) => a.push_token);
-      }
+    const auth = await verifyRequestAuth(req, supabase);
+    if (auth.role !== 'treinador') {
+      res.status(403).json({ error: 'Só o treinador pode enviar notificações' });
+      return;
+    }
+    const treinadorId = auth.treinadorId;
 
-      await supabase.from('notificacoes').insert({
-        treinador_id: treinadorId,
-        aluno_id: matchedAlunos.length === 1 ? matchedAlunos[0].id : null,
-        audience: audience || null,
-        titulo: title,
-        corpo: body,
-        tipo: type || 'aviso',
-      });
+    const { title, body, audience, alunoId, type } = req.body || {};
+    if (typeof title !== 'string' || typeof body !== 'string' || !title.trim() || !body.trim()) {
+      res.status(400).json({ error: 'title e body são obrigatórios' });
+      return;
+    }
+    if (title.length > 120 || body.length > 500) {
+      res.status(400).json({ error: 'Título (até 120) ou mensagem (até 500 caracteres) longos demais' });
+      return;
     }
 
-    if (targetTokens.length === 0) {
-      res.status(200).json({ warning: 'Nenhum token de destino (aluno ainda não ativou push, ou Supabase não configurado).' });
+    let query = supabase.from('alunos').select('id, nome, tipo, push_token').eq('treinador_id', treinadorId);
+    if (alunoId) {
+      query = query.eq('id', alunoId);
+    } else if (GRUPOS.includes(audience)) {
+      if (audience === 'Somente presencial') query = query.eq('tipo', 'presencial');
+      if (audience === 'Somente consultoria online') query = query.eq('tipo', 'consultoria');
+    } else {
+      res.status(400).json({ error: 'Destinatários inválidos' });
+      return;
+    }
+
+    const { data: alvos, error: alvosError } = await query;
+    if (alvosError) throw alvosError;
+    if (!alvos || alvos.length === 0) {
+      res.status(404).json({ error: 'Nenhum aluno encontrado para esses destinatários.' });
+      return;
+    }
+
+    const { error: insertError } = await supabase.from('notificacoes').insert({
+      treinador_id: treinadorId,
+      aluno_id: alunoId ? alvos[0].id : null,
+      audience: alunoId ? alvos[0].nome : audience,
+      titulo: title.trim(),
+      corpo: body.trim(),
+      tipo: TIPOS.includes(type) ? type : 'aviso',
+    });
+    if (insertError) throw insertError;
+
+    const comToken = alvos.filter((a) => a.push_token);
+    if (comToken.length === 0) {
+      res.status(200).json({
+        success: true,
+        sent: 0,
+        failed: 0,
+        total: alvos.length,
+        warning: 'Aviso salvo no feed, mas nenhum aluno ativou o push ainda — ninguém recebeu no celular.',
+      });
       return;
     }
 
     const response = await admin.messaging().sendEachForMulticast({
-      notification: { title, body },
-      tokens: targetTokens,
+      notification: { title: title.trim(), body: body.trim() },
+      tokens: comToken.map((a) => a.push_token),
     });
-    res.status(200).json({ success: true, sent: response.successCount, failed: response.failureCount });
+
+    // Limpa tokens que o FCM disse que não existem mais (app desinstalado, etc.)
+    await Promise.all(
+      response.responses.map((r, i) =>
+        !r.success && r.error && TOKEN_INVALIDO.includes(r.error.code)
+          ? supabase.from('alunos').update({ push_token: null }).eq('id', comToken[i].id).eq('push_token', comToken[i].push_token)
+          : null
+      )
+    );
+
+    res.status(200).json({ success: true, sent: response.successCount, failed: response.failureCount, total: alvos.length });
   } catch (err) {
     res.status(err.status || 500).json({ error: err.message });
   }

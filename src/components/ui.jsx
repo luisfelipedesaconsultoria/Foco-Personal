@@ -1,5 +1,38 @@
-import React from "react";
-import { IconLoader } from "../icons";
+import React, { useEffect } from "react";
+import { IconLoader, IconClose } from "../icons";
+
+// Modal de baixo para cima: fecha com Escape ou clicando fora, e é anunciado
+// como diálogo para leitores de tela.
+export function Sheet({ title, onClose, children }) {
+  useEffect(() => {
+    const onKey = (e) => e.key === "Escape" && onClose();
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  return (
+    <div className="fixed inset-0 bg-black/70 z-50 flex items-end justify-center" onClick={onClose}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        className="w-full max-w-[420px] bg-surface rounded-t-3xl p-5 pb-8 sheet-enter max-h-[90vh] overflow-y-auto"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between mb-4">
+          <div className="font-bold text-[15px]">{title}</div>
+          <button onClick={onClose} aria-label="Fechar" className="p-1">
+            <IconClose size={18} />
+          </button>
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+export const inputCls =
+  "w-full bg-[#0C0F0C] border border-line rounded-xl px-3.5 py-3 text-ink text-[13px] outline-none focus:border-green";
 
 export function Logo({ size = 28 }) {
   return (
@@ -92,6 +125,22 @@ export function EmptyState({ icon: Icon, title, description }) {
       )}
       <div className="font-bold text-sm mb-1.5">{title}</div>
       <div className="text-xs text-muted leading-relaxed">{description}</div>
+    </div>
+  );
+}
+
+// Mostrado quando a API falha — no lugar do EmptyState, que fazia um erro
+// parecer "ainda não há nada cadastrado".
+export function ErrorState({ message, onRetry }) {
+  return (
+    <div role="alert" className="bg-surface border border-coral/40 rounded-2xl p-6 text-center mt-4">
+      <div className="font-bold text-sm mb-1.5 text-coral">Não foi possível carregar</div>
+      <div className="text-xs text-muted leading-relaxed">{message || "Verifique sua conexão e tente de novo."}</div>
+      {onRetry && (
+        <button onClick={onRetry} className="mt-4 text-[12px] font-bold text-green border border-green rounded-full px-4 py-2">
+          Tentar de novo
+        </button>
+      )}
     </div>
   );
 }

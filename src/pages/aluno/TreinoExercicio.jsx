@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useTreinoAtribuido, useMarcarSerie, useConcluirExercicio, useEnviarVideo } from "../../hooks/useData";
 import { Card, PrimaryButton, OutlineButton, Spinner } from "../../components/ui";
+import { useToast } from "../../components/Toast";
 import { IconChevronLeft, IconCheck, IconVideo } from "../../icons";
 
 export default function TreinoExercicio() {
@@ -11,6 +12,7 @@ export default function TreinoExercicio() {
   const marcarSerie = useMarcarSerie();
   const concluirExercicio = useConcluirExercicio();
   const enviarVideo = useEnviarVideo();
+  const toast = useToast();
   const [enviando, setEnviando] = useState(false);
   const [videoEnviado, setVideoEnviado] = useState(false);
 
@@ -32,14 +34,21 @@ export default function TreinoExercicio() {
   }
 
   const handleMarcarSerie = async (serieIndex) => {
-    await marcarSerie({ exercicioId, serieIndex });
-    refetch();
+    try {
+      await marcarSerie({ exercicioId, serieIndex });
+      refetch();
+    } catch (err) {
+      toast(err.message || "Não foi possível marcar a série.");
+    }
   };
 
   const handleConcluir = async () => {
-    await concluirExercicio(exercicioId);
-    refetch();
-    navigate("/aluno/treino", { replace: true });
+    try {
+      await concluirExercicio(exercicioId);
+      navigate("/aluno/treino", { replace: true });
+    } catch (err) {
+      toast(err.message || "Não foi possível concluir o exercício.");
+    }
   };
 
   const handleEnviarVideo = async () => {
@@ -47,6 +56,8 @@ export default function TreinoExercicio() {
     try {
       await enviarVideo(exercicio.nome);
       setVideoEnviado(true);
+    } catch (err) {
+      toast(err.message || "Não foi possível enviar o vídeo.");
     } finally {
       setEnviando(false);
     }

@@ -1,19 +1,43 @@
 import React, { useState } from "react";
-import { useAdminTreinadores, useInviteTreinador } from "../../hooks/useData";
-import { Card, Badge, PrimaryButton, EmptyState, Spinner } from "../../components/ui";
-import { IconPeople, IconUserPlus, IconClose, IconCopy, IconCheck } from "../../icons";
+import { useAdminTreinadores, useInviteTreinador, useApiPost } from "../../hooks/useData";
+import { Card, Badge, PrimaryButton, OutlineButton, EmptyState, ErrorState, Sheet, Spinner, inputCls } from "../../components/ui";
+import LinkConvite from "../../components/LinkConvite";
+import { useToast } from "../../components/Toast";
+import { formatBRL, diasAte } from "../../lib/format";
+import { IconPeople, IconPlus } from "../../icons";
+
+const FORM_VAZIO = { nome: "", email: "", marca: "", mensalidade: "" };
+
+function textoTrial(t) {
+  if (t.plano === "ativo") return t.mensalidade != null ? `${formatBRL(t.mensalidade)}/mês` : "Plano ativo";
+  const d = diasAte(t.trialTerminaEm);
+  if (d == null) return "Trial sem data de fim";
+  if (d < 0) return `Trial vencido há ${-d} dia${-d === 1 ? "" : "s"}`;
+  if (d === 0) return "Trial termina hoje";
+  return `Trial: ${d} dia${d === 1 ? "" : "s"} restantes`;
+}
 
 export default function AdminTreinadores() {
-  const { data: treinadores, loading, refetch } = useAdminTreinadores();
+  const { data: treinadores, loading, error, refetch, reload } = useAdminTreinadores();
   const inviteTreinador = useInviteTreinador();
+  const post = useApiPost();
+  const toast = useToast();
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState({ nome: "", email: "", marca: "", mensalidade: "" });
+  const [form, setForm] = useState(FORM_VAZIO);
   const [sending, setSending] = useState(false);
   const [link, setLink] = useState("");
-  const [copiado, setCopiado] = useState(false);
+
+  // Gerenciar plano de um treinador existente
+  const [gerenciando, setGerenciando] = useState(null);
+  const [mensalidadeEdit, setMensalidadeEdit] = useState("");
+  const [salvando, setSalvando] = useState(false);
+  const [linkReenvio, setLinkReenvio] = useState("");
 
   const handleCriar = async () => {
-    if (!form.nome.trim() || !form.email.trim()) return;
+    if (!form.nome.trim() || !form.email.trim()) {
+      toast("Preencha nome e e-mail.");
+      return;
+    }
     setSending(true);
     try {
       const res = await inviteTreinador({
@@ -24,29 +48,91 @@ export default function AdminTreinadores() {
       });
       setLink(res.link || "");
       refetch();
+    } catch (err) {
+      toast(err.message || "Não foi possível cadastrar o treinador.");
     } finally {
       setSending(false);
     }
   };
 
-  const handleCopiar = () => {
-    navigator.clipboard?.writeText(link);
-    setCopiado(true);
-    setTimeout(() => setCopiado(false), 1500);
-  };
-
   const handleFechar = () => {
     setOpen(false);
-    setForm({ nome: "", email: "", marca: "", mensalidade: "" });
+    setForm(FORM_VAZIO);
     setLink("");
+  };
+
+  const abrirGerenciar = (t) => {
+    setGerenciando(t);
+    setMensalidadeEdit(t.mensalidade != null ? String(t.mensalidade / 100) : "");
+    setLinkReenvio("");
+  };
+
+  const fecharGerenciar = () => {
+    setGerenciando(null);
+    setLinkReenvio("");
+  };
+
+  // Aplica uma mudança de plano e mantém a folha aberta com os dados novos.
+  const atualizar = async (corpo, mensagemOk) => {
+    setSalvando(true);
+    try {
+      await post("/api/admin/treinadores?acao=atualizar", { id: gerenciando.id, ...corpo });
+      toast(mensagemOk, "ok");
+      refetch();
+      fecharGerenciar();
+    } catch (err) {
+      toast(err.message || "Não foi possível atualizar o plano.");
+    } finally {
+      setSalvando(false);
+    }
+  };
+
+  const mensalidadeEmCentavos = () => {
+    if (mensalidadeEdit === "") return null;
+    const v = parseFloat(mensalidadeEdit);
+    return Number.isFinite(v) && v >= 0 ? Math.round(v * 100) : undefined;
+  };
+
+  const handleSalvarMensalidade = () => {
+    const valor = mensalidadeEmCentavos();
+    if (valor === undefined) {
+      toast("Valor de mensalidade inválido.");
+      return;
+    }
+    atualizar({ mensalidade: valor }, "Mensalidade atualizada.");
+  };
+
+  const handleAtivarPlano = () => {
+    const valor = mensalidadeEmCentavos();
+    if (valor === undefined) {
+      toast("Valor de mensalidade inválido.");
+      return;
+    }
+    atualizar({ plano: "ativo", mensalidade: valor }, "Plano ativado.");
+  };
+
+  const handleReenviar = async () => {
+    setSalvando(true);
+    try {
+      const res = await post("/api/admin/treinadores?acao=reenviar-convite", { id: gerenciando.id });
+      setLinkReenvio(res.link || "");
+    } catch (err) {
+      toast(err.message || "Não foi possível gerar o link.");
+    } finally {
+      setSalvando(false);
+    }
   };
 
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
       <div className="flex items-center justify-between">
         <div className="font-display text-[21px] font-bold">Treinadores</div>
-        <button onClick={() => setOpen(true)} className="w-9 h-9 rounded-full bg-green text-[#04140A] flex items-center justify-center flex-shrink-0">
-          <IconUserPlus size={17} />
+        <button
+          onClick={() => setOpen(true)}
+          aria-label="Novo treinador"
+          className="w-9 h-9 rounded-full bg-green text-[#04140A] flex items-center justify-center flex-shrink-0 mr-8"
+        >
+          <IconPlus size={17} />
         </button>
       </div>
 
@@ -54,58 +140,118 @@ export default function AdminTreinadores() {
         <div className="flex justify-center py-10">
           <Spinner size={22} color="#31E17A" />
         </div>
+      ) : error && !treinadores ? (
+        <ErrorState message={error} onRetry={reload} />
       ) : !treinadores?.length ? (
         <EmptyState icon={IconPeople} title="Nenhum treinador ainda" description="Cadastre o primeiro treinador da plataforma." />
       ) : (
         <div className="space-y-2.5 mt-5">
-          {treinadores.map((t) => (
-            <Card key={t.id}>
-              <div className="flex items-center justify-between">
-                <div className="font-bold text-[13.5px]">{t.nome}</div>
-                <Badge color={t.plano === "ativo" ? "#31E17A" : "#E8A23D"} bg={t.plano === "ativo" ? "rgba(49,225,122,0.14)" : "rgba(232,162,61,0.14)"}>
-                  {t.plano === "ativo" ? "Ativo" : "Trial"}
-                </Badge>
-              </div>
-              <div className="text-[11px] text-muted mt-1">{t.marca || t.email}</div>
-              <div className="text-[11px] text-muted mt-2">
-                {t.alunosAtivos} de {t.totalAlunos} alunos ativos
-              </div>
-            </Card>
-          ))}
+          {treinadores.map((t) => {
+            const vencido = t.plano === "trial" && (diasAte(t.trialTerminaEm) ?? 1) < 0;
+            return (
+              <Card
+                key={t.id}
+                role="button"
+                tabIndex={0}
+                onClick={() => abrirGerenciar(t)}
+                onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && abrirGerenciar(t)}
+                className="cursor-pointer active:scale-[0.99] transition-transform"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="font-bold text-[13.5px]">{t.nome}</div>
+                  <Badge
+                    color={t.plano === "ativo" ? "#31E17A" : vencido ? "#FF7A45" : "#E8A23D"}
+                    bg={t.plano === "ativo" ? "rgba(49,225,122,0.14)" : vencido ? "rgba(255,122,69,0.14)" : "rgba(232,162,61,0.14)"}
+                  >
+                    {t.plano === "ativo" ? "Ativo" : vencido ? "Trial vencido" : "Trial"}
+                  </Badge>
+                </div>
+                <div className="text-[11px] text-muted mt-1">{t.marca || t.email}</div>
+                <div className="flex items-center justify-between text-[11px] text-muted mt-2">
+                  <span>
+                    {t.alunosAtivos} de {t.totalAlunos} alunos ativos
+                  </span>
+                  <span className={vencido ? "text-coral font-bold" : ""}>{textoTrial(t)}</span>
+                </div>
+              </Card>
+            );
+          })}
         </div>
       )}
 
       {open && (
-        <div className="fixed inset-0 bg-black/70 z-50 flex items-end justify-center">
-          <div className="w-full max-w-[420px] bg-surface rounded-t-3xl p-5 pb-8">
-            <div className="flex items-center justify-between mb-4">
-              <div className="font-bold text-[15px]">Novo treinador</div>
-              <button onClick={handleFechar}>
-                <IconClose size={18} />
-              </button>
+        <Sheet title="Novo treinador" onClose={handleFechar}>
+          {link ? (
+            <LinkConvite link={link} nome={form.nome.trim()} papel="treinador" />
+          ) : (
+            <div className="space-y-2.5">
+              <input className={inputCls} placeholder="Nome" aria-label="Nome" value={form.nome} onChange={(e) => setForm({ ...form, nome: e.target.value })} />
+              <input className={inputCls} placeholder="E-mail" aria-label="E-mail" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+              <input className={inputCls} placeholder="Marca (opcional)" aria-label="Marca" value={form.marca} onChange={(e) => setForm({ ...form, marca: e.target.value })} />
+              <input className={inputCls} placeholder="Mensalidade R$ (opcional)" aria-label="Mensalidade em reais" type="number" inputMode="decimal" value={form.mensalidade} onChange={(e) => setForm({ ...form, mensalidade: e.target.value })} />
+              <PrimaryButton onClick={handleCriar} disabled={sending}>
+                {sending ? <Spinner size={16} color="#04140A" /> : "Cadastrar e gerar link"}
+              </PrimaryButton>
             </div>
+          )}
+        </Sheet>
+      )}
 
-            {link ? (
-              <div>
-                <div className="text-[12px] text-muted mb-2">Link mágico gerado — envie pro treinador:</div>
-                <div className="bg-[#0C0F0C] border border-line rounded-xl p-3 text-[11px] break-all mb-3">{link}</div>
-                <PrimaryButton onClick={handleCopiar}>
-                  {copiado ? <IconCheck size={16} color="#04140A" /> : <IconCopy size={16} color="#04140A" />} {copiado ? "Copiado" : "Copiar link"}
-                </PrimaryButton>
+      {gerenciando && (
+        <Sheet title={gerenciando.nome} onClose={fecharGerenciar}>
+          {linkReenvio ? (
+            <LinkConvite link={linkReenvio} nome={gerenciando.nome} papel="treinador" />
+          ) : (
+            <div>
+              <div className="text-[11.5px] text-muted mb-3">
+                {gerenciando.email} · {textoTrial(gerenciando)}
               </div>
-            ) : (
-              <div className="space-y-2.5">
-                <input className="w-full bg-[#0C0F0C] border border-line rounded-xl px-3.5 py-3 text-ink text-[13px] outline-none focus:border-green" placeholder="Nome" value={form.nome} onChange={(e) => setForm({ ...form, nome: e.target.value })} />
-                <input className="w-full bg-[#0C0F0C] border border-line rounded-xl px-3.5 py-3 text-ink text-[13px] outline-none focus:border-green" placeholder="E-mail" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
-                <input className="w-full bg-[#0C0F0C] border border-line rounded-xl px-3.5 py-3 text-ink text-[13px] outline-none focus:border-green" placeholder="Marca (opcional)" value={form.marca} onChange={(e) => setForm({ ...form, marca: e.target.value })} />
-                <input className="w-full bg-[#0C0F0C] border border-line rounded-xl px-3.5 py-3 text-ink text-[13px] outline-none focus:border-green" placeholder="Mensalidade R$ (opcional)" type="number" value={form.mensalidade} onChange={(e) => setForm({ ...form, mensalidade: e.target.value })} />
-                <PrimaryButton onClick={handleCriar} disabled={sending}>
-                  {sending ? <Spinner size={16} color="#04140A" /> : "Cadastrar e gerar link"}
-                </PrimaryButton>
-              </div>
-            )}
-          </div>
-        </div>
+
+              <label className="text-[10.5px] font-extrabold tracking-wide uppercase text-muted block mb-1.5" htmlFor="mensalidade-edit">
+                Mensalidade (R$)
+              </label>
+              <input
+                id="mensalidade-edit"
+                className={inputCls}
+                type="number"
+                inputMode="decimal"
+                min="0"
+                placeholder="Ex.: 99,90"
+                value={mensalidadeEdit}
+                onChange={(e) => setMensalidadeEdit(e.target.value)}
+              />
+
+              {gerenciando.plano === "trial" ? (
+                <>
+                  <PrimaryButton onClick={handleAtivarPlano} disabled={salvando}>
+                    {salvando ? <Spinner size={16} color="#04140A" /> : "Ativar plano pago"}
+                  </PrimaryButton>
+                  <div className="text-[10.5px] font-extrabold tracking-wide uppercase text-muted mt-4 mb-1.5">Estender trial</div>
+                  <div className="grid grid-cols-3 gap-2">
+                    {[7, 14, 30].map((d) => (
+                      <OutlineButton key={d} onClick={() => atualizar({ estenderTrialDias: d }, `Trial estendido em ${d} dias.`)} disabled={salvando} className="!mt-0">
+                        +{d} dias
+                      </OutlineButton>
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <>
+                  <PrimaryButton onClick={handleSalvarMensalidade} disabled={salvando}>
+                    {salvando ? <Spinner size={16} color="#04140A" /> : "Salvar mensalidade"}
+                  </PrimaryButton>
+                  <OutlineButton onClick={() => atualizar({ estenderTrialDias: 14 }, "Treinador voltou para trial de 14 dias.")} disabled={salvando}>
+                    Voltar para trial (14 dias)
+                  </OutlineButton>
+                </>
+              )}
+
+              <OutlineButton onClick={handleReenviar} disabled={salvando} className="!mt-5">
+                Gerar novo link de acesso
+              </OutlineButton>
+            </div>
+          )}
+        </Sheet>
       )}
     </div>
   );

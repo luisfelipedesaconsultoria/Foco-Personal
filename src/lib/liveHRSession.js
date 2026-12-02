@@ -1,7 +1,12 @@
 import { supabase } from "./supabase";
 
+// 6 caracteres sem 0/O/1/I (evita confusão ao ditar o código), gerados com
+// crypto — a sala é um canal Realtime público, o código é a única barreira.
+const ROOM_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 export function generateRoomCode() {
-  return Math.random().toString(36).slice(2, 6).toUpperCase();
+  const bytes = new Uint8Array(6);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => ROOM_ALPHABET[b % ROOM_ALPHABET.length]).join("");
 }
 
 export function roomChannelName(treinadorId, code) {

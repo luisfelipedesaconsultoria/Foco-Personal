@@ -1,8 +1,9 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { useEnviarCheckin } from "../../hooks/useData";
 import { PrimaryButton, OutlineButton } from "../../components/ui";
-import { IconClose, IconCheck } from "../../icons";
+import { useToast } from "../../components/Toast";
+import { IconClose, IconCheck, IconChevronLeft } from "../../icons";
 import BlockedScreen from "./BlockedScreen";
 
 const STEPS = [
@@ -18,10 +19,18 @@ export default function Checkin() {
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState({ adesao: null, energia: null, satisfacao: null, texto: "" });
   const [sending, setSending] = useState(false);
+  const toast = useToast();
+  const avancando = useRef(false);
 
   const pick = (field, val) => {
+    // Dois toques seguidos antes da transição pulavam uma pergunta.
+    if (avancando.current) return;
+    avancando.current = true;
     setAnswers((a) => ({ ...a, [field]: val }));
-    setTimeout(() => setStep((s) => s + 1), 260);
+    setTimeout(() => {
+      setStep((s) => s + 1);
+      avancando.current = false;
+    }, 260);
   };
 
   const submit = async () => {
@@ -29,6 +38,8 @@ export default function Checkin() {
     try {
       await enviarCheckin(answers);
       setStep(4);
+    } catch (err) {
+      toast(err.message || "Não foi possível enviar o check-in. Tente de novo.");
     } finally {
       setSending(false);
     }
@@ -43,9 +54,16 @@ export default function Checkin() {
       <div className="h-[3px] bg-line rounded-full overflow-hidden mb-5">
         <div className="h-full bg-green transition-all" style={{ width: `${progress}%`, boxShadow: "0 0 8px rgba(49,225,122,0.6)" }} />
       </div>
-      <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-[12px] font-bold text-muted mb-5">
-        <IconClose size={16} /> Fechar
-      </button>
+      <div className="flex items-center justify-between mb-5">
+        <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-[12px] font-bold text-muted">
+          <IconClose size={16} /> Fechar
+        </button>
+        {step > 0 && step < 4 && (
+          <button onClick={() => setStep((s) => s - 1)} className="flex items-center gap-1 text-[12px] font-bold text-muted mr-8">
+            <IconChevronLeft size={16} /> Voltar
+          </button>
+        )}
+      </div>
 
       {step < 3 && (
         <div className="page-enter">

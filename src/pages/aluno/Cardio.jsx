@@ -4,6 +4,7 @@ import HeartRateWidget from "../../components/HeartRateWidget";
 import { Card, SectionLabel, Spinner } from "../../components/ui";
 import { useHRSessions } from "../../hooks/useData";
 import { useAuth } from "../../hooks/useAuth";
+import { useToast } from "../../components/Toast";
 import { apiPost } from "../../lib/api";
 import { joinHRRoom, leaveHRRoom, broadcastHR } from "../../lib/liveHRSession";
 import { formatDuration } from "../../lib/format";
@@ -13,6 +14,7 @@ import BlockedScreen from "./BlockedScreen";
 export default function Cardio() {
   const { aluno, isBlocked } = useOutletContext();
   const { isDemo } = useAuth();
+  const toast = useToast();
   const { data: sessoes, loading, refetch } = useHRSessions(aluno.id);
   const [roomCode, setRoomCode] = useState("");
   const [room, setRoom] = useState(null);
@@ -37,11 +39,11 @@ export default function Cardio() {
           minBpm: summary.minBpm,
           calorias: summary.calories,
           duracaoSeg: summary.durationSec,
-        }).catch(() => {});
+        }).catch(() => toast("A sessão terminou, mas não foi possível salvá-la no histórico."));
       }
       refetch();
     },
-    [isDemo, room, refetch]
+    [isDemo, room, refetch, toast]
   );
 
   const handleJoinRoom = () => {
@@ -55,7 +57,7 @@ export default function Cardio() {
       channelRef.current = channel;
       setRoom({ code: roomCode.trim().toUpperCase() });
     } catch (err) {
-      alert(err.message);
+      toast(err.message);
     }
   };
 
@@ -92,7 +94,7 @@ export default function Cardio() {
               placeholder="Código da sala"
               value={roomCode}
               onChange={(e) => setRoomCode(e.target.value)}
-              maxLength={4}
+              maxLength={6}
             />
             <button onClick={handleJoinRoom} className="bg-green text-[#04140A] font-extrabold text-[12px] px-4 rounded-xl">
               Entrar

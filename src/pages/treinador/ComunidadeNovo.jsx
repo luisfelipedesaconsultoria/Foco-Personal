@@ -2,8 +2,9 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { apiPost } from "../../lib/api";
 import { useAuth } from "../../hooks/useAuth";
-import { PrimaryButton, OutlineButton, Card } from "../../components/ui";
-import { IconChevronLeft, IconCopy } from "../../icons";
+import { PrimaryButton, Card } from "../../components/ui";
+import LinkConvite from "../../components/LinkConvite";
+import { IconChevronLeft } from "../../icons";
 
 export default function ComunidadeNovo() {
   const navigate = useNavigate();
@@ -29,7 +30,7 @@ export default function ComunidadeNovo() {
       } else {
         const res = await apiPost("/api/invite-student", form);
         setLink(res.link);
-        setFeedback("Aluno cadastrado. Envie o link acima pra ele.");
+        setFeedback("Aluno cadastrado. Envie o link pra ele pelo WhatsApp ou copie.");
       }
     } catch (err) {
       setFeedback("Erro: " + err.message);
@@ -59,11 +60,7 @@ export default function ComunidadeNovo() {
 
       {link && (
         <Card className="mt-4">
-          <div className="text-[10.5px] font-extrabold tracking-wide uppercase text-muted mb-2">Link gerado — envie você mesmo pro aluno</div>
-          <div className="bg-surface2 border border-green rounded-xl p-3 font-mono text-[10.5px] text-greenSoft break-all">{link}</div>
-          <OutlineButton onClick={() => { navigator.clipboard?.writeText(link); setFeedback("Link copiado."); }}>
-            <IconCopy size={14} /> Copiar link
-          </OutlineButton>
+          <LinkConvite link={link} nome={form.nome.trim()} telefone={form.telefone} />
         </Card>
       )}
       {feedback && <div className="text-[11.5px] text-muted mt-3">{feedback}</div>}

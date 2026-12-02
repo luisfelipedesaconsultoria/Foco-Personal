@@ -37,6 +37,12 @@ module.exports = async (req, res) => {
     }
 
     const { data: aluno } = await supabase.from('alunos').select('*').eq('id', auth.alunoId).single();
+    // Primeiro acesso: quem entrou pelo link do convite passa a "ativo".
+    // Assim o painel do treinador deixa de mostrar o aluno como pendente.
+    if (aluno.status === 'convite_enviado') {
+      const { error: statusError } = await supabase.from('alunos').update({ status: 'ativo' }).eq('id', aluno.id);
+      if (!statusError) aluno.status = 'ativo';
+    }
     res.status(200).json({
       role: 'aluno',
       aluno: {
@@ -49,6 +55,7 @@ module.exports = async (req, res) => {
         pesoKg: aluno.peso_kg,
         genero: aluno.genero,
         treinadorId: aluno.treinador_id,
+        pushAtivo: !!aluno.push_token,
       },
     });
   } catch (err) {

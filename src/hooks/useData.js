@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "./useAuth";
 import { apiGet, apiPost } from "../lib/api";
 import {
@@ -21,21 +21,26 @@ function useResource(demoValue, fetcher, deps) {
   const [data, setData] = useState(isDemo ? demoValue : null);
   const [loading, setLoading] = useState(!isDemo);
   const [error, setError] = useState(null);
+  const ultimaRequisicao = useRef(0);
 
-  const load = useCallback(async () => {
+  // `silent` = recarregar sem trocar a lista por spinner (usado depois de
+  // curtir, duplicar, resolver...). Sem isso a lista sumia e a rolagem pulava.
+  const load = useCallback(async (silent = false) => {
     if (isDemo) {
       setData(demoValue);
       setLoading(false);
       return;
     }
-    setLoading(true);
+    const id = ++ultimaRequisicao.current;
+    if (!silent) setLoading(true);
     setError(null);
     try {
-      setData(await fetcher());
+      const resultado = await fetcher();
+      if (id === ultimaRequisicao.current) setData(resultado);
     } catch (err) {
-      setError(err.message);
+      if (id === ultimaRequisicao.current) setError(err.message || "Erro ao carregar.");
     } finally {
-      setLoading(false);
+      if (id === ultimaRequisicao.current) setLoading(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
@@ -44,12 +49,19 @@ function useResource(demoValue, fetcher, deps) {
     load();
   }, [load]);
 
-  return { data, loading, error, refetch: load };
+  const refetch = useCallback(() => load(true), [load]);
+  const reload = useCallback(() => load(false), [load]); // com spinner — para "Tentar de novo"
+
+  return { data, loading, error, refetch, reload };
 }
 
 export function useAlunos() {
   const r = useResource(demoAlunos, async () => (await apiGet("/api/alunos")).alunos, []);
   return r;
+}
+
+export function useAlertas() {
+  return useResource([], async () => (await apiGet("/api/alertas")).alertas, []);
 }
 
 export function usePeriodos(alunoId) {
@@ -243,6 +255,19 @@ export function useAprovarPeriodizacao() {
     async (id) => {
       if (isDemo) return { success: true };
       return apiPost("/api/propostas-periodizacao?acao=aprovar", { id });
+    },
+    [isDemo]
+  );
+}
+
+// Ação genérica de escrita: no modo demonstração não chama a API.
+// Uso: const post = useApiPost(); await post("/api/...", corpo);
+export function useApiPost() {
+  const { isDemo } = useAuth();
+  return useCallback(
+    async (path, body) => {
+      if (isDemo) return { success: true, id: "demo", link: "https://exemplo.com/link-demo" };
+      return apiPost(path, body);
     },
     [isDemo]
   );

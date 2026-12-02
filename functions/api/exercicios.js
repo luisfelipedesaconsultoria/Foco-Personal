@@ -42,16 +42,22 @@ module.exports = async (req, res) => {
         res.status(400).json({ error: 'nome é obrigatório' });
         return;
       }
+      // O link de vídeo é aberto por alunos: só aceita http(s) (nada de javascript:).
+      const videoUrl = body.videoUrl ? String(body.videoUrl).trim() : null;
+      if (videoUrl && !/^https?:\/\/\S+$/i.test(videoUrl)) {
+        res.status(400).json({ error: 'O link do vídeo precisa começar com http:// ou https://' });
+        return;
+      }
       const { data, error } = await supabase
         .from('exercicios')
         .insert({
           treinador_id: auth.role === 'treinador' ? auth.treinadorId : null,
           compartilhado: auth.role === 'admin',
-          nome: body.nome,
-          categoria: body.categoria || null,
-          grupo_muscular: body.grupoMuscular || null,
-          video_url: body.videoUrl || null,
-          explicacao: body.explicacao || null,
+          nome: String(body.nome).trim().slice(0, 120),
+          categoria: body.categoria ? String(body.categoria).slice(0, 60) : null,
+          grupo_muscular: body.grupoMuscular ? String(body.grupoMuscular).slice(0, 60) : null,
+          video_url: videoUrl,
+          explicacao: body.explicacao ? String(body.explicacao).slice(0, 600) : null,
         })
         .select()
         .single();

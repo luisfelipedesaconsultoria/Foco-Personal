@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import { getMessaging, getToken } from "firebase/messaging";
 import { firebaseApp, FIREBASE_CONFIGURED, VAPID_KEY } from "../../lib/firebase";
@@ -12,6 +12,13 @@ export default function Perfil() {
   const { isDemo } = useAuth();
   const [status, setStatus] = useState("Ainda não ativadas");
   const [busy, setBusy] = useState(false);
+
+  // Ao abrir a tela, reflete o estado real em vez de sempre "Ainda não ativadas".
+  useEffect(() => {
+    if (isDemo || typeof Notification === "undefined") return;
+    if (Notification.permission === "granted" && aluno.pushAtivo === true) setStatus("Ativadas");
+    else if (Notification.permission === "denied") setStatus("Bloqueadas no navegador — libere nas configurações do site");
+  }, [isDemo, aluno]);
 
   const ativarPush = async () => {
     if (isDemo) {
