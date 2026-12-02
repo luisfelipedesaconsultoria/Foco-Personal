@@ -8,6 +8,7 @@
 // cada endpoint foi só movida pra cá, sem reescrever nada por dentro.
 
 const { onRequest } = require('firebase-functions/v2/https');
+const { onSchedule } = require('firebase-functions/v2/scheduler');
 const { defineSecret } = require('firebase-functions/params');
 const express = require('express');
 
@@ -20,6 +21,7 @@ app.use(express.json({ limit: '100kb' }));
 app.all('/api/me', require('./api/me'));
 app.all('/api/alunos', require('./api/alunos'));
 app.all('/api/alertas', require('./api/alertas'));
+app.all('/api/config-treinador', require('./api/config-treinador'));
 app.all('/api/periodos', require('./api/periodos'));
 app.all('/api/checkin', require('./api/checkin'));
 app.all('/api/pagamentos', require('./api/pagamentos'));
@@ -46,3 +48,12 @@ app.use((err, req, res, next) => {
 });
 
 exports.api = onRequest({ secrets: [supabaseServiceRoleKey], region: 'southamerica-east1' }, app);
+
+// Lembretes automáticos: todo dia às 9h (Brasília), só para treinadores que ligaram a opção.
+exports.lembretesDiarios = onSchedule(
+  { schedule: '0 9 * * *', timeZone: 'America/Sao_Paulo', region: 'southamerica-east1', secrets: [supabaseServiceRoleKey] },
+  async () => {
+    const resultado = await require('./jobs/lembretes').rodarLembretes();
+    console.log('lembretesDiarios', JSON.stringify(resultado));
+  }
+);

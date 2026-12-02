@@ -10,16 +10,11 @@
 
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, requireRole } = require('../lib/auth-server');
+const { ultimaAtividade } = require('../lib/atividade');
 
 const DIA_MS = 24 * 60 * 60 * 1000;
 const DIAS_SUMIDO = 7;
 const DIAS_CONVITE = 3;
-
-function maisRecente(mapa, id, iso) {
-  if (!iso) return;
-  const t = new Date(iso).getTime();
-  if (!mapa[id] || t > mapa[id]) mapa[id] = t;
-}
 
 module.exports = async (req, res) => {
   if (req.method !== 'GET') {
@@ -47,21 +42,7 @@ module.exports = async (req, res) => {
       return;
     }
 
-    const ids = alunos.map((a) => a.id);
-    const [treinos, cardio, periodos] = await Promise.all([
-      supabase.from('treinos_atribuidos').select('aluno_id, updated_at').in('aluno_id', ids),
-      supabase.from('foco_hr_sessions').select('aluno_id, created_at').in('aluno_id', ids),
-      supabase.from('periodos').select('aluno_id, created_at').eq('origem', 'aluno').in('aluno_id', ids),
-    ]);
-
-    const ultima = {};
-    const comTreino = new Set();
-    for (const t of treinos.data || []) {
-      comTreino.add(t.aluno_id);
-      maisRecente(ultima, t.aluno_id, t.updated_at);
-    }
-    for (const c of cardio.data || []) maisRecente(ultima, c.aluno_id, c.created_at);
-    for (const p of periodos.data || []) maisRecente(ultima, p.aluno_id, p.created_at);
+    const { ultima, comTreino } = await ultimaAtividade(supabase, alunos.map((a) => a.id));
 
     const agora = Date.now();
     const alertas = [];

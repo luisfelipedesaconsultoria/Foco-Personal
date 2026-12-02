@@ -179,6 +179,11 @@ export function useTreinoAtribuido(alunoId) {
   );
 }
 
+// Última sessão de cada exercício do aluno logado: { [nome]: { data, series } }.
+export function useHistoricoTreino() {
+  return useResource({}, async () => (await apiGet("/api/treinos-atribuidos?acao=historico")).ultimas, []);
+}
+
 export function useAtribuirTreino() {
   const { isDemo } = useAuth();
   return useCallback(

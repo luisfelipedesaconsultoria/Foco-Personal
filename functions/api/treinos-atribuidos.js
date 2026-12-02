@@ -20,6 +20,34 @@ async function getLatest(supabase, alunoId) {
   return data;
 }
 
+// undefined = não informado; null = informado mas inválido; número = ok.
+function numeroOuUndefined(v, max) {
+  if (v === undefined || v === null || v === '') return undefined;
+  const n = Number(v);
+  return Number.isFinite(n) && n >= 0 && n <= max ? n : null;
+}
+
+// Última sessão registrada de cada exercício: { [nome]: { data, series: [{reps, carga}] } }.
+async function ultimaSessaoPorExercicio(supabase, alunoId) {
+  const { data, error } = await supabase
+    .from('treino_registros')
+    .select('exercicio_nome, serie_index, reps, carga, created_at')
+    .eq('aluno_id', alunoId)
+    .order('created_at', { ascending: false })
+    .limit(300);
+  if (error) throw error;
+  const resultado = {};
+  for (const r of data || []) {
+    const dia = r.created_at.slice(0, 10);
+    const atual = resultado[r.exercicio_nome];
+    if (!atual) resultado[r.exercicio_nome] = { data: dia, series: [{ serie: r.serie_index, reps: r.reps, carga: r.carga }] };
+    // Só as séries do dia mais recente daquele exercício.
+    else if (atual.data === dia) atual.series.push({ serie: r.serie_index, reps: r.reps, carga: r.carga });
+  }
+  for (const k of Object.keys(resultado)) resultado[k].series.sort((a, b) => a.serie - b.serie);
+  return resultado;
+}
+
 function toClient(t) {
   if (!t) return null;
   return {
@@ -49,6 +77,10 @@ module.exports = async (req, res) => {
         return;
       }
       if (auth.role === 'treinador') await assertAlunoDoTreinador(supabase, auth.treinadorId, alunoId);
+      if (req.query.acao === 'historico') {
+        res.status(200).json({ ultimas: await ultimaSessaoPorExercicio(supabase, alunoId) });
+        return;
+      }
       const latest = await getLatest(supabase, alunoId);
       res.status(200).json({ treino: toClient(latest) });
       return;
@@ -74,10 +106,26 @@ module.exports = async (req, res) => {
         }
 
         if (acao === 'marcar-serie') {
-          const { serieIndex, reps, carga } = req.body || {};
+          const { serieIndex } = req.body || {};
+          // Reps e carga reais que o aluno fez (podem diferir do prescrito).
+          const repsFeitas = numeroOuUndefined((req.body || {}).reps, 999);
+          const cargaFeita = numeroOuUndefined((req.body || {}).carga, 999);
+          if (repsFeitas === null || cargaFeita === null) {
+            res.status(400).json({ error: 'Repetições e carga devem ser números válidos.' });
+            return;
+          }
           const series = exercicios[idx].series || [];
-          if (series[serieIndex]) {
-            series[serieIndex] = { ...series[serieIndex], reps: reps ?? series[serieIndex].reps, carga: carga ?? series[serieIndex].carga, feita: true };
+          const serie = series[serieIndex];
+          if (serie && !serie.feita) {
+            series[serieIndex] = { ...serie, reps: repsFeitas ?? serie.reps, carga: cargaFeita ?? serie.carga, feita: true };
+            // Histórico para "última vez" e evolução de carga (best-effort).
+            await supabase.from('treino_registros').insert({
+              aluno_id: auth.alunoId,
+              exercicio_nome: String(exercicios[idx].nome || '').slice(0, 120),
+              serie_index: serieIndex,
+              reps: series[serieIndex].reps ?? null,
+              carga: series[serieIndex].carga ?? null,
+            });
           }
           exercicios[idx].series = series;
         } else {

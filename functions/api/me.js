@@ -31,6 +31,7 @@ module.exports = async (req, res) => {
           plano: treinador.plano,
           trialTerminaEm: treinador.trial_termina_em,
           mensalidade: treinador.mensalidade,
+          lembretesAuto: !!treinador.lembretes_auto,
         },
       });
       return;

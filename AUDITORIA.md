@@ -98,6 +98,9 @@ Correções sugeridas:
   - Admin gerencia plano: ativar plano pago, mensalidade, estender trial, novo link de acesso.
   - Convite por WhatsApp (`wa.me`) para aluno e treinador; reenvio de convite pendente.
   - Refetch sem piscar; bundle principal de 738 kB para 357 kB (telas carregadas por papel).
-- **Fase 2 (parcial):** alertas de retenção no painel do treinador (`/api/alertas`: sumiu há 7+ dias, convite parado há 3+ dias, sem treino).
-  - Pendente: Pix/Asaas (precisa de conta e chave Asaas), registro histórico de treino por série, notificações automáticas (precisa de Cloud Scheduler).
+- **Fase 2:** concluída, exceto pagamentos.
+  - Alertas de retenção no painel (`/api/alertas`), com botão de WhatsApp e mensagem pronta.
+  - Histórico de carga: o aluno informa reps e carga ao marcar a série; a tela mostra "Última vez" (tabela `treino_registros`, migração 0006).
+  - Lembretes automáticos por push, todo dia às 9h, só para quem ligou a opção no perfil (migração 0007; função `lembretesDiarios`).
+  - Pendente: Pix/Asaas (precisa de conta e chave Asaas).
 - **Fase 3:** não iniciada (vídeo real, PDF, chat, agenda, offline).
