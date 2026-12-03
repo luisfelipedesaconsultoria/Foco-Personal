@@ -72,28 +72,68 @@ export function AuthProvider({ children }) {
   // Busca o perfil. Se falhar (e-mail não cadastrado, servidor fora do ar...),
   // guarda a mensagem em `authError` e encerra a sessão — antes a pessoa
   // voltava à tela de login sem nenhuma explicação.
+  // Quem acabou de entrar com e-mail e senha avisa o servidor (?senha=1): é a prova de que a
+  // conta já tem senha, e o app não manda criar outra. O aviso vai na mesma consulta do perfil,
+  // seja ela disparada pelo login ou pelo listener da sessão (a primeira que sair leva a marca).
+  const loginPorSenha = useRef(false);
+
   const loadProfile = useCallback((u) => {
     if (emAndamento.current.uid === u.uid && emAndamento.current.promise) return emAndamento.current.promise;
+    const caminho = loginPorSenha.current ? "/api/me?senha=1" : "/api/me";
+    loginPorSenha.current = false;
     const promise = (async () => {
-      try {
-        const me = await apiGet("/api/me");
-        // Papel e vínculo acabaram de ir para o token: pede um token novo uma vez
-        // para a sala de cardio ao vivo já reconhecer a pessoa.
-        if (me.claimsAtualizadas) await u.getIdToken(true).catch(() => {});
-        setProfile(me);
-        setAuthError("");
-        return { me };
-      } catch (err) {
-        const msg = err.status === 403 ? err.message : MSG_GENERICA;
-        setProfile(null);
-        setAuthError(msg);
+      let ultimoErro;
+      let renovou = false;
+      // Falha passageira (rede, servidor acordando, limite) não pode derrubar a sessão:
+      // tenta de novo algumas vezes antes de desistir.
+      for (let tentativa = 0; tentativa < 3; tentativa++) {
+        try {
+          const me = await apiGet(caminho);
+          // Papel e vínculo acabaram de ir para o token: pede um token novo uma vez
+          // para a sala de cardio ao vivo já reconhecer a pessoa.
+          if (me.claimsAtualizadas) await u.getIdToken(true).catch(() => {});
+          setProfile(me);
+          setAuthError("");
+          return { me };
+        } catch (err) {
+          ultimoErro = err;
+          // 401: o token pode só ter vencido (ou sido trocado ao mudar a senha). Pede um novo uma vez;
+          // se nem isso funcionar, a sessão é inválida de verdade e a pessoa entra de novo.
+          if (err.status === 401 && !renovou) {
+            renovou = true;
+            try {
+              await u.getIdToken(true);
+              tentativa -= 1;
+              continue;
+            } catch {
+              /* sem renovação possível */
+            }
+          }
+          const passageira = !err.status || err.status >= 500 || err.status === 429;
+          if (!passageira) break;
+          await new Promise((r) => setTimeout(r, 800 * (tentativa + 1)));
+        }
+      }
+      // Sem cadastro (403) ou sessão inválida (401): encerra. Qualquer outra falha mantém a
+      // pessoa conectada e oferece "Tentar de novo" na tela de entrada.
+      const encerrar = ultimoErro.status === 401 || ultimoErro.status === 403;
+      const msg =
+        ultimoErro.status === 403
+          ? ultimoErro.message
+          : ultimoErro.status === 401
+            ? "Sua sessão expirou. Entre de novo."
+            : "Não foi possível carregar sua conta agora. Verifique a conexão e tente de novo.";
+      setProfile(null);
+      setAuthError(msg);
+      emAndamento.current = { uid: null, promise: null }; // deixa tentar de novo
+      if (encerrar) {
         try {
           await signOut(auth);
         } catch {
           /* sessão já encerrada */
         }
-        return { error: msg };
       }
+      return { error: msg, mantida: !encerrar };
     })();
     emAndamento.current = { uid: u.uid, promise };
     return promise;
@@ -158,9 +198,11 @@ export function AuthProvider({ children }) {
       if (!FIREBASE_CONFIGURED) return { ok: false, error: "Firebase ainda não configurado." };
       setAuthError("");
       let cred;
+      loginPorSenha.current = true;
       try {
         cred = await signInWithEmailAndPassword(auth, email.trim(), senha);
       } catch (err) {
+        loginPorSenha.current = false;
         return { ok: false, error: mensagemErroSenha(err) };
       }
       const resultado = await loadProfile(cred.user);
@@ -195,7 +237,24 @@ export function AuthProvider({ children }) {
       if (err?.code === "auth/network-request-failed") throw new Error("Sem conexão. Verifique sua internet e tente de novo.");
       throw new Error("Não foi possível salvar a senha. Tente de novo.");
     }
+    // Trocar a senha invalida as credenciais antigas (o servidor passa a recusar o token de antes).
+    // O jeito certo de seguir conectado é entrar de novo com a senha que acabou de ser criada: sai
+    // uma sessão nova e válida, sem a pessoa precisar fazer nada.
+    const email = auth.currentUser.email;
+    loginPorSenha.current = true;
+    try {
+      await signInWithEmailAndPassword(auth, email, senha);
+    } catch {
+      loginPorSenha.current = false;
+      await auth.currentUser?.getIdToken(true).catch(() => {});
+    }
     await reload(auth.currentUser).catch(() => {});
+    // Registra no servidor que a conta agora tem senha (vale em qualquer aparelho e depois de recarregar).
+    try {
+      setProfile(await apiGet("/api/me?senha=1"));
+    } catch {
+      /* o estado local abaixo já libera a pessoa; o servidor registra no próximo login por senha */
+    }
     setSenhaCriada(true);
   }, []);
 
@@ -209,6 +268,17 @@ export function AuthProvider({ children }) {
       return null;
     }
   }, []);
+
+  // Tenta carregar o perfil de novo sem pedir login (botão "Tentar de novo" quando a falha foi passageira).
+  const recarregarPerfil = useCallback(async () => {
+    const u = auth?.currentUser;
+    if (!u) return { error: "Entre de novo." };
+    emAndamento.current = { uid: null, promise: null };
+    setLoading(true);
+    const r = await loadProfile(u);
+    setLoading(false);
+    return r;
+  }, [loadProfile]);
 
   const enterDemo = useCallback((role) => setDemoRole(role), []);
 
@@ -244,6 +314,7 @@ export function AuthProvider({ children }) {
         completeSignIn,
         signInWithPassword,
         refreshProfile,
+        recarregarPerfil,
         resetPassword,
         definirSenha,
         enterDemo,

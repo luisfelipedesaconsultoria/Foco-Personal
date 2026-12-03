@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useOutletContext } from "react-router-dom";
-import { Card, Avatar } from "../../components/ui";
+import { Card } from "../../components/ui";
+import FotoPerfil from "../../components/FotoPerfil";
 import { useToast } from "../../components/Toast";
 import { useApiPost } from "../../hooks/useData";
 import RedefinirSenha from "../../components/RedefinirSenha";
@@ -33,12 +34,9 @@ export default function Perfil() {
     <div className="px-[18px] pt-6 pb-4 page-enter">
       <div className="font-display text-[1.3125rem] font-bold mb-4">Perfil</div>
 
-      <Card className="flex items-center gap-3">
-        <Avatar initials={treinador.nome?.slice(0, 2).toUpperCase()} size={44} />
-        <div>
-          <div className="font-bold text-[0.875rem]">{treinador.nome}</div>
-          <div className="text-[0.75rem] text-muted">{treinador.marca}</div>
-        </div>
+      <Card>
+        <FotoPerfil nome={treinador.nome} fotoUrl={treinador.fotoUrl} />
+        <div className="text-[0.75rem] text-muted mt-3">{treinador.marca}</div>
       </Card>
 
       <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">Identidade do app</div>

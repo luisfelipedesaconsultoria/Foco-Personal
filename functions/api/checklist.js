@@ -23,15 +23,18 @@ module.exports = async (req, res) => {
       supabase.from('treinadores').select('pix_chave, marca_cor').eq('id', auth.treinadorId).maybeSingle(),
       supabase.from('alunos').select('id, status').eq('treinador_id', auth.treinadorId),
     ]);
-    const ids = (alunos || []).map((a) => a.id);
+    const total = (alunos || []).length;
 
     let treinoAtribuido = false;
     let cobranca = false;
-    if (ids.length) {
+    if (total) {
+      // O filtro vai pelo vínculo com o aluno (sem lista de ids na URL).
       const [t, c] = await Promise.all([
-        supabase.from('treinos_atribuidos').select('id', { head: true, count: 'exact' }).in('aluno_id', ids),
-        supabase.from('pagamentos').select('id', { head: true, count: 'exact' }).in('aluno_id', ids),
+        supabase.from('treinos_atribuidos').select('id, alunos!inner(treinador_id)', { head: true, count: 'exact' }).eq('alunos.treinador_id', auth.treinadorId),
+        supabase.from('pagamentos').select('id, alunos!inner(treinador_id)', { head: true, count: 'exact' }).eq('alunos.treinador_id', auth.treinadorId),
       ]);
+      if (t.error) throw t.error;
+      if (c.error) throw c.error;
       treinoAtribuido = (t.count || 0) > 0;
       cobranca = (c.count || 0) > 0;
     }
@@ -39,7 +42,7 @@ module.exports = async (req, res) => {
     res.status(200).json({
       identidade: !!(treinador && treinador.marca_cor),
       pix: !!(treinador && treinador.pix_chave),
-      alunos: ids.length,
+      alunos: total,
       convitesPendentes: (alunos || []).filter((a) => a.status === 'convite_enviado').length,
       treinoAtribuido,
       cobranca,

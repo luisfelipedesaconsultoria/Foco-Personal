@@ -12,7 +12,7 @@ const MOSTRAR_DEMO = !FIREBASE_CONFIGURED || import.meta.env.VITE_ENABLE_DEMO ==
 const DESTINO = { admin: "/admin", treinador: "/treinador", aluno: "/aluno" };
 
 export default function Login() {
-  const { signInWithPassword, resetPassword, sendMagicLink, enterDemo, loading, role, authError } = useAuth();
+  const { signInWithPassword, resetPassword, sendMagicLink, enterDemo, loading, role, authError, firebaseUser, recarregarPerfil } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
@@ -50,12 +50,17 @@ export default function Login() {
     e.preventDefault();
     setErro("");
     setAviso("");
-    if (!email.trim() || !senha) {
+    // Lê os campos direto do formulário: o preenchimento automático do iPhone e do Google às vezes
+    // coloca o texto sem avisar o React, e o estado ficava vazio mesmo com os campos preenchidos.
+    const campos = e.currentTarget.elements;
+    const emailDigitado = String(campos.username?.value ?? email).trim();
+    const senhaDigitada = String(campos.password?.value ?? senha);
+    if (!emailDigitado || !senhaDigitada) {
       setErro("Digite seu e-mail e sua senha.");
       return;
     }
     setEntrando(true);
-    const r = await signInWithPassword(email, senha);
+    const r = await signInWithPassword(emailDigitado, senhaDigitada);
     setEntrando(false);
     if (!r.ok) setErro(r.error || "Não foi possível entrar.");
     // Quando entra, o efeito acima leva a pessoa para a tela do papel dela.
@@ -106,7 +111,7 @@ export default function Login() {
     <div className="relative overflow-hidden min-h-screen flex items-center px-7 page-enter">
       <div aria-hidden="true" className="pointer-events-none absolute -top-32 -right-24 w-[360px] h-[360px] rounded-full opacity-40 blur-3xl" style={{ background: "rgb(var(--c-marca) / 0.35)" }} />
       <div className="relative w-full max-w-[420px] mx-auto py-10">
-        <Logo size={34} />
+        <Logo size={56} />
         <h1 className="font-display text-[2.125rem] font-bold leading-[1.1] mt-8">Seu treino,<br />com foco.</h1>
         <div className="text-[0.9375rem] text-muted mt-3 leading-relaxed">Entre com seu e-mail e sua senha para continuar.</div>
 
@@ -164,6 +169,12 @@ export default function Login() {
           <div role="alert" className="text-[0.75rem] text-coral mt-3 leading-relaxed">
             {erro || authError}
           </div>
+        )}
+        {/* Sessão mantida, mas o perfil não carregou (falha passageira): basta tentar de novo. */}
+        {firebaseUser && !role && authError && !loading && (
+          <button type="button" onClick={recarregarPerfil} className="mt-3 min-h-[44px] rounded-full border-2 border-green px-5 text-[0.8125rem] font-bold text-greenText">
+            Tentar de novo
+          </button>
         )}
         {aviso && (
           <div role="status" className="text-[0.75rem] text-muted mt-3 leading-relaxed">

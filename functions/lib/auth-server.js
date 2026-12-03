@@ -20,7 +20,16 @@ async function verifyRequestAuth(req, supabase) {
     throw err;
   }
 
-  const decoded = await admin.auth().verifyIdToken(idToken);
+  let decoded;
+  try {
+    decoded = await admin.auth().verifyIdToken(idToken);
+  } catch (e) {
+    console.warn('Token recusado:', e.code || e.message); // vai para o log do servidor (diagnóstico)
+    // Token vencido, adulterado ou de outro projeto: é falta de login (401), não erro do servidor.
+    const err = new Error('Sua sessão expirou. Entre de novo.');
+    err.status = 401;
+    throw err;
+  }
 
   const adminEmail = process.env.ADMIN_EMAIL;
   // Só trata como admin se o e-mail estiver verificado — o login por link

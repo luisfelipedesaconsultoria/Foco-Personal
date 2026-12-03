@@ -1,12 +1,13 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useTreinoAtribuido, useMarcarSerie, useConcluirExercicio, useHistoricoTreino, useReiniciarTreino, usePagamentos } from "../../hooks/useData";
+import { useTreinoAtribuido, useMarcarSerie, useConcluirExercicio, useHistoricoTreino, useReiniciarTreino, useProximoDia, usePagamentos } from "../../hooks/useData";
 import { useAuth } from "../../hooks/useAuth";
 import { useToast } from "../../components/Toast";
-import { BarraProgresso, ProgressRing, PrimaryButton, OutlineButton, Spinner, Confete } from "../../components/ui";
+import { BarraProgresso, ProgressRing, PrimaryButton, OutlineButton, Spinner, Confete, Sheet } from "../../components/ui";
+import VideoExercicio from "../../components/VideoExercicio";
 import { descansoPadrao } from "../../components/Descanso";
 import { hojeISO } from "../../lib/format";
-import { IconClose, IconCheck, IconDumbbell } from "../../icons";
+import { IconClose, IconCheck, IconDumbbell, IconPlay } from "../../icons";
 import BlockedScreen from "./BlockedScreen";
 
 const XP_POR_TREINO = 100;
@@ -91,6 +92,9 @@ export default function Sessao() {
   const marcarSerie = useMarcarSerie();
   const concluirExercicio = useConcluirExercicio();
   const reiniciarTreino = useReiniciarTreino();
+  const proximoDia = useProximoDia();
+  const [verVideo, setVerVideo] = useState(false);
+  const [avancando, setAvancando] = useState(false);
 
   const [locais, setLocais] = useState({}); // "exId:i" -> { reps, carga } feitas nesta sessão
   const [valores, setValores] = useState({}); // ajuste atual { reps, carga } do conjunto em foco
@@ -165,7 +169,7 @@ export default function Sessao() {
       if (restaAlgo) {
         const proximoEx = ultimaDoExercicio ? exercicios[idxEx + 1] : ex;
         const proximaSerie = ultimaDoExercicio ? 1 : idxSerie + 2;
-        setDescanso({ duracao: descansoPadrao(), proxima: ultimaDoExercicio ? `${proximoEx?.nome}, série 1` : `${ex.nome}, série ${proximaSerie}` });
+        setDescanso({ duracao: ex.descanso || descansoPadrao(), proxima: ultimaDoExercicio ? `${proximoEx?.nome}, série 1` : `${ex.nome}, série ${proximaSerie}` });
       }
     } catch (err) {
       toast(err.message || "Não foi possível salvar a série.");
@@ -201,6 +205,25 @@ export default function Sessao() {
       toast(err.message || "Não foi possível reiniciar.");
     } finally {
       setReiniciando(false);
+    }
+  };
+
+  const dias = treino?.programa?.dias || [];
+  const diaAtual = treino?.programa?.diaAtual ?? 0;
+  const proximo = dias.length > 1 ? dias[(diaAtual + 1) % dias.length] : null;
+
+  const irParaProximo = async () => {
+    setAvancando(true);
+    try {
+      await proximoDia();
+      setLocais({});
+      setComemorou(false);
+      fezAlgo.current = false;
+      await refetch();
+    } catch (err) {
+      toast(err.message || "Não foi possível abrir o próximo treino.");
+    } finally {
+      setAvancando(false);
     }
   };
 
@@ -258,7 +281,16 @@ export default function Sessao() {
         )}
 
         <div className="w-full mt-8">
-          <PrimaryButton onClick={() => navigate("/aluno", { replace: true })}>Voltar ao início</PrimaryButton>
+          {proximo && (
+            <PrimaryButton onClick={irParaProximo} disabled={avancando}>
+              {avancando ? <Spinner size={18} color="rgb(var(--c-on-marca))" /> : `Próximo treino: ${String(proximo.nome).split(" · ")[0]}`}
+            </PrimaryButton>
+          )}
+          {proximo ? (
+            <OutlineButton onClick={() => navigate("/aluno", { replace: true })}>Voltar ao início</OutlineButton>
+          ) : (
+            <PrimaryButton onClick={() => navigate("/aluno", { replace: true })}>Voltar ao início</PrimaryButton>
+          )}
           <OutlineButton onClick={treinarDeNovo} disabled={reiniciando}>
             {reiniciando ? <Spinner size={16} /> : "Treinar de novo"}
           </OutlineButton>
@@ -290,6 +322,18 @@ export default function Sessao() {
         </div>
         <h1 className="font-display font-bold text-[1.875rem] leading-tight mt-2">{ex.nome}</h1>
         <div className="text-[0.9375rem] text-muted mt-1.5">Meta: {prescrito}</div>
+        {ex.obs && (
+          <div className="mt-3 rounded-2xl border-2 border-line bg-surface2 px-4 py-3 text-[0.875rem] leading-relaxed">
+            <span className="font-extrabold text-greenText">Recado do treinador: </span>
+            {ex.obs}
+          </div>
+        )}
+        {(ex.videoUrl || ex.dica) && (
+          <button onClick={() => setVerVideo(true)} className="mt-3 min-h-[44px] inline-flex items-center gap-2 rounded-full border-2 border-green px-4 text-[0.875rem] font-bold text-greenText">
+            <IconPlay size={14} color="rgb(var(--c-marca-texto))" filled />
+            {ex.videoUrl ? "Ver como fazer" : "Como executar"}
+          </button>
+        )}
         <div className="flex items-center gap-1.5 mt-3" aria-hidden="true">
           {ex.series.map((_, i) => (
             <span key={i} className={`h-2.5 rounded-full transition-all ${feita(ex, i) ? "w-6 bg-green" : i === idxSerie ? "w-6 bg-greenText/60" : "w-2.5 bg-line"}`} />
@@ -322,6 +366,15 @@ export default function Sessao() {
           Pular este exercício
         </button>
       </div>
+
+      {verVideo && (
+        <Sheet title={ex.nome} onClose={() => setVerVideo(false)}>
+          {ex.videoUrl && <VideoExercicio url={ex.videoUrl} titulo={ex.nome} />}
+          {ex.dica && <p className="text-[0.9375rem] leading-relaxed mt-4">{ex.dica}</p>}
+          {ex.obs && <p className="text-[0.875rem] text-muted leading-relaxed mt-3">Recado do treinador: {ex.obs}</p>}
+          <PrimaryButton onClick={() => setVerVideo(false)}>Voltar ao treino</PrimaryButton>
+        </Sheet>
+      )}
 
       {descanso && <TelaDescanso duracao={descanso.duracao} proxima={descanso.proxima} onFim={() => setDescanso(null)} />}
     </div>

@@ -17,7 +17,8 @@ export default function TopBar({ papel, onSair }) {
   const [modoTema, setModoTema] = useState(modoSalvo);
   const { firebaseUser, profile } = useAuth();
   const nome = profile?.treinador?.nome || profile?.aluno?.nome || ROTULO_PAPEL[papel] || "Foco";
-  const iniciais = String(nome).trim().split(/s+/).slice(0, 2).map((p) => p[0]).join("").toUpperCase() || "F";
+  const fotoUrl = profile?.treinador?.fotoUrl || profile?.aluno?.fotoUrl || profile?.admin?.fotoUrl || null;
+  const iniciais = String(nome).trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join("").toUpperCase() || "F";
 
   const escolher = (v) => {
     salvarEscala(v);
@@ -28,11 +29,11 @@ export default function TopBar({ papel, onSair }) {
     <>
       <header className="nao-imprimir sticky top-0 z-30 flex items-center justify-between px-[18px] h-14 bg-bg/90 backdrop-blur border-b border-line">
         <div className="flex items-center gap-2.5">
-          <Logo size={24} />
+          <Logo size={30} />
           <span className="text-[0.75rem] font-bold text-muted">{ROTULO_PAPEL[papel]}</span>
         </div>
         <button onClick={() => setAberto(true)} aria-label="Menu da conta" aria-haspopup="dialog" className="w-11 h-11 -mr-2 flex items-center justify-center text-muted rounded-full">
-          <Avatar initials={iniciais} size={36} />
+          <Avatar initials={iniciais} src={fotoUrl} size={36} />
         </button>
       </header>
 

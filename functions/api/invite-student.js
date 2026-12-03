@@ -12,6 +12,7 @@ const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth } = require('../lib/auth-server');
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MODALIDADES = ['musculacao', 'corrida', 'ambos'];
 
 function conflito(res, mensagem) {
   res.status(409).json({ error: mensagem });
@@ -49,8 +50,16 @@ module.exports = async (req, res) => {
     res.status(400).json({ error: 'nome e email são obrigatórios' });
     return;
   }
-  if (!EMAIL_RE.test(email)) {
+  if (!EMAIL_RE.test(email) || email.length > 160) {
     res.status(400).json({ error: 'E-mail inválido' });
+    return;
+  }
+  if (String(nome).trim().length > 120) {
+    res.status(400).json({ error: 'Nome longo demais (até 120 caracteres).' });
+    return;
+  }
+  if (modalidade && !MODALIDADES.includes(modalidade)) {
+    res.status(400).json({ error: 'Modalidade inválida.' });
     return;
   }
 
@@ -97,7 +106,7 @@ module.exports = async (req, res) => {
 
     const campos = {
       nome: String(nome).trim(),
-      telefone: telefone || null,
+      telefone: telefone ? String(telefone).trim().slice(0, 30) : null,
       tipo: tipo === 'Presencial' ? 'presencial' : 'consultoria',
       modalidade: modalidade || null,
       firebase_uid: user.uid,
@@ -118,7 +127,8 @@ module.exports = async (req, res) => {
     }
 
     const actionCodeSettings = {
-      url: `${process.env.APP_URL || `https://${req.headers.host}`}/confirmando`,
+      // Endereço fixo: o cabeçalho Host vem do cliente e não pode decidir para onde o link aponta.
+      url: `${process.env.APP_URL || 'https://foco-personal-app.web.app'}/confirmando`,
       handleCodeInApp: true,
     };
     const link = await admin.auth().generateSignInWithEmailLink(email, actionCodeSettings);

@@ -15,11 +15,14 @@ import {
   demoTreinosTemplates,
   demoTreinoAtribuido,
   demoRevisoesVideo,
+  demoTreinoAtual,
+  demoTrocarDia,
+  demoRecados,
 } from "../lib/demoData";
 
 function useResource(demoValue, fetcher, deps) {
   const { isDemo } = useAuth();
-  const [data, setData] = useState(isDemo ? demoValue : null);
+  const [data, setData] = useState(isDemo ? (typeof demoValue === "function" ? demoValue() : demoValue) : null);
   const [loading, setLoading] = useState(!isDemo);
   const [error, setError] = useState(null);
   const ultimaRequisicao = useRef(0);
@@ -28,7 +31,7 @@ function useResource(demoValue, fetcher, deps) {
   // curtir, duplicar, resolver...). Sem isso a lista sumia e a rolagem pulava.
   const load = useCallback(async (silent = false) => {
     if (isDemo) {
-      setData(demoValue);
+      setData(typeof demoValue === "function" ? demoValue() : demoValue);
       setLoading(false);
       return;
     }
@@ -216,7 +219,7 @@ export function useDuplicarTemplate() {
 
 export function useTreinoAtribuido(alunoId) {
   return useResource(
-    demoTreinoAtribuido,
+    demoTreinoAtual,
     async () => (await apiGet(`/api/treinos-atribuidos${alunoId ? `?alunoId=${alunoId}` : ""}`)).treino,
     [alunoId]
   );
@@ -263,6 +266,26 @@ export function useConcluirExercicio() {
   );
 }
 
+// Programa com vários dias: o aluno escolhe o dia ({ diaIndex }) ou avança para o próximo.
+export function useTrocarDia() {
+  const { isDemo } = useAuth();
+  return useCallback(
+    async (diaIndex) => {
+      if (isDemo) return demoTrocarDia(diaIndex);
+      return apiPost("/api/treinos-atribuidos?acao=trocar-dia", { diaIndex });
+    },
+    [isDemo]
+  );
+}
+
+export function useProximoDia() {
+  const { isDemo } = useAuth();
+  return useCallback(async () => {
+    if (isDemo) return demoTrocarDia(null);
+    return apiPost("/api/treinos-atribuidos?acao=proximo-dia", {});
+  }, [isDemo]);
+}
+
 // Começa uma nova sessão do mesmo treino (zera o progresso do dia).
 export function useReiniciarTreino() {
   const { isDemo } = useAuth();
@@ -270,6 +293,19 @@ export function useReiniciarTreino() {
     if (isDemo) return { success: true };
     return apiPost("/api/treinos-atribuidos?acao=reiniciar", {});
   }, [isDemo]);
+}
+
+// Recado em vídeo do treinador: o aluno recebe os que valem para ele; o treinador, os que publicou.
+export function useRecados() {
+  return useResource(demoRecados, async () => apiGet("/api/recados"), []);
+}
+
+export function useRecadoAcoes() {
+  const { isDemo } = useAuth();
+  return {
+    marcarVisto: useCallback(async (id) => (isDemo ? { success: true } : apiPost(`/api/recados?acao=visto&id=${encodeURIComponent(id)}`, {})), [isDemo]),
+    linkDoArquivo: useCallback(async (id) => (isDemo ? { url: null } : apiGet(`/api/recados?acao=url&id=${encodeURIComponent(id)}`)), [isDemo]),
+  };
 }
 
 export function useRevisoesVideo() {

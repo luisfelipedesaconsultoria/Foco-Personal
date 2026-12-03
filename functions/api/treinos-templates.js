@@ -7,46 +7,22 @@
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, requireRole } = require('../lib/auth-server');
 
-const MAX_EXERCICIOS = 40;
-const MAX_SERIES = 12;
+const { sanitizarDias } = require('../lib/programa');
 
-function numeroOuNulo(v, max) {
-  if (v === null || v === undefined || v === '') return null;
-  const n = Number(v);
-  if (!Number.isFinite(n) || n < 0 || n > max) return null;
-  return n;
-}
-
-// Normaliza a lista vinda do cliente: só guarda o que a tela do aluno usa e
-// limita tamanhos, pra um template não virar um blob gigante ou malformado.
-function sanitizarExercicios(lista) {
-  if (!Array.isArray(lista)) return [];
-  return lista.slice(0, MAX_EXERCICIOS).flatMap((e) => {
-    const nome = String((e && e.nome) || '').trim().slice(0, 120);
-    if (!nome) return [];
-    const series = (Array.isArray(e.series) ? e.series : [])
-      .slice(0, MAX_SERIES)
-      .map((s) => ({
-        reps: numeroOuNulo(s && s.reps, 999) ?? 10,
-        carga: numeroOuNulo(s && s.carga, 999),
-        feita: false,
-      }));
-    return [
-      {
-        exercicioId: e.exercicioId ? String(e.exercicioId) : undefined,
-        nome,
-        series: series.length ? series : [{ reps: 10, carga: null, feita: false }],
-      },
-    ];
-  });
-}
-
+// Um modelo guarda os dias do programa em `dias`; `exercicios` repete os do
+// primeiro dia para quem ainda lê o formato antigo (um treino só).
 function camposDoCorpo(body) {
+  let dias = sanitizarDias(body.dias);
+  if (!dias.length && Array.isArray(body.exercicios)) dias = sanitizarDias([{ nome: String(body.nome || '').trim(), exercicios: body.exercicios }]);
+  const semanas = Math.round(Number(body.semanas));
   return {
     nome: String(body.nome || '').trim().slice(0, 120),
     modalidade: body.modalidade ? String(body.modalidade).slice(0, 40) : null,
     nivel: body.nivel ? String(body.nivel).slice(0, 40) : null,
-    exercicios: sanitizarExercicios(body.exercicios),
+    descricao: body.descricao ? String(body.descricao).trim().slice(0, 300) || null : null,
+    semanas: Number.isFinite(semanas) && semanas >= 1 && semanas <= 52 ? semanas : null,
+    dias,
+    exercicios: dias.length ? dias[0].exercicios : [],
   };
 }
 
@@ -89,6 +65,10 @@ module.exports = async (req, res) => {
           usos: t.usos,
           compartilhado: t.compartilhado,
           editavel: t.treinador_id === auth.treinadorId,
+          descricao: t.descricao || null,
+          semanas: t.semanas || null,
+          // Modelos antigos (sem dias) viram um programa de um dia só.
+          dias: Array.isArray(t.dias) && t.dias.length ? t.dias : [{ id: 'd0', nome: t.nome, exercicios: t.exercicios || [] }],
           exercicios: t.exercicios || [],
         })),
       });
@@ -114,6 +94,9 @@ module.exports = async (req, res) => {
             nome: orig.nome + ' (cópia)',
             nivel: orig.nivel,
             exercicios: orig.exercicios,
+            dias: orig.dias,
+            semanas: orig.semanas,
+            descricao: orig.descricao,
           })
           .select()
           .single();
@@ -143,6 +126,10 @@ module.exports = async (req, res) => {
           res.status(400).json({ error: 'nome é obrigatório' });
           return;
         }
+        if (!campos.dias.length) {
+          res.status(400).json({ error: 'Inclua pelo menos um exercício.' });
+          return;
+        }
         const { error } = await supabase.from('treinos_templates').update(campos).eq('id', id).eq('treinador_id', auth.treinadorId);
         if (error) throw error;
         res.status(200).json({ success: true });
@@ -152,6 +139,10 @@ module.exports = async (req, res) => {
       const campos = camposDoCorpo(req.body || {});
       if (!campos.nome) {
         res.status(400).json({ error: 'nome é obrigatório' });
+        return;
+      }
+      if (!campos.dias.length) {
+        res.status(400).json({ error: 'Inclua pelo menos um exercício.' });
         return;
       }
       const { data, error } = await supabase

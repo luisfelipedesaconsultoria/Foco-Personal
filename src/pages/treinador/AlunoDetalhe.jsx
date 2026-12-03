@@ -1,13 +1,14 @@
 import React, { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
-import { useAlunos, usePeriodos, useTreinoAtribuido, useTreinosTemplates, useAtribuirTreino, useApiPost } from "../../hooks/useData";
+import { useAlunos, usePeriodos, useTreinoAtribuido, useTreinosTemplates, useExercicios, useApiPost } from "../../hooks/useData";
 import { Card, Avatar, PrimaryButton, OutlineButton, Spinner, EmptyState, ErrorState, SectionLabel, Sheet, Badge, inputCls, ListaSkeleton } from "../../components/ui";
 import LinkConvite from "../../components/LinkConvite";
 import { useToast } from "../../components/Toast";
 import Sparkline from "../../components/Sparkline";
 import { apiGet } from "../../lib/api";
-import { payloadAtribuicao } from "../../lib/montarTreino";
+import ProgramaBuilder from "../../components/ProgramaBuilder";
+import { resumoModelo } from "../../lib/montarTreino";
 import { whatsappUrl } from "../../lib/format";
 import { IconChevronLeft, IconDumbbell, IconBlocks, IconTrend, IconPlus, IconSend } from "../../icons";
 
@@ -23,11 +24,11 @@ export default function AlunoDetalhe() {
   const { data: periodos, refetch: refetchPeriodos } = usePeriodos(alunoId);
   const { data: treino, loading: loadingTreino, refetch } = useTreinoAtribuido(alunoId);
   const { data: templates } = useTreinosTemplates();
-  const atribuirTreino = useAtribuirTreino();
+  const { data: exercicios } = useExercicios();
   const post = useApiPost();
   const { isDemo } = useAuth();
   const toast = useToast();
-  const [atribuindo, setAtribuindo] = useState(false);
+  const [builder, setBuilder] = useState(null); // { modo, inicial, templateId }
   const [gerandoResumo, setGerandoResumo] = useState(false);
   const [anamnese, setAnamnese] = useState(null);
 
@@ -52,19 +53,6 @@ export default function AlunoDetalhe() {
   const [salvandoDados, setSalvandoDados] = useState(false);
 
   const aluno = (alunos || []).find((a) => a.id === alunoId);
-
-  const handleAtribuir = async (template) => {
-    setAtribuindo(true);
-    try {
-      await atribuirTreino(payloadAtribuicao(alunoId, template));
-      toast("Treino atribuído.", "ok");
-      refetch();
-    } catch (err) {
-      toast(err.message || "Não foi possível atribuir o treino.");
-    } finally {
-      setAtribuindo(false);
-    }
-  };
 
   const setM = (campo) => (e) => setMedidas((m) => ({ ...m, [campo]: e.target.value }));
 
@@ -234,7 +222,7 @@ export default function AlunoDetalhe() {
       </button>
 
       <div className="flex items-center gap-3">
-        <Avatar initials={aluno.nome.slice(0, 2).toUpperCase()} size={44} />
+        <Avatar initials={aluno.nome.slice(0, 2).toUpperCase()} src={aluno.fotoUrl} size={44} />
         <div className="flex-1 min-w-0">
           <div className="font-display text-[1.0625rem] font-bold truncate">{aluno.nome}</div>
           <div className="text-[0.75rem] text-muted capitalize mt-0.5">{aluno.tipo}</div>
@@ -272,10 +260,26 @@ export default function AlunoDetalhe() {
         </div>
       ) : treino ? (
         <Card className="!p-3.5">
-          <div className="font-bold text-[0.8125rem]">{treino.treinoHoje?.title}</div>
+          <div className="font-bold text-[0.8125rem]">{treino.blocoNome || treino.treinoHoje?.title}</div>
           <div className="text-[0.75rem] text-muted mt-1">
-            {treino.blocoNome} · Semana {treino.semanaNumero}/{treino.semanasTotais}
+            {treino.programa && treino.programa.dias.length > 1 ? treino.programa.dias.length + " treinos · fazendo agora: " + (treino.treinoHoje?.title || "") : treino.treinoHoje?.title}
+            {treino.semanasTotais ? " · Semana " + treino.semanaNumero + "/" + treino.semanasTotais : ""}
           </div>
+          <OutlineButton
+            onClick={() =>
+              setBuilder({
+                modo: "editar-atribuido",
+                inicial: {
+                  nome: treino.blocoNome || treino.treinoHoje?.title,
+                  semanasTotais: treino.semanasTotais,
+                  descricao: treino.programa?.descricao,
+                  dias: treino.programa?.dias || [{ nome: treino.treinoHoje?.title, exercicios: treino.treinoHoje?.exercicios || [] }],
+                },
+              })
+            }
+          >
+            Editar treino deste aluno
+          </OutlineButton>
         </Card>
       ) : (
         <EmptyState icon={IconDumbbell} title="Nenhum treino atribuído" description="Atribua um template abaixo ou gere um plano completo." />
@@ -295,12 +299,12 @@ export default function AlunoDetalhe() {
             <Card key={t.id} className="!p-3.5 flex items-center justify-between">
               <div>
                 <div className="font-bold text-[0.78125rem]">{t.nome}</div>
-                <div className="text-[0.75rem] text-muted mt-0.5 capitalize">
-                  {t.modalidade || "geral"} · {t.exercicios?.length || 0} exercícios
+                <div className="text-[0.75rem] text-muted mt-0.5">
+                  {resumoModelo(t)}
                 </div>
               </div>
-              <button onClick={() => handleAtribuir(t)} disabled={atribuindo} className="text-[0.75rem] font-bold text-greenText flex-shrink-0 disabled:opacity-50">
-                Atribuir
+              <button onClick={() => setBuilder({ modo: "atribuir", inicial: t, templateId: t.id })} className="min-h-[44px] px-2 text-[0.8125rem] font-bold text-greenText flex-shrink-0">
+                Personalizar e atribuir
               </button>
             </Card>
           ))}
@@ -445,6 +449,23 @@ export default function AlunoDetalhe() {
             <OutlineButton onClick={() => setEditando(false)}>Cancelar</OutlineButton>
           </div>
         </Sheet>
+      )}
+
+      {builder && (
+        <ProgramaBuilder
+          key={builder.modo + (builder.inicial?.id || "")}
+          modo={builder.modo}
+          inicial={builder.inicial}
+          templateId={builder.templateId}
+          alunoId={alunoId}
+          alunos={alunos}
+          exercicios={exercicios}
+          onClose={() => setBuilder(null)}
+          onSaved={() => {
+            setBuilder(null);
+            refetch();
+          }}
+        />
       )}
 
       {conviteAberto && (

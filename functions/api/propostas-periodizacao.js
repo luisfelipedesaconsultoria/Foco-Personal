@@ -61,7 +61,7 @@ module.exports = async (req, res) => {
       await assertAlunoDoTreinador(supabase, auth.treinadorId, alunoId);
       const { data, error } = await supabase
         .from('propostas_periodizacao')
-        .insert({ aluno_id: alunoId, treinador_id: auth.treinadorId, blocos, motivo: motivo || null, status: 'pendente' })
+        .insert({ aluno_id: alunoId, treinador_id: auth.treinadorId, blocos, motivo: motivo ? String(motivo).slice(0, 500) : null, status: 'pendente' })
         .select()
         .single();
       if (error) throw error;

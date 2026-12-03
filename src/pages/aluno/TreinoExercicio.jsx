@@ -3,6 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { useTreinoAtribuido, useMarcarSerie, useConcluirExercicio, useEnviarVideo, useHistoricoTreino, useRevisoesVideo } from "../../hooks/useData";
 import { useAuth } from "../../hooks/useAuth";
 import Descanso from "../../components/Descanso";
+import VideoExercicio from "../../components/VideoExercicio";
 import { suave } from "../../lib/tema";
 import { uploadVideo, MAX_VIDEO_MB } from "../../lib/uploadVideo";
 import { Card, PrimaryButton, OutlineButton, Spinner, Badge } from "../../components/ui";
@@ -101,6 +102,18 @@ export default function TreinoExercicio() {
       </button>
 
       <div className="font-display text-[1.25rem] font-bold">{exercicio.nome}</div>
+      {exercicio.obs && (
+        <div className="mt-3 rounded-2xl border-2 border-line bg-surface2 px-4 py-3 text-[0.875rem] leading-relaxed">
+          <span className="font-extrabold text-greenText">Recado do treinador: </span>
+          {exercicio.obs}
+        </div>
+      )}
+      {exercicio.videoUrl && (
+        <div className="mt-4">
+          <VideoExercicio url={exercicio.videoUrl} titulo={exercicio.nome} />
+        </div>
+      )}
+      {exercicio.dica && <p className="text-[0.875rem] text-muted leading-relaxed mt-3">{exercicio.dica}</p>}
       {sugestao && (
         <div className="mt-2 inline-block rounded-full px-3 py-1.5 text-[0.75rem] font-bold" style={{ color: "rgb(var(--c-marca))", background: "rgb(var(--c-marca) / 0.14)" }}>
           Sugestão: tente {sugestao.cargaSugerida} kg (você fechou todas as séries com {sugestao.cargaAtual} kg)

@@ -9,6 +9,7 @@
 const admin = require('../lib/firebase-admin');
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth } = require('../lib/auth-server');
+const { webpush } = require('../lib/notificar');
 
 const GRUPOS = ['Todos os alunos', 'Somente presencial', 'Somente consultoria online'];
 const TIPOS = ['aviso', 'conquista', 'checkin', 'relatorio'];
@@ -44,7 +45,7 @@ module.exports = async (req, res) => {
       return;
     }
 
-    let query = supabase.from('alunos').select('id, nome, tipo, push_token').eq('treinador_id', treinadorId);
+    let query = supabase.from('alunos').select('id, nome, tipo, push_token').eq('treinador_id', treinadorId).neq('status', 'inativo');
     if (alunoId) {
       query = query.eq('id', alunoId);
     } else if (GRUPOS.includes(audience)) {
@@ -84,21 +85,29 @@ module.exports = async (req, res) => {
       return;
     }
 
-    const response = await admin.messaging().sendEachForMulticast({
-      notification: { title: title.trim(), body: body.trim() },
-      tokens: comToken.map((a) => a.push_token),
-    });
+    // O FCM aceita até 500 tokens por chamada: envia em lotes (treinador sem limite de alunos).
+    let enviados = 0;
+    let falhas = 0;
+    for (let i = 0; i < comToken.length; i += 500) {
+      const lote = comToken.slice(i, i + 500);
+      const response = await admin.messaging().sendEachForMulticast({
+        notification: { title: title.trim(), body: body.trim() },
+        webpush,
+        tokens: lote.map((a) => a.push_token),
+      });
+      enviados += response.successCount;
+      falhas += response.failureCount;
+      // Limpa tokens que o FCM disse que não existem mais (app desinstalado, etc.)
+      await Promise.all(
+        response.responses.map((r, j) =>
+          !r.success && r.error && TOKEN_INVALIDO.includes(r.error.code)
+            ? supabase.from('alunos').update({ push_token: null }).eq('id', lote[j].id).eq('push_token', lote[j].push_token)
+            : null
+        )
+      );
+    }
 
-    // Limpa tokens que o FCM disse que não existem mais (app desinstalado, etc.)
-    await Promise.all(
-      response.responses.map((r, i) =>
-        !r.success && r.error && TOKEN_INVALIDO.includes(r.error.code)
-          ? supabase.from('alunos').update({ push_token: null }).eq('id', comToken[i].id).eq('push_token', comToken[i].push_token)
-          : null
-      )
-    );
-
-    res.status(200).json({ success: true, sent: response.successCount, failed: response.failureCount, total: alvos.length });
+    res.status(200).json({ success: true, sent: enviados, failed: falhas, total: alvos.length });
   } catch (err) {
     res.status(err.status || 500).json({ error: err.message });
   }

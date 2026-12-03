@@ -4,7 +4,7 @@
 // Sem elas configuradas, o app inteiro roda em modo demonstração.
 
 import { initializeApp, getApps } from "firebase/app";
-import { getAuth } from "firebase/auth";
+import { getAuth, initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, connectAuthEmulator } from "firebase/auth";
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -24,7 +24,19 @@ export const firebaseApp = FIREBASE_CONFIGURED
     : initializeApp(firebaseConfig)
   : null;
 
-export const auth = FIREBASE_CONFIGURED ? getAuth(firebaseApp) : null;
+// A sessão fica salva no aparelho (IndexedDB, com localStorage de reserva): a pessoa continua
+// conectada ao fechar e reabrir o app, inclusive no iPhone, onde o IndexedDB às vezes falha.
+function iniciarAuth() {
+  try {
+    return initializeAuth(firebaseApp, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] });
+  } catch {
+    return getAuth(firebaseApp); // já iniciado (recarga a quente em desenvolvimento)
+  }
+}
+export const auth = FIREBASE_CONFIGURED ? iniciarAuth() : null;
+// Só em teste automático: com VITE_AUTH_EMULATOR definido no build, o login fala com o emulador local
+// do Firebase (nunca com o projeto real). Em produção a variável não existe e esta linha não faz nada.
+if (auth && import.meta.env.VITE_AUTH_EMULATOR) connectAuthEmulator(auth, import.meta.env.VITE_AUTH_EMULATOR, { disableWarnings: true });
 // E-mails do Firebase (redefinir senha, link de acesso) saem em português.
 if (auth) auth.languageCode = "pt";
 export const VAPID_KEY = import.meta.env.VITE_FIREBASE_VAPID_KEY;

@@ -32,7 +32,7 @@ export default function Comunidade() {
               onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && navigate(`/treinador/alunos/${a.id}`)}
               className="w-full flex items-center gap-3 text-left cursor-pointer"
             >
-              <Avatar initials={a.nome.slice(0, 2).toUpperCase()} />
+              <Avatar initials={a.nome.slice(0, 2).toUpperCase()} src={a.fotoUrl} />
               <div className="flex-1">
                 <div className="font-bold text-[0.8125rem]">{a.nome}</div>
                 <div className="text-[0.75rem] text-muted capitalize mt-0.5">

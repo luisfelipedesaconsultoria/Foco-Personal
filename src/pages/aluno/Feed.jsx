@@ -4,6 +4,7 @@ import { useNotificacoes, useCurtir } from "../../hooks/useData";
 import { Card, EmptyState, ErrorState, Spinner, FeatureGrid, FeatureTile, ListaSkeleton } from "../../components/ui";
 import { useToast } from "../../components/Toast";
 import HojeCard from "../../components/HojeCard";
+import RecadoCard from "../../components/RecadoCard";
 import { IconCheckin, IconBell, IconFlame, IconDumbbell, IconHeartbeat } from "../../icons";
 
 function timeAgo(iso) {
@@ -38,6 +39,8 @@ export default function Feed() {
           <div className="text-[0.75rem] text-muted mt-0.5 capitalize">{aluno.tipo}</div>
         </div>
       </div>
+
+      <RecadoCard />
 
       <HojeCard />
 

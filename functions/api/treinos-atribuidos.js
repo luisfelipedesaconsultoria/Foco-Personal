@@ -1,12 +1,19 @@
 // GET  /api/treinos-atribuidos?alunoId=<id>  — treino atual do aluno (o
-//      aluno não precisa passar alunoId, usa o próprio).
-// POST /api/treinos-atribuidos                — treinador atribui um treino
-//      novo a um aluno (a partir de um template ou de uma lista de exercícios).
+//      aluno não precisa passar alunoId, usa o próprio). Inclui o programa
+//      (dias A/B/C) quando houver.
+// POST /api/treinos-atribuidos                — treinador atribui um programa
+//      (um ou vários dias, tudo editável) a um aluno.
+// POST /api/treinos-atribuidos?acao=atualizar-programa — treinador edita o
+//      programa já atribuído.
 // POST /api/treinos-atribuidos?acao=marcar-serie     — aluno atualiza uma série.
 // POST /api/treinos-atribuidos?acao=concluir-exercicio — aluno marca exercício como feito.
+// POST /api/treinos-atribuidos?acao=reiniciar        — aluno refaz o dia atual.
+// POST /api/treinos-atribuidos?acao=trocar-dia       — aluno escolhe o dia do programa.
+// POST /api/treinos-atribuidos?acao=proximo-dia      — aluno avança para o próximo dia.
 
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, assertAlunoDoTreinador, requireRole } = require('../lib/auth-server');
+const { sanitizarDias, treinoDoDia, semanaAtual } = require('../lib/programa');
 
 async function getLatest(supabase, alunoId) {
   const { data, error } = await supabase
@@ -76,16 +83,55 @@ function sugerirCargas(treino, ultimas) {
   return sugestoes;
 }
 
-function toClient(t) {
+// Completa, só na resposta, o link de vídeo e a explicação de exercícios que
+// foram atribuídos antes de existirem (ou sem vídeo): busca pelo nome no banco
+// compartilhado e no do treinador.
+async function enriquecer(supabase, t, treinadorId) {
+  const exs = (t && t.treino_hoje && t.treino_hoje.exercicios) || [];
+  const nomes = [...new Set(exs.filter((e) => !e.videoUrl || !e.dica).map((e) => e.nome))];
+  if (!nomes.length) return;
+  const { data } = await supabase.from('exercicios').select('nome, video_url, explicacao, treinador_id, compartilhado').in('nome', nomes);
+  const mapa = {};
+  for (const r of data || []) {
+    if (!r.compartilhado && r.treinador_id !== treinadorId) continue;
+    if (!mapa[r.nome] || r.treinador_id === treinadorId) mapa[r.nome] = r;
+  }
+  for (const e of exs) {
+    const r = mapa[e.nome];
+    if (!r) continue;
+    e.videoUrl = e.videoUrl || r.video_url || undefined;
+    e.dica = r.explicacao || undefined;
+  }
+}
+
+function toClient(t, { completo = false } = {}) {
   if (!t) return null;
+  const prog = t.programa && Array.isArray(t.programa.dias) ? t.programa : null;
+  const diaAtual = (t.treino_hoje && t.treino_hoje.diaIndex) || 0;
   return {
     id: t.id,
     blocoNome: t.bloco_nome,
-    semanaNumero: t.semana_numero,
+    semanaNumero: prog ? semanaAtual(t) : t.semana_numero,
     semanasTotais: t.semanas_totais,
     planoSemana: t.plano_semana || [],
     treinoHoje: t.treino_hoje || {},
+    programa: prog
+      ? {
+          descricao: prog.descricao || null,
+          diaAtual,
+          dias: prog.dias.map((d) =>
+            completo
+              ? d
+              : { id: d.id, nome: d.nome, qtd: d.exercicios.length, exercicios: d.exercicios.map((e) => e.nome) }
+          ),
+        }
+      : null,
   };
+}
+
+function semanasOuNulo(v) {
+  const n = Math.round(Number(v));
+  return Number.isFinite(n) && n >= 1 && n <= 52 ? n : null;
 }
 
 module.exports = async (req, res) => {
@@ -104,7 +150,12 @@ module.exports = async (req, res) => {
         res.status(400).json({ error: 'alunoId é obrigatório' });
         return;
       }
+      let treinadorId = auth.treinadorId;
       if (auth.role === 'treinador') await assertAlunoDoTreinador(supabase, auth.treinadorId, alunoId);
+      if (auth.role === 'aluno') {
+        const { data: a } = await supabase.from('alunos').select('treinador_id').eq('id', alunoId).maybeSingle();
+        treinadorId = a && a.treinador_id;
+      }
       if (req.query.acao === 'historico') {
         const ultimas = await ultimaSessaoPorExercicio(supabase, alunoId);
         const treinoAtual = await getLatest(supabase, alunoId);
@@ -112,7 +163,8 @@ module.exports = async (req, res) => {
         return;
       }
       const latest = await getLatest(supabase, alunoId);
-      res.status(200).json({ treino: toClient(latest) });
+      if (latest) await enriquecer(supabase, latest, treinadorId);
+      res.status(200).json({ treino: toClient(latest, { completo: auth.role === 'treinador' }) });
       return;
     }
 
@@ -135,6 +187,27 @@ module.exports = async (req, res) => {
           atual: i === 0,
           series: (e.series || []).map((s) => ({ ...s, feita: false })),
         }));
+        const { error } = await supabase.from('treinos_atribuidos').update({ treino_hoje: treino, updated_at: new Date().toISOString() }).eq('id', atual.id);
+        if (error) throw error;
+        res.status(200).json({ success: true, treino: toClient({ ...atual, treino_hoje: treino }) });
+        return;
+      }
+
+      if (acao === 'trocar-dia' || acao === 'proximo-dia') {
+        requireRole(auth, 'aluno');
+        const atual = await getLatest(supabase, auth.alunoId);
+        const dias = atual && atual.programa && atual.programa.dias;
+        if (!atual || !Array.isArray(dias) || !dias.length) {
+          res.status(400).json({ error: 'Este treino não tem vários dias.' });
+          return;
+        }
+        const diaAtual = (atual.treino_hoje && atual.treino_hoje.diaIndex) || 0;
+        const alvo = acao === 'proximo-dia' ? (diaAtual + 1) % dias.length : Number((req.body || {}).diaIndex);
+        if (!Number.isInteger(alvo) || alvo < 0 || alvo >= dias.length) {
+          res.status(400).json({ error: 'Dia inválido.' });
+          return;
+        }
+        const treino = treinoDoDia(dias[alvo], alvo);
         const { error } = await supabase.from('treinos_atribuidos').update({ treino_hoje: treino, updated_at: new Date().toISOString() }).eq('id', atual.id);
         if (error) throw error;
         res.status(200).json({ success: true, treino: toClient({ ...atual, treino_hoje: treino }) });
@@ -194,22 +267,54 @@ module.exports = async (req, res) => {
       }
 
       requireRole(auth, 'treinador');
-      const { alunoId, blocoNome, semanaNumero, semanasTotais, planoSemana, treinoHoje, templateId } = req.body || {};
-      if (!alunoId || !treinoHoje) {
-        res.status(400).json({ error: 'alunoId e treinoHoje são obrigatórios' });
+      const body = req.body || {};
+      const { alunoId, blocoNome, semanasTotais, templateId } = body;
+      if (!alunoId) {
+        res.status(400).json({ error: 'alunoId é obrigatório' });
         return;
       }
       await assertAlunoDoTreinador(supabase, auth.treinadorId, alunoId);
+
+      // O corpo traz os dias do programa. Um treino só (formato antigo, treinoHoje)
+      // vira um programa de um dia.
+      let dias = sanitizarDias(body.dias);
+      if (!dias.length && body.treinoHoje) dias = sanitizarDias([{ nome: body.treinoHoje.title, exercicios: body.treinoHoje.exercicios }]);
+      if (!dias.length) {
+        res.status(400).json({ error: 'Inclua pelo menos um exercício no treino.' });
+        return;
+      }
+      const programa = { descricao: body.descricao ? String(body.descricao).slice(0, 300) : null, dias };
+      const nomeBloco = String(blocoNome || dias[0].nome).trim().slice(0, 120);
+
+      if (acao === 'atualizar-programa') {
+        const atual = await getLatest(supabase, alunoId);
+        if (!atual) {
+          res.status(404).json({ error: 'Esse aluno ainda não tem treino atribuído.' });
+          return;
+        }
+        const diaAtual = Math.min((atual.treino_hoje && atual.treino_hoje.diaIndex) || 0, dias.length - 1);
+        const treino = treinoDoDia(dias[diaAtual], diaAtual);
+        const { data, error } = await supabase
+          .from('treinos_atribuidos')
+          .update({ bloco_nome: nomeBloco, semanas_totais: semanasOuNulo(semanasTotais), programa, treino_hoje: treino, updated_at: new Date().toISOString() })
+          .eq('id', atual.id)
+          .select()
+          .single();
+        if (error) throw error;
+        res.status(200).json({ success: true, treino: toClient(data, { completo: true }) });
+        return;
+      }
 
       const { data, error } = await supabase
         .from('treinos_atribuidos')
         .insert({
           aluno_id: alunoId,
-          bloco_nome: blocoNome || null,
-          semana_numero: semanaNumero || 1,
-          semanas_totais: semanasTotais || null,
-          plano_semana: planoSemana || [],
-          treino_hoje: treinoHoje,
+          bloco_nome: nomeBloco,
+          semana_numero: 1,
+          semanas_totais: semanasOuNulo(semanasTotais),
+          plano_semana: [],
+          programa,
+          treino_hoje: treinoDoDia(dias[0], 0),
         })
         .select()
         .single();
@@ -223,7 +328,7 @@ module.exports = async (req, res) => {
         }
       }
 
-      res.status(200).json({ success: true, treino: toClient(data) });
+      res.status(200).json({ success: true, treino: toClient(data, { completo: true }) });
       return;
     }
 

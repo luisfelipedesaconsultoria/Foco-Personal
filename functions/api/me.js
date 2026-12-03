@@ -17,30 +17,37 @@ module.exports = async (req, res) => {
   try {
     const auth = await verifyRequestAuth(req, supabase);
 
-    // A conta já tem senha de verdade? O navegador não sabe dizer: quem entra
-    // pelo link do convite aparece com o provedor "password" mesmo sem senha.
-    // O servidor vê o hash. Se a consulta falhar, não trava a pessoa (true).
+    // A conta já tem senha? O Firebase NÃO diz isso ao consultar um usuário (o `passwordHash` só
+    // vem na listagem; na consulta individual chega vazio). Antes o app dependia dele e mandava
+    // todo mundo criar senha em todo login. Agora o registro é nosso: a marca `senhaDefinida` nas
+    // claims da conta, gravada quando a pessoa entra com e-mail e senha ou cria a senha no app
+    // (o app avisa com `?senha=1`). Se a consulta falhar, não trava a pessoa (true).
     let temSenha = true;
     let claimsAtualizadas = false;
+    let fotoAdmin = null;
     try {
       const conta = await admin.auth().getUser(auth.uid);
-      temSenha = !!conta.passwordHash;
+      const atuais = conta.customClaims || {};
+      temSenha = !!atuais.senhaDefinida || req.query.senha === '1' || !!conta.passwordHash;
+      fotoAdmin = conta.photoURL || null;
 
       // Papel e vínculo vão dentro do token de login (claims). As regras de
       // segurança da sala de cardio ao vivo leem esses campos: o aluno só
       // escreve na sala do próprio treinador e só o treinador lê a sala.
       const alvo = { papel: auth.role, treinadorId: auth.treinadorId || null, alunoId: auth.alunoId || null };
-      const atuais = conta.customClaims || {};
-      if (atuais.papel !== alvo.papel || (atuais.treinadorId || null) !== alvo.treinadorId || (atuais.alunoId || null) !== alvo.alunoId) {
-        await admin.auth().setCustomUserClaims(auth.uid, alvo);
-        claimsAtualizadas = true; // o app pede um token novo uma vez
+      const papelMudou = atuais.papel !== alvo.papel || (atuais.treinadorId || null) !== alvo.treinadorId || (atuais.alunoId || null) !== alvo.alunoId;
+      const marcarSenha = temSenha && !atuais.senhaDefinida;
+      if (papelMudou || marcarSenha) {
+        // Mantém as outras claims (o set substitui o conjunto inteiro).
+        await admin.auth().setCustomUserClaims(auth.uid, { ...atuais, ...alvo, ...(temSenha ? { senhaDefinida: true } : {}) });
+        if (papelMudou) claimsAtualizadas = true; // o app pede um token novo uma vez
       }
     } catch (err) {
       console.error('Falha ao consultar a conta Firebase', err.code || err.message);
     }
 
     if (auth.role === 'admin') {
-      res.status(200).json({ role: 'admin', temSenha, claimsAtualizadas, admin: { email: auth.email } });
+      res.status(200).json({ role: 'admin', temSenha, claimsAtualizadas, admin: { email: auth.email, fotoUrl: fotoAdmin } });
       return;
     }
 
@@ -58,6 +65,7 @@ module.exports = async (req, res) => {
           mensalidade: treinador.mensalidade,
           lembretesAuto: !!treinador.lembretes_auto,
           marcaCor: treinador.marca_cor || null,
+          fotoUrl: treinador.foto_url || null,
           somenteLeitura: trialVencido(treinador),
           assinaturaSolicitada: !!treinador.assinatura_solicitada_em,
           pix: { chave: treinador.pix_chave || null, tipo: treinador.pix_tipo || null, cidade: treinador.pix_cidade || null },
@@ -90,6 +98,7 @@ module.exports = async (req, res) => {
         treinadorId: aluno.treinador_id,
         pushAtivo: !!aluno.push_token,
         metaSemanal: aluno.meta_semanal || 3,
+        fotoUrl: aluno.foto_url || null,
         marca: trein ? trein.marca : null,
         marcaCor: trein ? trein.marca_cor : null,
         termoAceito: !!(termo && termo.termo_aceito && termo.termo_versao >= TERMO_VERSAO),

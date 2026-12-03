@@ -27,7 +27,22 @@ module.exports = async (req, res) => {
     return;
   }
 
-  const { nome, marca, mensalidade, diasTrial } = req.body || {};
+  const { nome, marca } = req.body || {};
+  // Números de entrada validados: texto ou valor absurdo antes gerava erro interno.
+  const mensalidadeNum = (req.body || {}).mensalidade === undefined || (req.body || {}).mensalidade === null || (req.body || {}).mensalidade === '' ? null : Math.round(Number((req.body || {}).mensalidade));
+  const diasTrialNum = (req.body || {}).diasTrial === undefined || (req.body || {}).diasTrial === null || (req.body || {}).diasTrial === '' ? 14 : Math.round(Number((req.body || {}).diasTrial));
+  if (mensalidadeNum !== null && (!Number.isFinite(mensalidadeNum) || mensalidadeNum < 0 || mensalidadeNum > 100000000)) {
+    res.status(400).json({ error: 'Mensalidade inválida.' });
+    return;
+  }
+  if (!Number.isFinite(diasTrialNum) || diasTrialNum < 1 || diasTrialNum > 365) {
+    res.status(400).json({ error: 'Dias de trial deve ficar entre 1 e 365.' });
+    return;
+  }
+  if (String(nome || '').length > 120 || String(marca || '').length > 120) {
+    res.status(400).json({ error: 'Nome ou marca longos demais (até 120 caracteres).' });
+    return;
+  }
   const email = String((req.body || {}).email || '').trim().toLowerCase();
   if (!nome || !email) {
     res.status(400).json({ error: 'nome e email são obrigatórios' });
@@ -62,30 +77,29 @@ module.exports = async (req, res) => {
     }
 
     const actionCodeSettings = {
-      url: `${process.env.APP_URL || `https://${req.headers.host}`}/confirmando`,
+      url: `${process.env.APP_URL || 'https://foco-personal-app.web.app'}/confirmando`,
       handleCodeInApp: true,
     };
     const link = await admin.auth().generateSignInWithEmailLink(email, actionCodeSettings);
 
-    const trialTerminaEm = new Date(Date.now() + (diasTrial || 14) * 24 * 60 * 60 * 1000).toISOString();
+    const trialTerminaEm = new Date(Date.now() + diasTrialNum * 24 * 60 * 60 * 1000).toISOString();
 
-    const { data: treinador, error: upsertError } = await supabase
-      .from('treinadores')
-      .upsert(
-        {
-          nome,
-          email,
-          marca: marca || null,
-          mensalidade: mensalidade || null,
-          plano: 'trial',
-          trial_termina_em: trialTerminaEm,
-          firebase_uid: user.uid,
-        },
-        { onConflict: 'email' }
-      )
-      .select('id')
-      .single();
-    if (upsertError) throw upsertError;
+    // Reenviar o convite de quem já é treinador não pode rebaixar o plano nem reiniciar o trial.
+    const { data: jaExiste } = await supabase.from('treinadores').select('id').eq('email', email).maybeSingle();
+    let treinador;
+    if (jaExiste) {
+      const { data, error } = await supabase.from('treinadores').update({ firebase_uid: user.uid }).eq('id', jaExiste.id).select('id').single();
+      if (error) throw error;
+      treinador = data;
+    } else {
+      const { data, error } = await supabase
+        .from('treinadores')
+        .insert({ nome: String(nome).trim(), email, marca: marca ? String(marca).trim() : null, mensalidade: mensalidadeNum, plano: 'trial', trial_termina_em: trialTerminaEm, firebase_uid: user.uid })
+        .select('id')
+        .single();
+      if (error) throw error;
+      treinador = data;
+    }
 
     res.status(200).json({ success: true, uid: user.uid, treinadorId: treinador.id, link });
   } catch (err) {

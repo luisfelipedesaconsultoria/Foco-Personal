@@ -1,0 +1,122 @@
+// Ambiente de teste: banco e Firebase de mentira (sem rede, sem chaves), compartilhado pelos testes.
+const Module = require('node:module');
+const path = require('node:path');
+
+// ---------- banco de mentira (só o que a API de recados usa) ----------
+function criarBanco(tabelas) {
+  let seq = 0;
+  const consulta = (nome) => {
+    const filtros = [];
+    let operacao = 'select';
+    let payload = null;
+    let ordem = null;
+    let limite = null;
+    let opcoes = {};
+    const b = {
+      select(_cols, o) { if (operacao === 'select') opcoes = o || {}; return b; },
+      insert(p) { operacao = 'insert'; payload = p; return b; },
+      update(p) { operacao = 'update'; payload = p; return b; },
+      upsert(p) { operacao = 'upsert'; payload = p; return b; },
+      delete() { operacao = 'delete'; return b; },
+      eq(c, v) {
+        // "alunos.treinador_id": filtro pelo vínculo (aluno_id) com outra tabela, como o PostgREST faz.
+        if (c.includes('.')) {
+          const [tab, campo] = c.split('.');
+          filtros.push((r) => ((tabelas[tab] || []).find((x) => x.id === r.aluno_id) || {})[campo] === v);
+        } else filtros.push((r) => r[c] === v);
+        return b;
+      },
+      neq(c, v) { filtros.push((r) => r[c] !== v); return b; },
+      in(c, vs) { filtros.push((r) => (Array.isArray(vs) ? vs : []).includes(r[c])); return b; },
+      or(expr) {
+        const partes = expr.split(',').map((p) => p.split('.'));
+        filtros.push((r) => partes.some(([c, op, v]) => (op === 'is' ? r[c] === null || r[c] === undefined : r[c] === v)));
+        return b;
+      },
+      order(c, o) { ordem = [c, o && o.ascending === false ? -1 : 1]; return b; },
+      limit(n) { limite = n; return b; },
+      maybeSingle() { b._um = 'talvez'; return b; },
+      single() { b._um = 'unico'; return b; },
+      then(ok, err) {
+        let linhas = tabelas[nome] || (tabelas[nome] = []);
+        let resultado;
+        if (operacao === 'insert' || operacao === 'upsert') {
+          const novas = (Array.isArray(payload) ? payload : [payload]).map((p) => ({ id: `id${++seq}`, created_at: new Date().toISOString(), ...p }));
+          if (operacao === 'upsert') {
+            for (const n of novas) {
+              const dup = linhas.find((r) => r.recado_id === n.recado_id && r.aluno_id === n.aluno_id);
+              if (!dup) linhas.push(n);
+            }
+          } else linhas.push(...novas);
+          resultado = { data: b._um ? novas[0] : novas, error: null };
+        } else {
+          let sel = linhas.filter((r) => filtros.every((f) => f(r)));
+          if (operacao === 'update') { sel.forEach((r) => Object.assign(r, payload)); resultado = { data: b._um ? sel[0] || null : sel, error: null }; }
+          else if (operacao === 'delete') { tabelas[nome] = linhas.filter((r) => !sel.includes(r)); resultado = { data: sel, error: null }; }
+          else {
+            if (ordem) sel = [...sel].sort((x, y) => (x[ordem[0]] > y[ordem[0]] ? 1 : -1) * ordem[1]);
+            if (limite) sel = sel.slice(0, limite);
+            const comAluno = (r) => ({ ...r, alunos: (tabelas.alunos || []).find((x) => x.id === r.aluno_id) || null });
+            resultado = { data: b._um ? (sel[0] ? comAluno(sel[0]) : null) : sel.map(comAluno), error: null, count: sel.length };
+            if (opcoes.head) resultado.data = null;
+          }
+        }
+        return Promise.resolve(resultado).then(ok, err);
+      },
+    };
+    return b;
+  };
+  return { from: consulta, tabelas };
+}
+
+// ---------- ambiente: troca os módulos externos por versões de mentira ----------
+const arquivos = { bucket: new Map(), apagados: [], pushes: [] };
+const estado = { usuario: null, banco: null, contas: {}, falharConta: false };
+const raiz = path.join(__dirname, '..');
+const original = Module._load;
+Module._load = function (pedido, pai, ...resto) {
+  const abs = pedido.startsWith('.') && pai ? path.resolve(path.dirname(pai.filename), pedido) : pedido;
+  if (abs === path.join(raiz, 'lib', 'firebase-admin')) {
+    return {
+      auth: () => ({
+        getUser: async (uid) => {
+          if (estado.falharConta) throw new Error('indisponível');
+          return estado.contas[uid];
+        },
+        setCustomUserClaims: async (uid, claims) => { estado.contas[uid].customClaims = claims; },
+      }),
+      storage: () => ({
+        bucket: () => ({
+          name: 'bucket-teste',
+          file: (p) => ({
+            exists: async () => [arquivos.bucket.has(p)],
+            getMetadata: async () => [arquivos.bucket.get(p) || {}],
+            getSignedUrl: async () => [`https://assinado.exemplo/${p}`],
+            delete: async () => { arquivos.apagados.push(p); arquivos.bucket.delete(p); },
+          }),
+        }),
+      }),
+      messaging: () => ({
+        send: async (m) => { arquivos.pushes.push(m); },
+        sendEach: async (ms) => { arquivos.pushes.push(...ms); return { successCount: ms.length, responses: ms.map(() => ({ success: true })) }; },
+      }),
+    };
+  }
+  if (abs === path.join(raiz, 'lib', 'supabase-admin')) return { getSupabaseAdmin: () => estado.banco };
+  if (abs === path.join(raiz, 'lib', 'auth-server')) {
+    const real = original.call(this, pedido, pai, ...resto);
+    return { ...real, verifyRequestAuth: async () => estado.usuario };
+  }
+  return original.call(this, pedido, pai, ...resto);
+};
+
+async function chamar(handler, metodo, query, body) {
+  const res = { codigo: 200, corpo: null, status(c) { this.codigo = c; return this; }, json(x) { this.corpo = x; return this; } };
+  await handler({ method: metodo, query: query || {}, body: body || {}, path: '/api/teste' }, res);
+  return res;
+}
+
+// Para quem só quer o banco de mentira e usa o Firebase de verdade (ex.: emulador): desliga as trocas de módulo.
+const restaurarModulos = () => { Module._load = original; };
+
+module.exports = { criarBanco, arquivos, estado, chamar, restaurarModulos };

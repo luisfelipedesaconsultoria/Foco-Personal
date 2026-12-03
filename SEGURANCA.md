@@ -1,0 +1,49 @@
+# Varredura de segurança e conferência do banco
+
+Feita em 03/12/2026, depois do recado em vídeo. Cobre a API (36 arquivos), o banco, as regras de Storage e do banco em tempo real e os cabeçalhos do site.
+
+## O que foi conferido
+
+| Área | Como foi conferido | Resultado |
+|---|---|---|
+| Banco (Supabase) | Todas as 16 tabelas do Foco têm RLS ligado e nenhuma policy (só a API, com a chave de serviço, acessa). O front não usa Supabase (nenhuma chave no navegador). | Certo |
+| Colunas usadas pelo código | `scripts/colunas-usadas.mjs` extrai tabela.coluna do código e foi comparado com o `information_schema` | 0 colunas faltando |
+| Comportamento do SQL | Cenário completo dentro de uma transação desfeita: aluno, recado (todos e individual), "visto" sem duplicar, regra "sem vídeo é recusado", programa com 2 dias, séries, cardio, notificação, cobrança, consulta por vínculo e exclusão em cascata | Tudo certo, nada ficou gravado |
+| Regras de acesso entre contas | 17 testes automáticos da API (`cd functions && npm test`): treinador de outro tenant, aluno que tenta publicar, link de arquivo de outro aluno, caminho de arquivo adulterado, vídeo que não é vídeo, link que não é do YouTube | 17 de 17 |
+| Telas | 3 roteiros em demonstração: 56 telas nos dois temas, programas/vídeo/foto, recado em vídeo | Sem erro |
+| Storage | `videos/` (aluno), `recados/` (treinador, só vídeo até 100 MB, leitura só por link temporário da API), `avatars/` (própria pasta, imagem até 3 MB) | Certo |
+| Banco em tempo real (sala de cardio) | Regras por papel e vínculo, validação de cada campo | Certo |
+| Segredos | Nenhuma chave de serviço, token ou senha em arquivo versionado. `.env` e `functions/.env` fora do git. A chave web do Firebase é pública por natureza | Certo |
+
+## O que foi corrigido nesta varredura
+
+1. **Privilégios do banco:** o Supabase dá, por padrão, todos os privilégios aos papéis `anon` e `authenticated`; só o RLS segurava. Agora os privilégios foram retirados das 16 tabelas (migração `0015`). Mesmo com um RLS desligado por engano, nada vaza.
+2. **Mensagens de erro internas:** erro 5xx devolvia o texto do banco ao navegador (nome de tabela, detalhes). Agora o cliente recebe uma frase genérica e o detalhe fica só no log.
+3. **Sessão vencida virava erro 500:** token vencido ou falso agora responde 401 com "Sua sessão expirou".
+4. **Limite de requisições:** 300 por minuto por sessão, 3000 por IP logado (um estúdio inteiro no mesmo Wi-Fi), 40 por minuto sem login. Resposta 429 com tempo de espera. Mais `maxInstances: 20` na função para limitar custo em caso de abuso.
+5. **Listas muito grandes de alunos:** cobranças, painel de pendências, checklist, alertas e lembretes montavam uma lista de ids na URL da consulta, que estoura com algumas centenas de alunos (e não há limite de alunos por treinador). Agora o filtro vai pelo vínculo com o aluno ou roda em lotes.
+6. **Convites:** o endereço do link de acesso não depende mais do cabeçalho `Host` (que vem do cliente). Modalidade e telefone do aluno validados (antes davam erro interno). Reenviar o convite de um treinador que já existe não rebaixa mais o plano nem reinicia o trial. Dias de trial e mensalidade validados.
+7. **Entradas sem validação:** rótulo e status de período, motivo de proposta, push em lotes de 500 (o limite do FCM; antes quebrava com mais de 500 alunos com push), notificação não vai mais a aluno inativo.
+8. **Cabeçalhos do site:** HSTS e `Cross-Origin-Opener-Policy`. Política de conteúdo (CSP) publicada em modo **somente relatório**: testada nas telas principais sem nenhuma violação, mas não bloqueia nada até você confirmar com uso real.
+9. **Índice** que faltava em `notificacao_curtidas`.
+
+## O que não consegui testar daqui (precisa de login real)
+
+- Gravar, enviar e assistir o vídeo do recado com a conta de um treinador de verdade (upload ao Storage e link temporário).
+- Troca de foto, programa atribuído a aluno real e push em lote.
+- A regra do Storage para `recados/` exige a permissão de treinador no token de login. Ela é gravada no primeiro acesso depois da atualização; se um treinador receber "sem permissão" ao enviar o primeiro vídeo, basta sair e entrar de novo.
+
+## Ações suas no console (eu não tenho como fazer)
+
+1. **Google Cloud → Credenciais:** restringir a chave web do Firebase aos domínios do app (`foco-personal-app.web.app` e o domínio próprio).
+2. **Firebase → Authentication → Configurações:** ligar a proteção contra enumeração de e-mails e subir o tamanho mínimo da senha.
+3. **Firebase → App Check:** ativar para a API, o Storage e o banco em tempo real (reduz abuso de quem não usa o app).
+4. **Supabase:** ligar backup com restauração por ponto no tempo (plano pago) antes de ter clientes pagantes.
+5. **CSP:** usar o app de verdade por alguns dias com o console do navegador aberto; se não aparecer nenhum "[Report Only]", trocar o cabeçalho para o modo que bloqueia.
+6. Quando o app for divulgado, trocar a chave de serviço do Supabase (ela passou por terminais durante a instalação).
+
+## Pontos conhecidos e aceitos
+
+- A foto de perfil e o vídeo do YouTube são acessíveis por quem tiver o endereço (como em redes sociais). Recado em arquivo e vídeo de revisão só abrem por link temporário.
+- O zoom por gesto está desligado de propósito (pedido para o app se comportar como app). Isso reduz a acessibilidade para quem precisa ampliar; vale oferecer o tamanho de letra ajustável como alternativa (já existe em Minha conta).
+- O limite de requisições é em memória por instância: barra o abuso comum, não um ataque distribuído (para isso, o App Check).

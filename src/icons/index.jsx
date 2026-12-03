@@ -329,3 +329,49 @@ export function IconShield(props) {
     </Base>
   );
 }
+
+export function IconCamera(props) {
+  return (
+    <Base {...props}>
+      <path d="M4 8h3l1.5-2.5h7L17 8h3v11H4z" />
+      <circle cx="12" cy="13" r="3.5" />
+    </Base>
+  );
+}
+
+export function IconTrash(props) {
+  return (
+    <Base {...props}>
+      <path d="M4 7h16" />
+      <path d="M9 7V4h6v3" />
+      <path d="M6 7l1 13h10l1-13" />
+    </Base>
+  );
+}
+
+export function IconSearch(props) {
+  return (
+    <Base {...props}>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="M16 16l4.5 4.5" />
+    </Base>
+  );
+}
+
+export function IconArrowUp(props) {
+  return (
+    <Base {...props}>
+      <path d="M12 19V5" />
+      <path d="M6 11l6-6 6 6" />
+    </Base>
+  );
+}
+
+export function IconArrowDown(props) {
+  return (
+    <Base {...props}>
+      <path d="M12 5v14" />
+      <path d="M6 13l6 6 6-6" />
+    </Base>
+  );
+}

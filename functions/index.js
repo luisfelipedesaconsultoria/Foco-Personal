@@ -16,6 +16,51 @@ const supabaseServiceRoleKey = defineSecret('SUPABASE_SERVICE_ROLE_KEY');
 
 const app = express();
 app.disable('x-powered-by');
+app.set('trust proxy', true); // atrás do Firebase Hosting/Google: req.ip é o do visitante
+
+// Limite de requisições por minuto: por sessão (últimos caracteres do token, que mudam a cada
+// login) e por IP. Em memória, por instância: não é à prova de ataque distribuído, mas barra
+// laço infinito no app e abuso simples, e o custo de função já é limitado por maxInstances.
+const janelas = new Map();
+function contar(chave, max) {
+  const agora = Date.now();
+  let j = janelas.get(chave);
+  if (!j || j.fim <= agora) {
+    j = { n: 0, fim: agora + 60 * 1000 };
+    janelas.set(chave, j);
+  }
+  j.n += 1;
+  if (janelas.size > 10000) for (const [k, v] of janelas) if (v.fim <= agora) janelas.delete(k);
+  return { ok: j.n <= max, espera: Math.max(1, Math.ceil((j.fim - agora) / 1000)) };
+}
+app.use('/api', (req, res, next) => {
+  const sessao = (req.headers.authorization || '').slice(-40);
+  const porSessao = sessao ? contar('s:' + sessao, 300) : { ok: true };
+  // Estúdio inteiro no mesmo Wi-Fi aparece como um IP só: o limite por IP de quem está logado é folgado
+  // (3000/min); sem login (nada legítimo chega aqui) é 40/min, em contagem separada.
+  const porIp = sessao ? contar('ipl:' + req.ip, 3000) : contar('ips:' + req.ip, 40);
+  if (!porSessao.ok || !porIp.ok) {
+    res.set('Retry-After', String(porSessao.espera || porIp.espera));
+    res.status(429).json({ error: 'Muitas requisições em pouco tempo. Aguarde um instante e tente de novo.' });
+    return;
+  }
+  next();
+});
+
+// Erros 5xx nunca devolvem a mensagem interna (nomes de tabela, detalhes do banco): ela vai
+// para o log do servidor e o cliente recebe um texto genérico.
+app.use('/api', (req, res, next) => {
+  const enviar = res.json.bind(res);
+  res.json = (corpo) => {
+    if (res.statusCode >= 500 && corpo && corpo.error) {
+      console.error('Erro interno em', req.method, req.path, '-', corpo.error);
+      corpo = { error: 'Erro interno. Tente de novo em instantes.' };
+    }
+    return enviar(corpo);
+  };
+  next();
+});
+
 app.use(express.json({ limit: '100kb' }));
 // Respostas da API são pessoais (saúde, pagamentos): nunca ficam em cache de
 // navegador, CDN ou proxy.
@@ -25,6 +70,8 @@ app.use('/api', (req, res, next) => {
 });
 
 app.all('/api/me', require('./api/me'));
+app.all('/api/foto', require('./api/foto'));
+app.all('/api/recados', require('./api/recados'));
 app.all('/api/alunos', require('./api/alunos'));
 app.all('/api/alertas', require('./api/alertas'));
 app.all('/api/config-treinador', require('./api/config-treinador'));
@@ -57,7 +104,7 @@ app.use((err, req, res, next) => {
   res.status(status).json({ error: status === 400 ? 'Requisição inválida (JSON malformado).' : status === 413 ? 'Requisição grande demais.' : 'Erro interno.' });
 });
 
-exports.api = onRequest({ secrets: [supabaseServiceRoleKey], region: 'southamerica-east1' }, app);
+exports.api = onRequest({ secrets: [supabaseServiceRoleKey], region: 'southamerica-east1', maxInstances: 20 }, app);
 
 // Lembretes automáticos: todo dia às 9h (Brasília), só para treinadores que ligaram a opção.
 exports.lembretesDiarios = onSchedule(

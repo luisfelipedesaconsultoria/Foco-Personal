@@ -74,7 +74,7 @@ module.exports = async (req, res) => {
       }
 
       const row = isAluno
-        ? { aluno_id: alunoId, label: body.label || 'Registro avulso', peso, origem: 'aluno' }
+        ? { aluno_id: alunoId, label: String(body.label || 'Registro avulso').slice(0, 60), peso, origem: 'aluno' }
         : {
             aluno_id: alunoId,
             label: String(body.label).trim().slice(0, 60),
@@ -82,7 +82,7 @@ module.exports = async (req, res) => {
             cintura,
             gordura,
             engajamento,
-            pagamento_status: body.pagamentoStatus || null,
+            pagamento_status: ['pago', 'pendente'].includes(body.pagamentoStatus) ? body.pagamentoStatus : null,
             quote: body.quote ? String(body.quote).slice(0, 500) : null,
             notas_treinador: body.notasTreinador ? String(body.notasTreinador).slice(0, 1000) : null,
             origem: 'treinador',

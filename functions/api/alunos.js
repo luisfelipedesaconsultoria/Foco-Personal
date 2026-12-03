@@ -118,7 +118,7 @@ module.exports = async (req, res) => {
 
     const { data, error } = await supabase
       .from('alunos')
-      .select('id, nome, email, telefone, tipo, status, idade, peso_kg, genero, modalidade, nivel, meta_semanal, push_token')
+      .select('id, nome, email, telefone, tipo, status, idade, peso_kg, genero, modalidade, nivel, meta_semanal, push_token, foto_url')
       .eq('treinador_id', auth.treinadorId)
       .order('nome');
     if (error) throw error;
@@ -127,6 +127,7 @@ module.exports = async (req, res) => {
       alunos: (data || []).map((a) => ({
         id: a.id,
         nome: a.nome,
+        fotoUrl: a.foto_url || null,
         email: a.email,
         telefone: a.telefone,
         tipo: a.tipo,

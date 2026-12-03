@@ -3,7 +3,7 @@ import { useNavigate, useOutletContext } from "react-router-dom";
 import { useAlunos, useAlertas, usePagamentos, useNotificacoes, useRevisoesVideo, useChecklist } from "../../hooks/useData";
 import { Card, FeatureGrid, FeatureTile, SectionLabel, EmptyState, BarraProgresso } from "../../components/ui";
 import { whatsappUrl } from "../../lib/format";
-import { IconMegaphone, IconBell, IconPeople, IconDumbbell, IconWallet, IconHeartbeat, IconVideo, IconReport, IconSend, IconCheck, IconChevronRight } from "../../icons";
+import { IconMegaphone, IconBell, IconPeople, IconDumbbell, IconWallet, IconHeartbeat, IconVideo, IconReport, IconSend, IconCheck, IconChevronRight, IconCamera } from "../../icons";
 
 function textoAlerta(a) {
   if (a.tipo === "sumiu") return `Sem atividade há ${a.dias} dias`;
@@ -126,6 +126,7 @@ export default function Inicio() {
       <FeatureGrid>
         <FeatureTile icon={IconPeople} label="Comunidade" sublabel="Alunos e conquistas" accent="rgb(var(--c-marca))" onClick={() => navigate("/treinador/comunidade")} />
         <FeatureTile icon={IconDumbbell} label="Treinos" sublabel="Modelos e exercícios" accent="#5FA8FF" onClick={() => navigate("/treinador/treinos")} />
+        <FeatureTile icon={IconCamera} label="Recado em vídeo" sublabel="Fale com seus alunos" accent="#FF5C93" onClick={() => navigate("/treinador/recados")} />
         <FeatureTile icon={IconVideo} label="Vídeos" sublabel="Fila de revisão" accent="#E8A23D" badge={revisoesPendentes} onClick={() => navigate("/treinador/videos")} />
         <FeatureTile icon={IconHeartbeat} label="Cardio ao vivo" sublabel="Monitor e telão" accent="#FF6B6B" onClick={() => navigate("/treinador/cardio")} />
         <FeatureTile icon={IconWallet} label="Financeiro" sublabel="Cobranças e Pix" accent="rgb(var(--c-marca))" badge={pendencias?.length} onClick={() => navigate("/treinador/financeiro")} />

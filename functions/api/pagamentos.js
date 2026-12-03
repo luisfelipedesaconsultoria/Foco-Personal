@@ -76,17 +76,20 @@ module.exports = async (req, res) => {
           res.status(400).json({ error: "id e status ('pago' ou 'pendente') são obrigatórios" });
           return;
         }
-        // Só altera cobrança de aluno do próprio treinador.
-        const { data: alunos } = await supabase.from('alunos').select('id').eq('treinador_id', auth.treinadorId);
-        const ids = (alunos || []).map((a) => a.id);
-        const { data, error } = ids.length
-          ? await supabase.from('pagamentos').update({ status: body.status }).eq('id', body.id).in('aluno_id', ids).select('id')
-          : { data: [], error: null };
-        if (error) throw error;
-        if (!data || !data.length) {
+        // Só altera cobrança de aluno do próprio treinador (o filtro vai pelo vínculo com o aluno,
+        // sem montar uma lista de ids na URL).
+        const { data: alvo, error: alvoError } = await supabase
+          .from('pagamentos')
+          .select('id, alunos!inner(treinador_id)')
+          .eq('id', String(body.id))
+          .eq('alunos.treinador_id', auth.treinadorId)
+          .maybeSingle();
+        if (alvoError) throw alvoError;
+        if (!alvo) {
           res.status(404).json({ error: 'Cobrança não encontrada' });
           return;
         }
+        const { error } = await supabase.from('pagamentos').update({ status: body.status }).eq('id', alvo.id);
         res.status(200).json({ success: true });
         return;
       }
@@ -117,22 +120,17 @@ module.exports = async (req, res) => {
     }
 
     if (auth.role === 'treinador') {
-      const { data: alunos } = await supabase.from('alunos').select('id, nome').eq('treinador_id', auth.treinadorId);
-      const alunoIds = (alunos || []).map((a) => a.id);
-      const nomeMap = Object.fromEntries((alunos || []).map((a) => [a.id, a.nome]));
-      let pendentes = [];
-      let pagos = [];
-      if (alunoIds.length) {
-        const [p, g] = await Promise.all([
-          supabase.from('pagamentos').select('*').in('aluno_id', alunoIds).eq('status', 'pendente').order('data'),
-          supabase.from('pagamentos').select('*').in('aluno_id', alunoIds).eq('status', 'pago').order('data', { ascending: false }).limit(15),
-        ]);
-        if (p.error) throw p.error;
-        if (g.error) throw g.error;
-        pendentes = p.data || [];
-        pagos = g.data || [];
-      }
-      const mapear = (x) => ({ id: x.id, alunoId: x.aluno_id, alunoNome: nomeMap[x.aluno_id], referencia: x.referencia, data: x.data, status: x.status, valor: x.valor, avisoPagamentoEm: x.aviso_pagamento_em });
+      // O filtro vai pelo vínculo com o aluno: funciona para qualquer quantidade de alunos.
+      const doTreinador = () => supabase.from('pagamentos').select('*, alunos!inner(nome, treinador_id)').eq('alunos.treinador_id', auth.treinadorId);
+      const [p, g] = await Promise.all([
+        doTreinador().eq('status', 'pendente').order('data'),
+        doTreinador().eq('status', 'pago').order('data', { ascending: false }).limit(15),
+      ]);
+      if (p.error) throw p.error;
+      if (g.error) throw g.error;
+      const pendentes = p.data || [];
+      const pagos = g.data || [];
+      const mapear = (x) => ({ id: x.id, alunoId: x.aluno_id, alunoNome: x.alunos && x.alunos.nome, referencia: x.referencia, data: x.data, status: x.status, valor: x.valor, avisoPagamentoEm: x.aviso_pagamento_em });
       res.status(200).json({ pendencias: pendentes.map(mapear), pagos: pagos.map(mapear) });
       return;
     }

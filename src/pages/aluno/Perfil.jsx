@@ -4,8 +4,9 @@ import { getMessaging, getToken } from "firebase/messaging";
 import { firebaseApp, FIREBASE_CONFIGURED, VAPID_KEY } from "../../lib/firebase";
 import { apiPost } from "../../lib/api";
 import { useAuth } from "../../hooks/useAuth";
-import { Card, PrimaryButton, Avatar } from "../../components/ui";
+import { Card } from "../../components/ui";
 import RedefinirSenha from "../../components/RedefinirSenha";
+import FotoPerfil from "../../components/FotoPerfil";
 import { IconBell, IconCheck } from "../../icons";
 
 export default function Perfil() {
@@ -57,12 +58,9 @@ export default function Perfil() {
     <div className="px-[18px] pt-6 pb-4 page-enter">
       <div className="font-display text-[1.3125rem] font-bold mb-4">Perfil</div>
 
-      <Card className="flex items-center gap-3">
-        <Avatar initials={aluno.nome?.slice(0, 2).toUpperCase()} size={44} />
-        <div>
-          <div className="font-bold text-[0.875rem]">{aluno.nome}</div>
-          <div className="text-[0.75rem] text-muted capitalize">{aluno.tipo}</div>
-        </div>
+      <Card>
+        <FotoPerfil nome={aluno.nome} fotoUrl={aluno.fotoUrl} />
+        <div className="text-[0.75rem] text-muted capitalize mt-3">{aluno.tipo}</div>
       </Card>
 
       <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">Notificações</div>

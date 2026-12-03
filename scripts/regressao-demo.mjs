@@ -4,61 +4,10 @@
 // Como rodar (precisa do Edge ou Chrome instalado; no Windows o caminho padrão do Edge já está no arquivo):
 //   1) VITE_ENABLE_DEMO=true npx vite --port 5199 --strictPort
 //   2) node scripts/regressao-demo.mjs        (use EDGE_PATH=... para outro navegador)
-import { spawn } from "node:child_process";
-import { mkdtempSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+// Os fluxos de programas, vídeo e foto têm teste próprio: scripts/fluxos-programas.mjs
+import { sessao, dormir } from "./edge.mjs";
 
-const EDGE = process.env.EDGE_PATH || "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
-const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
-
-async function sessao(url, roteiro) {
-  const porta = 9700 + Math.floor(Math.random() * 200);
-  const edge = spawn(EDGE, ["--headless=new", "--disable-gpu", `--remote-debugging-port=${porta}`, `--user-data-dir=${mkdtempSync(join(tmpdir(), "edge-"))}`, "about:blank"], { stdio: "ignore" });
-  let ws;
-  for (let i = 0; i < 50; i++) {
-    try {
-      const l = await (await fetch(`http://127.0.0.1:${porta}/json/list`)).json();
-      const a = l.find((t) => t.type === "page");
-      if (a) {
-        ws = new WebSocket(a.webSocketDebuggerUrl);
-        break;
-      }
-    } catch {}
-    await dormir(200);
-  }
-  await new Promise((r) => (ws.onopen = r));
-  let id = 0;
-  const pend = new Map();
-  const erros = [];
-  ws.onmessage = (m) => {
-    const d = JSON.parse(m.data);
-    if (d.id && pend.has(d.id)) {
-      pend.get(d.id)(d);
-      pend.delete(d.id);
-    }
-    if (d.method === "Runtime.exceptionThrown") erros.push(d.params.exceptionDetails.exception?.description || d.params.exceptionDetails.text);
-    if (d.method === "Runtime.consoleAPICalled" && d.params.type === "error") erros.push(d.params.args.map((a) => a.value || a.description).join(" ").slice(0, 160));
-  };
-  const cmd = (method, params = {}) =>
-    new Promise((r) => {
-      const i = ++id;
-      pend.set(i, r);
-      ws.send(JSON.stringify({ id: i, method, params }));
-    });
-  await cmd("Runtime.enable");
-  await cmd("Page.enable");
-  await cmd("Emulation.setDeviceMetricsOverride", { width: 390, height: 900, deviceScaleFactor: 1, mobile: true });
-  await cmd("Page.navigate", { url });
-  await dormir(9000);
-  const ev = async (js) => (await cmd("Runtime.evaluate", { expression: js, awaitPromise: true, returnByValue: true })).result?.result?.value;
-  const saida = await roteiro(ev);
-  ws.close();
-  edge.kill();
-  return { saida, erros };
-}
-
-const roteiroMenu = (rotas) => async (ev) => {
+const roteiroMenu = (rotas) => async ({ ev }) => {
   const out = [];
   const n = await ev(`document.querySelectorAll("nav a").length`);
   for (let i = 0; i < n; i++) {

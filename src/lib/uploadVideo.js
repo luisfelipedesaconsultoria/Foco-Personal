@@ -1,11 +1,13 @@
 import { auth, firebaseApp } from "./firebase";
 
 export const MAX_VIDEO_MB = 60;
+export const MAX_RECADO_MB = 100;
 
 // Envia o vídeo direto do celular para o Firebase Storage, na pasta do próprio
 // aluno (videos/<uid>/...), e devolve o caminho para registrar na API.
 // `onProgress` recebe um número de 0 a 100.
-export async function uploadVideo(file, onProgress) {
+// `pasta` e `maxMb` mudam para o recado do treinador (recados/<uid>, até 100 MB).
+export async function uploadVideo(file, onProgress, { pasta = "videos", maxMb = MAX_VIDEO_MB } = {}) {
   // O módulo de Storage só é baixado quando alguém realmente envia um vídeo.
   const { getStorage, ref, uploadBytesResumable } = await import("firebase/storage");
   return new Promise((resolve, reject) => {
@@ -17,14 +19,14 @@ export async function uploadVideo(file, onProgress) {
       reject(new Error("Escolha um arquivo de vídeo."));
       return;
     }
-    if (file.size > MAX_VIDEO_MB * 1024 * 1024) {
-      reject(new Error(`Vídeo grande demais (máx. ${MAX_VIDEO_MB} MB). Grave um trecho mais curto ou em qualidade menor.`));
+    if (file.size > maxMb * 1024 * 1024) {
+      reject(new Error(`Vídeo grande demais (máx. ${maxMb} MB). Grave um trecho mais curto ou em qualidade menor.`));
       return;
     }
 
     const extensao = (file.name.split(".").pop() || "mp4").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 5) || "mp4";
     const nome = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${extensao}`;
-    const caminho = `videos/${auth.currentUser.uid}/${nome}`;
+    const caminho = `${pasta}/${auth.currentUser.uid}/${nome}`;
 
     const tarefa = uploadBytesResumable(ref(getStorage(firebaseApp), caminho), file, { contentType: file.type });
     tarefa.on(

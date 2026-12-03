@@ -1,6 +1,6 @@
-import React from "react";
+import React, { useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
-import { useResumo, useTreinoAtribuido, usePagamentos } from "../hooks/useData";
+import { useResumo, useTreinoAtribuido, usePagamentos, useProximoDia } from "../hooks/useData";
 import { Card, BarraProgresso } from "./ui";
 import { calcularXP, nivelDoXP, diasDaSemana } from "../lib/gamificacao";
 import { suave } from "../lib/tema";
@@ -28,7 +28,9 @@ export default function HojeCard() {
   const navigate = useNavigate();
   const { aluno } = useOutletContext() || {};
   const { data: resumo } = useResumo();
-  const { data: treino } = useTreinoAtribuido();
+  const { data: treino, refetch } = useTreinoAtribuido();
+  const proximoDia = useProximoDia();
+  const [avancando, setAvancando] = useState(false);
   const { data: pagamentos } = usePagamentos();
 
   const exercicios = treino?.treinoHoje?.exercicios || [];
@@ -36,6 +38,18 @@ export default function HojeCard() {
   const pct = exercicios.length ? Math.round((concluidos / exercicios.length) * 100) : 0;
   const proximo = exercicios.find((e) => e.atual && !e.concluido) || exercicios.find((e) => !e.concluido);
   const terminou = exercicios.length > 0 && concluidos === exercicios.length;
+  const diasPrograma = treino?.programa?.dias || [];
+  const diaAtual = treino?.programa?.diaAtual ?? 0;
+  const proximoTreino = diasPrograma.length > 1 ? diasPrograma[(diaAtual + 1) % diasPrograma.length] : null;
+  const irParaProximo = async () => {
+    setAvancando(true);
+    try {
+      await proximoDia();
+      await refetch();
+    } finally {
+      setAvancando(false);
+    }
+  };
 
   const hoje = hojeISO();
   const pendente = (pagamentos || []).filter((p) => p.status === "pendente").sort((a, b) => String(a.data).localeCompare(String(b.data)))[0];
@@ -72,18 +86,34 @@ export default function HojeCard() {
           <div className="relative mt-4">
             <div className="font-display font-bold text-[1.5rem] leading-tight">{terminou ? "Treino concluído 🎉" : treino.treinoHoje.title}</div>
             <div className="text-[0.875rem] text-muted mt-1.5">
-              {terminou ? "Você fechou todos os exercícios de hoje." : proximo ? `Próximo: ${proximo.nome} · ${concluidos} de ${exercicios.length} feitos` : ""}
+              {terminou ? "Você fechou todos os exercícios de hoje." : proximo ? `${diasPrograma.length > 1 ? `Treino ${diaAtual + 1} de ${diasPrograma.length} · ` : ""}Próximo: ${proximo.nome} · ${concluidos} de ${exercicios.length} feitos` : ""}
             </div>
             <div className="mt-4">
               <BarraProgresso pct={pct} altura={12} rotulo="Progresso do treino de hoje" />
             </div>
-            <button
-              onClick={() => navigate("/sessao")}
-              className="btn-3d mt-5 w-full min-h-[56px] rounded-2xl bg-green text-onGreen font-extrabold text-[1rem] tracking-wide flex items-center justify-center gap-2"
-            >
-              <IconPlay size={18} color="rgb(var(--c-on-marca))" filled />
-              {terminou ? "Treinar de novo" : concluidos ? "Continuar sessão" : "Começar sessão"}
-            </button>
+            {terminou && proximoTreino ? (
+              <>
+                <button
+                  onClick={irParaProximo}
+                  disabled={avancando}
+                  className="btn-3d mt-5 w-full min-h-[56px] rounded-2xl bg-green text-onGreen font-extrabold text-[1rem] tracking-wide flex items-center justify-center gap-2 disabled:opacity-60"
+                >
+                  <IconPlay size={18} color="rgb(var(--c-on-marca))" filled />
+                  Próximo treino: {String(proximoTreino.nome).split(" · ")[0]}
+                </button>
+                <button onClick={() => navigate("/sessao")} className="mt-2 w-full min-h-[44px] text-[0.875rem] font-bold text-muted">
+                  Treinar este de novo
+                </button>
+              </>
+            ) : (
+              <button
+                onClick={() => navigate("/sessao")}
+                className="btn-3d mt-5 w-full min-h-[56px] rounded-2xl bg-green text-onGreen font-extrabold text-[1rem] tracking-wide flex items-center justify-center gap-2"
+              >
+                <IconPlay size={18} color="rgb(var(--c-on-marca))" filled />
+                {terminou ? "Treinar de novo" : concluidos ? "Continuar sessão" : "Começar sessão"}
+              </button>
+            )}
           </div>
         )}
       </section>

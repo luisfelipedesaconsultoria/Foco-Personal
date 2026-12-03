@@ -9,6 +9,7 @@
 const admin = require('../lib/firebase-admin');
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { ultimaAtividade } = require('../lib/atividade');
+const { webpush } = require('../lib/notificar');
 const { trialVencido } = require('../lib/auth-server');
 
 const DIA_MS = 24 * 60 * 60 * 1000;
@@ -42,8 +43,8 @@ async function rodarLembretes() {
     const { data: recentes } = await supabase
       .from('notificacoes')
       .select('aluno_id')
+      .eq('treinador_id', t.id)
       .eq('tipo', 'lembrete_auto')
-      .in('aluno_id', ids)
       .gte('enviado_em', desde);
     const jaLembrados = new Set((recentes || []).map((n) => n.aluno_id));
 
@@ -59,7 +60,7 @@ async function rodarLembretes() {
       const titulo = 'Bora treinar?';
       const corpo = `${nome}, faz uns dias que seu treino está parado. Dá só uma passada hoje — seu treinador está de olho no seu progresso.`;
       try {
-        await admin.messaging().send({ notification: { title: titulo, body: corpo }, token: aluno.push_token });
+        await admin.messaging().send({ notification: { title: titulo, body: corpo }, webpush, token: aluno.push_token });
         await supabase.from('notificacoes').insert({ treinador_id: t.id, aluno_id: aluno.id, audience: aluno.nome, titulo, corpo, tipo: 'lembrete_auto' });
         enviados += 1;
       } catch (err) {

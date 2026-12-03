@@ -19,7 +19,7 @@ Escrita depois de olhar o app como um treinador novo e como um aluno novo. Inclu
 
 ## 3. Críticas ao que eu construí
 
-1. **Só existe um "treino atual" por aluno.** Personal de verdade prescreve rotina: A/B/C, vários dias, semanas que avançam. Hoje, para um ABC o treinador precisa reatribuir à mão a cada dia. Esta é a **maior lacuna do produto** e o próximo item de engenharia.
+1. ~~Só existe um "treino atual" por aluno.~~ **Resolvido:** o treinador atribui um programa com vários dias (A, B, C... até 7), o aluno escolhe o dia ou avança para o próximo, e a semana do programa passa a ser contada de verdade. Falta ainda o programa "avançar sozinho" por calendário (hoje o aluno escolhe).
 2. **Nenhum teste automático antes de hoje.** Um erro meu (um componente que faltava) derrubou todo o menu depois do login e só apareceu porque você testou. Passei a ter um teste de fumaça (`scripts/regressao-demo.mjs`) que percorre as telas dos três papéis nos dois temas. Falta ainda um **ambiente de homologação** separado: hoje tudo vai direto para produção.
 3. **O primeiro acesso do aluno tem etapas demais:** criar senha, questionário de saúde com termo, instalar o app e ativar avisos, só depois o primeiro treino. Cada etapa perde gente. O termo é obrigatório por lei (dado de saúde), mas o resto deve ser opcional e adiável, e o primeiro treino deveria vir antes.
 4. **Telas que não redesenhei à mão** (Avaliação, Relatório, widgets de cardio, formulários) herdaram o novo sistema de cores e botões, mas ainda têm o desenho antigo. Estão consistentes e legíveis nos dois temas, não "no estilo novo".
@@ -42,8 +42,8 @@ Sem limite de alunos por treinador (decisão sua) ajuda na adoção, mas o custo
 
 | # | O quê | Por quê |
 |---|---|---|
-| 1 | Programas semanais (A/B/C, semanas que avançam) | Sem isso o treinador não consegue usar no dia a dia |
-| 2 | Vídeo curto por exercício, gravado pelo treinador | É o "Netflix" de verdade e o ativo que ninguém copia |
+| 1 | ~~Programas semanais (A/B/C)~~ **feito** | Treinos com vários dias, editáveis na hora de atribuir e depois |
+| 2 | ~~Vídeo por exercício~~ **feito (por link do YouTube)** | Os 131 exercícios da biblioteca têm vídeo; o treinador troca por um link seu. Gravar o próprio vídeo continua como evolução |
 | 3 | Cobrança Pix automática e lembretes | Resolve a maior dor financeira |
 | 4 | Mensagens dentro do app (treinador e aluno) | Fecha o laço de retorno e reduz a dependência do WhatsApp |
 | 5 | Fotos de progresso com comparação lado a lado | Alto valor percebido, forte para retenção |
@@ -57,3 +57,31 @@ Sem limite de alunos por treinador (decisão sua) ajuda na adoção, mas o custo
 - **Aluno:** início com destaque "Hoje", semana em bolinhas, meta semanal definida pelo treinador, nível e conquistas. **Sessão de treino imersiva**: uma série por vez, contadores grandes de repetições e carga, descanso em tela cheia, comemoração com confete e resumo ao terminar.
 - **Treinador:** início com números do dia, guia de primeiros passos e fileiras de modelos prontos; a prévia do modelo permite atribuir direto a um aluno.
 - **Base:** botões com profundidade, cartões, menu inferior em pílula, esqueletos de carregamento, avatar com iniciais, texto mínimo de 12 px e tamanho de letra ajustável.
+
+## 8. Programas, vídeos e fotos (atualização)
+
+- **Programas com vários dias:** o treinador cria, edita e duplica programas; ao atribuir, abre o editor (trocar exercícios, séries, repetições, carga, descanso, vídeo e observação) antes de enviar. Depois de atribuído, ainda dá para editar o treino daquele aluno.
+- **Biblioteca:** 131 exercícios (todos com vídeo de execução do YouTube e explicação) e 37 modelos, sendo 17 programas de vários dias (full body, ABC, ABCD, ABCDE, superiores/inferiores, PPL, glúteos, em casa, emagrecimento, funcional, calistenia, 50+, corrida 5 km em 4 fases, mobilidade).
+- **Vídeos:** o link é do YouTube e toca dentro do treino (player incorporado, só carrega quando o aluno toca). Os links foram buscados e conferidos um a um (existem e permitem incorporação). A fonte e o gerador estão em `supabase/seed/`.
+- **Foto de perfil** para aluno, treinador e administrador: a imagem é reduzida no aparelho (512 px), vai para o Storage na pasta da própria pessoa e o endereço é conferido pelo servidor.
+- **Limites conhecidos:** os vídeos são de canais de terceiros; um vídeo pode sair do ar e o treinador precisa trocar o link (o app mostra a miniatura e o link abre mesmo assim). A foto é acessível por quem tiver o endereço (como qualquer foto de perfil de rede social).
+
+## 9. Recado em vídeo, segurança e próximos passos
+
+- **Recado em vídeo do treinador** (card "Do seu treinador" na tela inicial do aluno): o treinador grava na hora com a câmera do celular, envia da galeria (até 100 MB) ou cola um link do YouTube. Vale para todos os alunos ou só para um. O aluno é avisado (feed e push), vê um selo "Novo" e o treinador vê quantos já assistiram. Detalhes de segurança em `SEGURANCA.md`.
+- **Varredura de segurança e conferência do SQL:** feita e documentada em `SEGURANCA.md`, com 17 testes automáticos da API (`cd functions && npm test`).
+
+### Sugestões (em ordem do que eu faria)
+
+| # | O quê | Por que |
+|---|---|---|
+| 1 | **Mensagens dentro do app** (treinador ↔ aluno, com resposta em vídeo) | O recado em vídeo é de mão única. A resposta do aluno (dúvida, vídeo de execução) fecha o laço e tira o app do WhatsApp |
+| 2 | **Programa que avança sozinho** por calendário (segunda = A, terça = B...) e semanas de progressão (cargas e repetições que mudam) | Hoje o aluno escolhe o dia. Treinador sério prescreve a semana inteira |
+| 3 | **Cobrança Pix automática com baixa e lembretes** (Asaas, Efí ou Mercado Pago) | Maior dor financeira do personal. Precisa da sua conta no provedor |
+| 4 | **Fotos de progresso** com comparação lado a lado (guardadas com a mesma proteção do recado) | Alto valor percebido e retenção |
+| 5 | **Recado em vídeo com resposta de "assistiu até o fim"** e modelos prontos (boas-vindas, 1ª semana, volta de férias) | Aumenta o uso do diferencial e dá dado ao treinador |
+| 6 | **Painel de resultado do treinador:** quantos alunos treinaram na semana, quem está em risco de sair, quanto recebeu | Responde "o app está valendo a mensalidade?" |
+| 7 | **Ambiente de teste separado + métricas** (convite, 1º treino, semana 4 ativa) | Parar de descobrir problema em produção |
+| 8 | **Política de privacidade pública, exclusão de conta pelo próprio usuário e prazo de guarda dos vídeos** | LGPD: obrigatório antes de divulgar |
+| 9 | **App instalável nas lojas** (Capacitor) | Push no iPhone e presença na loja; hoje é PWA |
+| 10 | **Integração com relógios** (Apple Saúde / Health Connect) via app nativo | Sala de cardio e acompanhamento sem cinta; só depois da loja |

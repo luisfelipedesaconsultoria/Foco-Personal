@@ -16,6 +16,30 @@ service firebase.storage {
       allow update: if false;
     }
 
+    // Recado em vídeo do treinador: ele grava só na própria pasta (até 100 MB, só vídeo).
+    // Ninguém lê direto daqui: o aluno e o treinador recebem um link temporário da API
+    // (functions/api/recados.js), que confere se a pessoa pode ver aquele recado.
+    match /recados/{uid}/{arquivo} {
+      allow create: if request.auth != null
+                    && request.auth.uid == uid
+                    && request.auth.token.papel == "treinador"
+                    && request.resource.size < 100 * 1024 * 1024
+                    && request.resource.contentType.matches("video/.*");
+      allow delete: if request.auth != null && request.auth.uid == uid;
+      allow read, update: if false;
+    }
+
+    // Foto de perfil: cada pessoa grava só na própria pasta, imagem de até 3 MB.
+    // A leitura usa o link com token que o app guarda; não precisa de regra de leitura.
+    match /avatars/{uid}/{arquivo} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null
+                            && request.auth.uid == uid
+                            && request.resource.size < 3 * 1024 * 1024
+                            && request.resource.contentType.matches('image/.*');
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+
     match /{outros=**} {
       allow read, write: if false;
     }

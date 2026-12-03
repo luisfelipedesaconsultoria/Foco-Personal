@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { IconLoader, IconClose } from "../icons";
 import { suave } from "../lib/tema";
 
@@ -42,11 +42,15 @@ export function Sheet({ title, onClose, children }) {
 export const inputCls =
   "w-full bg-surface2 border-2 border-line rounded-2xl px-4 py-3.5 text-ink text-[0.9375rem] outline-none placeholder:text-muted focus:border-green transition-colors";
 
-export function Logo({ size = 28 }) {
+// Marca do app: a logo (círculo com as duas figuras) sobre um tile branco, igual ao ícone do app, com o
+// nome ao lado. O fundo branco garante contraste nos dois temas (a logo original é transparente).
+export function Logo({ size = 28, texto = true }) {
   return (
-    <div className="flex items-center gap-2 font-display font-bold text-ink tracking-tight" style={{ fontSize: size * 0.62 }}>
-      <span className="inline-block rounded-full bg-green shadow-glow" style={{ width: size * 0.36, height: size * 0.36 }} />
-      Foco
+    <div className="flex items-center gap-2.5 font-display font-bold text-ink tracking-tight" style={{ fontSize: size * 0.62 }}>
+      <span className="inline-flex flex-shrink-0 items-center justify-center bg-white shadow-card" style={{ width: size, height: size, borderRadius: size * 0.26, padding: size * 0.07 }}>
+        <img src="/logo.png" alt={texto ? "" : "Foco"} width={size} height={size} className="w-full h-full select-none" draggable={false} />
+      </span>
+      {texto && "Foco"}
     </div>
   );
 }
@@ -185,13 +189,16 @@ export function ErrorState({ message, onRetry }) {
   );
 }
 
-export function Avatar({ initials, size = 36, color = "rgb(var(--c-marca-texto))" }) {
+// Foto de perfil quando houver (src); senão as iniciais. Se a imagem falhar, volta às iniciais.
+export function Avatar({ initials, size = 36, color = "rgb(var(--c-marca-texto))", src }) {
+  const [falhou, setFalhou] = useState(false);
+  useEffect(() => setFalhou(false), [src]);
   return (
     <div
-      className="rounded-full border-2 flex items-center justify-center font-extrabold flex-shrink-0"
+      className="rounded-full border-2 flex items-center justify-center font-extrabold flex-shrink-0 overflow-hidden"
       style={{ width: size, height: size, fontSize: size * 0.36, background: suave(color, 14), borderColor: color, color }}
     >
-      {initials}
+      {src && !falhou ? <img src={src} alt="" className="w-full h-full object-cover" onError={() => setFalhou(true)} /> : initials}
     </div>
   );
 }

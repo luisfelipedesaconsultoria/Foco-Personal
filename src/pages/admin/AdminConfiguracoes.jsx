@@ -3,9 +3,10 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 import { Card, OutlineButton, SectionLabel } from "../../components/ui";
 import RedefinirSenha from "../../components/RedefinirSenha";
+import FotoPerfil from "../../components/FotoPerfil";
 
 export default function AdminConfiguracoes() {
-  const { logout } = useAuth();
+  const { logout, profile, firebaseUser } = useAuth();
   const navigate = useNavigate();
 
   const handleLogout = async () => {
@@ -17,6 +18,11 @@ export default function AdminConfiguracoes() {
     <div className="px-[18px] pt-6 pb-4 page-enter">
       <div className="font-display text-[1.3125rem] font-bold">Configurações</div>
       <div className="text-[0.75rem] text-muted mt-0.5">Padrões da plataforma</div>
+
+      <SectionLabel>Minha foto</SectionLabel>
+      <Card>
+        <FotoPerfil nome={firebaseUser?.email || "Administração"} fotoUrl={profile?.admin?.fotoUrl} />
+      </Card>
 
       <SectionLabel>Trial padrão</SectionLabel>
       <Card className="!p-3.5">

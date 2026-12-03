@@ -47,7 +47,10 @@ export default function RelatorioAluno() {
       </div>
 
       <div className="border-b border-line pb-3">
-        <div className="text-[0.75rem] uppercase tracking-wider text-muted">{treinador?.marca || treinador?.nome || "Foco Personal"}</div>
+        <div className="flex items-center gap-3">
+          <img src="/logo.png" alt="Foco" width="40" height="40" className="rounded-full flex-shrink-0" />
+          <div className="text-[0.75rem] uppercase tracking-wider text-muted">{treinador?.marca || treinador?.nome || "Foco Personal"}</div>
+        </div>
         <div className="font-display text-[1.375rem] font-bold mt-1">Relatório de acompanhamento</div>
         <div className="text-[0.8125rem] mt-1">
           {aluno.nome} · {aluno.tipo} · emitido em {new Date().toLocaleDateString("pt-BR")}
