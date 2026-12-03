@@ -55,11 +55,11 @@ export default function Checkin() {
         <div className="h-full bg-green transition-all" style={{ width: `${progress}%`, boxShadow: "0 0 8px rgba(49,225,122,0.6)" }} />
       </div>
       <div className="flex items-center justify-between mb-5">
-        <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-[12px] font-bold text-muted">
+        <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-[0.75rem] font-bold text-muted">
           <IconClose size={16} /> Fechar
         </button>
         {step > 0 && step < 4 && (
-          <button onClick={() => setStep((s) => s - 1)} className="flex items-center gap-1 text-[12px] font-bold text-muted mr-8">
+          <button onClick={() => setStep((s) => s - 1)} className="flex items-center gap-1 text-[0.75rem] font-bold text-muted mr-8">
             <IconChevronLeft size={16} /> Voltar
           </button>
         )}
@@ -67,14 +67,14 @@ export default function Checkin() {
 
       {step < 3 && (
         <div className="page-enter">
-          <div className="text-[11px] font-extrabold text-green tracking-wide">{step + 1} de 4</div>
-          <div className="font-display text-[21px] font-bold mt-2.5 leading-snug">{STEPS[step].title}</div>
+          <div className="text-[0.75rem] font-extrabold text-green tracking-wide">{step + 1} de 4</div>
+          <div className="font-display text-[1.3125rem] font-bold mt-2.5 leading-snug">{STEPS[step].title}</div>
           <div className="flex gap-2.5 mt-7">
             {[1, 2, 3, 4, 5].map((n) => (
               <button
                 key={n}
                 onClick={() => pick(STEPS[step].field, n)}
-                className={`flex-1 aspect-square rounded-2xl font-num text-[22px] border-[1.5px] transition-all ${
+                className={`flex-1 aspect-square rounded-2xl font-num text-[1.375rem] border-[1.5px] transition-all ${
                   answers[STEPS[step].field] === n ? "bg-greenDim border-green text-green scale-105 shadow-glow" : "bg-surface border-line text-ink"
                 }`}
               >
@@ -87,10 +87,10 @@ export default function Checkin() {
 
       {step === 3 && (
         <div className="page-enter">
-          <div className="text-[11px] font-extrabold text-green tracking-wide">4 de 4</div>
-          <div className="font-display text-[21px] font-bold mt-2.5 leading-snug">Quer contar algo pro seu treinador?</div>
+          <div className="text-[0.75rem] font-extrabold text-green tracking-wide">4 de 4</div>
+          <div className="font-display text-[1.3125rem] font-bold mt-2.5 leading-snug">Quer contar algo pro seu treinador?</div>
           <textarea
-            className="w-full bg-surface border border-line rounded-xl px-3.5 py-3 text-ink text-[13px] outline-none focus:border-green mt-5 resize-none"
+            className="w-full bg-surface border border-line rounded-xl px-3.5 py-3 text-ink text-[0.8125rem] outline-none focus:border-green mt-5 resize-none"
             rows={5}
             value={answers.texto}
             onChange={(e) => setAnswers((a) => ({ ...a, texto: e.target.value }))}
@@ -107,8 +107,8 @@ export default function Checkin() {
           <div className="w-16 h-16 rounded-full bg-greenDim text-green border-2 border-green flex items-center justify-center shadow-glow mb-6">
             <IconCheck size={26} />
           </div>
-          <div className="font-display text-[20px] font-bold">Check-in enviado</div>
-          <div className="text-[12.5px] text-muted mt-2 leading-relaxed max-w-[260px]">
+          <div className="font-display text-[1.25rem] font-bold">Check-in enviado</div>
+          <div className="text-[0.78125rem] text-muted mt-2 leading-relaxed max-w-[260px]">
             Isso já está refletido na sua Avaliação e vai entrar no próximo relatório.
           </div>
           <OutlineButton onClick={() => navigate("/aluno")} className="mt-7 max-w-[200px]">

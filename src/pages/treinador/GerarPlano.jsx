@@ -95,15 +95,15 @@ export default function GerarPlano() {
 
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
-      <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-[12px] text-muted mb-4">
+      <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-[0.75rem] text-muted mb-4">
         <IconChevronLeft size={15} /> Voltar
       </button>
 
       <div className="flex items-center gap-2">
         <IconBlocks size={18} color="#31E17A" />
-        <div className="font-display text-[18px] font-bold">Periodização · {aluno.nome}</div>
+        <div className="font-display text-[1.125rem] font-bold">Periodização · {aluno.nome}</div>
       </div>
-      <div className="text-[11.5px] text-muted mt-1 mb-5">Gerada por regras a partir de nível, modalidade e idade — revise antes de aprovar.</div>
+      <div className="text-[0.75rem] text-muted mt-1 mb-5">Gerada por regras a partir de nível, modalidade e idade — revise antes de aprovar.</div>
 
       {gerando ? (
         <div className="space-y-3">
@@ -114,26 +114,26 @@ export default function GerarPlano() {
       ) : (
         <>
           <Card className="!border-green">
-            <div className="text-[10.5px] font-extrabold uppercase text-green mb-2">O que foi considerado</div>
+            <div className="text-[0.75rem] font-extrabold uppercase text-green mb-2">O que foi considerado</div>
             <div className="space-y-1.5">
               {plano.motivos.map((m, i) => (
-                <div key={i} className="text-[12px] text-muted leading-relaxed">· {m}</div>
+                <div key={i} className="text-[0.75rem] text-muted leading-relaxed">· {m}</div>
               ))}
             </div>
           </Card>
 
-          <div className="text-[11px] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">Blocos do ciclo · {plano.duracao} semanas</div>
+          <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">Blocos do ciclo · {plano.duracao} semanas</div>
           <div className="space-y-2">
             {plano.blocos.map((b, i) => (
               <Card key={i} className="!p-3.5">
                 <div className="flex items-center justify-between">
                   <div className="flex items-baseline gap-2">
-                    <span className="font-bold text-[13px]">{b.nome}</span>
-                    <span className="font-num text-[10px] text-muted">SEM {b.semanas}</span>
+                    <span className="font-bold text-[0.8125rem]">{b.nome}</span>
+                    <span className="font-num text-[0.75rem] text-muted">SEM {b.semanas}</span>
                   </div>
                   {b.alta && <Badge color="#E8A23D" bg="rgba(232,162,61,0.14)">Alta intensidade</Badge>}
                 </div>
-                <div className="text-[11.5px] text-muted mt-1">{b.foco}</div>
+                <div className="text-[0.75rem] text-muted mt-1">{b.foco}</div>
               </Card>
             ))}
           </div>

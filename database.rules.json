@@ -1,0 +1,37 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "salas": {
+      "$treinadorId": {
+        ".read": "auth != null && auth.token.papel === 'treinador' && auth.token.treinadorId === $treinadorId",
+        ".write": "auth != null && auth.token.papel === 'treinador' && auth.token.treinadorId === $treinadorId",
+        "$codigo": {
+          "meta": {
+            ".validate": "newData.hasChildren(['criadaEm', 'expiraEm']) && newData.child('expiraEm').isNumber() && newData.child('criadaEm').isNumber()",
+            "$outro": { ".validate": false },
+            "criadaEm": { ".validate": "newData.isNumber()" },
+            "expiraEm": { ".validate": "newData.isNumber()" }
+          },
+          "participantes": {
+            "$alunoId": {
+              ".write": "auth != null && auth.token.papel === 'aluno' && auth.token.alunoId === $alunoId && auth.token.treinadorId === $treinadorId && root.child('salas').child($treinadorId).child($codigo).child('meta').child('expiraEm').val() > now",
+              ".validate": "newData.hasChildren(['nome', 'bpm', 'ts'])",
+              "nome": { ".validate": "newData.isString() && newData.val().length <= 60" },
+              "iniciais": { ".validate": "newData.isString() && newData.val().length <= 3" },
+              "bpm": { ".validate": "newData.isNumber() && newData.val() >= 30 && newData.val() <= 250" },
+              "fcMax": { ".validate": "newData.isNumber() && newData.val() >= 120 && newData.val() <= 230" },
+              "calorias": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 20000" },
+              "elapsedSec": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400" },
+              "bateria": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100" },
+              "fonte": { ".validate": "newData.isString() && newData.val().length <= 20" },
+              "ts": { ".validate": "newData.isNumber()" },
+              "$outro": { ".validate": false }
+            }
+          },
+          "$outro": { ".validate": false }
+        }
+      }
+    }
+  }
+}

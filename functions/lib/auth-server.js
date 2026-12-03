@@ -6,6 +6,11 @@
 
 const admin = require('./firebase-admin');
 
+// Treinador em trial cujo prazo já passou (plano pago nunca vence aqui).
+function trialVencido(treinador) {
+  return !!treinador && treinador.plano === 'trial' && !!treinador.trial_termina_em && new Date(treinador.trial_termina_em).getTime() < Date.now();
+}
+
 async function verifyRequestAuth(req, supabase) {
   const authHeader = req.headers.authorization || '';
   const idToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
@@ -27,15 +32,30 @@ async function verifyRequestAuth(req, supabase) {
 
   const { data: treinador } = await supabase
     .from('treinadores')
-    .select('id')
+    .select('id, plano, trial_termina_em')
     .eq('firebase_uid', decoded.uid)
     .maybeSingle();
   if (treinador) {
-    return { role: 'treinador', treinadorId: treinador.id, uid: decoded.uid };
+    // Trial vencido = só leitura: o treinador continua vendo tudo, mas não
+    // cria nem altera nada até assinar. Só o pedido de assinatura passa.
+    const somenteLeitura = trialVencido(treinador);
+    if (somenteLeitura && !['GET', 'HEAD', 'OPTIONS'].includes(req.method) && req.path !== '/api/assinatura') {
+      const err = new Error('Seu período de teste terminou. Você pode consultar seus dados, mas para criar ou alterar é preciso assinar.');
+      err.status = 402;
+      throw err;
+    }
+    return { role: 'treinador', treinadorId: treinador.id, uid: decoded.uid, somenteLeitura };
   }
 
-  const { data: aluno } = await supabase.from('alunos').select('id, treinador_id').eq('firebase_uid', decoded.uid).maybeSingle();
+  const { data: aluno } = await supabase.from('alunos').select('id, treinador_id, status').eq('firebase_uid', decoded.uid).maybeSingle();
   if (aluno) {
+    // Aluno inativo perde o acesso: antes "inativo" era só um rótulo e a
+    // pessoa continuava usando o app normalmente.
+    if (aluno.status === 'inativo') {
+      const err = new Error('Seu acesso está desativado. Fale com seu treinador.');
+      err.status = 403;
+      throw err;
+    }
     return { role: 'aluno', treinadorId: aluno.treinador_id, alunoId: aluno.id, uid: decoded.uid };
   }
 
@@ -64,4 +84,4 @@ function requireRole(auth, ...roles) {
   }
 }
 
-module.exports = { verifyRequestAuth, assertAlunoDoTreinador, requireRole };
+module.exports = { verifyRequestAuth, assertAlunoDoTreinador, requireRole, trialVencido };

@@ -9,6 +9,7 @@
 const admin = require('../lib/firebase-admin');
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { ultimaAtividade } = require('../lib/atividade');
+const { trialVencido } = require('../lib/auth-server');
 
 const DIA_MS = 24 * 60 * 60 * 1000;
 const MIN_DIAS = 3;
@@ -20,10 +21,12 @@ async function rodarLembretes() {
   const supabase = getSupabaseAdmin();
   if (!supabase) return { enviados: 0, motivo: 'Supabase não configurado' };
 
-  const { data: treinadores } = await supabase.from('treinadores').select('id, nome').eq('lembretes_auto', true);
+  const { data: treinadores } = await supabase.from('treinadores').select('id, nome, plano, trial_termina_em').eq('lembretes_auto', true);
   let enviados = 0;
 
   for (const t of treinadores || []) {
+    // Treinador com trial vencido está em modo só leitura: não dispara avisos.
+    if (trialVencido(t)) continue;
     const { data: alunos } = await supabase
       .from('alunos')
       .select('id, nome, push_token, created_at')

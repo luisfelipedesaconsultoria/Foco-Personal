@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useExercicios } from "../../hooks/useData";
-import { Card, PrimaryButton, EmptyState, ErrorState, Sheet, Spinner, inputCls } from "../../components/ui";
+import { Card, PrimaryButton, EmptyState, ErrorState, Sheet, Spinner, inputCls, ListaSkeleton } from "../../components/ui";
 import { apiPost } from "../../lib/api";
 import { useAuth } from "../../hooks/useAuth";
 import { useToast } from "../../components/Toast";
@@ -38,7 +38,7 @@ export default function AdminBiblioteca() {
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
       <div className="flex items-center justify-between">
-        <div className="font-display text-[21px] font-bold">Biblioteca</div>
+        <div className="font-display text-[1.3125rem] font-bold">Biblioteca</div>
         <button
           onClick={() => setOpen(true)}
           aria-label="Novo exercício"
@@ -47,12 +47,10 @@ export default function AdminBiblioteca() {
           <IconPlus size={17} />
         </button>
       </div>
-      <div className="text-[11.5px] text-muted mt-0.5">Banco de exercícios compartilhado com todos os treinadores</div>
+      <div className="text-[0.75rem] text-muted mt-0.5">Banco de exercícios compartilhado com todos os treinadores</div>
 
       {loading ? (
-        <div className="flex justify-center py-10">
-          <Spinner size={22} color="#31E17A" />
-        </div>
+        <ListaSkeleton />
       ) : error && !exercicios ? (
         <ErrorState message={error} onRetry={reload} />
       ) : !exercicios?.length ? (
@@ -61,8 +59,8 @@ export default function AdminBiblioteca() {
         <div className="space-y-2 mt-5">
           {exercicios.map((e) => (
             <Card key={e.id} className="!p-3.5">
-              <div className="font-bold text-[12.5px]">{e.nome}</div>
-              <div className="text-[11px] text-muted mt-0.5">{e.categoria || "Sem categoria"}{e.grupoMuscular ? ` · ${e.grupoMuscular}` : ""}</div>
+              <div className="font-bold text-[0.78125rem]">{e.nome}</div>
+              <div className="text-[0.75rem] text-muted mt-0.5">{e.categoria || "Sem categoria"}{e.grupoMuscular ? ` · ${e.grupoMuscular}` : ""}</div>
             </Card>
           ))}
         </div>

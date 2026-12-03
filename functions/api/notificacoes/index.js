@@ -15,11 +15,18 @@ module.exports = async (req, res) => {
   try {
     const auth = await verifyRequestAuth(req, supabase);
 
-    let query = supabase.from('notificacoes').select('*').eq('treinador_id', auth.treinadorId).order('enviado_em', { ascending: false });
+    if (!auth.treinadorId) {
+      // Admin não tem feed (não pertence a um treinador).
+      res.status(200).json({ notificacoes: [] });
+      return;
+    }
+    // Só as 100 mais recentes: o feed não cresce sem limite e a consulta de
+    // curtidas abaixo não estoura o tamanho da URL.
+    let query = supabase.from('notificacoes').select('*').eq('treinador_id', auth.treinadorId).order('enviado_em', { ascending: false }).limit(100);
     if (auth.role === 'aluno') {
       // checkin_recebido é o aviso que o próprio check-in do aluno gera pro
       // treinador ver — não deve aparecer no feed de quem respondeu.
-      query = query.or(`aluno_id.eq.${auth.alunoId},aluno_id.is.null`).neq('tipo', 'checkin_recebido');
+      query = query.or(`aluno_id.eq.${auth.alunoId},aluno_id.is.null`).not('tipo', 'in', '(checkin_recebido,pagamento_recebido)');
     }
     const { data, error } = await query;
     if (error) throw error;

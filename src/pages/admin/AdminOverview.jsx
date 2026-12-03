@@ -14,25 +14,25 @@ export default function AdminOverview() {
 
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
-      <div className="font-display text-[21px] font-bold">Plataforma</div>
-      <div className="text-[11.5px] text-muted mt-0.5">Visão geral de todos os treinadores</div>
+      <div className="font-display text-[1.3125rem] font-bold">Plataforma</div>
+      <div className="text-[0.75rem] text-muted mt-0.5">Visão geral de todos os treinadores</div>
 
       <div className="grid grid-cols-2 gap-2.5 mt-5">
         <Card className="!p-3.5">
-          <div className="font-num text-[26px] text-green">{stats?.totalTreinadores ?? "—"}</div>
-          <div className="text-[10.5px] text-muted">Treinadores</div>
+          <div className="font-num text-[1.625rem] text-green">{stats?.totalTreinadores ?? "—"}</div>
+          <div className="text-[0.75rem] text-muted">Treinadores</div>
         </Card>
         <Card className="!p-3.5">
-          <div className="font-num text-[26px]">{formatBRL(stats?.mrr)}</div>
-          <div className="text-[10.5px] text-muted">MRR</div>
+          <div className="font-num text-[1.625rem]">{formatBRL(stats?.mrr)}</div>
+          <div className="text-[0.75rem] text-muted">MRR</div>
         </Card>
         <Card className="!p-3.5">
-          <div className="font-num text-[26px]">{stats?.emTrial ?? "—"}</div>
-          <div className="text-[10.5px] text-muted">Em trial</div>
+          <div className="font-num text-[1.625rem]">{stats?.emTrial ?? "—"}</div>
+          <div className="text-[0.75rem] text-muted">Em trial</div>
         </Card>
         <Card className="!p-3.5">
-          <div className="font-num text-[26px]">{stats?.totalAlunos ?? "—"}</div>
-          <div className="text-[10.5px] text-muted">Alunos (total)</div>
+          <div className="font-num text-[1.625rem]">{stats?.totalAlunos ?? "—"}</div>
+          <div className="text-[0.75rem] text-muted">Alunos (total)</div>
         </Card>
       </div>
 

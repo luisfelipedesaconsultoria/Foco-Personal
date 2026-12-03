@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { useRevisoesVideo, useResolverRevisao } from "../../hooks/useData";
 import { useAuth } from "../../hooks/useAuth";
 import { apiGet } from "../../lib/api";
-import { Card, Badge, Spinner, EmptyState, ErrorState, inputCls } from "../../components/ui";
+import { Card, Badge, Spinner, EmptyState, ErrorState, inputCls, ListaSkeleton } from "../../components/ui";
 import { useToast } from "../../components/Toast";
 import { IconVideo, IconCheck, IconClose, IconPlay } from "../../icons";
 
@@ -47,13 +47,11 @@ export default function Videos() {
 
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
-      <div className="font-display text-[21px] font-bold">Vídeos</div>
-      <div className="text-[11.5px] text-muted mt-0.5">Fila de revisão de técnica</div>
+      <div className="font-display text-[1.3125rem] font-bold">Vídeos</div>
+      <div className="text-[0.75rem] text-muted mt-0.5">Fila de revisão de técnica</div>
 
       {loading ? (
-        <div className="flex justify-center py-10">
-          <Spinner size={22} color="#31E17A" />
-        </div>
+        <ListaSkeleton />
       ) : error && !revisoes ? (
         <ErrorState message={error} onRetry={reload} />
       ) : !revisoes?.length ? (
@@ -63,13 +61,13 @@ export default function Videos() {
           {revisoes.map((r) => (
             <Card key={r.id}>
               <div className="flex items-center justify-between">
-                <div className="font-bold text-[13px]">{r.alunoNome || "Aluno"}</div>
+                <div className="font-bold text-[0.8125rem]">{r.alunoNome || "Aluno"}</div>
                 <Badge color={STATUS_COLOR[r.status]} bg={`${STATUS_COLOR[r.status]}22`}>{STATUS_LABEL[r.status]}</Badge>
               </div>
-              <div className="text-[11.5px] text-muted mt-1">
+              <div className="text-[0.75rem] text-muted mt-1">
                 {r.exercicioNome || "Exercício não informado"} · {new Date(r.enviadoEm).toLocaleDateString("pt-BR")}
               </div>
-              {r.analiseIA && <div className="text-[11px] text-muted mt-1.5 italic">{r.analiseIA}</div>}
+              {r.analiseIA && <div className="text-[0.75rem] text-muted mt-1.5 italic">{r.analiseIA}</div>}
 
               {r.temVideo && (
                 urls[r.id] ? (
@@ -78,15 +76,15 @@ export default function Videos() {
                   <button
                     onClick={() => handleAssistir(r.id)}
                     disabled={carregandoUrl === r.id}
-                    className="mt-3 w-full flex items-center justify-center gap-2 border border-green text-green font-bold text-[12px] py-2.5 rounded-xl disabled:opacity-60"
+                    className="mt-3 w-full flex items-center justify-center gap-2 border border-green text-green font-bold text-[0.75rem] py-2.5 rounded-xl disabled:opacity-60"
                   >
                     {carregandoUrl === r.id ? <Spinner size={14} /> : <IconPlay size={14} />} Assistir vídeo
                   </button>
                 )
               )}
-              {!r.temVideo && !isDemo && <div className="text-[11px] text-muted mt-2">Sem arquivo de vídeo neste envio.</div>}
+              {!r.temVideo && !isDemo && <div className="text-[0.75rem] text-muted mt-2">Sem arquivo de vídeo neste envio.</div>}
 
-              {r.comentario && r.status !== "pendente" && <div className="text-[12px] mt-2.5 leading-relaxed">Seu retorno: "{r.comentario}"</div>}
+              {r.comentario && r.status !== "pendente" && <div className="text-[0.75rem] mt-2.5 leading-relaxed">Seu retorno: "{r.comentario}"</div>}
 
               {r.status === "pendente" && (
                 <>
@@ -103,14 +101,14 @@ export default function Videos() {
                     <button
                       onClick={() => handleResolver(r.id, "aprovado")}
                       disabled={resolvendo === r.id}
-                      className="flex-1 flex items-center justify-center gap-1.5 bg-green text-[#04140A] font-bold text-[11.5px] py-2.5 rounded-xl disabled:opacity-60"
+                      className="flex-1 flex items-center justify-center gap-1.5 bg-green text-[#04140A] font-bold text-[0.75rem] py-2.5 rounded-xl disabled:opacity-60"
                     >
                       <IconCheck size={14} /> Aprovar
                     </button>
                     <button
                       onClick={() => handleResolver(r.id, "repetir")}
                       disabled={resolvendo === r.id}
-                      className="flex-1 flex items-center justify-center gap-1.5 border border-line text-ink font-bold text-[11.5px] py-2.5 rounded-xl disabled:opacity-60"
+                      className="flex-1 flex items-center justify-center gap-1.5 border border-line text-ink font-bold text-[0.75rem] py-2.5 rounded-xl disabled:opacity-60"
                     >
                       <IconClose size={14} /> Repetir
                     </button>

@@ -51,17 +51,30 @@ module.exports = async (req, res) => {
         return;
       }
       if (!isAluno) await assertAlunoDoTreinador(supabase, auth.treinadorId, alunoId);
+      // Inteiros dentro de uma faixa plausível, ou null.
+      const inteiro = (v, max) => {
+        if (v === null || v === undefined || v === '') return null;
+        const n = Math.round(Number(v));
+        return Number.isFinite(n) && n >= 0 && n <= max ? n : undefined;
+      };
+      const campos = {
+        avg_bpm: inteiro(body.avgBpm, 250),
+        max_bpm: inteiro(body.maxBpm, 250),
+        min_bpm: inteiro(body.minBpm, 250),
+        calorias: inteiro(body.calorias, 20000),
+        duracao_seg: inteiro(body.duracaoSeg, 86400),
+      };
+      if (Object.values(campos).includes(undefined) || !['individual', 'turma'].includes(body.modo || 'individual')) {
+        res.status(400).json({ error: 'Dados da sessão inválidos.' });
+        return;
+      }
       const { error } = await supabase.from('foco_hr_sessions').insert({
         aluno_id: alunoId,
         treinador_id: auth.treinadorId,
         modo: body.modo || 'individual',
-        room_code: body.roomCode || null,
-        device_name: body.deviceName || null,
-        avg_bpm: body.avgBpm ?? null,
-        max_bpm: body.maxBpm ?? null,
-        min_bpm: body.minBpm ?? null,
-        calorias: body.calorias ?? null,
-        duracao_seg: body.duracaoSeg ?? null,
+        room_code: body.roomCode ? String(body.roomCode).slice(0, 12) : null,
+        device_name: body.deviceName ? String(body.deviceName).slice(0, 80) : null,
+        ...campos,
       });
       if (error) throw error;
       res.status(200).json({ success: true });

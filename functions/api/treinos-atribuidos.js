@@ -36,16 +36,44 @@ async function ultimaSessaoPorExercicio(supabase, alunoId) {
     .order('created_at', { ascending: false })
     .limit(300);
   if (error) throw error;
+  // Registros vêm do mais novo para o mais antigo. A "última sessão" de um
+  // exercício são as séries feitas em até 4 horas do registro mais recente
+  // (agrupar por dia UTC partia treinos noturnos ao meio).
+  const JANELA_MS = 4 * 60 * 60 * 1000;
   const resultado = {};
+  const maisNovo = {};
   for (const r of data || []) {
-    const dia = r.created_at.slice(0, 10);
+    const quando = new Date(r.created_at).getTime();
     const atual = resultado[r.exercicio_nome];
-    if (!atual) resultado[r.exercicio_nome] = { data: dia, series: [{ serie: r.serie_index, reps: r.reps, carga: r.carga }] };
-    // Só as séries do dia mais recente daquele exercício.
-    else if (atual.data === dia) atual.series.push({ serie: r.serie_index, reps: r.reps, carga: r.carga });
+    if (!atual) {
+      resultado[r.exercicio_nome] = { quando: r.created_at, series: [{ serie: r.serie_index, reps: r.reps, carga: r.carga }] };
+      maisNovo[r.exercicio_nome] = quando;
+    } else if (maisNovo[r.exercicio_nome] - quando <= JANELA_MS) {
+      atual.series.push({ serie: r.serie_index, reps: r.reps, carga: r.carga });
+    }
   }
   for (const k of Object.keys(resultado)) resultado[k].series.sort((a, b) => a.serie - b.serie);
   return resultado;
+}
+
+// Sugestão de carga: se na última sessão o aluno fechou TODAS as séries
+// prescritas (reps iguais ou acima), sugere subir ~5% (no mínimo +1 kg),
+// arredondado para 0,5 kg. É uma sugestão para o treinador/aluno avaliarem,
+// não uma prescrição.
+function sugerirCargas(treino, ultimas) {
+  const sugestoes = {};
+  for (const ex of (treino && treino.treino_hoje && treino.treino_hoje.exercicios) || []) {
+    const ultima = ultimas[ex.nome];
+    const prescritas = ex.series || [];
+    if (!ultima || !prescritas.length || ultima.series.length < prescritas.length) continue;
+    const completou = prescritas.every((s, i) => ultima.series[i] && ultima.series[i].reps >= (s.reps || 0));
+    const cargas = ultima.series.map((s) => Number(s.carga)).filter((c) => Number.isFinite(c) && c > 0);
+    if (!completou || !cargas.length) continue;
+    const atual = Math.max(...cargas);
+    const sugerida = Math.ceil(Math.max(atual + 1, atual * 1.05) * 2) / 2;
+    sugestoes[ex.nome] = { cargaAtual: atual, cargaSugerida: sugerida };
+  }
+  return sugestoes;
 }
 
 function toClient(t) {
@@ -78,7 +106,9 @@ module.exports = async (req, res) => {
       }
       if (auth.role === 'treinador') await assertAlunoDoTreinador(supabase, auth.treinadorId, alunoId);
       if (req.query.acao === 'historico') {
-        res.status(200).json({ ultimas: await ultimaSessaoPorExercicio(supabase, alunoId) });
+        const ultimas = await ultimaSessaoPorExercicio(supabase, alunoId);
+        const treinoAtual = await getLatest(supabase, alunoId);
+        res.status(200).json({ ultimas, sugestoes: sugerirCargas(treinoAtual, ultimas) });
         return;
       }
       const latest = await getLatest(supabase, alunoId);
@@ -88,6 +118,28 @@ module.exports = async (req, res) => {
 
     if (req.method === 'POST') {
       const acao = req.query.acao;
+
+      if (acao === 'reiniciar') {
+        requireRole(auth, 'aluno');
+        const atual = await getLatest(supabase, auth.alunoId);
+        if (!atual) {
+          res.status(404).json({ error: 'Nenhum treino atribuído' });
+          return;
+        }
+        // Nova sessão do mesmo treino: zera o progresso do dia. O histórico de
+        // cargas continua guardado em treino_registros.
+        const treino = atual.treino_hoje || {};
+        treino.exercicios = (treino.exercicios || []).map((e, i) => ({
+          ...e,
+          concluido: false,
+          atual: i === 0,
+          series: (e.series || []).map((s) => ({ ...s, feita: false })),
+        }));
+        const { error } = await supabase.from('treinos_atribuidos').update({ treino_hoje: treino, updated_at: new Date().toISOString() }).eq('id', atual.id);
+        if (error) throw error;
+        res.status(200).json({ success: true, treino: toClient({ ...atual, treino_hoje: treino }) });
+        return;
+      }
 
       if (acao === 'marcar-serie' || acao === 'concluir-exercicio') {
         requireRole(auth, 'aluno');

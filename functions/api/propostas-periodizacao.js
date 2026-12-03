@@ -34,8 +34,21 @@ module.exports = async (req, res) => {
     if (req.method === 'POST') {
       if (req.query.acao === 'aprovar') {
         const { id } = req.body || {};
-        const { error } = await supabase.from('propostas_periodizacao').update({ status: 'aprovado' }).eq('id', id).eq('treinador_id', auth.treinadorId);
+        if (!id) {
+          res.status(400).json({ error: 'id é obrigatório' });
+          return;
+        }
+        const { data, error } = await supabase
+          .from('propostas_periodizacao')
+          .update({ status: 'aprovado' })
+          .eq('id', id)
+          .eq('treinador_id', auth.treinadorId)
+          .select('id');
         if (error) throw error;
+        if (!data || !data.length) {
+          res.status(404).json({ error: 'Proposta não encontrada' });
+          return;
+        }
         res.status(200).json({ success: true });
         return;
       }

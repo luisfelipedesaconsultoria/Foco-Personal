@@ -1,12 +1,13 @@
-import React, { useCallback, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import HeartRateWidget from "../../components/HeartRateWidget";
-import { Card, SectionLabel, Spinner } from "../../components/ui";
+import { Card, SectionLabel, Spinner, PrimaryButton, inputCls, ListaSkeleton } from "../../components/ui";
 import { useHRSessions } from "../../hooks/useData";
 import { useAuth } from "../../hooks/useAuth";
 import { useToast } from "../../components/Toast";
 import { apiPost } from "../../lib/api";
-import { joinHRRoom, leaveHRRoom, broadcastHR } from "../../lib/liveHRSession";
+import { entrarNaSala } from "../../lib/salaAoVivo";
+import { estimateMaxHR } from "../../lib/calorieCalc";
 import { formatDuration } from "../../lib/format";
 import { IconPeople } from "../../icons";
 import BlockedScreen from "./BlockedScreen";
@@ -17,15 +18,25 @@ export default function Cardio() {
   const toast = useToast();
   const { data: sessoes, loading, refetch } = useHRSessions(aluno.id);
   const [roomCode, setRoomCode] = useState("");
-  const [room, setRoom] = useState(null);
-  const channelRef = useRef(null);
+  const [aceito, setAceito] = useState(false);
+  const [entrando, setEntrando] = useState(false);
+  const [room, setRoom] = useState(null); // { code }
+  const salaRef = useRef(null);
 
-  const handleTick = useCallback(
-    (data) => {
-      if (channelRef.current) broadcastHR(channelRef.current, aluno.id, data);
-    },
-    [aluno.id]
-  );
+  // Cada leitura do bracelete vai para a sala (se o aluno estiver em uma).
+  const handleTick = useCallback((data) => {
+    salaRef.current?.enviar({ ...data, fonte: "bluetooth" });
+  }, []);
+
+  const sairDaSala = useCallback(async () => {
+    const sala = salaRef.current;
+    salaRef.current = null;
+    setRoom(null);
+    await sala?.sair();
+  }, []);
+
+  // Saiu da tela: sai da sala também (não deixa a FC sendo compartilhada em silêncio).
+  useEffect(() => () => void salaRef.current?.sair(), []);
 
   const handleSessionEnd = useCallback(
     async (summary) => {
@@ -46,80 +57,94 @@ export default function Cardio() {
     [isDemo, room, refetch, toast]
   );
 
-  const handleJoinRoom = () => {
-    if (!roomCode.trim() || !aluno.treinadorId) return;
+  const handleJoinRoom = async () => {
+    const codigo = roomCode.trim().toUpperCase();
+    if (!codigo || !aluno.treinadorId) return;
+    if (!aceito) {
+      toast("Para entrar na sala, confirme que concorda em compartilhar sua frequência cardíaca.");
+      return;
+    }
+    setEntrando(true);
     try {
-      const channel = joinHRRoom({
+      salaRef.current = await entrarNaSala({
         treinadorId: aluno.treinadorId,
-        code: roomCode.trim().toUpperCase(),
-        participant: { id: aluno.id, name: aluno.nome, initials: aluno.nome?.slice(0, 2).toUpperCase() },
+        codigo,
+        alunoId: aluno.id,
+        nome: aluno.nome,
+        fcMax: estimateMaxHR(aluno.idade),
       });
-      channelRef.current = channel;
-      setRoom({ code: roomCode.trim().toUpperCase() });
+      setRoom({ code: codigo });
+      toast("Você entrou na sala. Conecte seu bracelete abaixo.", "ok");
     } catch (err) {
       toast(err.message);
+    } finally {
+      setEntrando(false);
     }
-  };
-
-  const handleLeaveRoom = () => {
-    leaveHRRoom(channelRef.current);
-    channelRef.current = null;
-    setRoom(null);
   };
 
   if (isBlocked) return <BlockedScreen />;
 
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
-      <div className="font-display text-[21px] font-bold mb-4">Frequência cardíaca</div>
+      <div className="font-display text-[1.3125rem] font-bold mb-4">Frequência cardíaca</div>
 
       <HeartRateWidget weightKg={aluno.pesoKg} age={aluno.idade} gender={aluno.genero} onTick={handleTick} onSessionEnd={handleSessionEnd} />
 
       <SectionLabel>Modo turma / aula em grupo</SectionLabel>
       <Card className="!p-3.5">
         {room ? (
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-[13px] font-bold">
-              <IconPeople size={16} color="#31E17A" />
-              Sala {room.code}
+          <div>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-[0.8125rem] font-bold">
+                <IconPeople size={16} color="#31E17A" />
+                Sala {room.code}
+              </div>
+              <button onClick={sairDaSala} className="text-[0.75rem] font-bold text-coral py-2 px-1">
+                Sair
+              </button>
             </div>
-            <button onClick={handleLeaveRoom} className="text-[11px] font-bold text-coral">
-              Sair
-            </button>
+            <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">Seu treinador vê sua frequência cardíaca enquanto você estiver na sala. Ao sair, o compartilhamento para.</div>
           </div>
         ) : (
-          <div className="flex gap-2">
-            <input
-              className="flex-1 bg-surface2 border border-line rounded-xl px-3 py-2.5 text-ink text-[13px] outline-none focus:border-green uppercase"
-              placeholder="Código da sala"
-              value={roomCode}
-              onChange={(e) => setRoomCode(e.target.value)}
-              maxLength={6}
-            />
-            <button onClick={handleJoinRoom} className="bg-green text-[#04140A] font-extrabold text-[12px] px-4 rounded-xl">
-              Entrar
-            </button>
+          <div>
+            <div className="flex gap-2">
+              <input
+                className={`${inputCls} flex-1 uppercase`}
+                placeholder="Código da sala"
+                aria-label="Código da sala"
+                autoCapitalize="characters"
+                autoComplete="off"
+                value={roomCode}
+                onChange={(e) => setRoomCode(e.target.value)}
+                maxLength={6}
+              />
+              <button onClick={handleJoinRoom} disabled={entrando} className="bg-green text-[#04140A] font-extrabold text-[0.8125rem] px-4 rounded-xl min-w-[84px] flex items-center justify-center disabled:opacity-60">
+                {entrando ? <Spinner size={16} color="#04140A" /> : "Entrar"}
+              </button>
+            </div>
+            <label className="flex items-start gap-2.5 mt-3 text-[0.75rem] text-muted leading-relaxed cursor-pointer">
+              <input type="checkbox" checked={aceito} onChange={(e) => setAceito(e.target.checked)} className="mt-0.5 w-5 h-5 accent-[#31E17A] flex-shrink-0" />
+              <span>Concordo em compartilhar minha frequência cardíaca, em tempo real, com meu treinador durante esta aula. Posso sair da sala a qualquer momento.</span>
+            </label>
           </div>
         )}
       </Card>
 
       <SectionLabel>Últimas sessões</SectionLabel>
       {loading ? (
-        <div className="flex justify-center py-8">
-          <Spinner size={20} color="#31E17A" />
-        </div>
+        <ListaSkeleton />
       ) : !sessoes?.length ? (
-        <Card className="!p-3.5 text-[12px] text-muted text-center">Nenhuma sessão registrada ainda.</Card>
+        <Card className="!p-3.5 text-[0.75rem] text-muted text-center">Nenhuma sessão registrada ainda.</Card>
       ) : (
         <div className="space-y-2">
           {sessoes.map((s) => (
             <Card key={s.id} className="!p-3.5 flex items-center justify-between">
               <div>
-                <div className="font-bold text-[12.5px]">{new Date(s.createdAt).toLocaleDateString("pt-BR")}</div>
-                <div className="text-[10.5px] text-muted mt-0.5 capitalize">{s.modo === "turma" ? "Aula em grupo" : "Individual"}</div>
+                <div className="font-bold text-[0.78125rem]">{new Date(s.createdAt).toLocaleDateString("pt-BR")}</div>
+                <div className="text-[0.75rem] text-muted mt-0.5 capitalize">{s.modo === "turma" ? "Aula em grupo" : "Individual"}</div>
               </div>
-              <div className="text-right text-[11px] text-muted">
-                <div className="font-num text-[15px] text-ink">{s.avgBpm ?? "—"} bpm</div>
+              <div className="text-right text-[0.75rem] text-muted">
+                <div className="font-num text-[0.9375rem] text-ink">{s.avgBpm ?? "—"} bpm</div>
                 {s.calorias ?? 0} kcal · {formatDuration(s.duracaoSeg)}
               </div>
             </Card>

@@ -27,3 +27,18 @@ export function whatsappUrl(telefone, texto) {
   const valido = digitos.length >= 12 && digitos.length <= 13 && digitos.startsWith("55");
   return `https://wa.me/${valido ? digitos : ""}?text=${encodeURIComponent(texto)}`;
 }
+
+// "2026-12-05" (data sem hora) -> "05/12/2026". Fixa o meio-dia para o fuso
+// horário não empurrar a data para o dia anterior (new Date("2026-12-05")
+// vale meia-noite UTC, que no Brasil ainda é dia 4).
+export function formatDateBR(isoDate) {
+  if (!isoDate) return "—";
+  return new Date(`${String(isoDate).slice(0, 10)}T12:00:00`).toLocaleDateString("pt-BR");
+}
+
+// Data de hoje (fuso local) no formato do <input type="date">: "2026-12-05".
+export function hojeISO(somarDias = 0) {
+  const d = new Date();
+  d.setDate(d.getDate() + somarDias);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}

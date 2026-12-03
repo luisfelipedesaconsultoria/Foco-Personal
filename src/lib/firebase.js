@@ -11,6 +11,7 @@ const firebaseConfig = {
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
   projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
   storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  databaseURL: import.meta.env.VITE_FIREBASE_DATABASE_URL,
   messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
 };
@@ -24,5 +25,7 @@ export const firebaseApp = FIREBASE_CONFIGURED
   : null;
 
 export const auth = FIREBASE_CONFIGURED ? getAuth(firebaseApp) : null;
+// E-mails do Firebase (redefinir senha, link de acesso) saem em português.
+if (auth) auth.languageCode = "pt";
 export const VAPID_KEY = import.meta.env.VITE_FIREBASE_VAPID_KEY;
 export { firebaseConfig };

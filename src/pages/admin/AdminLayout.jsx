@@ -2,7 +2,8 @@ import React from "react";
 import { Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 import BottomNav from "../../components/BottomNav";
-import { IconShield, IconPeople, IconWallet, IconVideo, IconSettings, IconLogout } from "../../icons";
+import TopBar from "../../components/TopBar";
+import { IconShield, IconPeople, IconWallet, IconVideo, IconSettings } from "../../icons";
 
 const NAV_ITEMS = [
   { to: "/admin", icon: IconShield, label: "Início", end: true },
@@ -22,10 +23,8 @@ export default function AdminLayout() {
   };
 
   return (
-    <div className="min-h-screen bg-bg pb-24 max-w-[420px] mx-auto relative">
-      <button onClick={handleLogout} className="absolute top-4 right-4 text-muted z-30 p-1">
-        <IconLogout size={18} />
-      </button>
+    <div className="min-h-screen bg-bg pt-[env(safe-area-inset-top)] pb-[calc(6rem+env(safe-area-inset-bottom))] max-w-[420px] mx-auto relative md:border-x md:border-line">
+      <TopBar papel="admin" onSair={handleLogout} />
       <Outlet />
       <BottomNav items={NAV_ITEMS} />
     </div>

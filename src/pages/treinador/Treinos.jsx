@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useTreinosTemplates, useExercicios, useDuplicarTemplate, useApiPost } from "../../hooks/useData";
-import { Card, Badge, Spinner, EmptyState, ErrorState, Sheet, PrimaryButton, OutlineButton, inputCls } from "../../components/ui";
+import { Card, Badge, Spinner, EmptyState, ErrorState, Sheet, PrimaryButton, OutlineButton, inputCls, ListaSkeleton } from "../../components/ui";
 import TemplateBuilder from "../../components/TemplateBuilder";
 import { useToast } from "../../components/Toast";
 import { IconDumbbell, IconCopy, IconPlus } from "../../icons";
@@ -74,8 +74,8 @@ export default function Treinos() {
     <div className="px-[18px] pt-6 pb-4 page-enter">
       <div className="flex items-center justify-between">
         <div>
-          <div className="font-display text-[21px] font-bold">Treinos</div>
-          <div className="text-[11.5px] text-muted mt-0.5">Templates e banco de exercícios</div>
+          <div className="font-display text-[1.3125rem] font-bold">Treinos</div>
+          <div className="text-[0.75rem] text-muted mt-0.5">Templates e banco de exercícios</div>
         </div>
         <button
           onClick={() => (aba === "templates" ? setBuilder({ inicial: null }) : setNovoExercicio(true))}
@@ -94,7 +94,7 @@ export default function Treinos() {
           <button
             key={t.id}
             onClick={() => setAba(t.id)}
-            className={`flex-1 py-2.5 rounded-xl text-[12px] font-bold border ${aba === t.id ? "bg-green text-[#04140A] border-green" : "border-line text-muted"}`}
+            className={`flex-1 py-2.5 rounded-xl text-[0.75rem] font-bold border ${aba === t.id ? "bg-green text-[#04140A] border-green" : "border-line text-muted"}`}
           >
             {t.label}
           </button>
@@ -103,9 +103,7 @@ export default function Treinos() {
 
       {aba === "templates" ? (
         loadingTemplates ? (
-          <div className="flex justify-center py-10">
-            <Spinner size={22} color="#31E17A" />
-          </div>
+          <ListaSkeleton />
         ) : errorTemplates && !templates ? (
           <ErrorState message={errorTemplates} onRetry={reloadTemplates} />
         ) : !templates?.length ? (
@@ -120,33 +118,33 @@ export default function Treinos() {
             {templates.map((t) => (
               <Card key={t.id} className="!p-3.5">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="font-bold text-[13px]">{t.nome}</div>
+                  <div className="font-bold text-[0.8125rem]">{t.nome}</div>
                   {t.compartilhado && <Badge color="#5FA8FF" bg="rgba(95,168,255,0.14)">Compartilhado</Badge>}
                 </div>
-                <div className="text-[11px] text-muted mt-1 capitalize">
+                <div className="text-[0.75rem] text-muted mt-1 capitalize">
                   {t.modalidade || "geral"} · {t.nivel || "todos os níveis"} · {t.exercicios?.length || 0} exercícios · {t.usos || 0} usos
                 </div>
                 <div className="flex items-center gap-4 mt-2.5">
                   {t.editavel && (
-                    <button onClick={() => setBuilder({ inicial: t })} className="text-[11.5px] font-bold text-green">
+                    <button onClick={() => setBuilder({ inicial: t })} className="text-[0.75rem] font-bold text-green">
                       Editar
                     </button>
                   )}
-                  <button onClick={() => handleDuplicar(t.id)} className="flex items-center gap-1.5 text-[11.5px] font-bold text-green">
+                  <button onClick={() => handleDuplicar(t.id)} className="flex items-center gap-1.5 text-[0.75rem] font-bold text-green">
                     <IconCopy size={14} /> Duplicar
                   </button>
                   {t.editavel &&
                     (confirmarExcluir === t.id ? (
                       <span className="flex items-center gap-3 ml-auto">
-                        <button onClick={() => handleExcluir(t.id)} className="text-[11.5px] font-bold text-coral">
+                        <button onClick={() => handleExcluir(t.id)} className="text-[0.75rem] font-bold text-coral">
                           Confirmar exclusão
                         </button>
-                        <button onClick={() => setConfirmarExcluir(null)} className="text-[11.5px] text-muted">
+                        <button onClick={() => setConfirmarExcluir(null)} className="text-[0.75rem] text-muted">
                           Não
                         </button>
                       </span>
                     ) : (
-                      <button onClick={() => setConfirmarExcluir(t.id)} className="text-[11.5px] font-bold text-coral ml-auto">
+                      <button onClick={() => setConfirmarExcluir(t.id)} className="text-[0.75rem] font-bold text-coral ml-auto">
                         Excluir
                       </button>
                     ))}
@@ -156,9 +154,7 @@ export default function Treinos() {
           </div>
         )
       ) : loadingExercicios ? (
-        <div className="flex justify-center py-10">
-          <Spinner size={22} color="#31E17A" />
-        </div>
+        <ListaSkeleton />
       ) : errorExercicios && !exercicios ? (
         <ErrorState message={errorExercicios} onRetry={reloadExercicios} />
       ) : !exercicios?.length ? (
@@ -173,10 +169,10 @@ export default function Treinos() {
           {exercicios.map((e) => (
             <Card key={e.id} className="!p-3.5">
               <div className="flex items-center justify-between gap-2">
-                <div className="font-bold text-[12.5px]">{e.nome}</div>
+                <div className="font-bold text-[0.78125rem]">{e.nome}</div>
                 {e.compartilhado && <Badge color="#5FA8FF" bg="rgba(95,168,255,0.14)">Compartilhado</Badge>}
               </div>
-              <div className="text-[11px] text-muted mt-0.5">{e.categoria || "Sem categoria"}{e.grupoMuscular ? ` · ${e.grupoMuscular}` : ""}</div>
+              <div className="text-[0.75rem] text-muted mt-0.5">{e.categoria || "Sem categoria"}{e.grupoMuscular ? ` · ${e.grupoMuscular}` : ""}</div>
             </Card>
           ))}
         </div>

@@ -98,7 +98,7 @@ export default function TemplateBuilder({ inicial, exercicios, onClose, onSaved 
     }
   };
 
-  const num = "w-full bg-[#0C0F0C] border border-line rounded-lg px-2 py-2 text-ink text-[12.5px] outline-none focus:border-green text-center";
+  const num = "w-full bg-[#0C0F0C] border border-line rounded-lg px-2 py-2 text-ink text-[0.78125rem] outline-none focus:border-green text-center";
 
   return (
     <Sheet title={inicial?.id ? "Editar template" : "Novo template"} onClose={onClose}>
@@ -123,13 +123,13 @@ export default function TemplateBuilder({ inicial, exercicios, onClose, onSaved 
         </div>
       </div>
 
-      <div className="text-[11px] font-bold tracking-wider uppercase text-muted mt-5 mb-2">Exercícios ({linhas.length})</div>
-      {!linhas.length && <div className="text-[11.5px] text-muted mb-2">Escolha um exercício do banco ou digite um nome abaixo.</div>}
+      <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-5 mb-2">Exercícios ({linhas.length})</div>
+      {!linhas.length && <div className="text-[0.75rem] text-muted mb-2">Escolha um exercício do banco ou digite um nome abaixo.</div>}
       <div className="space-y-2">
         {linhas.map((l, i) => (
           <div key={i} className="rounded-xl border border-line p-2.5">
             <div className="flex items-center gap-1.5">
-              <div className="flex-1 font-bold text-[12.5px] truncate">{l.nome}</div>
+              <div className="flex-1 font-bold text-[0.78125rem] truncate">{l.nome}</div>
               <button onClick={() => mover(i, -1)} disabled={i === 0} aria-label={`Subir ${l.nome}`} className="p-1 disabled:opacity-30" style={{ transform: "rotate(90deg)" }}>
                 <IconChevronLeft size={15} />
               </button>
@@ -141,15 +141,15 @@ export default function TemplateBuilder({ inicial, exercicios, onClose, onSaved 
               </button>
             </div>
             <div className="grid grid-cols-3 gap-2 mt-2">
-              <label className="text-[10px] text-muted">
+              <label className="text-[0.75rem] text-muted">
                 Séries
                 <input className={num} type="number" inputMode="numeric" min="1" max="12" value={l.series} onChange={(e) => mudar(i, "series", e.target.value)} />
               </label>
-              <label className="text-[10px] text-muted">
+              <label className="text-[0.75rem] text-muted">
                 Reps
                 <input className={num} type="number" inputMode="numeric" min="1" max="999" value={l.reps} onChange={(e) => mudar(i, "reps", e.target.value)} />
               </label>
-              <label className="text-[10px] text-muted">
+              <label className="text-[0.75rem] text-muted">
                 Carga (kg)
                 <input className={num} type="number" inputMode="decimal" min="0" placeholder="—" value={l.carga} onChange={(e) => mudar(i, "carga", e.target.value)} />
               </label>

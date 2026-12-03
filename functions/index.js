@@ -17,11 +17,20 @@ const supabaseServiceRoleKey = defineSecret('SUPABASE_SERVICE_ROLE_KEY');
 const app = express();
 app.disable('x-powered-by');
 app.use(express.json({ limit: '100kb' }));
+// Respostas da API são pessoais (saúde, pagamentos): nunca ficam em cache de
+// navegador, CDN ou proxy.
+app.use('/api', (req, res, next) => {
+  res.set('Cache-Control', 'private, no-store');
+  next();
+});
 
 app.all('/api/me', require('./api/me'));
 app.all('/api/alunos', require('./api/alunos'));
 app.all('/api/alertas', require('./api/alertas'));
 app.all('/api/config-treinador', require('./api/config-treinador'));
+app.all('/api/assinatura', require('./api/assinatura'));
+app.all('/api/resumo', require('./api/resumo'));
+app.all('/api/anamnese', require('./api/anamnese'));
 app.all('/api/periodos', require('./api/periodos'));
 app.all('/api/checkin', require('./api/checkin'));
 app.all('/api/pagamentos', require('./api/pagamentos'));

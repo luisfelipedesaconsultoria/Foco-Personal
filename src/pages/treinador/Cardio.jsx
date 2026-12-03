@@ -1,12 +1,13 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import { useHRSlots } from "../../hooks/useHRSlots";
 import { useAlunos } from "../../hooks/useData";
 import { useAuth } from "../../hooks/useAuth";
 import { apiPost } from "../../lib/api";
-import { generateRoomCode, joinHRRoom, leaveHRRoom } from "../../lib/liveHRSession";
-import { getHRZone, estimateMaxHR } from "../../lib/calorieCalc";
+import { generateRoomCode, criarSala, observarSala, encerrarSala, removerParticipante, SALA_DURACAO_MIN } from "../../lib/salaAoVivo";
+import PainelAoVivo from "../../components/PainelAoVivo";
 import { formatDuration } from "../../lib/format";
+import { useToast } from "../../components/Toast";
 import { Card, Avatar, PrimaryButton, OutlineButton, Spinner } from "../../components/ui";
 import { IconBluetooth, IconPeople, IconCopy, IconClose } from "../../icons";
 
@@ -16,7 +17,7 @@ export default function Cardio() {
 
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
-      <div className="font-display text-[21px] font-bold mb-4">Monitor ao vivo</div>
+      <div className="font-display text-[1.3125rem] font-bold mb-4">Monitor ao vivo</div>
       <div className="flex gap-2 mb-5">
         <TabButton active={mode === "direct"} onClick={() => setMode("direct")}>Braceletes neste aparelho</TabButton>
         <TabButton active={mode === "remote"} onClick={() => setMode("remote")}>Sala remota</TabButton>
@@ -30,7 +31,7 @@ function TabButton({ active, children, onClick }) {
   return (
     <button
       onClick={onClick}
-      className={`flex-1 text-[11.5px] font-bold px-3 py-2.5 rounded-xl border ${
+      className={`flex-1 text-[0.75rem] font-bold px-3 py-2.5 rounded-xl border ${
         active ? "bg-greenDim border-green text-green" : "bg-surface border-line text-muted"
       }`}
     >
@@ -72,11 +73,36 @@ function DirectMode() {
     );
   }
 
+  // Modo demonstração: alunos de exemplo para mostrar o painel funcionando.
+  const demo = useDemoAoVivo(isDemo);
+  const conectados = slots.filter((s) => s.status === "connected");
+  const outros = slots.filter((s) => s.status !== "connected");
+  const participantes = demo || conectados.map((s) => ({
+    id: s.id,
+    nome: s.label,
+    iniciais: s.initials,
+    bpm: s.bpm,
+    fcMax: undefined,
+    idade: s.profile?.age,
+    calorias: s.calories,
+    elapsedSec: s.elapsedSec,
+    ts: Date.now(),
+  }));
+
   return (
     <div className="space-y-2.5">
-      {slots.map((slot) => (
+      {outros.map((slot) => (
         <SlotCard key={slot.id} slot={slot} onConnect={() => connectSlot(slot.id)} onDisconnect={() => handleDisconnect(slot)} onRemove={() => removeSlot(slot.id)} />
       ))}
+
+      <PainelAoVivo
+        participantes={participantes}
+        renderAcao={(p) => (
+          <button onClick={() => handleDisconnect(conectados.find((c) => c.id === p.id))} className="text-[0.75rem] font-bold text-coral flex-shrink-0 px-2 py-2">
+            Desconectar
+          </button>
+        )}
+      />
 
       {showForm ? (
         <AddSlotForm
@@ -95,6 +121,25 @@ function DirectMode() {
   );
 }
 
+// Alunos de exemplo com batimentos que variam (só no modo demonstração).
+function useDemoAoVivo(ativo) {
+  const [t, setT] = useState(0);
+  useEffect(() => {
+    if (!ativo) return undefined;
+    const id = setInterval(() => setT((x) => x + 1), 1500);
+    return () => clearInterval(id);
+  }, [ativo]);
+  if (!ativo) return null;
+  const agora = Date.now();
+  const base = [
+    { id: "d1", nome: "Ana Souza", bpm: 128, fcMax: 188 },
+    { id: "d2", nome: "Bruno Lima", bpm: 171, fcMax: 186 },
+    { id: "d3", nome: "Carla Dias", bpm: 149, fcMax: 190 },
+    { id: "d4", nome: "Diego Alves", bpm: 0, fcMax: 184 },
+  ];
+  return base.map((p, i) => ({ ...p, bpm: p.bpm ? p.bpm + Math.round(Math.sin(t + i) * 4) : 0, iniciais: p.nome.slice(0, 2).toUpperCase(), calorias: 40 + t * (i + 1), elapsedSec: 600 + t * 2, ts: p.bpm ? agora : agora - 60000 }));
+}
+
 function SlotCard({ slot, onConnect, onDisconnect, onRemove }) {
   const color = slot.zone?.color || "#31E17A";
   return (
@@ -102,22 +147,22 @@ function SlotCard({ slot, onConnect, onDisconnect, onRemove }) {
       <div className="flex items-center gap-3">
         <Avatar initials={slot.initials} color={color} />
         <div className="flex-1">
-          <div className="font-bold text-[13px]">{slot.label}</div>
+          <div className="font-bold text-[0.8125rem]">{slot.label}</div>
           {slot.status === "connected" ? (
-            <div className="text-[11px] text-muted mt-0.5">
+            <div className="text-[0.75rem] text-muted mt-0.5">
               {slot.bpm} bpm · {slot.calories} kcal · {formatDuration(slot.elapsedSec)}
             </div>
           ) : slot.status === "connecting" ? (
-            <div className="text-[11px] text-muted mt-0.5">Conectando…</div>
+            <div className="text-[0.75rem] text-muted mt-0.5">Conectando…</div>
           ) : (
-            <div className="text-[11px] text-muted mt-0.5">{slot.error || "Desconectado"}</div>
+            <div className="text-[0.75rem] text-muted mt-0.5">{slot.error || "Desconectado"}</div>
           )}
         </div>
         {slot.status === "connected" ? (
-          <button onClick={onDisconnect} className="text-[11px] font-bold text-coral">Desconectar</button>
+          <button onClick={onDisconnect} className="text-[0.75rem] font-bold text-coral">Desconectar</button>
         ) : (
           <div className="flex items-center gap-2">
-            <button onClick={onConnect} className="bg-green text-[#04140A] font-extrabold text-[11px] px-3 py-1.5 rounded-full flex items-center gap-1">
+            <button onClick={onConnect} className="bg-green text-[#04140A] font-extrabold text-[0.75rem] px-3 py-1.5 rounded-full flex items-center gap-1">
               <IconBluetooth size={12} color="#04140A" /> Conectar
             </button>
             <button onClick={onRemove} className="text-muted">
@@ -180,48 +225,64 @@ function AddSlotForm({ alunos, existingIds, onAdd, onCancel }) {
 }
 
 function RemoteMode({ treinadorId }) {
-  const { profile, isDemo } = useAuth();
-  const [room, setRoom] = useState(null);
-  const [presence, setPresence] = useState({});
-  const [live, setLive] = useState({});
-  const channelRef = useRef(null);
+  const { isDemo } = useAuth();
+  const toast = useToast();
+  const chave = "sala-ao-vivo:" + (treinadorId || "");
+  const [room, setRoom] = useState(null); // { code, expiraEm }
+  const [lista, setLista] = useState([]);
+  const [iniciando, setIniciando] = useState(false);
+  const pararRef = useRef(null);
 
-  const startRoom = () => {
-    const code = generateRoomCode();
-    const trainerId = "trainer-" + (profile?.treinador?.id || treinadorId || "demo");
+  const observar = async (code) => {
+    pararRef.current?.();
+    pararRef.current = await observarSala(treinadorId, code, setLista, (err) => toast(err.message));
+  };
+
+  // Voltando para esta tela, retoma a sala que ainda não expirou.
+  useEffect(() => {
+    if (isDemo || !treinadorId) return undefined;
     try {
-      const channel = joinHRRoom({
-        treinadorId: treinadorId || "demo-treinador",
-        code,
-        participant: { id: trainerId },
-        onSync: (state) => {
-          const map = {};
-          Object.entries(state).forEach(([id, entries]) => {
-            if (!id.startsWith("trainer-")) map[id] = entries[0];
-          });
-          setPresence(map);
-        },
-        onHRUpdate: (payload) => setLive((prev) => ({ ...prev, [payload.participantId]: payload })),
-      });
-      channelRef.current = channel;
-      setRoom({ code });
+      const salva = JSON.parse(sessionStorage.getItem(chave) || "null");
+      if (salva && salva.expiraEm > Date.now()) {
+        setRoom(salva);
+        observar(salva.code).catch(() => {});
+      }
+    } catch {
+      /* sem sala salva */
+    }
+    return () => pararRef.current?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [treinadorId, isDemo]);
+
+  const startRoom = async () => {
+    setIniciando(true);
+    const code = generateRoomCode();
+    try {
+      await criarSala(treinadorId, code);
+      const nova = { code, expiraEm: Date.now() + SALA_DURACAO_MIN * 60000 };
+      sessionStorage.setItem(chave, JSON.stringify(nova));
+      setRoom(nova);
+      await observar(code);
     } catch (err) {
-      alert(err.message);
+      toast(err.message || "Não foi possível abrir a sala.");
+    } finally {
+      setIniciando(false);
     }
   };
 
-  const endRoom = () => {
-    leaveHRRoom(channelRef.current);
-    channelRef.current = null;
+  const endRoom = async () => {
+    pararRef.current?.();
+    pararRef.current = null;
+    if (room) await encerrarSala(treinadorId, room.code);
+    sessionStorage.removeItem(chave);
     setRoom(null);
-    setPresence({});
-    setLive({});
+    setLista([]);
   };
 
   if (isDemo) {
     return (
       <Card className="text-center !p-6">
-        <div className="text-[12px] text-muted">Sala remota indisponível em modo demonstração — faça login de verdade.</div>
+        <div className="text-[0.75rem] text-muted">Sala remota indisponível em modo demonstração — faça login de verdade.</div>
       </Card>
     );
   }
@@ -232,63 +293,47 @@ function RemoteMode({ treinadorId }) {
         <div className="w-11 h-11 rounded-full bg-greenDim text-green flex items-center justify-center">
           <IconPeople size={20} />
         </div>
-        <div className="text-[12.5px] text-muted">Cada aluno conecta o próprio bracelete no aparelho dele.</div>
-        <PrimaryButton onClick={startRoom} className="max-w-[220px]">Iniciar sala</PrimaryButton>
+        <div className="text-[0.78125rem] text-muted leading-relaxed">
+          Cada aluno conecta o próprio bracelete no aparelho dele e entra com o código. Só você vê os dados, e a sala fecha sozinha em {SALA_DURACAO_MIN / 60} horas.
+        </div>
+        <PrimaryButton onClick={startRoom} disabled={iniciando} className="max-w-[220px]">
+          {iniciando ? <Spinner size={16} color="#04140A" /> : "Iniciar sala"}
+        </PrimaryButton>
       </Card>
     );
   }
 
-  const participantIds = Object.keys(presence);
+  const participantes = lista.map((d) => ({ id: d.alunoId, ...d }));
 
   return (
     <div>
       <Card className="!p-3.5 flex items-center justify-between mb-3">
         <div>
-          <div className="text-[10px] font-bold text-muted uppercase">Código da sala</div>
-          <div className="font-num text-[26px] text-green flex items-center gap-2">
+          <div className="text-[0.75rem] font-bold text-muted uppercase">Código da sala</div>
+          <div className="font-num text-[1.875rem] text-green flex items-center gap-2">
             {room.code}
-            <button onClick={() => navigator.clipboard?.writeText(room.code)}>
-              <IconCopy size={16} color="#31E17A" />
+            <button onClick={() => navigator.clipboard?.writeText(room.code)} aria-label="Copiar código da sala" className="p-2">
+              <IconCopy size={18} color="#31E17A" />
             </button>
           </div>
         </div>
         <div className="text-right">
-          <div className="text-[11px] text-muted">{participantIds.length} conectado(s)</div>
-          <button onClick={endRoom} className="text-[11px] font-bold text-coral mt-1">Encerrar sala</button>
+          <div className="text-[0.75rem] text-muted">{participantes.length} conectado(s)</div>
+          <button onClick={endRoom} className="text-[0.75rem] font-bold text-coral mt-1 py-1">Encerrar sala</button>
         </div>
       </Card>
 
-      {!participantIds.length ? (
-        <Card className="text-center !p-5 text-[12px] text-muted">Aguardando alunos entrarem com o código…</Card>
-      ) : (
-        <div className="space-y-2.5">
-          {participantIds.map((id) => (
-            <RemoteParticipantCard key={id} participant={presence[id]} live={live[id]} />
-          ))}
-        </div>
-      )}
+      <PainelAoVivo
+        participantes={participantes}
+        vazio={<Card className="text-center !p-5 text-[0.75rem] text-muted">Aguardando alunos entrarem com o código…</Card>}
+        renderAcao={(p) => (
+          <button onClick={() => removerParticipante(treinadorId, room.code, p.id)} aria-label={`Remover ${p.nome} da sala`} className="text-muted p-2 flex-shrink-0">
+            <IconClose size={16} />
+          </button>
+        )}
+      />
     </div>
   );
 }
 
-function RemoteParticipantCard({ participant, live }) {
-  const stale = !live || Date.now() - live.at > 15000;
-  const zone = !stale ? getHRZone(live?.bpm, estimateMaxHR(30)) : null;
-  return (
-    <Card className="!p-3.5 flex items-center gap-3">
-      <Avatar initials={participant.initials || participant.name?.slice(0, 2).toUpperCase()} color={zone?.color} />
-      <div className="flex-1">
-        <div className="font-bold text-[13px]">{participant.name}</div>
-        {stale ? (
-          <div className="text-[11px] text-muted mt-0.5">aguardando dados...</div>
-        ) : (
-          <div className="text-[11px] text-muted mt-0.5">
-            {live.bpm} bpm · {live.calories ?? 0} kcal · {formatDuration(live.elapsedSec)}
-          </div>
-        )}
-      </div>
-    </Card>
-  );
-}
-
-const inputCls = "w-full bg-surface2 border border-line rounded-xl px-3.5 py-2.5 text-ink text-[13px] outline-none focus:border-green";
+const inputCls = "w-full bg-surface2 border border-line rounded-xl px-3.5 py-2.5 text-ink text-[0.8125rem] outline-none focus:border-green";

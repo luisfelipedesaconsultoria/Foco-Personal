@@ -53,12 +53,12 @@ export default function Confirmando() {
 
       {precisaEmail ? (
         <div className="w-full max-w-[340px]">
-          <div className="text-[13px] text-center mb-1 font-bold">Confirme seu e-mail</div>
-          <div className="text-[12px] text-muted text-center mb-4">
+          <div className="text-[0.8125rem] text-center mb-1 font-bold">Confirme seu e-mail</div>
+          <div className="text-[0.75rem] text-muted text-center mb-4">
             Você abriu o link em outro aparelho. Digite o e-mail que recebeu o link para concluir o acesso.
           </div>
           <input
-            className="w-full bg-surface border border-line rounded-xl px-3.5 py-3 text-ink text-[13px] outline-none focus:border-green"
+            className="w-full bg-surface border border-line rounded-xl px-3.5 py-3 text-ink text-[0.8125rem] outline-none focus:border-green"
             type="email"
             autoComplete="email"
             placeholder="seuemail@exemplo.com"
@@ -70,7 +70,7 @@ export default function Confirmando() {
             {enviando ? <Spinner size={16} color="#04140A" /> : "Concluir acesso"}
           </PrimaryButton>
           {error && (
-            <div role="alert" className="text-[12px] text-coral text-center mt-3">
+            <div role="alert" className="text-[0.75rem] text-coral text-center mt-3">
               {error}
             </div>
           )}
@@ -87,7 +87,7 @@ export default function Confirmando() {
       ) : (
         <>
           <Spinner size={24} color="#31E17A" />
-          <div className="text-[12.5px] text-muted">Confirmando acesso…</div>
+          <div className="text-[0.78125rem] text-muted">Confirmando acesso…</div>
         </>
       )}
     </div>

@@ -7,7 +7,13 @@ export function Sheet({ title, onClose, children }) {
   useEffect(() => {
     const onKey = (e) => e.key === "Escape" && onClose();
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    // Com a folha aberta, a página de trás não rola.
+    const overflowAnterior = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = overflowAnterior;
+    };
   }, [onClose]);
 
   return (
@@ -16,11 +22,11 @@ export function Sheet({ title, onClose, children }) {
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="w-full max-w-[420px] bg-surface rounded-t-3xl p-5 pb-8 sheet-enter max-h-[90vh] overflow-y-auto"
+        className="w-full max-w-[420px] bg-surface rounded-t-3xl p-5 pb-[calc(2rem+env(safe-area-inset-bottom))] sheet-enter max-h-[90vh] overflow-y-auto overscroll-contain"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-4">
-          <div className="font-bold text-[15px]">{title}</div>
+          <div className="font-bold text-[0.9375rem]">{title}</div>
           <button onClick={onClose} aria-label="Fechar" className="p-1">
             <IconClose size={18} />
           </button>
@@ -32,7 +38,7 @@ export function Sheet({ title, onClose, children }) {
 }
 
 export const inputCls =
-  "w-full bg-[#0C0F0C] border border-line rounded-xl px-3.5 py-3 text-ink text-[13px] outline-none focus:border-green";
+  "w-full bg-[#0C0F0C] border border-line rounded-xl px-3.5 py-3 text-ink text-[0.8125rem] outline-none focus:border-green";
 
 export function Logo({ size = 28 }) {
   return (
@@ -70,12 +76,12 @@ export function ProgressRing({ pct = 0, size = 104, stroke = 9, color = "#31E17A
 }
 
 export function SectionLabel({ children }) {
-  return <div className="text-[11px] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">{children}</div>;
+  return <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">{children}</div>;
 }
 
 export function Badge({ children, color = "#31E17A", bg = "rgba(49,225,122,0.14)" }) {
   return (
-    <span className="text-[10px] font-extrabold px-2 py-1 rounded-full" style={{ color, background: bg }}>
+    <span className="text-[0.75rem] font-extrabold px-2 py-1 rounded-full" style={{ color, background: bg }}>
       {children}
     </span>
   );
@@ -96,7 +102,7 @@ export function Card({ children, dark = true, featured = false, className = "", 
 export function PrimaryButton({ children, className = "", ...rest }) {
   return (
     <button
-      className={`w-full mt-2 bg-green text-[#04140A] font-extrabold text-[13px] py-3.5 rounded-2xl shadow-glow active:scale-[0.97] transition-transform disabled:opacity-50 flex items-center justify-center gap-2 ${className}`}
+      className={`w-full mt-2 bg-green text-[#04140A] font-extrabold text-[0.8125rem] py-3.5 rounded-2xl shadow-glow active:scale-[0.97] transition-transform disabled:opacity-50 flex items-center justify-center gap-2 ${className}`}
       {...rest}
     >
       {children}
@@ -107,7 +113,7 @@ export function PrimaryButton({ children, className = "", ...rest }) {
 export function OutlineButton({ children, className = "", ...rest }) {
   return (
     <button
-      className={`w-full mt-2 bg-transparent border-[1.5px] border-line text-ink font-bold text-[13px] py-3 rounded-2xl active:scale-[0.97] transition-transform flex items-center justify-center gap-2 ${className}`}
+      className={`w-full mt-2 bg-transparent border-[1.5px] border-line text-ink font-bold text-[0.8125rem] py-3 rounded-2xl active:scale-[0.97] transition-transform flex items-center justify-center gap-2 ${className}`}
       {...rest}
     >
       {children}
@@ -137,7 +143,7 @@ export function ErrorState({ message, onRetry }) {
       <div className="font-bold text-sm mb-1.5 text-coral">Não foi possível carregar</div>
       <div className="text-xs text-muted leading-relaxed">{message || "Verifique sua conexão e tente de novo."}</div>
       {onRetry && (
-        <button onClick={onRetry} className="mt-4 text-[12px] font-bold text-green border border-green rounded-full px-4 py-2">
+        <button onClick={onRetry} className="mt-4 text-[0.75rem] font-bold text-green border border-green rounded-full px-4 py-2">
           Tentar de novo
         </button>
       )}
@@ -171,7 +177,7 @@ export function FeatureTile({ icon: Icon, label, sublabel, onClick, accent = "#3
       style={{ background: "#0C0F0C" }}
     >
       {badge != null && badge > 0 && (
-        <span className="absolute top-3 right-3 bg-green text-[#04140A] text-[10px] font-extrabold rounded-full min-w-[18px] h-[18px] px-1 flex items-center justify-center">
+        <span className="absolute top-3 right-3 bg-green text-[#04140A] text-[0.75rem] font-extrabold rounded-full min-w-[18px] h-[18px] px-1 flex items-center justify-center">
           {badge}
         </span>
       )}
@@ -179,8 +185,8 @@ export function FeatureTile({ icon: Icon, label, sublabel, onClick, accent = "#3
         <Icon size={20} />
       </div>
       <div>
-        <div className="font-bold text-[12.5px] leading-tight">{label}</div>
-        {sublabel && <div className="text-[10.5px] text-muted mt-0.5">{sublabel}</div>}
+        <div className="font-bold text-[0.78125rem] leading-tight">{label}</div>
+        {sublabel && <div className="text-[0.75rem] text-muted mt-0.5">{sublabel}</div>}
       </div>
     </button>
   );
@@ -188,4 +194,18 @@ export function FeatureTile({ icon: Icon, label, sublabel, onClick, accent = "#3
 
 export function FeatureGrid({ children, cols = 2 }) {
   return <div className={`grid gap-2.5 ${cols === 3 ? "grid-cols-3" : "grid-cols-2"}`}>{children}</div>;
+}
+
+// Esqueleto de lista: mostra o formato do conteúdo enquanto carrega (em vez de um spinner solto).
+export function ListaSkeleton({ linhas = 3 }) {
+  return (
+    <div className="space-y-2.5 mt-4" role="status" aria-label="Carregando">
+      {Array.from({ length: linhas }, (_, i) => (
+        <div key={i} className="rounded-2xl border border-line p-4 animate-pulse" style={{ background: "#0C0F0C" }}>
+          <div className="h-3 w-1/2 rounded bg-surface2" />
+          <div className="h-2.5 w-3/4 rounded bg-surface2 mt-3" />
+        </div>
+      ))}
+    </div>
+  );
 }

@@ -88,6 +88,39 @@ export function usePagamentos() {
   );
 }
 
+// Financeiro do treinador: pendências e últimos pagos.
+export function useFinanceiro() {
+  return useResource(
+    { pendencias: demoPendencias, pagos: [] },
+    async () => {
+      const r = await apiGet("/api/pagamentos");
+      return { pendencias: r.pendencias || [], pagos: r.pagos || [] };
+    },
+    []
+  );
+}
+
+// Pagamentos do aluno + chave Pix do treinador dele (tela Pagamentos).
+export function usePagamentosAluno() {
+  return useResource(
+    { pagamentos: demoPagamentos, pix: null },
+    async () => {
+      const r = await apiGet("/api/pagamentos");
+      return { pagamentos: r.pagamentos || [], pix: r.pix || null };
+    },
+    []
+  );
+}
+
+// Números da semana do aluno logado (dias treinados, sequência, cardio, peso).
+export function useResumo() {
+  return useResource(
+    { semana: { diasTreinados: 2, series: 18, volumeKg: 5400, cardioSessoes: 1, cardioKcal: 320, cardioMinutos: 35, diasSemanaAnterior: 3, volumeAnteriorKg: 5100 }, semanasSeguidas: 3, totalSessoes120d: 14, peso: { atual: 78.4, anterior: 79.1 } },
+    async () => apiGet("/api/resumo"),
+    []
+  );
+}
+
 export function useHRSessions(alunoId) {
   return useResource(
     demoHRSessions,
@@ -181,7 +214,10 @@ export function useTreinoAtribuido(alunoId) {
 
 // Última sessão de cada exercício do aluno logado: { [nome]: { data, series } }.
 export function useHistoricoTreino() {
-  return useResource({}, async () => (await apiGet("/api/treinos-atribuidos?acao=historico")).ultimas, []);
+  return useResource({ ultimas: {}, sugestoes: {} }, async () => {
+    const r = await apiGet("/api/treinos-atribuidos?acao=historico");
+    return { ultimas: r.ultimas || {}, sugestoes: r.sugestoes || {} };
+  }, []);
 }
 
 export function useAtribuirTreino() {
@@ -215,6 +251,15 @@ export function useConcluirExercicio() {
     },
     [isDemo]
   );
+}
+
+// Começa uma nova sessão do mesmo treino (zera o progresso do dia).
+export function useReiniciarTreino() {
+  const { isDemo } = useAuth();
+  return useCallback(async () => {
+    if (isDemo) return { success: true };
+    return apiPost("/api/treinos-atribuidos?acao=reiniciar", {});
+  }, [isDemo]);
 }
 
 export function useRevisoesVideo() {

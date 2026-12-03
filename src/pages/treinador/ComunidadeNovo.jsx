@@ -41,10 +41,10 @@ export default function ComunidadeNovo() {
 
   return (
     <div className="px-[18px] pt-6 pb-6 page-enter">
-      <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-[12px] font-bold text-muted mb-4">
+      <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-[0.75rem] font-bold text-muted mb-4">
         <IconChevronLeft size={16} /> Voltar
       </button>
-      <div className="font-display text-[21px] font-bold mb-5">Cadastrar aluno</div>
+      <div className="font-display text-[1.3125rem] font-bold mb-5">Cadastrar aluno</div>
 
       <Field label="Nome completo"><input className={inputCls} placeholder="Nome do aluno" value={form.nome} onChange={set("nome")} /></Field>
       <Field label="E-mail"><input type="email" className={inputCls} placeholder="email@exemplo.com" value={form.email} onChange={set("email")} /></Field>
@@ -63,17 +63,17 @@ export default function ComunidadeNovo() {
           <LinkConvite link={link} nome={form.nome.trim()} telefone={form.telefone} />
         </Card>
       )}
-      {feedback && <div className="text-[11.5px] text-muted mt-3">{feedback}</div>}
+      {feedback && <div className="text-[0.75rem] text-muted mt-3">{feedback}</div>}
     </div>
   );
 }
 
-const inputCls = "w-full bg-surface border border-line rounded-xl px-3.5 py-3 text-ink text-[13px] outline-none focus:border-green";
+const inputCls = "w-full bg-surface border border-line rounded-xl px-3.5 py-3 text-ink text-[0.8125rem] outline-none focus:border-green";
 
 function Field({ label, children }) {
   return (
     <div className="mb-3.5">
-      <div className="text-[10.5px] font-extrabold tracking-wide uppercase text-muted mb-1.5">{label}</div>
+      <div className="text-[0.75rem] font-extrabold tracking-wide uppercase text-muted mb-1.5">{label}</div>
       {children}
     </div>
   );

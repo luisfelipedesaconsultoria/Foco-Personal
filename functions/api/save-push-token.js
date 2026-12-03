@@ -25,12 +25,24 @@ module.exports = async (req, res) => {
       return;
     }
 
+    // Ao sair do app, o aparelho deixa de receber os avisos desta conta.
+    if (req.query.acao === 'remover') {
+      const { error: removeError } = await supabase.from('alunos').update({ push_token: null }).eq('id', auth.alunoId);
+      if (removeError) throw removeError;
+      res.status(200).json({ success: true });
+      return;
+    }
+
     const { token } = req.body || {};
-    if (!token) {
+    if (typeof token !== 'string' || !token || token.length > 4096) {
       res.status(400).json({ error: 'token é obrigatório' });
       return;
     }
 
+    // Um aparelho só recebe os avisos de uma conta: se outro aluno usou este
+    // mesmo celular antes, tira o token dele (senão ele receberia os avisos
+    // de quem está logado agora).
+    await supabase.from('alunos').update({ push_token: null }).eq('push_token', token).neq('id', auth.alunoId);
     const { error } = await supabase.from('alunos').update({ push_token: token }).eq('id', auth.alunoId);
     if (error) throw error;
     res.status(200).json({ success: true });

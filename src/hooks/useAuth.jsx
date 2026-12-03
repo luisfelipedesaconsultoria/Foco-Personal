@@ -1,7 +1,17 @@
 import React, { createContext, useContext, useEffect, useRef, useState, useCallback } from "react";
-import { onAuthStateChanged, isSignInWithEmailLink, signInWithEmailLink, sendSignInLinkToEmail, signOut } from "firebase/auth";
+import {
+  onAuthStateChanged,
+  isSignInWithEmailLink,
+  signInWithEmailLink,
+  sendSignInLinkToEmail,
+  signInWithEmailAndPassword,
+  sendPasswordResetEmail,
+  updatePassword,
+  reload,
+  signOut,
+} from "firebase/auth";
 import { auth, FIREBASE_CONFIGURED } from "../lib/firebase";
-import { apiGet } from "../lib/api";
+import { apiGet, apiPost } from "../lib/api";
 
 const AuthContext = createContext(null);
 
@@ -23,8 +33,34 @@ function mensagemErroLink(err) {
   }
 }
 
+// Traduz os erros do login com e-mail e senha. A mensagem de credencial errada
+// é a mesma para "e-mail não existe" e "senha errada" (não revela quem tem conta).
+function mensagemErroSenha(err) {
+  switch (err?.code) {
+    case "auth/invalid-credential":
+    case "auth/wrong-password":
+    case "auth/user-not-found":
+    case "auth/invalid-login-credentials":
+      return "E-mail ou senha incorretos. Se você ainda não criou sua senha, toque em \"Esqueci minha senha\" ou receba um link de primeiro acesso.";
+    case "auth/invalid-email":
+      return "Digite um e-mail válido.";
+    case "auth/user-disabled":
+      return "Esta conta foi desativada. Fale com seu treinador.";
+    case "auth/too-many-requests":
+      return "Muitas tentativas. Espere alguns minutos ou use \"Esqueci minha senha\".";
+    case "auth/network-request-failed":
+      return "Sem conexão. Verifique sua internet e tente de novo.";
+    default:
+      return MSG_GENERICA;
+  }
+}
+
 export function AuthProvider({ children }) {
   const [firebaseUser, setFirebaseUser] = useState(null);
+  // Quem entrou pelo link do convite ainda não tem senha: precisa criar uma.
+  // Quem o servidor diz que não tem senha (profile.temSenha === false) é levado
+  // a criar uma; `senhaCriada` evita voltar à tela logo depois de salvar.
+  const [senhaCriada, setSenhaCriada] = useState(false);
   const [profile, setProfile] = useState(null); // { role, treinador?, aluno? }
   const [loading, setLoading] = useState(true);
   const [demoRole, setDemoRole] = useState(null); // "treinador" | "aluno" | null
@@ -40,6 +76,9 @@ export function AuthProvider({ children }) {
     const promise = (async () => {
       try {
         const me = await apiGet("/api/me");
+        // Papel e vínculo acabaram de ir para o token: pede um token novo uma vez
+        // para a sala de cardio ao vivo já reconhecer a pessoa.
+        if (me.claimsAtualizadas) await u.getIdToken(true).catch(() => {});
         setProfile(me);
         setAuthError("");
         return { me };
@@ -69,6 +108,7 @@ export function AuthProvider({ children }) {
         emAndamento.current = { uid: null, promise: null };
         setFirebaseUser(null);
         setProfile(null);
+        setSenhaCriada(false);
         setLoading(false);
         return;
       }
@@ -111,12 +151,75 @@ export function AuthProvider({ children }) {
     [loadProfile]
   );
 
+  // Login com e-mail e senha. Retorna { ok: true, me } ou { ok: false, error }.
+  const signInWithPassword = useCallback(
+    async (email, senha) => {
+      if (!FIREBASE_CONFIGURED) return { ok: false, error: "Firebase ainda não configurado." };
+      setAuthError("");
+      let cred;
+      try {
+        cred = await signInWithEmailAndPassword(auth, email.trim(), senha);
+      } catch (err) {
+        return { ok: false, error: mensagemErroSenha(err) };
+      }
+      const resultado = await loadProfile(cred.user);
+      return resultado.me ? { ok: true, me: resultado.me } : { ok: false, error: resultado.error };
+    },
+    [loadProfile]
+  );
+
+  // E-mail para redefinir a senha. Sempre devolve a mesma resposta de sucesso
+  // (não revela se o e-mail tem conta); só erros de formato e de rede aparecem.
+  const resetPassword = useCallback(async (email) => {
+    if (!FIREBASE_CONFIGURED) throw new Error("Firebase ainda não configurado.");
+    try {
+      await sendPasswordResetEmail(auth, email.trim(), { url: `${window.location.origin}/` });
+    } catch (err) {
+      if (err?.code === "auth/invalid-email") throw new Error("Digite um e-mail válido.");
+      if (err?.code === "auth/network-request-failed") throw new Error("Sem conexão. Verifique sua internet e tente de novo.");
+      if (err?.code === "auth/too-many-requests") throw new Error("Muitas tentativas. Espere alguns minutos.");
+      // Qualquer outro caso (ex.: e-mail sem conta) responde como sucesso.
+    }
+  }, []);
+
+  // Cria (ou troca) a senha de quem está logado. Exige login recente: logo
+  // após o link do convite isso é verdade.
+  const definirSenha = useCallback(async (senha) => {
+    if (!auth?.currentUser) throw new Error("Sessão expirada. Entre de novo pelo link.");
+    try {
+      await updatePassword(auth.currentUser, senha);
+    } catch (err) {
+      if (err?.code === "auth/weak-password") throw new Error("Senha muito fraca. Use pelo menos 8 caracteres.");
+      if (err?.code === "auth/requires-recent-login") throw new Error("Por segurança, entre de novo pelo link de acesso e defina a senha logo em seguida.");
+      if (err?.code === "auth/network-request-failed") throw new Error("Sem conexão. Verifique sua internet e tente de novo.");
+      throw new Error("Não foi possível salvar a senha. Tente de novo.");
+    }
+    await reload(auth.currentUser).catch(() => {});
+    setSenhaCriada(true);
+  }, []);
+
+  // Recarrega o perfil (ex.: depois de aceitar o termo).
+  const refreshProfile = useCallback(async () => {
+    try {
+      const me = await apiGet("/api/me");
+      setProfile(me);
+      return me;
+    } catch {
+      return null;
+    }
+  }, []);
+
   const enterDemo = useCallback((role) => setDemoRole(role), []);
 
   const logout = useCallback(async () => {
     setDemoRole(null);
-    if (FIREBASE_CONFIGURED) await signOut(auth);
-  }, []);
+    if (FIREBASE_CONFIGURED) {
+      // Aluno que sai deixa de receber push neste aparelho (o próximo a usar o
+      // celular não recebe os avisos dele). Se falhar, sai mesmo assim.
+      if (profile?.role === "aluno") await apiPost("/api/save-push-token?acao=remover", {}).catch(() => {});
+      await signOut(auth);
+    }
+  }, [profile]);
 
   const role = demoRole || profile?.role || null;
 
@@ -129,8 +232,13 @@ export function AuthProvider({ children }) {
         role,
         authError,
         isDemo: !!demoRole,
+        precisaDefinirSenha: !!firebaseUser && profile?.temSenha === false && !senhaCriada && !demoRole,
         sendMagicLink,
         completeSignIn,
+        signInWithPassword,
+        refreshProfile,
+        resetPassword,
+        definirSenha,
         enterDemo,
         logout,
       }}

@@ -2,6 +2,7 @@ import React, { useRef, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useTreinoAtribuido, useMarcarSerie, useConcluirExercicio, useEnviarVideo, useHistoricoTreino, useRevisoesVideo } from "../../hooks/useData";
 import { useAuth } from "../../hooks/useAuth";
+import Descanso from "../../components/Descanso";
 import { uploadVideo, MAX_VIDEO_MB } from "../../lib/uploadVideo";
 import { Card, PrimaryButton, OutlineButton, Spinner, Badge } from "../../components/ui";
 import { useToast } from "../../components/Toast";
@@ -21,6 +22,7 @@ export default function TreinoExercicio() {
   const arquivoRef = useRef(null);
   const [enviando, setEnviando] = useState(false);
   const [progresso, setProgresso] = useState(0);
+  const [inicioDescanso, setInicioDescanso] = useState(0);
   const [videoEnviado, setVideoEnviado] = useState(false);
   // Reps e carga que o aluno digita antes de marcar a série: { [indice]: { reps, carga } }.
   const [valores, setValores] = useState({});
@@ -46,6 +48,7 @@ export default function TreinoExercicio() {
     try {
       const v = valores[serieIndex] || {};
       await marcarSerie({ exercicioId, serieIndex, reps: v.reps, carga: v.carga });
+      setInicioDescanso(Date.now()); // começa a contar o descanso
       refetch();
     } catch (err) {
       toast(err.message || "Não foi possível marcar a série.");
@@ -85,34 +88,40 @@ export default function TreinoExercicio() {
   const ROTULO = { pendente: "Aguardando avaliação", aprovado: "Aprovado", repetir: "Repetir" };
   const COR = { pendente: "#E8A23D", aprovado: "#31E17A", repetir: "#FF6B6B" };
 
-  const ultima = historico?.[exercicio.nome];
+  const ultima = historico?.ultimas?.[exercicio.nome];
+  const sugestao = historico?.sugestoes?.[exercicio.nome];
   const setValor = (i, campo) => (e) => setValores((vs) => ({ ...vs, [i]: { ...vs[i], [campo]: e.target.value } }));
-  const campoCls = "w-16 bg-[#0C0F0C] border border-line rounded-lg px-2 py-1.5 text-ink text-[12.5px] text-center outline-none focus:border-green";
+  const campoCls = "w-16 bg-[#0C0F0C] border border-line rounded-lg px-2 py-1.5 text-ink text-[0.78125rem] text-center outline-none focus:border-green";
 
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
-      <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-[12px] text-muted mb-4">
+      <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-[0.75rem] text-muted mb-4">
         <IconChevronLeft size={15} /> Voltar
       </button>
 
-      <div className="font-display text-[20px] font-bold">{exercicio.nome}</div>
+      <div className="font-display text-[1.25rem] font-bold">{exercicio.nome}</div>
+      {sugestao && (
+        <div className="mt-2 inline-block rounded-full px-3 py-1.5 text-[0.75rem] font-bold" style={{ color: "#31E17A", background: "rgba(49,225,122,0.14)" }}>
+          Sugestão: tente {sugestao.cargaSugerida} kg (você fechou todas as séries com {sugestao.cargaAtual} kg)
+        </div>
+      )}
       {ultima && (
-        <div className="text-[11.5px] text-muted mt-1.5">
-          Última vez ({new Date(ultima.data + "T12:00:00").toLocaleDateString("pt-BR")}):{" "}
+        <div className="text-[0.75rem] text-muted mt-1.5">
+          Última vez ({new Date(ultima.quando).toLocaleDateString("pt-BR")}):{" "}
           {ultima.series.map((s) => `${s.reps ?? "—"}${s.carga != null ? "×" + s.carga + "kg" : " reps"}`).join(" · ")}
         </div>
       )}
 
-      <div className="text-[11px] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">Séries</div>
+      <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">Séries</div>
       <div className="space-y-2">
         {(exercicio.series || []).map((s, i) => (
           <Card key={i} className="!p-3.5 flex items-center justify-between">
             {s.feita ? (
-              <div className="font-num text-[13px]">
+              <div className="font-num text-[0.8125rem]">
                 {s.reps} reps{s.carga ? ` · ${s.carga}kg` : ""}
               </div>
             ) : (
-              <div className="flex items-center gap-1.5 text-[11px] text-muted">
+              <div className="flex items-center gap-1.5 text-[0.75rem] text-muted">
                 <input className={campoCls} type="number" inputMode="numeric" min="0" max="999" aria-label={`Repetições da série ${i + 1}`} placeholder={String(s.reps ?? "")} value={valores[i]?.reps ?? ""} onChange={setValor(i, "reps")} />
                 reps
                 <input className={campoCls} type="number" inputMode="decimal" min="0" max="999" aria-label={`Carga da série ${i + 1} em kg`} placeholder={s.carga != null ? String(s.carga) : "kg"} value={valores[i]?.carga ?? ""} onChange={setValor(i, "carga")} />
@@ -122,7 +131,7 @@ export default function TreinoExercicio() {
             <button
               onClick={() => handleMarcarSerie(i)}
               disabled={s.feita}
-              className={`text-[11.5px] font-bold px-3 py-1.5 rounded-full flex items-center gap-1 ${s.feita ? "text-green" : "bg-green text-[#04140A]"}`}
+              className={`text-[0.75rem] font-bold px-3 py-1.5 rounded-full flex items-center gap-1 ${s.feita ? "text-green" : "bg-green text-[#04140A]"}`}
             >
               {s.feita && <IconCheck size={13} />} {s.feita ? "Feita" : "Marcar"}
             </button>
@@ -130,7 +139,7 @@ export default function TreinoExercicio() {
         ))}
       </div>
 
-      <div className="text-[11px] font-bold tracking-wider uppercase text-muted mt-7 mb-2.5">Revisão de técnica</div>
+      <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-7 mb-2.5">Revisão de técnica</div>
       <input ref={arquivoRef} type="file" accept="video/*" capture="environment" className="hidden" onChange={handleArquivo} aria-label="Escolher vídeo" />
       <OutlineButton onClick={() => arquivoRef.current?.click()} disabled={enviando}>
         {enviando ? <Spinner size={15} /> : <IconVideo size={16} />}{" "}
@@ -141,17 +150,17 @@ export default function TreinoExercicio() {
           <div className="h-full bg-green transition-all" style={{ width: `${progresso}%` }} />
         </div>
       )}
-      <div className="text-[10.5px] text-muted mt-1.5">Vídeo curto, até {MAX_VIDEO_MB} MB. Só o seu treinador assiste.</div>
+      <div className="text-[0.75rem] text-muted mt-1.5">Vídeo curto, até {MAX_VIDEO_MB} MB. Só o seu treinador assiste.</div>
 
       {minhasRevisoes.length > 0 && (
         <div className="space-y-2 mt-3">
           {minhasRevisoes.map((r) => (
             <Card key={r.id} className="!p-3">
               <div className="flex items-center justify-between">
-                <div className="text-[11px] text-muted">{new Date(r.enviadoEm).toLocaleDateString("pt-BR")}</div>
+                <div className="text-[0.75rem] text-muted">{new Date(r.enviadoEm).toLocaleDateString("pt-BR")}</div>
                 <Badge color={COR[r.status]} bg={`${COR[r.status]}22`}>{ROTULO[r.status]}</Badge>
               </div>
-              {r.comentario && <div className="text-[12px] mt-1.5 leading-relaxed">"{r.comentario}"</div>}
+              {r.comentario && <div className="text-[0.75rem] mt-1.5 leading-relaxed">"{r.comentario}"</div>}
             </Card>
           ))}
         </div>
@@ -162,6 +171,7 @@ export default function TreinoExercicio() {
           <IconCheck size={16} color="#04140A" /> Concluir exercício
         </PrimaryButton>
       )}
+      <Descanso inicio={inicioDescanso} />
     </div>
   );
 }

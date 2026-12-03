@@ -12,7 +12,7 @@ export default function BlockedScreen() {
       </div>
       <div>
         <div className="font-display font-bold text-lg mb-1.5">Pagamento pendente</div>
-        <div className="text-[12.5px] text-muted leading-relaxed max-w-[280px]">
+        <div className="text-[0.78125rem] text-muted leading-relaxed max-w-[280px]">
           Esse recurso fica disponível de novo assim que sua mensalidade for regularizada.
         </div>
       </div>

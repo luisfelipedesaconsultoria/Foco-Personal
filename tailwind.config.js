@@ -21,6 +21,9 @@ export default {
         display: ["Space Grotesk", "Inter", "system-ui", "sans-serif"],
         num: ["Bebas Neue", "sans-serif"],
       },
+      // "min-h-screen" passa a usar a altura dinâmica do celular (descontando a
+      // barra do navegador), com 100vh de reserva para navegadores antigos.
+      minHeight: { screen: ["100vh", "100dvh"] },
       borderRadius: { "2xl": "1rem", "3xl": "1.5rem" },
       boxShadow: {
         glow: "0 0 28px rgba(49,225,122,0.28)",

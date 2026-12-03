@@ -1,9 +1,13 @@
 import React, { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import { useAuth } from "../../hooks/useAuth";
 import { useAlunos, usePeriodos, useTreinoAtribuido, useTreinosTemplates, useAtribuirTreino, useApiPost } from "../../hooks/useData";
-import { Card, Avatar, PrimaryButton, OutlineButton, Spinner, EmptyState, ErrorState, SectionLabel, Sheet, Badge, inputCls } from "../../components/ui";
+import { Card, Avatar, PrimaryButton, OutlineButton, Spinner, EmptyState, ErrorState, SectionLabel, Sheet, Badge, inputCls, ListaSkeleton } from "../../components/ui";
 import LinkConvite from "../../components/LinkConvite";
 import { useToast } from "../../components/Toast";
+import Sparkline from "../../components/Sparkline";
+import { apiGet } from "../../lib/api";
+import { whatsappUrl } from "../../lib/format";
 import { IconChevronLeft, IconDumbbell, IconBlocks, IconTrend, IconPlus, IconSend } from "../../icons";
 
 const MEDIDAS_VAZIAS = { label: "", peso: "", cintura: "", gordura: "", engajamento: "", notasTreinador: "" };
@@ -20,8 +24,17 @@ export default function AlunoDetalhe() {
   const { data: templates } = useTreinosTemplates();
   const atribuirTreino = useAtribuirTreino();
   const post = useApiPost();
+  const { isDemo } = useAuth();
   const toast = useToast();
   const [atribuindo, setAtribuindo] = useState(false);
+  const [gerandoResumo, setGerandoResumo] = useState(false);
+  const [anamnese, setAnamnese] = useState(null);
+
+  // Situação da anamnese/termo do aluno (só o treinador dele consulta).
+  React.useEffect(() => {
+    if (!alunoId || isDemo) return;
+    apiGet(`/api/anamnese?alunoId=${alunoId}`).then(setAnamnese).catch(() => setAnamnese(null));
+  }, [alunoId, isDemo]);
 
   const [medidasAberto, setMedidasAberto] = useState(false);
   const [medidas, setMedidas] = useState(MEDIDAS_VAZIAS);
@@ -31,6 +44,11 @@ export default function AlunoDetalhe() {
   const [link, setLink] = useState("");
   const [gerandoLink, setGerandoLink] = useState(false);
   const [mudandoStatus, setMudandoStatus] = useState(false);
+  const [confirmarInativar, setConfirmarInativar] = useState(false);
+
+  const [editando, setEditando] = useState(false);
+  const [dados, setDados] = useState({});
+  const [salvandoDados, setSalvandoDados] = useState(false);
 
   const aluno = (alunos || []).find((a) => a.id === alunoId);
 
@@ -133,12 +151,70 @@ export default function AlunoDetalhe() {
     }
   };
 
+  const abrirEdicao = () => {
+    setDados({
+      nome: aluno.nome || "",
+      telefone: aluno.telefone || "",
+      tipo: aluno.tipo || "consultoria",
+      modalidade: aluno.modalidade || "",
+      nivel: aluno.nivel || "",
+      idade: aluno.idade ?? "",
+      genero: aluno.genero || "",
+    });
+    setEditando(true);
+  };
+
+  const setD = (campo) => (e) => setDados((d) => ({ ...d, [campo]: e.target.value }));
+
+  const handleSalvarDados = async () => {
+    if (!dados.nome.trim()) {
+      toast("O nome não pode ficar vazio.");
+      return;
+    }
+    setSalvandoDados(true);
+    try {
+      await post("/api/alunos?acao=atualizar", { alunoId, ...dados, nome: dados.nome.trim(), idade: dados.idade === "" ? null : dados.idade });
+      toast("Dados do aluno atualizados.", "ok");
+      setEditando(false);
+      refetchAlunos();
+    } catch (err) {
+      toast(err.message || "Não foi possível salvar os dados.");
+    } finally {
+      setSalvandoDados(false);
+    }
+  };
+
+  // Monta o resumo da semana do aluno e abre o WhatsApp com a mensagem pronta.
+  const handleResumo = async () => {
+    setGerandoResumo(true);
+    try {
+      const r = isDemo ? null : await apiGet(`/api/resumo?alunoId=${alunoId}`);
+      const nome = aluno.nome.split(" ")[0];
+      const s = r?.semana;
+      const linhas = [`Oi, ${nome}! Seu resumo da semana:`];
+      if (s) {
+        linhas.push(`• Treinos: ${s.diasTreinados} dia(s)${s.diasSemanaAnterior ? ` (semana passada: ${s.diasSemanaAnterior})` : ""}`);
+        if (s.series) linhas.push(`• Séries feitas: ${s.series}${s.volumeKg ? ` · volume ${s.volumeKg} kg` : ""}`);
+        if (s.cardioSessoes) linhas.push(`• Cardio: ${s.cardioSessoes} sessão(ões), ${s.cardioMinutos} min, ${s.cardioKcal} kcal`);
+        if (r.peso?.atual != null) linhas.push(`• Peso: ${r.peso.atual} kg${r.peso.anterior != null ? ` (antes ${r.peso.anterior} kg)` : ""}`);
+        if (r.semanasSeguidas > 1) linhas.push(`• ${r.semanasSeguidas} semanas seguidas treinando. Parabéns!`);
+      }
+      linhas.push("Qualquer dúvida, é só me chamar.");
+      window.open(whatsappUrl(aluno.telefone, linhas.join("\n")), "_blank", "noopener,noreferrer");
+    } catch (err) {
+      toast(err.message || "Não foi possível montar o resumo.");
+    } finally {
+      setGerandoResumo(false);
+    }
+  };
+
   const handleStatus = async () => {
     const novo = aluno.status === "inativo" ? "ativo" : "inativo";
     setMudandoStatus(true);
     try {
       await post("/api/alunos?acao=status", { alunoId, status: novo });
-      toast(novo === "inativo" ? "Aluno marcado como inativo." : "Aluno reativado.", "ok");
+      toast(novo === "inativo" ? "Aluno inativado. Ele não consegue mais entrar no app." : "Aluno reativado. O acesso foi liberado.", "ok");
+      setConfirmarInativar(false);
       refetchAlunos();
     } catch (err) {
       toast(err.message || "Não foi possível mudar o status.");
@@ -176,15 +252,15 @@ export default function AlunoDetalhe() {
 
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
-      <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-[12px] text-muted mb-4">
+      <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-[0.75rem] text-muted mb-4">
         <IconChevronLeft size={15} /> Voltar
       </button>
 
       <div className="flex items-center gap-3">
         <Avatar initials={aluno.nome.slice(0, 2).toUpperCase()} size={44} />
         <div className="flex-1 min-w-0">
-          <div className="font-display text-[17px] font-bold truncate">{aluno.nome}</div>
-          <div className="text-[11px] text-muted capitalize mt-0.5">{aluno.tipo}</div>
+          <div className="font-display text-[1.0625rem] font-bold truncate">{aluno.nome}</div>
+          <div className="text-[0.75rem] text-muted capitalize mt-0.5">{aluno.tipo}</div>
         </div>
         <Badge
           color={aluno.status === "ativo" ? "#31E17A" : aluno.status === "inativo" ? "#8A938A" : "#E8A23D"}
@@ -196,9 +272,9 @@ export default function AlunoDetalhe() {
 
       {pendente && (
         <Card className="mt-4 !p-3.5 border-[#E8A23D]/40">
-          <div className="text-[12px] font-bold">Ainda não entrou no app</div>
-          <div className="text-[11px] text-muted mt-1 leading-relaxed">O aluno vira "Ativo" no primeiro acesso. Se o link expirou ou se perdeu, gere um novo e mande pelo WhatsApp.</div>
-          <button onClick={handleGerarLink} disabled={gerandoLink} className="flex items-center gap-1.5 mt-2.5 text-[11.5px] font-bold text-green disabled:opacity-50">
+          <div className="text-[0.75rem] font-bold">Ainda não entrou no app</div>
+          <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">O aluno vira "Ativo" no primeiro acesso. Se o link expirou ou se perdeu, gere um novo e mande pelo WhatsApp.</div>
+          <button onClick={handleGerarLink} disabled={gerandoLink} className="flex items-center gap-1.5 mt-2.5 text-[0.75rem] font-bold text-green disabled:opacity-50">
             <IconSend size={14} /> Reenviar convite
           </button>
         </Card>
@@ -210,6 +286,7 @@ export default function AlunoDetalhe() {
       <OutlineButton onClick={abrirMedidas}>
         <IconPlus size={16} /> Registrar medidas
       </OutlineButton>
+      <OutlineButton onClick={abrirEdicao}>Editar dados do aluno</OutlineButton>
 
       <SectionLabel>Treino atribuído</SectionLabel>
       {loadingTreino ? (
@@ -218,8 +295,8 @@ export default function AlunoDetalhe() {
         </div>
       ) : treino ? (
         <Card className="!p-3.5">
-          <div className="font-bold text-[13px]">{treino.treinoHoje?.title}</div>
-          <div className="text-[11px] text-muted mt-1">
+          <div className="font-bold text-[0.8125rem]">{treino.treinoHoje?.title}</div>
+          <div className="text-[0.75rem] text-muted mt-1">
             {treino.blocoNome} · Semana {treino.semanaNumero}/{treino.semanasTotais}
           </div>
         </Card>
@@ -229,7 +306,7 @@ export default function AlunoDetalhe() {
 
       <SectionLabel>Atribuir template</SectionLabel>
       {!templates?.length ? (
-        <div className="text-[11.5px] text-muted">
+        <div className="text-[0.75rem] text-muted">
           Nenhum template cadastrado ainda.{" "}
           <button onClick={() => navigate("/treinador/treinos")} className="text-green font-bold">
             Criar em Treinos
@@ -240,12 +317,12 @@ export default function AlunoDetalhe() {
           {templates.map((t) => (
             <Card key={t.id} className="!p-3.5 flex items-center justify-between">
               <div>
-                <div className="font-bold text-[12.5px]">{t.nome}</div>
-                <div className="text-[10.5px] text-muted mt-0.5 capitalize">
+                <div className="font-bold text-[0.78125rem]">{t.nome}</div>
+                <div className="text-[0.75rem] text-muted mt-0.5 capitalize">
                   {t.modalidade || "geral"} · {t.exercicios?.length || 0} exercícios
                 </div>
               </div>
-              <button onClick={() => handleAtribuir(t)} disabled={atribuindo} className="text-[11.5px] font-bold text-green flex-shrink-0 disabled:opacity-50">
+              <button onClick={() => handleAtribuir(t)} disabled={atribuindo} className="text-[0.75rem] font-bold text-green flex-shrink-0 disabled:opacity-50">
                 Atribuir
               </button>
             </Card>
@@ -253,9 +330,42 @@ export default function AlunoDetalhe() {
         </div>
       )}
 
+      <SectionLabel>Acompanhamento</SectionLabel>
+      <Card className="!p-3.5 space-y-3">
+        <Sparkline rotulo="Peso" unidade=" kg" valores={(periodos || []).map((p) => p.peso)} melhorQuando="baixo" />
+        <Sparkline rotulo="Cintura" unidade=" cm" valores={(periodos || []).map((p) => p.cintura)} melhorQuando="baixo" />
+        <Sparkline rotulo="Gordura" unidade="%" valores={(periodos || []).map((p) => p.gordura)} melhorQuando="baixo" />
+      </Card>
+      <OutlineButton onClick={handleResumo} disabled={gerandoResumo}>
+        {gerandoResumo ? <Spinner size={15} /> : <IconSend size={15} />} Enviar resumo da semana (WhatsApp)
+      </OutlineButton>
+      <OutlineButton onClick={() => navigate(`/treinador/alunos/${alunoId}/relatorio`)}>Relatório para imprimir ou salvar em PDF</OutlineButton>
+
+      <SectionLabel>Anamnese e termo</SectionLabel>
+      <Card className="!p-3.5">
+        {isDemo ? (
+          <div className="text-[0.75rem] text-muted">Indisponível no modo demonstração.</div>
+        ) : !anamnese ? (
+          <div className="text-[0.75rem] text-muted">Carregando…</div>
+        ) : !anamnese.respondida ? (
+          <div className="text-[0.75rem] text-muted leading-relaxed">O aluno ainda não respondeu o questionário de saúde nem aceitou o termo. Ele só entra no app depois disso.</div>
+        ) : (
+          <div>
+            <div className="text-[0.78125rem] font-bold" style={{ color: anamnese.alerta ? "#FF7A45" : "#31E17A" }}>
+              {anamnese.alerta ? "Atenção: respondeu SIM em alguma pergunta do PAR-Q" : "PAR-Q sem alertas"}
+            </div>
+            <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">
+              Termo aceito em {new Date(anamnese.respondidoEm).toLocaleDateString("pt-BR")}.
+              {anamnese.alerta ? " Considere pedir liberação médica antes de intensificar o treino." : ""}
+            </div>
+            {anamnese.observacoes && <div className="text-[0.75rem] mt-2 leading-relaxed">Observações do aluno: "{anamnese.observacoes}"</div>}
+          </div>
+        )}
+      </Card>
+
       <SectionLabel>Histórico de avaliações</SectionLabel>
       {!periodosRecentes.length ? (
-        <div className="text-[11.5px] text-muted">Nenhum período registrado ainda. Use "Registrar medidas" para começar.</div>
+        <div className="text-[0.75rem] text-muted">Nenhum período registrado ainda. Use "Registrar medidas" para começar.</div>
       ) : (
         <div className="space-y-2">
           {periodosRecentes.slice(0, 6).map((p) => (
@@ -264,8 +374,8 @@ export default function AlunoDetalhe() {
                 <IconTrend size={14} />
               </div>
               <div>
-                <div className="font-bold text-[12px]">{p.label}</div>
-                <div className="text-[10.5px] text-muted mt-0.5">
+                <div className="font-bold text-[0.75rem]">{p.label}</div>
+                <div className="text-[0.75rem] text-muted mt-0.5">
                   {fmt(p.peso, "kg")} · cintura {fmt(p.cintura, "cm")} · gordura {fmt(p.gordura, "%")}
                 </div>
               </div>
@@ -274,11 +384,26 @@ export default function AlunoDetalhe() {
         </div>
       )}
 
-      {aluno.status !== "convite_enviado" && (
-        <button onClick={handleStatus} disabled={mudandoStatus} className="mt-8 text-[11.5px] font-bold text-muted underline disabled:opacity-50">
-          {aluno.status === "inativo" ? "Reativar aluno" : "Marcar aluno como inativo"}
-        </button>
-      )}
+      {aluno.status !== "convite_enviado" &&
+        (aluno.status === "inativo" || confirmarInativar ? (
+          <div className="mt-8">
+            {aluno.status !== "inativo" && <div className="text-[0.75rem] text-muted mb-2">O aluno perde o acesso ao app até você reativar. Confirmar?</div>}
+            <div className="flex items-center gap-4">
+              <button onClick={handleStatus} disabled={mudandoStatus} className="text-[0.75rem] font-bold text-coral disabled:opacity-50">
+                {aluno.status === "inativo" ? "Reativar aluno" : "Sim, inativar"}
+              </button>
+              {aluno.status !== "inativo" && (
+                <button onClick={() => setConfirmarInativar(false)} className="text-[0.75rem] text-muted">
+                  Cancelar
+                </button>
+              )}
+            </div>
+          </div>
+        ) : (
+          <button onClick={() => setConfirmarInativar(true)} className="mt-8 text-[0.75rem] font-bold text-muted underline">
+            Inativar aluno
+          </button>
+        ))}
 
       {medidasAberto && (
         <Sheet title="Registrar medidas" onClose={() => setMedidasAberto(false)}>
@@ -299,12 +424,48 @@ export default function AlunoDetalhe() {
         </Sheet>
       )}
 
+      {editando && (
+        <Sheet title="Dados do aluno" onClose={() => setEditando(false)}>
+          <div className="space-y-2.5">
+            <input className={inputCls} placeholder="Nome" aria-label="Nome" value={dados.nome} onChange={setD("nome")} maxLength={120} />
+            <input className={inputCls} placeholder="Telefone / WhatsApp" aria-label="Telefone" inputMode="tel" value={dados.telefone} onChange={setD("telefone")} maxLength={30} />
+            <select className={inputCls} aria-label="Tipo de atendimento" value={dados.tipo} onChange={setD("tipo")}>
+              <option value="consultoria">Consultoria online</option>
+              <option value="presencial">Presencial</option>
+            </select>
+            <select className={inputCls} aria-label="Modalidade" value={dados.modalidade} onChange={setD("modalidade")}>
+              <option value="">Modalidade não definida</option>
+              <option value="musculacao">Musculação</option>
+              <option value="corrida">Corrida</option>
+              <option value="ambos">Musculação e corrida</option>
+            </select>
+            <select className={inputCls} aria-label="Nível" value={dados.nivel} onChange={setD("nivel")}>
+              <option value="">Nível não definido</option>
+              <option value="iniciante">Iniciante</option>
+              <option value="intermediario">Intermediário</option>
+              <option value="avancado">Avançado</option>
+            </select>
+            <div className="grid grid-cols-2 gap-2.5">
+              <input className={inputCls} placeholder="Idade" aria-label="Idade" type="number" inputMode="numeric" min="10" max="100" value={dados.idade} onChange={setD("idade")} />
+              <select className={inputCls} aria-label="Gênero" value={dados.genero} onChange={setD("genero")}>
+                <option value="">Gênero</option>
+                <option value="feminino">Feminino</option>
+                <option value="masculino">Masculino</option>
+              </select>
+            </div>
+            <div className="text-[0.75rem] text-muted leading-relaxed">Idade e gênero entram no cálculo de calorias do cardio. Modalidade e nível orientam o plano gerado.</div>
+            <PrimaryButton onClick={handleSalvarDados} disabled={salvandoDados}>
+              {salvandoDados ? <Spinner size={16} color="#04140A" /> : "Salvar dados"}
+            </PrimaryButton>
+            <OutlineButton onClick={() => setEditando(false)}>Cancelar</OutlineButton>
+          </div>
+        </Sheet>
+      )}
+
       {conviteAberto && (
         <Sheet title="Convite do aluno" onClose={() => setConviteAberto(false)}>
           {gerandoLink || !link ? (
-            <div className="flex justify-center py-8">
-              <Spinner size={22} color="#31E17A" />
-            </div>
+            <ListaSkeleton />
           ) : (
             <LinkConvite link={link} nome={aluno.nome} telefone={aluno.telefone} />
           )}

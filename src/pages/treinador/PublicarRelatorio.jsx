@@ -43,10 +43,10 @@ export default function PublicarRelatorio() {
 
   return (
     <div className="px-[18px] pt-6 pb-6 page-enter">
-      <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-[12px] font-bold text-muted mb-4">
+      <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-[0.75rem] font-bold text-muted mb-4">
         <IconChevronLeft size={16} /> Voltar
       </button>
-      <div className="font-display text-[21px] font-bold mb-5">Publicar relatório</div>
+      <div className="font-display text-[1.3125rem] font-bold mb-5">Publicar relatório</div>
 
       <Field label="Aluno">
         <select className={inputCls} value={alunoId} onChange={(e) => { setAlunoId(e.target.value); setPeriodoId(""); }}>
@@ -66,25 +66,25 @@ export default function PublicarRelatorio() {
       </Field>
 
       <Card featured className="mt-4 !p-4">
-        <div className="text-[10px] font-extrabold tracking-wide text-green">PUSH AUTOMÁTICO</div>
-        <div className="font-display font-bold text-[16px] mt-1.5">Seu relatório está disponível</div>
-        <div className="text-[12px] text-muted mt-1">O relatório de {periodo?.label || "—"} já pode ser visto no app. Toque para abrir.</div>
+        <div className="text-[0.75rem] font-extrabold tracking-wide text-green">PUSH AUTOMÁTICO</div>
+        <div className="font-display font-bold text-[1rem] mt-1.5">Seu relatório está disponível</div>
+        <div className="text-[0.75rem] text-muted mt-1">O relatório de {periodo?.label || "—"} já pode ser visto no app. Toque para abrir.</div>
       </Card>
 
       <PrimaryButton onClick={publicar} disabled={sending}>
         <IconMegaphone size={16} color="#04140A" /> Publicar e notificar
       </PrimaryButton>
-      {feedback && <div className="text-[11.5px] text-muted mt-3">{feedback}</div>}
+      {feedback && <div className="text-[0.75rem] text-muted mt-3">{feedback}</div>}
     </div>
   );
 }
 
-const inputCls = "w-full bg-surface border border-line rounded-xl px-3.5 py-3 text-ink text-[13px] outline-none focus:border-green";
+const inputCls = "w-full bg-surface border border-line rounded-xl px-3.5 py-3 text-ink text-[0.8125rem] outline-none focus:border-green";
 
 function Field({ label, children }) {
   return (
     <div className="mb-3.5">
-      <div className="text-[10.5px] font-extrabold tracking-wide uppercase text-muted mb-1.5">{label}</div>
+      <div className="text-[0.75rem] font-extrabold tracking-wide uppercase text-muted mb-1.5">{label}</div>
       {children}
     </div>
   );

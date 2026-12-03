@@ -1,8 +1,9 @@
 import React from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { useNotificacoes, useCurtir } from "../../hooks/useData";
-import { Card, EmptyState, ErrorState, Spinner, FeatureGrid, FeatureTile } from "../../components/ui";
+import { Card, EmptyState, ErrorState, Spinner, FeatureGrid, FeatureTile, ListaSkeleton } from "../../components/ui";
 import { useToast } from "../../components/Toast";
+import HojeCard from "../../components/HojeCard";
 import { IconCheckin, IconBell, IconFlame, IconDumbbell, IconHeartbeat } from "../../icons";
 
 function timeAgo(iso) {
@@ -33,10 +34,12 @@ export default function Feed() {
     <div className="px-[18px] pt-6 page-enter">
       <div className="flex items-center justify-between mb-1">
         <div>
-          <div className="font-display text-[22px] font-bold">Olá, {aluno.nome?.split(" ")[0]}</div>
-          <div className="text-[11.5px] text-muted mt-0.5 capitalize">{aluno.tipo}</div>
+          <div className="font-display text-[1.375rem] font-bold">Olá, {aluno.nome?.split(" ")[0]}</div>
+          <div className="text-[0.75rem] text-muted mt-0.5 capitalize">{aluno.tipo}</div>
         </div>
       </div>
+
+      <HojeCard />
 
       <FeatureGrid cols={3}>
         <FeatureTile icon={IconDumbbell} label="Treino" sublabel="Hoje" accent="#31E17A" onClick={() => navigate("/aluno/treino")} />
@@ -44,12 +47,10 @@ export default function Feed() {
         <FeatureTile icon={IconHeartbeat} label="Cardio" sublabel="Conectar" accent="#FF6B6B" onClick={() => navigate("/aluno/cardio")} />
       </FeatureGrid>
 
-      <div className="text-[11px] font-bold tracking-wider uppercase text-muted mt-7 mb-2.5">Feed</div>
+      <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-7 mb-2.5">Feed</div>
 
       {loading ? (
-        <div className="flex justify-center py-10">
-          <Spinner size={22} color="#31E17A" />
-        </div>
+        <ListaSkeleton />
       ) : error && !notificacoes ? (
         <ErrorState message={error} onRetry={reload} />
       ) : !notificacoes?.length ? (
@@ -59,18 +60,18 @@ export default function Feed() {
           {notificacoes.map((n) => (
             <Card key={n.id}>
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-extrabold tracking-wide uppercase text-green">
+                <span className="text-[0.75rem] font-extrabold tracking-wide uppercase text-green">
                   {n.tipo === "conquista" ? "Conquista" : n.tipo === "checkin" ? "Check-in" : "Aviso"}
                 </span>
-                <span className="text-[10px] text-muted">{timeAgo(n.enviadoEm)}</span>
+                <span className="text-[0.75rem] text-muted">{timeAgo(n.enviadoEm)}</span>
               </div>
-              <div className="font-display font-bold text-[15px] mt-1.5">{n.titulo}</div>
-              <div className="text-[12.5px] text-muted mt-1 leading-relaxed">{n.corpo}</div>
+              <div className="font-display font-bold text-[0.9375rem] mt-1.5">{n.titulo}</div>
+              <div className="text-[0.78125rem] text-muted mt-1 leading-relaxed">{n.corpo}</div>
               <button
                 onClick={() => handleCurtir(n.id)}
                 aria-label={n.curtiPorMim ? "Remover curtida" : "Curtir"}
                 aria-pressed={!!n.curtiPorMim}
-                className={`flex items-center gap-1.5 mt-3 text-[12px] font-semibold ${n.curtiPorMim ? "text-green" : "text-muted"}`}
+                className={`flex items-center gap-1.5 mt-3 text-[0.75rem] font-semibold ${n.curtiPorMim ? "text-green" : "text-muted"}`}
               >
                 <IconFlame size={16} color={n.curtiPorMim ? "#31E17A" : "currentColor"} />
                 {n.curtidas || 0}

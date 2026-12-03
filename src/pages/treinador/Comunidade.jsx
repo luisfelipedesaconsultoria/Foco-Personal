@@ -1,7 +1,7 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { useAlunos } from "../../hooks/useData";
-import { Card, Avatar, PrimaryButton, Spinner, EmptyState, ErrorState } from "../../components/ui";
+import { Card, Avatar, PrimaryButton, Spinner, EmptyState, ErrorState, ListaSkeleton } from "../../components/ui";
 import { IconUserPlus, IconPeople } from "../../icons";
 
 export default function Comunidade() {
@@ -10,15 +10,13 @@ export default function Comunidade() {
 
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
-      <div className="font-display text-[21px] font-bold mb-4">Comunidade</div>
+      <div className="font-display text-[1.3125rem] font-bold mb-4">Comunidade</div>
       <PrimaryButton onClick={() => navigate("/treinador/comunidade/novo")} className="mt-0 mb-4">
         <IconUserPlus size={16} color="#04140A" /> Cadastrar aluno
       </PrimaryButton>
 
       {loading ? (
-        <div className="flex justify-center py-10">
-          <Spinner size={22} color="#31E17A" />
-        </div>
+        <ListaSkeleton />
       ) : error && !alunos ? (
         <ErrorState message={error} onRetry={reload} />
       ) : !alunos?.length ? (
@@ -36,12 +34,12 @@ export default function Comunidade() {
             >
               <Avatar initials={a.nome.slice(0, 2).toUpperCase()} />
               <div className="flex-1">
-                <div className="font-bold text-[13px]">{a.nome}</div>
-                <div className="text-[11px] text-muted capitalize mt-0.5">
+                <div className="font-bold text-[0.8125rem]">{a.nome}</div>
+                <div className="text-[0.75rem] text-muted capitalize mt-0.5">
                   {a.tipo} · {a.status === "convite_enviado" ? "Convite enviado" : a.status === "ativo" ? "Ativo" : "Inativo"}
                 </div>
               </div>
-              {a.pushAtivo && <span className="text-[9px] font-bold text-green bg-greenDim px-2 py-1 rounded-full">PUSH</span>}
+              {a.pushAtivo && <span className="text-[0.75rem] font-bold text-green bg-greenDim px-2 py-1 rounded-full">PUSH</span>}
             </Card>
           ))}
         </div>

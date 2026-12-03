@@ -104,3 +104,20 @@ Correções sugeridas:
   - Lembretes automáticos por push, todo dia às 9h, só para quem ligou a opção no perfil (migração 0007; função `lembretesDiarios`).
   - Pendente: Pix/Asaas (precisa de conta e chave Asaas).
 - **Fase 3:** não iniciada (vídeo real, PDF, chat, agenda, offline).
+
+---
+
+## Revisão de 03/12/2026 (login com senha e varredura de fluxos)
+
+Corrigido e publicado:
+- **Senha:** o app decidia "já tem senha" pelo navegador, que para quem entra por link responde errado; a tela de criar senha nunca aparecia. Agora `/api/me` informa `temSenha` lendo o hash no servidor.
+- **Aluno inativo** perdia só o rótulo; agora perde o acesso (403 na API).
+- **Pagamentos** não tinham como ser criados nem baixados. Agora o treinador registra a cobrança e dá baixa; o aluno só é bloqueado depois do vencimento.
+- **Treino** não podia ser refeito depois de concluído: botão "Iniciar nova sessão".
+- **Dados do aluno** (modalidade, nível, idade, gênero) não tinham tela, e o gerador de plano e o cálculo de calorias usavam valores padrão. Agora há "Editar dados do aluno".
+- **Push:** o token agora é único por aparelho e é removido ao sair (celular compartilhado recebia avisos da conta anterior).
+- **Validações** em check-in, sessões de cardio, proposta de periodização; feed limitado a 100 itens.
+- **Datas:** vencimentos apareciam um dia antes (fuso); "última vez" agrupava treino noturno pelo dia UTC.
+- **Site:** cabeçalhos de segurança (anti-clickjacking, nosniff, referrer, permissions), `index.html` e service worker sem cache longo, assets com cache imutável; API com `no-store`.
+
+Decisões em aberto: bloquear treinador com trial vencido; sala de cardio ao vivo ainda sem autenticação (S7); limite de cadastros por treinador.

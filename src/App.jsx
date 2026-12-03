@@ -1,11 +1,14 @@
 import React, { Suspense, lazy } from "react";
-import { Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { AuthProvider, useAuth } from "./hooks/useAuth";
 import { Spinner } from "./components/ui";
 import { ToastProvider } from "./components/Toast";
 
 import Login from "./pages/Login";
 import Confirmando from "./pages/Confirmando";
+import DefinirSenha from "./pages/DefinirSenha";
+const Termo = lazy(() => import("./pages/aluno/Termo"));
+const BoasVindas = lazy(() => import("./pages/BoasVindas"));
 
 const AlunoLayout = lazy(() => import("./pages/aluno/AlunoLayout"));
 const Feed = lazy(() => import("./pages/aluno/Feed"));
@@ -26,6 +29,7 @@ const CardioTreinador = lazy(() => import("./pages/treinador/Cardio"));
 const Treinos = lazy(() => import("./pages/treinador/Treinos"));
 const AlunoDetalhe = lazy(() => import("./pages/treinador/AlunoDetalhe"));
 const GerarPlano = lazy(() => import("./pages/treinador/GerarPlano"));
+const RelatorioAluno = lazy(() => import("./pages/treinador/RelatorioAluno"));
 const Videos = lazy(() => import("./pages/treinador/Videos"));
 const Financeiro = lazy(() => import("./pages/treinador/Financeiro"));
 const Notificacao = lazy(() => import("./pages/treinador/Notificacao"));
@@ -40,7 +44,7 @@ const AdminBiblioteca = lazy(() => import("./pages/admin/AdminBiblioteca"));
 const AdminConfiguracoes = lazy(() => import("./pages/admin/AdminConfiguracoes"));
 
 function RequireRole({ role, children }) {
-  const { role: currentRole, loading } = useAuth();
+  const { role: currentRole, loading, precisaDefinirSenha, profile, isDemo } = useAuth();
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -49,14 +53,43 @@ function RequireRole({ role, children }) {
     );
   }
   if (currentRole !== role) return <Navigate to="/" replace />;
+  // Entrou pelo link do convite e ainda não tem senha: cria agora.
+  if (precisaDefinirSenha) return <Navigate to="/definir-senha" replace />;
+  // Aluno só entra no app depois do questionário de saúde e do termo (LGPD).
+  if (role === "aluno" && !isDemo && profile?.aluno?.termoAceito === false) return <Navigate to="/termo" replace />;
   return children;
+}
+
+// Ao trocar de tela a página volta ao topo (antes a nova tela abria na posição
+// de rolagem da anterior).
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  React.useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
+}
+
+// As telas de aluno, treinador e admin são carregadas sob demanda (lazy): sem
+// uma fronteira <Suspense> acima delas o React derruba o app inteiro.
+function TelaCarregando() {
+  return (
+    <div className="min-h-screen flex items-center justify-center">
+      <Spinner size={24} color="#31E17A" />
+    </div>
+  );
 }
 
 function AppRoutes() {
   return (
+    <Suspense fallback={<TelaCarregando />}>
+    <ScrollToTop />
     <Routes>
       <Route path="/" element={<Login />} />
       <Route path="/confirmando" element={<Confirmando />} />
+      <Route path="/definir-senha" element={<DefinirSenha />} />
+      <Route path="/termo" element={<Termo />} />
+      <Route path="/boas-vindas" element={<BoasVindas />} />
 
       <Route
         path="/aluno"
@@ -92,6 +125,7 @@ function AppRoutes() {
         <Route path="treinos" element={<Treinos />} />
         <Route path="alunos/:alunoId" element={<AlunoDetalhe />} />
         <Route path="alunos/:alunoId/gerar-plano" element={<GerarPlano />} />
+        <Route path="alunos/:alunoId/relatorio" element={<RelatorioAluno />} />
         <Route path="videos" element={<Videos />} />
         <Route path="financeiro" element={<Financeiro />} />
         <Route path="notificacao" element={<Notificacao />} />
@@ -116,6 +150,7 @@ function AppRoutes() {
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    </Suspense>
   );
 }
 
@@ -130,8 +165,8 @@ class ErrorBoundary extends React.Component {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-4 px-7 text-center">
         <div className="font-display font-bold text-lg">Algo deu errado</div>
-        <div className="text-[12.5px] text-muted">Tente recarregar a página. Se continuar, avise seu treinador.</div>
-        <button onClick={() => window.location.assign("/")} className="bg-green text-[#04140A] font-extrabold text-[13px] px-6 py-3 rounded-2xl">
+        <div className="text-[0.78125rem] text-muted">Tente recarregar a página. Se continuar, avise seu treinador.</div>
+        <button onClick={() => window.location.assign("/")} className="bg-green text-[#04140A] font-extrabold text-[0.8125rem] px-6 py-3 rounded-2xl">
           Recarregar
         </button>
       </div>

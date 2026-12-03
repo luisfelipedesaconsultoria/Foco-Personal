@@ -38,35 +38,35 @@ export default function HeartRateWidget({ weightKg, age, gender, brandColor = "#
           </div>
           <div className="flex items-center gap-3">
             {hr.battery != null && (
-              <span className="flex items-center gap-1 text-[11px] text-muted">
+              <span className="flex items-center gap-1 text-[0.75rem] text-muted">
                 <IconBattery size={14} />
                 {hr.battery}%
               </span>
             )}
-            <button onClick={handleDisconnect} className="text-[11px] font-bold text-coral">
+            <button onClick={handleDisconnect} className="text-[0.75rem] font-bold text-coral">
               Desconectar
             </button>
           </div>
         </div>
         <div className="flex items-end gap-2 mb-2">
-          <span className="font-num text-[52px] leading-none" style={{ color: hr.zone?.color || "#31E17A" }}>
+          <span className="font-num text-[3.25rem] leading-none" style={{ color: hr.zone?.color || "#31E17A" }}>
             {hr.bpm ?? "--"}
           </span>
           <span className="text-xs text-muted mb-1.5">bpm</span>
         </div>
         {hr.zone && (
-          <span className="inline-block text-[10px] font-bold px-2.5 py-1 rounded-full mb-3" style={{ color: hr.zone.color, background: `${hr.zone.color}22` }}>
+          <span className="inline-block text-[0.75rem] font-bold px-2.5 py-1 rounded-full mb-3" style={{ color: hr.zone.color, background: `${hr.zone.color}22` }}>
             Zona {hr.zone.zone} · {hr.zone.label}
           </span>
         )}
         <div className="grid grid-cols-2 gap-2.5">
           <div className="bg-surface rounded-xl p-3">
             <div className="font-num text-2xl">{hr.calories}</div>
-            <div className="text-[10px] text-muted">kcal</div>
+            <div className="text-[0.75rem] text-muted">kcal</div>
           </div>
           <div className="bg-surface rounded-xl p-3">
             <div className="font-num text-2xl">{formatDuration(hr.elapsedSec)}</div>
-            <div className="text-[10px] text-muted">duração</div>
+            <div className="text-[0.75rem] text-muted">duração</div>
           </div>
         </div>
       </Card>

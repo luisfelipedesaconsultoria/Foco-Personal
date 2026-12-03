@@ -14,7 +14,7 @@ const DIA_MS = 24 * 60 * 60 * 1000;
 async function listar(supabase, res) {
   const { data: treinadores, error } = await supabase
     .from('treinadores')
-    .select('id, nome, marca, email, plano, trial_termina_em, mensalidade, alunos_ativos, created_at')
+    .select('id, nome, marca, email, plano, trial_termina_em, mensalidade, alunos_ativos, assinatura_solicitada_em, created_at')
     .order('created_at', { ascending: false });
   if (error) throw error;
 
@@ -34,6 +34,7 @@ async function listar(supabase, res) {
     plano: t.plano,
     trialTerminaEm: t.trial_termina_em,
     mensalidade: t.mensalidade,
+    assinaturaSolicitadaEm: t.assinatura_solicitada_em,
     totalAlunos: contagemPorTreinador[t.id]?.total || 0,
     alunosAtivos: contagemPorTreinador[t.id]?.ativos || 0,
     createdAt: t.created_at,
@@ -98,7 +99,10 @@ async function atualizar(supabase, req, res) {
     if (campos.plano === undefined) campos.plano = 'trial';
   }
   // Ao ativar o plano pago o trial deixa de valer.
-  if (campos.plano === 'ativo') campos.trial_termina_em = null;
+  if (campos.plano === 'ativo') {
+    campos.trial_termina_em = null;
+    campos.assinatura_solicitada_em = null; // pedido atendido
+  }
 
   if (!Object.keys(campos).length) {
     res.status(400).json({ error: 'Nada para atualizar' });

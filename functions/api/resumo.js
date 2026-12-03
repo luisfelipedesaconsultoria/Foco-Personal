@@ -1,0 +1,123 @@
+// GET /api/resumo — números da semana de um aluno: dias treinados, séries,
+// volume, sequência de semanas, cardio, peso. O aluno vê o próprio; o
+// treinador passa ?alunoId=<id> (de um aluno dele). Alimenta o cartão "Hoje"
+// do aluno e o "Resumo da semana" que o treinador manda pelo WhatsApp.
+
+const { getSupabaseAdmin } = require('../lib/supabase-admin');
+const { verifyRequestAuth, assertAlunoDoTreinador, requireRole } = require('../lib/auth-server');
+
+const TZ = 'America/Sao_Paulo';
+const DIA_MS = 24 * 60 * 60 * 1000;
+const fmtData = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' });
+
+// "2026-12-03" no fuso de Brasília.
+const diaBR = (dateOrMs) => fmtData.format(new Date(dateOrMs));
+
+// Segunda-feira da semana do dia (string AAAA-MM-DD), em UTC puro para a conta de calendário.
+function inicioSemana(dia) {
+  const d = new Date(`${dia}T12:00:00Z`);
+  const dow = (d.getUTCDay() + 6) % 7; // segunda = 0
+  d.setUTCDate(d.getUTCDate() - dow);
+  return d.toISOString().slice(0, 10);
+}
+
+function somarDias(dia, n) {
+  const d = new Date(`${dia}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+module.exports = async (req, res) => {
+  if (req.method !== 'GET') {
+    res.status(405).json({ error: 'Method not allowed' });
+    return;
+  }
+  const supabase = getSupabaseAdmin();
+  if (!supabase) {
+    res.status(500).json({ error: 'Supabase não configurado' });
+    return;
+  }
+
+  try {
+    const auth = await verifyRequestAuth(req, supabase);
+    requireRole(auth, 'aluno', 'treinador');
+
+    let alunoId = auth.alunoId;
+    if (auth.role === 'treinador') {
+      alunoId = req.query.alunoId;
+      if (!alunoId) {
+        res.status(400).json({ error: 'alunoId é obrigatório' });
+        return;
+      }
+      await assertAlunoDoTreinador(supabase, auth.treinadorId, alunoId);
+    }
+
+    const desde = new Date(Date.now() - 120 * DIA_MS).toISOString();
+    const [registros, cardio, periodos, aluno] = await Promise.all([
+      supabase.from('treino_registros').select('exercicio_nome, reps, carga, created_at').eq('aluno_id', alunoId).gte('created_at', desde).order('created_at', { ascending: false }).limit(3000),
+      supabase.from('foco_hr_sessions').select('avg_bpm, calorias, duracao_seg, created_at').eq('aluno_id', alunoId).gte('created_at', desde),
+      supabase.from('periodos').select('peso, cintura, created_at').eq('aluno_id', alunoId).order('created_at', { ascending: false }).limit(12),
+      supabase.from('alunos').select('nome').eq('id', alunoId).maybeSingle(),
+    ]);
+    for (const r of [registros, cardio, periodos]) if (r.error) throw r.error;
+
+    const hoje = diaBR(Date.now());
+    const semanaAtual = inicioSemana(hoje);
+    const semanaAnterior = somarDias(semanaAtual, -7);
+
+    // Dias com treino (por semana) e totais da semana atual e da anterior.
+    const diasPorSemana = {};
+    let seriesSemana = 0;
+    let volumeSemana = 0;
+    let volumeAnterior = 0;
+    for (const r of registros.data || []) {
+      const dia = diaBR(r.created_at);
+      const sem = inicioSemana(dia);
+      (diasPorSemana[sem] = diasPorSemana[sem] || new Set()).add(dia);
+      const volume = (r.reps || 0) * (r.carga || 0);
+      if (sem === semanaAtual) {
+        seriesSemana += 1;
+        volumeSemana += volume;
+      } else if (sem === semanaAnterior) {
+        volumeAnterior += volume;
+      }
+    }
+
+    // Sequência: semanas seguidas com pelo menos 1 treino. A semana atual só
+    // quebra a sequência quando acabar sem treino (ainda dá tempo de treinar).
+    let semanasSeguidas = 0;
+    let cursor = diasPorSemana[semanaAtual]?.size ? semanaAtual : semanaAnterior;
+    while (diasPorSemana[cursor]?.size) {
+      semanasSeguidas += 1;
+      cursor = somarDias(cursor, -7);
+    }
+
+    const totalSessoes = new Set((registros.data || []).map((r) => diaBR(r.created_at))).size;
+    const inicio7 = Date.now() - 7 * DIA_MS;
+    const cardio7 = (cardio.data || []).filter((c) => new Date(c.created_at).getTime() >= inicio7);
+    const com = (periodos.data || []).filter((p) => p.peso != null);
+
+    res.status(200).json({
+      nome: aluno.data ? aluno.data.nome : null,
+      semana: {
+        diasTreinados: diasPorSemana[semanaAtual]?.size || 0,
+        diasSemanaAnterior: diasPorSemana[semanaAnterior]?.size || 0,
+        series: seriesSemana,
+        volumeKg: Math.round(volumeSemana),
+        volumeAnteriorKg: Math.round(volumeAnterior),
+        cardioSessoes: cardio7.length,
+        cardioKcal: cardio7.reduce((a, c) => a + (c.calorias || 0), 0),
+        cardioMinutos: Math.round(cardio7.reduce((a, c) => a + (c.duracao_seg || 0), 0) / 60),
+      },
+      semanasSeguidas,
+      totalSessoes120d: totalSessoes,
+      peso: {
+        atual: com[0] ? Number(com[0].peso) : null,
+        anterior: com[1] ? Number(com[1].peso) : null,
+      },
+      cintura: { atual: (periodos.data || []).find((p) => p.cintura != null)?.cintura ?? null },
+    });
+  } catch (err) {
+    res.status(err.status || 500).json({ error: err.message });
+  }
+};

@@ -10,7 +10,7 @@ export default function BottomNav({ items }) {
           to={to}
           end={end}
           className={({ isActive }) =>
-            `flex-1 flex flex-col items-center gap-1 py-1.5 text-[10px] font-bold transition-colors ${
+            `flex-1 flex flex-col items-center gap-1 py-1.5 text-[0.75rem] font-bold transition-colors ${
               isActive ? "text-green" : "text-muted"
             }`
           }

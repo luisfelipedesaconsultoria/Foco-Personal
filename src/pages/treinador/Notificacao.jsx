@@ -71,10 +71,10 @@ export default function Notificacao() {
 
   return (
     <div className="px-[18px] pt-6 pb-6 page-enter relative">
-      <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-[12px] font-bold text-muted mb-4">
+      <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-[0.75rem] font-bold text-muted mb-4">
         <IconChevronLeft size={16} /> Voltar
       </button>
-      <div className="font-display text-[21px] font-bold mb-5">Nova notificação</div>
+      <div className="font-display text-[1.3125rem] font-bold mb-5">Nova notificação</div>
 
       <Field label="Destinatários">
         <select className={inputCls} value={audience} onChange={(e) => setAudience(e.target.value)}>
@@ -90,7 +90,7 @@ export default function Notificacao() {
             <button
               key={a.id}
               onClick={() => setAlunoEspecifico(a)}
-              className={`w-full text-left px-2.5 py-2.5 rounded-lg text-[12.5px] flex justify-between ${
+              className={`w-full text-left px-2.5 py-2.5 rounded-lg text-[0.78125rem] flex justify-between ${
                 alunoEspecifico?.id === a.id ? "bg-greenDim text-green font-bold" : ""
               }`}
             >
@@ -118,21 +118,21 @@ export default function Notificacao() {
 
       <Field label="Pré-visualização — como o aluno vê">
         <Card featured className="!p-4">
-          <div className="text-[10px] font-extrabold tracking-wide text-green">PRÓXIMO AVISO</div>
-          <div className="font-display font-bold text-[17px] mt-1.5">{title || "Título aparece aqui"}</div>
-          <div className="text-[12px] text-muted mt-1">{body || "A mensagem aparece aqui conforme você digita."}</div>
+          <div className="text-[0.75rem] font-extrabold tracking-wide text-green">PRÓXIMO AVISO</div>
+          <div className="font-display font-bold text-[1.0625rem] mt-1.5">{title || "Título aparece aqui"}</div>
+          <div className="text-[0.75rem] text-muted mt-1">{body || "A mensagem aparece aqui conforme você digita."}</div>
         </Card>
       </Field>
 
       <PrimaryButton onClick={requestSend} disabled={sending}>Enviar agora</PrimaryButton>
       <OutlineButton onClick={() => navigate("/treinador")}>Cancelar</OutlineButton>
-      {feedback && <div className="text-[11.5px] text-muted mt-3">{feedback}</div>}
+      {feedback && <div className="text-[0.75rem] text-muted mt-3">{feedback}</div>}
 
       {confirming && (
         <div className="fixed inset-0 bg-black/75 z-50 flex items-end justify-center">
           <div className="w-full max-w-[420px] bg-surface border border-line border-b-0 rounded-t-[22px] p-6 text-center sheet-enter">
-            <div className="font-display font-bold text-[17px]">Confirmar envio</div>
-            <div className="text-[12.5px] text-muted mt-2">Isso vai enviar agora para {audienceLabel()}. Confirma?</div>
+            <div className="font-display font-bold text-[1.0625rem]">Confirmar envio</div>
+            <div className="text-[0.78125rem] text-muted mt-2">Isso vai enviar agora para {audienceLabel()}. Confirma?</div>
             <PrimaryButton onClick={dispatch}>Confirmar e enviar</PrimaryButton>
             <OutlineButton onClick={() => setConfirming(false)}>Cancelar</OutlineButton>
           </div>
@@ -142,12 +142,12 @@ export default function Notificacao() {
   );
 }
 
-const inputCls = "w-full bg-surface border border-line rounded-xl px-3.5 py-3 text-ink text-[13px] outline-none focus:border-green resize-none";
+const inputCls = "w-full bg-surface border border-line rounded-xl px-3.5 py-3 text-ink text-[0.8125rem] outline-none focus:border-green resize-none";
 
 function Field({ label, children }) {
   return (
     <div className="mb-3.5">
-      <div className="text-[10.5px] font-extrabold tracking-wide uppercase text-muted mb-1.5">{label}</div>
+      <div className="text-[0.75rem] font-extrabold tracking-wide uppercase text-muted mb-1.5">{label}</div>
       {children}
     </div>
   );

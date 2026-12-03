@@ -19,8 +19,16 @@ module.exports = async (req, res) => {
       return;
     }
 
-    const { adesao, energia, satisfacao, texto } = req.body || {};
-    const ratings = { adesao: adesao || 3, energia: energia || 3, satisfacao: satisfacao || 3 };
+    const { adesao, energia, satisfacao } = req.body || {};
+    // Cada nota é um inteiro de 1 a 5; qualquer outra coisa é recusada em vez
+    // de gravar lixo (antes aceitava "abc" ou 9999).
+    const nota = (v) => (Number.isInteger(Number(v)) && Number(v) >= 1 && Number(v) <= 5 ? Number(v) : null);
+    const ratings = { adesao: nota(adesao), energia: nota(energia), satisfacao: nota(satisfacao) };
+    if (Object.values(ratings).some((n) => n === null)) {
+      res.status(400).json({ error: 'Responda as três perguntas com notas de 1 a 5.' });
+      return;
+    }
+    const texto = req.body && req.body.texto ? String(req.body.texto).trim().slice(0, 1000) : null;
 
     const { data: ultimo } = await supabase
       .from('periodos')

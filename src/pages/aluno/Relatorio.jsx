@@ -24,7 +24,7 @@ export default function Relatorio() {
   if (!p) {
     return (
       <div className="px-[18px] pt-6">
-        <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-[12px] font-bold text-muted mb-4">
+        <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-[0.75rem] font-bold text-muted mb-4">
           <IconChevronLeft size={16} /> Voltar
         </button>
         <div className="text-sm text-muted">Relatório não encontrado.</div>
@@ -37,17 +37,17 @@ export default function Relatorio() {
 
   return (
     <div className="px-[18px] pt-6 pb-6 page-enter">
-      <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-[12px] font-bold text-muted mb-4">
+      <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-[0.75rem] font-bold text-muted mb-4">
         <IconChevronLeft size={16} /> Voltar
       </button>
-      <div className="font-display text-[20px] font-bold mb-4">Relatório — {p.label}</div>
+      <div className="font-display text-[1.25rem] font-bold mb-4">Relatório — {p.label}</div>
 
       <div className="flex gap-2 flex-wrap mb-4">
         {periodos.map((pp) => (
           <button
             key={pp.id}
             onClick={() => navigate(`/aluno/avaliacao/relatorio/${pp.id}`)}
-            className={`text-[11.5px] font-bold px-3.5 py-2 rounded-full border ${
+            className={`text-[0.75rem] font-bold px-3.5 py-2 rounded-full border ${
               pp.id === p.id ? "bg-greenDim border-green text-green" : "bg-surface border-line text-muted"
             }`}
           >
@@ -58,20 +58,20 @@ export default function Relatorio() {
 
       <div className="grid grid-cols-2 gap-2.5">
         <Card className="!p-3.5">
-          <div className="font-num text-[22px]">{deltaPeso !== null ? `${deltaPeso > 0 ? "+" : ""}${deltaPeso}kg` : p.peso != null ? `${p.peso}kg` : "—"}</div>
-          <div className="text-[10px] text-muted">{deltaPeso !== null ? "Variação no período" : "Peso registrado"}</div>
+          <div className="font-num text-[1.375rem]">{deltaPeso !== null ? `${deltaPeso > 0 ? "+" : ""}${deltaPeso}kg` : p.peso != null ? `${p.peso}kg` : "—"}</div>
+          <div className="text-[0.75rem] text-muted">{deltaPeso !== null ? "Variação no período" : "Peso registrado"}</div>
         </Card>
         <Card className="!p-3.5">
-          <div className="font-num text-[22px]">{p.engajamento ?? "—"}%</div>
-          <div className="text-[10px] text-muted">Engajamento com avisos</div>
+          <div className="font-num text-[1.375rem]">{p.engajamento ?? "—"}%</div>
+          <div className="text-[0.75rem] text-muted">Engajamento com avisos</div>
         </Card>
         <Card className="!p-3.5">
-          <div className="font-num text-[22px] capitalize">{p.pagamentoStatus || "—"}</div>
-          <div className="text-[10px] text-muted">Status pagamento</div>
+          <div className="font-num text-[1.375rem] capitalize">{p.pagamentoStatus || "—"}</div>
+          <div className="text-[0.75rem] text-muted">Status pagamento</div>
         </Card>
         <Card className="!p-3.5">
-          <div className="font-num text-[22px]">{p.gordura ?? "—"}%</div>
-          <div className="text-[10px] text-muted">Percentual de gordura</div>
+          <div className="font-num text-[1.375rem]">{p.gordura ?? "—"}%</div>
+          <div className="text-[0.75rem] text-muted">Percentual de gordura</div>
         </Card>
       </div>
 
@@ -80,12 +80,12 @@ export default function Relatorio() {
         <div className="flex items-end gap-2.5 h-36">
           {periodos.map((pp) => (
             <div key={pp.id} className="flex-1 flex flex-col items-center gap-1.5">
-              <div className="text-[10px] text-muted">{pp.peso != null ? `${pp.peso}kg` : "—"}</div>
+              <div className="text-[0.75rem] text-muted">{pp.peso != null ? `${pp.peso}kg` : "—"}</div>
               <div
                 className="w-full rounded-t-md"
                 style={{ height: `${((pp.peso || 0) / maxPeso) * 100}px`, background: pp.id === p.id ? "#31E17A" : "#232739" }}
               />
-              <div className="text-[10px] text-muted">{pp.label?.split(" ")[0]}</div>
+              <div className="text-[0.75rem] text-muted">{pp.label?.split(" ")[0]}</div>
             </div>
           ))}
         </div>
@@ -97,7 +97,7 @@ export default function Relatorio() {
           const v = p.ratings?.[k] || 0;
           return (
             <div key={k} className="flex items-center justify-between">
-              <span className="text-[12.5px]">{label}</span>
+              <span className="text-[0.78125rem]">{label}</span>
               <div className="flex gap-1">
                 {Array.from({ length: 5 }, (_, i) => (
                   <span key={i} className="w-2 h-2 rounded-full" style={{ background: i < v ? "#31E17A" : "#232739" }} />
@@ -109,13 +109,13 @@ export default function Relatorio() {
       </Card>
       {p.quote && (
         <Card className="!p-3.5 !border-l-4 !border-l-green mt-2.5 rounded-l-none">
-          <div className="text-[12.5px] italic text-ink/85 leading-relaxed">"{p.quote}"</div>
-          <div className="text-[10.5px] text-muted mt-2">Enviado durante {p.label}</div>
+          <div className="text-[0.78125rem] italic text-ink/85 leading-relaxed">"{p.quote}"</div>
+          <div className="text-[0.75rem] text-muted mt-2">Enviado durante {p.label}</div>
         </Card>
       )}
 
       <SectionLabel>Observações do treinador</SectionLabel>
-      <Card className="!p-3.5 text-[12.5px] text-ink/85 leading-relaxed">
+      <Card className="!p-3.5 text-[0.78125rem] text-ink/85 leading-relaxed">
         {p.notasTreinador || "Sem observações registradas neste período."}
       </Card>
     </div>

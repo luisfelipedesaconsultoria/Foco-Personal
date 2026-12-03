@@ -35,17 +35,17 @@ export default function Inicio() {
 
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
-      <div className="font-display text-[21px] font-bold">Painel do treinador</div>
-      <div className="text-[11.5px] text-muted mt-0.5">{ativos} {ativos === 1 ? "aluno ativo" : "alunos ativos"} de {total}{treinador?.marca ? ` · ${treinador.marca}` : ""}</div>
+      <div className="font-display text-[1.3125rem] font-bold">Painel do treinador</div>
+      <div className="text-[0.75rem] text-muted mt-0.5">{ativos} {ativos === 1 ? "aluno ativo" : "alunos ativos"} de {total}{treinador?.marca ? ` · ${treinador.marca}` : ""}</div>
 
       <Card featured className="mt-5 flex items-center gap-4">
         <ProgressRing pct={pct} size={92}>
-          <span className="font-num text-[22px] text-green leading-none">{pct}%</span>
-          <span className="text-[9px] text-muted font-semibold">EM DIA</span>
+          <span className="font-num text-[1.375rem] text-green leading-none">{pct}%</span>
+          <span className="text-[0.75rem] text-muted font-semibold">EM DIA</span>
         </ProgressRing>
         <div>
-          <div className="font-bold text-[14px]">Engajamento da base</div>
-          <div className="text-[11.5px] text-muted mt-1 leading-relaxed">
+          <div className="font-bold text-[0.875rem]">Engajamento da base</div>
+          <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">
             {ativos} de {total} alunos ativos na plataforma.
           </div>
         </div>
@@ -58,8 +58,8 @@ export default function Inicio() {
             {alertas.slice(0, 5).map((a) => (
               <Card key={a.alunoId} className="!p-3.5 flex items-center gap-3">
                 <button onClick={() => navigate(`/treinador/alunos/${a.alunoId}`)} className="flex-1 min-w-0 text-left">
-                  <div className="font-bold text-[12.5px] truncate">{a.nome}</div>
-                  <div className="text-[11px] mt-0.5" style={{ color: a.tipo === "sumiu" ? "#FF7A45" : "#E8A23D" }}>
+                  <div className="font-bold text-[0.78125rem] truncate">{a.nome}</div>
+                  <div className="text-[0.75rem] mt-0.5" style={{ color: a.tipo === "sumiu" ? "#FF7A45" : "#E8A23D" }}>
                     {textoAlerta(a)}
                   </div>
                 </button>
@@ -68,13 +68,13 @@ export default function Inicio() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`Chamar ${a.nome} no WhatsApp`}
-                  className="text-[11.5px] font-bold text-green flex items-center gap-1 flex-shrink-0"
+                  className="text-[0.75rem] font-bold text-green flex items-center gap-1 flex-shrink-0"
                 >
                   <IconSend size={14} /> Chamar
                 </a>
               </Card>
             ))}
-            {alertas.length > 5 && <div className="text-[11px] text-muted">+ {alertas.length - 5} outros alunos. Veja a lista em Comunidade.</div>}
+            {alertas.length > 5 && <div className="text-[0.75rem] text-muted">+ {alertas.length - 5} outros alunos. Veja a lista em Comunidade.</div>}
           </div>
         </>
       )}
@@ -97,8 +97,8 @@ export default function Inicio() {
         <div className="space-y-2">
           {enviados.slice(0, 4).map((n) => (
             <Card key={n.id} className="!p-3.5">
-              <div className="font-bold text-[12.5px]">{n.titulo}</div>
-              <div className="text-[11px] text-muted mt-0.5">
+              <div className="font-bold text-[0.78125rem]">{n.titulo}</div>
+              <div className="text-[0.75rem] text-muted mt-0.5">
                 {n.corpo} · {n.audience || "aluno específico"}
               </div>
             </Card>

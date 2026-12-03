@@ -1,38 +1,60 @@
-import React from "react";
-import { usePagamentos } from "../../hooks/useData";
-import { Card, Spinner, EmptyState, ErrorState } from "../../components/ui";
+import React, { useState } from "react";
+import { usePagamentosAluno } from "../../hooks/useData";
+import { Card, Spinner, EmptyState, ErrorState, PrimaryButton, ListaSkeleton } from "../../components/ui";
+import PagarPix from "../../components/PagarPix";
+import { formatBRL, formatDateBR, hojeISO } from "../../lib/format";
 import { IconCard } from "../../icons";
 
 export default function Pagamentos() {
-  const { data: pagamentos, loading, error, reload } = usePagamentos();
-  const pendente = (pagamentos || []).find((p) => p.status === "pendente");
+  const { data, loading, error, refetch, reload } = usePagamentosAluno();
+  const [pagando, setPagando] = useState(null);
+
+  const pagamentos = data?.pagamentos;
+  const pix = data?.pix;
+  const hoje = hojeISO();
+  const venceu = (p) => String(p.data).slice(0, 10) < hoje;
+
+  const pendentes = (pagamentos || []).filter((p) => p.status === "pendente");
+  const emAtraso = pendentes.find(venceu);
+  const aVencer = pendentes.find((p) => !venceu(p));
+  const proxima = emAtraso || aVencer; // a cobrança que o aluno precisa pagar agora
 
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
-      <div className="font-display text-[21px] font-bold mb-4">Pagamentos</div>
+      <div className="font-display text-[1.3125rem] font-bold mb-4">Pagamentos</div>
 
       <div
         className="rounded-2xl p-[18px] relative overflow-hidden border"
         style={
-          pendente
+          emAtraso
             ? { background: "linear-gradient(135deg,#1a0f0a,#0a0c0a)", borderColor: "#FF7A45", boxShadow: "0 0 28px rgba(255,122,69,0.22)" }
             : { background: "linear-gradient(135deg,#0F160F,#0A0C0A)", borderColor: "#31E17A", boxShadow: "0 0 28px rgba(49,225,122,0.28)" }
         }
       >
-        <div className="text-[10px] font-extrabold tracking-wide" style={{ color: pendente ? "#FF7A45" : "#31E17A" }}>
+        <div className="text-[0.75rem] font-extrabold tracking-wide" style={{ color: emAtraso ? "#FF7A45" : "#31E17A" }}>
           STATUS
         </div>
-        <div className="font-display text-[20px] font-bold mt-1">{pendente ? "Pendente" : "Em dia"}</div>
-        <div className="text-[11.5px] text-muted mt-1.5">
-          {pendente ? `${pendente.referencia} — regularize pra manter acesso completo.` : "Sua mensalidade está em dia."}
+        <div className="font-display text-[1.25rem] font-bold mt-1">{emAtraso ? "Em atraso" : "Em dia"}</div>
+        <div className="text-[0.75rem] text-muted mt-1.5">
+          {emAtraso
+            ? `${emAtraso.referencia} venceu em ${formatDateBR(emAtraso.data)}. Regularize pra manter acesso completo.`
+            : aVencer
+              ? `${aVencer.referencia} vence em ${formatDateBR(aVencer.data)}${aVencer.valor ? ` · ${formatBRL(aVencer.valor)}` : ""}.`
+              : "Sua mensalidade está em dia."}
         </div>
+        {proxima &&
+          (pix ? (
+            <PrimaryButton onClick={() => setPagando(proxima)} className="!mt-4">
+              Pagar com Pix
+            </PrimaryButton>
+          ) : (
+            <div className="text-[0.75rem] text-muted mt-3">Seu treinador ainda não cadastrou a chave Pix. Combine a forma de pagamento com ele.</div>
+          ))}
       </div>
 
-      <div className="text-[11px] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">Histórico</div>
+      <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">Histórico</div>
       {loading ? (
-        <div className="flex justify-center py-8">
-          <Spinner size={20} color="#31E17A" />
-        </div>
+        <ListaSkeleton />
       ) : error && !pagamentos ? (
         <ErrorState message={error} onRetry={reload} />
       ) : !pagamentos?.length ? (
@@ -40,17 +62,35 @@ export default function Pagamentos() {
       ) : (
         <div className="space-y-2">
           {pagamentos.map((p) => (
-            <Card key={p.id} className="!p-3.5 flex items-center justify-between">
-              <div>
-                <div className="font-bold text-[12.5px]">{p.referencia}</div>
-                <div className="text-[10.5px] text-muted mt-0.5">{new Date(p.data).toLocaleDateString("pt-BR")}</div>
+            <Card key={p.id} className="!p-3.5 flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <div className="font-bold text-[0.78125rem]">{p.referencia}</div>
+                <div className="text-[0.75rem] text-muted mt-0.5">
+                  {formatDateBR(p.data)}
+                  {p.valor ? ` · ${formatBRL(p.valor)}` : ""}
+                </div>
               </div>
-              <span className={`text-[12px] font-extrabold ${p.status === "pago" ? "text-green" : "text-coral"}`}>
-                {p.status === "pago" ? "Pago" : "Pendente"}
-              </span>
+              <div className="text-right flex-shrink-0">
+                <span className={`text-[0.75rem] font-extrabold ${p.status === "pago" ? "text-green" : venceu(p) ? "text-coral" : "text-[#E8A23D]"}`}>
+                  {p.status === "pago" ? "Pago" : venceu(p) ? "Em atraso" : "A vencer"}
+                </span>
+                {p.status === "pendente" && p.avisoPagamentoEm && <div className="text-[0.75rem] text-muted mt-0.5">Você avisou o pagamento</div>}
+              </div>
             </Card>
           ))}
         </div>
+      )}
+
+      {pagando && pix && (
+        <PagarPix
+          cobranca={pagando}
+          pix={pix}
+          onClose={() => setPagando(null)}
+          onAvisado={() => {
+            setPagando(null);
+            refetch();
+          }}
+        />
       )}
     </div>
   );

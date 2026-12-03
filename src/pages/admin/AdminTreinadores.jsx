@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useAdminTreinadores, useInviteTreinador, useApiPost } from "../../hooks/useData";
-import { Card, Badge, PrimaryButton, OutlineButton, EmptyState, ErrorState, Sheet, Spinner, inputCls } from "../../components/ui";
+import { Card, Badge, PrimaryButton, OutlineButton, EmptyState, ErrorState, Sheet, Spinner, inputCls, ListaSkeleton } from "../../components/ui";
 import LinkConvite from "../../components/LinkConvite";
 import { useToast } from "../../components/Toast";
 import { formatBRL, diasAte } from "../../lib/format";
@@ -126,7 +126,7 @@ export default function AdminTreinadores() {
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
       <div className="flex items-center justify-between">
-        <div className="font-display text-[21px] font-bold">Treinadores</div>
+        <div className="font-display text-[1.3125rem] font-bold">Treinadores</div>
         <button
           onClick={() => setOpen(true)}
           aria-label="Novo treinador"
@@ -137,9 +137,7 @@ export default function AdminTreinadores() {
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-10">
-          <Spinner size={22} color="#31E17A" />
-        </div>
+        <ListaSkeleton />
       ) : error && !treinadores ? (
         <ErrorState message={error} onRetry={reload} />
       ) : !treinadores?.length ? (
@@ -158,7 +156,7 @@ export default function AdminTreinadores() {
                 className="cursor-pointer active:scale-[0.99] transition-transform"
               >
                 <div className="flex items-center justify-between">
-                  <div className="font-bold text-[13.5px]">{t.nome}</div>
+                  <div className="font-bold text-[0.84375rem]">{t.nome}</div>
                   <Badge
                     color={t.plano === "ativo" ? "#31E17A" : vencido ? "#FF7A45" : "#E8A23D"}
                     bg={t.plano === "ativo" ? "rgba(49,225,122,0.14)" : vencido ? "rgba(255,122,69,0.14)" : "rgba(232,162,61,0.14)"}
@@ -166,8 +164,13 @@ export default function AdminTreinadores() {
                     {t.plano === "ativo" ? "Ativo" : vencido ? "Trial vencido" : "Trial"}
                   </Badge>
                 </div>
-                <div className="text-[11px] text-muted mt-1">{t.marca || t.email}</div>
-                <div className="flex items-center justify-between text-[11px] text-muted mt-2">
+                <div className="text-[0.75rem] text-muted mt-1">{t.marca || t.email}</div>
+                {t.assinaturaSolicitadaEm && (
+                  <div className="text-[0.75rem] font-bold mt-1.5" style={{ color: "#31E17A" }}>
+                    Pediu para assinar em {new Date(t.assinaturaSolicitadaEm).toLocaleDateString("pt-BR")}
+                  </div>
+                )}
+                <div className="flex items-center justify-between text-[0.75rem] text-muted mt-2">
                   <span>
                     {t.alunosAtivos} de {t.totalAlunos} alunos ativos
                   </span>
@@ -203,11 +206,11 @@ export default function AdminTreinadores() {
             <LinkConvite link={linkReenvio} nome={gerenciando.nome} papel="treinador" />
           ) : (
             <div>
-              <div className="text-[11.5px] text-muted mb-3">
+              <div className="text-[0.75rem] text-muted mb-3">
                 {gerenciando.email} · {textoTrial(gerenciando)}
               </div>
 
-              <label className="text-[10.5px] font-extrabold tracking-wide uppercase text-muted block mb-1.5" htmlFor="mensalidade-edit">
+              <label className="text-[0.75rem] font-extrabold tracking-wide uppercase text-muted block mb-1.5" htmlFor="mensalidade-edit">
                 Mensalidade (R$)
               </label>
               <input
@@ -226,7 +229,7 @@ export default function AdminTreinadores() {
                   <PrimaryButton onClick={handleAtivarPlano} disabled={salvando}>
                     {salvando ? <Spinner size={16} color="#04140A" /> : "Ativar plano pago"}
                   </PrimaryButton>
-                  <div className="text-[10.5px] font-extrabold tracking-wide uppercase text-muted mt-4 mb-1.5">Estender trial</div>
+                  <div className="text-[0.75rem] font-extrabold tracking-wide uppercase text-muted mt-4 mb-1.5">Estender trial</div>
                   <div className="grid grid-cols-3 gap-2">
                     {[7, 14, 30].map((d) => (
                       <OutlineButton key={d} onClick={() => atualizar({ estenderTrialDias: d }, `Trial estendido em ${d} dias.`)} disabled={salvando} className="!mt-0">
