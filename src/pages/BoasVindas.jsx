@@ -21,7 +21,7 @@ export default function BoasVindas() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <Spinner size={24} color="#31E17A" />
+        <Spinner size={24} color="rgb(var(--c-marca))" />
       </div>
     );
   }
@@ -56,7 +56,7 @@ export default function BoasVindas() {
   const Passo = ({ n, ok, titulo, children }) => (
     <Card className="!p-4">
       <div className="flex items-center gap-3">
-        <div className={`w-8 h-8 rounded-full flex items-center justify-center text-[0.8125rem] font-extrabold flex-shrink-0 ${ok ? "bg-green text-[#04140A]" : "bg-surface2 text-muted"}`}>{ok ? <IconCheck size={15} color="#04140A" /> : n}</div>
+        <div className={`w-8 h-8 rounded-full flex items-center justify-center text-[0.8125rem] font-extrabold flex-shrink-0 ${ok ? "bg-green text-onGreen" : "bg-surface2 text-muted"}`}>{ok ? <IconCheck size={15} color="rgb(var(--c-on-marca))" /> : n}</div>
         <div className="font-bold text-[0.9375rem]">{titulo}</div>
       </div>
       <div className="mt-2.5 text-[0.8125rem] text-muted leading-relaxed">{children}</div>

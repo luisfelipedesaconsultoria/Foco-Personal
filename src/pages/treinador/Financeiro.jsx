@@ -78,7 +78,7 @@ export default function Financeiro() {
     <div className="px-[18px] pt-6 pb-4 page-enter">
       <div className="flex items-center justify-between mb-4">
         <div className="font-display text-[1.3125rem] font-bold">Financeiro</div>
-        <button onClick={abrir} aria-label="Nova cobrança" className="w-9 h-9 rounded-full bg-green text-[#04140A] flex items-center justify-center flex-shrink-0 mr-8">
+        <button onClick={abrir} aria-label="Nova cobrança" className="w-9 h-9 rounded-full bg-green text-onGreen flex items-center justify-center flex-shrink-0 mr-8">
           <IconPlus size={17} />
         </button>
       </div>
@@ -87,7 +87,7 @@ export default function Financeiro() {
         <Card className="mb-4 !p-3.5">
           <div className="text-[0.75rem] font-bold">Cadastre sua chave Pix</div>
           <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">Sem ela o aluno não vê QR code nem copia e cola para pagar.</div>
-          <button onClick={() => navigate("/treinador/perfil")} className="mt-2 text-[0.75rem] font-bold text-green">
+          <button onClick={() => navigate("/treinador/perfil")} className="mt-2 text-[0.75rem] font-bold text-greenText">
             Cadastrar no perfil
           </button>
         </Card>
@@ -109,9 +109,9 @@ export default function Financeiro() {
                 <div className="text-[0.75rem] text-muted mt-0.5">
                   {p.referencia} · vence {formatDateBR(p.data)}{p.valor ? ` · ${formatBRL(p.valor)}` : ""}
                 </div>
-                {p.avisoPagamentoEm && <div className="text-[0.75rem] font-bold text-green mt-0.5">Aluno avisou que pagou. Confira no Pix.</div>}
+                {p.avisoPagamentoEm && <div className="text-[0.75rem] font-bold text-greenText mt-0.5">Aluno avisou que pagou. Confira no Pix.</div>}
               </div>
-              <button onClick={() => marcar(p.id, "pago")} disabled={marcando === p.id} className="text-[0.75rem] font-bold text-green flex-shrink-0 disabled:opacity-50">
+              <button onClick={() => marcar(p.id, "pago")} disabled={marcando === p.id} className="text-[0.75rem] font-bold text-greenText flex-shrink-0 disabled:opacity-50">
                 {marcando === p.id ? "..." : "Marcar pago"}
               </button>
             </Card>
@@ -158,7 +158,7 @@ export default function Financeiro() {
             </label>
             <input id="venc" className={inputCls} type="date" value={form.data} onChange={(e) => setForm({ ...form, data: e.target.value })} />
             <PrimaryButton onClick={criar} disabled={salvando}>
-              {salvando ? <Spinner size={16} color="#04140A" /> : "Registrar cobrança"}
+              {salvando ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : "Registrar cobrança"}
             </PrimaryButton>
             <OutlineButton onClick={() => setAberto(false)}>Cancelar</OutlineButton>
           </div>

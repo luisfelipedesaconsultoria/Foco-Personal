@@ -67,7 +67,7 @@ export default function Confirmando() {
             aria-label="Seu e-mail"
           />
           <PrimaryButton onClick={() => concluir(email)} disabled={enviando || !email.trim()}>
-            {enviando ? <Spinner size={16} color="#04140A" /> : "Concluir acesso"}
+            {enviando ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : "Concluir acesso"}
           </PrimaryButton>
           {error && (
             <div role="alert" className="text-[0.75rem] text-coral text-center mt-3">
@@ -86,7 +86,7 @@ export default function Confirmando() {
         </>
       ) : (
         <>
-          <Spinner size={24} color="#31E17A" />
+          <Spinner size={24} color="rgb(var(--c-marca))" />
           <div className="text-[0.78125rem] text-muted">Confirmando acesso…</div>
         </>
       )}

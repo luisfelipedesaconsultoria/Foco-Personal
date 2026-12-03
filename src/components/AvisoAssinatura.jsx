@@ -46,9 +46,9 @@ export default function AvisoAssinatura({ treinador }) {
           : "Assine para continuar cadastrando alunos e montando treinos sem interrupção."}
       </div>
       {pedido ? (
-        <div className="text-[0.75rem] font-bold mt-2.5 text-green">Pedido de assinatura enviado. Aguarde o contato.</div>
+        <div className="text-[0.75rem] font-bold mt-2.5 text-greenText">Pedido de assinatura enviado. Aguarde o contato.</div>
       ) : (
-        <button onClick={pedirAssinatura} disabled={enviando} className="mt-2.5 text-[0.75rem] font-extrabold rounded-full px-4 py-2 disabled:opacity-60" style={{ background: cor, color: "#1a0f0a" }}>
+        <button onClick={pedirAssinatura} disabled={enviando} className="mt-2.5 text-[0.75rem] font-extrabold rounded-full px-4 py-2 disabled:opacity-60" style={{ background: cor, color: "rgb(var(--c-surface2))" }}>
           {enviando ? "Enviando…" : "Quero assinar"}
         </button>
       )}

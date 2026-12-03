@@ -91,7 +91,7 @@ export default function Notificacao() {
               key={a.id}
               onClick={() => setAlunoEspecifico(a)}
               className={`w-full text-left px-2.5 py-2.5 rounded-lg text-[0.78125rem] flex justify-between ${
-                alunoEspecifico?.id === a.id ? "bg-greenDim text-green font-bold" : ""
+                alunoEspecifico?.id === a.id ? "bg-greenDim text-greenText font-bold" : ""
               }`}
             >
               {a.nome}
@@ -118,7 +118,7 @@ export default function Notificacao() {
 
       <Field label="Pré-visualização — como o aluno vê">
         <Card featured className="!p-4">
-          <div className="text-[0.75rem] font-extrabold tracking-wide text-green">PRÓXIMO AVISO</div>
+          <div className="text-[0.75rem] font-extrabold tracking-wide text-greenText">PRÓXIMO AVISO</div>
           <div className="font-display font-bold text-[1.0625rem] mt-1.5">{title || "Título aparece aqui"}</div>
           <div className="text-[0.75rem] text-muted mt-1">{body || "A mensagem aparece aqui conforme você digita."}</div>
         </Card>

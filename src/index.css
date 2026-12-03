@@ -2,6 +2,43 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ---------- Tema: tudo vem de variáveis (R G B, para aceitar transparência) ---------- */
+:root,
+html[data-tema="escuro"] {
+  color-scheme: dark;
+  --c-bg: 6 8 7;
+  --c-surface: 13 17 14;
+  --c-surface2: 21 26 21;
+  --c-line: 35 41 34;
+  --c-ink: 244 246 242;
+  --c-muted: 138 147 134;
+  --c-marca: 49 225 122;
+  --c-marca-texto: 76 235 143;
+  --c-marca-suave: 143 240 184;
+  --c-marca-profunda: 15 92 54;
+  --c-on-marca: 4 20 10;
+  --c-coral: 255 122 69;
+  --sombra-card: 0 1px 0 rgb(255 255 255 / 0.03) inset;
+  --sombra-botao: 0 4px 0 rgb(var(--c-marca-profunda));
+}
+html[data-tema="claro"] {
+  color-scheme: light;
+  --c-bg: 244 246 241;
+  --c-surface: 255 255 255;
+  --c-surface2: 234 238 231;
+  --c-line: 214 221 209;
+  --c-ink: 17 24 19;
+  --c-muted: 92 104 88;
+  --c-marca: 31 190 106;
+  --c-marca-texto: 10 116 64;
+  --c-marca-suave: 20 150 84;
+  --c-marca-profunda: 12 120 66;
+  --c-on-marca: 3 28 14;
+  --c-coral: 201 66 16;
+  --sombra-card: 0 1px 2px rgb(17 24 19 / 0.06), 0 4px 14px rgb(17 24 19 / 0.05);
+  --sombra-botao: 0 4px 0 rgb(var(--c-marca-profunda));
+}
+
 * {
   box-sizing: border-box;
 }
@@ -13,11 +50,11 @@ html {
   /* Sem zoom por toque duplo e sem a barra de rolagem "pulando" o layout. */
   touch-action: manipulation;
   overflow-x: hidden;
-  background: #000;
+  background: rgb(var(--c-bg));
 }
 body {
-  background: #000;
-  color: #f4f6f2;
+  background: rgb(var(--c-bg));
+  color: rgb(var(--c-ink));
   font-family: "Inter", sans-serif;
   margin: 0;
   min-height: 100vh;
@@ -119,3 +156,60 @@ body {
     stroke: #000 !important;
   }
 }
+
+/* ---------- Animações de comemoração ---------- */
+@keyframes pop {
+  0% { transform: scale(0.6); opacity: 0; }
+  60% { transform: scale(1.12); opacity: 1; }
+  100% { transform: scale(1); }
+}
+.pop { animation: pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+
+@keyframes confete {
+  0% { transform: translate3d(0, -10vh, 0) rotate(0deg); opacity: 1; }
+  100% { transform: translate3d(var(--dx, 0), 105vh, 0) rotate(720deg); opacity: 0.9; }
+}
+.confete {
+  position: fixed;
+  top: 0;
+  width: 9px;
+  height: 14px;
+  border-radius: 2px;
+  z-index: 80;
+  pointer-events: none;
+  animation: confete var(--dur, 2.4s) cubic-bezier(0.2, 0.6, 0.4, 1) forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pop, .confete { animation: none !important; }
+  .confete { display: none; }
+}
+
+/* Anel de foco visível para quem navega por teclado. */
+:focus-visible {
+  outline: 2px solid rgb(var(--c-marca-texto));
+  outline-offset: 2px;
+}
+
+/* Botão com "profundidade": afunda ao toque. */
+.btn-3d {
+  box-shadow: var(--sombra-botao);
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+.btn-3d:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 rgb(var(--c-marca-profunda));
+}
+
+/* Fileira que rola de lado (estilo catálogo), com encaixe nos cartões. */
+.fileira {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  margin-inline: -18px;
+  padding-inline: 18px;
+  padding-bottom: 6px;
+  scrollbar-width: none;
+}
+.fileira::-webkit-scrollbar { display: none; }
+.fileira > * { scroll-snap-align: start; flex: 0 0 auto; }

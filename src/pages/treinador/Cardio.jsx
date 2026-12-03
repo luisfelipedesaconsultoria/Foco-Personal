@@ -32,7 +32,7 @@ function TabButton({ active, children, onClick }) {
     <button
       onClick={onClick}
       className={`flex-1 text-[0.75rem] font-bold px-3 py-2.5 rounded-xl border ${
-        active ? "bg-greenDim border-green text-green" : "bg-surface border-line text-muted"
+        active ? "bg-greenDim border-green text-greenText" : "bg-surface border-line text-muted"
       }`}
     >
       {children}
@@ -141,7 +141,7 @@ function useDemoAoVivo(ativo) {
 }
 
 function SlotCard({ slot, onConnect, onDisconnect, onRemove }) {
-  const color = slot.zone?.color || "#31E17A";
+  const color = slot.zone?.color || "rgb(var(--c-marca))";
   return (
     <Card className="!p-3.5" style={slot.status === "connected" ? { borderTopColor: color, borderTopWidth: 3 } : undefined}>
       <div className="flex items-center gap-3">
@@ -162,8 +162,8 @@ function SlotCard({ slot, onConnect, onDisconnect, onRemove }) {
           <button onClick={onDisconnect} className="text-[0.75rem] font-bold text-coral">Desconectar</button>
         ) : (
           <div className="flex items-center gap-2">
-            <button onClick={onConnect} className="bg-green text-[#04140A] font-extrabold text-[0.75rem] px-3 py-1.5 rounded-full flex items-center gap-1">
-              <IconBluetooth size={12} color="#04140A" /> Conectar
+            <button onClick={onConnect} className="bg-green text-onGreen font-extrabold text-[0.75rem] px-3 py-1.5 rounded-full flex items-center gap-1">
+              <IconBluetooth size={12} color="rgb(var(--c-on-marca))" /> Conectar
             </button>
             <button onClick={onRemove} className="text-muted">
               <IconClose size={14} />
@@ -290,14 +290,14 @@ function RemoteMode({ treinadorId }) {
   if (!room) {
     return (
       <Card className="text-center !p-6 flex flex-col items-center gap-3">
-        <div className="w-11 h-11 rounded-full bg-greenDim text-green flex items-center justify-center">
+        <div className="w-11 h-11 rounded-full bg-greenDim text-greenText flex items-center justify-center">
           <IconPeople size={20} />
         </div>
         <div className="text-[0.78125rem] text-muted leading-relaxed">
           Cada aluno conecta o próprio bracelete no aparelho dele e entra com o código. Só você vê os dados, e a sala fecha sozinha em {SALA_DURACAO_MIN / 60} horas.
         </div>
         <PrimaryButton onClick={startRoom} disabled={iniciando} className="max-w-[220px]">
-          {iniciando ? <Spinner size={16} color="#04140A" /> : "Iniciar sala"}
+          {iniciando ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : "Iniciar sala"}
         </PrimaryButton>
       </Card>
     );
@@ -310,10 +310,10 @@ function RemoteMode({ treinadorId }) {
       <Card className="!p-3.5 flex items-center justify-between mb-3">
         <div>
           <div className="text-[0.75rem] font-bold text-muted uppercase">Código da sala</div>
-          <div className="font-num text-[1.875rem] text-green flex items-center gap-2">
+          <div className="font-num text-[1.875rem] text-greenText flex items-center gap-2">
             {room.code}
             <button onClick={() => navigator.clipboard?.writeText(room.code)} aria-label="Copiar código da sala" className="p-2">
-              <IconCopy size={18} color="#31E17A" />
+              <IconCopy size={18} color="rgb(var(--c-marca))" />
             </button>
           </div>
         </div>

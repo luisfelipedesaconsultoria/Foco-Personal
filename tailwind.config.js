@@ -1,32 +1,40 @@
 /** @type {import('tailwindcss').Config} */
+
+// Todas as cores vêm de variáveis CSS (src/index.css), então o mesmo código
+// serve para o tema escuro, o claro e a cor da marca de cada treinador.
+const cor = (nome) => `rgb(var(--c-${nome}) / <alpha-value>)`;
+
 export default {
   content: ["./index.html", "./src/**/*.{js,jsx}"],
   theme: {
     extend: {
       colors: {
-        bg: "#000000",
-        surface: "#0C0F0C",
-        surface2: "#141813",
-        line: "#212620",
-        ink: "#F4F6F2",
-        muted: "#7C8578",
-        green: "#31E17A",
-        greenSoft: "#8FF0B8",
-        greenDim: "rgba(49,225,122,0.14)",
-        greenDeep: "#0F5C36",
-        coral: "#FF7A45",
+        bg: cor("bg"),
+        surface: cor("surface"),
+        surface2: cor("surface2"),
+        line: cor("line"),
+        ink: cor("ink"),
+        muted: cor("muted"),
+        green: cor("marca"), // preenchimentos (botões, barras)
+        greenText: cor("marca-texto"), // texto e ícones sobre o fundo (contraste garantido)
+        greenSoft: cor("marca-suave"),
+        greenDim: "rgb(var(--c-marca) / 0.14)",
+        greenDeep: cor("marca-profunda"),
+        onGreen: cor("on-marca"), // texto sobre preenchimento da marca
+        coral: cor("coral"),
       },
       fontFamily: {
         sans: ["Inter", "system-ui", "sans-serif"],
         display: ["Space Grotesk", "Inter", "system-ui", "sans-serif"],
         num: ["Bebas Neue", "sans-serif"],
       },
-      // "min-h-screen" passa a usar a altura dinâmica do celular (descontando a
-      // barra do navegador), com 100vh de reserva para navegadores antigos.
+      // "min-h-screen" usa a altura dinâmica do celular (descontando a barra
+      // do navegador), com 100vh de reserva para navegadores antigos.
       minHeight: { screen: ["100vh", "100dvh"] },
       borderRadius: { "2xl": "1rem", "3xl": "1.5rem" },
       boxShadow: {
-        glow: "0 0 28px rgba(49,225,122,0.28)",
+        glow: "0 0 28px rgb(var(--c-marca) / 0.28)",
+        card: "var(--sombra-card)",
       },
     },
   },

@@ -41,8 +41,8 @@ export default function Feed() {
 
       <HojeCard />
 
-      <FeatureGrid cols={3}>
-        <FeatureTile icon={IconDumbbell} label="Treino" sublabel="Hoje" accent="#31E17A" onClick={() => navigate("/aluno/treino")} />
+      <FeatureGrid cols={3} className="mt-3">
+        <FeatureTile icon={IconDumbbell} label="Treino" sublabel="Hoje" accent="rgb(var(--c-marca))" onClick={() => navigate("/aluno/treino")} />
         <FeatureTile icon={IconCheckin} label="Check-in" sublabel="2 min" accent="#5FA8FF" onClick={() => navigate("/aluno/checkin")} />
         <FeatureTile icon={IconHeartbeat} label="Cardio" sublabel="Conectar" accent="#FF6B6B" onClick={() => navigate("/aluno/cardio")} />
       </FeatureGrid>
@@ -60,7 +60,7 @@ export default function Feed() {
           {notificacoes.map((n) => (
             <Card key={n.id}>
               <div className="flex items-center justify-between">
-                <span className="text-[0.75rem] font-extrabold tracking-wide uppercase text-green">
+                <span className="text-[0.75rem] font-extrabold tracking-wide uppercase text-greenText">
                   {n.tipo === "conquista" ? "Conquista" : n.tipo === "checkin" ? "Check-in" : "Aviso"}
                 </span>
                 <span className="text-[0.75rem] text-muted">{timeAgo(n.enviadoEm)}</span>
@@ -71,9 +71,9 @@ export default function Feed() {
                 onClick={() => handleCurtir(n.id)}
                 aria-label={n.curtiPorMim ? "Remover curtida" : "Curtir"}
                 aria-pressed={!!n.curtiPorMim}
-                className={`flex items-center gap-1.5 mt-3 text-[0.75rem] font-semibold ${n.curtiPorMim ? "text-green" : "text-muted"}`}
+                className={`flex items-center gap-1.5 mt-3 text-[0.75rem] font-semibold ${n.curtiPorMim ? "text-greenText" : "text-muted"}`}
               >
-                <IconFlame size={16} color={n.curtiPorMim ? "#31E17A" : "currentColor"} />
+                <IconFlame size={16} color={n.curtiPorMim ? "rgb(var(--c-marca))" : "currentColor"} />
                 {n.curtidas || 0}
               </button>
             </Card>

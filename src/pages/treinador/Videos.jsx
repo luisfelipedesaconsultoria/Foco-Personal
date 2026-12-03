@@ -4,10 +4,11 @@ import { useAuth } from "../../hooks/useAuth";
 import { apiGet } from "../../lib/api";
 import { Card, Badge, Spinner, EmptyState, ErrorState, inputCls, ListaSkeleton } from "../../components/ui";
 import { useToast } from "../../components/Toast";
+import { suave } from "../../lib/tema";
 import { IconVideo, IconCheck, IconClose, IconPlay } from "../../icons";
 
 const STATUS_LABEL = { pendente: "Pendente", aprovado: "Aprovado", repetir: "Pedir repetição" };
-const STATUS_COLOR = { pendente: "#E8A23D", aprovado: "#31E17A", repetir: "#FF6B6B" };
+const STATUS_COLOR = { pendente: "#E8A23D", aprovado: "rgb(var(--c-marca))", repetir: "#FF6B6B" };
 
 export default function Videos() {
   const { data: revisoes, loading, error, refetch, reload } = useRevisoesVideo();
@@ -62,7 +63,7 @@ export default function Videos() {
             <Card key={r.id}>
               <div className="flex items-center justify-between">
                 <div className="font-bold text-[0.8125rem]">{r.alunoNome || "Aluno"}</div>
-                <Badge color={STATUS_COLOR[r.status]} bg={`${STATUS_COLOR[r.status]}22`}>{STATUS_LABEL[r.status]}</Badge>
+                <Badge color={STATUS_COLOR[r.status]} bg={suave(STATUS_COLOR[r.status], 14)}>{STATUS_LABEL[r.status]}</Badge>
               </div>
               <div className="text-[0.75rem] text-muted mt-1">
                 {r.exercicioNome || "Exercício não informado"} · {new Date(r.enviadoEm).toLocaleDateString("pt-BR")}
@@ -76,7 +77,7 @@ export default function Videos() {
                   <button
                     onClick={() => handleAssistir(r.id)}
                     disabled={carregandoUrl === r.id}
-                    className="mt-3 w-full flex items-center justify-center gap-2 border border-green text-green font-bold text-[0.75rem] py-2.5 rounded-xl disabled:opacity-60"
+                    className="mt-3 w-full flex items-center justify-center gap-2 border border-green text-greenText font-bold text-[0.75rem] py-2.5 rounded-xl disabled:opacity-60"
                   >
                     {carregandoUrl === r.id ? <Spinner size={14} /> : <IconPlay size={14} />} Assistir vídeo
                   </button>
@@ -101,7 +102,7 @@ export default function Videos() {
                     <button
                       onClick={() => handleResolver(r.id, "aprovado")}
                       disabled={resolvendo === r.id}
-                      className="flex-1 flex items-center justify-center gap-1.5 bg-green text-[#04140A] font-bold text-[0.75rem] py-2.5 rounded-xl disabled:opacity-60"
+                      className="flex-1 flex items-center justify-center gap-1.5 bg-green text-onGreen font-bold text-[0.75rem] py-2.5 rounded-xl disabled:opacity-60"
                     >
                       <IconCheck size={14} /> Aprovar
                     </button>

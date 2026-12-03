@@ -23,7 +23,7 @@ export default function Avaliacao() {
   if (loading) {
     return (
       <div className="flex justify-center py-16">
-        <Spinner size={22} color="#31E17A" />
+        <Spinner size={22} color="rgb(var(--c-marca))" />
       </div>
     );
   }
@@ -50,7 +50,7 @@ export default function Avaliacao() {
 
       <Card className="flex items-center gap-4">
         <ProgressRing pct={cur.engajamento || 0} size={100}>
-          <span className="font-num text-[1.625rem] text-green leading-none">{Math.round(cur.engajamento || 0)}</span>
+          <span className="font-num text-[1.625rem] text-greenText leading-none">{Math.round(cur.engajamento || 0)}</span>
           <span className="text-[0.75rem] text-muted font-semibold">ÍNDICE</span>
         </ProgressRing>
         <div>
@@ -69,7 +69,7 @@ export default function Avaliacao() {
             key={p.id}
             onClick={() => setIdx(i)}
             className={`text-[0.75rem] font-bold px-3.5 py-2 rounded-full border ${
-              i === curIdx ? "bg-greenDim border-green text-green" : "bg-surface border-line text-muted"
+              i === curIdx ? "bg-greenDim border-green text-greenText" : "bg-surface border-line text-muted"
             }`}
           >
             {p.label?.split(" ")[0]}
@@ -84,7 +84,7 @@ export default function Avaliacao() {
           if (prev && val != null && prev[m.key] != null) {
             const diff = val - prev[m.key];
             const better = m.lowerBetter ? diff < 0 : diff > 0;
-            const cls = Math.abs(diff) < 0.05 ? "text-muted" : better ? "text-green" : "text-coral";
+            const cls = Math.abs(diff) < 0.05 ? "text-muted" : better ? "text-greenText" : "text-coral";
             const arrow = diff > 0 ? "▲" : diff < 0 ? "▼" : "=";
             deltaEl = (
               <div className={`text-[0.75rem] font-bold mt-1 ${cls}`}>
@@ -134,7 +134,7 @@ export default function Avaliacao() {
               onClick={() => navigate(`/aluno/avaliacao/relatorio/${p.id}`)}
               className="w-full text-left flex items-center gap-3 bg-surface border border-line rounded-2xl px-3.5 py-3"
             >
-              <div className="w-9 h-9 rounded-[11px] bg-greenDim text-green flex items-center justify-center flex-shrink-0">
+              <div className="w-9 h-9 rounded-[11px] bg-greenDim text-greenText flex items-center justify-center flex-shrink-0">
                 <IconReport size={16} />
               </div>
               <div className="flex-1">

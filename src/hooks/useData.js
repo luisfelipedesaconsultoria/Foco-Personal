@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "./useAuth";
 import { apiGet, apiPost } from "../lib/api";
+import { hojeISO } from "../lib/format";
 import {
   demoAlunos,
   demoPeriodos,
@@ -115,8 +116,17 @@ export function usePagamentosAluno() {
 // Números da semana do aluno logado (dias treinados, sequência, cardio, peso).
 export function useResumo() {
   return useResource(
-    { semana: { diasTreinados: 2, series: 18, volumeKg: 5400, cardioSessoes: 1, cardioKcal: 320, cardioMinutos: 35, diasSemanaAnterior: 3, volumeAnteriorKg: 5100 }, semanasSeguidas: 3, totalSessoes120d: 14, peso: { atual: 78.4, anterior: 79.1 } },
+    { semana: { diasTreinados: 2, datasTreinadas: [hojeISO(-1), hojeISO(-2)], series: 18, volumeKg: 5400, cardioSessoes: 1, cardioKcal: 320, cardioMinutos: 35, diasSemanaAnterior: 3, volumeAnteriorKg: 5100 }, semanasSeguidas: 3, totalSessoes: 14, totalSessoes120d: 14, peso: { atual: 78.4, anterior: 79.1 } },
     async () => apiGet("/api/resumo"),
+    []
+  );
+}
+
+// Primeiros passos do treinador (calculado no servidor).
+export function useChecklist() {
+  return useResource(
+    { identidade: false, pix: false, alunos: 0, convitesPendentes: 0, treinoAtribuido: false, cobranca: false },
+    async () => apiGet("/api/checklist"),
     []
   );
 }

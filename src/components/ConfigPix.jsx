@@ -70,7 +70,7 @@ export default function ConfigPix({ pixAtual, onSalvo }) {
           <div className="text-[0.8125rem] font-bold mt-1 break-all">{atual.chave}</div>
           <div className="text-[0.75rem] text-muted mt-1.5 leading-relaxed">Seus alunos veem esta chave (e o QR code) ao pagar a cobrança que você registrar em Financeiro.</div>
           <div className="flex items-center gap-4 mt-3">
-            <button onClick={() => setEditando(true)} className="text-[0.75rem] font-bold text-green">
+            <button onClick={() => setEditando(true)} className="text-[0.75rem] font-bold text-greenText">
               Trocar chave
             </button>
             <button onClick={remover} disabled={salvando} className="text-[0.75rem] font-bold text-coral disabled:opacity-50">
@@ -97,7 +97,7 @@ export default function ConfigPix({ pixAtual, onSalvo }) {
           <input className={inputCls} placeholder="Cidade (opcional, até 15 letras)" aria-label="Cidade" maxLength={15} value={cidade} onChange={(e) => setCidade(e.target.value)} />
           <div className="text-[0.75rem] text-muted leading-relaxed">Confira com atenção: os pagamentos dos seus alunos vão direto para esta chave.</div>
           <PrimaryButton onClick={salvar} disabled={salvando}>
-            {salvando ? <Spinner size={16} color="#04140A" /> : "Salvar chave Pix"}
+            {salvando ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : "Salvar chave Pix"}
           </PrimaryButton>
           <OutlineButton onClick={() => setEditando(false)}>Cancelar</OutlineButton>
         </div>

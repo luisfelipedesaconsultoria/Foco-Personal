@@ -4,7 +4,7 @@ import { formatDuration } from "../lib/format";
 import { Card, OutlineButton, PrimaryButton, Spinner } from "./ui";
 import { IconBluetooth, IconBattery, IconHeartbeat } from "../icons";
 
-export default function HeartRateWidget({ weightKg, age, gender, brandColor = "#31E17A", onTick, onSessionEnd }) {
+export default function HeartRateWidget({ weightKg, age, gender, brandColor = "rgb(var(--c-marca))", onTick, onSessionEnd }) {
   const hr = useHeartRateMonitor({ weightKg, age, gender });
   const lastSentRef = useRef(0);
 
@@ -33,7 +33,7 @@ export default function HeartRateWidget({ weightKg, age, gender, brandColor = "#
       <Card className="!bg-surface2">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2 text-sm font-bold">
-            <IconBluetooth size={16} color="#31E17A" />
+            <IconBluetooth size={16} color="rgb(var(--c-marca))" />
             {hr.deviceName}
           </div>
           <div className="flex items-center gap-3">
@@ -49,7 +49,7 @@ export default function HeartRateWidget({ weightKg, age, gender, brandColor = "#
           </div>
         </div>
         <div className="flex items-end gap-2 mb-2">
-          <span className="font-num text-[3.25rem] leading-none" style={{ color: hr.zone?.color || "#31E17A" }}>
+          <span className="font-num text-[3.25rem] leading-none" style={{ color: hr.zone?.color || "rgb(var(--c-marca))" }}>
             {hr.bpm ?? "--"}
           </span>
           <span className="text-xs text-muted mb-1.5">bpm</span>
@@ -76,7 +76,7 @@ export default function HeartRateWidget({ weightKg, age, gender, brandColor = "#
   if (hr.status === "connecting") {
     return (
       <Card className="flex flex-col items-center gap-3 py-8">
-        <Spinner size={26} color="#31E17A" />
+        <Spinner size={26} color="rgb(var(--c-marca))" />
         <span className="text-sm text-muted">Conectando ao bracelete…</span>
       </Card>
     );
@@ -84,7 +84,7 @@ export default function HeartRateWidget({ weightKg, age, gender, brandColor = "#
 
   return (
     <Card className="flex flex-col items-center text-center py-8 gap-3">
-      <div className="w-12 h-12 rounded-full bg-greenDim text-green flex items-center justify-center">
+      <div className="w-12 h-12 rounded-full bg-greenDim text-greenText flex items-center justify-center">
         <IconHeartbeat size={22} />
       </div>
       <div>
@@ -93,7 +93,7 @@ export default function HeartRateWidget({ weightKg, age, gender, brandColor = "#
       </div>
       {hr.error && <div className="text-xs text-coral">{hr.error}</div>}
       <PrimaryButton onClick={hr.connect} className="max-w-[220px]">
-        <IconBluetooth size={16} color="#04140A" />
+        <IconBluetooth size={16} color="rgb(var(--c-on-marca))" />
         Conectar
       </PrimaryButton>
     </Card>

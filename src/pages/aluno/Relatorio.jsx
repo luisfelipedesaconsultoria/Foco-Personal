@@ -13,7 +13,7 @@ export default function Relatorio() {
   if (loading) {
     return (
       <div className="flex justify-center py-16">
-        <Spinner size={22} color="#31E17A" />
+        <Spinner size={22} color="rgb(var(--c-marca))" />
       </div>
     );
   }
@@ -48,7 +48,7 @@ export default function Relatorio() {
             key={pp.id}
             onClick={() => navigate(`/aluno/avaliacao/relatorio/${pp.id}`)}
             className={`text-[0.75rem] font-bold px-3.5 py-2 rounded-full border ${
-              pp.id === p.id ? "bg-greenDim border-green text-green" : "bg-surface border-line text-muted"
+              pp.id === p.id ? "bg-greenDim border-green text-greenText" : "bg-surface border-line text-muted"
             }`}
           >
             {pp.label?.split(" ")[0]}
@@ -83,7 +83,7 @@ export default function Relatorio() {
               <div className="text-[0.75rem] text-muted">{pp.peso != null ? `${pp.peso}kg` : "—"}</div>
               <div
                 className="w-full rounded-t-md"
-                style={{ height: `${((pp.peso || 0) / maxPeso) * 100}px`, background: pp.id === p.id ? "#31E17A" : "#232739" }}
+                style={{ height: `${((pp.peso || 0) / maxPeso) * 100}px`, background: pp.id === p.id ? "rgb(var(--c-marca))" : "#232739" }}
               />
               <div className="text-[0.75rem] text-muted">{pp.label?.split(" ")[0]}</div>
             </div>
@@ -100,7 +100,7 @@ export default function Relatorio() {
               <span className="text-[0.78125rem]">{label}</span>
               <div className="flex gap-1">
                 {Array.from({ length: 5 }, (_, i) => (
-                  <span key={i} className="w-2 h-2 rounded-full" style={{ background: i < v ? "#31E17A" : "#232739" }} />
+                  <span key={i} className="w-2 h-2 rounded-full" style={{ background: i < v ? "rgb(var(--c-marca))" : "#232739" }} />
                 ))}
               </div>
             </div>

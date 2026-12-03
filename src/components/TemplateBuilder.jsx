@@ -98,7 +98,7 @@ export default function TemplateBuilder({ inicial, exercicios, onClose, onSaved 
     }
   };
 
-  const num = "w-full bg-[#0C0F0C] border border-line rounded-lg px-2 py-2 text-ink text-[0.78125rem] outline-none focus:border-green text-center";
+  const num = "w-full bg-surface border border-line rounded-lg px-2 py-2 text-ink text-[0.78125rem] outline-none focus:border-green text-center";
 
   return (
     <Sheet title={inicial?.id ? "Editar template" : "Novo template"} onClose={onClose}>
@@ -169,7 +169,7 @@ export default function TemplateBuilder({ inicial, exercicios, onClose, onSaved 
               </option>
             ))}
           </select>
-          <button onClick={adicionarDoBanco} disabled={!escolhido} aria-label="Adicionar exercício do banco" className="w-11 rounded-xl bg-green text-[#04140A] flex items-center justify-center disabled:opacity-40">
+          <button onClick={adicionarDoBanco} disabled={!escolhido} aria-label="Adicionar exercício do banco" className="w-11 rounded-xl bg-green text-onGreen flex items-center justify-center disabled:opacity-40">
             <IconPlus size={16} />
           </button>
         </div>
@@ -183,14 +183,14 @@ export default function TemplateBuilder({ inicial, exercicios, onClose, onSaved 
             onKeyDown={(e) => e.key === "Enter" && adicionarLivre()}
             maxLength={120}
           />
-          <button onClick={adicionarLivre} disabled={!livre.trim()} aria-label="Adicionar exercício digitado" className="w-11 rounded-xl border border-green text-green flex items-center justify-center disabled:opacity-40">
+          <button onClick={adicionarLivre} disabled={!livre.trim()} aria-label="Adicionar exercício digitado" className="w-11 rounded-xl border border-green text-greenText flex items-center justify-center disabled:opacity-40">
             <IconPlus size={16} />
           </button>
         </div>
       </div>
 
       <PrimaryButton onClick={salvar} disabled={salvando} className="mt-5">
-        {salvando ? <Spinner size={16} color="#04140A" /> : inicial?.id ? "Salvar alterações" : "Criar template"}
+        {salvando ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : inicial?.id ? "Salvar alterações" : "Criar template"}
       </PrimaryButton>
       <OutlineButton onClick={onClose}>Cancelar</OutlineButton>
     </Sheet>

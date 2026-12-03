@@ -17,6 +17,7 @@ const Relatorio = lazy(() => import("./pages/aluno/Relatorio"));
 const Checkin = lazy(() => import("./pages/aluno/Checkin"));
 const Cardio = lazy(() => import("./pages/aluno/Cardio"));
 const Treino = lazy(() => import("./pages/aluno/Treino"));
+const Sessao = lazy(() => import("./pages/aluno/Sessao"));
 const TreinoExercicio = lazy(() => import("./pages/aluno/TreinoExercicio"));
 const Pagamentos = lazy(() => import("./pages/aluno/Pagamentos"));
 const PerfilAluno = lazy(() => import("./pages/aluno/Perfil"));
@@ -48,7 +49,7 @@ function RequireRole({ role, children }) {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <Spinner size={24} color="#31E17A" />
+        <Spinner size={24} color="rgb(var(--c-marca))" />
       </div>
     );
   }
@@ -75,7 +76,7 @@ function ScrollToTop() {
 function TelaCarregando() {
   return (
     <div className="min-h-screen flex items-center justify-center">
-      <Spinner size={24} color="#31E17A" />
+      <Spinner size={24} color="rgb(var(--c-marca))" />
     </div>
   );
 }
@@ -89,6 +90,14 @@ function AppRoutes() {
       <Route path="/confirmando" element={<Confirmando />} />
       <Route path="/definir-senha" element={<DefinirSenha />} />
       <Route path="/termo" element={<Termo />} />
+      <Route
+        path="/sessao"
+        element={
+          <RequireRole role="aluno">
+            <Sessao />
+          </RequireRole>
+        }
+      />
       <Route path="/boas-vindas" element={<BoasVindas />} />
 
       <Route
@@ -166,7 +175,7 @@ class ErrorBoundary extends React.Component {
       <div className="min-h-screen flex flex-col items-center justify-center gap-4 px-7 text-center">
         <div className="font-display font-bold text-lg">Algo deu errado</div>
         <div className="text-[0.78125rem] text-muted">Tente recarregar a página. Se continuar, avise seu treinador.</div>
-        <button onClick={() => window.location.assign("/")} className="bg-green text-[#04140A] font-extrabold text-[0.8125rem] px-6 py-3 rounded-2xl">
+        <button onClick={() => window.location.assign("/")} className="bg-green text-onGreen font-extrabold text-[0.8125rem] px-6 py-3 rounded-2xl">
           Recarregar
         </button>
       </div>

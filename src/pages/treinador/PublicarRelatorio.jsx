@@ -66,13 +66,13 @@ export default function PublicarRelatorio() {
       </Field>
 
       <Card featured className="mt-4 !p-4">
-        <div className="text-[0.75rem] font-extrabold tracking-wide text-green">PUSH AUTOMÁTICO</div>
+        <div className="text-[0.75rem] font-extrabold tracking-wide text-greenText">PUSH AUTOMÁTICO</div>
         <div className="font-display font-bold text-[1rem] mt-1.5">Seu relatório está disponível</div>
         <div className="text-[0.75rem] text-muted mt-1">O relatório de {periodo?.label || "—"} já pode ser visto no app. Toque para abrir.</div>
       </Card>
 
       <PrimaryButton onClick={publicar} disabled={sending}>
-        <IconMegaphone size={16} color="#04140A" /> Publicar e notificar
+        <IconMegaphone size={16} color="rgb(var(--c-on-marca))" /> Publicar e notificar
       </PrimaryButton>
       {feedback && <div className="text-[0.75rem] text-muted mt-3">{feedback}</div>}
     </div>

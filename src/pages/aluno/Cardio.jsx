@@ -96,7 +96,7 @@ export default function Cardio() {
           <div>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-[0.8125rem] font-bold">
-                <IconPeople size={16} color="#31E17A" />
+                <IconPeople size={16} color="rgb(var(--c-marca))" />
                 Sala {room.code}
               </div>
               <button onClick={sairDaSala} className="text-[0.75rem] font-bold text-coral py-2 px-1">
@@ -118,12 +118,12 @@ export default function Cardio() {
                 onChange={(e) => setRoomCode(e.target.value)}
                 maxLength={6}
               />
-              <button onClick={handleJoinRoom} disabled={entrando} className="bg-green text-[#04140A] font-extrabold text-[0.8125rem] px-4 rounded-xl min-w-[84px] flex items-center justify-center disabled:opacity-60">
-                {entrando ? <Spinner size={16} color="#04140A" /> : "Entrar"}
+              <button onClick={handleJoinRoom} disabled={entrando} className="bg-green text-onGreen font-extrabold text-[0.8125rem] px-4 rounded-xl min-w-[84px] flex items-center justify-center disabled:opacity-60">
+                {entrando ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : "Entrar"}
               </button>
             </div>
             <label className="flex items-start gap-2.5 mt-3 text-[0.75rem] text-muted leading-relaxed cursor-pointer">
-              <input type="checkbox" checked={aceito} onChange={(e) => setAceito(e.target.checked)} className="mt-0.5 w-5 h-5 accent-[#31E17A] flex-shrink-0" />
+              <input type="checkbox" checked={aceito} onChange={(e) => setAceito(e.target.checked)} className="mt-0.5 w-5 h-5 accent-[rgb(var(--c-marca))] flex-shrink-0" />
               <span>Concordo em compartilhar minha frequência cardíaca, em tempo real, com meu treinador durante esta aula. Posso sair da sala a qualquer momento.</span>
             </label>
           </div>

@@ -1,27 +1,32 @@
 import React from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useOutletContext } from "react-router-dom";
 import { useResumo, useTreinoAtribuido, usePagamentos } from "../hooks/useData";
-import { Card, ProgressRing } from "./ui";
+import { Card, BarraProgresso } from "./ui";
+import { calcularXP, nivelDoXP, diasDaSemana } from "../lib/gamificacao";
+import { suave } from "../lib/tema";
 import { formatDateBR, hojeISO } from "../lib/format";
-import { IconFlame, IconCheck } from "../icons";
+import { IconFlame, IconCheck, IconDumbbell, IconPlay } from "../icons";
 
 // Conquistas calculadas dos números do aluno (nada fica guardado: se o dado
 // mudar, a conquista acompanha).
 function conquistas(r) {
   if (!r) return [];
+  const sessoes = r.totalSessoes ?? r.totalSessoes120d ?? 0;
   const lista = [];
-  if (r.totalSessoes120d >= 1) lista.push("Primeiro treino");
-  if (r.totalSessoes120d >= 10) lista.push("10 treinos");
-  if (r.totalSessoes120d >= 30) lista.push("30 treinos");
+  if (sessoes >= 1) lista.push("Primeiro treino");
+  if (sessoes >= 10) lista.push("10 treinos");
+  if (sessoes >= 30) lista.push("30 treinos");
   if (r.semanasSeguidas >= 2) lista.push("2 semanas seguidas");
   if (r.semanasSeguidas >= 4) lista.push("1 mês seguido");
-  if ((r.semana?.diasTreinados || 0) >= 4) lista.push("Semana de ouro (4+ dias)");
+  if ((r.semana?.diasTreinados || 0) >= 4) lista.push("Semana de ouro");
   return lista;
 }
 
-// Início do aluno: o que fazer agora (treino), como está a semana, conquistas e cobrança.
+// Início do aluno, no estilo "continue de onde parou": um destaque grande com o
+// que fazer agora, a semana em bolinhas, o nível e a cobrança — nessa ordem.
 export default function HojeCard() {
   const navigate = useNavigate();
+  const { aluno } = useOutletContext() || {};
   const { data: resumo } = useResumo();
   const { data: treino } = useTreinoAtribuido();
   const { data: pagamentos } = usePagamentos();
@@ -36,54 +41,101 @@ export default function HojeCard() {
   const pendente = (pagamentos || []).filter((p) => p.status === "pendente").sort((a, b) => String(a.data).localeCompare(String(b.data)))[0];
   const atrasada = pendente && String(pendente.data).slice(0, 10) < hoje;
 
-  const badges = conquistas(resumo);
+  const meta = aluno?.metaSemanal || 3;
   const s = resumo?.semana;
+  const dias = diasDaSemana(s?.datasTreinadas || []);
+  const nivel = nivelDoXP(calcularXP(resumo));
+  const badges = conquistas(resumo);
+  const faltamDias = Math.max(0, meta - (s?.diasTreinados || 0));
 
   return (
-    <div className="mt-4 space-y-2.5">
-      <Card featured>
-        <div className="flex items-center gap-4">
-          <ProgressRing pct={pct} size={64} stroke={7}>
-            <span className="font-num text-[1rem] text-green">{pct}%</span>
-          </ProgressRing>
-          <div className="flex-1 min-w-0">
-            <div className="text-[0.75rem] font-extrabold uppercase text-muted">Hoje</div>
-            {!exercicios.length ? (
-              <div className="text-[0.8125rem] mt-0.5 leading-snug">Seu treino ainda não foi montado. Fale com seu treinador.</div>
-            ) : terminou ? (
-              <div className="text-[0.8125rem] font-bold mt-0.5">Treino de hoje concluído! 🎉</div>
-            ) : (
-              <>
-                <div className="font-bold text-[0.875rem] mt-0.5 truncate">{treino.treinoHoje.title}</div>
-                <div className="text-[0.75rem] text-muted mt-0.5 truncate">{proximo ? `Próximo: ${proximo.nome}` : `${concluidos} de ${exercicios.length} exercícios`}</div>
-              </>
-            )}
-          </div>
+    <div className="mt-4 space-y-3">
+      {/* Destaque principal */}
+      <section
+        className="relative overflow-hidden rounded-[26px] border border-line p-5 shadow-card"
+        style={{ background: `linear-gradient(140deg, ${suave("rgb(var(--c-marca))", 34)}, rgb(var(--c-surface)) 72%)` }}
+      >
+        <IconDumbbell size={170} className="absolute -right-8 -top-6 opacity-[0.10] text-greenText" />
+        <div className="relative flex items-center gap-2">
+          <span className="text-[0.75rem] font-extrabold tracking-wider uppercase px-2.5 py-1 rounded-full bg-surface/80 text-ink">Hoje</span>
+          <span className="text-[0.75rem] font-bold px-2.5 py-1 rounded-full bg-surface/80 text-greenText">
+            Nível {nivel.numero} · {nivel.nome}
+          </span>
         </div>
-        {exercicios.length > 0 && (
-          <button
-            onClick={() => navigate(proximo && !terminou ? `/aluno/treino/exercicio/${proximo.id}` : "/aluno/treino")}
-            className="mt-3.5 w-full min-h-[44px] rounded-2xl bg-green text-[#04140A] font-extrabold text-[0.8125rem]"
-          >
-            {terminou ? "Ver treino" : concluidos ? "Continuar treino" : "Começar treino"}
-          </button>
-        )}
-      </Card>
 
+        {!exercicios.length ? (
+          <div className="relative mt-4">
+            <div className="font-display font-bold text-[1.375rem] leading-tight">Seu treino está a caminho</div>
+            <div className="text-[0.875rem] text-muted mt-1.5 leading-relaxed">Seu treinador ainda não montou sua rotina. Assim que ele montar, ela aparece aqui.</div>
+          </div>
+        ) : (
+          <div className="relative mt-4">
+            <div className="font-display font-bold text-[1.5rem] leading-tight">{terminou ? "Treino concluído 🎉" : treino.treinoHoje.title}</div>
+            <div className="text-[0.875rem] text-muted mt-1.5">
+              {terminou ? "Você fechou todos os exercícios de hoje." : proximo ? `Próximo: ${proximo.nome} · ${concluidos} de ${exercicios.length} feitos` : ""}
+            </div>
+            <div className="mt-4">
+              <BarraProgresso pct={pct} altura={12} rotulo="Progresso do treino de hoje" />
+            </div>
+            <button
+              onClick={() => navigate("/sessao")}
+              className="btn-3d mt-5 w-full min-h-[56px] rounded-2xl bg-green text-onGreen font-extrabold text-[1rem] tracking-wide flex items-center justify-center gap-2"
+            >
+              <IconPlay size={18} color="rgb(var(--c-on-marca))" filled />
+              {terminou ? "Treinar de novo" : concluidos ? "Continuar sessão" : "Começar sessão"}
+            </button>
+          </div>
+        )}
+      </section>
+
+      {/* Semana */}
       {s && (
-        <Card className="!p-3.5">
-          <div className="flex items-center gap-2 text-[0.8125rem] font-bold">
-            <IconFlame size={16} color="#FF7A45" />
-            {resumo.semanasSeguidas > 0 ? `${resumo.semanasSeguidas} ${resumo.semanasSeguidas === 1 ? "semana seguida" : "semanas seguidas"}` : "Comece sua sequência esta semana"}
+        <Card>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2 font-display font-bold text-[1rem]">
+              <IconFlame size={18} color="#FF7A45" />
+              {resumo.semanasSeguidas > 0 ? `${resumo.semanasSeguidas} ${resumo.semanasSeguidas === 1 ? "semana" : "semanas"} seguidas` : "Comece sua sequência"}
+            </div>
+            <div className="text-[0.8125rem] font-bold text-muted">
+              {s.diasTreinados}/{meta} dias
+            </div>
           </div>
-          <div className="text-[0.75rem] text-muted mt-1.5 leading-relaxed">
-            Esta semana: {s.diasTreinados} {s.diasTreinados === 1 ? "dia" : "dias"} de treino · {s.series} séries
-            {s.cardioSessoes ? ` · ${s.cardioSessoes} cardio` : ""}
+          <div className="flex items-center justify-between mt-3.5" aria-label="Dias da semana">
+            {dias.map((d, i) => (
+              <div key={i} className="flex flex-col items-center gap-1.5">
+                <div
+                  className={`w-9 h-9 rounded-full flex items-center justify-center text-[0.75rem] font-extrabold border-2 ${
+                    d.treinou ? "bg-green border-green text-onGreen" : d.hoje ? "border-green text-greenText" : "border-line text-muted"
+                  }`}
+                >
+                  {d.treinou ? <IconCheck size={15} color="rgb(var(--c-on-marca))" /> : d.rotulo}
+                </div>
+              </div>
+            ))}
           </div>
+          <div className="text-[0.8125rem] text-muted mt-3 leading-relaxed">
+            {faltamDias === 0 ? "Meta da semana batida. Cada treino extra conta." : `Faltam ${faltamDias} ${faltamDias === 1 ? "dia" : "dias"} para bater a meta desta semana.`}
+          </div>
+        </Card>
+      )}
+
+      {/* Nível e conquistas */}
+      {resumo && (
+        <Card>
+          <div className="flex items-center justify-between">
+            <div className="font-display font-bold text-[1rem]">
+              Nível {nivel.numero} <span className="text-muted font-semibold">· {nivel.nome}</span>
+            </div>
+            <div className="text-[0.8125rem] font-bold text-greenText">{nivel.xp} XP</div>
+          </div>
+          <div className="mt-2.5">
+            <BarraProgresso pct={nivel.pct} rotulo="Progresso para o próximo nível" />
+          </div>
+          <div className="text-[0.75rem] text-muted mt-2">Faltam {nivel.faltam} XP para o próximo nível. Cada dia de treino vale 100 XP.</div>
           {badges.length > 0 && (
-            <div className="flex flex-wrap gap-1.5 mt-2.5" aria-label="Conquistas">
+            <div className="flex flex-wrap gap-1.5 mt-3" aria-label="Conquistas">
               {badges.map((b) => (
-                <span key={b} className="inline-flex items-center gap-1 text-[0.75rem] font-bold px-2.5 py-1 rounded-full" style={{ color: "#31E17A", background: "rgba(49,225,122,0.14)" }}>
+                <span key={b} className="inline-flex items-center gap-1 text-[0.75rem] font-bold px-2.5 py-1 rounded-full bg-greenDim text-greenText">
                   <IconCheck size={11} /> {b}
                 </span>
               ))}
@@ -95,13 +147,13 @@ export default function HojeCard() {
       {pendente && (
         <button
           onClick={() => navigate("/aluno/pagamentos")}
-          className="w-full text-left rounded-2xl border p-3.5 min-h-[44px]"
-          style={{ borderColor: atrasada ? "#FF7A45" : "#E8A23D", background: atrasada ? "rgba(255,122,69,0.1)" : "rgba(232,162,61,0.08)" }}
+          className="w-full text-left rounded-[20px] border-2 p-4 min-h-[44px]"
+          style={{ borderColor: atrasada ? "#FF7A45" : "#E8A23D", background: suave(atrasada ? "#FF7A45" : "#E8A23D", 10) }}
         >
-          <div className="text-[0.8125rem] font-bold" style={{ color: atrasada ? "#FF7A45" : "#E8A23D" }}>
+          <div className="text-[0.875rem] font-bold" style={{ color: atrasada ? "rgb(var(--c-coral))" : "#C98A1F" }}>
             {atrasada ? "Mensalidade em atraso" : "Mensalidade a vencer"}
           </div>
-          <div className="text-[0.75rem] text-muted mt-0.5">
+          <div className="text-[0.8125rem] text-muted mt-0.5">
             {pendente.referencia} · {atrasada ? "venceu" : "vence"} em {formatDateBR(pendente.data)}. Toque para pagar.
           </div>
         </button>

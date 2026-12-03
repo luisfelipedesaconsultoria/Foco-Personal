@@ -27,11 +27,11 @@ export default function Pagamentos() {
         className="rounded-2xl p-[18px] relative overflow-hidden border"
         style={
           emAtraso
-            ? { background: "linear-gradient(135deg,#1a0f0a,#0a0c0a)", borderColor: "#FF7A45", boxShadow: "0 0 28px rgba(255,122,69,0.22)" }
-            : { background: "linear-gradient(135deg,#0F160F,#0A0C0A)", borderColor: "#31E17A", boxShadow: "0 0 28px rgba(49,225,122,0.28)" }
+            ? { background: "linear-gradient(135deg,rgb(var(--c-surface2)),rgb(var(--c-surface)))", borderColor: "#FF7A45", boxShadow: "0 0 28px rgba(255,122,69,0.22)" }
+            : { background: "linear-gradient(135deg,rgb(var(--c-surface2)),rgb(var(--c-surface)))", borderColor: "rgb(var(--c-marca))", boxShadow: "0 0 28px rgb(var(--c-marca) / 0.28)" }
         }
       >
-        <div className="text-[0.75rem] font-extrabold tracking-wide" style={{ color: emAtraso ? "#FF7A45" : "#31E17A" }}>
+        <div className="text-[0.75rem] font-extrabold tracking-wide" style={{ color: emAtraso ? "#FF7A45" : "rgb(var(--c-marca))" }}>
           STATUS
         </div>
         <div className="font-display text-[1.25rem] font-bold mt-1">{emAtraso ? "Em atraso" : "Em dia"}</div>
@@ -71,7 +71,7 @@ export default function Pagamentos() {
                 </div>
               </div>
               <div className="text-right flex-shrink-0">
-                <span className={`text-[0.75rem] font-extrabold ${p.status === "pago" ? "text-green" : venceu(p) ? "text-coral" : "text-[#E8A23D]"}`}>
+                <span className={`text-[0.75rem] font-extrabold ${p.status === "pago" ? "text-greenText" : venceu(p) ? "text-coral" : "text-[#E8A23D]"}`}>
                   {p.status === "pago" ? "Pago" : venceu(p) ? "Em atraso" : "A vencer"}
                 </span>
                 {p.status === "pendente" && p.avisoPagamentoEm && <div className="text-[0.75rem] text-muted mt-0.5">Você avisou o pagamento</div>}

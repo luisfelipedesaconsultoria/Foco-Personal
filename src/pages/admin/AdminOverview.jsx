@@ -19,7 +19,7 @@ export default function AdminOverview() {
 
       <div className="grid grid-cols-2 gap-2.5 mt-5">
         <Card className="!p-3.5">
-          <div className="font-num text-[1.625rem] text-green">{stats?.totalTreinadores ?? "—"}</div>
+          <div className="font-num text-[1.625rem] text-greenText">{stats?.totalTreinadores ?? "—"}</div>
           <div className="text-[0.75rem] text-muted">Treinadores</div>
         </Card>
         <Card className="!p-3.5">
@@ -38,7 +38,7 @@ export default function AdminOverview() {
 
       <SectionLabel>Funções</SectionLabel>
       <FeatureGrid>
-        <FeatureTile icon={IconPeople} label="Treinadores" sublabel="Cadastrar e gerenciar" accent="#31E17A" onClick={() => navigate("/admin/treinadores")} />
+        <FeatureTile icon={IconPeople} label="Treinadores" sublabel="Cadastrar e gerenciar" accent="rgb(var(--c-marca))" onClick={() => navigate("/admin/treinadores")} />
         <FeatureTile icon={IconWallet} label="Faturamento" sublabel="MRR e planos" accent="#5FA8FF" onClick={() => navigate("/admin/faturamento")} />
         <FeatureTile icon={IconVideo} label="Biblioteca" sublabel="Exercícios compartilhados" accent="#E8A23D" onClick={() => navigate("/admin/biblioteca")} />
         <FeatureTile icon={IconSettings} label="Configurações" sublabel="Trial e planos padrão" accent="#B98EFF" onClick={() => navigate("/admin/configuracoes")} />

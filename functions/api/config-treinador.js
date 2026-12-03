@@ -8,6 +8,9 @@ const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, requireRole } = require('../lib/auth-server');
 const { validarPix } = require('../lib/pix');
 
+// Cores de marca permitidas (mesmas do app: todas têm contraste garantido).
+const CORES_MARCA = ['#31E17A', '#3B9CFF', '#A27BFF', '#FF8A3D', '#FF5C93', '#1FC8BE', '#F2C230'];
+
 module.exports = async (req, res) => {
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'Method not allowed' });
@@ -23,7 +26,7 @@ module.exports = async (req, res) => {
     const auth = await verifyRequestAuth(req, supabase);
     requireRole(auth, 'treinador');
 
-    const { lembretesAuto, pix } = req.body || {};
+    const { lembretesAuto, pix, marcaCor } = req.body || {};
     const campos = {};
 
     if (lembretesAuto !== undefined) {
@@ -32,6 +35,15 @@ module.exports = async (req, res) => {
         return;
       }
       campos.lembretes_auto = lembretesAuto;
+    }
+
+    if (marcaCor !== undefined) {
+      const cor = marcaCor === null ? null : String(marcaCor).toUpperCase();
+      if (cor !== null && !CORES_MARCA.includes(cor)) {
+        res.status(400).json({ error: 'Cor de marca inválida.' });
+        return;
+      }
+      campos.marca_cor = cor;
     }
 
     let pixSalvo;
@@ -60,7 +72,7 @@ module.exports = async (req, res) => {
     }
     const { error } = await supabase.from('treinadores').update(campos).eq('id', auth.treinadorId);
     if (error) throw error;
-    res.status(200).json({ success: true, lembretesAuto, pix: pixSalvo });
+    res.status(200).json({ success: true, lembretesAuto, pix: pixSalvo, marcaCor: campos.marca_cor });
   } catch (err) {
     res.status(err.status || 500).json({ error: err.message });
   }

@@ -5,6 +5,7 @@ import { useToast } from "../../components/Toast";
 import { useApiPost } from "../../hooks/useData";
 import RedefinirSenha from "../../components/RedefinirSenha";
 import ConfigPix from "../../components/ConfigPix";
+import IdentidadeMarca from "../../components/IdentidadeMarca";
 
 export default function Perfil() {
   const { treinador } = useOutletContext();
@@ -40,6 +41,9 @@ export default function Perfil() {
         </div>
       </Card>
 
+      <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">Identidade do app</div>
+      <IdentidadeMarca corAtual={treinador.marcaCor} onSalvo={(hex) => { treinador.marcaCor = hex; }} />
+
       <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">Recebimento por Pix</div>
       <ConfigPix pixAtual={treinador.pix} onSalvo={(novo) => { treinador.pix = novo; }} />
 
@@ -64,9 +68,6 @@ export default function Perfil() {
       </Card>
 
       <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">Conta</div>
-      <Card className="text-[0.75rem] text-muted leading-relaxed">
-        Personalização de marca (nome e cor) chega numa próxima etapa.
-      </Card>
       <RedefinirSenha />
     </div>
   );

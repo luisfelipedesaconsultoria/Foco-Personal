@@ -29,7 +29,7 @@ export default function RelatorioAluno() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <Spinner size={24} color="#31E17A" />
+        <Spinner size={24} color="rgb(var(--c-marca))" />
       </div>
     );
   }

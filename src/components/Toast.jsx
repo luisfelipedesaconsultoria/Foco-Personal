@@ -24,8 +24,8 @@ export function ToastProvider({ children }) {
           className="fixed left-1/2 -translate-x-1/2 bottom-24 z-[60] w-[calc(100%-36px)] max-w-[380px] rounded-2xl border px-4 py-3 text-[0.78125rem] font-semibold sheet-enter"
           style={
             toast.type === "error"
-              ? { background: "#1a0f0a", borderColor: "#FF7A45", color: "#FFB89A" }
-              : { background: "#0F160F", borderColor: "#31E17A", color: "#8FF0B8" }
+              ? { background: "rgb(var(--c-surface2))", borderColor: "#FF7A45", color: "#FFB89A" }
+              : { background: "rgb(var(--c-surface2))", borderColor: "rgb(var(--c-marca))", color: "#8FF0B8" }
           }
         >
           {toast.message}

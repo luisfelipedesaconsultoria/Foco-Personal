@@ -30,7 +30,7 @@ export default function Termo() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <Spinner size={24} color="#31E17A" />
+        <Spinner size={24} color="rgb(var(--c-marca))" />
       </div>
     );
   }
@@ -83,7 +83,7 @@ export default function Termo() {
                     role="radio"
                     aria-checked={respostas[p.id] === o.v}
                     onClick={() => setRespostas((r) => ({ ...r, [p.id]: o.v }))}
-                    className={`flex-1 min-h-[44px] rounded-xl border text-[0.8125rem] font-bold ${respostas[p.id] === o.v ? "bg-greenDim border-green text-green" : "border-line text-muted"}`}
+                    className={`flex-1 min-h-[44px] rounded-xl border text-[0.8125rem] font-bold ${respostas[p.id] === o.v ? "bg-greenDim border-green text-greenText" : "border-line text-muted"}`}
                   >
                     {o.rotulo}
                   </button>
@@ -108,7 +108,7 @@ export default function Termo() {
         </Card>
 
         <label className="flex items-start gap-2.5 mt-3.5 text-[0.8125rem] leading-relaxed cursor-pointer">
-          <input type="checkbox" checked={aceite} onChange={(e) => setAceite(e.target.checked)} className="mt-0.5 w-5 h-5 accent-[#31E17A] flex-shrink-0" />
+          <input type="checkbox" checked={aceite} onChange={(e) => setAceite(e.target.checked)} className="mt-0.5 w-5 h-5 accent-[rgb(var(--c-marca))] flex-shrink-0" />
           <span>Li e concordo com o termo de consentimento.</span>
         </label>
 
@@ -118,7 +118,7 @@ export default function Termo() {
         <input id="assinatura" className={inputCls} autoComplete="name" value={assinatura} onChange={(e) => setAssinatura(e.target.value)} placeholder="Nome e sobrenome" maxLength={120} />
 
         <PrimaryButton type="submit" disabled={salvando}>
-          {salvando ? <Spinner size={16} color="#04140A" /> : "Aceitar e começar"}
+          {salvando ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : "Aceitar e começar"}
         </PrimaryButton>
         {erro && (
           <div role="alert" className="text-[0.78125rem] text-coral mt-3 leading-relaxed">

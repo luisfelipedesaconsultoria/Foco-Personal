@@ -30,6 +30,7 @@ app.all('/api/alertas', require('./api/alertas'));
 app.all('/api/config-treinador', require('./api/config-treinador'));
 app.all('/api/assinatura', require('./api/assinatura'));
 app.all('/api/resumo', require('./api/resumo'));
+app.all('/api/checklist', require('./api/checklist'));
 app.all('/api/anamnese', require('./api/anamnese'));
 app.all('/api/periodos', require('./api/periodos'));
 app.all('/api/checkin', require('./api/checkin'));

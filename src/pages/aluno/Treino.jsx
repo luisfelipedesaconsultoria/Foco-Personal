@@ -19,7 +19,7 @@ export default function Treino() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <Spinner size={24} color="#31E17A" />
+        <Spinner size={24} color="rgb(var(--c-marca))" />
       </div>
     );
   }
@@ -60,13 +60,16 @@ export default function Treino() {
         <EmptyState icon={IconDumbbell} title="Nenhum treino atribuído" description="Fale com seu treinador pra receber o plano desta semana." />
       ) : (
         <Card featured>
+          <PrimaryButton onClick={() => navigate("/sessao")} className="!mt-0 mb-4">
+            {terminou ? "Treinar de novo" : concluidos ? "Continuar sessão" : "Começar sessão"}
+          </PrimaryButton>
           <div className="flex items-center justify-between mb-4">
             <div>
               <div className="text-[0.75rem] font-extrabold uppercase text-muted">Treino de hoje</div>
               <div className="font-display font-bold text-[1rem] mt-0.5">{treino.treinoHoje.title}</div>
             </div>
             <ProgressRing pct={pct} size={52} stroke={6}>
-              <span className="font-num text-[0.75rem] text-green">{pct}%</span>
+              <span className="font-num text-[0.75rem] text-greenText">{pct}%</span>
             </ProgressRing>
           </div>
 
@@ -76,12 +79,12 @@ export default function Treino() {
                 key={ex.id}
                 onClick={() => navigate(`/aluno/treino/exercicio/${ex.id}`)}
                 className="w-full flex items-center gap-3 rounded-xl p-3 text-left"
-                style={{ background: ex.atual ? "rgba(49,225,122,0.14)" : "#0C0F0C" }}
+                style={{ background: ex.atual ? "rgb(var(--c-marca) / 0.14)" : "rgb(var(--c-surface))" }}
               >
                 {ex.concluido ? (
-                  <IconCheck size={17} color="#31E17A" />
+                  <IconCheck size={17} color="rgb(var(--c-marca))" />
                 ) : ex.atual ? (
-                  <IconPlay size={17} color="#31E17A" filled />
+                  <IconPlay size={17} color="rgb(var(--c-marca))" filled />
                 ) : (
                   <span className="w-[17px] h-[17px] rounded-full border border-line flex-shrink-0" />
                 )}
@@ -97,9 +100,9 @@ export default function Treino() {
 
           {terminou && (
             <div className="mt-4 text-center">
-              <div className="text-[0.78125rem] font-bold text-green">Treino concluído! 🎉</div>
+              <div className="text-[0.78125rem] font-bold text-greenText">Treino concluído! 🎉</div>
               <PrimaryButton onClick={handleReiniciar} disabled={reiniciando}>
-                {reiniciando ? <Spinner size={16} color="#04140A" /> : "Iniciar nova sessão"}
+                {reiniciando ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : "Iniciar nova sessão"}
               </PrimaryButton>
             </div>
           )}

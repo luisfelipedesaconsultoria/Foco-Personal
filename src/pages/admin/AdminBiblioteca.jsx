@@ -42,7 +42,7 @@ export default function AdminBiblioteca() {
         <button
           onClick={() => setOpen(true)}
           aria-label="Novo exercício"
-          className="w-9 h-9 rounded-full bg-green text-[#04140A] flex items-center justify-center flex-shrink-0 mr-8"
+          className="w-9 h-9 rounded-full bg-green text-onGreen flex items-center justify-center flex-shrink-0 mr-8"
         >
           <IconPlus size={17} />
         </button>
@@ -72,7 +72,7 @@ export default function AdminBiblioteca() {
             <input className={inputCls} placeholder="Nome do exercício" aria-label="Nome do exercício" value={nome} onChange={(e) => setNome(e.target.value)} />
             <input className={inputCls} placeholder="Categoria (opcional)" aria-label="Categoria" value={categoria} onChange={(e) => setCategoria(e.target.value)} />
             <PrimaryButton onClick={handleCriar} disabled={sending}>
-              {sending ? <Spinner size={16} color="#04140A" /> : "Adicionar"}
+              {sending ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : "Adicionar"}
             </PrimaryButton>
           </div>
         </Sheet>

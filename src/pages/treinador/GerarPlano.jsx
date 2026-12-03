@@ -66,7 +66,7 @@ export default function GerarPlano() {
   if (loadingAlunos) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <Spinner size={24} color="#31E17A" />
+        <Spinner size={24} color="rgb(var(--c-marca))" />
       </div>
     );
   }
@@ -100,7 +100,7 @@ export default function GerarPlano() {
       </button>
 
       <div className="flex items-center gap-2">
-        <IconBlocks size={18} color="#31E17A" />
+        <IconBlocks size={18} color="rgb(var(--c-marca))" />
         <div className="font-display text-[1.125rem] font-bold">Periodização · {aluno.nome}</div>
       </div>
       <div className="text-[0.75rem] text-muted mt-1 mb-5">Gerada por regras a partir de nível, modalidade e idade — revise antes de aprovar.</div>
@@ -114,7 +114,7 @@ export default function GerarPlano() {
       ) : (
         <>
           <Card className="!border-green">
-            <div className="text-[0.75rem] font-extrabold uppercase text-green mb-2">O que foi considerado</div>
+            <div className="text-[0.75rem] font-extrabold uppercase text-greenText mb-2">O que foi considerado</div>
             <div className="space-y-1.5">
               {plano.motivos.map((m, i) => (
                 <div key={i} className="text-[0.75rem] text-muted leading-relaxed">· {m}</div>
@@ -141,7 +141,7 @@ export default function GerarPlano() {
           <div className="flex gap-2.5 mt-6">
             <OutlineButton onClick={() => navigate(-1)} className="flex-1 mt-0">Editar manualmente</OutlineButton>
             <PrimaryButton onClick={handleAprovar} disabled={aprovado || aprovando} className="flex-1 mt-0">
-              {aprovando ? <Spinner size={15} color="#04140A" /> : aprovado ? <><IconCheck size={15} color="#04140A" /> Aprovado</> : "Aprovar plano"}
+              {aprovando ? <Spinner size={15} color="rgb(var(--c-on-marca))" /> : aprovado ? <><IconCheck size={15} color="rgb(var(--c-on-marca))" /> Aprovado</> : "Aprovar plano"}
             </PrimaryButton>
           </div>
         </>

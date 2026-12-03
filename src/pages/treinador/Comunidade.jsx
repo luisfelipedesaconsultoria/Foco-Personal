@@ -12,7 +12,7 @@ export default function Comunidade() {
     <div className="px-[18px] pt-6 pb-4 page-enter">
       <div className="font-display text-[1.3125rem] font-bold mb-4">Comunidade</div>
       <PrimaryButton onClick={() => navigate("/treinador/comunidade/novo")} className="mt-0 mb-4">
-        <IconUserPlus size={16} color="#04140A" /> Cadastrar aluno
+        <IconUserPlus size={16} color="rgb(var(--c-on-marca))" /> Cadastrar aluno
       </PrimaryButton>
 
       {loading ? (
@@ -39,7 +39,7 @@ export default function Comunidade() {
                   {a.tipo} · {a.status === "convite_enviado" ? "Convite enviado" : a.status === "ativo" ? "Ativo" : "Inativo"}
                 </div>
               </div>
-              {a.pushAtivo && <span className="text-[0.75rem] font-bold text-green bg-greenDim px-2 py-1 rounded-full">PUSH</span>}
+              {a.pushAtivo && <span className="text-[0.75rem] font-bold text-greenText bg-greenDim px-2 py-1 rounded-full">PUSH</span>}
             </Card>
           ))}
         </div>

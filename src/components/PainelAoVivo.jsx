@@ -57,7 +57,7 @@ function ResumoZonas({ lista }) {
 }
 
 function CardAluno({ p, grande, acao }) {
-  const cor = p.alerta ? "#FF3B3B" : p.zona?.color || "#7C8578";
+  const cor = p.alerta ? "#FF3B3B" : p.zona?.color || "rgb(var(--c-muted))";
   return (
     <Card
       className={`${grande ? "!p-5" : "!p-3.5"} flex items-center gap-3 ${p.alerta ? "animate-pulse" : ""}`}
@@ -143,7 +143,7 @@ export default function PainelAoVivo({ participantes, vazio, renderAcao }) {
           <CardAluno key={p.id} p={p} acao={renderAcao?.(p)} />
         ))}
       </div>
-      <button onClick={() => setTelao(true)} className="mt-4 w-full flex items-center justify-center gap-2 border border-green text-green font-bold text-[0.8125rem] py-3 rounded-2xl">
+      <button onClick={() => setTelao(true)} className="mt-4 w-full flex items-center justify-center gap-2 border border-green text-greenText font-bold text-[0.8125rem] py-3 rounded-2xl">
         <IconHeartbeat size={16} /> Abrir telão da aula
       </button>
       {telao && <Telao lista={lista} onSair={() => setTelao(false)} />}

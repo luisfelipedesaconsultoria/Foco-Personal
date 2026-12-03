@@ -65,11 +65,11 @@ export default function Descanso({ inicio }) {
       role="timer"
       aria-live="off"
       className="fixed left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-[396px] z-30 rounded-2xl border px-4 py-3 flex items-center gap-3"
-      style={{ bottom: "calc(5.2rem + env(safe-area-inset-bottom))", background: "#0C0F0C", borderColor: terminou ? "#31E17A" : "#212620", boxShadow: terminou ? "0 0 24px rgba(49,225,122,0.35)" : "none" }}
+      style={{ bottom: "calc(5.2rem + env(safe-area-inset-bottom))", background: "rgb(var(--c-surface))", borderColor: terminou ? "rgb(var(--c-marca))" : "rgb(var(--c-line))", boxShadow: terminou ? "0 0 24px rgb(var(--c-marca) / 0.35)" : "none" }}
     >
       <div className="flex-1">
         <div className="text-[0.75rem] text-muted font-bold">{terminou ? "Descanso terminou" : "Descansando"}</div>
-        <div className="font-num text-[2.125rem] leading-none" style={{ color: terminou ? "#31E17A" : "#F4F6F2" }}>
+        <div className="font-num text-[2.125rem] leading-none" style={{ color: terminou ? "rgb(var(--c-marca))" : "rgb(var(--c-ink))" }}>
           {terminou ? "Bora!" : mmss}
         </div>
       </div>
@@ -79,7 +79,7 @@ export default function Descanso({ inicio }) {
             key={d}
             onClick={() => escolher(d)}
             aria-pressed={d === duracao}
-            className={`min-w-[44px] min-h-[44px] rounded-xl text-[0.75rem] font-bold border ${d === duracao ? "bg-greenDim border-green text-green" : "border-line text-muted"}`}
+            className={`min-w-[44px] min-h-[44px] rounded-xl text-[0.75rem] font-bold border ${d === duracao ? "bg-greenDim border-green text-greenText" : "border-line text-muted"}`}
           >
             {d}s
           </button>

@@ -34,6 +34,18 @@ export default function Login() {
     if (!loading && role) navigate(DESTINO[role] || "/", { replace: true });
   }, [loading, role, navigate]);
 
+  // Atalho de conferência visual (só existe quando a demonstração está ligada).
+  useEffect(() => {
+    if (!MOSTRAR_DEMO) return;
+    const q = new URLSearchParams(window.location.search);
+    const papel = q.get("demo");
+    if (DESTINO[papel]) {
+      enterDemo(papel);
+      navigate(q.get("ir") || DESTINO[papel], { replace: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const handleEntrar = async (e) => {
     e.preventDefault();
     setErro("");
@@ -91,11 +103,12 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen flex items-center px-7 page-enter">
-      <div className="w-full max-w-[420px] mx-auto">
-        <Logo size={30} />
-        <div className="font-display text-[1.875rem] font-bold mt-5">Entrar</div>
-        <div className="text-[0.78125rem] text-muted mt-2 leading-relaxed">Use seu e-mail e sua senha.</div>
+    <div className="relative overflow-hidden min-h-screen flex items-center px-7 page-enter">
+      <div aria-hidden="true" className="pointer-events-none absolute -top-32 -right-24 w-[360px] h-[360px] rounded-full opacity-40 blur-3xl" style={{ background: "rgb(var(--c-marca) / 0.35)" }} />
+      <div className="relative w-full max-w-[420px] mx-auto py-10">
+        <Logo size={34} />
+        <h1 className="font-display text-[2.125rem] font-bold leading-[1.1] mt-8">Seu treino,<br />com foco.</h1>
+        <div className="text-[0.9375rem] text-muted mt-3 leading-relaxed">Entre com seu e-mail e sua senha para continuar.</div>
 
         <form onSubmit={handleEntrar} noValidate>
           <label htmlFor="login-email" className="block text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-8 mb-1.5">
@@ -138,12 +151,12 @@ export default function Login() {
             </button>
           </div>
 
-          <button type="button" onClick={handleEsqueci} disabled={enviandoEmail} className="mt-2.5 text-[0.75rem] font-bold text-green disabled:opacity-50">
+          <button type="button" onClick={handleEsqueci} disabled={enviandoEmail} className="mt-2.5 text-[0.75rem] font-bold text-greenText disabled:opacity-50">
             Esqueci minha senha
           </button>
 
           <PrimaryButton type="submit" disabled={entrando}>
-            {entrando ? <Spinner size={16} color="#04140A" /> : "Entrar"}
+            {entrando ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : "Entrar"}
           </PrimaryButton>
         </form>
 
@@ -161,7 +174,7 @@ export default function Login() {
         <div className="mt-7 pt-5 border-t border-line text-[0.75rem] text-muted leading-relaxed">
           <div className="font-bold text-ink text-[0.75rem] mb-1">Primeiro acesso?</div>
           Abra o link que seu treinador (ou o admin) mandou. Nele você cria sua senha. Perdeu o link?{" "}
-          <button type="button" onClick={handleLink} disabled={enviandoEmail} className="font-bold text-green underline disabled:opacity-50">
+          <button type="button" onClick={handleLink} disabled={enviandoEmail} className="font-bold text-greenText underline disabled:opacity-50">
             Receber um link por e-mail
           </button>
           .

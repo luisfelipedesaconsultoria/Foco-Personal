@@ -19,7 +19,7 @@ export default function AdminFaturamento() {
 
       <Card featured className="mt-5">
         <div className="text-[0.75rem] text-muted">MRR total</div>
-        <div className="font-num text-[2rem] text-green mt-1">{formatBRL(stats?.mrr)}</div>
+        <div className="font-num text-[2rem] text-greenText mt-1">{formatBRL(stats?.mrr)}</div>
         <div className="text-[0.75rem] text-muted mt-1">{stats?.ativos || 0} treinadores em plano ativo</div>
       </Card>
 
@@ -36,7 +36,7 @@ export default function AdminFaturamento() {
                 <div className="font-bold text-[0.78125rem]">{t.nome}</div>
                 <div className="text-[0.75rem] text-muted mt-0.5">{t.totalAlunos} alunos</div>
               </div>
-              <div className="font-num text-[0.9375rem] text-green">{formatBRL(t.mensalidade)}</div>
+              <div className="font-num text-[0.9375rem] text-greenText">{formatBRL(t.mensalidade)}</div>
             </Card>
           ))}
         </div>

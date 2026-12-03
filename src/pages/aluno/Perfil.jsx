@@ -68,7 +68,7 @@ export default function Perfil() {
       <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">Notificações</div>
       <Card className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-[11px] bg-greenDim text-green flex items-center justify-center">
+          <div className="w-9 h-9 rounded-[11px] bg-greenDim text-greenText flex items-center justify-center">
             {status === "Ativadas" ? <IconCheck size={16} /> : <IconBell size={16} />}
           </div>
           <div>
@@ -77,7 +77,7 @@ export default function Perfil() {
           </div>
         </div>
         {status !== "Ativadas" && (
-          <button onClick={ativarPush} disabled={busy} className="bg-green text-[#04140A] font-extrabold text-[0.75rem] px-3.5 py-2 rounded-full">
+          <button onClick={ativarPush} disabled={busy} className="bg-green text-onGreen font-extrabold text-[0.75rem] px-3.5 py-2 rounded-full">
             Ativar
           </button>
         )}

@@ -20,7 +20,7 @@ export default function DefinirSenha() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <Spinner size={24} color="#31E17A" />
+        <Spinner size={24} color="rgb(var(--c-marca))" />
       </div>
     );
   }
@@ -99,7 +99,7 @@ export default function DefinirSenha() {
         />
 
         <PrimaryButton type="submit" disabled={salvando}>
-          {salvando ? <Spinner size={16} color="#04140A" /> : "Salvar e entrar"}
+          {salvando ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : "Salvar e entrar"}
         </PrimaryButton>
 
         {erro && (

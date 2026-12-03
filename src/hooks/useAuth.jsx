@@ -12,6 +12,7 @@ import {
 } from "firebase/auth";
 import { auth, FIREBASE_CONFIGURED } from "../lib/firebase";
 import { apiGet, apiPost } from "../lib/api";
+import { aplicarMarca } from "../lib/tema";
 
 const AuthContext = createContext(null);
 
@@ -220,6 +221,12 @@ export function AuthProvider({ children }) {
       await signOut(auth);
     }
   }, [profile]);
+
+  // A cor da marca do treinador vale para ele e para os alunos dele.
+  const marcaCor = profile?.treinador?.marcaCor || profile?.aluno?.marcaCor || null;
+  useEffect(() => {
+    aplicarMarca(marcaCor || undefined);
+  }, [marcaCor]);
 
   const role = demoRole || profile?.role || null;
 

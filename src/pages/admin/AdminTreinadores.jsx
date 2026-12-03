@@ -130,7 +130,7 @@ export default function AdminTreinadores() {
         <button
           onClick={() => setOpen(true)}
           aria-label="Novo treinador"
-          className="w-9 h-9 rounded-full bg-green text-[#04140A] flex items-center justify-center flex-shrink-0 mr-8"
+          className="w-9 h-9 rounded-full bg-green text-onGreen flex items-center justify-center flex-shrink-0 mr-8"
         >
           <IconPlus size={17} />
         </button>
@@ -158,15 +158,15 @@ export default function AdminTreinadores() {
                 <div className="flex items-center justify-between">
                   <div className="font-bold text-[0.84375rem]">{t.nome}</div>
                   <Badge
-                    color={t.plano === "ativo" ? "#31E17A" : vencido ? "#FF7A45" : "#E8A23D"}
-                    bg={t.plano === "ativo" ? "rgba(49,225,122,0.14)" : vencido ? "rgba(255,122,69,0.14)" : "rgba(232,162,61,0.14)"}
+                    color={t.plano === "ativo" ? "rgb(var(--c-marca))" : vencido ? "#FF7A45" : "#E8A23D"}
+                    bg={t.plano === "ativo" ? "rgb(var(--c-marca) / 0.14)" : vencido ? "rgba(255,122,69,0.14)" : "rgba(232,162,61,0.14)"}
                   >
                     {t.plano === "ativo" ? "Ativo" : vencido ? "Trial vencido" : "Trial"}
                   </Badge>
                 </div>
                 <div className="text-[0.75rem] text-muted mt-1">{t.marca || t.email}</div>
                 {t.assinaturaSolicitadaEm && (
-                  <div className="text-[0.75rem] font-bold mt-1.5" style={{ color: "#31E17A" }}>
+                  <div className="text-[0.75rem] font-bold mt-1.5" style={{ color: "rgb(var(--c-marca))" }}>
                     Pediu para assinar em {new Date(t.assinaturaSolicitadaEm).toLocaleDateString("pt-BR")}
                   </div>
                 )}
@@ -193,7 +193,7 @@ export default function AdminTreinadores() {
               <input className={inputCls} placeholder="Marca (opcional)" aria-label="Marca" value={form.marca} onChange={(e) => setForm({ ...form, marca: e.target.value })} />
               <input className={inputCls} placeholder="Mensalidade R$ (opcional)" aria-label="Mensalidade em reais" type="number" inputMode="decimal" value={form.mensalidade} onChange={(e) => setForm({ ...form, mensalidade: e.target.value })} />
               <PrimaryButton onClick={handleCriar} disabled={sending}>
-                {sending ? <Spinner size={16} color="#04140A" /> : "Cadastrar e gerar link"}
+                {sending ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : "Cadastrar e gerar link"}
               </PrimaryButton>
             </div>
           )}
@@ -227,7 +227,7 @@ export default function AdminTreinadores() {
               {gerenciando.plano === "trial" ? (
                 <>
                   <PrimaryButton onClick={handleAtivarPlano} disabled={salvando}>
-                    {salvando ? <Spinner size={16} color="#04140A" /> : "Ativar plano pago"}
+                    {salvando ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : "Ativar plano pago"}
                   </PrimaryButton>
                   <div className="text-[0.75rem] font-extrabold tracking-wide uppercase text-muted mt-4 mb-1.5">Estender trial</div>
                   <div className="grid grid-cols-3 gap-2">
@@ -241,7 +241,7 @@ export default function AdminTreinadores() {
               ) : (
                 <>
                   <PrimaryButton onClick={handleSalvarMensalidade} disabled={salvando}>
-                    {salvando ? <Spinner size={16} color="#04140A" /> : "Salvar mensalidade"}
+                    {salvando ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : "Salvar mensalidade"}
                   </PrimaryButton>
                   <OutlineButton onClick={() => atualizar({ estenderTrialDias: 14 }, "Treinador voltou para trial de 14 dias.")} disabled={salvando}>
                     Voltar para trial (14 dias)

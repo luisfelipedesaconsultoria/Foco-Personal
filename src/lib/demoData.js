@@ -2,7 +2,7 @@
 // usuário escolhe "Continuar em modo demonstração" no login. Nenhuma chamada
 // de API acontece nesse modo.
 
-export const demoTreinador = { id: "demo-treinador", nome: "Luis Felipe", marca: "GO ON Digital Fit", brandColor: "#31E17A" };
+export const demoTreinador = { id: "demo-treinador", nome: "Luis Felipe", marca: "GO ON Digital Fit", brandColor: "rgb(var(--c-marca))" };
 
 export const demoAlunos = [
   { id: "demo-1", treinadorId: "demo-treinador", nome: "Rebeca Vaz", tipo: "consultoria", status: "ativo", idade: 29, pesoKg: 68, genero: "feminino" },

@@ -40,6 +40,11 @@ function validarEdicao(body) {
     if (body.genero && !GENEROS.includes(body.genero)) return { erro: 'Gênero inválido.' };
     campos.genero = body.genero || null;
   }
+  if (body.metaSemanal !== undefined) {
+    const meta = Math.round(Number(body.metaSemanal));
+    if (!Number.isFinite(meta) || meta < 1 || meta > 7) return { erro: 'A meta semanal deve ficar entre 1 e 7 dias.' };
+    campos.meta_semanal = meta;
+  }
   if (body.idade !== undefined) {
     if (body.idade === null || body.idade === '') {
       campos.idade = null;
@@ -113,7 +118,7 @@ module.exports = async (req, res) => {
 
     const { data, error } = await supabase
       .from('alunos')
-      .select('id, nome, email, telefone, tipo, status, idade, peso_kg, genero, modalidade, nivel, push_token')
+      .select('id, nome, email, telefone, tipo, status, idade, peso_kg, genero, modalidade, nivel, meta_semanal, push_token')
       .eq('treinador_id', auth.treinadorId)
       .order('nome');
     if (error) throw error;
@@ -131,6 +136,7 @@ module.exports = async (req, res) => {
         genero: a.genero,
         modalidade: a.modalidade,
         nivel: a.nivel,
+        metaSemanal: a.meta_semanal || 3,
         pushAtivo: !!a.push_token,
       })),
     });

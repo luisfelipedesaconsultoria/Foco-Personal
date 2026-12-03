@@ -52,7 +52,7 @@ export default function Checkin() {
   return (
     <div className="px-[18px] pt-6 page-enter">
       <div className="h-[3px] bg-line rounded-full overflow-hidden mb-5">
-        <div className="h-full bg-green transition-all" style={{ width: `${progress}%`, boxShadow: "0 0 8px rgba(49,225,122,0.6)" }} />
+        <div className="h-full bg-green transition-all" style={{ width: `${progress}%`, boxShadow: "0 0 8px rgb(var(--c-marca) / 0.6)" }} />
       </div>
       <div className="flex items-center justify-between mb-5">
         <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-[0.75rem] font-bold text-muted">
@@ -67,7 +67,7 @@ export default function Checkin() {
 
       {step < 3 && (
         <div className="page-enter">
-          <div className="text-[0.75rem] font-extrabold text-green tracking-wide">{step + 1} de 4</div>
+          <div className="text-[0.75rem] font-extrabold text-greenText tracking-wide">{step + 1} de 4</div>
           <div className="font-display text-[1.3125rem] font-bold mt-2.5 leading-snug">{STEPS[step].title}</div>
           <div className="flex gap-2.5 mt-7">
             {[1, 2, 3, 4, 5].map((n) => (
@@ -75,7 +75,7 @@ export default function Checkin() {
                 key={n}
                 onClick={() => pick(STEPS[step].field, n)}
                 className={`flex-1 aspect-square rounded-2xl font-num text-[1.375rem] border-[1.5px] transition-all ${
-                  answers[STEPS[step].field] === n ? "bg-greenDim border-green text-green scale-105 shadow-glow" : "bg-surface border-line text-ink"
+                  answers[STEPS[step].field] === n ? "bg-greenDim border-green text-greenText scale-105 shadow-glow" : "bg-surface border-line text-ink"
                 }`}
               >
                 {n}
@@ -87,7 +87,7 @@ export default function Checkin() {
 
       {step === 3 && (
         <div className="page-enter">
-          <div className="text-[0.75rem] font-extrabold text-green tracking-wide">4 de 4</div>
+          <div className="text-[0.75rem] font-extrabold text-greenText tracking-wide">4 de 4</div>
           <div className="font-display text-[1.3125rem] font-bold mt-2.5 leading-snug">Quer contar algo pro seu treinador?</div>
           <textarea
             className="w-full bg-surface border border-line rounded-xl px-3.5 py-3 text-ink text-[0.8125rem] outline-none focus:border-green mt-5 resize-none"
@@ -104,7 +104,7 @@ export default function Checkin() {
 
       {step === 4 && (
         <div className="page-enter flex flex-col items-center text-center pt-16">
-          <div className="w-16 h-16 rounded-full bg-greenDim text-green border-2 border-green flex items-center justify-center shadow-glow mb-6">
+          <div className="w-16 h-16 rounded-full bg-greenDim text-greenText border-2 border-green flex items-center justify-center shadow-glow mb-6">
             <IconCheck size={26} />
           </div>
           <div className="font-display text-[1.25rem] font-bold">Check-in enviado</div>

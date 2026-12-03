@@ -22,7 +22,7 @@ function darken(hex, amount) {
 // Deriva uma escala tonal completa a partir de uma única cor de marca, pra manter
 // o app do aluno consistente independente da cor que o treinador escolher.
 export function getBrandScale(brandColor) {
-  const brand = brandColor || "#31E17A";
+  const brand = brandColor || "rgb(var(--c-marca))";
   return {
     brand,
     brandDark: darken(brand, 0.35),

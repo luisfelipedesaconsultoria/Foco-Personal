@@ -7,6 +7,7 @@ import LinkConvite from "../../components/LinkConvite";
 import { useToast } from "../../components/Toast";
 import Sparkline from "../../components/Sparkline";
 import { apiGet } from "../../lib/api";
+import { payloadAtribuicao } from "../../lib/montarTreino";
 import { whatsappUrl } from "../../lib/format";
 import { IconChevronLeft, IconDumbbell, IconBlocks, IconTrend, IconPlus, IconSend } from "../../icons";
 
@@ -55,32 +56,7 @@ export default function AlunoDetalhe() {
   const handleAtribuir = async (template) => {
     setAtribuindo(true);
     try {
-      await atribuirTreino({
-        alunoId,
-        templateId: template.id,
-        blocoNome: template.nome,
-        semanaNumero: 1,
-        semanasTotais: 10,
-        planoSemana: [
-          { day: "S", done: false, today: true },
-          { day: "T", done: false, today: false },
-          { day: "Q", done: false, today: false },
-          { day: "Q", done: false, today: false },
-          { day: "S", done: false, today: false },
-          { day: "S", done: false, today: false },
-          { day: "D", done: false, today: false },
-        ],
-        treinoHoje: {
-          title: template.nome,
-          exercicios: (template.exercicios || []).map((e, i) => ({
-            id: `${template.id}-${i}`,
-            nome: e.nome || e,
-            concluido: false,
-            atual: i === 0,
-            series: (e.series || [{ reps: 10, carga: null }]).map((s) => ({ reps: s.reps, carga: s.carga ?? null, feita: false })),
-          })),
-        },
-      });
+      await atribuirTreino(payloadAtribuicao(alunoId, template));
       toast("Treino atribuído.", "ok");
       refetch();
     } catch (err) {
@@ -159,6 +135,7 @@ export default function AlunoDetalhe() {
       modalidade: aluno.modalidade || "",
       nivel: aluno.nivel || "",
       idade: aluno.idade ?? "",
+      metaSemanal: aluno.metaSemanal ?? 3,
       genero: aluno.genero || "",
     });
     setEditando(true);
@@ -226,7 +203,7 @@ export default function AlunoDetalhe() {
   if (loadingAlunos) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <Spinner size={24} color="#31E17A" />
+        <Spinner size={24} color="rgb(var(--c-marca))" />
       </div>
     );
   }
@@ -263,8 +240,8 @@ export default function AlunoDetalhe() {
           <div className="text-[0.75rem] text-muted capitalize mt-0.5">{aluno.tipo}</div>
         </div>
         <Badge
-          color={aluno.status === "ativo" ? "#31E17A" : aluno.status === "inativo" ? "#8A938A" : "#E8A23D"}
-          bg={aluno.status === "ativo" ? "rgba(49,225,122,0.14)" : aluno.status === "inativo" ? "rgba(138,147,138,0.16)" : "rgba(232,162,61,0.14)"}
+          color={aluno.status === "ativo" ? "rgb(var(--c-marca))" : aluno.status === "inativo" ? "rgb(var(--c-muted))" : "#E8A23D"}
+          bg={aluno.status === "ativo" ? "rgb(var(--c-marca) / 0.14)" : aluno.status === "inativo" ? "rgba(138,147,138,0.16)" : "rgba(232,162,61,0.14)"}
         >
           {STATUS_ROTULO[aluno.status] || aluno.status}
         </Badge>
@@ -274,14 +251,14 @@ export default function AlunoDetalhe() {
         <Card className="mt-4 !p-3.5 border-[#E8A23D]/40">
           <div className="text-[0.75rem] font-bold">Ainda não entrou no app</div>
           <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">O aluno vira "Ativo" no primeiro acesso. Se o link expirou ou se perdeu, gere um novo e mande pelo WhatsApp.</div>
-          <button onClick={handleGerarLink} disabled={gerandoLink} className="flex items-center gap-1.5 mt-2.5 text-[0.75rem] font-bold text-green disabled:opacity-50">
+          <button onClick={handleGerarLink} disabled={gerandoLink} className="flex items-center gap-1.5 mt-2.5 text-[0.75rem] font-bold text-greenText disabled:opacity-50">
             <IconSend size={14} /> Reenviar convite
           </button>
         </Card>
       )}
 
       <PrimaryButton onClick={() => navigate(`/treinador/alunos/${alunoId}/gerar-plano`)} className="mt-5">
-        <IconBlocks size={16} color="#04140A" /> Gerar plano
+        <IconBlocks size={16} color="rgb(var(--c-on-marca))" /> Gerar plano
       </PrimaryButton>
       <OutlineButton onClick={abrirMedidas}>
         <IconPlus size={16} /> Registrar medidas
@@ -291,7 +268,7 @@ export default function AlunoDetalhe() {
       <SectionLabel>Treino atribuído</SectionLabel>
       {loadingTreino ? (
         <div className="flex justify-center py-6">
-          <Spinner size={20} color="#31E17A" />
+          <Spinner size={20} color="rgb(var(--c-marca))" />
         </div>
       ) : treino ? (
         <Card className="!p-3.5">
@@ -308,7 +285,7 @@ export default function AlunoDetalhe() {
       {!templates?.length ? (
         <div className="text-[0.75rem] text-muted">
           Nenhum template cadastrado ainda.{" "}
-          <button onClick={() => navigate("/treinador/treinos")} className="text-green font-bold">
+          <button onClick={() => navigate("/treinador/treinos")} className="text-greenText font-bold">
             Criar em Treinos
           </button>
         </div>
@@ -322,7 +299,7 @@ export default function AlunoDetalhe() {
                   {t.modalidade || "geral"} · {t.exercicios?.length || 0} exercícios
                 </div>
               </div>
-              <button onClick={() => handleAtribuir(t)} disabled={atribuindo} className="text-[0.75rem] font-bold text-green flex-shrink-0 disabled:opacity-50">
+              <button onClick={() => handleAtribuir(t)} disabled={atribuindo} className="text-[0.75rem] font-bold text-greenText flex-shrink-0 disabled:opacity-50">
                 Atribuir
               </button>
             </Card>
@@ -351,7 +328,7 @@ export default function AlunoDetalhe() {
           <div className="text-[0.75rem] text-muted leading-relaxed">O aluno ainda não respondeu o questionário de saúde nem aceitou o termo. Ele só entra no app depois disso.</div>
         ) : (
           <div>
-            <div className="text-[0.78125rem] font-bold" style={{ color: anamnese.alerta ? "#FF7A45" : "#31E17A" }}>
+            <div className="text-[0.78125rem] font-bold" style={{ color: anamnese.alerta ? "#FF7A45" : "rgb(var(--c-marca))" }}>
               {anamnese.alerta ? "Atenção: respondeu SIM em alguma pergunta do PAR-Q" : "PAR-Q sem alertas"}
             </div>
             <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">
@@ -370,7 +347,7 @@ export default function AlunoDetalhe() {
         <div className="space-y-2">
           {periodosRecentes.slice(0, 6).map((p) => (
             <Card key={p.id} className="!p-3.5 flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-greenDim text-green flex items-center justify-center flex-shrink-0">
+              <div className="w-8 h-8 rounded-full bg-greenDim text-greenText flex items-center justify-center flex-shrink-0">
                 <IconTrend size={14} />
               </div>
               <div>
@@ -417,7 +394,7 @@ export default function AlunoDetalhe() {
             </div>
             <textarea className={`${inputCls} resize-none`} rows={3} placeholder="Observações do treinador (opcional)" aria-label="Observações" value={medidas.notasTreinador} onChange={setM("notasTreinador")} maxLength={1000} />
             <PrimaryButton onClick={handleSalvarMedidas} disabled={salvandoMedidas}>
-              {salvandoMedidas ? <Spinner size={16} color="#04140A" /> : "Salvar medidas"}
+              {salvandoMedidas ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : "Salvar medidas"}
             </PrimaryButton>
             <OutlineButton onClick={() => setMedidasAberto(false)}>Cancelar</OutlineButton>
           </div>
@@ -453,9 +430,17 @@ export default function AlunoDetalhe() {
                 <option value="masculino">Masculino</option>
               </select>
             </div>
+            <label className="block text-[0.75rem] font-extrabold tracking-wider uppercase text-muted" htmlFor="meta-semanal">Meta semanal de treinos</label>
+            <select id="meta-semanal" className={inputCls} value={dados.metaSemanal} onChange={setD("metaSemanal")}>
+              {[1, 2, 3, 4, 5, 6, 7].map((n) => (
+                <option key={n} value={n}>
+                  {n} {n === 1 ? "dia" : "dias"} por semana
+                </option>
+              ))}
+            </select>
             <div className="text-[0.75rem] text-muted leading-relaxed">Idade e gênero entram no cálculo de calorias do cardio. Modalidade e nível orientam o plano gerado.</div>
             <PrimaryButton onClick={handleSalvarDados} disabled={salvandoDados}>
-              {salvandoDados ? <Spinner size={16} color="#04140A" /> : "Salvar dados"}
+              {salvandoDados ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : "Salvar dados"}
             </PrimaryButton>
             <OutlineButton onClick={() => setEditando(false)}>Cancelar</OutlineButton>
           </div>

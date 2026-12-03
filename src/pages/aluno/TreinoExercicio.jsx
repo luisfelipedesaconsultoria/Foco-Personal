@@ -3,6 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { useTreinoAtribuido, useMarcarSerie, useConcluirExercicio, useEnviarVideo, useHistoricoTreino, useRevisoesVideo } from "../../hooks/useData";
 import { useAuth } from "../../hooks/useAuth";
 import Descanso from "../../components/Descanso";
+import { suave } from "../../lib/tema";
 import { uploadVideo, MAX_VIDEO_MB } from "../../lib/uploadVideo";
 import { Card, PrimaryButton, OutlineButton, Spinner, Badge } from "../../components/ui";
 import { useToast } from "../../components/Toast";
@@ -30,7 +31,7 @@ export default function TreinoExercicio() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <Spinner size={24} color="#31E17A" />
+        <Spinner size={24} color="rgb(var(--c-marca))" />
       </div>
     );
   }
@@ -86,12 +87,12 @@ export default function TreinoExercicio() {
 
   const minhasRevisoes = (revisoes || []).filter((r) => r.exercicioNome === exercicio.nome).slice(0, 3);
   const ROTULO = { pendente: "Aguardando avaliação", aprovado: "Aprovado", repetir: "Repetir" };
-  const COR = { pendente: "#E8A23D", aprovado: "#31E17A", repetir: "#FF6B6B" };
+  const COR = { pendente: "#E8A23D", aprovado: "rgb(var(--c-marca))", repetir: "#FF6B6B" };
 
   const ultima = historico?.ultimas?.[exercicio.nome];
   const sugestao = historico?.sugestoes?.[exercicio.nome];
   const setValor = (i, campo) => (e) => setValores((vs) => ({ ...vs, [i]: { ...vs[i], [campo]: e.target.value } }));
-  const campoCls = "w-16 bg-[#0C0F0C] border border-line rounded-lg px-2 py-1.5 text-ink text-[0.78125rem] text-center outline-none focus:border-green";
+  const campoCls = "w-16 bg-surface border border-line rounded-lg px-2 py-1.5 text-ink text-[0.78125rem] text-center outline-none focus:border-green";
 
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
@@ -101,7 +102,7 @@ export default function TreinoExercicio() {
 
       <div className="font-display text-[1.25rem] font-bold">{exercicio.nome}</div>
       {sugestao && (
-        <div className="mt-2 inline-block rounded-full px-3 py-1.5 text-[0.75rem] font-bold" style={{ color: "#31E17A", background: "rgba(49,225,122,0.14)" }}>
+        <div className="mt-2 inline-block rounded-full px-3 py-1.5 text-[0.75rem] font-bold" style={{ color: "rgb(var(--c-marca))", background: "rgb(var(--c-marca) / 0.14)" }}>
           Sugestão: tente {sugestao.cargaSugerida} kg (você fechou todas as séries com {sugestao.cargaAtual} kg)
         </div>
       )}
@@ -131,7 +132,7 @@ export default function TreinoExercicio() {
             <button
               onClick={() => handleMarcarSerie(i)}
               disabled={s.feita}
-              className={`text-[0.75rem] font-bold px-3 py-1.5 rounded-full flex items-center gap-1 ${s.feita ? "text-green" : "bg-green text-[#04140A]"}`}
+              className={`text-[0.75rem] font-bold px-3 py-1.5 rounded-full flex items-center gap-1 ${s.feita ? "text-greenText" : "bg-green text-onGreen"}`}
             >
               {s.feita && <IconCheck size={13} />} {s.feita ? "Feita" : "Marcar"}
             </button>
@@ -158,7 +159,7 @@ export default function TreinoExercicio() {
             <Card key={r.id} className="!p-3">
               <div className="flex items-center justify-between">
                 <div className="text-[0.75rem] text-muted">{new Date(r.enviadoEm).toLocaleDateString("pt-BR")}</div>
-                <Badge color={COR[r.status]} bg={`${COR[r.status]}22`}>{ROTULO[r.status]}</Badge>
+                <Badge color={COR[r.status]} bg={suave(COR[r.status], 14)}>{ROTULO[r.status]}</Badge>
               </div>
               {r.comentario && <div className="text-[0.75rem] mt-1.5 leading-relaxed">"{r.comentario}"</div>}
             </Card>
@@ -168,7 +169,7 @@ export default function TreinoExercicio() {
 
       {!exercicio.concluido && (
         <PrimaryButton onClick={handleConcluir}>
-          <IconCheck size={16} color="#04140A" /> Concluir exercício
+          <IconCheck size={16} color="rgb(var(--c-on-marca))" /> Concluir exercício
         </PrimaryButton>
       )}
       <Descanso inicio={inicioDescanso} />

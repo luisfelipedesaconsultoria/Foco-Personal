@@ -10,7 +10,7 @@ import { Spinner } from "../../components/ui";
 import { IconFeed, IconDumbbell, IconTrend, IconCard, IconAthlete } from "../../icons";
 
 const NAV_ITEMS = [
-  { to: "/aluno", icon: IconFeed, label: "Feed", end: true },
+  { to: "/aluno", icon: IconFeed, label: "Início", end: true },
   { to: "/aluno/treino", icon: IconDumbbell, label: "Treino" },
   { to: "/aluno/avaliacao", icon: IconTrend, label: "Avaliação" },
   { to: "/aluno/pagamentos", icon: IconCard, label: "Pagamentos" },
@@ -30,7 +30,7 @@ export default function AlunoLayout() {
   if (!aluno) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <Spinner size={24} color="#31E17A" />
+        <Spinner size={24} color="rgb(var(--c-marca))" />
       </div>
     );
   }
@@ -45,7 +45,7 @@ export default function AlunoLayout() {
       <TopBar papel="aluno" onSair={handleLogout} />
       {loading ? (
         <div className="min-h-screen flex items-center justify-center">
-          <Spinner size={24} color="#31E17A" />
+          <Spinner size={24} color="rgb(var(--c-marca))" />
         </div>
       ) : (
         <Outlet context={{ aluno, isBlocked }} />
