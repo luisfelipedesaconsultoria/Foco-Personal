@@ -105,7 +105,8 @@ module.exports = async (req, res) => {
 
       const { data, error } = await supabase
         .from('recados_video')
-        .select('id, titulo, mensagem, youtube_url, video_path, aluno_id, created_at, alunos(nome)')
+        // recados_vistos liga recados e alunos por outro caminho: sem indicar a chave, a consulta fica ambígua.
+        .select('id, titulo, mensagem, youtube_url, video_path, aluno_id, created_at, alunos!recados_video_aluno_id_fkey(nome)')
         .eq('treinador_id', auth.treinadorId)
         .order('created_at', { ascending: false })
         .limit(50);
@@ -198,8 +199,11 @@ module.exports = async (req, res) => {
         .single();
       if (error) throw error;
 
-      // Avisa no feed e por push (best-effort: o recado já está publicado).
-      const aviso = { treinadorId: auth.treinadorId, titulo: 'Seu treinador deixou um recado em vídeo 🎬', corpo: titulo, tipo: 'aviso' };
+      // Avisa no feed e por push (best-effort: o recado já está publicado). O aviso leva o nome de quem
+      // enviou: o remetente que o celular mostra é sempre o app, então o treinador precisa estar no texto.
+      const { data: remetente } = await supabase.from('treinadores').select('nome').eq('id', auth.treinadorId).maybeSingle();
+      const quem = remetente && remetente.nome ? String(remetente.nome).trim() : 'Seu treinador';
+      const aviso = { treinadorId: auth.treinadorId, titulo: `${quem} deixou um recado em vídeo 🎬`, corpo: titulo, tipo: 'aviso' };
       try {
         if (alunoId) await notificarAluno(supabase, { ...aviso, alunoId });
         else if (body.avisar !== false) {

@@ -7,7 +7,8 @@ const TOKEN_INVALIDO = ['messaging/registration-token-not-registered', 'messagin
 
 // Ícone e selo da notificação no celular: a logo do Foco (endereços absolutos, o push exige https).
 const APP = process.env.APP_URL || 'https://foco-personal-app.web.app';
-const webpush = { notification: { icon: `${APP}/icon-192.png`, badge: `${APP}/badge-96.png` } };
+// `fcmOptions.link`: tocar no aviso abre o app (e não só o navegador).
+const webpush = { notification: { icon: `${APP}/icon-192.png`, badge: `${APP}/badge-96.png` }, fcmOptions: { link: `${APP}/aluno` } };
 
 async function notificarAluno(supabase, { treinadorId, alunoId, titulo, corpo, tipo = 'aviso' }) {
   const { data: aluno } = await supabase.from('alunos').select('id, nome, push_token').eq('id', alunoId).eq('treinador_id', treinadorId).maybeSingle();

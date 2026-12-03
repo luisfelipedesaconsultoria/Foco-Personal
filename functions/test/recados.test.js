@@ -23,6 +23,7 @@ function preparar() {
     recados_video: [],
     recados_vistos: [],
     notificacoes: [],
+    treinadores: [{ id: 't1', nome: 'Luis Felipe' }, { id: 't2', nome: 'Outra' }],
   });
   arquivos.bucket.clear();
   arquivos.apagados.length = 0;
@@ -42,6 +43,10 @@ test('publicar por link do YouTube guarda só o código e avisa os alunos ativos
   assert.equal(salvo.aluno_id, null);
   assert.equal(banco.tabelas.notificacoes.length, 2, 'feed só para ativos/convidados (não o inativo)');
   assert.equal(arquivos.pushes.length, 1, 'push só de quem tem token (Ana)');
+  // O remetente que o celular mostra é o app: o nome do treinador precisa estar no texto do aviso.
+  assert.equal(arquivos.pushes[0].notification.title, 'Luis Felipe deixou um recado em vídeo 🎬');
+  assert.equal(banco.tabelas.notificacoes[0].titulo, 'Luis Felipe deixou um recado em vídeo 🎬');
+  assert.equal(arquivos.pushes[0].webpush.notification.icon.endsWith('/icon-192.png'), true);
 });
 
 test('link que não é do YouTube é recusado', async () => {
@@ -157,4 +162,19 @@ test('aluno não publica nem apaga; treinador só apaga o próprio e remove o ar
   assert.equal((await chamar('POST', { acao: 'excluir', id })).codigo, 200);
   assert.equal(banco.tabelas.recados_video.length, 0);
   assert.deepEqual(arquivos.apagados, ['recados/uidT1/v.mp4']);
+});
+
+test('lista do treinador carrega (relação explícita com alunos) e mostra para quem foi', async () => {
+  preparar();
+  estado.usuario = treinador();
+  await chamar('POST', {}, { titulo: 'Para Ana', youtubeUrl: 'https://youtu.be/pCPyqW60Wuk', alunoId: 'a1' });
+  await chamar('POST', {}, { titulo: 'Para todos', youtubeUrl: 'https://youtu.be/GgJ_ylhf_ao' });
+  const r = await chamar('GET');
+  assert.equal(r.codigo, 200);
+  assert.equal(r.corpo.recados.length, 2);
+  assert.equal(r.corpo.recados.find((x) => x.titulo === 'Para Ana').alunoNome, 'Ana');
+  // Regressão: recados_vistos cria um segundo caminho recados -> alunos; sem indicar a chave o
+  // PostgREST responde "more than one relationship was found" e a lista inteira falha (erro 500).
+  const pedido = banco.selects.find((s) => s.tabela === 'recados_video' && s.colunas.includes('alunos'));
+  assert.match(pedido.colunas, /alunos!recados_video_aluno_id_fkey\(nome\)/);
 });

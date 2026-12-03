@@ -5,6 +5,7 @@ const path = require('node:path');
 // ---------- banco de mentira (só o que a API de recados usa) ----------
 function criarBanco(tabelas) {
   let seq = 0;
+  const selects = []; // colunas pedidas em cada consulta (para conferir embeds)
   const consulta = (nome) => {
     const filtros = [];
     let operacao = 'select';
@@ -13,7 +14,7 @@ function criarBanco(tabelas) {
     let limite = null;
     let opcoes = {};
     const b = {
-      select(_cols, o) { if (operacao === 'select') opcoes = o || {}; return b; },
+      select(_cols, o) { selects.push({ tabela: nome, colunas: _cols }); if (operacao === 'select') opcoes = o || {}; return b; },
       insert(p) { operacao = 'insert'; payload = p; return b; },
       update(p) { operacao = 'update'; payload = p; return b; },
       upsert(p) { operacao = 'upsert'; payload = p; return b; },
@@ -66,7 +67,7 @@ function criarBanco(tabelas) {
     };
     return b;
   };
-  return { from: consulta, tabelas };
+  return { from: consulta, tabelas, selects };
 }
 
 // ---------- ambiente: troca os módulos externos por versões de mentira ----------

@@ -18,7 +18,10 @@ firebase.initializeApp({
 const messaging = firebase.messaging();
 
 messaging.onBackgroundMessage((payload) => {
-  const { title, body } = payload.notification || payload.data || {};
+  // Mensagem com "notification": o próprio Firebase já exibe o aviso. Exibir de novo aqui fazia cada
+  // aviso aparecer DUAS vezes. Só mostramos à mão as mensagens que chegam apenas com dados.
+  if (payload.notification) return;
+  const { title, body } = payload.data || {};
   self.registration.showNotification(title || "Novo aviso", {
     body: body || "",
     icon: "/icon-192.png",
