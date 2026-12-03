@@ -2,6 +2,8 @@
 //   { lembretesAuto: boolean }                 liga/desliga os lembretes automáticos
 //   { pix: { chave, tipo, cidade } }           cadastra a chave Pix que os alunos dele usam
 //   { pix: { chave: '' } }                     remove a chave Pix
+//   { toleranciaAtrasoDias: 0..30 }            dias depois do vencimento antes de bloquear o aluno
+//   { gamificacao: boolean }                   mostra ou esconde níveis, XP e conquistas dos alunos
 // Pode vir um campo ou os dois na mesma chamada.
 
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
@@ -26,8 +28,25 @@ module.exports = async (req, res) => {
     const auth = await verifyRequestAuth(req, supabase);
     requireRole(auth, 'treinador');
 
-    const { lembretesAuto, pix, marcaCor } = req.body || {};
+    const { lembretesAuto, pix, marcaCor, toleranciaAtrasoDias, gamificacao } = req.body || {};
     const campos = {};
+
+    if (toleranciaAtrasoDias !== undefined) {
+      const dias = Math.round(Number(toleranciaAtrasoDias));
+      if (!Number.isFinite(dias) || dias < 0 || dias > 30) {
+        res.status(400).json({ error: 'A tolerância de atraso deve ficar entre 0 e 30 dias.' });
+        return;
+      }
+      campos.tolerancia_atraso_dias = dias;
+    }
+
+    if (gamificacao !== undefined) {
+      if (typeof gamificacao !== 'boolean') {
+        res.status(400).json({ error: 'gamificacao deve ser true ou false' });
+        return;
+      }
+      campos.gamificacao = gamificacao;
+    }
 
     if (lembretesAuto !== undefined) {
       if (typeof lembretesAuto !== 'boolean') {

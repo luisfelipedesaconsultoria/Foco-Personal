@@ -48,15 +48,15 @@ export default function Videos() {
 
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
-      <div className="font-display text-[1.3125rem] font-bold">Vídeos</div>
-      <div className="text-[0.75rem] text-muted mt-0.5">Fila de revisão de técnica</div>
+      <div className="font-display text-[1.3125rem] font-bold">Correções</div>
+      <div className="text-[0.75rem] text-muted mt-0.5">Vídeos que os alunos mandaram para você corrigir a execução</div>
 
       {loading ? (
         <ListaSkeleton />
       ) : error && !revisoes ? (
         <ErrorState message={error} onRetry={reload} />
       ) : !revisoes?.length ? (
-        <EmptyState icon={IconVideo} title="Nenhum vídeo enviado" description="Vídeos enviados pelos alunos pra revisão de técnica aparecem aqui." />
+        <EmptyState icon={IconVideo} title="Nenhuma correção pedida" description="Quando um aluno gravar um exercício e mandar para você, ele aparece aqui para você responder." />
       ) : (
         <div className="space-y-2.5 mt-5">
           {revisoes.map((r) => (

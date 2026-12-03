@@ -14,6 +14,7 @@
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, assertAlunoDoTreinador, requireRole } = require('../lib/auth-server');
 const { sanitizarDias, treinoDoDia, semanaAtual } = require('../lib/programa');
+const { registrarEvento } = require('../lib/eventos');
 
 async function getLatest(supabase, alunoId) {
   const { data, error } = await supabase
@@ -251,6 +252,7 @@ module.exports = async (req, res) => {
               reps: series[serieIndex].reps ?? null,
               carga: series[serieIndex].carga ?? null,
             });
+            await registrarEvento(supabase, 'primeiro_treino', { treinadorId: auth.treinadorId, alunoId: auth.alunoId, unico: true });
           }
           exercicios[idx].series = series;
         } else {
@@ -328,6 +330,7 @@ module.exports = async (req, res) => {
         }
       }
 
+      await registrarEvento(supabase, 'treino_atribuido', { treinadorId: auth.treinadorId, alunoId });
       res.status(200).json({ success: true, treino: toClient(data, { completo: true }) });
       return;
     }

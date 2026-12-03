@@ -31,9 +31,20 @@ export default function Avaliacao() {
   if (!periodos?.length) {
     return (
       <div className="px-[18px] pt-6 page-enter">
-        <div className="font-display text-[1.3125rem] font-bold mb-4">Avaliação física</div>
+        <div className="font-display text-[1.3125rem] font-bold mb-4">Evolução</div>
         {error && <ErrorState message={error} onRetry={reload} />}
-        {!error && <EmptyState icon={IconTrend} title="Sem avaliações ainda" description="Seu treinador registra sua primeira avaliação em breve." />}
+        {!error && (
+          <EmptyState
+            icon={IconTrend}
+            title="Sua evolução aparece aqui"
+            description="Depois da primeira avaliação, você acompanha peso, medidas e o índice de engajamento mês a mês. Seu treinador registra a primeira em breve. Enquanto isso, o check-in semanal já conta."
+            acao={
+              <button onClick={() => navigate("/aluno/checkin")} className="mt-3 min-h-[44px] px-5 rounded-full border-2 border-green text-[0.8125rem] font-bold text-greenText">
+                Fazer o check-in
+              </button>
+            }
+          />
+        )}
       </div>
     );
   }
@@ -46,7 +57,7 @@ export default function Avaliacao() {
 
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
-      <div className="font-display text-[1.3125rem] font-bold mb-4">Avaliação física</div>
+      <div className="font-display text-[1.3125rem] font-bold mb-4">Evolução</div>
 
       <Card className="flex items-center gap-4">
         <ProgressRing pct={cur.engajamento || 0} size={100}>

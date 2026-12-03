@@ -5,7 +5,15 @@ import { Card, BarraProgresso } from "./ui";
 import { calcularXP, nivelDoXP, diasDaSemana } from "../lib/gamificacao";
 import { suave } from "../lib/tema";
 import { formatDateBR, hojeISO } from "../lib/format";
-import { IconFlame, IconCheck, IconDumbbell, IconPlay } from "../icons";
+import { compartilharSemana } from "../lib/cartaoCompartilhar";
+import { useToast } from "./Toast";
+import { IconFlame, IconCheck, IconDumbbell, IconPlay, IconSend } from "../icons";
+
+// Tempo aproximado do treino: ~40 s por série mais o descanso (60 s quando o treinador não definiu).
+function minutosEstimados(exercicios) {
+  const seg = exercicios.reduce((t, e) => t + (e.series || []).length * (40 + (Number(e.descanso) || 60)), 0);
+  return seg ? Math.max(5, Math.round(seg / 60 / 5) * 5) : null;
+}
 
 // Conquistas calculadas dos números do aluno (nada fica guardado: se o dado
 // mudar, a conquista acompanha).
@@ -31,6 +39,7 @@ export default function HojeCard() {
   const { data: treino, refetch } = useTreinoAtribuido();
   const proximoDia = useProximoDia();
   const [avancando, setAvancando] = useState(false);
+  const toast = useToast();
   const { data: pagamentos } = usePagamentos();
 
   const exercicios = treino?.treinoHoje?.exercicios || [];
@@ -59,6 +68,16 @@ export default function HojeCard() {
   const s = resumo?.semana;
   const dias = diasDaSemana(s?.datasTreinadas || []);
   const nivel = nivelDoXP(calcularXP(resumo));
+  const gamificacao = aluno?.gamificacao !== false; // o treinador pode desligar níveis e conquistas
+  const minutos = minutosEstimados(exercicios);
+  const compartilhar = async () => {
+    try {
+      const r = await compartilharSemana({ nome: aluno?.nome, marca: aluno?.marca, treinador: aluno?.treinadorNome, semanasSeguidas: resumo?.semanasSeguidas || 0, diasSemana: s?.diasTreinados || 0, meta, totalSessoes: resumo?.totalSessoes ?? resumo?.totalSessoes120d ?? 0 });
+      if (r === "baixado") toast("Imagem salva. Poste nas suas redes.", "ok");
+    } catch (err) {
+      toast("Não foi possível criar a imagem agora.");
+    }
+  };
   const badges = conquistas(resumo);
   const faltamDias = Math.max(0, meta - (s?.diasTreinados || 0));
 
@@ -72,21 +91,23 @@ export default function HojeCard() {
         <IconDumbbell size={170} className="absolute -right-8 -top-6 opacity-[0.10] text-greenText" />
         <div className="relative flex items-center gap-2">
           <span className="text-[0.75rem] font-extrabold tracking-wider uppercase px-2.5 py-1 rounded-full bg-surface/80 text-ink">Hoje</span>
-          <span className="text-[0.75rem] font-bold px-2.5 py-1 rounded-full bg-surface/80 text-greenText">
-            Nível {nivel.numero} · {nivel.nome}
-          </span>
+          {diasPrograma.length > 1 && exercicios.length > 0 && (
+            <span className="text-[0.75rem] font-bold px-2.5 py-1 rounded-full bg-surface/80 text-greenText">
+              Treino {diaAtual + 1} de {diasPrograma.length}
+            </span>
+          )}
         </div>
 
         {!exercicios.length ? (
           <div className="relative mt-4">
             <div className="font-display font-bold text-[1.375rem] leading-tight">Seu treino está a caminho</div>
-            <div className="text-[0.875rem] text-muted mt-1.5 leading-relaxed">Seu treinador ainda não montou sua rotina. Assim que ele montar, ela aparece aqui.</div>
+            <div className="text-[0.875rem] text-muted mt-1.5 leading-relaxed">Seu treinador ainda não montou sua rotina. Assim que ele enviar, ela aparece aqui e você recebe um aviso.</div>
           </div>
         ) : (
           <div className="relative mt-4">
             <div className="font-display font-bold text-[1.5rem] leading-tight">{terminou ? "Treino concluído 🎉" : treino.treinoHoje.title}</div>
             <div className="text-[0.875rem] text-muted mt-1.5">
-              {terminou ? "Você fechou todos os exercícios de hoje." : proximo ? `${diasPrograma.length > 1 ? `Treino ${diaAtual + 1} de ${diasPrograma.length} · ` : ""}Próximo: ${proximo.nome} · ${concluidos} de ${exercicios.length} feitos` : ""}
+              {terminou ? "Você fechou todos os exercícios de hoje." : `${exercicios.length} ${exercicios.length === 1 ? "exercício" : "exercícios"}${minutos ? ` · ~${minutos} min` : ""}${proximo ? ` · ${concluidos ? `Próximo: ${proximo.nome}` : `Começa por ${proximo.nome}`}` : ""}`}
             </div>
             <div className="mt-4">
               <BarraProgresso pct={pct} altura={12} rotulo="Progresso do treino de hoje" />
@@ -111,7 +132,7 @@ export default function HojeCard() {
                 className="btn-3d mt-5 w-full min-h-[56px] rounded-2xl bg-green text-onGreen font-extrabold text-[1rem] tracking-wide flex items-center justify-center gap-2"
               >
                 <IconPlay size={18} color="rgb(var(--c-on-marca))" filled />
-                {terminou ? "Treinar de novo" : concluidos ? "Continuar sessão" : "Começar sessão"}
+                {terminou ? "Treinar de novo" : concluidos ? "Continuar treino" : "Começar treino"}
               </button>
             )}
           </div>
@@ -146,11 +167,16 @@ export default function HojeCard() {
           <div className="text-[0.8125rem] text-muted mt-3 leading-relaxed">
             {faltamDias === 0 ? "Meta da semana batida. Cada treino extra conta." : `Faltam ${faltamDias} ${faltamDias === 1 ? "dia" : "dias"} para bater a meta desta semana.`}
           </div>
+          {(s.diasTreinados > 0 || resumo.semanasSeguidas > 0) && (
+            <button onClick={compartilhar} className="mt-3 inline-flex items-center gap-1.5 min-h-[44px] text-[0.8125rem] font-bold text-greenText">
+              <IconSend size={14} /> Compartilhar minha semana
+            </button>
+          )}
         </Card>
       )}
 
       {/* Nível e conquistas */}
-      {resumo && (
+      {resumo && gamificacao && (
         <Card>
           <div className="flex items-center justify-between">
             <div className="font-display font-bold text-[1rem]">

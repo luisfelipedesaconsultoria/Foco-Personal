@@ -6,6 +6,7 @@
 
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, assertAlunoDoTreinador } = require('../lib/auth-server');
+const { ultimaAtividade } = require('../lib/atividade');
 
 const MODALIDADES = ['musculacao', 'corrida', 'ambos'];
 const NIVEIS = ['iniciante', 'intermediario', 'avancado'];
@@ -123,8 +124,22 @@ module.exports = async (req, res) => {
       .order('nome');
     if (error) throw error;
 
+    // Última atividade de cada aluno (treino, cardio, check-in): alimenta "treinou há X dias" e os filtros.
+    const lista = data || [];
+    let atividade = { ultima: {}, comTreino: new Set() };
+    try {
+      atividade = await ultimaAtividade(supabase, lista.map((a) => a.id));
+    } catch (err) {
+      console.warn('Atividade dos alunos indisponível:', err.message);
+    }
+    const agora = Date.now();
+    const DIA_MS = 24 * 60 * 60 * 1000;
+
     res.status(200).json({
-      alunos: (data || []).map((a) => ({
+      alunos: lista.map((a) => ({
+        ultimaAtividadeEm: atividade.ultima[a.id] ? new Date(atividade.ultima[a.id]).toISOString() : null,
+        diasSemTreinar: atividade.ultima[a.id] ? Math.floor((agora - atividade.ultima[a.id]) / DIA_MS) : null,
+        comTreino: atividade.comTreino.has(a.id),
         id: a.id,
         nome: a.nome,
         fotoUrl: a.foto_url || null,

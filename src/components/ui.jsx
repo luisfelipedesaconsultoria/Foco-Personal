@@ -231,8 +231,10 @@ export function FeatureTile({ icon: Icon, label, sublabel, onClick, accent = "rg
   );
 }
 
-export function FeatureGrid({ children, cols = 2, className = "" }) {
-  return <div className={`grid gap-3 ${cols === 3 ? "grid-cols-3" : "grid-cols-2"} ${className}`}>{children}</div>;
+// `amplo`: em tela grande (computador) usa mais colunas. Só o painel do treinador liga isso; o app do
+// aluno fica sempre numa coluna de celular.
+export function FeatureGrid({ children, cols = 2, className = "", amplo = false }) {
+  return <div className={`grid gap-3 ${cols === 3 ? "grid-cols-3" : "grid-cols-2"} ${amplo ? "md:grid-cols-4" : ""} ${className}`}>{children}</div>;
 }
 
 // Cartão vertical estilo catálogo: degradê, ícone grande de fundo, título embaixo.

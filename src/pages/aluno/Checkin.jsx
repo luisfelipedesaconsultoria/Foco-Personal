@@ -109,7 +109,7 @@ export default function Checkin() {
           </div>
           <div className="font-display text-[1.25rem] font-bold">Check-in enviado</div>
           <div className="text-[0.78125rem] text-muted mt-2 leading-relaxed max-w-[260px]">
-            Isso já está refletido na sua Avaliação e vai entrar no próximo relatório.
+            Isso já está refletido na sua Evolução e vai entrar no próximo relatório.
           </div>
           <OutlineButton onClick={() => navigate("/aluno")} className="mt-7 max-w-[200px]">
             Voltar ao início

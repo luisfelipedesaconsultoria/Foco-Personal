@@ -1,0 +1,268 @@
+# Avaliação executiva do Foco Personal
+
+Visão de UX, de investidor e de CEO. Base: leitura do código das telas e da API, mais as telas que percorri em demonstração nos dois temas.
+**Limite honesto:** o app não mede nada e não tem usuário real ainda, então não há dado de uso. Todo número de preço, conversão e mercado abaixo é **hipótese a validar**, marcada como tal. Não pesquisei preço de concorrente.
+
+---
+
+## O que já foi aplicado (dezembro de 2026)
+
+Publicado no site e na API, com migração `0016` no banco e 33 testes automáticos passando.
+
+| Mudança | Onde |
+|---|---|
+| Menu do aluno: `Início · Treino · Evolução · Perfil` (Pagamentos saiu da barra e virou atalho no Início e no Perfil) | `AlunoLayout` |
+| Menu do treinador: `Início · Alunos · Treinos · Financeiro · Perfil`; Cardio, Recados e Correções ficam em "Ferramentas" | `TreinadorLayout` |
+| **Layout de computador** do treinador: menu lateral com tudo, conteúdo mais largo, listas em duas colunas | `TreinadorLayout`, `Inicio`, `Alunos` |
+| Renomes: Comunidade → Alunos, Feed → Avisos, Avaliação → Evolução, Vídeos → Correções, Notificação → Avisar alunos, "Funções" → "Ferramentas" (o endereço antigo `/treinador/comunidade` redireciona) | várias telas |
+| Início do aluno: sem atalho duplicado de Treino, Cardio escondido no iPhone, subtítulo "Treinando com <treinador>", chip "Treino 2 de 3", um só cartão de nível, curtir só em conquista, botão com nº de exercícios e tempo estimado | `Feed`, `HojeCard` |
+| Início do treinador: receita do mês, % que treinou na semana, alunos em risco, fila **Fazer agora**, "Quem chamar hoje", "Atividade dos alunos" | `Inicio`, `/api/pagamentos` (resumo) |
+| Lista de **Alunos**: busca, filtros (em risco, sem treino, convite pendente, inativos), "treinou há X dias", ordenada por quem precisa de atenção | `Comunidade.jsx`, `/api/alunos` |
+| Financeiro: recebido no mês, a receber, atrasado, marca "Em atraso" e botão "Cobrar no WhatsApp" | `Financeiro` |
+| **Tolerância de atraso** escolhida pelo treinador (0, 3, 7 ou 15 dias antes de bloquear o aluno) | Perfil do treinador, `AlunoLayout` |
+| **Níveis, XP e conquistas opcionais** por treinador | Perfil do treinador, `HojeCard` |
+| Primeiro acesso do aluno: depois de criar a senha vai direto ao app; instalar e ativar avisos viraram um convite dispensável no Início (a partir da 2ª visita) | `DefinirSenha`, `ConviteInstalar` |
+| Estados vazios que ensinam (Evolução, Alunos, Início sem treino) | telas |
+| **Cartão de compartilhar** "minha semana" (imagem na cor da marca do treinador) | `cartaoCompartilhar.js` |
+| **Eventos do funil** (convite, 1º acesso, treino atribuído, 1º treino, cobrança criada e paga) e tabela de funil no painel do admin | `lib/eventos.js`, `AdminOverview` |
+| **Cadastro do treinador sem convite** em `/comecar`: escolhe o plano (Essencial ou Completo), cria a conta com e-mail e senha e começa o **teste grátis de 7 dias**, sem cartão. O link está na tela de entrada (para personal trainer) e pode ser divulgado (`/comecar?plano=completo` já vem com o plano marcado). O admin vê quem se cadastrou sozinho e qual plano quer | `Comecar`, `/api/cadastro-treinador`, `lib/planos.js`, migração `0017` |
+| **LGPD**: política de privacidade pública (`/privacidade`), "Baixar meus dados" e "Excluir minha conta" para o aluno | `Privacidade`, `/api/conta` |
+
+### O que ficou de fora, e por quê
+
+| Item | Motivo |
+|---|---|
+| **Checkout recorrente do plano** (cobrar o treinador quando o teste acaba) | Precisa de uma conta no provedor de pagamento. Hoje o teste vence, a conta passa a só consulta e o treinador pede a assinatura; você ativa o plano e o valor no painel do admin |
+| **Preços dos planos** e liberação de recursos por plano | Os preços não foram definidos: a tela diz "valor informado antes do fim do teste". Quando definir, preencha `preco` (em centavos) em `functions/lib/planos.js`. Hoje todos os recursos ficam liberados nos dois planos; a escolha só registra o interesse |
+| **Cobrança Pix automática** com baixa e lembretes, e taxa por cobrança | Precisa da sua conta no provedor (Asaas, Efí ou Mercado Pago) e de validação jurídica |
+| **Mensagens no app** (com resposta ao recado e à correção) | Construção grande (conversas, anexos, avisos); é o próximo passo recomendado |
+| Prévia do treino antes de criar a senha | O login precisa existir antes de o app ler o treino; o ganho foi obtido tirando a tela de boas-vindas do caminho |
+| Fotos de progresso, página pública do treinador, app com a marca do treinador (`/t/nome`), programa que avança pelo calendário, segmentos de aviso, assistente com IA | Construções próprias, cada uma com sua rodada |
+| Política de privacidade com e-mail oficial e revisão jurídica | O texto é de partida; falta o contato oficial e a revisão de um advogado antes de divulgar |
+| Painel do admin: troca do funil por dados reais | O funil só passa a ter números a partir de agora (não há histórico) |
+
+---
+
+## 1. Veredito em 1 minuto
+
+**O que o produto é hoje:** uma ferramenta de gestão de aluno para personal trainer (treino com vários dias, cobrança por Pix, avaliação física, recado em vídeo, correção de vídeo, push), instalável no celular. Por dentro está sólido: seguro, testado, com conteúdo de partida (131 exercícios com vídeo, 37 modelos).
+
+**O problema não está dentro do app. Está em chegar nele e em pagar por ele.** Três buracos impedem de vender hoje:
+
+1. **Não existe jeito de um treinador se cadastrar sozinho nem de pagar.** O admin convida (`admin/invite-treinador`) e ativa o plano à mão; o botão "quero assinar" só grava um pedido (`assinatura.js`). Não há página de venda, cadastro, checkout nem cobrança recorrente. Hoje o crescimento depende de você digitar cada cliente.
+2. **Nenhuma medição.** Sem saber quantos convidados fazem o 1º treino e quantos seguem na 4ª semana, você não sabe se o produto funciona.
+3. **O diferencial (vídeo) é de mão única.** O treinador fala, o aluno assiste. A resposta do aluno hoje só existe como "vídeo para avaliar" (correção de execução), escondida em outra tela.
+
+**Onde está o dinheiro (em ordem):**
+1. **Tirar do personal a dor de cobrar** (Pix automático com baixa e lembrete). É o motivo número 1 de ele pagar, e a plataforma pode ficar com uma taxa por cobrança.
+2. **Correção de execução por vídeo + recado em vídeo** (o que o aluno online mais valoriza e o treinador não consegue fazer bem no WhatsApp).
+3. **App com a marca dele** (nome e ícone do treinador, não "Foco Personal").
+4. **Vender programa digital** (o treinador vende o plano de 8 semanas para quem ainda não é aluno).
+5. **Pacote para estúdio** (vários treinadores, relatório de retenção).
+
+**Tese em uma frase:** *o personal cobra, entrega e retém aluno sem sair do celular, com a marca dele.*
+
+### Notas (minha opinião, 0 a 10)
+
+| Dimensão | Nota | Por quê |
+|---|---|---|
+| Núcleo do produto (treino, programa, vídeo) | 7 | Completo para o uso básico; falta o programa andar sozinho pelo calendário e progressão de carga |
+| Primeiro acesso e ativação | 4 | Muitas telas antes do 1º treino; treinador novo não consegue entrar sozinho |
+| Monetização própria (cobrar o treinador) | 2 | Tudo manual |
+| Distribuição / aquisição | 1 | Não há página pública, indicação nem cartão para compartilhar |
+| Retenção do aluno | 6 | Boa base (semana, meta, nível, lembretes), sem conversa de volta |
+| Confiança e segurança | 8 | Varredura feita, testes, RLS, limites |
+| Visual e consistência | 7 | Coerente e agradável; telas antigas e desktop fracos |
+
+---
+
+## 2. Para quem vender (e para quem não)
+
+- **Alvo principal:** personal autônomo, online ou híbrido, com algumas dezenas de alunos, que hoje vive de WhatsApp + planilha ou PDF + Pix manual. Dor clara: montar treino rápido, cobrar sem constrangimento, saber quem sumiu.
+- **Segundo alvo:** estúdio pequeno (2 a 6 treinadores). Compra por relatório e padronização, paga mais.
+- **Não perseguir agora:** academia grande (exige catraca, ERP, contrato, ciclo de venda longo) nem o aluno final direto (aquisição cara, concorre com apps gratuitos).
+- **Concorrência:** existem apps de treino para personal no Brasil e fora (por exemplo MFIT Personal, Tecnofit, Trainerize, TrueCoach). **Pesquise preço e recursos deles antes de fixar o seu.** O que você pode defender: Pix nativo e automático, recado e correção em vídeo, marca do treinador, conteúdo em português já pronto.
+
+---
+
+## 3. Avaliação tela por tela
+
+### Aluno
+
+| Tela | O que está bom | Problema | Mudança direta |
+|---|---|---|---|
+| **Login** | Resolvido (autopreenchimento e sessão mantida). Texto curto. | Treinador, aluno e admin entram pelo mesmo formulário sem contexto; "Primeiro acesso?" ocupa o fim da tela. | Manter. Trocar o rodapé por "Recebeu um convite? Abra o link do seu treinador." Mostrar a marca do treinador quando o aluno chega por um link dele. |
+| **Primeiro acesso** (link → senha → termo → boas-vindas) | Termo é obrigatório por lei (dado de saúde). | São **5 telas antes do primeiro exercício**: link, criar senha, questionário e termo, instalar app e push, só então o início. Cada uma perde gente. | Mostrar o **1º treino primeiro** (prévia) e pedir senha/termo ao tocar em "Começar". Instalar e push viram um convite no 2º acesso, não uma barreira. Questionário em passos curtos, uma pergunta por vez. |
+| **Início** | O destaque "Hoje" com um botão grande é a decisão certa. Semana em bolinhas e sequência semanal funcionam. | (a) O subtítulo mostra `aluno.tipo` ("consultoria"), que não diz nada ao aluno. (b) **Três caminhos para a mesma ação**: botão "Começar sessão", atalho "Treino" e aba "Treino". (c) O nível aparece duas vezes (chip no topo e cartão). (d) O atalho "Cardio · Conectar" leva a um beco no iPhone (sem Bluetooth no Safari). (e) O feed tem "curtir" em aviso do treinador, que é vaidade sem função. | Subtítulo: "Treino 2 de 3 · 4 semanas seguidas". Remover o atalho Treino (já é o botão do herói e a aba). Esconder Cardio no iOS. Um só cartão de nível. Curtir só em conquista. Mudar o nome "Feed" para "Avisos". |
+| **Início sem treino** | Mensagem acolhedora. | Beco sem saída: o aluno só espera. | Botão **"Avisar meu treinador"** (manda um push e deixa o treinador ver "aluno esperando treino"). |
+| **Treino / sessão / exercício** | Sessão imersiva, uma série por vez, descanso em tela cheia, vídeo sob demanda. É a melhor parte do app. | O botão não diz quanto vai durar nem o que é. | "Começar Treino A · Peito (6 exercícios, ~50 min)". Mostrar o vídeo do exercício dentro da série, não só na lista. Na volta, mostrar a carga da última vez como sugestão (já existe o histórico, falta o destaque). |
+| **Check-in** | Rápido ("2 min"). | Não fica claro por que fazer nem o que o treinador faz com isso. | Fechar com "Seu treinador viu" e responder com um recado curto. Sem retorno, o aluno para de preencher. |
+| **Avaliação** | Índice, comparação por período, delta de peso. | Aba permanente que, no começo, está vazia ("Sem avaliações ainda"). Ocupa um dos 5 lugares do menu. | Renomear para **Evolução** e juntar medidas, **fotos de progresso** e conquistas. Enquanto vazia, mostrar o que vai aparecer ali, não só "em breve". |
+| **Pagamentos** (aba) | Pix com QR e copia e cola. | Uma coisa que o aluno faz 1 vez por mês ocupa 1 de 5 lugares do menu. | Tirar da barra. Fica como faixa no Início quando há cobrança, e como item no Perfil. A vaga vira **Mensagens**. |
+| **Bloqueio por atraso** | Faz o aluno pagar (é o desejo do treinador). | Bloqueio total e imediato no dia seguinte ao vencimento pode queimar o relacionamento e o treinador perde o controle. | O treinador define a **tolerância** (0, 3, 7 dias). Antes do bloqueio: faixa, depois lembrete, depois bloqueio. |
+| **Perfil** | Foto, push, senha, texto de privacidade. | Sem exclusão de conta, sem política pública, sem exportar dados. | Botões "Baixar meus dados" e "Excluir minha conta" (LGPD). |
+
+### Treinador
+
+| Tela | O que está bom | Problema | Mudança direta |
+|---|---|---|---|
+| **Início** | Números do dia, alertas de quem sumiu com botão de WhatsApp pronto, guia "Comece por aqui". | (a) **8 atalhos iguais** sem prioridade. (b) Não responde "como está meu negócio hoje?": falta receita do mês, % de alunos que treinaram na semana, quem está em risco de sair. (c) "Últimos envios" é histórico, não ação. (d) Não há uma ação principal. | Topo: **3 números que importam** (receita do mês, % que treinou na semana, alunos em risco). Depois a fila "Fazer agora" (responder vídeo, cobrar atrasado, montar treino de quem espera). Os atalhos descem para "Mais". Trocar "Últimos envios" por "Atividade dos alunos" (quem treinou hoje, recordes). |
+| **Navegação inferior** | Simples. | **Treinos**, a ferramenta principal do personal, não está na barra (só como atalho do Início). **Cardio**, que é nicho e não roda no iPhone, ocupa um lugar. | `Início · Alunos · Treinos · Financeiro · Mais`. Cardio e Recados vão para "Mais" (ou dentro de Alunos). |
+| **"Comunidade"** (lista de alunos) | Cartão por aluno com foto. | O nome engana: é a **lista de alunos**. Sem busca, sem filtro, sem ordenar por risco, sem "último treino" nem adesão. Com centenas de alunos vira uma lista infinita. | Renomear **Alunos**. Busca, filtros (em risco, atrasados, sem treino, convite parado), coluna "treinou há X dias" e adesão da semana. |
+| **Aluno (detalhe)** | É o centro do trabalho: medidas, treino, convite, anamnese. | 480 linhas de tela única, tudo empilhado. Falta uma **linha do tempo** (treinou, pagou, enviou vídeo, respondeu check-in). | Abas ou seções fixas: Resumo · Treino · Evolução · Conversa · Financeiro. Botão principal sempre visível: "Ajustar treino". |
+| **Treinos / programa** | Editor de programa A/B/C, modelos, edição ao atribuir. | Montar do zero ainda é trabalhoso no celular. | Sugestão de ajuste de carga ("fez 12 reps nas 3 séries, subir 5%"), duplicar programa de um aluno para outro com um toque, importar de planilha. |
+| **Recado em vídeo** | Diferencial real, rápido de gravar. | Não há resposta do aluno nem modelos prontos ("boas-vindas", "volta de férias"). O treinador não sabe quem terminou de assistir. | Modelos de roteiro, "assistiu até o fim", e **responder com vídeo ou texto**. |
+| **Vídeos (fila de revisão)** | É a função mais valiosa para consultoria online. | Nome e lugar fracos: "Vídeos / Fila de revisão" não diz "corrigir a execução do aluno". | Renomear **Correções**. Gravar a resposta em vídeo/áudio e marcar pontos do vídeo. Vira um item pago à parte (custo de armazenamento). |
+| **Financeiro** | Cobrança por aluno, QR Pix, baixa manual. | Tudo manual. O botão "+" tem uma margem extra (`mr-8`) que parece ser um remendo de layout; vale conferir no celular se ele fica deslocado. Não mostra receita, inadimplência nem previsão. | **Cobrança recorrente automática** com baixa, lembrete (véspera, dia, +3 dias) e painel: recebido, a receber, atrasado, taxa de inadimplência. |
+| **Notificação / Relatório** | Útil para avisar a base. | Texto livre e sem segmentação: não dá para avisar "só quem não treinou esta semana". | Segmentos prontos e modelos de mensagem. |
+| **Cardio ao vivo** | Impressiona em demonstração. | Nicho: exige cinta, não roda no iPhone, e ocupa a barra principal. | Tirar da barra. Manter como recurso **do plano Estúdio**. |
+| **Perfil** | Cor da marca, Pix, lembretes automáticos. | A marca é só a cor. O app do aluno continua se chamando "Foco Personal" e com o ícone do Foco. | Nome e logo do treinador (ver seção 6, "marca própria"). |
+
+### Administração (você)
+
+| Tela | Problema | Mudança |
+|---|---|---|
+| Visão geral | Só mostra totais. | Funil: convidados → entraram → 1º aluno → 1º treino → pagou. Treinadores em risco de cancelar. |
+| Treinadores | Convite manual, plano ativado à mão. | Passa a ser exceção (suporte), não o caminho normal. |
+| Faturamento | Lê o plano que você digitou. | Conectar à cobrança recorrente real; MRR, churn, receita por origem. |
+| Biblioteca / Configurações | Ok. | Fila de moderação quando os treinadores subirem exercícios próprios. |
+
+---
+
+## 4. Fluxos críticos: onde perde gente e como encurtar
+
+### 4.1 Treinador novo (hoje: depende de você)
+Hoje: você convida → ele recebe e-mail → cria senha → boas-vindas → checklist de 5 passos.
+**Alvo:** página pública → "Começar grátis" → conta em uma tela (nome, e-mail, senha) → cadastra 1 aluno (só nome e WhatsApp) → escolhe um modelo → **link pronto para colar no WhatsApp**. Meta: **o primeiro aluno recebendo treino em menos de 10 minutos**. A função de "link por WhatsApp" já existe; falta tirar tudo que vem antes.
+
+### 4.2 Aluno novo
+Hoje são 5 telas até o 1º exercício (seção 3). Alvo: **prévia do treino → senha → termo curto → treino**. Instalar o app e ativar push no 2º acesso, no contexto ("quer ser lembrado do treino de amanhã?").
+
+### 4.3 Cobrança (a dor que paga o software)
+Hoje: treinador cria a cobrança, o aluno paga por QR, o treinador confere e dá baixa. Alvo: cobrança **recorrente**, baixa automática, lembretes automáticos, bloqueio com tolerância configurável e um painel de caixa. Quem automatizar isso não larga o app.
+
+### 4.4 Aluno some (retenção)
+Hoje: alerta + WhatsApp pronto + push automático de 3 a 14 dias sem treinar. Está certo, mas só o treinador age. Alvo: o app tenta primeiro ("sentimos sua falta, o treino de hoje leva 30 min") e só depois chama o treinador; mostra ao treinador o **motivo provável** (parou depois de falta de carga? depois de atraso? depois de 2 treinos?).
+
+### 4.5 Conversa treinador ↔ aluno
+Hoje não existe: tudo vai para o WhatsApp, onde o app não enxerga nada. Esse é o buraco que mais limita o valor. **Mensagens no app** (texto, áudio, vídeo curto, resposta ao recado e à correção) fecham o laço, geram dado e prendem o treinador ao app. Ocupa a vaga da aba "Pagamentos".
+
+### 4.6 Aquisição de novos alunos pelo treinador
+Hoje: nada. O treinador precisa de uma **página pública** (`/t/nome`) com foto, serviços, programas e botão "quero treinar" que cria um contato dentro do app. É o que faz o treinador sentir que o app **traz dinheiro**, não só organiza.
+
+---
+
+## 5. Estrutura e visual
+
+1. **Uma ação principal por tela.** Hoje o Início do treinador tem 8 atalhos iguais e o do aluno tem três caminhos para o treino. A regra: cada tela responde uma pergunta ("o que treino hoje?", "o que preciso fazer agora?") e tem um botão grande.
+2. **O treinador precisa de versão para computador.** `TreinadorLayout` e `AlunoLayout` limitam tudo a 420 px de largura, no celular e no computador. Quem gerencia 40 alunos, monta programa e confere cobrança trabalha em tela grande. É estrutural: lista de alunos em tabela, editor de programa em duas colunas, painel financeiro com gráfico. Sem isso o app é "bonito", mas o treinador sério volta à planilha.
+3. **Vocabulário.** Troque o que não é claro para o usuário:
+
+| Hoje | Passa a ser |
+|---|---|
+| Comunidade | Alunos |
+| Feed | Avisos |
+| Avaliação | Evolução |
+| Vídeos / Fila de revisão | Correções |
+| Funções | (remover o título; o menu fala por si) |
+| Notificação | Avisar alunos |
+| Cardio ao vivo | Sala de cardio (plano Estúdio) |
+
+4. **Gamificação opcional por treinador.** O nível/XP agrada parte do público e soa infantil para outra. Um interruptor no perfil do treinador ("mostrar níveis e conquistas") evita perder o aluno adulto.
+5. **Cartão de compartilhar** (a melhor aposta de crescimento barato): ao bater recorde, completar um mês ou fechar o relatório, o aluno gera uma imagem com a marca do treinador e um link. O aluno posta; o treinador aparece. Hoje não existe nada para compartilhar.
+6. **Telas antigas** (Avaliação, Relatório, formulários, widgets de cardio) ainda têm o desenho anterior. Redesenhar depois das mudanças de fluxo, não antes.
+7. **Acessibilidade:** fazer uma auditoria real de contraste antes do lançamento (já registrado em `ANALISE_PRODUTO.md`).
+8. **Estados vazios que ensinam:** em toda tela vazia, uma única ação que resolve (ex.: "Nenhum aluno cadastrado" já traz o botão; "Sem avaliações ainda" não traz nada).
+
+---
+
+## 6. O que dá para vender (portfólio)
+
+| # | Oferta | Quem compra | Como cobra | Esforço | Prioridade |
+|---|---|---|---|---|---|
+| 1 | **Plano do treinador** (gestão de alunos, treino, cobrança, push) | Personal autônomo | Mensal (hipótese: faixas por nº de alunos ativos, com plano gratuito pequeno para entrar) | Médio (checkout recorrente) | **Agora** |
+| 2 | **Cobrança automática por Pix** (baixa, lembrete, inadimplência) | Todo treinador | **Taxa por cobrança paga**, além do plano (hipótese: poucos % ou valor fixo por transação) | Médio/alto (conta no provedor, regras de repasse e jurídico) | **Agora** |
+| 3 | **Correção de execução em vídeo** + recado | Consultoria online | Plano Pro ou pacote de armazenamento | Baixo (já existe a base) | Agora |
+| 4 | **App com a marca do treinador** (nome e ícone dele) | Treinador que quer "meu app" | Adicional mensal | Médio: página de instalação própria por treinador (`/t/nome`) com manifesto e ícone dinâmicos; o nome que o iPhone mostra vem do atalho instalado | Depois da 1 e 2 |
+| 5 | **Venda de programa digital** (link de compra do plano de 8 semanas) | Treinador com audiência | **% da venda** | Médio | Depois |
+| 6 | **Página pública do treinador + captação de contatos** | Treinador | Incluído no plano (é argumento de venda) | Baixo/médio | Depois da 1 |
+| 7 | **Plano Estúdio** (vários treinadores, relatório de retenção, Sala de cardio) | Estúdio | Por treinador ou por unidade | Médio | Quando houver 3 estúdios pedindo |
+| 8 | **Assistente do treinador (IA)**: resumo semanal por aluno, sugestão de ajuste de carga, rascunho de resposta | Todo treinador | Plano Pro | Médio, com custo por uso; começar com resumo, que dá o maior valor | Depois |
+| 9 | **Conteúdo e modelos premium** (programas assinados por treinadores conhecidos) | Treinador iniciante | Compra única ou assinatura | Baixo (a biblioteca já existe) | Oportunista |
+| 10 | **Vertical vizinha** (nutrição, fisioterapia) reaproveitando o motor de plano + check-in + vídeo | Outros profissionais de saúde | Mesmo modelo | Alto (regulação, linguagem) | Só depois de validar o núcleo |
+
+**Não recomendo no início:** afiliado de suplemento e equipamento (desgasta a confiança do treinador), aplicativo nativo antes de provar retenção (veja "riscos"), e mais recursos de cardio.
+
+### Exemplo de conta (ilustrativo, **suposições suas para validar**)
+Se um treinador tem 30 alunos pagando R$ 200 por mês, ele movimenta R$ 6.000 pela plataforma. Mesmo uma taxa pequena por cobrança paga rende, por treinador, bem mais do que um plano de software barato, e cresce com o negócio dele. Por isso a ordem é **cobrança primeiro, software depois**. Troque os números pelos de 5 treinadores reais.
+
+---
+
+## 7. O que medir (comece em uma semana)
+
+**Métrica principal:** *alunos que treinaram pelo menos 2 vezes na semana, por treinador pagante.* Se isso sobe, retenção e receita sobem.
+
+**Funil do treinador:** visitou a página → criou conta → cadastrou 1º aluno → atribuiu 1º treino → aluno fez o 1º treino → ativou cobrança → pagou o plano.
+**Funil do aluno:** abriu o convite → criou senha → aceitou termo → fez 1º treino → treinou na semana 2 → semana 4 ativo.
+**Negócio:** receita por treinador, inadimplência dos alunos dele, cancelamento mensal, custo de armazenamento de vídeo por treinador.
+
+Ferramenta simples basta (Firebase Analytics ou PostHog). O importante é registrar esses eventos **antes** de convidar os primeiros 10 treinadores.
+
+---
+
+## 8. Roadmap de 90 dias
+
+**Semanas 1 a 2: parar de vazar e começar a medir**
+- Eventos do funil (seção 7) e painel simples no admin.
+- Tirar Cardio da barra, renomear telas (seção 5), esconder Cardio no iPhone, remover duplicidades do Início do aluno.
+- Primeiro acesso do aluno: prévia do treino antes da senha e do termo.
+- Tolerância de atraso configurável pelo treinador.
+
+**Semanas 3 a 6: conseguir vender sem você**
+- Página de venda, cadastro do treinador com trial e checkout recorrente do plano.
+- Início do treinador com receita, adesão e "Fazer agora".
+- Lista de alunos com busca, filtros e "treinou há X dias".
+- Layout de computador para o treinador (alunos, programas, financeiro).
+
+**Semanas 7 a 12: o motivo de ficar**
+- Cobrança Pix recorrente com baixa e lembretes (precisa da sua conta no provedor).
+- Mensagens no app com resposta ao recado e à correção.
+- Fotos de progresso e cartão de compartilhar.
+- Página pública do treinador.
+
+**Em paralelo e não negociável antes de divulgar:** política de privacidade pública, exclusão de conta e de dados pelo usuário, prazo de guarda dos vídeos.
+
+---
+
+## 9. O que cortar, adiar ou assumir de propósito
+
+- **Cortar da navegação principal:** Cardio ao vivo.
+- **Adiar:** automação de relógios, app nas lojas (ver riscos), mais telas de cardio.
+- **Assumir:** o app é PWA. Push no iPhone só funciona com o app instalado na tela inicial; isso derruba a taxa de aluno com push. Se os testes mostrarem que sem push a retenção cai, o aplicativo nativo (Capacitor) passa a ser o investimento certo, e não antes.
+- **Gamificação:** manter, com interruptor, e **sem ranking entre alunos** enquanto os dados puderem ser inflados.
+
+---
+
+## 10. Riscos
+
+| Risco | Gravidade | Mitigação |
+|---|---|---|
+| Nenhum treinador pago ainda; tudo aqui é hipótese | Alta | Mostrar o app a 5 personais reais **antes** de construir mais (esta é a ação mais barata e mais valiosa) |
+| Cobrança com taxa pode exigir regras de instituição de pagamento | Alta | Usar provedor com subcontas (ex.: Asaas, Mercado Pago) e validar o desenho com o jurídico do provedor |
+| Dado de saúde e vídeo do corpo (LGPD) | Alta | Política pública, exclusão, retenção, acesso restrito (já há RLS e links temporários) |
+| Custo de vídeo cresce sem controle | Média | Prazo de guarda, limite por plano, compressão no envio |
+| iPhone sem push sem instalar | Média | Convite de instalação no momento certo; medir; decidir nativo com dado |
+| Dependência de vídeos de terceiros no YouTube | Baixa/média | Trocar por vídeo próprio do treinador; o app já aceita o link dele |
+| Uma pessoa só construindo e dando suporte | Média | Automatizar o cadastro e a cobrança; documentação curta para o treinador |
+
+---
+
+## 11. O que só você responde (e a ordem para descobrir)
+
+1. Quanto os 5 primeiros personais hoje cobram por aluno e quantos alunos têm? (define plano e taxa)
+2. Eles pagariam pelo app para **não cobrar aluno no braço**? Em que preço desiste?
+3. Se o app sumisse amanhã, o que mais fariam falta? (separa o que é diferencial do que é conveniência)
+4. Querem o aluno no app deles com a marca deles ou aceitam "Foco Personal"?
+5. Quem vai dar suporte, e quanto tempo por semana existe para isso?
+
+**Próximo passo mais barato:** pedir 20 minutos a 5 personais, abrir a demonstração e anotar onde hesitam. Cada hesitação é uma prioridade melhor do que qualquer item desta lista.

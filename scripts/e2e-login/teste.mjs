@@ -152,5 +152,57 @@ await post("/__criar", { email: emailB, aluno: true });
   confere("D3. 'Tentar de novo' entra quando o servidor volta", saida.depois.startsWith("/aluno"), saida.depois);
 }
 
+// ---------- E) Treinador se cadastra sozinho em /comecar (sem convite) ----------
+const emailE = "personal@teste.com";
+{
+  const { saida } = await sessao(BASE + "/comecar", async (h) => {
+    const r = {};
+    await dormir(3000);
+    r.planos = (await h.temTexto("Essencial")) && (await h.temTexto("Completo")) && (await h.temTexto("Teste grátis por 7 dias"));
+    await h.clicarTexto("Essencial", { seletor: "button[role=radio]" });
+    await preencher(h.ev, "cad-nome", "Rafa Personal");
+    await preencher(h.ev, "cad-email", emailE);
+    await preencher(h.ev, "cad-senha", "SenhaForte123");
+    // sem aceitar a política: não cria a conta
+    await h.clicarTexto("Começar meu teste", { seletor: "button[type=submit]" });
+    await dormir(1500);
+    r.semAceite = (await caminho(h.ev)) === "/comecar" && (await h.temTexto("Aceite a política"));
+    await h.ev(`document.querySelector("input[type=checkbox]").click()`);
+    await h.clicarTexto("Começar meu teste", { seletor: "button[type=submit]" });
+    r.depoisDeCriar = await esperarCaminho(h.ev, "/boas-vindas", 15000);
+    await h.foto("50-cadastro-boas-vindas");
+    await h.clicarTexto("Fazer isso depois");
+    r.noPainel = await esperarCaminho(h.ev, "/treinador", 10000);
+    await dormir(1500);
+    r.painel2 = await caminho(h.ev);
+    await h.cmd("Page.reload");
+    await dormir(5000);
+    r.depoisDeRecarregar = await esperarCaminho(h.ev, "/treinador", 8000);
+    return r;
+  });
+  confere("E1. A página pública mostra os dois planos e os 7 dias de teste", saida.planos);
+  confere("E2. Sem aceitar a política, a conta não é criada", saida.semAceite);
+  confere("E3. Cadastro cria a conta, entra sozinho e abre as boas-vindas (sem tela de criar senha)", saida.depoisDeCriar.startsWith("/boas-vindas"), saida.depoisDeCriar);
+  confere("E4. Depois chega ao painel do treinador e continua conectado ao recarregar", saida.noPainel.startsWith("/treinador") && saida.painel2.startsWith("/treinador") && saida.depoisDeRecarregar.startsWith("/treinador"), [saida.noPainel, saida.painel2, saida.depoisDeRecarregar].join(" → "));
+  const c = await claims(emailE);
+  confere("E5. O servidor gravou papel de treinador e senha definida", c.papel === "treinador" && c.senhaDefinida === true, JSON.stringify(c));
+  const t = await (await fetch(BASE + "/__treinador?email=" + encodeURIComponent(emailE))).json();
+  const dias = (new Date(t.trial_termina_em).getTime() - Date.now()) / 86400000;
+  confere("E6. Plano 'trial' de 7 dias com o plano escolhido registrado", t.plano === "trial" && dias > 6.9 && dias < 7.1 && t.plano_escolhido === "essencial" && t.origem === "cadastro", JSON.stringify({ plano: t.plano, dias: dias.toFixed(2), escolhido: t.plano_escolhido }));
+}
+{
+  const { saida } = await sessao(BASE + "/comecar", async (h) => {
+    await dormir(3000);
+    await preencher(h.ev, "cad-nome", "Outra Pessoa");
+    await preencher(h.ev, "cad-email", emailE);
+    await preencher(h.ev, "cad-senha", "OutraSenha123");
+    await h.ev(`document.querySelector("input[type=checkbox]").click()`);
+    await h.clicarTexto("Começar meu teste", { seletor: "button[type=submit]" });
+    await dormir(3000);
+    return { caminho: await caminho(h.ev), aviso: await h.temTexto("Já existe uma conta") };
+  });
+  confere("E7. E-mail já cadastrado: avisa e não cria outra conta", saida.caminho === "/comecar" && saida.aviso, JSON.stringify(saida));
+}
+
 console.log(falhas ? `RESULTADO: ${falhas} falha(s)` : "RESULTADO: tudo ok");
 process.exit(falhas ? 1 : 0);

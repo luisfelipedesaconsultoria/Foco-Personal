@@ -42,7 +42,9 @@ export default function DefinirSenha() {
     setSalvando(true);
     try {
       await definirSenha(senha);
-      navigate("/boas-vindas", { replace: true }); // instalar o app e ativar avisos
+      // Aluno vai direto ao treino (instalar e avisos viram um convite no Início, depois). Treinador e admin
+      // ainda passam pelas boas-vindas.
+      navigate(role === "aluno" ? "/aluno" : "/boas-vindas", { replace: true });
     } catch (err) {
       setErro(err.message);
       setSalvando(false);

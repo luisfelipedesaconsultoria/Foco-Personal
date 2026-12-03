@@ -10,6 +10,7 @@
 
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, assertAlunoDoTreinador, requireRole } = require('../lib/auth-server');
+const { registrarEvento } = require('../lib/eventos');
 
 const DATA_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -90,6 +91,8 @@ module.exports = async (req, res) => {
           return;
         }
         const { error } = await supabase.from('pagamentos').update({ status: body.status }).eq('id', alvo.id);
+        if (error) throw error;
+        if (body.status === 'pago') await registrarEvento(supabase, 'cobranca_paga', { treinadorId: auth.treinadorId });
         res.status(200).json({ success: true });
         return;
       }
@@ -115,6 +118,7 @@ module.exports = async (req, res) => {
       await assertAlunoDoTreinador(supabase, auth.treinadorId, body.alunoId);
       const { error } = await supabase.from('pagamentos').insert({ aluno_id: body.alunoId, referencia, data: body.data, status, valor });
       if (error) throw error;
+      await registrarEvento(supabase, 'cobranca_criada', { treinadorId: auth.treinadorId });
       res.status(200).json({ success: true });
       return;
     }
@@ -131,7 +135,23 @@ module.exports = async (req, res) => {
       const pendentes = p.data || [];
       const pagos = g.data || [];
       const mapear = (x) => ({ id: x.id, alunoId: x.aluno_id, alunoNome: x.alunos && x.alunos.nome, referencia: x.referencia, data: x.data, status: x.status, valor: x.valor, avisoPagamentoEm: x.aviso_pagamento_em });
-      res.status(200).json({ pendencias: pendentes.map(mapear), pagos: pagos.map(mapear) });
+      // Números do painel: recebido no mês (cobranças pagas com vencimento neste mês), a receber e atrasado.
+      const hoje = new Date();
+      const iso = (d) => d.toISOString().slice(0, 10);
+      const inicioMes = iso(new Date(Date.UTC(hoje.getFullYear(), hoje.getMonth(), 1)));
+      const inicioProx = iso(new Date(Date.UTC(hoje.getFullYear(), hoje.getMonth() + 1, 1)));
+      const mes = await doTreinador().eq('status', 'pago').gte('data', inicioMes).lt('data', inicioProx);
+      if (mes.error) throw mes.error;
+      const soma = (lista) => lista.reduce((t, x) => t + (x.valor || 0), 0);
+      const hojeIso = iso(hoje);
+      const atrasadas = pendentes.filter((x) => String(x.data).slice(0, 10) < hojeIso);
+      const resumo = {
+        recebidoMes: soma(mes.data || []),
+        aReceber: soma(pendentes),
+        atrasado: soma(atrasadas),
+        qtdAtrasadas: atrasadas.length,
+      };
+      res.status(200).json({ pendencias: pendentes.map(mapear), pagos: pagos.map(mapear), resumo });
       return;
     }
 

@@ -7,15 +7,23 @@ import { hojeISO } from "../../lib/format";
 import BottomNav from "../../components/BottomNav";
 import TopBar from "../../components/TopBar";
 import { Spinner } from "../../components/ui";
-import { IconFeed, IconDumbbell, IconTrend, IconCard, IconAthlete } from "../../icons";
+import { IconFeed, IconDumbbell, IconTrend, IconAthlete } from "../../icons";
 
+// Pagamentos saiu da barra (é algo de uma vez por mês): aparece como faixa no Início quando há
+// cobrança e como atalho no Início e no Perfil.
 const NAV_ITEMS = [
   { to: "/aluno", icon: IconFeed, label: "Início", end: true },
   { to: "/aluno/treino", icon: IconDumbbell, label: "Treino" },
-  { to: "/aluno/avaliacao", icon: IconTrend, label: "Avaliação" },
-  { to: "/aluno/pagamentos", icon: IconCard, label: "Pagamentos" },
+  { to: "/aluno/avaliacao", icon: IconTrend, label: "Evolução" },
   { to: "/aluno/perfil", icon: IconAthlete, label: "Perfil" },
 ];
+
+// Data (AAAA-MM-DD) somada de N dias, sem depender do fuso do aparelho.
+function somarDias(iso, dias) {
+  const d = new Date(`${String(iso).slice(0, 10)}T12:00:00`);
+  d.setDate(d.getDate() + (dias || 0));
+  return d.toISOString().slice(0, 10);
+}
 
 export default function AlunoLayout() {
   const { isDemo, profile, logout } = useAuth();
@@ -23,9 +31,10 @@ export default function AlunoLayout() {
   const { data: pagamentos, loading } = usePagamentos();
 
   const aluno = isDemo ? demoAluno : profile?.aluno;
-  // Só bloqueia cobrança já vencida: pendente com vencimento futuro ainda é "a vencer".
+  // Só bloqueia cobrança vencida além da tolerância que o treinador escolheu (0 = bloqueia no dia seguinte).
   const hoje = hojeISO();
-  const isBlocked = !isDemo && (pagamentos || []).some((p) => p.status === "pendente" && String(p.data).slice(0, 10) < hoje);
+  const tolerancia = aluno?.toleranciaAtrasoDias || 0;
+  const isBlocked = !isDemo && (pagamentos || []).some((p) => p.status === "pendente" && somarDias(p.data, tolerancia) < hoje);
 
   if (!aluno) {
     return (

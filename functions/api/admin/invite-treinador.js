@@ -6,6 +6,7 @@
 const admin = require('../../lib/firebase-admin');
 const { getSupabaseAdmin } = require('../../lib/supabase-admin');
 const { verifyRequestAuth, requireRole } = require('../../lib/auth-server');
+const { registrarEvento } = require('../../lib/eventos');
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') {
@@ -99,6 +100,7 @@ module.exports = async (req, res) => {
         .single();
       if (error) throw error;
       treinador = data;
+      await registrarEvento(supabase, 'treinador_convidado', { treinadorId: treinador.id });
     }
 
     res.status(200).json({ success: true, uid: user.uid, treinadorId: treinador.id, link });

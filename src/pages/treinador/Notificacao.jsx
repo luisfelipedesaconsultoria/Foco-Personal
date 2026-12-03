@@ -74,7 +74,7 @@ export default function Notificacao() {
       <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-[0.75rem] font-bold text-muted mb-4">
         <IconChevronLeft size={16} /> Voltar
       </button>
-      <div className="font-display text-[1.3125rem] font-bold mb-5">Nova notificação</div>
+      <div className="font-display text-[1.3125rem] font-bold mb-5">Avisar alunos</div>
 
       <Field label="Destinatários">
         <select className={inputCls} value={audience} onChange={(e) => setAudience(e.target.value)}>

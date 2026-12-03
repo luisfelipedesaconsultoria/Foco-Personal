@@ -10,6 +10,7 @@
 const admin = require('../lib/firebase-admin');
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth } = require('../lib/auth-server');
+const { registrarEvento } = require('../lib/eventos');
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MODALIDADES = ['musculacao', 'corrida', 'ambos'];
@@ -132,6 +133,7 @@ module.exports = async (req, res) => {
       handleCodeInApp: true,
     };
     const link = await admin.auth().generateSignInWithEmailLink(email, actionCodeSettings);
+    await registrarEvento(supabase, 'convite_aluno_enviado', { treinadorId });
 
     res.status(200).json({ success: true, uid: user.uid, link });
   } catch (err) {

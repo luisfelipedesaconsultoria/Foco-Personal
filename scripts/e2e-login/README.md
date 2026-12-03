@@ -1,5 +1,7 @@
 # Teste de login ponta a ponta
 
+Cobre também o cadastro do treinador sem convite em `/comecar` (plano, aceite, conta, trial de 7 dias, e-mail repetido).
+
 Cobre o que o teste em modo demonstração não alcança: entrar com e-mail e senha (inclusive com
 preenchimento automático), primeiro acesso por link, criar senha, recarregar a página, entrar em outro
 aparelho, senha errada e falha passageira do servidor.
@@ -16,7 +18,7 @@ $env:VITE_FIREBASE_API_KEY="fake-key"; $env:VITE_FIREBASE_AUTH_DOMAIN="localhost
 npx vite build --outDir dist-e2e --emptyOutDir
 
 # 3) servidor de teste (porta 5199) e o teste
-node scripts/e2e-login/servidor.cjs dist-e2e
+node scripts/e2e-login/servidor.cjs C:/caminho/completo/para/dist-e2e   # caminho absoluto
 node scripts/e2e-login/teste.mjs
 ```
 

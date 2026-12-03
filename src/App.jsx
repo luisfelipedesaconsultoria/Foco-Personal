@@ -9,6 +9,8 @@ import Confirmando from "./pages/Confirmando";
 import DefinirSenha from "./pages/DefinirSenha";
 const Termo = lazy(() => import("./pages/aluno/Termo"));
 const BoasVindas = lazy(() => import("./pages/BoasVindas"));
+const Privacidade = lazy(() => import("./pages/Privacidade"));
+const Comecar = lazy(() => import("./pages/Comecar"));
 
 const AlunoLayout = lazy(() => import("./pages/aluno/AlunoLayout"));
 const Feed = lazy(() => import("./pages/aluno/Feed"));
@@ -100,6 +102,8 @@ function AppRoutes() {
         }
       />
       <Route path="/boas-vindas" element={<BoasVindas />} />
+      <Route path="/privacidade" element={<Privacidade />} />
+      <Route path="/comecar" element={<Comecar />} />
 
       <Route
         path="/aluno"
@@ -129,8 +133,10 @@ function AppRoutes() {
         }
       >
         <Route index element={<Inicio />} />
-        <Route path="comunidade" element={<Comunidade />} />
-        <Route path="comunidade/novo" element={<ComunidadeNovo />} />
+        <Route path="alunos" element={<Comunidade />} />
+        <Route path="alunos/novo" element={<ComunidadeNovo />} />
+        <Route path="comunidade" element={<Navigate to="/treinador/alunos" replace />} />
+        <Route path="comunidade/novo" element={<Navigate to="/treinador/alunos/novo" replace />} />
         <Route path="cardio" element={<CardioTreinador />} />
         <Route path="treinos" element={<Treinos />} />
         <Route path="alunos/:alunoId" element={<AlunoDetalhe />} />

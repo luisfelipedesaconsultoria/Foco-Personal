@@ -3,7 +3,7 @@ import { useNavigate, useOutletContext } from "react-router-dom";
 import { useFinanceiro, useAlunos, useApiPost } from "../../hooks/useData";
 import { Card, Spinner, EmptyState, ErrorState, Sheet, PrimaryButton, OutlineButton, SectionLabel, inputCls, ListaSkeleton } from "../../components/ui";
 import { useToast } from "../../components/Toast";
-import { formatBRL, formatDateBR, hojeISO } from "../../lib/format";
+import { formatBRL, formatDateBR, hojeISO, whatsappUrl } from "../../lib/format";
 import { IconWallet, IconPlus } from "../../icons";
 
 function referenciaDoMes() {
@@ -24,7 +24,10 @@ export default function Financeiro() {
   const [salvando, setSalvando] = useState(false);
   const [marcando, setMarcando] = useState(null);
 
+  const resumo = data?.resumo;
   const pendencias = data?.pendencias || [];
+  const hoje = hojeISO();
+  const telefoneDe = (alunoId) => (alunos || []).find((a) => a.id === alunoId)?.telefone;
   const pagos = data?.pagos || [];
   const alunosAtivos = (alunos || []).filter((a) => a.status !== "inativo");
 
@@ -78,10 +81,27 @@ export default function Financeiro() {
     <div className="px-[18px] pt-6 pb-4 page-enter">
       <div className="flex items-center justify-between mb-4">
         <div className="font-display text-[1.3125rem] font-bold">Financeiro</div>
-        <button onClick={abrir} aria-label="Nova cobrança" className="w-9 h-9 rounded-full bg-green text-onGreen flex items-center justify-center flex-shrink-0 mr-8">
+        <button onClick={abrir} aria-label="Nova cobrança" className="w-11 h-11 rounded-full bg-green text-onGreen flex items-center justify-center flex-shrink-0">
           <IconPlus size={17} />
         </button>
       </div>
+
+      {resumo && (
+        <div className="grid grid-cols-3 gap-2.5 mb-4">
+          <div className="rounded-[20px] border border-line bg-surface p-3.5 shadow-card">
+            <div className="font-num text-[1.25rem] leading-none text-greenText">{formatBRL(resumo.recebidoMes)}</div>
+            <div className="text-[0.75rem] text-muted mt-1.5 leading-tight">Recebido neste mês</div>
+          </div>
+          <div className="rounded-[20px] border border-line bg-surface p-3.5 shadow-card">
+            <div className="font-num text-[1.25rem] leading-none">{formatBRL(resumo.aReceber)}</div>
+            <div className="text-[0.75rem] text-muted mt-1.5 leading-tight">A receber</div>
+          </div>
+          <div className="rounded-[20px] border border-line bg-surface p-3.5 shadow-card">
+            <div className={`font-num text-[1.25rem] leading-none ${resumo.atrasado > 0 ? "text-coral" : ""}`}>{formatBRL(resumo.atrasado)}</div>
+            <div className="text-[0.75rem] text-muted mt-1.5 leading-tight">{resumo.qtdAtrasadas > 0 ? `Atrasado (${resumo.qtdAtrasadas})` : "Atrasado"}</div>
+          </div>
+        </div>
+      )}
 
       {!treinador?.pix?.chave && (
         <Card className="mb-4 !p-3.5">
@@ -110,10 +130,23 @@ export default function Financeiro() {
                   {p.referencia} · vence {formatDateBR(p.data)}{p.valor ? ` · ${formatBRL(p.valor)}` : ""}
                 </div>
                 {p.avisoPagamentoEm && <div className="text-[0.75rem] font-bold text-greenText mt-0.5">Aluno avisou que pagou. Confira no Pix.</div>}
+                {String(p.data).slice(0, 10) < hoje && !p.avisoPagamentoEm && <div className="text-[0.75rem] font-bold text-coral mt-0.5">Em atraso</div>}
               </div>
-              <button onClick={() => marcar(p.id, "pago")} disabled={marcando === p.id} className="text-[0.75rem] font-bold text-greenText flex-shrink-0 disabled:opacity-50">
-                {marcando === p.id ? "..." : "Marcar pago"}
-              </button>
+              <div className="flex flex-col items-end gap-1 flex-shrink-0">
+                <button onClick={() => marcar(p.id, "pago")} disabled={marcando === p.id} className="min-h-[36px] text-[0.75rem] font-bold text-greenText disabled:opacity-50">
+                  {marcando === p.id ? "..." : "Marcar pago"}
+                </button>
+                {telefoneDe(p.alunoId) && String(p.data).slice(0, 10) < hoje && (
+                  <a
+                    href={whatsappUrl(telefoneDe(p.alunoId), `Oi, ${String(p.alunoNome || "").split(" ")[0]}! Passando para lembrar da mensalidade de ${p.referencia}, que venceu em ${formatDateBR(p.data)}. Qualquer dúvida é só me chamar.`)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="min-h-[36px] flex items-center text-[0.75rem] font-bold text-muted underline"
+                  >
+                    Cobrar no WhatsApp
+                  </a>
+                )}
+              </div>
             </Card>
           ))}
         </div>

@@ -36,6 +36,32 @@ export default function AdminOverview() {
         </Card>
       </div>
 
+      <SectionLabel>Funil de uso</SectionLabel>
+      <Card>
+        {stats?.funil?.length ? (
+          <table className="w-full text-[0.8125rem]">
+            <thead>
+              <tr className="text-muted text-left">
+                <th className="font-bold pb-2">Etapa</th>
+                <th className="font-bold pb-2 text-right">30 dias</th>
+                <th className="font-bold pb-2 text-right">Total</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line">
+              {stats.funil.map((e) => (
+                <tr key={e.tipo}>
+                  <td className="py-2 pr-2">{e.rotulo}</td>
+                  <td className="py-2 text-right font-num">{e.ultimos30}</td>
+                  <td className="py-2 text-right font-num">{e.total}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <div className="text-[0.8125rem] text-muted">Os números aparecem aqui a partir do próximo convite e do primeiro treino.</div>
+        )}
+      </Card>
+
       <SectionLabel>Funções</SectionLabel>
       <FeatureGrid>
         <FeatureTile icon={IconPeople} label="Treinadores" sublabel="Cadastrar e gerenciar" accent="rgb(var(--c-marca))" onClick={() => navigate("/admin/treinadores")} />

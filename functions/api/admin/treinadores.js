@@ -8,13 +8,14 @@
 const admin = require('../../lib/firebase-admin');
 const { getSupabaseAdmin } = require('../../lib/supabase-admin');
 const { verifyRequestAuth, requireRole } = require('../../lib/auth-server');
+const { funil } = require('../../lib/eventos');
 
 const DIA_MS = 24 * 60 * 60 * 1000;
 
 async function listar(supabase, res) {
   const { data: treinadores, error } = await supabase
     .from('treinadores')
-    .select('id, nome, marca, email, plano, trial_termina_em, mensalidade, alunos_ativos, assinatura_solicitada_em, created_at')
+    .select('id, nome, marca, email, plano, trial_termina_em, mensalidade, alunos_ativos, assinatura_solicitada_em, created_at, plano_escolhido, origem')
     .order('created_at', { ascending: false });
   if (error) throw error;
 
@@ -35,6 +36,8 @@ async function listar(supabase, res) {
     trialTerminaEm: t.trial_termina_em,
     mensalidade: t.mensalidade,
     assinaturaSolicitadaEm: t.assinatura_solicitada_em,
+    planoEscolhido: t.plano_escolhido || null,
+    origem: t.origem || 'convite',
     totalAlunos: contagemPorTreinador[t.id]?.total || 0,
     alunosAtivos: contagemPorTreinador[t.id]?.ativos || 0,
     createdAt: t.created_at,
@@ -42,7 +45,16 @@ async function listar(supabase, res) {
 
   const mrr = lista.filter((t) => t.plano === 'ativo').reduce((acc, t) => acc + (t.mensalidade || 0), 0);
 
+  // Funil de uso (eventos). Se a consulta falhar, o painel continua sem ele.
+  let funilEtapas = [];
+  try {
+    funilEtapas = await funil(supabase);
+  } catch (err) {
+    console.warn('Funil indisponível:', err.message);
+  }
+
   res.status(200).json({
+    funil: funilEtapas,
     treinadores: lista,
     stats: {
       totalTreinadores: lista.length,

@@ -3,11 +3,11 @@ import { NavLink } from "react-router-dom";
 
 // Menu inferior: o item ativo ganha uma "pílula" atrás do ícone (estilo de app,
 // não de site) e cada alvo de toque tem pelo menos 56 px de altura.
-export default function BottomNav({ items }) {
+export default function BottomNav({ items, className = "" }) {
   return (
     <nav
       aria-label="Menu principal"
-      className="nao-imprimir fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[420px] bg-surface/92 backdrop-blur-xl border-t border-line flex px-1.5 pb-[calc(0.4rem+env(safe-area-inset-bottom))] pt-1.5 z-40"
+      className={`nao-imprimir fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[420px] bg-surface/92 backdrop-blur-xl border-t border-line flex px-1.5 pb-[calc(0.4rem+env(safe-area-inset-bottom))] pt-1.5 z-40 ${className}`}
     >
       {items.map(({ to, icon: Icon, label, end }) => (
         <NavLink

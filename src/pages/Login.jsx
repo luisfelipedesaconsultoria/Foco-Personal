@@ -183,12 +183,21 @@ export default function Login() {
         )}
 
         <div className="mt-7 pt-5 border-t border-line text-[0.75rem] text-muted leading-relaxed">
-          <div className="font-bold text-ink text-[0.75rem] mb-1">Primeiro acesso?</div>
-          Abra o link que seu treinador (ou o admin) mandou. Nele você cria sua senha. Perdeu o link?{" "}
+          <div className="font-bold text-ink text-[0.75rem] mb-1">Recebeu um convite?</div>
+          Abra o link que seu treinador mandou. Nele você cria sua senha. Perdeu o link?{" "}
           <button type="button" onClick={handleLink} disabled={enviandoEmail} className="font-bold text-greenText underline disabled:opacity-50">
             Receber um link por e-mail
           </button>
           .
+          <div className="mt-4 rounded-2xl border border-line p-3.5">
+            <div className="font-bold text-ink text-[0.8125rem]">É personal trainer?</div>
+            <a href="/comecar" className="inline-block mt-1 font-bold text-greenText underline min-h-[32px]">
+              Teste grátis por 7 dias, sem cartão
+            </a>
+          </div>
+          <a href="/privacidade" className="block mt-3 font-bold text-muted underline">
+            Política de privacidade
+          </a>
         </div>
 
         {MOSTRAR_DEMO && (

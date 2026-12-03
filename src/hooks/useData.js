@@ -95,10 +95,10 @@ export function usePagamentos() {
 // Financeiro do treinador: pendências e últimos pagos.
 export function useFinanceiro() {
   return useResource(
-    { pendencias: demoPendencias, pagos: [] },
+    { pendencias: demoPendencias, pagos: [], resumo: { recebidoMes: 45000, aReceber: 15000, atrasado: 15000, qtdAtrasadas: 1 } },
     async () => {
       const r = await apiGet("/api/pagamentos");
-      return { pendencias: r.pendencias || [], pagos: r.pagos || [] };
+      return { pendencias: r.pendencias || [], pagos: r.pagos || [], resumo: r.resumo || null };
     },
     []
   );
@@ -182,7 +182,7 @@ export function useAdminStats() {
       setStats(demoAdminStats);
       return;
     }
-    apiGet("/api/admin/treinadores").then((r) => setStats(r.stats)).catch(() => setStats(null));
+    apiGet("/api/admin/treinadores").then((r) => setStats({ ...r.stats, funil: r.funil || [] })).catch(() => setStats(null));
   }, [isDemo]);
   return stats;
 }

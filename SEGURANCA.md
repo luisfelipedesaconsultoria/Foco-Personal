@@ -42,6 +42,13 @@ Feita em 03/12/2026, depois do recado em vídeo. Cobre a API (36 arquivos), o ba
 5. **CSP:** usar o app de verdade por alguns dias com o console do navegador aberto; se não aparecer nenhum "[Report Only]", trocar o cabeçalho para o modo que bloqueia.
 6. Quando o app for divulgado, trocar a chave de serviço do Supabase (ela passou por terminais durante a instalação).
 
+## Acréscimos da avaliação executiva (dezembro de 2026)
+
+- Tabela `eventos` (funil): RLS ligado, privilégios retirados de `anon` e `authenticated`, conferido no banco depois da migração `0016`. Só guarda tipo, treinador, aluno e data, sem conteúdo.
+- `/api/conta`: o aluno baixa os próprios dados (sem token de push nem uid) ou exclui a conta (exige digitar EXCLUIR, apaga as tabelas ligadas em cascata, os arquivos `videos/<uid>` e `avatars/<uid>` e o login). Treinador e administrador não excluem por aqui. Cobertos por testes.
+- `/api/cadastro-treinador` (pública, só o cadastro e a lista de planos): valida todos os campos, exige o aceite da política, recusa e-mail de admin, aluno, treinador ou conta existente, limita 8 tentativas por hora por endereço (além do limite geral de 40 por minuto sem login), tem campo escondido contra robô e remove o login criado se o cadastro no banco falhar. A senha vai direto ao Firebase Auth e nunca é gravada por nós. Um e-mail de confirmação é enviado depois do cadastro, mas ainda não é obrigatório para usar o painel. Limite conhecido: sem App Check nem CAPTCHA, um ataque distribuído ainda consegue criar contas de teste (custo baixo: o teste vence sozinho).
+- A tolerância de atraso e o interruptor de níveis são validados no servidor (0 a 30 dias; booleano).
+
 ## Pontos conhecidos e aceitos
 
 - A foto de perfil e o vídeo do YouTube são acessíveis por quem tiver o endereço (como em redes sociais). Recado em arquivo e vídeo de revisão só abrem por link temporário.

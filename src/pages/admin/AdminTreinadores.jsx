@@ -161,7 +161,7 @@ export default function AdminTreinadores() {
                     color={t.plano === "ativo" ? "rgb(var(--c-marca))" : vencido ? "#FF7A45" : "#E8A23D"}
                     bg={t.plano === "ativo" ? "rgb(var(--c-marca) / 0.14)" : vencido ? "rgba(255,122,69,0.14)" : "rgba(232,162,61,0.14)"}
                   >
-                    {t.plano === "ativo" ? "Ativo" : vencido ? "Trial vencido" : "Trial"}
+                    {t.plano === "ativo" ? "Ativo" : vencido ? "Trial vencido" : "Trial"}{t.planoEscolhido ? ` · quer ${t.planoEscolhido}` : ""}
                   </Badge>
                 </div>
                 <div className="text-[0.75rem] text-muted mt-1">{t.marca || t.email}</div>

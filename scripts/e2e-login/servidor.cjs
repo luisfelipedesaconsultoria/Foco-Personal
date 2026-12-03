@@ -17,6 +17,7 @@ const pasta = process.argv[2];
 const app = express();
 app.use(express.json());
 const meH = require(F + "api/me.js");
+app.all("/api/cadastro-treinador", require(F + "api/cadastro-treinador.js"));
 let falhasRestantes = 0;
 app.post("/__falhar", (req, res) => { falhasRestantes = Number(req.body.n) || 0; res.json({ falhasRestantes }); });
 app.all("/api/me", (req, res) => {
@@ -36,6 +37,7 @@ app.post("/__criar", async (req, res) => {
   res.json({ uid: u.uid });
   } catch (e) { res.status(409).json({ erro: String(e.message) }); }
 });
+app.get("/__treinador", (req, res) => res.json(banco.tabelas.treinadores.find((t) => t.email === req.query.email) || {}));
 app.get("/__claims", async (req, res) => res.json((await admin.auth().getUserByEmail(req.query.email)).customClaims || {}));
 app.use("/api", (req, res) => res.status(404).json({ error: "sem rota no teste" }));
 app.use((req, res) => {

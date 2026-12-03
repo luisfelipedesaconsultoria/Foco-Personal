@@ -28,6 +28,8 @@ function criarBanco(tabelas) {
         return b;
       },
       neq(c, v) { filtros.push((r) => r[c] !== v); return b; },
+      gte(c, v) { filtros.push((r) => String(r[c]) >= String(v)); return b; },
+      lt(c, v) { filtros.push((r) => String(r[c]) < String(v)); return b; },
       in(c, vs) { filtros.push((r) => (Array.isArray(vs) ? vs : []).includes(r[c])); return b; },
       or(expr) {
         const partes = expr.split(',').map((p) => p.split('.'));
@@ -71,7 +73,7 @@ function criarBanco(tabelas) {
 }
 
 // ---------- ambiente: troca os módulos externos por versões de mentira ----------
-const arquivos = { bucket: new Map(), apagados: [], pushes: [] };
+const arquivos = { bucket: new Map(), apagados: [], pushes: [], prefixosApagados: [], usuariosApagados: [] };
 const estado = { usuario: null, banco: null, contas: {}, falharConta: false };
 const raiz = path.join(__dirname, '..');
 const original = Module._load;
@@ -85,10 +87,19 @@ Module._load = function (pedido, pai, ...resto) {
           return estado.contas[uid];
         },
         setCustomUserClaims: async (uid, claims) => { estado.contas[uid].customClaims = claims; },
+        deleteUser: async (uid) => { arquivos.usuariosApagados.push(uid); delete estado.contas[uid]; },
+        createUser: async ({ email, password, displayName }) => {
+          if (Object.values(estado.contas).some((c) => c.email === email)) { const e = new Error('existe'); e.code = 'auth/email-already-exists'; throw e; }
+          if (password.length < 6) { const e = new Error('fraca'); e.code = 'auth/invalid-password'; throw e; }
+          const uid = `novo-${Object.keys(estado.contas).length + 1}`;
+          estado.contas[uid] = { uid, email, displayName, senha: password, customClaims: {} };
+          return estado.contas[uid];
+        },
       }),
       storage: () => ({
         bucket: () => ({
           name: 'bucket-teste',
+          deleteFiles: async ({ prefix }) => { arquivos.prefixosApagados.push(prefix); },
           file: (p) => ({
             exists: async () => [arquivos.bucket.has(p)],
             getMetadata: async () => [arquivos.bucket.get(p) || {}],

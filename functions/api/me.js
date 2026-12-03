@@ -1,6 +1,7 @@
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, trialVencido } = require('../lib/auth-server');
 const admin = require('../lib/firebase-admin');
+const { registrarEvento } = require('../lib/eventos');
 const TERMO_VERSAO = 1; // mantenha igual a api/anamnese.js
 
 module.exports = async (req, res) => {
@@ -65,6 +66,8 @@ module.exports = async (req, res) => {
           mensalidade: treinador.mensalidade,
           lembretesAuto: !!treinador.lembretes_auto,
           marcaCor: treinador.marca_cor || null,
+          toleranciaAtrasoDias: treinador.tolerancia_atraso_dias || 0,
+          gamificacao: treinador.gamificacao !== false,
           fotoUrl: treinador.foto_url || null,
           somenteLeitura: trialVencido(treinador),
           assinaturaSolicitada: !!treinador.assinatura_solicitada_em,
@@ -75,13 +78,16 @@ module.exports = async (req, res) => {
     }
 
     const { data: aluno } = await supabase.from('alunos').select('*').eq('id', auth.alunoId).single();
-    const { data: trein } = await supabase.from('treinadores').select('marca, marca_cor').eq('id', aluno.treinador_id).maybeSingle();
+    const { data: trein } = await supabase.from('treinadores').select('nome, marca, marca_cor, tolerancia_atraso_dias, gamificacao').eq('id', aluno.treinador_id).maybeSingle();
     const { data: termo } = await supabase.from('anamneses').select('termo_aceito, termo_versao').eq('aluno_id', auth.alunoId).maybeSingle();
     // Primeiro acesso: quem entrou pelo link do convite passa a "ativo".
     // Assim o painel do treinador deixa de mostrar o aluno como pendente.
     if (aluno.status === 'convite_enviado') {
       const { error: statusError } = await supabase.from('alunos').update({ status: 'ativo' }).eq('id', aluno.id);
-      if (!statusError) aluno.status = 'ativo';
+      if (!statusError) {
+        aluno.status = 'ativo';
+        await registrarEvento(supabase, 'primeiro_acesso_aluno', { treinadorId: aluno.treinador_id, alunoId: aluno.id, unico: true });
+      }
     }
     res.status(200).json({
       role: 'aluno',
@@ -101,6 +107,9 @@ module.exports = async (req, res) => {
         fotoUrl: aluno.foto_url || null,
         marca: trein ? trein.marca : null,
         marcaCor: trein ? trein.marca_cor : null,
+        treinadorNome: trein ? trein.nome : null,
+        toleranciaAtrasoDias: trein ? trein.tolerancia_atraso_dias || 0 : 0,
+        gamificacao: trein ? trein.gamificacao !== false : true,
         termoAceito: !!(termo && termo.termo_aceito && termo.termo_versao >= TERMO_VERSAO),
       },
     });
