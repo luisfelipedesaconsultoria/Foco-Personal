@@ -1,0 +1,23 @@
+rules_version = '2';
+
+// Vídeos de execução enviados pelos alunos. Cada aluno só escreve e lê dentro
+// da própria pasta (videos/<uid>/...). O treinador NÃO lê direto daqui: ele
+// recebe um link temporário gerado pela API só para os vídeos dos próprios
+// alunos (ver functions/api/revisoes-video.js).
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /videos/{uid}/{arquivo} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null
+                    && request.auth.uid == uid
+                    && request.resource.size < 60 * 1024 * 1024
+                    && request.resource.contentType.matches('video/.*');
+      allow delete: if request.auth != null && request.auth.uid == uid;
+      allow update: if false;
+    }
+
+    match /{outros=**} {
+      allow read, write: if false;
+    }
+  }
+}

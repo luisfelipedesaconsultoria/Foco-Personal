@@ -224,9 +224,9 @@ export function useRevisoesVideo() {
 export function useEnviarVideo() {
   const { isDemo } = useAuth();
   return useCallback(
-    async (exercicioNome) => {
+    async (exercicioNome, videoPath) => {
       if (isDemo) return { success: true };
-      return apiPost("/api/revisoes-video", { exercicioNome });
+      return apiPost("/api/revisoes-video", { exercicioNome, videoPath });
     },
     [isDemo]
   );
@@ -235,9 +235,9 @@ export function useEnviarVideo() {
 export function useResolverRevisao() {
   const { isDemo } = useAuth();
   return useCallback(
-    async (id, status) => {
+    async (id, status, comentario) => {
       if (isDemo) return { success: true };
-      return apiPost("/api/revisoes-video?acao=resolver", { id, status });
+      return apiPost("/api/revisoes-video?acao=resolver", { id, status, comentario });
     },
     [isDemo]
   );

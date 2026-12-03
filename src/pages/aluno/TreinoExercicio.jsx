@@ -1,7 +1,9 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { useTreinoAtribuido, useMarcarSerie, useConcluirExercicio, useEnviarVideo, useHistoricoTreino } from "../../hooks/useData";
-import { Card, PrimaryButton, OutlineButton, Spinner } from "../../components/ui";
+import { useTreinoAtribuido, useMarcarSerie, useConcluirExercicio, useEnviarVideo, useHistoricoTreino, useRevisoesVideo } from "../../hooks/useData";
+import { useAuth } from "../../hooks/useAuth";
+import { uploadVideo, MAX_VIDEO_MB } from "../../lib/uploadVideo";
+import { Card, PrimaryButton, OutlineButton, Spinner, Badge } from "../../components/ui";
 import { useToast } from "../../components/Toast";
 import { IconChevronLeft, IconCheck, IconVideo } from "../../icons";
 
@@ -13,8 +15,12 @@ export default function TreinoExercicio() {
   const concluirExercicio = useConcluirExercicio();
   const enviarVideo = useEnviarVideo();
   const { data: historico } = useHistoricoTreino();
+  const { data: revisoes, refetch: refetchRevisoes } = useRevisoesVideo();
+  const { isDemo } = useAuth();
   const toast = useToast();
+  const arquivoRef = useRef(null);
   const [enviando, setEnviando] = useState(false);
+  const [progresso, setProgresso] = useState(0);
   const [videoEnviado, setVideoEnviado] = useState(false);
   // Reps e carga que o aluno digita antes de marcar a série: { [indice]: { reps, carga } }.
   const [valores, setValores] = useState({});
@@ -55,17 +61,29 @@ export default function TreinoExercicio() {
     }
   };
 
-  const handleEnviarVideo = async () => {
+  const handleArquivo = async (e) => {
+    const arquivo = e.target.files?.[0];
+    e.target.value = "";
+    if (!arquivo) return;
     setEnviando(true);
+    setProgresso(0);
     try {
-      await enviarVideo(exercicio.nome);
+      // No modo demonstração não há Storage: só simula o envio.
+      const caminho = isDemo ? null : await uploadVideo(arquivo, setProgresso);
+      await enviarVideo(exercicio.nome, caminho);
       setVideoEnviado(true);
+      toast("Vídeo enviado. Seu treinador vai avaliar a técnica.", "ok");
+      refetchRevisoes();
     } catch (err) {
       toast(err.message || "Não foi possível enviar o vídeo.");
     } finally {
       setEnviando(false);
     }
   };
+
+  const minhasRevisoes = (revisoes || []).filter((r) => r.exercicioNome === exercicio.nome).slice(0, 3);
+  const ROTULO = { pendente: "Aguardando avaliação", aprovado: "Aprovado", repetir: "Repetir" };
+  const COR = { pendente: "#E8A23D", aprovado: "#31E17A", repetir: "#FF6B6B" };
 
   const ultima = historico?.[exercicio.nome];
   const setValor = (i, campo) => (e) => setValores((vs) => ({ ...vs, [i]: { ...vs[i], [campo]: e.target.value } }));
@@ -113,9 +131,31 @@ export default function TreinoExercicio() {
       </div>
 
       <div className="text-[11px] font-bold tracking-wider uppercase text-muted mt-7 mb-2.5">Revisão de técnica</div>
-      <OutlineButton onClick={handleEnviarVideo} disabled={enviando || videoEnviado}>
-        {enviando ? <Spinner size={15} /> : <IconVideo size={16} />} {videoEnviado ? "Vídeo enviado" : "Enviar vídeo pra revisão"}
+      <input ref={arquivoRef} type="file" accept="video/*" capture="environment" className="hidden" onChange={handleArquivo} aria-label="Escolher vídeo" />
+      <OutlineButton onClick={() => arquivoRef.current?.click()} disabled={enviando}>
+        {enviando ? <Spinner size={15} /> : <IconVideo size={16} />}{" "}
+        {enviando ? `Enviando… ${progresso}%` : videoEnviado ? "Enviar outro vídeo" : "Gravar ou enviar vídeo"}
       </OutlineButton>
+      {enviando && (
+        <div className="h-1 bg-line rounded-full overflow-hidden mt-2" role="progressbar" aria-valuenow={progresso} aria-valuemin={0} aria-valuemax={100}>
+          <div className="h-full bg-green transition-all" style={{ width: `${progresso}%` }} />
+        </div>
+      )}
+      <div className="text-[10.5px] text-muted mt-1.5">Vídeo curto, até {MAX_VIDEO_MB} MB. Só o seu treinador assiste.</div>
+
+      {minhasRevisoes.length > 0 && (
+        <div className="space-y-2 mt-3">
+          {minhasRevisoes.map((r) => (
+            <Card key={r.id} className="!p-3">
+              <div className="flex items-center justify-between">
+                <div className="text-[11px] text-muted">{new Date(r.enviadoEm).toLocaleDateString("pt-BR")}</div>
+                <Badge color={COR[r.status]} bg={`${COR[r.status]}22`}>{ROTULO[r.status]}</Badge>
+              </div>
+              {r.comentario && <div className="text-[12px] mt-1.5 leading-relaxed">"{r.comentario}"</div>}
+            </Card>
+          ))}
+        </div>
+      )}
 
       {!exercicio.concluido && (
         <PrimaryButton onClick={handleConcluir}>

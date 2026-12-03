@@ -1,0 +1,41 @@
+import { auth, firebaseApp } from "./firebase";
+
+export const MAX_VIDEO_MB = 60;
+
+// Envia o vídeo direto do celular para o Firebase Storage, na pasta do próprio
+// aluno (videos/<uid>/...), e devolve o caminho para registrar na API.
+// `onProgress` recebe um número de 0 a 100.
+export async function uploadVideo(file, onProgress) {
+  // O módulo de Storage só é baixado quando alguém realmente envia um vídeo.
+  const { getStorage, ref, uploadBytesResumable } = await import("firebase/storage");
+  return new Promise((resolve, reject) => {
+    if (!auth?.currentUser || !firebaseApp) {
+      reject(new Error("Entre na sua conta para enviar vídeos."));
+      return;
+    }
+    if (!file.type.startsWith("video/")) {
+      reject(new Error("Escolha um arquivo de vídeo."));
+      return;
+    }
+    if (file.size > MAX_VIDEO_MB * 1024 * 1024) {
+      reject(new Error(`Vídeo grande demais (máx. ${MAX_VIDEO_MB} MB). Grave um trecho mais curto ou em qualidade menor.`));
+      return;
+    }
+
+    const extensao = (file.name.split(".").pop() || "mp4").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 5) || "mp4";
+    const nome = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${extensao}`;
+    const caminho = `videos/${auth.currentUser.uid}/${nome}`;
+
+    const tarefa = uploadBytesResumable(ref(getStorage(firebaseApp), caminho), file, { contentType: file.type });
+    tarefa.on(
+      "state_changed",
+      (snap) => onProgress?.(Math.round((snap.bytesTransferred / snap.totalBytes) * 100)),
+      (err) => {
+        if (err.code === "storage/unauthorized") reject(new Error("Sem permissão para enviar este vídeo."));
+        else if (err.code === "storage/canceled") reject(new Error("Envio cancelado."));
+        else reject(new Error("Não foi possível enviar o vídeo. Verifique a conexão e tente de novo."));
+      },
+      () => resolve(caminho)
+    );
+  });
+}
