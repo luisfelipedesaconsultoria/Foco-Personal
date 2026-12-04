@@ -40,7 +40,8 @@ console.log("Treinador: ficha do aluno");
 {
   const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/alunos/demo-1&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
     await esperarTexto("Rebeca", 12000);
-    await clicarTexto("Avaliações", { seletor: "[aria-pressed]" });
+    confere(await temTexto("Fotos de acompanhamento"), "aba Resumo da ficha tem o atalho de fotos");
+    await clicarTexto("Fotos de acompanhamento");
     await dormir(1200);
     confere(await temTexto("Acompanhamento por fotos"), "ficha mostra o cartão de acompanhamento por fotos");
     confere((await temTexto("Registrar fotos agora")) && (await temTexto("Pedir fotos ao aluno")) && (await temTexto("Comparar fotos (antes e depois)")), "botões de registrar, pedir e comparar");
@@ -49,6 +50,18 @@ console.log("Treinador: ficha do aluno");
     await clicarTexto("Registrar fotos agora");
     await dormir(1000);
     confere(await temTexto("Foto de frente") || (await temTexto("Frente")), "registrar abre o formulário com as fotos");
+  });
+  confere(!erros.some(ruido), "sem erros de console");
+}
+
+console.log("Aluno: aba Corpo (a primeira)");
+{
+  const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno/avaliacao&tema=escuro`, async ({ clicarTexto, esperarTexto, temTexto, foto }) => {
+    confere(await esperarTexto("Fotos de acompanhamento", 12000), "aba Corpo mostra o atalho das fotos");
+    await foto("avaliacao-aluno-corpo-fotos");
+    await clicarTexto("Fotos de acompanhamento");
+    await dormir(1200);
+    confere(await temTexto("Enviar minhas fotos"), "o atalho leva ao cartão com o botão de enviar");
   });
   confere(!erros.some(ruido), "sem erros de console");
 }

@@ -16,7 +16,7 @@ import AvaliacaoDoAluno from "../../components/AvaliacaoDoAluno";
 import HistoricoCardio, { FcMaxAluno } from "../../components/HistoricoCardio";
 import { resumoModelo } from "../../lib/montarTreino";
 import { whatsappUrl } from "../../lib/format";
-import { IconChevronLeft, IconDumbbell, IconBlocks, IconTrend, IconPlus, IconSend } from "../../icons";
+import { IconChevronLeft, IconDumbbell, IconBlocks, IconTrend, IconPlus, IconSend, IconCamera } from "../../icons";
 
 // Uma ficha por assunto, em vez de uma página enorme.
 const ABAS_ALUNO = [["resumo", "Resumo"], ["treino", "Treino"], ["evolucao", "Evolução"], ["avaliacoes", "Avaliações"], ["cardio", "Cardio"], ["cobranca", "Cobrança"]];
@@ -278,6 +278,9 @@ export default function AlunoDetalhe() {
       </PrimaryButton>
       <OutlineButton onClick={abrirMedidas}>
         <IconPlus size={16} /> Registrar medidas
+      </OutlineButton>
+      <OutlineButton onClick={() => { setAba("avaliacoes"); window.scrollTo(0, 0); }}>
+        <IconCamera size={16} /> Fotos de acompanhamento
       </OutlineButton>
       <OutlineButton onClick={abrirEdicao}>Editar dados do aluno</OutlineButton>
 

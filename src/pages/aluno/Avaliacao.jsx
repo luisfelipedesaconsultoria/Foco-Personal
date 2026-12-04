@@ -6,7 +6,7 @@ import ProgressaoTreino from "../../components/ProgressaoTreino";
 import HistoricoTreino from "../../components/HistoricoTreino";
 import AvaliacoesFisicas from "../../components/AvaliacoesFisicas";
 import Conquistas from "../../components/Conquistas";
-import { IconTrend, IconReport } from "../../icons";
+import { IconTrend, IconReport, IconCamera } from "../../icons";
 
 // Medida ainda não registrada aparece como "—", nunca "NaN" nem "kg" solto.
 const med = (v, unit) => (v == null ? "—" : `${v}${unit}`);
@@ -57,6 +57,23 @@ export default function Avaliacao() {
   );
 }
 
+// Atalho para as fotos de acompanhamento (o registro fica na aba Avaliações).
+function FotosAtalho({ onClick }) {
+  return (
+    <button onClick={onClick} className="w-full text-left">
+      <Card className="!p-3.5 flex items-center gap-3">
+        <div className="w-10 h-10 rounded-2xl bg-greenDim text-greenText flex items-center justify-center flex-shrink-0">
+          <IconCamera size={18} />
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="font-bold text-[0.9375rem]">Fotos de acompanhamento</div>
+          <div className="text-[0.75rem] text-muted mt-0.5 leading-snug">Envie fotos de frente, lado e costas e veja seu antes e depois.</div>
+        </div>
+      </Card>
+    </button>
+  );
+}
+
 function EvolucaoCorpo({ aluno, irParaAvaliacoes }) {
   const navigate = useNavigate();
   const { data: periodos, loading, error, reload } = usePeriodos(aluno.id);
@@ -84,6 +101,9 @@ function EvolucaoCorpo({ aluno, irParaAvaliacoes }) {
                 <button onClick={irParaAvaliacoes} className="mt-3 min-h-[44px] px-5 rounded-full bg-green text-onGreen text-[0.8125rem] font-extrabold">
                   Registrar minha avaliação
                 </button>
+                <button onClick={irParaAvaliacoes} className="min-h-[44px] px-5 text-[0.8125rem] font-bold text-greenText">
+                  Enviar fotos de acompanhamento
+                </button>
                 <button onClick={() => navigate("/aluno/checkin")} className="min-h-[44px] px-5 text-[0.8125rem] font-bold text-greenText">
                   Fazer o check-in
                 </button>
@@ -103,7 +123,8 @@ function EvolucaoCorpo({ aluno, irParaAvaliacoes }) {
 
   return (
     <div>
-      <Card className="flex items-center gap-4">
+      <FotosAtalho onClick={irParaAvaliacoes} />
+      <Card className="flex items-center gap-4 mt-3">
         <ProgressRing pct={cur.engajamento || 0} size={100}>
           <span className="font-num text-[1.625rem] text-greenText leading-none">{Math.round(cur.engajamento || 0)}</span>
           <span className="text-[0.75rem] text-muted font-semibold">ÍNDICE</span>

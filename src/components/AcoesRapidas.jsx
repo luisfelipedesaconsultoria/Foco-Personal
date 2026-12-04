@@ -181,11 +181,12 @@ export function AcoesRapidasAluno({ onClose, aluno }) {
         <Botao icone={IconCheckin} rotulo="Check-in" onClick={() => ir("/aluno/checkin")} destaque />
         <Botao icone={IconCard} rotulo="Já paguei" onClick={() => ir("/aluno/pagamentos")} destaque />
         <Botao icone={IconTrend} rotulo="Nova avaliação" onClick={() => ir("/aluno/avaliacao?aba=avaliacoes")} />
-        <Botao icone={IconVideo} rotulo="Vídeo para correção" onClick={() => ir("/aluno/treino")} />
+        <Botao icone={IconCamera} rotulo="Enviar fotos" onClick={() => ir("/aluno/avaliacao?aba=avaliacoes")} />
+        <Botao icone={IconVideo} rotulo="Vídeo para correção" onClick={() => ir("/sessao")} />
         <Botao icone={IconSend} rotulo="Falar com meu personal" onClick={() => setFalando(true)} />
         {!ehIOS() && <Botao icone={IconHeartbeat} rotulo="Treino ao vivo" onClick={() => ir("/aluno/cardio")} />}
       </div>
-      <div className="text-[0.75rem] text-muted mt-4 leading-relaxed">Para enviar um vídeo de correção, abra o exercício no seu treino e toque em enviar vídeo.</div>
+      <div className="text-[0.75rem] text-muted mt-4 leading-relaxed">Para enviar um vídeo de correção, comece o treino: cada exercício tem o botão Gravar agora.</div>
     </Sheet>
   );
 }
