@@ -1,14 +1,15 @@
 import React, { useMemo, useState } from "react";
 import { useTreinosTemplates, useExercicios, useDuplicarTemplate, useApiPost, useAlunos } from "../../hooks/useData";
-import { Card, Badge, ErrorState, Sheet, PrimaryButton, OutlineButton, inputCls, Chip, Poster, Fileira, ListaSkeleton, EmptyState, Spinner } from "../../components/ui";
+import { Card, Badge, ErrorState, Sheet, PrimaryButton, OutlineButton, inputCls, Chip, Poster, Fileira, ListaSkeleton, EmptyState } from "../../components/ui";
 import ProgramaBuilder from "../../components/ProgramaBuilder";
-import VideoExercicio from "../../components/VideoExercicio";
+import BibliotecaExercicios from "../../components/BibliotecaExercicios";
+import FiltrosSheet, { contarFiltros } from "../../components/FiltrosSheet";
 import { useToast } from "../../components/Toast";
 import { diasDoModelo, resumoModelo } from "../../lib/montarTreino";
-import { youtubeId, miniatura, normalizarLink } from "../../lib/youtube";
-import { IconDumbbell, IconHeartbeat, IconFlame, IconPlus, IconPlay, IconSearch } from "../../icons";
+import { IconDumbbell, IconHeartbeat, IconFlame, IconPlus, IconSearch } from "../../icons";
 
-const EXERCICIO_VAZIO = { id: null, nome: "", categoria: "", grupoMuscular: "", videoUrl: "", explicacao: "" };
+const PADRAO_MODELOS = { nivel: "todos", duracao: "todas", origem: "todos", ordem: "az" };
+const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 // Cor e ícone de cada modalidade nos cartões da biblioteca.
 const VISUAL = {
@@ -37,21 +38,35 @@ export default function Treinos() {
   const [filtroMod, setFiltroMod] = useState("todos");
   const [buscaModelo, setBuscaModelo] = useState("");
 
-  const [grupo, setGrupo] = useState("Todos");
-  const [busca, setBusca] = useState("");
-  const [exAberto, setExAberto] = useState(null);
-  const [formEx, setFormEx] = useState(null); // null | exercício em edição/criação
-  const [salvandoEx, setSalvandoEx] = useState(false);
+  const [filtrosModelo, setFiltrosModelo] = useState(PADRAO_MODELOS);
+  const [filtrosModeloAberto, setFiltrosModeloAberto] = useState(false);
 
-  const termoModelo = buscaModelo.trim().toLowerCase();
-  const doFiltro = (templates || []).filter((t) => (filtroMod === "todos" || t.modalidade === filtroMod) && (!termoModelo || t.nome.toLowerCase().includes(termoModelo)));
+  const termoModelo = norm(buscaModelo.trim());
+  const doFiltro = (templates || [])
+    .filter((t) => {
+      if (filtroMod !== "todos" && t.modalidade !== filtroMod) return false;
+      if (filtrosModelo.nivel !== "todos" && t.nivel !== filtrosModelo.nivel) return false;
+      const nDias = diasDoModelo(t).length;
+      if (filtrosModelo.duracao === "1" && nDias !== 1) return false;
+      if (filtrosModelo.duracao === "2-3" && (nDias < 2 || nDias > 3)) return false;
+      if (filtrosModelo.duracao === "4+" && nDias < 4) return false;
+      if (filtrosModelo.origem === "meus" && t.compartilhado) return false;
+      if (filtrosModelo.origem === "prontos" && !t.compartilhado) return false;
+      if (termoModelo && !norm(`${t.nome} ${t.descricao || ""}`).includes(termoModelo)) return false;
+      return true;
+    })
+    .sort((a, b) => (filtrosModelo.ordem === "usos" ? (b.usos || 0) - (a.usos || 0) || a.nome.localeCompare(b.nome, "pt-BR") : a.nome.localeCompare(b.nome, "pt-BR")));
+  const nFiltrosModelo = contarFiltros(filtrosModelo, PADRAO_MODELOS);
+  const gruposFiltroModelo = [
+    { chave: "nivel", titulo: "Nível", opcoes: [["todos", "Todos"], ["iniciante", "Iniciante"], ["intermediario", "Intermediário"], ["avancado", "Avançado"]] },
+    { chave: "duracao", titulo: "Dias por semana", opcoes: [["todas", "Todos"], ["1", "1 dia"], ["2-3", "2 a 3 dias"], ["4+", "4 ou mais"]] },
+    { chave: "origem", titulo: "Origem", opcoes: [["todos", "Todos"], ["meus", "Meus modelos"], ["prontos", "Prontos da plataforma"]] },
+    { chave: "ordem", titulo: "Ordenar por", opcoes: [["az", "A a Z"], ["usos", "Mais usados"]] },
+  ];
   const meus = doFiltro.filter((t) => !t.compartilhado);
   const programasProntos = doFiltro.filter((t) => t.compartilhado && diasDoModelo(t).length > 1);
   const avulsosProntos = doFiltro.filter((t) => t.compartilhado && diasDoModelo(t).length <= 1);
   const modalidadesPresentes = useMemo(() => Array.from(new Set((templates || []).map((t) => t.modalidade).filter(Boolean))), [templates]);
-
-  const grupos = useMemo(() => ["Todos", ...Array.from(new Set((exercicios || []).map((e) => e.grupoMuscular).filter(Boolean))).sort()], [exercicios]);
-  const filtrados = (exercicios || []).filter((e) => (grupo === "Todos" || e.grupoMuscular === grupo) && (!busca.trim() || e.nome.toLowerCase().includes(busca.trim().toLowerCase())));
 
   const fechar = () => {
     setAberto(null);
@@ -86,35 +101,6 @@ export default function Treinos() {
     }
   };
 
-  const salvarExercicio = async () => {
-    if (!formEx.nome.trim()) {
-      toast("Dê um nome ao exercício.");
-      return;
-    }
-    setSalvandoEx(true);
-    try {
-      const corpo = {
-        nome: formEx.nome.trim(),
-        categoria: formEx.categoria.trim() || null,
-        grupoMuscular: formEx.grupoMuscular.trim() || null,
-        videoUrl: formEx.videoUrl.trim() ? normalizarLink(formEx.videoUrl) : null,
-        explicacao: formEx.explicacao.trim() || null,
-      };
-      if (formEx.id) await post(`/api/exercicios?acao=atualizar&id=${formEx.id}`, corpo);
-      else await post("/api/exercicios", corpo);
-      toast(formEx.id ? "Exercício atualizado." : "Exercício criado.", "ok");
-      setFormEx(null);
-      setExAberto(null);
-      refetchE();
-    } catch (err) {
-      toast(err.message || "Não foi possível salvar o exercício.");
-    } finally {
-      setSalvandoEx(false);
-    }
-  };
-  const setEx = (campo) => (e) => setFormEx((f) => ({ ...f, [campo]: e.target.value }));
-  const idVideoForm = formEx ? youtubeId(formEx.videoUrl) : null;
-
   const poster = (t) => {
     const v = visual(t.modalidade);
     return <Poster key={t.id} titulo={t.nome} subtitulo={resumoModelo(t)} icon={v.icone} accent={v.cor} selo={NIVEL[t.nivel] || v.rotulo} onClick={() => setAberto(t)} />;
@@ -129,13 +115,11 @@ export default function Treinos() {
           <h1 className="font-display text-[1.625rem] font-bold leading-tight">Treinos</h1>
           <div className="text-[0.8125rem] text-muted mt-0.5">Programas prontos e sua biblioteca</div>
         </div>
-        <button
-          onClick={() => (aba === "modelos" ? setBuilder({ modo: "modelo", inicial: null }) : setFormEx({ ...EXERCICIO_VAZIO }))}
-          aria-label={aba === "modelos" ? "Criar modelo de treino" : "Novo exercício"}
-          className="btn-3d w-12 h-12 rounded-full bg-green text-onGreen flex items-center justify-center flex-shrink-0"
-        >
-          <IconPlus size={20} />
-        </button>
+        {aba === "modelos" && (
+          <button onClick={() => setBuilder({ modo: "modelo", inicial: null })} aria-label="Criar modelo de treino" className="btn-3d w-12 h-12 rounded-full bg-green text-onGreen flex items-center justify-center flex-shrink-0">
+            <IconPlus size={20} />
+          </button>
+        )}
       </div>
 
       <div className="flex gap-2 mt-5">
@@ -143,7 +127,7 @@ export default function Treinos() {
           Programas e treinos
         </Chip>
         <Chip ativo={aba === "exercicios"} onClick={() => setAba("exercicios")}>
-          Exercícios
+          Exercícios{exercicios?.length ? ` (${exercicios.length})` : ""}
         </Chip>
       </div>
 
@@ -158,18 +142,31 @@ export default function Treinos() {
               <IconSearch size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
               <input className={`${inputCls} !pl-11`} placeholder="Buscar programa ou treino" aria-label="Buscar programa ou treino" value={buscaModelo} onChange={(e) => setBuscaModelo(e.target.value)} />
             </div>
-            {modalidadesPresentes.length > 1 && (
-              <div className="fileira mt-3">
-                <Chip ativo={filtroMod === "todos"} onClick={() => setFiltroMod("todos")}>
-                  Todos
+            <div className="fileira mt-3">
+              <Chip ativo={filtroMod === "todos"} onClick={() => setFiltroMod("todos")}>
+                Todos
+              </Chip>
+              {modalidadesPresentes.map((m) => (
+                <Chip key={m} ativo={filtroMod === m} onClick={() => setFiltroMod(m)}>
+                  {visual(m).rotulo}
                 </Chip>
-                {modalidadesPresentes.map((m) => (
-                  <Chip key={m} ativo={filtroMod === m} onClick={() => setFiltroMod(m)}>
-                    {visual(m).rotulo}
-                  </Chip>
-                ))}
+              ))}
+            </div>
+            <div className="flex items-center justify-between mt-2">
+              <div className="text-[0.8125rem] text-muted" aria-live="polite">
+                {doFiltro.length} {doFiltro.length === 1 ? "modelo" : "modelos"}
               </div>
-            )}
+              <div className="flex items-center gap-1">
+                {(nFiltrosModelo > 0 || filtroMod !== "todos" || buscaModelo) && (
+                  <button onClick={() => { setFiltrosModelo(PADRAO_MODELOS); setFiltroMod("todos"); setBuscaModelo(""); }} className="min-h-[44px] px-2 text-[0.8125rem] font-bold text-muted underline">
+                    Limpar
+                  </button>
+                )}
+                <button onClick={() => setFiltrosModeloAberto(true)} className="min-h-[44px] px-4 rounded-full border-2 border-line text-[0.8125rem] font-bold">
+                  Filtros{nFiltrosModelo ? ` (${nFiltrosModelo})` : ""}
+                </button>
+              </div>
+            </div>
 
             <Fileira titulo="Meus treinos e programas">
               {meus.length ? (
@@ -191,54 +188,7 @@ export default function Treinos() {
           </>
         )
       ) : (
-        <>
-          <div className="relative mt-4">
-            <IconSearch size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
-            <input className={`${inputCls} !pl-11`} placeholder="Buscar exercício" aria-label="Buscar exercício" value={busca} onChange={(e) => setBusca(e.target.value)} />
-          </div>
-          <div className="fileira mt-3">
-            {grupos.map((g) => (
-              <Chip key={g} ativo={grupo === g} onClick={() => setGrupo(g)}>
-                {g}
-              </Chip>
-            ))}
-          </div>
-          {loadingE ? (
-            <ListaSkeleton />
-          ) : errorE && !exercicios ? (
-            <ErrorState message={errorE} onRetry={reloadE} />
-          ) : !filtrados.length ? (
-            <div className="mt-4">
-              <EmptyState icon={IconDumbbell} title={exercicios?.length ? "Nada com esse filtro" : "Nenhum exercício ainda"} description={exercicios?.length ? "Tente outro grupo ou outra busca." : "Cadastre seus exercícios no botão +."} />
-            </div>
-          ) : (
-            <div className="space-y-2.5 mt-4">
-              {filtrados.map((e) => {
-                const id = youtubeId(e.videoUrl);
-                return (
-                  <button key={e.id} onClick={() => setExAberto(e)} className="w-full text-left">
-                    <Card className="!p-3 flex items-center gap-3 active:scale-[0.99] transition-transform">
-                      {id ? (
-                        <img src={miniatura(id)} alt="" loading="lazy" className="w-16 aspect-video object-cover rounded-lg flex-shrink-0 border border-line" />
-                      ) : (
-                        <div className="w-16 aspect-video rounded-lg bg-greenDim text-greenText flex items-center justify-center flex-shrink-0">
-                          <IconDumbbell size={18} />
-                        </div>
-                      )}
-                      <div className="min-w-0 flex-1">
-                        <div className="font-bold text-[0.9375rem] truncate">{e.nome}</div>
-                        <div className="text-[0.75rem] text-muted mt-0.5">
-                          {e.grupoMuscular || "Sem grupo"} · {e.categoria || "Sem categoria"}
-                        </div>
-                      </div>
-                      {e.videoUrl && <IconPlay size={14} color="rgb(var(--c-marca-texto))" filled />}
-                    </Card>
-                  </button>
-                );
-              })}
-            </div>
-          )}
-        </>
+        <BibliotecaExercicios modo="treinador" exercicios={exercicios} loading={loadingE} error={errorE} onReload={reloadE} onChanged={refetchE} />
       )}
 
       {/* Visualização do modelo */}
@@ -316,53 +266,7 @@ export default function Treinos() {
         </Sheet>
       )}
 
-      {/* Detalhe do exercício, com vídeo */}
-      {exAberto && !formEx && (
-        <Sheet title={exAberto.nome} onClose={() => setExAberto(null)}>
-          <div className="flex flex-wrap gap-2">
-            {exAberto.grupoMuscular && <Badge>{exAberto.grupoMuscular}</Badge>}
-            {exAberto.categoria && (
-              <Badge color="rgb(var(--c-muted))" bg="rgb(var(--c-surface2))">
-                {exAberto.categoria}
-              </Badge>
-            )}
-          </div>
-          {exAberto.videoUrl && (
-            <div className="mt-4">
-              <VideoExercicio url={exAberto.videoUrl} titulo={exAberto.nome} />
-            </div>
-          )}
-          <p className="text-[0.9375rem] leading-relaxed mt-4">{exAberto.explicacao || "Sem descrição cadastrada."}</p>
-          {exAberto.editavel ? (
-            <OutlineButton onClick={() => setFormEx({ ...EXERCICIO_VAZIO, ...exAberto, categoria: exAberto.categoria || "", grupoMuscular: exAberto.grupoMuscular || "", videoUrl: exAberto.videoUrl || "", explicacao: exAberto.explicacao || "" })}>Editar exercício e vídeo</OutlineButton>
-          ) : (
-            <OutlineButton onClick={() => setFormEx({ ...EXERCICIO_VAZIO, nome: exAberto.nome, categoria: exAberto.categoria || "", grupoMuscular: exAberto.grupoMuscular || "", videoUrl: exAberto.videoUrl || "", explicacao: exAberto.explicacao || "" })}>Criar minha versão (com meu vídeo)</OutlineButton>
-          )}
-        </Sheet>
-      )}
-
-      {/* Criar / editar exercício */}
-      {formEx && (
-        <Sheet title={formEx.id ? "Editar exercício" : "Novo exercício"} onClose={() => setFormEx(null)}>
-          <div className="space-y-2.5">
-            <input className={inputCls} placeholder="Nome (ex.: Supino reto)" aria-label="Nome do exercício" value={formEx.nome} onChange={setEx("nome")} maxLength={120} />
-            <input className={inputCls} placeholder="Categoria (ex.: Força)" aria-label="Categoria" value={formEx.categoria} onChange={setEx("categoria")} maxLength={60} />
-            <input className={inputCls} placeholder="Grupo muscular (ex.: Peito)" aria-label="Grupo muscular" value={formEx.grupoMuscular} onChange={setEx("grupoMuscular")} maxLength={60} />
-            <input className={inputCls} placeholder="Link do vídeo (YouTube)" aria-label="Link do vídeo" type="url" inputMode="url" value={formEx.videoUrl} onChange={setEx("videoUrl")} maxLength={300} />
-            {idVideoForm && (
-              <div className="flex items-center gap-3">
-                <img src={miniatura(idVideoForm)} alt="" className="w-28 aspect-video object-cover rounded-lg border border-line" />
-                <span className="text-[0.75rem] text-greenText font-bold">Vídeo do YouTube reconhecido</span>
-              </div>
-            )}
-            <textarea className={`${inputCls} resize-none`} rows={3} placeholder="Como executar (opcional)" aria-label="Explicação" value={formEx.explicacao} onChange={setEx("explicacao")} maxLength={600} />
-            <PrimaryButton onClick={salvarExercicio} disabled={salvandoEx}>
-              {salvandoEx ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : "Salvar exercício"}
-            </PrimaryButton>
-            <OutlineButton onClick={() => setFormEx(null)}>Cancelar</OutlineButton>
-          </div>
-        </Sheet>
-      )}
+      {filtrosModeloAberto && <FiltrosSheet grupos={gruposFiltroModelo} valores={filtrosModelo} padrao={PADRAO_MODELOS} onChange={setFiltrosModelo} onClose={() => setFiltrosModeloAberto(false)} />}
 
       {builder && (
         <ProgramaBuilder

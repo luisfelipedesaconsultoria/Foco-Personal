@@ -7,6 +7,8 @@ import { useApiPost } from "../../hooks/useData";
 import RedefinirSenha from "../../components/RedefinirSenha";
 import ConfigPix from "../../components/ConfigPix";
 import IdentidadeMarca from "../../components/IdentidadeMarca";
+import { ativarPush } from "../../lib/push";
+import { useAuth } from "../../hooks/useAuth";
 
 export default function Perfil() {
   const { treinador } = useOutletContext();
@@ -16,7 +18,24 @@ export default function Perfil() {
   const [salvando, setSalvando] = useState(false);
   const [tolerancia, setTolerancia] = useState(treinador?.toleranciaAtrasoDias || 0);
   const [gamificacao, setGamificacao] = useState(treinador?.gamificacao !== false);
+  const { isDemo } = useAuth();
+  const [avisos, setAvisos] = useState(!!treinador?.pushAtivo);
+  const [ativando, setAtivando] = useState(false);
   if (!treinador) return null;
+
+  // O aviso é do aparelho: ativar aqui tira dele a conta que usava antes (aluno ou outra).
+  const ativarAvisos = async () => {
+    setAtivando(true);
+    try {
+      if (!isDemo) await ativarPush();
+      setAvisos(true);
+      toast("Avisos ativados neste aparelho.", "ok");
+    } catch (err) {
+      toast(err.message || "Não foi possível ativar os avisos.");
+    } finally {
+      setAtivando(false);
+    }
+  };
 
   const salvarRegra = async (campos, aplicar, mensagem) => {
     setSalvando(true);
@@ -117,6 +136,23 @@ export default function Perfil() {
         >
           <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white transition-all ${lembretes ? "left-[22px]" : "left-0.5"}`} />
         </button>
+      </Card>
+
+      <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">Avisos no celular</div>
+      <Card className="flex items-center justify-between gap-4">
+        <div>
+          <div className="font-bold text-[0.78125rem]">Receber avisos de alunos</div>
+          <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">
+            Check-in, pagamento informado, vídeo para corrigir e avaliação nova chegam neste aparelho. Cada aparelho recebe os avisos de uma conta só: a última que ativou.
+          </div>
+        </div>
+        {avisos ? (
+          <span className="text-[0.75rem] font-bold text-greenText bg-greenDim px-2.5 py-1.5 rounded-full flex-shrink-0">Ativados</span>
+        ) : (
+          <button onClick={ativarAvisos} disabled={ativando} className="bg-green text-onGreen font-extrabold text-[0.75rem] px-3.5 py-2 rounded-full flex-shrink-0 disabled:opacity-60">
+            {ativando ? "Ativando…" : "Ativar"}
+          </button>
+        )}
       </Card>
 
       <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">Conta</div>

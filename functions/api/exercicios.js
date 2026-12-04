@@ -1,14 +1,20 @@
-// GET  /api/exercicios — treinador vê os próprios + os compartilhados (banco
-//      global mantido pelo admin); admin vê só os compartilhados.
-// POST /api/exercicios — treinador cria um exercício próprio; admin cria um
-//      exercício compartilhado (fica disponível pra todos os treinadores).
-// POST /api/exercicios?acao=atualizar&id=<id> — edita um exercício PRÓPRIO
-//      (o admin edita os compartilhados). Serve para colocar o vídeo do YouTube.
-// POST /api/exercicios?acao=excluir&id=<id> — apaga um exercício próprio.
+// GET  /api/exercicios — treinador vê os próprios ("meus exercícios") + os da plataforma
+//      (banco global mantido pelo admin); admin vê só os da plataforma.
+// POST /api/exercicios — treinador cria um exercício próprio; admin cria um da plataforma
+//      (fica disponível pra todos os treinadores).
+// POST /api/exercicios?acao=atualizar&id=<id> — edita um exercício.
+//      · treinador, exercício PRÓPRIO: altera.
+//      · treinador, exercício da PLATAFORMA: o original não muda; nasce a "minha versão"
+//        (cópia ligada ao original por origem_id) que substitui o original só para ele.
+//      · admin: altera os da plataforma.
+// POST /api/exercicios?acao=excluir&id=<id> — apaga. O treinador só apaga o que é dele (apagar a
+//      "minha versão" devolve o exercício original); os da plataforma só o admin apaga.
 
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, requireRole } = require('../lib/auth-server');
 const { linkSeguro } = require('../lib/programa');
+
+const EQUIPAMENTOS = ['Barra', 'Halteres', 'Máquina', 'Polia / cabo', 'Kettlebell', 'Elástico', 'Peso do corpo', 'Outros'];
 
 // Monta os campos enviados e válidos. Devolve { campos } ou { erro }.
 function camposDoCorpo(body, parcial) {
@@ -21,6 +27,10 @@ function camposDoCorpo(body, parcial) {
   if (body.categoria !== undefined) campos.categoria = body.categoria ? String(body.categoria).slice(0, 60) : null;
   if (body.grupoMuscular !== undefined) campos.grupo_muscular = body.grupoMuscular ? String(body.grupoMuscular).slice(0, 60) : null;
   if (body.explicacao !== undefined) campos.explicacao = body.explicacao ? String(body.explicacao).slice(0, 600) : null;
+  if (body.equipamento !== undefined) {
+    if (body.equipamento && !EQUIPAMENTOS.includes(body.equipamento)) return { erro: 'Equipamento inválido.' };
+    campos.equipamento = body.equipamento || null;
+  }
   if (body.videoUrl !== undefined) {
     // O link de vídeo é aberto por alunos: só aceita http(s) (nada de javascript:).
     const texto = body.videoUrl ? String(body.videoUrl).trim() : '';
@@ -40,23 +50,33 @@ module.exports = async (req, res) => {
   try {
     const auth = await verifyRequestAuth(req, supabase);
     requireRole(auth, 'admin', 'treinador');
+    const souAdmin = auth.role === 'admin';
 
     if (req.method === 'GET') {
       let query = supabase.from('exercicios').select('*');
-      query = auth.role === 'admin' ? query.eq('compartilhado', true) : query.or(`treinador_id.eq.${auth.treinadorId},compartilhado.eq.true`);
+      query = souAdmin ? query.eq('compartilhado', true) : query.or(`treinador_id.eq.${auth.treinadorId},compartilhado.eq.true`);
       const { data, error } = await query.order('nome');
       if (error) throw error;
+      const lista = data || [];
+      // O original some da biblioteca de quem tem a própria versão dele.
+      const substituidos = new Set(souAdmin ? [] : lista.filter((e) => e.treinador_id === auth.treinadorId && e.origem_id).map((e) => e.origem_id));
       res.status(200).json({
-        exercicios: (data || []).map((e) => ({
-          id: e.id,
-          nome: e.nome,
-          categoria: e.categoria,
-          grupoMuscular: e.grupo_muscular,
-          videoUrl: e.video_url,
-          explicacao: e.explicacao,
-          compartilhado: e.compartilhado,
-          editavel: auth.role === 'admin' ? e.compartilhado : e.treinador_id === auth.treinadorId,
-        })),
+        exercicios: lista
+          .filter((e) => !substituidos.has(e.id))
+          .map((e) => ({
+            id: e.id,
+            nome: e.nome,
+            categoria: e.categoria,
+            grupoMuscular: e.grupo_muscular,
+            equipamento: e.equipamento || null,
+            videoUrl: e.video_url,
+            explicacao: e.explicacao,
+            compartilhado: e.compartilhado,
+            meu: !souAdmin && e.treinador_id === auth.treinadorId,
+            minhaVersao: !souAdmin && e.treinador_id === auth.treinadorId && !!e.origem_id,
+            editavel: souAdmin ? e.compartilhado : e.treinador_id === auth.treinadorId,
+            criadoEm: e.created_at,
+          })),
       });
       return;
     }
@@ -69,27 +89,63 @@ module.exports = async (req, res) => {
           res.status(400).json({ error: 'id é obrigatório' });
           return;
         }
-        const { data: atual, error: lerErro } = await supabase.from('exercicios').select('id, treinador_id, compartilhado').eq('id', id).maybeSingle();
+        const { data: atual, error: lerErro } = await supabase.from('exercicios').select('*').eq('id', id).maybeSingle();
         if (lerErro) throw lerErro;
-        const meu = atual && (auth.role === 'admin' ? atual.compartilhado : atual.treinador_id === auth.treinadorId);
-        if (!meu) {
+        const meu = !!atual && (souAdmin ? atual.compartilhado : atual.treinador_id === auth.treinadorId);
+        const daPlataforma = !!atual && !!atual.compartilhado && !souAdmin;
+        if (!atual || (!meu && !daPlataforma)) {
           res.status(404).json({ error: 'Exercício não encontrado' });
           return;
         }
+
         if (acao === 'excluir') {
+          if (!meu) {
+            res.status(403).json({ error: 'Os exercícios da plataforma não podem ser apagados. Você pode criar a sua versão.' });
+            return;
+          }
           const { error } = await supabase.from('exercicios').delete().eq('id', id);
           if (error) throw error;
           res.status(200).json({ success: true });
           return;
         }
+
         const { campos, erro } = camposDoCorpo(req.body || {}, true);
         if (erro) {
           res.status(400).json({ error: erro });
           return;
         }
-        const { error } = await supabase.from('exercicios').update(campos).eq('id', id);
+        if (meu) {
+          const { error } = await supabase.from('exercicios').update(campos).eq('id', id);
+          if (error) throw error;
+          res.status(200).json({ success: true, id });
+          return;
+        }
+        // Treinador editando um exercício da plataforma: cria (ou atualiza) a versão dele.
+        const { data: jaTem } = await supabase.from('exercicios').select('id').eq('treinador_id', auth.treinadorId).eq('origem_id', atual.id).maybeSingle();
+        if (jaTem) {
+          const { error } = await supabase.from('exercicios').update(campos).eq('id', jaTem.id);
+          if (error) throw error;
+          res.status(200).json({ success: true, id: jaTem.id, versao: true });
+          return;
+        }
+        const { data: nova, error } = await supabase
+          .from('exercicios')
+          .insert({
+            treinador_id: auth.treinadorId,
+            compartilhado: false,
+            origem_id: atual.id,
+            nome: atual.nome,
+            categoria: atual.categoria,
+            grupo_muscular: atual.grupo_muscular,
+            equipamento: atual.equipamento,
+            video_url: atual.video_url,
+            explicacao: atual.explicacao,
+            ...campos,
+          })
+          .select()
+          .single();
         if (error) throw error;
-        res.status(200).json({ success: true });
+        res.status(200).json({ success: true, id: nova.id, versao: true });
         return;
       }
 
@@ -100,7 +156,7 @@ module.exports = async (req, res) => {
       }
       const { data, error } = await supabase
         .from('exercicios')
-        .insert({ treinador_id: auth.role === 'treinador' ? auth.treinadorId : null, compartilhado: auth.role === 'admin', ...campos })
+        .insert({ treinador_id: souAdmin ? null : auth.treinadorId, compartilhado: souAdmin, ...campos })
         .select()
         .single();
       if (error) throw error;

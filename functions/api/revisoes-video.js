@@ -12,7 +12,7 @@ const crypto = require('crypto');
 const admin = require('../lib/firebase-admin');
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, requireRole } = require('../lib/auth-server');
-const { notificarAluno } = require('../lib/notificar');
+const { notificarAluno, pushTreinador } = require('../lib/notificar');
 
 const MAX_BYTES = 60 * 1024 * 1024;
 const BUCKET = process.env.STORAGE_BUCKET || undefined;
@@ -147,6 +147,8 @@ module.exports = async (req, res) => {
         video_bytes: bytes,
       });
       if (error) throw error;
+      const { data: quem } = await supabase.from('alunos').select('nome').eq('id', auth.alunoId).maybeSingle();
+      await pushTreinador(supabase, auth.treinadorId, { titulo: 'Vídeo para correção', corpo: `${quem?.nome || 'Um aluno'} enviou um vídeo${exercicioNome ? ' de ' + String(exercicioNome).slice(0, 60) : ''}.`, caminho: '/treinador/videos' });
       res.status(200).json({ success: true });
       return;
     }

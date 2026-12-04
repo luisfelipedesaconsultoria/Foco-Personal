@@ -1,6 +1,6 @@
 import React from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
-import { useAlunos, useAlertas, useFinanceiro, useRevisoesVideo, useChecklist } from "../../hooks/useData";
+import { useAlunos, useAlertas, useFinanceiro, useRevisoesVideo, useChecklist, useCaixa, useApiPost } from "../../hooks/useData";
 import { Card, FeatureGrid, FeatureTile, SectionLabel, EmptyState, BarraProgresso } from "../../components/ui";
 import { whatsappUrl, formatBRL } from "../../lib/format";
 import { situacao } from "./Comunidade";
@@ -54,6 +54,16 @@ export default function Inicio() {
   const { data: financeiro } = useFinanceiro();
   const { data: revisoes } = useRevisoesVideo();
   const { data: check } = useChecklist();
+  const { data: caixa, refetch: refetchCaixa } = useCaixa();
+  const post = useApiPost();
+  const novidades = (caixa?.itens || []).filter((i) => !i.lido);
+
+  // Abrir a novidade já a marca como lida.
+  const abrirNovidade = async (item) => {
+    post("/api/caixa?acao=lidas", { ids: [item.id] }).then(refetchCaixa).catch(() => {});
+    navigate(item.tipo === "pagamento_recebido" ? "/treinador/financeiro" : item.alunoId ? `/treinador/alunos/${item.alunoId}` : "/treinador/alunos");
+  };
+  const marcarTodas = () => post("/api/caixa?acao=lidas", {}).then(refetchCaixa).catch(() => {});
 
   const lista = alunos || [];
   const ativos = lista.filter((a) => a.status === "ativo");
@@ -130,6 +140,22 @@ export default function Inicio() {
             ))}
           </ul>
         </section>
+      )}
+
+      {novidades.length > 0 && (
+        <>
+          <div className="flex items-center justify-between">
+            <SectionLabel>Novidades dos alunos ({novidades.length})</SectionLabel>
+            <button onClick={marcarTodas} className="min-h-[44px] px-1 text-[0.75rem] font-bold text-muted underline">
+              Marcar como lidas
+            </button>
+          </div>
+          <Card className="!py-1.5 divide-y divide-line">
+            {novidades.slice(0, 6).map((n) => (
+              <Tarefa key={n.id} titulo={n.titulo} detalhe={n.corpo} cor={n.tipo === "pagamento_recebido" ? "#C98A1F" : "rgb(var(--c-marca))"} onClick={() => abrirNovidade(n)} />
+            ))}
+          </Card>
+        </>
       )}
 
       <SectionLabel>Fazer agora</SectionLabel>

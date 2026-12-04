@@ -84,10 +84,40 @@ function TelaCarregando() {
   );
 }
 
+// Tocar num aviso abre o app com ?para=aluno|treinador. Se o aparelho estiver conectado em outra
+// conta (ex.: a de administração), explica em vez de abrir uma tela que não é a do aviso.
+const NOME_PAPEL = { aluno: "aluno", treinador: "treinador", admin: "administração" };
+function AvisoContaErrada() {
+  const { role, profile, logout } = useAuth();
+  const { search } = useLocation();
+  const [para, setPara] = React.useState(() => window.sessionStorage.getItem("aviso:para"));
+  React.useEffect(() => {
+    const p = new URLSearchParams(search).get("para");
+    if (p === "aluno" || p === "treinador") {
+      window.sessionStorage.setItem("aviso:para", p);
+      setPara(p);
+    }
+  }, [search]);
+  if (!para || !profile || !role || role === para) return null;
+  const sair = async () => {
+    window.sessionStorage.removeItem("aviso:para");
+    await logout();
+    window.location.assign("/");
+  };
+  return (
+    <div role="alert" className="fixed top-0 inset-x-0 z-[80] bg-ink text-white px-4 py-3 text-[0.8125rem] leading-snug flex items-center gap-3 shadow-lg">
+      <div className="flex-1">Esse aviso era para a conta de {NOME_PAPEL[para]}, mas este aparelho está na conta de {NOME_PAPEL[role]}.</div>
+      <button onClick={sair} className="font-extrabold underline flex-shrink-0 min-h-[44px]">Trocar de conta</button>
+      <button onClick={() => { window.sessionStorage.removeItem("aviso:para"); setPara(null); }} aria-label="Fechar" className="min-h-[44px] px-2 flex-shrink-0">✕</button>
+    </div>
+  );
+}
+
 function AppRoutes() {
   return (
     <Suspense fallback={<TelaCarregando />}>
     <ScrollToTop />
+    <AvisoContaErrada />
     <Routes>
       <Route path="/" element={<Login />} />
       <Route path="/confirmando" element={<Confirmando />} />

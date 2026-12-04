@@ -70,6 +70,7 @@ module.exports = async (req, res) => {
           gamificacao: treinador.gamificacao !== false,
           fotoUrl: treinador.foto_url || null,
           somenteLeitura: trialVencido(treinador),
+          pushAtivo: !!treinador.push_token,
           assinaturaSolicitada: !!treinador.assinatura_solicitada_em,
           pix: { chave: treinador.pix_chave || null, tipo: treinador.pix_tipo || null, cidade: treinador.pix_cidade || null },
         },

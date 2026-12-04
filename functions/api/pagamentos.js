@@ -10,6 +10,7 @@
 
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, assertAlunoDoTreinador, requireRole } = require('../lib/auth-server');
+const { pushTreinador } = require('../lib/notificar');
 const { registrarEvento } = require('../lib/eventos');
 
 const DATA_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -65,6 +66,7 @@ module.exports = async (req, res) => {
           corpo: `${aluno?.nome || 'Aluno'} informou o pagamento de ${cobranca.referencia}. Confira no Pix e dê baixa em Financeiro.`,
           tipo: 'pagamento_recebido',
         });
+        await pushTreinador(supabase, auth.treinadorId, { titulo: 'Aluno avisou que pagou', corpo: `${aluno?.nome || 'Aluno'} informou o pagamento de ${cobranca.referencia}.`, caminho: '/treinador/financeiro' });
         res.status(200).json({ success: true });
         return;
       }

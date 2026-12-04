@@ -1,5 +1,6 @@
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth } = require('../lib/auth-server');
+const { pushTreinador } = require('../lib/notificar');
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') {
@@ -58,6 +59,7 @@ module.exports = async (req, res) => {
       corpo: `${aluno?.nome || 'Aluno'} respondeu o check-in mensal.`,
       tipo: 'checkin_recebido',
     });
+    await pushTreinador(supabase, auth.treinadorId, { titulo: 'Check-in recebido', corpo: `${aluno?.nome || 'Aluno'} respondeu o check-in.`, caminho: `/treinador/alunos/${auth.alunoId}` });
 
     res.status(200).json({ success: true });
   } catch (err) {

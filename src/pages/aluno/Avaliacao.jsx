@@ -1,7 +1,9 @@
 import React, { useState } from "react";
-import { useNavigate, useOutletContext } from "react-router-dom";
+import { useNavigate, useOutletContext, useSearchParams } from "react-router-dom";
 import { usePeriodos } from "../../hooks/useData";
-import { Card, ProgressRing, SectionLabel, Spinner, EmptyState, ErrorState } from "../../components/ui";
+import { Card, Chip, ProgressRing, SectionLabel, Spinner, EmptyState, ErrorState } from "../../components/ui";
+import ProgressaoTreino from "../../components/ProgressaoTreino";
+import AvaliacoesFisicas from "../../components/AvaliacoesFisicas";
 import { IconTrend, IconReport } from "../../icons";
 
 // Medida ainda não registrada aparece como "—", nunca "NaN" nem "kg" solto.
@@ -14,8 +16,38 @@ const METRICS = [
   { key: "engajamento", label: "Engajamento", unit: "%", lowerBetter: false },
 ];
 
+// Evolução: três visões. Corpo (peso e medidas ao longo do tempo), Treinos (carga de cada exercício)
+// e Avaliações (o aluno registra as dele, com modelos prontos, e o treinador comenta).
+const ABAS = [
+  ["corpo", "Corpo"],
+  ["treinos", "Treinos"],
+  ["avaliacoes", "Avaliações"],
+];
+
 export default function Avaliacao() {
   const { aluno } = useOutletContext();
+  const [params, setParams] = useSearchParams();
+  const aba = ABAS.some(([v]) => v === params.get("aba")) ? params.get("aba") : params.get("nova") ? "avaliacoes" : "corpo";
+  const trocar = (v) => setParams(v === "corpo" ? {} : { aba: v }, { replace: true });
+
+  return (
+    <div className="px-[18px] pt-6 pb-4 page-enter">
+      <div className="font-display text-[1.3125rem] font-bold mb-3">Evolução</div>
+      <div className="fileira mb-4">
+        {ABAS.map(([v, r]) => (
+          <Chip key={v} ativo={aba === v} onClick={() => trocar(v)}>
+            {r}
+          </Chip>
+        ))}
+      </div>
+      {aba === "corpo" && <EvolucaoCorpo aluno={aluno} irParaAvaliacoes={() => trocar("avaliacoes")} />}
+      {aba === "treinos" && <ProgressaoTreino />}
+      {aba === "avaliacoes" && <AvaliacoesFisicas modo="aluno" aluno={aluno} />}
+    </div>
+  );
+}
+
+function EvolucaoCorpo({ aluno, irParaAvaliacoes }) {
   const navigate = useNavigate();
   const { data: periodos, loading, error, reload } = usePeriodos(aluno.id);
   const [idx, setIdx] = useState(null);
@@ -30,18 +62,22 @@ export default function Avaliacao() {
 
   if (!periodos?.length) {
     return (
-      <div className="px-[18px] pt-6 page-enter">
-        <div className="font-display text-[1.3125rem] font-bold mb-4">Evolução</div>
+      <div>
         {error && <ErrorState message={error} onRetry={reload} />}
         {!error && (
           <EmptyState
             icon={IconTrend}
             title="Sua evolução aparece aqui"
-            description="Depois da primeira avaliação, você acompanha peso, medidas e o índice de engajamento mês a mês. Seu treinador registra a primeira em breve. Enquanto isso, o check-in semanal já conta."
+            description="Registre sua primeira avaliação (peso, altura e cintura levam 2 minutos) e acompanhe a mudança do seu corpo mês a mês. Seu treinador também pode registrar."
             acao={
-              <button onClick={() => navigate("/aluno/checkin")} className="mt-3 min-h-[44px] px-5 rounded-full border-2 border-green text-[0.8125rem] font-bold text-greenText">
-                Fazer o check-in
-              </button>
+              <div className="flex flex-col items-center gap-1">
+                <button onClick={irParaAvaliacoes} className="mt-3 min-h-[44px] px-5 rounded-full bg-green text-onGreen text-[0.8125rem] font-extrabold">
+                  Registrar minha avaliação
+                </button>
+                <button onClick={() => navigate("/aluno/checkin")} className="min-h-[44px] px-5 text-[0.8125rem] font-bold text-greenText">
+                  Fazer o check-in
+                </button>
+              </div>
             }
           />
         )}
@@ -56,9 +92,7 @@ export default function Avaliacao() {
   const pesoDelta = first?.peso != null && cur?.peso != null ? (cur.peso - first.peso).toFixed(1) : null;
 
   return (
-    <div className="px-[18px] pt-6 pb-4 page-enter">
-      <div className="font-display text-[1.3125rem] font-bold mb-4">Evolução</div>
-
+    <div>
       <Card className="flex items-center gap-4">
         <ProgressRing pct={cur.engajamento || 0} size={100}>
           <span className="font-num text-[1.625rem] text-greenText leading-none">{Math.round(cur.engajamento || 0)}</span>

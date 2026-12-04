@@ -1,7 +1,11 @@
-// Endpoint: /api/save-push-token — chamado depois que o aluno ativa push e
-// recebe o token do FCM. Usa o mesmo verifyRequestAuth de todo o resto da
-// API — o ID token vem do header Authorization (já anexado por lib/api.js),
-// nunca de um alunoId mandado direto pelo cliente.
+// Endpoint: /api/save-push-token — chamado depois que a pessoa ativa os avisos e recebe o token
+// do FCM. Serve ao aluno e ao treinador, cada um com o próprio token. Usa o mesmo
+// verifyRequestAuth de todo o resto da API — o ID token vem do header Authorization (já anexado
+// por lib/api.js), nunca de um id mandado direto pelo cliente.
+//
+// Regra de ouro: um aparelho serve a UMA conta. O token é do navegador, não da pessoa; se o
+// celular for usado por outra conta (aluno, treinador ou o admin testando), o token sai da
+// conta anterior. O admin não recebe push (não tem avisos próprios).
 
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth } = require('../lib/auth-server');
@@ -20,14 +24,16 @@ module.exports = async (req, res) => {
 
   try {
     const auth = await verifyRequestAuth(req, supabase);
-    if (auth.role !== 'aluno') {
-      res.status(403).json({ error: 'Só o aluno salva token de push' });
+    if (auth.role !== 'aluno' && auth.role !== 'treinador') {
+      res.status(403).json({ error: 'A conta de administração não recebe avisos no celular.' });
       return;
     }
+    const tabela = auth.role === 'aluno' ? 'alunos' : 'treinadores';
+    const meuId = auth.role === 'aluno' ? auth.alunoId : auth.treinadorId;
 
     // Ao sair do app, o aparelho deixa de receber os avisos desta conta.
     if (req.query.acao === 'remover') {
-      const { error: removeError } = await supabase.from('alunos').update({ push_token: null }).eq('id', auth.alunoId);
+      const { error: removeError } = await supabase.from(tabela).update({ push_token: null }).eq('id', meuId);
       if (removeError) throw removeError;
       res.status(200).json({ success: true });
       return;
@@ -39,11 +45,11 @@ module.exports = async (req, res) => {
       return;
     }
 
-    // Um aparelho só recebe os avisos de uma conta: se outro aluno usou este
-    // mesmo celular antes, tira o token dele (senão ele receberia os avisos
-    // de quem está logado agora).
-    await supabase.from('alunos').update({ push_token: null }).eq('push_token', token).neq('id', auth.alunoId);
-    const { error } = await supabase.from('alunos').update({ push_token: token }).eq('id', auth.alunoId);
+    // Tira o token de quem usava este aparelho antes (de qualquer papel).
+    const outroAluno = supabase.from('alunos').update({ push_token: null }).eq('push_token', token);
+    const outroTreinador = supabase.from('treinadores').update({ push_token: null }).eq('push_token', token);
+    await Promise.all([auth.role === 'aluno' ? outroAluno.neq('id', meuId) : outroAluno, auth.role === 'treinador' ? outroTreinador.neq('id', meuId) : outroTreinador]);
+    const { error } = await supabase.from(tabela).update({ push_token: token }).eq('id', meuId);
     if (error) throw error;
     res.status(200).json({ success: true });
   } catch (err) {

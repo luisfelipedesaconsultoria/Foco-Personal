@@ -16,6 +16,7 @@ const TIPOS = new Set([
   'recado_publicado',
   'conta_excluida',
   'dados_exportados',
+  'avaliacao_registrada',
 ]);
 
 async function registrarEvento(supabase, tipo, { treinadorId = null, alunoId = null, unico = false } = {}) {

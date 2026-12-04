@@ -287,7 +287,7 @@ export function AuthProvider({ children }) {
     if (FIREBASE_CONFIGURED) {
       // Aluno que sai deixa de receber push neste aparelho (o próximo a usar o
       // celular não recebe os avisos dele). Se falhar, sai mesmo assim.
-      if (profile?.role === "aluno") await apiPost("/api/save-push-token?acao=remover", {}).catch(() => {});
+      if (profile?.role === "aluno" || profile?.role === "treinador") await apiPost("/api/save-push-token?acao=remover", {}).catch(() => {});
       await signOut(auth);
     }
   }, [profile]);

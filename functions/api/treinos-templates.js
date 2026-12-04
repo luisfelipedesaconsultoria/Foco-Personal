@@ -1,4 +1,4 @@
-// GET    /api/treinos-templates — treinador vê os próprios + os compartilhados.
+// GET    /api/treinos-templates — treinador vê os próprios + os compartilhados; o admin vê (e mantém) os compartilhados.
 // POST   /api/treinos-templates — cria um template novo.
 // POST   /api/treinos-templates?duplicar=<id> — duplica um template existente (próprio ou compartilhado).
 // POST   /api/treinos-templates?acao=atualizar&id=<id> — edita um template PRÓPRIO.
@@ -27,10 +27,12 @@ function camposDoCorpo(body) {
 }
 
 async function carregarProprio(supabase, auth, id) {
-  const { data, error } = await supabase.from('treinos_templates').select('id, treinador_id').eq('id', id).maybeSingle();
+  const { data, error } = await supabase.from('treinos_templates').select('id, treinador_id, compartilhado').eq('id', id).maybeSingle();
   if (error) throw error;
-  // Compartilhados (treinador_id nulo, do admin) e de outros treinadores não são editáveis.
-  if (!data || data.treinador_id !== auth.treinadorId) {
+  // Treinador: só os próprios. Admin: só os compartilhados (os de treinador não são dele).
+  // Compartilhados e os de outros treinadores nunca são editáveis por um treinador.
+  const meu = data && (auth.role === 'admin' ? data.compartilhado === true : data.treinador_id === auth.treinadorId);
+  if (!meu) {
     const err = new Error('Template não encontrado');
     err.status = 404;
     throw err;
@@ -47,14 +49,13 @@ module.exports = async (req, res) => {
 
   try {
     const auth = await verifyRequestAuth(req, supabase);
-    requireRole(auth, 'treinador');
+    requireRole(auth, 'treinador', 'admin');
+    const souAdmin = auth.role === 'admin';
 
     if (req.method === 'GET') {
-      const { data, error } = await supabase
-        .from('treinos_templates')
-        .select('*')
-        .or(`treinador_id.eq.${auth.treinadorId},compartilhado.eq.true`)
-        .order('nome');
+      let consulta = supabase.from('treinos_templates').select('*');
+      consulta = souAdmin ? consulta.eq('compartilhado', true) : consulta.or(`treinador_id.eq.${auth.treinadorId},compartilhado.eq.true`);
+      const { data, error } = await consulta.order('nome');
       if (error) throw error;
       res.status(200).json({
         templates: (data || []).map((t) => ({
@@ -64,7 +65,7 @@ module.exports = async (req, res) => {
           nivel: t.nivel,
           usos: t.usos,
           compartilhado: t.compartilhado,
-          editavel: t.treinador_id === auth.treinadorId,
+          editavel: souAdmin ? t.compartilhado === true : t.treinador_id === auth.treinadorId,
           descricao: t.descricao || null,
           semanas: t.semanas || null,
           // Modelos antigos (sem dias) viram um programa de um dia só.
@@ -78,6 +79,7 @@ module.exports = async (req, res) => {
     if (req.method === 'POST') {
       const duplicarId = req.query.duplicar;
       if (duplicarId) {
+        requireRole(auth, 'treinador');
         const { data: orig, error: origError } = await supabase.from('treinos_templates').select('*').eq('id', duplicarId).maybeSingle();
         if (origError) throw origError;
         // Só pode duplicar template próprio ou compartilhado — nunca o de outro treinador.
@@ -115,7 +117,7 @@ module.exports = async (req, res) => {
         await carregarProprio(supabase, auth, id);
 
         if (acao === 'excluir') {
-          const { error } = await supabase.from('treinos_templates').delete().eq('id', id).eq('treinador_id', auth.treinadorId);
+          const { error } = await supabase.from('treinos_templates').delete().eq('id', id);
           if (error) throw error;
           res.status(200).json({ success: true });
           return;
@@ -130,7 +132,7 @@ module.exports = async (req, res) => {
           res.status(400).json({ error: 'Inclua pelo menos um exercício.' });
           return;
         }
-        const { error } = await supabase.from('treinos_templates').update(campos).eq('id', id).eq('treinador_id', auth.treinadorId);
+        const { error } = await supabase.from('treinos_templates').update(campos).eq('id', id);
         if (error) throw error;
         res.status(200).json({ success: true });
         return;
@@ -147,7 +149,7 @@ module.exports = async (req, res) => {
       }
       const { data, error } = await supabase
         .from('treinos_templates')
-        .insert({ treinador_id: auth.treinadorId, compartilhado: false, ...campos })
+        .insert({ treinador_id: souAdmin ? null : auth.treinadorId, compartilhado: souAdmin, ...campos })
         .select()
         .single();
       if (error) throw error;

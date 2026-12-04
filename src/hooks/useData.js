@@ -18,7 +18,11 @@ import {
   demoTreinoAtual,
   demoTrocarDia,
   demoRecados,
+  demoAvaliacoes,
+  demoProgressao,
+  demoCaixa,
 } from "../lib/demoData";
+import { previa } from "../lib/avaliacoes";
 
 function useResource(demoValue, fetcher, deps) {
   const { isDemo } = useAuth();
@@ -74,6 +78,68 @@ export function usePeriodos(alunoId) {
     async () => (await apiGet(`/api/periodos${alunoId ? `?alunoId=${alunoId}` : ""}`)).periodos,
     [alunoId]
   );
+}
+
+// Avaliações físicas do aluno logado (ou do aluno indicado, para o treinador).
+// No modo demonstração a lista vive na memória, para o registro aparecer na hora.
+let avaliacoesDemo = null;
+const listaAvaliacoesDemo = () => (avaliacoesDemo = avaliacoesDemo || demoAvaliacoes.map((a) => ({ ...a })));
+export function useAvaliacoes(alunoId) {
+  return useResource(
+    () => listaAvaliacoesDemo().slice().sort((a, b) => (a.data < b.data ? 1 : -1)),
+    async () => (await apiGet(`/api/avaliacoes${alunoId ? `?alunoId=${alunoId}` : ""}`)).avaliacoes,
+    [alunoId]
+  );
+}
+
+// Ações sobre avaliações: registrar, comentar, pedir ao aluno, excluir.
+export function useAvaliacaoAcoes(alunoId, origem = "aluno") {
+  const { isDemo } = useAuth();
+  return {
+    registrar: useCallback(
+      async ({ tipo, data, medidas, observacoes }) => {
+        if (isDemo) {
+          const nova = { id: "av" + Date.now(), alunoId: alunoId || "demo-1", tipo, data: data || hojeISO(), medidas, resultado: previa(tipo, medidas, { genero: "feminino", idade: 29 }), observacoes: observacoes || null, origem, comentarioTreinador: null, comentadoEm: null, criadoEm: new Date().toISOString() };
+          listaAvaliacoesDemo().push(nova);
+          return { avaliacao: nova };
+        }
+        return apiPost("/api/avaliacoes", { alunoId, tipo, data, medidas, observacoes });
+      },
+      [isDemo, alunoId, origem]
+    ),
+    comentar: useCallback(
+      async (id, comentario) => {
+        if (isDemo) {
+          const a = listaAvaliacoesDemo().find((x) => x.id === id);
+          if (a) Object.assign(a, { comentarioTreinador: comentario, comentadoEm: new Date().toISOString() });
+          return { success: true };
+        }
+        return apiPost("/api/avaliacoes?acao=comentar", { id, comentario });
+      },
+      [isDemo]
+    ),
+    pedir: useCallback(async (tipo) => (isDemo ? { success: true } : apiPost("/api/avaliacoes?acao=pedir", { alunoId, tipo })), [isDemo, alunoId]),
+    excluir: useCallback(
+      async (id) => {
+        if (isDemo) {
+          avaliacoesDemo = listaAvaliacoesDemo().filter((x) => x.id !== id);
+          return { success: true };
+        }
+        return apiPost("/api/avaliacoes?acao=excluir", { id });
+      },
+      [isDemo]
+    ),
+  };
+}
+
+// Progressão de carga e de volume (aluno logado, ou o aluno indicado para o treinador).
+export function useProgressao(alunoId) {
+  return useResource(demoProgressao, async () => apiGet(`/api/progressao${alunoId ? `?alunoId=${alunoId}` : ""}`), [alunoId]);
+}
+
+// Caixa de entrada do treinador: check-ins, pagamentos informados e avaliações novas dos alunos.
+export function useCaixa() {
+  return useResource(demoCaixa, async () => apiGet("/api/caixa"), []);
 }
 
 export function useNotificacoes() {

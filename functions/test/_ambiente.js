@@ -33,7 +33,7 @@ function criarBanco(tabelas) {
       in(c, vs) { filtros.push((r) => (Array.isArray(vs) ? vs : []).includes(r[c])); return b; },
       or(expr) {
         const partes = expr.split(',').map((p) => p.split('.'));
-        filtros.push((r) => partes.some(([c, op, v]) => (op === 'is' ? r[c] === null || r[c] === undefined : r[c] === v)));
+        filtros.push((r) => partes.some(([c, op, v]) => (op === 'is' ? r[c] === null || r[c] === undefined : String(r[c]) === v)));
         return b;
       },
       order(c, o) { ordem = [c, o && o.ascending === false ? -1 : 1]; return b; },

@@ -8,6 +8,8 @@ import { useToast } from "../../components/Toast";
 import Sparkline from "../../components/Sparkline";
 import { apiGet } from "../../lib/api";
 import ProgramaBuilder from "../../components/ProgramaBuilder";
+import ProgressaoTreino from "../../components/ProgressaoTreino";
+import AvaliacoesFisicas from "../../components/AvaliacoesFisicas";
 import { resumoModelo } from "../../lib/montarTreino";
 import { whatsappUrl } from "../../lib/format";
 import { IconChevronLeft, IconDumbbell, IconBlocks, IconTrend, IconPlus, IconSend } from "../../icons";
@@ -321,6 +323,12 @@ export default function AlunoDetalhe() {
         {gerandoResumo ? <Spinner size={15} /> : <IconSend size={15} />} Enviar resumo da semana (WhatsApp)
       </OutlineButton>
       <OutlineButton onClick={() => navigate(`/treinador/alunos/${alunoId}/relatorio`)}>Relatório para imprimir ou salvar em PDF</OutlineButton>
+
+      <SectionLabel>Progressão de treino</SectionLabel>
+      <ProgressaoTreino alunoId={alunoId} />
+
+      <SectionLabel>Avaliações físicas</SectionLabel>
+      <AvaliacoesFisicas alunoId={alunoId} modo="treinador" aluno={aluno} />
 
       <SectionLabel>Anamnese e termo</SectionLabel>
       <Card className="!p-3.5">

@@ -370,10 +370,15 @@ export default function ProgramaBuilder({ modo = "modelo", inicial, exercicios, 
 function BancoExercicios({ exercicios, jaNoDia, onAdicionar, onVoltar, total }) {
   const [busca, setBusca] = useState("");
   const [grupo, setGrupo] = useState("Todos");
+  const [equip, setEquip] = useState("Todos");
+  const [soMeus, setSoMeus] = useState(false);
   const grupos = useMemo(() => ["Todos", ...Array.from(new Set((exercicios || []).map((e) => e.grupoMuscular).filter(Boolean))).sort()], [exercicios]);
-  const termo = busca.trim().toLowerCase();
-  const lista = (exercicios || []).filter((e) => (grupo === "Todos" || e.grupoMuscular === grupo) && (!termo || e.nome.toLowerCase().includes(termo)));
-  const exato = (exercicios || []).some((e) => e.nome.toLowerCase() === termo);
+  const equipamentos = useMemo(() => ["Todos", ...Array.from(new Set((exercicios || []).map((e) => e.equipamento).filter(Boolean))).sort()], [exercicios]);
+  const temMeus = (exercicios || []).some((e) => e.meu);
+  const semAcento = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const termo = semAcento(busca.trim());
+  const lista = (exercicios || []).filter((e) => (grupo === "Todos" || e.grupoMuscular === grupo) && (equip === "Todos" || e.equipamento === equip) && (!soMeus || e.meu) && (!termo || semAcento(e.nome).includes(termo)));
+  const exato = (exercicios || []).some((e) => semAcento(e.nome) === termo);
 
   return (
     <>
@@ -382,12 +387,26 @@ function BancoExercicios({ exercicios, jaNoDia, onAdicionar, onVoltar, total }) 
         <input className={`${inputCls} !pl-11`} placeholder="Buscar exercício" aria-label="Buscar exercício" value={busca} onChange={(e) => setBusca(e.target.value)} autoFocus />
       </div>
       <div className="fileira mt-3">
+        {temMeus && (
+          <Chip ativo={soMeus} onClick={() => setSoMeus((v) => !v)}>
+            Meus exercícios
+          </Chip>
+        )}
         {grupos.map((g) => (
           <Chip key={g} ativo={grupo === g} onClick={() => setGrupo(g)}>
             {g}
           </Chip>
         ))}
       </div>
+      {equipamentos.length > 2 && (
+        <div className="fileira mt-2">
+          {equipamentos.map((q) => (
+            <Chip key={q} ativo={equip === q} onClick={() => setEquip(q)}>
+              {q === "Todos" ? "Qualquer equipamento" : q}
+            </Chip>
+          ))}
+        </div>
+      )}
 
       {termo && !exato && (
         <button onClick={() => { onAdicionar({ nome: busca.trim() }); setBusca(""); }} className="w-full mt-3 text-left rounded-2xl border-2 border-dashed border-green px-4 py-3 text-[0.875rem] font-bold text-greenText">
@@ -402,7 +421,7 @@ function BancoExercicios({ exercicios, jaNoDia, onAdicionar, onVoltar, total }) 
             <button key={e.id} onClick={() => onAdicionar(e)} className="w-full flex items-center gap-3 rounded-2xl bg-surface2 px-3.5 py-3 text-left active:scale-[0.99] transition-transform">
               <div className="min-w-0 flex-1">
                 <div className="font-bold text-[0.875rem] truncate">{e.nome}</div>
-                <div className="text-[0.75rem] text-muted truncate">{e.grupoMuscular || "Sem grupo"}</div>
+                <div className="text-[0.75rem] text-muted truncate">{e.grupoMuscular || "Sem grupo"}{e.equipamento ? ` · ${e.equipamento}` : ""}{e.meu ? " · meu" : ""}</div>
               </div>
               {e.videoUrl && <IconPlay size={13} color="rgb(var(--c-marca-texto))" filled aria-label="Tem vídeo" />}
               {adicionado ? <IconCheck size={16} color="rgb(var(--c-marca-texto))" /> : <IconPlus size={16} />}

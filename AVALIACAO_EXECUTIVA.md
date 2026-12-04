@@ -28,6 +28,8 @@ Publicado no site e na API, com migração `0016` no banco e 33 testes automáti
 | **Cadastro do treinador sem convite** em `/comecar`: escolhe o plano (Essencial ou Completo), cria a conta com e-mail e senha e começa o **teste grátis de 7 dias**, sem cartão. O link está na tela de entrada (para personal trainer) e pode ser divulgado (`/comecar?plano=completo` já vem com o plano marcado). O admin vê quem se cadastrou sozinho e qual plano quer | `Comecar`, `/api/cadastro-treinador`, `lib/planos.js`, migração `0017` |
 | **LGPD**: política de privacidade pública (`/privacidade`), "Baixar meus dados" e "Excluir minha conta" para o aluno | `Privacidade`, `/api/conta` |
 
+**Segunda rodada (biblioteca, avaliações e progressão):** biblioteca com busca e filtros (músculo, equipamento, categoria, vídeo, origem, nível e dias) para treinador e admin; "Meus exercícios" e "minha versão" de um exercício da plataforma (o treinador não apaga os da plataforma); admin edita exercícios e modelos de treino; aluno registra a própria avaliação com 5 modelos prontos (básica, medidas corporais, dobras cutâneas, bioimpedância e testes de desempenho), com IMC, % de gordura e VO2 calculados; tela Evolução com Corpo, Treinos (carga por exercício, recordes, volume semanal) e Avaliações; o treinador vê tudo isso na ficha do aluno, comenta, registra e pede avaliações; caixa "Novidades dos alunos" no início do treinador; push também para o treinador (check-in, pagamento, vídeo, avaliação) e aviso quando a notificação abre em outra conta.
+
 ### O que ficou de fora, e por quê
 
 | Item | Motivo |

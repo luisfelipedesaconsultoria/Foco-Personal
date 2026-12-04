@@ -1,0 +1,83 @@
+{
+  "modelos": [
+    {
+      "id": "basica",
+      "nome": "Avaliação básica",
+      "descricao": "Peso, altura e cintura. Calcula o IMC e a relação cintura-altura.",
+      "tempo": "2 min",
+      "material": "Balança e fita métrica",
+      "campos": [
+        { "key": "peso", "label": "Peso", "unit": "kg", "min": 20, "max": 400, "obrigatorio": true, "dica": "De manhã, em jejum, é o mais comparável." },
+        { "key": "altura", "label": "Altura", "unit": "cm", "min": 100, "max": 250, "obrigatorio": true },
+        { "key": "cintura", "label": "Cintura", "unit": "cm", "min": 40, "max": 250, "dica": "Na altura do umbigo, sem apertar a fita." },
+        { "key": "quadril", "label": "Quadril", "unit": "cm", "min": 50, "max": 250, "dica": "No ponto mais largo do quadril." }
+      ]
+    },
+    {
+      "id": "circunferencias",
+      "nome": "Medidas corporais",
+      "descricao": "Circunferências com fita métrica: mostra onde o corpo muda mesmo quando o peso não muda.",
+      "tempo": "10 min",
+      "material": "Fita métrica",
+      "campos": [
+        { "key": "peso", "label": "Peso", "unit": "kg", "min": 20, "max": 400 },
+        { "key": "pescoco", "label": "Pescoço", "unit": "cm", "min": 20, "max": 80 },
+        { "key": "ombros", "label": "Ombros", "unit": "cm", "min": 70, "max": 200 },
+        { "key": "torax", "label": "Tórax", "unit": "cm", "min": 50, "max": 200 },
+        { "key": "cintura", "label": "Cintura", "unit": "cm", "min": 40, "max": 250 },
+        { "key": "abdomen", "label": "Abdômen", "unit": "cm", "min": 40, "max": 250 },
+        { "key": "quadril", "label": "Quadril", "unit": "cm", "min": 50, "max": 250 },
+        { "key": "braco_d", "label": "Braço direito", "unit": "cm", "min": 12, "max": 80 },
+        { "key": "braco_e", "label": "Braço esquerdo", "unit": "cm", "min": 12, "max": 80 },
+        { "key": "coxa_d", "label": "Coxa direita", "unit": "cm", "min": 25, "max": 120 },
+        { "key": "coxa_e", "label": "Coxa esquerda", "unit": "cm", "min": 25, "max": 120 },
+        { "key": "panturrilha_d", "label": "Panturrilha direita", "unit": "cm", "min": 15, "max": 80 },
+        { "key": "panturrilha_e", "label": "Panturrilha esquerda", "unit": "cm", "min": 15, "max": 80 }
+      ]
+    },
+    {
+      "id": "dobras",
+      "nome": "Dobras cutâneas",
+      "descricao": "Medidas com adipômetro (3 dobras, Jackson e Pollock). Estima o percentual de gordura.",
+      "tempo": "10 min",
+      "material": "Adipômetro",
+      "campos": [
+        { "key": "peso", "label": "Peso", "unit": "kg", "min": 20, "max": 400 },
+        { "key": "peitoral", "label": "Peitoral", "unit": "mm", "min": 1, "max": 80, "so": "masculino" },
+        { "key": "abdominal", "label": "Abdominal", "unit": "mm", "min": 1, "max": 80, "so": "masculino" },
+        { "key": "triceps", "label": "Tríceps", "unit": "mm", "min": 1, "max": 80, "so": "feminino" },
+        { "key": "suprailiaca", "label": "Supra-ilíaca", "unit": "mm", "min": 1, "max": 80, "so": "feminino" },
+        { "key": "coxa", "label": "Coxa", "unit": "mm", "min": 1, "max": 80 }
+      ]
+    },
+    {
+      "id": "bioimpedancia",
+      "nome": "Bioimpedância (balança)",
+      "descricao": "Copie os números da balança de bioimpedância ou do exame da academia.",
+      "tempo": "3 min",
+      "material": "Balança de bioimpedância",
+      "campos": [
+        { "key": "peso", "label": "Peso", "unit": "kg", "min": 20, "max": 400, "obrigatorio": true },
+        { "key": "gordura", "label": "Gordura corporal", "unit": "%", "min": 2, "max": 70 },
+        { "key": "massa_muscular", "label": "Massa muscular", "unit": "kg", "min": 10, "max": 150 },
+        { "key": "agua", "label": "Água corporal", "unit": "%", "min": 20, "max": 80 },
+        { "key": "gordura_visceral", "label": "Gordura visceral", "unit": "nível", "min": 1, "max": 59 },
+        { "key": "tmb", "label": "Taxa metabólica basal", "unit": "kcal", "min": 500, "max": 5000 }
+      ]
+    },
+    {
+      "id": "desempenho",
+      "nome": "Testes de desempenho",
+      "descricao": "Testes simples para repetir a cada mês e ver sua forma física melhorar.",
+      "tempo": "20 min",
+      "material": "Cronômetro, colchonete e fita métrica",
+      "campos": [
+        { "key": "flexoes", "label": "Flexões de braço", "unit": "reps", "min": 0, "max": 200, "dica": "Máximo de repetições sem parar." },
+        { "key": "agachamentos", "label": "Agachamentos em 1 minuto", "unit": "reps", "min": 0, "max": 200 },
+        { "key": "prancha", "label": "Prancha abdominal", "unit": "seg", "min": 0, "max": 1800, "dica": "Tempo aguentando com o corpo alinhado." },
+        { "key": "sentar_alcancar", "label": "Sentar e alcançar", "unit": "cm", "min": -30, "max": 60, "dica": "Flexibilidade: até onde a mão chega a partir dos pés." },
+        { "key": "corrida_12min", "label": "Corrida de 12 minutos (Cooper)", "unit": "m", "min": 200, "max": 5000, "dica": "Distância percorrida em 12 minutos. Estima o VO2 máximo." }
+      ]
+    }
+  ]
+}

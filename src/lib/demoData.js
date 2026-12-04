@@ -143,3 +143,71 @@ export const demoRecados = {
 export const demoRevisoesVideo = [
   { id: "rv1", alunoId: "demo-2", alunoNome: "João Pedro", exercicioNome: "Agachamento livre", status: "pendente", analiseIA: "Análise em processamento...", enviadoEm: "2026-11-28T14:00:00Z" },
 ];
+
+// --- Avaliações físicas e progressão (modo demonstração) ---
+
+const diaDemo = (n) => {
+  const d = new Date();
+  d.setDate(d.getDate() - n);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+
+export const demoAvaliacoes = [
+  { id: "av3", alunoId: "demo-1", tipo: "basica", data: diaDemo(4), medidas: { peso: 66.8, altura: 165, cintura: 71, quadril: 97 }, resultado: { imc: 24.5, classificacaoImc: "Peso adequado", relacaoCinturaAltura: 0.43, riscoCintura: "Dentro do esperado", relacaoCinturaQuadril: 0.73 }, observacoes: "Medi de manhã, em jejum.", origem: "aluno", comentarioTreinador: "Cintura caindo e peso estável: é ganho de massa magra. Seguimos assim!", comentadoEm: diaDemo(3), criadoEm: diaDemo(4) },
+  { id: "av2", alunoId: "demo-1", tipo: "desempenho", data: diaDemo(18), medidas: { flexoes: 22, agachamentos: 48, prancha: 85, corrida_12min: 2150 }, resultado: { vo2max: 36.8 }, observacoes: null, origem: "treinador", comentarioTreinador: null, comentadoEm: null, criadoEm: diaDemo(18) },
+  { id: "av1", alunoId: "demo-1", tipo: "basica", data: diaDemo(34), medidas: { peso: 68, altura: 165, cintura: 74, quadril: 98 }, resultado: { imc: 25, classificacaoImc: "Sobrepeso", relacaoCinturaAltura: 0.45, riscoCintura: "Dentro do esperado", relacaoCinturaQuadril: 0.76 }, observacoes: null, origem: "treinador", comentarioTreinador: null, comentadoEm: null, criadoEm: diaDemo(34) },
+];
+
+const sessoesDemo = (base, passo, vezes, reps = 8) =>
+  Array.from({ length: vezes }, (_, i) => {
+    const carga = base + passo * i;
+    return { dia: diaDemo((vezes - 1 - i) * 6 + 1), carga, reps, e1rm: Math.round(carga * (1 + reps / 30) * 10) / 10, volumeKg: carga * reps * 3 };
+  });
+const exercicioDemo = (nome, base, passo, vezes, tendencia, reps) => {
+  const sessoes = sessoesDemo(base, passo, vezes, reps);
+  const p = sessoes[0];
+  const u = sessoes[sessoes.length - 1];
+  return { nome, vezes, ultimoDia: u.dia, diasDesdeUltimo: 1, recorde: { dia: u.dia, carga: u.carga, reps: u.reps, e1rm: u.e1rm }, primeira: { dia: p.dia, carga: p.carga, reps: p.reps }, ultima: { dia: u.dia, carga: u.carga, reps: u.reps }, variacaoPct: Math.round(((u.e1rm - p.e1rm) / p.e1rm) * 1000) / 10, tendencia, sessoes };
+};
+
+export const demoProgressao = {
+  totais: { treinos: 27, exercicios: 5, volume30Kg: 18400, volumeAnterior30Kg: 15900, melhorando: 3, parados: 2 },
+  exercicios: [
+    exercicioDemo("Supino reto com barra", 50, 2.5, 8, "subindo", 8),
+    exercicioDemo("Agachamento livre", 60, 5, 7, "subindo", 10),
+    exercicioDemo("Puxada frontal", 45, 2.5, 6, "subindo", 10),
+    exercicioDemo("Remada baixa na polia", 45, 0, 5, "estavel", 12),
+    exercicioDemo("Elevação lateral", 8, 0, 4, "estavel", 12),
+  ],
+  recordesRecentes: [
+    { nome: "Supino reto com barra", dia: diaDemo(1), carga: 67.5, reps: 8 },
+    { nome: "Agachamento livre", dia: diaDemo(1), carga: 90, reps: 10 },
+  ],
+  semanas: [820, 1200, 1500, 900, 1700, 2100, 1900, 0, 2300, 2600, 2400, 3100].map((v, i) => ({ inicio: diaDemo((11 - i) * 7), dias: v ? Math.min(4, Math.ceil(v / 800)) : 0, series: Math.round(v / 90), volumeKg: v })),
+};
+
+export const demoCaixa = {
+  itens: [
+    { id: "cx1", alunoId: "demo-1", titulo: "Avaliação nova", corpo: "Rebeca Vaz registrou: Avaliação básica. Veja e comente.", tipo: "avaliacao_recebida", enviadoEm: new Date(Date.now() - 3 * 3600 * 1000).toISOString(), lido: false },
+    { id: "cx2", alunoId: "demo-2", titulo: "Aluno avisou que pagou", corpo: "João Pedro informou o pagamento de Mensalidade — agosto. Confira no Pix e dê baixa em Financeiro.", tipo: "pagamento_recebido", enviadoEm: new Date(Date.now() - 20 * 3600 * 1000).toISOString(), lido: false },
+  ],
+  naoLidos: 2,
+};
+
+// Equipamento, autoria e mais alguns exercícios para os filtros da biblioteca funcionarem no modo demonstração.
+const EQUIP_DEMO = { ex1: "Barra", ex2: "Halteres", ex3: "Polia / cabo", ex4: "Barra", ex5: "Barra" };
+demoExercicios.forEach((e, i) => {
+  e.equipamento = EQUIP_DEMO[e.id] || "Peso do corpo";
+  e.meu = e.compartilhado === false;
+  e.minhaVersao = false;
+  e.criadoEm = new Date(Date.now() - i * 86400000).toISOString();
+});
+[
+  ["ex6", "Leg press 45°", "Força", "Quadríceps", "Máquina", true],
+  ["ex7", "Flexão de braço", "Força", "Peito", "Peso do corpo", true],
+  ["ex8", "Rosca martelo", "Força", "Bíceps", "Halteres", true],
+  ["ex9", "Prancha abdominal (segundos)", "Força", "Abdômen", "Peso do corpo", false],
+  ["ex10", "Alongamento de posterior de coxa", "Mobilidade", "Posterior de coxa", "Peso do corpo", true],
+].forEach(([id, nome, categoria, grupoMuscular, equipamento, compartilhado], i) =>
+  demoExercicios.push({ id, nome, categoria, grupoMuscular, equipamento, compartilhado, editavel: !compartilhado, meu: !compartilhado, minhaVersao: false, explicacao: "", criadoEm: new Date(Date.now() - (i + 6) * 86400000).toISOString() })
+);
