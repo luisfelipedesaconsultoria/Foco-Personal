@@ -1,5 +1,14 @@
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, assertAlunoDoTreinador } = require('../lib/auth-server');
+const { META_SEMANAL_MIN, limparZonas, limparSerie, esforco, minutosAtivos } = require('../lib/cardio');
+
+const DIA_MS = 24 * 60 * 60 * 1000;
+// Segunda-feira 00:00 (Brasília) da semana de agora, como instante.
+function inicioDaSemana(agora = Date.now()) {
+  const br = new Date(agora - 3 * 60 * 60 * 1000);
+  const dow = (br.getUTCDay() + 6) % 7;
+  return Date.UTC(br.getUTCFullYear(), br.getUTCMonth(), br.getUTCDate() - dow) + 3 * 60 * 60 * 1000;
+}
 
 module.exports = async (req, res) => {
   const supabase = getSupabaseAdmin();
@@ -23,10 +32,23 @@ module.exports = async (req, res) => {
         .select('*')
         .eq('aluno_id', alunoId)
         .order('created_at', { ascending: false })
-        .limit(20);
+        .limit(60);
       if (error) throw error;
+      const sessoes = data || [];
+      // Semana atual: minutos ativos (Z2-Z3 valem 1, Z4-Z5 valem 2) contra a meta de 150.
+      const inicio = inicioDaSemana();
+      const daSemana = sessoes.filter((s) => new Date(s.created_at).getTime() >= inicio);
+      const ativos = daSemana.reduce((t, s) => t + (Array.isArray(s.zonas_seg) ? minutosAtivos(s.zonas_seg) : 0), 0);
       res.status(200).json({
-        sessoes: (data || []).map((s) => ({
+        semana: { minutosAtivos: ativos, meta: META_SEMANAL_MIN, sessoes: daSemana.length, esforco: daSemana.reduce((t, s) => t + (s.esforco || 0), 0) },
+        total: sessoes.length,
+        zonasMax: 5,
+        sessoes: sessoes.slice(0, 20).map((s) => ({
+          fcMax: s.fc_max || null,
+          zonasSeg: Array.isArray(s.zonas_seg) ? s.zonas_seg : null,
+          serie: Array.isArray(s.serie) ? s.serie : null,
+          esforco: s.esforco ?? null,
+          minutosAtivos: Array.isArray(s.zonas_seg) ? minutosAtivos(s.zonas_seg) : null,
           id: s.id,
           modo: s.modo,
           roomCode: s.room_code,
@@ -68,7 +90,18 @@ module.exports = async (req, res) => {
         res.status(400).json({ error: 'Dados da sessão inválidos.' });
         return;
       }
+      const zonasSeg = body.zonasSeg === undefined || body.zonasSeg === null ? null : limparZonas(body.zonasSeg);
+      const serie = body.serie === undefined || body.serie === null ? null : limparSerie(body.serie);
+      const fcMax = inteiro(body.fcMax, 240);
+      if ((body.zonasSeg != null && !zonasSeg) || (body.serie != null && !serie) || fcMax === undefined || (fcMax !== null && fcMax < 100)) {
+        res.status(400).json({ error: 'Zonas ou curva da frequência cardíaca inválidas.' });
+        return;
+      }
       const { error } = await supabase.from('foco_hr_sessions').insert({
+        fc_max: fcMax,
+        zonas_seg: zonasSeg,
+        serie,
+        esforco: zonasSeg ? esforco(zonasSeg) : null,
         aluno_id: alunoId,
         treinador_id: auth.treinadorId,
         modo: body.modo || 'individual',

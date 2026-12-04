@@ -1,33 +1,38 @@
-import React from "react";
+import React, { useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
+import { useCaixa, useRevisoesVideo } from "../../hooks/useData";
+import { AcoesRapidasTreinador } from "../../components/AcoesRapidas";
 import { demoTreinador } from "../../lib/demoData";
 import BottomNav from "../../components/BottomNav";
 import TopBar from "../../components/TopBar";
 import AvisoAssinatura from "../../components/AvisoAssinatura";
 import { Logo } from "../../components/ui";
-import { IconFeed, IconPeople, IconDumbbell, IconWallet, IconAthlete, IconCamera, IconVideo, IconMegaphone, IconReport, IconHeartbeat } from "../../icons";
+import { IconFeed, IconPeople, IconDumbbell, IconWallet, IconAthlete, IconCamera, IconVideo, IconMegaphone, IconReport, IconHeartbeat, IconBell, IconSettings, IconCheckin, IconPlus } from "../../icons";
 
-// No celular: 5 itens na barra de baixo. A ferramenta principal do personal (Treinos) ganhou lugar
-// na barra; o que é de uso eventual (Cardio, Recados, Correções...) fica no Início.
-const NAV_CELULAR = [
-  { to: "/treinador", icon: IconFeed, label: "Início", end: true },
-  { to: "/treinador/alunos", icon: IconPeople, label: "Alunos" },
-  { to: "/treinador/treinos", icon: IconDumbbell, label: "Treinos" },
+// No celular: um menu por assunto, com o botão de ações rápidas (+) no meio.
+//   Hoje · Alunos (treino, evolução e avaliações de cada um) · + · Comunicar · Financeiro
+// Perfil e configurações ficam no menu da conta (avatar do topo).
+const montarNavCelular = (badgeComunicar) => [
+  { to: "/treinador", icon: IconFeed, label: "Hoje", end: true },
+  { to: "/treinador/alunos", icon: IconPeople, label: "Alunos", tambem: ["/treinador/treinos", "/treinador/modelos"] },
+  { to: "/treinador/comunicar", icon: IconMegaphone, label: "Comunicar", badge: badgeComunicar, tambem: ["/treinador/caixa", "/treinador/notificacao", "/treinador/recados", "/treinador/videos", "/treinador/publicar-relatorio", "/treinador/automacoes"] },
   { to: "/treinador/financeiro", icon: IconWallet, label: "Financeiro" },
-  { to: "/treinador/perfil", icon: IconAthlete, label: "Perfil" },
 ];
 
 // No computador: menu lateral com tudo, para quem gerencia dezenas de alunos em tela grande.
 const NAV_COMPUTADOR = [
-  { to: "/treinador", icon: IconFeed, label: "Início", end: true },
+  { to: "/treinador", icon: IconFeed, label: "Hoje", end: true },
   { to: "/treinador/alunos", icon: IconPeople, label: "Alunos" },
   { to: "/treinador/treinos", icon: IconDumbbell, label: "Treinos" },
+  { to: "/treinador/modelos", icon: IconCheckin, label: "Modelos de avaliação" },
+  { to: "/treinador/caixa", icon: IconBell, label: "Caixa de entrada" },
   { to: "/treinador/recados", icon: IconCamera, label: "Recado em vídeo" },
   { to: "/treinador/videos", icon: IconVideo, label: "Correções" },
   { to: "/treinador/financeiro", icon: IconWallet, label: "Financeiro" },
   { to: "/treinador/notificacao", icon: IconMegaphone, label: "Avisar alunos" },
   { to: "/treinador/publicar-relatorio", icon: IconReport, label: "Relatório" },
+  { to: "/treinador/automacoes", icon: IconSettings, label: "Automações" },
   { to: "/treinador/cardio", icon: IconHeartbeat, label: "Sala de cardio" },
   { to: "/treinador/perfil", icon: IconAthlete, label: "Perfil" },
 ];
@@ -35,6 +40,10 @@ const NAV_COMPUTADOR = [
 export default function TreinadorLayout() {
   const { isDemo, profile, logout } = useAuth();
   const navigate = useNavigate();
+  const [rapidas, setRapidas] = useState(false);
+  const { data: caixa } = useCaixa();
+  const { data: revisoes } = useRevisoesVideo();
+  const badgeComunicar = (caixa?.naoLidos || 0) + (revisoes || []).filter((r) => r.status === "pendente").length;
   const treinador = isDemo ? demoTreinador : profile?.treinador;
 
   const handleLogout = async () => {
@@ -45,9 +54,12 @@ export default function TreinadorLayout() {
   return (
     <div className="min-h-screen bg-bg pt-[env(safe-area-inset-top)] md:flex md:max-w-[1180px] md:mx-auto">
       <aside aria-label="Menu lateral" className="nao-imprimir hidden md:flex flex-col gap-1 w-[220px] flex-shrink-0 sticky top-0 h-screen overflow-y-auto border-r border-line px-3 py-5">
-        <div className="px-2 pb-4">
+        <div className="px-2 pb-3">
           <Logo size={30} />
         </div>
+        <button onClick={() => setRapidas(true)} className="btn-3d flex items-center justify-center gap-2 min-h-[44px] mb-2 rounded-xl bg-green text-onGreen font-extrabold text-[0.875rem]">
+          <IconPlus size={17} /> Ações rápidas
+        </button>
         {NAV_COMPUTADOR.map(({ to, icon: Icon, label, end }) => (
           <NavLink
             key={to}
@@ -68,7 +80,8 @@ export default function TreinadorLayout() {
           <Outlet context={{ treinador }} />
         </div>
       </div>
-      <BottomNav items={NAV_CELULAR} className="md:hidden" />
+      <BottomNav items={montarNavCelular(badgeComunicar)} className="md:hidden" centro={{ rotulo: "Ações rápidas", onClick: () => setRapidas(true) }} />
+      {rapidas && <AcoesRapidasTreinador onClose={() => setRapidas(false)} />}
     </div>
   );
 }

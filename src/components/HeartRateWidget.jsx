@@ -4,8 +4,8 @@ import { formatDuration } from "../lib/format";
 import { Card, OutlineButton, PrimaryButton, Spinner } from "./ui";
 import { IconBluetooth, IconBattery, IconHeartbeat } from "../icons";
 
-export default function HeartRateWidget({ weightKg, age, gender, brandColor = "rgb(var(--c-marca))", onTick, onSessionEnd }) {
-  const hr = useHeartRateMonitor({ weightKg, age, gender });
+export default function HeartRateWidget({ weightKg, age, gender, fcMax, brandColor = "rgb(var(--c-marca))", onTick, onSessionEnd }) {
+  const hr = useHeartRateMonitor({ weightKg, age, gender, fcMax });
   const lastSentRef = useRef(0);
 
   React.useEffect(() => {

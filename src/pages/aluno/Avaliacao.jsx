@@ -4,6 +4,7 @@ import { usePeriodos } from "../../hooks/useData";
 import { Card, Chip, ProgressRing, SectionLabel, Spinner, EmptyState, ErrorState } from "../../components/ui";
 import ProgressaoTreino from "../../components/ProgressaoTreino";
 import AvaliacoesFisicas from "../../components/AvaliacoesFisicas";
+import Conquistas from "../../components/Conquistas";
 import { IconTrend, IconReport } from "../../icons";
 
 // Medida ainda não registrada aparece como "—", nunca "NaN" nem "kg" solto.
@@ -16,12 +17,13 @@ const METRICS = [
   { key: "engajamento", label: "Engajamento", unit: "%", lowerBetter: false },
 ];
 
-// Evolução: três visões. Corpo (peso e medidas ao longo do tempo), Treinos (carga de cada exercício)
-// e Avaliações (o aluno registra as dele, com modelos prontos, e o treinador comenta).
+// Evolução: quatro visões. Corpo (peso e medidas ao longo do tempo), Treinos (carga de cada exercício),
+// Avaliações (o aluno registra as dele e o personal comenta) e Conquistas (sequência, nível).
 const ABAS = [
   ["corpo", "Corpo"],
   ["treinos", "Treinos"],
   ["avaliacoes", "Avaliações"],
+  ["conquistas", "Conquistas"],
 ];
 
 export default function Avaliacao() {
@@ -43,6 +45,7 @@ export default function Avaliacao() {
       {aba === "corpo" && <EvolucaoCorpo aluno={aluno} irParaAvaliacoes={() => trocar("avaliacoes")} />}
       {aba === "treinos" && <ProgressaoTreino />}
       {aba === "avaliacoes" && <AvaliacoesFisicas modo="aluno" aluno={aluno} />}
+      {aba === "conquistas" && <Conquistas />}
     </div>
   );
 }

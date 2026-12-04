@@ -26,7 +26,7 @@ export default function Recados() {
   const camRef = useRef(null);
   const galeriaRef = useRef(null);
 
-  const [novo, setNovo] = useState(false);
+  const [novo, setNovo] = useState(() => new URLSearchParams(window.location.search).get("novo") === "1");
   const [modo, setModo] = useState("gravar"); // gravar | youtube
   const [titulo, setTitulo] = useState("");
   const [mensagem, setMensagem] = useState("");

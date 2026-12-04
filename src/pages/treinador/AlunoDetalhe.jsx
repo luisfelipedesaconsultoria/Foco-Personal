@@ -1,8 +1,8 @@
-import React, { useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 import { useAlunos, usePeriodos, useTreinoAtribuido, useTreinosTemplates, useExercicios, useApiPost } from "../../hooks/useData";
-import { Card, Avatar, PrimaryButton, OutlineButton, Spinner, EmptyState, ErrorState, SectionLabel, Sheet, Badge, inputCls, ListaSkeleton } from "../../components/ui";
+import { Card, Avatar, PrimaryButton, OutlineButton, Spinner, EmptyState, ErrorState, SectionLabel, Sheet, Badge, Chip, inputCls, ListaSkeleton } from "../../components/ui";
 import LinkConvite from "../../components/LinkConvite";
 import { useToast } from "../../components/Toast";
 import Sparkline from "../../components/Sparkline";
@@ -10,10 +10,15 @@ import { apiGet } from "../../lib/api";
 import ProgramaBuilder from "../../components/ProgramaBuilder";
 import ProgressaoTreino from "../../components/ProgressaoTreino";
 import AvaliacoesFisicas from "../../components/AvaliacoesFisicas";
+import PlanoCobranca from "../../components/PlanoCobranca";
+import AvaliacaoDoAluno from "../../components/AvaliacaoDoAluno";
+import HistoricoCardio, { FcMaxAluno } from "../../components/HistoricoCardio";
 import { resumoModelo } from "../../lib/montarTreino";
 import { whatsappUrl } from "../../lib/format";
 import { IconChevronLeft, IconDumbbell, IconBlocks, IconTrend, IconPlus, IconSend } from "../../icons";
 
+// Uma ficha por assunto, em vez de uma página enorme.
+const ABAS_ALUNO = [["resumo", "Resumo"], ["treino", "Treino"], ["evolucao", "Evolução"], ["avaliacoes", "Avaliações"], ["cardio", "Cardio"], ["cobranca", "Cobrança"]];
 const MEDIDAS_VAZIAS = { label: "", peso: "", cintura: "", gordura: "", engajamento: "", notasTreinador: "" };
 const STATUS_ROTULO = { ativo: "Ativo", convite_enviado: "Convite enviado", inativo: "Inativo" };
 
@@ -55,6 +60,16 @@ export default function AlunoDetalhe() {
   const [salvandoDados, setSalvandoDados] = useState(false);
 
   const aluno = (alunos || []).find((a) => a.id === alunoId);
+
+  // Vindo das ações rápidas (?acao=avaliar|treino): rola até a seção certa.
+  const [params] = useSearchParams();
+  const acaoRapida = params.get("acao");
+  const [aba, setAba] = useState(() => (acaoRapida === "avaliar" ? "avaliacoes" : acaoRapida === "treino" ? "treino" : "resumo"));
+  useEffect(() => {
+    if (!acaoRapida || !aluno) return;
+    const t = setTimeout(() => document.getElementById(acaoRapida === "treino" ? "sec-treino" : "sec-avaliacoes")?.scrollIntoView({ behavior: "smooth", block: "start" }), 400);
+    return () => clearTimeout(t);
+  }, [acaoRapida, aluno]);
 
   const setM = (campo) => (e) => setMedidas((m) => ({ ...m, [campo]: e.target.value }));
 
@@ -247,6 +262,16 @@ export default function AlunoDetalhe() {
         </Card>
       )}
 
+      <nav aria-label="Seções do aluno" className="fileira mt-5">
+        {ABAS_ALUNO.map(([v, r]) => (
+          <Chip key={v} ativo={aba === v} onClick={() => setAba(v)}>
+            {r}
+          </Chip>
+        ))}
+      </nav>
+
+      {aba === "resumo" && (
+        <>
       <PrimaryButton onClick={() => navigate(`/treinador/alunos/${alunoId}/gerar-plano`)} className="mt-5">
         <IconBlocks size={16} color="rgb(var(--c-on-marca))" /> Gerar plano
       </PrimaryButton>
@@ -254,64 +279,6 @@ export default function AlunoDetalhe() {
         <IconPlus size={16} /> Registrar medidas
       </OutlineButton>
       <OutlineButton onClick={abrirEdicao}>Editar dados do aluno</OutlineButton>
-
-      <SectionLabel>Treino atribuído</SectionLabel>
-      {loadingTreino ? (
-        <div className="flex justify-center py-6">
-          <Spinner size={20} color="rgb(var(--c-marca))" />
-        </div>
-      ) : treino ? (
-        <Card className="!p-3.5">
-          <div className="font-bold text-[0.8125rem]">{treino.blocoNome || treino.treinoHoje?.title}</div>
-          <div className="text-[0.75rem] text-muted mt-1">
-            {treino.programa && treino.programa.dias.length > 1 ? treino.programa.dias.length + " treinos · fazendo agora: " + (treino.treinoHoje?.title || "") : treino.treinoHoje?.title}
-            {treino.semanasTotais ? " · Semana " + treino.semanaNumero + "/" + treino.semanasTotais : ""}
-          </div>
-          <OutlineButton
-            onClick={() =>
-              setBuilder({
-                modo: "editar-atribuido",
-                inicial: {
-                  nome: treino.blocoNome || treino.treinoHoje?.title,
-                  semanasTotais: treino.semanasTotais,
-                  descricao: treino.programa?.descricao,
-                  dias: treino.programa?.dias || [{ nome: treino.treinoHoje?.title, exercicios: treino.treinoHoje?.exercicios || [] }],
-                },
-              })
-            }
-          >
-            Editar treino deste aluno
-          </OutlineButton>
-        </Card>
-      ) : (
-        <EmptyState icon={IconDumbbell} title="Nenhum treino atribuído" description="Atribua um template abaixo ou gere um plano completo." />
-      )}
-
-      <SectionLabel>Atribuir template</SectionLabel>
-      {!templates?.length ? (
-        <div className="text-[0.75rem] text-muted">
-          Nenhum template cadastrado ainda.{" "}
-          <button onClick={() => navigate("/treinador/treinos")} className="text-greenText font-bold">
-            Criar em Treinos
-          </button>
-        </div>
-      ) : (
-        <div className="space-y-2">
-          {templates.map((t) => (
-            <Card key={t.id} className="!p-3.5 flex items-center justify-between">
-              <div>
-                <div className="font-bold text-[0.78125rem]">{t.nome}</div>
-                <div className="text-[0.75rem] text-muted mt-0.5">
-                  {resumoModelo(t)}
-                </div>
-              </div>
-              <button onClick={() => setBuilder({ modo: "atribuir", inicial: t, templateId: t.id })} className="min-h-[44px] px-2 text-[0.8125rem] font-bold text-greenText flex-shrink-0">
-                Personalizar e atribuir
-              </button>
-            </Card>
-          ))}
-        </div>
-      )}
 
       <SectionLabel>Acompanhamento</SectionLabel>
       <Card className="!p-3.5 space-y-3">
@@ -323,12 +290,6 @@ export default function AlunoDetalhe() {
         {gerandoResumo ? <Spinner size={15} /> : <IconSend size={15} />} Enviar resumo da semana (WhatsApp)
       </OutlineButton>
       <OutlineButton onClick={() => navigate(`/treinador/alunos/${alunoId}/relatorio`)}>Relatório para imprimir ou salvar em PDF</OutlineButton>
-
-      <SectionLabel>Progressão de treino</SectionLabel>
-      <ProgressaoTreino alunoId={alunoId} />
-
-      <SectionLabel>Avaliações físicas</SectionLabel>
-      <AvaliacoesFisicas alunoId={alunoId} modo="treinador" aluno={aluno} />
 
       <SectionLabel>Anamnese e termo</SectionLabel>
       <Card className="!p-3.5">
@@ -393,6 +354,110 @@ export default function AlunoDetalhe() {
             Inativar aluno
           </button>
         ))}
+
+        </>
+      )}
+
+      {aba === "treino" && (
+        <>
+      <SectionLabel>Treino atribuído</SectionLabel>
+      {loadingTreino ? (
+        <div className="flex justify-center py-6">
+          <Spinner size={20} color="rgb(var(--c-marca))" />
+        </div>
+      ) : treino ? (
+        <Card className="!p-3.5">
+          <div className="font-bold text-[0.8125rem]">{treino.blocoNome || treino.treinoHoje?.title}</div>
+          <div className="text-[0.75rem] text-muted mt-1">
+            {treino.programa && treino.programa.dias.length > 1 ? treino.programa.dias.length + " treinos · fazendo agora: " + (treino.treinoHoje?.title || "") : treino.treinoHoje?.title}
+            {treino.semanasTotais ? " · Semana " + treino.semanaNumero + "/" + treino.semanasTotais : ""}
+          </div>
+          <OutlineButton
+            onClick={() =>
+              setBuilder({
+                modo: "editar-atribuido",
+                inicial: {
+                  nome: treino.blocoNome || treino.treinoHoje?.title,
+                  semanasTotais: treino.semanasTotais,
+                  descricao: treino.programa?.descricao,
+                  dias: treino.programa?.dias || [{ nome: treino.treinoHoje?.title, exercicios: treino.treinoHoje?.exercicios || [] }],
+                },
+              })
+            }
+          >
+            Editar treino deste aluno
+          </OutlineButton>
+        </Card>
+      ) : (
+        <EmptyState icon={IconDumbbell} title="Nenhum treino atribuído" description="Atribua um template abaixo ou gere um plano completo." />
+      )}
+
+      <div id="sec-treino" />
+      <SectionLabel>Atribuir template</SectionLabel>
+      {!templates?.length ? (
+        <div className="text-[0.75rem] text-muted">
+          Nenhum template cadastrado ainda.{" "}
+          <button onClick={() => navigate("/treinador/treinos")} className="text-greenText font-bold">
+            Criar em Treinos
+          </button>
+        </div>
+      ) : (
+        <div className="space-y-2">
+          {templates.map((t) => (
+            <Card key={t.id} className="!p-3.5 flex items-center justify-between">
+              <div>
+                <div className="font-bold text-[0.78125rem]">{t.nome}</div>
+                <div className="text-[0.75rem] text-muted mt-0.5">
+                  {resumoModelo(t)}
+                </div>
+              </div>
+              <button onClick={() => setBuilder({ modo: "atribuir", inicial: t, templateId: t.id })} className="min-h-[44px] px-2 text-[0.8125rem] font-bold text-greenText flex-shrink-0">
+                Personalizar e atribuir
+              </button>
+            </Card>
+          ))}
+        </div>
+      )}
+
+        </>
+      )}
+
+      {aba === "evolucao" && (
+        <>
+      <SectionLabel>Progressão de treino</SectionLabel>
+      <ProgressaoTreino alunoId={alunoId} />
+
+        </>
+      )}
+
+      {aba === "avaliacoes" && (
+        <>
+      <div id="sec-avaliacoes" />
+      <SectionLabel>Avaliações físicas</SectionLabel>
+      <AvaliacoesFisicas alunoId={alunoId} modo="treinador" aluno={aluno} abrirAoEntrar={acaoRapida === "avaliar"} />
+
+      <SectionLabel>Avaliação combinada</SectionLabel>
+      <AvaliacaoDoAluno key={`${aluno.id}-${aluno.avaliacaoModeloId}-${aluno.avaliacaoIntervaloDias}`} aluno={aluno} onSalvo={refetchAlunos} />
+
+        </>
+      )}
+
+      {aba === "cardio" && (
+        <>
+      <SectionLabel>Cardio</SectionLabel>
+      <HistoricoCardio alunoId={alunoId} />
+      <FcMaxAluno key={`${aluno.id}-${aluno.fcMax}`} aluno={aluno} onSalvo={refetchAlunos} />
+
+        </>
+      )}
+
+      {aba === "cobranca" && (
+        <>
+      <SectionLabel>Plano de cobrança</SectionLabel>
+      <PlanoCobranca key={`${aluno.id}-${aluno.mensalidadeValor}-${aluno.diaVencimento}-${aluno.cobrancaAuto}`} aluno={aluno} onSalvo={refetchAlunos} />
+
+        </>
+      )}
 
       {medidasAberto && (
         <Sheet title="Registrar medidas" onClose={() => setMedidasAberto(false)}>

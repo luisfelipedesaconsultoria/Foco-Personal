@@ -46,11 +46,11 @@ export const inputCls =
 // nome ao lado. O fundo branco garante contraste nos dois temas (a logo original é transparente).
 export function Logo({ size = 28, texto = true }) {
   return (
-    <div className="flex items-center gap-2.5 font-display font-bold text-ink tracking-tight" style={{ fontSize: size * 0.62 }}>
+    <div className="flex items-center gap-2.5 font-display font-bold text-ink" style={{ fontSize: Math.max(12, size * 0.46) }}>
       <span className="inline-flex flex-shrink-0 items-center justify-center bg-white shadow-card" style={{ width: size, height: size, borderRadius: size * 0.26, padding: size * 0.07 }}>
-        <img src="/logo.png" alt={texto ? "" : "Foco"} width={size} height={size} className="w-full h-full select-none" draggable={false} />
+        <img src="/logo.png" alt={texto ? "" : "Foco Personal"} width={size} height={size} className="w-full h-full select-none" draggable={false} />
       </span>
-      {texto && "Foco"}
+      {texto && <span className="uppercase tracking-[0.1em] whitespace-nowrap">Foco Personal</span>}
     </div>
   );
 }

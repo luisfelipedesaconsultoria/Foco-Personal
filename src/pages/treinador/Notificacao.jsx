@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAlunos } from "../../hooks/useData";
 import { useAuth } from "../../hooks/useAuth";
 import { apiPost } from "../../lib/api";
@@ -20,6 +20,16 @@ export default function Notificacao() {
   const { data: alunos } = useAlunos();
   const [audience, setAudience] = useState(AUDIENCES[0]);
   const [alunoEspecifico, setAlunoEspecifico] = useState(null);
+  const [params] = useSearchParams();
+  // Vindo das ações rápidas (?aluno=ID): já deixa o aluno escolhido como destinatário.
+  useEffect(() => {
+    const id = params.get("aluno");
+    const a = id && (alunos || []).find((x) => x.id === id);
+    if (a) {
+      setAudience("especifico");
+      setAlunoEspecifico(a);
+    }
+  }, [params, alunos]);
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [feedback, setFeedback] = useState("");

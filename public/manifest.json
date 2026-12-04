@@ -1,6 +1,6 @@
 {
   "name": "Foco Personal",
-  "short_name": "Foco",
+  "short_name": "Foco Personal",
   "description": "Acompanhamento de treino, avaliação e pagamentos entre personal e aluno.",
   "lang": "pt-BR",
   "start_url": "/",

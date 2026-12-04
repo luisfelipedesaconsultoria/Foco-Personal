@@ -1,14 +1,13 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import HeartRateWidget from "../../components/HeartRateWidget";
-import { Card, SectionLabel, Spinner, PrimaryButton, inputCls, ListaSkeleton } from "../../components/ui";
-import { useHRSessions } from "../../hooks/useData";
+import { Card, SectionLabel, Spinner, inputCls } from "../../components/ui";
+import HistoricoCardio, { ResumoSessao } from "../../components/HistoricoCardio";
 import { useAuth } from "../../hooks/useAuth";
 import { useToast } from "../../components/Toast";
 import { apiPost } from "../../lib/api";
 import { entrarNaSala } from "../../lib/salaAoVivo";
 import { estimateMaxHR } from "../../lib/calorieCalc";
-import { formatDuration } from "../../lib/format";
 import { IconPeople } from "../../icons";
 import BlockedScreen from "./BlockedScreen";
 
@@ -16,7 +15,8 @@ export default function Cardio() {
   const { aluno, isBlocked } = useOutletContext();
   const { isDemo } = useAuth();
   const toast = useToast();
-  const { data: sessoes, loading, refetch } = useHRSessions(aluno.id);
+  const [versao, setVersao] = useState(0); // muda ao fim de cada sessão: o histórico recarrega
+  const [resumo, setResumo] = useState(null);
   const [roomCode, setRoomCode] = useState("");
   const [aceito, setAceito] = useState(false);
   const [entrando, setEntrando] = useState(false);
@@ -50,11 +50,17 @@ export default function Cardio() {
           minBpm: summary.minBpm,
           calorias: summary.calories,
           duracaoSeg: summary.durationSec,
+          fcMax: summary.fcMax,
+          zonasSeg: summary.zonasSeg,
+          serie: summary.serie,
         }).catch(() => toast("A sessão terminou, mas não foi possível salvá-la no histórico."));
       }
-      refetch();
+      // Resumo na hora, estilo Polar: zonas, curva da FC, calorias e esforço.
+      const esforco = Math.round((summary.zonasSeg || []).reduce((t, seg, i) => t + (seg / 60) * (i + 1), 0));
+      setResumo({ avgBpm: summary.avgBpm, maxBpm: summary.maxBpm, calorias: summary.calories, duracaoSeg: summary.durationSec, fcMax: summary.fcMax, zonasSeg: summary.zonasSeg, serie: summary.serie, esforco });
+      setVersao((v) => v + 1);
     },
-    [isDemo, room, refetch, toast]
+    [isDemo, room, toast]
   );
 
   const handleJoinRoom = async () => {
@@ -71,7 +77,7 @@ export default function Cardio() {
         codigo,
         alunoId: aluno.id,
         nome: aluno.nome,
-        fcMax: estimateMaxHR(aluno.idade),
+        fcMax: aluno.fcMax || estimateMaxHR(aluno.idade),
       });
       setRoom({ code: codigo });
       toast("Você entrou na sala. Conecte seu bracelete abaixo.", "ok");
@@ -88,7 +94,7 @@ export default function Cardio() {
     <div className="px-[18px] pt-6 pb-4 page-enter">
       <div className="font-display text-[1.3125rem] font-bold mb-4">Frequência cardíaca</div>
 
-      <HeartRateWidget weightKg={aluno.pesoKg} age={aluno.idade} gender={aluno.genero} onTick={handleTick} onSessionEnd={handleSessionEnd} />
+      <HeartRateWidget weightKg={aluno.pesoKg} age={aluno.idade} gender={aluno.genero} fcMax={aluno.fcMax} onTick={handleTick} onSessionEnd={handleSessionEnd} />
 
       <SectionLabel>Modo turma / aula em grupo</SectionLabel>
       <Card className="!p-3.5">
@@ -130,27 +136,9 @@ export default function Cardio() {
         )}
       </Card>
 
-      <SectionLabel>Últimas sessões</SectionLabel>
-      {loading ? (
-        <ListaSkeleton />
-      ) : !sessoes?.length ? (
-        <Card className="!p-3.5 text-[0.75rem] text-muted text-center">Nenhuma sessão registrada ainda.</Card>
-      ) : (
-        <div className="space-y-2">
-          {sessoes.map((s) => (
-            <Card key={s.id} className="!p-3.5 flex items-center justify-between">
-              <div>
-                <div className="font-bold text-[0.78125rem]">{new Date(s.createdAt).toLocaleDateString("pt-BR")}</div>
-                <div className="text-[0.75rem] text-muted mt-0.5 capitalize">{s.modo === "turma" ? "Aula em grupo" : "Individual"}</div>
-              </div>
-              <div className="text-right text-[0.75rem] text-muted">
-                <div className="font-num text-[0.9375rem] text-ink">{s.avgBpm ?? "—"} bpm</div>
-                {s.calorias ?? 0} kcal · {formatDuration(s.duracaoSeg)}
-              </div>
-            </Card>
-          ))}
-        </div>
-      )}
+      <SectionLabel>Sua semana e últimas sessões</SectionLabel>
+      <HistoricoCardio key={versao} gamificacao={aluno.gamificacao !== false} />
+      {resumo && <ResumoSessao s={resumo} onClose={() => setResumo(null)} />}
     </div>
   );
 }

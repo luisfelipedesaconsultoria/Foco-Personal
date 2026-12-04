@@ -2,7 +2,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { HeartRateMonitor, isBluetoothSupported } from "../lib/bluetoothHeartRate";
 import { estimateMaxHR, getHRZone, caloriesPerMinute, kJtoKcal } from "../lib/calorieCalc";
 
-export function useHeartRateMonitor({ weightKg, age, gender }) {
+// `fcMax`: FC máxima definida pelo personal; sem ela vale 208 - 0,7 x idade.
+// Além de média, máxima e calorias, guarda o tempo em cada zona (Z1 a Z5) e a curva da FC (um ponto a cada 10 s).
+export function useHeartRateMonitor({ weightKg, age, gender, fcMax }) {
   const supported = isBluetoothSupported();
   const [status, setStatus] = useState("idle"); // idle | connecting | connected | error
   const [deviceName, setDeviceName] = useState(null);
@@ -20,8 +22,11 @@ export function useHeartRateMonitor({ weightKg, age, gender }) {
   const caloriesAccRef = useRef(0);
   const baseEnergyRef = useRef(null);
   const intervalRef = useRef(null);
+  const zonasRef = useRef([0, 0, 0, 0, 0]);
+  const serieRef = useRef([]);
+  const baldeRef = useRef({ inicio: 0, soma: 0, n: 0 });
 
-  const maxHR = estimateMaxHR(age);
+  const maxHR = Number(fcMax) || estimateMaxHR(age);
   const zone = getHRZone(bpm, maxHR);
 
   const connect = useCallback(async () => {
@@ -33,6 +38,9 @@ export function useHeartRateMonitor({ weightKg, age, gender }) {
       samplesRef.current = [];
       caloriesAccRef.current = 0;
       baseEnergyRef.current = null;
+      zonasRef.current = [0, 0, 0, 0, 0];
+      serieRef.current = [];
+      baldeRef.current = { inicio: Date.now(), soma: 0, n: 0 };
       startedAtRef.current = Date.now();
       lastSampleAtRef.current = Date.now();
 
@@ -41,6 +49,19 @@ export function useHeartRateMonitor({ weightKg, age, gender }) {
         const now = Date.now();
         samplesRef.current.push(heartRate);
         setBpm(heartRate);
+
+        // Tempo em cada zona (abaixo de 50% da FC máxima não conta) e curva da FC a cada 10 s.
+        const dt = Math.min((now - lastSampleAtRef.current) / 1000, 10);
+        const pct = (heartRate / maxHR) * 100;
+        const z = pct >= 90 ? 4 : pct >= 80 ? 3 : pct >= 70 ? 2 : pct >= 60 ? 1 : pct >= 50 ? 0 : -1;
+        if (z >= 0 && dt > 0) zonasRef.current[z] += dt;
+        const balde = baldeRef.current;
+        balde.soma += heartRate;
+        balde.n += 1;
+        if (now - balde.inicio >= 10000 && serieRef.current.length < 360) {
+          serieRef.current.push(Math.round(balde.soma / balde.n));
+          baldeRef.current = { inicio: now, soma: 0, n: 0 };
+        }
 
         if (energyExpended != null) {
           if (baseEnergyRef.current == null) baseEnergyRef.current = energyExpended;
@@ -80,7 +101,7 @@ export function useHeartRateMonitor({ weightKg, age, gender }) {
         setError(err.message);
       }
     }
-  }, [weightKg, age, gender]);
+  }, [weightKg, age, gender, maxHR]);
 
   const getSummary = useCallback(
     () => ({
@@ -90,6 +111,9 @@ export function useHeartRateMonitor({ weightKg, age, gender }) {
       minBpm: stats.min,
       calories: Math.round(caloriesAccRef.current),
       durationSec: elapsedSec,
+      fcMax: maxHR,
+      zonasSeg: zonasRef.current.map((s) => Math.round(s)),
+      serie: serieRef.current.slice(),
     }),
     [deviceName, stats, elapsedSec]
   );

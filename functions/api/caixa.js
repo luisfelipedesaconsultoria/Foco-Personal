@@ -6,7 +6,7 @@
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, requireRole } = require('../lib/auth-server');
 
-const TIPOS = ['checkin_recebido', 'pagamento_recebido', 'avaliacao_recebida'];
+const TIPOS = ['checkin_recebido', 'pagamento_recebido', 'avaliacao_recebida', 'mensagem_aluno', 'resumo_semana'];
 const DIA_MS = 24 * 60 * 60 * 1000;
 
 module.exports = async (req, res) => {

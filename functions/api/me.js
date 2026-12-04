@@ -79,7 +79,7 @@ module.exports = async (req, res) => {
     }
 
     const { data: aluno } = await supabase.from('alunos').select('*').eq('id', auth.alunoId).single();
-    const { data: trein } = await supabase.from('treinadores').select('nome, marca, marca_cor, tolerancia_atraso_dias, gamificacao').eq('id', aluno.treinador_id).maybeSingle();
+    const { data: trein } = await supabase.from('treinadores').select('nome, marca, marca_cor, tolerancia_atraso_dias, gamificacao, foto_url').eq('id', aluno.treinador_id).maybeSingle();
     const { data: termo } = await supabase.from('anamneses').select('termo_aceito, termo_versao').eq('aluno_id', auth.alunoId).maybeSingle();
     // Primeiro acesso: quem entrou pelo link do convite passa a "ativo".
     // Assim o painel do treinador deixa de mostrar o aluno como pendente.
@@ -104,11 +104,15 @@ module.exports = async (req, res) => {
         genero: aluno.genero,
         treinadorId: aluno.treinador_id,
         pushAtivo: !!aluno.push_token,
+        consentimentoFotos: !!aluno.consentimento_fotos_em,
+        fcMax: aluno.fc_max || null,
+        avaliacaoModeloId: aluno.avaliacao_modelo_id || null,
         metaSemanal: aluno.meta_semanal || 3,
         fotoUrl: aluno.foto_url || null,
         marca: trein ? trein.marca : null,
         marcaCor: trein ? trein.marca_cor : null,
         treinadorNome: trein ? trein.nome : null,
+        treinadorFotoUrl: trein ? trein.foto_url || null : null,
         toleranciaAtrasoDias: trein ? trein.tolerancia_atraso_dias || 0 : 0,
         gamificacao: trein ? trein.gamificacao !== false : true,
         termoAceito: !!(termo && termo.termo_aceito && termo.termo_versao >= TERMO_VERSAO),

@@ -7,6 +7,7 @@ import { useAuth } from "../../hooks/useAuth";
 import { Card, OutlineButton, PrimaryButton, Sheet, Spinner, inputCls } from "../../components/ui";
 import { useToast } from "../../components/Toast";
 import RedefinirSenha from "../../components/RedefinirSenha";
+import ConviteInstalar from "../../components/ConviteInstalar";
 import FotoPerfil from "../../components/FotoPerfil";
 import { IconBell, IconCheck, IconCard, IconChevronRight } from "../../icons";
 
@@ -100,12 +101,14 @@ export default function Perfil() {
 
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
-      <div className="font-display text-[1.3125rem] font-bold mb-4">Perfil</div>
+      <div className="font-display text-[1.3125rem] font-bold mb-4">Conta</div>
 
       <Card>
         <FotoPerfil nome={aluno.nome} fotoUrl={aluno.fotoUrl} />
         <div className="text-[0.75rem] text-muted capitalize mt-3">{aluno.tipo}</div>
       </Card>
+
+      <ConviteInstalar aluno={aluno} />
 
       <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">Notificações</div>
       <Card className="flex items-center justify-between">

@@ -93,8 +93,7 @@ const contagem = (ev) => ev(`(document.body.innerText.match(/(\\d+) exerc[ií]ci
   console.log("Treinador");
   const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador&tema=claro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
     await esperarTexto("Olá");
-    confere(await temTexto("Novidades dos alunos"), "caixa de novidades no início");
-    confere(await temTexto("Avaliação nova"), "avaliação nova do aluno aparece");
+    confere(await temTexto("novidades dos alunos"), "novidades dos alunos na fila do início");
 
     await ir(ev, "/treinador/treinos", 2800);
     await clicarTexto("Exercícios", { seletor: "button" });
@@ -165,15 +164,16 @@ const contagem = (ev) => ev(`(document.body.innerText.match(/(\\d+) exerc[ií]ci
     confere(await temTexto("Full body (iniciante)") && !(await temTexto("ABC · Hipertrofia")), "filtro de nível aplica");
 
     await ir(ev, "/treinador/alunos/demo-1", 3000);
-    confere(await temTexto("Progressão de treino"), "ficha do aluno: progressão");
-    confere(await temTexto("Avaliações físicas"), "ficha do aluno: avaliações");
+    await clicarTexto("Evolução", { seletor: "nav button[aria-pressed]" });
+    await dormir(700);
+    confere(await temTexto("Progressão de treino") || (await temTexto("dias de treino registrados")), "ficha do aluno: progressão");
+    confere(await temTexto("Recordes nas últimas 2 semanas"), "ficha do aluno: recordes");
+    await foto("ficha-aluno-progresso");
+    await clicarTexto("Avaliações", { seletor: "nav button[aria-pressed]" });
+    await dormir(700);
     confere(await temTexto("Pedir ao aluno"), "ficha do aluno: pedir avaliação");
     confere(await temTexto("Registrar avaliação"), "ficha do aluno: registrar avaliação");
-    confere(await temTexto("Recordes nas últimas 2 semanas"), "ficha do aluno: recordes");
     confere(await temTexto("registrada pelo aluno"), "mostra quem registrou");
-    await ev(`window.scrollTo(0, document.body.scrollHeight * 0.55)`);
-    await dormir(400);
-    await foto("ficha-aluno-progresso");
     // Comentar uma avaliação sem comentário.
     await digitar(ev, "Comentário para o aluno", "Muito bem!");
     await dormir(200);

@@ -60,7 +60,14 @@ module.exports = async (req, res) => {
         return;
       }
       // Arquivos do aluno no Storage (vídeos de execução e foto). Se falhar, a exclusão dos dados segue.
-      for (const prefixo of [`videos/${auth.uid}/`, `avatars/${auth.uid}/`]) {
+      // Fotos de avaliação: apaga os arquivos listados nas avaliações (podem ter sido enviados pelo treinador) e a pasta do aluno.
+      try {
+        const { data: avs } = await supabase.from('avaliacoes').select('fotos').eq('aluno_id', auth.alunoId);
+        for (const a of avs || []) for (const f of Array.isArray(a.fotos) ? a.fotos : []) await admin.storage().bucket(BUCKET).file(f.path).delete().catch(() => {});
+      } catch (err) {
+        console.warn('Fotos de avaliação não apagadas:', err.message);
+      }
+      for (const prefixo of [`videos/${auth.uid}/`, `avatars/${auth.uid}/`, `fotos/${auth.uid}/`]) {
         try {
           await admin.storage().bucket(BUCKET).deleteFiles({ prefix: prefixo });
         } catch (err) {

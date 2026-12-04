@@ -85,6 +85,9 @@ app.all('/api/periodos', require('./api/periodos'));
 app.all('/api/avaliacoes', require('./api/avaliacoes'));
 app.all('/api/progressao', require('./api/progressao'));
 app.all('/api/caixa', require('./api/caixa'));
+app.all('/api/mensagem-aluno', require('./api/mensagem-aluno'));
+app.all('/api/automacoes', require('./api/automacoes'));
+app.all('/api/modelos-avaliacao', require('./api/modelos-avaliacao'));
 app.all('/api/checkin', require('./api/checkin'));
 app.all('/api/pagamentos', require('./api/pagamentos'));
 app.all('/api/hr-sessions', require('./api/hr-sessions'));
@@ -117,5 +120,7 @@ exports.lembretesDiarios = onSchedule(
   async () => {
     const resultado = await require('./jobs/lembretes').rodarLembretes();
     console.log('lembretesDiarios', JSON.stringify(resultado));
+    const automacoes = await require('./jobs/automacoes').rodarAutomacoes();
+    console.log('automacoesDiarias', JSON.stringify(automacoes));
   }
 );

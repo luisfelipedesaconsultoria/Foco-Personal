@@ -29,6 +29,18 @@ service firebase.storage {
       allow read, update: if false;
     }
 
+    // Fotos de progresso (avaliação): quem envia grava só na própria pasta (imagem de até 10 MB). Ninguém lê
+    // direto daqui: aluno e treinador recebem link temporário da API (functions/api/avaliacoes.js), que confere
+    // o vínculo. São dado sensível: nunca públicas.
+    match /fotos/{uid}/{arquivo} {
+      allow create: if request.auth != null
+                    && request.auth.uid == uid
+                    && request.resource.size < 10 * 1024 * 1024
+                    && request.resource.contentType.matches('image/.*');
+      allow delete: if request.auth != null && request.auth.uid == uid;
+      allow read, update: if false;
+    }
+
     // Foto de perfil: cada pessoa grava só na própria pasta, imagem de até 3 MB.
     // A leitura usa o link com token que o app guarda; não precisa de regra de leitura.
     match /avatars/{uid}/{arquivo} {

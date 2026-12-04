@@ -1,3 +1,4 @@
+import AbasAlunos from "../../components/AbasAlunos";
 import React, { useMemo, useState } from "react";
 import { useTreinosTemplates, useExercicios, useDuplicarTemplate, useApiPost, useAlunos } from "../../hooks/useData";
 import { Card, Badge, ErrorState, Sheet, PrimaryButton, OutlineButton, inputCls, Chip, Poster, Fileira, ListaSkeleton, EmptyState } from "../../components/ui";
@@ -110,6 +111,7 @@ export default function Treinos() {
 
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
+      <AbasAlunos />
       <div className="flex items-center justify-between">
         <div>
           <h1 className="font-display text-[1.625rem] font-bold leading-tight">Treinos</h1>

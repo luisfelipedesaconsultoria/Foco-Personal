@@ -1,21 +1,21 @@
-import React from "react";
+import React, { useState } from "react";
 import { Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 import { usePagamentos } from "../../hooks/useData";
 import { demoAluno } from "../../lib/demoData";
 import { hojeISO } from "../../lib/format";
 import BottomNav from "../../components/BottomNav";
+import { AcoesRapidasAluno } from "../../components/AcoesRapidas";
 import TopBar from "../../components/TopBar";
 import { Spinner } from "../../components/ui";
 import { IconFeed, IconDumbbell, IconTrend, IconAthlete } from "../../icons";
 
-// Pagamentos saiu da barra (é algo de uma vez por mês): aparece como faixa no Início quando há
-// cobrança e como atalho no Início e no Perfil.
+// Início · Treino (e cardio) · + · Evolução · Conta (perfil e pagamentos). O botão do meio abre as ações rápidas.
 const NAV_ITEMS = [
-  { to: "/aluno", icon: IconFeed, label: "Início", end: true },
-  { to: "/aluno/treino", icon: IconDumbbell, label: "Treino" },
+  { to: "/aluno", icon: IconFeed, label: "Início", end: true, tambem: ["/aluno/avisos"] },
+  { to: "/aluno/treino", icon: IconDumbbell, label: "Treino", tambem: ["/aluno/cardio"] },
   { to: "/aluno/avaliacao", icon: IconTrend, label: "Evolução" },
-  { to: "/aluno/perfil", icon: IconAthlete, label: "Perfil" },
+  { to: "/aluno/perfil", icon: IconAthlete, label: "Conta", tambem: ["/aluno/pagamentos"] },
 ];
 
 // Data (AAAA-MM-DD) somada de N dias, sem depender do fuso do aparelho.
@@ -28,6 +28,7 @@ function somarDias(iso, dias) {
 export default function AlunoLayout() {
   const { isDemo, profile, logout } = useAuth();
   const navigate = useNavigate();
+  const [rapidas, setRapidas] = useState(false);
   const { data: pagamentos, loading } = usePagamentos();
 
   const aluno = isDemo ? demoAluno : profile?.aluno;
@@ -59,7 +60,8 @@ export default function AlunoLayout() {
       ) : (
         <Outlet context={{ aluno, isBlocked }} />
       )}
-      <BottomNav items={NAV_ITEMS} />
+      <BottomNav items={NAV_ITEMS} centro={{ rotulo: "Ações rápidas", onClick: () => setRapidas(true) }} />
+      {rapidas && <AcoesRapidasAluno aluno={aluno} onClose={() => setRapidas(false)} />}
     </div>
   );
 }

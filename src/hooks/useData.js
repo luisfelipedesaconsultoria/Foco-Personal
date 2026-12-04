@@ -21,8 +21,10 @@ import {
   demoAvaliacoes,
   demoProgressao,
   demoCaixa,
+  demoAutomacoes,
+  demoModelosAvaliacao,
 } from "../lib/demoData";
-import { previa } from "../lib/avaliacoes";
+import { previa, modeloPorId as modeloPorIdDemo } from "../lib/avaliacoes";
 
 function useResource(demoValue, fetcher, deps) {
   const { isDemo } = useAuth();
@@ -97,13 +99,13 @@ export function useAvaliacaoAcoes(alunoId, origem = "aluno") {
   const { isDemo } = useAuth();
   return {
     registrar: useCallback(
-      async ({ tipo, data, medidas, observacoes }) => {
+      async ({ tipo, data, medidas, observacoes, fotos, consentimentoFotos }) => {
         if (isDemo) {
-          const nova = { id: "av" + Date.now(), alunoId: alunoId || "demo-1", tipo, data: data || hojeISO(), medidas, resultado: previa(tipo, medidas, { genero: "feminino", idade: 29 }), observacoes: observacoes || null, origem, comentarioTreinador: null, comentadoEm: null, criadoEm: new Date().toISOString() };
+          const nova = { id: "av" + Date.now(), alunoId: alunoId || "demo-1", tipo, data: data || hojeISO(), medidas, resultado: previa(tipo, medidas, { genero: "feminino", idade: 29 }), observacoes: observacoes || null, origem, nomeModelo: (demoModelosAvaliacao.find((m) => m.id === tipo) || modeloPorIdDemo(tipo) || {}).nome, esquema: (demoModelosAvaliacao.find((m) => m.id === tipo) || {}).campos || null, fotos: (fotos || []).map((f) => ({ campo: f.campo, rotulo: f.campo, url: f.previa || null })), comentarioTreinador: null, comentadoEm: null, criadoEm: new Date().toISOString() };
           listaAvaliacoesDemo().push(nova);
           return { avaliacao: nova };
         }
-        return apiPost("/api/avaliacoes", { alunoId, tipo, data, medidas, observacoes });
+        return apiPost("/api/avaliacoes", { alunoId, tipo, data, medidas, observacoes, fotos: (fotos || []).map(({ campo, path }) => ({ campo, path })), consentimentoFotos });
       },
       [isDemo, alunoId, origem]
     ),
@@ -132,6 +134,11 @@ export function useAvaliacaoAcoes(alunoId, origem = "aluno") {
   };
 }
 
+// Modelos de avaliação personalizados (do treinador; o aluno vê os do treinador dele).
+export function useModelosAvaliacao() {
+  return useResource(demoModelosAvaliacao, async () => (await apiGet("/api/modelos-avaliacao")).modelos, []);
+}
+
 // Progressão de carga e de volume (aluno logado, ou o aluno indicado para o treinador).
 export function useProgressao(alunoId) {
   return useResource(demoProgressao, async () => apiGet(`/api/progressao${alunoId ? `?alunoId=${alunoId}` : ""}`), [alunoId]);
@@ -140,6 +147,11 @@ export function useProgressao(alunoId) {
 // Caixa de entrada do treinador: check-ins, pagamentos informados e avaliações novas dos alunos.
 export function useCaixa() {
   return useResource(demoCaixa, async () => apiGet("/api/caixa"), []);
+}
+
+// Automações do personal: regras ligadas ou não e os textos (GET); salvar é um POST em /api/automacoes.
+export function useAutomacoes() {
+  return useResource(demoAutomacoes, async () => apiGet("/api/automacoes"), []);
 }
 
 export function useNotificacoes() {
@@ -200,10 +212,14 @@ export function useChecklist() {
   );
 }
 
+// Sessões de cardio (com zonas, curva e esforço) e a meta da semana em minutos ativos.
 export function useHRSessions(alunoId) {
   return useResource(
     demoHRSessions,
-    async () => (await apiGet(`/api/hr-sessions${alunoId ? `?alunoId=${alunoId}` : ""}`)).sessoes,
+    async () => {
+      const r = await apiGet(`/api/hr-sessions${alunoId ? `?alunoId=${alunoId}` : ""}`);
+      return { sessoes: r.sessoes || [], semana: r.semana || null };
+    },
     [alunoId]
   );
 }

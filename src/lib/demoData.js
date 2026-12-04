@@ -10,7 +10,12 @@ export const demoAlunos = [
   { id: "demo-3", treinadorId: "demo-treinador", nome: "Marina Costa", tipo: "consultoria", status: "ativo", idade: 26, pesoKg: 60, genero: "feminino", diasSemTreinar: null, comTreino: false },
 ];
 
-export const demoAluno = demoAlunos[0];
+demoAlunos[0].mensalidadeValor = 15000;
+demoAlunos[0].diaVencimento = 10;
+demoAlunos[0].cobrancaAuto = true;
+demoAlunos[1].mensalidadeValor = 18000;
+demoAlunos[1].diaVencimento = 12;
+export const demoAluno = { ...demoAlunos[0], treinadorNome: "Luis Felipe", treinadorFotoUrl: null, marca: "GO ON Digital Fit" };
 
 export const demoPeriodos = [
   { id: "p1", label: "Junho 2026", date: "10 jun 2026", peso: 106.7, cintura: 104, gordura: 38.5, engajamento: 78, pagamentoStatus: "pago", ratings: { adesao: 3, energia: 3, satisfacao: 4 }, quote: "Comecei bem, mas a primeira semana foi difícil de adaptar a rotina.", notasTreinador: "Fase inicial de adaptação." },
@@ -36,10 +41,13 @@ export const demoPendencias = [
   { id: "pd1", alunoNome: "João Pedro", referencia: "Mensalidade — agosto", data: "2026-08-12" },
 ];
 
-export const demoHRSessions = [
-  { id: "hr1", createdAt: "2026-08-28T18:30:00Z", modo: "individual", avgBpm: 138, maxBpm: 172, minBpm: 98, calorias: 410, duracaoSeg: 2640 },
-  { id: "hr2", createdAt: "2026-08-25T18:10:00Z", modo: "turma", avgBpm: 145, maxBpm: 180, minBpm: 102, calorias: 380, duracaoSeg: 2400 },
-];
+export const demoHRSessions = {
+  semana: { minutosAtivos: 96, meta: 150, sessoes: 2, esforco: 148 },
+  sessoes: [
+    { id: "hr1", createdAt: "2026-08-28T18:30:00Z", modo: "individual", avgBpm: 138, maxBpm: 172, minBpm: 98, calorias: 410, duracaoSeg: 2640, fcMax: 188, zonasSeg: [300, 780, 960, 480, 120], esforco: 122, serie: [96, 104, 112, 121, 130, 138, 142, 146, 150, 148, 152, 157, 160, 158, 163, 168, 172, 166, 160, 154, 148, 140, 132, 124, 116, 108] },
+    { id: "hr2", createdAt: "2026-08-25T18:10:00Z", modo: "turma", avgBpm: 145, maxBpm: 180, minBpm: 102, calorias: 380, duracaoSeg: 2400, fcMax: 188, zonasSeg: [240, 600, 840, 540, 180], esforco: 140, serie: [102, 112, 124, 134, 142, 148, 152, 158, 162, 166, 170, 174, 180, 172, 164, 156, 148, 140, 130, 120] },
+  ],
+};
 
 // --- Unificação com o GO-ON: admin da plataforma + prescrição de treino ---
 
@@ -211,3 +219,36 @@ demoExercicios.forEach((e, i) => {
 ].forEach(([id, nome, categoria, grupoMuscular, equipamento, compartilhado], i) =>
   demoExercicios.push({ id, nome, categoria, grupoMuscular, equipamento, compartilhado, editavel: !compartilhado, meu: !compartilhado, minhaVersao: false, explicacao: "", criadoEm: new Date(Date.now() - (i + 6) * 86400000).toISOString() })
 );
+
+export const demoAutomacoes = {
+  regras: [
+    { id: "pagamento", nome: "Lembretes de pagamento", descricao: "Aviso 3 dias antes do vencimento, no dia, e 1 e 7 dias depois, enquanto a cobrança estiver pendente.", ativo: true },
+    { id: "treino", nome: "Lembrete do treino", descricao: "Aviso no dia em que o aluno ainda não treinou e não bateu a meta da semana (no máximo 3 por semana).", ativo: false },
+    { id: "bemestar", nome: "Check-in de bem-estar", descricao: "Toda segunda-feira pergunta como foi a semana: sono, energia e humor, em 3 toques.", ativo: false },
+    { id: "resumo", nome: "Resumo da semana", descricao: "Toda segunda-feira o aluno recebe quantos treinos fez, e você recebe o balanço dos seus alunos.", ativo: false },
+    { id: "avaliacao", nome: "Avaliação periódica", descricao: "Pede ao aluno a avaliação no intervalo que você definir na ficha dele (mensal, quinzenal...).", ativo: true },
+  ],
+  sumiu: { ativo: false },
+  textos: {
+    pagamento_antes: { titulo: "Mensalidade vence em breve", corpo: "{nome}, sua mensalidade de {valor} vence em {data}. Pague pelo Pix direto no app." },
+    pagamento_hoje: { titulo: "Mensalidade vence hoje", corpo: "{nome}, sua mensalidade de {valor} vence hoje. Pague pelo Pix no app e avise que pagou." },
+    pagamento_atraso: { titulo: "Mensalidade em atraso", corpo: "{nome}, sua mensalidade de {valor} venceu em {data}. Regularize pelo Pix no app para manter seu acesso." },
+    treino: { titulo: "Hora do treino", corpo: "{nome}, hoje tem {treino}. Vamos manter a sequência?" },
+    bemestar: { titulo: "Como foi sua semana?", corpo: "{nome}, responda o check-in em 3 toques: sono, energia e humor." },
+    resumo: { titulo: "Sua semana", corpo: "{nome}, semana passada você treinou {treinos} de {meta} dias. Vamos pra mais uma!" },
+    avaliacao: { titulo: "Hora de registrar sua avaliação", corpo: "{nome}, seu personal pediu uma nova avaliação para acompanhar sua evolução." },
+  },
+  padroes: {},
+};
+demoAutomacoes.padroes = demoAutomacoes.textos;
+
+// Modelos de avaliação personalizados (modo demonstração).
+export const demoModelosAvaliacao = [
+  { id: "mod-fotos", nome: "Só fotos do mês", campos: [{ key: "foto_frente", label: "Frente", tipo: "foto" }, { key: "foto_lado", label: "Lado", tipo: "foto" }, { key: "foto_costas", label: "Costas", tipo: "foto" }] },
+  { id: "mod-bemestar", nome: "Bem-estar semanal", campos: [{ key: "peso", label: "Peso", tipo: "numero", unit: "kg", min: 20, max: 400 }, { key: "sono", label: "Sono", tipo: "escala" }, { key: "energia", label: "Energia", tipo: "escala" }, { key: "dor", label: "Sentiu dor?", tipo: "sim_nao" }, { key: "obs", label: "Algo a contar?", tipo: "texto" }] },
+];
+const NOME_MODELO_DEMO = { basica: "Avaliação básica", desempenho: "Testes de desempenho" };
+demoAvaliacoes.forEach((a) => {
+  a.nomeModelo = NOME_MODELO_DEMO[a.tipo] || "Avaliação";
+  a.fotos = a.fotos || [];
+});

@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom";
 import React, { useState } from "react";
 import { usePagamentosAluno } from "../../hooks/useData";
 import { Card, Spinner, EmptyState, ErrorState, PrimaryButton, ListaSkeleton } from "../../components/ui";
@@ -6,6 +7,7 @@ import { formatBRL, formatDateBR, hojeISO } from "../../lib/format";
 import { IconCard } from "../../icons";
 
 export default function Pagamentos() {
+  const navigate = useNavigate();
   const { data, loading, error, refetch, reload } = usePagamentosAluno();
   const [pagando, setPagando] = useState(null);
 
@@ -75,6 +77,11 @@ export default function Pagamentos() {
                   {p.status === "pago" ? "Pago" : venceu(p) ? "Em atraso" : "A vencer"}
                 </span>
                 {p.status === "pendente" && p.avisoPagamentoEm && <div className="text-[0.75rem] text-muted mt-0.5">Você avisou o pagamento</div>}
+                {p.status === "pago" && (
+                  <button onClick={() => navigate(`/aluno/recibo/${p.id}`)} className="min-h-[36px] text-[0.75rem] font-bold text-muted underline">
+                    Recibo
+                  </button>
+                )}
               </div>
             </Card>
           ))}

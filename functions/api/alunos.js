@@ -46,6 +46,54 @@ function validarEdicao(body) {
     if (!Number.isFinite(meta) || meta < 1 || meta > 7) return { erro: 'A meta semanal deve ficar entre 1 e 7 dias.' };
     campos.meta_semanal = meta;
   }
+  // Plano de cobrança: valor da mensalidade (centavos), dia do vencimento e se a cobrança é criada sozinha.
+  if (body.mensalidadeValor !== undefined) {
+    if (body.mensalidadeValor === null || body.mensalidadeValor === '') {
+      campos.mensalidade_valor = null;
+    } else {
+      const v = Math.round(Number(body.mensalidadeValor));
+      if (!Number.isFinite(v) || v < 0 || v > 100000000) return { erro: 'Valor da mensalidade inválido.' };
+      campos.mensalidade_valor = v;
+    }
+  }
+  if (body.diaVencimento !== undefined) {
+    if (body.diaVencimento === null || body.diaVencimento === '') {
+      campos.dia_vencimento = null;
+    } else {
+      const d = Math.round(Number(body.diaVencimento));
+      if (!Number.isFinite(d) || d < 1 || d > 28) return { erro: 'O dia do vencimento deve ficar entre 1 e 28.' };
+      campos.dia_vencimento = d;
+    }
+  }
+  // Avaliação do aluno: modelo padrão (pronto ou do personal; o servidor confere) e de quanto em quanto tempo repetir.
+  if (body.avaliacaoModeloId !== undefined) {
+    const id = body.avaliacaoModeloId === null || body.avaliacaoModeloId === '' ? null : String(body.avaliacaoModeloId);
+    if (id !== null && (id.length > 40 || !/^[a-z0-9_-]+$/i.test(id))) return { erro: 'Modelo de avaliação inválido.' };
+    campos.avaliacao_modelo_id = id;
+  }
+  if (body.avaliacaoIntervaloDias !== undefined) {
+    if (body.avaliacaoIntervaloDias === null || body.avaliacaoIntervaloDias === '') {
+      campos.avaliacao_intervalo_dias = null;
+    } else {
+      const d = Math.round(Number(body.avaliacaoIntervaloDias));
+      if (![7, 15, 30, 60, 90].includes(d)) return { erro: 'Intervalo de avaliação inválido.' };
+      campos.avaliacao_intervalo_dias = d;
+    }
+  }
+  // FC máxima (batimentos): o app usa 208 - 0,7 x idade quando não há valor.
+  if (body.fcMax !== undefined) {
+    if (body.fcMax === null || body.fcMax === '') {
+      campos.fc_max = null;
+    } else {
+      const v = Math.round(Number(body.fcMax));
+      if (!Number.isFinite(v) || v < 120 || v > 230) return { erro: 'A FC máxima deve ficar entre 120 e 230 bpm.' };
+      campos.fc_max = v;
+    }
+  }
+  if (body.cobrancaAuto !== undefined) {
+    if (typeof body.cobrancaAuto !== 'boolean') return { erro: 'cobrancaAuto deve ser true ou false.' };
+    campos.cobranca_auto = body.cobrancaAuto;
+  }
   if (body.idade !== undefined) {
     if (body.idade === null || body.idade === '') {
       campos.idade = null;
@@ -107,6 +155,17 @@ module.exports = async (req, res) => {
           return;
         }
         await assertAlunoDoTreinador(supabase, auth.treinadorId, alunoId);
+        // O modelo padrão tem de ser um dos prontos do app ou um modelo deste treinador.
+        if (campos.avaliacao_modelo_id) {
+          const { porId } = require('../lib/avaliacoes');
+          if (!porId[campos.avaliacao_modelo_id]) {
+            const { data: m } = await supabase.from('avaliacao_modelos').select('id').eq('id', campos.avaliacao_modelo_id).eq('treinador_id', auth.treinadorId).maybeSingle();
+            if (!m) {
+              res.status(400).json({ error: 'Modelo de avaliação não encontrado.' });
+              return;
+            }
+          }
+        }
         const { error } = await supabase.from('alunos').update(campos).eq('id', alunoId).eq('treinador_id', auth.treinadorId);
         if (error) throw error;
         res.status(200).json({ success: true });
@@ -119,7 +178,7 @@ module.exports = async (req, res) => {
 
     const { data, error } = await supabase
       .from('alunos')
-      .select('id, nome, email, telefone, tipo, status, idade, peso_kg, genero, modalidade, nivel, meta_semanal, push_token, foto_url')
+      .select('id, nome, email, telefone, tipo, status, idade, peso_kg, genero, modalidade, nivel, meta_semanal, push_token, foto_url, mensalidade_valor, dia_vencimento, cobranca_auto, avaliacao_modelo_id, avaliacao_intervalo_dias, consentimento_fotos_em, fc_max')
       .eq('treinador_id', auth.treinadorId)
       .order('nome');
     if (error) throw error;
@@ -154,6 +213,13 @@ module.exports = async (req, res) => {
         nivel: a.nivel,
         metaSemanal: a.meta_semanal || 3,
         pushAtivo: !!a.push_token,
+        mensalidadeValor: a.mensalidade_valor ?? null,
+        diaVencimento: a.dia_vencimento ?? null,
+        cobrancaAuto: !!a.cobranca_auto,
+        avaliacaoModeloId: a.avaliacao_modelo_id || null,
+        avaliacaoIntervaloDias: a.avaliacao_intervalo_dias || null,
+        consentimentoFotos: !!a.consentimento_fotos_em,
+        fcMax: a.fc_max || null,
       })),
     });
   } catch (err) {

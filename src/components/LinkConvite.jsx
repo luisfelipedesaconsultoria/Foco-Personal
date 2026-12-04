@@ -11,7 +11,7 @@ export default function LinkConvite({ link, nome, telefone, papel = "aluno" }) {
   const toast = useToast();
   const [copiado, setCopiado] = useState(false);
 
-  const mensagem = `Oi${nome ? `, ${String(nome).split(" ")[0]}` : ""}! Aqui está seu acesso ao Foco ${papel === "treinador" ? "(painel do treinador)" : "(seu acompanhamento)"}. Toque no link para entrar e criar sua senha. Depois é só usar seu e-mail e a senha que você escolher: ${link}`;
+  const mensagem = `Oi${nome ? `, ${String(nome).split(" ")[0]}` : ""}! Aqui está seu acesso ao Foco Personal ${papel === "treinador" ? "(painel do treinador)" : "(seu acompanhamento)"}. Toque no link para entrar e criar sua senha. Depois é só usar seu e-mail e a senha que você escolher: ${link}`;
 
   const copiar = async () => {
     try {

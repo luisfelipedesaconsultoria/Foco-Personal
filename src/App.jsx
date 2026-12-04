@@ -11,9 +11,12 @@ const Termo = lazy(() => import("./pages/aluno/Termo"));
 const BoasVindas = lazy(() => import("./pages/BoasVindas"));
 const Privacidade = lazy(() => import("./pages/Privacidade"));
 const Comecar = lazy(() => import("./pages/Comecar"));
+const Recibo = lazy(() => import("./pages/Recibo"));
+const Laudo = lazy(() => import("./pages/Laudo"));
 
 const AlunoLayout = lazy(() => import("./pages/aluno/AlunoLayout"));
 const Feed = lazy(() => import("./pages/aluno/Feed"));
+const Avisos = lazy(() => import("./pages/aluno/Avisos"));
 const Avaliacao = lazy(() => import("./pages/aluno/Avaliacao"));
 const Relatorio = lazy(() => import("./pages/aluno/Relatorio"));
 const Checkin = lazy(() => import("./pages/aluno/Checkin"));
@@ -37,6 +40,10 @@ const Videos = lazy(() => import("./pages/treinador/Videos"));
 const Recados = lazy(() => import("./pages/treinador/Recados"));
 const Financeiro = lazy(() => import("./pages/treinador/Financeiro"));
 const Notificacao = lazy(() => import("./pages/treinador/Notificacao"));
+const Comunicar = lazy(() => import("./pages/treinador/Comunicar"));
+const Caixa = lazy(() => import("./pages/treinador/Caixa"));
+const Automacoes = lazy(() => import("./pages/treinador/Automacoes"));
+const ModelosAvaliacao = lazy(() => import("./pages/treinador/ModelosAvaliacao"));
 const PublicarRelatorio = lazy(() => import("./pages/treinador/PublicarRelatorio"));
 const PerfilTreinador = lazy(() => import("./pages/treinador/Perfil"));
 
@@ -144,6 +151,9 @@ function AppRoutes() {
         }
       >
         <Route index element={<Feed />} />
+        <Route path="avisos" element={<Avisos />} />
+        <Route path="recibo/:id" element={<Recibo />} />
+        <Route path="laudo/:id" element={<Laudo />} />
         <Route path="avaliacao" element={<Avaliacao />} />
         <Route path="avaliacao/relatorio/:periodoId" element={<Relatorio />} />
         <Route path="checkin" element={<Checkin />} />
@@ -172,10 +182,16 @@ function AppRoutes() {
         <Route path="alunos/:alunoId" element={<AlunoDetalhe />} />
         <Route path="alunos/:alunoId/gerar-plano" element={<GerarPlano />} />
         <Route path="alunos/:alunoId/relatorio" element={<RelatorioAluno />} />
+        <Route path="alunos/:alunoId/laudo/:id" element={<Laudo />} />
         <Route path="videos" element={<Videos />} />
         <Route path="recados" element={<Recados />} />
         <Route path="financeiro" element={<Financeiro />} />
         <Route path="notificacao" element={<Notificacao />} />
+        <Route path="comunicar" element={<Comunicar />} />
+        <Route path="recibo/:id" element={<Recibo />} />
+        <Route path="caixa" element={<Caixa />} />
+        <Route path="automacoes" element={<Automacoes />} />
+        <Route path="modelos" element={<ModelosAvaliacao />} />
         <Route path="publicar-relatorio" element={<PublicarRelatorio />} />
         <Route path="perfil" element={<PerfilTreinador />} />
       </Route>

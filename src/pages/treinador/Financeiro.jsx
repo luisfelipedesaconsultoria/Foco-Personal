@@ -1,9 +1,12 @@
-import React, { useState } from "react";
-import { useNavigate, useOutletContext } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { useNavigate, useOutletContext, useSearchParams } from "react-router-dom";
 import { useFinanceiro, useAlunos, useApiPost } from "../../hooks/useData";
 import { Card, Spinner, EmptyState, ErrorState, Sheet, PrimaryButton, OutlineButton, SectionLabel, inputCls, ListaSkeleton } from "../../components/ui";
 import { useToast } from "../../components/Toast";
 import { formatBRL, formatDateBR, hojeISO, whatsappUrl } from "../../lib/format";
+import { apiGet } from "../../lib/api";
+import { montarCSV, baixarArquivo, reaisCSV } from "../../lib/csv";
+import { useAuth } from "../../hooks/useAuth";
 import { IconWallet, IconPlus } from "../../icons";
 
 function referenciaDoMes() {
@@ -23,6 +26,28 @@ export default function Financeiro() {
   const [form, setForm] = useState({ alunoId: "", referencia: "", data: "", valor: "" });
   const [salvando, setSalvando] = useState(false);
   const [marcando, setMarcando] = useState(null);
+  const { isDemo } = useAuth();
+  const [exportando, setExportando] = useState(null); // null | { de, ate }
+  const [gerando, setGerando] = useState(false);
+
+  const exportar = async () => {
+    setGerando(true);
+    try {
+      const linhas = isDemo ? [{ aluno: "João Pedro", referencia: "Agosto/2026", vencimento: "2026-08-12", valor: 15000, status: "pendente", pagoEm: null, origem: "manual" }] : (await apiGet(`/api/pagamentos?acao=exportar&de=${exportando.de}&ate=${exportando.ate}`)).linhas;
+      if (!linhas.length) {
+        toast("Nenhuma cobrança nesse período.");
+      } else {
+        const csv = montarCSV(["Aluno", "Referência", "Vencimento", "Valor (R$)", "Situação", "Pago em", "Origem"], linhas.map((l) => [l.aluno, l.referencia, formatDateBR(l.vencimento), reaisCSV(l.valor), l.status === "pago" ? "Pago" : "Pendente", l.pagoEm ? formatDateBR(l.pagoEm) : "", l.origem === "auto" ? "Automática" : "Manual"]));
+        baixarArquivo(`cobrancas-${exportando.de}-a-${exportando.ate}.csv`, csv);
+        toast("Planilha baixada.", "ok");
+        setExportando(null);
+      }
+    } catch (err) {
+      toast(err.message || "Não foi possível gerar a planilha.");
+    } finally {
+      setGerando(false);
+    }
+  };
 
   const resumo = data?.resumo;
   const pendencias = data?.pendencias || [];
@@ -35,6 +60,18 @@ export default function Financeiro() {
     setForm({ alunoId: "", referencia: referenciaDoMes(), data: hojeISO(5), valor: treinador?.mensalidadeAluno ? String(treinador.mensalidadeAluno / 100) : "" });
     setAberto(true);
   };
+
+  // Vindo das ações rápidas (?nova=1&aluno=ID): abre a nova cobrança já com o aluno escolhido.
+  const [params, setParams] = useSearchParams();
+  useEffect(() => {
+    if (!params.get("nova") || !alunos) return;
+    const alunoId = params.get("aluno") || "";
+    const al = alunos.find((x) => x.id === alunoId);
+    setForm({ alunoId, referencia: referenciaDoMes(), data: hojeISO(5), valor: al?.mensalidadeValor != null ? String(al.mensalidadeValor / 100).replace(".", ",") : treinador?.mensalidadeAluno ? String(treinador.mensalidadeAluno / 100) : "" });
+    setAberto(true);
+    setParams({}, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params, alunos]);
 
   const criar = async () => {
     if (!form.alunoId) {
@@ -103,6 +140,12 @@ export default function Financeiro() {
         </div>
       )}
 
+      {resumo?.previstoMes > 0 && (
+        <div className="text-[0.8125rem] text-muted -mt-1 mb-4 px-1">
+          Previsto para este mês: <span className="font-bold text-ink">{formatBRL(resumo.previstoMes)}</span>
+        </div>
+      )}
+
       {!treinador?.pix?.chave && (
         <Card className="mb-4 !p-3.5">
           <div className="text-[0.75rem] font-bold">Cadastre sua chave Pix</div>
@@ -164,19 +207,48 @@ export default function Financeiro() {
                     {p.referencia} · {formatDateBR(p.data)}
                   </div>
                 </div>
-                <button onClick={() => marcar(p.id, "pendente")} disabled={marcando === p.id} className="text-[0.75rem] text-muted underline flex-shrink-0 disabled:opacity-50">
-                  Reabrir
-                </button>
+                <div className="flex flex-col items-end flex-shrink-0">
+                  <button onClick={() => navigate(`/treinador/recibo/${p.id}`)} className="min-h-[36px] text-[0.75rem] font-bold text-greenText">
+                    Recibo
+                  </button>
+                  <button onClick={() => marcar(p.id, "pendente")} disabled={marcando === p.id} className="min-h-[36px] text-[0.75rem] text-muted underline disabled:opacity-50">
+                    Reabrir
+                  </button>
+                </div>
               </Card>
             ))}
           </div>
         </>
       )}
 
+      <div className="mt-6">
+        <OutlineButton onClick={() => { const h = hojeISO(); setExportando({ de: h.slice(0, 8) + "01", ate: h }); }}>Exportar para o contador (planilha)</OutlineButton>
+      </div>
+
+      {exportando && (
+        <Sheet title="Exportar cobranças" onClose={() => setExportando(null)}>
+          <div className="text-[0.8125rem] text-muted -mt-1 mb-3 leading-relaxed">Planilha (CSV, abre no Excel) com todas as cobranças que vencem no período: aluno, valor, situação e data do pagamento.</div>
+          <div className="grid grid-cols-2 gap-2.5">
+            <label className="block text-[0.75rem] font-bold text-muted">De<input type="date" className={inputCls} value={exportando.de} onChange={(e) => setExportando({ ...exportando, de: e.target.value })} /></label>
+            <label className="block text-[0.75rem] font-bold text-muted">Até<input type="date" className={inputCls} value={exportando.ate} onChange={(e) => setExportando({ ...exportando, ate: e.target.value })} /></label>
+          </div>
+          <PrimaryButton onClick={exportar} disabled={gerando || !exportando.de || !exportando.ate}>{gerando ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : "Baixar planilha"}</PrimaryButton>
+        </Sheet>
+      )}
+
       {aberto && (
         <Sheet title="Nova cobrança" onClose={() => setAberto(false)}>
           <div className="space-y-2.5">
-            <select className={inputCls} aria-label="Aluno" value={form.alunoId} onChange={(e) => setForm({ ...form, alunoId: e.target.value })}>
+            <select
+              className={inputCls}
+              aria-label="Aluno"
+              value={form.alunoId}
+              onChange={(e) => {
+                // A mensalidade combinada com o aluno já vem preenchida.
+                const al = alunosAtivos.find((x) => x.id === e.target.value);
+                setForm({ ...form, alunoId: e.target.value, valor: al?.mensalidadeValor != null ? String(al.mensalidadeValor / 100).replace(".", ",") : form.valor });
+              }}
+            >
               <option value="">Escolha o aluno…</option>
               {alunosAtivos.map((a) => (
                 <option key={a.id} value={a.id}>

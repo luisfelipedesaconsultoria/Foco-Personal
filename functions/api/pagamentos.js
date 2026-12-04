@@ -5,6 +5,9 @@
 //      os recursos do aluno até ser paga.
 // POST /api/pagamentos?acao=marcar — treinador dá baixa ou reabre uma cobrança
 //      ({ id, status: 'pago' | 'pendente' }).
+// GET  /api/pagamentos?acao=exportar&de=AAAA-MM-DD&ate=AAAA-MM-DD — treinador: todas as cobranças do período
+//      (vencimento), para planilha do contador. GET ?acao=recibo&id=<id> — recibo de uma cobrança paga
+//      (treinador: de aluno dele; aluno: a dele).
 // POST /api/pagamentos?acao=avisar — aluno avisa o treinador que já pagou uma
 //      cobrança pendente ({ id }). O treinador confirma a baixa.
 
@@ -92,7 +95,7 @@ module.exports = async (req, res) => {
           res.status(404).json({ error: 'Cobrança não encontrada' });
           return;
         }
-        const { error } = await supabase.from('pagamentos').update({ status: body.status }).eq('id', alvo.id);
+        const { error } = await supabase.from('pagamentos').update({ status: body.status, pago_em: body.status === 'pago' ? new Date().toISOString() : null }).eq('id', alvo.id);
         if (error) throw error;
         if (body.status === 'pago') await registrarEvento(supabase, 'cobranca_paga', { treinadorId: auth.treinadorId });
         res.status(200).json({ success: true });
@@ -118,10 +121,66 @@ module.exports = async (req, res) => {
         }
       }
       await assertAlunoDoTreinador(supabase, auth.treinadorId, body.alunoId);
-      const { error } = await supabase.from('pagamentos').insert({ aluno_id: body.alunoId, referencia, data: body.data, status, valor });
+      const { error } = await supabase.from('pagamentos').insert({ aluno_id: body.alunoId, referencia, data: body.data, status, valor, origem: 'manual', pago_em: status === 'pago' ? new Date().toISOString() : null });
       if (error) throw error;
       await registrarEvento(supabase, 'cobranca_criada', { treinadorId: auth.treinadorId });
       res.status(200).json({ success: true });
+      return;
+    }
+
+    // Recibo de uma cobrança paga: o treinador (de aluno dele) ou o próprio aluno.
+    if (req.query.acao === 'recibo') {
+      requireRole(auth, 'treinador', 'aluno');
+      const id = String(req.query.id || '');
+      if (!id) {
+        res.status(400).json({ error: 'id é obrigatório' });
+        return;
+      }
+      let q = supabase.from('pagamentos').select('*, alunos!inner(nome, treinador_id)').eq('id', id).eq('status', 'pago');
+      q = auth.role === 'treinador' ? q.eq('alunos.treinador_id', auth.treinadorId) : q.eq('aluno_id', auth.alunoId);
+      const { data: p, error } = await q.maybeSingle();
+      if (error) throw error;
+      if (!p) {
+        res.status(404).json({ error: 'Recibo não encontrado: a cobrança precisa estar paga.' });
+        return;
+      }
+      const tid = auth.role === 'treinador' ? auth.treinadorId : auth.treinadorId;
+      const { data: t } = await supabase.from('treinadores').select('nome, marca, pix_chave').eq('id', tid).maybeSingle();
+      res.status(200).json({
+        recibo: {
+          id: p.id,
+          numero: String(p.id).slice(0, 8).toUpperCase(),
+          alunoNome: p.alunos && p.alunos.nome,
+          referencia: p.referencia,
+          vencimento: p.data,
+          valor: p.valor,
+          pagoEm: p.pago_em || p.data,
+          treinadorNome: t && t.nome,
+          marca: t && t.marca,
+        },
+      });
+      return;
+    }
+
+    // Exportação para o contador (CSV é montado no app a partir destas linhas).
+    if (req.query.acao === 'exportar') {
+      requireRole(auth, 'treinador');
+      const de = String(req.query.de || '');
+      const ate = String(req.query.ate || '');
+      if (!dataValida(de) || !dataValida(ate) || de > ate) {
+        res.status(400).json({ error: 'Período inválido.' });
+        return;
+      }
+      const { data, error } = await supabase
+        .from('pagamentos')
+        .select('*, alunos!inner(nome, treinador_id)')
+        .eq('alunos.treinador_id', auth.treinadorId)
+        .gte('data', de)
+        .lt('data', new Date(Date.parse(`${ate}T12:00:00Z`) + 86400000).toISOString().slice(0, 10))
+        .order('data')
+        .limit(5000);
+      if (error) throw error;
+      res.status(200).json({ linhas: (data || []).map((x) => ({ aluno: x.alunos && x.alunos.nome, referencia: x.referencia, vencimento: x.data, valor: x.valor, status: x.status, pagoEm: x.pago_em || null, origem: x.origem || 'manual' })) });
       return;
     }
 
@@ -147,7 +206,9 @@ module.exports = async (req, res) => {
       const soma = (lista) => lista.reduce((t, x) => t + (x.valor || 0), 0);
       const hojeIso = iso(hoje);
       const atrasadas = pendentes.filter((x) => String(x.data).slice(0, 10) < hojeIso);
+      const doMes = pendentes.filter((x) => String(x.data).slice(0, 10) >= inicioMes && String(x.data).slice(0, 10) < inicioProx);
       const resumo = {
+        previstoMes: soma(mes.data || []) + soma(doMes),
         recebidoMes: soma(mes.data || []),
         aReceber: soma(pendentes),
         atrasado: soma(atrasadas),

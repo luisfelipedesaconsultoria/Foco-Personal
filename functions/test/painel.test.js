@@ -44,7 +44,7 @@ test('painel financeiro: recebido no mês, a receber e atrasado só do treinador
   estado.usuario = treinador();
   const r = await chamar(pagamentos, 'GET');
   assert.equal(r.codigo, 200);
-  assert.deepEqual(r.corpo.resumo, { recebidoMes: 35000, aReceber: 15000, atrasado: 10000, qtdAtrasadas: 1 });
+  assert.deepEqual(r.corpo.resumo, { previstoMes: 35000, recebidoMes: 35000, aReceber: 15000, atrasado: 10000, qtdAtrasadas: 1 });
 });
 
 test('tolerância de atraso e gamificação: valida limites e grava', async () => {
@@ -124,7 +124,7 @@ test('excluir conta: exige confirmação, apaga dados, arquivos e login', async 
   assert.equal(r.codigo, 200);
   assert.equal(t.alunos.find((a) => a.id === 'a1'), undefined);
   assert.equal(t.alunos.length, 2, 'só o próprio aluno some');
-  assert.deepEqual(arquivos.prefixosApagados, ['videos/uid-a1/', 'avatars/uid-a1/']);
+  assert.deepEqual(arquivos.prefixosApagados, ['videos/uid-a1/', 'avatars/uid-a1/', 'fotos/uid-a1/']);
   assert.deepEqual(arquivos.usuariosApagados, ['uid-a1']);
   estado.usuario = treinador();
   assert.equal((await chamar(conta, 'POST', { acao: 'excluir' }, { confirmar: 'EXCLUIR' })).codigo, 403, 'treinador não exclui por aqui');

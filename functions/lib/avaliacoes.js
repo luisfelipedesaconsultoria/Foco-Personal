@@ -38,6 +38,63 @@ function validarMedidas(tipo, bruto, extras = {}) {
   return { medidas };
 }
 
+// ---------- modelos personalizados do personal ----------
+const TIPOS_CAMPO = ['numero', 'foto', 'escala', 'sim_nao', 'texto'];
+
+// Valida a lista de campos de um modelo. Devolve { campos } (limpos) ou { erro }.
+function validarModelo(brutos) {
+  if (!Array.isArray(brutos) || brutos.length < 1 || brutos.length > 40) return { erro: 'Escolha de 1 a 40 itens para o modelo.' };
+  const vistos = new Set();
+  const campos = [];
+  for (const c of brutos) {
+    const tipo = c && c.tipo === undefined ? 'numero' : c && c.tipo;
+    const key = String((c && c.key) || '');
+    const label = String((c && c.label) || '').trim();
+    if (!TIPOS_CAMPO.includes(tipo) || !/^[a-z0-9_]{1,40}$/.test(key) || !label || label.length > 60) return { erro: 'Item do modelo inválido.' };
+    if (vistos.has(key)) return { erro: 'Itens repetidos no modelo.' };
+    vistos.add(key);
+    if (tipo === 'numero') {
+      const min = Number(c.min);
+      const max = Number(c.max);
+      const unit = String(c.unit || '').slice(0, 12);
+      if (!Number.isFinite(min) || !Number.isFinite(max) || min >= max || Math.abs(min) > 1e6 || Math.abs(max) > 1e6) return { erro: `Faixa inválida em ${label}.` };
+      campos.push({ key, label, tipo, unit, min, max, ...(c.dica ? { dica: String(c.dica).slice(0, 120) } : {}) });
+    } else {
+      campos.push({ key, label, tipo });
+    }
+  }
+  return { campos };
+}
+
+// Medidas de um modelo personalizado (esquema = campos do modelo). Fotos não entram aqui.
+function validarMedidasCampos(esquema, bruto) {
+  const entrada = bruto && typeof bruto === 'object' ? bruto : {};
+  const medidas = {};
+  for (const c of esquema) {
+    if (c.tipo === 'foto') continue;
+    const v = entrada[c.key];
+    if (v === undefined || v === null || v === '') {
+      if (c.obrigatorio) return { erro: `Informe ${c.label.toLowerCase()}.` };
+      continue;
+    }
+    if (!c.tipo || c.tipo === 'numero') {
+      const n = Number(String(v).replace(',', '.'));
+      if (!Number.isFinite(n) || n < c.min || n > c.max) return { erro: `${c.label}: use um valor entre ${c.min} e ${c.max} ${c.unit || ''}`.trim() + '.' };
+      medidas[c.key] = n;
+    } else if (c.tipo === 'escala') {
+      const n = Math.round(Number(v));
+      if (!Number.isFinite(n) || n < 1 || n > 5) return { erro: `${c.label}: escolha de 1 a 5.` };
+      medidas[c.key] = n;
+    } else if (c.tipo === 'sim_nao') {
+      medidas[c.key] = v === true || v === 'sim';
+    } else if (c.tipo === 'texto') {
+      const t = String(v).trim().slice(0, 300);
+      if (t) medidas[c.key] = t;
+    }
+  }
+  return { medidas };
+}
+
 function classificarImc(imc) {
   if (imc < 18.5) return 'Abaixo do peso';
   if (imc < 25) return 'Peso adequado';
@@ -62,7 +119,8 @@ function gorduraJP3(m, sexo, idade) {
 function calcular(tipo, m, aluno = {}) {
   const r = {};
   const altura = m.altura;
-  if (tipo === 'basica') {
+  const livre = !porId[tipo]; // modelo personalizado: calcula o que os itens permitirem
+  if (tipo === 'basica' || livre) {
     if (m.peso && altura) {
       r.imc = arred(m.peso / (altura / 100) ** 2);
       r.classificacaoImc = classificarImc(r.imc);
@@ -73,10 +131,13 @@ function calcular(tipo, m, aluno = {}) {
     }
     if (m.cintura && m.quadril) r.relacaoCinturaQuadril = arred(m.cintura / m.quadril, 2);
   }
-  if (tipo === 'dobras') {
+  if (tipo === 'dobras' || livre) {
     const sexo = m.sexo || aluno.genero;
     const idade = m.idade || aluno.idade;
-    if (sexo !== 'masculino' && sexo !== 'feminino') r.aviso = 'Informe o sexo para calcular o percentual de gordura.';
+    const temDobras = ['peitoral', 'abdominal', 'triceps', 'suprailiaca'].some((k) => m[k] !== undefined);
+    if (livre && !temDobras) {
+      /* modelo personalizado sem dobras: nada a calcular */
+    } else if (sexo !== 'masculino' && sexo !== 'feminino') r.aviso = 'Informe o sexo para calcular o percentual de gordura.';
     else if (!idade) r.aviso = 'Informe a idade para calcular o percentual de gordura.';
     else {
       const g = gorduraJP3(m, sexo, idade);
@@ -90,11 +151,11 @@ function calcular(tipo, m, aluno = {}) {
       }
     }
   }
-  if (tipo === 'bioimpedancia' && m.gordura !== undefined) {
+  if ((tipo === 'bioimpedancia' || livre) && m.gordura !== undefined) {
     r.gordura = m.gordura;
     if (m.peso) r.massaMagraKg = arred(m.peso - (m.peso * m.gordura) / 100);
   }
-  if (tipo === 'desempenho' && m.corrida_12min) {
+  if ((tipo === 'desempenho' || livre) && m.corrida_12min) {
     // Teste de Cooper: VO2 máx (ml/kg/min) = (distância em m − 504,9) / 44,73.
     const vo2 = arred((m.corrida_12min - 504.9) / 44.73);
     if (vo2 > 0) r.vo2max = vo2;
@@ -110,4 +171,4 @@ function paraPeriodo(m, r) {
   return peso === null && cintura === null && gordura === null ? null : { peso, cintura, gordura };
 }
 
-module.exports = { modelos, porId, validarMedidas, calcular, paraPeriodo, classificarImc, gorduraJP3 };
+module.exports = { modelos, porId, validarMedidas, validarMedidasCampos, validarModelo, TIPOS_CAMPO, calcular, paraPeriodo, classificarImc, gorduraJP3 };

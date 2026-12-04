@@ -1,3 +1,4 @@
+import AbasAlunos from "../../components/AbasAlunos";
 import React, { useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAlunos } from "../../hooks/useData";
@@ -47,6 +48,7 @@ export default function Comunidade() {
 
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
+      <AbasAlunos />
       <div className="flex items-center justify-between gap-3 mb-4">
         <div className="font-display text-[1.3125rem] font-bold">Alunos{alunos?.length ? <span className="text-muted font-semibold"> · {alunos.length}</span> : null}</div>
         <PrimaryButton onClick={() => navigate("/treinador/alunos/novo")} className="!mt-0 !w-auto px-4 !min-h-[44px] !text-[0.8125rem]">

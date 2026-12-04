@@ -1,0 +1,114 @@
+import React from "react";
+import { useOutletContext } from "react-router-dom";
+import { useResumo } from "../hooks/useData";
+import { Card, BarraProgresso } from "./ui";
+import { calcularXP, nivelDoXP, diasDaSemana } from "../lib/gamificacao";
+import { compartilharSemana } from "../lib/cartaoCompartilhar";
+import { useToast } from "./Toast";
+import { IconFlame, IconCheck, IconSend } from "../icons";
+
+// Conquistas calculadas dos números do aluno (nada fica guardado: se o dado mudar, a conquista acompanha).
+function conquistas(r) {
+  if (!r) return [];
+  const sessoes = r.totalSessoes ?? r.totalSessoes120d ?? 0;
+  const lista = [];
+  if (sessoes >= 1) lista.push("Primeiro treino");
+  if (sessoes >= 10) lista.push("10 treinos");
+  if (sessoes >= 30) lista.push("30 treinos");
+  if (r.semanasSeguidas >= 2) lista.push("2 semanas seguidas");
+  if (r.semanasSeguidas >= 4) lista.push("1 mês seguido");
+  if ((r.semana?.diasTreinados || 0) >= 4) lista.push("Semana de ouro");
+  return lista;
+}
+
+// Sequência, nível e conquistas. Saiu do Início (que fica só com o treino do dia) e vive em Evolução.
+// O personal pode desligar tudo isso no perfil dele.
+export default function Conquistas() {
+  const { aluno } = useOutletContext() || {};
+  const { data: resumo } = useResumo();
+  const toast = useToast();
+  const meta = aluno?.metaSemanal || 3;
+  const s = resumo?.semana;
+  const dias = diasDaSemana(s?.datasTreinadas || []);
+  const nivel = nivelDoXP(calcularXP(resumo));
+  const gamificacao = aluno?.gamificacao !== false;
+  const badges = conquistas(resumo);
+  const faltamDias = Math.max(0, meta - (s?.diasTreinados || 0));
+  const compartilhar = async () => {
+    try {
+      const r = await compartilharSemana({ nome: aluno?.nome, marca: aluno?.marca, treinador: aluno?.treinadorNome, semanasSeguidas: resumo?.semanasSeguidas || 0, diasSemana: s?.diasTreinados || 0, meta, totalSessoes: resumo?.totalSessoes ?? resumo?.totalSessoes120d ?? 0 });
+      if (r === "baixado") toast("Imagem salva. Poste nas suas redes.", "ok");
+    } catch (err) {
+      toast("Não foi possível criar a imagem agora.");
+    }
+  };
+
+  if (!gamificacao) return <Card className="text-[0.8125rem] text-muted leading-relaxed">Seu personal desligou níveis e conquistas. Sua evolução continua nas outras abas.</Card>;
+
+  return (
+    <div className="space-y-3">
+        {/* Semana */}
+        {s && (
+          <Card>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 font-display font-bold text-[1rem]">
+                <IconFlame size={18} color="#FF7A45" />
+                {resumo.semanasSeguidas > 0 ? `${resumo.semanasSeguidas} ${resumo.semanasSeguidas === 1 ? "semana" : "semanas"} seguidas` : "Comece sua sequência"}
+              </div>
+              <div className="text-[0.8125rem] font-bold text-muted">
+                {s.diasTreinados}/{meta} dias
+              </div>
+            </div>
+            <div className="flex items-center justify-between mt-3.5" aria-label="Dias da semana">
+              {dias.map((d, i) => (
+                <div key={i} className="flex flex-col items-center gap-1.5">
+                  <div
+                    className={`w-9 h-9 rounded-full flex items-center justify-center text-[0.75rem] font-extrabold border-2 ${
+                      d.treinou ? "bg-green border-green text-onGreen" : d.hoje ? "border-green text-greenText" : "border-line text-muted"
+                    }`}
+                  >
+                    {d.treinou ? <IconCheck size={15} color="rgb(var(--c-on-marca))" /> : d.rotulo}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="text-[0.8125rem] text-muted mt-3 leading-relaxed">
+              {faltamDias === 0 ? "Meta da semana batida. Cada treino extra conta." : `Faltam ${faltamDias} ${faltamDias === 1 ? "dia" : "dias"} para bater a meta desta semana.`}
+            </div>
+            {(s.diasTreinados > 0 || resumo.semanasSeguidas > 0) && (
+              <button onClick={compartilhar} className="mt-3 inline-flex items-center gap-1.5 min-h-[44px] text-[0.8125rem] font-bold text-greenText">
+                <IconSend size={14} /> Compartilhar minha semana
+              </button>
+            )}
+          </Card>
+        )}
+  
+        {/* Nível e conquistas */}
+        {resumo && (
+          <Card>
+            <div className="flex items-center justify-between">
+              <div className="font-display font-bold text-[1rem]">
+                Nível {nivel.numero} <span className="text-muted font-semibold">· {nivel.nome}</span>
+              </div>
+              <div className="text-[0.8125rem] font-bold text-greenText">{nivel.xp} XP</div>
+            </div>
+            <div className="mt-2.5">
+              <BarraProgresso pct={nivel.pct} rotulo="Progresso para o próximo nível" />
+            </div>
+            <div className="text-[0.75rem] text-muted mt-2">Faltam {nivel.faltam} XP para o próximo nível. Cada dia de treino vale 100 XP.</div>
+            {badges.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 mt-3" aria-label="Conquistas">
+                {badges.map((b) => (
+                  <span key={b} className="inline-flex items-center gap-1 text-[0.75rem] font-bold px-2.5 py-1 rounded-full bg-greenDim text-greenText">
+                    <IconCheck size={11} /> {b}
+                  </span>
+                ))}
+              </div>
+            )}
+          </Card>
+        )}
+  
+  
+    </div>
+  );
+}
