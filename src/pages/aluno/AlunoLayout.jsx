@@ -8,6 +8,8 @@ import BottomNav from "../../components/BottomNav";
 import { AcoesRapidasAluno } from "../../components/AcoesRapidas";
 import TopBar from "../../components/TopBar";
 import { Spinner } from "../../components/ui";
+import { AulaGlobaisAluno } from "../../components/aula/AulaGlobais";
+import { useTreinoAluno } from "../../context/TreinoAluno";
 import { IconFeed, IconDumbbell, IconTrend, IconAthlete } from "../../icons";
 
 // Início · Treino (e cardio) · + · Evolução · Conta (perfil e pagamentos). O botão do meio abre as ações rápidas.
@@ -30,6 +32,7 @@ export default function AlunoLayout() {
   const navigate = useNavigate();
   const [rapidas, setRapidas] = useState(false);
   const { data: pagamentos, loading } = usePagamentos();
+  const treino = useTreinoAluno();
 
   const aluno = isDemo ? demoAluno : profile?.aluno;
   // Só bloqueia cobrança vencida além da tolerância que o treinador escolheu (0 = bloqueia no dia seguinte).
@@ -60,8 +63,9 @@ export default function AlunoLayout() {
       ) : (
         <Outlet context={{ aluno, isBlocked }} />
       )}
-      <BottomNav items={NAV_ITEMS} centro={{ rotulo: "Ações rápidas", onClick: () => setRapidas(true) }} />
+      <BottomNav items={NAV_ITEMS} centro={{ rotulo: "Ações rápidas", onClick: () => setRapidas(true), indicador: !!treino?.noAr }} />
       {rapidas && <AcoesRapidasAluno aluno={aluno} onClose={() => setRapidas(false)} />}
+      <AulaGlobaisAluno />
     </div>
   );
 }

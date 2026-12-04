@@ -5,6 +5,7 @@
 
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, assertAlunoDoTreinador, requireRole } = require('../lib/auth-server');
+const { xpDaLinha } = require('../lib/aulas');
 
 const TZ = 'America/Sao_Paulo';
 const DIA_MS = 24 * 60 * 60 * 1000;
@@ -55,7 +56,7 @@ module.exports = async (req, res) => {
     const desde = new Date(Date.now() - 400 * DIA_MS).toISOString();
     const [registros, cardio, periodos, aluno] = await Promise.all([
       supabase.from('treino_registros').select('exercicio_nome, reps, carga, created_at').eq('aluno_id', alunoId).gte('created_at', desde).order('created_at', { ascending: false }).limit(6000),
-      supabase.from('foco_hr_sessions').select('avg_bpm, calorias, duracao_seg, created_at').eq('aluno_id', alunoId).gte('created_at', desde),
+      supabase.from('foco_hr_sessions').select('avg_bpm, calorias, duracao_seg, created_at, xp, esforco, zonas_seg, aula_id').eq('aluno_id', alunoId).gte('created_at', desde),
       supabase.from('periodos').select('peso, cintura, created_at').eq('aluno_id', alunoId).order('created_at', { ascending: false }).limit(12),
       supabase.from('alunos').select('nome').eq('id', alunoId).maybeSingle(),
     ]);
@@ -111,6 +112,7 @@ module.exports = async (req, res) => {
         cardioMinutos: Math.round(cardio7.reduce((a, c) => a + (c.duracao_seg || 0), 0) / 60),
       },
       semanasSeguidas,
+      cardioXp: (cardio.data || []).reduce((t, c) => t + xpDaLinha(c), 0),
       totalSessoes,
       totalSessoes120d: totalSessoes,
       peso: {

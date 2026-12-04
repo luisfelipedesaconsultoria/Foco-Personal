@@ -1,5 +1,6 @@
 {
   "_nota": "Colunas do banco de produção (Supabase, schema public). Os testes recusam consultas a colunas que não estão aqui. Atualize ao aplicar uma migração: select table_name, json_agg(column_name order by ordinal_position) from information_schema.columns where table_schema='public' group by 1.",
+  "aulas": ["id","treinador_id","titulo","room_code","iniciada_em","encerrada_em","created_at"],
   "alunos": ["id","treinador_id","nome","email","telefone","tipo","status","firebase_uid","push_token","created_at","idade","peso_kg","genero","modalidade","nivel","fase","meta_semanal","foto_url","mensalidade_valor","dia_vencimento","cobranca_auto","avaliacao_modelo_id","avaliacao_intervalo_dias","consentimento_fotos_em","consentimento_fotos_origem","fc_max"],
   "anamneses": ["id","aluno_id","respostas","observacoes","alerta","termo_aceito","termo_versao","assinatura_nome","respondido_em"],
   "automacao_envios": ["id","treinador_id","aluno_id","regra","chave","enviado_em"],
@@ -7,7 +8,7 @@
   "avaliacoes": ["id","aluno_id","tipo","data","medidas","resultado","observacoes","origem","comentario_treinador","comentado_em","created_at","periodo_id","nome_modelo","esquema","fotos"],
   "eventos": ["id","tipo","treinador_id","aluno_id","criado_em"],
   "exercicios": ["id","treinador_id","compartilhado","nome","categoria","grupo_muscular","video_url","explicacao","created_at","equipamento","origem_id"],
-  "foco_hr_sessions": ["id","aluno_id","treinador_id","modo","room_code","device_name","avg_bpm","max_bpm","min_bpm","calorias","duracao_seg","created_at","fc_max","zonas_seg","serie","esforco"],
+  "foco_hr_sessions": ["id","aluno_id","treinador_id","modo","room_code","device_name","avg_bpm","max_bpm","min_bpm","calorias","duracao_seg","created_at","fc_max","zonas_seg","serie","esforco","aula_id","xp"],
   "notificacao_curtidas": ["notificacao_id","aluno_id","created_at"],
   "notificacoes": ["id","treinador_id","aluno_id","audience","titulo","corpo","tipo","enviado_em","lido"],
   "plataforma_config": ["chave","valor","atualizado_em"],

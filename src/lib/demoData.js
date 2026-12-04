@@ -43,9 +43,10 @@ export const demoPendencias = [
 
 export const demoHRSessions = {
   semana: { minutosAtivos: 96, meta: 150, sessoes: 2, esforco: 148 },
+  perfil: { xpTotal: 297, aulas: 1, podios: 1, vitorias: 0 },
   sessoes: [
-    { id: "hr1", createdAt: "2026-08-28T18:30:00Z", modo: "individual", avgBpm: 138, maxBpm: 172, minBpm: 98, calorias: 410, duracaoSeg: 2640, fcMax: 188, zonasSeg: [300, 780, 960, 480, 120], esforco: 122, serie: [96, 104, 112, 121, 130, 138, 142, 146, 150, 148, 152, 157, 160, 158, 163, 168, 172, 166, 160, 154, 148, 140, 132, 124, 116, 108] },
-    { id: "hr2", createdAt: "2026-08-25T18:10:00Z", modo: "turma", avgBpm: 145, maxBpm: 180, minBpm: 102, calorias: 380, duracaoSeg: 2400, fcMax: 188, zonasSeg: [240, 600, 840, 540, 180], esforco: 140, serie: [102, 112, 124, 134, 142, 148, 152, 158, 162, 166, 170, 174, 180, 172, 164, 156, 148, 140, 130, 120] },
+    { id: "hr1", createdAt: "2026-08-28T18:30:00Z", modo: "individual", avgBpm: 138, maxBpm: 172, minBpm: 98, calorias: 410, duracaoSeg: 2640, fcMax: 188, zonasSeg: [300, 780, 960, 480, 120], esforco: 122, xp: 122, aulaId: null, aulaTitulo: null, posicao: null, participantes: null, serie: [96, 104, 112, 121, 130, 138, 142, 146, 150, 148, 152, 157, 160, 158, 163, 168, 172, 166, 160, 154, 148, 140, 132, 124, 116, 108] },
+    { id: "hr2", createdAt: "2026-08-25T18:10:00Z", modo: "turma", avgBpm: 145, maxBpm: 180, minBpm: 102, calorias: 380, duracaoSeg: 2400, fcMax: 188, zonasSeg: [240, 600, 840, 540, 180], esforco: 140, xp: 175, aulaId: "demo-aula-1", aulaTitulo: "Funcional das 18h", posicao: 2, participantes: 8, serie: [102, 112, 124, 134, 142, 148, 152, 158, 162, 166, 170, 174, 180, 172, 164, 156, 148, 140, 130, 120] },
   ],
 };
 
@@ -270,3 +271,82 @@ demoAvaliacoes.forEach((a) => {
   a.nomeModelo = NOME_MODELO_DEMO[a.tipo] || "Avaliação";
   a.fotos = a.fotos || [];
 });
+
+// --- Aula ao vivo (demonstração) ---
+
+export const demoAulaAtiva = { id: "demo-aula", titulo: "Funcional das 18h", roomCode: "DEMO42", iniciadaEm: new Date().toISOString() };
+
+// Alunos de exemplo com batimentos que variam (só no modo demonstração). `t` avança a cada 1,5 s.
+const DEMO_TURMA = [
+  { id: "d1", nome: "Ana Souza", bpm: 128, fcMax: 188, mix: [0.1, 0.35, 0.4, 0.15, 0] },
+  { id: "d2", nome: "Bruno Lima", bpm: 171, fcMax: 186, mix: [0, 0.1, 0.25, 0.4, 0.25] },
+  { id: "d3", nome: "Carla Dias", bpm: 149, fcMax: 190, mix: [0.05, 0.2, 0.45, 0.3, 0] },
+  { id: "d4", nome: "Diego Alves", bpm: 0, fcMax: 184, mix: [1, 0, 0, 0, 0] },
+];
+export function demoParticipantes(t, agora) {
+  const seg = 420 + t * 3;
+  return DEMO_TURMA.map((p, i) => ({
+    id: p.id,
+    origem: "local",
+    status: "connected",
+    nome: p.nome,
+    iniciais: p.nome.slice(0, 2).toUpperCase(),
+    alunoId: p.id,
+    bpm: p.bpm ? p.bpm + Math.round(Math.sin(t + i) * 4) : 0,
+    fcMax: p.fcMax,
+    calorias: 40 + t * (i + 2) + (p.bpm ? 90 : 0),
+    elapsedSec: seg,
+    zonasSeg: p.bpm ? p.mix.map((m) => Math.round(m * seg)) : [0, 0, 0, 0, 0],
+    ts: p.bpm ? agora : agora - 60000,
+  }));
+}
+
+// Resultado da aula de demonstração, montado dos participantes que estavam no painel.
+export function demoResultadoAula(aula, participantes) {
+  const ranking = participantes.map((p) => ({
+    alunoId: p.alunoId || p.id,
+    nome: p.nome,
+    fotoUrl: null,
+    xp: p.xp,
+    esforco: p.pontos,
+    calorias: p.calorias || 0,
+    duracaoSeg: p.elapsedSec || 0,
+    mediaBpm: p.bpm || null,
+    maxBpm: p.bpm ? p.bpm + 8 : null,
+    zonasSeg: p.zonasSeg,
+    posicao: p.posicao,
+  }));
+  return {
+    aula: {
+      id: aula.id,
+      titulo: aula.titulo,
+      iniciadaEm: new Date(aula.iniciadaEm).toISOString(),
+      encerradaEm: new Date().toISOString(),
+      ativa: false,
+      duracaoSeg: Math.round((Date.now() - aula.iniciadaEm) / 1000),
+      participantes: ranking.length,
+      calorias: ranking.reduce((t, a) => t + a.calorias, 0),
+      esforco: ranking.reduce((t, a) => t + a.esforco, 0),
+      xp: ranking.reduce((t, a) => t + a.xp, 0),
+    },
+    ranking,
+  };
+}
+
+const diaAtras = (n) => new Date(Date.now() - n * 86400000).toISOString();
+export const demoAulas = {
+  ativa: null,
+  semana: { aulas: 2, presencas: 15, calorias: 4120 },
+  aulas: [
+    { id: "demo-aula-1", titulo: "Funcional das 18h", iniciadaEm: diaAtras(1), encerradaEm: diaAtras(1), ativa: false, duracaoSeg: 2700, participantes: 8, calorias: 2480, esforco: 940, xp: 1290, top: [{ alunoId: "demo-2", nome: "João Pedro", xp: 241, posicao: 1 }, { alunoId: "demo-1", nome: "Rebeca Vaz", xp: 175, posicao: 2 }, { alunoId: "demo-3", nome: "Marina Costa", xp: 160, posicao: 3 }] },
+    { id: "demo-aula-2", titulo: "HIIT de sexta", iniciadaEm: diaAtras(4), encerradaEm: diaAtras(4), ativa: false, duracaoSeg: 2400, participantes: 7, calorias: 1640, esforco: 710, xp: 980, top: [{ alunoId: "demo-1", nome: "Rebeca Vaz", xp: 210, posicao: 1 }, { alunoId: "demo-3", nome: "Marina Costa", xp: 172, posicao: 2 }, { alunoId: "demo-2", nome: "João Pedro", xp: 150, posicao: 3 }] },
+  ],
+};
+export const demoAulasAluno = {
+  ativa: demoAulaAtiva,
+  perfil: { aulas: 2, podios: 2, vitorias: 1 },
+  aulas: [
+    { id: "demo-aula-1", titulo: "Funcional das 18h", iniciadaEm: diaAtras(1), encerradaEm: diaAtras(1), xp: 175, posicao: 2, participantes: 8, calorias: 380, duracaoSeg: 2400 },
+    { id: "demo-aula-2", titulo: "HIIT de sexta", iniciadaEm: diaAtras(4), encerradaEm: diaAtras(4), xp: 210, posicao: 1, participantes: 7, calorias: 410, duracaoSeg: 2300 },
+  ],
+};

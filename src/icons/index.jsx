@@ -375,3 +375,41 @@ export function IconArrowDown(props) {
     </Base>
   );
 }
+
+// Troféu — pódio e conquistas.
+export function IconTrophy(props) {
+  return (
+    <Base {...props}>
+      <path d="M8 4h8v6a4 4 0 0 1-8 0z" />
+      <path d="M8 6H5a1 1 0 0 0-1 1c0 2.5 1.6 4 4 4M16 6h3a1 1 0 0 1 1 1c0 2.5-1.6 4-4 4" />
+      <path d="M12 14v4M8.5 20h7" />
+    </Base>
+  );
+}
+
+// Raio — XP.
+export function IconBolt(props) {
+  return (
+    <Base {...props}>
+      <path d="M13 2 5 13.5h6L10 22l8-11.5h-6z" />
+    </Base>
+  );
+}
+
+// Quadrado cheio — parar / finalizar.
+export function IconStop(props) {
+  return (
+    <Base {...props}>
+      <rect x="6" y="6" width="12" height="12" rx="2.5" />
+    </Base>
+  );
+}
+
+// Tela cheia — telão.
+export function IconExpand(props) {
+  return (
+    <Base {...props}>
+      <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+    </Base>
+  );
+}

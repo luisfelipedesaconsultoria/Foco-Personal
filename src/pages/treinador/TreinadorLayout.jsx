@@ -7,6 +7,8 @@ import { demoTreinador } from "../../lib/demoData";
 import BottomNav from "../../components/BottomNav";
 import TopBar from "../../components/TopBar";
 import AvisoAssinatura from "../../components/AvisoAssinatura";
+import { AulaTreinadorProvider, useAulaTreinador } from "../../context/AulaTreinador";
+import { AulaGlobaisTreinador } from "../../components/aula/AulaGlobais";
 import { Logo } from "../../components/ui";
 import { IconFeed, IconPeople, IconDumbbell, IconWallet, IconAthlete, IconCamera, IconVideo, IconMegaphone, IconReport, IconHeartbeat, IconBell, IconSettings, IconCheckin, IconPlus } from "../../icons";
 
@@ -33,18 +35,29 @@ const NAV_COMPUTADOR = [
   { to: "/treinador/notificacao", icon: IconMegaphone, label: "Avisar alunos" },
   { to: "/treinador/publicar-relatorio", icon: IconReport, label: "Relatório" },
   { to: "/treinador/automacoes", icon: IconSettings, label: "Automações" },
-  { to: "/treinador/cardio", icon: IconHeartbeat, label: "Sala de cardio" },
+  { to: "/treinador/cardio", icon: IconHeartbeat, label: "Aula ao vivo" },
   { to: "/treinador/perfil", icon: IconAthlete, label: "Perfil" },
 ];
 
 export default function TreinadorLayout() {
-  const { isDemo, profile, logout } = useAuth();
+  const { isDemo, profile } = useAuth();
+  const treinador = isDemo ? demoTreinador : profile?.treinador;
+  // A aula ao vivo mora acima das telas: continua ligada quando o personal troca de menu.
+  return (
+    <AulaTreinadorProvider treinador={treinador}>
+      <LayoutCorpo treinador={treinador} />
+    </AulaTreinadorProvider>
+  );
+}
+
+function LayoutCorpo({ treinador }) {
+  const { isDemo, logout } = useAuth();
+  const aula = useAulaTreinador();
   const navigate = useNavigate();
   const [rapidas, setRapidas] = useState(false);
   const { data: caixa } = useCaixa();
   const { data: revisoes } = useRevisoesVideo();
   const badgeComunicar = (caixa?.naoLidos || 0) + (revisoes || []).filter((r) => r.status === "pendente").length;
-  const treinador = isDemo ? demoTreinador : profile?.treinador;
 
   const handleLogout = async () => {
     await logout();
@@ -80,8 +93,9 @@ export default function TreinadorLayout() {
           <Outlet context={{ treinador }} />
         </div>
       </div>
-      <BottomNav items={montarNavCelular(badgeComunicar)} className="md:hidden" centro={{ rotulo: "Ações rápidas", onClick: () => setRapidas(true) }} />
+      <BottomNav items={montarNavCelular(badgeComunicar)} className="md:hidden" centro={{ rotulo: "Ações rápidas", onClick: () => setRapidas(true), indicador: !!aula?.ativa }} />
       {rapidas && <AcoesRapidasTreinador onClose={() => setRapidas(false)} />}
+      <AulaGlobaisTreinador />
     </div>
   );
 }

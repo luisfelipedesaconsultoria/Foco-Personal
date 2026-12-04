@@ -280,3 +280,12 @@ Ferramenta simples basta (Firebase Analytics ou PostHog). O importante é regist
 - **Avisos automáticos** ao treinador (job diário das 9h): teste acabando (2 dias), teste terminou, mês vencendo (3 dias), em atraso, vencido. Um por período, na caixa de entrada e por push.
 - **Teste de contrato com o banco real**: os testes da API conferem cada tabela e coluna usada contra `functions/test/schema-real.json` (cópia do esquema de produção). Ao aplicar uma migração, atualize esse arquivo.
 - Quando o provedor de Pix entrar, a baixa passa a ser automática (`assinatura_pagamentos.origem = provedor`); o resto da regra não muda.
+
+## Aula ao vivo com gamificação (quinta rodada)
+
+- **Aula de verdade, com início e fim**: o personal abre a aula (`aulas`, `/api/aulas`) e finaliza quando acabar. A aula fica ligada em segundo plano (braceletes, sala e cronômetro) em qualquer tela, com faixa flutuante e ponto vermelho no botão +. Ao recarregar a página, a aula volta e os braceletes pedem só um toque em Conectar. Aula esquecida aberta fecha sozinha em 8 horas.
+- **O aluno vê a aula aberta** no app dele e entra com um toque (com consentimento). O treino dele segue ligado ao trocar de aba ou abrir o treino de musculação, e é gravado sozinho quando o personal finaliza a aula.
+- **Gamificação**: pontos de esforço (minutos × zona) + 20 de presença numa aula de 5 min ou mais + 15 por 5 min nas zonas 4 e 5 = XP, que entra no nível do aluno. Ranking ao vivo, energia da turma com marcos coletivos, pódio e resultado no fim da aula.
+- **Registro para os dois lados**: o personal tem o histórico de aulas com pódio e ranking completo; o aluno tem as aulas que fez com a posição, o XP e as conquistas (primeira aula, 5 aulas, pódio, campeão). A sessão de cada aluno guarda `aula_id`, `xp` e as zonas.
+- **Bracelete que cai** volta sozinho (8 tentativas de 3 s) sem perder a medição; se não voltar, a medição fica guardada e o aluno retoma ou finaliza.
+- Ranking só para o personal; o aluno vê a posição dele depois que a aula fecha, nunca o nome nem o XP dos colegas.

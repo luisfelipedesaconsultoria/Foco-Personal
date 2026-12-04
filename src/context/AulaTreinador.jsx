@@ -1,0 +1,366 @@
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useAuth } from "../hooks/useAuth";
+import { useHRSlots } from "../hooks/useHRSlots";
+import { useToast } from "../components/Toast";
+import { apiGet, apiPost } from "../lib/api";
+import { generateRoomCode, criarSala, observarSala, encerrarSala, removerParticipante } from "../lib/salaAoVivo";
+import { classificar, interpretar, somarNaZona, totaisDaTurma } from "../lib/aoVivo";
+import { estimateMaxHR } from "../lib/calorieCalc";
+import { demoParticipantes, demoResultadoAula } from "../lib/demoData";
+
+// A aula do personal vive aqui, acima das telas: trocar de menu não derruba braceletes, sala nem cronômetro.
+// Só termina quando o personal finaliza (ou depois de 8 h, no servidor).
+const Ctx = createContext(null);
+export const useAulaTreinador = () => useContext(Ctx);
+
+// Bracelete que já mediu algo (ligado, reconectando ou caído com a medição guardada); os outros ficam em "para conectar".
+const medindo = (s) => ["connected", "reconnecting"].includes(s.status) || (s.status === "idle" && (s.elapsedSec > 0 || s.zonasSeg.some(Boolean)));
+
+const lerLocal = (chave) => {
+  try {
+    return JSON.parse(window.localStorage.getItem(chave) || "null");
+  } catch {
+    return null;
+  }
+};
+const gravarLocal = (chave, valor) => {
+  try {
+    if (valor == null) window.localStorage.removeItem(chave);
+    else window.localStorage.setItem(chave, JSON.stringify(valor));
+  } catch {
+    /* sem armazenamento */
+  }
+};
+
+export function AulaTreinadorProvider({ treinador, children }) {
+  const { isDemo } = useAuth();
+  const toast = useToast();
+  const hr = useHRSlots();
+  const tid = treinador?.id || "demo";
+  const chaveAula = `foco:aula:${tid}`;
+  const chaveSlots = `foco:aula-slots:${tid}`;
+
+  const [aula, setAula] = useState(() => lerLocal(chaveAula)); // { id, titulo, iniciadaEm, roomCode }
+  const [carregando, setCarregando] = useState(!isDemo);
+  const [remotos, setRemotos] = useState([]);
+  const [salaErro, setSalaErro] = useState(null);
+  const [resultado, setResultado] = useState(null);
+  const [iniciando, setIniciando] = useState(false);
+  const [finalizando, setFinalizando] = useState(false);
+  const [versao, setVersao] = useState(0); // muda ao fim de cada aula: o histórico recarrega
+  const [agora, setAgora] = useState(Date.now());
+  const acumuloRemoto = useRef({}); // alunoId -> { zonas, ts } (pontos ao vivo de quem está no celular)
+  const aulaRef = useRef(aula);
+  aulaRef.current = aula;
+
+  // ---- reconcilia com o servidor (a aula pode ter sido aberta ou fechada em outro aparelho) ----
+  const sincronizar = useCallback(async () => {
+    if (isDemo) return;
+    try {
+      const r = await apiGet("/api/aulas");
+      const ativa = r.ativa ? { id: r.ativa.id, titulo: r.ativa.titulo, iniciadaEm: new Date(r.ativa.iniciadaEm).getTime(), roomCode: r.ativa.roomCode } : null;
+      setAula((atual) => (ativa ? { ...atual, ...ativa } : atual && atual.id && !atual.demo ? null : atual));
+    } catch {
+      /* sem rede: segue com o que está guardado */
+    }
+  }, [isDemo]);
+
+  useEffect(() => {
+    if (isDemo || !treinador?.id) {
+      setCarregando(false);
+      return undefined;
+    }
+    sincronizar().finally(() => setCarregando(false));
+    const aoVoltar = () => document.visibilityState === "visible" && sincronizar();
+    document.addEventListener("visibilitychange", aoVoltar);
+    return () => document.removeEventListener("visibilitychange", aoVoltar);
+  }, [isDemo, treinador?.id, sincronizar]);
+
+  useEffect(() => gravarLocal(chaveAula, aula), [aula, chaveAula]);
+
+  // ---- braceletes: depois de recarregar a página, a lista volta (cada um é só tocar em Conectar) ----
+  const restaurado = useRef(false);
+  useEffect(() => {
+    if (restaurado.current || !aula) return;
+    restaurado.current = true;
+    (lerLocal(chaveSlots) || []).forEach((s) => hr.addSlot(s));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [aula]);
+  useEffect(() => {
+    if (aula) gravarLocal(chaveSlots, hr.slots.map(({ id, label, initials, profile, fotoUrl }) => ({ id, label, initials, profile, fotoUrl })));
+  }, [hr.slots, aula, chaveSlots]);
+
+  // ---- cronômetro e tela acesa enquanto a aula durar ----
+  useEffect(() => {
+    if (!aula) return undefined;
+    const t = setInterval(() => setAgora(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [aula]);
+
+  useEffect(() => {
+    if (!aula) return undefined;
+    let trava = null;
+    const pedir = () => navigator.wakeLock?.request("screen").then((t) => (trava = t)).catch(() => {});
+    pedir();
+    const aoVoltar = () => document.visibilityState === "visible" && pedir();
+    document.addEventListener("visibilitychange", aoVoltar);
+    const aviso = (e) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    if (!isDemo) window.addEventListener("beforeunload", aviso); // recarregar derrubaria os braceletes
+    return () => {
+      document.removeEventListener("visibilitychange", aoVoltar);
+      window.removeEventListener("beforeunload", aviso);
+      trava?.release?.().catch(() => {});
+    };
+  }, [aula, isDemo]);
+
+  // ---- sala dos alunos que entram pelo celular ----
+  const codigo = aula?.roomCode;
+  useEffect(() => {
+    if (isDemo || !codigo || !treinador?.id) {
+      setRemotos([]);
+      return undefined;
+    }
+    let cancelado = false;
+    let parar = null;
+    observarSala(
+      treinador.id,
+      codigo,
+      (lista) => {
+        // Soma o tempo em cada zona a cada leitura nova (o aluno só envia o BPM).
+        const agoraMs = Date.now();
+        setRemotos(
+          lista.map((d) => {
+            const fcMax = d.fcMax || estimateMaxHR(d.idade);
+            const ac = (acumuloRemoto.current[d.alunoId] = acumuloRemoto.current[d.alunoId] || { zonas: [0, 0, 0, 0, 0], ts: d.ts });
+            if (d.fonte !== "entrada" && d.ts && d.ts > ac.ts) {
+              somarNaZona(ac.zonas, d.bpm, fcMax, Math.min((d.ts - ac.ts) / 1000, 10));
+              ac.ts = d.ts;
+            }
+            return { ...d, fcMax, zonasSeg: ac.zonas.slice(), recebidoEm: agoraMs };
+          })
+        );
+      },
+      (err) => setSalaErro(err.message)
+    )
+      .then((fn) => {
+        if (cancelado) fn?.();
+        else parar = fn;
+      })
+      .catch((err) => setSalaErro(err.message));
+    return () => {
+      cancelado = true;
+      parar?.();
+    };
+  }, [isDemo, codigo, treinador?.id]);
+
+  // ---- demonstração: alunos de exemplo com batimentos que variam ----
+  const [tDemo, setTDemo] = useState(0);
+  useEffect(() => {
+    if (!isDemo || !aula) return undefined;
+    const t = setInterval(() => setTDemo((x) => x + 1), 1500);
+    return () => clearInterval(t);
+  }, [isDemo, aula]);
+
+  // ---- participantes: braceletes deste aparelho + alunos da sala (ou os de exemplo) ----
+  const participantes = useMemo(() => {
+    if (!aula) return [];
+    const base = isDemo
+      ? demoParticipantes(tDemo, agora)
+      : [
+          ...hr.slots
+            .filter(medindo)
+            .map((s) => ({
+              id: s.id,
+              origem: "local",
+              status: s.status,
+              nome: s.label,
+              iniciais: s.initials,
+              fotoUrl: s.fotoUrl,
+              alunoId: s.profile?.alunoId || null,
+              bpm: s.bpm,
+              fcMax: Number(s.profile?.fcMax) || undefined,
+              idade: s.profile?.age,
+              calorias: s.calories,
+              elapsedSec: s.elapsedSec,
+              zonasSeg: s.zonasSeg,
+              bateria: s.battery,
+              ts: s.ts || (s.status === "connected" ? agora : null),
+            })),
+          ...remotos.map((d) => ({ id: `r_${d.alunoId}`, origem: "remoto", status: "connected", alunoId: d.alunoId, ...d })),
+        ];
+    return classificar(base.map((p) => interpretar(p, agora)));
+  }, [aula, isDemo, hr.slots, remotos, agora, tDemo]);
+
+  const totais = useMemo(() => totaisDaTurma(participantes), [participantes]);
+  const pendentes = hr.slots.filter((s) => !medindo(s));
+  const elapsedSec = aula ? Math.max(0, Math.round((agora - (aula.iniciadaEm || agora)) / 1000)) : 0;
+
+  // ---- iniciar ----
+  const iniciar = useCallback(
+    async (titulo) => {
+      const nome = String(titulo || "").trim() || "Aula ao vivo";
+      setIniciando(true);
+      try {
+        if (isDemo) {
+          setAula({ id: "demo-aula", titulo: nome, iniciadaEm: Date.now(), roomCode: "DEMO42", demo: true });
+          return true;
+        }
+        const code = generateRoomCode();
+        let sala = false;
+        try {
+          await criarSala(treinador.id, code);
+          sala = true;
+        } catch {
+          toast("A sala para alunos entrarem pelo celular está indisponível. A aula segue só com os braceletes deste aparelho.");
+        }
+        const r = await apiPost("/api/aulas?acao=iniciar", { titulo: nome, roomCode: sala ? code : undefined });
+        setAula({ id: r.aula.id, titulo: r.aula.titulo, iniciadaEm: new Date(r.aula.iniciadaEm).getTime(), roomCode: r.aula.roomCode });
+        acumuloRemoto.current = {};
+        return true;
+      } catch (err) {
+        toast(err.message || "Não foi possível iniciar a aula.");
+        return false;
+      } finally {
+        setIniciando(false);
+      }
+    },
+    [isDemo, treinador?.id, toast]
+  );
+
+  // ---- finalizar: grava a sessão de cada aluno, fecha a sala e mostra o resultado ----
+  const finalizar = useCallback(async () => {
+    const atual = aulaRef.current;
+    if (!atual) return null;
+    setFinalizando(true);
+    try {
+      if (isDemo) {
+        const r = demoResultadoAula(atual, participantes);
+        setResultado({ ...r, demo: true });
+        setAula(null);
+        hr.limparTudo();
+        gravarLocal(chaveSlots, null);
+        return r;
+      }
+      let avulsos = 0;
+      let falhas = 0;
+      for (const slot of hr.slots) {
+        const resumo = hr.finalizarSlot(slot.id);
+        if (!resumo || resumo.durationSec <= 0) continue;
+        if (!slot.profile?.alunoId) {
+          avulsos += 1; // perfil só desta aula: não tem cadastro para guardar o histórico
+          continue;
+        }
+        try {
+          await apiPost("/api/hr-sessions", {
+            alunoId: slot.profile.alunoId,
+            aulaId: atual.id,
+            modo: "turma",
+            roomCode: atual.roomCode,
+            deviceName: resumo.deviceName,
+            avgBpm: resumo.avgBpm,
+            maxBpm: resumo.maxBpm,
+            minBpm: resumo.minBpm,
+            calorias: resumo.calories,
+            duracaoSeg: resumo.durationSec,
+            fcMax: resumo.fcMax,
+            zonasSeg: resumo.zonasSeg,
+            serie: resumo.serie,
+          });
+        } catch {
+          falhas += 1;
+        }
+      }
+      const r = await apiPost("/api/aulas?acao=finalizar", { id: atual.id });
+      if (atual.roomCode) await encerrarSala(treinador.id, atual.roomCode).catch(() => {});
+      hr.limparTudo();
+      gravarLocal(chaveSlots, null);
+      acumuloRemoto.current = {};
+      restaurado.current = false;
+      setResultado({ ...r, avulsos, falhas, alunosNoCelular: remotos.length });
+      setAula(null);
+      setVersao((v) => v + 1);
+      return r;
+    } catch (err) {
+      toast(err.message || "Não foi possível finalizar a aula. Tente de novo.");
+      return null;
+    } finally {
+      setFinalizando(false);
+    }
+  }, [isDemo, participantes, hr, remotos.length, treinador?.id, chaveSlots, toast]);
+
+  // Dispensa um aluno com bracelete deste aparelho no meio da aula: a sessão dele já fica gravada na aula.
+  const liberarLocal = useCallback(
+    async (id) => {
+      const slot = hr.slots.find((s) => s.id === id);
+      const atual = aulaRef.current;
+      if (!slot || !atual) return;
+      const resumo = hr.finalizarSlot(id);
+      if (!resumo || resumo.durationSec <= 0) return;
+      if (isDemo) {
+        hr.removeSlot(id);
+        return;
+      }
+      if (!slot.profile?.alunoId) {
+        toast("Perfil só desta aula: não tem cadastro para guardar o histórico.");
+        hr.removeSlot(id);
+        return;
+      }
+      try {
+        await apiPost("/api/hr-sessions", {
+          alunoId: slot.profile.alunoId,
+          aulaId: atual.id,
+          modo: "turma",
+          roomCode: atual.roomCode,
+          deviceName: resumo.deviceName,
+          avgBpm: resumo.avgBpm,
+          maxBpm: resumo.maxBpm,
+          minBpm: resumo.minBpm,
+          calorias: resumo.calories,
+          duracaoSeg: resumo.durationSec,
+          fcMax: resumo.fcMax,
+          zonasSeg: resumo.zonasSeg,
+          serie: resumo.serie,
+        });
+        toast(`Sessão de ${slot.label} salva na aula.`, "ok");
+      } catch (err) {
+        toast(err.message || "Não foi possível salvar a sessão.");
+      }
+    },
+    [hr, isDemo, toast]
+  );
+
+  const removerRemoto = useCallback(
+    async (alunoId) => {
+      delete acumuloRemoto.current[alunoId];
+      if (!isDemo && aulaRef.current?.roomCode) await removerParticipante(treinador.id, aulaRef.current.roomCode, alunoId);
+    },
+    [isDemo, treinador?.id]
+  );
+
+  const valor = {
+    aula,
+    ativa: !!aula,
+    carregando,
+    agora,
+    elapsedSec,
+    hr,
+    participantes,
+    pendentes,
+    totais,
+    salaErro,
+    liberarLocal,
+    removerRemoto,
+    iniciar,
+    iniciando,
+    finalizar,
+    finalizando,
+    resultado,
+    fecharResultado: () => setResultado(null),
+    versao,
+    isDemo,
+  };
+  return <Ctx.Provider value={valor}>{children}</Ctx.Provider>;
+}

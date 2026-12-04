@@ -9,6 +9,8 @@ import {
   demoPagamentos,
   demoPendencias,
   demoHRSessions,
+  demoAulas,
+  demoAulasAluno,
   demoTreinadoresAdmin,
   demoAdminStats,
   demoAssinatura,
@@ -208,7 +210,7 @@ export function usePagamentosAluno() {
 // Números da semana do aluno logado (dias treinados, sequência, cardio, peso).
 export function useResumo() {
   return useResource(
-    { semana: { diasTreinados: 2, datasTreinadas: [hojeISO(-1), hojeISO(-2)], series: 18, volumeKg: 5400, cardioSessoes: 1, cardioKcal: 320, cardioMinutos: 35, diasSemanaAnterior: 3, volumeAnteriorKg: 5100 }, semanasSeguidas: 3, totalSessoes: 14, totalSessoes120d: 14, peso: { atual: 78.4, anterior: 79.1 } },
+    { semana: { diasTreinados: 2, datasTreinadas: [hojeISO(-1), hojeISO(-2)], series: 18, volumeKg: 5400, cardioSessoes: 1, cardioKcal: 320, cardioMinutos: 35, diasSemanaAnterior: 3, volumeAnteriorKg: 5100 }, semanasSeguidas: 3, totalSessoes: 14, totalSessoes120d: 14, cardioXp: 297, peso: { atual: 78.4, anterior: 79.1 } },
     async () => apiGet("/api/resumo"),
     []
   );
@@ -229,10 +231,16 @@ export function useHRSessions(alunoId) {
     demoHRSessions,
     async () => {
       const r = await apiGet(`/api/hr-sessions${alunoId ? `?alunoId=${alunoId}` : ""}`);
-      return { sessoes: r.sessoes || [], semana: r.semana || null };
+      return { sessoes: r.sessoes || [], semana: r.semana || null, perfil: r.perfil || null };
     },
     [alunoId]
   );
+}
+
+// Histórico de aulas: o personal vê as que deu (com pódio); o aluno vê as que fez (com a posição dele).
+// `versao` muda quando uma aula termina, para recarregar.
+export function useAulas(versao = 0, papel = "treinador") {
+  return useResource(papel === "aluno" ? demoAulasAluno : demoAulas, async () => apiGet("/api/aulas"), [versao, papel]);
 }
 
 export function useCurtir() {

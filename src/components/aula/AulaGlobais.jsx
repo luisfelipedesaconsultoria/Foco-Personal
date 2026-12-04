@@ -1,0 +1,285 @@
+import React, { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { Sheet, Confete, BarraProgresso, PrimaryButton, OutlineButton, Spinner } from "../ui";
+import { CurvaFC, ZonasBarra } from "../HistoricoCardio";
+import { Podio, LinhaRanking, StatTile } from "./AulaUI";
+import { useAulaTreinador } from "../../context/AulaTreinador";
+import { useTreinoAluno } from "../../context/TreinoAluno";
+import { apiGet } from "../../lib/api";
+import { mmss } from "../../lib/aoVivo";
+import { HR_ZONES } from "../../lib/calorieCalc";
+import { suave } from "../../lib/tema";
+import { IconPeople, IconTrophy, IconBolt, IconFlame, IconHeartbeat, IconChevronRight, IconCheck } from "../../icons";
+
+const POSICAO_BASE = "bottom-[calc(5.6rem+env(safe-area-inset-bottom))]";
+const caixa = (extra = "") => `fixed z-30 left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-[396px] ${extra}`;
+
+// ---------- Faixa flutuante: a aula segue ligada em qualquer tela ----------
+
+export function BarraAulaTreinador() {
+  const a = useAulaTreinador();
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  if (!a?.ativa || pathname.startsWith("/treinador/cardio")) return null;
+  return (
+    <button
+      onClick={() => navigate("/treinador/cardio")}
+      aria-label={`Aula ao vivo em andamento: ${a.aula.titulo}. Abrir o monitor`}
+      className={`${caixa(`${POSICAO_BASE} md:left-auto md:translate-x-0 md:right-6 md:bottom-6 md:w-[380px]`)} nao-imprimir text-left rounded-2xl border border-[#FF3B3B]/50 px-4 py-3 flex items-center gap-3 shadow-card backdrop-blur-xl`}
+      style={{ background: "linear-gradient(135deg, rgb(255 59 59 / 0.22), rgb(var(--c-surface) / 0.96) 70%)" }}
+    >
+      <span className="ponto-ao-vivo flex-shrink-0" />
+      <div className="flex-1 min-w-0">
+        <div className="text-[0.625rem] font-extrabold tracking-[0.14em] text-[#FF6B6B]">AO VIVO</div>
+        <div className="font-bold text-[0.875rem] truncate">{a.aula.titulo}</div>
+      </div>
+      <div className="text-right flex-shrink-0">
+        <div className="font-num text-[1.5rem] leading-none tabular-nums">{mmss(a.elapsedSec)}</div>
+        <div className="text-[0.6875rem] text-muted font-semibold inline-flex items-center gap-1">
+          <IconPeople size={11} /> {a.totais.presentes}
+        </div>
+      </div>
+      <IconChevronRight size={16} color="rgb(var(--c-muted))" />
+    </button>
+  );
+}
+
+export function BarraTreinoAluno({ topo = false }) {
+  const t = useTreinoAluno();
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  if (!t?.noAr || pathname.startsWith("/aluno/cardio")) return null;
+  const x = t.treino;
+  const cor = x.zone?.color || "rgb(var(--c-marca))";
+  const reconectando = x.status === "reconnecting";
+  const pausado = x.status === "idle";
+  return (
+    <button
+      onClick={() => navigate("/aluno/cardio")}
+      aria-label="Treino em andamento. Abrir o monitor"
+      className={`${caixa(topo ? "top-[calc(0.5rem+env(safe-area-inset-top))]" : POSICAO_BASE)} nao-imprimir text-left rounded-2xl border px-4 py-3 flex items-center gap-3 shadow-card backdrop-blur-xl`}
+      style={{ borderColor: suave(cor, 55), background: `linear-gradient(135deg, ${suave(cor, 22)}, rgb(var(--c-surface) / 0.96) 70%)` }}
+    >
+      <span className="ponto-ao-vivo flex-shrink-0" style={pausado ? { background: "#FFB020", animation: "none" } : undefined} />
+      <div className="flex-1 min-w-0">
+        <div className="text-[0.625rem] font-extrabold tracking-[0.14em]" style={{ color: pausado ? "#FFB020" : "#FF6B6B" }}>
+          {t.naAula ? "AULA AO VIVO" : "TREINO"} · {reconectando ? "RECONECTANDO" : pausado ? "PAUSADO" : "NO AR"}
+        </div>
+        <div className="font-bold text-[0.875rem] truncate">{t.naAula ? t.sala.titulo : "Treino individual"}</div>
+      </div>
+      <div className="text-right flex-shrink-0">
+        <div className="font-num text-[1.75rem] leading-none tabular-nums batida" style={{ color: cor, animationDuration: x.bpm ? `${Math.max(0.35, 60 / x.bpm)}s` : undefined }}>
+          {x.bpm || "--"}
+        </div>
+        <div className="text-[0.6875rem] text-muted font-semibold tabular-nums">{mmss(x.elapsedSec)}</div>
+      </div>
+      <IconChevronRight size={16} color="rgb(var(--c-muted))" />
+    </button>
+  );
+}
+
+// ---------- Resultado da aula (personal) ----------
+
+const dataHora = (iso) => new Date(iso).toLocaleString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+
+export function DetalheResultadoAula({ dados }) {
+  const { aula, ranking } = dados;
+  return (
+    <div>
+      <div className="text-[0.8125rem] text-muted text-center">{aula.titulo} · {dataHora(aula.iniciadaEm)}</div>
+      {ranking.length > 0 ? (
+        <div className="mt-5"><Podio ranking={ranking} /></div>
+      ) : (
+        <div className="mt-5 rounded-2xl bg-surface2 p-5 text-center text-[0.8125rem] text-muted leading-relaxed">Ninguém teve a frequência cardíaca registrada nesta aula.</div>
+      )}
+      <div className="grid grid-cols-2 gap-2.5 mt-5">
+        <StatTile icone={IconHeartbeat} valor={mmss(aula.duracaoSeg)} rotulo="duração" />
+        <StatTile icone={IconPeople} valor={aula.participantes} rotulo="alunos registrados" />
+        <StatTile icone={IconFlame} valor={aula.calorias} rotulo="kcal da turma" cor="#FF7A45" />
+        <StatTile icone={IconBolt} valor={aula.xp} rotulo="XP gerado" />
+      </div>
+      {ranking.length > 0 && (
+        <ol className="mt-5 space-y-2" aria-label="Ranking completo">
+          {ranking.map((r) => <LinhaRanking key={r.alunoId} r={r} />)}
+        </ol>
+      )}
+    </div>
+  );
+}
+
+// Aparece em qualquer tela quando o personal finaliza a aula.
+export function ResultadoAulaGlobal() {
+  const a = useAulaTreinador();
+  const [dados, setDados] = useState(null);
+  const [atualizando, setAtualizando] = useState(false);
+  const resultado = a?.resultado;
+
+  useEffect(() => {
+    setDados(resultado ? { aula: resultado.aula, ranking: resultado.ranking } : null);
+  }, [resultado]);
+
+  const atualizar = async () => {
+    if (!resultado || resultado.demo) return;
+    setAtualizando(true);
+    try {
+      setDados(await apiGet(`/api/aulas?id=${resultado.aula.id}`));
+    } catch {
+      /* mantém o que já está na tela */
+    } finally {
+      setAtualizando(false);
+    }
+  };
+
+  // Quem estava no celular grava a própria sessão alguns segundos depois: o resultado se atualiza sozinho.
+  useEffect(() => {
+    if (!resultado || resultado.demo) return undefined;
+    const ts = [9000, 22000, 45000].map((ms) => setTimeout(atualizar, ms));
+    return () => ts.forEach(clearTimeout);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resultado]);
+
+  if (!resultado || !dados) return null;
+  return (
+    <>
+      <Confete />
+      <Sheet title="Aula finalizada" onClose={a.fecharResultado}>
+        <div className="flex justify-center -mt-1 mb-2">
+          <span className="w-14 h-14 rounded-full flex items-center justify-center pop" style={{ background: suave("#FFD23F", 18), color: "#FFD23F" }}>
+            <IconTrophy size={28} />
+          </span>
+        </div>
+        <DetalheResultadoAula dados={dados} />
+        <div className="mt-4 space-y-1.5 text-[0.75rem] text-muted leading-relaxed">
+          {resultado.alunosNoCelular > 0 && <div>Quem estava pelo celular registra a própria sessão em alguns segundos. O resultado se atualiza sozinho.</div>}
+          {resultado.avulsos > 0 && <div>{resultado.avulsos} {resultado.avulsos === 1 ? "perfil só desta aula não tem" : "perfis só desta aula não têm"} cadastro, então não {resultado.avulsos === 1 ? "entrou" : "entraram"} no histórico.</div>}
+          {resultado.falhas > 0 && <div className="text-coral font-semibold">{resultado.falhas} {resultado.falhas === 1 ? "sessão não pôde" : "sessões não puderam"} ser salva{resultado.falhas === 1 ? "" : "s"}. Verifique a conexão.</div>}
+          <div>Tudo isto fica no histórico de aulas e no perfil de cada aluno.</div>
+        </div>
+        {!resultado.demo && (
+          <OutlineButton onClick={atualizar} disabled={atualizando}>
+            {atualizando ? <Spinner size={16} /> : "Atualizar resultado"}
+          </OutlineButton>
+        )}
+        <PrimaryButton onClick={a.fecharResultado}>Fechar</PrimaryButton>
+      </Sheet>
+    </>
+  );
+}
+
+// ---------- Resultado do treino (aluno) ----------
+
+export function ResultadoTreinoGlobal() {
+  const t = useTreinoAluno();
+  const r = t?.resultado;
+  const [posicao, setPosicao] = useState(null);
+  const gam = t?.aluno?.gamificacao !== false;
+
+  // A posição na aula só existe depois que a turma toda gravou: pergunta de novo alguns segundos depois.
+  useEffect(() => {
+    setPosicao(null);
+    if (!r?.aulaId || t.isDemo) {
+      if (r?.aulaId && t.isDemo) setPosicao({ posicao: 2, participantes: 8 });
+      return undefined;
+    }
+    let vivo = true;
+    const buscar = () =>
+      apiGet(`/api/aulas?id=${r.aulaId}`)
+        .then((d) => vivo && d.eu && setPosicao({ posicao: d.eu.posicao, participantes: d.aula.participantes }))
+        .catch(() => {});
+    const ts = [6000, 18000, 40000].map((ms) => setTimeout(buscar, ms));
+    return () => {
+      vivo = false;
+      ts.forEach(clearTimeout);
+    };
+  }, [r, t?.isDemo]);
+
+  if (!r) return null;
+  const s = r.sessao;
+
+  if (r.vazio) {
+    return (
+      <Sheet title="Treino finalizado" onClose={t.fecharResultado}>
+        <div className="text-[0.875rem] text-muted leading-relaxed">Não deu tempo de medir nada, então nada foi guardado. Conecte o bracelete e comece de novo quando quiser.</div>
+        <PrimaryButton onClick={t.fecharResultado}>Fechar</PrimaryButton>
+      </Sheet>
+    );
+  }
+
+  return (
+    <>
+      {gam && <Confete />}
+      <Sheet title={r.aula ? (r.porAula ? "A aula terminou" : "Aula concluída") : "Treino concluído"} onClose={t.fecharResultado}>
+        {r.aula && <div className="text-[0.8125rem] text-muted text-center -mt-2 mb-1">{r.aula.titulo}</div>}
+        {gam && (
+          <div className="text-center">
+            <div className="inline-flex items-end gap-2 pop">
+              <IconBolt size={30} color="rgb(var(--c-marca-texto))" />
+              <span className="font-num text-[4.5rem] leading-none text-greenText">+{s.xp}</span>
+              <span className="font-display font-bold text-[1.125rem] text-muted mb-2">XP</span>
+            </div>
+            <div className="text-[0.75rem] text-muted mt-1">
+              {s.pontos} pts de esforço{s.presenca ? ` · ${s.presenca} de presença` : ""}{s.intensa ? ` · ${s.intensa} de zona intensa` : ""}
+            </div>
+          </div>
+        )}
+        {gam && r.nivelDepois && (
+          <div className="mt-4 rounded-2xl border border-line bg-surface2/70 p-3.5">
+            {r.subiuDeNivel ? (
+              <div className="font-display font-bold text-[1rem] text-greenText pop">Você subiu para o nível {r.nivelDepois.numero} · {r.nivelDepois.nome}!</div>
+            ) : (
+              <div className="font-display font-bold text-[0.9375rem]">Nível {r.nivelDepois.numero} <span className="text-muted font-semibold">· {r.nivelDepois.nome}</span></div>
+            )}
+            <div className="mt-2"><BarraProgresso pct={r.nivelDepois.pct} rotulo="Progresso para o próximo nível" /></div>
+            <div className="text-[0.75rem] text-muted mt-1.5">Faltam {r.nivelDepois.faltam} XP para o próximo nível.</div>
+          </div>
+        )}
+        {gam && r.aula && (
+          <div className="mt-3 rounded-2xl border border-line bg-surface2/70 p-3.5 flex items-center gap-3">
+            <IconTrophy size={22} color={posicao ? "#FFD23F" : "rgb(var(--c-muted))"} />
+            <div className="text-[0.8125rem] leading-snug">
+              {posicao ? <><b>{posicao.posicao}º lugar</b> entre {posicao.participantes} {posicao.participantes === 1 ? "aluno" : "alunos"} da aula.</> : <span className="text-muted">Sua posição na aula aparece aqui quando a turma terminar de registrar.</span>}
+            </div>
+          </div>
+        )}
+        <div className="grid grid-cols-3 gap-2 mt-4">
+          <StatTile valor={s.avgBpm ?? "—"} rotulo="bpm médio" />
+          <StatTile valor={s.maxBpm ?? "—"} rotulo="bpm máximo" />
+          <StatTile valor={s.calories ?? 0} rotulo="kcal" />
+        </div>
+        <div className="text-[0.8125rem] text-muted mt-2">{mmss(s.durationSec)} de treino</div>
+        <div className="mt-3"><CurvaFC serie={s.serie} fcMax={s.fcMax} /></div>
+        <div className="mt-3">
+          <ZonasBarra zonasSeg={s.zonasSeg} altura={14} />
+          <ul className="mt-2.5 space-y-1">
+            {HR_ZONES.map((z, i) => (
+              <li key={z.zone} className="flex items-center justify-between text-[0.75rem]">
+                <span className="flex items-center gap-2"><span className="w-2.5 h-2.5 rounded-full" style={{ background: z.color }} />Z{z.zone} · {z.label}</span>
+                <span className="font-bold">{mmss(s.zonasSeg[i])}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="flex items-center gap-1.5 mt-4 text-[0.75rem] text-muted"><IconCheck size={13} color="rgb(var(--c-marca-texto))" /> Salvo no seu histórico e no do seu personal.</div>
+        <PrimaryButton onClick={t.fecharResultado}>Fechar</PrimaryButton>
+      </Sheet>
+    </>
+  );
+}
+
+export function AulaGlobaisTreinador() {
+  return (
+    <>
+      <BarraAulaTreinador />
+      <ResultadoAulaGlobal />
+    </>
+  );
+}
+
+export function AulaGlobaisAluno({ topo = false }) {
+  return (
+    <>
+      <BarraTreinoAluno topo={topo} />
+      <ResultadoTreinoGlobal />
+    </>
+  );
+}

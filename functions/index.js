@@ -91,6 +91,7 @@ app.all('/api/modelos-avaliacao', require('./api/modelos-avaliacao'));
 app.all('/api/checkin', require('./api/checkin'));
 app.all('/api/pagamentos', require('./api/pagamentos'));
 app.all('/api/hr-sessions', require('./api/hr-sessions'));
+app.all('/api/aulas', require('./api/aulas'));
 app.all('/api/notificacoes', require('./api/notificacoes/index'));
 app.all('/api/notificacoes/curtir', require('./api/notificacoes/curtir'));
 app.all('/api/invite-student', require('./api/invite-student'));

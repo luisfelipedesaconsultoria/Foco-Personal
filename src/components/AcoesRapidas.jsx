@@ -107,7 +107,7 @@ export function AcoesRapidasTreinador({ onClose }) {
         <Botao icone={IconMegaphone} rotulo="Avisar" onClick={() => setAcao("avisar")} />
         <Botao icone={IconCamera} rotulo="Recado em vídeo" onClick={() => ir("/treinador/recados?novo=1")} />
         <Botao icone={IconUserPlus} rotulo="Novo aluno" onClick={() => ir("/treinador/alunos/novo")} />
-        <Botao icone={IconHeartbeat} rotulo="Sala de cardio ao vivo" onClick={() => ir("/treinador/cardio")} />
+        <Botao icone={IconHeartbeat} rotulo="Aula ao vivo" onClick={() => ir("/treinador/cardio")} />
         <Botao icone={IconVideo} rotulo="Correções" onClick={() => ir("/treinador/videos")} />
         <Botao icone={IconTrend} rotulo="Relatório" onClick={() => ir("/treinador/publicar-relatorio")} />
       </div>
@@ -183,7 +183,7 @@ export function AcoesRapidasAluno({ onClose, aluno }) {
         <Botao icone={IconTrend} rotulo="Nova avaliação" onClick={() => ir("/aluno/avaliacao?aba=avaliacoes")} />
         <Botao icone={IconVideo} rotulo="Vídeo para correção" onClick={() => ir("/aluno/treino")} />
         <Botao icone={IconSend} rotulo="Falar com meu personal" onClick={() => setFalando(true)} />
-        {!ehIOS() && <Botao icone={IconHeartbeat} rotulo="Cardio" onClick={() => ir("/aluno/cardio")} />}
+        {!ehIOS() && <Botao icone={IconHeartbeat} rotulo="Treino ao vivo" onClick={() => ir("/aluno/cardio")} />}
       </div>
       <div className="text-[0.75rem] text-muted mt-4 leading-relaxed">Para enviar um vídeo de correção, abra o exercício no seu treino e toque em enviar vídeo.</div>
     </Sheet>

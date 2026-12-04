@@ -1,0 +1,183 @@
+// Aula ao vivo.
+// GET  /api/aulas            treinador: { ativa, aulas[], semana } · aluno: { ativa, aulas[] } (as que ele fez)
+// GET  /api/aulas?id=<id>    detalhe: treinador vê o ranking inteiro; o aluno só a própria posição
+// POST /api/aulas?acao=iniciar    { titulo, roomCode? } (treinador) abre a aula; se já houver uma aberta, devolve ela
+// POST /api/aulas?acao=finalizar  { id } (treinador) encerra e devolve o resultado
+// Os totais saem das sessões de cardio gravadas com aula_id (ver lib/aulas.js).
+
+const { getSupabaseAdmin } = require('../lib/supabase-admin');
+const { verifyRequestAuth, requireRole } = require('../lib/auth-server');
+const { ranking, totais, encerrarVencidas, perfilCardio } = require('../lib/aulas');
+
+const CAMPOS_SESSAO = 'aula_id, aluno_id, xp, esforco, calorias, duracao_seg, avg_bpm, max_bpm, zonas_seg';
+const COLUNAS_AULA = 'id, titulo, room_code, iniciada_em, encerrada_em';
+
+// Segunda-feira 00:00 (Brasília) como instante.
+function inicioDaSemana(agora = Date.now()) {
+  const br = new Date(agora - 3 * 60 * 60 * 1000);
+  const dow = (br.getUTCDay() + 6) % 7;
+  return Date.UTC(br.getUTCFullYear(), br.getUTCMonth(), br.getUTCDate() - dow) + 3 * 60 * 60 * 1000;
+}
+
+const duracao = (a) => Math.max(0, Math.round(((a.encerrada_em ? new Date(a.encerrada_em).getTime() : Date.now()) - new Date(a.iniciada_em).getTime()) / 1000));
+const formatar = (a) => ({ id: a.id, titulo: a.titulo, roomCode: a.room_code, iniciadaEm: a.iniciada_em, encerradaEm: a.encerrada_em, ativa: !a.encerrada_em, duracaoSeg: duracao(a) });
+
+async function nomesDos(supabase, ids) {
+  if (!ids.length) return {};
+  const { data } = await supabase.from('alunos').select('id, nome, foto_url').in('id', ids);
+  return Object.fromEntries((data || []).map((a) => [a.id, { nome: a.nome, fotoUrl: a.foto_url || null }]));
+}
+
+async function detalhe(supabase, aula, { completo, alunoId }) {
+  const { data, error } = await supabase.from('foco_hr_sessions').select(CAMPOS_SESSAO).eq('aula_id', aula.id);
+  if (error) throw error;
+  const lista = ranking(data || []);
+  const resumo = { ...formatar(aula), ...totais(lista) };
+  if (completo) {
+    const nomes = await nomesDos(supabase, lista.map((a) => a.alunoId));
+    return { aula: resumo, ranking: lista.map((a) => ({ ...a, nome: nomes[a.alunoId]?.nome || 'Aluno', fotoUrl: nomes[a.alunoId]?.fotoUrl || null })) };
+  }
+  const eu = lista.find((a) => a.alunoId === alunoId);
+  return { aula: { id: resumo.id, titulo: resumo.titulo, iniciadaEm: resumo.iniciadaEm, encerradaEm: resumo.encerradaEm, ativa: resumo.ativa, participantes: resumo.participantes }, eu: eu || null };
+}
+
+module.exports = async (req, res) => {
+  if (req.method !== 'GET' && req.method !== 'POST') {
+    res.status(405).json({ error: 'Method not allowed' });
+    return;
+  }
+  const supabase = getSupabaseAdmin();
+  if (!supabase) {
+    res.status(500).json({ error: 'Supabase não configurado' });
+    return;
+  }
+
+  try {
+    const auth = await verifyRequestAuth(req, supabase);
+    requireRole(auth, 'treinador', 'aluno');
+    const ehTreinador = auth.role === 'treinador';
+    await encerrarVencidas(supabase, auth.treinadorId);
+
+    if (req.method === 'GET') {
+      const { data: abertaLinha, error: e0 } = await supabase.from('aulas').select(COLUNAS_AULA).eq('treinador_id', auth.treinadorId).is('encerrada_em', null).maybeSingle();
+      if (e0) throw e0;
+      const ativa = abertaLinha ? formatar(abertaLinha) : null;
+
+      // Consulta leve (o app do aluno pergunta a cada poucos segundos se a aula ainda está aberta).
+      if (req.query.ativa) {
+        res.status(200).json({ ativa: ativa && { id: ativa.id, titulo: ativa.titulo, roomCode: ativa.roomCode, iniciadaEm: ativa.iniciadaEm } });
+        return;
+      }
+
+      if (req.query.id) {
+        const { data: aula, error } = await supabase.from('aulas').select(COLUNAS_AULA).eq('id', req.query.id).eq('treinador_id', auth.treinadorId).maybeSingle();
+        if (error) throw error;
+        if (!aula) {
+          res.status(404).json({ error: 'Aula não encontrada' });
+          return;
+        }
+        const d = await detalhe(supabase, aula, { completo: ehTreinador, alunoId: auth.alunoId });
+        if (!ehTreinador && !d.eu) {
+          res.status(404).json({ error: 'Aula não encontrada' });
+          return;
+        }
+        res.status(200).json(d);
+        return;
+      }
+
+      if (ehTreinador) {
+        const { data: aulas, error } = await supabase.from('aulas').select(COLUNAS_AULA).eq('treinador_id', auth.treinadorId).order('iniciada_em', { ascending: false }).limit(30);
+        if (error) throw error;
+        const ids = (aulas || []).map((a) => a.id);
+        const { data: sessoes, error: e2 } = ids.length ? await supabase.from('foco_hr_sessions').select(CAMPOS_SESSAO).in('aula_id', ids) : { data: [] };
+        if (e2) throw e2;
+        const rankings = new Map(ids.map((id) => [id, ranking((sessoes || []).filter((s) => s.aula_id === id))]));
+        const nomes = await nomesDos(supabase, [...new Set([...rankings.values()].flatMap((l) => l.slice(0, 3).map((a) => a.alunoId)))]);
+        const lista = (aulas || []).map((a) => {
+          const r = rankings.get(a.id);
+          return { ...formatar(a), ...totais(r), top: r.slice(0, 3).map((x) => ({ alunoId: x.alunoId, nome: nomes[x.alunoId]?.nome || 'Aluno', xp: x.xp, posicao: x.posicao })) };
+        });
+        const inicio = inicioDaSemana();
+        const daSemana = lista.filter((a) => new Date(a.iniciadaEm).getTime() >= inicio);
+        res.status(200).json({
+          ativa,
+          aulas: lista,
+          semana: { aulas: daSemana.length, presencas: daSemana.reduce((t, a) => t + a.participantes, 0), calorias: daSemana.reduce((t, a) => t + a.calorias, 0) },
+        });
+        return;
+      }
+
+      // Aluno: as aulas em que ele tem sessão, com a posição dele.
+      const perfil = await perfilCardio(supabase, auth.alunoId);
+      const ids = Object.keys(perfil.posicoes);
+      const { data: aulas, error } = ids.length ? await supabase.from('aulas').select(COLUNAS_AULA).in('id', ids).order('iniciada_em', { ascending: false }) : { data: [] };
+      if (error) throw error;
+      const { data: minhas } = ids.length ? await supabase.from('foco_hr_sessions').select('aula_id, calorias, duracao_seg').eq('aluno_id', auth.alunoId).in('aula_id', ids) : { data: [] };
+      res.status(200).json({
+        ativa: ativa ? { id: ativa.id, titulo: ativa.titulo, roomCode: ativa.roomCode, iniciadaEm: ativa.iniciadaEm } : null,
+        perfil: { aulas: perfil.aulas, podios: perfil.podios, vitorias: perfil.vitorias },
+        aulas: (aulas || []).slice(0, 20).map((a) => {
+          const p = perfil.posicoes[a.id];
+          const meus = (minhas || []).filter((s) => s.aula_id === a.id);
+          return {
+            id: a.id,
+            titulo: a.titulo,
+            iniciadaEm: a.iniciada_em,
+            encerradaEm: a.encerrada_em,
+            xp: p.xp,
+            posicao: p.posicao,
+            participantes: p.participantes,
+            calorias: meus.reduce((t, s) => t + (s.calorias || 0), 0),
+            duracaoSeg: meus.reduce((t, s) => t + (s.duracao_seg || 0), 0),
+          };
+        }),
+      });
+      return;
+    }
+
+    // POST: só o treinador abre e fecha a aula.
+    requireRole(auth, 'treinador');
+    const acao = req.query.acao;
+    const body = req.body || {};
+
+    if (acao === 'iniciar') {
+      const { data: aberta } = await supabase.from('aulas').select(COLUNAS_AULA).eq('treinador_id', auth.treinadorId).is('encerrada_em', null).maybeSingle();
+      if (aberta) {
+        res.status(200).json({ aula: formatar(aberta), jaAtiva: true });
+        return;
+      }
+      const titulo = String(body.titulo || '').trim().slice(0, 80) || 'Aula ao vivo';
+      const roomCode = typeof body.roomCode === 'string' && /^[A-Za-z0-9]{4,12}$/.test(body.roomCode) ? body.roomCode.toUpperCase() : null;
+      const { data, error } = await supabase
+        .from('aulas')
+        .insert({ treinador_id: auth.treinadorId, titulo, room_code: roomCode, iniciada_em: new Date().toISOString() })
+        .select(COLUNAS_AULA)
+        .single();
+      if (error) throw error;
+      res.status(200).json({ aula: formatar(data), jaAtiva: false });
+      return;
+    }
+
+    if (acao === 'finalizar') {
+      const { data: aula, error } = await supabase.from('aulas').select(COLUNAS_AULA).eq('id', String(body.id || '')).eq('treinador_id', auth.treinadorId).maybeSingle();
+      if (error) throw error;
+      if (!aula) {
+        res.status(404).json({ error: 'Aula não encontrada' });
+        return;
+      }
+      let atual = aula;
+      if (!aula.encerrada_em) {
+        const fim = new Date().toISOString();
+        const { error: e2 } = await supabase.from('aulas').update({ encerrada_em: fim }).eq('id', aula.id).is('encerrada_em', null);
+        if (e2) throw e2;
+        atual = { ...aula, encerrada_em: fim };
+      }
+      res.status(200).json(await detalhe(supabase, atual, { completo: true }));
+      return;
+    }
+
+    res.status(400).json({ error: 'Ação inválida' });
+  } catch (err) {
+    res.status(err.status || 500).json({ error: err.message });
+  }
+};

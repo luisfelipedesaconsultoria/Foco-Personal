@@ -1,8 +1,10 @@
 import React, { Suspense, lazy } from "react";
-import { Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { Routes, Route, Navigate, Outlet, useLocation } from "react-router-dom";
 import { AuthProvider, useAuth } from "./hooks/useAuth";
 import { Spinner } from "./components/ui";
 import { ToastProvider } from "./components/Toast";
+import { TreinoAlunoProvider } from "./context/TreinoAluno";
+import { AulaGlobaisAluno } from "./components/aula/AulaGlobais";
 
 import Login from "./pages/Login";
 import Confirmando from "./pages/Confirmando";
@@ -121,6 +123,16 @@ function AvisoContaErrada() {
   );
 }
 
+// Treino de musculação em tela cheia: a faixa do treino ao vivo (bracelete) fica visível no topo.
+function SessaoComBarra() {
+  return (
+    <>
+      <Sessao />
+      <AulaGlobaisAluno topo />
+    </>
+  );
+}
+
 function AppRoutes() {
   return (
     <Suspense fallback={<TelaCarregando />}>
@@ -131,18 +143,21 @@ function AppRoutes() {
       <Route path="/confirmando" element={<Confirmando />} />
       <Route path="/definir-senha" element={<DefinirSenha />} />
       <Route path="/termo" element={<Termo />} />
-      <Route
-        path="/sessao"
-        element={
-          <RequireRole role="aluno">
-            <Sessao />
-          </RequireRole>
-        }
-      />
       <Route path="/boas-vindas" element={<BoasVindas />} />
       <Route path="/privacidade" element={<Privacidade />} />
       <Route path="/comecar" element={<Comecar />} />
 
+      {/* O treino ao vivo do aluno mora acima do treino de musculação e das abas: não desliga ao trocar de tela. */}
+      <Route
+        element={
+          <RequireRole role="aluno">
+            <TreinoAlunoProvider>
+              <Outlet />
+            </TreinoAlunoProvider>
+          </RequireRole>
+        }
+      >
+      <Route path="/sessao" element={<SessaoComBarra />} />
       <Route
         path="/aluno"
         element={
@@ -163,6 +178,7 @@ function AppRoutes() {
         <Route path="treino/exercicio/:exercicioId" element={<TreinoExercicio />} />
         <Route path="pagamentos" element={<Pagamentos />} />
         <Route path="perfil" element={<PerfilAluno />} />
+      </Route>
       </Route>
 
       <Route

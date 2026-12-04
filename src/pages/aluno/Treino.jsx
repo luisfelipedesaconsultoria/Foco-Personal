@@ -55,7 +55,7 @@ export default function Treino() {
       <div className="text-[0.8125rem] text-muted mt-0.5">{subtitulo}</div>
 
       <FeatureGrid>
-        <FeatureTile icon={IconHeartbeat} label="Cardio ao vivo" sublabel="Conectar monitor" accent="#FF6B6B" onClick={() => navigate("/aluno/cardio")} />
+        <FeatureTile icon={IconHeartbeat} label="Cardio ao vivo" sublabel="Treino e aulas ao vivo" accent="#FF6B6B" onClick={() => navigate("/aluno/cardio")} />
         <FeatureTile icon={IconDumbbell} label="Avaliações" sublabel="Ver histórico" accent="#5FA8FF" onClick={() => navigate("/aluno/avaliacao")} />
       </FeatureGrid>
 

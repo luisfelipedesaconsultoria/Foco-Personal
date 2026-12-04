@@ -213,3 +213,40 @@ body {
 }
 .fileira::-webkit-scrollbar { display: none; }
 .fileira > * { scroll-snap-align: start; flex: 0 0 auto; }
+
+/* ---------- Aula ao vivo ---------- */
+@keyframes batida {
+  0%, 100% { transform: scale(1); }
+  12% { transform: scale(1.09); }
+  24% { transform: scale(1); }
+  36% { transform: scale(1.05); }
+}
+.batida { animation: batida 0.8s ease-in-out infinite; transform-origin: center; }
+
+@keyframes ao-vivo-ponto {
+  0% { box-shadow: 0 0 0 0 rgb(255 59 59 / 0.6); }
+  70% { box-shadow: 0 0 0 9px rgb(255 59 59 / 0); }
+  100% { box-shadow: 0 0 0 0 rgb(255 59 59 / 0); }
+}
+.ponto-ao-vivo { width: 9px; height: 9px; border-radius: 9999px; background: #ff3b3b; animation: ao-vivo-ponto 1.6s infinite; }
+
+@keyframes brilho {
+  0% { background-position: -160% 0; }
+  100% { background-position: 260% 0; }
+}
+.brilho-xp {
+  background-image: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.35) 50%, transparent 70%);
+  background-size: 60% 100%;
+  background-repeat: no-repeat;
+  animation: brilho 2.4s ease-in-out infinite;
+}
+
+@keyframes sobe {
+  from { transform: translateY(26px) scale(0.96); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+.sobe { animation: sobe 0.5s cubic-bezier(0.2, 0.9, 0.25, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .batida, .ponto-ao-vivo, .brilho-xp, .sobe { animation: none !important; }
+}

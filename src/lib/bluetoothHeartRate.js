@@ -65,14 +65,24 @@ export class HeartRateMonitor extends EventTarget {
     });
     this.device.addEventListener("gattserverdisconnected", this._onDisconnected);
 
+    await this._assinar();
+    return { name: this.device.name || "Bracelete BLE" };
+  }
+
+  async _assinar() {
     this.server = await this.device.gatt.connect();
     const hrService = await this.server.getPrimaryService(HR_SERVICE);
     this.hrChar = await hrService.getCharacteristic(HR_MEASUREMENT_CHAR);
     await this.hrChar.startNotifications();
     this.hrChar.addEventListener("characteristicvaluechanged", this._onValueChanged);
-
     this._readBatteryLevel();
+  }
 
+  // Bracelete que caiu no meio da aula: volta ao mesmo aparelho sem abrir a lista de novo.
+  async reconnect() {
+    if (!this.device) throw new Error("Bracelete não selecionado.");
+    if (this.hrChar) this.hrChar.removeEventListener("characteristicvaluechanged", this._onValueChanged);
+    await this._assinar();
     return { name: this.device.name || "Bracelete BLE" };
   }
 

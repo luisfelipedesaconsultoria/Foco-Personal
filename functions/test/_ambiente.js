@@ -56,6 +56,7 @@ function criarBanco(tabelas) {
         } else filtros.push((r) => r[c] === v);
         return b;
       },
+      is(c, v) { conferirColuna(nome, c, 'filtro is'); filtros.push((r) => (r[c] ?? null) === v); return b; },
       neq(c, v) { conferirColuna(nome, c, 'filtro neq'); filtros.push((r) => r[c] !== v); return b; },
       gte(c, v) { conferirColuna(nome, c, 'filtro gte'); filtros.push((r) => String(r[c]) >= String(v)); return b; },
       lt(c, v) { conferirColuna(nome, c, 'filtro lt'); filtros.push((r) => String(r[c]) < String(v)); return b; },

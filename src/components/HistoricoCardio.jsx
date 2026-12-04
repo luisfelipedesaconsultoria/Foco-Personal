@@ -44,7 +44,7 @@ export function ResumoSessao({ s, onClose, titulo = "Resumo da sessão" }) {
         <div className="rounded-2xl bg-surface2 py-3"><div className="font-num text-[1.25rem]">{s.maxBpm ?? "—"}</div><div className="text-[0.75rem] text-muted">bpm máximo</div></div>
         <div className="rounded-2xl bg-surface2 py-3"><div className="font-num text-[1.25rem]">{s.calorias ?? 0}</div><div className="text-[0.75rem] text-muted">kcal</div></div>
       </div>
-      <div className="text-[0.8125rem] text-muted mt-2">{formatDuration(s.duracaoSeg)} de treino{s.esforco != null ? ` · ${s.esforco} pontos de esforço` : ""}</div>
+      <div className="text-[0.8125rem] text-muted mt-2">{formatDuration(s.duracaoSeg)} de treino{s.esforco != null ? ` · ${s.esforco} pontos de esforço` : ""}{s.xp != null ? ` · ${s.xp} XP` : ""}{s.aulaTitulo ? ` · aula ${s.aulaTitulo}` : ""}</div>
       <div className="mt-4"><CurvaFC serie={s.serie} fcMax={s.fcMax} /></div>
       {s.zonasSeg && (
         <div className="mt-4">
@@ -66,8 +66,12 @@ export function ResumoSessao({ s, onClose, titulo = "Resumo da sessão" }) {
 }
 
 // Conquistas de cardio (calculadas dos dados, nada fica guardado).
-function conquistasCardio(sessoes, semana) {
+function conquistasCardio(sessoes, semana, perfil) {
   const lista = [];
+  if (perfil?.aulas >= 1) lista.push("Primeira aula ao vivo");
+  if (perfil?.aulas >= 5) lista.push("5 aulas ao vivo");
+  if (perfil?.podios >= 1) lista.push("Pódio na aula");
+  if (perfil?.vitorias >= 1) lista.push("Campeão da aula");
   if (sessoes.length >= 1) lista.push("Primeira sessão");
   if (sessoes.length >= 5) lista.push("5 sessões");
   if (sessoes.some((s) => (s.zonasSeg?.[3] || 0) + (s.zonasSeg?.[4] || 0) >= 60)) lista.push("1 min em zona intensa");
@@ -84,7 +88,8 @@ export default function HistoricoCardio({ alunoId, gamificacao = true }) {
   if (loading) return <ListaSkeleton />;
   const sessoes = Array.isArray(data) ? data : data?.sessoes || [];
   const semana = Array.isArray(data) ? null : data?.semana;
-  const badges = gamificacao ? conquistasCardio(sessoes, semana) : [];
+  const perfil = Array.isArray(data) ? null : data?.perfil;
+  const badges = gamificacao ? conquistasCardio(sessoes, semana, perfil) : [];
 
   return (
     <div>
@@ -114,8 +119,12 @@ export default function HistoricoCardio({ alunoId, gamificacao = true }) {
               <Card className="!p-3.5">
                 <div className="flex items-center justify-between">
                   <div>
-                    <div className="font-bold text-[0.78125rem]">{quando(s.createdAt)} · {s.modo === "turma" ? "Aula em grupo" : "Individual"}</div>
-                    <div className="text-[0.75rem] text-muted mt-0.5">{s.calorias ?? 0} kcal · {formatDuration(s.duracaoSeg)}{s.esforco != null ? ` · ${s.esforco} pts` : ""}</div>
+                    <div className="font-bold text-[0.78125rem]">{quando(s.createdAt)} · {s.aulaTitulo || (s.modo === "turma" ? "Aula em grupo" : "Individual")}</div>
+                    <div className="text-[0.75rem] text-muted mt-0.5">
+                      {s.calorias ?? 0} kcal · {formatDuration(s.duracaoSeg)}{s.esforco != null ? ` · ${s.esforco} pts` : ""}
+                      {gamificacao && s.xp != null ? <span className="text-greenText font-bold"> · +{s.xp} XP</span> : null}
+                      {s.posicao && s.participantes >= 3 ? ` · ${s.posicao}º de ${s.participantes}` : ""}
+                    </div>
                   </div>
                   <div className="font-num text-[0.9375rem]">{s.avgBpm ?? "—"} bpm</div>
                 </div>

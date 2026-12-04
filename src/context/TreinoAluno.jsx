@@ -1,0 +1,263 @@
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useAuth } from "../hooks/useAuth";
+import { useHeartRateMonitor } from "../hooks/useHeartRateMonitor";
+import { useToast } from "../components/Toast";
+import { apiGet, apiPost } from "../lib/api";
+import { entrarNaSala } from "../lib/salaAoVivo";
+import { estimateMaxHR, getHRZone } from "../lib/calorieCalc";
+import { calcularXP, nivelDoXP, xpAoVivo } from "../lib/gamificacao";
+import { somarNaZona } from "../lib/aoVivo";
+import { demoAluno, demoAulaAtiva } from "../lib/demoData";
+
+// O treino do aluno vive aqui, acima das telas: bracelete, sala da aula e cronômetro continuam ligados
+// quando ele troca de menu ou abre o treino de musculação. Só termina quando ele finaliza, ou quando o
+// personal finaliza a aula (aí a sessão é gravada sozinha).
+const Ctx = createContext(null);
+export const useTreinoAluno = () => useContext(Ctx);
+
+const POLL_ATIVA_MS = 20000; // dentro da aula: a cada 20 s
+const POLL_OCIOSO_MS = 60000; // fora dela: a cada minuto
+
+export function TreinoAlunoProvider({ children }) {
+  const { isDemo, profile } = useAuth();
+  const toast = useToast();
+  const aluno = isDemo ? demoAluno : profile?.aluno;
+  const hr = useHeartRateMonitor({ weightKg: aluno?.pesoKg, age: aluno?.idade, gender: aluno?.genero, fcMax: aluno?.fcMax });
+
+  const [aulaAtiva, setAulaAtiva] = useState(isDemo ? demoAulaAtiva : null);
+  const [sala, setSala] = useState(null); // { aulaId, titulo, code }
+  const salaRef = useRef(null); // { enviar, sair }
+  const salaInfoRef = useRef(null);
+  const [resultado, setResultado] = useState(null);
+  const [finalizando, setFinalizando] = useState(false);
+  const [versao, setVersao] = useState(0); // muda ao fim de cada treino: o histórico recarrega
+  const [entrando, setEntrando] = useState(false);
+
+  // ---- demonstração: bracelete simulado ----
+  const [demo, setDemo] = useState(null); // { bpm, calories, elapsedSec, zonasSeg } enquanto "treina"
+  const demoRef = useRef(null);
+  useEffect(() => {
+    if (!isDemo || !demo) return undefined;
+    const t = setInterval(() => {
+      const d = demoRef.current;
+      const seg = d.elapsedSec + 1;
+      const bpm = Math.round(138 + Math.sin(seg / 6) * 22 + Math.sin(seg / 2.3) * 4);
+      const fc = aluno?.fcMax || estimateMaxHR(aluno?.idade);
+      const zonasSeg = somarNaZona(d.zonasSeg.slice(), bpm, fc, 1);
+      demoRef.current = { bpm, elapsedSec: seg, calories: Math.round(seg * 0.17), zonasSeg };
+      setDemo(demoRef.current);
+    }, 1000);
+    return () => clearInterval(t);
+  }, [isDemo, !!demo, aluno?.fcMax, aluno?.idade]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const maxHR = Number(aluno?.fcMax) || estimateMaxHR(aluno?.idade);
+  const fonte = isDemo
+    ? { status: demo ? "connected" : "idle", bpm: demo?.bpm ?? null, calories: demo?.calories ?? 0, elapsedSec: demo?.elapsedSec ?? 0, zonasSeg: demo?.zonasSeg || [0, 0, 0, 0, 0], battery: demo ? 84 : null, deviceName: demo ? "Bracelete de demonstração" : null, temDados: !!demo, error: null }
+    : { status: hr.status, bpm: hr.bpm, calories: hr.calories, elapsedSec: hr.elapsedSec, zonasSeg: hr.zonasSeg, battery: hr.battery, deviceName: hr.deviceName, temDados: hr.temDados, error: hr.error };
+  const xpLive = xpAoVivo({ zonasSeg: fonte.zonasSeg, elapsedSec: fonte.elapsedSec, naAula: !!sala });
+  const treino = {
+    ...fonte,
+    supported: isDemo ? true : hr.supported,
+    maxHR,
+    pct: fonte.bpm ? fonte.bpm / maxHR : 0,
+    zone: getHRZone(fonte.bpm, maxHR),
+    ...xpLive,
+  };
+  const noAr = fonte.status !== "idle" || fonte.temDados; // treino em andamento (ligado, reconectando ou pausado)
+
+  // ---- a aula do personal: pergunta se continua aberta ----
+  const finalizarRef = useRef(null);
+  const atualizar = useCallback(async () => {
+    if (isDemo) return;
+    try {
+      const r = await apiGet("/api/aulas?ativa=1");
+      setAulaAtiva(r.ativa);
+      // O personal finalizou a aula (ou abriu outra): grava a sessão do aluno e encerra.
+      const s = salaInfoRef.current;
+      if (s && (!r.ativa || r.ativa.id !== s.aulaId)) finalizarRef.current?.({ porAula: true });
+    } catch {
+      /* sem rede: tenta no próximo ciclo */
+    }
+  }, [isDemo]);
+
+  useEffect(() => {
+    if (isDemo || !aluno?.id) return undefined;
+    atualizar();
+    const t = setInterval(atualizar, sala ? POLL_ATIVA_MS : POLL_OCIOSO_MS);
+    const aoVoltar = () => document.visibilityState === "visible" && atualizar();
+    document.addEventListener("visibilitychange", aoVoltar);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener("visibilitychange", aoVoltar);
+    };
+  }, [isDemo, aluno?.id, sala, atualizar]);
+
+  // ---- cada leitura vai para a sala (quando o aluno está numa aula) ----
+  const ultimoEnvio = useRef(0);
+  useEffect(() => {
+    if (isDemo || hr.status !== "connected" || !salaRef.current) return;
+    const agora = Date.now();
+    if (agora - ultimoEnvio.current < 900) return;
+    ultimoEnvio.current = agora;
+    salaRef.current.enviar({ bpm: hr.bpm, calorias: hr.calories, elapsedSec: hr.elapsedSec, battery: hr.battery, fonte: "bluetooth" });
+  }, [isDemo, hr.bpm, hr.status, hr.calories, hr.elapsedSec, hr.battery]);
+
+  // ---- tela acesa e aviso antes de fechar enquanto o treino está no ar ----
+  useEffect(() => {
+    if (!noAr) return undefined;
+    let trava = null;
+    const pedir = () => navigator.wakeLock?.request("screen").then((t) => (trava = t)).catch(() => {});
+    pedir();
+    const aoVoltar = () => document.visibilityState === "visible" && pedir();
+    document.addEventListener("visibilitychange", aoVoltar);
+    const aviso = (e) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    if (!isDemo) window.addEventListener("beforeunload", aviso);
+    return () => {
+      document.removeEventListener("visibilitychange", aoVoltar);
+      window.removeEventListener("beforeunload", aviso);
+      trava?.release?.().catch(() => {});
+    };
+  }, [noAr, isDemo]);
+
+  // ---- ações ----
+  const iniciarTreino = useCallback(async () => {
+    if (isDemo) {
+      demoRef.current = { bpm: 110, elapsedSec: 0, calories: 0, zonasSeg: [0, 0, 0, 0, 0] };
+      setDemo(demoRef.current);
+      return;
+    }
+    await hr.connect();
+  }, [isDemo, hr]);
+
+  const retomarTreino = useCallback(async () => {
+    if (!isDemo) await hr.connect({ manterDados: true });
+  }, [isDemo, hr]);
+
+  const sairDaSala = useCallback(async () => {
+    const s = salaRef.current;
+    salaRef.current = null;
+    salaInfoRef.current = null;
+    setSala(null);
+    await s?.sair?.();
+  }, []);
+
+  const entrarNaAula = useCallback(async () => {
+    if (!aulaAtiva || !aluno) return false;
+    setEntrando(true);
+    try {
+      if (isDemo) {
+        salaRef.current = { enviar() {}, sair: async () => {} };
+      } else if (aulaAtiva.roomCode) {
+        salaRef.current = await entrarNaSala({ treinadorId: aluno.treinadorId, codigo: aulaAtiva.roomCode, alunoId: aluno.id, nome: aluno.nome, fcMax: aluno.fcMax || estimateMaxHR(aluno.idade) });
+      } else {
+        salaRef.current = { enviar() {}, sair: async () => {} }; // aula sem sala: a sessão ainda conta na aula
+      }
+      salaInfoRef.current = { aulaId: aulaAtiva.id, titulo: aulaAtiva.titulo, code: aulaAtiva.roomCode };
+      setSala(salaInfoRef.current);
+      toast("Você entrou na aula.", "ok");
+      if (!noAr) await iniciarTreino();
+      return true;
+    } catch (err) {
+      salaRef.current = null;
+      toast(err.message || "Não foi possível entrar na aula.");
+      return false;
+    } finally {
+      setEntrando(false);
+    }
+  }, [aulaAtiva, aluno, isDemo, noAr, iniciarTreino, toast]);
+
+  // Finaliza: grava a sessão (com a aula, se estiver numa), calcula o XP e mostra o resultado.
+  // Se não conseguir gravar, a medição fica guardada (pausada) para tentar de novo.
+  const finalizarTreino = useCallback(
+    async ({ porAula = false } = {}) => {
+      if (finalizando) return null;
+      setFinalizando(true);
+      try {
+        const info = salaInfoRef.current;
+        const resumo = isDemo
+          ? { deviceName: "Demonstração", avgBpm: 142, maxBpm: 171, minBpm: 101, calories: demoRef.current?.calories || 0, durationSec: demoRef.current?.elapsedSec || 0, fcMax: maxHR, zonasSeg: (demoRef.current?.zonasSeg || [0, 0, 0, 0, 0]).map(Math.round), serie: [] }
+          : hr.getSummary();
+        if (!isDemo) hr.disconnect();
+
+        let xpAntes = null;
+        let ganho = xpAoVivo({ zonasSeg: resumo.zonasSeg, elapsedSec: resumo.durationSec, naAula: !!info }).xp;
+        let aulaId = info?.aulaId || null;
+        if (resumo.durationSec > 0) {
+          if (isDemo) {
+            xpAntes = 1550 + 297;
+          } else {
+            xpAntes = await apiGet("/api/resumo").then(calcularXP).catch(() => null);
+            try {
+              const r = await apiPost("/api/hr-sessions", {
+                modo: info ? "turma" : "individual",
+                aulaId: info?.aulaId,
+                roomCode: info?.code,
+                deviceName: resumo.deviceName,
+                avgBpm: resumo.avgBpm,
+                maxBpm: resumo.maxBpm,
+                minBpm: resumo.minBpm,
+                calorias: resumo.calories,
+                duracaoSeg: resumo.durationSec,
+                fcMax: resumo.fcMax,
+                zonasSeg: resumo.zonasSeg,
+                serie: resumo.serie,
+              });
+              ganho = r.xp ?? ganho;
+              aulaId = r.aulaId || null;
+            } catch (err) {
+              toast("Não foi possível salvar o treino agora. Toque em Finalizar de novo para tentar outra vez.");
+              return null;
+            }
+          }
+        }
+        await sairDaSala();
+        if (isDemo) {
+          demoRef.current = null;
+          setDemo(null);
+        } else {
+          hr.resetar();
+        }
+        const antes = xpAntes != null ? nivelDoXP(xpAntes) : null;
+        const depois = xpAntes != null ? nivelDoXP(xpAntes + ganho) : null;
+        const sessao = { ...resumo, xp: ganho, ...xpAoVivo({ zonasSeg: resumo.zonasSeg, elapsedSec: resumo.durationSec, naAula: !!aulaId }) };
+        const r = { sessao, aula: info ? { id: info.aulaId, titulo: info.titulo } : null, aulaId, porAula, nivelAntes: antes, nivelDepois: depois, subiuDeNivel: !!(antes && depois && depois.numero > antes.numero), vazio: resumo.durationSec <= 0 };
+        setResultado(r);
+        setVersao((v) => v + 1);
+        return r;
+      } finally {
+        setFinalizando(false);
+      }
+    },
+    [finalizando, isDemo, hr, maxHR, sairDaSala, toast]
+  );
+  finalizarRef.current = finalizarTreino;
+
+  const valor = useMemo(
+    () => ({
+      aluno,
+      isDemo,
+      treino,
+      noAr,
+      aulaAtiva,
+      sala,
+      naAula: !!sala,
+      entrando,
+      iniciarTreino,
+      retomarTreino,
+      finalizarTreino,
+      entrarNaAula,
+      sairDaSala,
+      finalizando,
+      resultado,
+      fecharResultado: () => setResultado(null),
+      versao,
+      atualizar,
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [aluno, isDemo, fonte.status, fonte.bpm, fonte.calories, fonte.elapsedSec, fonte.battery, fonte.zonasSeg, fonte.temDados, fonte.error, noAr, aulaAtiva, sala, entrando, finalizando, resultado, versao, hr.supported]
+  );
+  return <Ctx.Provider value={valor}>{children}</Ctx.Provider>;
+}

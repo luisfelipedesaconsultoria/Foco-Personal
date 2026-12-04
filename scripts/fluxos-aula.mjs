@@ -1,0 +1,107 @@
+// Aula ao vivo (modo demonstração): iniciar, a aula segue ligada ao trocar de tela, ranking, finalizar com resultado,
+// e o lado do aluno (entrar na aula, treino no ar em segundo plano, finalizar com XP).
+//   1) VITE_ENABLE_DEMO=true npx vite --port 5199 --strictPort
+//   2) node scripts/fluxos-aula.mjs [pasta-de-fotos]
+import { sessao, dormir } from "./edge.mjs";
+
+const base = "http://localhost:5199/";
+let falhas = 0;
+const confere = (ok, msg) => {
+  console.log(`${ok ? "  ok " : "  FALHOU"} ${msg}`);
+  if (!ok) falhas += 1;
+};
+const ir = (ev, rota, espera = 1800) => ev(`history.pushState({}, "", ${JSON.stringify(rota)}); window.dispatchEvent(new PopStateEvent("popstate")); window.scrollTo(0, 0)`).then(() => dormir(espera));
+const ruido = (e) => !/favicon|Failed to load resource|net::ERR|googleapis|gstatic|ytimg/i.test(e);
+
+console.log("Treinador");
+{
+  const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/cardio&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
+    confere(await esperarTexto("Pronto para a aula?", 12000), "sem aula: convite para iniciar");
+    confere(await temTexto("Histórico de aulas") && (await temTexto("Funcional das 18h")), "histórico de aulas aparece");
+    await foto("aula-treinador-inicio");
+    await clicarTexto("Iniciar aula");
+    confere(await esperarTexto("AO VIVO", 6000), "aula iniciada");
+    await dormir(2500);
+    confere((await temTexto("Ranking ao vivo")) && (await temTexto("Ana Souza")), "ranking com os alunos");
+    confere((await temTexto("Energia da turma")) && (await temTexto("pontos de esforço")), "energia da turma");
+    confere((await temTexto("XP")) && (await temTexto("Finalizar aula")), "XP e botão de finalizar");
+    await foto("aula-treinador-ao-vivo");
+    // Aula segue ligada em outras telas
+    await ir(ev, "/treinador/financeiro");
+    confere(await temTexto("AO VIVO"), "faixa da aula aparece em outra tela");
+    await foto("aula-treinador-faixa");
+    await ir(ev, "/treinador");
+    confere(await temTexto("AO VIVO"), "faixa continua no início");
+    await ev(`document.querySelector('[aria-label^="Aula ao vivo em andamento"]').click()`);
+    await dormir(1200);
+    confere(await temTexto("Ranking ao vivo"), "voltar pela faixa mostra a aula com tudo");
+    // Telão
+    await clicarTexto("Telão");
+    await dormir(800);
+    confere(await ev(`!!document.querySelector('[aria-label="Telão da aula"]')`), "telão abre");
+    await foto("aula-treinador-telao");
+    await clicarTexto("Sair do telão");
+    await dormir(400);
+    // Finalizar
+    await clicarTexto("Finalizar aula", { ultimo: true });
+    await dormir(600);
+    confere(await temTexto("Finalizar a aula?"), "pede confirmação");
+    await foto("aula-treinador-confirmar");
+    await clicarTexto("Finalizar e registrar");
+    await dormir(1500);
+    confere(await temTexto("Aula finalizada"), "mostra o resultado");
+    confere((await temTexto("kcal da turma")) && (await temTexto("XP gerado")), "totais da aula");
+    await foto("aula-treinador-resultado");
+    await clicarTexto("Fechar", { ultimo: true });
+    await dormir(800);
+    confere(await temTexto("Pronto para a aula?"), "volta ao convite para iniciar");
+    confere(await ev(`!document.querySelector('[aria-label^="Aula ao vivo em andamento"]')`), "faixa some depois de finalizar");
+  });
+  confere(!erros.some(ruido), "sem erros de console");
+  if (erros.some(ruido)) console.log(erros.filter(ruido).slice(0, 3));
+}
+
+console.log("Aluno");
+{
+  const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno/cardio&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
+    confere(await esperarTexto("Treino ao vivo", 12000), "tela do aluno abre");
+    confere((await temTexto("Nível")) && (await temTexto("XP")), "nível e XP");
+    confere((await temTexto("AULA AO VIVO")) && (await temTexto("Entrar na aula")), "aula aberta pelo personal aparece");
+    confere(await temTexto("Suas aulas"), "histórico de aulas do aluno");
+    await foto("aula-aluno-inicio");
+    await clicarTexto("Entrar na aula");
+    await dormir(500);
+    confere(await temTexto("Concordo em compartilhar"), "pede consentimento");
+    await ev(`document.querySelector('input[type=checkbox]').click()`);
+    await dormir(200);
+    await clicarTexto("Entrar e conectar bracelete");
+    await dormir(3500);
+    confere(await temTexto("Finalizar e sair da aula"), "treino no ar dentro da aula");
+    confere((await temTexto("pontos de esforço")) && (await temTexto("XP deste treino")), "pontos e XP ao vivo");
+    await foto("aula-aluno-ao-vivo");
+    // Treino segue no ar em outra tela
+    await ir(ev, "/aluno/treino");
+    confere(await temTexto("NO AR"), "faixa do treino aparece em outra tela");
+    await foto("aula-aluno-faixa");
+    await ir(ev, "/aluno");
+    confere(await temTexto("NO AR"), "faixa continua no início");
+    await ev(`document.querySelector('[aria-label^="Treino em andamento"]').click()`);
+    await dormir(1200);
+    confere(await temTexto("Finalizar e sair da aula"), "voltar pela faixa mostra o treino com os dados");
+    await clicarTexto("Finalizar e sair da aula");
+    await dormir(500);
+    await clicarTexto("Finalizar e salvar");
+    await dormir(1800);
+    confere((await temTexto("Aula concluída")) && (await temTexto("XP")), "resultado com XP");
+    confere(await temTexto("Salvo no seu histórico"), "avisa que foi salvo");
+    await foto("aula-aluno-resultado");
+    await clicarTexto("Fechar", { ultimo: true });
+    await dormir(600);
+    confere(!(await temTexto("NO AR")), "faixa some depois de finalizar");
+  });
+  confere(!erros.some(ruido), "sem erros de console");
+  if (erros.some(ruido)) console.log(erros.filter(ruido).slice(0, 3));
+}
+
+console.log(falhas ? `RESULTADO: ${falhas} falha(s)` : "RESULTADO: tudo ok");
+process.exit(falhas ? 1 : 0);

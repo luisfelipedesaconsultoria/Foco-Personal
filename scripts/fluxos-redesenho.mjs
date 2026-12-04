@@ -82,7 +82,7 @@ const ruido = (e) => !/favicon|Failed to load resource|net::ERR|googleapis|gstat
 
     await ev(`document.querySelector('button[aria-label="Ações rápidas"]').click()`);
     await dormir(600);
-    for (const a of ["Avaliar", "Cobrar", "Atribuir treino", "Avisar", "Recado em vídeo", "Novo aluno", "Sala de cardio ao vivo"]) confere(await temTexto(a), `ação rápida: ${a}`);
+    for (const a of ["Avaliar", "Cobrar", "Atribuir treino", "Avisar", "Recado em vídeo", "Novo aluno", "Aula ao vivo"]) confere(await temTexto(a), `ação rápida: ${a}`);
     await clicarTexto("Cobrar", { seletor: "button" });
     await dormir(500);
     confere(await temTexto("para quem?") && (await temTexto("Recentes")), "ação com aluno pergunta 'para quem?' com recentes");
