@@ -2,8 +2,8 @@ import AbasAlunos from "../../components/AbasAlunos";
 import React, { useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAlunos } from "../../hooks/useData";
-import { Card, Avatar, PrimaryButton, EmptyState, ErrorState, ListaSkeleton, Chip, inputCls } from "../../components/ui";
-import { IconUserPlus, IconPeople, IconSearch } from "../../icons";
+import { Card, Avatar, PrimaryButton, EmptyState, ErrorState, ListaSkeleton, Chip, FeatureGrid, FeatureTile, inputCls } from "../../components/ui";
+import { IconUserPlus, IconPeople, IconSearch, IconCamera, IconCheckin } from "../../icons";
 
 const semAcento = (t) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
@@ -56,9 +56,14 @@ export default function Comunidade() {
         </PrimaryButton>
       </div>
 
+      <FeatureGrid>
+        <FeatureTile icon={IconCheckin} label="Avaliação livre" sublabel="Escolha o que incluir" accent="#5FA8FF" onClick={() => navigate("/treinador/modelos?novo=livre")} />
+        <FeatureTile icon={IconCamera} label="Avaliação por fotos" sublabel="Acompanhe a evolução" accent="#FF8A3D" onClick={() => navigate("/treinador/modelos?novo=fotos")} />
+      </FeatureGrid>
+
       {(alunos?.length || 0) > 0 && (
         <>
-          <div className="relative">
+          <div className="relative mt-4">
             <IconSearch size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted pointer-events-none" />
             <input className={`${inputCls} pl-10`} type="search" placeholder="Buscar aluno por nome ou e-mail" aria-label="Buscar aluno" value={busca} onChange={(e) => setBusca(e.target.value)} />
           </div>

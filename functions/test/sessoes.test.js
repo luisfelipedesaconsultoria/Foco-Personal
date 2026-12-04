@@ -138,7 +138,7 @@ test('treino inteiro vira "concluída" e conta no resumo do aluno e do treinador
   estado.usuario = aluno();
   const det = await chamar(sessoes, 'GET', { id: t.treino_sessoes[0].id });
   assert.equal(det.corpo.exercicios.length, 2);
-  assert.equal(det.corpo.exercicios[0].series.length, 3);
+  assert.equal(det.corpo.exercicios.find((e) => e.id === 'd0-0').series.length, 3, 'a ordem não depende do milissegundo da gravação');
 });
 
 test('sessão sem nenhuma série feita não fica gravada; trocar de dia fecha a sessão aberta', async () => {

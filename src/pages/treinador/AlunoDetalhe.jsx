@@ -441,6 +441,9 @@ export default function AlunoDetalhe() {
       <AvaliacoesFisicas alunoId={alunoId} modo="treinador" aluno={aluno} abrirAoEntrar={acaoRapida === "avaliar"} />
 
       <SectionLabel>Avaliação combinada</SectionLabel>
+      <button onClick={() => navigate("/treinador/modelos?novo=livre")} className="mb-2 min-h-[44px] text-[0.8125rem] font-bold text-greenText underline">
+        Montar uma avaliação livre (você escolhe o que incluir)
+      </button>
       <AvaliacaoDoAluno key={`${aluno.id}-${aluno.avaliacaoModeloId}-${aluno.avaliacaoIntervaloDias}`} aluno={aluno} onSalvo={refetchAlunos} />
 
         </>

@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useModelosAvaliacao, useApiPost } from "../../hooks/useData";
 import AbasAlunos from "../../components/AbasAlunos";
 import { Card, Chip, EmptyState, ErrorState, ListaSkeleton, OutlineButton, PrimaryButton, Sheet, Spinner, inputCls } from "../../components/ui";
@@ -104,6 +105,16 @@ export default function ModelosAvaliacao() {
   const toast = useToast();
   const [construtor, setConstrutor] = useState(null); // null | { inicial }
   const [confirmar, setConfirmar] = useState(null);
+  const [params, setParams] = useSearchParams();
+
+  // Atalhos das outras telas: ?novo=fotos abre o construtor já com as três fotos; ?novo=livre, em branco.
+  useEffect(() => {
+    const novo = params.get("novo");
+    if (!novo) return;
+    setConstrutor({ inicial: novo === "fotos" ? { nome: "Fotos de acompanhamento", campos: ["foto_frente", "foto_lado", "foto_costas"].map(itemDoCatalogo) } : null });
+    setParams({}, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const excluir = async (m) => {
     try {

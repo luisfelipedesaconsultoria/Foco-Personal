@@ -1,12 +1,12 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { useAvaliacoes, useAvaliacaoAcoes, useModelosAvaliacao } from "../hooks/useData";
+import { useAvaliacoes, useAvaliacaoAcoes, useModelosAvaliacao, useApiPost } from "../hooks/useData";
 import { Card, EmptyState, ErrorState, ListaSkeleton, OutlineButton, PrimaryButton, Sheet, Spinner, inputCls } from "./ui";
 import CampoFoto from "./CampoFoto";
 import ComparadorFotos from "./ComparadorFotos";
 import { useToast } from "./Toast";
-import { MODELOS, acharModelo, camposDoModelo, camposDaAvaliacao, tipoDoCampo, previa, linhasResultado, formatarDataBR, sentidoMelhora } from "../lib/avaliacoes";
-import { IconPlus, IconTrend, IconTrash, IconChevronRight, IconReport } from "../icons";
+import { MODELOS, itemDoCatalogo, acharModelo, camposDoModelo, camposDaAvaliacao, tipoDoCampo, previa, linhasResultado, formatarDataBR, sentidoMelhora } from "../lib/avaliacoes";
+import { IconPlus, IconTrend, IconTrash, IconChevronRight, IconReport, IconCamera } from "../icons";
 
 const hoje = () => {
   const d = new Date();
@@ -377,7 +377,8 @@ function CartaoAvaliacao({ av, anterior, modo, alunoId, onComentar, onExcluir, o
 // registra e pede. Fotos têm comparador de antes e depois.
 export default function AvaliacoesFisicas({ alunoId, modo = "aluno", aluno, abrirAoEntrar = false }) {
   const { data, loading, error, reload, refetch } = useAvaliacoes(alunoId);
-  const { data: personalizados } = useModelosAvaliacao();
+  const { data: personalizados, refetch: refetchModelos } = useModelosAvaliacao();
+  const post = useApiPost();
   const acoes = useAvaliacaoAcoes(alunoId, modo);
   const toast = useToast();
   const [params, setParams] = useSearchParams();
@@ -400,6 +401,9 @@ export default function AvaliacoesFisicas({ alunoId, modo = "aluno", aluno, abri
 
   const lista = data || [];
   const comFotos = lista.filter((a) => a.fotos?.some((f) => f.url)).length;
+  const ultimaComFotos = lista.find((a) => a.fotos?.some((f) => f.url));
+  // Modelo só de fotos (frente, lado e costas): o personal cria na primeira vez e depois só reaproveita.
+  const modeloFotos = customs.find((m) => (m.campos || []).length > 0 && m.campos.every((c) => tipoDoCampo(c) === "foto"));
   const anteriorDe = (av) => lista.find((x) => x.tipo === av.tipo && (x.data < av.data || (x.data === av.data && x.criadoEm < av.criadoEm)));
 
   const fecharForm = () => {
@@ -426,6 +430,30 @@ export default function AvaliacoesFisicas({ alunoId, modo = "aluno", aluno, abri
       refetch();
     } catch (err) {
       toast(err.message || "Não foi possível concluir.");
+    } finally {
+      setOcupado(false);
+    }
+  };
+
+  // "Registrar fotos agora" e "Pedir fotos ao aluno": usam o modelo só de fotos, criado sozinho se ainda não existir.
+  const iniciarFotos = async (acao) => {
+    setOcupado(true);
+    try {
+      let id = modeloFotos?.id;
+      if (!id) {
+        const r = await post("/api/modelos-avaliacao", { nome: "Fotos de acompanhamento", campos: ["foto_frente", "foto_lado", "foto_costas"].map(itemDoCatalogo) });
+        id = r.id;
+        await refetchModelos();
+      }
+      if (acao === "pedir") {
+        await acoes.pedir(id);
+        toast("Pedido de fotos enviado ao aluno.", "ok");
+        refetch();
+      } else {
+        setModeloId(id);
+      }
+    } catch (err) {
+      toast(err.message || "Não foi possível abrir as fotos.");
     } finally {
       setOcupado(false);
     }
@@ -458,11 +486,31 @@ export default function AvaliacoesFisicas({ alunoId, modo = "aluno", aluno, abri
         </button>
       )}
       {modo === "aluno" && <div className="text-[0.75rem] text-muted mt-2 leading-relaxed">Escolha um dos modelos, preencha o que tiver e salve. Seu treinador recebe um aviso e acompanha sua evolução.</div>}
-      {comFotos >= 2 && (
-        <button onClick={() => setComparando(true)} className="mt-2 min-h-[44px] px-4 rounded-full border-2 border-green text-greenText font-extrabold text-[0.8125rem]">
-          Comparar fotos (antes e depois)
-        </button>
-      )}
+      <Card className="mt-3 !p-4" aria-label="Acompanhamento por fotos">
+        <div className="flex items-center gap-2 font-bold text-[0.9375rem]">
+          <IconCamera size={16} color="rgb(var(--c-marca-texto))" /> Acompanhamento por fotos
+        </div>
+        <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">
+          {comFotos ? `${comFotos} ${comFotos === 1 ? "avaliação com fotos" : "avaliações com fotos"}, a última em ${formatarDataBR(ultimaComFotos.data)}.` : "Frente, lado e costas para comparar o antes e o depois. Só o personal vê as fotos, que ficam privadas."}
+        </div>
+        <div className="grid grid-cols-2 gap-2 mt-3">
+          {(modo === "treinador" || modeloFotos) && (
+            <button onClick={() => iniciarFotos("registrar")} disabled={ocupado} className="min-h-[46px] rounded-2xl bg-green text-onGreen font-extrabold text-[0.8125rem] px-2 disabled:opacity-50">
+              {modo === "aluno" ? "Enviar minhas fotos" : "Registrar fotos agora"}
+            </button>
+          )}
+          {modo === "treinador" && (
+            <button onClick={() => iniciarFotos("pedir")} disabled={ocupado} className="min-h-[46px] rounded-2xl border-2 border-green text-greenText font-extrabold text-[0.8125rem] px-2 disabled:opacity-50">
+              Pedir fotos ao aluno
+            </button>
+          )}
+          <button onClick={() => setComparando(true)} disabled={comFotos < 2} className="min-h-[46px] rounded-2xl border-2 border-line font-extrabold text-[0.8125rem] px-2 disabled:opacity-45 col-span-2">
+            Comparar fotos (antes e depois)
+          </button>
+        </div>
+        {modo === "aluno" && !modeloFotos && <div className="text-[0.75rem] text-muted mt-2 leading-relaxed">Seu treinador ainda não liberou a avaliação por fotos. Peça a ele e ela aparece aqui.</div>}
+        {comFotos < 2 && (modo === "treinador" || modeloFotos) && <div className="text-[0.75rem] text-muted mt-2 leading-relaxed">Para comparar, são necessárias 2 avaliações com fotos{comFotos === 1 ? " (falta 1)" : ""}.</div>}
+      </Card>
 
       <div className="mt-4 space-y-3">
         {loading ? (

@@ -10,6 +10,11 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Abdominal canivete (V-up)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
  "Abdominal infra (elevação de pernas)": {
   "id": "2wUpI98Ix-k",
   "vertical": true,
@@ -20,6 +25,16 @@
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
+ },
+ "Abdominal infra no solo (reverso)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Abdominal na máquina": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
  },
  "Abdominal na polia (crunch com corda)": {
   "id": "_moQKlsOTWk",
@@ -65,6 +80,21 @@
   "fala": "nao",
   "combina": 100
  },
+ "Afundo lateral": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Afundo reverso com halteres": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Agachamento belt squat": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
  "Agachamento búlgaro": {
   "id": "CFC8YfWi3TM",
   "vertical": true,
@@ -75,6 +105,11 @@
   "nota": 130,
   "fala": "nao",
   "combina": 100
+ },
+ "Agachamento caixa (box squat)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
  },
  "Agachamento com barra": {
   "id": "bfA2zNhuAEs",
@@ -87,6 +122,11 @@
   "fala": "nao",
   "combina": 100
  },
+ "Agachamento com halteres": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
  "Agachamento com salto": {
   "id": "36vnWAkL7ZQ",
   "vertical": true,
@@ -97,6 +137,16 @@
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
+ },
+ "Agachamento em V (V-squat)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Agachamento frontal com barra": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
  },
  "Agachamento goblet": {
   "id": null,
@@ -120,6 +170,16 @@
   "combina": 100
  },
  "Agachamento no smith": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Agachamento no TRX": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Agachamento pêndulo (pendulum squat)": {
   "id": null,
   "motivo": "sem candidato bom",
   "vistos": []
@@ -192,7 +252,17 @@
   "motivo": "sem candidato bom",
   "vistos": []
  },
+ "Arremesso de kettlebell (swing americano)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
  "Arremesso de medicine ball": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Arremesso de medicine ball acima da cabeça": {
   "id": null,
   "motivo": "sem candidato bom",
   "vistos": []
@@ -276,12 +346,27 @@
   "fala": "nao",
   "combina": 100
  },
+ "Cadeira extensora unilateral": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
  "Cadeira flexora": {
   "id": null,
   "motivo": "sem candidato bom",
   "vistos": []
  },
+ "Cadeira flexora unilateral": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
  "Caminhada ao ar livre (minutos)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Caminhada com peso em uma mão (suitcase carry)": {
   "id": null,
   "motivo": "sem candidato bom",
   "vistos": []
@@ -292,6 +377,11 @@
   "vistos": []
  },
  "Caminhada lateral com mini band": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Clamshell com elástico (concha)": {
   "id": null,
   "motivo": "sem candidato bom",
   "vistos": []
@@ -324,6 +414,11 @@
   "combina": 100
  },
  "Corrida ao ar livre: trote (minutos)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Cossack squat": {
   "id": null,
   "motivo": "sem candidato bom",
   "vistos": []
@@ -414,6 +509,11 @@
   "fala": "nao",
   "combina": 100
  },
+ "Desenvolvimento com kettlebell": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
  "Desenvolvimento militar com barra": {
   "id": "kILOIdpn5Hc",
   "vertical": true,
@@ -451,6 +551,21 @@
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
+ },
+ "Elevação de pernas no apoio (cadeira romana)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Elevação de quadril com pé no banco": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Elevação de tibial (tibial raise)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
  },
  "Elevação frontal": {
   "id": "mRuBMFItx1s",
@@ -511,6 +626,17 @@
   "motivo": "sem candidato bom",
   "vistos": []
  },
+ "Empurrar trenó (metros)": {
+  "id": "QCsFNab7JO0",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Você EMPURRA… e volta tudo?! 😩🪨 #shorts",
+  "nota": 69.5,
+  "fala": "desconhecido",
+  "combina": 50
+ },
  "Encolhimento com halteres": {
   "id": "5oMoPNZBakM",
   "vertical": true,
@@ -521,6 +647,11 @@
   "nota": 136.8,
   "fala": "nao",
   "combina": 100
+ },
+ "Equilíbrio unipodal (segundos)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
  },
  "Esteira: caminhada inclinada (minutos)": {
   "id": null,
@@ -597,6 +728,11 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Flexão no TRX": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
  "Flexão pike (ombros)": {
   "id": "eG20L9cl81w",
   "vertical": true,
@@ -619,6 +755,16 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Glúteo na máquina (kickback)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Good morning com barra": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
  "Hack machine": {
   "id": null,
   "motivo": "sem candidato bom",
@@ -635,6 +781,16 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Hip thrust na máquina": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Hip thrust unilateral": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
  "Hiperextensão lombar": {
   "id": "UAsoID1SgrI",
   "vertical": true,
@@ -645,6 +801,16 @@
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
+ },
+ "Hiperextensão reversa (reverse hyper)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Hollow hold (segundos)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
  },
  "Joelho alto (corrida estacionária)": {
   "id": null,
@@ -662,6 +828,11 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Landmine press": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
  "Leg press 45°": {
   "id": "8LiyuuP1dQg",
   "vertical": true,
@@ -672,6 +843,21 @@
   "nota": 134.3,
   "fala": "nao",
   "combina": 100
+ },
+ "Leg press horizontal": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Leg press unilateral": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Lenhador na polia (wood chop)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
  },
  "Levantamento terra": {
   "id": "Ug5zVVb8EDU",
@@ -684,6 +870,11 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Levantamento terra com trap bar": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
  "Levantamento terra romeno": {
   "id": "hu3jRvTc_po",
   "vertical": true,
@@ -695,7 +886,17 @@
   "fala": "nao",
   "combina": 100
  },
+ "Levantamento terra sumô": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
  "Liberação com rolo de espuma": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Mergulho em banco com pés elevados": {
   "id": null,
   "motivo": "sem candidato bom",
   "vistos": []
@@ -727,6 +928,11 @@
   "fala": "nao",
   "combina": 100
  },
+ "Mesa flexora em pé": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
  "Mobilidade de ombro com bastão": {
   "id": null,
   "motivo": "sem candidato bom",
@@ -748,6 +954,11 @@
   "motivo": "sem candidato bom",
   "vistos": []
  },
+ "Monster walk com mini band": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
  "Mountain climber": {
   "id": "uKOxlMUPUpw",
   "vertical": true,
@@ -759,6 +970,21 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Nórdica (Nordic hamstring)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Pallof press": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Panturrilha burrinho": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
  "Panturrilha em pé": {
   "id": "fZYTVO9-Ggk",
   "vertical": true,
@@ -769,6 +995,11 @@
   "nota": 139.5,
   "fala": "nao",
   "combina": 100
+ },
+ "Panturrilha em pé na máquina": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
  },
  "Panturrilha no leg press": {
   "id": null,
@@ -785,6 +1016,11 @@
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
+ },
+ "Panturrilha unilateral com halter": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
  },
  "Passada (avanço)": {
   "id": "2ea3_b9rFdM",
@@ -807,6 +1043,11 @@
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
+ },
+ "Pogo jump (saltitos curtos)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
  },
  "Polichinelo": {
   "id": "yg3KQQn3QWg",
@@ -851,7 +1092,22 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Prancha com arrasto (segundos)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Prancha com elevação de perna (segundos)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
  "Prancha com toque no ombro": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Prancha Copenhagen (segundos)": {
   "id": null,
   "motivo": "sem candidato bom",
   "vistos": []
@@ -932,6 +1188,17 @@
   "motivo": "sem candidato bom",
   "vistos": []
  },
+ "Puxar trenó de costas (metros)": {
+  "id": "Ii3q9yFAwPY",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Puxada de trenó de costas",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Remada alta articulada (high row)": {
   "id": null,
   "motivo": "sem candidato bom",
@@ -996,6 +1263,11 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Remada landmine": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
  "Remada na máquina": {
   "id": "Sq7rWvJtzDY",
   "vertical": true,
@@ -1003,6 +1275,17 @@
   "pub": "",
   "canal": "",
   "titulo": "Remada máquina neutra, como executar",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Remada no TRX": {
+  "id": "fAwrRJu5tw0",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "TRX Row",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
@@ -1066,6 +1349,11 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Rosca de punho": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
  "Rosca direta com barra": {
   "id": "ez3YoWf62Eg",
   "vertical": true,
@@ -1076,6 +1364,16 @@
   "nota": 88,
   "fala": "auto",
   "combina": 100
+ },
+ "Rosca inclinada com halteres": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Rosca inversa com barra": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
  },
  "Rosca martelo": {
   "id": "8H5oWMNWWeQ",
@@ -1089,9 +1387,15 @@
   "combina": 100
  },
  "Rosca na polia": {
-  "id": null,
-  "motivo": "sem candidato bom",
-  "vistos": []
+  "id": "CrbTqNOlFgE",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "✅ The PERFECT Cable Bicep Curl",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
  },
  "Rosca scott": {
   "id": "7VfAnmL9WWc",
@@ -1103,6 +1407,26 @@
   "nota": 57,
   "fala": "desconhecido",
   "combina": 100
+ },
+ "Rosca scott na máquina": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Rosca spider": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Rotação com medicine ball na parede": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Rotação landmine": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
  },
  "Rotação torácica (livro aberto)": {
   "id": null,
@@ -1120,7 +1444,47 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Saltitos de corrida: bounding (metros)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Salto em caixa unilateral": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Salto em profundidade (drop jump)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Salto horizontal (broad jump)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Salto lateral (skater jump)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
  "Salto no caixote (box jump)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Salto sobre barreiras": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Salto unilateral (single leg hop)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Salto vertical com contramovimento": {
   "id": null,
   "motivo": "sem candidato bom",
   "vistos": []
@@ -1140,6 +1504,11 @@
   "nota": 128.3,
   "fala": "nao",
   "combina": 100
+ },
+ "Stiff unilateral com halter": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
  },
  "Subida no banco (step-up)": {
   "id": null,
@@ -1248,10 +1617,21 @@
   "fala": "nao",
   "combina": 100
  },
- "Tríceps coice": {
+ "Thruster com halteres": {
   "id": null,
   "motivo": "sem candidato bom",
   "vistos": []
+ },
+ "Tríceps coice": {
+  "id": "WhBxKbe1-NU",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "✅ The PERFECT Triceps Kickback",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
  },
  "Tríceps corda na polia": {
   "id": "wsFZ-8_ScvA",
@@ -1275,10 +1655,26 @@
   "fala": "desconhecido",
   "combina": 100
  },
- "Tríceps na polia com barra reta": {
+ "Tríceps francês na polia (corda)": {
   "id": null,
   "motivo": "sem candidato bom",
   "vistos": []
+ },
+ "Tríceps na máquina (extensão sentado)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Tríceps na polia com barra reta": {
+  "id": "NiZLyLRNklM",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Tip #4 for Tricep Pushdown with Straight Bar #triceps #tricepsworkout",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
  },
  "Tríceps testa": {
   "id": "iuYB_fLp26Q",
@@ -1290,5 +1686,15 @@
   "nota": 140,
   "fala": "nao",
   "combina": 100
+ },
+ "Tríceps unilateral na polia": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Turkish get-up": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
  }
 }
