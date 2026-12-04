@@ -5,10 +5,12 @@
 //   3. aluno      — firebase_uid bate em `alunos`
 
 const admin = require('./firebase-admin');
+const { situacaoAssinatura } = require('./planos');
 
-// Treinador em trial cujo prazo já passou (plano pago nunca vence aqui).
+// Assinatura do treinador sem direito a gravar: teste vencido ou mês pago vencido além da carência.
+// (O nome vem de quando só o teste vencia; os jobs diários usam isto para não avisar quem está só em consulta.)
 function trialVencido(treinador) {
-  return !!treinador && treinador.plano === 'trial' && !!treinador.trial_termina_em && new Date(treinador.trial_termina_em).getTime() < Date.now();
+  return !!treinador && situacaoAssinatura(treinador).somenteLeitura;
 }
 
 async function verifyRequestAuth(req, supabase) {
@@ -41,15 +43,20 @@ async function verifyRequestAuth(req, supabase) {
 
   const { data: treinador } = await supabase
     .from('treinadores')
-    .select('id, plano, trial_termina_em')
+    .select('id, plano, trial_termina_em, plano_ate, mensalidade')
     .eq('firebase_uid', decoded.uid)
     .maybeSingle();
   if (treinador) {
-    // Trial vencido = só leitura: o treinador continua vendo tudo, mas não
-    // cria nem altera nada até assinar. Só o pedido de assinatura passa.
-    const somenteLeitura = trialVencido(treinador);
+    // Teste vencido ou mês pago vencido (passada a carência) = só leitura: o treinador continua vendo tudo,
+    // mas não cria nem altera nada até regularizar. Só o pedido de assinatura passa.
+    const situacao = situacaoAssinatura(treinador);
+    const somenteLeitura = situacao.somenteLeitura;
     if (somenteLeitura && !['GET', 'HEAD', 'OPTIONS'].includes(req.method) && req.path !== '/api/assinatura') {
-      const err = new Error('Seu período de teste terminou. Você pode consultar seus dados, mas para criar ou alterar é preciso assinar.');
+      const err = new Error(
+        situacao.estado === 'vencido'
+          ? 'Sua assinatura venceu. Você pode consultar seus dados, mas para criar ou alterar é preciso renovar.'
+          : 'Seu período de teste terminou. Você pode consultar seus dados, mas para criar ou alterar é preciso assinar.'
+      );
       err.status = 402;
       throw err;
     }

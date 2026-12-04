@@ -2,6 +2,7 @@ const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, trialVencido } = require('../lib/auth-server');
 const admin = require('../lib/firebase-admin');
 const { registrarEvento } = require('../lib/eventos');
+const { situacaoAssinatura } = require('../lib/planos');
 const TERMO_VERSAO = 1; // mantenha igual a api/anamnese.js
 
 module.exports = async (req, res) => {
@@ -70,6 +71,7 @@ module.exports = async (req, res) => {
           gamificacao: treinador.gamificacao !== false,
           fotoUrl: treinador.foto_url || null,
           somenteLeitura: trialVencido(treinador),
+          assinatura: situacaoAssinatura(treinador), // plano fixo: estado, dias restantes, valor, até quando vale
           pushAtivo: !!treinador.push_token,
           assinaturaSolicitada: !!treinador.assinatura_solicitada_em,
           pix: { chave: treinador.pix_chave || null, tipo: treinador.pix_tipo || null, cidade: treinador.pix_cidade || null },

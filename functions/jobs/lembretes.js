@@ -22,7 +22,7 @@ async function rodarLembretes() {
   const supabase = getSupabaseAdmin();
   if (!supabase) return { enviados: 0, motivo: 'Supabase não configurado' };
 
-  const { data: treinadores } = await supabase.from('treinadores').select('id, nome, plano, trial_termina_em').eq('lembretes_auto', true);
+  const { data: treinadores } = await supabase.from('treinadores').select('id, nome, plano, trial_termina_em, plano_ate, mensalidade').eq('lembretes_auto', true);
   let enviados = 0;
 
   for (const t of treinadores || []) {

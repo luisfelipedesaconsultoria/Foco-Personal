@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useOutletContext } from "react-router-dom";
+import { Link, useOutletContext } from "react-router-dom";
 import { Card, Chip } from "../../components/ui";
 import FotoPerfil from "../../components/FotoPerfil";
 import { useToast } from "../../components/Toast";
@@ -9,6 +9,16 @@ import ConfigPix from "../../components/ConfigPix";
 import IdentidadeMarca from "../../components/IdentidadeMarca";
 import { ativarPush } from "../../lib/push";
 import { useAuth } from "../../hooks/useAuth";
+
+// Resumo de uma linha da assinatura para o perfil.
+function textoPlano(a) {
+  const dias = a.diasRestantes;
+  if (a.estado === "trial") return dias == null ? "Teste grátis" : `Teste grátis: ${dias <= 0 ? "termina hoje" : `${dias} dia${dias === 1 ? "" : "s"} restantes`}`;
+  if (a.estado === "trial_vencido") return "Teste terminou · assine por R$ 29,90 por mês";
+  if (a.estado === "em_atraso") return "Mês pago venceu · renove para não interromper";
+  if (a.estado === "vencido") return "Assinatura vencida · só consulta até renovar";
+  return a.planoAte ? `Ativo até ${new Date(a.planoAte).toLocaleDateString("pt-BR")}` : "Ativo";
+}
 
 export default function Perfil() {
   const { treinador } = useOutletContext();
@@ -80,6 +90,16 @@ export default function Perfil() {
         <FotoPerfil nome={treinador.nome} fotoUrl={treinador.fotoUrl} />
         <div className="text-[0.75rem] text-muted mt-3">{treinador.marca}</div>
       </Card>
+
+      <Link to="/treinador/plano" className="block mt-4">
+        <Card className="flex items-center justify-between gap-3">
+          <div>
+            <div className="font-bold text-[0.78125rem]">Plano e assinatura</div>
+            <div className="text-[0.75rem] text-muted mt-1">{treinador.assinatura ? textoPlano(treinador.assinatura) : "Plano Foco Personal · R$ 29,90 por mês"}</div>
+          </div>
+          <span className="text-greenText font-bold text-[0.8125rem]">Ver</span>
+        </Card>
+      </Link>
 
       <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">Identidade do app</div>
       <IdentidadeMarca corAtual={treinador.marcaCor} onSalvo={(hex) => { treinador.marcaCor = hex; }} />

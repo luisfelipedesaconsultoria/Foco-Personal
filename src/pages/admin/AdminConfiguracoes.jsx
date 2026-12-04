@@ -1,13 +1,35 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
-import { Card, OutlineButton, SectionLabel } from "../../components/ui";
+import { useAdminConfig, useApiPost } from "../../hooks/useData";
+import { useToast } from "../../components/Toast";
+import { Card, OutlineButton, PrimaryButton, SectionLabel, Spinner, inputCls } from "../../components/ui";
 import RedefinirSenha from "../../components/RedefinirSenha";
 import FotoPerfil from "../../components/FotoPerfil";
 
 export default function AdminConfiguracoes() {
   const { logout, profile, firebaseUser } = useAuth();
   const navigate = useNavigate();
+  const { data: config, loading: carregando } = useAdminConfig();
+  const post = useApiPost();
+  const toast = useToast();
+  const [pix, setPix] = useState("");
+  const [salvando, setSalvando] = useState(false);
+  useEffect(() => {
+    if (config) setPix(config.pixChave || "");
+  }, [config]);
+
+  const salvarPix = async () => {
+    setSalvando(true);
+    try {
+      await post("/api/admin/config", { pixChave: pix.trim() });
+      toast(pix.trim() ? "Chave Pix salva. Os treinadores já veem na tela do plano." : "Chave Pix removida.", "ok");
+    } catch (err) {
+      toast(err.message || "Não foi possível salvar a chave.");
+    } finally {
+      setSalvando(false);
+    }
+  };
 
   const handleLogout = async () => {
     await logout();
@@ -24,10 +46,24 @@ export default function AdminConfiguracoes() {
         <FotoPerfil nome={firebaseUser?.email || "Administração"} fotoUrl={profile?.admin?.fotoUrl} />
       </Card>
 
-      <SectionLabel>Trial padrão</SectionLabel>
+      <SectionLabel>Plano dos treinadores</SectionLabel>
       <Card className="!p-3.5">
-        <div className="font-bold text-[0.78125rem]">14 dias</div>
-        <div className="text-[0.75rem] text-muted mt-1">Duração do período de teste para novos treinadores cadastrados.</div>
+        <div className="font-bold text-[0.78125rem]">R$ 29,90 por mês, tudo liberado</div>
+        <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">
+          Teste grátis de 7 dias para quem se cadastra. Depois do teste, ou do mês pago, o painel fica só para consulta (com 5 dias de carência na renovação). Os alunos nunca perdem acesso por isso.
+        </div>
+      </Card>
+
+      <SectionLabel>Chave Pix para receber a assinatura</SectionLabel>
+      <Card className="!p-3.5">
+        <div className="text-[0.75rem] text-muted leading-relaxed">Aparece para o treinador na tela "Plano e assinatura", com botão de copiar. Confira antes de salvar: um erro manda o dinheiro para outra pessoa.</div>
+        <label htmlFor="pix-plataforma" className="sr-only">
+          Chave Pix da plataforma
+        </label>
+        <input id="pix-plataforma" className={`${inputCls} mt-3`} placeholder="CPF, CNPJ, e-mail, telefone ou chave aleatória" maxLength={140} value={pix} onChange={(e) => setPix(e.target.value)} disabled={carregando} />
+        <PrimaryButton onClick={salvarPix} disabled={salvando || carregando}>
+          {salvando ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : "Salvar chave Pix"}
+        </PrimaryButton>
       </Card>
 
       <SectionLabel>Conta</SectionLabel>

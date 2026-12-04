@@ -2,24 +2,53 @@
 const Module = require('node:module');
 const path = require('node:path');
 
+// ---------- contrato com o banco real ----------
+// O banco de mentira não reclama de coluna que não existe, e foi assim que um erro só apareceria em produção.
+// Estas conferências comparam cada tabela e coluna usada pelo código com o esquema de produção (schema-real.json).
+const ESQUEMA = require('./schema-real.json');
+
+function conferirTabela(nome) {
+  if (!Array.isArray(ESQUEMA[nome])) throw new Error(`Contrato: a tabela "${nome}" não existe no banco de produção (schema-real.json).`);
+}
+function conferirColuna(nome, coluna, onde) {
+  conferirTabela(nome);
+  if (!ESQUEMA[nome].includes(coluna)) throw new Error(`Contrato: a coluna "${coluna}" não existe em "${nome}" (${onde}). Falta uma migração ou o nome está errado.`);
+}
+// Colunas de um select do PostgREST: ignora "*", embeds "tabela(...)" e converte "apelido:coluna".
+function colunasDoSelect(texto) {
+  const partes = [];
+  let nivel = 0;
+  let atual = '';
+  for (const ch of String(texto || '*')) {
+    if (ch === '(') nivel += 1;
+    if (ch === ')') nivel -= 1;
+    if (ch === ',' && nivel === 0) { partes.push(atual); atual = ''; } else atual += ch;
+  }
+  partes.push(atual);
+  return partes.map((p) => p.trim()).filter((p) => p && p !== '*' && !p.includes('(') && !p.includes('!')).map((p) => p.split('::')[0].split(':').pop().trim());
+}
+
 // ---------- banco de mentira (só o que a API de recados usa) ----------
 function criarBanco(tabelas) {
   let seq = 0;
   const selects = []; // colunas pedidas em cada consulta (para conferir embeds)
   const consulta = (nome) => {
+    conferirTabela(nome);
     const filtros = [];
     let operacao = 'select';
     let payload = null;
     let ordem = null;
     let limite = null;
     let opcoes = {};
+    const chaves = (p) => (Array.isArray(p) ? p : [p]).forEach((linha) => Object.keys(linha || {}).forEach((c) => conferirColuna(nome, c, 'gravação')));
     const b = {
-      select(_cols, o) { selects.push({ tabela: nome, colunas: _cols }); if (operacao === 'select') opcoes = o || {}; return b; },
-      insert(p) { operacao = 'insert'; payload = p; return b; },
-      update(p) { operacao = 'update'; payload = p; return b; },
-      upsert(p) { operacao = 'upsert'; payload = p; return b; },
+      select(_cols, o) { selects.push({ tabela: nome, colunas: _cols }); colunasDoSelect(_cols).forEach((c) => conferirColuna(nome, c, 'select')); if (operacao === 'select') opcoes = o || {}; return b; },
+      insert(p) { chaves(p); operacao = 'insert'; payload = p; return b; },
+      update(p) { chaves(p); operacao = 'update'; payload = p; return b; },
+      upsert(p) { chaves(p); operacao = 'upsert'; payload = p; return b; },
       delete() { operacao = 'delete'; return b; },
       eq(c, v) {
+        if (!c.includes('.')) conferirColuna(nome, c, 'filtro eq');
         // "alunos.treinador_id": filtro pelo vínculo (aluno_id) com outra tabela, como o PostgREST faz.
         if (c.includes('.')) {
           const [tab, campo] = c.split('.');
@@ -27,16 +56,17 @@ function criarBanco(tabelas) {
         } else filtros.push((r) => r[c] === v);
         return b;
       },
-      neq(c, v) { filtros.push((r) => r[c] !== v); return b; },
-      gte(c, v) { filtros.push((r) => String(r[c]) >= String(v)); return b; },
-      lt(c, v) { filtros.push((r) => String(r[c]) < String(v)); return b; },
-      in(c, vs) { filtros.push((r) => (Array.isArray(vs) ? vs : []).includes(r[c])); return b; },
+      neq(c, v) { conferirColuna(nome, c, 'filtro neq'); filtros.push((r) => r[c] !== v); return b; },
+      gte(c, v) { conferirColuna(nome, c, 'filtro gte'); filtros.push((r) => String(r[c]) >= String(v)); return b; },
+      lt(c, v) { conferirColuna(nome, c, 'filtro lt'); filtros.push((r) => String(r[c]) < String(v)); return b; },
+      in(c, vs) { conferirColuna(nome, c, 'filtro in'); filtros.push((r) => (Array.isArray(vs) ? vs : []).includes(r[c])); return b; },
       or(expr) {
         const partes = expr.split(',').map((p) => p.split('.'));
+        partes.forEach(([c]) => conferirColuna(nome, c, 'filtro or'));
         filtros.push((r) => partes.some(([c, op, v]) => (op === 'is' ? r[c] === null || r[c] === undefined : String(r[c]) === v)));
         return b;
       },
-      order(c, o) { ordem = [c, o && o.ascending === false ? -1 : 1]; return b; },
+      order(c, o) { conferirColuna(nome, c, 'order'); ordem = [c, o && o.ascending === false ? -1 : 1]; return b; },
       limit(n) { limite = n; return b; },
       maybeSingle() { b._um = 'talvez'; return b; },
       single() { b._um = 'unico'; return b; },
@@ -47,8 +77,10 @@ function criarBanco(tabelas) {
           const novas = (Array.isArray(payload) ? payload : [payload]).map((p) => ({ id: `id${++seq}`, created_at: new Date().toISOString(), ...p }));
           if (operacao === 'upsert') {
             for (const n of novas) {
-              const dup = linhas.find((r) => r.recado_id === n.recado_id && r.aluno_id === n.aluno_id);
+              // Conflito pela chave própria da tabela (ex.: plataforma_config.chave) ou, nas demais, recado + aluno.
+              const dup = linhas.find((r) => (n.chave !== undefined ? r.chave === n.chave : r.recado_id === n.recado_id && r.aluno_id === n.aluno_id));
               if (!dup) linhas.push(n);
+              else if (n.chave !== undefined) Object.assign(dup, n);
             }
           } else linhas.push(...novas);
           resultado = { data: b._um ? novas[0] : novas, error: null };

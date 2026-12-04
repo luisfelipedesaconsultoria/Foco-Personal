@@ -11,6 +11,7 @@ import {
   demoHRSessions,
   demoTreinadoresAdmin,
   demoAdminStats,
+  demoAssinatura,
   demoExercicios,
   demoTreinosTemplates,
   demoTreinoAtribuido,
@@ -152,6 +153,16 @@ export function useCaixa() {
 // Automações do personal: regras ligadas ou não e os textos (GET); salvar é um POST em /api/automacoes.
 export function useAutomacoes() {
   return useResource(demoAutomacoes, async () => apiGet("/api/automacoes"), []);
+}
+
+// Assinatura do treinador (plano fixo): situação, valor, histórico de pagamentos e Pix da plataforma.
+export function useAssinatura() {
+  return useResource(demoAssinatura, async () => apiGet("/api/assinatura"), []);
+}
+
+// Configurações da plataforma (admin): a chave Pix que recebe a assinatura dos treinadores.
+export function useAdminConfig() {
+  return useResource({ pixChave: "pagamentos@focopersonal.exemplo" }, async () => apiGet("/api/admin/config"), []);
 }
 
 export function useNotificacoes() {

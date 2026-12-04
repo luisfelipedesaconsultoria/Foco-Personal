@@ -270,3 +270,13 @@ Ferramenta simples basta (Firebase Analytics ou PostHog). O importante é regist
 5. Quem vai dar suporte, e quanto tempo por semana existe para isso?
 
 **Próximo passo mais barato:** pedir 20 minutos a 5 personais, abrir a demonstração e anotar onde hesitam. Cada hesitação é uma prioridade melhor do que qualquer item desta lista.
+
+## Plano do treinador: R$ 29,90 por mês (quarta rodada)
+
+- **Plano único e fixo** (`functions/lib/planos.js`): R$ 29,90/mês com tudo liberado. Teste grátis de 7 dias no cadastro.
+- **Situação da assinatura** (`situacaoAssinatura`): teste, ativo, em atraso (5 dias de carência, tudo liberado, com aviso) e vencido (painel só para consulta). Os alunos nunca perdem acesso por causa da assinatura do treinador.
+- **Baixa manual** (provedor de pagamento em espera): o admin registra o pagamento em Treinadores (+1, +3 ou +12 meses). O mês é somado ao fim do período já pago e o pagamento vai para o histórico (`assinatura_pagamentos`).
+- **Tela "Plano e assinatura"** do treinador: valor, situação, até quando está pago, o que inclui, histórico e a chave Pix da plataforma com botão de copiar. A chave é cadastrada pelo admin em Configurações (tabela `plataforma_config`).
+- **Avisos automáticos** ao treinador (job diário das 9h): teste acabando (2 dias), teste terminou, mês vencendo (3 dias), em atraso, vencido. Um por período, na caixa de entrada e por push.
+- **Teste de contrato com o banco real**: os testes da API conferem cada tabela e coluna usada contra `functions/test/schema-real.json` (cópia do esquema de produção). Ao aplicar uma migração, atualize esse arquivo.
+- Quando o provedor de Pix entrar, a baixa passa a ser automática (`assinatura_pagamentos.origem = provedor`); o resto da regra não muda.

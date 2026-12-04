@@ -54,16 +54,34 @@ export const demoHRSessions = {
 export const demoAdmin = { email: "admin@demo.com" };
 
 export const demoTreinadoresAdmin = [
-  { id: "t1", nome: "Luis Felipe", marca: "GO ON Digital Fit", email: "luis@goon.com", plano: "ativo", trialTerminaEm: null, mensalidade: 19900, totalAlunos: 42, alunosAtivos: 38, createdAt: "2026-02-10T00:00:00Z" },
-  { id: "t2", nome: "Camila Rocha", marca: "Camila Treina", email: "camila@camila.com", plano: "trial", trialTerminaEm: "2026-12-10T00:00:00Z", mensalidade: 14900, totalAlunos: 6, alunosAtivos: 5, createdAt: "2026-11-20T00:00:00Z" },
+  { id: "t1", nome: "Luis Felipe", marca: "GO ON Digital Fit", email: "luis@goon.com", plano: "ativo", estado: "ativo", trialTerminaEm: null, planoAte: "2027-01-02T12:00:00Z", mensalidade: 2990, totalAlunos: 42, alunosAtivos: 38, createdAt: "2026-02-10T00:00:00Z" },
+  { id: "t2", nome: "Camila Rocha", marca: "Camila Treina", email: "camila@camila.com", plano: "trial", estado: "trial", trialTerminaEm: "2026-12-10T00:00:00Z", planoAte: null, mensalidade: 2990, totalAlunos: 6, alunosAtivos: 5, createdAt: "2026-11-20T00:00:00Z" },
 ];
+
+// Assinatura do treinador (tela "Meu plano"): plano fixo de R$ 29,90 por mês.
+export const demoAssinatura = {
+  plano: { id: "foco", nome: "Foco Personal", recursos: ["Alunos ilimitados, programas A/B/C e biblioteca com vídeos", "Cobrança por Pix com lembretes automáticos e recibos", "Avaliação física personalizada, com fotos e laudo", "Avisos no celular do aluno, recado em vídeo e correção de execução", "Sala de cardio ao vivo com zonas de frequência"] },
+  estado: "ativo",
+  diasRestantes: 28,
+  somenteLeitura: false,
+  valor: 2990,
+  trialTerminaEm: null,
+  planoAte: "2027-01-02T12:00:00Z",
+  solicitada: false,
+  pix: { chave: "pagamentos@focopersonal.exemplo" },
+  pagamentos: [
+    { id: "ap2", valor: 2990, referencia: "dez/2026", periodoAte: "2027-01-02T12:00:00Z", pagoEm: "2026-12-02T12:00:00Z" },
+    { id: "ap1", valor: 2990, referencia: "nov/2026", periodoAte: "2026-12-02T12:00:00Z", pagoEm: "2026-11-02T12:00:00Z" },
+  ],
+};
 
 export const demoAdminStats = {
   totalTreinadores: demoTreinadoresAdmin.length,
   emTrial: demoTreinadoresAdmin.filter((t) => t.plano === "trial").length,
   ativos: demoTreinadoresAdmin.filter((t) => t.plano === "ativo").length,
   totalAlunos: demoTreinadoresAdmin.reduce((acc, t) => acc + t.totalAlunos, 0),
-  mrr: demoTreinadoresAdmin.filter((t) => t.plano === "ativo").reduce((acc, t) => acc + t.mensalidade, 0),
+  emAtraso: 0,
+  mrr: demoTreinadoresAdmin.filter((t) => t.estado === "ativo").reduce((acc, t) => acc + t.mensalidade, 0),
 };
 
 export const demoExercicios = [

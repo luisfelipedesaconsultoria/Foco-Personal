@@ -11,7 +11,7 @@
 const admin = require('../lib/firebase-admin');
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { registrarEvento } = require('../lib/eventos');
-const { TRIAL_DIAS, PLANOS, idsValidos } = require('../lib/planos');
+const { TRIAL_DIAS, PRECO_MENSAL, PLANOS, idsValidos } = require('../lib/planos');
 
 const DIA_MS = 24 * 60 * 60 * 1000;
 const MAX_POR_HORA = 8;
@@ -37,7 +37,7 @@ function erro(status, mensagem) {
 
 const handler = async (req, res) => {
   if (req.method === 'GET') {
-    res.status(200).json({ trialDias: TRIAL_DIAS, planos: PLANOS });
+    res.status(200).json({ trialDias: TRIAL_DIAS, preco: PRECO_MENSAL, planos: PLANOS });
     return;
   }
   if (req.method !== 'POST') {
@@ -64,7 +64,7 @@ const handler = async (req, res) => {
     const marca = String(body.marca || '').trim();
     const email = String(body.email || '').trim().toLowerCase();
     const senha = String(body.senha || '');
-    const plano = String(body.plano || '');
+    const plano = String(body.plano || PLANOS[0].id); // plano único: a tela não precisa mais mandar
     if (!nome || nome.length > 120) throw erro(400, 'Digite seu nome (até 120 caracteres).');
     if (marca.length > 120) throw erro(400, 'O nome da marca é longo demais (até 120 caracteres).');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200) throw erro(400, 'E-mail inválido.');
@@ -99,6 +99,7 @@ const handler = async (req, res) => {
         email,
         marca: marca || null,
         plano: 'trial',
+        mensalidade: PRECO_MENSAL,
         trial_termina_em: new Date(agora + TRIAL_DIAS * DIA_MS).toISOString(),
         firebase_uid: user.uid,
         plano_escolhido: plano,

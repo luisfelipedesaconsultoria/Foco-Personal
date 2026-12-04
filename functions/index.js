@@ -102,6 +102,7 @@ app.all('/api/treinos-atribuidos', require('./api/treinos-atribuidos'));
 app.all('/api/revisoes-video', require('./api/revisoes-video'));
 app.all('/api/propostas-periodizacao', require('./api/propostas-periodizacao'));
 app.all('/api/admin/treinadores', require('./api/admin/treinadores'));
+app.all('/api/admin/config', require('./api/admin/config'));
 app.all('/api/admin/invite-treinador', require('./api/admin/invite-treinador'));
 
 // Rota desconhecida e erros de parsing sempre em JSON (o front lê `error`).
@@ -122,5 +123,7 @@ exports.lembretesDiarios = onSchedule(
     console.log('lembretesDiarios', JSON.stringify(resultado));
     const automacoes = await require('./jobs/automacoes').rodarAutomacoes();
     console.log('automacoesDiarias', JSON.stringify(automacoes));
+    const assinaturas = await require('./jobs/assinaturas').avisarAssinaturas();
+    console.log('assinaturasDiarias', JSON.stringify(assinaturas));
   }
 );

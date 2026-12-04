@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const { criarBanco, estado, chamar, arquivos } = require('./_ambiente');
 const cadastro = require('../api/cadastro-treinador');
 
-const valido = { nome: 'Rafa Souza', marca: 'Rafa Fit', email: 'Rafa@Exemplo.com', senha: 'senha-segura', plano: 'completo', aceito: true };
+const valido = { nome: 'Rafa Souza', marca: 'Rafa Fit', email: 'Rafa@Exemplo.com', senha: 'senha-segura', plano: 'foco', aceito: true };
 
 function preparar() {
   estado.contas = {};
@@ -23,7 +23,9 @@ test('lista os planos e os 7 dias de teste, sem login', async () => {
   const r = await chamar(cadastro, 'GET');
   assert.equal(r.codigo, 200);
   assert.equal(r.corpo.trialDias, 7);
-  assert.deepEqual(r.corpo.planos.map((p) => p.id), ['essencial', 'completo']);
+  assert.deepEqual(r.corpo.planos.map((p) => p.id), ['foco']);
+  assert.equal(r.corpo.preco, 2990);
+  assert.equal(r.corpo.planos[0].preco, 2990);
 });
 
 test('cadastro válido: trial de 7 dias, plano escolhido, senha marcada, evento gravado', async () => {
@@ -34,7 +36,8 @@ test('cadastro válido: trial de 7 dias, plano escolhido, senha marcada, evento 
   const novo = t.treinadores.find((x) => x.email === 'rafa@exemplo.com');
   assert.ok(novo, 'e-mail guardado em minúsculas');
   assert.equal(novo.plano, 'trial');
-  assert.equal(novo.plano_escolhido, 'completo');
+  assert.equal(novo.plano_escolhido, 'foco');
+  assert.equal(novo.mensalidade, 2990);
   assert.equal(novo.origem, 'cadastro');
   assert.equal(novo.marca, 'Rafa Fit');
   const dias = (new Date(novo.trial_termina_em).getTime() - antes) / 86400000;

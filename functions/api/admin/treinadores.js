@@ -9,13 +9,14 @@ const admin = require('../../lib/firebase-admin');
 const { getSupabaseAdmin } = require('../../lib/supabase-admin');
 const { verifyRequestAuth, requireRole } = require('../../lib/auth-server');
 const { funil } = require('../../lib/eventos');
+const { PRECO_MENSAL, situacaoAssinatura, somarMeses, referenciaDoMes } = require('../../lib/planos');
 
 const DIA_MS = 24 * 60 * 60 * 1000;
 
 async function listar(supabase, res) {
   const { data: treinadores, error } = await supabase
     .from('treinadores')
-    .select('id, nome, marca, email, plano, trial_termina_em, mensalidade, alunos_ativos, assinatura_solicitada_em, created_at, plano_escolhido, origem')
+    .select('id, nome, marca, email, plano, trial_termina_em, plano_ate, mensalidade, alunos_ativos, assinatura_solicitada_em, created_at, plano_escolhido, origem')
     .order('created_at', { ascending: false });
   if (error) throw error;
 
@@ -34,6 +35,9 @@ async function listar(supabase, res) {
     email: t.email,
     plano: t.plano,
     trialTerminaEm: t.trial_termina_em,
+    planoAte: t.plano_ate,
+    estado: situacaoAssinatura(t).estado,
+    diasRestantes: situacaoAssinatura(t).diasRestantes,
     mensalidade: t.mensalidade,
     assinaturaSolicitadaEm: t.assinatura_solicitada_em,
     planoEscolhido: t.plano_escolhido || null,
@@ -43,7 +47,8 @@ async function listar(supabase, res) {
     createdAt: t.created_at,
   }));
 
-  const mrr = lista.filter((t) => t.plano === 'ativo').reduce((acc, t) => acc + (t.mensalidade || 0), 0);
+  // Receita mensal recorrente: quem está com o plano em dia ou na carência (valor combinado, ou o do plano fixo).
+  const mrr = lista.filter((t) => t.estado === 'ativo' || t.estado === 'em_atraso').reduce((acc, t) => acc + (t.mensalidade != null ? t.mensalidade : PRECO_MENSAL), 0);
 
   // Funil de uso (eventos). Se a consulta falhar, o painel continua sem ele.
   let funilEtapas = [];
@@ -60,6 +65,7 @@ async function listar(supabase, res) {
       totalTreinadores: lista.length,
       emTrial: lista.filter((t) => t.plano === 'trial').length,
       ativos: lista.filter((t) => t.plano === 'ativo').length,
+      emAtraso: lista.filter((t) => t.estado === 'em_atraso' || t.estado === 'vencido').length,
       totalAlunos: lista.reduce((acc, t) => acc + t.totalAlunos, 0),
       mrr,
     },
@@ -67,12 +73,12 @@ async function listar(supabase, res) {
 }
 
 async function atualizar(supabase, req, res) {
-  const { id, plano, mensalidade, estenderTrialDias } = req.body || {};
+  const { id, plano, mensalidade, estenderTrialDias, registrarPagamento, valor: valorPago, meses } = req.body || {};
   if (!id) {
     res.status(400).json({ error: 'id é obrigatório' });
     return;
   }
-  const { data: atual, error: atualError } = await supabase.from('treinadores').select('id, plano, trial_termina_em').eq('id', id).maybeSingle();
+  const { data: atual, error: atualError } = await supabase.from('treinadores').select('id, plano, trial_termina_em, plano_ate, mensalidade').eq('id', id).maybeSingle();
   if (atualError) throw atualError;
   if (!atual) {
     res.status(404).json({ error: 'Treinador não encontrado' });
@@ -110,10 +116,37 @@ async function atualizar(supabase, req, res) {
     campos.trial_termina_em = new Date(base + dias * DIA_MS).toISOString();
     if (campos.plano === undefined) campos.plano = 'trial';
   }
-  // Ao ativar o plano pago o trial deixa de valer.
+  // Ao ativar o plano pago o trial deixa de valer. Ativar "na mão" (sem registrar pagamento) não tem vencimento: é cortesia.
   if (campos.plano === 'ativo') {
     campos.trial_termina_em = null;
     campos.assinatura_solicitada_em = null; // pedido atendido
+    campos.plano_ate = null;
+  }
+  if (campos.plano === 'trial') campos.plano_ate = null;
+
+  // Registrar o pagamento do mês: ativa o plano e soma `meses` (1 a 12) ao fim do período pago.
+  let pagamento = null;
+  if (registrarPagamento === true) {
+    const qtd = meses === undefined || meses === null || meses === '' ? 1 : Math.round(Number(meses));
+    if (!Number.isFinite(qtd) || qtd < 1 || qtd > 12) {
+      res.status(400).json({ error: 'meses deve estar entre 1 e 12' });
+      return;
+    }
+    const padrao = campos.mensalidade !== undefined && campos.mensalidade !== null ? campos.mensalidade : atual.mensalidade != null ? atual.mensalidade : PRECO_MENSAL;
+    const valor = valorPago === undefined || valorPago === null || valorPago === '' ? padrao * qtd : Math.round(Number(valorPago));
+    if (!Number.isFinite(valor) || valor < 0 || valor > 100000000) {
+      res.status(400).json({ error: 'valor inválido' });
+      return;
+    }
+    // Renova a partir do fim do período atual; se já venceu, conta a partir de hoje.
+    const inicio = new Date(Math.max(Date.now(), atual.plano_ate ? new Date(atual.plano_ate).getTime() : 0));
+    const ate = somarMeses(inicio, qtd);
+    campos.plano = 'ativo';
+    campos.plano_ate = ate.toISOString();
+    campos.trial_termina_em = null;
+    campos.assinatura_solicitada_em = null;
+    if (campos.mensalidade === undefined && atual.mensalidade == null) campos.mensalidade = PRECO_MENSAL;
+    pagamento = { treinador_id: id, valor, referencia: qtd === 1 ? referenciaDoMes(inicio) : `${referenciaDoMes(inicio)} +${qtd} meses`, periodo_ate: ate.toISOString(), origem: 'manual' };
   }
 
   if (!Object.keys(campos).length) {
@@ -121,9 +154,18 @@ async function atualizar(supabase, req, res) {
     return;
   }
 
+  let pagamentoId = null;
+  if (pagamento) {
+    const { data: criado, error: pagError } = await supabase.from('assinatura_pagamentos').insert(pagamento).select('id').single();
+    if (pagError) throw pagError;
+    pagamentoId = criado && criado.id;
+  }
   const { error } = await supabase.from('treinadores').update(campos).eq('id', id);
-  if (error) throw error;
-  res.status(200).json({ success: true });
+  if (error) {
+    if (pagamentoId) await supabase.from('assinatura_pagamentos').delete().eq('id', pagamentoId); // não deixa pagamento sem plano
+    throw error;
+  }
+  res.status(200).json({ success: true, ...(pagamento ? { planoAte: campos.plano_ate } : {}) });
 }
 
 async function reenviarConvite(supabase, req, res) {

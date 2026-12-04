@@ -53,7 +53,7 @@ async function rodarAutomacoes({ supabase = getSupabaseAdmin(), agora = Date.now
   const semana = inicioSemana(hoje);
   const total = { cobrancasCriadas: 0, lembretesPagamento: 0, lembretesTreino: 0, bemestar: 0, resumos: 0, avaliacoes: 0 };
 
-  const { data: treinadores } = await supabase.from('treinadores').select('id, nome, plano, trial_termina_em, automacoes');
+  const { data: treinadores } = await supabase.from('treinadores').select('id, nome, plano, trial_termina_em, plano_ate, mensalidade, automacoes');
   for (const t of treinadores || []) {
     if (trialVencido(t)) continue;
     const cfg = configuracao(t.automacoes);

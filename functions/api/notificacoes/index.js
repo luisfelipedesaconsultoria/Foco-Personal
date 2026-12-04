@@ -26,7 +26,7 @@ module.exports = async (req, res) => {
     if (auth.role === 'aluno') {
       // checkin_recebido é o aviso que o próprio check-in do aluno gera pro
       // treinador ver — não deve aparecer no feed de quem respondeu.
-      query = query.or(`aluno_id.eq.${auth.alunoId},aluno_id.is.null`).not('tipo', 'in', '(checkin_recebido,pagamento_recebido,avaliacao_recebida,mensagem_aluno,resumo_semana)');
+      query = query.or(`aluno_id.eq.${auth.alunoId},aluno_id.is.null`).not('tipo', 'in', '(checkin_recebido,pagamento_recebido,avaliacao_recebida,mensagem_aluno,resumo_semana,assinatura)');
     }
     const { data, error } = await query;
     if (error) throw error;

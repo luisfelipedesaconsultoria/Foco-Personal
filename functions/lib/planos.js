@@ -1,30 +1,73 @@
-// Planos oferecidos no cadastro do treinador (/comecar) e duração do teste grátis.
+// Plano do treinador: um só, fixo, R$ 29,90 por mês, com tudo liberado, e o teste grátis de 7 dias.
 //
-// Por enquanto todos os recursos ficam liberados no teste e o plano escolhido só registra o interesse:
-// o administrador ativa o plano e combina o valor quando o teste termina (assinatura.js).
-// `preco` em centavos por mês. Enquanto for null a tela não mostra valor e avisa que ele é informado
-// antes do fim do teste: preencha aqui quando os preços estiverem definidos.
+// Como a assinatura funciona (o provedor de pagamento está em espera, então a baixa é manual):
+//  - trial:   7 dias com tudo liberado; vencido o prazo, o painel fica só para consulta (402 ao gravar);
+//  - ativo:   o admin registra o pagamento do mês (+1 mês em `plano_ate`). Passando de `plano_ate` o plano
+//             entra em atraso por CARENCIA_DIAS (tudo continua liberado, com aviso) e depois fica só para consulta;
+//  - `plano_ate` nulo em plano 'ativo' = sem vencimento (cortesia combinada pelo admin).
+// Seus alunos nunca perdem acesso por causa da assinatura do treinador.
 
 const TRIAL_DIAS = 7;
+const PRECO_MENSAL = 2990; // centavos
+const CARENCIA_DIAS = 5;
+const DIA_MS = 24 * 60 * 60 * 1000;
 
 const PLANOS = [
   {
-    id: 'essencial',
-    nome: 'Essencial',
-    descricao: 'Para organizar seus alunos, treinos e cobranças.',
-    recursos: ['Alunos ilimitados', 'Programas A/B/C e biblioteca com vídeos', 'Cobrança por Pix e lembretes', 'Avisos no celular do aluno'],
-    preco: null,
-  },
-  {
-    id: 'completo',
-    nome: 'Completo',
-    descricao: 'Tudo do Essencial, mais vídeo e acompanhamento ao vivo.',
-    recursos: ['Tudo do plano Essencial', 'Recado em vídeo e correção de execução', 'Sala de cardio ao vivo', 'Painel de retenção dos alunos'],
-    preco: null,
+    id: 'foco',
+    nome: 'Foco Personal',
+    descricao: 'Tudo em um plano só, sem limite de alunos.',
+    recursos: [
+      'Alunos ilimitados, programas A/B/C e biblioteca com vídeos',
+      'Cobrança por Pix com lembretes automáticos e recibos',
+      'Avaliação física personalizada, com fotos e laudo',
+      'Avisos no celular do aluno, recado em vídeo e correção de execução',
+      'Sala de cardio ao vivo com zonas de frequência',
+    ],
+    preco: PRECO_MENSAL,
     destaque: true,
   },
 ];
 
-const idsValidos = () => PLANOS.map((p) => p.id);
+// Planos antigos escolhidos no cadastro antes do plano único continuam sendo aceitos.
+const ANTIGOS = ['essencial', 'completo'];
+const idsValidos = () => [...PLANOS.map((p) => p.id), ...ANTIGOS];
 
-module.exports = { TRIAL_DIAS, PLANOS, idsValidos };
+// Soma meses de calendário (31/jan + 1 mês = 28 ou 29/fev), em UTC.
+function somarMeses(data, meses = 1) {
+  const d = new Date(data);
+  const dia = d.getUTCDate();
+  const alvo = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + meses, 1, d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds()));
+  const ultimo = new Date(Date.UTC(alvo.getUTCFullYear(), alvo.getUTCMonth() + 1, 0)).getUTCDate();
+  alvo.setUTCDate(Math.min(dia, ultimo));
+  return alvo;
+}
+
+const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const referenciaDoMes = (data) => `${MESES[new Date(data).getUTCMonth()]}/${new Date(data).getUTCFullYear()}`;
+
+// Em que pé está a assinatura. `somenteLeitura` é o que o servidor usa para recusar gravações (402).
+//   estado: 'trial' | 'trial_vencido' | 'ativo' | 'em_atraso' | 'vencido'
+//   diasRestantes: dias até o fim do teste ou do mês pago (negativo = já passou); null = sem prazo.
+function situacaoAssinatura(t, agora = Date.now()) {
+  const valor = t && t.mensalidade != null ? t.mensalidade : PRECO_MENSAL;
+  const base = { valor, trialTerminaEm: (t && t.trial_termina_em) || null, planoAte: (t && t.plano_ate) || null };
+  if (!t) return { ...base, estado: 'trial', diasRestantes: null, somenteLeitura: false };
+
+  if (t.plano === 'ativo') {
+    if (!t.plano_ate) return { ...base, estado: 'ativo', diasRestantes: null, somenteLeitura: false };
+    const fim = new Date(t.plano_ate).getTime();
+    const dias = Math.ceil((fim - agora) / DIA_MS);
+    if (agora <= fim) return { ...base, estado: 'ativo', diasRestantes: dias, somenteLeitura: false };
+    if (agora <= fim + CARENCIA_DIAS * DIA_MS) return { ...base, estado: 'em_atraso', diasRestantes: dias, somenteLeitura: false };
+    return { ...base, estado: 'vencido', diasRestantes: dias, somenteLeitura: true };
+  }
+
+  if (!t.trial_termina_em) return { ...base, estado: 'trial', diasRestantes: null, somenteLeitura: false };
+  const fim = new Date(t.trial_termina_em).getTime();
+  const dias = Math.ceil((fim - agora) / DIA_MS);
+  if (agora > fim) return { ...base, estado: 'trial_vencido', diasRestantes: dias, somenteLeitura: true };
+  return { ...base, estado: 'trial', diasRestantes: dias, somenteLeitura: false };
+}
+
+module.exports = { TRIAL_DIAS, PRECO_MENSAL, CARENCIA_DIAS, PLANOS, idsValidos, somarMeses, referenciaDoMes, situacaoAssinatura };

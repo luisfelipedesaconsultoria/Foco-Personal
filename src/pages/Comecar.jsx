@@ -88,7 +88,7 @@ export default function Comecar() {
       <Logo size={36} />
       <h1 className="font-display text-[2rem] font-bold leading-[1.1] mt-6">Teste grátis por {dias} dias</h1>
       <p className="text-[0.9375rem] text-muted mt-3 leading-relaxed">
-        Monte treinos, cadastre alunos e cobre por Pix pelo celular. Sem cartão e com tudo liberado. Quando o teste acabar, você decide se quer assinar.
+        Monte treinos, cadastre alunos e cobre por Pix pelo celular. Sem cartão e com tudo liberado. Quando o teste acabar, você decide se quer assinar por {formatBRL(oferta?.preco ?? 2990)} por mês.
       </p>
 
       {erroOferta ? (
@@ -101,39 +101,36 @@ export default function Comecar() {
         </div>
       ) : (
         <form onSubmit={enviar} noValidate className="mt-6">
-          <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mb-2">1. Escolha o plano</div>
-          <div className="space-y-2.5" role="radiogroup" aria-label="Plano">
-            {oferta.planos.map((p) => {
-              const ativo = plano === p.id;
-              return (
-                <button
-                  type="button"
-                  key={p.id}
-                  role="radio"
-                  aria-checked={ativo}
-                  onClick={() => setPlano(p.id)}
-                  className={`w-full text-left rounded-[20px] border-2 p-4 transition-colors ${ativo ? "border-green bg-greenDim" : "border-line bg-surface"}`}
-                >
-                  <div className="flex items-center justify-between gap-3">
+          <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mb-2">O plano</div>
+          <div className="space-y-2.5">
+            {oferta.planos.map((p) => (
+              <div key={p.id} className="w-full rounded-[20px] border-2 border-green bg-greenDim p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
                     <div className="font-display font-bold text-[1.0625rem]">{p.nome}</div>
-                    {p.destaque && <span className="text-[0.75rem] font-extrabold px-2.5 py-1 rounded-full bg-green text-onGreen">Mais completo</span>}
+                    <div className="text-[0.8125rem] text-muted mt-1">{p.descricao}</div>
                   </div>
-                  <div className="text-[0.8125rem] text-muted mt-1">{p.descricao}</div>
-                  <ul className="mt-2.5 space-y-1.5">
-                    {p.recursos.map((r) => (
-                      <li key={r} className="flex items-start gap-2 text-[0.8125rem]">
-                        <IconCheck size={14} className="mt-0.5 flex-shrink-0 text-greenText" />
-                        {r}
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="text-[0.75rem] font-bold text-muted mt-3">{p.preco != null ? `${formatBRL(p.preco)} por mês depois do teste` : "Valor informado antes do fim do teste"}</div>
-                </button>
-              );
-            })}
+                  {p.preco != null && (
+                    <div className="text-right flex-shrink-0">
+                      <div className="font-num text-[1.5rem] text-greenText leading-none">{formatBRL(p.preco)}</div>
+                      <div className="text-[0.75rem] text-muted mt-1">por mês</div>
+                    </div>
+                  )}
+                </div>
+                <ul className="mt-3 space-y-1.5">
+                  {p.recursos.map((r) => (
+                    <li key={r} className="flex items-start gap-2 text-[0.8125rem]">
+                      <IconCheck size={14} className="mt-0.5 flex-shrink-0 text-greenText" />
+                      {r}
+                    </li>
+                  ))}
+                </ul>
+                <div className="text-[0.75rem] font-bold text-muted mt-3">{p.preco != null ? `Grátis nos primeiros ${dias} dias. Depois, ${formatBRL(p.preco)} por mês, sem fidelidade.` : "Valor informado antes do fim do teste"}</div>
+              </div>
+            ))}
           </div>
 
-          <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-6 mb-1">2. Crie sua conta</div>
+          <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-6 mb-1">Crie sua conta</div>
 
           <label htmlFor="cad-nome" className="block text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-3 mb-1.5">
             Seu nome

@@ -8,8 +8,24 @@ import { IconPeople, IconPlus } from "../../icons";
 
 const FORM_VAZIO = { nome: "", email: "", marca: "", mensalidade: "" };
 
+const plural = (n) => `${n} dia${n === 1 ? "" : "s"}`;
+const dataBR = (iso) => new Date(iso).toLocaleDateString("pt-BR");
+const COR_ESTADO = {
+  ativo: ["rgb(var(--c-marca))", "rgb(var(--c-marca) / 0.14)", "Ativo"],
+  em_atraso: ["#E8A23D", "rgba(232,162,61,0.14)", "Em atraso"],
+  vencido: ["#FF7A45", "rgba(255,122,69,0.14)", "Vencido"],
+  trial: ["#E8A23D", "rgba(232,162,61,0.14)", "Trial"],
+  trial_vencido: ["#FF7A45", "rgba(255,122,69,0.14)", "Trial vencido"],
+};
+
 function textoTrial(t) {
-  if (t.plano === "ativo") return t.mensalidade != null ? `${formatBRL(t.mensalidade)}/mês` : "Plano ativo";
+  if (t.plano === "ativo") {
+    const valor = t.mensalidade != null ? `${formatBRL(t.mensalidade)}/mês` : "Plano ativo";
+    if (!t.planoAte) return `${valor} · sem vencimento`;
+    const dv = diasAte(t.planoAte);
+    if (dv != null && dv < 0) return `Venceu há ${plural(-dv)} · ${valor}`;
+    return `Pago até ${dataBR(t.planoAte)} · ${valor}`;
+  }
   const d = diasAte(t.trialTerminaEm);
   if (d == null) return "Trial sem data de fim";
   if (d < 0) return `Trial vencido há ${-d} dia${-d === 1 ? "" : "s"}`;
@@ -63,7 +79,7 @@ export default function AdminTreinadores() {
 
   const abrirGerenciar = (t) => {
     setGerenciando(t);
-    setMensalidadeEdit(t.mensalidade != null ? String(t.mensalidade / 100) : "");
+    setMensalidadeEdit(t.mensalidade != null ? (t.mensalidade / 100).toFixed(2) : "");
     setLinkReenvio("");
   };
 
@@ -102,13 +118,24 @@ export default function AdminTreinadores() {
     atualizar({ mensalidade: valor }, "Mensalidade atualizada.");
   };
 
-  const handleAtivarPlano = () => {
+  // Registra que o treinador pagou: ativa o plano e soma meses ao período pago (o valor vem da mensalidade combinada).
+  const handleRegistrarPagamento = (meses) => {
     const valor = mensalidadeEmCentavos();
     if (valor === undefined) {
       toast("Valor de mensalidade inválido.");
       return;
     }
-    atualizar({ plano: "ativo", mensalidade: valor }, "Plano ativado.");
+    atualizar({ registrarPagamento: true, meses, ...(valor != null ? { mensalidade: valor } : {}) }, meses === 1 ? "Pagamento registrado: +1 mês." : `Pagamento registrado: +${meses} meses.`);
+  };
+
+  // Cortesia: ativa sem data de vencimento.
+  const handleAtivarCortesia = () => {
+    const valor = mensalidadeEmCentavos();
+    if (valor === undefined) {
+      toast("Valor de mensalidade inválido.");
+      return;
+    }
+    atualizar({ plano: "ativo", mensalidade: valor }, "Plano ativado sem vencimento.");
   };
 
   const handleReenviar = async () => {
@@ -145,7 +172,8 @@ export default function AdminTreinadores() {
       ) : (
         <div className="space-y-2.5 mt-5">
           {treinadores.map((t) => {
-            const vencido = t.plano === "trial" && (diasAte(t.trialTerminaEm) ?? 1) < 0;
+            const [cor, fundo, rotulo] = COR_ESTADO[t.estado] || COR_ESTADO.trial;
+            const vencido = t.estado === "vencido" || t.estado === "trial_vencido" || t.estado === "em_atraso";
             return (
               <Card
                 key={t.id}
@@ -157,11 +185,8 @@ export default function AdminTreinadores() {
               >
                 <div className="flex items-center justify-between">
                   <div className="font-bold text-[0.84375rem]">{t.nome}</div>
-                  <Badge
-                    color={t.plano === "ativo" ? "rgb(var(--c-marca))" : vencido ? "#FF7A45" : "#E8A23D"}
-                    bg={t.plano === "ativo" ? "rgb(var(--c-marca) / 0.14)" : vencido ? "rgba(255,122,69,0.14)" : "rgba(232,162,61,0.14)"}
-                  >
-                    {t.plano === "ativo" ? "Ativo" : vencido ? "Trial vencido" : "Trial"}{t.planoEscolhido ? ` · quer ${t.planoEscolhido}` : ""}
+                  <Badge color={cor} bg={fundo}>
+                    {rotulo}
                   </Badge>
                 </div>
                 <div className="text-[0.75rem] text-muted mt-1">{t.marca || t.email}</div>
@@ -211,7 +236,7 @@ export default function AdminTreinadores() {
               </div>
 
               <label className="text-[0.75rem] font-extrabold tracking-wide uppercase text-muted block mb-1.5" htmlFor="mensalidade-edit">
-                Mensalidade (R$)
+                Mensalidade (R$) <span className="normal-case font-semibold">· plano padrão R$ 29,90</span>
               </label>
               <input
                 id="mensalidade-edit"
@@ -224,11 +249,21 @@ export default function AdminTreinadores() {
                 onChange={(e) => setMensalidadeEdit(e.target.value)}
               />
 
+              <PrimaryButton onClick={() => handleRegistrarPagamento(1)} disabled={salvando}>
+                {salvando ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : "Registrar pagamento: +1 mês"}
+              </PrimaryButton>
+              <div className="grid grid-cols-2 gap-2 mt-2">
+                <OutlineButton onClick={() => handleRegistrarPagamento(3)} disabled={salvando} className="!mt-0">
+                  +3 meses
+                </OutlineButton>
+                <OutlineButton onClick={() => handleRegistrarPagamento(12)} disabled={salvando} className="!mt-0">
+                  +12 meses
+                </OutlineButton>
+              </div>
+              <div className="text-[0.75rem] text-muted mt-2 leading-relaxed">O mês é somado ao fim do período já pago (ou a partir de hoje, se venceu). O pagamento fica no histórico do treinador.</div>
+
               {gerenciando.plano === "trial" ? (
                 <>
-                  <PrimaryButton onClick={handleAtivarPlano} disabled={salvando}>
-                    {salvando ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : "Ativar plano pago"}
-                  </PrimaryButton>
                   <div className="text-[0.75rem] font-extrabold tracking-wide uppercase text-muted mt-4 mb-1.5">Estender trial</div>
                   <div className="grid grid-cols-3 gap-2">
                     {[7, 14, 30].map((d) => (
@@ -237,12 +272,15 @@ export default function AdminTreinadores() {
                       </OutlineButton>
                     ))}
                   </div>
+                  <OutlineButton onClick={handleAtivarCortesia} disabled={salvando} className="!mt-3">
+                    Ativar sem vencimento (cortesia)
+                  </OutlineButton>
                 </>
               ) : (
                 <>
-                  <PrimaryButton onClick={handleSalvarMensalidade} disabled={salvando}>
-                    {salvando ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : "Salvar mensalidade"}
-                  </PrimaryButton>
+                  <OutlineButton onClick={handleSalvarMensalidade} disabled={salvando} className="!mt-3">
+                    Salvar só a mensalidade
+                  </OutlineButton>
                   <OutlineButton onClick={() => atualizar({ estenderTrialDias: 14 }, "Treinador voltou para trial de 14 dias.")} disabled={salvando}>
                     Voltar para trial (14 dias)
                   </OutlineButton>
