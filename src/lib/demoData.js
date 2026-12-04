@@ -301,12 +301,19 @@ demoAutomacoes.padroes = demoAutomacoes.textos;
 
 // Modelos de avaliação personalizados (modo demonstração).
 export const demoModelosAvaliacao = [
-  { id: "mod-fotos", nome: "Só fotos do mês", campos: [{ key: "foto_frente", label: "Frente", tipo: "foto" }, { key: "foto_lado", label: "Lado", tipo: "foto" }, { key: "foto_costas", label: "Costas", tipo: "foto" }] },
+  { id: "mod-fotos", nome: "Fotos de acompanhamento", campos: [{ key: "foto_frente", label: "Frente", tipo: "foto" }, { key: "foto_lado", label: "Lado", tipo: "foto" }, { key: "foto_costas", label: "Costas", tipo: "foto" }] },
   { id: "mod-bemestar", nome: "Bem-estar semanal", campos: [{ key: "peso", label: "Peso", tipo: "numero", unit: "kg", min: 20, max: 400 }, { key: "sono", label: "Sono", tipo: "escala" }, { key: "energia", label: "Energia", tipo: "escala" }, { key: "dor", label: "Sentiu dor?", tipo: "sim_nao" }, { key: "obs", label: "Algo a contar?", tipo: "texto" }] },
 ];
+// Fotos de mentira (silhuetas) para a linha do tempo de fotos funcionar no modo demonstração.
+const fotoDemo = (rotulo, cor) => `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${cor}"/><stop offset="1" stop-color="#1b2a22"/></linearGradient></defs><rect width="300" height="400" fill="url(#g)"/><circle cx="150" cy="120" r="42" fill="#ffffff55"/><rect x="95" y="170" width="110" height="170" rx="46" fill="#ffffff55"/><text x="150" y="380" font-size="22" fill="#fff" text-anchor="middle" font-family="sans-serif">${rotulo}</text></svg>`)}`;
+const fotosDemo = (cor) => [["foto_frente", "Frente"], ["foto_lado", "Lado"], ["foto_costas", "Costas"]].map(([campo, rotulo]) => ({ campo, rotulo, url: fotoDemo(rotulo, cor) }));
+demoAvaliacoes.unshift(
+  { id: "av5", alunoId: "demo-1", tipo: "mod-fotos", data: diaDemo(2), medidas: {}, resultado: {}, observacoes: null, origem: "aluno", comentarioTreinador: "Boa evolução na cintura. Vamos manter!", comentadoEm: diaDemo(1), criadoEm: diaDemo(2), nomeModelo: "Fotos de acompanhamento", esquema: null, fotos: fotosDemo("#2f6b4f") },
+  { id: "av4", alunoId: "demo-1", tipo: "mod-fotos", data: diaDemo(32), medidas: {}, resultado: {}, observacoes: null, origem: "treinador", comentarioTreinador: null, comentadoEm: null, criadoEm: diaDemo(32), nomeModelo: "Fotos de acompanhamento", esquema: null, fotos: fotosDemo("#3d5a6b") }
+);
 const NOME_MODELO_DEMO = { basica: "Avaliação básica", desempenho: "Testes de desempenho" };
 demoAvaliacoes.forEach((a) => {
-  a.nomeModelo = NOME_MODELO_DEMO[a.tipo] || "Avaliação";
+  a.nomeModelo = a.nomeModelo || NOME_MODELO_DEMO[a.tipo] || "Avaliação";
   a.fotos = a.fotos || [];
 });
 

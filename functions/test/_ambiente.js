@@ -108,7 +108,7 @@ function criarBanco(tabelas) {
 }
 
 // ---------- ambiente: troca os módulos externos por versões de mentira ----------
-const arquivos = { bucket: new Map(), apagados: [], pushes: [], prefixosApagados: [], usuariosApagados: [] };
+const arquivos = { semAssinatura: false, bucket: new Map(), apagados: [], pushes: [], prefixosApagados: [], usuariosApagados: [] };
 const estado = { usuario: null, banco: null, contas: {}, falharConta: false };
 const raiz = path.join(__dirname, '..');
 const original = Module._load;
@@ -138,7 +138,11 @@ Module._load = function (pedido, pai, ...resto) {
           file: (p) => ({
             exists: async () => [arquivos.bucket.has(p)],
             getMetadata: async () => [arquivos.bucket.get(p) || {}],
-            getSignedUrl: async () => [`https://assinado.exemplo/${p}`],
+            getSignedUrl: async () => {
+              if (arquivos.semAssinatura) throw new Error('sem permissão para assinar');
+              return [`https://assinado.exemplo/${p}`];
+            },
+            setMetadata: async (m) => { arquivos.bucket.set(p, { ...(arquivos.bucket.get(p) || {}), ...m, metadata: { ...((arquivos.bucket.get(p) || {}).metadata || {}), ...(m.metadata || {}) } }); },
             delete: async () => { arquivos.apagados.push(p); arquivos.bucket.delete(p); },
           }),
         }),

@@ -12,7 +12,7 @@ const { programasMusculacao } = require('./programas-musculacao');
 const { programasEsporte } = require('./programas-esporte');
 const VIDEOS = require('./videos.json');
 
-const CATALOGO_VERSAO = 2;
+const CATALOGO_VERSAO = 3;
 const MANUAL = 32767; // admin editou o vídeo à mão: o catálogo não mexe mais
 const CHAVE = 'catalogo_versao';
 const REVERIFICAR_MS = 10 * 60 * 1000;

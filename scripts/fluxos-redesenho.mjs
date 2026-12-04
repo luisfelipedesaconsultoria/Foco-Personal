@@ -33,7 +33,7 @@ const ruido = (e) => !/favicon|Failed to load resource|net::ERR|googleapis|gstat
 
     await ev(`document.querySelector('button[aria-label="Ações rápidas"]').click()`);
     await dormir(600);
-    for (const a of ["Começar treino", "Check-in", "Já paguei", "Nova avaliação", "Falar com meu personal"]) confere(await temTexto(a), `ação rápida: ${a}`);
+    for (const a of ["Começar treino", "Check-in", "Já paguei", "Avaliação", "Falar com meu personal"]) confere(await temTexto(a), `ação rápida: ${a}`);
     await foto("redesenho-aluno-rapidas");
     await clicarTexto("Falar com meu personal");
     await dormir(500);
@@ -55,10 +55,10 @@ const ruido = (e) => !/favicon|Failed to load resource|net::ERR|googleapis|gstat
     await foto("redesenho-cardio-resumo");
     await esc(ev);
     await ir(ev, "/aluno/avaliacao?aba=avaliacoes");
-    await clicarTexto("Nova avaliação", { seletor: "button" });
+    await clicarTexto("Avaliação", { seletor: "button" });
     await dormir(500);
-    confere(await temTexto("Só fotos do mês") && (await temTexto("Do seu personal")), "aluno vê os modelos do personal");
-    await clicarTexto("Só fotos do mês", { seletor: "button" });
+    confere(await temTexto("Fotos de acompanhamento") && (await temTexto("Do seu personal")), "aluno vê os modelos do personal");
+    await clicarTexto("Fotos de acompanhamento", { seletor: "button" });
     await dormir(600);
     confere(await temTexto("Tirar ou escolher foto"), "modelo só de fotos mostra os espaços de foto");
     confere(await temTexto("Autorizo o uso das fotos"), "pede consentimento para fotos");

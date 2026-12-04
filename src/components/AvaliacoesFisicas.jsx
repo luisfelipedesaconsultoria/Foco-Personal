@@ -1,12 +1,14 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { useAvaliacoes, useAvaliacaoAcoes, useModelosAvaliacao, useApiPost } from "../hooks/useData";
+import { useAvaliacoes, useAvaliacaoAcoes, useModelosAvaliacao } from "../hooks/useData";
+import { useModeloFotos, CAMPOS_FOTOS, lembrarConsentimento, comConsentimento } from "../hooks/useModeloFotos";
 import { Card, EmptyState, ErrorState, ListaSkeleton, OutlineButton, PrimaryButton, Sheet, Spinner, inputCls } from "./ui";
 import CampoFoto from "./CampoFoto";
-import ComparadorFotos from "./ComparadorFotos";
 import { useToast } from "./Toast";
 import { MODELOS, itemDoCatalogo, acharModelo, camposDoModelo, camposDaAvaliacao, tipoDoCampo, previa, linhasResultado, formatarDataBR, sentidoMelhora } from "../lib/avaliacoes";
 import { IconPlus, IconTrend, IconTrash, IconChevronRight, IconReport, IconCamera } from "../icons";
+
+const VIRTUAL_FOTOS = "__fotos__";
 
 const hoje = () => {
   const d = new Date();
@@ -32,7 +34,7 @@ function EscolherModelo({ titulo, personalizados, onEscolher, onClose, opcaoQual
     <button key={m.id} onClick={() => onEscolher(m)} className="w-full text-left">
       <Card className="!p-3.5 flex items-center gap-3">
         <div className="w-10 h-10 rounded-2xl bg-greenDim text-greenText flex items-center justify-center flex-shrink-0">
-          <IconTrend size={18} />
+          {m.id === VIRTUAL_FOTOS || (m.campos || []).every((c) => tipoDoCampo(c) === "foto") ? <IconCamera size={18} /> : <IconTrend size={18} />}
         </div>
         <div className="min-w-0 flex-1">
           <div className="font-bold text-[0.9375rem]">{m.nome}</div>
@@ -62,7 +64,7 @@ function EscolherModelo({ titulo, personalizados, onEscolher, onClose, opcaoQual
 
 // Formulário do modelo escolhido: números, notas de 1 a 5, sim ou não, texto e fotos. A conta (IMC,
 // % de gordura...) aparece enquanto digita.
-function FormAvaliacao({ modelo, aluno, quem, onClose, onSalvar }) {
+export function FormAvaliacao({ modelo, aluno, quem, onClose, onSalvar }) {
   const [valores, setValores] = useState({});
   const [fotos, setFotos] = useState({});
   const [data, setData] = useState(hoje());
@@ -268,7 +270,7 @@ function CartaoAvaliacao({ av, anterior, modo, alunoId, onComentar, onExcluir, o
   const resumo = linhasResultado(av.resultado);
   const mudou = mudancas(av, anterior);
   const podeExcluir = modo === "aluno" ? av.origem === "aluno" : av.origem === "treinador";
-  const fotos = (av.fotos || []).filter((f) => f.url);
+  const fotos = av.fotos || [];
 
   return (
     <Card className="!p-4">
@@ -300,7 +302,7 @@ function CartaoAvaliacao({ av, anterior, modo, alunoId, onComentar, onExcluir, o
         <div className="grid grid-cols-3 gap-1.5 mt-3">
           {fotos.map((f) => (
             <figure key={f.campo} className="m-0">
-              <img src={f.url} alt={f.rotulo} loading="lazy" className="w-full aspect-[3/4] object-cover rounded-xl border border-line" />
+              {f.url ? <img src={f.url} alt={f.rotulo} loading="lazy" className="w-full aspect-[3/4] object-cover rounded-xl border border-line" /> : <div className="w-full aspect-[3/4] rounded-xl border border-line bg-surface2 flex items-center justify-center text-[0.6875rem] text-muted text-center px-1">Foto salva, sem pré-visualização</div>}
               <figcaption className="text-[0.6875rem] text-muted text-center mt-0.5 truncate">{f.rotulo}</figcaption>
             </figure>
           ))}
@@ -374,20 +376,23 @@ function CartaoAvaliacao({ av, anterior, modo, alunoId, onComentar, onExcluir, o
 }
 
 // Avaliações físicas: o aluno registra as dele (modelos prontos ou do personal), o treinador vê, comenta,
-// registra e pede. Fotos têm comparador de antes e depois.
+// registra e pede. As fotos de acompanhamento são uma avaliação como as outras (modelo só de fotos); a linha do tempo
+// e o comparador de antes e depois ficam em EvolucaoFotos.
 export default function AvaliacoesFisicas({ alunoId, modo = "aluno", aluno, abrirAoEntrar = false }) {
   const { data, loading, error, reload, refetch } = useAvaliacoes(alunoId);
-  const { data: personalizados, refetch: refetchModelos } = useModelosAvaliacao();
-  const post = useApiPost();
+  const { data: personalizados } = useModelosAvaliacao();
+  const { modelo: modeloFotos, garantir: garantirFotos } = useModeloFotos();
   const acoes = useAvaliacaoAcoes(alunoId, modo);
   const toast = useToast();
   const [params, setParams] = useSearchParams();
   const [escolhendo, setEscolhendo] = useState(null); // "nova" | "pedir" | null
   const [modeloId, setModeloId] = useState(() => (modo === "aluno" ? params.get("nova") : null));
-  const [comparando, setComparando] = useState(false);
   const [ocupado, setOcupado] = useState(false);
 
+  // Modelos para escolher: o de fotos primeiro; o treinador sempre o vê (é criado na hora, se ainda não existir).
   const customs = personalizados || [];
+  const ehFotos = (m) => (m.campos || []).length > 0 && m.campos.every((c) => tipoDoCampo(c) === "foto");
+  const opcoes = [...customs.filter(ehFotos), ...(modo === "treinador" && !modeloFotos ? [{ id: VIRTUAL_FOTOS, nome: "Fotos de acompanhamento", campos: CAMPOS_FOTOS.map(itemDoCatalogo) }] : []), ...customs.filter((m) => !ehFotos(m))].sort((a, b) => (ehFotos(b) ? 1 : 0) - (ehFotos(a) ? 1 : 0));
   const modelo = modeloId ? acharModelo(modeloId, customs) : null;
   const padrao = aluno?.avaliacaoModeloId ? acharModelo(aluno.avaliacaoModeloId, customs) : null;
 
@@ -400,10 +405,6 @@ export default function AvaliacoesFisicas({ alunoId, modo = "aluno", aluno, abri
   }, [abrirAoEntrar, !!personalizados]);
 
   const lista = data || [];
-  const comFotos = lista.filter((a) => a.fotos?.some((f) => f.url)).length;
-  const ultimaComFotos = lista.find((a) => a.fotos?.some((f) => f.url));
-  // Modelo só de fotos (frente, lado e costas): o personal cria na primeira vez e depois só reaproveita.
-  const modeloFotos = customs.find((m) => (m.campos || []).length > 0 && m.campos.every((c) => tipoDoCampo(c) === "foto"));
   const anteriorDe = (av) => lista.find((x) => x.tipo === av.tipo && (x.data < av.data || (x.data === av.data && x.criadoEm < av.criadoEm)));
 
   const fecharForm = () => {
@@ -417,7 +418,8 @@ export default function AvaliacoesFisicas({ alunoId, modo = "aluno", aluno, abri
 
   const salvar = async (corpo) => {
     await acoes.registrar(corpo);
-    toast("Avaliação salva.", "ok");
+    if (corpo.consentimentoFotos) lembrarConsentimento(aluno?.id);
+    toast(corpo.fotos?.length ? "Avaliação e fotos salvas." : "Avaliação salva.", "ok");
     fecharForm();
     refetch();
   };
@@ -435,33 +437,24 @@ export default function AvaliacoesFisicas({ alunoId, modo = "aluno", aluno, abri
     }
   };
 
-  // "Registrar fotos agora" e "Pedir fotos ao aluno": usam o modelo só de fotos, criado sozinho se ainda não existir.
-  const iniciarFotos = async (acao) => {
-    setOcupado(true);
-    try {
-      let id = modeloFotos?.id;
-      if (!id) {
-        const r = await post("/api/modelos-avaliacao", { nome: "Fotos de acompanhamento", campos: ["foto_frente", "foto_lado", "foto_costas"].map(itemDoCatalogo) });
-        id = r.id;
-        await refetchModelos();
-      }
-      if (acao === "pedir") {
-        await acoes.pedir(id);
-        toast("Pedido de fotos enviado ao aluno.", "ok");
-        refetch();
-      } else {
-        setModeloId(id);
-      }
-    } catch (err) {
-      toast(err.message || "Não foi possível abrir as fotos.");
-    } finally {
-      setOcupado(false);
-    }
-  };
+  // O modelo de fotos ainda não existe? Cria na hora e segue com o id verdadeiro.
+  const resolver = async (m) => (m && m.id === VIRTUAL_FOTOS ? garantirFotos() : m);
 
   const pedir = async (m) => {
     setEscolhendo(null);
-    await rodar(() => acoes.pedir(m ? m.id : undefined), "Pedido enviado ao aluno.");
+    await rodar(async () => acoes.pedir(m ? (await resolver(m)).id : undefined), "Pedido enviado ao aluno.");
+  };
+
+  const escolherParaRegistrar = async (m) => {
+    setEscolhendo(null);
+    setOcupado(true);
+    try {
+      setModeloId((await resolver(m)).id);
+    } catch (err) {
+      toast(err.message || "Não foi possível abrir a avaliação.");
+    } finally {
+      setOcupado(false);
+    }
   };
 
   return (
@@ -486,32 +479,6 @@ export default function AvaliacoesFisicas({ alunoId, modo = "aluno", aluno, abri
         </button>
       )}
       {modo === "aluno" && <div className="text-[0.75rem] text-muted mt-2 leading-relaxed">Escolha um dos modelos, preencha o que tiver e salve. Seu treinador recebe um aviso e acompanha sua evolução.</div>}
-      <Card className="mt-3 !p-4" aria-label="Acompanhamento por fotos">
-        <div className="flex items-center gap-2 font-bold text-[0.9375rem]">
-          <IconCamera size={16} color="rgb(var(--c-marca-texto))" /> Acompanhamento por fotos
-        </div>
-        <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">
-          {comFotos ? `${comFotos} ${comFotos === 1 ? "avaliação com fotos" : "avaliações com fotos"}, a última em ${formatarDataBR(ultimaComFotos.data)}.` : "Frente, lado e costas para comparar o antes e o depois. Só o personal vê as fotos, que ficam privadas."}
-        </div>
-        <div className="grid grid-cols-2 gap-2 mt-3">
-          {(modo === "treinador" || modeloFotos) && (
-            <button onClick={() => iniciarFotos("registrar")} disabled={ocupado} className="min-h-[46px] rounded-2xl bg-green text-onGreen font-extrabold text-[0.8125rem] px-2 disabled:opacity-50">
-              {modo === "aluno" ? "Enviar minhas fotos" : "Registrar fotos agora"}
-            </button>
-          )}
-          {modo === "treinador" && (
-            <button onClick={() => iniciarFotos("pedir")} disabled={ocupado} className="min-h-[46px] rounded-2xl border-2 border-green text-greenText font-extrabold text-[0.8125rem] px-2 disabled:opacity-50">
-              Pedir fotos ao aluno
-            </button>
-          )}
-          <button onClick={() => setComparando(true)} disabled={comFotos < 2} className="min-h-[46px] rounded-2xl border-2 border-line font-extrabold text-[0.8125rem] px-2 disabled:opacity-45 col-span-2">
-            Comparar fotos (antes e depois)
-          </button>
-        </div>
-        {modo === "aluno" && !modeloFotos && <div className="text-[0.75rem] text-muted mt-2 leading-relaxed">Seu treinador ainda não liberou a avaliação por fotos. Peça a ele e ela aparece aqui.</div>}
-        {comFotos < 2 && (modo === "treinador" || modeloFotos) && <div className="text-[0.75rem] text-muted mt-2 leading-relaxed">Para comparar, são necessárias 2 avaliações com fotos{comFotos === 1 ? " (falta 1)" : ""}.</div>}
-      </Card>
-
       <div className="mt-4 space-y-3">
         {loading ? (
           <ListaSkeleton />
@@ -524,10 +491,9 @@ export default function AvaliacoesFisicas({ alunoId, modo = "aluno", aluno, abri
         )}
       </div>
 
-      {escolhendo === "nova" && <EscolherModelo titulo="Qual avaliação?" personalizados={customs} onClose={() => setEscolhendo(null)} onEscolher={(m) => { setEscolhendo(null); setModeloId(m.id); }} />}
-      {escolhendo === "pedir" && <EscolherModelo titulo="Pedir qual avaliação?" personalizados={customs} opcaoQualquer="Deixar o aluno escolher" onClose={() => setEscolhendo(null)} onEscolher={pedir} />}
-      {modelo && <FormAvaliacao key={modelo.id} modelo={modelo} aluno={aluno} quem={modo} onClose={fecharForm} onSalvar={salvar} />}
-      {comparando && <ComparadorFotos avaliacoes={lista} onClose={() => setComparando(false)} />}
+      {escolhendo === "nova" && <EscolherModelo titulo="Qual avaliação?" personalizados={opcoes} onClose={() => setEscolhendo(null)} onEscolher={escolherParaRegistrar} />}
+      {escolhendo === "pedir" && <EscolherModelo titulo="Pedir qual avaliação?" personalizados={opcoes} opcaoQualquer="Deixar o aluno escolher" onClose={() => setEscolhendo(null)} onEscolher={pedir} />}
+      {modelo && <FormAvaliacao key={modelo.id} modelo={modelo} aluno={comConsentimento(aluno)} quem={modo} onClose={fecharForm} onSalvar={salvar} />}
     </div>
   );
 }

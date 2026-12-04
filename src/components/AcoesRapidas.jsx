@@ -180,8 +180,8 @@ export function AcoesRapidasAluno({ onClose, aluno }) {
         <Botao icone={IconPlay} rotulo="Começar treino" onClick={() => ir("/sessao")} destaque />
         <Botao icone={IconCheckin} rotulo="Check-in" onClick={() => ir("/aluno/checkin")} destaque />
         <Botao icone={IconCard} rotulo="Já paguei" onClick={() => ir("/aluno/pagamentos")} destaque />
-        <Botao icone={IconTrend} rotulo="Nova avaliação" onClick={() => ir("/aluno/avaliacao?aba=avaliacoes")} />
-        <Botao icone={IconCamera} rotulo="Enviar fotos" onClick={() => ir("/aluno/avaliacao?aba=avaliacoes")} />
+        <Botao icone={IconTrend} rotulo="Avaliação" onClick={() => ir("/aluno/avaliacao?aba=avaliacoes")} />
+        <Botao icone={IconCamera} rotulo="Enviar fotos" onClick={() => ir("/aluno/avaliacao")} />
         <Botao icone={IconVideo} rotulo="Vídeo para correção" onClick={() => ir("/sessao")} />
         <Botao icone={IconSend} rotulo="Falar com meu personal" onClick={() => setFalando(true)} />
         {!ehIOS() && <Botao icone={IconHeartbeat} rotulo="Treino ao vivo" onClick={() => ir("/aluno/cardio")} />}

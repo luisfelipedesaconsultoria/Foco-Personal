@@ -10,13 +10,14 @@ import { apiGet } from "../../lib/api";
 import ProgramaBuilder from "../../components/ProgramaBuilder";
 import ProgressaoTreino from "../../components/ProgressaoTreino";
 import HistoricoTreino from "../../components/HistoricoTreino";
+import EvolucaoFotos from "../../components/EvolucaoFotos";
 import AvaliacoesFisicas from "../../components/AvaliacoesFisicas";
 import PlanoCobranca from "../../components/PlanoCobranca";
 import AvaliacaoDoAluno from "../../components/AvaliacaoDoAluno";
 import HistoricoCardio, { FcMaxAluno } from "../../components/HistoricoCardio";
 import { resumoModelo } from "../../lib/montarTreino";
 import { whatsappUrl } from "../../lib/format";
-import { IconChevronLeft, IconDumbbell, IconBlocks, IconTrend, IconPlus, IconSend, IconCamera } from "../../icons";
+import { IconChevronLeft, IconDumbbell, IconBlocks, IconTrend, IconPlus, IconSend } from "../../icons";
 
 // Uma ficha por assunto, em vez de uma página enorme.
 const ABAS_ALUNO = [["resumo", "Resumo"], ["treino", "Treino"], ["evolucao", "Evolução"], ["avaliacoes", "Avaliações"], ["cardio", "Cardio"], ["cobranca", "Cobrança"]];
@@ -276,20 +277,8 @@ export default function AlunoDetalhe() {
       <PrimaryButton onClick={() => navigate(`/treinador/alunos/${alunoId}/gerar-plano`)} className="mt-5">
         <IconBlocks size={16} color="rgb(var(--c-on-marca))" /> Gerar plano
       </PrimaryButton>
-      <OutlineButton onClick={abrirMedidas}>
-        <IconPlus size={16} /> Registrar medidas
-      </OutlineButton>
-      <OutlineButton onClick={() => { setAba("avaliacoes"); window.scrollTo(0, 0); }}>
-        <IconCamera size={16} /> Fotos de acompanhamento
-      </OutlineButton>
       <OutlineButton onClick={abrirEdicao}>Editar dados do aluno</OutlineButton>
 
-      <SectionLabel>Acompanhamento</SectionLabel>
-      <Card className="!p-3.5 space-y-3">
-        <Sparkline rotulo="Peso" unidade=" kg" valores={(periodos || []).map((p) => p.peso)} melhorQuando="baixo" />
-        <Sparkline rotulo="Cintura" unidade=" cm" valores={(periodos || []).map((p) => p.cintura)} melhorQuando="baixo" />
-        <Sparkline rotulo="Gordura" unidade="%" valores={(periodos || []).map((p) => p.gordura)} melhorQuando="baixo" />
-      </Card>
       <OutlineButton onClick={handleResumo} disabled={gerandoResumo}>
         {gerandoResumo ? <Spinner size={15} /> : <IconSend size={15} />} Enviar resumo da semana (WhatsApp)
       </OutlineButton>
@@ -316,27 +305,6 @@ export default function AlunoDetalhe() {
           </div>
         )}
       </Card>
-
-      <SectionLabel>Histórico de avaliações</SectionLabel>
-      {!periodosRecentes.length ? (
-        <div className="text-[0.75rem] text-muted">Nenhum período registrado ainda. Use "Registrar medidas" para começar.</div>
-      ) : (
-        <div className="space-y-2">
-          {periodosRecentes.slice(0, 6).map((p) => (
-            <Card key={p.id} className="!p-3.5 flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-greenDim text-greenText flex items-center justify-center flex-shrink-0">
-                <IconTrend size={14} />
-              </div>
-              <div>
-                <div className="font-bold text-[0.75rem]">{p.label}</div>
-                <div className="text-[0.75rem] text-muted mt-0.5">
-                  {fmt(p.peso, "kg")} · cintura {fmt(p.cintura, "cm")} · gordura {fmt(p.gordura, "%")}
-                </div>
-              </div>
-            </Card>
-          ))}
-        </div>
-      )}
 
       {aluno.status !== "convite_enviado" &&
         (aluno.status === "inativo" || confirmarInativar ? (
@@ -428,6 +396,41 @@ export default function AlunoDetalhe() {
 
       {aba === "evolucao" && (
         <>
+      <SectionLabel>Corpo: peso e medidas</SectionLabel>
+      <Card className="!p-3.5 space-y-3">
+        <Sparkline rotulo="Peso" unidade=" kg" valores={(periodos || []).map((p) => p.peso)} melhorQuando="baixo" />
+        <Sparkline rotulo="Cintura" unidade=" cm" valores={(periodos || []).map((p) => p.cintura)} melhorQuando="baixo" />
+        <Sparkline rotulo="Gordura" unidade="%" valores={(periodos || []).map((p) => p.gordura)} melhorQuando="baixo" />
+      </Card>
+      <OutlineButton onClick={abrirMedidas}>
+        <IconPlus size={16} /> Registrar peso e medidas
+      </OutlineButton>
+      <div className="mt-6">
+        <EvolucaoFotos alunoId={alunoId} modo="treinador" aluno={aluno} />
+      </div>
+
+      {periodosRecentes.length > 0 && (
+        <>
+        <SectionLabel>Medidas registradas</SectionLabel>
+        <div className="space-y-2">
+          {periodosRecentes.slice(0, 4).map((p) => (
+            <Card key={p.id} className="!p-3.5 flex items-center gap-3">
+              <div className="w-8 h-8 rounded-full bg-greenDim text-greenText flex items-center justify-center flex-shrink-0">
+                <IconTrend size={14} />
+              </div>
+              <div>
+                <div className="font-bold text-[0.75rem]">{p.label}</div>
+                <div className="text-[0.75rem] text-muted mt-0.5">
+                  {fmt(p.peso, "kg")} · cintura {fmt(p.cintura, "cm")} · gordura {fmt(p.gordura, "%")}
+                </div>
+              </div>
+            </Card>
+          ))}
+        </div>
+        </>
+      )}
+
+
       <SectionLabel>Treinos feitos</SectionLabel>
       <HistoricoTreino alunoId={alunoId} treinador />
 
@@ -440,13 +443,10 @@ export default function AlunoDetalhe() {
       {aba === "avaliacoes" && (
         <>
       <div id="sec-avaliacoes" />
-      <SectionLabel>Avaliações físicas</SectionLabel>
+      <SectionLabel>Avaliações registradas</SectionLabel>
       <AvaliacoesFisicas alunoId={alunoId} modo="treinador" aluno={aluno} abrirAoEntrar={acaoRapida === "avaliar"} />
 
       <SectionLabel>Avaliação combinada</SectionLabel>
-      <button onClick={() => navigate("/treinador/modelos?novo=livre")} className="mb-2 min-h-[44px] text-[0.8125rem] font-bold text-greenText underline">
-        Montar uma avaliação livre (você escolhe o que incluir)
-      </button>
       <AvaliacaoDoAluno key={`${aluno.id}-${aluno.avaliacaoModeloId}-${aluno.avaliacaoIntervaloDias}`} aluno={aluno} onSalvo={refetchAlunos} />
 
         </>

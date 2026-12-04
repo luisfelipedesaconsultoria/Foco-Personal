@@ -149,9 +149,15 @@
   "vistos": []
  },
  "Agachamento goblet": {
-  "id": null,
-  "motivo": "sem candidato bom",
-  "vistos": []
+  "id": "eLX_dyvooKQ",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Dumbbell Goblet Squat",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
  },
  "Agachamento isométrico na parede": {
   "id": null,
@@ -195,9 +201,15 @@
   "vistos": []
  },
  "Agachamento sumô": {
-  "id": null,
-  "motivo": "sem candidato bom",
-  "vistos": []
+  "id": "bRCjBCtBGIo",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "The PERFECT Dumbbell Sumo Squat",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
  },
  "Alongamento de glúteo (figura 4)": {
   "id": null,
@@ -1548,9 +1560,15 @@
   "combina": 100
  },
  "Supino fechado": {
-  "id": null,
-  "motivo": "sem candidato bom",
-  "vistos": []
+  "id": "xXd7sddHGa0",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Como executar o supino com pegada fechada perfeito",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
  },
  "Supino inclinado com barra": {
   "id": "vTEmxHLY3RY",

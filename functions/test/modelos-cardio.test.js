@@ -160,3 +160,28 @@ test('cardio: guarda zonas, curva e esforço; a semana soma minutos ativos; dado
   assert.equal((await chamar(hr, 'GET', { alunoId: 'a1' })).corpo.sessoes.length, 2);
   assert.equal((await chamar(hr, 'GET', { alunoId: 'a2' })).codigo, 404);
 });
+
+test('foto salva continua aparecendo quando a conta de serviço não consegue assinar o link', async () => {
+  const modeloId = '44444444-4444-4444-4444-444444444444';
+  const t = preparar({ avaliacao_modelos: [{ id: modeloId, treinador_id: 't1', nome: 'Fotos de acompanhamento', campos: [{ key: 'foto_frente', label: 'Frente', tipo: 'foto' }, { key: 'foto_lado', label: 'Lado', tipo: 'foto' }] }] });
+  arquivos.bucket.set('fotos/u-a1/f1.jpg', { contentType: 'image/jpeg', size: 200000 });
+  estado.usuario = aluno();
+  arquivos.semAssinatura = true;
+  try {
+    const r = await chamar(avaliacoes, 'POST', {}, { tipo: modeloId, medidas: {}, consentimentoFotos: true, fotos: [{ campo: 'foto_frente', path: 'fotos/u-a1/f1.jpg' }] });
+    assert.equal(r.codigo, 200);
+    const url = r.corpo.avaliacao.fotos[0].url;
+    assert.ok(url && url.startsWith('https://firebasestorage.googleapis.com/v0/b/bucket-teste/o/'), 'sem assinatura, usa o link com token');
+    assert.ok(url.includes('alt=media&token='));
+
+    // O mesmo link serve ao aluno e ao treinador em consultas seguintes (o token não muda a cada pedido).
+    const doAluno = (await chamar(avaliacoes, 'GET', {})).corpo.avaliacoes[0].fotos[0].url;
+    estado.usuario = treinador();
+    const doTreinador = (await chamar(avaliacoes, 'GET', { alunoId: 'a1' })).corpo.avaliacoes[0].fotos[0].url;
+    assert.equal(doAluno, url);
+    assert.equal(doTreinador, url);
+  } finally {
+    arquivos.semAssinatura = false;
+  }
+  assert.equal(t.avaliacoes.length, 1);
+});
