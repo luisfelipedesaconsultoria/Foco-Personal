@@ -7,6 +7,7 @@ import BibliotecaExercicios from "../../components/BibliotecaExercicios";
 import FiltrosSheet, { contarFiltros } from "../../components/FiltrosSheet";
 import { useToast } from "../../components/Toast";
 import { diasDoModelo, resumoModelo } from "../../lib/montarTreino";
+import { metodoVisivel, nomeLimpo, unidadeDoExercicio } from "../../lib/metodos";
 import { IconDumbbell, IconHeartbeat, IconFlame, IconPlus, IconSearch } from "../../icons";
 
 const PADRAO_MODELOS = { nivel: "todos", duracao: "todas", origem: "todos", ordem: "az" };
@@ -17,10 +18,14 @@ const VISUAL = {
   musculacao: { cor: "rgb(var(--c-marca))", icone: IconDumbbell, rotulo: "Musculação" },
   funcional: { cor: "#FF8A3D", icone: IconFlame, rotulo: "Funcional" },
   corrida: { cor: "#1FC8BE", icone: IconHeartbeat, rotulo: "Corrida" },
+  futebol: { cor: "#4CD964", icone: IconFlame, rotulo: "Futebol" },
   ambos: { cor: "#A27BFF", icone: IconDumbbell, rotulo: "Misto" },
 };
 const visual = (m) => VISUAL[m] || VISUAL.musculacao;
 const NIVEL = { iniciante: "Iniciante", intermediario: "Intermediário", avancado: "Avançado" };
+const ORDEM_NIVEL = { iniciante: 0, intermediario: 1, avancado: 2 };
+// Objetivos dos programas prontos, na ordem em que aparecem na tela.
+const OBJETIVO = { hipertrofia: "Hipertrofia", forca: "Força", emagrecimento: "Emagrecimento", condicionamento: "Condicionamento", saude: "Saúde e bem-estar", futebol: "Futebol", corrida: "Corrida de rua" };
 
 export default function Treinos() {
   const [aba, setAba] = useState("modelos");
@@ -38,6 +43,7 @@ export default function Treinos() {
 
   const [filtroMod, setFiltroMod] = useState("todos");
   const [buscaModelo, setBuscaModelo] = useState("");
+  const [filtroObj, setFiltroObj] = useState("todos");
 
   const [filtrosModelo, setFiltrosModelo] = useState(PADRAO_MODELOS);
   const [filtrosModeloAberto, setFiltrosModeloAberto] = useState(false);
@@ -46,6 +52,7 @@ export default function Treinos() {
   const doFiltro = (templates || [])
     .filter((t) => {
       if (filtroMod !== "todos" && t.modalidade !== filtroMod) return false;
+      if (filtroObj !== "todos" && t.objetivo !== filtroObj) return false;
       if (filtrosModelo.nivel !== "todos" && t.nivel !== filtrosModelo.nivel) return false;
       const nDias = diasDoModelo(t).length;
       if (filtrosModelo.duracao === "1" && nDias !== 1) return false;
@@ -65,7 +72,8 @@ export default function Treinos() {
     { chave: "ordem", titulo: "Ordenar por", opcoes: [["az", "A a Z"], ["usos", "Mais usados"]] },
   ];
   const meus = doFiltro.filter((t) => !t.compartilhado);
-  const programasProntos = doFiltro.filter((t) => t.compartilhado && diasDoModelo(t).length > 1);
+  const programasProntos = doFiltro.filter((t) => t.compartilhado && diasDoModelo(t).length > 1).sort((a, b) => (ORDEM_NIVEL[a.nivel] ?? 3) - (ORDEM_NIVEL[b.nivel] ?? 3) || a.nome.localeCompare(b.nome, "pt-BR"));
+  const objetivosPresentes = Object.keys(OBJETIVO).filter((k) => (templates || []).some((t) => t.objetivo === k));
   const avulsosProntos = doFiltro.filter((t) => t.compartilhado && diasDoModelo(t).length <= 1);
   const modalidadesPresentes = useMemo(() => Array.from(new Set((templates || []).map((t) => t.modalidade).filter(Boolean))), [templates]);
 
@@ -154,13 +162,25 @@ export default function Treinos() {
                 </Chip>
               ))}
             </div>
+            {objetivosPresentes.length > 0 && (
+              <div className="fileira mt-2" aria-label="Objetivo do programa">
+                <Chip ativo={filtroObj === "todos"} onClick={() => setFiltroObj("todos")}>
+                  Todos os objetivos
+                </Chip>
+                {objetivosPresentes.map((k) => (
+                  <Chip key={k} ativo={filtroObj === k} onClick={() => setFiltroObj(k)}>
+                    {OBJETIVO[k]}
+                  </Chip>
+                ))}
+              </div>
+            )}
             <div className="flex items-center justify-between mt-2">
               <div className="text-[0.8125rem] text-muted" aria-live="polite">
                 {doFiltro.length} {doFiltro.length === 1 ? "modelo" : "modelos"}
               </div>
               <div className="flex items-center gap-1">
-                {(nFiltrosModelo > 0 || filtroMod !== "todos" || buscaModelo) && (
-                  <button onClick={() => { setFiltrosModelo(PADRAO_MODELOS); setFiltroMod("todos"); setBuscaModelo(""); }} className="min-h-[44px] px-2 text-[0.8125rem] font-bold text-muted underline">
+                {(nFiltrosModelo > 0 || filtroMod !== "todos" || filtroObj !== "todos" || buscaModelo) && (
+                  <button onClick={() => { setFiltrosModelo(PADRAO_MODELOS); setFiltroMod("todos"); setFiltroObj("todos"); setBuscaModelo(""); }} className="min-h-[44px] px-2 text-[0.8125rem] font-bold text-muted underline">
                     Limpar
                   </button>
                 )}
@@ -180,7 +200,15 @@ export default function Treinos() {
                 </button>
               )}
             </Fileira>
-            {programasProntos.length > 0 && <Fileira titulo="Programas prontos (vários dias)">{programasProntos.map(poster)}</Fileira>}
+            {Object.keys(OBJETIVO).map((k) => {
+              const grupo = programasProntos.filter((t) => t.objetivo === k);
+              return grupo.length ? (
+                <Fileira key={k} titulo={`${OBJETIVO[k]} (${grupo.length})`}>
+                  {grupo.map(poster)}
+                </Fileira>
+              ) : null;
+            })}
+            {programasProntos.filter((t) => !OBJETIVO[t.objetivo]).length > 0 && <Fileira titulo="Programas prontos (vários dias)">{programasProntos.filter((t) => !OBJETIVO[t.objetivo]).map(poster)}</Fileira>}
             {avulsosProntos.length > 0 && <Fileira titulo="Treinos prontos">{avulsosProntos.map(poster)}</Fileira>}
             {!doFiltro.length && (
               <div className="mt-4">
@@ -198,6 +226,7 @@ export default function Treinos() {
         <Sheet title={aberto.nome} onClose={fechar}>
           <div className="flex flex-wrap gap-2">
             <Badge>{visual(aberto.modalidade).rotulo}</Badge>
+            {aberto.objetivo && OBJETIVO[aberto.objetivo] && <Badge>{OBJETIVO[aberto.objetivo]}</Badge>}
             {aberto.nivel && (
               <Badge color="rgb(var(--c-muted))" bg="rgb(var(--c-surface2))">
                 {NIVEL[aberto.nivel] || aberto.nivel}
@@ -217,9 +246,12 @@ export default function Treinos() {
                   {(d.exercicios || []).map((e, i) => (
                     <li key={i} className="flex items-center gap-3 rounded-2xl bg-surface2 px-3.5 py-2.5">
                       <span className="w-6 h-6 rounded-full bg-greenDim text-greenText text-[0.75rem] font-extrabold flex items-center justify-center flex-shrink-0">{i + 1}</span>
-                      <span className="flex-1 min-w-0 font-bold text-[0.8125rem]">{e.nome}</span>
+                      <span className="flex-1 min-w-0 font-bold text-[0.8125rem]">
+                        {nomeLimpo(e.nome)}
+                        {metodoVisivel(e.metodo) && <span className="block text-[0.75rem] font-semibold text-greenText">{metodoVisivel(e.metodo).nome}</span>}
+                      </span>
                       <span className="text-[0.8125rem] text-muted flex-shrink-0">
-                        {e.series?.length || 0} × {e.series?.[0]?.reps ?? "—"}
+                        {e.series?.length || 0} × {e.series?.[0]?.reps ?? "—"}{unidadeDoExercicio(e.nome).chave !== "reps" ? ` ${unidadeDoExercicio(e.nome).curto}` : ""}
                       </span>
                     </li>
                   ))}

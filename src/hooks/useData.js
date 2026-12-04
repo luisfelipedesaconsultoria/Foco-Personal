@@ -23,6 +23,8 @@ import {
   demoRecados,
   demoAvaliacoes,
   demoProgressao,
+  demoTreinoSessoes,
+  demoSessaoDetalhe,
   demoCaixa,
   demoAutomacoes,
   demoModelosAvaliacao,
@@ -356,12 +358,48 @@ export function useMarcarSerie() {
   );
 }
 
+// Encerra o exercício. `extra`: { parcial, feedback } (parcial = parou antes da última série).
 export function useConcluirExercicio() {
   const { isDemo } = useAuth();
   return useCallback(
-    async (exercicioId) => {
+    async (exercicioId, extra = {}) => {
       if (isDemo) return { success: true };
-      return apiPost("/api/treinos-atribuidos?acao=concluir-exercicio", { exercicioId });
+      return apiPost("/api/treinos-atribuidos?acao=concluir-exercicio", { exercicioId, ...extra });
+    },
+    [isDemo]
+  );
+}
+
+// Sessão de treino: abre ao começar a treinar e fecha no fim (ou quando o aluno encerra pela metade).
+export function useSessaoTreino() {
+  const { isDemo } = useAuth();
+  const iniciar = useCallback(async () => {
+    if (isDemo) return { sessao: { id: "demo-sessao", iniciadaEm: new Date().toISOString() }, nova: true };
+    return apiPost("/api/treino-sessoes?acao=iniciar", {});
+  }, [isDemo]);
+  // `local` só serve ao modo demonstração (o servidor calcula tudo das séries gravadas).
+  const finalizar = useCallback(
+    async ({ esforco, comentario, local } = {}) => {
+      if (isDemo) return { sessao: { id: "demo-sessao", status: local?.completo ? "concluida" : "parcial", seriesFeitas: local?.series || 0, seriesPrevistas: local?.previstas || 0, exerciciosFeitos: local?.exercicios || 0, exerciciosPrevistos: local?.exerciciosPrevistos || 0, volumeKg: local?.volume || 0, duracaoSeg: local?.duracaoSeg || 0, esforco: esforco || null, comentario: comentario || null, xp: Math.min(250, 20 + 3 * (local?.series || 0) + (local?.completo ? 40 : 0)) }, exercicios: [] };
+      return apiPost("/api/treino-sessoes?acao=finalizar", { esforco, comentario });
+    },
+    [isDemo]
+  );
+  return { iniciar, finalizar };
+}
+
+// Estatísticas das sessões de treino (o treinador passa o alunoId). `versao` recarrega ao fechar uma sessão.
+export function useTreinoSessoes(alunoId, versao = 0) {
+  return useResource(demoTreinoSessoes, async () => apiGet(`/api/treino-sessoes${alunoId ? `?alunoId=${alunoId}` : ""}`), [alunoId, versao]);
+}
+
+// Detalhe de uma sessão: cada exercício com o feedback e as séries.
+export function useDetalheSessao() {
+  const { isDemo } = useAuth();
+  return useCallback(
+    async (id, alunoId) => {
+      if (isDemo) return demoSessaoDetalhe(id);
+      return apiGet(`/api/treino-sessoes?id=${id}${alunoId ? `&alunoId=${alunoId}` : ""}`);
     },
     [isDemo]
   );
@@ -416,9 +454,9 @@ export function useRevisoesVideo() {
 export function useEnviarVideo() {
   const { isDemo } = useAuth();
   return useCallback(
-    async (exercicioNome, videoPath) => {
+    async (exercicioNome, videoPath, sessaoId) => {
       if (isDemo) return { success: true };
-      return apiPost("/api/revisoes-video", { exercicioNome, videoPath });
+      return apiPost("/api/revisoes-video", { exercicioNome, videoPath, sessaoId });
     },
     [isDemo]
   );

@@ -1,0 +1,303 @@
+// Sessões de treino da musculação: o aluno inicia, treina e finaliza; cada série e o feedback de cada
+// exercício (inclusive o encerrado pela metade) ficam gravados para as estatísticas e para o treinador.
+// Os totais da sessão são calculados das séries gravadas na hora de fechar, nunca dos números do app.
+
+const { metodoValido } = require('./metodos');
+
+const SESSAO_MAX_HORAS = 8; // sessão esquecida aberta fecha sozinha
+const HORA_MS = 60 * 60 * 1000;
+const DIA_MS = 24 * HORA_MS;
+const MOTIVOS = ['cansaco', 'dor', 'equipamento', 'tempo', 'tecnica', 'outro'];
+
+const arred = (n, c = 0) => Math.round(n * 10 ** c) / 10 ** c;
+const numero = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
+
+// XP da sessão: 20 por começar, 3 por série feita e 40 de bônus por fechar o treino inteiro (máx. 250).
+function xpDaSessao({ seriesFeitas, concluida }) {
+  return Math.min(250, 20 + 3 * Math.max(0, seriesFeitas | 0) + (concluida ? 40 : 0));
+}
+
+const formatarSessao = (s) => ({
+  id: s.id,
+  titulo: s.titulo,
+  diaIndex: s.dia_index ?? null,
+  iniciadaEm: s.iniciada_em,
+  encerradaEm: s.encerrada_em || null,
+  status: s.status,
+  seriesFeitas: s.series_feitas,
+  seriesPrevistas: s.series_previstas,
+  exerciciosFeitos: s.exercicios_feitos,
+  exerciciosPrevistos: s.exercicios_previstos,
+  volumeKg: arred(numero(s.volume_kg)),
+  duracaoSeg: s.duracao_seg ?? Math.max(0, Math.round((Date.now() - new Date(s.iniciada_em).getTime()) / 1000)),
+  esforco: s.esforco ?? null,
+  comentario: s.comentario || null,
+  xp: s.xp || 0,
+});
+
+const previstosDoTreino = (treinoHoje) => {
+  const exs = (treinoHoje && treinoHoje.exercicios) || [];
+  return { exercicios: exs.length, series: exs.reduce((t, e) => t + ((e.series && e.series.length) || 0), 0) };
+};
+
+// Feedback de um exercício. Valida tudo o que vem do app; qualquer campo inválido é descartado.
+function sanitizarFeedback(f) {
+  if (!f || typeof f !== 'object') return {};
+  const dificuldade = Math.round(Number(f.dificuldade));
+  const dor = f.dor === true;
+  return {
+    dificuldade: Number.isFinite(dificuldade) && dificuldade >= 1 && dificuldade <= 5 ? dificuldade : null,
+    dor,
+    dor_local: dor && f.dorLocal ? String(f.dorLocal).trim().slice(0, 60) || null : null,
+    comentario: f.comentario ? String(f.comentario).trim().slice(0, 400) || null : null,
+    motivo: MOTIVOS.includes(f.motivo) ? f.motivo : null,
+  };
+}
+
+// Sessão aberta do aluno (a mais recente). Quem passou de SESSAO_MAX_HORAS é fechada como parcial.
+async function sessaoAberta(supabase, alunoId) {
+  const { data, error } = await supabase.from('treino_sessoes').select('*').eq('aluno_id', alunoId).is('encerrada_em', null).maybeSingle();
+  if (error) throw error;
+  return data || null;
+}
+
+// Abre (ou devolve a que já está aberta) a sessão do aluno para o treino de hoje.
+async function abrirSessao(supabase, alunoId, treino) {
+  let aberta = await sessaoAberta(supabase, alunoId);
+  if (aberta && Date.now() - new Date(aberta.iniciada_em).getTime() > SESSAO_MAX_HORAS * HORA_MS) {
+    await fecharSessao(supabase, aberta, { treinoHoje: null, auto: true });
+    aberta = null;
+  }
+  if (aberta) return { sessao: aberta, nova: false };
+  const hoje = (treino && treino.treino_hoje) || {};
+  const prev = previstosDoTreino(hoje);
+  const { data, error } = await supabase
+    .from('treino_sessoes')
+    .insert({
+      aluno_id: alunoId,
+      iniciada_em: new Date().toISOString(),
+      treino_id: (treino && treino.id) || null,
+      titulo: String(hoje.title || (treino && treino.bloco_nome) || 'Treino').slice(0, 120),
+      dia_index: Number.isInteger(hoje.diaIndex) ? hoje.diaIndex : null,
+      exercicios_previstos: prev.exercicios,
+      series_previstas: prev.series,
+    })
+    .select()
+    .single();
+  if (error) {
+    // Duas abas abrindo juntas: a segunda esbarra no índice único e pega a que já existe.
+    const jaAberta = await sessaoAberta(supabase, alunoId);
+    if (jaAberta) return { sessao: jaAberta, nova: false };
+    throw error;
+  }
+  return { sessao: data, nova: true };
+}
+
+// Fecha a sessão calculando os totais das séries e dos feedbacks gravados. Sem nada feito, apaga a sessão.
+async function fecharSessao(supabase, sessao, { treinoHoje, esforco, comentario, auto = false } = {}) {
+  const [{ data: regs, error: e1 }, { data: fbs, error: e2 }] = await Promise.all([
+    supabase.from('treino_registros').select('reps, carga').eq('sessao_id', sessao.id),
+    supabase.from('treino_feedbacks').select('*').eq('sessao_id', sessao.id),
+  ]);
+  if (e1) throw e1;
+  if (e2) throw e2;
+  const series = (regs || []).length;
+  if (!series) {
+    await supabase.from('treino_sessoes').delete().eq('id', sessao.id);
+    return null;
+  }
+  const volume = (regs || []).reduce((t, r) => t + numero(r.reps) * numero(r.carga), 0);
+  const prev = treinoHoje ? previstosDoTreino(treinoHoje) : { exercicios: sessao.exercicios_previstos, series: sessao.series_previstas };
+  // Exercício feito = ao menos uma série gravada nele; completo = todas as séries previstas.
+  const feitos = (fbs || []).filter((f) => f.series_feitas > 0).length;
+  const completos = (fbs || []).filter((f) => !f.parcial && f.series_feitas >= f.series_previstas && f.series_previstas > 0).length;
+  const concluida = !auto && prev.exercicios > 0 && completos >= prev.exercicios;
+  const encerrada = new Date().toISOString();
+  const esforcoNum = Math.round(Number(esforco));
+  const campos = {
+    encerrada_em: encerrada,
+    status: concluida ? 'concluida' : 'parcial',
+    series_feitas: series,
+    series_previstas: prev.series,
+    exercicios_feitos: feitos,
+    exercicios_previstos: prev.exercicios,
+    volume_kg: arred(volume, 1),
+    duracao_seg: Math.min(SESSAO_MAX_HORAS * 3600, Math.max(0, Math.round((new Date(encerrada).getTime() - new Date(sessao.iniciada_em).getTime()) / 1000))),
+    esforco: Number.isFinite(esforcoNum) && esforcoNum >= 1 && esforcoNum <= 10 ? esforcoNum : null,
+    comentario: comentario ? String(comentario).trim().slice(0, 500) || null : null,
+    xp: xpDaSessao({ seriesFeitas: series, concluida }),
+  };
+  const { data, error } = await supabase.from('treino_sessoes').update(campos).eq('id', sessao.id).select().single();
+  if (error) throw error;
+  return data || { ...sessao, ...campos };
+}
+
+// Grava (ou atualiza) o feedback de um exercício na sessão aberta.
+async function gravarFeedback(supabase, { sessao, alunoId, exercicio, parcial, feedback }) {
+  const nome = String(exercicio.nome || '').slice(0, 120);
+  const { data: regs, error } = await supabase.from('treino_registros').select('reps, carga, exercicio_nome').eq('sessao_id', sessao.id).eq('exercicio_nome', nome);
+  if (error) throw error;
+  const feitas = (exercicio.series || []).filter((s) => s.feita).length;
+  const f = sanitizarFeedback(feedback);
+  const linha = {
+    sessao_id: sessao.id,
+    aluno_id: alunoId,
+    exercicio_id: String(exercicio.id).slice(0, 60),
+    exercicio_nome: nome,
+    metodo: metodoValido(exercicio.metodo),
+    series_feitas: Math.max(feitas, (regs || []).length),
+    series_previstas: (exercicio.series || []).length,
+    parcial: !!parcial && feitas < (exercicio.series || []).length,
+    volume_kg: arred((regs || []).reduce((t, r) => t + numero(r.reps) * numero(r.carga), 0), 1),
+    ...f,
+  };
+  // Um feedback por exercício: reenviar atualiza o que já existe.
+  const { data: existente, error: e2 } = await supabase.from('treino_feedbacks').select('id').eq('sessao_id', sessao.id).eq('exercicio_id', linha.exercicio_id).maybeSingle();
+  if (e2) throw e2;
+  if (existente) {
+    const { error: e3 } = await supabase.from('treino_feedbacks').update(linha).eq('id', existente.id);
+    if (e3) throw e3;
+  } else {
+    const { error: e3 } = await supabase.from('treino_feedbacks').insert(linha);
+    if (e3) throw e3;
+  }
+  return linha;
+}
+
+// ---------------- estatísticas ----------------
+
+const TZ = 'America/Sao_Paulo';
+const fmtDia = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' });
+const diaBR = (v) => fmtDia.format(new Date(v));
+const somarDias = (dia, n) => {
+  const d = new Date(`${dia}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+};
+const inicioSemana = (dia) => {
+  const d = new Date(`${dia}T12:00:00Z`);
+  return somarDias(dia, -((d.getUTCDay() + 6) % 7));
+};
+
+// Resumo para o aluno e para o treinador: sessões, volume, esforço, conclusão, semanas, dor e exercícios que travam.
+async function estatisticas(supabase, alunoId) {
+  const desde = new Date(Date.now() - 120 * DIA_MS).toISOString();
+  const { data: linhas, error } = await supabase.from('treino_sessoes').select('*').eq('aluno_id', alunoId).gte('iniciada_em', desde).order('iniciada_em', { ascending: false }).limit(300);
+  if (error) throw error;
+  const sessoes = (linhas || []).filter((s) => s.encerrada_em);
+  const { data: fbs, error: e2 } = await supabase.from('treino_feedbacks').select('*').eq('aluno_id', alunoId).gte('created_at', desde).order('created_at', { ascending: false }).limit(1500);
+  if (e2) throw e2;
+
+  const agora = Date.now();
+  const em = (s, dias, ate = 0) => {
+    const t = new Date(s.iniciada_em).getTime();
+    return t >= agora - dias * DIA_MS && t < agora - ate * DIA_MS;
+  };
+  const ult30 = sessoes.filter((s) => em(s, 30));
+  const ant30 = sessoes.filter((s) => em(s, 60, 30));
+  const soma = (l, c) => l.reduce((t, s) => t + numero(s[c]), 0);
+  const comEsforco = ult30.filter((s) => s.esforco);
+
+  // 12 semanas, da mais antiga para a atual.
+  const porSemana = new Map();
+  for (const s of sessoes) {
+    const sem = inicioSemana(diaBR(s.iniciada_em));
+    const x = porSemana.get(sem) || { inicio: sem, sessoes: 0, series: 0, volumeKg: 0, duracaoSeg: 0 };
+    x.sessoes += 1;
+    x.series += s.series_feitas;
+    x.volumeKg += numero(s.volume_kg);
+    x.duracaoSeg += s.duracao_seg || 0;
+    porSemana.set(sem, x);
+  }
+  const semAtual = inicioSemana(diaBR(Date.now()));
+  const semanas = [];
+  for (let i = 11; i >= 0; i--) {
+    const ini = somarDias(semAtual, -7 * i);
+    const x = porSemana.get(ini);
+    semanas.push({ inicio: ini, sessoes: x ? x.sessoes : 0, series: x ? x.series : 0, volumeKg: x ? Math.round(x.volumeKg) : 0, duracaoSeg: x ? x.duracaoSeg : 0 });
+  }
+
+  // Dias seguidos com treino (a sequência vale até ontem: quem ainda não treinou hoje não perde).
+  const dias = new Set(sessoes.map((s) => diaBR(s.iniciada_em)));
+  let sequencia = 0;
+  let cursor = diaBR(Date.now());
+  if (!dias.has(cursor)) cursor = somarDias(cursor, -1);
+  while (dias.has(cursor)) {
+    sequencia += 1;
+    cursor = somarDias(cursor, -1);
+  }
+
+  // Exercícios: dificuldade média, quantas vezes parou antes do fim e dor relatada.
+  const porExercicio = new Map();
+  for (const f of fbs || []) {
+    const x = porExercicio.get(f.exercicio_nome) || { nome: f.exercicio_nome, vezes: 0, parciais: 0, dor: 0, somaDif: 0, nDif: 0 };
+    x.vezes += 1;
+    if (f.parcial) x.parciais += 1;
+    if (f.dor) x.dor += 1;
+    if (f.dificuldade) {
+      x.somaDif += f.dificuldade;
+      x.nDif += 1;
+    }
+    porExercicio.set(f.exercicio_nome, x);
+  }
+  const exercicios = [...porExercicio.values()].map((x) => ({ nome: x.nome, vezes: x.vezes, parciais: x.parciais, dor: x.dor, dificuldade: x.nDif ? arred(x.somaDif / x.nDif, 1) : null }));
+  const alertasDor = (fbs || [])
+    .filter((f) => f.dor && new Date(f.created_at).getTime() >= agora - 30 * DIA_MS)
+    .slice(0, 8)
+    .map((f) => ({ exercicio: f.exercicio_nome, local: f.dor_local || null, quando: f.created_at, comentario: f.comentario || null }));
+
+  return {
+    resumo: {
+      sessoes: sessoes.length,
+      sessoes30: ult30.length,
+      sessoesAnteriores30: ant30.length,
+      series30: soma(ult30, 'series_feitas'),
+      volume30Kg: Math.round(soma(ult30, 'volume_kg')),
+      volumeAnterior30Kg: Math.round(soma(ant30, 'volume_kg')),
+      duracaoMediaSeg: ult30.length ? Math.round(soma(ult30, 'duracao_seg') / ult30.length) : 0,
+      esforcoMedio: comEsforco.length ? arred(comEsforco.reduce((t, s) => t + s.esforco, 0) / comEsforco.length, 1) : null,
+      concluidasPct: ult30.length ? Math.round((ult30.filter((s) => s.status === 'concluida').length / ult30.length) * 100) : null,
+      xp: soma(sessoes, 'xp'),
+      sequenciaDias: sequencia,
+    },
+    semanas,
+    sessoes: sessoes.slice(0, 40).map(formatarSessao),
+    exercicios: exercicios.sort((a, b) => b.vezes - a.vezes).slice(0, 30),
+    maisPesados: exercicios.filter((e) => e.dificuldade != null && e.vezes >= 2).sort((a, b) => b.dificuldade - a.dificuldade).slice(0, 5),
+    maisParciais: exercicios.filter((e) => e.parciais >= 2).sort((a, b) => b.parciais - a.parciais).slice(0, 5),
+    alertasDor,
+  };
+}
+
+// Detalhe de uma sessão: exercícios com o feedback e as séries feitas.
+async function detalheSessao(supabase, sessao) {
+  const [{ data: fbs, error: e1 }, { data: regs, error: e2 }, { data: videos, error: e3 }] = await Promise.all([
+    supabase.from('treino_feedbacks').select('*').eq('sessao_id', sessao.id).order('created_at'),
+    supabase.from('treino_registros').select('exercicio_nome, serie_index, reps, carga').eq('sessao_id', sessao.id).order('created_at'),
+    supabase.from('revisoes_video').select('exercicio_nome, status').eq('sessao_id', sessao.id),
+  ]);
+  if (e1) throw e1;
+  if (e2) throw e2;
+  if (e3) throw e3;
+  return {
+    sessao: formatarSessao(sessao),
+    exercicios: (fbs || []).map((f) => ({
+      id: f.exercicio_id,
+      nome: f.exercicio_nome,
+      metodo: f.metodo || null,
+      parcial: f.parcial,
+      motivo: f.motivo || null,
+      dificuldade: f.dificuldade ?? null,
+      dor: f.dor,
+      dorLocal: f.dor_local || null,
+      comentario: f.comentario || null,
+      seriesFeitas: f.series_feitas,
+      seriesPrevistas: f.series_previstas,
+      volumeKg: arred(numero(f.volume_kg)),
+      series: (regs || []).filter((r) => r.exercicio_nome === f.exercicio_nome).map((r) => ({ reps: r.reps, carga: r.carga })),
+      videos: (videos || []).filter((v) => v.exercicio_nome === f.exercicio_nome).length,
+    })),
+  };
+}
+
+module.exports = { xpDaSessao, formatarSessao, sanitizarFeedback, sessaoAberta, abrirSessao, fecharSessao, gravarFeedback, estatisticas, detalheSessao, SESSAO_MAX_HORAS, MOTIVOS };

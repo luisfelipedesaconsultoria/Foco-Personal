@@ -1,6 +1,8 @@
 // Programas de treino: vários dias (A/B/C...) com exercícios editáveis.
 // Usado por treinos-templates (modelos) e treinos-atribuidos (treino do aluno).
 
+const { metodoValido } = require('./metodos');
+
 const MAX_DIAS = 7;
 const MAX_EXERCICIOS = 40;
 const MAX_SERIES = 12;
@@ -24,7 +26,7 @@ function sanitizarLinha(e) {
   if (!nome) return null;
   const series = (Array.isArray(e.series) ? e.series : [])
     .slice(0, MAX_SERIES)
-    .map((s) => ({ reps: numeroOuNulo(s && s.reps, 999) ?? 10, carga: numeroOuNulo(s && s.carga, 999), feita: false }));
+    .map((s) => ({ reps: numeroOuNulo(s && s.reps, 5000) ?? 10, carga: numeroOuNulo(s && s.carga, 999), feita: false }));
   const descanso = numeroOuNulo(e.descanso, 600);
   return {
     exercicioId: e.exercicioId ? String(e.exercicioId).slice(0, 60) : undefined,
@@ -32,6 +34,7 @@ function sanitizarLinha(e) {
     videoUrl: linkSeguro(e.videoUrl) || undefined,
     obs: e.obs ? String(e.obs).trim().slice(0, 400) || undefined : undefined,
     descanso: descanso || undefined,
+    metodo: metodoValido(e.metodo) && e.metodo !== 'normal' ? e.metodo : undefined,
     series: series.length ? series : [{ reps: 10, carga: null, feita: false }],
   };
 }

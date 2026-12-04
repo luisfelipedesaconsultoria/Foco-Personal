@@ -1,21 +1,26 @@
 import React, { useState } from "react";
-import { youtubeId, miniatura, embedUrl, linkValido } from "../lib/youtube";
+import { youtubeId, miniatura, embedUrl, embedLoop, linkValido, ehVertical } from "../lib/youtube";
 import { IconPlay } from "../icons";
 
-// Vídeo de execução de um exercício. Link do YouTube: mostra a miniatura e só
-// carrega o player quando a pessoa toca (a página fica leve e sem rastreio
-// antes disso). Outro tipo de link: botão que abre em outra aba.
-export default function VideoExercicio({ url, titulo = "exercício", onPlay }) {
-  const [tocando, setTocando] = useState(false);
+// Vídeo de execução de um exercício.
+// - Padrão: mostra a miniatura e só carrega o player quando a pessoa toca (a página fica leve).
+// - `autoplay`: a demonstração já aparece rodando, sem som e em repetição (tela de treino).
+// Vídeos na vertical (Shorts) ganham um quadro de celular, limitado em altura para caber na tela.
+// Link de outro site: botão que abre em outra aba.
+export default function VideoExercicio({ url, titulo = "exercício", onPlay, autoplay = false }) {
+  const [tocando, setTocando] = useState(autoplay);
   const id = youtubeId(url);
+  const vertical = ehVertical(url);
 
   if (id) {
+    const quadro = vertical ? { aspectRatio: "9 / 16", height: "min(46vh, 400px)", margin: "0 auto" } : undefined;
     return (
-      <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-black border border-line">
+      <div className={`relative overflow-hidden bg-black border border-line rounded-2xl ${vertical ? "" : "w-full aspect-video"}`} style={quadro}>
         {tocando ? (
           <iframe
+            key={id}
             className="absolute inset-0 w-full h-full"
-            src={embedUrl(id)}
+            src={autoplay ? embedLoop(id) : embedUrl(id)}
             title={`Vídeo: ${titulo}`}
             allow="accelerometer; autoplay; encrypted-media; picture-in-picture"
             allowFullScreen

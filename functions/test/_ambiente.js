@@ -2,6 +2,8 @@
 const Module = require('node:module');
 const path = require('node:path');
 
+process.env.CATALOGO_AUTO = 'nao';
+
 // ---------- contrato com o banco real ----------
 // O banco de mentira não reclama de coluna que não existe, e foi assim que um erro só apareceria em produção.
 // Estas conferências comparam cada tabela e coluna usada pelo código com o esquema de produção (schema-real.json).

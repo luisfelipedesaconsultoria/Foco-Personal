@@ -13,8 +13,9 @@
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, requireRole } = require('../lib/auth-server');
 const { linkSeguro } = require('../lib/programa');
+const { garantirCatalogo, MANUAL } = require('../lib/catalogo');
 
-const EQUIPAMENTOS = ['Barra', 'Halteres', 'Máquina', 'Polia / cabo', 'Kettlebell', 'Elástico', 'Peso do corpo', 'Outros'];
+const EQUIPAMENTOS = ['Barra', 'Halteres', 'Máquina', 'Polia / cabo', 'Kettlebell', 'Elástico', 'Peso do corpo', 'Ao ar livre', 'Outros'];
 
 // Monta os campos enviados e válidos. Devolve { campos } ou { erro }.
 function camposDoCorpo(body, parcial) {
@@ -53,6 +54,8 @@ module.exports = async (req, res) => {
     const souAdmin = auth.role === 'admin';
 
     if (req.method === 'GET') {
+      // Primeira abertura depois de uma versão nova: traz os exercícios, vídeos e programas do catálogo.
+      await garantirCatalogo(supabase);
       let query = supabase.from('exercicios').select('*');
       query = souAdmin ? query.eq('compartilhado', true) : query.or(`treinador_id.eq.${auth.treinadorId},compartilhado.eq.true`);
       const { data, error } = await query.order('nome');
@@ -115,6 +118,8 @@ module.exports = async (req, res) => {
           return;
         }
         if (meu) {
+          // Vídeo trocado pelo admin à mão: o catálogo automático não sobrescreve mais.
+          if (souAdmin && campos.video_url !== undefined) campos.catalogo_versao = MANUAL;
           const { error } = await supabase.from('exercicios').update(campos).eq('id', id);
           if (error) throw error;
           res.status(200).json({ success: true, id });

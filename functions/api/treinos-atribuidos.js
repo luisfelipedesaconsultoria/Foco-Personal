@@ -6,7 +6,9 @@
 // POST /api/treinos-atribuidos?acao=atualizar-programa — treinador edita o
 //      programa já atribuído.
 // POST /api/treinos-atribuidos?acao=marcar-serie     — aluno atualiza uma série.
-// POST /api/treinos-atribuidos?acao=concluir-exercicio — aluno marca exercício como feito.
+// POST /api/treinos-atribuidos?acao=concluir-exercicio — aluno encerra o exercício (inteiro ou pela metade:
+//      { exercicioId, parcial, feedback: { dificuldade, dor, dorLocal, comentario, motivo } }).
+//      O feedback fica gravado na sessão de treino (ver treino-sessoes.js e lib/sessoes.js).
 // POST /api/treinos-atribuidos?acao=reiniciar        — aluno refaz o dia atual.
 // POST /api/treinos-atribuidos?acao=trocar-dia       — aluno escolhe o dia do programa.
 // POST /api/treinos-atribuidos?acao=proximo-dia      — aluno avança para o próximo dia.
@@ -15,6 +17,26 @@ const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, assertAlunoDoTreinador, requireRole } = require('../lib/auth-server');
 const { sanitizarDias, treinoDoDia, semanaAtual } = require('../lib/programa');
 const { registrarEvento } = require('../lib/eventos');
+const { abrirSessao, sessaoAberta, fecharSessao, gravarFeedback } = require('../lib/sessoes');
+
+// Vídeos que a primeira versão da biblioteca usava (longos, com explicação): quem tem a biblioteca
+// atualizada passa a ver o vídeo curto novo, mesmo em treinos atribuídos antes da troca.
+const VIDEOS_ANTIGOS = new Set(require('../lib/catalogo/videos-antigos.json'));
+const idDoVideo = (u) => {
+  const m = String(u || '').match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/);
+  return m ? m[1] : null;
+};
+const videoAntigo = (u) => VIDEOS_ANTIGOS.has(idDoVideo(u));
+
+// Fecha a sessão aberta (troca de dia, treino reiniciado...) sem perder o que já foi feito.
+async function fecharAberta(supabase, alunoId, treinoHoje) {
+  try {
+    const aberta = await sessaoAberta(supabase, alunoId);
+    if (aberta) await fecharSessao(supabase, aberta, { treinoHoje });
+  } catch (err) {
+    console.error('Falha ao fechar a sessão de treino:', err.message);
+  }
+}
 
 async function getLatest(supabase, alunoId) {
   const { data, error } = await supabase
@@ -88,8 +110,9 @@ function sugerirCargas(treino, ultimas) {
 // foram atribuídos antes de existirem (ou sem vídeo): busca pelo nome no banco
 // compartilhado e no do treinador.
 async function enriquecer(supabase, t, treinadorId) {
-  const exs = (t && t.treino_hoje && t.treino_hoje.exercicios) || [];
-  const nomes = [...new Set(exs.filter((e) => !e.videoUrl || !e.dica).map((e) => e.nome))];
+  const listas = [(t && t.treino_hoje && t.treino_hoje.exercicios) || [], ...(((t && t.programa && t.programa.dias) || []).map((d) => d.exercicios || []))];
+  const exs = listas.flat();
+  const nomes = [...new Set(exs.filter((e) => !e.videoUrl || !e.dica || videoAntigo(e.videoUrl)).map((e) => e.nome))];
   if (!nomes.length) return;
   const { data } = await supabase.from('exercicios').select('nome, video_url, explicacao, treinador_id, compartilhado').in('nome', nomes);
   const mapa = {};
@@ -100,7 +123,7 @@ async function enriquecer(supabase, t, treinadorId) {
   for (const e of exs) {
     const r = mapa[e.nome];
     if (!r) continue;
-    e.videoUrl = e.videoUrl || r.video_url || undefined;
+    e.videoUrl = (e.videoUrl && !videoAntigo(e.videoUrl) ? e.videoUrl : r.video_url || e.videoUrl) || undefined;
     e.dica = r.explicacao || undefined;
   }
 }
@@ -182,9 +205,11 @@ module.exports = async (req, res) => {
         // Nova sessão do mesmo treino: zera o progresso do dia. O histórico de
         // cargas continua guardado em treino_registros.
         const treino = atual.treino_hoje || {};
+        await fecharAberta(supabase, auth.alunoId, treino);
         treino.exercicios = (treino.exercicios || []).map((e, i) => ({
           ...e,
           concluido: false,
+          parcial: false,
           atual: i === 0,
           series: (e.series || []).map((s) => ({ ...s, feita: false })),
         }));
@@ -208,6 +233,7 @@ module.exports = async (req, res) => {
           res.status(400).json({ error: 'Dia inválido.' });
           return;
         }
+        await fecharAberta(supabase, auth.alunoId, atual.treino_hoje);
         const treino = treinoDoDia(dias[alvo], alvo);
         const { error } = await supabase.from('treinos_atribuidos').update({ treino_hoje: treino, updated_at: new Date().toISOString() }).eq('id', atual.id);
         if (error) throw error;
@@ -234,7 +260,7 @@ module.exports = async (req, res) => {
         if (acao === 'marcar-serie') {
           const { serieIndex } = req.body || {};
           // Reps e carga reais que o aluno fez (podem diferir do prescrito).
-          const repsFeitas = numeroOuUndefined((req.body || {}).reps, 999);
+          const repsFeitas = numeroOuUndefined((req.body || {}).reps, 5000);
           const cargaFeita = numeroOuUndefined((req.body || {}).carga, 999);
           if (repsFeitas === null || cargaFeita === null) {
             res.status(400).json({ error: 'Repetições e carga devem ser números válidos.' });
@@ -244,8 +270,16 @@ module.exports = async (req, res) => {
           const serie = series[serieIndex];
           if (serie && !serie.feita) {
             series[serieIndex] = { ...serie, reps: repsFeitas ?? serie.reps, carga: cargaFeita ?? serie.carga, feita: true };
+            // A série fica ligada à sessão de treino aberta (aberta agora, se for a primeira).
+            let sessaoId = null;
+            try {
+              sessaoId = (await abrirSessao(supabase, auth.alunoId, latest)).sessao.id;
+            } catch (err) {
+              console.error('Falha ao abrir a sessão de treino:', err.message);
+            }
             // Histórico para "última vez" e evolução de carga (best-effort).
             await supabase.from('treino_registros').insert({
+              sessao_id: sessaoId,
               aluno_id: auth.alunoId,
               exercicio_nome: String(exercicios[idx].nome || '').slice(0, 120),
               serie_index: serieIndex,
@@ -256,7 +290,15 @@ module.exports = async (req, res) => {
           }
           exercicios[idx].series = series;
         } else {
+          const { parcial, feedback } = req.body || {};
           exercicios[idx].concluido = true;
+          exercicios[idx].parcial = !!parcial && (exercicios[idx].series || []).some((s) => !s.feita);
+          try {
+            const { sessao } = await abrirSessao(supabase, auth.alunoId, latest);
+            await gravarFeedback(supabase, { sessao, alunoId: auth.alunoId, exercicio: exercicios[idx], parcial: !!parcial, feedback });
+          } catch (err) {
+            console.error('Falha ao gravar o feedback do exercício:', err.message);
+          }
           const proximoIdx = exercicios.findIndex((e, i) => i > idx && !e.concluido);
           exercicios.forEach((e, i) => (e.atual = i === proximoIdx));
         }

@@ -101,6 +101,7 @@ app.all('/api/exercicios', require('./api/exercicios'));
 app.all('/api/treinos-templates', require('./api/treinos-templates'));
 app.all('/api/treinos-atribuidos', require('./api/treinos-atribuidos'));
 app.all('/api/revisoes-video', require('./api/revisoes-video'));
+app.all('/api/treino-sessoes', require('./api/treino-sessoes'));
 app.all('/api/propostas-periodizacao', require('./api/propostas-periodizacao'));
 app.all('/api/admin/treinadores', require('./api/admin/treinadores'));
 app.all('/api/admin/config', require('./api/admin/config'));

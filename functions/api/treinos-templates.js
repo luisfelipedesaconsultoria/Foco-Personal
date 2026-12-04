@@ -8,6 +8,9 @@ const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, requireRole } = require('../lib/auth-server');
 
 const { sanitizarDias } = require('../lib/programa');
+const { garantirCatalogo } = require('../lib/catalogo');
+
+const OBJETIVOS = ['hipertrofia', 'forca', 'emagrecimento', 'condicionamento', 'saude', 'futebol', 'corrida'];
 
 // Um modelo guarda os dias do programa em `dias`; `exercicios` repete os do
 // primeiro dia para quem ainda lê o formato antigo (um treino só).
@@ -18,6 +21,7 @@ function camposDoCorpo(body) {
   return {
     nome: String(body.nome || '').trim().slice(0, 120),
     modalidade: body.modalidade ? String(body.modalidade).slice(0, 40) : null,
+    objetivo: OBJETIVOS.includes(body.objetivo) ? body.objetivo : null,
     nivel: body.nivel ? String(body.nivel).slice(0, 40) : null,
     descricao: body.descricao ? String(body.descricao).trim().slice(0, 300) || null : null,
     semanas: Number.isFinite(semanas) && semanas >= 1 && semanas <= 52 ? semanas : null,
@@ -53,6 +57,7 @@ module.exports = async (req, res) => {
     const souAdmin = auth.role === 'admin';
 
     if (req.method === 'GET') {
+      await garantirCatalogo(supabase);
       let consulta = supabase.from('treinos_templates').select('*');
       consulta = souAdmin ? consulta.eq('compartilhado', true) : consulta.or(`treinador_id.eq.${auth.treinadorId},compartilhado.eq.true`);
       const { data, error } = await consulta.order('nome');
@@ -63,6 +68,7 @@ module.exports = async (req, res) => {
           nome: t.nome,
           modalidade: t.modalidade,
           nivel: t.nivel,
+          objetivo: t.objetivo || null,
           usos: t.usos,
           compartilhado: t.compartilhado,
           editavel: souAdmin ? t.compartilhado === true : t.treinador_id === auth.treinadorId,
@@ -95,6 +101,7 @@ module.exports = async (req, res) => {
             modalidade: orig.modalidade,
             nome: orig.nome + ' (cópia)',
             nivel: orig.nivel,
+            objetivo: orig.objetivo,
             exercicios: orig.exercicios,
             dias: orig.dias,
             semanas: orig.semanas,

@@ -95,9 +95,10 @@ export const demoExercicios = [
 
 const demoDiasPrograma = [
   { id: "d0", nome: "A · Peito e tríceps", exercicios: [
-    { nome: "Supino reto com barra", videoUrl: "https://www.youtube.com/watch?v=pCPyqW60Wuk", dica: "Escápulas juntas e firmes no banco. Desça a barra até o meio do peito.", series: [{ reps: 10, carga: 60 }, { reps: 10, carga: 60 }, { reps: 8, carga: 65 }] },
+    { nome: "Supino reto com barra", metodo: "dropset", videoUrl: "https://www.youtube.com/watch?v=pCPyqW60Wuk", dica: "Escápulas juntas e firmes no banco. Desça a barra até o meio do peito.", series: [{ reps: 10, carga: 60 }, { reps: 10, carga: 60 }, { reps: 8, carga: 65 }] },
     { nome: "Supino inclinado com halteres", obs: "Desça em 3 segundos.", videoUrl: "https://www.youtube.com/watch?v=F4Q1g2z8MWM", dica: "Banco a 30°. Foque na parte de cima do peito e não deixe os ombros subirem.", series: [{ reps: 12, carga: 22 }, { reps: 12, carga: 22 }, { reps: 10, carga: 24 }] },
-    { nome: "Tríceps corda na polia", descanso: 60, series: [{ reps: 15, carga: 20 }, { reps: 15, carga: 20 }] },
+    { nome: "Tríceps corda na polia", descanso: 60, metodo: "superset", series: [{ reps: 15, carga: 20 }, { reps: 15, carga: 20 }] },
+    { nome: "Prancha abdominal (segundos)", metodo: "isometria", descanso: 45, series: [{ reps: 30, carga: null }, { reps: 30, carga: null }, { reps: 30, carga: null }] },
   ] },
   { id: "d1", nome: "B · Costas e bíceps", exercicios: [
     { nome: "Puxada frontal", series: [{ reps: 10, carga: 50 }, { reps: 10, carga: 50 }, { reps: 8, carga: 55 }] },
@@ -112,9 +113,9 @@ const demoDiasPrograma = [
 ];
 
 export const demoTreinosTemplates = [
-  { id: "tt1", nome: "ABC · Hipertrofia", modalidade: "musculacao", nivel: "intermediario", usos: 12, compartilhado: true, editavel: false, semanas: 10, descricao: "Peito e tríceps, costas e bíceps, pernas e ombros.", dias: demoDiasPrograma, exercicios: demoDiasPrograma[0].exercicios },
-  { id: "tt2", nome: "Full body (iniciante)", modalidade: "musculacao", nivel: "iniciante", usos: 8, compartilhado: true, editavel: false, semanas: null, descricao: null, dias: [demoDiasPrograma[2]], exercicios: demoDiasPrograma[2].exercicios },
-  { id: "tt3", nome: "Base aeróbica Z2", modalidade: "corrida", nivel: "iniciante", usos: 4, compartilhado: false, editavel: true, semanas: 6, descricao: null, dias: [{ nome: "Rodagem leve", exercicios: [{ nome: "Esteira: corrida leve (minutos)", series: [{ reps: 30, carga: null }] }] }], exercicios: [] },
+  { id: "tt1", nome: "ABC · Hipertrofia", modalidade: "musculacao", nivel: "intermediario", objetivo: "hipertrofia", usos: 12, compartilhado: true, editavel: false, semanas: 10, descricao: "Peito e tríceps, costas e bíceps, pernas e ombros.", dias: demoDiasPrograma, exercicios: demoDiasPrograma[0].exercicios },
+  { id: "tt2", nome: "Full body (iniciante)", modalidade: "musculacao", nivel: "iniciante", objetivo: "saude", usos: 8, compartilhado: true, editavel: false, semanas: null, descricao: null, dias: [demoDiasPrograma[2]], exercicios: demoDiasPrograma[2].exercicios },
+  { id: "tt3", nome: "Base aeróbica Z2", modalidade: "corrida", nivel: "iniciante", objetivo: "corrida", usos: 4, compartilhado: false, editavel: true, semanas: 6, descricao: null, dias: [{ nome: "Rodagem leve", exercicios: [{ nome: "Esteira: corrida leve (minutos)", series: [{ reps: 30, carga: null }] }] }], exercicios: [] },
 ];
 
 // Treino do aluno em demonstração: programa com 3 dias; o aluno pode trocar de dia.
@@ -212,6 +213,43 @@ export const demoProgressao = {
   ],
   semanas: [820, 1200, 1500, 900, 1700, 2100, 1900, 0, 2300, 2600, 2400, 3100].map((v, i) => ({ inicio: diaDemo((11 - i) * 7), dias: v ? Math.min(4, Math.ceil(v / 800)) : 0, series: Math.round(v / 90), volumeKg: v })),
 };
+
+const iso = (dias, hora = 18) => {
+  const d = new Date();
+  d.setDate(d.getDate() - dias);
+  d.setHours(hora, 0, 0, 0);
+  return d.toISOString();
+};
+const sessaoDemo = (id, dias, titulo, status, series, previstas, volumeKg, duracaoMin, esforco, xp, comentario = null) => ({ id, titulo, diaIndex: 0, iniciadaEm: iso(dias), encerradaEm: iso(dias, 19), status, seriesFeitas: series, seriesPrevistas: previstas, exerciciosFeitos: status === "concluida" ? 4 : 3, exerciciosPrevistos: 4, volumeKg, duracaoSeg: duracaoMin * 60, esforco, comentario, xp });
+
+// Estatísticas das sessões de musculação (aluno e treinador).
+export const demoTreinoSessoes = {
+  resumo: { sessoes: 14, sessoes30: 9, sessoesAnteriores30: 7, series30: 112, volume30Kg: 18400, volumeAnterior30Kg: 15900, duracaoMediaSeg: 3300, esforcoMedio: 7.2, concluidasPct: 78, xp: 1460, sequenciaDias: 2 },
+  semanas: [0, 0, 1, 2, 2, 3, 2, 3, 3, 2, 3, 3].map((n, i) => ({ inicio: diaDemo((11 - i) * 7), sessoes: n, series: n * 13, volumeKg: n * 2100, duracaoSeg: n * 3300 })),
+  sessoes: [
+    sessaoDemo("s1", 1, "A · Peito e tríceps", "concluida", 14, 14, 2380, 52, 8, 102),
+    sessaoDemo("s2", 3, "C · Pernas e ombros", "parcial", 9, 14, 2900, 41, 9, 47, "Joelho incomodou, parei o leg press."),
+    sessaoDemo("s3", 5, "B · Costas e bíceps", "concluida", 13, 13, 2100, 49, 7, 99),
+    sessaoDemo("s4", 8, "A · Peito e tríceps", "concluida", 14, 14, 2250, 55, 7, 102),
+    sessaoDemo("s5", 10, "C · Pernas e ombros", "concluida", 14, 14, 3050, 58, 8, 102),
+  ],
+  exercicios: [
+    { nome: "Supino reto com barra", vezes: 6, parciais: 0, dor: 0, dificuldade: 3.4 },
+    { nome: "Leg press 45°", vezes: 5, parciais: 2, dor: 2, dificuldade: 4.2 },
+    { nome: "Puxada frontal", vezes: 5, parciais: 0, dor: 0, dificuldade: 2.8 },
+  ],
+  maisPesados: [{ nome: "Leg press 45°", vezes: 5, parciais: 2, dor: 2, dificuldade: 4.2 }],
+  maisParciais: [{ nome: "Leg press 45°", vezes: 5, parciais: 2, dor: 2, dificuldade: 4.2 }],
+  alertasDor: [{ exercicio: "Leg press 45°", local: "joelho direito", quando: iso(3), comentario: "Doeu na descida." }],
+};
+
+export const demoSessaoDetalhe = (id) => ({
+  sessao: demoTreinoSessoes.sessoes.find((s) => s.id === id) || demoTreinoSessoes.sessoes[0],
+  exercicios: [
+    { id: "d0-0", nome: "Supino reto com barra", metodo: "dropset", parcial: false, motivo: null, dificuldade: 3, dor: false, dorLocal: null, comentario: null, seriesFeitas: 3, seriesPrevistas: 3, volumeKg: 1850, series: [{ reps: 10, carga: 60 }, { reps: 10, carga: 60 }, { reps: 8, carga: 65 }], videos: 1 },
+    { id: "d0-1", nome: "Leg press 45°", metodo: null, parcial: true, motivo: "dor", dificuldade: 5, dor: true, dorLocal: "joelho direito", comentario: "Doeu na descida.", seriesFeitas: 1, seriesPrevistas: 3, volumeKg: 1440, series: [{ reps: 12, carga: 120 }], videos: 0 },
+  ],
+});
 
 export const demoCaixa = {
   itens: [

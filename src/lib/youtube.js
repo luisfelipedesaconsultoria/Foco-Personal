@@ -34,5 +34,11 @@ export const miniatura = (id) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 
 export const embedUrl = (id) => `https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1&playsinline=1&autoplay=1`;
 
+// Vídeo curto na vertical (Shorts): o player usa a proporção de celular.
+export const ehVertical = (url) => /youtube\.com\/shorts\//i.test(String(url || ""));
+
+// Demonstração em repetição: começa sozinho, sem som, e recomeça quando termina (como um GIF).
+export const embedLoop = (id) => `https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1&playsinline=1&autoplay=1&mute=1&loop=1&playlist=${id}&controls=1&fs=1`;
+
 // "Pode ser aberto?": link http(s) de qualquer site (mesma regra do servidor).
 export const linkValido = (url) => /^https?:\/\/[^\s<>"']+$/i.test(String(url || "").trim());

@@ -7,8 +7,8 @@ import { useToast } from "./Toast";
 import { youtubeId, miniatura, normalizarLink } from "../lib/youtube";
 import { IconDumbbell, IconPlay, IconPlus, IconSearch } from "../icons";
 
-const EQUIPAMENTOS = ["Barra", "Halteres", "Máquina", "Polia / cabo", "Kettlebell", "Elástico", "Peso do corpo", "Outros"];
-const CATEGORIAS = ["Força", "Mobilidade", "Cardio"];
+const EQUIPAMENTOS = ["Barra", "Halteres", "Máquina", "Polia / cabo", "Kettlebell", "Elástico", "Peso do corpo", "Ao ar livre", "Outros"];
+const CATEGORIAS = ["Força", "Potência", "Agilidade", "Cardio", "Mobilidade"];
 const VAZIO = { id: null, nome: "", categoria: "Força", grupoMuscular: "", equipamento: "", videoUrl: "", explicacao: "" };
 const PADRAO = { equipamento: "todos", categoria: "todas", video: "todos", ordem: "az" };
 

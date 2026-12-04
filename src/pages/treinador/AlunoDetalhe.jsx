@@ -9,6 +9,7 @@ import Sparkline from "../../components/Sparkline";
 import { apiGet } from "../../lib/api";
 import ProgramaBuilder from "../../components/ProgramaBuilder";
 import ProgressaoTreino from "../../components/ProgressaoTreino";
+import HistoricoTreino from "../../components/HistoricoTreino";
 import AvaliacoesFisicas from "../../components/AvaliacoesFisicas";
 import PlanoCobranca from "../../components/PlanoCobranca";
 import AvaliacaoDoAluno from "../../components/AvaliacaoDoAluno";
@@ -424,7 +425,10 @@ export default function AlunoDetalhe() {
 
       {aba === "evolucao" && (
         <>
-      <SectionLabel>Progressão de treino</SectionLabel>
+      <SectionLabel>Treinos feitos</SectionLabel>
+      <HistoricoTreino alunoId={alunoId} treinador />
+
+      <SectionLabel>Progressão de carga</SectionLabel>
       <ProgressaoTreino alunoId={alunoId} />
 
         </>

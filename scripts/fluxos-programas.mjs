@@ -35,7 +35,7 @@ const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
       r.videoReconhecido = await temTexto("Vídeo do YouTube reconhecido");
       await foto("04-video-no-builder");
       // troca para o dia B e confere o primeiro exercício
-      await clicarTexto("B", { seletor: "[aria-pressed]" });
+      await clicarTexto("B", { seletor: "[role=dialog] [aria-pressed]" });
       await dormir(400);
       r.diaB = await temTexto("Puxada frontal");
       // adiciona um exercício do banco
@@ -86,12 +86,11 @@ const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
       await ev(`history.pushState({}, "", "/sessao"); window.dispatchEvent(new PopStateEvent("popstate"))`);
       await dormir(1500);
       r.recado = await temTexto("Recado do treinador");
-      r.botaoVideo = (await temTexto("Ver como fazer")) || (await temTexto("Como executar"));
+      // O vídeo agora aparece direto na tela da sessão (sem precisar abrir nada).
+      r.botaoVideo = await temTexto("Como executar");
       await foto("12-sessao");
-      await clicarTexto("Como executar");
-      await clicarTexto("Ver como fazer");
       await dormir(600);
-      r.sheetVideo = await temTexto("Voltar ao treino");
+      r.sheetVideo = await ev(`!!document.querySelector('iframe[title^="Vídeo"]')`);
       await foto("13-sessao-video");
       // perfil com foto
       await ev(`history.pushState({}, "", "/aluno/perfil"); window.dispatchEvent(new PopStateEvent("popstate"))`);
@@ -106,7 +105,7 @@ const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
   confere("Exercício com vídeo aparece marcado", saida.videoLabel);
   confere("Trocar de dia muda o treino", saida.trocouDia);
   confere("Sessão mostra botão de vídeo", saida.botaoVideo);
-  confere("Folha de vídeo abre", saida.sheetVideo);
+  confere("Vídeo aparece direto na sessão", saida.sheetVideo);
   confere("Perfil do aluno tem foto", saida.foto && saida.inputFoto);
   confere("Sem erros de console (aluno)", !erros.filter((e) => !/favicon|Failed to load resource|net::ERR|googleapis|gstatic|ytimg/i.test(e)).length, erros.slice(0, 2).join(" | "));
 }

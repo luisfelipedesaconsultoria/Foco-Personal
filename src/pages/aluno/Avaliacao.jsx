@@ -3,6 +3,7 @@ import { useNavigate, useOutletContext, useSearchParams } from "react-router-dom
 import { usePeriodos } from "../../hooks/useData";
 import { Card, Chip, ProgressRing, SectionLabel, Spinner, EmptyState, ErrorState } from "../../components/ui";
 import ProgressaoTreino from "../../components/ProgressaoTreino";
+import HistoricoTreino from "../../components/HistoricoTreino";
 import AvaliacoesFisicas from "../../components/AvaliacoesFisicas";
 import Conquistas from "../../components/Conquistas";
 import { IconTrend, IconReport } from "../../icons";
@@ -43,7 +44,13 @@ export default function Avaliacao() {
         ))}
       </div>
       {aba === "corpo" && <EvolucaoCorpo aluno={aluno} irParaAvaliacoes={() => trocar("avaliacoes")} />}
-      {aba === "treinos" && <ProgressaoTreino />}
+      {aba === "treinos" && (
+        <>
+          <HistoricoTreino />
+          <SectionLabel>Progressão de carga</SectionLabel>
+          <ProgressaoTreino />
+        </>
+      )}
       {aba === "avaliacoes" && <AvaliacoesFisicas modo="aluno" aluno={aluno} />}
       {aba === "conquistas" && <Conquistas />}
     </div>

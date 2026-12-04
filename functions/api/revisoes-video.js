@@ -36,6 +36,13 @@ async function linkParaAssistir(path) {
   }
 }
 
+// O vídeo só fica ligado à sessão de treino se ela for do próprio aluno.
+async function sessaoDoAluno(supabase, sessaoId, alunoId) {
+  if (typeof sessaoId !== 'string' || !/^[\w-]{1,64}$/.test(sessaoId)) return null;
+  const { data } = await supabase.from('treino_sessoes').select('id').eq('id', sessaoId).eq('aluno_id', alunoId).maybeSingle();
+  return data ? data.id : null;
+}
+
 module.exports = async (req, res) => {
   const supabase = getSupabaseAdmin();
   if (!supabase) {
@@ -117,7 +124,7 @@ module.exports = async (req, res) => {
       }
 
       requireRole(auth, 'aluno');
-      const { exercicioNome, videoPath } = req.body || {};
+      const { exercicioNome, videoPath, sessaoId } = req.body || {};
       const path = typeof videoPath === 'string' ? videoPath : '';
       // Só aceita arquivo da própria pasta do aluno, sem truques de caminho.
       if (!path.startsWith(`videos/${auth.uid}/`) || path.includes('..') || path.split('/').length !== 3) {
@@ -145,6 +152,7 @@ module.exports = async (req, res) => {
         analise_ia: null,
         video_path: path,
         video_bytes: bytes,
+        sessao_id: await sessaoDoAluno(supabase, sessaoId, auth.alunoId),
       });
       if (error) throw error;
       const { data: quem } = await supabase.from('alunos').select('nome').eq('id', auth.alunoId).maybeSingle();

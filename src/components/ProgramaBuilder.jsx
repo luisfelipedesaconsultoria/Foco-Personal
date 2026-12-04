@@ -4,13 +4,24 @@ import { useToast } from "./Toast";
 import { useApiPost } from "../hooks/useData";
 import { diasDoModelo, enriquecerLinha } from "../lib/montarTreino";
 import { youtubeId, miniatura, normalizarLink, linkValido } from "../lib/youtube";
+import { METODOS } from "../lib/metodos";
 import { IconClose, IconPlus, IconPlay, IconSearch, IconArrowUp, IconArrowDown, IconTrash, IconCopy, IconCheck } from "../icons";
 
 const MODALIDADES = [
   { v: "musculacao", label: "Musculação" },
   { v: "corrida", label: "Corrida" },
   { v: "funcional", label: "Funcional" },
+  { v: "futebol", label: "Futebol" },
   { v: "ambos", label: "Misto" },
+];
+const OBJETIVOS = [
+  { v: "hipertrofia", label: "Hipertrofia" },
+  { v: "forca", label: "Força" },
+  { v: "emagrecimento", label: "Emagrecimento" },
+  { v: "condicionamento", label: "Condicionamento" },
+  { v: "saude", label: "Saúde e bem-estar" },
+  { v: "futebol", label: "Futebol" },
+  { v: "corrida", label: "Corrida" },
 ];
 const NIVEIS = [
   { v: "iniciante", label: "Iniciante" },
@@ -35,6 +46,7 @@ function linhaDoApi(e, banco) {
     reps: String(series[0].reps ?? 10),
     carga: series[0].carga == null ? "" : String(series[0].carga),
     descanso: base.descanso ? String(base.descanso) : "",
+    metodo: base.metodo || "",
     videoUrl: base.videoUrl || "",
     obs: base.obs || "",
     dica: base.dica,
@@ -55,6 +67,7 @@ function linhaParaApi(l) {
     nome: l.nome,
     series,
     descanso: descanso > 0 ? descanso : undefined,
+    metodo: l.metodo && l.metodo !== "normal" ? l.metodo : undefined,
     videoUrl: l.videoUrl.trim() ? normalizarLink(l.videoUrl) : undefined,
     obs: l.obs.trim() || undefined,
   };
@@ -82,6 +95,7 @@ export default function ProgramaBuilder({ modo = "modelo", inicial, exercicios, 
   const [nome, setNome] = useState(inicial?.nome || inicial?.blocoNome || "");
   const [modalidade, setModalidade] = useState(inicial?.modalidade || "musculacao");
   const [nivel, setNivel] = useState(inicial?.nivel || "");
+  const [objetivo, setObjetivo] = useState(inicial?.objetivo || "");
   const [semanas, setSemanas] = useState(inicial?.semanas || inicial?.semanasTotais ? String(inicial?.semanas || inicial?.semanasTotais) : "");
   const [descricao, setDescricao] = useState(inicial?.descricao || "");
   const [dias, setDias] = useState(() => paraDias(inicial, exercicios));
@@ -154,7 +168,7 @@ export default function ProgramaBuilder({ modo = "modelo", inicial, exercicios, 
     setSalvando(true);
     try {
       if (modo === "modelo") {
-        const corpo = { ...comum, modalidade, nivel: nivel || null, semanas: semanasNum > 0 ? semanasNum : null };
+        const corpo = { ...comum, modalidade, nivel: nivel || null, objetivo: objetivo || null, semanas: semanasNum > 0 ? semanasNum : null };
         if (inicial?.id && inicial.editavel !== false) await post(`/api/treinos-templates?acao=atualizar&id=${inicial.id}`, corpo);
         else await post("/api/treinos-templates", corpo);
         toast(inicial?.id ? "Modelo atualizado." : "Modelo criado.", "ok");
@@ -166,7 +180,7 @@ export default function ProgramaBuilder({ modo = "modelo", inicial, exercicios, 
         } else {
           await post("/api/treinos-atribuidos", { ...corpo, templateId });
           if (guardar) {
-            await post("/api/treinos-templates", { ...comum, modalidade, nivel: nivel || null, semanas: semanasNum > 0 ? semanasNum : null }).catch(() => {});
+            await post("/api/treinos-templates", { ...comum, modalidade, nivel: nivel || null, objetivo: objetivo || null, semanas: semanasNum > 0 ? semanasNum : null }).catch(() => {});
           }
           const alvo = (alunos || []).find((a) => a.id === alunoSel)?.nome;
           toast(`Treino atribuído${alvo ? ` a ${alvo}` : ""}. Ele já aparece no app do aluno.`, "ok");
@@ -209,6 +223,14 @@ export default function ProgramaBuilder({ modo = "modelo", inicial, exercicios, 
         <input className={inputCls} placeholder="Nome do treino (ex.: ABC · Hipertrofia)" aria-label="Nome do treino" value={nome} onChange={(e) => setNome(e.target.value)} maxLength={120} />
         {modo === "modelo" && (
           <div className="grid grid-cols-2 gap-2">
+            <select className={`${inputCls} col-span-2`} aria-label="Objetivo" value={objetivo} onChange={(e) => setObjetivo(e.target.value)}>
+              <option value="">Sem objetivo definido</option>
+              {OBJETIVOS.map((o) => (
+                <option key={o.v} value={o.v}>
+                  Objetivo: {o.label}
+                </option>
+              ))}
+            </select>
             <select className={inputCls} aria-label="Modalidade" value={modalidade} onChange={(e) => setModalidade(e.target.value)}>
               {MODALIDADES.map((m) => (
                 <option key={m.v} value={m.v}>
@@ -289,7 +311,7 @@ export default function ProgramaBuilder({ modo = "modelo", inicial, exercicios, 
                 </label>
                 <label className="text-[0.75rem] text-muted">
                   Reps
-                  <input className={num} type="number" inputMode="numeric" min="1" max="999" value={l.reps} onChange={(e) => mudarLinha(l.key, { reps: e.target.value })} />
+                  <input className={num} type="number" inputMode="numeric" min="1" max="5000" value={l.reps} onChange={(e) => mudarLinha(l.key, { reps: e.target.value })} />
                 </label>
                 <label className="text-[0.75rem] text-muted">
                   Carga kg
@@ -303,11 +325,19 @@ export default function ProgramaBuilder({ modo = "modelo", inicial, exercicios, 
 
               <button onClick={() => setAberto(expandido ? null : l.key)} aria-expanded={expandido} className="mt-2.5 min-h-[40px] flex items-center gap-2 text-[0.8125rem] font-bold text-greenText">
                 <IconPlay size={13} color="rgb(var(--c-marca-texto))" filled />
-                Vídeo e observação
-                {(l.videoUrl || l.obs) && <Badge>{l.videoUrl ? "com vídeo" : "com nota"}</Badge>}
+                Método, vídeo e observação
+                {(l.metodo || l.videoUrl || l.obs) && <Badge>{l.metodo ? METODOS[l.metodo]?.nome || "método" : l.videoUrl ? "com vídeo" : "com nota"}</Badge>}
               </button>
               {expandido && (
                 <div className="mt-1.5 space-y-2">
+                  <select className={`${inputCls} !py-2.5 !text-[0.8125rem]`} aria-label={`Método de ${l.nome}`} value={l.metodo || "normal"} onChange={(e) => mudarLinha(l.key, { metodo: e.target.value === "normal" ? "" : e.target.value })}>
+                    {Object.entries(METODOS).map(([chave, m]) => (
+                      <option key={chave} value={chave}>
+                        {m.nome}
+                      </option>
+                    ))}
+                  </select>
+                  {l.metodo && METODOS[l.metodo] && <div className="text-[0.75rem] text-muted leading-relaxed">{METODOS[l.metodo].resumo} O aluno vê a explicação completa na hora do treino.</div>}
                   <input
                     className={`${inputCls} !py-2.5 !text-[0.8125rem]`}
                     type="url"
