@@ -4,6 +4,9 @@ import { Card, Chip, EmptyState, ErrorState, ListaSkeleton, Sheet } from "./ui";
 import Sparkline from "./Sparkline";
 import { IconDumbbell, IconChevronRight, IconFlame } from "../icons";
 import { formatarDataBR } from "../lib/avaliacoes";
+import CompartilharImagem from "./CompartilharImagem";
+import { identidadeDoAluno } from "../lib/cartaoImagem";
+import { useAuth } from "../hooks/useAuth";
 
 const TENDENCIA = {
   subindo: { texto: "Subindo", cor: "rgb(var(--c-marca-texto))" },
@@ -45,6 +48,7 @@ export default function ProgressaoTreino({ alunoId }) {
   const { data, loading, error, reload } = useProgressao(alunoId);
   const [filtro, setFiltro] = useState("todos");
   const [aberto, setAberto] = useState(null);
+  const { profile } = useAuth();
 
   if (loading) return <ListaSkeleton />;
   if (error && !data) return <ErrorState message={error} onRetry={reload} />;
@@ -79,8 +83,18 @@ export default function ProgressaoTreino({ alunoId }) {
             {recordesRecentes.map((r) => (
               <li key={r.nome} className="flex justify-between gap-3 text-[0.8125rem]">
                 <span className="truncate">{r.nome}</span>
-                <span className="font-bold flex-shrink-0">
+                <span className="font-bold flex-shrink-0 flex items-center gap-1">
                   {kg(r.carga)} × {r.reps}
+                  {!alunoId && (
+                    <CompartilharImagem
+                      tipo="recorde"
+                      nomeArquivo="recorde"
+                      titulo="Novo recorde"
+                      rotulo=""
+                      className="w-11 h-11 -my-3 -mr-2 inline-flex items-center justify-center text-greenText"
+                      dados={{ titulo: "Bati meu recorde", exercicio: r.nome, valor: String(Math.round(r.carga * 10) / 10).replace(".", ","), unidade: "kg", detalhe: `${r.reps} ${r.reps === 1 ? "repetição" : "repetições"}`, identidade: identidadeDoAluno(profile?.aluno) }}
+                    />
+                  )}
                 </span>
               </li>
             ))}

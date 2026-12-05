@@ -20,9 +20,12 @@ const ruido = (e) => !/favicon|Failed to load resource|net::ERR|googleapis|gstat
 {
   console.log("Aluno");
   const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno&tema=claro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
-    confere(await esperarTexto("Continuar treino", 12000), "início mostra o treino de hoje");
+    confere(await esperarTexto("Falar com", 12000), "início mostra a vitrine do personal com o botão de contato");
+    confere(!(await temTexto("Continuar treino")) && !(await temTexto("Começar treino")), "o card de treino saiu do início");
     confere(await temTexto("FOCO PERSONAL"), "marca FOCO PERSONAL na barra");
-    confere(await temTexto("Luis Felipe") && (await temTexto("Seu personal")), "barra fixa com o nome do personal");
+    confere((await temTexto("Luis")) && (await temTexto("Felipe")) && (await temTexto("Seu personal")), "vitrine mostra o nome do personal");
+    confere((await temTexto("Treino com método e constância")) && (await temTexto("CREF 012345")), "vitrine mostra a frase e o CREF");
+    confere((await temTexto("Semana de teste de carga")) && (await temTexto("Agenda das aulas")), "destaques fixados pelo personal aparecem");
     confere(await ev(`!!document.querySelector('header img, header [class*="rounded-full"]')`), "foto ou iniciais do personal na barra");
     confere((await rotulosNav(ev)) === "Início|Treino|Evolução|Conta", `menu do aluno: ${await rotulosNav(ev)}`);
     confere(await ev(`!!document.querySelector('button[aria-label="Ações rápidas"]')`), "botão central de ações rápidas");

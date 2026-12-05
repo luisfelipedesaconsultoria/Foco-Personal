@@ -11,6 +11,14 @@ const MOSTRAR_DEMO = !FIREBASE_CONFIGURED || import.meta.env.VITE_ENABLE_DEMO ==
 
 const DESTINO = { admin: "/admin", treinador: "/treinador", aluno: "/aluno" };
 
+// Destino pedido antes do login (?ir=): só vale se for caminho interno da área da própria pessoa.
+function destinoDepoisDoLogin(papel) {
+  const ir = new URLSearchParams(window.location.search).get("ir");
+  const raiz = DESTINO[papel];
+  const ok = ir && raiz && !ir.includes("//") && !ir.includes("..") && (ir === raiz || ir.startsWith(raiz + "/") || ir.startsWith(raiz + "?"));
+  return ok ? ir : raiz || "/";
+}
+
 export default function Login() {
   const { signInWithPassword, resetPassword, sendMagicLink, enterDemo, loading, role, authError, firebaseUser, recarregarPerfil } = useAuth();
   const navigate = useNavigate();
@@ -31,7 +39,7 @@ export default function Login() {
   }, [navigate]);
 
   useEffect(() => {
-    if (!loading && role) navigate(DESTINO[role] || "/", { replace: true });
+    if (!loading && role) navigate(destinoDepoisDoLogin(role), { replace: true });
   }, [loading, role, navigate]);
 
   // Atalho de conferência visual (só existe quando a demonstração está ligada).

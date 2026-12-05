@@ -136,7 +136,8 @@
     "corpo",
     "tipo",
     "enviado_em",
-    "lido"
+    "lido",
+    "destino"
   ],
   "plataforma_config": [
     "chave",
@@ -245,7 +246,8 @@
     "termos_aceitos_em",
     "push_token",
     "automacoes",
-    "plano_ate"
+    "plano_ate",
+    "vitrine"
   ],
   "treino_registros": [
     "id",

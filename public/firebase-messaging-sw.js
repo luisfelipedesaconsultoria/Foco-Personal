@@ -1,6 +1,34 @@
 // Service worker que recebe o push mesmo com o app fechado/em segundo plano.
 // Precisa ficar na RAIZ do domínio publicado (não dentro de /app ou /static).
 
+// Tocar no aviso abre o assunto certo. Se o app já está aberto, foca a janela e pede para o app navegar
+// (sem recarregar); senão abre uma janela no destino. Fica antes do Firebase para ter a primeira palavra.
+self.addEventListener('notificationclick', (event) => {
+  const dados = event.notification.data || {};
+  const fcm = dados.FCM_MSG || {};
+  const bruto = (fcm.fcmOptions && fcm.fcmOptions.link) || dados.link || (fcm.data && fcm.data.destino) || dados.destino;
+  if (!bruto) return;
+  let destino = null;
+  try {
+    const u = new URL(bruto, self.location.origin);
+    if (u.origin === self.location.origin) destino = u.pathname + u.search;
+  } catch (e) {
+    destino = null;
+  }
+  if (!destino) return;
+  event.stopImmediatePropagation();
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((janelas) => {
+      const aberta = janelas.find((j) => j.url.startsWith(self.location.origin));
+      if (aberta) {
+        return aberta.focus().then(() => aberta.postMessage({ type: 'abrir-destino', destino }));
+      }
+      return self.clients.openWindow(destino);
+    })
+  );
+});
+
 importScripts('https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/10.13.0/firebase-messaging-compat.js');
 
@@ -21,9 +49,10 @@ messaging.onBackgroundMessage((payload) => {
   // Mensagem com "notification": o próprio Firebase já exibe o aviso. Exibir de novo aqui fazia cada
   // aviso aparecer DUAS vezes. Só mostramos à mão as mensagens que chegam apenas com dados.
   if (payload.notification) return;
-  const { title, body } = payload.data || {};
+  const { title, body, destino } = payload.data || {};
   self.registration.showNotification(title || "Novo aviso", {
     body: body || "",
+    data: { destino: destino || null },
     icon: "/icon-192.png",
     badge: "/badge-96.png",
   });

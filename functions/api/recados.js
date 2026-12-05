@@ -203,7 +203,7 @@ module.exports = async (req, res) => {
       // enviou: o remetente que o celular mostra é sempre o app, então o treinador precisa estar no texto.
       const { data: remetente } = await supabase.from('treinadores').select('nome').eq('id', auth.treinadorId).maybeSingle();
       const quem = remetente && remetente.nome ? String(remetente.nome).trim() : 'Seu treinador';
-      const aviso = { treinadorId: auth.treinadorId, titulo: `${quem} deixou um recado em vídeo 🎬`, corpo: titulo, tipo: 'aviso' };
+      const aviso = { treinadorId: auth.treinadorId, titulo: `${quem} deixou um recado em vídeo 🎬`, corpo: titulo, tipo: 'aviso', caminho: '/aluno' };
       try {
         if (alunoId) await notificarAluno(supabase, { ...aviso, alunoId });
         else if (body.avisar !== false) {

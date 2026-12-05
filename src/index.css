@@ -6,37 +6,37 @@
 :root,
 html[data-tema="escuro"] {
   color-scheme: dark;
-  --c-bg: 6 8 7;
-  --c-surface: 13 17 14;
-  --c-surface2: 21 26 21;
-  --c-line: 35 41 34;
-  --c-ink: 244 246 242;
-  --c-muted: 138 147 134;
+  --c-bg: 15 15 14;
+  --c-surface: 26 26 24;
+  --c-surface2: 37 37 34;
+  --c-line: 52 51 47;
+  --c-ink: 245 243 238;
+  --c-muted: 157 153 143;
   --c-marca: 49 225 122;
   --c-marca-texto: 76 235 143;
   --c-marca-suave: 143 240 184;
   --c-marca-profunda: 15 92 54;
   --c-on-marca: 4 20 10;
   --c-coral: 255 122 69;
-  --sombra-card: 0 1px 0 rgb(255 255 255 / 0.03) inset;
-  --sombra-botao: 0 4px 0 rgb(var(--c-marca-profunda));
+  --sombra-card: 0 1px 0 rgb(255 255 255 / 0.04) inset;
+  --sombra-botao: none;
 }
 html[data-tema="claro"] {
   color-scheme: light;
-  --c-bg: 244 246 241;
+  --c-bg: 246 243 236;
   --c-surface: 255 255 255;
-  --c-surface2: 234 238 231;
-  --c-line: 214 221 209;
-  --c-ink: 17 24 19;
-  --c-muted: 92 104 88;
+  --c-surface2: 238 234 225;
+  --c-line: 222 217 206;
+  --c-ink: 24 23 20;
+  --c-muted: 108 103 93;
   --c-marca: 31 190 106;
   --c-marca-texto: 10 116 64;
   --c-marca-suave: 20 150 84;
   --c-marca-profunda: 12 120 66;
   --c-on-marca: 3 28 14;
   --c-coral: 201 66 16;
-  --sombra-card: 0 1px 2px rgb(17 24 19 / 0.06), 0 4px 14px rgb(17 24 19 / 0.05);
-  --sombra-botao: 0 4px 0 rgb(var(--c-marca-profunda));
+  --sombra-card: 0 1px 2px rgb(24 23 20 / 0.05), 0 6px 18px rgb(24 23 20 / 0.05);
+  --sombra-botao: none;
 }
 
 * {
@@ -55,7 +55,7 @@ html {
 body {
   background: rgb(var(--c-bg));
   color: rgb(var(--c-ink));
-  font-family: "Inter", sans-serif;
+  font-family: "Figtree", system-ui, sans-serif;
   margin: 0;
   min-height: 100vh;
   min-height: 100dvh;
@@ -113,7 +113,7 @@ body {
   }
 }
 .sheet-enter {
-  animation: sheetUp 0.28s cubic-bezier(0.2, 0.9, 0.25, 1);
+  animation: sheetUp 0.36s cubic-bezier(0.18, 1.0, 0.3, 1.04);
 }
 
 @keyframes spin {
@@ -124,6 +124,10 @@ body {
 .spin {
   animation: spin 0.8s linear infinite;
 }
+
+/* Títulos e números: Archivo em largura expandida, com algarismos de mesma largura. */
+.font-display { font-stretch: 108%; letter-spacing: -0.012em; }
+.font-num { font-stretch: 100%; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 
 .no-scrollbar::-webkit-scrollbar {
   display: none;
@@ -155,6 +159,18 @@ body {
   .relatorio-print svg polyline {
     stroke: #000 !important;
   }
+}
+
+/* Painel do sino: abre do canto do sino, com mola leve. */
+@keyframes painelEntra {
+  from { opacity: 0; transform: translateY(-10px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.painel-avisos { transform-origin: top right; animation: painelEntra 0.26s cubic-bezier(0.2, 0.9, 0.25, 1.1); }
+@keyframes fundoEntra { from { opacity: 0; } to { opacity: 1; } }
+.backdrop-fade { animation: fundoEntra 0.2s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .painel-avisos, .backdrop-fade { animation: none !important; }
 }
 
 /* ---------- Animações de comemoração ---------- */
@@ -190,15 +206,24 @@ body {
   outline-offset: 2px;
 }
 
-/* Botão com "profundidade": afunda ao toque. */
+/* Botão principal: plano, encolhe um pouco ao toque (o nome da classe ficou para não mexer em todas as telas). */
 .btn-3d {
-  box-shadow: var(--sombra-botao);
-  transition: transform 0.08s ease, box-shadow 0.08s ease;
+  transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.14s ease;
 }
 .btn-3d:active:not(:disabled) {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 rgb(var(--c-marca-profunda));
+  transform: scale(0.97);
 }
+/* Toda ação de toque ganha resposta, sem precisar de classe. */
+button:not(:disabled):active, a[role="button"]:active { transition: transform 0.12s ease; }
+.toque:active { transform: scale(0.98); }
+
+/* Entrada em sequência: os filhos aparecem um depois do outro. */
+.escalonar > * { animation: viewIn 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.escalonar > *:nth-child(2) { animation-delay: 0.05s; }
+.escalonar > *:nth-child(3) { animation-delay: 0.1s; }
+.escalonar > *:nth-child(4) { animation-delay: 0.15s; }
+.escalonar > *:nth-child(5) { animation-delay: 0.2s; }
+@media (prefers-reduced-motion: reduce) { .escalonar > * { animation: none !important; } .btn-3d:active:not(:disabled), .toque:active { transform: none; } }
 
 /* Fileira que rola de lado (estilo catálogo), com encaixe nos cartões. */
 .fileira {

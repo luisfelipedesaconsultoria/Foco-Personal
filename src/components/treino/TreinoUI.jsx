@@ -15,14 +15,14 @@ export function Contador({ rotulo, valor, unidade, onMenos, onMais, placeholder 
     <div className="flex-1 min-w-0">
       <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted text-center mb-2">{rotulo}</div>
       <div className="flex items-center gap-2">
-        <button onClick={onMenos} aria-label={`Diminuir ${rotulo}`} className="w-12 h-14 flex-shrink-0 rounded-2xl border-2 border-b-4 border-line text-[1.5rem] font-bold active:translate-y-[2px] active:border-b-2">
+        <button onClick={onMenos} aria-label={`Diminuir ${rotulo}`} className="w-12 h-14 flex-shrink-0 rounded-2xl bg-surface2 text-[1.5rem] font-bold toque">
           −
         </button>
         <div className="flex-1 min-w-0 text-center">
           <div className="font-num text-[2.75rem] leading-none">{valor ?? placeholder}</div>
           <div className="text-[0.75rem] text-muted h-4">{valor != null ? unidade : ""}</div>
         </div>
-        <button onClick={onMais} aria-label={`Aumentar ${rotulo}`} className="w-12 h-14 flex-shrink-0 rounded-2xl border-2 border-b-4 border-line text-[1.5rem] font-bold active:translate-y-[2px] active:border-b-2">
+        <button onClick={onMais} aria-label={`Aumentar ${rotulo}`} className="w-12 h-14 flex-shrink-0 rounded-2xl bg-surface2 text-[1.5rem] font-bold toque">
           +
         </button>
       </div>

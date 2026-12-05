@@ -4,9 +4,10 @@ import { useCaixa, useAlunos, useApiPost } from "../../hooks/useData";
 import { Card, EmptyState, ErrorState, ListaSkeleton, Sheet, PrimaryButton, inputCls } from "../../components/ui";
 import { useToast } from "../../components/Toast";
 import { whatsappUrl } from "../../lib/format";
+import { destinoDe, metaAviso } from "../../lib/avisos";
 import { IconBell, IconChevronLeft, IconChevronRight } from "../../icons";
 
-const ROTULO = { dor_relatada: "Dor no treino", checkin_recebido: "Check-in", pagamento_recebido: "Pagamento", avaliacao_recebida: "Avaliação", mensagem_aluno: "Mensagem" };
+const ROTULO = { dor_relatada: "Dor no treino", checkin_recebido: "Check-in", pagamento_recebido: "Pagamento", avaliacao_recebida: "Avaliação", mensagem_aluno: "Mensagem", video_correcao: "Vídeo" };
 const quando = (iso) => {
   const h = Math.floor((Date.now() - new Date(iso).getTime()) / 3600000);
   if (h < 1) return "agora";
@@ -47,7 +48,7 @@ export default function Caixa() {
     }
   };
 
-  const destino = (item) => (item.tipo === "pagamento_recebido" ? "/treinador/financeiro" : item.alunoId ? `/treinador/alunos/${item.alunoId}` : "/treinador/alunos");
+  const destino = (item) => destinoDe("treinador", item);
 
   return (
     <div className="px-[18px] pt-4 pb-4 page-enter">
@@ -94,7 +95,7 @@ export default function Caixa() {
       {aberto && (
         <Sheet title={aberto.titulo} onClose={() => setAberto(null)}>
           <p className="text-[0.9375rem] leading-relaxed">{aberto.corpo}</p>
-          <PrimaryButton onClick={() => { const d = destino(aberto); setAberto(null); navigate(d); }}>{aberto.tipo === "pagamento_recebido" ? "Abrir financeiro" : "Abrir ficha do aluno"}</PrimaryButton>
+          <PrimaryButton onClick={() => { const d = destino(aberto); setAberto(null); navigate(d); }}>{metaAviso(aberto.tipo).acao}</PrimaryButton>
           {aberto.alunoId && (
             <div className="mt-4">
               <div className="text-[0.75rem] font-bold uppercase tracking-wide text-muted mb-2">Responder</div>

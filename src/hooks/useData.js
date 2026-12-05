@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "./useAuth";
 import { apiGet, apiPost } from "../lib/api";
 import { hojeISO } from "../lib/format";
+import { destinoDe } from "../lib/avisos";
 import {
   demoAlunos,
   demoPeriodos,
@@ -152,6 +153,48 @@ export function useProgressao(alunoId) {
 // Caixa de entrada do treinador: check-ins, pagamentos informados e avaliações novas dos alunos.
 export function useCaixa() {
   return useResource(demoCaixa, async () => apiGet("/api/caixa"), []);
+}
+
+// Avisos do sino, no mesmo formato para os dois papéis: o aluno lê o feed, o treinador a caixa de entrada.
+// Cada item já vem com o destino (para onde o toque leva) e "lido" reflete o que a pessoa acabou de abrir.
+export function useAvisos() {
+  const { role, isDemo } = useAuth();
+  const ehTreinador = role === "treinador";
+  const papel = ehTreinador ? "treinador" : "aluno";
+  const r = useResource(
+    ehTreinador ? demoCaixa.itens : demoNotificacoes,
+    async () => (ehTreinador ? (await apiGet("/api/caixa")).itens : (await apiGet("/api/notificacoes")).notificacoes),
+    [role]
+  );
+  const { refetch } = r;
+  const [lidosAgora, setLidosAgora] = useState(() => new Set());
+
+  // Chegou um aviso com o app aberto (push em primeiro plano): atualiza a lista e o contador.
+  useEffect(() => {
+    const atualizar = () => refetch();
+    window.addEventListener("avisos:novo", atualizar);
+    return () => window.removeEventListener("avisos:novo", atualizar);
+  }, [refetch]);
+
+  const itens = useMemo(
+    () => (r.data || []).map((n) => ({ ...n, lido: !!n.lido || lidosAgora.has(n.id), destino: destinoDe(papel, n) })),
+    [r.data, lidosAgora, papel]
+  );
+  const marcarLidas = useCallback(
+    async (ids) => {
+      const alvo = ids || (r.data || []).map((n) => n.id);
+      setLidosAgora((atual) => new Set([...atual, ...alvo]));
+      if (isDemo) return;
+      try {
+        await apiPost(ehTreinador ? "/api/caixa?acao=lidas" : "/api/notificacoes?acao=lidas", ids ? { ids } : {});
+        refetch();
+      } catch {
+        /* o aviso continua aberto na tela; o servidor marca na próxima vez */
+      }
+    },
+    [r.data, isDemo, ehTreinador, refetch]
+  );
+  return { ...r, itens, naoLidos: itens.filter((n) => !n.lido).length, marcarLidas, papel };
 }
 
 // Automações do personal: regras ligadas ou não e os textos (GET); salvar é um POST em /api/automacoes.

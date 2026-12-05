@@ -26,7 +26,7 @@ function Numero({ valor, rotulo, destaque, onClick }) {
   const Tag = onClick ? "button" : "div";
   return (
     <Tag onClick={onClick} className="flex-1 min-w-0 rounded-[18px] border border-line bg-surface p-3 shadow-card text-left">
-      <div className={`font-num text-[1.375rem] leading-none truncate ${destaque ? "text-coral" : "text-ink"}`}>{valor}</div>
+      <div className={`font-num text-[1.1875rem] leading-none truncate ${destaque ? "text-coral" : "text-ink"}`}>{valor}</div>
       <div className="text-[0.75rem] text-muted mt-1.5 leading-tight">{rotulo}</div>
     </Tag>
   );
@@ -60,6 +60,8 @@ export default function Inicio() {
   const { data: check } = useChecklist();
   const { data: caixa } = useCaixa();
   const [verTodos, setVerTodos] = useState(false);
+  // O personal escolhe em Perfil → Meu painel quais blocos aparecem aqui.
+  const ocultos = treinador?.vitrine?.painel?.ocultos || [];
 
   const lista = alunos || [];
   const situacoes = lista.map(situacao);
@@ -106,13 +108,13 @@ export default function Inicio() {
       <h1 className="font-display text-[1.625rem] font-bold leading-tight">Olá, {String(treinador?.nome || "").split(" ")[0] || "treinador"}</h1>
       <div className="text-[0.8125rem] text-muted mt-0.5 first-letter:uppercase">{hojeTexto}</div>
 
-      <div className="flex gap-2.5 mt-5">
+      {!ocultos.includes("numeros") && <div className="flex gap-2.5 mt-5">
         <Numero valor={reaisInteiros(resumo?.recebidoMes || 0)} rotulo="recebido neste mês" onClick={() => navigate("/treinador/financeiro")} />
         <Numero valor={reaisInteiros(resumo?.atrasado || 0)} rotulo="em atraso" destaque={(resumo?.atrasado || 0) > 0} onClick={() => navigate("/treinador/financeiro")} />
         <Numero valor={emRisco} rotulo={emRisco === 1 ? "aluno sumindo" : "alunos sumindo"} destaque={emRisco > 0} onClick={() => navigate("/treinador/alunos?filtro=risco")} />
-      </div>
+      </div>}
 
-      {proximoPasso && (
+      {proximoPasso && !ocultos.includes("passos") && (
         <button onClick={() => navigate(proximoPasso.ir)} className="mt-4 w-full flex items-center gap-3 min-h-[56px] rounded-[20px] border border-line bg-surface px-4 text-left shadow-card">
           <span className="w-7 h-7 rounded-full border-2 border-green flex items-center justify-center flex-shrink-0">
             <IconCheck size={13} color="rgb(var(--c-marca))" />
@@ -125,8 +127,8 @@ export default function Inicio() {
         </button>
       )}
 
-      <SectionLabel>Precisa de você</SectionLabel>
-      {fila.length ? (
+      {!ocultos.includes("fila") && <SectionLabel>Precisa de você</SectionLabel>}
+      {ocultos.includes("fila") ? null : fila.length ? (
         <>
           <Card className="!py-1.5 !px-3.5 divide-y divide-line">
             {visiveis.map((t) => (

@@ -1,6 +1,9 @@
 import React, { useMemo, useState } from "react";
 import { Sheet, Chip } from "./ui";
-import { formatarDataBR } from "../lib/avaliacoes";
+import { formatarDataBR, camposDaAvaliacao, tipoDoCampo } from "../lib/avaliacoes";
+import CompartilharImagem from "./CompartilharImagem";
+import { identidadeDoAluno } from "../lib/cartaoImagem";
+import { useAuth } from "../hooks/useAuth";
 
 // Antes e depois: duas avaliações lado a lado, na mesma posição (frente, lado, costas...).
 // Começa com a primeira e a última que têm foto.
@@ -16,6 +19,20 @@ export default function ComparadorFotos({ avaliacoes, onClose }) {
     return [...vistos.entries()];
   }, [comFoto]);
   const [campo, setCampo] = useState(campos[0]?.[0]);
+  const { role, profile } = useAuth();
+
+  // Variação entre as duas avaliações nas medidas que as duas têm (peso e cintura primeiro).
+  const variacoes = useMemo(() => {
+    if (!antes || !depois || antes.id === depois.id) return [];
+    const numericos = camposDaAvaliacao(depois).filter((c) => tipoDoCampo(c) === "numero" && typeof depois.medidas?.[c.key] === "number" && typeof antes.medidas?.[c.key] === "number");
+    numericos.sort((a, b) => (["peso", "cintura"].includes(b.key) ? 1 : 0) - (["peso", "cintura"].includes(a.key) ? 1 : 0));
+    return numericos
+      .slice(0, 3)
+      .map((c) => ({ c, d: Math.round((depois.medidas[c.key] - antes.medidas[c.key]) * 10) / 10 }))
+      .filter((x) => x.d !== 0)
+      .map(({ c, d }) => ({ rotulo: c.label, valor: `${d > 0 ? "+" : "−"}${String(Math.abs(d)).replace(".", ",")} ${c.unit || ""}`.trim() }));
+  }, [antes, depois]);
+  const dias = antes && depois ? Math.round((new Date(depois.data) - new Date(antes.data)) / 86400000) : 0;
 
   const foto = (a) => a?.fotos.find((f) => f.campo === campo);
   const seletor = (valor, onChange, rotulo) => (
@@ -49,6 +66,24 @@ export default function ComparadorFotos({ avaliacoes, onClose }) {
           </div>
         ))}
       </div>
+      {role === "aluno" && antes && depois && antes.id !== depois.id && (
+        <CompartilharImagem
+          tipo="comparativo"
+          sensivel
+          nomeArquivo="antes-e-depois"
+          titulo="Antes e depois"
+          className="mt-3 inline-flex items-center gap-1.5 min-h-[44px] text-[0.8125rem] font-bold text-greenText"
+          dados={{
+            titulo: dias > 0 ? `${dias} dias de evolução` : "Minha evolução",
+            antes: { data: formatarDataBR(antes.data) },
+            depois: { data: formatarDataBR(depois.data) },
+            posicao: foto(depois)?.rotulo || foto(antes)?.rotulo || "",
+            variacoes,
+            fotos: [foto(antes)?.url || null, foto(depois)?.url || null],
+            identidade: identidadeDoAluno(profile?.aluno),
+          }}
+        />
+      )}
       <div className="text-[0.75rem] text-muted mt-3 leading-relaxed">Para comparar de verdade: mesma posição, mesma luz e a mesma distância da câmera.</div>
     </Sheet>
   );

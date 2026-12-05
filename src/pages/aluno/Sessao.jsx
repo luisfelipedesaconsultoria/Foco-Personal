@@ -9,6 +9,8 @@ import { descansoPadrao } from "../../components/Descanso";
 import { Contador, SerieChips, MetodoChip, MetodoSheet, FeedbackSheet, GravarTecnica, TelaDescanso, EscalaEsforco, Numero } from "../../components/treino/TreinoUI";
 import { unidadeDoExercicio, nomeLimpo, metodoVisivel } from "../../lib/metodos";
 import { hojeISO } from "../../lib/format";
+import CompartilharImagem from "../../components/CompartilharImagem";
+import { identidadeDoAluno } from "../../lib/cartaoImagem";
 import { suave } from "../../lib/tema";
 import { IconClose, IconCheck, IconDumbbell, IconBolt, IconFlame, IconHeartbeat, IconTrophy, IconStop, IconChevronRight } from "../../icons";
 import BlockedScreen from "./BlockedScreen";
@@ -22,7 +24,7 @@ export default function Sessao() {
   const navigate = useNavigate();
   const toast = useToast();
   const [params] = useSearchParams();
-  const { isDemo } = useAuth();
+  const { isDemo, profile } = useAuth();
   const { data: treino, loading, refetch } = useTreinoAtribuido();
   const { data: historico } = useHistoricoTreino();
   const { data: pagamentos } = usePagamentos();
@@ -304,6 +306,26 @@ export default function Sessao() {
           </>
         ) : (
           <div className="mt-auto pt-8">
+            {concluida && (
+              <div className="flex justify-center mb-2">
+                <CompartilharImagem
+                  tipo="treino"
+                  nomeArquivo="treino-concluido"
+                  titulo="Treino concluído"
+                  rotulo="Compartilhar este treino"
+                  dados={{
+                    titulo: treino?.treinoHoje?.title || "Treino de hoje",
+                    series: sessaoFinal?.seriesFeitas ?? r.series,
+                    previstas: sessaoFinal?.seriesPrevistas ?? r.previstas,
+                    volume: sessaoFinal?.volumeKg ?? r.volume,
+                    duracao: duracaoCurta(sessaoFinal?.duracaoSeg ?? decorrido),
+                    xp: sessaoFinal?.xp ?? null,
+                    exercicios: exercicios.map((e) => nomeLimpo(e.nome)),
+                    identidade: identidadeDoAluno(profile?.aluno),
+                  }}
+                />
+              </div>
+            )}
             {proximo && (
               <PrimaryButton onClick={() => recomecar(proximoDia, "Próximo treino pronto. Bom treino!")} disabled={avancando}>
                 {avancando ? <Spinner size={18} color="rgb(var(--c-on-marca))" /> : `Próximo treino: ${String(proximo.nome).split(" · ")[0]}`}

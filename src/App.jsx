@@ -1,8 +1,10 @@
 import React, { Suspense, lazy } from "react";
-import { Routes, Route, Navigate, Outlet, useLocation } from "react-router-dom";
+import { Routes, Route, Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "./hooks/useAuth";
 import { Spinner } from "./components/ui";
-import { ToastProvider } from "./components/Toast";
+import { ToastProvider, useToast } from "./components/Toast";
+import { getMessaging, onMessage } from "firebase/messaging";
+import { firebaseApp, FIREBASE_CONFIGURED } from "./lib/firebase";
 import { TreinoAlunoProvider } from "./context/TreinoAluno";
 import { AulaGlobaisAluno } from "./components/aula/AulaGlobais";
 
@@ -59,6 +61,7 @@ const AdminConfiguracoes = lazy(() => import("./pages/admin/AdminConfiguracoes")
 
 function RequireRole({ role, children }) {
   const { role: currentRole, loading, precisaDefinirSenha, profile, isDemo } = useAuth();
+  const { pathname, search } = useLocation();
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -66,6 +69,8 @@ function RequireRole({ role, children }) {
       </div>
     );
   }
+  // Sem sessão (ex.: tocou num aviso com o login vencido): vai ao login e volta para o destino depois de entrar.
+  if (!currentRole) return <Navigate to={`/?ir=${encodeURIComponent(pathname + search)}`} replace />;
   if (currentRole !== role) return <Navigate to="/" replace />;
   // Entrou pelo link do convite e ainda não tem senha: cria agora.
   if (precisaDefinirSenha) return <Navigate to="/definir-senha" replace />;
@@ -123,6 +128,37 @@ function AvisoContaErrada() {
   );
 }
 
+// Aviso que chega com o app em uso: o service worker pede para abrir o destino e, com a tela aberta,
+// o Firebase entrega a mensagem aqui (o celular não mostra nada nesse caso), então mostramos um aviso com botão.
+function OuvirPush() {
+  const navigate = useNavigate();
+  const toast = useToast();
+  React.useEffect(() => {
+    if (!("serviceWorker" in navigator)) return undefined;
+    const aoMensagem = (e) => {
+      if (e.data && e.data.type === "abrir-destino" && typeof e.data.destino === "string") navigate(e.data.destino);
+    };
+    navigator.serviceWorker.addEventListener("message", aoMensagem);
+    return () => navigator.serviceWorker.removeEventListener("message", aoMensagem);
+  }, [navigate]);
+  React.useEffect(() => {
+    if (!FIREBASE_CONFIGURED || typeof Notification === "undefined" || Notification.permission !== "granted") return undefined;
+    let parar = () => {};
+    try {
+      parar = onMessage(getMessaging(firebaseApp), (payload) => {
+        const n = payload.notification || {};
+        const destino = payload.data && payload.data.destino;
+        window.dispatchEvent(new Event("avisos:novo"));
+        toast([n.title, n.body].filter(Boolean).join(": ") || "Novo aviso", "ok", destino ? { rotulo: "Abrir", onClick: () => navigate(destino) } : null);
+      });
+    } catch {
+      /* sem suporte a mensagens neste navegador */
+    }
+    return () => parar();
+  }, [navigate, toast]);
+  return null;
+}
+
 // Treino de musculação em tela cheia: a faixa do treino ao vivo (bracelete) fica visível no topo.
 function SessaoComBarra() {
   return (
@@ -138,6 +174,7 @@ function AppRoutes() {
     <Suspense fallback={<TelaCarregando />}>
     <ScrollToTop />
     <AvisoContaErrada />
+    <OuvirPush />
     <Routes>
       <Route path="/" element={<Login />} />
       <Route path="/confirmando" element={<Confirmando />} />

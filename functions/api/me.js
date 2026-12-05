@@ -3,6 +3,7 @@ const { verifyRequestAuth, trialVencido } = require('../lib/auth-server');
 const admin = require('../lib/firebase-admin');
 const { registrarEvento } = require('../lib/eventos');
 const { situacaoAssinatura } = require('../lib/planos');
+const { vitrineDoAluno } = require('../lib/vitrine');
 const TERMO_VERSAO = 1; // mantenha igual a api/anamnese.js
 
 module.exports = async (req, res) => {
@@ -70,6 +71,7 @@ module.exports = async (req, res) => {
           toleranciaAtrasoDias: treinador.tolerancia_atraso_dias || 0,
           gamificacao: treinador.gamificacao !== false,
           fotoUrl: treinador.foto_url || null,
+          vitrine: treinador.vitrine || null,
           somenteLeitura: trialVencido(treinador),
           assinatura: situacaoAssinatura(treinador), // plano fixo: estado, dias restantes, valor, até quando vale
           pushAtivo: !!treinador.push_token,
@@ -81,7 +83,7 @@ module.exports = async (req, res) => {
     }
 
     const { data: aluno } = await supabase.from('alunos').select('*').eq('id', auth.alunoId).single();
-    const { data: trein } = await supabase.from('treinadores').select('nome, marca, marca_cor, tolerancia_atraso_dias, gamificacao, foto_url').eq('id', aluno.treinador_id).maybeSingle();
+    const { data: trein } = await supabase.from('treinadores').select('nome, marca, marca_cor, tolerancia_atraso_dias, gamificacao, foto_url, vitrine').eq('id', aluno.treinador_id).maybeSingle();
     const { data: termo } = await supabase.from('anamneses').select('termo_aceito, termo_versao').eq('aluno_id', auth.alunoId).maybeSingle();
     // Primeiro acesso: quem entrou pelo link do convite passa a "ativo".
     // Assim o painel do treinador deixa de mostrar o aluno como pendente.
@@ -115,6 +117,7 @@ module.exports = async (req, res) => {
         marcaCor: trein ? trein.marca_cor : null,
         treinadorNome: trein ? trein.nome : null,
         treinadorFotoUrl: trein ? trein.foto_url || null : null,
+        vitrine: vitrineDoAluno(trein ? trein.vitrine : null),
         toleranciaAtrasoDias: trein ? trein.tolerancia_atraso_dias || 0 : 0,
         gamificacao: trein ? trein.gamificacao !== false : true,
         termoAceito: !!(termo && termo.termo_aceito && termo.termo_versao >= TERMO_VERSAO),

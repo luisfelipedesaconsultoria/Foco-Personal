@@ -5,6 +5,9 @@ import { useModeloFotos, CAMPOS_FOTOS, lembrarConsentimento, comConsentimento } 
 import { Card, EmptyState, ErrorState, ListaSkeleton, OutlineButton, PrimaryButton, Sheet, Spinner, inputCls } from "./ui";
 import CampoFoto from "./CampoFoto";
 import { useToast } from "./Toast";
+import CompartilharImagem from "./CompartilharImagem";
+import { identidadeDoAluno } from "../lib/cartaoImagem";
+import { useAuth } from "../hooks/useAuth";
 import { MODELOS, itemDoCatalogo, acharModelo, camposDoModelo, camposDaAvaliacao, tipoDoCampo, previa, linhasResultado, formatarDataBR, sentidoMelhora } from "../lib/avaliacoes";
 import { IconPlus, IconTrend, IconTrash, IconChevronRight, IconReport, IconCamera } from "../icons";
 
@@ -264,6 +267,7 @@ function valorDoCampo(c, v) {
 
 function CartaoAvaliacao({ av, anterior, modo, alunoId, onComentar, onExcluir, ocupado }) {
   const navigate = useNavigate();
+  const { profile } = useAuth();
   const [comentario, setComentario] = useState("");
   const [confirmar, setConfirmar] = useState(false);
   const campos = camposDaAvaliacao(av).filter((c) => tipoDoCampo(c) !== "foto" && av.medidas?.[c.key] !== undefined);
@@ -368,9 +372,32 @@ function CartaoAvaliacao({ av, anterior, modo, alunoId, onComentar, onExcluir, o
         </div>
       )}
 
-      <button onClick={() => navigate(modo === "treinador" ? `/treinador/alunos/${alunoId}/laudo/${av.id}` : `/aluno/laudo/${av.id}`)} className="mt-3 inline-flex items-center gap-1.5 min-h-[44px] text-[0.8125rem] font-bold text-muted">
-        <IconReport size={14} /> Laudo em PDF
-      </button>
+      <div className="flex flex-wrap items-center gap-x-5">
+        <button onClick={() => navigate(modo === "treinador" ? `/treinador/alunos/${alunoId}/laudo/${av.id}` : `/aluno/laudo/${av.id}`)} className="mt-3 inline-flex items-center gap-1.5 min-h-[44px] text-[0.8125rem] font-bold text-muted">
+          <IconReport size={14} /> Laudo em PDF
+        </button>
+        {modo === "aluno" && (campos.length > 0 || resumo.length > 0) && (
+          <CompartilharImagem
+            tipo="avaliacao"
+            sensivel
+            nomeArquivo="avaliacao"
+            titulo={av.nomeModelo || "Avaliação"}
+            className="mt-3 inline-flex items-center gap-1.5 min-h-[44px] text-[0.8125rem] font-bold text-greenText"
+            dados={{
+              titulo: av.nomeModelo || "Avaliação",
+              subtitulo: formatarDataBR(av.data),
+              destaque: resumo[0] ? { rotulo: resumo[0].rotulo, valor: String(resumo[0].valor) } : null,
+              linhas: campos
+                .filter((c) => tipoDoCampo(c) === "numero")
+                .map((c) => {
+                  const m = mudou.find((x) => x.chave === c.key);
+                  return { rotulo: c.label, valor: valorDoCampo(c, av.medidas[c.key]), delta: m ? m.delta : null, bom: m ? m.bom : null };
+                }),
+              identidade: identidadeDoAluno(profile?.aluno),
+            }}
+          />
+        )}
+      </div>
     </Card>
   );
 }

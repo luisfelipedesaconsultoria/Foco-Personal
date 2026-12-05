@@ -4,11 +4,13 @@
 //   { pix: { chave: '' } }                     remove a chave Pix
 //   { toleranciaAtrasoDias: 0..30 }            dias depois do vencimento antes de bloquear o aluno
 //   { gamificacao: boolean }                   mostra ou esconde níveis, XP e conquistas dos alunos
+//   { vitrine: { frase, cref, whatsapp, destaques, painel } }   o que o aluno vê no início e o painel do personal
 // Pode vir um campo ou os dois na mesma chamada.
 
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, requireRole } = require('../lib/auth-server');
 const { validarPix } = require('../lib/pix');
+const { limparVitrine } = require('../lib/vitrine');
 
 // Cores de marca permitidas (mesmas do app: todas têm contraste garantido).
 const CORES_MARCA = ['#31E17A', '#3B9CFF', '#A27BFF', '#FF8A3D', '#FF5C93', '#1FC8BE', '#F2C230'];
@@ -28,7 +30,7 @@ module.exports = async (req, res) => {
     const auth = await verifyRequestAuth(req, supabase);
     requireRole(auth, 'treinador');
 
-    const { lembretesAuto, pix, marcaCor, toleranciaAtrasoDias, gamificacao } = req.body || {};
+    const { lembretesAuto, pix, marcaCor, toleranciaAtrasoDias, gamificacao, vitrine } = req.body || {};
     const campos = {};
 
     if (toleranciaAtrasoDias !== undefined) {
@@ -65,6 +67,17 @@ module.exports = async (req, res) => {
       campos.marca_cor = cor;
     }
 
+    let vitrineSalva;
+    if (vitrine !== undefined) {
+      const r = limparVitrine(vitrine);
+      if (r.erro) {
+        res.status(400).json({ error: r.erro });
+        return;
+      }
+      campos.vitrine = r.vitrine;
+      vitrineSalva = r.vitrine;
+    }
+
     let pixSalvo;
     if (pix !== undefined) {
       const r = validarPix(pix || {});
@@ -91,7 +104,7 @@ module.exports = async (req, res) => {
     }
     const { error } = await supabase.from('treinadores').update(campos).eq('id', auth.treinadorId);
     if (error) throw error;
-    res.status(200).json({ success: true, lembretesAuto, pix: pixSalvo, marcaCor: campos.marca_cor });
+    res.status(200).json({ success: true, lembretesAuto, pix: pixSalvo, marcaCor: campos.marca_cor, vitrine: vitrineSalva });
   } catch (err) {
     res.status(err.status || 500).json({ error: err.message });
   }

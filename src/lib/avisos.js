@@ -1,0 +1,77 @@
+import { IconBell, IconTrend, IconWallet, IconCheckin, IconFlame, IconMegaphone, IconReport, IconHeartbeat, IconVideo, IconSettings, IconDumbbell } from "../icons";
+
+// Como cada tipo de aviso aparece no sino: ícone, rótulo do assunto e o que a pessoa vai fazer ao tocar.
+// O destino vem do servidor (campo `destino`); `destinoPadrao` só cobre avisos antigos e o modo demonstração.
+export const META_AVISO = {
+  avaliacao_pedida: { rotulo: "Avaliação", icone: IconTrend, acao: "Registrar avaliação" },
+  cobranca: { rotulo: "Pagamento", icone: IconWallet, acao: "Ver cobrança" },
+  checkin: { rotulo: "Check-in", icone: IconCheckin, acao: "Responder" },
+  conquista: { rotulo: "Conquista", icone: IconFlame, acao: "Ver evolução" },
+  relatorio: { rotulo: "Relatório", icone: IconReport, acao: "Ver relatório" },
+  lembrete_auto: { rotulo: "Lembrete", icone: IconDumbbell, acao: "Abrir" },
+  aviso: { rotulo: "Aviso", icone: IconMegaphone, acao: "Abrir" },
+  dor_relatada: { rotulo: "Dor no treino", icone: IconHeartbeat, acao: "Ver aluno" },
+  checkin_recebido: { rotulo: "Check-in", icone: IconCheckin, acao: "Ver aluno" },
+  pagamento_recebido: { rotulo: "Pagamento", icone: IconWallet, acao: "Abrir financeiro" },
+  avaliacao_recebida: { rotulo: "Avaliação", icone: IconTrend, acao: "Ver avaliação" },
+  mensagem_aluno: { rotulo: "Mensagem", icone: IconMegaphone, acao: "Responder" },
+  video_correcao: { rotulo: "Vídeo", icone: IconVideo, acao: "Corrigir vídeo" },
+  assinatura: { rotulo: "Assinatura", icone: IconSettings, acao: "Ver plano" },
+  resumo_semana: { rotulo: "Resumo", icone: IconReport, acao: "Abrir" },
+};
+export const metaAviso = (tipo) => META_AVISO[tipo] || { rotulo: "Aviso", icone: IconBell, acao: "Abrir" };
+
+const ALUNO = {
+  avaliacao_pedida: "/aluno/avaliacao?aba=avaliacoes",
+  cobranca: "/aluno/pagamentos",
+  checkin: "/aluno/checkin",
+  conquista: "/aluno/avaliacao",
+  relatorio: "/aluno/avaliacao",
+};
+
+export function destinoPadrao(papel, tipo, alunoId) {
+  if (papel === "aluno") return ALUNO[tipo] || "/aluno";
+  switch (tipo) {
+    case "dor_relatada":
+    case "checkin_recebido":
+    case "avaliacao_recebida":
+      return alunoId ? `/treinador/alunos/${alunoId}` : "/treinador/caixa";
+    case "mensagem_aluno":
+      return "/treinador/caixa";
+    case "pagamento_recebido":
+      return "/treinador/financeiro";
+    case "video_correcao":
+      return "/treinador/videos";
+    case "assinatura":
+      return "/treinador/plano";
+    default:
+      return "/treinador";
+  }
+}
+
+// Só caminho interno do papel certo; qualquer outra coisa cai no padrão do tipo.
+export function destinoDe(papel, aviso) {
+  const raiz = papel === "aluno" ? "/aluno" : "/treinador";
+  const d = aviso && aviso.destino;
+  const ok = typeof d === "string" && !d.includes("//") && !d.includes("..") && (d === raiz || d.startsWith(`${raiz}/`) || d.startsWith(`${raiz}?`));
+  return ok ? d : destinoPadrao(papel, aviso?.tipo, aviso?.alunoId);
+}
+
+export function quando(iso) {
+  const min = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
+  if (min < 1) return "agora";
+  if (min < 60) return `${min} min`;
+  const h = Math.floor(min / 60);
+  if (h < 24) return `${h} h`;
+  return `${Math.floor(h / 24)} d`;
+}
+
+// Hoje, ontem e antes: agrupa a lista do sino.
+export function grupoDoAviso(iso) {
+  const inicioHoje = new Date();
+  inicioHoje.setHours(0, 0, 0, 0);
+  const t = new Date(iso).getTime();
+  if (t >= inicioHoje.getTime()) return "Hoje";
+  if (t >= inicioHoje.getTime() - 86400000) return "Ontem";
+  return "Antes";
+}

@@ -2,7 +2,7 @@
 // usuário escolhe "Continuar em modo demonstração" no login. Nenhuma chamada
 // de API acontece nesse modo.
 
-export const demoTreinador = { id: "demo-treinador", nome: "Luis Felipe", marca: "GO ON Digital Fit", brandColor: "rgb(var(--c-marca))" };
+export const demoTreinador = { id: "demo-treinador", nome: "Luis Felipe", marca: "GO ON Digital Fit", brandColor: "rgb(var(--c-marca))", vitrine: null };
 
 export const demoAlunos = [
   { id: "demo-1", treinadorId: "demo-treinador", nome: "Rebeca Vaz", tipo: "consultoria", status: "ativo", idade: 29, pesoKg: 68, genero: "feminino", diasSemTreinar: 0, comTreino: true, gamificacao: true, toleranciaAtrasoDias: 0, treinadorNome: "Luis Felipe" },
@@ -15,7 +15,18 @@ demoAlunos[0].diaVencimento = 10;
 demoAlunos[0].cobrancaAuto = true;
 demoAlunos[1].mensalidadeValor = 18000;
 demoAlunos[1].diaVencimento = 12;
-export const demoAluno = { ...demoAlunos[0], treinadorNome: "Luis Felipe", treinadorFotoUrl: null, marca: "GO ON Digital Fit" };
+export const demoVitrine = {
+  frase: "Treino com método e constância",
+  cref: "CREF 012345-G/SP",
+  whatsapp: "11912345678",
+  destaques: [
+    { id: "d1", tipo: "recado", ativo: true },
+    { id: "d2", tipo: "aviso", ativo: true, titulo: "Semana de teste de carga", texto: "Na quinta vamos testar 8 repetições máximas. Traga a ficha." },
+    { id: "d3", tipo: "link", ativo: true, titulo: "Agenda das aulas", texto: "Marque seu horário da semana.", url: "https://exemplo.com/agenda", rotulo: "Marcar" },
+  ],
+  painel: { ocultos: [] },
+};
+export const demoAluno = { ...demoAlunos[0], treinadorNome: "Luis Felipe", treinadorFotoUrl: null, marca: "GO ON Digital Fit", vitrine: demoVitrine };
 
 export const demoPeriodos = [
   { id: "p1", label: "Junho 2026", date: "10 jun 2026", peso: 106.7, cintura: 104, gordura: 38.5, engajamento: 78, pagamentoStatus: "pago", ratings: { adesao: 3, energia: 3, satisfacao: 4 }, quote: "Comecei bem, mas a primeira semana foi difícil de adaptar a rotina.", notasTreinador: "Fase inicial de adaptação." },
@@ -23,10 +34,13 @@ export const demoPeriodos = [
   { id: "p3", label: "Agosto 2026", date: "07 ago 2026", peso: 100.4, cintura: 97, gordura: 34.9, engajamento: 88, pagamentoStatus: "pago", ratings: { adesao: 4, energia: 4, satisfacao: 5 }, quote: "Já sinto diferença na roupa. Motivada pro próximo mês.", notasTreinador: "Evolução consistente." },
 ];
 
+const haHoras = (h) => new Date(Date.now() - h * 3600 * 1000).toISOString();
 export const demoNotificacoes = [
-  { id: "n1", titulo: "Segunda de partida", corpo: "Sua semana começa agora. Mantenha a rotina.", tipo: "aviso", enviadoEm: "2026-09-01T07:00:00Z", lido: false, curtidas: 4 },
-  { id: "n2", titulo: "4 semanas seguidas em dia", corpo: "Constância acima da média da consultoria — segue assim.", tipo: "conquista", enviadoEm: "2026-08-30T19:40:00Z", lido: true, curtidas: 9 },
-  { id: "n3", titulo: "Validação semanal", corpo: "Como foi sua semana? Toque para responder.", tipo: "checkin", enviadoEm: "2026-08-29T18:00:00Z", lido: false, curtidas: 2 },
+  { id: "n0", titulo: "Seu personal pediu as fotos de acompanhamento", corpo: "Frente, lado e costas. Leva 2 minutos.", tipo: "avaliacao_pedida", enviadoEm: haHoras(1), lido: false, curtidas: 0 },
+  { id: "n4", titulo: "Mensalidade vence amanhã", corpo: "R$ 150,00 · Mensalidade. Pague com Pix pelo app.", tipo: "cobranca", enviadoEm: haHoras(3), lido: false, curtidas: 0 },
+  { id: "n1", titulo: "Segunda de partida", corpo: "Sua semana começa agora. Mantenha a rotina.", tipo: "aviso", enviadoEm: haHoras(30), lido: false, curtidas: 4 },
+  { id: "n2", titulo: "4 semanas seguidas em dia", corpo: "Constância acima da média da consultoria — segue assim.", tipo: "conquista", enviadoEm: haHoras(60), lido: true, curtidas: 9 },
+  { id: "n3", titulo: "Validação semanal", corpo: "Como foi sua semana? Toque para responder.", tipo: "checkin", enviadoEm: haHoras(90), lido: false, curtidas: 2 },
 ];
 
 export const demoPagamentos = [

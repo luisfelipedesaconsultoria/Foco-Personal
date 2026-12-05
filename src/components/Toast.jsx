@@ -8,10 +8,11 @@ export function ToastProvider({ children }) {
   const [toast, setToast] = useState(null);
   const timer = useRef(null);
 
-  const show = useCallback((message, type = "error") => {
+  // `acao` ({ rotulo, onClick }) põe um botão no aviso, por exemplo "Abrir" num aviso que chegou com o app aberto.
+  const show = useCallback((message, type = "error", acao = null) => {
     clearTimeout(timer.current);
-    setToast({ message, type, id: Date.now() });
-    timer.current = setTimeout(() => setToast(null), type === "error" ? 5000 : 2500);
+    setToast({ message, type, acao, id: Date.now() });
+    timer.current = setTimeout(() => setToast(null), acao ? 7000 : type === "error" ? 5000 : 2500);
   }, []);
 
   return (
@@ -28,7 +29,20 @@ export function ToastProvider({ children }) {
               : { background: "rgb(var(--c-surface2))", borderColor: "rgb(var(--c-marca))", color: "#8FF0B8" }
           }
         >
-          {toast.message}
+          <div className="flex items-center gap-3">
+            <span className="flex-1">{toast.message}</span>
+            {toast.acao && (
+              <button
+                onClick={() => {
+                  setToast(null);
+                  toast.acao.onClick();
+                }}
+                className="flex-shrink-0 min-h-[40px] px-3 rounded-full bg-green text-onGreen font-extrabold"
+              >
+                {toast.acao.rotulo}
+              </button>
+            )}
+          </div>
         </div>
       )}
     </ToastContext.Provider>

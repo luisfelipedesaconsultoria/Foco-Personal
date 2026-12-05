@@ -10,13 +10,13 @@ import AvisoAssinatura from "../../components/AvisoAssinatura";
 import { AulaTreinadorProvider, useAulaTreinador } from "../../context/AulaTreinador";
 import { AulaGlobaisTreinador } from "../../components/aula/AulaGlobais";
 import { Logo } from "../../components/ui";
-import { IconFeed, IconPeople, IconDumbbell, IconWallet, IconAthlete, IconCamera, IconVideo, IconMegaphone, IconReport, IconHeartbeat, IconBell, IconSettings, IconCheckin, IconPlus } from "../../icons";
+import { IconHome, IconPeople, IconDumbbell, IconWallet, IconAthlete, IconCamera, IconVideo, IconMegaphone, IconReport, IconHeartbeat, IconBell, IconSettings, IconCheckin, IconPlus } from "../../icons";
 
 // No celular: um menu por assunto, com o botão de ações rápidas (+) no meio.
 //   Hoje · Alunos (treino, evolução e avaliações de cada um) · + · Comunicar · Financeiro
 // Perfil e configurações ficam no menu da conta (avatar do topo).
 const montarNavCelular = (badgeComunicar) => [
-  { to: "/treinador", icon: IconFeed, label: "Hoje", end: true },
+  { to: "/treinador", icon: IconHome, label: "Hoje", end: true },
   { to: "/treinador/alunos", icon: IconPeople, label: "Alunos", tambem: ["/treinador/treinos", "/treinador/modelos"] },
   { to: "/treinador/comunicar", icon: IconMegaphone, label: "Comunicar", badge: badgeComunicar, tambem: ["/treinador/caixa", "/treinador/notificacao", "/treinador/recados", "/treinador/videos", "/treinador/publicar-relatorio", "/treinador/automacoes"] },
   { to: "/treinador/financeiro", icon: IconWallet, label: "Financeiro" },
@@ -24,7 +24,7 @@ const montarNavCelular = (badgeComunicar) => [
 
 // No computador: menu lateral com tudo, para quem gerencia dezenas de alunos em tela grande.
 const NAV_COMPUTADOR = [
-  { to: "/treinador", icon: IconFeed, label: "Hoje", end: true },
+  { to: "/treinador", icon: IconHome, label: "Hoje", end: true },
   { to: "/treinador/alunos", icon: IconPeople, label: "Alunos" },
   { to: "/treinador/treinos", icon: IconDumbbell, label: "Treinos" },
   { to: "/treinador/modelos", icon: IconCheckin, label: "Modelos de avaliação" },

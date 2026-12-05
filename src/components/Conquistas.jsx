@@ -3,9 +3,9 @@ import { useOutletContext } from "react-router-dom";
 import { useResumo } from "../hooks/useData";
 import { Card, BarraProgresso } from "./ui";
 import { calcularXP, nivelDoXP, diasDaSemana } from "../lib/gamificacao";
-import { compartilharSemana } from "../lib/cartaoCompartilhar";
-import { useToast } from "./Toast";
-import { IconFlame, IconCheck, IconSend } from "../icons";
+import CompartilharImagem from "./CompartilharImagem";
+import { identidadeDoAluno } from "../lib/cartaoImagem";
+import { IconFlame, IconCheck } from "../icons";
 
 // Conquistas calculadas dos números do aluno (nada fica guardado: se o dado mudar, a conquista acompanha).
 function conquistas(r) {
@@ -26,7 +26,6 @@ function conquistas(r) {
 export default function Conquistas() {
   const { aluno } = useOutletContext() || {};
   const { data: resumo } = useResumo();
-  const toast = useToast();
   const meta = aluno?.metaSemanal || 3;
   const s = resumo?.semana;
   const dias = diasDaSemana(s?.datasTreinadas || []);
@@ -34,13 +33,13 @@ export default function Conquistas() {
   const gamificacao = aluno?.gamificacao !== false;
   const badges = conquistas(resumo);
   const faltamDias = Math.max(0, meta - (s?.diasTreinados || 0));
-  const compartilhar = async () => {
-    try {
-      const r = await compartilharSemana({ nome: aluno?.nome, marca: aluno?.marca, treinador: aluno?.treinadorNome, semanasSeguidas: resumo?.semanasSeguidas || 0, diasSemana: s?.diasTreinados || 0, meta, totalSessoes: resumo?.totalSessoes ?? resumo?.totalSessoes120d ?? 0 });
-      if (r === "baixado") toast("Imagem salva. Poste nas suas redes.", "ok");
-    } catch (err) {
-      toast("Não foi possível criar a imagem agora.");
-    }
+  const dadosSemana = {
+    titulo: `${String(aluno?.nome || "").split(" ")[0]}, minha semana`,
+    semanasSeguidas: resumo?.semanasSeguidas || 0,
+    diasSemana: s?.diasTreinados || 0,
+    meta,
+    totalSessoes: resumo?.totalSessoes ?? resumo?.totalSessoes120d ?? 0,
+    identidade: identidadeDoAluno(aluno),
   };
 
   if (!gamificacao) return <Card className="text-[0.8125rem] text-muted leading-relaxed">Seu personal desligou níveis e conquistas. Sua evolução continua nas outras abas.</Card>;
@@ -76,9 +75,7 @@ export default function Conquistas() {
               {faltamDias === 0 ? "Meta da semana batida. Cada treino extra conta." : `Faltam ${faltamDias} ${faltamDias === 1 ? "dia" : "dias"} para bater a meta desta semana.`}
             </div>
             {(s.diasTreinados > 0 || resumo.semanasSeguidas > 0) && (
-              <button onClick={compartilhar} className="mt-3 inline-flex items-center gap-1.5 min-h-[44px] text-[0.8125rem] font-bold text-greenText">
-                <IconSend size={14} /> Compartilhar minha semana
-              </button>
+              <CompartilharImagem tipo="semana" dados={dadosSemana} nomeArquivo="minha-semana" titulo="Minha semana de treino" rotulo="Compartilhar minha semana" className="mt-3 inline-flex items-center gap-1.5 min-h-[44px] text-[0.8125rem] font-bold text-greenText" />
             )}
           </Card>
         )}

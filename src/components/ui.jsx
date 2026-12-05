@@ -23,7 +23,7 @@ export function Sheet({ title, onClose, children }) {
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="w-full max-w-[420px] bg-surface rounded-t-[28px] px-5 pt-3 pb-[calc(2rem+env(safe-area-inset-bottom))] sheet-enter max-h-[90vh] overflow-y-auto overscroll-contain border-t border-line"
+        className="w-full max-w-[420px] bg-surface rounded-t-[32px] px-5 pt-3 pb-[calc(2rem+env(safe-area-inset-bottom))] sheet-enter max-h-[90vh] overflow-y-auto overscroll-contain"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="w-10 h-1.5 rounded-full bg-line mx-auto mb-3" aria-hidden="true" />
@@ -126,7 +126,7 @@ export function Chip({ ativo, children, ...rest }) {
 export function Card({ children, dark = true, featured = false, className = "", ...rest }) {
   return (
     <div
-      className={`rounded-[20px] border p-4 shadow-card ${featured ? "border-green shadow-glow" : "border-line"} ${className}`}
+      className={`rounded-[22px] border p-4 shadow-card ${featured ? "border-green shadow-glow" : "border-line/40"} ${className}`}
       style={{ background: dark ? "rgb(var(--c-surface))" : "rgb(var(--c-surface2))" }}
       {...rest}
     >
@@ -135,11 +135,11 @@ export function Card({ children, dark = true, featured = false, className = "", 
   );
 }
 
-// Botão principal com "profundidade" (afunda ao toque), estilo de jogo.
+// Botão principal: plano, na cor da marca; encolhe um pouco ao toque.
 export function PrimaryButton({ children, className = "", ...rest }) {
   return (
     <button
-      className={`btn-3d w-full mt-2.5 min-h-[52px] bg-green text-onGreen font-extrabold text-[0.9375rem] tracking-wide rounded-2xl disabled:opacity-50 flex items-center justify-center gap-2 ${className}`}
+      className={`btn-3d w-full mt-2.5 min-h-[52px] bg-green text-onGreen font-extrabold text-[0.9375rem] rounded-[18px] disabled:opacity-50 flex items-center justify-center gap-2 ${className}`}
       {...rest}
     >
       {children}
@@ -150,7 +150,7 @@ export function PrimaryButton({ children, className = "", ...rest }) {
 export function OutlineButton({ children, className = "", ...rest }) {
   return (
     <button
-      className={`w-full mt-2.5 min-h-[50px] bg-transparent border-2 border-b-[4px] border-line text-ink font-bold text-[0.875rem] rounded-2xl active:translate-y-[2px] active:border-b-2 transition-all disabled:opacity-50 flex items-center justify-center gap-2 ${className}`}
+      className={`btn-3d w-full mt-2.5 min-h-[50px] bg-surface2 text-ink font-bold text-[0.875rem] rounded-[18px] disabled:opacity-50 flex items-center justify-center gap-2 ${className}`}
       {...rest}
     >
       {children}

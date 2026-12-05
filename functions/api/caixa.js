@@ -6,7 +6,8 @@
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, requireRole } = require('../lib/auth-server');
 
-const TIPOS = ['dor_relatada', 'checkin_recebido', 'pagamento_recebido', 'avaliacao_recebida', 'mensagem_aluno', 'resumo_semana', 'assinatura'];
+const { resolverDestino } = require('../lib/destinos');
+const TIPOS = ['video_correcao', 'dor_relatada', 'checkin_recebido', 'pagamento_recebido', 'avaliacao_recebida', 'mensagem_aluno', 'resumo_semana', 'assinatura'];
 const DIA_MS = 24 * 60 * 60 * 1000;
 
 module.exports = async (req, res) => {
@@ -23,14 +24,14 @@ module.exports = async (req, res) => {
       const desde = new Date(Date.now() - 30 * DIA_MS).toISOString();
       const { data, error } = await supabase
         .from('notificacoes')
-        .select('id, aluno_id, titulo, corpo, tipo, enviado_em, lido')
+        .select('id, aluno_id, titulo, corpo, tipo, enviado_em, lido, destino')
         .eq('treinador_id', auth.treinadorId)
         .in('tipo', TIPOS)
         .gte('enviado_em', desde)
         .order('enviado_em', { ascending: false })
         .limit(50);
       if (error) throw error;
-      const itens = (data || []).map((n) => ({ id: n.id, alunoId: n.aluno_id, titulo: n.titulo, corpo: n.corpo, tipo: n.tipo, enviadoEm: n.enviado_em, lido: !!n.lido }));
+      const itens = (data || []).map((n) => ({ id: n.id, alunoId: n.aluno_id, titulo: n.titulo, corpo: n.corpo, tipo: n.tipo, enviadoEm: n.enviado_em, lido: !!n.lido, destino: resolverDestino('treinador', n) }));
       itens.sort((a, b) => Number(a.lido) - Number(b.lido));
       res.status(200).json({ itens, naoLidos: itens.filter((i) => !i.lido).length });
       return;

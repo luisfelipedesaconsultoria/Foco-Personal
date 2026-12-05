@@ -7,6 +7,7 @@ import { useApiPost } from "../../hooks/useData";
 import RedefinirSenha from "../../components/RedefinirSenha";
 import ConfigPix from "../../components/ConfigPix";
 import IdentidadeMarca from "../../components/IdentidadeMarca";
+import EditorVitrine from "../../components/EditorVitrine";
 import { ativarPush } from "../../lib/push";
 import { useAuth } from "../../hooks/useAuth";
 
@@ -103,6 +104,9 @@ export default function Perfil() {
 
       <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">Identidade do app</div>
       <IdentidadeMarca corAtual={treinador.marcaCor} onSalvo={(hex) => { treinador.marcaCor = hex; }} />
+
+      <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">Meu painel e vitrine do aluno</div>
+      <EditorVitrine treinador={treinador} />
 
       <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">Recebimento por Pix</div>
       <ConfigPix pixAtual={treinador.pix} onSalvo={(novo) => { treinador.pix = novo; }} />

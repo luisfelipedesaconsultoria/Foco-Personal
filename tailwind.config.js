@@ -24,9 +24,9 @@ export default {
         coral: cor("coral"),
       },
       fontFamily: {
-        sans: ["Inter", "system-ui", "sans-serif"],
-        display: ["Space Grotesk", "Inter", "system-ui", "sans-serif"],
-        num: ["Bebas Neue", "sans-serif"],
+        sans: ["Figtree", "system-ui", "sans-serif"],
+        display: ["Archivo", "Figtree", "system-ui", "sans-serif"],
+        num: ["Archivo", "Figtree", "system-ui", "sans-serif"],
       },
       // "min-h-screen" usa a altura dinâmica do celular (descontando a barra
       // do navegador), com 100vh de reserva para navegadores antigos.

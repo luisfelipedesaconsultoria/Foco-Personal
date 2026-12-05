@@ -10,11 +10,11 @@ import TopBar from "../../components/TopBar";
 import { Spinner } from "../../components/ui";
 import { AulaGlobaisAluno } from "../../components/aula/AulaGlobais";
 import { useTreinoAluno } from "../../context/TreinoAluno";
-import { IconFeed, IconDumbbell, IconTrend, IconAthlete } from "../../icons";
+import { IconHome, IconDumbbell, IconTrend, IconAthlete } from "../../icons";
 
 // Início · Treino (e cardio) · + · Evolução · Conta (perfil e pagamentos). O botão do meio abre as ações rápidas.
 const NAV_ITEMS = [
-  { to: "/aluno", icon: IconFeed, label: "Início", end: true, tambem: ["/aluno/avisos"] },
+  { to: "/aluno", icon: IconHome, label: "Início", end: true, tambem: ["/aluno/avisos"] },
   { to: "/aluno/treino", icon: IconDumbbell, label: "Treino", tambem: ["/aluno/cardio"] },
   { to: "/aluno/avaliacao", icon: IconTrend, label: "Evolução" },
   { to: "/aluno/perfil", icon: IconAthlete, label: "Conta", tambem: ["/aluno/pagamentos"] },

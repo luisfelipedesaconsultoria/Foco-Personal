@@ -2,6 +2,8 @@ import React from "react";
 import { useNavigate, useOutletContext, useParams } from "react-router-dom";
 import { usePeriodos } from "../../hooks/useData";
 import { Card, SectionLabel, Spinner } from "../../components/ui";
+import CompartilharImagem from "../../components/CompartilharImagem";
+import { identidadeDoAluno } from "../../lib/cartaoImagem";
 import { IconChevronLeft } from "../../icons";
 
 export default function Relatorio() {
@@ -40,7 +42,22 @@ export default function Relatorio() {
       <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-[0.75rem] font-bold text-muted mb-4">
         <IconChevronLeft size={16} /> Voltar
       </button>
-      <div className="font-display text-[1.25rem] font-bold mb-4">Relatório — {p.label}</div>
+      <div className="font-display text-[1.25rem] font-bold">Relatório — {p.label}</div>
+      <CompartilharImagem
+        tipo="relatorio"
+        sensivel
+        nomeArquivo="relatorio"
+        titulo={`Relatório — ${p.label}`}
+        className="mb-3 inline-flex items-center gap-1.5 min-h-[44px] text-[0.8125rem] font-bold text-greenText"
+        dados={{
+          titulo: p.label,
+          grande: deltaPeso !== null ? `${deltaPeso > 0 ? "+" : "−"}${String(Math.abs(deltaPeso)).replace(".", ",")}` : p.peso != null ? String(p.peso).replace(".", ",") : "—",
+          legenda: deltaPeso !== null ? "kg no período" : "kg registrados",
+          barras: periodos.map((pp) => ({ valor: pp.peso || 0, rotulo: String(pp.label || "").split(" ")[0], destaque: pp.id === p.id })),
+          linhas: [p.gordura != null ? `${String(p.gordura).replace(".", ",")}% de gordura` : null, p.engajamento != null ? `${p.engajamento}% de engajamento` : null].filter(Boolean),
+          identidade: identidadeDoAluno(aluno),
+        }}
+      />
 
       <div className="flex gap-2 flex-wrap mb-4">
         {periodos.map((pp) => (

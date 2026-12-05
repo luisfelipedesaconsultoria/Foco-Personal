@@ -1,0 +1,47 @@
+// Para onde cada aviso leva. O mesmo destino vale no sino do app e no push do celular.
+// Só caminhos internos do papel certo são aceitos: nada de endereço externo vindo do banco.
+
+const ALUNO = {
+  avaliacao_pedida: '/aluno/avaliacao?aba=avaliacoes',
+  cobranca: '/aluno/pagamentos',
+  checkin: '/aluno/checkin',
+  conquista: '/aluno/avaliacao',
+  relatorio: '/aluno/avaliacao',
+};
+
+function destinoPadrao(papel, tipo, alunoId) {
+  if (papel === 'aluno') return ALUNO[tipo] || '/aluno';
+  switch (tipo) {
+    case 'dor_relatada':
+    case 'checkin_recebido':
+    case 'avaliacao_recebida':
+      return alunoId ? `/treinador/alunos/${alunoId}` : '/treinador/caixa';
+    case 'mensagem_aluno':
+      return '/treinador/caixa';
+    case 'pagamento_recebido':
+      return '/treinador/financeiro';
+    case 'video_correcao':
+      return '/treinador/videos';
+    case 'assinatura':
+      return '/treinador/plano';
+    default:
+      return '/treinador';
+  }
+}
+
+const RAIZ = { aluno: '/aluno', treinador: '/treinador' };
+
+// Devolve o caminho se for interno e do papel certo; senão null.
+function destinoSeguro(papel, destino) {
+  const raiz = RAIZ[papel];
+  if (!raiz || typeof destino !== 'string') return null;
+  if (destino.length > 200 || destino.includes('//') || destino.includes('..') || destino.includes('\\') || /[\s<>"']/.test(destino)) return null;
+  if (destino === raiz || destino.startsWith(`${raiz}/`) || destino.startsWith(`${raiz}?`)) return destino;
+  return null;
+}
+
+function resolverDestino(papel, n) {
+  return destinoSeguro(papel, n.destino) || destinoPadrao(papel, n.tipo, n.aluno_id || n.alunoId);
+}
+
+module.exports = { destinoPadrao, destinoSeguro, resolverDestino };

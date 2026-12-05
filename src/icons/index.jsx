@@ -3,7 +3,7 @@ import React from "react";
 // Base wrapper — todo ícone do app nasce daqui: traço único, geométrico, bold.
 // Nenhum ícone deste arquivo vem de biblioteca externa (lucide/feather/heroicons) —
 // são desenhos originais, propositalmente simples e consistentes entre si.
-function Base({ size = 22, color = "currentColor", strokeWidth = 1.8, className, children }) {
+function Base({ size = 22, color = "currentColor", strokeWidth = 1.8, className, duo = false, children }) {
   return (
     <svg
       width={size}
@@ -16,8 +16,19 @@ function Base({ size = 22, color = "currentColor", strokeWidth = 1.8, className,
       strokeLinejoin="round"
       className={className}
     >
+      {/* duo: disco suave atrás do ícone (item ativo do menu), na cor do próprio ícone */}
+      {duo && <circle cx="12" cy="12" r="11" fill="currentColor" fillOpacity="0.16" stroke="none" />}
       {children}
     </svg>
+  );
+}
+
+// Início — casa com porta.
+export function IconHome(props) {
+  return (
+    <Base {...props}>
+      <path d="M4 11.2 12 4l8 7.2V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z" />
+    </Base>
   );
 }
 
