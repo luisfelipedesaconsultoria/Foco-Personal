@@ -69,6 +69,11 @@
   "fala": "nao",
   "combina": 100
  },
+ "Acelerações progressivas: strides (metros)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
  "Afundo com halteres": {
   "id": "HIM0GrawvAU",
   "vertical": true,
@@ -111,6 +116,11 @@
   "motivo": "sem candidato bom",
   "vistos": []
  },
+ "Agachamento com arremesso de bola (wall ball)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
  "Agachamento com barra": {
   "id": "bfA2zNhuAEs",
   "vertical": true,
@@ -137,6 +147,11 @@
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
+ },
+ "Agachamento com salto na barra hex": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
  },
  "Agachamento em V (V-squat)": {
   "id": null,
@@ -176,9 +191,15 @@
   "combina": 100
  },
  "Agachamento no smith": {
-  "id": null,
-  "motivo": "sem candidato bom",
-  "vistos": []
+  "id": "EfqO02a-pq0",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Back squat on the smith machine #squat #gym #shorts",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
  },
  "Agachamento no TRX": {
   "id": null,
@@ -211,7 +232,22 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Alongamento de adutores (borboleta)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Alongamento de flexores do quadril (couch stretch)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
  "Alongamento de glúteo (figura 4)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Alongamento de iliotibial (cruzado em pé)": {
   "id": null,
   "motivo": "sem candidato bom",
   "vistos": []
@@ -259,7 +295,17 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Alongamento de tibial e canela": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
  "Alongamento de tríceps": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Anfersen: calcanhar no glúteo (metros)": {
   "id": null,
   "motivo": "sem candidato bom",
   "vistos": []
@@ -275,6 +321,11 @@
   "vistos": []
  },
  "Arremesso de medicine ball acima da cabeça": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Assault bike (minutos)": {
   "id": null,
   "motivo": "sem candidato bom",
   "vistos": []
@@ -364,9 +415,15 @@
   "vistos": []
  },
  "Cadeira flexora": {
-  "id": null,
-  "motivo": "sem candidato bom",
-  "vistos": []
+  "id": "FbE62DPZ1No",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Gym80 Seated Leg Curl Machine (hamstrings)",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
  },
  "Cadeira flexora unilateral": {
   "id": null,
@@ -388,12 +445,27 @@
   "motivo": "sem candidato bom",
   "vistos": []
  },
+ "Caminhada do urso (bear crawl, metros)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
  "Caminhada lateral com mini band": {
   "id": null,
   "motivo": "sem candidato bom",
   "vistos": []
  },
+ "Circuito de cones em T (T-drill)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
  "Clamshell com elástico (concha)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Clean pendurado (hang clean)": {
   "id": null,
   "motivo": "sem candidato bom",
   "vistos": []
@@ -426,6 +498,56 @@
   "combina": 100
  },
  "Corrida ao ar livre: trote (minutos)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Corrida contínua moderada (minutos)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Corrida de recuperação (minutos)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Corrida em esteira inclinada (minutos)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Corrida em ritmo de prova (minutos)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Corrida em subida (segundos)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Corrida intervalada na esteira (minutos)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Corrida lateral: shuffle (metros)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Corrida longa (minutos)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Corrida na água ou piscina (minutos)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Corrida no limiar (tempo run, minutos)": {
   "id": null,
   "motivo": "sem candidato bom",
   "vistos": []
@@ -665,32 +787,25 @@
   "motivo": "sem candidato bom",
   "vistos": []
  },
+ "Escada de agilidade (minutos)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
  "Esteira: caminhada inclinada (minutos)": {
   "id": null,
   "motivo": "sem candidato bom",
   "vistos": []
  },
  "Esteira: caminhada rápida (minutos)": {
-  "id": "_Y_FTROkP-U",
-  "vertical": true,
-  "seg": null,
-  "pub": "",
-  "canal": "",
-  "titulo": "Caminhada rápida em ambientes fechados para iniciantes",
-  "nota": 77,
-  "fala": "desconhecido",
-  "combina": 67
+  "id": null,
+  "motivo": "removido na revisão",
+  "vistos": []
  },
  "Esteira: corrida leve (minutos)": {
-  "id": "zeS4qu6bXy4",
-  "vertical": true,
-  "seg": null,
-  "pub": "",
-  "canal": "",
-  "titulo": "Forma de correr na esteira #dicasdecorrida",
-  "nota": 77,
-  "fala": "desconhecido",
-  "combina": 67
+  "id": null,
+  "motivo": "removido na revisão",
+  "vistos": []
  },
  "Esteira: tiros de velocidade (minutos)": {
   "id": null,
@@ -712,6 +827,11 @@
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
+ },
+ "Fartlek (minutos)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
  },
  "Flexão com pés elevados": {
   "id": null,
@@ -778,9 +898,15 @@
   "vistos": []
  },
  "Hack machine": {
-  "id": null,
-  "motivo": "sem candidato bom",
-  "vistos": []
+  "id": "b81Wt6N_EfU",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "The Smith Machine Hack Squat is for various fitness levels 🫱🏻‍🫲🏾",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
  },
  "Hip thrust com barra": {
   "id": "mLHwDiVody0",
@@ -945,6 +1071,16 @@
   "motivo": "sem candidato bom",
   "vistos": []
  },
+ "Mini barreiras: passadas rápidas (minutos)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Mobilidade de coluna torácica no rolo": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
  "Mobilidade de ombro com bastão": {
   "id": null,
   "motivo": "sem candidato bom",
@@ -960,6 +1096,11 @@
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
+ },
+ "Mobilidade de quadril em rotação (hip airplane)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
  },
  "Mobilidade de tornozelo": {
   "id": null,
@@ -1045,6 +1186,11 @@
   "fala": "nao",
   "combina": 100
  },
+ "Passada do aranha (spiderman) com rotação": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
  "Peck deck (voador)": {
   "id": "9UEPW-8Zyqo",
   "vertical": true,
@@ -1057,9 +1203,15 @@
   "combina": 100
  },
  "Pogo jump (saltitos curtos)": {
-  "id": null,
-  "motivo": "sem candidato bom",
-  "vistos": []
+  "id": "L_khHgMz9uU",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Pogo Jumps",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
  },
  "Polichinelo": {
   "id": "yg3KQQn3QWg",
@@ -1134,6 +1286,11 @@
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
+ },
+ "Pular corda com salto duplo (minutos)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
  },
  "Pulldown com braços retos": {
   "id": "hAMcfubonDc",
@@ -1249,6 +1406,11 @@
   "combina": 100
  },
  "Remada com barra pegada supinada": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Remada com kettlebell em prancha": {
   "id": null,
   "motivo": "sem candidato bom",
   "vistos": []
@@ -1458,13 +1620,19 @@
  },
  "Saltitos de corrida: bounding (metros)": {
   "id": null,
-  "motivo": "sem candidato bom",
+  "motivo": "removido na revisão",
   "vistos": []
  },
  "Salto em caixa unilateral": {
-  "id": null,
-  "motivo": "sem candidato bom",
-  "vistos": []
+  "id": "zZtb8DdZ4dg",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Single Leg Box Jump",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
  },
  "Salto em profundidade (drop jump)": {
   "id": null,
@@ -1492,11 +1660,42 @@
   "vistos": []
  },
  "Salto unilateral (single leg hop)": {
+  "id": "GhaC-3QAus4",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "4- Salto unilateral",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Salto vertical com contramovimento": {
   "id": null,
   "motivo": "sem candidato bom",
   "vistos": []
  },
- "Salto vertical com contramovimento": {
+ "Shuttle run 5-10-5": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Simulador de escada (minutos)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Ski erg (minutos)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Skipping A: passada alta (metros)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Skipping B: educativo de corrida (metros)": {
   "id": null,
   "motivo": "sem candidato bom",
   "vistos": []
@@ -1518,6 +1717,11 @@
   "combina": 100
  },
  "Stiff unilateral com halter": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Subida de degrau rápida (minutos)": {
   "id": null,
   "motivo": "sem candidato bom",
   "vistos": []
@@ -1636,6 +1840,36 @@
   "combina": 100
  },
  "Thruster com halteres": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Tiro de aceleração (metros)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Tiro de velocidade máxima (metros)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Tiros de 1 km (metros)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Tiros de 200 m (metros)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Tiros de 400 m (metros)": {
+  "id": null,
+  "motivo": "sem candidato bom",
+  "vistos": []
+ },
+ "Tiros de 800 m (metros)": {
   "id": null,
   "motivo": "sem candidato bom",
   "vistos": []
