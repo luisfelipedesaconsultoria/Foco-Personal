@@ -131,10 +131,15 @@ Module._load = function (pedido, pai, ...resto) {
         deleteUser: async (uid) => { arquivos.usuariosApagados.push(uid); delete estado.contas[uid]; },
         createUser: async ({ email, password, displayName }) => {
           if (Object.values(estado.contas).some((c) => c.email === email)) { const e = new Error('existe'); e.code = 'auth/email-already-exists'; throw e; }
-          if (password.length < 6) { const e = new Error('fraca'); e.code = 'auth/invalid-password'; throw e; }
+          if (password !== undefined && password.length < 6) { const e = new Error('fraca'); e.code = 'auth/invalid-password'; throw e; }
           const uid = `novo-${Object.keys(estado.contas).length + 1}`;
-          estado.contas[uid] = { uid, email, displayName, senha: password, customClaims: {} };
+          estado.contas[uid] = { uid, email, displayName, senha: password, customClaims: {}, emailVerified: false, providerData: password ? [{ providerId: 'password' }] : [] };
           return estado.contas[uid];
+        },
+        getUserByEmail: async (email) => {
+          const c = Object.values(estado.contas).find((x) => x.email === email);
+          if (!c) { const e = new Error('nao existe'); e.code = 'auth/user-not-found'; throw e; }
+          return c;
         },
       }),
       storage: () => ({

@@ -49,12 +49,17 @@ export function destinoPadrao(papel, tipo, alunoId) {
   }
 }
 
+// Caminho interno da área de aluno ou de treinador, sem endereço externo, barra invertida, "//" ou "..".
+// Toda navegação que vem de fora (push, service worker, ?ir=) passa por aqui antes de abrir.
+export function caminhoInterno(c, raizes = ["/aluno", "/treinador"]) {
+  if (typeof c !== "string" || c.length > 200 || /[\\\s<>"']/.test(c) || c.includes("//") || c.includes("..")) return null;
+  return raizes.some((r) => c === r || c.startsWith(`${r}/`) || c.startsWith(`${r}?`)) ? c : null;
+}
+
 // Só caminho interno do papel certo; qualquer outra coisa cai no padrão do tipo.
 export function destinoDe(papel, aviso) {
-  const raiz = papel === "aluno" ? "/aluno" : "/treinador";
-  const d = aviso && aviso.destino;
-  const ok = typeof d === "string" && !d.includes("//") && !d.includes("..") && (d === raiz || d.startsWith(`${raiz}/`) || d.startsWith(`${raiz}?`));
-  return ok ? d : destinoPadrao(papel, aviso?.tipo, aviso?.alunoId);
+  const d = caminhoInterno(aviso && aviso.destino, [papel === "aluno" ? "/aluno" : "/treinador"]);
+  return d || destinoPadrao(papel, aviso?.tipo, aviso?.alunoId);
 }
 
 export function quando(iso) {

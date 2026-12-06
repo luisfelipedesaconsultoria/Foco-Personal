@@ -5,6 +5,7 @@ import { Spinner } from "./components/ui";
 import { ToastProvider, useToast } from "./components/Toast";
 import { getMessaging, onMessage } from "firebase/messaging";
 import { firebaseApp, FIREBASE_CONFIGURED } from "./lib/firebase";
+import { caminhoInterno } from "./lib/avisos";
 import { TreinoAlunoProvider } from "./context/TreinoAluno";
 import { AulaGlobaisAluno } from "./components/aula/AulaGlobais";
 
@@ -136,7 +137,8 @@ function OuvirPush() {
   React.useEffect(() => {
     if (!("serviceWorker" in navigator)) return undefined;
     const aoMensagem = (e) => {
-      if (e.data && e.data.type === "abrir-destino" && typeof e.data.destino === "string") navigate(e.data.destino);
+      const destino = e.data && e.data.type === "abrir-destino" ? caminhoInterno(e.data.destino) : null;
+      if (destino) navigate(destino);
     };
     navigator.serviceWorker.addEventListener("message", aoMensagem);
     return () => navigator.serviceWorker.removeEventListener("message", aoMensagem);
@@ -147,7 +149,7 @@ function OuvirPush() {
     try {
       parar = onMessage(getMessaging(firebaseApp), (payload) => {
         const n = payload.notification || {};
-        const destino = payload.data && payload.data.destino;
+        const destino = caminhoInterno(payload.data && payload.data.destino);
         window.dispatchEvent(new Event("avisos:novo"));
         toast([n.title, n.body].filter(Boolean).join(": ") || "Novo aviso", "ok", destino ? { rotulo: "Abrir", onClick: () => navigate(destino) } : null);
       });

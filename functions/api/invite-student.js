@@ -8,6 +8,7 @@
 // senão um treinador conseguiria um link para entrar na conta alheia.
 
 const admin = require('../lib/firebase-admin');
+const { contaParaConvite } = require('../lib/contas');
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth } = require('../lib/auth-server');
 const { registrarEvento } = require('../lib/eventos');
@@ -83,16 +84,7 @@ module.exports = async (req, res) => {
       return;
     }
 
-    let user;
-    try {
-      user = await admin.auth().createUser({ email, displayName: String(nome).trim() });
-    } catch (err) {
-      if (err.code === 'auth/email-already-exists') {
-        user = await admin.auth().getUserByEmail(email);
-      } else {
-        throw err;
-      }
-    }
+    const { user } = await contaParaConvite(admin, { email, nome: String(nome).trim() });
 
     // Conta Firebase já existente: não pode estar ligada a outro treinador
     // nem a aluno de outro treinador (e-mail pode ter sido trocado de caixa).

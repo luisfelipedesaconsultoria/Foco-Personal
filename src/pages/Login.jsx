@@ -4,6 +4,7 @@ import { useAuth } from "../hooks/useAuth";
 import { isSignInWithEmailLink } from "firebase/auth";
 import { PrimaryButton, OutlineButton, Logo, Spinner, inputCls } from "../components/ui";
 import { auth, FIREBASE_CONFIGURED } from "../lib/firebase";
+import { caminhoInterno } from "../lib/avisos";
 
 // Os botões "demo" só aparecem sem Firebase configurado (ou se alguém ligar de
 // propósito com VITE_ENABLE_DEMO=true) — em produção o usuário real não os vê.
@@ -13,10 +14,9 @@ const DESTINO = { admin: "/admin", treinador: "/treinador", aluno: "/aluno" };
 
 // Destino pedido antes do login (?ir=): só vale se for caminho interno da área da própria pessoa.
 function destinoDepoisDoLogin(papel) {
-  const ir = new URLSearchParams(window.location.search).get("ir");
   const raiz = DESTINO[papel];
-  const ok = ir && raiz && !ir.includes("//") && !ir.includes("..") && (ir === raiz || ir.startsWith(raiz + "/") || ir.startsWith(raiz + "?"));
-  return ok ? ir : raiz || "/";
+  const ir = raiz ? caminhoInterno(new URLSearchParams(window.location.search).get("ir"), [raiz]) : null;
+  return ir || raiz || "/";
 }
 
 export default function Login() {

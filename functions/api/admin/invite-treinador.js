@@ -4,6 +4,7 @@
 // invite-student.js, um nível acima na hierarquia).
 
 const admin = require('../../lib/firebase-admin');
+const { contaParaConvite } = require('../../lib/contas');
 const { getSupabaseAdmin } = require('../../lib/supabase-admin');
 const { verifyRequestAuth, requireRole } = require('../../lib/auth-server');
 const { registrarEvento } = require('../../lib/eventos');
@@ -66,16 +67,7 @@ module.exports = async (req, res) => {
       return;
     }
 
-    let user;
-    try {
-      user = await admin.auth().createUser({ email, displayName: nome });
-    } catch (err) {
-      if (err.code === 'auth/email-already-exists') {
-        user = await admin.auth().getUserByEmail(email);
-      } else {
-        throw err;
-      }
-    }
+    const { user } = await contaParaConvite(admin, { email, nome });
 
     const actionCodeSettings = {
       url: `${process.env.APP_URL || 'https://foco-personal-app.web.app'}/confirmando`,
