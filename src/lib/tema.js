@@ -10,14 +10,22 @@ export const MODOS_TEMA = [
 ];
 
 // Cores de marca oferecidas (todas claras o bastante para texto escuro por cima).
+// O dourado é o padrão: combina com a logo dourada e preta. A mesma lista vale no servidor (config-treinador).
 export const PALETA_MARCA = [
-  { nome: "Verde", hex: "#31E17A" },
-  { nome: "Azul", hex: "#3B9CFF" },
-  { nome: "Roxo", hex: "#A27BFF" },
-  { nome: "Laranja", hex: "#FF8A3D" },
+  { nome: "Dourado", hex: "#F2B705" },
+  { nome: "Âmbar", hex: "#FF9F1C" },
+  { nome: "Laranja", hex: "#FF7A2F" },
+  { nome: "Vermelho", hex: "#FF4D4D" },
   { nome: "Rosa", hex: "#FF5C93" },
+  { nome: "Magenta", hex: "#E04BD8" },
+  { nome: "Roxo", hex: "#A27BFF" },
+  { nome: "Índigo", hex: "#6E7BFF" },
+  { nome: "Azul", hex: "#3B9CFF" },
+  { nome: "Ciano", hex: "#22D3EE" },
   { nome: "Turquesa", hex: "#1FC8BE" },
-  { nome: "Amarelo", hex: "#F2C230" },
+  { nome: "Verde", hex: "#31E17A" },
+  { nome: "Lima", hex: "#B6E63C" },
+  { nome: "Prata", hex: "#D5DAE1" },
 ];
 export const MARCA_PADRAO = PALETA_MARCA[0].hex;
 
@@ -34,7 +42,7 @@ let marcaAtual = MARCA_PADRAO;
 export function aplicarTema(modo = modoSalvo()) {
   const tema = temaEfetivo(modo);
   document.documentElement.setAttribute("data-tema", tema);
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", tema === "claro" ? "#F4F6F1" : "#060807");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", tema === "claro" ? "#F6F3EC" : "#0F0F0E");
   aplicarMarca(marcaAtual); // o texto da marca depende do tema
 }
 

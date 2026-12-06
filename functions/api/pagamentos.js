@@ -13,7 +13,7 @@
 
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, assertAlunoDoTreinador, requireRole } = require('../lib/auth-server');
-const { pushTreinador } = require('../lib/notificar');
+const { pushTreinador, notificarAluno } = require('../lib/notificar');
 const { registrarEvento } = require('../lib/eventos');
 
 const DATA_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -86,7 +86,7 @@ module.exports = async (req, res) => {
         // sem montar uma lista de ids na URL).
         const { data: alvo, error: alvoError } = await supabase
           .from('pagamentos')
-          .select('id, alunos!inner(treinador_id)')
+          .select('id, aluno_id, referencia, alunos!inner(treinador_id)')
           .eq('id', String(body.id))
           .eq('alunos.treinador_id', auth.treinadorId)
           .maybeSingle();
@@ -97,7 +97,11 @@ module.exports = async (req, res) => {
         }
         const { error } = await supabase.from('pagamentos').update({ status: body.status, pago_em: body.status === 'pago' ? new Date().toISOString() : null }).eq('id', alvo.id);
         if (error) throw error;
-        if (body.status === 'pago') await registrarEvento(supabase, 'cobranca_paga', { treinadorId: auth.treinadorId });
+        if (body.status === 'pago') {
+          await registrarEvento(supabase, 'cobranca_paga', { treinadorId: auth.treinadorId });
+          // O aluno recebe a confirmação e o toque abre os pagamentos (com o recibo).
+          await notificarAluno(supabase, { treinadorId: auth.treinadorId, alunoId: alvo.aluno_id, titulo: 'Pagamento confirmado', corpo: `Recebemos ${alvo.referencia || 'sua mensalidade'}. Obrigado!`, tipo: 'cobranca', caminho: '/aluno/pagamentos' }).catch(() => {});
+        }
         res.status(200).json({ success: true });
         return;
       }

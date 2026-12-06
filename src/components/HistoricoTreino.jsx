@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { useTreinoSessoes, useDetalheSessao } from "../hooks/useData";
 import { Card, Sheet, ListaSkeleton, EmptyState, ErrorState, Badge } from "./ui";
 import { Numero } from "./treino/TreinoUI";
-import { nomeLimpo, METODOS } from "../lib/metodos";
+import { nomeLimpo, METODOS, agruparBlocos } from "../lib/metodos";
 import { suave } from "../lib/tema";
 import { IconDumbbell, IconFlame, IconHeartbeat, IconBolt, IconChevronRight, IconCheck } from "../icons";
 
@@ -58,9 +58,20 @@ function DetalheSessao({ id, alunoId, onClose }) {
           <div className="text-[0.8125rem] text-muted mt-2">
             {STATUS[s.status]?.[0] || ""}{s.esforco ? ` · esforço ${s.esforco}/10` : ""}{s.xp ? ` · +${s.xp} XP` : ""}
           </div>
+          {s.registradaPor === "treinador" && <div className="mt-2 text-[0.75rem] font-extrabold text-greenText">Lançado pelo personal (atendimento presencial)</div>}
+          {s.checkin && (
+            <div className="mt-2 rounded-2xl bg-surface2 px-3.5 py-2.5 text-[0.8125rem] leading-relaxed">
+              <span className="font-extrabold">Check-in de chegada: </span>
+              energia {s.checkin.energia ?? "—"}/5 · sono {s.checkin.sono ?? "—"}/5
+              {s.checkin.dor ? <span className="font-bold text-[#FF6B6B]"> · dor{s.checkin.dorLocal ? ` em ${s.checkin.dorLocal}` : ""}</span> : null}
+              {s.checkin.obs ? ` · "${s.checkin.obs}"` : ""}
+            </div>
+          )}
           {s.comentario && <div className="mt-2 rounded-2xl bg-surface2 px-3.5 py-2.5 text-[0.8125rem] leading-relaxed">"{s.comentario}"</div>}
           <div className="space-y-2 mt-4">
-            {dados.exercicios.map((e) => (
+            {dados.exercicios.map((e) => {
+              const bl = agruparBlocos(dados.exercicios).find((b) => b.bloco && b.itens.some((i) => i.id === e.id));
+              return (
               <div key={e.id} className="rounded-2xl border border-line px-3.5 py-3">
                 <div className="flex items-start justify-between gap-2">
                   <div className="font-bold text-[0.875rem] min-w-0">{nomeLimpo(e.nome)}</div>
@@ -71,6 +82,7 @@ function DetalheSessao({ id, alunoId, onClose }) {
                 </div>
                 <div className="flex flex-wrap gap-x-3 gap-y-1 text-[0.75rem] text-muted mt-1.5">
                   {e.metodo && METODOS[e.metodo] && <span>Método: {METODOS[e.metodo].nome}</span>}
+                  {bl && <span className="font-bold">Bloco: {bl.itens.map((i) => nomeLimpo(i.nome)).join(" + ")}</span>}
                   {e.dificuldade && <span>Sensação: {DIFICULDADE[e.dificuldade]}</span>}
                   {e.parcial && e.motivo && <span>Parou por {MOTIVO[e.motivo]}</span>}
                   {e.videos > 0 && <span className="text-greenText font-bold">{e.videos} vídeo(s) de técnica</span>}
@@ -78,7 +90,8 @@ function DetalheSessao({ id, alunoId, onClose }) {
                 {e.dor && <div className="mt-1.5 text-[0.8125rem] font-bold text-[#FF6B6B]">Dor{e.dorLocal ? `: ${e.dorLocal}` : ""}{e.comentario ? ` · "${e.comentario}"` : ""}</div>}
                 {!e.dor && e.comentario && <div className="mt-1.5 text-[0.8125rem]">"{e.comentario}"</div>}
               </div>
-            ))}
+              );
+            })}
             {!dados.exercicios.length && <div className="text-[0.8125rem] text-muted">Esta sessão não tem feedback por exercício.</div>}
           </div>
         </>

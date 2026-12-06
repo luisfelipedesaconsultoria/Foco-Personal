@@ -33,7 +33,27 @@ const formatarSessao = (s) => ({
   esforco: s.esforco ?? null,
   comentario: s.comentario || null,
   xp: s.xp || 0,
+  registradaPor: s.registrada_por || 'aluno',
+  checkin: s.checkin || null,
 });
+
+// Check-in de quem chega para treinar: energia e sono de 1 a 5, dor (com o local) e uma observação. Tudo opcional.
+function sanitizarCheckin(c) {
+  if (!c || typeof c !== 'object') return null;
+  const nota = (v) => {
+    const n = Math.round(Number(v));
+    return Number.isFinite(n) && n >= 1 && n <= 5 ? n : null;
+  };
+  const dor = c.dor === true;
+  const saida = {
+    energia: nota(c.energia),
+    sono: nota(c.sono),
+    dor,
+    dorLocal: dor && c.dorLocal ? String(c.dorLocal).trim().slice(0, 60) || null : null,
+    obs: c.obs ? String(c.obs).trim().slice(0, 300) || null : null,
+  };
+  return saida.energia || saida.sono || saida.dor || saida.obs ? saida : null;
+}
 
 const previstosDoTreino = (treinoHoje) => {
   const exs = (treinoHoje && treinoHoje.exercicios) || [];
@@ -62,13 +82,22 @@ async function sessaoAberta(supabase, alunoId) {
 }
 
 // Abre (ou devolve a que já está aberta) a sessão do aluno para o treino de hoje.
-async function abrirSessao(supabase, alunoId, treino) {
+// `extras`: { registradaPor: 'aluno' | 'treinador', checkin } (atendimento presencial).
+async function abrirSessao(supabase, alunoId, treino, extras = {}) {
+  const checkin = sanitizarCheckin(extras.checkin);
   let aberta = await sessaoAberta(supabase, alunoId);
   if (aberta && Date.now() - new Date(aberta.iniciada_em).getTime() > SESSAO_MAX_HORAS * HORA_MS) {
     await fecharSessao(supabase, aberta, { treinoHoje: null, auto: true });
     aberta = null;
   }
-  if (aberta) return { sessao: aberta, nova: false };
+  if (aberta) {
+    // Sessão já aberta: o check-in chegou depois (ex.: o personal abriu o treino e só então perguntou como o aluno está).
+    if (checkin && !aberta.checkin) {
+      const { data: atualizada } = await supabase.from('treino_sessoes').update({ checkin }).eq('id', aberta.id).select().maybeSingle();
+      if (atualizada) aberta = atualizada;
+    }
+    return { sessao: aberta, nova: false };
+  }
   const hoje = (treino && treino.treino_hoje) || {};
   const prev = previstosDoTreino(hoje);
   const { data, error } = await supabase
@@ -81,6 +110,8 @@ async function abrirSessao(supabase, alunoId, treino) {
       dia_index: Number.isInteger(hoje.diaIndex) ? hoje.diaIndex : null,
       exercicios_previstos: prev.exercicios,
       series_previstas: prev.series,
+      registrada_por: extras.registradaPor === 'treinador' ? 'treinador' : 'aluno',
+      checkin,
     })
     .select()
     .single();

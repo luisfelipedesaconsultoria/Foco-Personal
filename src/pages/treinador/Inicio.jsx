@@ -53,12 +53,20 @@ const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 export default function Inicio() {
   const { treinador } = useOutletContext();
   const navigate = useNavigate();
-  const { data: alunos } = useAlunos();
-  const { data: alertas } = useAlertas();
-  const { data: financeiro } = useFinanceiro();
-  const { data: revisoes } = useRevisoesVideo();
-  const { data: check } = useChecklist();
-  const { data: caixa } = useCaixa();
+  const rAlunos = useAlunos();
+  const rAlertas = useAlertas();
+  const rFinanceiro = useFinanceiro();
+  const rRevisoes = useRevisoesVideo();
+  const rCheck = useChecklist();
+  const rCaixa = useCaixa();
+  const { data: alunos } = rAlunos;
+  const { data: alertas } = rAlertas;
+  const { data: financeiro } = rFinanceiro;
+  const { data: revisoes } = rRevisoes;
+  const { data: check } = rCheck;
+  const { data: caixa } = rCaixa;
+  // Só mostra o que depende dos dados quando eles chegaram (antes aparecia "Comece por aqui" por 2 segundos).
+  const carregando = [rAlunos, rAlertas, rFinanceiro, rRevisoes, rCheck, rCaixa].some((r) => r.loading && r.data == null);
   const [verTodos, setVerTodos] = useState(false);
   // O personal escolhe em Perfil → Meu painel quais blocos aparecem aqui.
   const ocultos = treinador?.vitrine?.painel?.ocultos || [];
@@ -108,13 +116,22 @@ export default function Inicio() {
       <h1 className="font-display text-[1.625rem] font-bold leading-tight">Olá, {String(treinador?.nome || "").split(" ")[0] || "treinador"}</h1>
       <div className="text-[0.8125rem] text-muted mt-0.5 first-letter:uppercase">{hojeTexto}</div>
 
-      {!ocultos.includes("numeros") && <div className="flex gap-2.5 mt-5">
+      {carregando && (
+        <div className="mt-5" aria-busy="true" aria-label="Carregando">
+          <div className="flex gap-2.5">
+            {[0, 1, 2].map((i) => <div key={i} className="flex-1 h-[74px] rounded-[18px] bg-surface animate-pulse" />)}
+          </div>
+          <div className="h-[56px] rounded-[20px] bg-surface animate-pulse mt-4" />
+          <div className="h-[170px] rounded-[22px] bg-surface animate-pulse mt-9" />
+        </div>
+      )}
+      {!carregando && !ocultos.includes("numeros") && <div className="flex gap-2.5 mt-5">
         <Numero valor={reaisInteiros(resumo?.recebidoMes || 0)} rotulo="recebido neste mês" onClick={() => navigate("/treinador/financeiro")} />
         <Numero valor={reaisInteiros(resumo?.atrasado || 0)} rotulo="em atraso" destaque={(resumo?.atrasado || 0) > 0} onClick={() => navigate("/treinador/financeiro")} />
         <Numero valor={emRisco} rotulo={emRisco === 1 ? "aluno sumindo" : "alunos sumindo"} destaque={emRisco > 0} onClick={() => navigate("/treinador/alunos?filtro=risco")} />
       </div>}
 
-      {proximoPasso && !ocultos.includes("passos") && (
+      {!carregando && proximoPasso && !ocultos.includes("passos") && (
         <button onClick={() => navigate(proximoPasso.ir)} className="mt-4 w-full flex items-center gap-3 min-h-[56px] rounded-[20px] border border-line bg-surface px-4 text-left shadow-card">
           <span className="w-7 h-7 rounded-full border-2 border-green flex items-center justify-center flex-shrink-0">
             <IconCheck size={13} color="rgb(var(--c-marca))" />
@@ -127,8 +144,8 @@ export default function Inicio() {
         </button>
       )}
 
-      {!ocultos.includes("fila") && <SectionLabel>Precisa de você</SectionLabel>}
-      {ocultos.includes("fila") ? null : fila.length ? (
+      {!carregando && !ocultos.includes("fila") && <SectionLabel>Precisa de você</SectionLabel>}
+      {carregando || ocultos.includes("fila") ? null : fila.length ? (
         <>
           <Card className="!py-1.5 !px-3.5 divide-y divide-line">
             {visiveis.map((t) => (

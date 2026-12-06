@@ -4,7 +4,7 @@ import { useToast } from "./Toast";
 import { useApiPost } from "../hooks/useData";
 import { diasDoModelo, enriquecerLinha } from "../lib/montarTreino";
 import { youtubeId, miniatura, normalizarLink, linkValido } from "../lib/youtube";
-import { METODOS } from "../lib/metodos";
+import { METODOS, METODOS_BLOCO } from "../lib/metodos";
 import { IconClose, IconPlus, IconPlay, IconSearch, IconArrowUp, IconArrowDown, IconTrash, IconCopy, IconCheck } from "../icons";
 
 const MODALIDADES = [
@@ -338,6 +338,11 @@ export default function ProgramaBuilder({ modo = "modelo", inicial, exercicios, 
                     ))}
                   </select>
                   {l.metodo && METODOS[l.metodo] && <div className="text-[0.75rem] text-muted leading-relaxed">{METODOS[l.metodo].resumo} O aluno vê a explicação completa na hora do treino.</div>}
+                  {l.metodo && METODOS_BLOCO[l.metodo] && (
+                    <div className="text-[0.75rem] leading-relaxed rounded-xl bg-surface2 px-3 py-2">
+                      <b>Bloco em sequência.</b> Marque o mesmo método nos exercícios seguidos ({METODOS_BLOCO[l.metodo] === 2 ? "de 2 em 2" : METODOS_BLOCO[l.metodo] === 3 ? "de 3 em 3" : "todos os seguidos"}). O aluno vê o bloco inteiro numa tela só e faz uma rodada de cada vez; o número de séries de cada exercício é o número de rodadas.
+                    </div>
+                  )}
                   <input
                     className={`${inputCls} !py-2.5 !text-[0.8125rem]`}
                     type="url"

@@ -8,7 +8,7 @@
 //                                     séries gravadas. Treino pela metade vale: a sessão fica "parcial".
 
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
-const { verifyRequestAuth, assertAlunoDoTreinador, requireRole } = require('../lib/auth-server');
+const { verifyRequestAuth, assertAlunoDoTreinador, comoAluno, requireRole } = require('../lib/auth-server');
 const { abrirSessao, sessaoAberta, fecharSessao, estatisticas, detalheSessao, formatarSessao } = require('../lib/sessoes');
 const { pushTreinador } = require('../lib/notificar');
 
@@ -30,8 +30,10 @@ module.exports = async (req, res) => {
   }
 
   try {
-    const auth = await verifyRequestAuth(req, supabase);
+    let auth = await verifyRequestAuth(req, supabase);
     requireRole(auth, 'aluno', 'treinador');
+    // Atendimento presencial: com o cabeçalho X-Aluno-Id o treinador vê e registra como o aluno dele.
+    auth = await comoAluno(supabase, auth, req);
 
     if (req.method === 'GET') {
       let alunoId = auth.alunoId;
@@ -63,7 +65,8 @@ module.exports = async (req, res) => {
       return;
     }
 
-    // POST: só o aluno treina.
+    // POST: o aluno treina; no atendimento presencial o treinador registra em nome do aluno dele (X-Aluno-Id).
+    auth = await comoAluno(supabase, auth, req);
     requireRole(auth, 'aluno');
     const acao = req.query.acao;
     const body = req.body || {};
@@ -74,7 +77,7 @@ module.exports = async (req, res) => {
         res.status(404).json({ error: 'Nenhum treino atribuído' });
         return;
       }
-      const { sessao, nova } = await abrirSessao(supabase, auth.alunoId, treino);
+      const { sessao, nova } = await abrirSessao(supabase, auth.alunoId, treino, { registradaPor: auth.registradoPor, checkin: body.checkin });
       res.status(200).json({ sessao: formatarSessao(sessao), nova });
       return;
     }
@@ -100,7 +103,8 @@ module.exports = async (req, res) => {
         const nome = (quem && quem.nome) || 'Aluno';
         const lista = comDor.map((e) => `${e.nome}${e.dorLocal ? ` (${e.dorLocal})` : ''}`).join(', ').slice(0, 200);
         await supabase.from('notificacoes').insert({ treinador_id: auth.treinadorId, aluno_id: auth.alunoId, titulo: 'Aluno relatou dor no treino', corpo: `${nome} sentiu dor em: ${lista}.`, tipo: 'dor_relatada' });
-        await pushTreinador(supabase, auth.treinadorId, { titulo: 'Aluno relatou dor no treino', corpo: `${nome}: ${lista}.`, caminho: `/treinador/alunos/${auth.alunoId}` });
+        // Quando o próprio treinador está lançando o treino, não há por que avisá-lo por push.
+        if (auth.registradoPor !== 'treinador') await pushTreinador(supabase, auth.treinadorId, { titulo: 'Aluno relatou dor no treino', corpo: `${nome}: ${lista}.`, caminho: `/treinador/alunos/${auth.alunoId}` });
       }
       res.status(200).json(detalhe);
       return;

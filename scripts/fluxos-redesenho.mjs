@@ -20,7 +20,7 @@ const ruido = (e) => !/favicon|Failed to load resource|net::ERR|googleapis|gstat
 {
   console.log("Aluno");
   const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno&tema=claro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
-    confere(await esperarTexto("Falar com", 12000), "início mostra a vitrine do personal com o botão de contato");
+    confere(await esperarTexto("Seu personal", 12000) && (await ev(`!!document.querySelector('a[aria-label^="Falar com"]')`)), "início mostra a vitrine do personal com o botão de contato");
     confere(!(await temTexto("Continuar treino")) && !(await temTexto("Começar treino")), "o card de treino saiu do início");
     confere(await temTexto("FOCO PERSONAL"), "marca FOCO PERSONAL na barra");
     confere((await temTexto("Luis")) && (await temTexto("Felipe")) && (await temTexto("Seu personal")), "vitrine mostra o nome do personal");

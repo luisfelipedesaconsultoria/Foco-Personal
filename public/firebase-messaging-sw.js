@@ -19,10 +19,17 @@ self.addEventListener('notificationclick', (event) => {
   event.stopImmediatePropagation();
   event.notification.close();
   event.waitUntil(
-    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((janelas) => {
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async (janelas) => {
       const aberta = janelas.find((j) => j.url.startsWith(self.location.origin));
       if (aberta) {
-        return aberta.focus().then(() => aberta.postMessage({ type: 'abrir-destino', destino }));
+        // Pede para o app navegar. Se o aparelho não deixar focar a janela (iPhone), segue assim mesmo.
+        try {
+          aberta.postMessage({ type: 'abrir-destino', destino });
+          await aberta.focus();
+          return undefined;
+        } catch (e) {
+          /* sem foco: tenta abrir direto no destino abaixo */
+        }
       }
       return self.clients.openWindow(destino);
     })

@@ -4,7 +4,7 @@ import { useTreinoAtribuido, useReiniciarTreino, useTrocarDia, useProximoDia } f
 import { useToast } from "../../components/Toast";
 import { Card, ProgressRing, FeatureGrid, FeatureTile, Spinner, EmptyState, ErrorState, PrimaryButton, OutlineButton, Chip, SectionLabel } from "../../components/ui";
 import HistoricoTreino from "../../components/HistoricoTreino";
-import { metodoVisivel, nomeLimpo, unidadeDoExercicio } from "../../lib/metodos";
+import { metodoVisivel, nomeLimpo, unidadeDoExercicio, agruparBlocos } from "../../lib/metodos";
 import { youtubeId, miniatura } from "../../lib/youtube";
 import { suave } from "../../lib/tema";
 import { IconDumbbell, IconHeartbeat, IconPlay, IconCheck, IconBolt } from "../../icons";
@@ -115,12 +115,20 @@ export default function Treino() {
           <SectionLabel>Exercícios de hoje</SectionLabel>
           <div className="space-y-2">
             {exercicios.map((ex) => {
+              // Início de um bloco (bi-set, super-set, circuito...): uma faixa avisa que os próximos vão em sequência.
+              const bloco = agruparBlocos(exercicios).find((b) => b.bloco && b.itens[0].id === ex.id);
               const id = youtubeId(ex.videoUrl);
               const un = unidadeDoExercicio(ex.nome);
               const m = metodoVisivel(ex.metodo);
               const feitas = (ex.series || []).filter((s) => s.feita).length;
               return (
-                <button key={ex.id} onClick={() => navigate(`/sessao?ex=${encodeURIComponent(ex.id)}`)} className="w-full text-left">
+                <React.Fragment key={ex.id}>
+                {bloco && (
+                  <div className="flex items-center gap-2 pt-2 text-[0.6875rem] font-extrabold tracking-wider uppercase" style={{ color: "#FFB020" }}>
+                    <IconBolt size={12} /> {metodoVisivel(bloco.metodo)?.nome} · {bloco.itens.length} exercícios em sequência · {bloco.rodadas} {bloco.rodadas === 1 ? "rodada" : "rodadas"}
+                  </div>
+                )}
+                <button onClick={() => navigate(`/sessao?ex=${encodeURIComponent(ex.id)}`)} className="w-full text-left">
                   <Card className="!p-2.5 flex items-center gap-3" style={ex.atual && !ex.concluido ? { borderColor: suave(MARCA, 55) } : undefined}>
                     <div className="relative w-[68px] h-[52px] rounded-xl overflow-hidden bg-surface2 flex-shrink-0 flex items-center justify-center">
                       {id ? <img src={miniatura(id)} alt="" loading="lazy" className="w-full h-full object-cover" /> : <IconDumbbell size={20} color="rgb(var(--c-muted))" />}
@@ -147,6 +155,7 @@ export default function Treino() {
                     </div>
                   </Card>
                 </button>
+                </React.Fragment>
               );
             })}
           </div>

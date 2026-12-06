@@ -20,6 +20,7 @@ import {
   demoTreinoAtribuido,
   demoRevisoesVideo,
   demoTreinoAtual,
+  demoHistoricoTreino,
   demoTrocarDia,
   demoRecados,
   demoAvaliacoes,
@@ -373,7 +374,7 @@ export function useTreinoAtribuido(alunoId) {
 
 // Última sessão de cada exercício do aluno logado: { [nome]: { data, series } }.
 export function useHistoricoTreino() {
-  return useResource({ ultimas: {}, sugestoes: {} }, async () => {
+  return useResource(demoHistoricoTreino, async () => {
     const r = await apiGet("/api/treinos-atribuidos?acao=historico");
     return { ultimas: r.ultimas || {}, sugestoes: r.sugestoes || {} };
   }, []);
@@ -416,9 +417,10 @@ export function useConcluirExercicio() {
 // Sessão de treino: abre ao começar a treinar e fecha no fim (ou quando o aluno encerra pela metade).
 export function useSessaoTreino() {
   const { isDemo } = useAuth();
-  const iniciar = useCallback(async () => {
-    if (isDemo) return { sessao: { id: "demo-sessao", iniciadaEm: new Date().toISOString() }, nova: true };
-    return apiPost("/api/treino-sessoes?acao=iniciar", {});
+  // `checkin` (atendimento presencial): { energia, sono, dor, dorLocal, obs } de quem chegou para treinar.
+  const iniciar = useCallback(async (checkin) => {
+    if (isDemo) return { sessao: { id: "demo-sessao", iniciadaEm: new Date().toISOString(), checkin: checkin || null, registradaPor: "treinador" }, nova: true };
+    return apiPost("/api/treino-sessoes?acao=iniciar", checkin ? { checkin } : {});
   }, [isDemo]);
   // `local` só serve ao modo demonstração (o servidor calcula tudo das séries gravadas).
   const finalizar = useCallback(

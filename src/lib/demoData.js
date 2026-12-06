@@ -115,14 +115,15 @@ const demoDiasPrograma = [
     { nome: "Prancha abdominal (segundos)", metodo: "isometria", descanso: 45, series: [{ reps: 30, carga: null }, { reps: 30, carga: null }, { reps: 30, carga: null }] },
   ] },
   { id: "d1", nome: "B · Costas e bíceps", exercicios: [
-    { nome: "Puxada frontal", series: [{ reps: 10, carga: 50 }, { reps: 10, carga: 50 }, { reps: 8, carga: 55 }] },
-    { nome: "Remada baixa na polia", series: [{ reps: 12, carga: 45 }, { reps: 12, carga: 45 }] },
+    { nome: "Puxada frontal", metodo: "biset", videoUrl: "https://www.youtube.com/watch?v=pCPyqW60Wuk", series: [{ reps: 10, carga: 50 }, { reps: 10, carga: 50 }, { reps: 8, carga: 55 }] },
+    { nome: "Remada baixa na polia", metodo: "biset", videoUrl: "https://www.youtube.com/watch?v=F4Q1g2z8MWM", series: [{ reps: 12, carga: 45 }, { reps: 12, carga: 45 }, { reps: 10, carga: 47.5 }] },
     { nome: "Rosca direta com barra", series: [{ reps: 10, carga: 25 }, { reps: 10, carga: 25 }] },
   ] },
   { id: "d2", nome: "C · Pernas e ombros", exercicios: [
-    { nome: "Agachamento livre", series: [{ reps: 12, carga: 40 }, { reps: 12, carga: 40 }, { reps: 10, carga: 45 }] },
-    { nome: "Leg press 45°", series: [{ reps: 12, carga: 120 }, { reps: 12, carga: 120 }] },
-    { nome: "Elevação lateral", series: [{ reps: 12, carga: 8 }, { reps: 12, carga: 8 }] },
+    { nome: "Agachamento livre", metodo: "circuito", series: [{ reps: 12, carga: 40 }, { reps: 12, carga: 40 }] },
+    { nome: "Leg press 45°", metodo: "circuito", series: [{ reps: 12, carga: 120 }, { reps: 12, carga: 120 }] },
+    { nome: "Elevação lateral", metodo: "circuito", series: [{ reps: 12, carga: 8 }, { reps: 12, carga: 8 }] },
+    { nome: "Prancha abdominal (segundos)", metodo: "circuito", series: [{ reps: 30, carga: null }, { reps: 30, carga: null }] },
   ] },
 ];
 
@@ -172,6 +173,19 @@ export function demoTrocarDia(indice) {
 }
 
 export const demoTreinoAtribuido = demoTreinoAtual();
+
+// "Última vez" de cada exercício, para o modo demonstração mostrar a carga anterior na tela de treino.
+const haDias = (n) => new Date(Date.now() - n * 86400000).toISOString();
+export const demoHistoricoTreino = {
+  ultimas: {
+    "Supino reto com barra": { quando: haDias(3), series: [{ serie: 0, reps: 10, carga: 57.5 }, { serie: 1, reps: 10, carga: 57.5 }, { serie: 2, reps: 8, carga: 62.5 }], melhor: { carga: 62.5, reps: 8 } },
+    "Puxada frontal": { quando: haDias(4), series: [{ serie: 0, reps: 10, carga: 47.5 }, { serie: 1, reps: 10, carga: 50 }, { serie: 2, reps: 8, carga: 52.5 }], melhor: { carga: 52.5, reps: 8 } },
+    "Remada baixa na polia": { quando: haDias(4), series: [{ serie: 0, reps: 12, carga: 42.5 }, { serie: 1, reps: 12, carga: 45 }, { serie: 2, reps: 10, carga: 45 }], melhor: { carga: 45, reps: 10 } },
+    "Agachamento livre": { quando: haDias(2), series: [{ serie: 0, reps: 12, carga: 40 }, { serie: 1, reps: 12, carga: 40 }], melhor: { carga: 40, reps: 12 } },
+    "Leg press 45°": { quando: haDias(2), series: [{ serie: 0, reps: 12, carga: 110 }, { serie: 1, reps: 12, carga: 120 }], melhor: { carga: 120, reps: 12 } },
+  },
+  sugestoes: { "Agachamento livre": { cargaAtual: 40, cargaSugerida: 42.5 } },
+};
 
 // Recado em vídeo (aluno e treinador usam o mesmo formato; o treinador também vê os "vistos").
 export const demoRecados = {

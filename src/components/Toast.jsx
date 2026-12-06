@@ -26,7 +26,7 @@ export function ToastProvider({ children }) {
           style={
             toast.type === "error"
               ? { background: "rgb(var(--c-surface2))", borderColor: "#FF7A45", color: "#FFB89A" }
-              : { background: "rgb(var(--c-surface2))", borderColor: "rgb(var(--c-marca))", color: "#8FF0B8" }
+              : { background: "rgb(var(--c-surface2))", borderColor: "rgb(var(--c-marca))", color: "rgb(var(--c-marca-texto))" }
           }
         >
           <div className="flex items-center gap-3">

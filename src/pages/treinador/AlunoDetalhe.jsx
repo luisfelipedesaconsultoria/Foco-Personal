@@ -17,7 +17,7 @@ import AvaliacaoDoAluno from "../../components/AvaliacaoDoAluno";
 import HistoricoCardio, { FcMaxAluno } from "../../components/HistoricoCardio";
 import { resumoModelo } from "../../lib/montarTreino";
 import { whatsappUrl } from "../../lib/format";
-import { IconChevronLeft, IconDumbbell, IconBlocks, IconTrend, IconPlus, IconSend } from "../../icons";
+import { IconChevronLeft, IconDumbbell, IconBlocks, IconTrend, IconPlus, IconSend, IconPlay } from "../../icons";
 
 // Uma ficha por assunto, em vez de uma página enorme.
 const ABAS_ALUNO = [["resumo", "Resumo"], ["treino", "Treino"], ["evolucao", "Evolução"], ["avaliacoes", "Avaliações"], ["cardio", "Cardio"], ["cobranca", "Cobrança"]];
@@ -66,7 +66,8 @@ export default function AlunoDetalhe() {
   // Vindo das ações rápidas (?acao=avaliar|treino): rola até a seção certa.
   const [params] = useSearchParams();
   const acaoRapida = params.get("acao");
-  const [aba, setAba] = useState(() => (acaoRapida === "avaliar" ? "avaliacoes" : acaoRapida === "treino" ? "treino" : "resumo"));
+  const abaPedida = params.get("aba");
+  const [aba, setAba] = useState(() => (ABAS_ALUNO.some(([v]) => v === abaPedida) ? abaPedida : acaoRapida === "avaliar" ? "avaliacoes" : acaoRapida === "treino" ? "treino" : "resumo"));
   useEffect(() => {
     if (!acaoRapida || !aluno) return;
     const t = setTimeout(() => document.getElementById(acaoRapida === "treino" ? "sec-treino" : "sec-avaliacoes")?.scrollIntoView({ behavior: "smooth", block: "start" }), 400);
@@ -253,6 +254,12 @@ export default function AlunoDetalhe() {
           {STATUS_ROTULO[aluno.status] || aluno.status}
         </Badge>
       </div>
+
+      {aluno.status !== "inativo" && (
+        <button onClick={() => navigate(`/treinador/atendimento/${aluno.id}`)} className="mt-4 w-full min-h-[56px] rounded-[20px] bg-green text-onGreen flex items-center justify-center gap-2.5 font-display font-extrabold text-[1rem] toque">
+          <IconPlay size={18} color="rgb(var(--c-on-marca))" filled /> Atender agora (presencial)
+        </button>
+      )}
 
       {pendente && (
         <Card className="mt-4 !p-3.5 border-[#E8A23D]/40">

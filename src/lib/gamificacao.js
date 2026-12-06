@@ -57,6 +57,37 @@ export function nivelDoXP(xp) {
   };
 }
 
+// Card de atleta (o card que o aluno posta): seis atributos de 35 a 99, tirados dos números reais de treino.
+// A nota geral é a média; o tipo do card (bronze, prata, ouro, lenda) vem do nível. Nada fica guardado.
+//   CON constância: semanas seguidas e dias treinados na semana
+//   FOR força: volume levantado em 30 dias e exercícios com carga subindo
+//   RES resistência: minutos de cardio na semana
+//   INT intensidade: esforço médio informado nos treinos (1 a 10)
+//   DIS disciplina: treinos concluídos por inteiro nos últimos 30 dias
+//   EVO evolução: exercícios com carga subindo e nível
+export function montarCartaoAtleta({ aluno, resumo, progressao, sessoes }) {
+  const s = resumo?.semana || {};
+  const nivel = nivelDoXP(calcularXP(resumo));
+  const lim = (v) => Math.max(35, Math.min(99, Math.round(v)));
+  const sat = (v, ref) => 1 - Math.exp(-(v || 0) / ref); // 0 a 1, cresce rápido no começo
+  const semanas = resumo?.semanasSeguidas || 0;
+  const vol30 = progressao?.totais?.volume30Kg ?? (s.volumeKg || 0) * 4;
+  const melhorando = progressao?.totais?.melhorando || 0;
+  const esforco = sessoes?.resumo?.esforcoMedio;
+  const concluidas = sessoes?.resumo?.concluidasPct;
+  const stats = [
+    { sigla: "CON", valor: lim(38 + semanas * 8 + (s.diasTreinados || 0) * 5) },
+    { sigla: "FOR", valor: lim(38 + 58 * sat(vol30, 30000) + melhorando * 2) },
+    { sigla: "RES", valor: lim(38 + 60 * sat(s.cardioMinutos, 120)) },
+    { sigla: "INT", valor: lim(esforco ? 38 + esforco * 6 : 52) },
+    { sigla: "DIS", valor: lim(concluidas != null ? 36 + concluidas * 0.62 : 52) },
+    { sigla: "EVO", valor: lim(38 + melhorando * 7 + nivel.numero * 4) },
+  ];
+  const ovr = lim(stats.reduce((t, x) => t + x.valor, 0) / stats.length);
+  const tier = nivel.numero >= 6 ? "lenda" : nivel.numero >= 4 ? "ouro" : nivel.numero >= 2 ? "prata" : "bronze";
+  return { nome: aluno?.nome, ovr, tier, tag: String(nivel.nome || "ATL").slice(0, 3).toUpperCase(), nivelNumero: nivel.numero, nivelNome: nivel.nome, xp: nivel.xp, stats, fotos: [aluno?.fotoUrl || null] };
+}
+
 // Dias da semana (segunda a domingo) com marca de "treinou" a partir da lista de datas AAAA-MM-DD.
 export function diasDaSemana(datasTreinadas = [], hoje = new Date()) {
   const rotulos = ["S", "T", "Q", "Q", "S", "S", "D"];

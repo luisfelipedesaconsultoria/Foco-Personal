@@ -57,6 +57,7 @@ export function AcoesRapidasTreinador({ onClose }) {
     navigate(rota);
   };
   const ACOES = {
+    atender: { rotulo: "Atender agora", icone: IconPlay, destino: (id) => `/treinador/atendimento/${id}` },
     avaliar: { rotulo: "Avaliar", icone: IconCheckin, destino: (id) => `/treinador/alunos/${id}?acao=avaliar` },
     cobrar: { rotulo: "Cobrar", icone: IconCard, destino: (id) => `/treinador/financeiro?nova=1&aluno=${id}` },
     treino: { rotulo: "Atribuir treino", icone: IconDumbbell, destino: (id) => `/treinador/alunos/${id}?acao=treino` },
@@ -101,6 +102,9 @@ export function AcoesRapidasTreinador({ onClose }) {
   return (
     <Sheet title="Ações rápidas" onClose={onClose}>
       <div className="grid grid-cols-3 gap-2.5">
+        <button onClick={() => setAcao("atender")} className="col-span-3 min-h-[68px] rounded-2xl bg-green text-onGreen flex items-center justify-center gap-2.5 px-4 font-display font-extrabold text-[1rem] toque">
+          <IconPlay size={20} color="rgb(var(--c-on-marca))" filled /> Atender aluno agora
+        </button>
         <Botao icone={IconCheckin} rotulo="Avaliar" onClick={() => setAcao("avaliar")} destaque />
         <Botao icone={IconCard} rotulo="Cobrar" onClick={() => setAcao("cobrar")} destaque />
         <Botao icone={IconDumbbell} rotulo="Atribuir treino" onClick={() => setAcao("treino")} destaque />

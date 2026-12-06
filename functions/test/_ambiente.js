@@ -172,9 +172,9 @@ Module._load = function (pedido, pai, ...resto) {
   return original.call(this, pedido, pai, ...resto);
 };
 
-async function chamar(handler, metodo, query, body) {
+async function chamar(handler, metodo, query, body, cabecalhos) {
   const res = { codigo: 200, corpo: null, status(c) { this.codigo = c; return this; }, json(x) { this.corpo = x; return this; } };
-  await handler({ method: metodo, query: query || {}, body: body || {}, path: '/api/teste' }, res);
+  await handler({ method: metodo, query: query || {}, body: body || {}, headers: cabecalhos || {}, path: '/api/teste' }, res);
   return res;
 }
 

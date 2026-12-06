@@ -13,7 +13,11 @@ const { validarPix } = require('../lib/pix');
 const { limparVitrine } = require('../lib/vitrine');
 
 // Cores de marca permitidas (mesmas do app: todas têm contraste garantido).
-const CORES_MARCA = ['#31E17A', '#3B9CFF', '#A27BFF', '#FF8A3D', '#FF5C93', '#1FC8BE', '#F2C230'];
+// (As cores antigas seguem válidas para quem já escolheu uma delas.)
+const CORES_MARCA = [
+  '#F2B705', '#FF9F1C', '#FF7A2F', '#FF4D4D', '#FF5C93', '#E04BD8', '#A27BFF', '#6E7BFF', '#3B9CFF', '#22D3EE', '#1FC8BE', '#31E17A', '#B6E63C', '#D5DAE1',
+  '#FF8A3D', '#F2C230',
+];
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') {

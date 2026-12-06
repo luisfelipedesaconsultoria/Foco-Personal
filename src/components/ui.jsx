@@ -299,7 +299,7 @@ export function Confete({ quantidade = 46 }) {
         dx: `${Math.round((Math.random() - 0.5) * 160)}px`,
         dur: `${(2 + Math.random() * 1.6).toFixed(2)}s`,
         delay: `${(Math.random() * 0.6).toFixed(2)}s`,
-        cor: ["#31E17A", "#FFD23F", "#FF7A45", "#3B9CFF", "#FF5C93", "#A27BFF"][i % 6],
+        cor: ["#F2B705", "#FFFFFF", "#FF7A45", "#3B9CFF", "#FF5C93", "#A27BFF"][i % 6],
       })),
     [quantidade]
   );

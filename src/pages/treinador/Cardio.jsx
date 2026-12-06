@@ -219,7 +219,7 @@ function SlotPendente({ slot, onConnect, onRemove }) {
   );
 }
 
-function AdicionarBracelete({ hr, onClose }) {
+export function AdicionarBracelete({ hr, onClose }) {
   const { data: alunos } = useAlunos();
   const [tab, setTab] = useState("aluno");
   const [alunoId, setAlunoId] = useState("");

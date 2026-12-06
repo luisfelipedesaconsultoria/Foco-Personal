@@ -17,7 +17,7 @@ import { IconHome, IconPeople, IconDumbbell, IconWallet, IconAthlete, IconCamera
 // Perfil e configurações ficam no menu da conta (avatar do topo).
 const montarNavCelular = (badgeComunicar) => [
   { to: "/treinador", icon: IconHome, label: "Hoje", end: true },
-  { to: "/treinador/alunos", icon: IconPeople, label: "Alunos", tambem: ["/treinador/treinos", "/treinador/modelos"] },
+  { to: "/treinador/alunos", icon: IconPeople, label: "Alunos", tambem: ["/treinador/treinos", "/treinador/modelos", "/treinador/atendimento"] },
   { to: "/treinador/comunicar", icon: IconMegaphone, label: "Comunicar", badge: badgeComunicar, tambem: ["/treinador/caixa", "/treinador/notificacao", "/treinador/recados", "/treinador/videos", "/treinador/publicar-relatorio", "/treinador/automacoes"] },
   { to: "/treinador/financeiro", icon: IconWallet, label: "Financeiro" },
 ];

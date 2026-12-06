@@ -14,7 +14,8 @@
 // POST /api/treinos-atribuidos?acao=proximo-dia      — aluno avança para o próximo dia.
 
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
-const { verifyRequestAuth, assertAlunoDoTreinador, requireRole } = require('../lib/auth-server');
+const { verifyRequestAuth, assertAlunoDoTreinador, comoAluno, requireRole } = require('../lib/auth-server');
+const { notificarAluno } = require('../lib/notificar');
 const { sanitizarDias, treinoDoDia, semanaAtual } = require('../lib/programa');
 const { registrarEvento } = require('../lib/eventos');
 const { abrirSessao, sessaoAberta, fecharSessao, gravarFeedback } = require('../lib/sessoes');
@@ -57,15 +58,18 @@ function numeroOuUndefined(v, max) {
   return Number.isFinite(n) && n >= 0 && n <= max ? n : null;
 }
 
-// Última sessão registrada de cada exercício: { [nome]: { data, series: [{reps, carga}] } }.
-async function ultimaSessaoPorExercicio(supabase, alunoId) {
-  const { data, error } = await supabase
+// Última sessão registrada de cada exercício: { [nome]: { quando, series: [{serie, reps, carga}], melhor } }.
+// `ignorarSessao`: a sessão que está aberta agora não conta (senão, no meio do treino, "última vez" mostraria
+// as séries de hoje em vez das do treino anterior).
+async function ultimaSessaoPorExercicio(supabase, alunoId, ignorarSessao = null) {
+  const { data: todos, error } = await supabase
     .from('treino_registros')
-    .select('exercicio_nome, serie_index, reps, carga, created_at')
+    .select('exercicio_nome, serie_index, reps, carga, created_at, sessao_id')
     .eq('aluno_id', alunoId)
     .order('created_at', { ascending: false })
-    .limit(300);
+    .limit(400);
   if (error) throw error;
+  const data = ignorarSessao ? (todos || []).filter((r) => r.sessao_id !== ignorarSessao) : todos;
   // Registros vêm do mais novo para o mais antigo. A "última sessão" de um
   // exercício são as séries feitas em até 4 horas do registro mais recente
   // (agrupar por dia UTC partia treinos noturnos ao meio).
@@ -82,7 +86,15 @@ async function ultimaSessaoPorExercicio(supabase, alunoId) {
       atual.series.push({ serie: r.serie_index, reps: r.reps, carga: r.carga });
     }
   }
-  for (const k of Object.keys(resultado)) resultado[k].series.sort((a, b) => a.serie - b.serie);
+  for (const k of Object.keys(resultado)) {
+    resultado[k].series.sort((a, b) => a.serie - b.serie);
+    // Maior carga da última sessão, para o aluno ter a referência de cabeça.
+    const comCarga = resultado[k].series.filter((s) => Number(s.carga) > 0);
+    if (comCarga.length) {
+      const m = comCarga.reduce((a, b) => (Number(b.carga) > Number(a.carga) ? b : a));
+      resultado[k].melhor = { carga: Number(m.carga), reps: m.reps };
+    }
+  }
   return resultado;
 }
 
@@ -166,7 +178,11 @@ module.exports = async (req, res) => {
   }
 
   try {
-    const auth = await verifyRequestAuth(req, supabase);
+    let auth = await verifyRequestAuth(req, supabase);
+    // Atendimento presencial: nas ações do aluno, o treinador age em nome do aluno dele (cabeçalho X-Aluno-Id).
+    if (req.method === 'GET' || (req.method === 'POST' && ['reiniciar', 'trocar-dia', 'proximo-dia', 'marcar-serie', 'concluir-exercicio'].includes(req.query.acao))) {
+      auth = await comoAluno(supabase, auth, req);
+    }
 
     if (req.method === 'GET') {
       let alunoId = auth.role === 'aluno' ? auth.alunoId : req.query.alunoId;
@@ -181,7 +197,8 @@ module.exports = async (req, res) => {
         treinadorId = a && a.treinador_id;
       }
       if (req.query.acao === 'historico') {
-        const ultimas = await ultimaSessaoPorExercicio(supabase, alunoId);
+        const { data: aberta } = await supabase.from('treino_sessoes').select('id').eq('aluno_id', alunoId).is('encerrada_em', null).maybeSingle();
+        const ultimas = await ultimaSessaoPorExercicio(supabase, alunoId, aberta && aberta.id);
         const treinoAtual = await getLatest(supabase, alunoId);
         res.status(200).json({ ultimas, sugestoes: sugerirCargas(treinoAtual, ultimas) });
         return;
@@ -345,6 +362,8 @@ module.exports = async (req, res) => {
           .select()
           .single();
         if (error) throw error;
+        // O aluno fica sabendo (feed e push) e o toque abre o treino. Falhar aqui não desfaz a edição.
+        await notificarAluno(supabase, { treinadorId: auth.treinadorId, alunoId, titulo: 'Seu treino foi ajustado', corpo: `${nomeBloco}: confira as mudanças antes do próximo treino.`, tipo: 'treino', caminho: '/aluno/treino' }).catch(() => {});
         res.status(200).json({ success: true, treino: toClient(data, { completo: true }) });
         return;
       }
@@ -373,6 +392,7 @@ module.exports = async (req, res) => {
       }
 
       await registrarEvento(supabase, 'treino_atribuido', { treinadorId: auth.treinadorId, alunoId });
+      await notificarAluno(supabase, { treinadorId: auth.treinadorId, alunoId, titulo: 'Treino novo no seu app', corpo: `${nomeBloco}: ${dias.length === 1 ? '1 treino montado' : `${dias.length} treinos montados`}. Toque para ver.`, tipo: 'treino', caminho: '/aluno/treino' }).catch(() => {});
       res.status(200).json({ success: true, treino: toClient(data, { completo: true }) });
       return;
     }

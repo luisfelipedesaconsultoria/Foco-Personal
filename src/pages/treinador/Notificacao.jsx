@@ -7,10 +7,21 @@ import { Card, PrimaryButton, OutlineButton } from "../../components/ui";
 import { IconChevronLeft } from "../../icons";
 
 const TEMPLATES = {
-  motiv: { title: "Segunda de partida", body: "Sua semana começa agora. Mantenha a rotina." },
-  pag: { title: "Lembrete de pagamento", body: "Sua mensalidade vence em breve." },
-  valid: { title: "Validação semanal", body: "Como foi sua semana? Toque para responder." },
+  motiv: { title: "Segunda de partida", body: "Sua semana começa agora. Mantenha a rotina.", destino: "/aluno/treino" },
+  pag: { title: "Lembrete de pagamento", body: "Sua mensalidade vence em breve.", destino: "/aluno/pagamentos" },
+  valid: { title: "Validação semanal", body: "Como foi sua semana? Toque para responder.", destino: "/aluno/checkin" },
 };
+
+// Para onde o toque no aviso leva o aluno.
+const DESTINOS = [
+  ["/aluno", "Início"],
+  ["/aluno/treino", "Meu treino"],
+  ["/aluno/checkin", "Check-in da semana"],
+  ["/aluno/avaliacao?aba=avaliacoes", "Avaliações"],
+  ["/aluno/avaliacao", "Evolução"],
+  ["/aluno/pagamentos", "Pagamentos"],
+  ["/aluno/cardio", "Cardio ao vivo"],
+];
 
 const AUDIENCES = ["Todos os alunos", "Somente presencial", "Somente consultoria online", "especifico"];
 
@@ -33,6 +44,7 @@ export default function Notificacao() {
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [feedback, setFeedback] = useState("");
+  const [destino, setDestino] = useState("/aluno");
   const [confirming, setConfirming] = useState(false);
   const [sending, setSending] = useState(false);
 
@@ -41,6 +53,7 @@ export default function Notificacao() {
     if (t) {
       setTitle(t.title);
       setBody(t.body);
+      setDestino(t.destino || "/aluno");
     }
   };
 
@@ -66,7 +79,7 @@ export default function Notificacao() {
         setFeedback("Enviado (modo demonstração).");
       } else {
         // Aluno específico vai por ID (nunca por nome); grupos vão pelo rótulo fixo.
-        const payload = audience === "especifico" ? { title, body, alunoId: alunoEspecifico.id } : { title, body, audience };
+        const payload = audience === "especifico" ? { title, body, destino, alunoId: alunoEspecifico.id } : { title, body, destino, audience };
         const res = await apiPost("/api/send-notification", payload);
         setFeedback(res.warning || `Aviso publicado no feed. Push entregue a ${res.sent} de ${res.total} aluno(s).`);
         setTitle("");
@@ -124,6 +137,14 @@ export default function Notificacao() {
       </Field>
       <Field label="Mensagem">
         <textarea className={inputCls} rows={3} placeholder="Texto que aparece no card e no push" value={body} onChange={(e) => setBody(e.target.value)} />
+      </Field>
+
+      <Field label="Ao tocar no aviso, abrir">
+        <select className={inputCls} value={destino} onChange={(e) => setDestino(e.target.value)} aria-label="Tela que o aviso abre">
+          {DESTINOS.map(([v, r]) => (
+            <option key={v} value={v}>{r}</option>
+          ))}
+        </select>
       </Field>
 
       <Field label="Pré-visualização — como o aluno vê">

@@ -18,6 +18,32 @@ const AuthContext = createContext(null);
 
 const MSG_GENERICA = "Não foi possível entrar agora. Tente de novo em instantes.";
 
+// Último perfil carregado, guardado no aparelho. Ao abrir o app com a sessão salva, a pessoa cai direto na
+// área dela (sem esperar a API acordar nem passar pela tela de login) e o perfil novo chega por trás.
+const CHAVE_PERFIL = "perfil:cache:v1";
+function lerPerfilGuardado(uid) {
+  try {
+    const c = JSON.parse(window.localStorage.getItem(CHAVE_PERFIL) || "null");
+    return c && c.uid === uid && c.perfil && c.perfil.role ? c.perfil : null;
+  } catch {
+    return null;
+  }
+}
+function guardarPerfil(uid, perfil) {
+  try {
+    window.localStorage.setItem(CHAVE_PERFIL, JSON.stringify({ uid, perfil }));
+  } catch {
+    /* sem armazenamento: só perde a abertura rápida */
+  }
+}
+function esquecerPerfil() {
+  try {
+    window.localStorage.removeItem(CHAVE_PERFIL);
+  } catch {
+    /* sem armazenamento */
+  }
+}
+
 // Traduz os erros do Firebase ao concluir o link mágico.
 function mensagemErroLink(err) {
   switch (err?.code) {
@@ -93,6 +119,7 @@ export function AuthProvider({ children }) {
           // para a sala de cardio ao vivo já reconhecer a pessoa.
           if (me.claimsAtualizadas) await u.getIdToken(true).catch(() => {});
           setProfile(me);
+          guardarPerfil(u.uid, me);
           setAuthError("");
           return { me };
         } catch (err) {
@@ -117,6 +144,12 @@ export function AuthProvider({ children }) {
       // Sem cadastro (403) ou sessão inválida (401): encerra. Qualquer outra falha mantém a
       // pessoa conectada e oferece "Tentar de novo" na tela de entrada.
       const encerrar = ultimoErro.status === 401 || ultimoErro.status === 403;
+      // Falha passageira com perfil já guardado: segue na tela em que a pessoa está, sem derrubar nada.
+      if (!encerrar && lerPerfilGuardado(u.uid)) {
+        emAndamento.current = { uid: null, promise: null };
+        return { error: "Sem conexão com o servidor agora.", mantida: true };
+      }
+      if (encerrar) esquecerPerfil();
       const msg =
         ultimoErro.status === 403
           ? ultimoErro.message
@@ -147,14 +180,23 @@ export function AuthProvider({ children }) {
     const unsub = onAuthStateChanged(auth, async (u) => {
       if (!u) {
         emAndamento.current = { uid: null, promise: null };
+        esquecerPerfil();
         setFirebaseUser(null);
         setProfile(null);
         setSenhaCriada(false);
         setLoading(false);
         return;
       }
-      setLoading(true);
       setFirebaseUser(u);
+      const guardado = lerPerfilGuardado(u.uid);
+      if (guardado) {
+        // Abre já com o último perfil; a versão nova entra por cima assim que a API responder.
+        setProfile(guardado);
+        setLoading(false);
+        loadProfile(u);
+        return;
+      }
+      setLoading(true);
       await loadProfile(u);
       setLoading(false);
     });
@@ -284,6 +326,7 @@ export function AuthProvider({ children }) {
 
   const logout = useCallback(async () => {
     setDemoRole(null);
+    esquecerPerfil();
     if (FIREBASE_CONFIGURED) {
       // Aluno que sai deixa de receber push neste aparelho (o próximo a usar o
       // celular não recebe os avisos dele). Se falhar, sai mesmo assim.

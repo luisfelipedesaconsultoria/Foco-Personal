@@ -92,6 +92,17 @@ async function assertAlunoDoTreinador(supabase, treinadorId, alunoId) {
   }
 }
 
+// Atendimento presencial: o treinador age em nome de um aluno dele (cabeçalho X-Aluno-Id). Devolve o contexto
+// como se fosse o aluno, marcando `registradoPor: 'treinador'`. Só vale para aluno do próprio treinador (senão 404);
+// sem o cabeçalho, ou para quem não é treinador, devolve a autenticação como está.
+async function comoAluno(supabase, auth, req) {
+  if (!auth || auth.role !== 'treinador') return auth;
+  const alunoId = req && req.headers ? String(req.headers['x-aluno-id'] || '') : '';
+  if (!alunoId) return auth;
+  await assertAlunoDoTreinador(supabase, auth.treinadorId, alunoId);
+  return { ...auth, role: 'aluno', alunoId, registradoPor: 'treinador' };
+}
+
 function requireRole(auth, ...roles) {
   if (!roles.includes(auth.role)) {
     const err = new Error('Sem permissão para esta ação');
@@ -100,4 +111,4 @@ function requireRole(auth, ...roles) {
   }
 }
 
-module.exports = { verifyRequestAuth, assertAlunoDoTreinador, requireRole, trialVencido };
+module.exports = { verifyRequestAuth, assertAlunoDoTreinador, comoAluno, requireRole, trialVencido };

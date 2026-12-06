@@ -8,6 +8,7 @@
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, requireRole } = require('../lib/auth-server');
 const { ranking, totais, encerrarVencidas, perfilCardio } = require('../lib/aulas');
+const { notificarVarios } = require('../lib/notificar');
 
 const CAMPOS_SESSAO = 'aula_id, aluno_id, xp, esforco, calorias, duracao_seg, avg_bpm, max_bpm, zonas_seg';
 const COLUNAS_AULA = 'id, titulo, room_code, iniciada_em, encerrada_em';
@@ -154,6 +155,13 @@ module.exports = async (req, res) => {
         .select(COLUNAS_AULA)
         .single();
       if (error) throw error;
+      // Avisa quem tem o app com avisos ligados: o toque abre o cardio ao vivo. Best-effort.
+      try {
+        const { data: alunos } = await supabase.from('alunos').select('id, nome, push_token').eq('treinador_id', auth.treinadorId).eq('status', 'ativo').not('push_token', 'is', null);
+        await notificarVarios(supabase, { treinadorId: auth.treinadorId, alunos: alunos || [], titulo: `${titulo} começou`, corpo: 'Entre agora e ganhe XP com o seu bracelete.', tipo: 'aula', caminho: '/aluno/cardio' });
+      } catch (err) {
+        console.error('Falha ao avisar sobre a aula', err.message);
+      }
       res.status(200).json({ aula: formatar(data), jaAtiva: false });
       return;
     }

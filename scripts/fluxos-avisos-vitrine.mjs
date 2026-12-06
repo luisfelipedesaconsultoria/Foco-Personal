@@ -15,7 +15,7 @@ const caminho = (ev) => ev(`location.pathname + location.search`);
 console.log("Aluno: início com a vitrine e sino em painel");
 {
   const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
-    confere(await esperarTexto("Falar com", 12000), "vitrine do personal com botão de contato");
+    confere(await esperarTexto("Seu personal", 12000) && (await ev(`!!document.querySelector('a[aria-label^="Falar com"]')`)), "vitrine do personal com botão de contato");
     confere(!(await temTexto("Começar treino")) && !(await temTexto("Continuar treino")), "sem card de treino no início");
     confere((await temTexto("Semana de teste de carga")) && (await temTexto("Agenda das aulas")), "destaques fixados aparecem");
     await foto("vitrine-aluno");
@@ -48,8 +48,12 @@ console.log("Aluno: imagem para compartilhar");
   const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno/avaliacao%3Faba%3Dconquistas&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
     await esperarTexto("Evolução", 12000);
     const achou = await clicarTexto("Compartilhar minha semana");
-    await dormir(1800);
-    confere(achou && (await ev(`!!document.querySelector('img[alt^="Prévia da imagem"]')`)), "prévia do PNG da semana aparece");
+    let previa = false;
+    for (let i = 0; i < 20 && !previa; i++) {
+      await dormir(400);
+      previa = await ev(`!!document.querySelector('img[alt^="Prévia da imagem"]')`);
+    }
+    confere(achou && previa, "prévia do PNG da semana aparece");
     confere((await temTexto("Story")) && (await temTexto("Quadrado")), "formatos feed, story e quadrado");
     await foto("compartilhar-semana");
   });

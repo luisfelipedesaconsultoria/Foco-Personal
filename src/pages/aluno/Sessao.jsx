@@ -7,7 +7,8 @@ import { BarraProgresso, PrimaryButton, OutlineButton, Spinner, Confete, Sheet, 
 import VideoExercicio from "../../components/VideoExercicio";
 import { descansoPadrao } from "../../components/Descanso";
 import { Contador, SerieChips, MetodoChip, MetodoSheet, FeedbackSheet, GravarTecnica, TelaDescanso, EscalaEsforco, Numero } from "../../components/treino/TreinoUI";
-import { unidadeDoExercicio, nomeLimpo, metodoVisivel } from "../../lib/metodos";
+import { unidadeDoExercicio, nomeLimpo, metodoVisivel, agruparBlocos, METODOS } from "../../lib/metodos";
+import BlocoTreino, { UltimaVez } from "../../components/treino/BlocoTreino";
 import { hojeISO } from "../../lib/format";
 import CompartilharImagem from "../../components/CompartilharImagem";
 import { identidadeDoAluno } from "../../lib/cartaoImagem";
@@ -20,8 +21,10 @@ const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart
 const duracaoCurta = (s) => (s >= 3600 ? `${Math.floor(s / 3600)} h ${String(Math.round((s % 3600) / 60)).padStart(2, "0")}` : `${Math.max(1, Math.round(s / 60))} min`);
 const ROTULO_UNIDADE = { reps: "Repetições", min: "Minutos", s: "Segundos", m: "Metros" };
 
-export default function Sessao() {
+// `atendimento` ({ alunoId, nome }): o personal está atendendo o aluno presencialmente e lança o treino no próprio celular.
+export default function Sessao({ atendimento = null }) {
   const navigate = useNavigate();
+  const casa = atendimento ? `/treinador/atendimento/${atendimento.alunoId}` : "/aluno";
   const toast = useToast();
   const [params] = useSearchParams();
   const { isDemo, profile } = useAuth();
@@ -45,6 +48,7 @@ export default function Sessao() {
   const [feedback, setFeedback] = useState(null); // { ex, parcial }
   const [salvandoFb, setSalvandoFb] = useState(false);
   const [metodoAberto, setMetodoAberto] = useState(null);
+  const [valoresBloco, setValoresBloco] = useState({}); // exId -> { reps, carga } da rodada em andamento
   const [roteiro, setRoteiro] = useState(false);
   const [saindo, setSaindo] = useState(false);
   const [encerrandoAgora, setEncerrandoAgora] = useState(false);
@@ -74,6 +78,16 @@ export default function Sessao() {
   const ultima = ex ? historico?.ultimas?.[ex.nome] : null;
   const sugestao = ex ? historico?.sugestoes?.[ex.nome] : null;
   const progresso = totalSeries ? exercicios.reduce((a, e) => a + (encerrado(e) ? e.series.length : nFeitas(e)), 0) / totalSeries : 0;
+
+  // Blocos (bi-set, super-set, tri-set, circuito...): exercícios seguidos com o mesmo método de bloco ficam numa
+  // tela só, na ordem em que serão feitos. Uma rodada = uma série de cada exercício.
+  const blocos = useMemo(() => agruparBlocos(exercicios), [exercicios]);
+  const blocoAtual = ex ? blocos.find((b) => b.itens.some((i) => i.id === ex.id)) : null;
+  const emBloco = !!(blocoAtual && blocoAtual.bloco);
+  const abertosDoBloco = emBloco ? blocoAtual.itens.filter((i) => !encerrado(i)) : [];
+  const rodadaBloco = emBloco && abertosDoBloco.length ? Math.min(...abertosDoBloco.map((i) => nFeitas(i))) : 0;
+  const daRodada = emBloco ? abertosDoBloco.filter((i) => nFeitas(i) === rodadaBloco) : [];
+  const ativoBloco = emBloco ? daRodada.find((i) => i.id === focoId) || daRodada[0] || null : null;
 
   // Abre a sessão de treino (se já houver uma aberta, continua nela: o cronômetro não zera ao recarregar).
   useEffect(() => {
@@ -109,8 +123,27 @@ export default function Sessao() {
       return { ...v, [campo]: campo === "carga" && novo === 0 ? null : novo };
     });
 
+  // Valor inicial do exercício ativo do bloco: o que o treino prescreve, senão a carga da última vez.
+  const chaveBloco = ativoBloco ? `${ativoBloco.id}:${rodadaBloco}` : "";
+  useEffect(() => {
+    if (!ativoBloco) return;
+    const e = ativoBloco;
+    const s = e.series[rodadaBloco];
+    const u = unidadeDoExercicio(e.nome);
+    const ult = historico?.ultimas?.[e.nome];
+    const cargaUltima = ult?.series?.[rodadaBloco]?.carga ?? ult?.series?.[(ult?.series?.length || 1) - 1]?.carga ?? null;
+    setValoresBloco((v) => ({ ...v, [e.id]: { reps: s?.reps ?? (u.chave === "reps" ? 10 : u.chave === "min" ? 10 : 30), carga: u.sem_carga ? null : s?.carga ?? cargaUltima } }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chaveBloco]);
+  const ajustarBloco = (id, campo, delta, passo, min) => () =>
+    setValoresBloco((v) => {
+      const atual = v[id]?.[campo] ?? (campo === "carga" ? 0 : 1);
+      const novo = Math.max(min, Math.round((atual + delta * passo) * 100) / 100);
+      return { ...v, [id]: { ...v[id], [campo]: campo === "carga" && novo === 0 ? null : novo } };
+    });
+
   const hoje = hojeISO();
-  const bloqueado = !isDemo && (pagamentos || []).some((p) => p.status === "pendente" && String(p.data).slice(0, 10) < hoje);
+  const bloqueado = !isDemo && !atendimento && (pagamentos || []).some((p) => p.status === "pendente" && String(p.data).slice(0, 10) < hoje);
 
   const vibrar = (padrao) => {
     try {
@@ -142,6 +175,63 @@ export default function Sessao() {
       toast(err.message || "Não foi possível salvar a série.");
     } finally {
       setEnviando(false);
+    }
+  };
+
+  // Marca o exercício ativo do bloco e já leva para o próximo da rodada; ao fechar a rodada, descanso.
+  const blocoFeito = async () => {
+    const a = ativoBloco;
+    if (!a || enviando) return;
+    const r = nFeitas(a);
+    const v = valoresBloco[a.id] || {};
+    setEnviando(true);
+    try {
+      await marcarSerie({ exercicioId: a.id, serieIndex: r, reps: v.reps, carga: v.carga });
+      fezAlgo.current = true;
+      setLocais((l) => ({ ...l, [`${a.id}:${r}`]: { reps: v.reps, carga: v.carga } }));
+      vibrar(30);
+      refetch();
+      const apos = (i) => nFeitas(i) + (i.id === a.id ? 1 : 0);
+      const restantes = blocoAtual.itens.filter((i) => !encerrado(i) && apos(i) < i.series.length);
+      if (!restantes.length) {
+        setFeedback({ bloco: blocoAtual, parcial: false }); // última série do bloco: um feedback para o bloco todo
+        return;
+      }
+      const proximoDaRodada = restantes.find((i) => apos(i) === r);
+      if (proximoDaRodada) {
+        setFocoId(proximoDaRodada.id); // sem descanso entre os exercícios do bloco
+      } else {
+        setFocoId(null);
+        setDescanso({ duracao: a.descanso || METODOS[blocoAtual.metodo]?.descanso || descansoPadrao(), proxima: `Rodada ${r + 2}: ${nomeLimpo(restantes[0].nome)}`, metodo: null });
+      }
+    } catch (err) {
+      toast(err.message || "Não foi possível salvar a série.");
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  // Encerra o bloco inteiro (ou pela metade) com um feedback só, aplicado a cada exercício dele.
+  const fecharBloco = async (bloco, parcial, dados) => {
+    setSalvandoFb(true);
+    try {
+      for (const i of bloco.itens) {
+        if (i.concluido || fechados[i.id]) continue;
+        await concluirExercicio(i.id, { parcial: parcial && nFeitas(i) < i.series.length, feedback: dados || undefined });
+      }
+      fezAlgo.current = fezAlgo.current || bloco.itens.some((i) => nFeitas(i) > 0);
+      setFechados((f) => ({ ...f, ...Object.fromEntries(bloco.itens.map((i) => [i.id, { parcial: parcial && nFeitas(i) < i.series.length }])) }));
+      setFeedback(null);
+      setFocoId(null);
+      refetch();
+      const prox = exercicios.find((e) => !bloco.itens.includes(e) && !encerrado(e));
+      const ultimo = bloco.itens[bloco.itens.length - 1];
+      if (!parcial && prox) setDescanso({ duracao: ultimo.descanso || METODOS[bloco.metodo]?.descanso || descansoPadrao(), proxima: `${nomeLimpo(prox.nome)}, série 1`, metodo: prox.metodo || null });
+      else if (parcial) toast("Bloco encerrado. O que você fez ficou salvo.", "ok");
+    } catch (err) {
+      toast(err.message || "Não foi possível encerrar o bloco.");
+    } finally {
+      setSalvandoFb(false);
     }
   };
 
@@ -232,7 +322,7 @@ export default function Sessao() {
         </div>
         <div className="font-display font-bold text-[1.25rem] mt-4">Ainda não há treino para fazer</div>
         <div className="text-[0.875rem] text-muted mt-2 leading-relaxed">Seu treinador ainda não montou sua rotina. Assim que ele montar, é só voltar aqui.</div>
-        <PrimaryButton onClick={() => navigate("/aluno")} className="max-w-[260px]">
+        <PrimaryButton onClick={() => navigate(casa)} className="max-w-[260px]">
           Voltar ao início
         </PrimaryButton>
       </div>
@@ -258,7 +348,7 @@ export default function Sessao() {
               </PrimaryButton>
             )}
             <OutlineButton onClick={() => recomecar(reiniciarTreino, "Nova sessão pronta. Bom treino!")} disabled={reiniciando}>Treinar de novo</OutlineButton>
-            <OutlineButton onClick={() => navigate("/aluno", { replace: true })}>Voltar ao início</OutlineButton>
+            <OutlineButton onClick={() => navigate(casa, { replace: true })}>Voltar ao início</OutlineButton>
           </div>
         </div>
       );
@@ -306,7 +396,7 @@ export default function Sessao() {
           </>
         ) : (
           <div className="mt-auto pt-8">
-            {concluida && (
+            {concluida && !atendimento && (
               <div className="flex justify-center mb-2">
                 <CompartilharImagem
                   tipo="treino"
@@ -320,7 +410,13 @@ export default function Sessao() {
                     volume: sessaoFinal?.volumeKg ?? r.volume,
                     duracao: duracaoCurta(sessaoFinal?.duracaoSeg ?? decorrido),
                     xp: sessaoFinal?.xp ?? null,
-                    exercicios: exercicios.map((e) => nomeLimpo(e.nome)),
+                    exercicios: exercicios.map((e) => ({
+                      nome: nomeLimpo(e.nome),
+                      volume: (e.series || []).reduce((t, _, i) => {
+                        const f = serieFeita(e, i);
+                        return t + (f ? (Number(f.reps) || 0) * (Number(f.carga) || 0) : 0);
+                      }, 0),
+                    })),
                     identidade: identidadeDoAluno(profile?.aluno),
                   }}
                 />
@@ -331,7 +427,7 @@ export default function Sessao() {
                 {avancando ? <Spinner size={18} color="rgb(var(--c-on-marca))" /> : `Próximo treino: ${String(proximo.nome).split(" · ")[0]}`}
               </PrimaryButton>
             )}
-            {proximo ? <OutlineButton onClick={() => navigate("/aluno", { replace: true })}>Voltar ao início</OutlineButton> : <PrimaryButton onClick={() => navigate("/aluno", { replace: true })}>Voltar ao início</PrimaryButton>}
+            {proximo ? <OutlineButton onClick={() => navigate(casa, { replace: true })}>Voltar ao início</OutlineButton> : <PrimaryButton onClick={() => navigate(casa, { replace: true })}>Voltar ao início</PrimaryButton>}
             <OutlineButton onClick={() => recomecar(reiniciarTreino, "Nova sessão pronta. Bom treino!")} disabled={reiniciando}>
               {reiniciando ? <Spinner size={16} /> : "Treinar de novo"}
             </OutlineButton>
@@ -348,6 +444,9 @@ export default function Sessao() {
 
   return (
     <div className="min-h-screen max-w-[420px] mx-auto px-[18px] pt-[calc(1rem+env(safe-area-inset-top))] pb-0 flex flex-col page-enter">
+      {atendimento && (
+        <div className="mb-2 inline-flex self-start items-center gap-1.5 rounded-full bg-greenDim text-greenText px-3 py-1 text-[0.75rem] font-extrabold">Atendimento · {atendimento.nome}</div>
+      )}
       <div className="flex items-center gap-3">
         <button onClick={() => setSaindo(true)} aria-label="Sair ou encerrar o treino" className="w-11 h-11 -ml-2 flex items-center justify-center text-muted rounded-full flex-shrink-0">
           <IconClose size={22} />
@@ -361,6 +460,30 @@ export default function Sessao() {
         </button>
       </div>
 
+      {emBloco && ativoBloco ? (
+        <>
+          <BlocoTreino
+            bloco={blocoAtual}
+            indice={blocos.filter((b) => b.bloco || true).indexOf(blocoAtual) + 1}
+            total={blocos.length}
+            rodada={rodadaBloco}
+            ativoId={ativoBloco.id}
+            onAtivar={setFocoId}
+            serieFeita={serieFeita}
+            encerrado={encerrado}
+            valores={valoresBloco}
+            onAjustar={ajustarBloco}
+            ultimas={historico?.ultimas}
+            sugestoes={historico?.sugestoes}
+            onMetodo={setMetodoAberto}
+            tempo={mmss(decorrido)}
+          />
+          <button onClick={() => setFeedback({ bloco: blocoAtual, parcial: true })} className="mt-3 w-full min-h-[48px] rounded-2xl border-2 border-line text-[0.875rem] font-bold">
+            Encerrar este bloco agora
+          </button>
+        </>
+      ) : (
+      <>
       <div className="mt-4 rounded-[26px] border p-4 relative overflow-hidden" style={{ borderColor: suave(MARCA, 45), background: `linear-gradient(150deg, ${suave(MARCA, 16)}, rgb(var(--c-surface)) 62%)`, boxShadow: `0 18px 44px -28px ${MARCA}` }}>
         <div className="flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-2 text-[0.6875rem] font-extrabold tracking-[0.14em]" style={{ color: "rgb(var(--c-marca-texto))" }}>
@@ -384,6 +507,12 @@ export default function Sessao() {
           {metodo && <MetodoChip chave={ex.metodo} onClick={() => setMetodoAberto(ex.metodo)} />}
         </div>
 
+        {ultima && (
+          <div className="mt-3">
+            <UltimaVez ultima={ultima} rodada={Math.max(0, idxSerie)} sugestao={sugestao} />
+          </div>
+        )}
+
         {ex.obs && (
           <div className="mt-3 rounded-2xl border-2 border-line bg-surface2 px-4 py-3 text-[0.875rem] leading-relaxed">
             <span className="font-extrabold text-greenText">Recado do treinador: </span>
@@ -400,12 +529,7 @@ export default function Sessao() {
 
       <div className="mt-3 rounded-[22px] border border-line bg-surface p-3.5 shadow-card">
         <SerieChips series={ex.series} feita={(i) => serieFeita(ex, i)} atual={idxSerie} unidade={un.curto} />
-        {(sugestao || ultima) && (
-          <div className="mt-2.5 space-y-1">
-            {sugestao && <div className="inline-block rounded-full px-3 py-1 text-[0.8125rem] font-bold bg-greenDim text-greenText">Sugestão: tente {sugestao.cargaSugerida} kg</div>}
-            {ultima && <div className="text-[0.8125rem] text-muted">Última vez: {ultima.series.map((s) => `${s.reps ?? "—"}${s.carga != null ? `×${s.carga}kg` : ""}`).join(" · ")}</div>}
-          </div>
-        )}
+
       </div>
 
       <div className="mt-3 rounded-[24px] border border-line bg-surface p-5 shadow-card">
@@ -415,18 +539,23 @@ export default function Sessao() {
         </div>
       </div>
 
-      <div className="mt-3">
-        <GravarTecnica exercicioNome={ex.nome} sessaoId={sessao?.id} />
-      </div>
+      {!atendimento && (
+        <div className="mt-3">
+          <GravarTecnica exercicioNome={ex.nome} sessaoId={sessao?.id} />
+        </div>
+      )}
 
       <button onClick={() => setFeedback({ ex, parcial: true })} className="mt-3 w-full min-h-[48px] rounded-2xl border-2 border-line text-[0.875rem] font-bold">
         {feitasDoEx > 0 ? `Encerrar este exercício agora (${feitasDoEx}/${ex.series.length})` : "Pular este exercício"}
       </button>
 
+      </>
+      )}
+
       {/* O botão principal acompanha a rolagem: dá para marcar a série sem procurar o botão. */}
       <div className="sticky bottom-0 z-10 -mx-[18px] mt-4 px-[18px] pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]" style={{ background: "linear-gradient(to top, rgb(var(--c-bg)) 70%, transparent)" }}>
-        <PrimaryButton onClick={serieFeitaAgora} disabled={enviando || !serie} className="!min-h-[60px] !text-[1.0625rem] !mt-0">
-          {enviando ? <Spinner size={20} color="rgb(var(--c-on-marca))" /> : <><IconCheck size={20} color="rgb(var(--c-on-marca))" /> Série feita</>}
+        <PrimaryButton onClick={emBloco && ativoBloco ? blocoFeito : serieFeitaAgora} disabled={enviando || (emBloco && ativoBloco ? false : !serie)} className="!min-h-[60px] !text-[1.0625rem] !mt-0">
+          {enviando ? <Spinner size={20} color="rgb(var(--c-on-marca))" /> : <><IconCheck size={20} color="rgb(var(--c-on-marca))" /> {emBloco && ativoBloco ? `Feito: ${nomeLimpo(ativoBloco.nome)}` : "Série feita"}</>}
         </PrimaryButton>
       </div>
 
@@ -434,14 +563,14 @@ export default function Sessao() {
 
       {feedback && (
         <FeedbackSheet
-          nome={nomeLimpo(feedback.ex.nome)}
-          feitas={nFeitas(feedback.ex)}
-          total={feedback.ex.series.length}
+          nome={feedback.bloco ? feedback.bloco.itens.map((i) => nomeLimpo(i.nome)).join(" + ") : nomeLimpo(feedback.ex.nome)}
+          feitas={feedback.bloco ? feedback.bloco.itens.reduce((t, i) => t + nFeitas(i), 0) : nFeitas(feedback.ex)}
+          total={feedback.bloco ? feedback.bloco.itens.reduce((t, i) => t + i.series.length, 0) : feedback.ex.series.length}
           parcial={feedback.parcial}
           salvando={salvandoFb}
           onClose={() => setFeedback(null)}
-          onSalvar={(d) => fecharExercicio(feedback.ex, feedback.parcial, d)}
-          onPular={() => fecharExercicio(feedback.ex, false, null)}
+          onSalvar={(d) => (feedback.bloco ? fecharBloco(feedback.bloco, feedback.parcial, d) : fecharExercicio(feedback.ex, feedback.parcial, d))}
+          onPular={() => (feedback.bloco ? fecharBloco(feedback.bloco, false, null) : fecharExercicio(feedback.ex, false, null))}
         />
       )}
 
@@ -483,7 +612,7 @@ export default function Sessao() {
           <div className="text-[0.875rem] text-muted leading-relaxed">
             {feitas} de {totalSeries} séries feitas · {mmss(decorrido)}. O que você já marcou está salvo.
           </div>
-          <PrimaryButton onClick={() => navigate("/aluno")}>Continuar depois</PrimaryButton>
+          <PrimaryButton onClick={() => navigate(casa)}>Continuar depois</PrimaryButton>
           <OutlineButton
             onClick={() => {
               setSaindo(false);

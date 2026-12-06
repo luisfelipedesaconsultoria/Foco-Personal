@@ -29,6 +29,7 @@ export default function Login() {
   const [aviso, setAviso] = useState("");
   const [entrando, setEntrando] = useState(false);
   const [enviandoEmail, setEnviandoEmail] = useState(false);
+  const MOSTRAR_DEMO_ATIVO = MOSTRAR_DEMO && new URLSearchParams(window.location.search).has("demo");
 
   useEffect(() => {
     // Links de acesso enviados antes da correção apontavam para "/": encaminha
@@ -114,6 +115,16 @@ export default function Login() {
     enterDemo(r);
     navigate(DESTINO[r], { replace: true });
   };
+
+  // Sessão salva sendo restaurada (ou já entrando): marca e movimento, nunca o formulário por alguns segundos.
+  if (!MOSTRAR_DEMO_ATIVO && (loading || (firebaseUser && role))) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center gap-5" role="status" aria-label="Abrindo o app">
+        <Logo size={72} texto={false} />
+        <Spinner size={22} color="rgb(var(--c-marca))" />
+      </div>
+    );
+  }
 
   return (
     <div className="relative overflow-hidden min-h-screen flex items-center px-7 page-enter">

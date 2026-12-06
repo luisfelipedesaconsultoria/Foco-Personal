@@ -1,9 +1,16 @@
 import { auth } from "./firebase";
 
+// Atendimento presencial: enquanto o personal atende um aluno no celular dele, as chamadas levam o aluno no
+// cabeçalho X-Aluno-Id e o servidor trata treino, sessão e séries como do aluno (só vale para aluno do personal).
+let alunoEmAtendimento = null;
+export function atenderAluno(id) {
+  alunoEmAtendimento = id || null;
+}
+
 async function authHeader() {
   if (!auth?.currentUser) return {};
   const token = await auth.currentUser.getIdToken();
-  return { Authorization: `Bearer ${token}` };
+  return { Authorization: `Bearer ${token}`, ...(alunoEmAtendimento ? { "X-Aluno-Id": alunoEmAtendimento } : {}) };
 }
 
 async function handle(res) {
@@ -21,12 +28,13 @@ async function handle(res) {
 const emAndamento = new Map();
 
 export function apiGet(path) {
-  if (emAndamento.has(path)) return emAndamento.get(path);
+  const chave = `${alunoEmAtendimento || ""}|${path}`;
+  if (emAndamento.has(chave)) return emAndamento.get(chave);
   const promise = (async () => {
     const res = await fetch(path, { headers: await authHeader() });
     return handle(res);
-  })().finally(() => emAndamento.delete(path));
-  emAndamento.set(path, promise);
+  })().finally(() => emAndamento.delete(chave));
+  emAndamento.set(chave, promise);
   return promise;
 }
 

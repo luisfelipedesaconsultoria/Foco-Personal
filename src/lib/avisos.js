@@ -9,6 +9,8 @@ export const META_AVISO = {
   conquista: { rotulo: "Conquista", icone: IconFlame, acao: "Ver evolução" },
   relatorio: { rotulo: "Relatório", icone: IconReport, acao: "Ver relatório" },
   lembrete_auto: { rotulo: "Lembrete", icone: IconDumbbell, acao: "Abrir" },
+  treino: { rotulo: "Treino", icone: IconDumbbell, acao: "Ver treino" },
+  aula: { rotulo: "Aula ao vivo", icone: IconHeartbeat, acao: "Entrar na aula" },
   aviso: { rotulo: "Aviso", icone: IconMegaphone, acao: "Abrir" },
   dor_relatada: { rotulo: "Dor no treino", icone: IconHeartbeat, acao: "Ver aluno" },
   checkin_recebido: { rotulo: "Check-in", icone: IconCheckin, acao: "Ver aluno" },
@@ -27,6 +29,9 @@ const ALUNO = {
   checkin: "/aluno/checkin",
   conquista: "/aluno/avaliacao",
   relatorio: "/aluno/avaliacao",
+  lembrete_auto: "/aluno/treino",
+  treino: "/aluno/treino",
+  aula: "/aluno/cardio",
 };
 
 export function destinoPadrao(papel, tipo, alunoId) {

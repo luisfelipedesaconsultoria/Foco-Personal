@@ -9,7 +9,10 @@
 const admin = require('../lib/firebase-admin');
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { ultimaAtividade } = require('../lib/atividade');
-const { webpush } = require('../lib/notificar');
+const { webpushPara } = require('../lib/notificar');
+
+// Tocar no lembrete abre o treino do aluno.
+const DESTINO = '/aluno/treino';
 const { trialVencido } = require('../lib/auth-server');
 
 const DIA_MS = 24 * 60 * 60 * 1000;
@@ -60,8 +63,8 @@ async function rodarLembretes() {
       const titulo = 'Bora treinar?';
       const corpo = `${nome}, faz uns dias que seu treino está parado. Dá só uma passada hoje — seu treinador está de olho no seu progresso.`;
       try {
-        await admin.messaging().send({ notification: { title: titulo, body: corpo }, webpush, token: aluno.push_token });
-        await supabase.from('notificacoes').insert({ treinador_id: t.id, aluno_id: aluno.id, audience: aluno.nome, titulo, corpo, tipo: 'lembrete_auto' });
+        await admin.messaging().send({ notification: { title: titulo, body: corpo }, data: { para: 'aluno', destino: DESTINO }, webpush: webpushPara('aluno', DESTINO), token: aluno.push_token });
+        await supabase.from('notificacoes').insert({ treinador_id: t.id, aluno_id: aluno.id, audience: aluno.nome, titulo, corpo, tipo: 'lembrete_auto', destino: DESTINO });
         enviados += 1;
       } catch (err) {
         if (TOKEN_INVALIDO.includes(err.code)) {

@@ -7,6 +7,9 @@ const ALUNO = {
   checkin: '/aluno/checkin',
   conquista: '/aluno/avaliacao',
   relatorio: '/aluno/avaliacao',
+  lembrete_auto: '/aluno/treino',
+  treino: '/aluno/treino',
+  aula: '/aluno/cardio',
 };
 
 function destinoPadrao(papel, tipo, alunoId) {

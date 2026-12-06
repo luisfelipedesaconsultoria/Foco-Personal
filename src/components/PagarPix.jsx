@@ -72,7 +72,7 @@ export default function PagarPix({ cobranca, pix, onClose, onAvisado }) {
           <img src={qr} alt="QR code do Pix" width={220} height={220} className="rounded-xl bg-white p-2" />
         ) : (
           <div className="w-[220px] h-[220px] rounded-xl bg-surface2 flex items-center justify-center">
-            <Spinner size={22} color="#31E17A" />
+            <Spinner size={22} color="rgb(var(--c-marca))" />
           </div>
         )}
       </div>

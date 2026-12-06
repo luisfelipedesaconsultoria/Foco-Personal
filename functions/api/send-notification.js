@@ -9,7 +9,8 @@
 const admin = require('../lib/firebase-admin');
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth } = require('../lib/auth-server');
-const { webpush } = require('../lib/notificar');
+const { webpushPara } = require('../lib/notificar');
+const { destinoSeguro, destinoPadrao } = require('../lib/destinos');
 
 const GRUPOS = ['Todos os alunos', 'Somente presencial', 'Somente consultoria online'];
 const TIPOS = ['aviso', 'conquista', 'checkin', 'relatorio'];
@@ -35,7 +36,7 @@ module.exports = async (req, res) => {
     }
     const treinadorId = auth.treinadorId;
 
-    const { title, body, audience, alunoId, type } = req.body || {};
+    const { title, body, audience, alunoId, type, destino: destinoPedido } = req.body || {};
     if (typeof title !== 'string' || typeof body !== 'string' || !title.trim() || !body.trim()) {
       res.status(400).json({ error: 'title e body são obrigatórios' });
       return;
@@ -44,6 +45,10 @@ module.exports = async (req, res) => {
       res.status(400).json({ error: 'Título (até 120) ou mensagem (até 500 caracteres) longos demais' });
       return;
     }
+
+    // Para onde o toque no aviso leva: o que o treinador escolheu (só caminho interno do aluno) ou o padrão do tipo.
+    const tipoFinal = TIPOS.includes(type) ? type : 'aviso';
+    const destino = destinoSeguro('aluno', destinoPedido) || destinoPadrao('aluno', tipoFinal);
 
     let query = supabase.from('alunos').select('id, nome, tipo, push_token').eq('treinador_id', treinadorId).neq('status', 'inativo');
     if (alunoId) {
@@ -69,7 +74,8 @@ module.exports = async (req, res) => {
       audience: alunoId ? alvos[0].nome : audience,
       titulo: title.trim(),
       corpo: body.trim(),
-      tipo: TIPOS.includes(type) ? type : 'aviso',
+      tipo: tipoFinal,
+      destino,
     });
     if (insertError) throw insertError;
 
@@ -92,7 +98,8 @@ module.exports = async (req, res) => {
       const lote = comToken.slice(i, i + 500);
       const response = await admin.messaging().sendEachForMulticast({
         notification: { title: title.trim(), body: body.trim() },
-        webpush,
+        data: { para: 'aluno', destino },
+        webpush: webpushPara('aluno', destino),
         tokens: lote.map((a) => a.push_token),
       });
       enviados += response.successCount;

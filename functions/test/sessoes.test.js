@@ -184,3 +184,22 @@ test('vídeo de técnica só liga à sessão do próprio aluno', async () => {
   assert.equal(t.revisoes_video[0].sessao_id, corpo.sessao.id);
   assert.equal(t.revisoes_video[1].sessao_id, null);
 });
+
+test('"última vez" mostra o treino anterior, não as séries que o aluno acabou de marcar', async () => {
+  const t = preparar();
+  await atribuir();
+  await chamar(sessoes, 'POST', { acao: 'iniciar' });
+  await marcar('d0-0', 0, 10, 60);
+  await marcar('d0-0', 1, 10, 60);
+  await marcar('d0-0', 2, 8, 65);
+  await chamar(sessoes, 'POST', { acao: 'finalizar' });
+  // Novo treino: uma série de hoje, com outra carga.
+  await chamar(sessoes, 'POST', { acao: 'iniciar' });
+  await marcar('d0-0', 0, 10, 70);
+  const h = await chamar(atribuidos, 'GET', { acao: 'historico' });
+  const u = h.corpo.ultimas['Supino reto'];
+  assert.deepEqual(u.series.map((s) => s.carga), [60, 60, 65], 'só o treino anterior');
+  assert.deepEqual(u.melhor, { carga: 65, reps: 8 });
+  assert.ok(u.quando);
+  assert.equal(t.treino_sessoes.length, 2);
+});

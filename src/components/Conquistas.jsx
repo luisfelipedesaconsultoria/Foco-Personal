@@ -1,8 +1,8 @@
 import React from "react";
 import { useOutletContext } from "react-router-dom";
-import { useResumo } from "../hooks/useData";
+import { useResumo, useProgressao, useTreinoSessoes } from "../hooks/useData";
 import { Card, BarraProgresso } from "./ui";
-import { calcularXP, nivelDoXP, diasDaSemana } from "../lib/gamificacao";
+import { calcularXP, nivelDoXP, diasDaSemana, montarCartaoAtleta } from "../lib/gamificacao";
 import CompartilharImagem from "./CompartilharImagem";
 import { identidadeDoAluno } from "../lib/cartaoImagem";
 import { IconFlame, IconCheck } from "../icons";
@@ -26,6 +26,8 @@ function conquistas(r) {
 export default function Conquistas() {
   const { aluno } = useOutletContext() || {};
   const { data: resumo } = useResumo();
+  const { data: progressao } = useProgressao();
+  const { data: sessoes } = useTreinoSessoes();
   const meta = aluno?.metaSemanal || 3;
   const s = resumo?.semana;
   const dias = diasDaSemana(s?.datasTreinadas || []);
@@ -39,13 +41,27 @@ export default function Conquistas() {
     diasSemana: s?.diasTreinados || 0,
     meta,
     totalSessoes: resumo?.totalSessoes ?? resumo?.totalSessoes120d ?? 0,
+    dias,
     identidade: identidadeDoAluno(aluno),
   };
+  const dadosAtleta = { ...montarCartaoAtleta({ aluno, resumo, progressao, sessoes }), identidade: identidadeDoAluno(aluno) };
 
   if (!gamificacao) return <Card className="text-[0.8125rem] text-muted leading-relaxed">Seu personal desligou níveis e conquistas. Sua evolução continua nas outras abas.</Card>;
 
   return (
     <div className="space-y-3">
+        {/* Card de atleta: o que o aluno posta */}
+        {resumo && (
+          <CompartilharImagem
+            tipo="atleta"
+            dados={dadosAtleta}
+            nomeArquivo="card-de-atleta"
+            titulo="Meu card de atleta"
+            rotulo="Gerar meu card de atleta"
+            className="w-full flex items-center justify-between gap-3 rounded-[24px] bg-green text-onGreen px-5 min-h-[72px] font-display font-extrabold text-[1rem] toque"
+          />
+        )}
+
         {/* Semana */}
         {s && (
           <Card>

@@ -305,7 +305,9 @@
     "esforco",
     "comentario",
     "xp",
-    "created_at"
+    "created_at",
+    "registrada_por",
+    "checkin"
   ],
   "treino_feedbacks": [
     "id",

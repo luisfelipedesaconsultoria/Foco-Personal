@@ -197,3 +197,28 @@ export function unidadeDoExercicio(nome) {
 
 // Nome sem o sufixo de unidade: "Esteira: corrida leve" no lugar de "... (minutos)".
 export const nomeLimpo = (nome) => String(nome || "").replace(/\s*\((minutos|segundos|metros)\)\s*$/i, "");
+
+// ---- Blocos: exercícios feitos em sequência (bi-set, super-set, tri-set, circuito...) ----
+// Exercícios seguidos com o mesmo método de bloco formam um bloco: bi-set e super-set de 2 em 2, tri-set de 3 em 3,
+// circuito, EMOM, AMRAP e tabata com todos os seguidos. Um exercício sozinho com esse método vira exercício comum.
+// O aluno vê o bloco inteiro de uma vez e faz uma rodada de cada vez (rodadas = séries).
+export const METODOS_BLOCO = { biset: 2, superset: 2, triset: 3, circuito: Infinity, emom: Infinity, amrap: Infinity, tabata: Infinity };
+
+export function agruparBlocos(exercicios = []) {
+  const blocos = [];
+  let i = 0;
+  while (i < exercicios.length) {
+    const ex = exercicios[i];
+    const limite = METODOS_BLOCO[ex.metodo];
+    if (!limite) {
+      blocos.push({ id: ex.id, metodo: ex.metodo || null, itens: [ex], bloco: false });
+      i += 1;
+      continue;
+    }
+    const itens = [ex];
+    while (i + itens.length < exercicios.length && itens.length < limite && exercicios[i + itens.length].metodo === ex.metodo) itens.push(exercicios[i + itens.length]);
+    blocos.push({ id: itens.map((e) => e.id).join("+"), metodo: ex.metodo, itens, bloco: itens.length > 1 });
+    i += itens.length;
+  }
+  return blocos.map((b) => ({ ...b, rodadas: Math.max(...b.itens.map((e) => (e.series || []).length), 0) }));
+}

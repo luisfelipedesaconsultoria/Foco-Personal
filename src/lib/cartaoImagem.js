@@ -1,6 +1,16 @@
-// Gerador único de imagens para compartilhar (Instagram, WhatsApp): avaliação, comparativo de fotos, relatório,
-// recorde, treino concluído e a semana. Tudo é desenhado no próprio aparelho, na cor da marca do personal e com
-// o nome e a foto dele no rodapé. Nada sai do aparelho além do que a pessoa escolher compartilhar.
+// Gerador de imagens para compartilhar (Instagram, WhatsApp, stories): card de atleta no estilo dos cards de
+// jogo, treino no estilo dos apps de corrida, recorde, semana, antes e depois, avaliação e relatório.
+// Tudo é desenhado no próprio aparelho, na cor da marca do personal, com o nome e a foto dele no rodapé.
+// Nada sai do aparelho além do que a pessoa escolher compartilhar.
+//
+// Dados de cada tipo (todos aceitam `identidade` { treinador, marca, fotoUrl } e `fotos` [urls]):
+//   atleta      { nome, ovr, tier, tag, nivelNumero, nivelNome, xp, stats: [{ sigla, valor }] }   fotos[0] = foto do aluno
+//   treino      { titulo, series, previstas, volume, duracao, xp, exercicios: [{ nome, volume }] }
+//   semana      { titulo, semanasSeguidas, diasSemana, meta, totalSessoes, dias: [{ rotulo, treinou, hoje }] }
+//   recorde     { exercicio, valor, unidade, detalhe, delta }
+//   comparativo { titulo, antes: { data }, depois: { data }, posicao, variacoes: [{ rotulo, valor }] }   fotos = [antes, depois]
+//   avaliacao   { titulo, subtitulo, destaque: { rotulo, valor }, linhas: [{ rotulo, valor, delta, bom }] }
+//   relatorio   { titulo, grande, legenda, barras: [{ valor, rotulo, destaque }], linhas: [texto] }
 
 export const FORMATOS_IMAGEM = [
   { id: "feed", rotulo: "Feed", largura: 1080, altura: 1350 },
@@ -11,17 +21,18 @@ export const FORMATOS_IMAGEM = [
 const FAM = '"Archivo", "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif';
 const M = 84; // margem lateral
 
+// ---------- cor ----------
 function corDaMarca() {
   const bruto = getComputedStyle(document.documentElement).getPropertyValue("--c-marca").trim();
   const [r, g, b] = bruto.split(/\s+/).map(Number);
-  return [r, g, b].every(Number.isFinite) ? [r, g, b] : [49, 225, 122];
+  return [r, g, b].every(Number.isFinite) ? [r, g, b] : [242, 183, 5];
 }
-function corSobreMarca([r, g, b]) {
-  // Texto escuro ou claro conforme a luminosidade da marca.
-  return 0.299 * r + 0.587 * g + 0.114 * b > 150 ? "#101410" : "#FFFFFF";
-}
-const rgb = ([r, g, b], a = 1) => `rgba(${r},${g},${b},${a})`;
+const lum = ([r, g, b]) => 0.299 * r + 0.587 * g + 0.114 * b;
+const sobre = (c) => (lum(c) > 140 ? "#14100A" : "#FFFFFF");
+const rgba = ([r, g, b], a = 1) => `rgba(${r},${g},${b},${a})`;
+const mistura = (c, alvo, t) => c.map((v, i) => Math.round(v + (alvo[i] - v) * t));
 
+// ---------- imagens ----------
 function carregarImagem(src) {
   return new Promise((resolve) => {
     if (!src) return resolve(null);
@@ -33,250 +44,245 @@ function carregarImagem(src) {
   });
 }
 
+// ---------- texto ----------
 function cortar(ctx, texto, largura) {
   let t = String(texto ?? "");
   if (ctx.measureText(t).width <= largura) return t;
   while (t.length > 1 && ctx.measureText(`${t}…`).width > largura) t = t.slice(0, -1);
   return `${t}…`;
 }
-function escrever(ctx, texto, x, y, { px = 40, peso = 600, cor = "#000", al = "left", max = 0, expandida = false } = {}) {
+function txt(ctx, s, x, y, { px = 40, peso = 700, cor = "#FFF", al = "left", max = 0, exp = false, esp = 0, brilho = null } = {}) {
   ctx.font = `${peso} ${px}px ${FAM}`;
-  if ("fontStretch" in ctx) ctx.fontStretch = expandida ? "expanded" : "normal";
+  if ("fontStretch" in ctx) ctx.fontStretch = exp ? "expanded" : "normal";
+  if ("letterSpacing" in ctx) ctx.letterSpacing = esp ? `${esp}px` : "0px";
   ctx.fillStyle = cor;
   ctx.textAlign = al;
-  ctx.fillText(max ? cortar(ctx, texto, max) : String(texto ?? ""), x, y);
+  if (brilho) {
+    ctx.shadowColor = brilho;
+    ctx.shadowBlur = 36;
+  }
+  ctx.fillText(max ? cortar(ctx, s, max) : String(s ?? ""), x, y);
+  ctx.shadowBlur = 0;
+  ctx.shadowColor = "transparent";
+  if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
 }
-// Quebra em linhas (no máximo `linhas`) e devolve o y logo abaixo do texto.
-function paragrafo(ctx, texto, x, y, largura, altura, linhas, estilo) {
-  ctx.font = `${estilo.peso || 600} ${estilo.px}px ${FAM}`;
+// Texto inclinado para frente (a pegada de "velocidade" dos números grandes).
+function italico(ctx, x, y, desenhar, fator = 0.2) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.transform(1, 0, -fator, 1, 0, 0);
+  desenhar();
+  ctx.restore();
+}
+function medir(ctx, s, px, peso = 800, exp = true) {
+  ctx.font = `${peso} ${px}px ${FAM}`;
+  if ("fontStretch" in ctx) ctx.fontStretch = exp ? "expanded" : "normal";
+  return ctx.measureText(String(s)).width;
+}
+// Reduz o corpo do texto até caber na largura.
+function pxQueCabe(ctx, s, pxMax, largura, peso = 800, exp = true) {
+  let px = pxMax;
+  while (px > 24 && medir(ctx, s, px, peso, exp) > largura) px -= 4;
+  return px;
+}
+function linhasDe(ctx, texto, largura, px, peso, exp, max) {
+  ctx.font = `${peso} ${px}px ${FAM}`;
+  if ("fontStretch" in ctx) ctx.fontStretch = exp ? "expanded" : "normal";
   const palavras = String(texto || "").split(/\s+/).filter(Boolean);
-  const saida = [];
+  const linhas = [];
   let atual = "";
   for (const p of palavras) {
-    const teste = atual ? `${atual} ${p}` : p;
-    if (ctx.measureText(teste).width > largura && atual) {
-      saida.push(atual);
+    const t = atual ? `${atual} ${p}` : p;
+    if (ctx.measureText(t).width > largura && atual) {
+      linhas.push(atual);
       atual = p;
-    } else atual = teste;
+    } else atual = t;
   }
-  if (atual) saida.push(atual);
-  const usadas = saida.slice(0, linhas);
-  if (saida.length > linhas) usadas[linhas - 1] = `${usadas[linhas - 1].replace(/\s+\S*$/, "")}…`;
-  usadas.forEach((l, i) => escrever(ctx, l, x, y + i * altura, { ...estilo, al: "left" }));
-  return y + usadas.length * altura;
+  if (atual) linhas.push(atual);
+  if (linhas.length > max) {
+    linhas.length = max;
+    linhas[max - 1] = `${linhas[max - 1].replace(/\s+\S*$/, "")}…`;
+  }
+  return linhas;
 }
-function retanguloArredondado(ctx, x, y, w, h, r) {
+
+// ---------- formas ----------
+function rr(ctx, x, y, w, h, r) {
   ctx.beginPath();
   if (ctx.roundRect) ctx.roundRect(x, y, w, h, r);
   else ctx.rect(x, y, w, h);
 }
-// Foto no formato "cover" dentro do retângulo; sem foto, um bloco neutro com o aviso.
-function foto(ctx, img, x, y, w, h, r, tema) {
-  ctx.save();
-  retanguloArredondado(ctx, x, y, w, h, r);
-  ctx.clip();
+function estrela(ctx, cx, cy, r, pontas = 5, interno = 0.45) {
+  ctx.beginPath();
+  for (let i = 0; i < pontas * 2; i++) {
+    const ang = (Math.PI / pontas) * i - Math.PI / 2;
+    const raio = i % 2 === 0 ? r : r * interno;
+    ctx.lineTo(cx + Math.cos(ang) * raio, cy + Math.sin(ang) * raio);
+  }
+  ctx.closePath();
+}
+function escudo(ctx, x, y, w, h) {
+  const c = w * 0.13;
+  ctx.beginPath();
+  ctx.moveTo(x + c, y);
+  ctx.lineTo(x + w - c, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + c);
+  ctx.lineTo(x + w, y + h * 0.76);
+  ctx.bezierCurveTo(x + w, y + h * 0.9, x + w * 0.72, y + h * 0.95, x + w * 0.5, y + h);
+  ctx.bezierCurveTo(x + w * 0.28, y + h * 0.95, x, y + h * 0.9, x, y + h * 0.76);
+  ctx.lineTo(x, y + c);
+  ctx.quadraticCurveTo(x, y, x + c, y);
+  ctx.closePath();
+}
+function chama(ctx, cx, cy, s, claro, escuro) {
+  const corpo = (k, sx, sy) => {
+    ctx.beginPath();
+    ctx.moveTo(cx + sx, cy - s * k);
+    ctx.bezierCurveTo(cx + sx + s * 0.1 * k, cy - s * 0.55 * k, cx + s * 0.78 * k, cy - s * 0.2 * k, cx + s * 0.66 * k, cy + s * 0.3 * k);
+    ctx.bezierCurveTo(cx + s * 0.6 * k, cy + s * 0.78 * k, cx + s * 0.22 * k, cy + s * k, cx + sx * 0, cy + s * k);
+    ctx.bezierCurveTo(cx - s * 0.22 * k, cy + s * k, cx - s * 0.6 * k, cy + s * 0.78 * k, cx - s * 0.66 * k, cy + s * 0.3 * k);
+    ctx.bezierCurveTo(cx - s * 0.74 * k, cy - s * 0.05 * k, cx - s * 0.34 * k, cy - s * 0.3 * k, cx - s * 0.3 * k, cy - s * 0.62 * k);
+    ctx.bezierCurveTo(cx - s * 0.1 * k, cy - s * 0.5 * k, cx - s * 0.05 * k, cy - s * 0.8 * k, cx + sx, cy - s * k);
+    ctx.closePath();
+  };
+  const g = ctx.createLinearGradient(0, cy - s, 0, cy + s);
+  g.addColorStop(0, claro);
+  g.addColorStop(1, escuro);
+  corpo(1, 0);
+  ctx.fillStyle = g;
+  ctx.shadowColor = claro;
+  ctx.shadowBlur = 80;
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.shadowColor = "transparent";
+}
+function silhueta(ctx, cx, base, tam, cor) {
+  ctx.fillStyle = cor;
+  ctx.beginPath();
+  ctx.arc(cx, base - tam * 0.62, tam * 0.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(cx, base + tam * 0.05, tam * 0.42, tam * 0.4, 0, Math.PI, 0);
+  ctx.fill();
+}
+function foto(ctx, img, x, y, w, h, tema) {
   if (img) {
-    const escala = Math.max(w / img.width, h / img.height);
-    const sw = w / escala;
-    const sh = h / escala;
+    const e = Math.max(w / img.width, h / img.height);
+    const sw = w / e;
+    const sh = h / e;
     ctx.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h);
   } else {
-    ctx.fillStyle = tema.suave;
+    ctx.fillStyle = tema.painel;
     ctx.fillRect(x, y, w, h);
-    escrever(ctx, "Sem foto", x + w / 2, y + h / 2, { px: 34, peso: 600, cor: tema.mudo, al: "center" });
+    silhueta(ctx, x + w / 2, y + h * 0.86, Math.min(w, h) * 0.78, tema.silhueta);
+  }
+}
+function pilula(ctx, texto, x, y, { fundo = "rgba(0,0,0,0.6)", cor = "#FFF", px = 28, h = 54, al = "left" } = {}) {
+  ctx.font = `800 ${px}px ${FAM}`;
+  if ("fontStretch" in ctx) ctx.fontStretch = "normal";
+  if ("letterSpacing" in ctx) ctx.letterSpacing = "2px";
+  const w = ctx.measureText(String(texto)).width + 52;
+  const x0 = al === "center" ? x - w / 2 : al === "right" ? x - w : x;
+  ctx.fillStyle = fundo;
+  rr(ctx, x0, y, w, h, h / 2);
+  ctx.fill();
+  ctx.textAlign = "left";
+  ctx.fillStyle = cor;
+  ctx.fillText(String(texto), x0 + 26, y + h / 2 + px * 0.35);
+  if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
+  return w;
+}
+function triangulo(ctx, cx, cy, r, cima, cor) {
+  ctx.fillStyle = cor;
+  ctx.beginPath();
+  if (cima) {
+    ctx.moveTo(cx, cy - r);
+    ctx.lineTo(cx + r, cy + r * 0.8);
+    ctx.lineTo(cx - r, cy + r * 0.8);
+  } else {
+    ctx.moveTo(cx, cy + r);
+    ctx.lineTo(cx + r, cy - r * 0.8);
+    ctx.lineTo(cx - r, cy - r * 0.8);
+  }
+  ctx.closePath();
+  ctx.fill();
+}
+
+// ---------- fundos ----------
+function listras(ctx, L, A, alfa = 0.045, cor = "#FFFFFF") {
+  ctx.save();
+  ctx.globalAlpha = alfa;
+  ctx.fillStyle = cor;
+  for (let i = -A; i < L + A; i += 96) {
+    ctx.beginPath();
+    ctx.moveTo(i, 0);
+    ctx.lineTo(i + 38, 0);
+    ctx.lineTo(i + 38 - A * 0.62, A);
+    ctx.lineTo(i - A * 0.62, A);
+    ctx.closePath();
+    ctx.fill();
   }
   ctx.restore();
 }
-function pilula(ctx, texto, x, y, tema, { fundo, cor } = {}) {
-  ctx.font = `800 30px ${FAM}`;
-  const w = ctx.measureText(texto).width + 44;
-  ctx.fillStyle = fundo || "rgba(0,0,0,0.6)";
-  retanguloArredondado(ctx, x, y, w, 52, 26);
-  ctx.fill();
-  escrever(ctx, texto, x + 22, y + 37, { px: 30, peso: 800, cor: cor || "#FFFFFF" });
-  return w;
-}
-
-function temaDe(nome, marca) {
-  const sobre = corSobreMarca(marca);
-  if (nome === "escuro") return { fundo: "#12120F", texto: "#F5F3EE", mudo: "rgba(245,243,238,0.62)", suave: "rgba(245,243,238,0.1)", linha: "rgba(245,243,238,0.18)", destaque: rgb(marca), sobreDestaque: sobre };
-  if (nome === "marca") return { fundo: rgb(marca), texto: sobre, mudo: sobre === "#FFFFFF" ? "rgba(255,255,255,0.75)" : "rgba(16,20,16,0.68)", suave: "rgba(0,0,0,0.14)", linha: "rgba(0,0,0,0.2)", destaque: sobre, sobreDestaque: rgb(marca) };
-  return { fundo: "#F6F3EC", texto: "#17160F", mudo: "rgba(23,22,15,0.6)", suave: "rgba(23,22,15,0.08)", linha: "rgba(23,22,15,0.16)", destaque: rgb(marca.map((v) => Math.round(v * 0.72))), sobreDestaque: "#FFFFFF" };
-}
-
-// ---------- corpos de cada tipo de imagem ----------
-// c = área livre { x, y, w, h }. Devolvem nada: só desenham.
-const CORPOS = {
-  semana(ctx, c, d, o, t) {
-    const destaque = d.semanasSeguidas > 0 ? d.semanasSeguidas : d.diasSemana;
-    escrever(ctx, destaque, c.x + c.w / 2, c.y + c.h * 0.55, { px: Math.min(420, c.h * 0.7), peso: 800, cor: t.destaque, al: "center", expandida: true });
-    const legenda = d.semanasSeguidas > 0 ? (d.semanasSeguidas === 1 ? "semana seguida treinando" : "semanas seguidas treinando") : destaque === 1 ? "dia de treino esta semana" : "dias de treino esta semana";
-    escrever(ctx, legenda, c.x + c.w / 2, c.y + c.h * 0.55 + 90, { px: 54, peso: 700, cor: t.texto, al: "center" });
-    escrever(ctx, `${d.diasSemana} de ${d.meta} dias na semana  ·  ${d.totalSessoes} treinos no total`, c.x + c.w / 2, c.y + c.h * 0.55 + 165, { px: 38, peso: 500, cor: t.mudo, al: "center" });
-  },
-
-  treino(ctx, c, d, o, t) {
-    const itens = [
-      [d.series, d.previstas ? `séries de ${d.previstas}` : "séries"],
-      [d.volume ? Math.round(d.volume).toLocaleString("pt-BR") : "—", "kg levantados"],
-      [d.duracao || "—", "de treino"],
-      [d.xp != null ? `+${d.xp}` : "—", "XP ganhos"],
-    ];
-    const w = (c.w - 28) / 2;
-    const h = Math.min(250, (c.h - 28) / 2);
-    itens.forEach(([valor, rotulo], i) => {
-      const x = c.x + (i % 2) * (w + 28);
-      const y = c.y + Math.floor(i / 2) * (h + 28);
-      ctx.fillStyle = t.suave;
-      retanguloArredondado(ctx, x, y, w, h, 36);
-      ctx.fill();
-      escrever(ctx, valor, x + 36, y + h * 0.58, { px: 92, peso: 800, cor: t.texto, expandida: true, max: w - 60 });
-      escrever(ctx, rotulo, x + 36, y + h * 0.58 + 52, { px: 34, peso: 600, cor: t.mudo, max: w - 60 });
-    });
-    if (d.exercicios && d.exercicios.length) {
-      const y0 = c.y + 2 * (h + 28) + 24;
-      escrever(ctx, d.exercicios.slice(0, 4).join("  ·  "), c.x, y0 + 30, { px: 34, peso: 600, cor: t.mudo, max: c.w });
-    }
-  },
-
-  avaliacao(ctx, c, d, o, t) {
-    let y = c.y;
-    if (d.destaque) {
-      escrever(ctx, d.destaque.valor, c.x, y + 150, { px: 170, peso: 800, cor: t.destaque, expandida: true, max: c.w });
-      escrever(ctx, d.destaque.rotulo, c.x, y + 215, { px: 44, peso: 700, cor: t.texto, max: c.w });
-      y += 290;
-    }
-    if (o.ocultar) {
-      const melhoraram = (d.linhas || []).filter((l) => l.bom === true).length;
-      escrever(ctx, melhoraram ? `${melhoraram} ${melhoraram === 1 ? "indicador melhorou" : "indicadores melhoraram"}` : "Avaliação feita", c.x, y + 70, { px: 58, peso: 800, cor: t.texto, max: c.w });
-      escrever(ctx, "desde a avaliação anterior", c.x, y + 130, { px: 38, peso: 500, cor: t.mudo });
-      return;
-    }
-    const linhas = (d.linhas || []).slice(0, Math.max(3, Math.floor((c.y + c.h - y) / 96)));
-    linhas.forEach((l, i) => {
-      const yy = y + i * 96;
-      ctx.fillStyle = t.linha;
-      ctx.fillRect(c.x, yy, c.w, 2);
-      escrever(ctx, l.rotulo, c.x, yy + 62, { px: 40, peso: 500, cor: t.mudo, max: c.w * 0.5 });
-      const dir = l.delta ? `  ${l.delta > 0 ? "+" : ""}${String(l.delta).replace(".", ",")}` : "";
-      ctx.font = `800 44px ${FAM}`;
-      const wDelta = dir ? ctx.measureText(dir).width : 0;
-      escrever(ctx, l.valor, c.x + c.w - wDelta, yy + 62, { px: 44, peso: 800, cor: t.texto, al: "right", max: c.w * 0.45 });
-      if (dir) escrever(ctx, dir, c.x + c.w, yy + 62, { px: 44, peso: 800, cor: l.bom === false ? "#E5484D" : l.bom === true ? t.destaque : t.mudo, al: "right" });
-    });
-  },
-
-  comparativo(ctx, c, d, o, t) {
-    const gap = 24;
-    const w = (c.w - gap) / 2;
-    const reservado = d.variacoes && d.variacoes.length && !o.ocultar ? 190 : 80;
-    const h = Math.min(w * 1.33, c.h - reservado);
-    [d.antes, d.depois].forEach((lado, i) => {
-      const x = c.x + i * (w + gap);
-      foto(ctx, o.fotos ? o.fotos[i] : null, x, c.y, w, h, 34, t);
-      if (lado && lado.data) pilula(ctx, lado.data, x + 20, c.y + 20, t, i === 1 ? { fundo: t.destaque, cor: t.sobreDestaque } : {});
-    });
-    let y = c.y + h + 70;
-    if (d.posicao) escrever(ctx, d.posicao, c.x, y, { px: 36, peso: 600, cor: t.mudo });
-    if (d.variacoes && d.variacoes.length && !o.ocultar) {
-      y += 30;
-      d.variacoes.slice(0, 3).forEach((v, i) => {
-        const x = c.x + i * (c.w / Math.min(3, d.variacoes.length));
-        escrever(ctx, v.valor, x, y + 70, { px: 70, peso: 800, cor: t.texto, expandida: true });
-        escrever(ctx, v.rotulo, x, y + 112, { px: 32, peso: 600, cor: t.mudo });
-      });
-    }
-  },
-
-  relatorio(ctx, c, d, o, t) {
-    escrever(ctx, d.grande, c.x, c.y + 190, { px: 220, peso: 800, cor: t.destaque, expandida: true, max: c.w });
-    escrever(ctx, d.legenda, c.x, c.y + 262, { px: 48, peso: 700, cor: t.texto, max: c.w });
-    let y = c.y + 340;
-    if (d.barras && d.barras.length) {
-      const alturaMax = Math.min(300, c.h - 560);
-      if (alturaMax > 90) {
-        const n = d.barras.length;
-        const largura = (c.w - (n - 1) * 20) / n;
-        const maior = Math.max(...d.barras.map((b) => b.valor), 1);
-        d.barras.forEach((b, i) => {
-          const hb = Math.max(14, (b.valor / maior) * alturaMax);
-          ctx.fillStyle = b.destaque ? t.destaque : t.suave;
-          retanguloArredondado(ctx, c.x + i * (largura + 20), y + alturaMax - hb, largura, hb, 14);
-          ctx.fill();
-          escrever(ctx, b.rotulo, c.x + i * (largura + 20) + largura / 2, y + alturaMax + 44, { px: 30, peso: 600, cor: t.mudo, al: "center", max: largura + 10 });
-        });
-        y += alturaMax + 110;
-      }
-    }
-    (d.linhas || []).slice(0, 3).forEach((l, i) => escrever(ctx, l, c.x, y + i * 56, { px: 38, peso: 600, cor: t.texto, max: c.w }));
-  },
-
-  recorde(ctx, c, d, o, t) {
-    escrever(ctx, d.exercicio, c.x, c.y + 70, { px: 56, peso: 700, cor: t.texto, max: c.w });
-    escrever(ctx, d.valor, c.x, c.y + 330, { px: 300, peso: 800, cor: t.destaque, expandida: true, max: c.w });
-    escrever(ctx, d.unidade, c.x, c.y + 410, { px: 64, peso: 700, cor: t.texto });
-    if (d.detalhe) paragrafo(ctx, d.detalhe, c.x, c.y + 520, c.w, 56, 2, { px: 40, peso: 500, cor: t.mudo });
-  },
-};
-
-const CABECALHO = {
-  semana: { cap: "Minha semana", tema: "claro" },
-  treino: { cap: "Treino concluído", tema: "marca" },
-  avaliacao: { cap: "Avaliação física", tema: "escuro" },
-  comparativo: { cap: "Antes e depois", tema: "claro" },
-  relatorio: { cap: "Meu relatório", tema: "marca" },
-  recorde: { cap: "Novo recorde", tema: "escuro" },
-};
-
-async function desenhar(tipo, dados, { formato = "feed", ocultar = false, semFotos = false } = {}) {
-  const f = FORMATOS_IMAGEM.find((x) => x.id === formato) || FORMATOS_IMAGEM[0];
-  const L = f.largura;
-  const A = f.altura;
-  const corpo = CORPOS[tipo];
-  if (!corpo) throw new Error("Tipo de imagem desconhecido");
-  try {
-    await Promise.all([document.fonts.load(`800 40px ${FAM}`), document.fonts.load(`500 40px ${FAM}`)]);
-  } catch {
-    /* sem a fonte da marca o desenho usa a do sistema */
-  }
-  const marca = corDaMarca();
-  const cab = CABECALHO[tipo];
-  const t = temaDe(cab.tema, marca);
-  const canvas = document.createElement("canvas");
-  canvas.width = L;
-  canvas.height = A;
-  const ctx = canvas.getContext("2d");
-
-  const id = dados.identidade || {};
-  const [avatar, fotos] = await Promise.all([
-    semFotos ? null : carregarImagem(id.fotoUrl),
-    Promise.all((dados.fotos || []).map((u) => (semFotos ? null : carregarImagem(u)))),
-  ]);
-
-  ctx.fillStyle = t.fundo;
+function vinheta(ctx, L, A, forca = 0.6) {
+  const g = ctx.createRadialGradient(L / 2, A * 0.45, Math.min(L, A) * 0.35, L / 2, A * 0.5, Math.max(L, A) * 0.78);
+  g.addColorStop(0, "rgba(0,0,0,0)");
+  g.addColorStop(1, `rgba(0,0,0,${forca})`);
+  ctx.fillStyle = g;
   ctx.fillRect(0, 0, L, A);
-  // Faixa de cor no topo (nas imagens que não são cor da marca inteira).
-  if (cab.tema !== "marca") {
-    ctx.fillStyle = rgb(marca);
-    ctx.fillRect(0, 0, L, 18);
+}
+function fundoNoite(ctx, L, A, m, { cx = 0.5, cy = 0.3, brilho = 0.42 } = {}) {
+  ctx.fillStyle = "#0A0A09";
+  ctx.fillRect(0, 0, L, A);
+  const g = ctx.createRadialGradient(L * cx, A * cy, 10, L * cx, A * cy, L * 1.05);
+  g.addColorStop(0, rgba(m, brilho));
+  g.addColorStop(0.5, rgba(m, brilho * 0.22));
+  g.addColorStop(1, rgba(m, 0));
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, L, A);
+  listras(ctx, L, A, 0.04);
+  vinheta(ctx, L, A, 0.55);
+}
+function fundoMarca(ctx, L, A, m) {
+  const g = ctx.createLinearGradient(0, 0, L, A);
+  g.addColorStop(0, rgba(mistura(m, [255, 255, 255], 0.16)));
+  g.addColorStop(0.55, rgba(m));
+  g.addColorStop(1, rgba(mistura(m, [0, 0, 0], 0.4)));
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, L, A);
+  listras(ctx, L, A, 0.07, "#000000");
+  vinheta(ctx, L, A, 0.35);
+}
+
+// ---------- peças comuns ----------
+// Topo: marca do app à esquerda, tipo da imagem à direita.
+function topo(ctx, L, cap, t, logo) {
+  if (logo) {
+    ctx.fillStyle = "#FFFFFF";
+    rr(ctx, M, 66, 64, 64, 18);
+    ctx.fill();
+    ctx.drawImage(logo, M + 5, 71, 54, 54);
   }
-
-  // Cabeçalho
-  escrever(ctx, cab.cap.toUpperCase(), M, 150, { px: 30, peso: 800, cor: t.mudo });
-  const yTitulo = paragrafo(ctx, dados.titulo || "", M, 236, L - 2 * M, 76, 2, { px: 68, peso: 800, cor: t.texto, expandida: true });
-  if (dados.subtitulo) escrever(ctx, dados.subtitulo, M, yTitulo + 2, { px: 38, peso: 500, cor: t.mudo, max: L - 2 * M });
-
-  // Corpo
-  const topo = Math.max(330, yTitulo + 56);
-  const rodapeY = A - 230;
-  corpo(ctx, { x: M, y: topo, w: L - 2 * M, h: rodapeY - topo - 20 }, dados, { ocultar, fotos }, t);
-
-  // Rodapé: quem treina com quem
-  ctx.fillStyle = t.linha;
-  ctx.fillRect(M, rodapeY, L - 2 * M, 2);
-  const r = 52;
+  txt(ctx, "FOCO PERSONAL", M + 84, 108, { px: 26, peso: 800, cor: t.texto, esp: 5 });
+  pilula(ctx, cap, L - M, 68, { fundo: t.destaque, cor: t.sobreDestaque, px: 24, h: 60, al: "right" });
+}
+function tituloItalico(ctx, texto, x, y, largura, t, { px = 84, linhas = 2 } = {}) {
+  const tam = Math.min(px, pxQueCabe(ctx, String(texto).toUpperCase(), px, largura * 0.95));
+  const ls = linhasDe(ctx, String(texto).toUpperCase(), largura * 0.95, tam, 900, true, linhas);
+  ls.forEach((l, i) => italico(ctx, x, y + i * tam * 1.02, () => txt(ctx, l, 0, 0, { px: tam, peso: 900, cor: t.texto, exp: true })));
+  return y + (ls.length - 1) * tam * 1.02;
+}
+function rodape(ctx, L, A, id, t, avatar, logo, m) {
+  const y = A - 210;
+  const g = ctx.createLinearGradient(M, 0, L - M, 0);
+  g.addColorStop(0, rgba(m, 0));
+  g.addColorStop(0.5, t.linha);
+  g.addColorStop(1, rgba(m, 0));
+  ctx.fillStyle = g;
+  ctx.fillRect(M, y, L - 2 * M, 3);
+  const r = 54;
   const cx = M + r;
-  const cy = rodapeY + 40 + r;
+  const cy = y + 46 + r;
   ctx.save();
   ctx.beginPath();
   ctx.arc(cx, cy, r, 0, Math.PI * 2);
@@ -284,16 +290,535 @@ async function desenhar(tipo, dados, { formato = "feed", ocultar = false, semFot
   if (avatar) {
     const e = Math.max((r * 2) / avatar.width, (r * 2) / avatar.height);
     ctx.drawImage(avatar, cx - (avatar.width * e) / 2, cy - (avatar.height * e) / 2, avatar.width * e, avatar.height * e);
-  } else {
-    ctx.fillStyle = cab.tema === "marca" ? "rgba(0,0,0,0.25)" : rgb(marca);
+  } else if (logo) {
+    ctx.fillStyle = "#FFFFFF";
     ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
-    const ini = String(id.treinador || id.marca || "F").trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join("").toUpperCase();
-    escrever(ctx, ini, cx, cy + 15, { px: 42, peso: 800, cor: cab.tema === "marca" ? "#FFFFFF" : corSobreMarca(marca), al: "center" });
+    ctx.drawImage(logo, cx - r * 0.86, cy - r * 0.86, r * 1.72, r * 1.72);
+  } else {
+    ctx.fillStyle = rgba(m);
+    ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
   }
   ctx.restore();
-  const tx = M + r * 2 + 28;
-  escrever(ctx, id.treinador ? `Treino com ${id.treinador}` : id.marca ? `Treino com ${id.marca}` : "Treino com foco", tx, cy - 6, { px: 42, peso: 800, cor: t.texto, max: L - tx - M });
-  escrever(ctx, id.treinador && id.marca ? `${id.marca}  ·  Foco Personal` : "Foco Personal", tx, cy + 40, { px: 32, peso: 500, cor: t.mudo, max: L - tx - M });
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = t.destaque;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r + 3, 0, Math.PI * 2);
+  ctx.stroke();
+  const tx = M + r * 2 + 30;
+  const quem = id.treinador ? `Treino com ${id.treinador}` : id.marca ? `Treino com ${id.marca}` : "Treino com foco";
+  txt(ctx, quem, tx, cy - 6, { px: 42, peso: 800, cor: t.texto, max: L - tx - M - 90 });
+  txt(ctx, id.treinador && id.marca ? id.marca : "Foco Personal", tx, cy + 40, { px: 30, peso: 600, cor: t.mudo, max: L - tx - M - 90 });
+  if (logo) {
+    ctx.fillStyle = "#FFFFFF";
+    rr(ctx, L - M - 68, cy - 34, 68, 68, 20);
+    ctx.fill();
+    ctx.drawImage(logo, L - M - 63, cy - 29, 58, 58);
+  }
+}
+
+function temaDe(nome, m) {
+  if (nome === "marca") {
+    const s = sobre(m);
+    return { texto: s, mudo: s === "#FFFFFF" ? "rgba(255,255,255,0.78)" : "rgba(20,16,10,0.7)", linha: "rgba(0,0,0,0.3)", destaque: s, sobreDestaque: rgba(m), painel: "rgba(0,0,0,0.18)", silhueta: "rgba(0,0,0,0.3)", suave: "rgba(0,0,0,0.16)" };
+  }
+  return { texto: "#F7F5EF", mudo: "rgba(247,245,239,0.62)", linha: "rgba(247,245,239,0.28)", destaque: rgba(m), sobreDestaque: sobre(m), painel: "rgba(255,255,255,0.07)", silhueta: "rgba(255,255,255,0.16)", suave: "rgba(255,255,255,0.08)" };
+}
+
+// ---------- os cartões ----------
+const TIERS = {
+  bronze: { grad: ["#F1C29A", "#C07A3D", "#7A441F"], texto: "#2B1708", brilho: "#E8A96B", nome: "BRONZE" },
+  prata: { grad: ["#FBFCFD", "#C3CAD2", "#7C8590"], texto: "#1B2026", brilho: "#DCE3EA", nome: "PRATA" },
+  ouro: { grad: ["#FFF0A6", "#F4BC12", "#A87100"], texto: "#2A1A00", brilho: "#FFD84D", nome: "OURO" },
+  lenda: { grad: ["#34302A", "#141210", "#050505"], texto: "#F2B705", brilho: "#F2B705", nome: "LENDA" },
+};
+
+const CARTOES = {
+  // ---- Card de atleta (estilo dos cards de jogo) ----
+  atleta: {
+    cap: "Card de atleta",
+    fundo: "noite",
+    desenhar(ctx, L, A, d, o, m, t, img) {
+      const tier = TIERS[d.tier] || TIERS.ouro;
+      // brilho atrás do card, na cor do tier
+      const topoY = 200;
+      const baseY = A - 250;
+      const ch = Math.min(baseY - topoY - 20, (L - 150) * 1.4);
+      const cw = ch / 1.4;
+      const x = (L - cw) / 2;
+      const y = topoY + (baseY - topoY - ch) / 2;
+      const halo = ctx.createRadialGradient(L / 2, y + ch * 0.45, cw * 0.1, L / 2, y + ch * 0.45, cw * 1.05);
+      halo.addColorStop(0, rgba([255, 255, 255], 0.0));
+      halo.addColorStop(0.35, tier.brilho + "55");
+      halo.addColorStop(1, tier.brilho + "00");
+      ctx.fillStyle = halo;
+      ctx.fillRect(0, 0, L, A);
+
+      // corpo do card
+      ctx.save();
+      ctx.shadowColor = "rgba(0,0,0,0.6)";
+      ctx.shadowBlur = 60;
+      ctx.shadowOffsetY = 24;
+      escudo(ctx, x, y, cw, ch);
+      const g = ctx.createLinearGradient(x, y, x + cw * 0.35, y + ch);
+      g.addColorStop(0, tier.grad[0]);
+      g.addColorStop(0.5, tier.grad[1]);
+      g.addColorStop(1, tier.grad[2]);
+      ctx.fillStyle = g;
+      ctx.fill();
+      ctx.restore();
+
+      ctx.save();
+      escudo(ctx, x, y, cw, ch);
+      ctx.clip();
+      // trama de linhas diagonais
+      ctx.globalAlpha = 0.1;
+      ctx.strokeStyle = tier.texto;
+      ctx.lineWidth = 3;
+      for (let i = -ch; i < cw + ch; i += 26) {
+        ctx.beginPath();
+        ctx.moveTo(x + i, y + ch);
+        ctx.lineTo(x + i + ch * 0.55, y);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      // faixa de brilho
+      const b = ctx.createLinearGradient(x, y, x + cw, y + ch * 0.6);
+      b.addColorStop(0.28, "rgba(255,255,255,0)");
+      b.addColorStop(0.42, "rgba(255,255,255,0.35)");
+      b.addColorStop(0.5, "rgba(255,255,255,0.05)");
+      b.addColorStop(0.62, "rgba(255,255,255,0.22)");
+      b.addColorStop(0.75, "rgba(255,255,255,0)");
+      ctx.fillStyle = b;
+      ctx.fillRect(x, y, cw, ch);
+
+      // foto do atleta
+      const fx = x + cw * 0.34;
+      const fy = y + ch * 0.075;
+      const fw = cw * 0.62;
+      const fh = ch * 0.46;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(fx, fy, fw, fh);
+      ctx.clip();
+      if (img.fotos[0]) {
+        foto(ctx, img.fotos[0], fx, fy, fw, fh, t);
+      } else {
+        silhueta(ctx, fx + fw / 2, fy + fh * 0.98, fw * 1.05, rgba(tier.texto === "#F2B705" ? [242, 183, 5] : [0, 0, 0], 0.32));
+        txt(ctx, String(d.nome || "A").trim().slice(0, 1).toUpperCase(), fx + fw / 2, fy + fh * 0.52, { px: fw * 0.55, peso: 900, cor: tier.texto, al: "center", exp: true });
+      }
+      const fade = ctx.createLinearGradient(0, fy + fh * 0.7, 0, fy + fh);
+      fade.addColorStop(0, tier.grad[1] + "00");
+      fade.addColorStop(1, tier.grad[1]);
+      ctx.fillStyle = fade;
+      ctx.fillRect(fx, fy + fh * 0.7, fw, fh * 0.3 + 2);
+      ctx.restore();
+
+      // nota geral e posição
+      const px1 = x + cw * 0.17;
+      txt(ctx, String(d.ovr), px1, y + ch * 0.215, { px: cw * 0.205, peso: 900, cor: tier.texto, al: "center", exp: true });
+      txt(ctx, d.tag || "ATL", px1, y + ch * 0.275, { px: cw * 0.07, peso: 800, cor: tier.texto, al: "center", esp: 3 });
+      ctx.fillStyle = tier.texto;
+      ctx.globalAlpha = 0.45;
+      ctx.fillRect(px1 - cw * 0.08, y + ch * 0.295, cw * 0.16, 3);
+      ctx.globalAlpha = 1;
+      txt(ctx, `NV ${d.nivelNumero}`, px1, y + ch * 0.345, { px: cw * 0.06, peso: 800, cor: tier.texto, al: "center", esp: 2 });
+      estrela(ctx, px1, y + ch * 0.41, cw * 0.05);
+      ctx.fillStyle = tier.texto;
+      ctx.fill();
+
+      // nome
+      const nome = String(d.nome || "ATLETA").toUpperCase();
+      const pxNome = pxQueCabe(ctx, nome, cw * 0.105, cw * 0.82, 900, true);
+      txt(ctx, nome, x + cw / 2, y + ch * 0.615, { px: pxNome, peso: 900, cor: tier.texto, al: "center", exp: true });
+      ctx.fillStyle = tier.texto;
+      ctx.globalAlpha = 0.4;
+      ctx.fillRect(x + cw * 0.15, y + ch * 0.645, cw * 0.7, 3);
+      ctx.globalAlpha = 1;
+
+      // seis atributos
+      const stats = (d.stats || []).slice(0, 6);
+      stats.forEach((s, i) => {
+        const col = i % 2;
+        const lin = Math.floor(i / 2);
+        const sx = x + cw * (col === 0 ? 0.2 : 0.58);
+        const sy = y + ch * (0.715 + lin * 0.075);
+        txt(ctx, s.valor, sx + cw * 0.12, sy, { px: cw * 0.088, peso: 900, cor: tier.texto, al: "right", exp: true });
+        txt(ctx, s.sigla, sx + cw * 0.145, sy, { px: cw * 0.06, peso: 800, cor: tier.texto, esp: 2 });
+      });
+      ctx.restore();
+
+      // moldura do card
+      escudo(ctx, x, y, cw, ch);
+      ctx.lineWidth = 8;
+      ctx.strokeStyle = tier.grad[0];
+      ctx.globalAlpha = 0.9;
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      escudo(ctx, x + 16, y + 16, cw - 32, ch - 32);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = tier.texto;
+      ctx.globalAlpha = 0.4;
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+
+      // faixa do tier abaixo do card
+      txt(ctx, `${tier.nome}  ·  ${String(d.nivelNome || "").toUpperCase()}  ·  ${Number(d.xp || 0).toLocaleString("pt-BR")} XP`, L / 2, y + ch + 62, { px: 32, peso: 800, cor: t.mudo, al: "center", esp: 3 });
+    },
+  },
+
+  // ---- Treino concluído (estilo dos apps de corrida) ----
+  treino: {
+    cap: "Treino concluído",
+    fundo: "noite",
+    desenhar(ctx, L, A, d, o, m, t) {
+      const esc = Math.max(0.8, Math.min(1.25, A / 1350));
+      let y = tituloItalico(ctx, d.titulo || "Treino de hoje", M, 270, L - 2 * M, t, { px: 82, linhas: 2 });
+      y += 70 * esc;
+      // volume: o número grande
+      const vol = d.volume ? Math.round(d.volume).toLocaleString("pt-BR") : String(d.series ?? "—");
+      const pxVol = pxQueCabe(ctx, vol, 250 * esc, L - 2 * M, 900, true);
+      italico(ctx, M, y + pxVol * 0.8, () => txt(ctx, vol, 0, 0, { px: pxVol, peso: 900, cor: t.destaque, exp: true, brilho: rgba(m, 0.5) }));
+      y += pxVol * 0.8 + 56;
+      txt(ctx, d.volume ? "QUILOS LEVANTADOS" : "SÉRIES FEITAS", M, y, { px: 38, peso: 800, cor: t.mudo, esp: 6 });
+      y += 52;
+      // três números
+      const trio = [
+        [d.series ?? "—", d.previstas ? `séries de ${d.previstas}` : "séries"],
+        [d.duracao || "—", "de treino"],
+        [d.xp != null ? `+${d.xp}` : "—", "XP"],
+      ];
+      const w3 = (L - 2 * M - 40) / 3;
+      trio.forEach(([v, r], i) => {
+        const x = M + i * (w3 + 20);
+        ctx.fillStyle = t.suave;
+        rr(ctx, x, y, w3, 150 * esc, 28);
+        ctx.fill();
+        txt(ctx, v, x + 28, y + 80 * esc, { px: pxQueCabe(ctx, String(v), 62, w3 - 56, 900, true), peso: 900, cor: t.texto, exp: true });
+        txt(ctx, r, x + 28, y + 122 * esc, { px: 28, peso: 600, cor: t.mudo, max: w3 - 40 });
+      });
+      y += 150 * esc + 50;
+      // parciais por exercício, como as parciais de um treino de corrida
+      const lista = (d.exercicios || []).map((e) => (typeof e === "string" ? { nome: e, volume: 0 } : e)).slice(0, A >= 1700 ? 6 : A >= 1300 ? 4 : 0);
+      if (lista.length) {
+        txt(ctx, "PARCIAIS", M, y, { px: 26, peso: 800, cor: t.mudo, esp: 6 });
+        y += 24;
+        const maior = Math.max(...lista.map((e) => e.volume || 0), 1);
+        const alt = Math.min(92, (A - 230 - y - 20) / lista.length);
+        lista.forEach((e, i) => {
+          const yy = y + i * alt;
+          txt(ctx, `${i + 1}`, M, yy + alt * 0.62, { px: 32, peso: 900, cor: t.destaque, exp: true });
+          txt(ctx, e.nome, M + 52, yy + alt * 0.52, { px: 31, peso: 700, cor: t.texto, max: L - 2 * M - 320 });
+          const largura = L - 2 * M - 52;
+          const bw = e.volume ? Math.max(40, (e.volume / maior) * (largura - 230)) : largura - 230;
+          const grad = ctx.createLinearGradient(M + 52, 0, M + 52 + bw, 0);
+          grad.addColorStop(0, rgba(m, 0.95));
+          grad.addColorStop(1, rgba(m, 0.45));
+          ctx.fillStyle = grad;
+          rr(ctx, M + 52, yy + alt * 0.66, bw, 14, 7);
+          ctx.fill();
+          if (e.volume) txt(ctx, `${Math.round(e.volume).toLocaleString("pt-BR")} kg`, L - M, yy + alt * 0.6, { px: 32, peso: 800, cor: t.texto, al: "right" });
+        });
+      }
+    },
+  },
+
+  // ---- Semana (sequência) ----
+  semana: {
+    cap: "Minha semana",
+    fundo: "noite",
+    desenhar(ctx, L, A, d, o, m, t) {
+      const esc = Math.max(0.8, Math.min(1.2, A / 1350));
+      const destaque = d.semanasSeguidas > 0 ? d.semanasSeguidas : d.diasSemana;
+      const cy = A * 0.335;
+      const claro = rgba(mistura(m, [255, 255, 255], 0.35));
+      const escuro = rgba(mistura(m, [0, 0, 0], 0.18));
+      chama(ctx, L / 2, cy, 205 * esc, claro, escuro);
+      // marca da chama em volta
+      const numero = String(destaque);
+      const pxN = pxQueCabe(ctx, numero, 280 * esc, 270, 900, true);
+      italico(ctx, L / 2 + (pxN * 0.04), cy + pxN * 0.42, () => txt(ctx, numero, 0, 0, { px: pxN, peso: 900, cor: sobre(m), al: "center", exp: true }), 0.14);
+      const legenda = d.semanasSeguidas > 0 ? (d.semanasSeguidas === 1 ? "SEMANA SEGUIDA" : "SEMANAS SEGUIDAS") : destaque === 1 ? "DIA DE TREINO" : "DIAS DE TREINO";
+      const yl = cy + 205 * esc + 112;
+      txt(ctx, legenda, L / 2, yl, { px: 58, peso: 900, cor: t.texto, al: "center", exp: true, esp: 3 });
+      txt(ctx, d.titulo || "", L / 2, yl + 62, { px: 36, peso: 600, cor: t.mudo, al: "center", max: L - 2 * M });
+      // sete dias
+      const dias = d.dias && d.dias.length === 7 ? d.dias : [];
+      if (dias.length) {
+        const gap = (L - 2 * M) / 7;
+        const yd = yl + 150;
+        dias.forEach((dia, i) => {
+          const cx = M + gap * i + gap / 2;
+          ctx.beginPath();
+          ctx.arc(cx, yd, 40, 0, Math.PI * 2);
+          if (dia.treinou) {
+            ctx.fillStyle = rgba(m);
+            ctx.fill();
+            ctx.strokeStyle = sobre(m);
+            ctx.lineWidth = 9;
+            ctx.lineCap = "round";
+            ctx.lineJoin = "round";
+            ctx.beginPath();
+            ctx.moveTo(cx - 15, yd + 1);
+            ctx.lineTo(cx - 4, yd + 13);
+            ctx.lineTo(cx + 17, yd - 12);
+            ctx.stroke();
+          } else {
+            ctx.fillStyle = t.suave;
+            ctx.fill();
+            if (dia.hoje) {
+              ctx.lineWidth = 5;
+              ctx.strokeStyle = rgba(m);
+              ctx.stroke();
+            }
+          }
+          txt(ctx, dia.rotulo, cx, yd + 86, { px: 30, peso: 800, cor: dia.hoje ? rgba(m) : t.mudo, al: "center" });
+        });
+      }
+      txt(ctx, `${d.diasSemana} de ${d.meta} treinos na semana  ·  ${d.totalSessoes} no total`, L / 2, A - 245, { px: 36, peso: 600, cor: t.mudo, al: "center", max: L - 2 * M });
+    },
+  },
+
+  // ---- Recorde pessoal ----
+  recorde: {
+    cap: "Novo recorde",
+    fundo: "noite",
+    desenhar(ctx, L, A, d, o, m, t) {
+      const esc = Math.max(0.8, Math.min(1.2, A / 1350));
+      const compacto = A < 1200;
+      const cy = A * (compacto ? 0.24 : 0.265);
+      // raios saindo da medalha
+      ctx.save();
+      ctx.translate(L / 2, cy);
+      for (let i = 0; i < 28; i++) {
+        ctx.rotate((Math.PI * 2) / 28);
+        const g = ctx.createLinearGradient(0, 0, 0, -L);
+        g.addColorStop(0, rgba(m, 0.28));
+        g.addColorStop(1, rgba(m, 0));
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.moveTo(-10, 0);
+        ctx.lineTo(10, 0);
+        ctx.lineTo(60, -L);
+        ctx.lineTo(-60, -L);
+        ctx.closePath();
+        if (i % 2 === 0) ctx.fill();
+      }
+      ctx.restore();
+      // medalha
+      const R = compacto ? 80 : 118 * esc;
+      const mg = ctx.createRadialGradient(L / 2 - R * 0.3, cy - R * 0.3, R * 0.1, L / 2, cy, R);
+      mg.addColorStop(0, "#FFF3B0");
+      mg.addColorStop(0.5, "#F4BC12");
+      mg.addColorStop(1, "#9A6500");
+      ctx.shadowColor = rgba(m, 0.7);
+      ctx.shadowBlur = 90;
+      ctx.beginPath();
+      ctx.arc(L / 2, cy, R, 0, Math.PI * 2);
+      ctx.fillStyle = mg;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.lineWidth = 12;
+      ctx.strokeStyle = "rgba(255,255,255,0.55)";
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(L / 2, cy, R * 0.74, 0, Math.PI * 2);
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = "rgba(60,36,0,0.55)";
+      ctx.stroke();
+      estrela(ctx, L / 2, cy + R * 0.02, R * 0.5);
+      ctx.fillStyle = "#4A2E00";
+      ctx.fill();
+      // texto
+      let y = cy + R + (compacto ? 70 : 92 * esc);
+      txt(ctx, "RECORDE PESSOAL", L / 2, y, { px: 40, peso: 900, cor: rgba(m), al: "center", esp: 8, exp: true });
+      y += compacto ? 62 : 74;
+      txt(ctx, d.exercicio, L / 2, y, { px: pxQueCabe(ctx, d.exercicio, 62, L - 2 * M, 800, false), peso: 800, cor: t.texto, al: "center", max: L - 2 * M });
+      if (d.detalhe) {
+        y += compacto ? 46 : 54;
+        txt(ctx, d.detalhe, L / 2, y, { px: 36, peso: 600, cor: t.mudo, al: "center", max: L - 2 * M });
+      }
+      const val = String(d.valor);
+      const pxV = pxQueCabe(ctx, val, compacto ? 170 : 250 * esc, L - 2 * M - 220, 900, true);
+      y += pxV * 0.9 + (compacto ? 30 : 34);
+      const wV = medir(ctx, val, pxV, 900, true);
+      const ouro = ctx.createLinearGradient(0, y - pxV, 0, y);
+      ouro.addColorStop(0, "#FFF3B0");
+      ouro.addColorStop(0.55, "#F4BC12");
+      ouro.addColorStop(1, "#B27800");
+      italico(ctx, (L - wV - 120) / 2, y, () => txt(ctx, val, 0, 0, { px: pxV, peso: 900, cor: ouro, exp: true, brilho: rgba(m, 0.55) }));
+      txt(ctx, d.unidade || "", (L + wV - 120) / 2 + 30, y, { px: 76, peso: 900, cor: t.texto, exp: true });
+      y += compacto ? 70 : 84;
+      if (d.delta) pilula(ctx, `▲ ${d.delta}`, L / 2, y, { fundo: rgba(m), cor: sobre(m), px: 34, h: 66, al: "center" });
+    },
+  },
+
+  // ---- Antes e depois ----
+  comparativo: {
+    cap: "Transformação",
+    fundo: "noite",
+    desenhar(ctx, L, A, d, o, m, t, img) {
+      const esc = Math.max(0.8, Math.min(1.25, A / 1350));
+      let y = tituloItalico(ctx, d.titulo || "Minha evolução", M, 262, L - 2 * M, t, { px: 86, linhas: 1 });
+      y += 40;
+      const temVar = d.variacoes && d.variacoes.length && !o.ocultar;
+      const altMax = A - 250 - y - (temVar ? 250 * esc : 100);
+      const h = Math.min(altMax, 880 * esc);
+      const x0 = M;
+      const w = L - 2 * M;
+      const meio = x0 + w / 2;
+      const incl = 60;
+      const lado = (i, poly) => {
+        ctx.save();
+        ctx.beginPath();
+        poly.forEach(([px, py], k) => (k ? ctx.lineTo(px, py) : ctx.moveTo(px, py)));
+        ctx.closePath();
+        ctx.clip();
+        const x = i === 0 ? x0 : meio - incl;
+        foto(ctx, img.fotos[i], x, y, w / 2 + incl, h, t);
+        ctx.restore();
+      };
+      lado(0, [[x0, y], [meio + incl, y], [meio - incl, y + h], [x0, y + h]]);
+      lado(1, [[meio + incl + 16, y], [x0 + w, y], [x0 + w, y + h], [meio - incl + 16, y + h]]);
+      // linha divisória
+      ctx.fillStyle = rgba(m);
+      ctx.beginPath();
+      ctx.moveTo(meio + incl, y);
+      ctx.lineTo(meio + incl + 16, y);
+      ctx.lineTo(meio - incl + 16, y + h);
+      ctx.lineTo(meio - incl, y + h);
+      ctx.closePath();
+      ctx.fill();
+      // etiquetas
+      pilula(ctx, `ANTES  ${d.antes?.data || ""}`.trim(), x0 + 22, y + h - 82, { fundo: "rgba(0,0,0,0.72)", px: 26, h: 56 });
+      pilula(ctx, `DEPOIS  ${d.depois?.data || ""}`.trim(), x0 + w - 22, y + h - 82, { fundo: rgba(m), cor: sobre(m), px: 26, h: 56, al: "right" });
+      y += h + 30;
+      if (d.posicao) txt(ctx, `Posição: ${d.posicao}`, M, y + 36, { px: 30, peso: 600, cor: t.mudo });
+      if (temVar) {
+        y += 70;
+        const n = Math.min(3, d.variacoes.length);
+        d.variacoes.slice(0, n).forEach((v, i) => {
+          const x = M + i * (w / n);
+          const val = String(v.valor);
+          const px = pxQueCabe(ctx, val, 92, w / n - 30, 900, true);
+          italico(ctx, x, y + 90, () => txt(ctx, val, 0, 0, { px, peso: 900, cor: t.destaque, exp: true }));
+          txt(ctx, String(v.rotulo).toUpperCase(), x, y + 138, { px: 28, peso: 800, cor: t.mudo, esp: 4 });
+        });
+      }
+    },
+  },
+
+  // ---- Avaliação (placar do jogador) ----
+  avaliacao: {
+    cap: "Avaliação física",
+    fundo: "noite",
+    desenhar(ctx, L, A, d, o, m, t) {
+      const esc = Math.max(0.8, Math.min(1.25, A / 1350));
+      let y = tituloItalico(ctx, d.titulo || "Avaliação", M, 262, L - 2 * M, t, { px: 80, linhas: 2 });
+      if (d.subtitulo) txt(ctx, d.subtitulo, M, y + 56, { px: 36, peso: 600, cor: t.mudo });
+      y += 130;
+      if (d.destaque) {
+        const val = String(d.destaque.valor);
+        const px = pxQueCabe(ctx, val, 230 * esc, L - 2 * M, 900, true);
+        italico(ctx, M, y + px * 0.8, () => txt(ctx, val, 0, 0, { px, peso: 900, cor: t.destaque, exp: true, brilho: rgba(m, 0.5) }));
+        y += px * 0.8 + 56;
+        txt(ctx, String(d.destaque.rotulo).toUpperCase(), M, y, { px: 36, peso: 800, cor: t.mudo, esp: 5, max: L - 2 * M });
+        y += 56;
+      }
+      if (o.ocultar) {
+        const melhoraram = (d.linhas || []).filter((l) => l.bom === true).length;
+        ctx.fillStyle = t.suave;
+        rr(ctx, M, y, L - 2 * M, 220, 36);
+        ctx.fill();
+        txt(ctx, melhoraram ? `${melhoraram} ${melhoraram === 1 ? "INDICADOR MELHOROU" : "INDICADORES MELHORARAM"}` : "AVALIAÇÃO FEITA", M + 40, y + 100, { px: 46, peso: 900, cor: t.texto, exp: true, max: L - 2 * M - 80 });
+        txt(ctx, "desde a avaliação anterior", M + 40, y + 160, { px: 34, peso: 500, cor: t.mudo });
+        return;
+      }
+      const linhas = (d.linhas || []).slice(0, Math.max(3, Math.floor((A - 250 - y - 10) / 92)));
+      linhas.forEach((l, i) => {
+        const yy = y + i * 92;
+        if (i % 2 === 0) {
+          ctx.fillStyle = t.suave;
+          rr(ctx, M - 16, yy, L - 2 * M + 32, 82, 22);
+          ctx.fill();
+        }
+        txt(ctx, l.rotulo, M + 10, yy + 56, { px: 38, peso: 600, cor: t.mudo, max: (L - 2 * M) * 0.45 });
+        let xd = L - M - 10;
+        txt(ctx, l.valor, xd, yy + 56, { px: 44, peso: 900, cor: t.texto, al: "right", max: (L - 2 * M) * 0.36 });
+        if (l.delta) {
+          const cor = l.bom === false ? "#FF5C5C" : l.bom === true ? "#4BE38A" : "rgba(255,255,255,0.55)";
+          const txtD = `${String(Math.abs(l.delta)).replace(".", ",")}`;
+          const wV = medir(ctx, l.valor, 44, 900, false);
+          xd = L - M - 10 - Math.min(wV, (L - 2 * M) * 0.36) - 34;
+          txt(ctx, txtD, xd, yy + 56, { px: 36, peso: 800, cor, al: "right" });
+          triangulo(ctx, xd - medir(ctx, txtD, 36, 800, false) - 24, yy + 41, 12, l.delta > 0, cor);
+        }
+      });
+    },
+  },
+
+  // ---- Relatório do período ----
+  relatorio: {
+    cap: "Meu relatório",
+    fundo: "marca",
+    desenhar(ctx, L, A, d, o, m, t) {
+      const esc = Math.max(0.8, Math.min(1.25, A / 1350));
+      let y = tituloItalico(ctx, d.titulo || "Relatório", M, 262, L - 2 * M, t, { px: 80, linhas: 1 });
+      y += 70;
+      const val = String(d.grande);
+      const px = pxQueCabe(ctx, val, 320 * esc, L - 2 * M, 900, true);
+      italico(ctx, M, y + px * 0.8, () => txt(ctx, val, 0, 0, { px, peso: 900, cor: t.texto, exp: true }));
+      y += px * 0.8 + 60;
+      txt(ctx, String(d.legenda || "").toUpperCase(), M, y, { px: 44, peso: 900, cor: t.texto, exp: true, max: L - 2 * M });
+      y += 70;
+      if (d.barras && d.barras.length) {
+        const altMax = Math.max(120, Math.min(330 * esc, A - 250 - y - 330));
+        const n = d.barras.length;
+        const bw = (L - 2 * M - (n - 1) * 22) / n;
+        const maior = Math.max(...d.barras.map((b) => b.valor), 1);
+        d.barras.forEach((b, i) => {
+          const hb = Math.max(18, (b.valor / maior) * altMax);
+          ctx.fillStyle = b.destaque ? t.texto : "rgba(0,0,0,0.22)";
+          rr(ctx, M + i * (bw + 22), y + altMax - hb, bw, hb, 20);
+          ctx.fill();
+          txt(ctx, b.rotulo, M + i * (bw + 22) + bw / 2, y + altMax + 48, { px: 30, peso: 800, cor: t.texto, al: "center", max: bw + 10 });
+        });
+        y += altMax + 120;
+      }
+      (d.linhas || []).slice(0, 3).forEach((l, i) => txt(ctx, l, M, y + i * 58, { px: 40, peso: 800, cor: t.texto, max: L - 2 * M }));
+    },
+  },
+};
+
+async function desenhar(tipo, dados, { formato = "feed", ocultar = false, semFotos = false } = {}) {
+  const f = FORMATOS_IMAGEM.find((x) => x.id === formato) || FORMATOS_IMAGEM[0];
+  const L = f.largura;
+  const A = f.altura;
+  const cartao = CARTOES[tipo];
+  if (!cartao) throw new Error("Tipo de imagem desconhecido");
+  try {
+    await Promise.all([document.fonts.load(`900 40px ${FAM}`), document.fonts.load(`700 40px ${FAM}`), document.fonts.load(`500 40px ${FAM}`)]);
+  } catch {
+    /* sem a fonte da marca o desenho usa a do sistema */
+  }
+  const m = corDaMarca();
+  const t = temaDe(cartao.fundo, m);
+  const canvas = document.createElement("canvas");
+  canvas.width = L;
+  canvas.height = A;
+  const ctx = canvas.getContext("2d");
+
+  const id = dados.identidade || {};
+  const [logo, avatar, fotos] = await Promise.all([
+    carregarImagem("/logo.png"),
+    semFotos ? null : carregarImagem(id.fotoUrl),
+    Promise.all((dados.fotos || []).map((u) => (semFotos ? null : carregarImagem(u)))),
+  ]);
+
+  if (cartao.fundo === "marca") fundoMarca(ctx, L, A, m);
+  else fundoNoite(ctx, L, A, m);
+  topo(ctx, L, cartao.cap.toUpperCase(), t, logo);
+  cartao.desenhar(ctx, L, A, dados, { ocultar }, m, t, { fotos, logo });
+  rodape(ctx, L, A, id, t, avatar, logo, m);
 
   return new Promise((resolve, reject) => {
     try {
@@ -309,7 +834,8 @@ export async function gerarImagem(tipo, dados, opcoes = {}) {
   try {
     return { blob: await desenhar(tipo, dados, opcoes), fotosOmitidas: false };
   } catch (err) {
-    if (opcoes.semFotos || !(dados.fotos && dados.fotos.length) && !(dados.identidade && dados.identidade.fotoUrl)) throw err;
+    const temFoto = (dados.fotos && dados.fotos.some(Boolean)) || (dados.identidade && dados.identidade.fotoUrl);
+    if (opcoes.semFotos || !temFoto) throw err;
     return { blob: await desenhar(tipo, dados, { ...opcoes, semFotos: true }), fotosOmitidas: true };
   }
 }

@@ -23,7 +23,7 @@ export default function AdminOverview() {
           <div className="text-[0.75rem] text-muted">Treinadores</div>
         </Card>
         <Card className="!p-3.5">
-          <div className="font-num text-[1.625rem]">{formatBRL(stats?.mrr)}</div>
+          <div className="font-num text-[1.625rem]">{stats ? formatBRL(stats.mrr) : "—"}</div>
           <div className="text-[0.75rem] text-muted">MRR</div>
         </Card>
         <Card className="!p-3.5">
@@ -38,7 +38,11 @@ export default function AdminOverview() {
 
       <SectionLabel>Funil de uso</SectionLabel>
       <Card>
-        {stats?.funil?.length ? (
+        {!stats ? (
+          <div className="space-y-2" aria-busy="true" aria-label="Carregando">
+            {[0, 1, 2].map((i) => <div key={i} className="h-5 rounded bg-surface2 animate-pulse" />)}
+          </div>
+        ) : stats?.funil?.length ? (
           <table className="w-full text-[0.8125rem]">
             <thead>
               <tr className="text-muted text-left">

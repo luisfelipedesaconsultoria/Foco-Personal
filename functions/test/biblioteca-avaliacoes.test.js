@@ -254,7 +254,7 @@ test('progressão: recorde, variação, tendência, recordes recentes e semanas'
   const regs = [
     ...supinos.map(([d, c]) => ({ aluno_id: 'a1', exercicio_nome: 'Supino', reps: 8, carga: c, created_at: diasAtras(d) })),
     ...remadas.map(([d, c]) => ({ aluno_id: 'a1', exercicio_nome: 'Remada', reps: 10, carga: c, created_at: diasAtras(d) })),
-    { aluno_id: 'a1', exercicio_nome: 'Supino', reps: 8, carga: 40, created_at: diasAtras(1, 11) },
+    { aluno_id: 'a1', exercicio_nome: 'Supino', reps: 8, carga: 40, created_at: diasAtras(1, 11.99) },
     { aluno_id: 'a2', exercicio_nome: 'Do outro aluno', reps: 8, carga: 100, created_at: diasAtras(1) },
   ];
   preparar({ treino_registros: regs });
