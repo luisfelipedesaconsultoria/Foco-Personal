@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { Sheet, Logo, OutlineButton } from "./ui";
 import { useAvisos } from "../hooks/useData";
 import PainelAvisos from "./PainelAvisos";
-import { IconBell } from "../icons";
+import { IconBell, IconCalendar } from "../icons";
 import RedefinirSenha from "./RedefinirSenha";
 import { ESCALAS, escalaAtual, salvarEscala } from "../lib/escalaTexto";
 import { MODOS_TEMA, modoSalvo, salvarTema } from "../lib/tema";
@@ -57,6 +57,11 @@ export default function TopBar({ papel, onSair }) {
           {papel === "admin" && <span className="text-[0.75rem] font-bold text-muted">· {ROTULO_PAPEL[papel]}</span>}
         </div>
         <div className="flex items-center flex-shrink-0">
+          {papel === "aluno" && (
+            <button onClick={() => navigate("/aluno/agenda")} aria-label="Agenda" className="w-11 h-11 flex items-center justify-center text-muted rounded-full toque">
+              <IconCalendar size={20} />
+            </button>
+          )}
           {(papel === "aluno" || papel === "treinador") && <Sino />}
           <button onClick={() => setAberto(true)} aria-label="Menu da conta" aria-haspopup="dialog" className="w-11 h-11 flex items-center justify-center text-muted rounded-full">
             <Avatar initials={iniciais} src={fotoUrl} size={34} />

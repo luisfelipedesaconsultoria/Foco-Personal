@@ -1,0 +1,75 @@
+// Job a cada 15 minutos:
+//  - lembrete do atendimento: o aluno recebe o aviso `antecedencia` minutos antes do horário (padrão 1 hora; o personal
+//    escolhe 30 min, 1 h ou 2 h e pode desligar em "Avisos e automações"). Cada atendimento (e cada semana de um
+//    atendimento repetido) avisa uma vez só: o registro fica em automacao_envios.
+//  - resumo da manhã do personal (7h, Brasília): atendimentos do dia e cobranças que vencem hoje.
+
+const { getSupabaseAdmin } = require('../lib/supabase-admin');
+const { trialVencido } = require('../lib/auth-server');
+const { expandirAgenda, hojeBR, somarDias, diaDe } = require('../lib/agenda');
+const { regraAtiva, antecedenciaMin } = require('../lib/automacoes');
+const { notificarAluno, pushTreinador } = require('../lib/notificar');
+
+const MIN_MS = 60 * 1000;
+const hhmm = (iso) => new Date(Date.parse(iso) - 3 * 60 * MIN_MS).toISOString().slice(11, 16);
+const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+
+async function lembretes(supabase, treinadores, agora) {
+  let enviados = 0;
+  const hoje = hojeBR(agora);
+  const ate = somarDias(hoje, 1);
+  const { data: itens, error } = await supabase.from('agenda').select('id, treinador_id, aluno_id, titulo, inicio, duracao_min, repete, ate, status').in('treinador_id', treinadores.map((t) => t.id)).eq('status', 'agendado');
+  if (error) throw error;
+  const porTreinador = new Map(treinadores.map((t) => [t.id, t]));
+  for (const o of expandirAgenda((itens || []).filter((i) => i.aluno_id), hoje, ate)) {
+    const it = o.item;
+    const t = porTreinador.get(it.treinador_id);
+    if (!t || trialVencido(t) || !regraAtiva(t.automacoes, 'agenda_lembrete')) continue;
+    const falta = Date.parse(o.quando) - agora;
+    if (falta <= 0 || falta > antecedenciaMin(t.automacoes) * MIN_MS) continue; // ainda não é hora, ou já passou
+    const chave = `${it.id}@${o.quando}`;
+    const { data: jaAvisado } = await supabase.from('automacao_envios').select('id').eq('aluno_id', it.aluno_id).eq('regra', 'agenda_lembrete').eq('chave', chave).limit(1);
+    if (jaAvisado && jaAvisado.length) continue;
+    const { error: e1 } = await supabase.from('automacao_envios').insert({ treinador_id: t.id, aluno_id: it.aluno_id, regra: 'agenda_lembrete', chave });
+    if (e1) continue; // já avisado (ou falha ao registrar: melhor não repetir aviso)
+    await notificarAluno(supabase, { treinadorId: t.id, alunoId: it.aluno_id, titulo: `${it.titulo} às ${hhmm(o.quando)}`, corpo: `Seu atendimento começa em ${Math.max(1, Math.round(falta / MIN_MS))} min. Até já!`, tipo: 'aula', caminho: '/aluno/agenda' });
+    enviados += 1;
+  }
+  return enviados;
+}
+
+async function resumoDaManha(supabase, treinadores, agora) {
+  const brasilia = new Date(agora - 3 * 60 * MIN_MS);
+  if (brasilia.getUTCHours() !== 7 || brasilia.getUTCMinutes() >= 15) return 0;
+  const hoje = hojeBR(agora);
+  let enviados = 0;
+  for (const t of treinadores) {
+    if (!t.push_token || trialVencido(t) || !regraAtiva(t.automacoes, 't_resumo_dia')) continue;
+    const { data: ja } = await supabase.from('automacao_envios').select('id').eq('treinador_id', t.id).eq('regra', 't_resumo_dia').eq('chave', hoje).limit(1);
+    if (ja && ja.length) continue;
+    const { data: itens } = await supabase.from('agenda').select('id, aluno_id, titulo, inicio, duracao_min, repete, ate, status').eq('treinador_id', t.id).eq('status', 'agendado');
+    const doDia = expandirAgenda(itens || [], hoje, hoje).sort((a, b) => (a.quando < b.quando ? -1 : 1));
+    const { data: cobr } = await supabase.from('pagamentos').select('id, aluno_id, status, data, alunos(treinador_id)').eq('status', 'pendente').eq('data', hoje);
+    const vencem = (cobr || []).filter((c) => !c.alunos || c.alunos.treinador_id === t.id).length;
+    if (!doDia.length && !vencem) continue;
+    const partes = [];
+    if (doDia.length) partes.push(`${plural(doDia.length, 'atendimento', 'atendimentos')} (primeiro às ${hhmm(doDia[0].quando)})`);
+    if (vencem) partes.push(`${plural(vencem, 'cobrança vence', 'cobranças vencem')} hoje`);
+    const { error } = await supabase.from('automacao_envios').insert({ treinador_id: t.id, aluno_id: null, regra: 't_resumo_dia', chave: hoje });
+    if (error) continue;
+    await pushTreinador(supabase, t.id, { titulo: 'Seu dia', corpo: partes.join(' · '), caminho: '/treinador/agenda' });
+    enviados += 1;
+  }
+  return enviados;
+}
+
+async function rodarAgenda({ agora = Date.now() } = {}) {
+  const supabase = getSupabaseAdmin();
+  if (!supabase) return { lembretes: 0, resumos: 0, motivo: 'Supabase não configurado' };
+  const { data: treinadores, error } = await supabase.from('treinadores').select('id, nome, plano, trial_termina_em, plano_ate, mensalidade, push_token, automacoes');
+  if (error) throw error;
+  if (!(treinadores || []).length) return { lembretes: 0, resumos: 0 };
+  return { lembretes: await lembretes(supabase, treinadores, agora), resumos: await resumoDaManha(supabase, treinadores, agora) };
+}
+
+module.exports = { rodarAgenda };

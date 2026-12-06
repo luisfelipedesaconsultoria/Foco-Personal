@@ -326,5 +326,26 @@
     "comentario",
     "volume_kg",
     "created_at"
+  ],
+  "agenda": [
+    "id",
+    "treinador_id",
+    "aluno_id",
+    "titulo",
+    "inicio",
+    "duracao_min",
+    "repete",
+    "ate",
+    "status",
+    "obs",
+    "created_at"
+  ],
+  "presencas": [
+    "id",
+    "treinador_id",
+    "aluno_id",
+    "dia",
+    "created_at",
+    "origem"
   ]
 }

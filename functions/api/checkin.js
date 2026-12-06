@@ -59,7 +59,7 @@ module.exports = async (req, res) => {
       corpo: `${aluno?.nome || 'Aluno'} respondeu o check-in mensal.`,
       tipo: 'checkin_recebido',
     });
-    await pushTreinador(supabase, auth.treinadorId, { titulo: 'Check-in recebido', corpo: `${aluno?.nome || 'Aluno'} respondeu o check-in.`, caminho: `/treinador/alunos/${auth.alunoId}` });
+    await pushTreinador(supabase, auth.treinadorId, { titulo: 'Check-in recebido', corpo: `${aluno?.nome || 'Aluno'} respondeu o check-in.`, caminho: `/treinador/alunos/${auth.alunoId}`, regra: 't_checkin' });
 
     res.status(200).json({ success: true });
   } catch (err) {

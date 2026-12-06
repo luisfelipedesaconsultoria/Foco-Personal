@@ -53,6 +53,7 @@ const ModelosAvaliacao = lazy(() => import("./pages/treinador/ModelosAvaliacao")
 const PublicarRelatorio = lazy(() => import("./pages/treinador/PublicarRelatorio"));
 const PerfilTreinador = lazy(() => import("./pages/treinador/Perfil"));
 const Atendimento = lazy(() => import("./pages/treinador/Atendimento"));
+const Agenda = lazy(() => import("./pages/Agenda"));
 const SessaoAtendimento = lazy(() => import("./pages/treinador/Atendimento").then((m) => ({ default: m.SessaoAtendimento })));
 
 const AdminLayout = lazy(() => import("./pages/admin/AdminLayout"));
@@ -218,6 +219,7 @@ function AppRoutes() {
         <Route path="treino" element={<Treino />} />
         <Route path="treino/exercicio/:exercicioId" element={<TreinoExercicio />} />
         <Route path="pagamentos" element={<Pagamentos />} />
+        <Route path="agenda" element={<Agenda papel="aluno" />} />
         <Route path="perfil" element={<PerfilAluno />} />
       </Route>
       </Route>
@@ -249,6 +251,7 @@ function AppRoutes() {
         <Route path="treinos" element={<Treinos />} />
         <Route path="alunos/:alunoId" element={<AlunoDetalhe />} />
         <Route path="atendimento/:alunoId" element={<Atendimento />} />
+        <Route path="agenda" element={<Agenda papel="treinador" />} />
         <Route path="alunos/:alunoId/gerar-plano" element={<GerarPlano />} />
         <Route path="alunos/:alunoId/relatorio" element={<RelatorioAluno />} />
         <Route path="alunos/:alunoId/laudo/:id" element={<Laudo />} />

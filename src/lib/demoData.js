@@ -307,12 +307,31 @@ demoExercicios.forEach((e, i) => {
 
 export const demoAutomacoes = {
   regras: [
-    { id: "pagamento", nome: "Lembretes de pagamento", descricao: "Aviso 3 dias antes do vencimento, no dia, e 1 e 7 dias depois, enquanto a cobrança estiver pendente.", ativo: true },
-    { id: "treino", nome: "Lembrete do treino", descricao: "Aviso no dia em que o aluno ainda não treinou e não bateu a meta da semana (no máximo 3 por semana).", ativo: false },
-    { id: "bemestar", nome: "Check-in de bem-estar", descricao: "Toda segunda-feira pergunta como foi a semana: sono, energia e humor, em 3 toques.", ativo: false },
-    { id: "resumo", nome: "Resumo da semana", descricao: "Toda segunda-feira o aluno recebe quantos treinos fez, e você recebe o balanço dos seus alunos.", ativo: false },
-    { id: "avaliacao", nome: "Avaliação periódica", descricao: "Pede ao aluno a avaliação no intervalo que você definir na ficha dele (mensal, quinzenal...).", ativo: true },
+    { grupo: "voce", id: "t_chegou", nome: "Aluno chegou", descricao: 'Quando o aluno toca em "Cheguei" no app: você sabe que ele está aí e a presença do dia já fica marcada.', ativo: true, padrao: true },
+    { grupo: "voce", id: "t_dor", nome: "Dor relatada no treino", descricao: "Aviso imediato quando o aluno marca dor num exercício.", ativo: true, padrao: true },
+    { grupo: "voce", id: "t_pagamento_informado", nome: "Aluno avisou que pagou", descricao: "Para você conferir e dar baixa.", ativo: true, padrao: true },
+    { grupo: "voce", id: "t_mensagem", nome: "Mensagem do aluno", descricao: '"Vou faltar", "estou com dor", dúvidas e recados do aluno.', ativo: true, padrao: true },
+    { grupo: "voce", id: "t_video", nome: "Vídeo para corrigir", descricao: "O aluno enviou um vídeo de técnica e espera sua resposta.", ativo: true, padrao: true },
+    { grupo: "voce", id: "t_checkin", nome: "Check-in mensal respondido", descricao: "O aluno respondeu o questionário do mês.", ativo: true, padrao: true },
+    { grupo: "voce", id: "t_avaliacao", nome: "Avaliação feita pelo aluno", descricao: "O aluno registrou uma avaliação ou fotos sozinho.", ativo: true, padrao: true },
+    { grupo: "voce", id: "t_resumo_dia", nome: "Resumo da manhã", descricao: "Todo dia às 7h: os atendimentos marcados e as cobranças que vencem hoje.", ativo: true, padrao: true },
+    { grupo: "voce", id: "t_treinou", nome: "Aluno terminou um treino", descricao: "Um aviso a cada treino concluído pelo aluno. Costuma ser muito aviso: por isso vem desligado.", ativo: false, padrao: false },
+    { grupo: "evento", id: "agenda_marcou", nome: "Atendimento marcado", descricao: "Quando você marca um atendimento com um aluno, ele é avisado na hora.", ativo: true, padrao: true },
+    { grupo: "evento", id: "treino_novo", nome: "Treino novo ou ajustado", descricao: "Quando você monta ou muda o programa, o aluno recebe o aviso.", ativo: true, padrao: true },
+    { grupo: "evento", id: "aula_ao_vivo", nome: "Aula ao vivo começou", descricao: "Quando você abre uma aula, os alunos são chamados para entrar.", ativo: true, padrao: true },
+    { grupo: "evento", id: "pagamento_confirmado", nome: "Pagamento confirmado", descricao: 'Quando você dá baixa numa mensalidade, o aluno recebe o "recebemos, obrigado".', ativo: true, padrao: true },
+    { grupo: "evento", id: "avaliacao_evento", nome: "Avaliação registrada ou comentada", descricao: "O aluno é avisado quando você registra uma avaliação ou comenta a dele.", ativo: true, padrao: true },
+    { grupo: "evento", id: "recado", nome: "Recado em vídeo novo", descricao: "Quando você publica um recado em vídeo, o aluno (ou todos) recebem o aviso.", ativo: true, padrao: true },
+    { grupo: "evento", id: "correcao_respondida", nome: "Correção de vídeo respondida", descricao: "O aluno é avisado quando você responde o vídeo de técnica dele.", ativo: true, padrao: true },
+    { grupo: "auto", id: "agenda_lembrete", nome: "Lembrete do atendimento", descricao: "Antes do horário de cada atendimento marcado, o aluno recebe um aviso para não esquecer.", ativo: true, padrao: true },
+    { grupo: "auto", id: "pagamento", nome: "Lembretes de pagamento", descricao: "Aviso 3 dias antes do vencimento, no dia, e 1 e 7 dias depois, enquanto a cobrança estiver pendente.", ativo: true, padrao: true },
+    { grupo: "auto", id: "treino", nome: "Lembrete do treino", descricao: "Aviso no dia em que o aluno ainda não treinou e não bateu a meta da semana (no máximo 3 por semana).", ativo: false, padrao: false },
+    { grupo: "auto", id: "bemestar", nome: "Check-in de bem-estar", descricao: "Toda segunda-feira pergunta como foi a semana: sono, energia e humor, em 3 toques.", ativo: false, padrao: false },
+    { grupo: "auto", id: "resumo", nome: "Resumo da semana", descricao: "Toda segunda-feira o aluno recebe quantos treinos fez, e você recebe o balanço dos seus alunos.", ativo: false, padrao: false },
+    { grupo: "auto", id: "avaliacao", nome: "Avaliação periódica", descricao: "Pede ao aluno a avaliação no intervalo que você definir na ficha dele (mensal, quinzenal...).", ativo: true, padrao: true },
   ],
+  antecedenciaMin: 60,
+  antecedencias: [30, 60, 120],
   sumiu: { ativo: false },
   textos: {
     pagamento_antes: { titulo: "Mensalidade vence em breve", corpo: "{nome}, sua mensalidade de {valor} vence em {data}. Pague pelo Pix direto no app." },
@@ -423,3 +442,61 @@ export const demoAulasAluno = {
     { id: "demo-aula-2", titulo: "HIIT de sexta", iniciadaEm: diaAtras(4), encerradaEm: diaAtras(4), xp: 210, posicao: 1, participantes: 7, calorias: 410, duracaoSeg: 2300 },
   ],
 };
+
+// ---- Calendário e presença (modo demonstração) ----
+const demoPad = (n) => String(n).padStart(2, "0");
+const demoIso = (d) => `${d.getFullYear()}-${demoPad(d.getMonth() + 1)}-${demoPad(d.getDate())}`;
+export const demoManuais = {}; // dia -> { alunoId: true } presença marcada à mão pelo personal
+export const demoAgendaCriada = []; // atendimentos criados na demonstração
+
+export function demoAgenda(de, ate, alunoId = null, papel = "treinador") {
+  const hoje = demoIso(new Date());
+  const eventos = [];
+  const quem = (id) => demoAlunos.find((a) => a.id === id);
+  const juntar = (tipo, id, dia, hora, alunoDe, titulo, detalhe, extra = {}) => {
+    const a = alunoDe ? quem(alunoDe) : null;
+    const base = papel === "aluno";
+    const destinos = {
+      treino: base ? "/aluno/treino" : `/treinador/alunos/${alunoDe}?aba=treino`,
+      cardio: base ? "/aluno/cardio" : `/treinador/alunos/${alunoDe}?aba=cardio`,
+      avaliacao: base ? "/aluno/avaliacao?aba=avaliacoes" : `/treinador/alunos/${alunoDe}?aba=avaliacoes`,
+      pagamento: base ? "/aluno/pagamentos" : "/treinador/financeiro",
+      agendado: base ? "/aluno/agenda" : `/treinador/atendimento/${alunoDe}`,
+      presenca: base ? "/aluno/agenda" : `/treinador/alunos/${alunoDe}`,
+    };
+    eventos.push({ id: `${tipo}:${id}`, tipo, quando: new Date(`${dia}T${hora}:00`).toISOString(), dia, alunoId: alunoDe, nome: a?.nome || null, fotoUrl: null, titulo, detalhe, destino: destinos[tipo], ...extra });
+  };
+  for (let d = new Date(`${de}T12:00:00`); demoIso(d) <= ate; d.setDate(d.getDate() + 1)) {
+    const dia = demoIso(d);
+    const n = d.getDate();
+    const sem = d.getDay();
+    if (dia <= hoje && n % 2 === 1) juntar("treino", dia, dia, "07:30", "demo-1", "A · Peito e tríceps", "12/12 séries · 52 min");
+    if (dia <= hoje && n % 3 === 0) juntar("cardio", dia, dia, "18:10", "demo-2", "Cardio", "38 min · média 142 bpm");
+    if (dia <= hoje && n % 4 === 0) juntar("treino", `${dia}b`, dia, "19:00", "demo-2", "B · Costas e bíceps", "10/12 séries · 47 min · com o personal");
+    if (n === 10) juntar("pagamento", dia, dia, "09:00", "demo-1", dia < hoje ? "Mensalidade paga" : "Mensalidade", dia < hoje ? "pago · R$ 150,00" : "a vencer · R$ 150,00");
+    if (n === 5) juntar("avaliacao", dia, dia, "12:00", "demo-1", "Avaliação", "Completa");
+    if (sem === 1 || sem === 3) juntar("agendado", `ag1-${dia}`, dia, "08:00", "demo-1", "Atendimento", "toda semana", { agendaId: "ag1", duracaoMin: 60, repete: "semanal", status: "agendado" });
+    if (sem === 5) juntar("agendado", `ag2-${dia}`, dia, "18:00", "demo-2", "Atendimento", "toda semana", { agendaId: "ag2", duracaoMin: 60, repete: "semanal", status: "agendado" });
+    for (const [id, alunoMarcado] of Object.entries(demoManuais[dia] || {})) if (alunoMarcado) juntar("presenca", `${dia}${id}`, dia, "12:00", id, "Presença marcada", null);
+  }
+  for (const c of demoAgendaCriada) {
+    const dia = c.inicio.slice(0, 10);
+    if (dia >= de && dia <= ate) juntar("agendado", c.id, dia, c.inicio.slice(11, 16), c.alunoId, c.titulo, c.repete === "semanal" ? "toda semana" : null, { agendaId: c.id, duracaoMin: c.duracaoMin, repete: c.repete, status: "agendado" });
+  }
+  const filtrado = eventos.filter((e) => (papel === "aluno" ? !e.alunoId || e.alunoId === "demo-1" : !alunoId || e.alunoId === alunoId));
+  return { de, ate, hoje, eventos: filtrado.sort((x, y) => (x.quando < y.quando ? -1 : 1)) };
+}
+
+export function demoPresenca(dia) {
+  const hoje = demoIso(new Date());
+  const presentes = [];
+  if (dia <= hoje && (dia === hoje || Number(dia.slice(8, 10)) % 2 === 1)) presentes.push({ alunoId: "demo-1", origem: "treino", origens: ["treino"], manual: false, quando: new Date(`${dia}T07:30:00`).toISOString() });
+  if (dia <= hoje && Number(dia.slice(8, 10)) % 4 === 0) presentes.push({ alunoId: "demo-2", origem: "atendimento", origens: ["atendimento"], manual: false, quando: new Date(`${dia}T19:00:00`).toISOString() });
+  for (const [id, marcado] of Object.entries(demoManuais[dia] || {})) {
+    if (!marcado) continue;
+    const ja = presentes.find((p) => p.alunoId === id);
+    if (ja) ja.manual = true;
+    else presentes.push({ alunoId: id, origem: "manual", origens: ["manual"], manual: true, quando: new Date().toISOString() });
+  }
+  return { dia, hoje, presentes };
+}

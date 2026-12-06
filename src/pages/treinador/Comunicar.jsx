@@ -46,7 +46,7 @@ export default function Comunicar() {
 
       <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-6 mb-2">No automático</div>
       <Card className="!py-1">
-        <Linha icone={IconSettings} titulo="Automações" detalhe="Lembretes de pagamento, treino, bem-estar e avaliação" onClick={() => navigate("/treinador/automacoes")} />
+        <Linha icone={IconSettings} titulo="Avisos e automações" detalhe="Escolha os push seus e dos alunos: já vem tudo pré-programado" onClick={() => navigate("/treinador/automacoes")} />
       </Card>
     </div>
   );

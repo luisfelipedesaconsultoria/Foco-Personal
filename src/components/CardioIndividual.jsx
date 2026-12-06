@@ -52,10 +52,16 @@ export default function CardioIndividual({ aluno }) {
   const ativos = hr.slots.filter(medindo);
   const pendentes = hr.slots.filter((s) => !medindo(s));
 
-  const finalizar = async (slot) => {
+  // salvar=false: finaliza sem registrar (clicou sem querer): a medição é descartada e nada vai para o histórico.
+  const finalizar = async (slot, salvar = true) => {
     setSalvando(slot.id);
     try {
       const resumo = hr.finalizarSlot(slot.id);
+      if (!salvar) {
+        toast("Medição descartada: nada foi registrado.", "ok");
+        if (slot.profile?.alunoId !== aluno.id) hr.removeSlot(slot.id);
+        return;
+      }
       if (!resumo || resumo.durationSec <= 0) {
         toast("Nada foi medido ainda.");
         return;
@@ -140,6 +146,9 @@ export default function CardioIndividual({ aluno }) {
           </div>
           <PrimaryButton onClick={() => finalizar(confirmar)} disabled={salvando === confirmar.id}>Finalizar e salvar</PrimaryButton>
           <OutlineButton onClick={() => setConfirmar(null)}>Continuar medindo</OutlineButton>
+          <button onClick={() => finalizar(confirmar, false)} disabled={salvando === confirmar.id} className="w-full min-h-[44px] mt-1 text-[0.8125rem] font-bold text-muted underline disabled:opacity-50">
+            Foi sem querer? Finalizar sem registrar
+          </button>
         </Sheet>
       )}
     </div>

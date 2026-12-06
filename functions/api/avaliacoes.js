@@ -127,7 +127,7 @@ module.exports = async (req, res) => {
       await assertAlunoDoTreinador(supabase, auth.treinadorId, av.aluno_id);
       const { error } = await supabase.from('avaliacoes').update({ comentario_treinador: comentario, comentado_em: new Date().toISOString() }).eq('id', av.id);
       if (error) throw error;
-      await notificarAluno(supabase, { treinadorId: auth.treinadorId, alunoId: av.aluno_id, titulo: 'Seu treinador comentou sua avaliação', corpo: comentario.slice(0, 140), caminho: '/aluno/avaliacao?aba=avaliacoes' });
+      await notificarAluno(supabase, { treinadorId: auth.treinadorId, alunoId: av.aluno_id, titulo: 'Seu treinador comentou sua avaliação', corpo: comentario.slice(0, 140), caminho: '/aluno/avaliacao?aba=avaliacoes', regra: 'avaliacao_evento' });
       res.status(200).json({ success: true });
       return;
     }
@@ -255,9 +255,9 @@ module.exports = async (req, res) => {
         corpo: `${aluno.nome} registrou: ${modelo.nome}. Veja e comente.`,
         tipo: 'avaliacao_recebida',
       });
-      await pushTreinador(supabase, auth.treinadorId, { titulo: 'Avaliação nova', corpo: `${aluno.nome} registrou: ${modelo.nome}.`, caminho: `/treinador/alunos/${alunoId}` });
+      await pushTreinador(supabase, auth.treinadorId, { titulo: 'Avaliação nova', corpo: `${aluno.nome} registrou: ${modelo.nome}.`, caminho: `/treinador/alunos/${alunoId}`, regra: 't_avaliacao' });
     } else {
-      await notificarAluno(supabase, { treinadorId: auth.treinadorId, alunoId, titulo: 'Nova avaliação registrada', corpo: `Seu treinador registrou: ${modelo.nome}. Veja sua evolução.`, caminho: '/aluno/avaliacao?aba=avaliacoes' });
+      await notificarAluno(supabase, { treinadorId: auth.treinadorId, alunoId, titulo: 'Nova avaliação registrada', corpo: `Seu treinador registrou: ${modelo.nome}. Veja sua evolução.`, caminho: '/aluno/avaliacao?aba=avaliacoes', regra: 'avaliacao_evento' });
     }
 
     res.status(200).json({ avaliacao: await mapAvaliacao(nova) });

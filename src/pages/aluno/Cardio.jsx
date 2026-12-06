@@ -250,6 +250,16 @@ function TreinoNoAr({ t, gam }) {
             {t.finalizando ? <Spinner size={18} color="rgb(var(--c-on-marca))" /> : "Finalizar e salvar"}
           </PrimaryButton>
           <OutlineButton onClick={() => setConfirmando(false)} disabled={t.finalizando}>Continuar treinando</OutlineButton>
+          <button
+            onClick={async () => {
+              const r = await t.finalizarTreino({ descartar: true });
+              if (r) setConfirmando(false);
+            }}
+            disabled={t.finalizando}
+            className="w-full min-h-[44px] mt-1 text-[0.8125rem] font-bold text-muted underline disabled:opacity-50"
+          >
+            Foi sem querer? Finalizar sem registrar
+          </button>
         </Sheet>
       )}
     </>

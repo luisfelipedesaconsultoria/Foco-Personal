@@ -79,6 +79,14 @@ async function aulaValidaParaSessao(supabase, aulaId, treinadorId) {
   return data;
 }
 
+// Aula que existia e foi descartada pelo personal (a linha não existe mais): a sessão que o aluno ainda tentar gravar
+// com esse id não deve ser salva, nem como individual.
+async function aulaDescartada(supabase, aulaId) {
+  if (typeof aulaId !== 'string' || !/^[\w-]{1,64}$/.test(aulaId)) return false;
+  const { data } = await supabase.from('aulas').select('id').eq('id', aulaId).maybeSingle();
+  return !data;
+}
+
 // Visão do aluno: XP total, aulas, pódios e a posição dele em cada aula.
 async function perfilCardio(supabase, alunoId) {
   const { data: minhas, error } = await supabase
@@ -113,4 +121,4 @@ async function perfilCardio(supabase, alunoId) {
   };
 }
 
-module.exports = { PRESENCA_XP, INTENSA_XP, AULA_MAX_HORAS, xpDaSessao, xpDaLinha, ranking, totais, encerrarVencidas, aulaValidaParaSessao, perfilCardio };
+module.exports = { PRESENCA_XP, INTENSA_XP, AULA_MAX_HORAS, xpDaSessao, xpDaLinha, ranking, totais, encerrarVencidas, aulaValidaParaSessao, aulaDescartada, perfilCardio };

@@ -4,13 +4,15 @@
 // GET  /api/treino-sessoes?id=<id>    detalhe de uma sessão: cada exercício com o feedback e as séries feitas.
 // GET  /api/treino-sessoes?aberta=1   a sessão em andamento do aluno (ou null).
 // POST /api/treino-sessoes?acao=iniciar     (aluno) abre a sessão do treino de hoje; se já houver uma aberta, devolve ela.
+// POST /api/treino-sessoes?acao=descartar   (aluno) apaga a sessão aberta (ou, com { id }, o último treino registrado, até 24 h depois)
+//                                     junto com as séries e feedbacks dela, e zera o progresso do dia. Para quem finalizou sem querer.
 // POST /api/treino-sessoes?acao=finalizar   (aluno) fecha a sessão: { esforco (1 a 10), comentario }. Os totais saem das
 //                                     séries gravadas. Treino pela metade vale: a sessão fica "parcial".
 
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, assertAlunoDoTreinador, comoAluno, requireRole } = require('../lib/auth-server');
 const { abrirSessao, sessaoAberta, fecharSessao, estatisticas, detalheSessao, formatarSessao } = require('../lib/sessoes');
-const { pushTreinador } = require('../lib/notificar');
+const { pushTreinador, avisarTreinador } = require('../lib/notificar');
 
 async function treinoAtual(supabase, alunoId) {
   const { data, error } = await supabase.from('treinos_atribuidos').select('*').eq('aluno_id', alunoId).order('created_at', { ascending: false }).limit(1).maybeSingle();
@@ -104,9 +106,54 @@ module.exports = async (req, res) => {
         const lista = comDor.map((e) => `${e.nome}${e.dorLocal ? ` (${e.dorLocal})` : ''}`).join(', ').slice(0, 200);
         await supabase.from('notificacoes').insert({ treinador_id: auth.treinadorId, aluno_id: auth.alunoId, titulo: 'Aluno relatou dor no treino', corpo: `${nome} sentiu dor em: ${lista}.`, tipo: 'dor_relatada' });
         // Quando o próprio treinador está lançando o treino, não há por que avisá-lo por push.
-        if (auth.registradoPor !== 'treinador') await pushTreinador(supabase, auth.treinadorId, { titulo: 'Aluno relatou dor no treino', corpo: `${nome}: ${lista}.`, caminho: `/treinador/alunos/${auth.alunoId}` });
+        if (auth.registradoPor !== 'treinador') await pushTreinador(supabase, auth.treinadorId, { titulo: 'Aluno relatou dor no treino', corpo: `${nome}: ${lista}.`, caminho: `/treinador/alunos/${auth.alunoId}`, regra: 't_dor' });
+      }
+      // Aviso de "aluno treinou" (desligado por padrão): só quando o próprio aluno treinou, não no atendimento do personal.
+      if (auth.registradoPor !== 'treinador') {
+        const { data: quem } = await supabase.from('alunos').select('nome').eq('id', auth.alunoId).maybeSingle();
+        await avisarTreinador(supabase, auth.treinadorId, { regra: 't_treinou', alunoId: auth.alunoId, titulo: 'Aluno treinou', corpo: `${(quem && quem.nome) || 'Aluno'} terminou ${fechada.titulo || 'o treino'}: ${fechada.series_feitas} séries.`, tipo: 'aluno_treinou', caminho: `/treinador/alunos/${auth.alunoId}` }).catch(() => {});
       }
       res.status(200).json(detalhe);
+      return;
+    }
+
+    if (acao === 'descartar') {
+      let alvo = null;
+      if (body.id) {
+        const { data: ultima, error } = await supabase.from('treino_sessoes').select('*').eq('aluno_id', auth.alunoId).order('iniciada_em', { ascending: false }).limit(1).maybeSingle();
+        if (error) throw error;
+        if (!ultima || ultima.id !== body.id) {
+          res.status(404).json({ error: 'Só dá para desfazer o último treino registrado.' });
+          return;
+        }
+        if (Date.now() - new Date(ultima.iniciada_em).getTime() > 24 * 3600 * 1000) {
+          res.status(400).json({ error: 'Esse treino é antigo demais para desfazer.' });
+          return;
+        }
+        alvo = ultima;
+      } else {
+        alvo = await sessaoAberta(supabase, auth.alunoId);
+      }
+      if (!alvo) {
+        res.status(200).json({ success: true, descartada: false });
+        return;
+      }
+      // As séries ficam com sessao_id nulo se só a sessão for apagada: por isso saem junto, explicitamente.
+      const r1 = await supabase.from('treino_registros').delete().eq('sessao_id', alvo.id).eq('aluno_id', auth.alunoId);
+      if (r1.error) throw r1.error;
+      const r2 = await supabase.from('treino_feedbacks').delete().eq('sessao_id', alvo.id);
+      if (r2.error) throw r2.error;
+      const r3 = await supabase.from('treino_sessoes').delete().eq('id', alvo.id).eq('aluno_id', auth.alunoId);
+      if (r3.error) throw r3.error;
+      // O dia volta a ficar como novo (nenhum exercício feito).
+      const treino = await treinoAtual(supabase, auth.alunoId);
+      if (treino && treino.treino_hoje) {
+        const hoje = treino.treino_hoje;
+        hoje.exercicios = (hoje.exercicios || []).map((e, i) => ({ ...e, concluido: false, parcial: false, atual: i === 0, series: (e.series || []).map((s) => ({ ...s, feita: false })) }));
+        const { error } = await supabase.from('treinos_atribuidos').update({ treino_hoje: hoje, updated_at: new Date().toISOString() }).eq('id', treino.id);
+        if (error) throw error;
+      }
+      res.status(200).json({ success: true, descartada: true });
       return;
     }
 

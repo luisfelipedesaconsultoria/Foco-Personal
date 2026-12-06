@@ -172,7 +172,7 @@ export function TreinoAlunoProvider({ children }) {
   // Finaliza: grava a sessão (com a aula, se estiver numa), calcula o XP e mostra o resultado.
   // Se não conseguir gravar, a medição fica guardada (pausada) para tentar de novo.
   const finalizarTreino = useCallback(
-    async ({ porAula = false } = {}) => {
+    async ({ porAula = false, descartar = false } = {}) => {
       if (finalizando) return null;
       setFinalizando(true);
       try {
@@ -182,6 +182,21 @@ export function TreinoAlunoProvider({ children }) {
           : hr.getSummary();
         if (!isDemo) hr.disconnect();
 
+        // Finalizar sem registrar (foi sem querer): sai da sala e zera a medição, sem gravar nada.
+        if (descartar) {
+          await sairDaSala();
+          if (isDemo) {
+            demoRef.current = null;
+            setDemo(null);
+          } else {
+            hr.resetar();
+          }
+          setResultado(null);
+          toast("Treino descartado: nada foi registrado.", "ok");
+          return { descartado: true };
+        }
+
+        let descartadaPelaAula = false;
         let xpAntes = null;
         let ganho = xpAoVivo({ zonasSeg: resumo.zonasSeg, elapsedSec: resumo.durationSec, naAula: !!info }).xp;
         let aulaId = info?.aulaId || null;
@@ -205,6 +220,7 @@ export function TreinoAlunoProvider({ children }) {
                 zonasSeg: resumo.zonasSeg,
                 serie: resumo.serie,
               });
+              if (r.descartada) descartadaPelaAula = true;
               ganho = r.xp ?? ganho;
               aulaId = r.aulaId || null;
             } catch (err) {
@@ -219,6 +235,11 @@ export function TreinoAlunoProvider({ children }) {
           setDemo(null);
         } else {
           hr.resetar();
+        }
+        if (descartadaPelaAula) {
+          setResultado(null);
+          toast("O personal encerrou a aula sem registro: seu treino desta aula não foi salvo.");
+          return { descartado: true };
         }
         const antes = xpAntes != null ? nivelDoXP(xpAntes) : null;
         const depois = xpAntes != null ? nivelDoXP(xpAntes + ganho) : null;

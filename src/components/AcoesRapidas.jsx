@@ -4,7 +4,7 @@ import { Avatar, Sheet, inputCls, PrimaryButton, OutlineButton, Spinner } from "
 import { useAlunos, useApiPost } from "../hooks/useData";
 import { useToast } from "./Toast";
 import { ehIOS } from "../lib/pwa";
-import { IconCheckin, IconCard, IconDumbbell, IconMegaphone, IconCamera, IconHeartbeat, IconUserPlus, IconSearch, IconVideo, IconTrend, IconSend, IconPlay, IconChevronLeft } from "../icons";
+import { IconCheckin, IconCard, IconCalendar, IconWallet, IconCheck, IconDumbbell, IconMegaphone, IconCamera, IconHeartbeat, IconUserPlus, IconSearch, IconVideo, IconTrend, IconSend, IconPlay, IconChevronLeft } from "../icons";
 
 const iniciais = (nome) => String(nome || "").trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join("").toUpperCase() || "?";
 const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -114,6 +114,9 @@ export function AcoesRapidasTreinador({ onClose }) {
         <Botao icone={IconHeartbeat} rotulo="Aula ao vivo" onClick={() => ir("/treinador/cardio")} />
         <Botao icone={IconVideo} rotulo="Correções" onClick={() => ir("/treinador/videos")} />
         <Botao icone={IconTrend} rotulo="Relatório" onClick={() => ir("/treinador/publicar-relatorio")} />
+        <Botao icone={IconWallet} rotulo="Financeiro" onClick={() => ir("/treinador/financeiro")} destaque />
+        <Botao icone={IconCalendar} rotulo="Agenda" onClick={() => ir("/treinador/agenda")} destaque />
+        <Botao icone={IconCheck} rotulo="Presença de hoje" onClick={() => ir("/treinador/alunos?presenca=1")} destaque />
       </div>
       <div className="text-[0.75rem] text-muted mt-4 leading-relaxed">Avaliar, cobrar e atribuir treino já abrem com o modelo e o valor combinados com o aluno.</div>
     </Sheet>
@@ -170,7 +173,19 @@ function FalarComPersonal({ onClose, onVoltar, nomeTreinador }) {
 // Botão central do aluno.
 export function AcoesRapidasAluno({ onClose, aluno }) {
   const navigate = useNavigate();
+  const post = useApiPost();
+  const toast = useToast();
   const [falando, setFalando] = useState(false);
+  // "Cheguei": marca a presença de hoje e avisa o personal.
+  const cheguei = async () => {
+    onClose();
+    try {
+      const r = await post("/api/presenca?acao=cheguei");
+      toast(r?.jaTinha ? "Você já está marcado hoje." : "Presença marcada. Seu personal foi avisado.", "ok");
+    } catch (err) {
+      toast(err.message || "Não foi possível marcar agora.");
+    }
+  };
   const ir = (rota) => {
     onClose();
     navigate(rota);
@@ -181,9 +196,11 @@ export function AcoesRapidasAluno({ onClose, aluno }) {
   return (
     <Sheet title="Ações rápidas" onClose={onClose}>
       <div className="grid grid-cols-3 gap-2.5">
+        <Botao icone={IconCheck} rotulo="Cheguei" onClick={cheguei} destaque />
         <Botao icone={IconPlay} rotulo="Começar treino" onClick={() => ir("/sessao")} destaque />
         <Botao icone={IconCheckin} rotulo="Check-in" onClick={() => ir("/aluno/checkin")} destaque />
         <Botao icone={IconCard} rotulo="Já paguei" onClick={() => ir("/aluno/pagamentos")} destaque />
+        <Botao icone={IconCalendar} rotulo="Agenda" onClick={() => ir("/aluno/agenda")} />
         <Botao icone={IconTrend} rotulo="Avaliação" onClick={() => ir("/aluno/avaliacao?aba=avaliacoes")} />
         <Botao icone={IconCamera} rotulo="Enviar fotos" onClick={() => ir("/aluno/avaliacao")} />
         <Botao icone={IconVideo} rotulo="Vídeo para correção" onClick={() => ir("/sessao")} />

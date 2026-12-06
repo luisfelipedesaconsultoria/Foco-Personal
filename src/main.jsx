@@ -15,6 +15,8 @@ aplicarTema();
 acompanharTemaDoAparelho();
 aplicarEscala();
 capturarInstalacao();
+// No iPhone o efeito de toque (:active) só funciona se a página tiver um ouvinte de toque: sem isso o botão parece sem resposta.
+document.addEventListener("touchstart", () => {}, { passive: true });
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>

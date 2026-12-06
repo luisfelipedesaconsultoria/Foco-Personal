@@ -1,11 +1,11 @@
 // GET  /api/automacoes — configuração das automações do treinador (ligadas ou não e os textos),
 //      com o padrão de cada uma. Inclui o interruptor dos lembretes para quem sumiu.
-// POST /api/automacoes — { ativo: { pagamento: true, ... }, textos: { pagamento_atraso: { titulo, corpo } | null } }
+// POST /api/automacoes — { ativo: { pagamento: true, ... }, antecedenciaMin: 30 | 60 | 120, textos: { pagamento_atraso: { titulo, corpo } | null } }
 //      (null volta ao texto padrão). Os lembretes para quem sumiu continuam em /api/config-treinador.
 
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, requireRole } = require('../lib/auth-server');
-const { REGRAS, TEXTOS, configuracao, validar } = require('../lib/automacoes');
+const { REGRAS, TEXTOS, ANTECEDENCIAS, configuracao, validar } = require('../lib/automacoes');
 
 module.exports = async (req, res) => {
   if (req.method !== 'GET' && req.method !== 'POST') {
@@ -40,7 +40,9 @@ module.exports = async (req, res) => {
 
     const cfg = configuracao(t.automacoes);
     res.status(200).json({
-      regras: REGRAS.map((r) => ({ id: r.id, nome: r.nome, descricao: r.descricao, ativo: cfg.ativo[r.id] })),
+      regras: REGRAS.map((r) => ({ id: r.id, grupo: r.grupo, nome: r.nome, descricao: r.descricao, ativo: cfg.ativo[r.id], padrao: r.padrao })),
+      antecedenciaMin: cfg.antecedenciaMin,
+      antecedencias: ANTECEDENCIAS,
       sumiu: { ativo: !!t.lembretes_auto },
       textos: cfg.textos,
       padroes: TEXTOS,

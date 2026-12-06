@@ -1,4 +1,4 @@
-import { IconBell, IconTrend, IconWallet, IconCheckin, IconFlame, IconMegaphone, IconReport, IconHeartbeat, IconVideo, IconSettings, IconDumbbell } from "../icons";
+import { IconBell, IconTrend, IconWallet, IconCheckin, IconFlame, IconMegaphone, IconReport, IconHeartbeat, IconVideo, IconSettings, IconDumbbell, IconCalendar } from "../icons";
 
 // Como cada tipo de aviso aparece no sino: ícone, rótulo do assunto e o que a pessoa vai fazer ao tocar.
 // O destino vem do servidor (campo `destino`); `destinoPadrao` só cobre avisos antigos e o modo demonstração.
@@ -20,6 +20,8 @@ export const META_AVISO = {
   video_correcao: { rotulo: "Vídeo", icone: IconVideo, acao: "Corrigir vídeo" },
   assinatura: { rotulo: "Assinatura", icone: IconSettings, acao: "Ver plano" },
   resumo_semana: { rotulo: "Resumo", icone: IconReport, acao: "Abrir" },
+  aluno_chegou: { rotulo: "Chegou", icone: IconCalendar, acao: "Atender agora" },
+  aluno_treinou: { rotulo: "Treino", icone: IconDumbbell, acao: "Ver aluno" },
 };
 export const metaAviso = (tipo) => META_AVISO[tipo] || { rotulo: "Aviso", icone: IconBell, acao: "Abrir" };
 
@@ -41,6 +43,10 @@ export function destinoPadrao(papel, tipo, alunoId) {
     case "checkin_recebido":
     case "avaliacao_recebida":
       return alunoId ? `/treinador/alunos/${alunoId}` : "/treinador/caixa";
+    case "aluno_chegou":
+      return alunoId ? `/treinador/atendimento/${alunoId}` : "/treinador/agenda";
+    case "aluno_treinou":
+      return alunoId ? `/treinador/alunos/${alunoId}` : "/treinador";
     case "mensagem_aluno":
       return "/treinador/caixa";
     case "pagamento_recebido":

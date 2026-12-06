@@ -291,6 +291,33 @@ export function AulaTreinadorProvider({ treinador, children }) {
     }
   }, [isDemo, participantes, hr, remotos.length, treinador?.id, chaveSlots, toast]);
 
+  // ---- finalizar SEM registrar (foi sem querer): apaga a aula e as sessões dela e solta os braceletes ----
+  const descartar = useCallback(async () => {
+    const atual = aulaRef.current;
+    if (!atual) return null;
+    setFinalizando(true);
+    try {
+      if (!isDemo) {
+        await apiPost("/api/aulas?acao=descartar", { id: atual.id });
+        if (atual.roomCode) await encerrarSala(treinador.id, atual.roomCode).catch(() => {});
+      }
+      hr.limparTudo();
+      gravarLocal(chaveSlots, null);
+      acumuloRemoto.current = {};
+      restaurado.current = false;
+      setAula(null);
+      setResultado(null);
+      setVersao((v) => v + 1);
+      toast("Aula encerrada sem registrar nada.", "ok");
+      return true;
+    } catch (err) {
+      toast(err.message || "Não foi possível descartar a aula. Tente de novo.");
+      return null;
+    } finally {
+      setFinalizando(false);
+    }
+  }, [isDemo, hr, treinador?.id, chaveSlots, toast]);
+
   // Dispensa um aluno com bracelete deste aparelho no meio da aula: a sessão dele já fica gravada na aula.
   const liberarLocal = useCallback(
     async (id) => {
@@ -356,6 +383,7 @@ export function AulaTreinadorProvider({ treinador, children }) {
     iniciar,
     iniciando,
     finalizar,
+    descartar,
     finalizando,
     resultado,
     fecharResultado: () => setResultado(null),

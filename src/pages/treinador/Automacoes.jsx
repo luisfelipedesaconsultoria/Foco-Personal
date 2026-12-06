@@ -1,11 +1,11 @@
 import React, { useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { useAutomacoes, useApiPost } from "../../hooks/useData";
-import { Card, ErrorState, ListaSkeleton, inputCls, OutlineButton } from "../../components/ui";
+import { Card, Chip, ErrorState, ListaSkeleton, inputCls, OutlineButton } from "../../components/ui";
 import { useToast } from "../../components/Toast";
 import { IconChevronLeft } from "../../icons";
 
-// Quais textos pertencem a cada automação (a de pagamento tem três momentos).
+// Quais textos pertencem a cada automação (a de pagamento tem três momentos). Os avisos de evento têm texto fixo.
 const TEXTOS_DA_REGRA = {
   pagamento: [["pagamento_antes", "3 dias antes"], ["pagamento_hoje", "No dia do vencimento"], ["pagamento_atraso", "Em atraso (1 e 7 dias depois)"]],
   treino: [["treino", "Mensagem"]],
@@ -14,10 +14,18 @@ const TEXTOS_DA_REGRA = {
   avaliacao: [["avaliacao", "Mensagem"]],
 };
 
+const GRUPOS = [
+  { id: "voce", titulo: "Chegam para você", detalhe: "Push no seu celular quando algo acontece com os alunos." },
+  { id: "evento", titulo: "Avisos na hora para o aluno", detalhe: "Saem quando você faz algo no app. Desligar corta o push; o aviso continua no sino do aluno." },
+  { id: "auto", titulo: "O app manda sozinho para o aluno", detalhe: "Em horários certos, sem você precisar lembrar." },
+];
+
+const ROTULO_ANTECEDENCIA = { 30: "30 min antes", 60: "1 hora antes", 120: "2 horas antes" };
+
 function Interruptor({ ligado, onChange, rotulo, desabilitado }) {
   return (
-    <button role="switch" aria-checked={ligado} aria-label={rotulo} onClick={onChange} disabled={desabilitado} className={`relative w-11 h-6 rounded-full flex-shrink-0 transition-colors disabled:opacity-50 ${ligado ? "bg-green" : "bg-line"}`}>
-      <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white transition-all ${ligado ? "left-[22px]" : "left-0.5"}`} />
+    <button role="switch" aria-checked={ligado} aria-label={rotulo} onClick={onChange} disabled={desabilitado} className={`relative w-12 h-7 rounded-full flex-shrink-0 transition-colors disabled:opacity-50 ${ligado ? "bg-green" : "bg-line"}`}>
+      <span className={`absolute top-0.5 w-6 h-6 rounded-full bg-white transition-all ${ligado ? "left-[22px]" : "left-0.5"}`} />
     </button>
   );
 }
@@ -39,7 +47,8 @@ function EditorTexto({ chave, rotulo, texto, padrao, onSalvar }) {
   );
 }
 
-// Automações: o que o app manda sozinho ao aluno, ligado ou desligado, com o texto editável.
+// Avisos e automações: o personal escolhe quais push chegam para ele, quais o aluno recebe na hora e o que o app manda
+// sozinho. Tudo já vem com o que mais faz sentido ligado; o toque no interruptor vale na hora.
 export default function Automacoes() {
   const navigate = useNavigate();
   const { treinador } = useOutletContext();
@@ -47,8 +56,29 @@ export default function Automacoes() {
   const post = useApiPost();
   const toast = useToast();
   const [aberto, setAberto] = useState(null);
-  const [salvando, setSalvando] = useState(false);
+  const [ajustes, setAjustes] = useState({}); // id -> ligado/desligado aplicado na hora, antes do servidor responder
+  const [antecedencia, setAntecedencia] = useState(null);
   const [sumiu, setSumiu] = useState(null);
+  const [salvando, setSalvando] = useState(false);
+
+  const ligado = (r) => (r.id in ajustes ? ajustes[r.id] : r.ativo);
+
+  const alternar = async (r) => {
+    const novo = !ligado(r);
+    setAjustes((a) => ({ ...a, [r.id]: novo }));
+    try {
+      await post("/api/automacoes", { ativo: { [r.id]: novo } });
+      toast(novo ? `${r.nome}: ligado.` : `${r.nome}: desligado.`, "ok");
+      refetch();
+    } catch (err) {
+      setAjustes((a) => {
+        const n = { ...a };
+        delete n[r.id];
+        return n;
+      });
+      toast(err.message || "Não foi possível salvar.");
+    }
+  };
 
   const salvar = async (corpo, ok) => {
     setSalvando(true);
@@ -63,18 +93,44 @@ export default function Automacoes() {
     }
   };
 
-  const alternarSumiu = async () => {
-    const novo = !(sumiu ?? data?.sumiu?.ativo);
+  const escolherAntecedencia = async (min) => {
+    const antes = antecedencia;
+    setAntecedencia(min);
+    try {
+      await post("/api/automacoes", { antecedenciaMin: min });
+      toast(`Lembrete do atendimento: ${ROTULO_ANTECEDENCIA[min]}.`, "ok");
+    } catch (err) {
+      setAntecedencia(antes);
+      toast(err.message || "Não foi possível salvar.");
+    }
+  };
+
+  const padrao = async () => {
+    const ativo = Object.fromEntries(data.regras.map((r) => [r.id, r.padrao]));
     setSalvando(true);
     try {
-      await post("/api/config-treinador", { lembretesAuto: novo });
-      setSumiu(novo);
-      if (treinador) treinador.lembretesAuto = novo;
-      toast(novo ? "Lembretes para quem sumiu ligados." : "Lembretes para quem sumiu desligados.", "ok");
+      await post("/api/automacoes", { ativo, antecedenciaMin: 60 });
+      setAjustes(ativo);
+      setAntecedencia(60);
+      toast("Tudo voltou ao padrão recomendado.", "ok");
+      refetch();
     } catch (err) {
       toast(err.message || "Não foi possível salvar.");
     } finally {
       setSalvando(false);
+    }
+  };
+
+  const alternarSumiu = async () => {
+    const novo = !(sumiu ?? data?.sumiu?.ativo);
+    setSumiu(novo);
+    try {
+      await post("/api/config-treinador", { lembretesAuto: novo });
+      if (treinador) treinador.lembretesAuto = novo;
+      toast(novo ? "Lembretes para quem sumiu ligados." : "Lembretes para quem sumiu desligados.", "ok");
+    } catch (err) {
+      setSumiu(!novo);
+      toast(err.message || "Não foi possível salvar.");
     }
   };
 
@@ -83,50 +139,76 @@ export default function Automacoes() {
       <button onClick={() => navigate(-1)} className="inline-flex items-center gap-1 min-h-[44px] text-[0.8125rem] font-bold text-muted -ml-1">
         <IconChevronLeft size={14} /> Voltar
       </button>
-      <h1 className="font-display text-[1.3125rem] font-bold">Automações</h1>
-      <div className="text-[0.8125rem] text-muted mt-0.5 leading-relaxed">O app manda esses avisos por você, no push e no feed do aluno. No máximo um lembrete de treino por dia, e nada duas vezes.</div>
+      <h1 className="font-display text-[1.3125rem] font-bold">Avisos e automações</h1>
+      <div className="text-[0.8125rem] text-muted mt-0.5 leading-relaxed">Escolha quais push você e seus alunos recebem. Já vem ligado o que mais faz sentido: mexa só no que quiser.</div>
 
       {loading ? (
         <ListaSkeleton />
       ) : error && !data ? (
         <ErrorState message={error} onRetry={reload} />
       ) : (
-        <div className="space-y-3 mt-4">
-          {data.regras.map((r) => (
-            <Card key={r.id} className="!p-4">
-              <div className="flex items-start justify-between gap-4">
-                <div className="min-w-0">
-                  <div className="font-bold text-[0.9375rem]">{r.nome}</div>
-                  <div className="text-[0.8125rem] text-muted mt-1 leading-relaxed">{r.descricao}</div>
-                </div>
-                <Interruptor ligado={r.ativo} rotulo={r.nome} desabilitado={salvando} onChange={() => salvar({ ativo: { [r.id]: !r.ativo } }, r.ativo ? `${r.nome} desligado.` : `${r.nome} ligado.`)} />
+        <div className="mt-4 space-y-6">
+          {GRUPOS.map((g) => (
+            <section key={g.id} aria-label={g.titulo}>
+              <div className="font-display font-bold text-[1.0625rem]">{g.titulo}</div>
+              <div className="text-[0.75rem] text-muted mt-0.5 mb-2.5 leading-relaxed">{g.detalhe}</div>
+              <div className="space-y-2.5">
+                {data.regras.filter((r) => r.grupo === g.id).map((r) => (
+                  <Card key={r.id} className="!p-4">
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="min-w-0">
+                        <div className="font-bold text-[0.9375rem]">{r.nome}</div>
+                        <div className="text-[0.8125rem] text-muted mt-1 leading-relaxed">{r.descricao}</div>
+                        {!r.padrao && <div className="text-[0.6875rem] font-bold text-muted mt-1.5">Vem desligado por padrão</div>}
+                      </div>
+                      <Interruptor ligado={ligado(r)} rotulo={r.nome} desabilitado={salvando} onChange={() => alternar(r)} />
+                    </div>
+                    {r.id === "agenda_lembrete" && ligado(r) && (
+                      <div className="mt-3 flex gap-2 flex-wrap" role="radiogroup" aria-label="Quanto tempo antes avisar">
+                        {(data.antecedencias || [30, 60, 120]).map((m) => (
+                          <Chip key={m} role="radio" aria-checked={(antecedencia ?? data.antecedenciaMin) === m} ativo={(antecedencia ?? data.antecedenciaMin) === m} onClick={() => escolherAntecedencia(m)}>
+                            {ROTULO_ANTECEDENCIA[m]}
+                          </Chip>
+                        ))}
+                      </div>
+                    )}
+                    {r.id === "pagamento" && <div className="text-[0.75rem] text-muted mt-2 leading-relaxed">Para as cobranças serem criadas sozinhas todo mês, defina valor e vencimento na ficha de cada aluno e ligue "Cobrar automaticamente".</div>}
+                    {r.id === "avaliacao" && <div className="text-[0.75rem] text-muted mt-2 leading-relaxed">O intervalo e o modelo de cada aluno ficam na ficha dele.</div>}
+                    {TEXTOS_DA_REGRA[r.id] && (
+                      <>
+                        <button onClick={() => setAberto(aberto === r.id ? null : r.id)} className="mt-2 min-h-[44px] text-[0.8125rem] font-bold text-greenText">
+                          {aberto === r.id ? "Fechar mensagem" : "Editar mensagem"}
+                        </button>
+                        {aberto === r.id && (
+                          <div>
+                            {TEXTOS_DA_REGRA[r.id].map(([chave, rotulo]) => (
+                              <EditorTexto key={chave + JSON.stringify(data.textos[chave])} chave={chave} rotulo={rotulo} texto={data.textos[chave]} padrao={data.padroes[chave]} onSalvar={(k, t) => salvar({ textos: { [k]: t } }, t ? "Texto salvo." : "Texto padrão restaurado.")} />
+                            ))}
+                            <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">Marcadores que o app preenche: {"{nome}"}, {"{valor}"}, {"{data}"}, {"{treino}"}, {"{treinos}"}, {"{meta}"}.</div>
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </Card>
+                ))}
+                {g.id === "auto" && (
+                  <Card className="!p-4">
+                    <div className="flex items-start justify-between gap-4">
+                      <div>
+                        <div className="font-bold text-[0.9375rem]">Quem sumiu</div>
+                        <div className="text-[0.8125rem] text-muted mt-1 leading-relaxed">Todo dia às 9h, o aluno que ficou de 3 a 14 dias sem treinar recebe um lembrete. No máximo um a cada 4 dias.</div>
+                      </div>
+                      <Interruptor ligado={sumiu ?? !!data.sumiu?.ativo} rotulo="Lembretes para quem sumiu" desabilitado={salvando} onChange={alternarSumiu} />
+                    </div>
+                  </Card>
+                )}
               </div>
-              {r.id === "pagamento" && <div className="text-[0.75rem] text-muted mt-2 leading-relaxed">Para as cobranças serem criadas sozinhas todo mês, defina valor e vencimento na ficha de cada aluno e ligue "Cobrar automaticamente".</div>}
-              {r.id === "avaliacao" && <div className="text-[0.75rem] text-muted mt-2 leading-relaxed">O intervalo e o modelo de cada aluno ficam na ficha dele.</div>}
-              <button onClick={() => setAberto(aberto === r.id ? null : r.id)} className="mt-2 min-h-[44px] text-[0.8125rem] font-bold text-greenText">
-                {aberto === r.id ? "Fechar mensagem" : "Editar mensagem"}
-              </button>
-              {aberto === r.id && (
-                <div>
-                  {TEXTOS_DA_REGRA[r.id].map(([chave, rotulo]) => (
-                    <EditorTexto key={chave + JSON.stringify(data.textos[chave])} chave={chave} rotulo={rotulo} texto={data.textos[chave]} padrao={data.padroes[chave]} onSalvar={(k, t) => salvar({ textos: { [k]: t } }, t ? "Texto salvo." : "Texto padrão restaurado.")} />
-                  ))}
-                  <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">Marcadores que o app preenche: {"{nome}"}, {"{valor}"}, {"{data}"}, {"{treino}"}, {"{treinos}"}, {"{meta}"}.</div>
-                </div>
-              )}
-            </Card>
+            </section>
           ))}
-
-          <Card className="!p-4">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <div className="font-bold text-[0.9375rem]">Quem sumiu</div>
-                <div className="text-[0.8125rem] text-muted mt-1 leading-relaxed">Todo dia às 9h, o aluno que ficou de 3 a 14 dias sem treinar recebe um lembrete. No máximo um a cada 4 dias.</div>
-              </div>
-              <Interruptor ligado={sumiu ?? !!data.sumiu?.ativo} rotulo="Lembretes para quem sumiu" desabilitado={salvando} onChange={alternarSumiu} />
-            </div>
-          </Card>
-          <OutlineButton onClick={() => navigate("/treinador/financeiro")}>Ir para o Financeiro</OutlineButton>
+          <div>
+            <OutlineButton onClick={padrao} disabled={salvando}>Voltar tudo ao padrão recomendado</OutlineButton>
+            <OutlineButton onClick={() => navigate("/treinador/financeiro")}>Ir para o Financeiro</OutlineButton>
+          </div>
         </div>
       )}
     </div>

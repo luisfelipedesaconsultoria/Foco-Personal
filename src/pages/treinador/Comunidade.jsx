@@ -1,9 +1,12 @@
 import AbasAlunos from "../../components/AbasAlunos";
 import React, { useMemo, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
-import { useAlunos } from "../../hooks/useData";
+import { useNavigate, useOutletContext, useSearchParams } from "react-router-dom";
+import { useAlunos, usePresenca } from "../../hooks/useData";
+import { useToast } from "../../components/Toast";
+import CompartilharImagem from "../../components/CompartilharImagem";
+import { hojeLocal, somarDias, deIso } from "../../lib/agendaUi";
 import { Card, Avatar, PrimaryButton, EmptyState, ErrorState, ListaSkeleton, Chip, inputCls } from "../../components/ui";
-import { IconUserPlus, IconPeople, IconSearch } from "../../icons";
+import { IconUserPlus, IconPeople, IconSearch, IconCheck, IconChevronLeft, IconChevronRight } from "../../icons";
 
 const semAcento = (t) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
@@ -26,8 +29,22 @@ const FILTROS = [
   { valor: "inativo", rotulo: "Inativos", vale: (s) => s.chave === "inativo" },
 ];
 
+const ORIGEM_CURTA = { atendimento: "atendimento", treino: "treino", aula: "aula", cardio: "cardio", chegada: "chegou", manual: "marcado" };
+
+// Rótulo do dia da presença: "Hoje", "Ontem" ou "qui, 3 dez".
+function rotuloDoDia(dia, hoje) {
+  if (dia === hoje) return "Hoje";
+  if (dia === somarDias(hoje, -1)) return "Ontem";
+  return deIso(dia).toLocaleDateString("pt-BR", { weekday: "short", day: "numeric", month: "short" }).replace(".", "");
+}
+
 export default function Comunidade() {
   const navigate = useNavigate();
+  const toast = useToast();
+  const { treinador } = useOutletContext() || {};
+  const hoje = hojeLocal();
+  const [dia, setDia] = useState(hoje);
+  const presenca = usePresenca(dia);
   const [params, setParams] = useSearchParams();
   const { data: alunos, loading, error, reload } = useAlunos();
   const [busca, setBusca] = useState("");
@@ -44,6 +61,30 @@ export default function Comunidade() {
       .sort((x, y) => x.s.peso - y.s.peso || (y.a.diasSemTreinar || 0) - (x.a.diasSemTreinar || 0) || String(x.a.nome).localeCompare(String(y.a.nome), "pt-BR"));
   }, [linhas, filtro, busca]);
 
+  const marcarPresenca = async (a, e) => {
+    e.stopPropagation();
+    const p = presenca.mapa[a.id];
+    if (p && !p.manual) return toast(`${a.nome.split(" ")[0]} já está presente: ${ORIGEM_CURTA[p.origem] || "automático"}.`, "ok");
+    try {
+      await presenca.marcar(a.id, !p);
+    } catch (err) {
+      toast(err.message || "Não foi possível marcar agora.");
+    }
+  };
+
+  // Quem treinou no dia, na ordem em que chegou: vira o card "agenda presencial".
+  const presentes = useMemo(
+    () =>
+      (alunos || [])
+        .filter((a) => presenca.mapa[a.id])
+        .sort((x, y) => String(presenca.mapa[x.id].quando || "~").localeCompare(String(presenca.mapa[y.id].quando || "~")) || String(x.nome).localeCompare(String(y.nome), "pt-BR")),
+    [alunos, presenca.mapa]
+  );
+  const dadosCard = useMemo(
+    () => ({ dia, alunos: presentes.map((a) => ({ nome: a.nome })), fotos: presentes.map((a) => a.fotoUrl || null), identidade: { treinador: treinador?.nome || null, marca: treinador?.marca || null, fotoUrl: treinador?.fotoUrl || null } }),
+    [dia, presentes, treinador]
+  );
+
   const escolher = (valor) => setParams(valor === "todos" ? {} : { filtro: valor }, { replace: true });
 
   return (
@@ -55,6 +96,30 @@ export default function Comunidade() {
           <IconUserPlus size={16} color="rgb(var(--c-on-marca))" /> Cadastrar aluno
         </PrimaryButton>
       </div>
+
+      {(alunos?.length || 0) > 0 && (
+        <Card className="!p-3 mb-3" aria-label="Presença do dia">
+          <div className="flex items-center gap-1.5">
+            <button onClick={() => setDia((d) => somarDias(d, -1))} aria-label="Dia anterior" className="w-11 h-11 rounded-full bg-surface2 flex items-center justify-center flex-shrink-0 toque">
+              <IconChevronLeft size={16} />
+            </button>
+            <div className="flex-1 min-w-0 text-center">
+              <div className="font-display font-bold text-[1rem] capitalize leading-tight">Presença · {rotuloDoDia(dia, hoje)}</div>
+              <div className="text-[0.75rem] text-muted">{presentes.length === 0 ? "Toque no círculo de quem treinou" : `${presentes.length} ${presentes.length === 1 ? "aluno treinou" : "alunos treinaram"}`}</div>
+            </div>
+            <button onClick={() => setDia((d) => (d < hoje ? somarDias(d, 1) : d))} disabled={dia >= hoje} aria-label="Próximo dia" className="w-11 h-11 rounded-full bg-surface2 flex items-center justify-center flex-shrink-0 toque disabled:opacity-40">
+              <IconChevronRight size={16} />
+            </button>
+          </div>
+          {presentes.length > 0 ? (
+            <div className="flex justify-center mt-1">
+              <CompartilharImagem tipo="agenda" dados={dadosCard} nomeArquivo={`agenda-${dia}`} titulo="Agenda do dia" rotulo="Gerar card do dia" />
+            </div>
+          ) : (
+            <div className="text-[0.75rem] text-muted text-center mt-1 leading-relaxed">Quem treina pelo app (ou no atendimento) entra sozinho. Marque os demais com um toque.</div>
+          )}
+        </Card>
+      )}
 
       {(alunos?.length || 0) > 0 && (
         <>
@@ -107,9 +172,19 @@ export default function Comunidade() {
                   <div className="text-[0.75rem] mt-0.5 font-semibold" style={{ color: s.cor }}>
                     {s.texto}
                   </div>
-                  <div className="text-[0.75rem] text-muted capitalize">{a.tipo}</div>
+                  <div className="text-[0.75rem] text-muted capitalize">{a.tipo}{a.pushAtivo ? " · push ativo" : ""}</div>
                 </div>
-                {a.pushAtivo && <span className="text-[0.75rem] font-bold text-greenText bg-greenDim px-2 py-1 rounded-full">PUSH</span>}
+                {a.status !== "inativo" && (() => {
+                  const p = presenca.mapa[a.id];
+                  return (
+                    <button onClick={(e) => marcarPresenca(a, e)} aria-pressed={!!p} aria-label={p ? `${a.nome} presente (${ORIGEM_CURTA[p.origem] || "automático"}). ${p.manual ? "Toque para desmarcar." : ""}` : `Marcar presença de ${a.nome}`} className="flex flex-col items-center gap-0.5 min-w-[52px] flex-shrink-0 toque">
+                      <span className={`w-11 h-11 rounded-full border-2 flex items-center justify-center transition-colors ${p ? "bg-green border-green" : "border-line bg-surface"}`}>
+                        {p && <IconCheck size={19} color="rgb(var(--c-on-marca))" />}
+                      </span>
+                      <span className="text-[0.625rem] font-bold text-muted leading-none h-3">{p ? ORIGEM_CURTA[p.origem] : ""}</span>
+                    </button>
+                  );
+                })()}
               </Card>
             ))}
           </div>

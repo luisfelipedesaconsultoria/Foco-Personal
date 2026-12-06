@@ -76,6 +76,8 @@ app.all('/api/cadastro-treinador', require('./api/cadastro-treinador'));
 app.all('/api/recados', require('./api/recados'));
 app.all('/api/alunos', require('./api/alunos'));
 app.all('/api/alertas', require('./api/alertas'));
+app.all('/api/agenda', require('./api/agenda'));
+app.all('/api/presenca', require('./api/presenca'));
 app.all('/api/config-treinador', require('./api/config-treinador'));
 app.all('/api/assinatura', require('./api/assinatura'));
 app.all('/api/resumo', require('./api/resumo'));
@@ -116,6 +118,15 @@ app.use((err, req, res, next) => {
 });
 
 exports.api = onRequest({ secrets: [supabaseServiceRoleKey], region: 'southamerica-east1', maxInstances: 20 }, app);
+
+// Lembrete de atendimento (aluno) e resumo da manhã (personal): a cada 15 minutos; o próprio job decide quem recebe.
+exports.agendaPush = onSchedule(
+  { schedule: 'every 15 minutes', timeZone: 'America/Sao_Paulo', region: 'southamerica-east1', secrets: [supabaseServiceRoleKey] },
+  async () => {
+    const r = await require('./jobs/agenda').rodarAgenda();
+    if (r.lembretes || r.resumos) console.log('agendaPush', JSON.stringify(r));
+  }
+);
 
 // Lembretes automáticos: todo dia às 9h (Brasília), só para treinadores que ligaram a opção.
 exports.lembretesDiarios = onSchedule(

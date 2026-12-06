@@ -276,6 +276,13 @@ function ConfirmarFim({ a, onClose }) {
     const r = await a.finalizar();
     if (r) onClose();
   };
+  // Sem registrar: pede um segundo toque, para o próprio descarte também não acontecer sem querer.
+  const [confirmaDescarte, setConfirmaDescarte] = useState(false);
+  const descartar = async () => {
+    if (!confirmaDescarte) return setConfirmaDescarte(true);
+    const r = await a.descartar();
+    if (r) onClose();
+  };
   return (
     <Sheet title="Finalizar a aula?" onClose={a.finalizando ? () => {} : onClose}>
       <div className="text-[0.875rem] leading-relaxed">
@@ -291,6 +298,9 @@ function ConfirmarFim({ a, onClose }) {
         {a.finalizando ? <Spinner size={18} /> : <><IconStop size={16} /> Finalizar e registrar</>}
       </button>
       <OutlineButton onClick={onClose} disabled={a.finalizando}>Continuar a aula</OutlineButton>
+      <button onClick={descartar} disabled={a.finalizando} className={`w-full min-h-[44px] mt-1 text-[0.8125rem] font-bold underline disabled:opacity-50 ${confirmaDescarte ? "text-coral" : "text-muted"}`}>
+        {confirmaDescarte ? "Toque de novo: apagar a aula e não registrar nada" : "Foi sem querer? Finalizar sem registrar"}
+      </button>
     </Sheet>
   );
 }

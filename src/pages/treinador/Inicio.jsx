@@ -1,10 +1,11 @@
 import React, { useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
-import { useAlunos, useAlertas, useFinanceiro, useRevisoesVideo, useChecklist, useCaixa } from "../../hooks/useData";
+import { useAlunos, useAlertas, useFinanceiro, useRevisoesVideo, useChecklist, useCaixa, useAgenda, usePresenca } from "../../hooks/useData";
+import { hojeLocal, horaDe } from "../../lib/agendaUi";
 import { Card, SectionLabel } from "../../components/ui";
 import { whatsappUrl, formatBRL } from "../../lib/format";
 import { situacao } from "./Comunidade";
-import { IconChevronRight, IconCheck } from "../../icons";
+import { IconChevronRight, IconCheck, IconWallet, IconCalendar } from "../../icons";
 
 function textoAlerta(a) {
   if (a.tipo === "sumiu") return `Sem atividade há ${a.dias} dias`;
@@ -67,6 +68,11 @@ export default function Inicio() {
   const { data: caixa } = rCaixa;
   // Só mostra o que depende dos dados quando eles chegaram (antes aparecia "Comece por aqui" por 2 segundos).
   const carregando = [rAlunos, rAlertas, rFinanceiro, rRevisoes, rCheck, rCaixa].some((r) => r.loading && r.data == null);
+  const hojeIso = hojeLocal();
+  const rAgenda = useAgenda(hojeIso, hojeIso, null, "treinador");
+  const rPresenca = usePresenca(hojeIso);
+  const atendimentosHoje = (rAgenda.data?.eventos || []).filter((e) => e.tipo === "agendado").slice(0, 4);
+  const treinaramHoje = Object.keys(rPresenca.mapa || {}).length;
   const [verTodos, setVerTodos] = useState(false);
   // O personal escolhe em Perfil → Meu painel quais blocos aparecem aqui.
   const ocultos = treinador?.vitrine?.painel?.ocultos || [];
@@ -130,6 +136,49 @@ export default function Inicio() {
         <Numero valor={reaisInteiros(resumo?.atrasado || 0)} rotulo="em atraso" destaque={(resumo?.atrasado || 0) > 0} onClick={() => navigate("/treinador/financeiro")} />
         <Numero valor={emRisco} rotulo={emRisco === 1 ? "aluno sumindo" : "alunos sumindo"} destaque={emRisco > 0} onClick={() => navigate("/treinador/alunos?filtro=risco")} />
       </div>}
+
+      {/* Financeiro fica fixo aqui (saiu do menu de baixo): um toque para cobrar, receber e ver os atrasos. */}
+      {!carregando && (
+        <button onClick={() => navigate("/treinador/financeiro")} className="mt-3 w-full flex items-center gap-3 min-h-[64px] rounded-[20px] border border-line bg-surface px-4 text-left shadow-card toque">
+          <span className="w-10 h-10 rounded-2xl bg-greenDim text-greenText flex items-center justify-center flex-shrink-0">
+            <IconWallet size={20} />
+          </span>
+          <span className="flex-1 min-w-0">
+            <span className="block font-bold text-[0.9375rem]">Financeiro</span>
+            <span className="block text-[0.75rem] text-muted truncate">
+              {resumo ? `${reaisInteiros(resumo.aReceber)} a receber · ${resumo.qtdAtrasadas > 0 ? plural(resumo.qtdAtrasadas, "em atraso", "em atraso") : "nada em atraso"}` : "Cobranças, Pix e recibos"}
+            </span>
+          </span>
+          <IconChevronRight size={16} color="rgb(var(--c-muted))" />
+        </button>
+      )}
+
+      {!carregando && (
+        <Card className="!p-0 mt-3 overflow-hidden">
+          <button onClick={() => navigate("/treinador/agenda")} className="w-full flex items-center gap-3 min-h-[60px] px-4 text-left toque">
+            <span className="w-10 h-10 rounded-2xl flex items-center justify-center flex-shrink-0" style={{ background: "#7F77DD26", color: "#7F77DD" }}>
+              <IconCalendar size={20} />
+            </span>
+            <span className="flex-1 min-w-0">
+              <span className="block font-bold text-[0.9375rem]">Agenda de hoje</span>
+              <span className="block text-[0.75rem] text-muted truncate">{atendimentosHoje.length ? plural(atendimentosHoje.length, "atendimento marcado", "atendimentos marcados") : "Nenhum atendimento marcado"}</span>
+            </span>
+            <IconChevronRight size={16} color="rgb(var(--c-muted))" />
+          </button>
+          {atendimentosHoje.map((e) => (
+            <button key={e.id} onClick={() => navigate(e.destino)} className="w-full flex items-center gap-3 min-h-[48px] px-4 border-t border-line text-left toque">
+              <span className="font-num text-[0.8125rem] text-muted w-12">{horaDe(e.quando)}</span>
+              <span className="flex-1 min-w-0 text-[0.875rem] font-bold truncate">{e.nome || e.titulo}</span>
+              <span className="text-[0.75rem] font-extrabold text-greenText">Atender</span>
+            </button>
+          ))}
+          <button onClick={() => navigate("/treinador/alunos?presenca=1")} className="w-full flex items-center gap-3 min-h-[48px] px-4 border-t border-line text-left toque">
+            <span className="w-10 flex justify-center text-greenText"><IconCheck size={16} /></span>
+            <span className="flex-1 text-[0.875rem] font-bold">Presença de hoje</span>
+            <span className="text-[0.75rem] text-muted">{treinaramHoje === 0 ? "ninguém ainda" : `${treinaramHoje} ${treinaramHoje === 1 ? "treinou" : "treinaram"}`}</span>
+          </button>
+        </Card>
+      )}
 
       {!carregando && proximoPasso && !ocultos.includes("passos") && (
         <button onClick={() => navigate(proximoPasso.ir)} className="mt-4 w-full flex items-center gap-3 min-h-[56px] rounded-[20px] border border-line bg-surface px-4 text-left shadow-card">

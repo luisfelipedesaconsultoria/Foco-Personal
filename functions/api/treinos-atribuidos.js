@@ -10,13 +10,15 @@
 //      { exercicioId, parcial, feedback: { dificuldade, dor, dorLocal, comentario, motivo } }).
 //      O feedback fica gravado na sessão de treino (ver treino-sessoes.js e lib/sessoes.js).
 // POST /api/treinos-atribuidos?acao=reiniciar        — aluno refaz o dia atual.
+// POST /api/treinos-atribuidos?acao=trocar-exercicio  — atendimento presencial: o personal troca um exercício do dia de hoje
+//      ({ exercicioId, nome, videoUrl?, dica? }) enquanto nada foi feito nele. Vale só para o dia atual (o programa não muda).
 // POST /api/treinos-atribuidos?acao=trocar-dia       — aluno escolhe o dia do programa.
 // POST /api/treinos-atribuidos?acao=proximo-dia      — aluno avança para o próximo dia.
 
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, assertAlunoDoTreinador, comoAluno, requireRole } = require('../lib/auth-server');
 const { notificarAluno } = require('../lib/notificar');
-const { sanitizarDias, treinoDoDia, semanaAtual } = require('../lib/programa');
+const { sanitizarDias, treinoDoDia, semanaAtual, linkSeguro } = require('../lib/programa');
 const { registrarEvento } = require('../lib/eventos');
 const { abrirSessao, sessaoAberta, fecharSessao, gravarFeedback } = require('../lib/sessoes');
 
@@ -180,7 +182,7 @@ module.exports = async (req, res) => {
   try {
     let auth = await verifyRequestAuth(req, supabase);
     // Atendimento presencial: nas ações do aluno, o treinador age em nome do aluno dele (cabeçalho X-Aluno-Id).
-    if (req.method === 'GET' || (req.method === 'POST' && ['reiniciar', 'trocar-dia', 'proximo-dia', 'marcar-serie', 'concluir-exercicio'].includes(req.query.acao))) {
+    if (req.method === 'GET' || (req.method === 'POST' && ['reiniciar', 'trocar-dia', 'proximo-dia', 'marcar-serie', 'concluir-exercicio', 'trocar-exercicio'].includes(req.query.acao))) {
       auth = await comoAluno(supabase, auth, req);
     }
 
@@ -255,6 +257,43 @@ module.exports = async (req, res) => {
         const { error } = await supabase.from('treinos_atribuidos').update({ treino_hoje: treino, updated_at: new Date().toISOString() }).eq('id', atual.id);
         if (error) throw error;
         res.status(200).json({ success: true, treino: toClient({ ...atual, treino_hoje: treino }) });
+        return;
+      }
+
+      if (acao === 'trocar-exercicio') {
+        requireRole(auth, 'aluno');
+        // Quem prescreve é o personal: o aluno comum não troca o exercício sozinho.
+        if (auth.registradoPor !== 'treinador') {
+          res.status(403).json({ error: 'Só o seu personal troca um exercício.' });
+          return;
+        }
+        const atualTreino = await getLatest(supabase, auth.alunoId);
+        if (!atualTreino) {
+          res.status(404).json({ error: 'Nenhum treino atribuído' });
+          return;
+        }
+        const hoje = atualTreino.treino_hoje || {};
+        const lista = hoje.exercicios || [];
+        const corpo = req.body || {};
+        const i = lista.findIndex((e) => e.id === corpo.exercicioId);
+        if (i === -1) {
+          res.status(404).json({ error: 'Exercício não encontrado no treino de hoje' });
+          return;
+        }
+        const nome = String(corpo.nome || '').trim().slice(0, 120);
+        if (!nome) {
+          res.status(400).json({ error: 'Escolha o exercício que entra no lugar.' });
+          return;
+        }
+        if (lista[i].concluido || (lista[i].series || []).some((s) => s.feita)) {
+          res.status(400).json({ error: 'Esse exercício já foi começado. Encerre-o antes de trocar.' });
+          return;
+        }
+        lista[i] = { ...lista[i], nome, videoUrl: linkSeguro(corpo.videoUrl) || undefined, dica: corpo.dica ? String(corpo.dica).trim().slice(0, 600) : undefined, trocadoDe: lista[i].trocadoDe || lista[i].nome };
+        hoje.exercicios = lista;
+        const { error: errTroca } = await supabase.from('treinos_atribuidos').update({ treino_hoje: hoje, updated_at: new Date().toISOString() }).eq('id', atualTreino.id);
+        if (errTroca) throw errTroca;
+        res.status(200).json({ success: true, treino: toClient({ ...atualTreino, treino_hoje: hoje }) });
         return;
       }
 
@@ -363,7 +402,7 @@ module.exports = async (req, res) => {
           .single();
         if (error) throw error;
         // O aluno fica sabendo (feed e push) e o toque abre o treino. Falhar aqui não desfaz a edição.
-        await notificarAluno(supabase, { treinadorId: auth.treinadorId, alunoId, titulo: 'Seu treino foi ajustado', corpo: `${nomeBloco}: confira as mudanças antes do próximo treino.`, tipo: 'treino', caminho: '/aluno/treino' }).catch(() => {});
+        await notificarAluno(supabase, { treinadorId: auth.treinadorId, alunoId, titulo: 'Seu treino foi ajustado', corpo: `${nomeBloco}: confira as mudanças antes do próximo treino.`, tipo: 'treino', caminho: '/aluno/treino', regra: 'treino_novo' }).catch(() => {});
         res.status(200).json({ success: true, treino: toClient(data, { completo: true }) });
         return;
       }
@@ -392,7 +431,7 @@ module.exports = async (req, res) => {
       }
 
       await registrarEvento(supabase, 'treino_atribuido', { treinadorId: auth.treinadorId, alunoId });
-      await notificarAluno(supabase, { treinadorId: auth.treinadorId, alunoId, titulo: 'Treino novo no seu app', corpo: `${nomeBloco}: ${dias.length === 1 ? '1 treino montado' : `${dias.length} treinos montados`}. Toque para ver.`, tipo: 'treino', caminho: '/aluno/treino' }).catch(() => {});
+      await notificarAluno(supabase, { treinadorId: auth.treinadorId, alunoId, titulo: 'Treino novo no seu app', corpo: `${nomeBloco}: ${dias.length === 1 ? '1 treino montado' : `${dias.length} treinos montados`}. Toque para ver.`, tipo: 'treino', caminho: '/aluno/treino', regra: 'treino_novo' }).catch(() => {});
       res.status(200).json({ success: true, treino: toClient(data, { completo: true }) });
       return;
     }

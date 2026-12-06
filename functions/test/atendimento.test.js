@@ -84,3 +84,36 @@ test('só vale para aluno do próprio treinador, e só com o cabeçalho do atend
   assert.equal(r.corpo.sessao.registradaPor, 'aluno');
   assert.equal(t.treino_sessoes[0].aluno_id, 'a1');
 });
+
+test('o personal troca um exercício do dia no atendimento; o aluno não, e só antes de começar o exercício', async () => {
+  const t = preparar();
+  estado.usuario = treinador();
+  await chamar(atribuidos, 'POST', {}, programa);
+
+  let r = await chamar(atribuidos, 'POST', { acao: 'trocar-exercicio' }, { exercicioId: 'd0-0', nome: 'Supino inclinado', videoUrl: 'https://youtu.be/abcdefghijk' }, como('a1'));
+  assert.equal(r.codigo, 200);
+  const ex = t.treinos_atribuidos[0].treino_hoje.exercicios[0];
+  assert.equal(ex.nome, 'Supino inclinado');
+  assert.equal(ex.trocadoDe, 'Supino reto');
+  assert.equal(ex.series.length, 2, 'as séries prescritas ficam');
+  assert.equal(t.treinos_atribuidos[0].programa.dias[0].exercicios[0].nome, 'Supino reto', 'o programa não muda: só o dia de hoje');
+
+  r = await chamar(atribuidos, 'POST', { acao: 'trocar-exercicio' }, { exercicioId: 'd0-0', nome: '' }, como('a1'));
+  assert.equal(r.codigo, 400);
+  r = await chamar(atribuidos, 'POST', { acao: 'trocar-exercicio' }, { exercicioId: 'nao-existe', nome: 'X' }, como('a1'));
+  assert.equal(r.codigo, 404);
+  r = await chamar(atribuidos, 'POST', { acao: 'trocar-exercicio' }, { exercicioId: 'd0-0', nome: 'X' }, como('x1'));
+  assert.equal(r.codigo, 404, 'aluno de outro personal');
+
+  // com uma série feita, não troca mais
+  await chamar(sessoes, 'POST', { acao: 'iniciar' }, {}, como('a1'));
+  await chamar(atribuidos, 'POST', { acao: 'marcar-serie' }, { exercicioId: 'd0-0', serieIndex: 0, reps: 10, carga: 50 }, como('a1'));
+  r = await chamar(atribuidos, 'POST', { acao: 'trocar-exercicio' }, { exercicioId: 'd0-0', nome: 'Crucifixo' }, como('a1'));
+  assert.equal(r.codigo, 400);
+  assert.equal(t.treinos_atribuidos[0].treino_hoje.exercicios[0].nome, 'Supino inclinado');
+
+  // o aluno comum não troca a prescrição
+  estado.usuario = aluno();
+  r = await chamar(atribuidos, 'POST', { acao: 'trocar-exercicio' }, { exercicioId: 'd0-0', nome: 'Crucifixo' });
+  assert.equal(r.codigo, 403);
+});

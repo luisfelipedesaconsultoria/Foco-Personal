@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { useTreinoAtribuido, useMarcarSerie, useConcluirExercicio, useHistoricoTreino, useReiniciarTreino, useProximoDia, usePagamentos, useSessaoTreino } from "../../hooks/useData";
+import { useTreinoAtribuido, useMarcarSerie, useConcluirExercicio, useHistoricoTreino, useReiniciarTreino, useProximoDia, usePagamentos, useSessaoTreino, useApiPost, useExercicios } from "../../hooks/useData";
 import { useAuth } from "../../hooks/useAuth";
 import { useToast } from "../../components/Toast";
 import { BarraProgresso, PrimaryButton, OutlineButton, Spinner, Confete, Sheet, inputCls } from "../../components/ui";
@@ -21,6 +21,50 @@ const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart
 const duracaoCurta = (s) => (s >= 3600 ? `${Math.floor(s / 3600)} h ${String(Math.round((s % 3600) / 60)).padStart(2, "0")}` : `${Math.max(1, Math.round(s / 60))} min`);
 const ROTULO_UNIDADE = { reps: "Repetições", min: "Minutos", s: "Segundos", m: "Metros" };
 
+const semAcentoSessao = (t) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
+// Atendimento presencial: o personal troca o exercício da vez por outro da biblioteca (aparelho ocupado, dor, ajuste).
+// Vale só para o dia de hoje; o programa do aluno não muda. É um componente à parte porque só o personal lê a biblioteca.
+function TrocarExercicio({ ex, onClose, onTrocado }) {
+  const { data: lista, loading } = useExercicios();
+  const post = useApiPost();
+  const toast = useToast();
+  const [busca, setBusca] = useState("");
+  const [trocando, setTrocando] = useState(null);
+  const termo = semAcentoSessao(busca.trim());
+  const achados = (lista || []).filter((e) => !termo || semAcentoSessao(`${e.nome} ${e.grupoMuscular || ""}`).includes(termo)).slice(0, 30);
+  const escolher = async (e) => {
+    setTrocando(e.id);
+    try {
+      await post("/api/treinos-atribuidos?acao=trocar-exercicio", { exercicioId: ex.id, nome: e.nome, videoUrl: e.videoUrl || undefined, dica: e.explicacao || undefined });
+      toast(`Trocado por ${e.nome} (só hoje).`, "ok");
+      onTrocado();
+    } catch (err) {
+      toast(err.message || "Não foi possível trocar agora.");
+      setTrocando(null);
+    }
+  };
+  return (
+    <Sheet title="Trocar exercício de hoje" onClose={onClose}>
+      <div className="text-[0.8125rem] text-muted -mt-2 mb-3 leading-relaxed">No lugar de <b>{nomeLimpo(ex.nome)}</b>. As séries ficam como estão e o programa do aluno não muda.</div>
+      <input className={inputCls} placeholder="Buscar exercício ou músculo" aria-label="Buscar exercício" value={busca} onChange={(e) => setBusca(e.target.value)} autoFocus />
+      <div className="mt-3 space-y-1.5 max-h-[46vh] overflow-y-auto">
+        {loading && !lista ? <div className="py-6 flex justify-center"><Spinner size={20} color={MARCA} /></div> : null}
+        {achados.map((e) => (
+          <button key={e.id} onClick={() => escolher(e)} disabled={!!trocando} className="w-full flex items-center justify-between gap-3 min-h-[52px] rounded-2xl bg-surface2 px-3.5 text-left disabled:opacity-60 toque">
+            <span className="min-w-0">
+              <span className="block font-bold text-[0.875rem] truncate">{e.nome}</span>
+              {e.grupoMuscular && <span className="block text-[0.75rem] text-muted truncate">{e.grupoMuscular}</span>}
+            </span>
+            {trocando === e.id && <Spinner size={16} />}
+          </button>
+        ))}
+        {!loading && !achados.length && <div className="text-[0.8125rem] text-muted py-3">Nenhum exercício encontrado.</div>}
+      </div>
+    </Sheet>
+  );
+}
+
 // `atendimento` ({ alunoId, nome }): o personal está atendendo o aluno presencialmente e lança o treino no próprio celular.
 export default function Sessao({ atendimento = null }) {
   const navigate = useNavigate();
@@ -35,7 +79,12 @@ export default function Sessao({ atendimento = null }) {
   const concluirExercicio = useConcluirExercicio();
   const reiniciarTreino = useReiniciarTreino();
   const proximoDia = useProximoDia();
-  const { iniciar, finalizar } = useSessaoTreino();
+  const { iniciar, finalizar, descartar } = useSessaoTreino();
+  const [descartando, setDescartando] = useState(null); // { id? }: pedindo confirmação para não registrar o treino
+  const [descartandoOcupado, setDescartandoOcupado] = useState(false);
+  const [trocando, setTrocando] = useState(false);
+  const post = useApiPost();
+  const [resumoEnviado, setResumoEnviado] = useState(false);
 
   const [sessao, setSessao] = useState(null); // { id, iniciadaEm }
   const [agora, setAgora] = useState(Date.now());
@@ -52,13 +101,16 @@ export default function Sessao({ atendimento = null }) {
   const [roteiro, setRoteiro] = useState(false);
   const [saindo, setSaindo] = useState(false);
   const [encerrandoAgora, setEncerrandoAgora] = useState(false);
-  const [enviando, setEnviando] = useState(false);
   const [esforco, setEsforco] = useState(null);
   const [comentario, setComentario] = useState("");
   const [salvandoFim, setSalvandoFim] = useState(false);
   const [resultado, setResultado] = useState(null);
   const [avancando, setAvancando] = useState(false);
   const fezAlgo = useRef(false);
+  // Salvamento em segundo plano: a tela avança no toque e as séries vão para o servidor em fila, na ordem.
+  const fila = useRef(Promise.resolve());
+  const pendentes = useRef(new Set()); // "exId:i" ainda não confirmadas pelo servidor
+  const ultimoToque = useRef(0);
 
   const exercicios = useMemo(() => treino?.treinoHoje?.exercicios || [], [treino]);
   const serieFeita = (ex, i) => locais[`${ex.id}:${i}`] || (ex.series?.[i]?.feita ? { reps: ex.series[i].reps, carga: ex.series[i].carga } : null);
@@ -157,57 +209,86 @@ export default function Sessao({ atendimento = null }) {
 
   const proximoDoRoteiro = (depoisDe) => exercicios.find((e) => e.id !== depoisDe.id && !encerrado(e));
 
-  const serieFeitaAgora = async () => {
-    if (!ex || !serie || enviando) return;
-    setEnviando(true);
-    try {
-      await marcarSerie({ exercicioId: ex.id, serieIndex: idxSerie, reps: valores.reps, carga: valores.carga });
-      fezAlgo.current = true;
-      setLocais((l) => ({ ...l, [`${ex.id}:${idxSerie}`]: { reps: valores.reps, carga: valores.carga } }));
-      vibrar(30);
-      refetch();
-      if (nFeitas(ex) + 1 >= ex.series.length) {
-        setFeedback({ ex, parcial: false }); // última série: pede o feedback do exercício
-      } else {
-        setDescanso({ duracao: ex.descanso || descansoPadrao(), proxima: `${nomeLimpo(ex.nome)}, série ${idxSerie + 2}`, metodo: null });
+  // Marca a série na tela na hora e salva em segundo plano (com uma nova tentativa). Se o servidor recusar, a série
+  // volta a ficar aberta e o aviso diz qual foi. Toques em menos de 0,3 s são ignorados (toque duplo sem querer).
+  const salvarSerie = (alvo, indice, dados, depois) => {
+    const chave = `${alvo.id}:${indice}`;
+    pendentes.current.add(chave);
+    setLocais((l) => ({ ...l, [chave]: { reps: dados.reps, carga: dados.carga } }));
+    fezAlgo.current = true;
+    fila.current = fila.current.then(async () => {
+      if (!pendentes.current.has(chave)) return; // já desfeita por falha anterior do mesmo exercício
+      let erro = null;
+      for (let t = 0; t < 2; t += 1) {
+        try {
+          await marcarSerie({ exercicioId: alvo.id, serieIndex: indice, reps: dados.reps, carga: dados.carga });
+          erro = null;
+          break;
+        } catch (err) {
+          erro = err;
+          if (err?.status && err.status < 500 && err.status !== 429) break; // erro do pedido: repetir não adianta
+          await new Promise((r) => setTimeout(r, 700));
+        }
       }
-    } catch (err) {
-      toast(err.message || "Não foi possível salvar a série.");
-    } finally {
-      setEnviando(false);
+      if (!erro) {
+        pendentes.current.delete(chave);
+        depois?.();
+        return;
+      }
+      // Falhou: desfaz esta série e as seguintes ainda não salvas do mesmo exercício.
+      const desfazer = [...pendentes.current].filter((k) => k.startsWith(`${alvo.id}:`));
+      desfazer.forEach((k) => pendentes.current.delete(k));
+      setLocais((l) => {
+        const n = { ...l };
+        desfazer.forEach((k) => delete n[k]);
+        return n;
+      });
+      setFeedback((f) => (f && ((f.ex && f.ex.id === alvo.id) || (f.bloco && f.bloco.itens.some((i) => i.id === alvo.id))) ? null : f));
+      setDescanso(null);
+      setFocoId(alvo.id);
+      toast(`${nomeLimpo(alvo.nome)}, série ${indice + 1}: não foi possível salvar. Confira a conexão e marque de novo.`);
+    });
+    return fila.current;
+  };
+  const toqueRepetido = () => {
+    const t = Date.now();
+    if (t - ultimoToque.current < 300) return true;
+    ultimoToque.current = t;
+    return false;
+  };
+  const aguardarFila = () => fila.current;
+
+  const serieFeitaAgora = () => {
+    if (!ex || !serie || toqueRepetido()) return;
+    salvarSerie(ex, idxSerie, { reps: valores.reps, carga: valores.carga }, refetch);
+    vibrar(30);
+    if (nFeitas(ex) + 1 >= ex.series.length) {
+      setFeedback({ ex, parcial: false }); // última série: pede o feedback do exercício
+    } else {
+      setDescanso({ duracao: ex.descanso || descansoPadrao(), proxima: `${nomeLimpo(ex.nome)}, série ${idxSerie + 2}`, metodo: null });
     }
   };
 
   // Marca o exercício ativo do bloco e já leva para o próximo da rodada; ao fechar a rodada, descanso.
-  const blocoFeito = async () => {
+  const blocoFeito = () => {
     const a = ativoBloco;
-    if (!a || enviando) return;
+    if (!a || toqueRepetido()) return;
     const r = nFeitas(a);
     const v = valoresBloco[a.id] || {};
-    setEnviando(true);
-    try {
-      await marcarSerie({ exercicioId: a.id, serieIndex: r, reps: v.reps, carga: v.carga });
-      fezAlgo.current = true;
-      setLocais((l) => ({ ...l, [`${a.id}:${r}`]: { reps: v.reps, carga: v.carga } }));
-      vibrar(30);
-      refetch();
-      const apos = (i) => nFeitas(i) + (i.id === a.id ? 1 : 0);
-      const restantes = blocoAtual.itens.filter((i) => !encerrado(i) && apos(i) < i.series.length);
-      if (!restantes.length) {
-        setFeedback({ bloco: blocoAtual, parcial: false }); // última série do bloco: um feedback para o bloco todo
-        return;
-      }
-      const proximoDaRodada = restantes.find((i) => apos(i) === r);
-      if (proximoDaRodada) {
-        setFocoId(proximoDaRodada.id); // sem descanso entre os exercícios do bloco
-      } else {
-        setFocoId(null);
-        setDescanso({ duracao: a.descanso || METODOS[blocoAtual.metodo]?.descanso || descansoPadrao(), proxima: `Rodada ${r + 2}: ${nomeLimpo(restantes[0].nome)}`, metodo: null });
-      }
-    } catch (err) {
-      toast(err.message || "Não foi possível salvar a série.");
-    } finally {
-      setEnviando(false);
+    salvarSerie(a, r, { reps: v.reps, carga: v.carga }, refetch);
+    vibrar(30);
+    const apos = (i) => nFeitas(i) + (i.id === a.id ? 1 : 0);
+    const restantes = blocoAtual.itens.filter((i) => !encerrado(i) && apos(i) < i.series.length);
+    if (!restantes.length) {
+      setFeedback({ bloco: blocoAtual, parcial: false }); // última série do bloco: um feedback para o bloco todo
+      return;
+    }
+    const proximoDaRodada = restantes.find((i) => apos(i) === r);
+    if (proximoDaRodada) {
+      setFocoId(proximoDaRodada.id); // sem descanso entre os exercícios do bloco
+    } else {
+      setFocoId(null);
+      setDescanso({ duracao: a.descanso || METODOS[blocoAtual.metodo]?.descanso || descansoPadrao(), proxima: `Rodada ${r + 2}: ${nomeLimpo(restantes[0].nome)}`, metodo: null });
     }
   };
 
@@ -215,6 +296,7 @@ export default function Sessao({ atendimento = null }) {
   const fecharBloco = async (bloco, parcial, dados) => {
     setSalvandoFb(true);
     try {
+      await aguardarFila();
       for (const i of bloco.itens) {
         if (i.concluido || fechados[i.id]) continue;
         await concluirExercicio(i.id, { parcial: parcial && nFeitas(i) < i.series.length, feedback: dados || undefined });
@@ -239,6 +321,7 @@ export default function Sessao({ atendimento = null }) {
   const fecharExercicio = async (alvo, parcial, dados) => {
     setSalvandoFb(true);
     try {
+      await aguardarFila();
       await concluirExercicio(alvo.id, { parcial, feedback: dados || undefined });
       fezAlgo.current = fezAlgo.current || nFeitas(alvo) > 0;
       setFechados((f) => ({ ...f, [alvo.id]: { parcial: parcial && nFeitas(alvo) < alvo.series.length } }));
@@ -266,6 +349,7 @@ export default function Sessao({ atendimento = null }) {
   const salvarTreino = async () => {
     setSalvandoFim(true);
     try {
+      await aguardarFila();
       const r = await finalizar({ esforco, comentario: comentario.trim() || undefined, local: resumoLocal() });
       setResultado(r?.sessao ? r : { sessao: null });
       vibrar([120, 60, 120, 60, 240]);
@@ -273,6 +357,25 @@ export default function Sessao({ atendimento = null }) {
       toast(err.message || "Não foi possível salvar o treino. Tente de novo.");
     } finally {
       setSalvandoFim(false);
+    }
+  };
+
+  // Atendimento presencial: o personal manda ao aluno o resumo do treino que acabou de lançar (push, e toque abre o treino).
+  const enviarResumo = async (r, sessaoFinal) => {
+    try {
+      const series = sessaoFinal?.seriesFeitas ?? r.series;
+      const previstas = sessaoFinal?.seriesPrevistas ?? r.previstas;
+      await post("/api/send-notification", {
+        alunoId: atendimento.alunoId,
+        title: "Seu treino de hoje foi registrado",
+        body: `${treino?.treinoHoje?.title || "Treino"}: ${series}/${previstas} séries em ${duracaoCurta(sessaoFinal?.duracaoSeg ?? decorrido)}. Bom trabalho!`,
+        type: "aviso",
+        destino: "/aluno/treino",
+      });
+      setResumoEnviado(true);
+      toast("Resumo enviado ao aluno.", "ok");
+    } catch (err) {
+      toast(err.message || "Não foi possível enviar o resumo.");
     }
   };
 
@@ -301,6 +404,48 @@ export default function Sessao({ atendimento = null }) {
       setReiniciando(false);
     }
   };
+
+  // Finalizar sem registrar (clicou sem querer): apaga a sessão, as séries e os feedbacks e o dia volta ao início.
+  const descartarTreino = async (id) => {
+    setDescartandoOcupado(true);
+    try {
+      await aguardarFila();
+      await descartar(id);
+      pendentes.current.clear();
+      setLocais({});
+      setFechados({});
+      setFocoId(null);
+      setResultado(null);
+      setEncerrandoAgora(false);
+      setEsforco(null);
+      setComentario("");
+      setSessao(null);
+      setDescanso(null);
+      setFeedback(null);
+      fezAlgo.current = false;
+      inicioLocal.current = Date.now();
+      setDescartando(null);
+      await refetch();
+      toast("Treino descartado: nada foi registrado.", "ok");
+      navigate(casa, { replace: true });
+    } catch (err) {
+      toast(err.message || "Não foi possível descartar agora.");
+    } finally {
+      setDescartandoOcupado(false);
+    }
+  };
+
+  const confirmacaoDescarte = descartando && (
+    <Sheet title={descartando.id ? "Desfazer este registro?" : "Descartar sem registrar?"} onClose={() => !descartandoOcupado && setDescartando(null)}>
+      <div className="text-[0.875rem] leading-relaxed">
+        {descartando.id ? "O treino que acabou de ser salvo será apagado do histórico." : "Este treino não será registrado."} As séries, as cargas, o tempo e os feedbacks dele saem do histórico{atendimento ? " do aluno" : ""} e o dia volta ao começo. Isso não pode ser desfeito.
+      </div>
+      <PrimaryButton onClick={() => descartarTreino(descartando.id)} disabled={descartandoOcupado}>
+        {descartandoOcupado ? <Spinner size={18} color="rgb(var(--c-on-marca))" /> : "Sim, descartar"}
+      </PrimaryButton>
+      <OutlineButton onClick={() => setDescartando(null)} disabled={descartandoOcupado}>Voltar</OutlineButton>
+    </Sheet>
+  );
 
   const dias = treino?.programa?.dias || [];
   const diaAtual = treino?.programa?.diaAtual ?? 0;
@@ -357,6 +502,7 @@ export default function Sessao({ atendimento = null }) {
     const concluida = (sessaoFinal ? sessaoFinal.status === "concluida" : r.completo);
     return (
       <div className="min-h-screen max-w-[420px] mx-auto px-[18px] pt-[calc(1.5rem+env(safe-area-inset-top))] pb-[calc(2rem+env(safe-area-inset-bottom))] flex flex-col page-enter">
+        {confirmacaoDescarte}
         {resultado && concluida && <Confete />}
         <div className="text-center">
           <div className="w-20 h-20 mx-auto rounded-full flex items-center justify-center pop" style={{ background: concluida ? MARCA : suave("#FFB020", 25), boxShadow: `0 12px 36px -14px ${concluida ? MARCA : "#FFB020"}` }}>
@@ -392,11 +538,12 @@ export default function Sessao({ atendimento = null }) {
                 {salvandoFim ? <Spinner size={20} color="rgb(var(--c-on-marca))" /> : <><IconCheck size={19} color="rgb(var(--c-on-marca))" /> Salvar treino</>}
               </PrimaryButton>
               {encerrandoAgora && !terminou && <OutlineButton onClick={() => setEncerrandoAgora(false)}>Voltar ao treino</OutlineButton>}
+              <button onClick={() => setDescartando({})} className="w-full min-h-[44px] mt-1 text-[0.8125rem] font-bold text-muted underline">Foi sem querer? Descartar sem registrar</button>
             </div>
           </>
         ) : (
           <div className="mt-auto pt-8">
-            {concluida && !atendimento && (
+            {concluida && (
               <div className="flex justify-center mb-2">
                 <CompartilharImagem
                   tipo="treino"
@@ -417,10 +564,15 @@ export default function Sessao({ atendimento = null }) {
                         return t + (f ? (Number(f.reps) || 0) * (Number(f.carga) || 0) : 0);
                       }, 0),
                     })),
-                    identidade: identidadeDoAluno(profile?.aluno),
+                    identidade: atendimento ? { treinador: profile?.treinador?.nome || null, marca: profile?.treinador?.marca || null, fotoUrl: profile?.treinador?.fotoUrl || null } : identidadeDoAluno(profile?.aluno),
                   }}
                 />
               </div>
+            )}
+            {atendimento && (
+              <OutlineButton onClick={() => enviarResumo(r, sessaoFinal)} disabled={resumoEnviado}>
+                {resumoEnviado ? "Resumo enviado ao aluno" : `Enviar resumo para ${String(atendimento.nome).split(" ")[0]}`}
+              </OutlineButton>
             )}
             {proximo && (
               <PrimaryButton onClick={() => recomecar(proximoDia, "Próximo treino pronto. Bom treino!")} disabled={avancando}>
@@ -428,6 +580,7 @@ export default function Sessao({ atendimento = null }) {
               </PrimaryButton>
             )}
             {proximo ? <OutlineButton onClick={() => navigate(casa, { replace: true })}>Voltar ao início</OutlineButton> : <PrimaryButton onClick={() => navigate(casa, { replace: true })}>Voltar ao início</PrimaryButton>}
+            {sessaoFinal?.id && <button onClick={() => setDescartando({ id: sessaoFinal.id })} className="w-full min-h-[44px] mt-1 text-[0.8125rem] font-bold text-muted underline">Foi sem querer? Desfazer o registro</button>}
             <OutlineButton onClick={() => recomecar(reiniciarTreino, "Nova sessão pronta. Bom treino!")} disabled={reiniciando}>
               {reiniciando ? <Spinner size={16} /> : "Treinar de novo"}
             </OutlineButton>
@@ -545,6 +698,13 @@ export default function Sessao({ atendimento = null }) {
         </div>
       )}
 
+      {atendimento && feitasDoEx === 0 && (
+        <button onClick={() => setTrocando(true)} className="mt-3 w-full min-h-[48px] rounded-2xl bg-surface2 text-[0.875rem] font-bold toque">
+          Trocar este exercício (só hoje)
+        </button>
+      )}
+      {trocando && <TrocarExercicio ex={ex} onClose={() => setTrocando(false)} onTrocado={() => { setTrocando(false); refetch(); }} />}
+
       <button onClick={() => setFeedback({ ex, parcial: true })} className="mt-3 w-full min-h-[48px] rounded-2xl border-2 border-line text-[0.875rem] font-bold">
         {feitasDoEx > 0 ? `Encerrar este exercício agora (${feitasDoEx}/${ex.series.length})` : "Pular este exercício"}
       </button>
@@ -554,11 +714,12 @@ export default function Sessao({ atendimento = null }) {
 
       {/* O botão principal acompanha a rolagem: dá para marcar a série sem procurar o botão. */}
       <div className="sticky bottom-0 z-10 -mx-[18px] mt-4 px-[18px] pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]" style={{ background: "linear-gradient(to top, rgb(var(--c-bg)) 70%, transparent)" }}>
-        <PrimaryButton onClick={emBloco && ativoBloco ? blocoFeito : serieFeitaAgora} disabled={enviando || (emBloco && ativoBloco ? false : !serie)} className="!min-h-[60px] !text-[1.0625rem] !mt-0">
-          {enviando ? <Spinner size={20} color="rgb(var(--c-on-marca))" /> : <><IconCheck size={20} color="rgb(var(--c-on-marca))" /> {emBloco && ativoBloco ? `Feito: ${nomeLimpo(ativoBloco.nome)}` : "Série feita"}</>}
+        <PrimaryButton onClick={emBloco && ativoBloco ? blocoFeito : serieFeitaAgora} disabled={emBloco && ativoBloco ? false : !serie} className="!min-h-[60px] !text-[1.0625rem] !mt-0">
+          <IconCheck size={20} color="rgb(var(--c-on-marca))" /> {emBloco && ativoBloco ? `Feito: ${nomeLimpo(ativoBloco.nome)}` : "Série feita"}
         </PrimaryButton>
       </div>
 
+      {confirmacaoDescarte}
       {metodoAberto && <MetodoSheet chave={metodoAberto} onClose={() => setMetodoAberto(null)} />}
 
       {feedback && (
@@ -576,33 +737,63 @@ export default function Sessao({ atendimento = null }) {
 
       {roteiro && (
         <Sheet title="Exercícios do treino" onClose={() => setRoteiro(false)}>
-          <ol className="space-y-2">
-            {exercicios.map((e, i) => {
-              const fechado = encerrado(e);
-              const atual = e.id === ex.id;
+          <div className="space-y-3">
+            {blocos.map((b, bi) => {
+              const lista = (
+                <ol className="space-y-2">
+                  {b.itens.map((e) => {
+                    const i = exercicios.indexOf(e);
+                    const fechado = encerrado(e);
+                    const atual = e.id === ex.id;
+                    return (
+                      <li key={e.id}>
+                        <button
+                          disabled={fechado}
+                          onClick={() => {
+                            setFocoId(e.id);
+                            setRoteiro(false);
+                          }}
+                          className={`w-full flex items-center gap-3 rounded-2xl border-2 px-3.5 py-3 text-left ${atual ? "border-green bg-greenDim" : "border-line"} ${fechado ? "opacity-70" : ""}`}
+                        >
+                          <span className={`w-7 h-7 rounded-full flex items-center justify-center text-[0.75rem] font-extrabold flex-shrink-0 ${fechado ? "bg-green text-onGreen" : "bg-surface2 text-muted"}`}>{fechado ? <IconCheck size={13} color="rgb(var(--c-on-marca))" /> : i + 1}</span>
+                          <span className="flex-1 min-w-0">
+                            <span className="block font-bold text-[0.875rem] truncate">{nomeLimpo(e.nome)}</span>
+                            <span className="block text-[0.75rem] text-muted">
+                              {nFeitas(e)}/{e.series.length} séries{parcialDe(e) ? " · encerrado antes" : ""}
+                              {!b.bloco && metodoVisivel(e.metodo) ? ` · ${metodoVisivel(e.metodo).nome}` : ""}
+                            </span>
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ol>
+              );
+              if (!b.bloco) return <div key={b.id}>{lista}</div>;
+              // Bloco: cabeçalho com o método, quantos exercícios e rodadas; tocar nele vai para o bloco.
+              const aberto = b.itens.find((e) => !encerrado(e));
+              const feitoTodo = !aberto;
               return (
-                <li key={e.id}>
+                <section key={b.id} aria-label={`Bloco ${bi + 1}: ${METODOS[b.metodo]?.nome || "bloco"}`} className="rounded-[22px] border-2 p-2.5" style={{ borderColor: suave(MARCA, 55), background: suave(MARCA, 8) }}>
                   <button
-                    disabled={fechado}
+                    disabled={feitoTodo}
                     onClick={() => {
-                      setFocoId(e.id);
+                      if (!aberto) return;
+                      setFocoId(aberto.id);
                       setRoteiro(false);
                     }}
-                    className={`w-full flex items-center gap-3 rounded-2xl border-2 px-3.5 py-3 text-left ${atual ? "border-green bg-greenDim" : "border-line"} ${fechado ? "opacity-70" : ""}`}
+                    className="w-full flex items-center justify-between gap-2 px-1.5 pb-2.5 pt-0.5 text-left"
                   >
-                    <span className={`w-7 h-7 rounded-full flex items-center justify-center text-[0.75rem] font-extrabold flex-shrink-0 ${fechado ? "bg-green text-onGreen" : "bg-surface2 text-muted"}`}>{fechado ? <IconCheck size={13} color="rgb(var(--c-on-marca))" /> : i + 1}</span>
-                    <span className="flex-1 min-w-0">
-                      <span className="block font-bold text-[0.875rem] truncate">{nomeLimpo(e.nome)}</span>
-                      <span className="block text-[0.75rem] text-muted">
-                        {nFeitas(e)}/{e.series.length} séries{parcialDe(e) ? " · encerrado antes" : ""}
-                        {metodoVisivel(e.metodo) ? ` · ${metodoVisivel(e.metodo).nome}` : ""}
-                      </span>
+                    <span className="inline-flex items-center gap-2 text-[0.6875rem] font-extrabold tracking-[0.12em] uppercase" style={{ color: "rgb(var(--c-marca-texto))" }}>
+                      <IconBolt size={14} /> Bloco · {METODOS[b.metodo]?.nome || "em sequência"}
                     </span>
+                    <span className="text-[0.75rem] font-bold text-muted">{b.itens.length} exercícios · {b.rodadas} {b.rodadas === 1 ? "rodada" : "rodadas"}</span>
                   </button>
-                </li>
+                  {lista}
+                </section>
               );
             })}
-          </ol>
+          </div>
           <div className="text-[0.75rem] text-muted mt-3 leading-relaxed">Aparelho ocupado? Toque em outro exercício e faça na ordem que ficar melhor.</div>
         </Sheet>
       )}
@@ -620,6 +811,14 @@ export default function Sessao({ atendimento = null }) {
             }}
           >
             Encerrar o treino agora
+          </OutlineButton>
+          <OutlineButton
+            onClick={() => {
+              setSaindo(false);
+              setDescartando({});
+            }}
+          >
+            Sair sem registrar nada
           </OutlineButton>
           <button onClick={() => setSaindo(false)} className="w-full min-h-[44px] text-[0.8125rem] font-bold text-muted underline mt-1">
             Voltar ao exercício

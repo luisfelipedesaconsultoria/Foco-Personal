@@ -30,6 +30,10 @@ import {
   demoCaixa,
   demoAutomacoes,
   demoModelosAvaliacao,
+  demoAgenda,
+  demoPresenca,
+  demoManuais,
+  demoAgendaCriada,
 } from "../lib/demoData";
 import { previa, modeloPorId as modeloPorIdDemo } from "../lib/avaliacoes";
 
@@ -430,7 +434,15 @@ export function useSessaoTreino() {
     },
     [isDemo]
   );
-  return { iniciar, finalizar };
+  // Finalizar sem registrar: apaga a sessão aberta (ou, com o id, o último treino registrado) e zera o dia.
+  const descartar = useCallback(
+    async (id) => {
+      if (isDemo) return { success: true, descartada: true };
+      return apiPost("/api/treino-sessoes?acao=descartar", id ? { id } : {});
+    },
+    [isDemo]
+  );
+  return { iniciar, finalizar, descartar };
 }
 
 // Estatísticas das sessões de treino (o treinador passa o alunoId). `versao` recarrega ao fechar uma sessão.
@@ -551,4 +563,68 @@ export function useApiPost() {
     },
     [isDemo]
   );
+}
+
+// Calendário: tudo que acontece entre duas datas (AAAA-MM-DD). Personal: todos os alunos (ou um, com alunoId); aluno: o dele.
+export function useAgenda(de, ate, alunoId = null, papel = "treinador") {
+  return useResource(() => demoAgenda(de, ate, alunoId, papel), async () => apiGet(`/api/agenda?de=${de}&ate=${ate}${alunoId ? `&alunoId=${alunoId}` : ""}`), [de, ate, alunoId, papel]);
+}
+
+// Atendimentos agendados: criar, atualizar (status, horário...) e excluir.
+export function useAgendaAcoes() {
+  const { isDemo } = useAuth();
+  return useCallback(
+    async (acao, corpo) => {
+      if (isDemo) {
+        if (acao === "criar") demoAgendaCriada.push({ id: `demo-${Date.now()}`, titulo: corpo.titulo, inicio: String(corpo.inicioLocal || corpo.inicio).slice(0, 16), alunoId: corpo.alunoId || null, duracaoMin: corpo.duracaoMin || 60, repete: corpo.repete || "nenhuma" });
+        return { success: true };
+      }
+      return apiPost(`/api/agenda?acao=${acao}`, corpo);
+    },
+    [isDemo]
+  );
+}
+
+// Presença do dia: quem treinou (automático, do treino, cardio, aula e atendimento) e quem o personal marcou à mão.
+// `mapa`: { [alunoId]: { origem, origens, manual } } já com o toque do personal aplicado na hora (sem esperar o servidor).
+export function usePresenca(dia) {
+  const { isDemo } = useAuth();
+  const r = useResource(() => demoPresenca(dia), async () => apiGet(`/api/presenca?dia=${dia}`), [dia]);
+  const { refetch, data } = r;
+  const [otimista, setOtimista] = useState({}); // alunoId -> true/false enquanto o servidor não confirma
+  useEffect(() => setOtimista({}), [dia]);
+
+  const mapa = useMemo(() => {
+    const m = Object.fromEntries((data?.presentes || []).map((p) => [p.alunoId, p]));
+    for (const [id, marcado] of Object.entries(otimista)) {
+      const atual = m[id];
+      if (marcado) m[id] = atual ? { ...atual, manual: true, origens: atual.origens.includes("manual") ? atual.origens : [...atual.origens, "manual"] } : { alunoId: id, origem: "manual", origens: ["manual"], manual: true };
+      else if (atual) {
+        const origens = atual.origens.filter((o) => o !== "manual");
+        if (origens.length) m[id] = { ...atual, manual: false, origens, origem: origens[0] };
+        else delete m[id];
+      }
+    }
+    return m;
+  }, [data, otimista]);
+
+  const marcar = useCallback(
+    async (alunoId, presente) => {
+      setOtimista((o) => ({ ...o, [alunoId]: presente }));
+      try {
+        if (isDemo) demoManuais[dia] = { ...(demoManuais[dia] || {}), [alunoId]: presente };
+        else await apiPost("/api/presenca", { alunoId, dia, presente });
+        await refetch();
+      } catch (err) {
+        setOtimista((o) => {
+          const n = { ...o };
+          delete n[alunoId];
+          return n;
+        });
+        throw err;
+      }
+    },
+    [isDemo, dia, refetch]
+  );
+  return { ...r, mapa, marcar };
 }

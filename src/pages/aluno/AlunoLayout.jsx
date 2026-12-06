@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 import { usePagamentos } from "../../hooks/useData";
@@ -10,6 +10,7 @@ import TopBar from "../../components/TopBar";
 import { Spinner } from "../../components/ui";
 import { AulaGlobaisAluno } from "../../components/aula/AulaGlobais";
 import { useTreinoAluno } from "../../context/TreinoAluno";
+import { precarregar } from "../../lib/precarga";
 import { IconHome, IconDumbbell, IconTrend, IconAthlete } from "../../icons";
 
 // Início · Treino (e cardio) · + · Evolução · Conta (perfil e pagamentos). O botão do meio abre as ações rápidas.
@@ -31,6 +32,7 @@ export default function AlunoLayout() {
   const { isDemo, profile, logout } = useAuth();
   const navigate = useNavigate();
   const [rapidas, setRapidas] = useState(false);
+  useEffect(() => precarregar("aluno"), []);
   const { data: pagamentos, loading } = usePagamentos();
   const treino = useTreinoAluno();
 

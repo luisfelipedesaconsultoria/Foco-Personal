@@ -1,7 +1,7 @@
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, assertAlunoDoTreinador } = require('../lib/auth-server');
 const { META_SEMANAL_MIN, limparZonas, limparSerie, esforco, minutosAtivos } = require('../lib/cardio');
-const { xpDaSessao, xpDaLinha, aulaValidaParaSessao, perfilCardio } = require('../lib/aulas');
+const { xpDaSessao, xpDaLinha, aulaValidaParaSessao, aulaDescartada, perfilCardio } = require('../lib/aulas');
 
 const DIA_MS = 24 * 60 * 60 * 1000;
 // Segunda-feira 00:00 (Brasília) da semana de agora, como instante.
@@ -112,6 +112,11 @@ module.exports = async (req, res) => {
       // Sessão de uma aula: só vale se a aula for do personal do aluno e estiver aberta (ou tiver fechado há pouco).
       // Se não valer, a sessão é salva como individual em vez de se perder.
       const aula = body.aulaId ? await aulaValidaParaSessao(supabase, body.aulaId, auth.treinadorId) : null;
+      // Aula descartada pelo personal (encerrada sem registrar): a sessão não é salva.
+      if (body.aulaId && !aula && (await aulaDescartada(supabase, body.aulaId))) {
+        res.status(200).json({ success: true, descartada: true, xp: 0, aulaId: null });
+        return;
+      }
       const pontos = zonasSeg ? esforco(zonasSeg) : null;
       const xp = xpDaSessao({ zonasSeg, esforcoPts: pontos, duracaoSeg: campos.duracao_seg, naAula: !!aula });
       const { error } = await supabase.from('foco_hr_sessions').insert({

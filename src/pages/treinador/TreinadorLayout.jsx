@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 import { useCaixa, useRevisoesVideo } from "../../hooks/useData";
@@ -9,23 +9,25 @@ import TopBar from "../../components/TopBar";
 import AvisoAssinatura from "../../components/AvisoAssinatura";
 import { AulaTreinadorProvider, useAulaTreinador } from "../../context/AulaTreinador";
 import { AulaGlobaisTreinador } from "../../components/aula/AulaGlobais";
+import { precarregar } from "../../lib/precarga";
 import { Logo } from "../../components/ui";
-import { IconHome, IconPeople, IconDumbbell, IconWallet, IconAthlete, IconCamera, IconVideo, IconMegaphone, IconReport, IconHeartbeat, IconBell, IconSettings, IconCheckin, IconPlus } from "../../icons";
+import { IconHome, IconPeople, IconDumbbell, IconWallet, IconCalendar, IconAthlete, IconCamera, IconVideo, IconMegaphone, IconReport, IconHeartbeat, IconBell, IconSettings, IconCheckin, IconPlus } from "../../icons";
 
 // No celular: um menu por assunto, com o botão de ações rápidas (+) no meio.
-//   Hoje · Alunos (treino, evolução e avaliações de cada um) · + · Comunicar · Financeiro
+//   Hoje (com o financeiro fixo) · Alunos (treino, evolução e avaliações de cada um) · + · Comunicar · Agenda
 // Perfil e configurações ficam no menu da conta (avatar do topo).
 const montarNavCelular = (badgeComunicar) => [
-  { to: "/treinador", icon: IconHome, label: "Hoje", end: true },
+  { to: "/treinador", icon: IconHome, label: "Hoje", end: true, tambem: ["/treinador/financeiro", "/treinador/recibo"] },
   { to: "/treinador/alunos", icon: IconPeople, label: "Alunos", tambem: ["/treinador/treinos", "/treinador/modelos", "/treinador/atendimento"] },
   { to: "/treinador/comunicar", icon: IconMegaphone, label: "Comunicar", badge: badgeComunicar, tambem: ["/treinador/caixa", "/treinador/notificacao", "/treinador/recados", "/treinador/videos", "/treinador/publicar-relatorio", "/treinador/automacoes"] },
-  { to: "/treinador/financeiro", icon: IconWallet, label: "Financeiro" },
+  { to: "/treinador/agenda", icon: IconCalendar, label: "Agenda" },
 ];
 
 // No computador: menu lateral com tudo, para quem gerencia dezenas de alunos em tela grande.
 const NAV_COMPUTADOR = [
   { to: "/treinador", icon: IconHome, label: "Hoje", end: true },
   { to: "/treinador/alunos", icon: IconPeople, label: "Alunos" },
+  { to: "/treinador/agenda", icon: IconCalendar, label: "Agenda" },
   { to: "/treinador/treinos", icon: IconDumbbell, label: "Treinos" },
   { to: "/treinador/modelos", icon: IconCheckin, label: "Modelos de avaliação" },
   { to: "/treinador/caixa", icon: IconBell, label: "Caixa de entrada" },
@@ -34,7 +36,7 @@ const NAV_COMPUTADOR = [
   { to: "/treinador/financeiro", icon: IconWallet, label: "Financeiro" },
   { to: "/treinador/notificacao", icon: IconMegaphone, label: "Avisar alunos" },
   { to: "/treinador/publicar-relatorio", icon: IconReport, label: "Relatório" },
-  { to: "/treinador/automacoes", icon: IconSettings, label: "Automações" },
+  { to: "/treinador/automacoes", icon: IconSettings, label: "Avisos e automações" },
   { to: "/treinador/cardio", icon: IconHeartbeat, label: "Aula ao vivo" },
   { to: "/treinador/perfil", icon: IconAthlete, label: "Perfil" },
 ];
@@ -55,6 +57,7 @@ function LayoutCorpo({ treinador }) {
   const aula = useAulaTreinador();
   const navigate = useNavigate();
   const [rapidas, setRapidas] = useState(false);
+  useEffect(() => precarregar("treinador"), []);
   const { data: caixa } = useCaixa();
   const { data: revisoes } = useRevisoesVideo();
   const badgeComunicar = (caixa?.naoLidos || 0) + (revisoes || []).filter((r) => r.status === "pendente").length;

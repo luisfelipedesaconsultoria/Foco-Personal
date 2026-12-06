@@ -3,6 +3,8 @@
 // GET  /api/aulas?id=<id>    detalhe: treinador vê o ranking inteiro; o aluno só a própria posição
 // POST /api/aulas?acao=iniciar    { titulo, roomCode? } (treinador) abre a aula; se já houver uma aberta, devolve ela
 // POST /api/aulas?acao=finalizar  { id } (treinador) encerra e devolve o resultado
+// POST /api/aulas?acao=descartar  { id } (treinador) encerra SEM registrar: apaga a aula e as sessões dela (até 24 h depois de aberta ou fechada).
+//        Os alunos que ainda estavam na aula e tentarem gravar a sessão recebem { descartada: true } e nada é salvo.
 // Os totais saem das sessões de cardio gravadas com aula_id (ver lib/aulas.js).
 
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
@@ -158,7 +160,7 @@ module.exports = async (req, res) => {
       // Avisa quem tem o app com avisos ligados: o toque abre o cardio ao vivo. Best-effort.
       try {
         const { data: alunos } = await supabase.from('alunos').select('id, nome, push_token').eq('treinador_id', auth.treinadorId).eq('status', 'ativo').not('push_token', 'is', null);
-        await notificarVarios(supabase, { treinadorId: auth.treinadorId, alunos: alunos || [], titulo: `${titulo} começou`, corpo: 'Entre agora e ganhe XP com o seu bracelete.', tipo: 'aula', caminho: '/aluno/cardio' });
+        await notificarVarios(supabase, { treinadorId: auth.treinadorId, alunos: alunos || [], titulo: `${titulo} começou`, corpo: 'Entre agora e ganhe XP com o seu bracelete.', tipo: 'aula', caminho: '/aluno/cardio', regra: 'aula_ao_vivo' });
       } catch (err) {
         console.error('Falha ao avisar sobre a aula', err.message);
       }
@@ -181,6 +183,27 @@ module.exports = async (req, res) => {
         atual = { ...aula, encerrada_em: fim };
       }
       res.status(200).json(await detalhe(supabase, atual, { completo: true }));
+      return;
+    }
+
+    if (acao === 'descartar') {
+      const { data: aula, error } = await supabase.from('aulas').select(COLUNAS_AULA).eq('id', String(body.id || '')).eq('treinador_id', auth.treinadorId).maybeSingle();
+      if (error) throw error;
+      if (!aula) {
+        res.status(404).json({ error: 'Aula não encontrada' });
+        return;
+      }
+      const referencia = aula.encerrada_em || aula.iniciada_em;
+      if (Date.now() - new Date(referencia).getTime() > 24 * 60 * 60 * 1000) {
+        res.status(400).json({ error: 'Essa aula é antiga demais para descartar.' });
+        return;
+      }
+      // As sessões saem primeiro: se só a aula fosse apagada, elas ficariam soltas no histórico dos alunos.
+      const r1 = await supabase.from('foco_hr_sessions').delete().eq('aula_id', aula.id).eq('treinador_id', auth.treinadorId);
+      if (r1.error) throw r1.error;
+      const r2 = await supabase.from('aulas').delete().eq('id', aula.id).eq('treinador_id', auth.treinadorId);
+      if (r2.error) throw r2.error;
+      res.status(200).json({ success: true });
       return;
     }
 

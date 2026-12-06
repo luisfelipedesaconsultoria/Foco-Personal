@@ -424,3 +424,14 @@ export function IconExpand(props) {
     </Base>
   );
 }
+
+// Calendário — agenda com argolas e um dia marcado.
+export function IconCalendar(props) {
+  return (
+    <Base {...props}>
+      <rect x="3.5" y="5" width="17" height="15.5" rx="3" />
+      <path d="M3.5 10h17M8 3v4M16 3v4" />
+      <circle cx="12" cy="15" r="1.6" fill="currentColor" stroke="none" />
+    </Base>
+  );
+}

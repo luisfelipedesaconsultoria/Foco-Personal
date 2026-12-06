@@ -11,6 +11,7 @@
 //   comparativo { titulo, antes: { data }, depois: { data }, posicao, variacoes: [{ rotulo, valor }] }   fotos = [antes, depois]
 //   avaliacao   { titulo, subtitulo, destaque: { rotulo, valor }, linhas: [{ rotulo, valor, delta, bom }] }
 //   relatorio   { titulo, grande, legenda, barras: [{ valor, rotulo, destaque }], linhas: [texto] }
+//   agenda      { dia, alunos: [{ nome }] }   fotos = foto de cada aluno, na mesma ordem; identidade = o personal
 
 export const FORMATOS_IMAGEM = [
   { id: "feed", rotulo: "Feed", largura: 1080, altura: 1350 },
@@ -787,6 +788,120 @@ const CARTOES = {
       (d.linhas || []).slice(0, 3).forEach((l, i) => txt(ctx, l, M, y + i * 58, { px: 40, peso: 800, cor: t.texto, max: L - 2 * M }));
     },
   },
+  // ---- Agenda presencial: quem treinou no dia, com a foto de cada aluno ----
+  // dados: { dia: "AAAA-MM-DD", alunos: [{ nome }] }, fotos alinhadas aos alunos; identidade = o personal (foto ou logo dele).
+  agenda: {
+    cap: "Agenda do dia",
+    fundo: "noite",
+    semTopo: true,
+    semRodape: true,
+    desenhar(ctx, L, A, d, o, m, t, { fotos, logo, avatar }) {
+      const esc = Math.max(0.85, Math.min(1.25, A / 1350));
+      const id = d.identidade || {};
+      const data = new Date(`${d.dia}T12:00:00`);
+      const semana = data.toLocaleDateString("pt-BR", { weekday: "long" }).toUpperCase();
+      const longa = data.toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" }).toUpperCase();
+
+      // Cabeçalho: a marca do personal (foto ou logo) à frente.
+      const r = 66;
+      const cx = M + r;
+      const cy = 64 + r;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.clip();
+      if (avatar) {
+        const e = Math.max((r * 2) / avatar.width, (r * 2) / avatar.height);
+        ctx.drawImage(avatar, cx - (avatar.width * e) / 2, cy - (avatar.height * e) / 2, avatar.width * e, avatar.height * e);
+      } else if (logo) {
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+        ctx.drawImage(logo, cx - r * 0.86, cy - r * 0.86, r * 1.72, r * 1.72);
+      } else {
+        ctx.fillStyle = rgba(m);
+        ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+      }
+      ctx.restore();
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = t.destaque;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r + 4, 0, Math.PI * 2);
+      ctx.stroke();
+      const tx = M + r * 2 + 30;
+      txt(ctx, id.treinador || id.marca || "Foco Personal", tx, cy - 4, { px: 46, peso: 900, cor: t.texto, max: L - tx - M - 250 });
+      txt(ctx, id.treinador && id.marca ? id.marca : "Agenda presencial", tx, cy + 42, { px: 30, peso: 600, cor: t.mudo, max: L - tx - M - 250 });
+      pilula(ctx, "AGENDA DO DIA", L - M, 70, { fundo: t.destaque, cor: t.sobreDestaque, px: 24, h: 60, al: "right" });
+
+      // Dia da semana grande e a data completa.
+      let y = 300 * esc;
+      const px = pxQueCabe(ctx, semana, 150 * esc, L - 2 * M);
+      italico(ctx, M, y, () => txt(ctx, semana, 0, 0, { px, peso: 900, cor: t.texto, exp: true, brilho: rgba(m, 0.4) }));
+      y += 62 * esc;
+      txt(ctx, longa, M, y, { px: 40 * esc, peso: 800, cor: t.destaque, exp: true, esp: 2, max: L - 2 * M });
+      y += 32 * esc;
+
+      const alunos = (d.alunos || []).slice(0, 24);
+      const extra = (d.alunos || []).length - alunos.length;
+      const n = alunos.length + (extra > 0 ? 1 : 0);
+      const qtd = (d.alunos || []).length;
+      pilula(ctx, `${qtd} ${qtd === 1 ? "ALUNO TREINOU" : "ALUNOS TREINARAM"}`, M, y, { fundo: t.suave, cor: t.texto, px: 30, h: 64 });
+      y += 64 + 48 * esc;
+
+      // Grade de fotos: escolhe as colunas que dão a maior miniatura dentro do espaço livre.
+      const base = A - 190;
+      const largura = L - 2 * M;
+      const altura = base - y;
+      const gap = 26;
+      const rotulo = 46;
+      let melhor = { tam: 0, cols: 1 };
+      for (let cols = 1; cols <= 6; cols += 1) {
+        const linhas = Math.ceil(Math.max(n, 1) / cols);
+        const tam = Math.min((largura - (cols - 1) * gap) / cols, (altura - linhas * rotulo - (linhas - 1) * gap) / linhas, 440);
+        if (tam > melhor.tam) melhor = { tam, cols };
+      }
+      const { tam, cols } = melhor;
+      const linhas = Math.ceil(Math.max(n, 1) / cols);
+      const alto = linhas * (tam + rotulo) + (linhas - 1) * gap;
+      const y0 = y + Math.max(0, (altura - alto) / 2);
+      for (let i = 0; i < n; i += 1) {
+        const lin = Math.floor(i / cols);
+        const naLinha = Math.min(cols, n - lin * cols);
+        const col = i % cols;
+        const x0 = M + (largura - (naLinha * tam + (naLinha - 1) * gap)) / 2 + col * (tam + gap);
+        const yy = y0 + lin * (tam + rotulo + gap);
+        const mais = i >= alunos.length;
+        ctx.save();
+        rr(ctx, x0, yy, tam, tam, tam * 0.24);
+        ctx.clip();
+        if (mais) {
+          ctx.fillStyle = t.suave;
+          ctx.fillRect(x0, yy, tam, tam);
+          txt(ctx, `+${extra + 1}`, x0 + tam / 2, yy + tam / 2 + tam * 0.14, { px: tam * 0.4, peso: 900, cor: t.texto, al: "center", exp: true });
+        } else {
+          foto(ctx, fotos[i], x0, yy, tam, tam, t);
+        }
+        ctx.restore();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = mais ? t.linha : rgba(m, 0.9);
+        rr(ctx, x0, yy, tam, tam, tam * 0.24);
+        ctx.stroke();
+        const primeiro = mais ? "E MAIS" : String((alunos[i].nome || "Aluno").split(/\s+/)[0]).toUpperCase();
+        txt(ctx, primeiro, x0 + tam / 2, yy + tam + 36, { px: Math.max(24, Math.min(36, tam * 0.15)), peso: 800, cor: t.texto, al: "center", max: tam + gap - 6, esp: 1 });
+      }
+
+      // Rodapé: marca do app, discreta.
+      const yf = A - 120;
+      ctx.fillStyle = t.linha;
+      ctx.fillRect(M, yf - 40, L - 2 * M, 3);
+      txt(ctx, "Treino presencial · feito no Foco Personal", M, yf + 14, { px: 30, peso: 600, cor: t.mudo, max: L - 2 * M - 100 });
+      if (logo) {
+        ctx.fillStyle = "#FFFFFF";
+        rr(ctx, L - M - 62, yf - 26, 62, 62, 18);
+        ctx.fill();
+        ctx.drawImage(logo, L - M - 57, yf - 21, 52, 52);
+      }
+    },
+  },
 };
 
 async function desenhar(tipo, dados, { formato = "feed", ocultar = false, semFotos = false } = {}) {
@@ -816,9 +931,9 @@ async function desenhar(tipo, dados, { formato = "feed", ocultar = false, semFot
 
   if (cartao.fundo === "marca") fundoMarca(ctx, L, A, m);
   else fundoNoite(ctx, L, A, m);
-  topo(ctx, L, cartao.cap.toUpperCase(), t, logo);
-  cartao.desenhar(ctx, L, A, dados, { ocultar }, m, t, { fotos, logo });
-  rodape(ctx, L, A, id, t, avatar, logo, m);
+  if (!cartao.semTopo) topo(ctx, L, cartao.cap.toUpperCase(), t, logo);
+  cartao.desenhar(ctx, L, A, dados, { ocultar }, m, t, { fotos, logo, avatar });
+  if (!cartao.semRodape) rodape(ctx, L, A, id, t, avatar, logo, m);
 
   return new Promise((resolve, reject) => {
     try {

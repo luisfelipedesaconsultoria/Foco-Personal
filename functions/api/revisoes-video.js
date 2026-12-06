@@ -119,6 +119,7 @@ module.exports = async (req, res) => {
           corpo: comentario || (status === 'aprovado' ? `Seu vídeo de ${exercicio} foi aprovado.` : `Seu treinador pediu para repetir ${exercicio}. Grave outro vídeo.`),
           tipo: 'aviso',
           caminho: '/aluno/treino',
+          regra: 'correcao_respondida',
         });
         res.status(200).json({ success: true });
         return;
@@ -159,7 +160,7 @@ module.exports = async (req, res) => {
       const { data: quem } = await supabase.from('alunos').select('nome').eq('id', auth.alunoId).maybeSingle();
       const corpoVideo = `${quem?.nome || 'Um aluno'} enviou um vídeo${exercicioNome ? ' de ' + String(exercicioNome).slice(0, 60) : ''}.`;
       await supabase.from('notificacoes').insert({ treinador_id: auth.treinadorId, aluno_id: auth.alunoId, audience: quem?.nome || null, titulo: 'Vídeo para correção', corpo: corpoVideo, tipo: 'video_correcao', destino: '/treinador/videos' });
-      await pushTreinador(supabase, auth.treinadorId, { titulo: 'Vídeo para correção', corpo: corpoVideo, caminho: '/treinador/videos' });
+      await pushTreinador(supabase, auth.treinadorId, { titulo: 'Vídeo para correção', corpo: corpoVideo, caminho: '/treinador/videos', regra: 't_video' });
       res.status(200).json({ success: true });
       return;
     }

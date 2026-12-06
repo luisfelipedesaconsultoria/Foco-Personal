@@ -50,7 +50,7 @@ module.exports = async (req, res) => {
     const corpo = livre ? `${modelo.corpo === 'Mandou um recado.' ? '' : modelo.corpo + ' '}“${livre}”`.trim() : modelo.corpo;
     const { error } = await supabase.from('notificacoes').insert({ treinador_id: auth.treinadorId, aluno_id: auth.alunoId, titulo, corpo, tipo: 'mensagem_aluno' });
     if (error) throw error;
-    await pushTreinador(supabase, auth.treinadorId, { titulo, corpo: corpo.slice(0, 140), caminho: '/treinador/caixa' });
+    await pushTreinador(supabase, auth.treinadorId, { titulo, corpo: corpo.slice(0, 140), caminho: '/treinador/caixa', regra: 't_mensagem' });
     res.status(200).json({ success: true });
   } catch (err) {
     res.status(err.status || 500).json({ error: err.message });

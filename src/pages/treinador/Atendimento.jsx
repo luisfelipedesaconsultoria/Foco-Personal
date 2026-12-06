@@ -1,17 +1,18 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { useAlunos, useTreinoAtribuido, useHistoricoTreino, useTrocarDia, useSessaoTreino } from "../../hooks/useData";
+import { useAlunos, useTreinoAtribuido, useHistoricoTreino, useTrocarDia, useSessaoTreino, useTreinoSessoes, useFinanceiro, useApiPost } from "../../hooks/useData";
 import { useAuth } from "../../hooks/useAuth";
 import { useToast } from "../../components/Toast";
 import { apiGet, atenderAluno } from "../../lib/api";
-import { Card, Avatar, Chip, PrimaryButton, OutlineButton, Spinner, ErrorState, SectionLabel } from "../../components/ui";
+import { Card, Avatar, Chip, PrimaryButton, OutlineButton, Spinner, ErrorState, SectionLabel, Sheet } from "../../components/ui";
+import { formatBRL } from "../../lib/format";
 import CardioIndividual from "../../components/CardioIndividual";
 import HistoricoTreino from "../../components/HistoricoTreino";
 import Sessao from "../aluno/Sessao";
 import { UltimaVez } from "../../components/treino/BlocoTreino";
 import { agruparBlocos, metodoVisivel, nomeLimpo, unidadeDoExercicio } from "../../lib/metodos";
 import { suave } from "../../lib/tema";
-import { IconChevronLeft, IconDumbbell, IconHeartbeat, IconCheckin, IconPlay, IconTrend, IconCamera, IconCard, IconMegaphone, IconVideo, IconAthlete, IconBolt, IconCheck } from "../../icons";
+import { IconChevronLeft, IconWallet, IconDumbbell, IconHeartbeat, IconCheckin, IconPlay, IconTrend, IconCamera, IconCard, IconMegaphone, IconVideo, IconAthlete, IconBolt, IconCheck } from "../../icons";
 
 const ABAS = [
   ["checkin", "Check-in"],
@@ -115,6 +116,96 @@ function Escala({ rotulo, valor, onChange }) {
   );
 }
 
+const diasDesde = (iso) => Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 86400000));
+const haQuanto = (iso) => {
+  const d = diasDesde(iso);
+  return d === 0 ? "hoje" : d === 1 ? "ontem" : `há ${d} dias`;
+};
+
+// Antes de começar: o que o personal precisa ter na cabeça ao receber o aluno (último treino, dor relatada, cobrança
+// em aberto) e, se for o caso, dar baixa na mensalidade na hora.
+function Briefing({ aluno }) {
+  const toast = useToast();
+  const post = useApiPost();
+  const { data: stats } = useTreinoSessoes(aluno.id);
+  const fin = useFinanceiro();
+  const [baixa, setBaixa] = useState(null);
+  const [baixando, setBaixando] = useState(false);
+  const ultima = stats?.sessoes?.[0] || null;
+  const dor = stats?.alertasDor?.[0] || null;
+  const pendentes = (fin.data?.pendencias || []).filter((p) => p.alunoId === aluno.id || (!p.alunoId && p.alunoNome === aluno.nome));
+  const hojeIso = new Date().toISOString().slice(0, 10);
+
+  const darBaixa = async () => {
+    setBaixando(true);
+    try {
+      await post("/api/pagamentos?acao=marcar", { id: baixa.id, status: "pago" });
+      toast("Pagamento registrado.", "ok");
+      setBaixa(null);
+      fin.refetch();
+    } catch (err) {
+      toast(err.message || "Não foi possível dar baixa.");
+    } finally {
+      setBaixando(false);
+    }
+  };
+
+  const Linha = ({ icone: Icone, cor, titulo, detalhe, acao }) => (
+    <div className="flex items-center gap-3 py-2.5">
+      <span className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: `${cor}26`, color: cor }}>
+        <Icone size={17} />
+      </span>
+      <span className="flex-1 min-w-0">
+        <span className="block font-bold text-[0.875rem] truncate">{titulo}</span>
+        {detalhe && <span className="block text-[0.75rem] text-muted truncate">{detalhe}</span>}
+      </span>
+      {acao}
+    </div>
+  );
+
+  return (
+    <Card className="!py-1 !px-3.5 mb-3 divide-y divide-line" aria-label="Resumo antes de atender">
+      <Linha
+        icone={IconDumbbell}
+        cor="#F2B705"
+        titulo={ultima ? `Último treino: ${ultima.titulo}` : "Ainda não treinou"}
+        detalhe={ultima ? `${haQuanto(ultima.iniciadaEm)} · ${ultima.seriesFeitas}/${ultima.seriesPrevistas} séries${ultima.status === "parcial" ? " · parou antes do fim" : ""}${ultima.esforco ? ` · esforço ${ultima.esforco}/10` : ""}` : "Primeira sessão: capriche no check-in"}
+      />
+      {dor && <Linha icone={IconBolt} cor="#FF6B6B" titulo={`Dor relatada: ${dor.local || dor.exercicio}`} detalhe={`${haQuanto(dor.quando)} no ${nomeLimpo(dor.exercicio)}${dor.comentario ? ` · ${dor.comentario}` : ""}`} />}
+      {pendentes.length > 0 ? (
+        pendentes.slice(0, 2).map((p) => (
+          <Linha
+            key={p.id}
+            icone={IconWallet}
+            cor={String(p.data).slice(0, 10) < hojeIso ? "#FF6B6B" : "#1D9E75"}
+            titulo={`${p.referencia}${p.valor ? ` · ${formatBRL(p.valor)}` : ""}`}
+            detalhe={String(p.data).slice(0, 10) < hojeIso ? `em atraso desde ${String(p.data).slice(8, 10)}/${String(p.data).slice(5, 7)}` : `vence ${String(p.data).slice(8, 10)}/${String(p.data).slice(5, 7)}`}
+            acao={
+              <button onClick={() => setBaixa(p)} className="min-h-[40px] px-3 rounded-full bg-greenDim text-greenText text-[0.75rem] font-extrabold flex-shrink-0 toque">
+                Recebi
+              </button>
+            }
+          />
+        ))
+      ) : (
+        <Linha icone={IconWallet} cor="#1D9E75" titulo="Mensalidade em dia" detalhe="Nenhuma cobrança em aberto" />
+      )}
+      {baixa && (
+        <Sheet title="Dar baixa na cobrança?" onClose={() => setBaixa(null)}>
+          <div className="text-[0.875rem] leading-relaxed">
+            <b>{baixa.referencia}</b>
+            {baixa.valor ? ` · ${formatBRL(baixa.valor)}` : ""} de {aluno.nome} vai ficar como paga. Dá para reabrir depois no Financeiro.
+          </div>
+          <PrimaryButton onClick={darBaixa} disabled={baixando}>
+            {baixando ? <Spinner size={18} color="rgb(var(--c-on-marca))" /> : "Confirmar: recebi"}
+          </PrimaryButton>
+          <OutlineButton onClick={() => setBaixa(null)}>Cancelar</OutlineButton>
+        </Sheet>
+      )}
+    </Card>
+  );
+}
+
 function AbaCheckin({ aluno, onFeito }) {
   const toast = useToast();
   const { iniciar } = useSessaoTreino();
@@ -149,6 +240,7 @@ function AbaCheckin({ aluno, onFeito }) {
 
   return (
     <>
+      <Briefing aluno={aluno} />
       {aberta && (
         <Card className="!p-3.5 mb-3">
           <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-greenText">Sessão em andamento</div>

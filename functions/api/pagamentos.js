@@ -69,7 +69,7 @@ module.exports = async (req, res) => {
           corpo: `${aluno?.nome || 'Aluno'} informou o pagamento de ${cobranca.referencia}. Confira no Pix e dê baixa em Financeiro.`,
           tipo: 'pagamento_recebido',
         });
-        await pushTreinador(supabase, auth.treinadorId, { titulo: 'Aluno avisou que pagou', corpo: `${aluno?.nome || 'Aluno'} informou o pagamento de ${cobranca.referencia}.`, caminho: '/treinador/financeiro' });
+        await pushTreinador(supabase, auth.treinadorId, { titulo: 'Aluno avisou que pagou', corpo: `${aluno?.nome || 'Aluno'} informou o pagamento de ${cobranca.referencia}.`, caminho: '/treinador/financeiro', regra: 't_pagamento_informado' });
         res.status(200).json({ success: true });
         return;
       }
@@ -100,7 +100,7 @@ module.exports = async (req, res) => {
         if (body.status === 'pago') {
           await registrarEvento(supabase, 'cobranca_paga', { treinadorId: auth.treinadorId });
           // O aluno recebe a confirmação e o toque abre os pagamentos (com o recibo).
-          await notificarAluno(supabase, { treinadorId: auth.treinadorId, alunoId: alvo.aluno_id, titulo: 'Pagamento confirmado', corpo: `Recebemos ${alvo.referencia || 'sua mensalidade'}. Obrigado!`, tipo: 'cobranca', caminho: '/aluno/pagamentos' }).catch(() => {});
+          await notificarAluno(supabase, { treinadorId: auth.treinadorId, alunoId: alvo.aluno_id, titulo: 'Pagamento confirmado', corpo: `Recebemos ${alvo.referencia || 'sua mensalidade'}. Obrigado!`, tipo: 'cobranca', caminho: '/aluno/pagamentos', regra: 'pagamento_confirmado' }).catch(() => {});
         }
         res.status(200).json({ success: true });
         return;

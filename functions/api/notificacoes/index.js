@@ -3,7 +3,7 @@ const { verifyRequestAuth } = require('../../lib/auth-server');
 const { resolverDestino } = require('../../lib/destinos');
 
 // Avisos que o aluno gera para o treinador: nunca aparecem no feed do aluno.
-const SO_DO_TREINADOR = '(checkin_recebido,pagamento_recebido,avaliacao_recebida,mensagem_aluno,resumo_semana,assinatura,dor_relatada,video_correcao)';
+const SO_DO_TREINADOR = '(checkin_recebido,pagamento_recebido,avaliacao_recebida,mensagem_aluno,resumo_semana,assinatura,dor_relatada,video_correcao,aluno_chegou,aluno_treinou)';
 
 module.exports = async (req, res) => {
   if (req.method !== 'GET' && req.method !== 'POST') {
