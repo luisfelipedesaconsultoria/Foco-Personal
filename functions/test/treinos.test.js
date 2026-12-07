@@ -18,6 +18,7 @@ function preparar() {
     exercicios: [{ id: 'e1', nome: 'Supino reto', video_url: 'https://www.youtube.com/watch?v=pCPyqW60Wuk', explicacao: 'Escápulas juntas.', compartilhado: true, treinador_id: null }],
     treinos_atribuidos: [],
     treino_registros: [],
+    treino_sessoes: [],
     pagamentos: [],
     notificacoes: [],
   });
@@ -172,4 +173,63 @@ test('cobranças: lista e baixa filtradas pelo vínculo com o treinador', async 
   assert.equal(t.pagamentos.find((p) => p.id === 'p3').status, 'pendente');
   assert.equal((await chamar(pagamentos, 'POST', { acao: 'marcar' }, { id: 'p1', status: 'pago' })).codigo, 200);
   assert.equal(t.pagamentos.find((p) => p.id === 'p1').status, 'pago');
+});
+
+// ---------- fila do programa (o treino não depende do dia da semana) ----------
+
+const horasAtras = (h) => new Date(Date.now() - h * 3600 * 1000).toISOString();
+const sessaoFeita = (treinoId, diaIndex, h) => ({ id: 's' + Math.random(), aluno_id: 'a1', treino_id: treinoId, dia_index: diaIndex, iniciada_em: horasAtras(h + 1), encerrada_em: horasAtras(h), status: 'concluida' });
+
+test('fila: sem histórico o sugerido é o dia atual e nada avança sozinho', async () => {
+  preparar();
+  estado.usuario = treinador();
+  await chamar(atribuidos, 'POST', {}, programa);
+  estado.usuario = aluno();
+  const r = await chamar(atribuidos, 'GET');
+  assert.equal(r.corpo.treino.programa.sugerido, 0);
+  assert.equal(r.corpo.treino.programa.avancarPara, null);
+  assert.deepEqual(r.corpo.treino.programa.dias.map((d) => d.feitoEm), [null, null]);
+});
+
+test('fila: o sugerido é o próximo do último feito e cada dia mostra quando foi feito', async () => {
+  const t = preparar();
+  estado.usuario = treinador();
+  await chamar(atribuidos, 'POST', {}, programa);
+  const id = t.treinos_atribuidos[0].id;
+  t.treino_sessoes.push(sessaoFeita(id, 0, 60), sessaoFeita(id, 1, 30));
+  estado.usuario = aluno();
+  let r = await chamar(atribuidos, 'GET');
+  assert.equal(r.corpo.treino.programa.sugerido, 0, 'depois do último dia, volta ao primeiro');
+  assert.ok(r.corpo.treino.programa.dias[0].feitoEm && r.corpo.treino.programa.dias[1].feitoEm);
+  // Sessões de um programa antigo não entram na fila.
+  t.treino_sessoes.push(sessaoFeita('outro-programa', 0, 2));
+  r = await chamar(atribuidos, 'GET');
+  assert.equal(r.corpo.treino.programa.sugerido, 0);
+});
+
+test('fila: treino de hoje já feito em outro dia manda avançar; feito hoje, não', async () => {
+  const t = preparar();
+  estado.usuario = treinador();
+  await chamar(atribuidos, 'POST', {}, programa);
+  const linha = t.treinos_atribuidos[0];
+  linha.treino_hoje.exercicios.forEach((e) => { e.concluido = true; });
+  t.treino_sessoes.push(sessaoFeita(linha.id, 0, 48));
+  estado.usuario = aluno();
+  let r = await chamar(atribuidos, 'GET');
+  assert.equal(r.corpo.treino.programa.avancarPara, 1);
+  assert.equal(r.corpo.treino.programa.sugerido, 1);
+
+  // O aluno aceita: troca para o dia sugerido e passa a ter um treino novo, sem nada marcado.
+  r = await chamar(atribuidos, 'POST', { acao: 'trocar-dia' }, { diaIndex: 1 });
+  assert.equal(r.codigo, 200);
+  r = await chamar(atribuidos, 'GET');
+  assert.equal(r.corpo.treino.programa.avancarPara, null);
+  assert.equal(r.corpo.treino.programa.diaAtual, 1);
+
+  // Feito hoje mesmo: fica na tela de parabéns, não avança sozinho.
+  linha.treino_hoje = { ...linha.treino_hoje, diaIndex: 0, exercicios: linha.treino_hoje.exercicios.map((e) => ({ ...e, concluido: true })) };
+  t.treino_sessoes.length = 0;
+  t.treino_sessoes.push({ ...sessaoFeita(linha.id, 0, 0.2), iniciada_em: horasAtras(0.5) });
+  r = await chamar(atribuidos, 'GET');
+  assert.equal(r.corpo.treino.programa.avancarPara, null);
 });

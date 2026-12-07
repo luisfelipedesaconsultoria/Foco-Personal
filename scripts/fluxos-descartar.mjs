@@ -16,10 +16,11 @@ console.log("Aluno: treino, sair sem registrar");
 {
   const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno/treino&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
     await esperarTexto("Exercícios de hoje", 12000);
-    await ev(`[...document.querySelectorAll('button')].find((b) => b.innerText.trim() === 'B').click()`);
-    await dormir(900);
-    await clicarTexto("Começar sessão");
-    await dormir(1800);
+    // o treino é uma linha da lista "Seus treinos": tocar nela já começa a sessão
+    await ev(`[...document.querySelectorAll('button')].find((b) => b.innerText.split('\\n')[0].trim() === 'B' && b.innerText.includes('exercícios')).click()`);
+    await dormir(700);
+    if (await ev(`document.body.innerText.includes('Trocar de treino?')`)) await clicarTexto('Trocar e começar');
+    await dormir(2400);
     await clicarTexto("Feito: Puxada frontal");
     await dormir(500);
     await ev(`document.querySelector('button[aria-label="Sair ou encerrar o treino"]').click()`);
@@ -42,10 +43,11 @@ console.log("Aluno: treino, desfazer depois de salvar");
 {
   const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno/treino&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto }) => {
     await esperarTexto("Exercícios de hoje", 12000);
-    await ev(`[...document.querySelectorAll('button')].find((b) => b.innerText.trim() === 'B').click()`);
-    await dormir(900);
-    await clicarTexto("Começar sessão");
-    await dormir(1800);
+    // o treino é uma linha da lista "Seus treinos": tocar nela já começa a sessão
+    await ev(`[...document.querySelectorAll('button')].find((b) => b.innerText.split('\\n')[0].trim() === 'B' && b.innerText.includes('exercícios')).click()`);
+    await dormir(700);
+    if (await ev(`document.body.innerText.includes('Trocar de treino?')`)) await clicarTexto('Trocar e começar');
+    await dormir(2400);
     await clicarTexto("Feito: Puxada frontal");
     await dormir(500);
     await ev(`document.querySelector('button[aria-label="Sair ou encerrar o treino"]').click()`);

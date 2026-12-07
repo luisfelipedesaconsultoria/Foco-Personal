@@ -72,16 +72,18 @@ const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
     `${base}?demo=aluno&ir=/aluno/treino&tema=claro`,
     async ({ ev, clicarTexto, temTexto, esperarTexto, foto }) => {
       const r = {};
-      r.programa = await esperarTexto("Seu programa");
+      r.programa = await esperarTexto("Seus treinos");
       r.titulo = await temTexto("A · Peito e tríceps");
       r.videoLabel = await temTexto("Vídeo");
       await foto("10-aluno-treino");
-      await clicarTexto("B", { seletor: "[aria-pressed]" });
-      await dormir(1200);
+      await ev(`[...document.querySelectorAll('button')].find((b) => b.innerText.split('\\n')[0].trim() === 'B' && b.innerText.includes('exercícios')).click()`);
+      await dormir(2500);
+      await ev(`history.pushState({}, "", "/aluno/treino"); window.dispatchEvent(new PopStateEvent("popstate"))`);
+      await dormir(1500);
       r.trocouDia = await temTexto("B · Costas e bíceps");
       await foto("11-aluno-dia-b");
-      await clicarTexto("A", { seletor: "[aria-pressed]" });
-      await dormir(1000);
+      await ev(`[...document.querySelectorAll('button')].find((b) => b.innerText.split('\\n')[0].trim() === 'A' && b.innerText.includes('exercícios')).click()`);
+      await dormir(2500);
       // sessão: o exercício atual é o 2º do dia A (o 1º já vem feito na demonstração)
       await ev(`history.pushState({}, "", "/sessao"); window.dispatchEvent(new PopStateEvent("popstate"))`);
       await dormir(1500);

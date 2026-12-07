@@ -16,8 +16,13 @@ console.log("Aluno: bi-set numa tela só, com a última carga");
 {
   const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno/treino&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
     await esperarTexto("Exercícios de hoje", 12000);
-    await ev(`[...document.querySelectorAll('button')].find((b) => b.innerText.trim() === 'B').click()`);
-    await dormir(900);
+    // escolhe o treino na lista (já abre a sessão) e volta para conferir a lista do dia
+    await ev(`[...document.querySelectorAll('button')].find((b) => b.innerText.split('\\n')[0].trim() === 'B' && b.innerText.includes('exercícios')).click()`);
+    await dormir(700);
+    if (await ev(`document.body.innerText.includes('Trocar de treino?')`)) await clicarTexto("Trocar e começar");
+    await dormir(2400);
+    await ev(`history.pushState({}, "", "/aluno/treino"); window.dispatchEvent(new PopStateEvent("popstate"))`);
+    await dormir(1500);
     confere(await temTexto("Bi-set") && (await temTexto("em sequência")), "lista do dia marca o bloco");
     await clicarTexto("Começar sessão");
     await dormir(1800);
@@ -39,8 +44,12 @@ console.log("Aluno: circuito com quatro exercícios");
 {
   const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno/treino&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto }) => {
     await esperarTexto("Exercícios de hoje", 12000);
-    await ev(`[...document.querySelectorAll('button')].find((b) => b.innerText.trim() === 'C').click()`);
-    await dormir(900);
+    await ev(`[...document.querySelectorAll('button')].find((b) => b.innerText.split('\\n')[0].trim() === 'C' && b.innerText.includes('exercícios')).click()`);
+    await dormir(700);
+    if (await ev(`document.body.innerText.includes('Trocar de treino?')`)) await clicarTexto("Trocar e começar");
+    await dormir(2400);
+    await ev(`history.pushState({}, "", "/aluno/treino"); window.dispatchEvent(new PopStateEvent("popstate"))`);
+    await dormir(1500);
     await clicarTexto("Começar sessão");
     await dormir(1800);
     confere((await temTexto("Circuito")) && (await temTexto("Agachamento livre")) && (await temTexto("Leg press")) && (await temTexto("Elevação lateral")) && (await temTexto("Prancha")), "circuito mostra todos os exercícios juntos");

@@ -21,6 +21,7 @@ const { notificarAluno } = require('../lib/notificar');
 const { sanitizarDias, treinoDoDia, semanaAtual, linkSeguro } = require('../lib/programa');
 const { registrarEvento } = require('../lib/eventos');
 const { abrirSessao, sessaoAberta, fecharSessao, gravarFeedback } = require('../lib/sessoes');
+const { hojeBR, diaDe } = require('../lib/agenda');
 
 // Vídeos que a primeira versão da biblioteca usava (longos, com explicação): quem tem a biblioteca
 // atualizada passa a ver o vídeo curto novo, mesmo em treinos atribuídos antes da troca.
@@ -142,7 +143,51 @@ async function enriquecer(supabase, t, treinadorId) {
   }
 }
 
-function toClient(t, { completo = false } = {}) {
+// O treino do dia está todo feito (cada exercício encerrado ou com todas as séries marcadas).
+function treinoTodoFeito(hoje) {
+  const exs = (hoje && hoje.exercicios) || [];
+  return exs.length > 0 && exs.every((e) => e.concluido || ((e.series || []).length > 0 && e.series.every((s) => s.feita)));
+}
+
+// Fila do programa: o treino NÃO depende do dia da semana. O sugerido é o próximo depois do último que o aluno
+// fez; quem faltou continua de onde parou. Devolve, por dia, quando foi feito pela última vez, o sugerido e,
+// se o treino de hoje ficou parado num dia já feito em outro dia, para onde avançar.
+async function filaDoPrograma(supabase, alunoId, t) {
+  const dias = (t && t.programa && Array.isArray(t.programa.dias) && t.programa.dias) || [];
+  if (!dias.length) return null;
+  const n = dias.length;
+  const feitoEm = dias.map(() => null);
+  let ultimo = null;
+  try {
+    const { data } = await supabase
+      .from('treino_sessoes')
+      .select('treino_id, dia_index, iniciada_em, encerrada_em')
+      .eq('aluno_id', alunoId)
+      .not('encerrada_em', 'is', null)
+      .order('iniciada_em', { ascending: false })
+      .limit(60);
+    for (const s of data || []) {
+      // Sessões de um programa antigo (outro treino atribuído) não contam para este.
+      if (s.treino_id && t.id && s.treino_id !== t.id) continue;
+      if (!Number.isInteger(s.dia_index) || s.dia_index < 0 || s.dia_index >= n) continue;
+      if (!ultimo) ultimo = s;
+      if (!feitoEm[s.dia_index]) feitoEm[s.dia_index] = s.encerrada_em;
+    }
+  } catch (err) {
+    console.error('Falha ao ler a fila do programa:', err.message);
+  }
+  const atual = Math.min((t.treino_hoje && t.treino_hoje.diaIndex) || 0, n - 1);
+  const sugerido = ultimo ? (ultimo.dia_index + 1) % n : atual;
+  // Treino de hoje parado num dia que já foi feito em outro dia: hoje é dia de começar o próximo da fila.
+  let avancarPara = null;
+  if (n > 1 && ultimo && treinoTodoFeito(t.treino_hoje) && diaDe(ultimo.encerrada_em) < hojeBR()) {
+    const aberta = await sessaoAberta(supabase, alunoId).catch(() => null);
+    if (!aberta) avancarPara = (atual + 1) % n;
+  }
+  return { feitoEm, sugerido, avancarPara };
+}
+
+function toClient(t, { completo = false, fila = null } = {}) {
   if (!t) return null;
   const prog = t.programa && Array.isArray(t.programa.dias) ? t.programa : null;
   const diaAtual = (t.treino_hoje && t.treino_hoje.diaIndex) || 0;
@@ -157,11 +202,14 @@ function toClient(t, { completo = false } = {}) {
       ? {
           descricao: prog.descricao || null,
           diaAtual,
-          dias: prog.dias.map((d) =>
-            completo
-              ? d
-              : { id: d.id, nome: d.nome, qtd: d.exercicios.length, exercicios: d.exercicios.map((e) => e.nome) }
-          ),
+          sugerido: fila ? fila.sugerido : null,
+          avancarPara: fila ? fila.avancarPara : null,
+          dias: prog.dias.map((d, i) => {
+            const feitoEm = fila ? fila.feitoEm[i] || null : null;
+            return completo
+              ? { ...d, feitoEm }
+              : { id: d.id, nome: d.nome, qtd: d.exercicios.length, exercicios: d.exercicios.map((e) => e.nome), feitoEm };
+          }),
         }
       : null,
   };
@@ -207,7 +255,8 @@ module.exports = async (req, res) => {
       }
       const latest = await getLatest(supabase, alunoId);
       if (latest) await enriquecer(supabase, latest, treinadorId);
-      res.status(200).json({ treino: toClient(latest, { completo: auth.role === 'treinador' }) });
+      const fila = latest ? await filaDoPrograma(supabase, alunoId, latest) : null;
+      res.status(200).json({ treino: toClient(latest, { completo: auth.role === 'treinador', fila }) });
       return;
     }
 

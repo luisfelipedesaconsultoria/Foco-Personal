@@ -22,7 +22,8 @@ console.log("Aluno: tela de treino");
     confere((await temTexto("treinos em 30 dias")) && (await temTexto("Últimos treinos")), "resumo e histórico das sessões");
     await foto("treino-lista");
     // Detalhe de uma sessão do histórico
-    await clicarTexto("Pernas e ombros");
+    // (a lista "Seus treinos" também tem um "Pernas e ombros": o do histórico é o que não traz a contagem de exercícios)
+    await ev(`[...document.querySelectorAll('button')].find((b) => b.innerText.includes('Pernas e ombros') && !b.innerText.includes('exercícios')).click()`);
     await dormir(900);
     confere((await temTexto("Leg press 45°")) && (await temTexto("Encerrado antes")), "detalhe mostra exercício encerrado pela metade");
     confere(await temTexto("Dor: joelho direito"), "detalhe mostra a dor relatada");

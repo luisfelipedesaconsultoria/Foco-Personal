@@ -1,8 +1,8 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { useTreinoAtribuido, useReiniciarTreino, useTrocarDia, useProximoDia } from "../../hooks/useData";
 import { useToast } from "../../components/Toast";
-import { Card, ProgressRing, FeatureGrid, FeatureTile, Spinner, EmptyState, ErrorState, PrimaryButton, OutlineButton, Chip, SectionLabel } from "../../components/ui";
+import { Card, ProgressRing, FeatureGrid, FeatureTile, Spinner, EmptyState, ErrorState, PrimaryButton, OutlineButton, SectionLabel, Sheet } from "../../components/ui";
 import HistoricoTreino from "../../components/HistoricoTreino";
 import { metodoVisivel, nomeLimpo, unidadeDoExercicio, agruparBlocos } from "../../lib/metodos";
 import { youtubeId, miniatura } from "../../lib/youtube";
@@ -11,6 +11,16 @@ import { IconDumbbell, IconHeartbeat, IconPlay, IconCheck, IconBolt } from "../.
 import BlockedScreen from "./BlockedScreen";
 
 const MARCA = "rgb(var(--c-marca))";
+
+// "Feito hoje", "feito ontem", "feito há 3 dias" (dias do calendário, no fuso do aparelho).
+function feitoHa(iso) {
+  if (!iso) return "Ainda não feito";
+  const dia = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const n = Math.round((dia(new Date()) - dia(new Date(iso))) / 86400000);
+  if (n <= 0) return "Feito hoje";
+  if (n === 1) return "Feito ontem";
+  return `Feito há ${n} dias`;
+}
 
 export default function Treino() {
   const { isBlocked } = useOutletContext();
@@ -21,6 +31,19 @@ export default function Treino() {
   const proximoDia = useProximoDia();
   const toast = useToast();
   const [ocupado, setOcupado] = useState(false);
+  const [trocarPara, setTrocarPara] = useState(null); // dia que o aluno quer fazer, esperando confirmação
+  const avancou = useRef(false);
+
+  // O treino de hoje ficou parado num dia que já foi feito em outro dia: hoje começa o próximo da fila.
+  useEffect(() => {
+    const alvo = treino?.programa?.avancarPara;
+    if (isBlocked || alvo == null || avancou.current) return;
+    avancou.current = true;
+    trocarDia(alvo)
+      .then(() => refetch())
+      .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [treino, isBlocked]);
 
   if (isBlocked) return <BlockedScreen />;
 
@@ -55,6 +78,23 @@ export default function Treino() {
     }
   };
 
+  // Toque no treino: começa na hora. Se há um treino pela metade, avisa que o que foi feito fica salvo.
+  const irParaDia = async (i, confirmado = false) => {
+    if (i === diaAtual) return navigate("/sessao");
+    if (!confirmado && seriesFeitas > 0 && !terminou) return setTrocarPara(i);
+    setTrocarPara(null);
+    setOcupado(true);
+    try {
+      await trocarDia(i);
+      await refetch();
+      navigate("/sessao");
+    } catch (err) {
+      toast(err.message || "Não foi possível abrir este treino. Tente de novo.");
+    } finally {
+      setOcupado(false);
+    }
+  };
+
   const subtitulo = treino?.blocoNome ? `${treino.blocoNome}${treino.semanasTotais ? ` · Semana ${treino.semanaNumero}/${treino.semanasTotais}` : ""}` : "Seu plano de hoje";
 
   return (
@@ -71,15 +111,34 @@ export default function Treino() {
 
       {multiDia && (
         <>
-          <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-6 mb-2.5">Seu programa</div>
-          <div className="fileira">
-            {dias.map((d, i) => (
-              <Chip key={d.id || i} ativo={i === diaAtual} disabled={ocupado} onClick={() => i !== diaAtual && executar(() => trocarDia(i), null)}>
-                {String(d.nome).split(" · ")[0]}
-              </Chip>
-            ))}
+          <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-6 mb-2.5">Seus treinos</div>
+          <div className="space-y-2">
+            {dias.map((d, i) => {
+              const sugerido = (treino?.programa?.sugerido ?? diaAtual) === i;
+              const emAndamento = i === diaAtual && seriesFeitas > 0 && !terminou;
+              const [letra, ...resto] = String(d.nome).split(" · ");
+              return (
+                <button key={d.id || i} onClick={() => irParaDia(i)} disabled={ocupado} className="w-full text-left disabled:opacity-60">
+                  <Card className="!p-3 flex items-center gap-3" style={sugerido ? { borderColor: suave(MARCA, 55) } : undefined}>
+                    <div className="w-11 h-11 rounded-2xl flex items-center justify-center font-display font-bold text-[1rem] flex-shrink-0" style={{ background: suave(MARCA, sugerido ? 22 : 10), color: "rgb(var(--c-marca-texto))" }}>
+                      {letra.length <= 3 ? letra : i + 1}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="font-bold text-[0.875rem] leading-snug truncate">{resto.length ? resto.join(" · ") : d.nome}</div>
+                      <div className="text-[0.75rem] text-muted mt-0.5">
+                        {d.qtd ?? d.exercicios?.length ?? 0} exercícios · {emAndamento ? "em andamento" : feitoHa(d.feitoEm)}
+                      </div>
+                    </div>
+                    {sugerido && <span className="text-[0.625rem] font-extrabold tracking-wider uppercase rounded-full px-2 py-1" style={{ color: "rgb(var(--c-marca-texto))", background: suave(MARCA, 16) }}>Sugerido</span>}
+                    <span className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 bg-green">
+                      <IconPlay size={14} color="rgb(var(--c-on-marca))" filled />
+                    </span>
+                  </Card>
+                </button>
+              );
+            })}
           </div>
-          <div className="text-[0.75rem] text-muted mt-2">Toque em outro treino para fazer ele hoje. Trocar de treino encerra a sessão em andamento.</div>
+          <div className="text-[0.75rem] text-muted mt-2 leading-relaxed">Faça na ordem que der: o app sugere o próximo da fila, mas qualquer treino vale em qualquer dia.</div>
         </>
       )}
 
@@ -183,6 +242,16 @@ export default function Treino() {
 
       <SectionLabel>Seus treinos e estatísticas</SectionLabel>
       <HistoricoTreino />
+
+      {trocarPara != null && (
+        <Sheet title="Trocar de treino?" onClose={() => setTrocarPara(null)}>
+          <div className="text-[0.875rem] leading-relaxed">
+            Você já fez {seriesFeitas} {seriesFeitas === 1 ? "série" : "séries"} do treino de hoje. Ao trocar, o que foi feito fica salvo no histórico e este treino é encerrado.
+          </div>
+          <PrimaryButton onClick={() => irParaDia(trocarPara, true)}>Trocar e começar</PrimaryButton>
+          <OutlineButton onClick={() => setTrocarPara(null)}>Continuar o de hoje</OutlineButton>
+        </Sheet>
+      )}
     </div>
   );
 }

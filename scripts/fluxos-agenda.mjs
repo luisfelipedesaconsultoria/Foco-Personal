@@ -139,10 +139,11 @@ console.log("Aluno: agenda e blocos em cards");
 {
   const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno/treino&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
     await esperarTexto("Exercícios de hoje", 12000);
-    await ev(`[...document.querySelectorAll('button')].find((b) => b.innerText.trim() === 'B').click()`);
-    await dormir(900);
-    await clicarTexto("Começar sessão");
-    await dormir(1800);
+    // o treino é uma linha da lista "Seus treinos": tocar nela já começa a sessão
+    await ev(`[...document.querySelectorAll('button')].find((b) => b.innerText.split('\\n')[0].trim() === 'B' && b.innerText.includes('exercícios')).click()`);
+    await dormir(700);
+    if (await ev(`document.body.innerText.includes('Trocar de treino?')`)) await clicarTexto('Trocar e começar');
+    await dormir(2400);
     const n2 = await ev(`document.querySelectorAll('ol[aria-label^="Exercícios do bloco"] > li').length`);
     confere(n2 === 2, `bi-set: dois cards (${n2})`);
     await foto("bloco-2-cards");
@@ -162,10 +163,11 @@ console.log("Aluno: agenda e blocos em cards");
 {
   const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno/treino&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, foto }) => {
     await esperarTexto("Exercícios de hoje", 12000);
-    await ev(`[...document.querySelectorAll('button')].find((b) => b.innerText.trim() === 'C').click()`);
-    await dormir(900);
-    await clicarTexto("Começar sessão");
-    await dormir(1800);
+    // o treino é uma linha da lista "Seus treinos": tocar nela já começa a sessão
+    await ev(`[...document.querySelectorAll('button')].find((b) => b.innerText.split('\\n')[0].trim() === 'C' && b.innerText.includes('exercícios')).click()`);
+    await dormir(700);
+    if (await ev(`document.body.innerText.includes('Trocar de treino?')`)) await clicarTexto('Trocar e começar');
+    await dormir(2400);
     const n4 = await ev(`document.querySelectorAll('ol[aria-label^="Exercícios do bloco"] > li').length`);
     const colunas = await ev(`getComputedStyle(document.querySelector('ol[aria-label^="Exercícios do bloco"]')).gridTemplateColumns.split(' ').length`);
     confere(n4 === 4 && colunas === 2, `circuito de 4: grade 2 por 2 (${n4} cards, ${colunas} colunas)`);

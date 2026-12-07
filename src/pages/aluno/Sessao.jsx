@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTreinoAtribuido, useMarcarSerie, useConcluirExercicio, useHistoricoTreino, useReiniciarTreino, useProximoDia, usePagamentos, useSessaoTreino, useApiPost, useExercicios } from "../../hooks/useData";
 import { useAuth } from "../../hooks/useAuth";
 import { useToast } from "../../components/Toast";
-import { BarraProgresso, PrimaryButton, OutlineButton, Spinner, Confete, Sheet, inputCls } from "../../components/ui";
+import { BarraProgresso, PrimaryButton, OutlineButton, Spinner, Confete, Sheet, ErrorState, inputCls } from "../../components/ui";
 import VideoExercicio from "../../components/VideoExercicio";
 import { descansoPadrao } from "../../components/Descanso";
 import { Contador, SerieChips, MetodoChip, MetodoSheet, FeedbackSheet, GravarTecnica, TelaDescanso, EscalaEsforco, Numero } from "../../components/treino/TreinoUI";
@@ -72,7 +72,7 @@ export default function Sessao({ atendimento = null }) {
   const toast = useToast();
   const [params] = useSearchParams();
   const { isDemo, profile } = useAuth();
-  const { data: treino, loading, refetch } = useTreinoAtribuido();
+  const { data: treino, loading, error: erroTreino, refetch, reload } = useTreinoAtribuido();
   const { data: historico } = useHistoricoTreino();
   const { data: pagamentos } = usePagamentos();
   const marcarSerie = useMarcarSerie();
@@ -456,6 +456,15 @@ export default function Sessao({ atendimento = null }) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <Spinner size={26} color={MARCA} />
+      </div>
+    );
+  }
+  // Falha ao carregar não é "sem treino": o aluno precisa saber que o treino existe e é só tentar de novo.
+  if (!treino && erroTreino) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center px-7 text-center max-w-[420px] mx-auto">
+        <ErrorState message="Não consegui carregar o seu treino agora. Seu treino continua salvo, é só a conexão." onRetry={reload} />
+        <OutlineButton onClick={() => navigate(casa)} className="max-w-[260px]">Voltar ao início</OutlineButton>
       </div>
     );
   }

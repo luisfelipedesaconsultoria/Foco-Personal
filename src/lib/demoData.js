@@ -135,6 +135,8 @@ export const demoTreinosTemplates = [
 
 // Treino do aluno em demonstração: programa com 3 dias; o aluno pode trocar de dia.
 let demoDia = 0;
+const demoUltimoFeito = 0; // o aluno de demonstração fez o A ontem: o sugerido é o B
+const haDiasDemo = (n) => new Date(Date.now() - n * 86400000).toISOString();
 function treinoDoDiaDemo(i) {
   const dia = demoDiasPrograma[i];
   return {
@@ -161,7 +163,9 @@ export function demoTreinoAtual() {
     programa: {
       descricao: "Treine A, B e C em dias alternados.",
       diaAtual: demoDia,
-      dias: demoDiasPrograma.map((d) => ({ ...d, qtd: d.exercicios.length, exercicios: d.exercicios })),
+      sugerido: (demoUltimoFeito + 1) % demoDiasPrograma.length,
+      avancarPara: null,
+      dias: demoDiasPrograma.map((d, i) => ({ ...d, qtd: d.exercicios.length, exercicios: d.exercicios, feitoEm: i === 0 ? haDiasDemo(1) : i === 1 ? haDiasDemo(3) : null })),
     },
   };
 }
