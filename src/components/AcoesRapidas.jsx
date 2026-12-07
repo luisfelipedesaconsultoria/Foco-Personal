@@ -116,7 +116,7 @@ export function AcoesRapidasTreinador({ onClose }) {
         <Botao icone={IconTrend} rotulo="Relatório" onClick={() => ir("/treinador/publicar-relatorio")} />
         <Botao icone={IconWallet} rotulo="Financeiro" onClick={() => ir("/treinador/financeiro")} destaque />
         <Botao icone={IconCalendar} rotulo="Agenda" onClick={() => ir("/treinador/agenda")} destaque />
-        <Botao icone={IconBlocks} rotulo="Ajustes da semana" onClick={() => ir("/treinador/ajustes")} />
+        <Botao icone={IconBlocks} rotulo="Atenção" onClick={() => ir("/treinador/atencao")} />
         <Botao icone={IconCheck} rotulo="Presença de hoje" onClick={() => ir("/treinador/alunos?presenca=1")} destaque />
       </div>
       <div className="text-[0.75rem] text-muted mt-4 leading-relaxed">Avaliar, cobrar e atribuir treino já abrem com o modelo e o valor combinados com o aluno.</div>

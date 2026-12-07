@@ -1,0 +1,47 @@
+import { useMemo } from "react";
+import { useAlunos, useAlertas, useFinanceiro, useRevisoesVideo, useCaixa, useAjustesResumo } from "./useData";
+import { hojeLocal } from "../lib/agendaUi";
+import { montarItensAlunos, resumoAtencao, totalAtencao } from "../lib/atencao";
+
+// Tudo o que pede o personal, calculado uma vez no layout e repartido entre Hoje, Atenção e o menu (selo).
+export function useAtencao() {
+  const rAlunos = useAlunos();
+  const rAlertas = useAlertas();
+  const rFin = useFinanceiro();
+  const rRev = useRevisoesVideo();
+  const rCaixa = useCaixa();
+  const rAjustes = useAjustesResumo();
+
+  const carregando = [rAlunos, rAlertas, rFin, rRev, rCaixa].some((r) => r.loading && r.data == null);
+  const novidades = rCaixa.data?.naoLidos || 0;
+  const videos = (rRev.data || []).filter((r) => r.status === "pendente").length;
+  const ajustes = rAjustes.data?.pendentes || 0;
+  const hojeIso = hojeLocal();
+
+  const itensAlunos = useMemo(
+    () => montarItensAlunos({ alertas: rAlertas.data || [], pendencias: rFin.data?.pendencias || [], alunos: rAlunos.data || [], hojeIso }),
+    [rAlertas.data, rFin.data, rAlunos.data, hojeIso]
+  );
+  const base = { itensAlunos, novidades, videos, ajustes };
+
+  const refetch = () => {
+    rAlertas.refetch();
+    rFin.refetch();
+    rRev.refetch();
+    rCaixa.refetch();
+    rAjustes.refetch();
+  };
+
+  return {
+    carregando,
+    itensAlunos,
+    novidades,
+    videos,
+    ajustes,
+    total: totalAtencao(base),
+    resumo: resumoAtencao(base),
+    alunos: rAlunos.data || [],
+    financeiro: rFin.data || null,
+    refetch,
+  };
+}

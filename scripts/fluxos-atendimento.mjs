@@ -93,7 +93,7 @@ console.log("Aluno: card de atleta");
   const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno/avaliacao%3Faba%3Dconquistas&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
     await esperarTexto("Evolução", 12000);
     const achou = await clicarTexto("Gerar meu card de atleta");
-    await dormir(2200);
+    await dormir(5000);
     confere(achou && (await ev(`!!document.querySelector('img[alt^="Prévia da imagem"]')`)), "prévia do card de atleta");
     await foto("card-atleta");
   });

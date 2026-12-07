@@ -74,9 +74,9 @@ const ruido = (e) => !/favicon|Failed to load resource|net::ERR|googleapis|gstat
 {
   console.log("Treinador");
   const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador&tema=claro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
-    confere(await esperarTexto("Precisa de você", 12000), "início Hoje com a fila única");
+    confere(await esperarTexto("de você", 12000), "início Hoje com a faixa de atenção");
     confere(await temTexto("FOCO PERSONAL"), "marca FOCO PERSONAL na barra");
-    confere((await rotulosNav(ev)) === "Hoje|Alunos|Comunicar|Agenda", `menu do personal: ${await rotulosNav(ev)}`);
+    confere((await rotulosNav(ev)) === "Hoje|Atenção|Alunos|Mais", `menu do personal: ${await rotulosNav(ev)}`);
     confere(await ev(`!!document.querySelector('nav[aria-label="Menu principal"] button[aria-label="Ações rápidas"]')`), "botão central (+) no meio do menu");
     confere(!(await temTexto("Ferramentas")) && !(await temTexto("Sala de cardio")), "início sem grade de ferramentas");
     const linhas = await ev(`document.querySelectorAll("main .divide-y > div").length`);
@@ -89,7 +89,7 @@ const ruido = (e) => !/favicon|Failed to load resource|net::ERR|googleapis|gstat
     await clicarTexto("Cobrar", { seletor: "button" });
     await dormir(500);
     confere(await temTexto("para quem?") && (await temTexto("Recentes")), "ação com aluno pergunta 'para quem?' com recentes");
-    await clicarTexto("Rebeca Vaz", { seletor: "button" });
+    await clicarTexto("Rebeca Vaz", { seletor: "[role=dialog] button" });
     await dormir(1800);
     confere(await temTexto("Nova cobrança") && (await temTexto("150,00")), "cobrança abre com o aluno e o valor combinado");
     await esc(ev);
@@ -105,7 +105,7 @@ const ruido = (e) => !/favicon|Failed to load resource|net::ERR|googleapis|gstat
     await esc(ev);
 
     await ir(ev, "/treinador/automacoes");
-    for (const a of ["Lembretes de pagamento", "Lembrete do treino", "Check-in de bem-estar", "Resumo da semana", "Avaliação periódica", "Quem sumiu"]) confere(await temTexto(a), `automação: ${a}`);
+    for (const a of ["Lembretes de pagamento", "Lembrete do treino", "Check-in da semana", "Resumo da semana", "Avaliação periódica", "Quem sumiu"]) confere(await temTexto(a), `automação: ${a}`);
     await clicarTexto("Editar mensagem", { seletor: "button" });
     await dormir(400);
     confere(await temTexto("3 dias antes") && (await temTexto("{nome}")), "mensagens editáveis com marcadores");

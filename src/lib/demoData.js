@@ -51,8 +51,13 @@ export const demoPagamentos = [
 
 // Pendências que o treinador vê em Financeiro — sem isso, o demo de
 // treinador nunca mostra esse recurso.
+export const demoAlertas = [
+  { alunoId: "demo-2", nome: "João Pedro", telefone: "11999990000", tipo: "sumiu", dias: 9 },
+  { alunoId: "demo-3", nome: "Marina Costa", telefone: "11988880000", tipo: "sem_treino", dias: null },
+];
+
 export const demoPendencias = [
-  { id: "pd1", alunoNome: "João Pedro", referencia: "Mensalidade — agosto", data: "2026-08-12" },
+  { id: "pd1", alunoId: "demo-2", alunoNome: "João Pedro", referencia: "Mensalidade — agosto", data: "2026-08-12" },
 ];
 
 export const demoHRSessions = {
@@ -351,7 +356,7 @@ export const demoAutomacoes = {
     { grupo: "auto", id: "agenda_lembrete", nome: "Lembrete do atendimento", descricao: "Antes do horário de cada atendimento marcado, o aluno recebe um aviso para não esquecer.", ativo: true, padrao: true },
     { grupo: "auto", id: "pagamento", nome: "Lembretes de pagamento", descricao: "Aviso 3 dias antes do vencimento, no dia, e 1 e 7 dias depois, enquanto a cobrança estiver pendente.", ativo: true, padrao: true },
     { grupo: "auto", id: "treino", nome: "Lembrete do treino", descricao: "Aviso no dia em que o aluno ainda não treinou e não bateu a meta da semana (no máximo 3 por semana).", ativo: false, padrao: false },
-    { grupo: "auto", id: "bemestar", nome: "Check-in de bem-estar", descricao: "Toda segunda-feira pergunta como foi a semana: sono, energia e humor, em 3 toques.", ativo: false, padrao: false },
+    { grupo: "auto", id: "bemestar", nome: "Check-in da semana", descricao: "Toda segunda-feira pergunta como foi a semana: sono, energia e humor, em 3 toques.", ativo: true, padrao: true },
     { grupo: "auto", id: "resumo", nome: "Resumo da semana", descricao: "Toda segunda-feira o aluno recebe quantos treinos fez, e você recebe o balanço dos seus alunos.", ativo: false, padrao: false },
     { grupo: "auto", id: "avaliacao", nome: "Avaliação periódica", descricao: "Pede ao aluno a avaliação no intervalo que você definir na ficha dele (mensal, quinzenal...).", ativo: true, padrao: true },
   ],

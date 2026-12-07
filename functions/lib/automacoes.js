@@ -8,7 +8,7 @@
 const REGRAS = [
   { grupo: 'auto', id: 'pagamento', nome: 'Lembretes de pagamento', descricao: 'Aviso 3 dias antes do vencimento, no dia, e 1 e 7 dias depois, enquanto a cobrança estiver pendente.', padrao: true },
   { grupo: 'auto', id: 'treino', nome: 'Lembrete do treino', descricao: 'Aviso no dia em que o aluno ainda não treinou e não bateu a meta da semana (no máximo 3 por semana).', padrao: false },
-  { grupo: 'auto', id: 'bemestar', nome: 'Check-in de bem-estar', descricao: 'Toda segunda-feira pergunta como foi a semana: sono, energia e humor, em 3 toques.', padrao: false },
+  { grupo: 'auto', id: 'bemestar', nome: 'Check-in da semana', descricao: 'Toda segunda-feira pergunta como foi a semana: sono, energia e humor, em 3 toques.', padrao: true },
   { grupo: 'auto', id: 'resumo', nome: 'Resumo da semana', descricao: 'Toda segunda-feira o aluno recebe quantos treinos fez, e você recebe o balanço dos seus alunos.', padrao: false },
   { grupo: 'auto', id: 'avaliacao', nome: 'Avaliação periódica', descricao: 'Pede ao aluno a avaliação no intervalo que você definir na ficha dele (mensal, quinzenal...).', padrao: true },
   { grupo: 'auto', id: 'agenda_lembrete', nome: 'Lembrete do atendimento', descricao: 'Antes do horário de cada atendimento marcado, o aluno recebe um aviso para não esquecer.', padrao: true },

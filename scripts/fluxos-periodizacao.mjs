@@ -56,11 +56,16 @@ console.log("Personal: assistente de periodização");
 console.log("Personal: ajustes da semana");
 {
   const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
-    await esperarTexto("Ajustes da semana", 12000);
-    confere(await temTexto("ajustes para você olhar"), "o início mostra quantos ajustes esperam");
-    await clicarAria(ev, "Ajustes da semana");
+    await esperarTexto("de você", 12000);
+    confere(await temTexto("precisam de você"), "o início mostra quantos assuntos esperam");
+    await clicarAria(ev, "Atenção");
     await dormir(1200);
-    confere((await caminho(ev)).startsWith("/treinador/ajustes"), "abre o painel");
+    confere((await caminho(ev)).startsWith("/treinador/atencao"), "a faixa abre a tela Atenção");
+    confere((await temTexto("Alunos para chamar")) && (await temTexto("João Pedro")) && (await temTexto("Enviar aviso")), "Atenção lista o aluno, o motivo e o aviso pronto");
+    await foto("atencao-tela");
+    await clicarTexto("Ver todos os ajustes dos treinos");
+    await dormir(1200);
+    confere((await caminho(ev)).startsWith("/treinador/ajustes"), "abre o painel completo dos ajustes");
     confere((await temTexto("Supino reto com barra: 60,00 kg")) || (await temTexto("Supino reto com barra: 60 kg")), "mostra o aumento sugerido com a carga de e para");
     confere((await temTexto("Dor: trocar exercício")) && (await temTexto("Voltando de pausa")), "mostra dor e retorno de pausa");
     confere(await temTexto("Aprovar todos os aumentos (2)"), "oferece aprovar todos os aumentos de uma vez");

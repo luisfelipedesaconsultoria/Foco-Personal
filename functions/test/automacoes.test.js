@@ -48,6 +48,7 @@ test('automações: padrão, validação e textos com marcadores', () => {
   const c = configuracao({});
   assert.equal(c.ativo.pagamento, true);
   assert.equal(c.ativo.treino, false);
+  assert.equal(c.ativo.bemestar, true, 'o check-in semanal já vem ligado');
   assert.ok(c.textos.pagamento_atraso.corpo.includes('{valor}'));
   assert.equal(configuracao({ treino: { ativo: true } }).ativo.treino, true);
   assert.ok(validar({}, { ativo: { inexistente: true } }).erro);
@@ -150,6 +151,7 @@ test('job: lembrete do treino respeita meta, limite semanal, domingo e ligar/des
 test('job: segunda-feira manda bem-estar e resumo (aluno e treinador); outros dias não', async () => {
   const t = preparar();
   t.treinadores[0].automacoes = { bemestar: { ativo: true }, resumo: { ativo: true } };
+  t.treinadores[1].automacoes = { bemestar: { ativo: false } };
   for (const d of ['2026-11-30', '2026-12-02']) t.treino_registros.push({ aluno_id: 'a1', created_at: `${d}T15:00:00Z` });
   const r = await rodarAutomacoes({ supabase: estado.banco, agora: SEGUNDA });
   assert.equal(r.bemestar, 1);
@@ -162,13 +164,20 @@ test('job: segunda-feira manda bem-estar e resumo (aluno e treinador); outros di
   assert.equal(terca.bemestar + terca.resumos, 0);
 });
 
+test('job: sem escolha do personal, o check-in da semana sai na segunda para todos os alunos com aviso', async () => {
+  preparar();
+  const r = await rodarAutomacoes({ supabase: estado.banco, agora: SEGUNDA });
+  assert.equal(r.bemestar, 2);
+  assert.equal((await em('2026-12-08')).bemestar, 0, 'só na segunda-feira');
+});
+
 test('job: avaliação periódica pede quando passa o intervalo e some quando o aluno avalia', async () => {
   const t = preparar();
   Object.assign(t.alunos[0], { avaliacao_intervalo_dias: 30, avaliacao_modelo_id: 'mod-1' });
   t.avaliacoes.push({ id: 'v1', aluno_id: 'a1', data: '2026-11-20' });
   assert.equal((await em('2026-12-10')).avaliacoes, 0, '20 dias: ainda não');
   assert.equal((await em('2026-12-21')).avaliacoes, 1, '31 dias: pede');
-  assert.ok(arquivos.pushes.at(-1).webpush.fcmOptions.link.includes('nova=mod-1'));
+  assert.ok(arquivos.pushes.some((m) => m.webpush?.fcmOptions?.link?.includes('nova=mod-1')));
   assert.equal((await em('2026-12-22')).avaliacoes, 0, 'não pede de novo no mesmo ciclo');
   t.avaliacoes.push({ id: 'v2', aluno_id: 'a1', data: '2026-12-22' });
   assert.equal((await em('2027-01-10')).avaliacoes, 0, 'avaliou há 19 dias');

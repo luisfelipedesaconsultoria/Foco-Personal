@@ -12,18 +12,18 @@ const confere = (ok, msg) => {
 const ruido = (e) => !/favicon|Failed to load resource|net::ERR|googleapis|gstatic|ytimg|youtube/i.test(e);
 const caminho = (ev) => ev(`location.pathname + location.search`);
 
-console.log("Personal: menu, financeiro fixo e ações rápidas");
+console.log("Personal: menu curto, números do financeiro e ações rápidas");
 {
   const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
     await esperarTexto("Olá", 12000);
     await dormir(800);
     const menu = await ev(`[...document.querySelectorAll('nav[aria-label="Menu principal"] a')].map((a) => a.innerText.trim()).join("|")`);
-    confere(/Agenda/.test(menu) && !/Financeiro/.test(menu), `menu de baixo tem Agenda e não tem Financeiro (${menu.replace(/\n/g, " ")})`);
-    confere((await temTexto("Financeiro")) && (await temTexto("Agenda de hoje")) && (await temTexto("Presença de hoje")), "início tem Financeiro, Agenda de hoje e Presença de hoje");
+    confere(/Atenção/.test(menu) && /Mais/.test(menu) && !/Financeiro/.test(menu), `menu de baixo é Hoje, Atenção, Alunos e Mais (${menu.replace(/\n/g, " ")})`);
+    confere((await temTexto("recebido neste mês")) && (await temTexto("Agenda de hoje")) && (await temTexto("Presença de hoje")), "início tem os números do financeiro, Agenda de hoje e Presença de hoje");
     await foto("inicio-personal");
-    await clicarTexto("Financeiro");
+    await clicarTexto("recebido neste mês");
     await dormir(1200);
-    confere((await caminho(ev)).startsWith("/treinador/financeiro"), "o card leva ao Financeiro");
+    confere((await caminho(ev)).startsWith("/treinador/financeiro"), "os números levam ao Financeiro");
     await ev(`history.back()`);
     await dormir(900);
     await ev(`document.querySelector('button[aria-label="Ações rápidas"]').click()`);

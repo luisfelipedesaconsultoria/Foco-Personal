@@ -9,6 +9,7 @@ import {
   demoNotificacoes,
   demoPagamentos,
   demoPendencias,
+  demoAlertas,
   demoHRSessions,
   demoAulas,
   demoAulasAluno,
@@ -83,7 +84,7 @@ export function useAlunos() {
 }
 
 export function useAlertas() {
-  return useResource([], async () => (await apiGet("/api/alertas")).alertas, []);
+  return useResource(demoAlertas, async () => (await apiGet("/api/alertas")).alertas, []);
 }
 
 export function usePeriodos(alunoId) {

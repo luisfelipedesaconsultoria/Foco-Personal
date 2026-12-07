@@ -435,3 +435,14 @@ export function IconCalendar(props) {
     </Base>
   );
 }
+
+// Atenção — triângulo de aviso.
+export function IconAlert(props) {
+  return (
+    <Base {...props}>
+      <path d="M12 4 21 19H3z" />
+      <path d="M12 10v4.2" />
+      <path d="M12 17v.1" />
+    </Base>
+  );
+}

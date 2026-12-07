@@ -63,7 +63,7 @@ console.log("Aluno: imagem para compartilhar");
 console.log("Treinador: sino, painel configurável e editor da vitrine");
 {
   const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
-    confere(await esperarTexto("Precisa de você", 12000), "início do personal com a fila");
+    confere(await esperarTexto("de você", 12000), "início do personal com a faixa de atenção");
     await ev(`document.querySelector('button[aria-label^="Avisos"]').click()`);
     await dormir(600);
     confere((await temTexto("Ver avaliação")) && (await temTexto("Abrir financeiro")), "sino do treinador com ações por tipo");
@@ -84,12 +84,12 @@ console.log("Treinador: sino, painel configurável e editor da vitrine");
     await ev(`document.querySelector('[role=dialog] [aria-label="Fechar"]').click()`);
     await dormir(300);
 
-    await ev(`[...document.querySelectorAll('[role=switch]')].find((b) => b.getAttribute('aria-label') === 'Precisa de você').click()`);
+    await ev(`[...document.querySelectorAll('[role=switch]')].find((b) => b.getAttribute('aria-label') === 'Faixa de atenção').click()`);
     await clicarTexto("Salvar painel");
     await dormir(700);
     await ev(`history.pushState({}, "", "/treinador"); window.dispatchEvent(new PopStateEvent("popstate"))`);
     await dormir(1500);
-    confere(!(await temTexto("Precisa de você")), "bloco escondido some do início do personal");
+    confere(!(await ev(`!!document.querySelector('button[aria-label="Atenção"]')`)), "bloco escondido some do início do personal");
   });
   if (erros.some(ruido)) console.log(erros.filter(ruido).slice(0, 4));
   confere(!erros.some(ruido), "sem erros de console");

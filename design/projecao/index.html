@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Foco Personal — projeção das telas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:15 15 14;--sf:26 26 24;--sf2:37 37 34;--line:52 51 47;--ink:245 243 238;--mut:157 153 143;--marca:242 183 5;--mt:248 202 62;--on:24 16 2;--coral:255 122 69;--ok:95 211 156;--bad:255 107 107}
+*{box-sizing:border-box;margin:0}
+body{background:#080808;color:rgb(var(--ink));font-family:Figtree,system-ui,sans-serif;padding:32px 24px 60px}
+h1{font-family:Archivo,sans-serif;font-weight:800;font-size:28px;letter-spacing:-.01em}
+.intro{color:rgb(var(--mut));max-width:720px;margin:6px 0 28px;line-height:1.5}
+h2{font-family:Archivo,sans-serif;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:rgb(var(--mt));margin:34px 0 14px}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:26px 20px}
+.item p{font-size:13px;color:rgb(var(--mut));margin:0 0 8px 6px}.item p b{color:rgb(var(--ink));font-weight:600}
+.cx{zoom:.76}
+.tela{position:relative;width:390px;height:830px;background:rgb(var(--bg));border:1px solid rgb(var(--line));border-radius:38px;overflow:hidden}
+.topo{height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid rgb(var(--line)/.6)}
+.marca{display:flex;align-items:center;gap:10px;font-family:Archivo,sans-serif;font-weight:800;letter-spacing:.06em;font-size:14px}
+.marca img{width:34px;height:34px;border-radius:9px}
+.dir{display:flex;align-items:center;gap:14px}
+.sino{position:relative;color:rgb(var(--mut))}.sino i{position:absolute;top:-6px;right:-6px;background:rgb(var(--coral));color:#fff;font:700 10px Figtree;border-radius:9px;padding:1px 5px;font-style:normal}
+.av{width:36px;height:36px;border-radius:50%;border:2px solid rgb(var(--marca));display:grid;place-items:center;font:700 13px Archivo;color:rgb(var(--mt))}
+.cont{padding:18px 18px 0;height:calc(100% - 56px);overflow:hidden}
+.t1{font-family:Archivo,sans-serif;font-weight:800;font-size:24px;line-height:1.15}
+.st{color:rgb(var(--mut));font-size:13px;margin-top:3px;line-height:1.4}
+.lbl{font:700 11px Archivo;letter-spacing:.14em;text-transform:uppercase;color:rgb(var(--mut));margin:20px 0 9px}
+.card{background:rgb(var(--sf));border:1px solid rgb(var(--line));border-radius:18px;padding:14px;margin-bottom:10px}
+.card.ouro{border-color:rgb(var(--marca)/.5);background:rgb(var(--marca)/.07)}
+.card.coral{border-color:rgb(var(--coral)/.45)}
+.card.tracejado{border-style:dashed;background:transparent}
+.lin{display:flex;align-items:center;gap:12px}
+.f{flex:1;min-width:0}
+.nm{font-weight:700;font-size:15px}
+.sb{color:rgb(var(--mut));font-size:12.5px;margin-top:2px;line-height:1.4}
+.ic{width:42px;height:42px;border-radius:12px;background:rgb(var(--marca)/.13);color:rgb(var(--mt));display:grid;place-items:center;flex:none}
+.ic svg{width:21px;height:21px}
+.pill{font:700 11px Figtree;padding:4px 9px;border-radius:999px;white-space:nowrap}
+.pk{background:rgb(var(--ok)/.14);color:rgb(var(--ok))}
+.pw{background:rgb(var(--marca)/.15);color:rgb(var(--mt))}
+.pr{background:rgb(var(--bad)/.14);color:rgb(var(--bad))}
+.pc{background:rgb(var(--coral)/.15);color:rgb(var(--coral))}
+.pn{background:rgb(var(--sf2));color:rgb(var(--mut))}
+.bo{background:rgb(var(--marca));color:rgb(var(--on));font:700 13px Figtree;border-radius:12px;padding:10px 14px;text-align:center;white-space:nowrap}
+.bs{background:rgb(var(--sf2));color:rgb(var(--ink));font:700 13px Figtree;border-radius:12px;padding:10px 14px;text-align:center;white-space:nowrap}
+.bg{display:block;width:100%;padding:15px;font-size:15px;border-radius:16px}
+.acoes{display:flex;gap:8px;margin-top:12px}
+.hora{font:700 13px Archivo;color:rgb(var(--mt));width:44px}
+.nav{position:absolute;left:12px;right:12px;bottom:14px;height:68px;background:rgb(var(--sf2));border:1px solid rgb(var(--line));border-radius:30px;display:flex;align-items:center;justify-content:space-around;padding:0 6px}
+.nav div{display:flex;flex-direction:column;align-items:center;gap:3px;font:600 11px Figtree;color:rgb(var(--mut));position:relative;width:62px}
+.nav div.on{color:rgb(var(--mt))}.nav svg{width:22px;height:22px}
+.nav b{position:absolute;top:-4px;right:8px;background:rgb(var(--coral));color:#fff;font:700 10px Figtree;border-radius:9px;padding:1px 5px}
+.nav .mais{width:56px;height:56px;border-radius:50%;background:rgb(var(--marca));color:rgb(var(--on));justify-content:center;margin-top:-18px;box-shadow:0 8px 22px rgb(var(--marca)/.3)}
+.nav .mais svg{width:28px;height:28px}
+.met{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.met .n{font:800 24px Archivo}
+.tres{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.tres div{background:rgb(var(--sf2));border-radius:12px;padding:12px 4px;text-align:center;font:700 13px Figtree}
+.foto{height:150px;border-radius:14px;background:linear-gradient(160deg,#2a2926,#161614);position:relative;display:grid;place-items:center;overflow:hidden}
+.foto span{position:absolute;left:8px;top:8px;font:700 10px Archivo;letter-spacing:.12em;background:rgb(0 0 0/.55);padding:3px 8px;border-radius:999px}
+.foto svg{width:70px;opacity:.5}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dl{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid rgb(var(--line)/.7);font-size:14px}
+.dl:last-child{border:0}.dl b{font:700 15px Archivo}.dl em{font-style:normal;color:rgb(var(--ok))}
+.qr{width:170px;height:170px;margin:18px auto 14px;background:#fff;border-radius:16px;padding:12px;display:grid;grid-template-columns:repeat(21,1fr);gap:0}
+.qr i{background:#111}.qr i.v{background:transparent}
+.cen{text-align:center}
+.chk{display:flex;gap:10px;align-items:center;margin:14px 2px;font-size:13px;color:rgb(var(--mut))}
+.chk u{width:22px;height:22px;border-radius:7px;background:rgb(var(--marca));color:rgb(var(--on));display:grid;place-items:center;text-decoration:none;flex:none}
+.leg{display:flex;gap:24px;flex-wrap:wrap;margin-top:6px;color:rgb(var(--mut));font-size:13px}
+.leg span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;background:rgb(var(--marca))}
+.leg span:nth-child(2):before{background:rgb(var(--coral))}.leg span:nth-child(3):before{background:rgb(var(--ok))}
+.menu2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;margin-top:6px}
+.cmp{background:rgb(var(--sf));border:1px solid rgb(var(--line));border-radius:18px;padding:18px}
+.cmp.novo{border-color:rgb(var(--marca)/.6)}
+.cmp h3{font:800 15px Archivo;margin-bottom:10px}
+.cmp li{list-style:none;padding:6px 0;color:rgb(var(--mut));font-size:14px;border-bottom:1px solid rgb(var(--line)/.5)}
+.cmp li b{color:rgb(var(--ink));font-weight:600}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="casa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/></symbol>
+<symbol id="gente" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 5.5a3 3 0 010 5.6M18 14.5c1.9.8 3 2.6 3 5.5"/></symbol>
+<symbol id="alerta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2L12 3zM12 10v5M12 18v.1"/></symbol>
+<symbol id="mais" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="eng" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></symbol>
+<symbol id="halt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6v12M18 6v12M3 9v6M21 9v6M6 12h12"/></symbol>
+<symbol id="graf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></symbol>
+<symbol id="user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></symbol>
+<symbol id="rel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="rep" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0114-5l2 2M20 4v5h-5M20 12a8 8 0 01-14 5l-2-2M4 20v-5h5"/></symbol>
+<symbol id="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></symbol>
+<symbol id="cad" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+<symbol id="carteira" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2"/></symbol>
+<symbol id="cad2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4V3z"/></symbol>
+<symbol id="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></symbol>
+<symbol id="cadeado" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 018 0v3"/></symbol>
+<symbol id="sino" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17V11a6 6 0 0112 0v6l2 2H4l2-2zM10 21a2 2 0 004 0"/></symbol>
+<symbol id="pessoa" viewBox="0 0 80 120" fill="currentColor"><circle cx="40" cy="18" r="14"/><path d="M12 112V62c0-14 10-26 28-26s28 12 28 26v50H52V80h-4v32H32V80h-4v32z"/></symbol>
+</defs></svg>
+
+<h1>Foco Personal — projeção das telas</h1>
+<p class="intro">Como o app ficaria depois da reorganização: três superfícies para o personal (Hoje, Atenção, Alunos), regra e cobrança trabalhando sozinhas, e o progresso à vista do aluno. Mesma identidade visual de hoje. É uma projeção: nomes, valores e prazos são de exemplo.</p>
+<div class="leg"><span>Ação do personal</span><span>Pede atenção</span><span>Resolvido pelo app</span></div>
+
+<h2>Personal</h2>
+<div class="grade">
+
+<div class="item"><p><b>1 · Hoje</b> — o dia e um aviso só</p><div class="cx"><div class="tela">
+<div class="topo"><div class="marca"><img src="../apresentacao/logo.png" alt="">FOCO PERSONAL</div><div class="dir"><span class="sino"><svg width="22" height="22"><use href="#sino"/></svg><i>2</i></span><div class="av">L</div></div></div>
+<div class="cont">
+<div class="t1">Olá, Luiz</div><div class="st">Segunda, 7 de dezembro</div>
+<div class="card ouro" style="margin-top:16px"><div class="lin"><div class="ic" style="background:rgb(var(--marca)/.2)"><svg><use href="#alerta"/></svg></div><div class="f"><div class="nm">4 alunos precisam de você</div><div class="sb">Falta, atraso e dor no treino</div></div><div class="bo">Ver quem</div></div></div>
+<div class="lbl">Agenda de hoje</div>
+<div class="card"><div class="lin"><div class="hora">07:00</div><div class="f"><div class="nm">Marina Costa</div><div class="sb">Treino na academia</div></div><span class="pill pk">Veio</span></div></div>
+<div class="card"><div class="lin"><div class="hora">08:30</div><div class="f"><div class="nm">Carlos Souza</div><div class="sb">Treino na academia</div></div><div class="bs">Marcar</div></div></div>
+<div class="card"><div class="lin"><div class="hora">18:00</div><div class="f"><div class="nm">Aula ao vivo</div><div class="sb">Cardio · 8 alunos</div></div><div class="bs">Abrir</div></div></div>
+<div class="lbl">Dezembro</div>
+<div class="met"><div class="card"><div class="n">R$ 4.320</div><div class="sb">recebido</div></div><div class="card"><div class="n">2</div><div class="sb">cobranças a vencer</div></div></div>
+</div>
+<div class="nav"><div class="on"><svg><use href="#casa"/></svg>Hoje</div><div><svg><use href="#alerta"/></svg>Atenção<b>4</b></div><div class="mais"><svg><use href="#mais"/></svg></div><div><svg><use href="#gente"/></svg>Alunos</div><div><svg><use href="#eng"/></svg>Mais</div></div>
+</div></div></div>
+
+<div class="item"><p><b>2 · Atenção</b> — quem, por quê e o aviso pronto</p><div class="cx"><div class="tela">
+<div class="topo"><div class="marca"><img src="../apresentacao/logo.png" alt="">FOCO PERSONAL</div><div class="dir"><span class="sino"><svg width="22" height="22"><use href="#sino"/></svg></span><div class="av">L</div></div></div>
+<div class="cont">
+<div class="t1">Atenção</div><div class="st">Quem precisa de você hoje</div>
+<div class="card coral" style="margin-top:16px"><div class="lin"><div class="f"><div class="nm">Carlos Souza</div></div><span class="pill pc">Faltas</span></div><div class="sb" style="margin-top:6px">Faltou duas vezes seguidas.</div><div class="acoes"><div class="bo">Enviar aviso</div><div class="bs">Ver aluno</div></div></div>
+<div class="card coral"><div class="lin"><div class="f"><div class="nm">Ana Paula</div></div><span class="pill pr">Pagamento</span></div><div class="sb" style="margin-top:6px">Mensalidade atrasou há 5 dias.</div><div class="acoes"><div class="bo">Lembrar</div><div class="bs">Ver aluno</div></div></div>
+<div class="card"><div class="lin"><div class="f"><div class="nm">João Pedro</div></div><span class="pill pw">Dor</span></div><div class="sb" style="margin-top:6px">Dor no ombro na elevação lateral.</div><div class="acoes"><div class="bo">Trocar exercício</div><div class="bs">Dispensar</div></div></div>
+<div class="card"><div class="lin"><div class="f"><div class="nm">Bia Martins</div></div><span class="pill pn">Check-in</span></div><div class="sb" style="margin-top:6px">9 dias sem responder o check-in.</div></div>
+<div class="card tracejado"><div class="lin"><div class="ic" style="background:rgb(var(--ok)/.14);color:rgb(var(--ok))"><svg><use href="#ok"/></svg></div><div class="f"><div class="nm" style="font-size:14px">O app resolveu sozinho</div><div class="sb">6 aumentos de carga · 3 lembretes · 1 acesso reativado</div></div></div></div>
+</div>
+<div class="nav"><div><svg><use href="#casa"/></svg>Hoje</div><div class="on"><svg><use href="#alerta"/></svg>Atenção<b>4</b></div><div class="mais"><svg><use href="#mais"/></svg></div><div><svg><use href="#gente"/></svg>Alunos</div><div><svg><use href="#eng"/></svg>Mais</div></div>
+</div></div></div>
+
+<div class="item"><p><b>3 · Aluno</b> — tudo daquela pessoa em uma página</p><div class="cx"><div class="tela">
+<div class="topo"><div class="marca"><img src="../apresentacao/logo.png" alt="">FOCO PERSONAL</div><div class="dir"><span class="sino"><svg width="22" height="22"><use href="#sino"/></svg></span><div class="av">L</div></div></div>
+<div class="cont">
+<div class="lin" style="margin-bottom:14px"><div class="av" style="width:54px;height:54px;font-size:17px">CS</div><div class="f"><div class="t1" style="font-size:21px">Carlos Souza</div><div class="st">Plano mensal · desde setembro</div></div></div>
+<div class="card"><div class="lin"><div class="ic"><svg><use href="#carteira"/></svg></div><div class="f"><div class="nm">Pagamento</div><div class="sb">Vence dia 10 · Pix automático</div></div><span class="pill pk">Em dia</span></div></div>
+<div class="card coral"><div class="lin"><div class="ic"><svg><use href="#cad"/></svg></div><div class="f"><div class="nm">Frequência</div><div class="sb">2 de 4 aulas no mês · 2 faltas</div></div><span class="pill pw">Atenção</span></div></div>
+<div class="card"><div class="lin"><div class="ic"><svg><use href="#cad2"/></svg></div><div class="f"><div class="nm">Regras do plano</div><div class="sb">Aceitas em 02/09 · reposição 1 de 2</div></div><svg width="18" height="18" style="color:rgb(var(--mut))"><use href="#chev"/></svg></div></div>
+<div class="card"><div class="lin"><div class="ic"><svg><use href="#halt"/></svg></div><div class="f"><div class="nm">Treino</div><div class="sb">Hipertrofia · semana 3 de 8</div></div><svg width="18" height="18" style="color:rgb(var(--mut))"><use href="#chev"/></svg></div></div>
+<div class="card"><div class="lin"><div class="ic"><svg><use href="#graf"/></svg></div><div class="f"><div class="nm">Evolução</div><div class="sb">Última reavaliação há 5 semanas</div></div><svg width="18" height="18" style="color:rgb(var(--mut))"><use href="#chev"/></svg></div></div>
+<div class="card"><div class="lin"><div class="ic"><svg><use href="#sino"/></svg></div><div class="f"><div class="nm">Contato</div><div class="sb">Último aviso há 2 dias</div></div></div></div>
+</div>
+<div class="nav"><div><svg><use href="#casa"/></svg>Hoje</div><div><svg><use href="#alerta"/></svg>Atenção<b>4</b></div><div class="mais"><svg><use href="#mais"/></svg></div><div class="on"><svg><use href="#gente"/></svg>Alunos</div><div><svg><use href="#eng"/></svg>Mais</div></div>
+</div></div></div>
+
+<div class="item"><p><b>4 · Mais</b> — onde foi parar o que saiu do menu</p><div class="cx"><div class="tela">
+<div class="topo"><div class="marca"><img src="../apresentacao/logo.png" alt="">FOCO PERSONAL</div><div class="dir"><span class="sino"><svg width="22" height="22"><use href="#sino"/></svg></span><div class="av">L</div></div></div>
+<div class="cont">
+<div class="t1">Mais</div><div class="st">Configurações e ferramentas. Nada aqui precisa de você todo dia.</div>
+<div class="lbl">Funciona sozinho</div>
+<div class="card"><div class="lin"><div class="ic"><svg><use href="#sino"/></svg></div><div class="f"><div class="nm">Avisos e automações</div><div class="sb">Já ligados com o padrão</div></div><svg width="18" height="18" style="color:rgb(var(--mut))"><use href="#chev"/></svg></div></div>
+<div class="card"><div class="lin"><div class="ic"><svg><use href="#cad2"/></svg></div><div class="f"><div class="nm">Regras do plano</div><div class="sb">Desmarcar, reposição, cancelamento</div></div><svg width="18" height="18" style="color:rgb(var(--mut))"><use href="#chev"/></svg></div></div>
+<div class="lbl">Seu material</div>
+<div class="card"><div class="lin"><div class="ic"><svg><use href="#halt"/></svg></div><div class="f"><div class="nm">Biblioteca de treinos</div><div class="sb">Modelos e periodizações</div></div><svg width="18" height="18" style="color:rgb(var(--mut))"><use href="#chev"/></svg></div></div>
+<div class="card"><div class="lin"><div class="ic"><svg><use href="#rel"/></svg></div><div class="f"><div class="nm">Modelos de avaliação</div><div class="sb">Medidas, fotos e cardio</div></div><svg width="18" height="18" style="color:rgb(var(--mut))"><use href="#chev"/></svg></div></div>
+<div class="card"><div class="lin"><div class="ic"><svg><use href="#user"/></svg></div><div class="f"><div class="nm">Recados e correções em vídeo</div><div class="sb">Gravar e responder</div></div><svg width="18" height="18" style="color:rgb(var(--mut))"><use href="#chev"/></svg></div></div>
+<div class="lbl">Conta</div>
+<div class="card"><div class="lin"><div class="ic"><svg><use href="#carteira"/></svg></div><div class="f"><div class="nm">Financeiro e perfil</div><div class="sb">Cobranças, Pix e plano</div></div><svg width="18" height="18" style="color:rgb(var(--mut))"><use href="#chev"/></svg></div></div>
+</div>
+<div class="nav"><div><svg><use href="#casa"/></svg>Hoje</div><div><svg><use href="#alerta"/></svg>Atenção<b>4</b></div><div class="mais"><svg><use href="#mais"/></svg></div><div><svg><use href="#gente"/></svg>Alunos</div><div class="on"><svg><use href="#eng"/></svg>Mais</div></div>
+</div></div></div>
+
+</div>
+
+<h2>Aluno</h2>
+<div class="grade">
+
+<div class="item"><p><b>5 · Treino</b> — semana, treino e check-in de um toque</p><div class="cx"><div class="tela">
+<div class="topo"><div class="marca"><img src="../apresentacao/logo.png" alt="">FOCO PERSONAL</div><div class="dir"><span class="sino"><svg width="22" height="22"><use href="#sino"/></svg><i>1</i></span><div class="av">C</div></div></div>
+<div class="cont">
+<div class="t1">Treino</div><div class="st">ABC · Hipertrofia</div>
+<div class="card coral" style="margin-top:16px"><div class="lbl" style="margin:0 0 6px;color:rgb(var(--coral))">Semana 3 de 8 · Pico</div><div class="nm" style="font:800 18px Archivo">Mais perto do limite</div><div style="font-size:14px;margin-top:4px">8 a 10 repetições · deixe 1 na reserva</div></div>
+<div class="lbl">Como foi sua semana?</div>
+<div class="card"><div class="st" style="margin:0 0 2px">Um toque e seu personal já sabe.</div><div class="tres"><div>Bem</div><div>Mais ou menos</div><div>Difícil</div></div></div>
+<div class="lbl">Seus treinos</div>
+<div class="card" style="border-color:rgb(var(--marca)/.5)"><div class="lin"><div class="ic" style="font:800 18px Archivo">A</div><div class="f"><div class="nm">Peito e tríceps</div><div class="sb">6 exercícios · sugerido para hoje</div></div><div class="bo" style="width:42px;height:42px;padding:0;border-radius:50%;display:grid;place-items:center">▶</div></div></div>
+<div class="card"><div class="lin"><div class="ic" style="font:800 18px Archivo">B</div><div class="f"><div class="nm">Costas e bíceps</div><div class="sb">Feito há 3 dias</div></div><div class="bs" style="width:42px;height:42px;padding:0;border-radius:50%;display:grid;place-items:center">▶</div></div></div>
+<div class="lbl">Próxima aula</div>
+<div class="card"><div class="lin"><div class="ic"><svg><use href="#cad"/></svg></div><div class="f"><div class="nm">Quarta, 08:30</div><div class="sb">Desmarcar até terça, 20:30</div></div></div></div>
+</div>
+<div class="nav"><div class="on"><svg><use href="#halt"/></svg>Treino</div><div><svg><use href="#cad"/></svg>Agenda</div><div class="mais"><svg><use href="#mais"/></svg></div><div><svg><use href="#graf"/></svg>Evolução</div><div><svg><use href="#user"/></svg>Conta</div></div>
+</div></div></div>
+
+<div class="item"><p><b>6 · Evolução</b> — o resultado em 10 segundos</p><div class="cx"><div class="tela">
+<div class="topo"><div class="marca"><img src="../apresentacao/logo.png" alt="">FOCO PERSONAL</div><div class="dir"><span class="sino"><svg width="22" height="22"><use href="#sino"/></svg></span><div class="av">C</div></div></div>
+<div class="cont">
+<div class="t1">Evolução</div><div class="st">Reavaliação de 7 de dezembro</div>
+<div class="card ouro" style="margin-top:16px"><div class="lbl" style="margin:0 0 6px;color:rgb(var(--mt))">Em 12 semanas você</div><div style="font:800 22px/1.2 Archivo">subiu 30% a carga no agachamento</div><div class="sb" style="font-size:14px;margin-top:6px">e reduziu 4 cm de cintura.</div></div>
+<div class="duas" style="margin-bottom:10px"><div class="foto"><span>ANTES</span><svg><use href="#pessoa"/></svg></div><div class="foto"><span>DEPOIS</span><svg><use href="#pessoa"/></svg></div></div>
+<div class="card" style="padding:4px 14px"><div class="dl"><span>Cintura</span><b>86 <em>→</em> 82 cm</b></div><div class="dl"><span>Agachamento</span><b>60 <em>→</em> 78 kg</b></div><div class="dl"><span>Supino reto</span><b>40 <em>→</em> 52 kg</b></div></div>
+<div class="bs bg" style="margin-top:4px">Compartilhar minha evolução</div>
+</div>
+<div class="nav"><div><svg><use href="#halt"/></svg>Treino</div><div><svg><use href="#cad"/></svg>Agenda</div><div class="mais"><svg><use href="#mais"/></svg></div><div class="on"><svg><use href="#graf"/></svg>Evolução</div><div><svg><use href="#user"/></svg>Conta</div></div>
+</div></div></div>
+
+<div class="item"><p><b>7 · Combinados do plano</b> — uma vez, no começo</p><div class="cx"><div class="tela">
+<div class="topo"><div class="marca"><img src="../apresentacao/logo.png" alt="">FOCO PERSONAL</div><div class="dir"><div class="av">C</div></div></div>
+<div class="cont">
+<div class="t1">Combinados do seu plano</div><div class="st">Três regras simples para o plano funcionar bem para os dois lados.</div>
+<div class="card" style="margin-top:18px"><div class="lin" style="align-items:flex-start"><div class="ic"><svg><use href="#rel"/></svg></div><div class="f"><div class="nm">Desmarcar aula</div><div class="sb">Avise com pelo menos 4 horas de antecedência. Depois disso, a aula conta como dada.</div></div></div></div>
+<div class="card"><div class="lin" style="align-items:flex-start"><div class="ic"><svg><use href="#rep"/></svg></div><div class="f"><div class="nm">Reposição</div><div class="sb">Até 2 por mês, dentro de 30 dias depois da aula desmarcada.</div></div></div></div>
+<div class="card"><div class="lin" style="align-items:flex-start"><div class="ic"><svg><use href="#user"/></svg></div><div class="f"><div class="nm">Se o personal cancelar</div><div class="sb">Ele repõe a aula ou ajusta sua mensalidade.</div></div></div></div>
+<div class="chk"><u><svg width="14" height="14"><use href="#ok"/></svg></u>Li e concordo com os combinados.</div>
+<div class="bo bg">Aceitar e começar</div>
+<div class="st cen" style="margin-top:12px">As regras ficam salvas na sua ficha.</div>
+</div>
+</div></div></div>
+
+<div class="item"><p><b>8 · Mensalidade atrasada</b> — bloqueia e volta sozinho</p><div class="cx"><div class="tela">
+<div class="topo"><div class="marca"><img src="../apresentacao/logo.png" alt="">FOCO PERSONAL</div><div class="dir"><div class="av">C</div></div></div>
+<div class="cont cen">
+<div class="ic" style="width:64px;height:64px;border-radius:20px;margin:26px auto 14px;background:rgb(var(--coral)/.15);color:rgb(var(--coral))"><svg style="width:30px;height:30px"><use href="#cadeado"/></svg></div>
+<div class="t1">Acesso pausado</div>
+<div class="st" style="font-size:14px;margin:8px 10px 0">Sua mensalidade de R$ 360 venceu em 2 de dezembro. Pague pelo Pix e o treino volta na hora.</div>
+<div class="qr" id="qr"></div>
+<div class="bo bg">Copiar código Pix</div>
+<div class="card tracejado" style="margin-top:16px"><div class="st" style="margin:0">Pagou? O acesso volta sozinho em até 1 minuto. Seu personal não precisa fazer nada.</div></div>
+</div>
+</div></div></div>
+
+</div>
+
+<h2>Menu do personal no computador</h2>
+<div class="menu2">
+<div class="cmp"><h3>Hoje: 13 itens</h3><ul style="padding:0"><li>Hoje · Alunos · Agenda · Treinos</li><li>Modelos de avaliação · Caixa de entrada</li><li>Recado em vídeo · Correções</li><li>Financeiro · Avisar alunos · Relatório</li><li>Avisos e automações · Aula ao vivo · Perfil</li></ul></div>
+<div class="cmp novo"><h3>Proposto: 3 itens e Mais</h3><ul style="padding:0"><li><b>Hoje</b> com agenda, presença e aula ao vivo</li><li><b>Atenção</b> com caixa, vídeos e cobranças</li><li><b>Alunos</b> com treino, avaliação, pagamento e regras</li><li><b>Mais</b> com automações, modelos, biblioteca, recados e perfil</li></ul></div>
+</div>
+
+<script>
+(function(){var q=document.getElementById('qr'),s=7,h='';function f(x,y){return(x<7&&y<7)||(x>13&&y<7)||(x<7&&y>13)}
+for(var y=0;y<21;y++)for(var x=0;x<21;x++){var on;if(f(x,y)){var a=x>13?x-14:x,b=y>13?y-14:y;on=a==0||a==6||b==0||b==6||(a>1&&a<5&&b>1&&b<5)}else{s=(s*1103515245+12345)&0x7fffffff;on=(s>>16)%2==0}
+h+='<i class="'+(on?'':'v')+'"></i>'}q.innerHTML=h})();
+</script>
+</body>
+</html>
