@@ -1,11 +1,11 @@
 import React, { useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
-import { useAlunos, useAlertas, useFinanceiro, useRevisoesVideo, useChecklist, useCaixa, useAgenda, usePresenca } from "../../hooks/useData";
+import { useAlunos, useAlertas, useFinanceiro, useRevisoesVideo, useChecklist, useCaixa, useAgenda, usePresenca, useAjustesResumo } from "../../hooks/useData";
 import { hojeLocal, horaDe } from "../../lib/agendaUi";
 import { Card, SectionLabel } from "../../components/ui";
 import { whatsappUrl, formatBRL } from "../../lib/format";
 import { situacao } from "./Comunidade";
-import { IconChevronRight, IconCheck, IconWallet, IconCalendar } from "../../icons";
+import { IconChevronRight, IconCheck, IconWallet, IconCalendar, IconBlocks } from "../../icons";
 
 function textoAlerta(a) {
   if (a.tipo === "sumiu") return `Sem atividade há ${a.dias} dias`;
@@ -63,6 +63,7 @@ export default function Inicio() {
   const { data: alunos } = rAlunos;
   const { data: alertas } = rAlertas;
   const { data: financeiro } = rFinanceiro;
+  const { data: ajustesResumo } = useAjustesResumo();
   const { data: revisoes } = rRevisoes;
   const { data: check } = rCheck;
   const { data: caixa } = rCaixa;
@@ -178,6 +179,20 @@ export default function Inicio() {
             <span className="text-[0.75rem] text-muted">{treinaramHoje === 0 ? "ninguém ainda" : `${treinaramHoje} ${treinaramHoje === 1 ? "treinou" : "treinaram"}`}</span>
           </button>
         </Card>
+      )}
+
+      {!carregando && (
+        <button onClick={() => navigate("/treinador/ajustes")} className="mt-3 w-full flex items-center gap-3 min-h-[60px] rounded-[20px] border border-line bg-surface px-4 text-left shadow-card toque" aria-label="Ajustes da semana">
+          <span className="w-10 h-10 rounded-2xl flex items-center justify-center flex-shrink-0" style={{ background: "#2E9E6A26", color: "#2E9E6A" }}>
+            <IconBlocks size={20} />
+          </span>
+          <span className="flex-1 min-w-0">
+            <span className="block font-bold text-[0.9375rem]">Ajustes da semana</span>
+            <span className="block text-[0.75rem] text-muted truncate">{ajustesResumo?.pendentes > 0 ? plural(ajustesResumo.pendentes, "ajuste para você olhar", "ajustes para você olhar") : "Cargas, dor e retorno dos alunos: tudo em dia"}</span>
+          </span>
+          {ajustesResumo?.pendentes > 0 && <span className="min-w-[24px] h-6 px-2 rounded-full bg-green text-onGreen text-[0.75rem] font-extrabold flex items-center justify-center">{ajustesResumo.pendentes}</span>}
+          <IconChevronRight size={16} color="rgb(var(--c-muted))" />
+        </button>
       )}
 
       {!carregando && proximoPasso && !ocultos.includes("passos") && (

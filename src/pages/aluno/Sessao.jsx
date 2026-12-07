@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { useTreinoAtribuido, useMarcarSerie, useConcluirExercicio, useHistoricoTreino, useReiniciarTreino, useProximoDia, usePagamentos, useSessaoTreino, useApiPost, useExercicios } from "../../hooks/useData";
+import { useTreinoAtribuido, useMarcarSerie, useConcluirExercicio, useHistoricoTreino, useReiniciarTreino, useProximoDia, usePagamentos, useSessaoTreino, useApiPost, useExercicios, useSincronizarTreino } from "../../hooks/useData";
 import { useAuth } from "../../hooks/useAuth";
 import { useToast } from "../../components/Toast";
 import { BarraProgresso, PrimaryButton, OutlineButton, Spinner, Confete, Sheet, ErrorState, inputCls } from "../../components/ui";
@@ -76,6 +76,9 @@ export default function Sessao({ atendimento = null }) {
   const { data: historico } = useHistoricoTreino();
   const { data: pagamentos } = usePagamentos();
   const marcarSerie = useMarcarSerie();
+  const sincronizar = useSincronizarTreino();
+  const [sincronizando, setSincronizando] = useState(false);
+  const sincronizou = useRef(false);
   const concluirExercicio = useConcluirExercicio();
   const reiniciarTreino = useReiniciarTreino();
   const proximoDia = useProximoDia();
@@ -111,6 +114,19 @@ export default function Sessao({ atendimento = null }) {
   const fila = useRef(Promise.resolve());
   const pendentes = useRef(new Set()); // "exId:i" ainda não confirmadas pelo servidor
   const ultimoToque = useRef(0);
+
+  // Treino de hoje velho (o de ontem já foi feito, ou virou a semana do ciclo): renova antes de mostrar os exercícios.
+  const aguardandoSync = sincronizando || (!atendimento && !sincronizou.current && !!treino?.programa?.sincronizar);
+  useEffect(() => {
+    if (atendimento || sincronizou.current || !treino?.programa?.sincronizar) return;
+    sincronizou.current = true;
+    setSincronizando(true);
+    sincronizar()
+      .then(() => refetch())
+      .catch(() => {})
+      .finally(() => setSincronizando(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [treino, atendimento]);
 
   const exercicios = useMemo(() => treino?.treinoHoje?.exercicios || [], [treino]);
   const serieFeita = (ex, i) => locais[`${ex.id}:${i}`] || (ex.series?.[i]?.feita ? { reps: ex.series[i].reps, carga: ex.series[i].carga } : null);
@@ -452,7 +468,7 @@ export default function Sessao({ atendimento = null }) {
   const proximo = dias.length > 1 ? dias[(diaAtual + 1) % dias.length] : null;
 
   if (bloqueado) return <BlockedScreen />;
-  if (loading) {
+  if (loading || aguardandoSync) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <Spinner size={26} color={MARCA} />
@@ -601,7 +617,8 @@ export default function Sessao({ atendimento = null }) {
 
   // ---------- Em andamento ----------
   const feitasDoEx = nFeitas(ex);
-  const prescrito = serie ? `${serie.reps ?? "—"} ${un.curto}${serie.carga ? ` · ${serie.carga} kg` : ""}` : "";
+  const faixaTxt = ex.faixa ? (ex.faixa[0] === ex.faixa[1] ? `${ex.faixa[0]}` : `${ex.faixa[0]}–${ex.faixa[1]}`) : null;
+  const prescrito = serie ? `${faixaTxt ?? serie.reps ?? "—"} ${un.curto}${serie.carga ? ` · ${serie.carga} kg` : ""}` : "";
   const metodo = metodoVisivel(ex.metodo);
 
   return (
@@ -666,6 +683,7 @@ export default function Sessao({ atendimento = null }) {
             Série {Math.min(idxSerie + 1, ex.series.length)} de {ex.series.length} · {prescrito}
           </span>
           <span className="inline-flex items-center min-h-[34px] rounded-full px-3 text-[0.8125rem] font-bold text-muted bg-surface2">Descanso {ex.descanso || descansoPadrao()} s</span>
+          {ex.rir != null && <span className="inline-flex items-center min-h-[34px] rounded-full px-3 text-[0.8125rem] font-bold text-muted bg-surface2">{ex.rir === 0 ? "Até a falha" : `Deixe ${ex.rir} na reserva`}</span>}
           {metodo && <MetodoChip chave={ex.metodo} onClick={() => setMetodoAberto(ex.metodo)} />}
         </div>
 

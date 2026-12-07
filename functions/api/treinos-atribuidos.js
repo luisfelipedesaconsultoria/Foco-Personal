@@ -21,7 +21,8 @@ const { notificarAluno } = require('../lib/notificar');
 const { sanitizarDias, treinoDoDia, semanaAtual, linkSeguro } = require('../lib/programa');
 const { registrarEvento } = require('../lib/eventos');
 const { abrirSessao, sessaoAberta, fecharSessao, gravarFeedback } = require('../lib/sessoes');
-const { hojeBR, diaDe } = require('../lib/agenda');
+const P = require('../lib/periodizacao');
+const { ultimaSessaoPorExercicio, feedbacksRecentes, treinoIntacto, sessoesDoPrograma, estadoDaSemana, treinoDoDiaComSemana, filaDoPrograma } = require('../lib/treino-fila');
 
 // Vídeos que a primeira versão da biblioteca usava (longos, com explicação): quem tem a biblioteca
 // atualizada passa a ver o vídeo curto novo, mesmo em treinos atribuídos antes da troca.
@@ -61,66 +62,6 @@ function numeroOuUndefined(v, max) {
   return Number.isFinite(n) && n >= 0 && n <= max ? n : null;
 }
 
-// Última sessão registrada de cada exercício: { [nome]: { quando, series: [{serie, reps, carga}], melhor } }.
-// `ignorarSessao`: a sessão que está aberta agora não conta (senão, no meio do treino, "última vez" mostraria
-// as séries de hoje em vez das do treino anterior).
-async function ultimaSessaoPorExercicio(supabase, alunoId, ignorarSessao = null) {
-  const { data: todos, error } = await supabase
-    .from('treino_registros')
-    .select('exercicio_nome, serie_index, reps, carga, created_at, sessao_id')
-    .eq('aluno_id', alunoId)
-    .order('created_at', { ascending: false })
-    .limit(400);
-  if (error) throw error;
-  const data = ignorarSessao ? (todos || []).filter((r) => r.sessao_id !== ignorarSessao) : todos;
-  // Registros vêm do mais novo para o mais antigo. A "última sessão" de um
-  // exercício são as séries feitas em até 4 horas do registro mais recente
-  // (agrupar por dia UTC partia treinos noturnos ao meio).
-  const JANELA_MS = 4 * 60 * 60 * 1000;
-  const resultado = {};
-  const maisNovo = {};
-  for (const r of data || []) {
-    const quando = new Date(r.created_at).getTime();
-    const atual = resultado[r.exercicio_nome];
-    if (!atual) {
-      resultado[r.exercicio_nome] = { quando: r.created_at, series: [{ serie: r.serie_index, reps: r.reps, carga: r.carga }] };
-      maisNovo[r.exercicio_nome] = quando;
-    } else if (maisNovo[r.exercicio_nome] - quando <= JANELA_MS) {
-      atual.series.push({ serie: r.serie_index, reps: r.reps, carga: r.carga });
-    }
-  }
-  for (const k of Object.keys(resultado)) {
-    resultado[k].series.sort((a, b) => a.serie - b.serie);
-    // Maior carga da última sessão, para o aluno ter a referência de cabeça.
-    const comCarga = resultado[k].series.filter((s) => Number(s.carga) > 0);
-    if (comCarga.length) {
-      const m = comCarga.reduce((a, b) => (Number(b.carga) > Number(a.carga) ? b : a));
-      resultado[k].melhor = { carga: Number(m.carga), reps: m.reps };
-    }
-  }
-  return resultado;
-}
-
-// Sugestão de carga: se na última sessão o aluno fechou TODAS as séries
-// prescritas (reps iguais ou acima), sugere subir ~5% (no mínimo +1 kg),
-// arredondado para 0,5 kg. É uma sugestão para o treinador/aluno avaliarem,
-// não uma prescrição.
-function sugerirCargas(treino, ultimas) {
-  const sugestoes = {};
-  for (const ex of (treino && treino.treino_hoje && treino.treino_hoje.exercicios) || []) {
-    const ultima = ultimas[ex.nome];
-    const prescritas = ex.series || [];
-    if (!ultima || !prescritas.length || ultima.series.length < prescritas.length) continue;
-    const completou = prescritas.every((s, i) => ultima.series[i] && ultima.series[i].reps >= (s.reps || 0));
-    const cargas = ultima.series.map((s) => Number(s.carga)).filter((c) => Number.isFinite(c) && c > 0);
-    if (!completou || !cargas.length) continue;
-    const atual = Math.max(...cargas);
-    const sugerida = Math.ceil(Math.max(atual + 1, atual * 1.05) * 2) / 2;
-    sugestoes[ex.nome] = { cargaAtual: atual, cargaSugerida: sugerida };
-  }
-  return sugestoes;
-}
-
 // Completa, só na resposta, o link de vídeo e a explicação de exercícios que
 // foram atribuídos antes de existirem (ou sem vídeo): busca pelo nome no banco
 // compartilhado e no do treinador.
@@ -143,48 +84,32 @@ async function enriquecer(supabase, t, treinadorId) {
   }
 }
 
-// O treino do dia está todo feito (cada exercício encerrado ou com todas as séries marcadas).
-function treinoTodoFeito(hoje) {
-  const exs = (hoje && hoje.exercicios) || [];
-  return exs.length > 0 && exs.every((e) => e.concluido || ((e.series || []).length > 0 && e.series.every((s) => s.feita)));
-}
-
-// Fila do programa: o treino NÃO depende do dia da semana. O sugerido é o próximo depois do último que o aluno
-// fez; quem faltou continua de onde parou. Devolve, por dia, quando foi feito pela última vez, o sugerido e,
-// se o treino de hoje ficou parado num dia já feito em outro dia, para onde avançar.
-async function filaDoPrograma(supabase, alunoId, t) {
-  const dias = (t && t.programa && Array.isArray(t.programa.dias) && t.programa.dias) || [];
-  if (!dias.length) return null;
-  const n = dias.length;
-  const feitoEm = dias.map(() => null);
-  let ultimo = null;
-  try {
-    const { data } = await supabase
-      .from('treino_sessoes')
-      .select('treino_id, dia_index, iniciada_em, encerrada_em')
-      .eq('aluno_id', alunoId)
-      .not('encerrada_em', 'is', null)
-      .order('iniciada_em', { ascending: false })
-      .limit(60);
-    for (const s of data || []) {
-      // Sessões de um programa antigo (outro treino atribuído) não contam para este.
-      if (s.treino_id && t.id && s.treino_id !== t.id) continue;
-      if (!Number.isInteger(s.dia_index) || s.dia_index < 0 || s.dia_index >= n) continue;
-      if (!ultimo) ultimo = s;
-      if (!feitoEm[s.dia_index]) feitoEm[s.dia_index] = s.encerrada_em;
-    }
-  } catch (err) {
-    console.error('Falha ao ler a fila do programa:', err.message);
+// A periodização do programa para a tela: o aluno recebe só o resumo da semana; o treinador, o ciclo inteiro.
+function infoPeriodizacao(per, estado, diaAtual, completo) {
+  if (!per || !per.semanas || !per.semanas.length) return null;
+  const modelo = P.MODELOS[per.modelo] || null;
+  const saida = {
+    modelo: per.modelo,
+    nome: per.nome,
+    ajuste: per.ajuste,
+    total: per.semanas.length,
+    resumo: estado ? P.resumoParaAluno(per, estado, diaAtual) : null,
+    explicacao: modelo ? modelo.resumo : null,
+  };
+  if (completo) {
+    Object.assign(saida, {
+      inicio: per.inicio,
+      sessoesPorSemana: per.sessoesPorSemana,
+      semanas: per.semanas,
+      semanaAtual: estado ? estado.indice + 1 : 1,
+      retorno: !!(estado && estado.retorno),
+      diasParado: estado ? estado.diasParado : 0,
+      fim: !!(estado && estado.fim),
+      evidencia: modelo ? modelo.evidencia : null,
+      paraQuem: modelo ? modelo.paraQuem : null,
+    });
   }
-  const atual = Math.min((t.treino_hoje && t.treino_hoje.diaIndex) || 0, n - 1);
-  const sugerido = ultimo ? (ultimo.dia_index + 1) % n : atual;
-  // Treino de hoje parado num dia que já foi feito em outro dia: hoje é dia de começar o próximo da fila.
-  let avancarPara = null;
-  if (n > 1 && ultimo && treinoTodoFeito(t.treino_hoje) && diaDe(ultimo.encerrada_em) < hojeBR()) {
-    const aberta = await sessaoAberta(supabase, alunoId).catch(() => null);
-    if (!aberta) avancarPara = (atual + 1) % n;
-  }
-  return { feitoEm, sugerido, avancarPara };
+  return saida;
 }
 
 function toClient(t, { completo = false, fila = null } = {}) {
@@ -194,8 +119,9 @@ function toClient(t, { completo = false, fila = null } = {}) {
   return {
     id: t.id,
     blocoNome: t.bloco_nome,
-    semanaNumero: prog ? semanaAtual(t) : t.semana_numero,
-    semanasTotais: t.semanas_totais,
+    // Com periodização, a semana é a do ciclo (avança por treino feito); sem ela, conta o calendário desde a atribuição.
+    semanaNumero: prog ? (prog.periodizacao && fila && fila.estado ? Math.min(fila.estado.indice + 1, fila.estado.total) : semanaAtual(t)) : t.semana_numero,
+    semanasTotais: prog && prog.periodizacao && prog.periodizacao.semanas ? prog.periodizacao.semanas.length : t.semanas_totais,
     planoSemana: t.plano_semana || [],
     treinoHoje: t.treino_hoje || {},
     programa: prog
@@ -204,6 +130,8 @@ function toClient(t, { completo = false, fila = null } = {}) {
           diaAtual,
           sugerido: fila ? fila.sugerido : null,
           avancarPara: fila ? fila.avancarPara : null,
+          sincronizar: fila ? !!fila.sincronizar : false,
+          periodizacao: infoPeriodizacao(prog.periodizacao, fila && fila.estado, diaAtual, completo),
           dias: prog.dias.map((d, i) => {
             const feitoEm = fila ? fila.feitoEm[i] || null : null;
             return completo
@@ -230,7 +158,7 @@ module.exports = async (req, res) => {
   try {
     let auth = await verifyRequestAuth(req, supabase);
     // Atendimento presencial: nas ações do aluno, o treinador age em nome do aluno dele (cabeçalho X-Aluno-Id).
-    if (req.method === 'GET' || (req.method === 'POST' && ['reiniciar', 'trocar-dia', 'proximo-dia', 'marcar-serie', 'concluir-exercicio', 'trocar-exercicio'].includes(req.query.acao))) {
+    if (req.method === 'GET' || (req.method === 'POST' && ['reiniciar', 'trocar-dia', 'proximo-dia', 'marcar-serie', 'concluir-exercicio', 'trocar-exercicio', 'sincronizar', 'versao-curta'].includes(req.query.acao))) {
       auth = await comoAluno(supabase, auth, req);
     }
 
@@ -250,7 +178,22 @@ module.exports = async (req, res) => {
         const { data: aberta } = await supabase.from('treino_sessoes').select('id').eq('aluno_id', alunoId).is('encerrada_em', null).maybeSingle();
         const ultimas = await ultimaSessaoPorExercicio(supabase, alunoId, aberta && aberta.id);
         const treinoAtual = await getLatest(supabase, alunoId);
-        res.status(200).json({ ultimas, sugestoes: sugerirCargas(treinoAtual, ultimas) });
+        const fila = treinoAtual ? await filaDoPrograma(supabase, alunoId, treinoAtual) : null;
+        const feedbacks = await feedbacksRecentes(supabase, alunoId, aberta && aberta.id);
+        const per = treinoAtual && treinoAtual.programa && treinoAtual.programa.periodizacao;
+        const semana = per && fila && fila.estado ? per.semanas[Math.min(fila.estado.indice, per.semanas.length - 1)] : null;
+        const sugestoes = P.sugerirCargas({ exercicios: treinoAtual && treinoAtual.treino_hoje && treinoAtual.treino_hoje.exercicios, ultimas, feedbacks, leve: !!(semana && (semana.tipo === 'leve' || fila.estado.retorno)) });
+        // Modo "aprovar": aumento de carga só aparece para o aluno depois que o personal aprovar. Manter, reduzir e trocar
+        // são conservadores e aparecem sempre.
+        if (per && per.ajuste === 'aprovar') {
+          for (const nome of Object.keys(sugestoes)) {
+            if (sugestoes[nome].acao !== 'subir') continue;
+            const ap = (per.aprovados || {})[nome];
+            if (ap && ap.quando === sugestoes[nome].quando) sugestoes[nome].cargaSugerida = ap.carga;
+            else delete sugestoes[nome];
+          }
+        }
+        res.status(200).json({ ultimas, sugestoes });
         return;
       }
       const latest = await getLatest(supabase, alunoId);
@@ -272,15 +215,21 @@ module.exports = async (req, res) => {
         }
         // Nova sessão do mesmo treino: zera o progresso do dia. O histórico de
         // cargas continua guardado em treino_registros.
-        const treino = atual.treino_hoje || {};
+        let treino = atual.treino_hoje || {};
         await fecharAberta(supabase, auth.alunoId, treino);
-        treino.exercicios = (treino.exercicios || []).map((e, i) => ({
-          ...e,
-          concluido: false,
-          parcial: false,
-          atual: i === 0,
-          series: (e.series || []).map((s) => ({ ...s, feita: false })),
-        }));
+        const dias0 = (atual.programa && atual.programa.dias) || [];
+        const idx0 = Math.min(treino.diaIndex || 0, dias0.length - 1);
+        if (atual.programa && atual.programa.periodizacao && idx0 >= 0 && dias0[idx0]) {
+          treino = treinoDoDiaComSemana(atual.programa, idx0, estadoDaSemana(atual, await sessoesDoPrograma(supabase, auth.alunoId, atual)));
+        } else {
+          treino.exercicios = (treino.exercicios || []).map((e, i) => ({
+            ...e,
+            concluido: false,
+            parcial: false,
+            atual: i === 0,
+            series: (e.series || []).map((s) => ({ ...s, feita: false })),
+          }));
+        }
         const { error } = await supabase.from('treinos_atribuidos').update({ treino_hoje: treino, updated_at: new Date().toISOString() }).eq('id', atual.id);
         if (error) throw error;
         res.status(200).json({ success: true, treino: toClient({ ...atual, treino_hoje: treino }) });
@@ -302,7 +251,48 @@ module.exports = async (req, res) => {
           return;
         }
         await fecharAberta(supabase, auth.alunoId, atual.treino_hoje);
-        const treino = treinoDoDia(dias[alvo], alvo);
+        const treino = treinoDoDiaComSemana(atual.programa, alvo, estadoDaSemana(atual, await sessoesDoPrograma(supabase, auth.alunoId, atual)));
+        const { error } = await supabase.from('treinos_atribuidos').update({ treino_hoje: treino, updated_at: new Date().toISOString() }).eq('id', atual.id);
+        if (error) throw error;
+        res.status(200).json({ success: true, treino: toClient({ ...atual, treino_hoje: treino }) });
+        return;
+      }
+
+      // Renova o treino de hoje: novo dia da fila (o de ontem já foi feito) e/ou nova semana da periodização.
+      // Só mexe em treino intocado e sem sessão aberta.
+      if (acao === 'sincronizar') {
+        requireRole(auth, 'aluno');
+        const atual = await getLatest(supabase, auth.alunoId);
+        if (!atual || !atual.programa || !Array.isArray(atual.programa.dias) || !atual.programa.dias.length) {
+          res.status(200).json({ success: true, mudou: false });
+          return;
+        }
+        const fila = await filaDoPrograma(supabase, auth.alunoId, atual);
+        if (!fila || !fila.sincronizar) {
+          res.status(200).json({ success: true, mudou: false });
+          return;
+        }
+        const alvo = fila.avancarPara != null ? fila.avancarPara : fila.atual;
+        const treino = treinoDoDiaComSemana(atual.programa, alvo, fila.estado);
+        const { error } = await supabase.from('treinos_atribuidos').update({ treino_hoje: treino, updated_at: new Date().toISOString() }).eq('id', atual.id);
+        if (error) throw error;
+        res.status(200).json({ success: true, mudou: true, treino: toClient({ ...atual, treino_hoje: treino }) });
+        return;
+      }
+
+      // Versão curta (cerca de 20 minutos) do treino de hoje, para os dias corridos. Só vale para hoje e antes de começar.
+      if (acao === 'versao-curta') {
+        requireRole(auth, 'aluno');
+        const atual = await getLatest(supabase, auth.alunoId);
+        if (!atual || !atual.treino_hoje || !(atual.treino_hoje.exercicios || []).length) {
+          res.status(404).json({ error: 'Nenhum treino atribuído' });
+          return;
+        }
+        if (!treinoIntacto(atual.treino_hoje) || (await sessaoAberta(supabase, auth.alunoId))) {
+          res.status(400).json({ error: 'A versão curta só pode ser escolhida antes de começar o treino.' });
+          return;
+        }
+        const treino = P.versaoCurta(atual.treino_hoje);
         const { error } = await supabase.from('treinos_atribuidos').update({ treino_hoje: treino, updated_at: new Date().toISOString() }).eq('id', atual.id);
         if (error) throw error;
         res.status(200).json({ success: true, treino: toClient({ ...atual, treino_hoje: treino }) });
@@ -433,6 +423,7 @@ module.exports = async (req, res) => {
         return;
       }
       const programa = { descricao: body.descricao ? String(body.descricao).slice(0, 300) : null, dias };
+      const periodizacaoDoCorpo = (existente) => (body.periodizacao === undefined ? existente || null : P.sanitizarPeriodizacao(body.periodizacao, existente));
       const nomeBloco = String(blocoNome || dias[0].nome).trim().slice(0, 120);
 
       if (acao === 'atualizar-programa') {
@@ -442,7 +433,11 @@ module.exports = async (req, res) => {
           return;
         }
         const diaAtual = Math.min((atual.treino_hoje && atual.treino_hoje.diaIndex) || 0, dias.length - 1);
-        const treino = treinoDoDia(dias[diaAtual], diaAtual);
+        // Editar os exercícios não derruba a periodização; o treino de hoje é refeito com a semana em que o aluno está.
+        const per = periodizacaoDoCorpo(atual.programa && atual.programa.periodizacao);
+        if (per) programa.periodizacao = per;
+        const estado = per ? estadoDaSemana({ ...atual, programa }, await sessoesDoPrograma(supabase, alunoId, atual)) : null;
+        const treino = treinoDoDiaComSemana(programa, diaAtual, estado);
         const { data, error } = await supabase
           .from('treinos_atribuidos')
           .update({ bloco_nome: nomeBloco, semanas_totais: semanasOuNulo(semanasTotais), programa, treino_hoje: treino, updated_at: new Date().toISOString() })
@@ -456,6 +451,8 @@ module.exports = async (req, res) => {
         return;
       }
 
+      const perNova = periodizacaoDoCorpo(null);
+      if (perNova) programa.periodizacao = { ...perNova, inicio: new Date().toISOString() };
       const { data, error } = await supabase
         .from('treinos_atribuidos')
         .insert({
@@ -465,7 +462,7 @@ module.exports = async (req, res) => {
           semanas_totais: semanasOuNulo(semanasTotais),
           plano_semana: [],
           programa,
-          treino_hoje: treinoDoDia(dias[0], 0),
+          treino_hoje: treinoDoDiaComSemana(programa, 0, perNova ? { indice: 0, total: perNova.semanas.length, retorno: false } : null),
         })
         .select()
         .single();

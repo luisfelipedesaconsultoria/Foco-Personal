@@ -137,27 +137,33 @@ export const demoTreinosTemplates = [
 let demoDia = 0;
 const demoUltimoFeito = 0; // o aluno de demonstração fez o A ontem: o sugerido é o B
 const haDiasDemo = (n) => new Date(Date.now() - n * 86400000).toISOString();
+let demoCurto = false;
 function treinoDoDiaDemo(i) {
   const dia = demoDiasPrograma[i];
-  return {
-    title: dia.nome,
-    diaIndex: i,
-    exercicios: dia.exercicios.map((e, j) => ({
-      ...e,
-      id: dia.id + "-" + j,
-      concluido: i === 0 && j === 0,
-      atual: i === 0 ? j === 1 : j === 0,
-      series: e.series.map((s) => ({ ...s, feita: i === 0 && j === 0 })),
-    })),
-  };
+  const exs = dia.exercicios.map((e, j) => ({
+    ...e,
+    id: dia.id + "-" + j,
+    concluido: i === 0 && j === 0,
+    atual: i === 0 ? j === 1 : j === 0,
+    faixa: /\((minutos|segundos|metros)\)/.test(e.nome) ? undefined : j < 2 ? [8, 12] : [10, 15],
+    rir: /\((minutos|segundos|metros)\)/.test(e.nome) ? undefined : 2,
+    series: e.series.map((s) => ({ ...s, feita: i === 0 && j === 0 })),
+  }));
+  return { title: dia.nome, diaIndex: i, curto: demoCurto || undefined, semanaPeriodizacao: 3, exercicios: demoCurto ? exs.slice(0, 2).map((e) => ({ ...e, series: e.series.slice(0, 2) })) : exs };
+}
+
+// Versão curta (modo demonstração): vale até trocar de dia.
+export function demoVersaoCurta(ligar = true) {
+  demoCurto = ligar;
+  return { success: true, treino: demoTreinoAtual() };
 }
 
 export function demoTreinoAtual() {
   return {
     id: "ta1",
     blocoNome: "ABC · Hipertrofia",
-    semanaNumero: 4,
-    semanasTotais: 10,
+    semanaNumero: 3,
+    semanasTotais: 8,
     planoSemana: [],
     treinoHoje: treinoDoDiaDemo(demoDia),
     programa: {
@@ -165,6 +171,15 @@ export function demoTreinoAtual() {
       diaAtual: demoDia,
       sugerido: (demoUltimoFeito + 1) % demoDiasPrograma.length,
       avancarPara: null,
+      sincronizar: false,
+      periodizacao: {
+        modelo: "ondulatoria_diaria",
+        nome: "Ondulatória diária (pesado, médio e leve)",
+        ajuste: "automatico",
+        total: 8,
+        explicacao: "Cada treino da semana tem uma intensidade diferente: um pesado, um médio e um leve.",
+        resumo: { semana: 3, total: 8, nome: "Mais perto do limite", tipo: "pico", rotuloTipo: "Pico", meta: "8 a 10 repetições · deixe 1 repetição na reserva", nota: "Cada treino da semana tem uma intensidade: pesado, médio e leve.", fim: false, atrasado: false, sessoesNaSemana: 1, metaSessoes: 2 },
+      },
       dias: demoDiasPrograma.map((d, i) => ({ ...d, qtd: d.exercicios.length, exercicios: d.exercicios, feitoEm: i === 0 ? haDiasDemo(1) : i === 1 ? haDiasDemo(3) : null })),
     },
   };
@@ -172,6 +187,7 @@ export function demoTreinoAtual() {
 
 // indice = número do dia; null = avança para o próximo.
 export function demoTrocarDia(indice) {
+  demoCurto = false;
   demoDia = indice == null ? (demoDia + 1) % demoDiasPrograma.length : indice;
   return { success: true, treino: demoTreinoAtual() };
 }
@@ -186,9 +202,14 @@ export const demoHistoricoTreino = {
     "Puxada frontal": { quando: haDias(4), series: [{ serie: 0, reps: 10, carga: 47.5 }, { serie: 1, reps: 10, carga: 50 }, { serie: 2, reps: 8, carga: 52.5 }], melhor: { carga: 52.5, reps: 8 } },
     "Remada baixa na polia": { quando: haDias(4), series: [{ serie: 0, reps: 12, carga: 42.5 }, { serie: 1, reps: 12, carga: 45 }, { serie: 2, reps: 10, carga: 45 }], melhor: { carga: 45, reps: 10 } },
     "Agachamento livre": { quando: haDias(2), series: [{ serie: 0, reps: 12, carga: 40 }, { serie: 1, reps: 12, carga: 40 }], melhor: { carga: 40, reps: 12 } },
+    "Supino inclinado com halteres": { quando: haDias(3), series: [{ serie: 0, reps: 12, carga: 22 }, { serie: 1, reps: 12, carga: 22 }, { serie: 2, reps: 12, carga: 22 }], melhor: { carga: 22, reps: 12 } },
     "Leg press 45°": { quando: haDias(2), series: [{ serie: 0, reps: 12, carga: 110 }, { serie: 1, reps: 12, carga: 120 }], melhor: { carga: 120, reps: 12 } },
   },
-  sugestoes: { "Agachamento livre": { cargaAtual: 40, cargaSugerida: 42.5 } },
+  sugestoes: {
+    "Supino inclinado com halteres": { cargaAtual: 22, cargaSugerida: 24, acao: "subir", motivo: "Você fechou todas as séries no topo da faixa: dá para subir." },
+    "Agachamento livre": { cargaAtual: 40, cargaSugerida: 42.5, acao: "subir", motivo: "Você fechou todas as séries no topo da faixa: dá para subir." },
+    "Leg press 45°": { cargaAtual: 120, cargaSugerida: 110, acao: "reduzir", motivo: "Ficou no limite ou pesado duas vezes seguidas: carga um pouco menor." },
+  },
 };
 
 // Recado em vídeo (aluno e treinador usam o mesmo formato; o treinador também vê os "vistos").
@@ -504,3 +525,54 @@ export function demoPresenca(dia) {
   }
   return { dia, hoje, presentes };
 }
+
+// ---------- Periodização e ajustes da semana (modo demonstração) ----------
+import { DEMO_MODELOS, DEMO_SEMANAS } from "./demoPeriodizacao";
+
+export { DEMO_MODELOS, DEMO_SEMANAS };
+
+// A recomendação do servidor, simplificada: hipertrofia/intermediário/3 dias cai na ondulatória diária.
+export function demoRecomendar({ semanas } = {}) {
+  const modelo = DEMO_MODELOS.find((m) => m.chave === "ondulatoria_diaria");
+  const n = Number(semanas) || modelo.semanasPadrao;
+  return {
+    modelo,
+    motivos: ["Com 3 dias por semana, alternar pesado, médio e leve distribui bem o estímulo."],
+    alternativas: DEMO_MODELOS.filter((m) => m.chave !== modelo.chave && ["volume_progressivo", "progressao_simples", "linear_classica"].includes(m.chave)),
+    semanas: DEMO_SEMANAS[modelo.chave][n] || DEMO_SEMANAS[modelo.chave][modelo.semanasPadrao],
+    treinos: demoTreinosTemplates.slice(0, 2).map((t, i) => ({ id: t.id, nome: t.nome, pontos: 12 - i * 4, porque: i === 0 ? ["objetivo igual", "mesmo nível", "3 treinos por semana"] : ["3 treinos por semana"], dias: t.dias.length, nivel: t.nivel, objetivo: t.objetivo })),
+  };
+}
+
+export function demoSemanasDoModelo(chave, semanas) {
+  const por = DEMO_SEMANAS[chave] || {};
+  const m = DEMO_MODELOS.find((x) => x.chave === chave);
+  return por[Number(semanas)] || por[m?.semanasPadrao] || [];
+}
+
+const demoAjustesBase = () => [
+  { chave: "Supino reto com barra|1", alunoId: "demo-1", alunoNome: "Rebeca Vaz", tipo: "carga", acao: "subir", exercicio: "Supino reto com barra", de: 60, para: 63, motivo: "Você fechou todas as séries no topo da faixa: dá para subir.", quando: "1", status: "pendente" },
+  { chave: "Agachamento livre|2", alunoId: "demo-1", alunoNome: "Rebeca Vaz", tipo: "carga", acao: "subir", exercicio: "Agachamento livre", de: 40, para: 42.5, motivo: "Você fechou todas as séries no topo da faixa e achou fácil: dá para subir.", quando: "2", status: "pendente" },
+  { chave: "Elevação lateral|3", alunoId: "demo-2", alunoNome: "João Pedro", tipo: "dor", acao: "trocar", exercicio: "Elevação lateral", de: 10, para: 9, motivo: "Dor (ombro) no último treino: reduza a carga e considere trocar o exercício.", quando: "3", status: "pendente" },
+  { chave: "ciclo|retorno|12", alunoId: "demo-2", alunoNome: "João Pedro", tipo: "ciclo", acao: "retorno", motivo: "Voltando de uma pausa (12 dias sem treinar): o app já deixou o treino mais leve.", status: "aviso" },
+];
+let demoAjustesLista = demoAjustesBase();
+
+export function demoAjustes(alunoId) {
+  const itens = alunoId ? demoAjustesLista.filter((i) => i.alunoId === alunoId) : demoAjustesLista;
+  return { itens, pendentes: itens.filter((i) => i.status === "pendente").length, total: itens.length };
+}
+
+export function demoAjustesAplicar(acao, body = {}) {
+  if (acao === "aprovar") demoAjustesLista = demoAjustesLista.map((i) => (i.alunoId === body.alunoId && i.exercicio === body.exercicio ? { ...i, status: "aprovado" } : i));
+  else if (acao === "aprovar-tudo") demoAjustesLista = demoAjustesLista.map((i) => (i.acao === "subir" && i.status === "pendente" ? { ...i, status: "aprovado" } : i));
+  else if (acao === "dispensar") demoAjustesLista = demoAjustesLista.filter((i) => !(i.alunoId === body.alunoId && i.chave === body.chave));
+  else if (acao === "trocar") demoAjustesLista = demoAjustesLista.filter((i) => !(i.alunoId === body.alunoId && i.exercicio === body.de));
+  return { success: true, aprovados: 2, trocados: 1 };
+}
+
+export const demoAlternativas = [
+  { nome: "Elevação lateral na polia", grupo: "Ombros", categoria: "isolado", equipamento: "polia", videoUrl: null },
+  { nome: "Elevação lateral na máquina", grupo: "Ombros", categoria: "isolado", equipamento: "máquina", videoUrl: null },
+  { nome: "Desenvolvimento na máquina", grupo: "Ombros", categoria: "composto", equipamento: "máquina", videoUrl: null },
+];

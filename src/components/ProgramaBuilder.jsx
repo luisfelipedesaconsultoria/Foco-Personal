@@ -89,7 +89,7 @@ function paraDias(inicial, banco) {
 // Editor de programas: serve para criar/editar um modelo da biblioteca, para
 // personalizar um modelo na hora de atribuir e para editar o treino de um aluno.
 //   modo: "modelo" | "atribuir" | "editar-atribuido"
-export default function ProgramaBuilder({ modo = "modelo", inicial, exercicios, alunos, alunoId, templateId, onClose, onSaved }) {
+export default function ProgramaBuilder({ modo = "modelo", inicial, exercicios, alunos, alunoId, templateId, periodizacao, onClose, onSaved }) {
   const post = useApiPost();
   const toast = useToast();
   const [nome, setNome] = useState(inicial?.nome || inicial?.blocoNome || "");
@@ -173,7 +173,8 @@ export default function ProgramaBuilder({ modo = "modelo", inicial, exercicios, 
         else await post("/api/treinos-templates", corpo);
         toast(inicial?.id ? "Modelo atualizado." : "Modelo criado.", "ok");
       } else {
-        const corpo = { alunoId: alunoSel, blocoNome: comum.nome, descricao: comum.descricao, semanasTotais: semanasNum > 0 ? semanasNum : null, dias: diasApi };
+        // `periodizacao` (vinda do assistente de periodização) vai junto com os treinos; sem ela, a que o aluno já tem é mantida.
+        const corpo = { alunoId: alunoSel, blocoNome: comum.nome, descricao: comum.descricao, semanasTotais: periodizacao?.semanas?.length || (semanasNum > 0 ? semanasNum : null), dias: diasApi, ...(periodizacao ? { periodizacao } : {}) };
         if (modo === "editar-atribuido") {
           await post("/api/treinos-atribuidos?acao=atualizar-programa", corpo);
           toast("Treino do aluno atualizado.", "ok");

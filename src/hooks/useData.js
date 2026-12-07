@@ -36,6 +36,7 @@ import {
   demoAgendaCriada,
 } from "../lib/demoData";
 import { previa, modeloPorId as modeloPorIdDemo } from "../lib/avaliacoes";
+import { demoRecomendar, demoSemanasDoModelo, demoAjustes, demoAjustesAplicar, demoAlternativas, demoVersaoCurta } from "../lib/demoData";
 
 function useResource(demoValue, fetcher, deps) {
   const { isDemo } = useAuth();
@@ -627,4 +628,67 @@ export function usePresenca(dia) {
     [isDemo, dia, refetch]
   );
   return { ...r, mapa, marcar };
+}
+
+// ---------- Periodização e ajustes da semana ----------
+
+// Recomendação para o perfil do aluno: periodização indicada, alternativas, semanas e treinos da biblioteca que combinam.
+export function useRecomendacao() {
+  const { isDemo } = useAuth();
+  return useCallback(
+    async (perfil) => {
+      if (isDemo) return demoRecomendar(perfil);
+      const qs = new URLSearchParams();
+      for (const [k, v] of Object.entries(perfil || {})) {
+        if (v === undefined || v === null || v === "" || v === false) continue;
+        qs.set(k, Array.isArray(v) ? v.join(",") : v === true ? "1" : String(v));
+      }
+      return apiGet(`/api/periodizacoes?acao=recomendar&${qs.toString()}`);
+    },
+    [isDemo]
+  );
+}
+
+export function useSemanasDoModelo() {
+  const { isDemo } = useAuth();
+  return useCallback(
+    async (modelo, semanas) => {
+      if (isDemo) return demoSemanasDoModelo(modelo, semanas);
+      return (await apiGet(`/api/periodizacoes?acao=semanas&modelo=${encodeURIComponent(modelo)}${semanas ? `&semanas=${semanas}` : ""}`)).semanas;
+    },
+    [isDemo]
+  );
+}
+
+// Itens que o personal precisa olhar nos treinos (cargas, dor, ciclo). Com alunoId, só os daquele aluno.
+export function useAjustes(alunoId = null) {
+  return useResource(() => demoAjustes(alunoId), async () => apiGet(`/api/ajustes${alunoId ? `?alunoId=${alunoId}` : ""}`), [alunoId]);
+}
+
+export function useAjustesResumo() {
+  return useResource(() => ({ pendentes: demoAjustes().pendentes }), async () => apiGet("/api/ajustes?resumo=1"), []);
+}
+
+export function useAjustesAcoes() {
+  const { isDemo } = useAuth();
+  const enviar = useCallback(async (acao, body) => (isDemo ? demoAjustesAplicar(acao, body) : apiPost(`/api/ajustes?acao=${acao}`, body || {})), [isDemo]);
+  return {
+    aprovar: useCallback((body) => enviar("aprovar", body), [enviar]),
+    aprovarTudo: useCallback((body) => enviar("aprovar-tudo", body), [enviar]),
+    dispensar: useCallback((body) => enviar("dispensar", body), [enviar]),
+    trocar: useCallback((body) => enviar("trocar", body), [enviar]),
+    alternativas: useCallback(async (nome) => (isDemo ? demoAlternativas : (await apiGet(`/api/ajustes?acao=alternativas&nome=${encodeURIComponent(nome)}`)).alternativas), [isDemo]),
+  };
+}
+
+// Aluno: renova o treino de hoje (novo dia da fila e/ou nova semana da periodização) quando ainda não foi começado.
+export function useSincronizarTreino() {
+  const { isDemo } = useAuth();
+  return useCallback(async () => (isDemo ? { success: true, mudou: false } : apiPost("/api/treinos-atribuidos?acao=sincronizar", {})), [isDemo]);
+}
+
+// Aluno: versão curta (cerca de 20 minutos) do treino de hoje.
+export function useVersaoCurta() {
+  const { isDemo } = useAuth();
+  return useCallback(async () => (isDemo ? demoVersaoCurta(true) : apiPost("/api/treinos-atribuidos?acao=versao-curta", {})), [isDemo]);
 }

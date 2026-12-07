@@ -8,6 +8,7 @@ import { useToast } from "../../components/Toast";
 import Sparkline from "../../components/Sparkline";
 import { apiGet } from "../../lib/api";
 import ProgramaBuilder from "../../components/ProgramaBuilder";
+import ResumoPeriodizacao from "../../components/periodizacao/ResumoPeriodizacao";
 import ProgressaoTreino from "../../components/ProgressaoTreino";
 import HistoricoTreino from "../../components/HistoricoTreino";
 import EvolucaoFotos from "../../components/EvolucaoFotos";
@@ -282,7 +283,7 @@ export default function AlunoDetalhe() {
       {aba === "resumo" && (
         <>
       <PrimaryButton onClick={() => navigate(`/treinador/alunos/${alunoId}/gerar-plano`)} className="mt-5">
-        <IconBlocks size={16} color="rgb(var(--c-on-marca))" /> Gerar plano
+        <IconBlocks size={16} color="rgb(var(--c-on-marca))" /> Montar periodização
       </PrimaryButton>
       <OutlineButton onClick={abrirEdicao}>Editar dados do aluno</OutlineButton>
 
@@ -368,8 +369,9 @@ export default function AlunoDetalhe() {
           </OutlineButton>
         </Card>
       ) : (
-        <EmptyState icon={IconDumbbell} title="Nenhum treino atribuído" description="Atribua um template abaixo ou gere um plano completo." />
+        <EmptyState icon={IconDumbbell} title="Nenhum treino atribuído" description="Atribua um template abaixo ou monte uma periodização completa." />
       )}
+      {!loadingTreino && treino && <ResumoPeriodizacao alunoId={alunoId} treino={treino} />}
 
       <div id="sec-treino" />
       <SectionLabel>Atribuir template</SectionLabel>

@@ -1,12 +1,13 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
-import { useTreinoAtribuido, useReiniciarTreino, useTrocarDia, useProximoDia } from "../../hooks/useData";
+import { useTreinoAtribuido, useReiniciarTreino, useTrocarDia, useProximoDia, useSincronizarTreino, useVersaoCurta } from "../../hooks/useData";
 import { useToast } from "../../components/Toast";
 import { Card, ProgressRing, FeatureGrid, FeatureTile, Spinner, EmptyState, ErrorState, PrimaryButton, OutlineButton, SectionLabel, Sheet } from "../../components/ui";
 import HistoricoTreino from "../../components/HistoricoTreino";
 import { metodoVisivel, nomeLimpo, unidadeDoExercicio, agruparBlocos } from "../../lib/metodos";
 import { youtubeId, miniatura } from "../../lib/youtube";
 import { suave } from "../../lib/tema";
+import CartaoSemana from "../../components/periodizacao/CartaoSemana";
 import { IconDumbbell, IconHeartbeat, IconPlay, IconCheck, IconBolt } from "../../icons";
 import BlockedScreen from "./BlockedScreen";
 
@@ -28,18 +29,19 @@ export default function Treino() {
   const { data: treino, loading, error, reload, refetch } = useTreinoAtribuido();
   const reiniciarTreino = useReiniciarTreino();
   const trocarDia = useTrocarDia();
+  const sincronizar = useSincronizarTreino();
+  const versaoCurta = useVersaoCurta();
   const proximoDia = useProximoDia();
   const toast = useToast();
   const [ocupado, setOcupado] = useState(false);
   const [trocarPara, setTrocarPara] = useState(null); // dia que o aluno quer fazer, esperando confirmação
   const avancou = useRef(false);
 
-  // O treino de hoje ficou parado num dia que já foi feito em outro dia: hoje começa o próximo da fila.
+  // O treino de hoje ficou velho: o de ontem já foi feito (começa o próximo da fila) ou virou a semana da periodização.
   useEffect(() => {
-    const alvo = treino?.programa?.avancarPara;
-    if (isBlocked || alvo == null || avancou.current) return;
+    if (isBlocked || !treino?.programa?.sincronizar || avancou.current) return;
     avancou.current = true;
-    trocarDia(alvo)
+    sincronizar()
       .then(() => refetch())
       .catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -95,6 +97,19 @@ export default function Treino() {
     }
   };
 
+  const poucoTempo = async () => {
+    setOcupado(true);
+    try {
+      await versaoCurta();
+      toast("Treino de hoje na versão curta: os exercícios principais, com menos séries.", "ok");
+      await refetch();
+    } catch (err) {
+      toast(err.message || "Não foi possível encurtar o treino agora.");
+    } finally {
+      setOcupado(false);
+    }
+  };
+
   const subtitulo = treino?.blocoNome ? `${treino.blocoNome}${treino.semanasTotais ? ` · Semana ${treino.semanaNumero}/${treino.semanasTotais}` : ""}` : "Seu plano de hoje";
 
   return (
@@ -106,6 +121,8 @@ export default function Treino() {
         <FeatureTile icon={IconHeartbeat} label="Cardio ao vivo" sublabel="Treino e aulas ao vivo" accent="#FF6B6B" onClick={() => navigate("/aluno/cardio")} />
         <FeatureTile icon={IconDumbbell} label="Evolução" sublabel="Cargas e recordes" accent="#5FA8FF" onClick={() => navigate("/aluno/avaliacao?aba=treinos")} />
       </FeatureGrid>
+
+      <CartaoSemana periodizacao={treino?.programa?.periodizacao} />
 
       {treino?.programa?.descricao && <div className="mt-5 rounded-2xl bg-surface2 px-4 py-3 text-[0.8125rem] text-muted leading-relaxed">{treino.programa.descricao}</div>}
 
@@ -168,6 +185,14 @@ export default function Treino() {
             <PrimaryButton onClick={() => navigate("/sessao")} className="!min-h-[58px] !text-[1.0625rem]">
               <IconPlay size={16} color="rgb(var(--c-on-marca))" filled /> {terminou ? "Treinar de novo" : concluidos || seriesFeitas ? "Continuar sessão" : "Começar sessão"}
             </PrimaryButton>
+            {treino.treinoHoje.curto ? (
+              <div className="mt-2.5 flex items-center justify-between gap-2 text-[0.75rem]">
+                <span className="font-extrabold" style={{ color: "rgb(var(--c-marca-texto))" }}>Versão curta de hoje (cerca de 20 min)</span>
+                <button onClick={() => executar(() => trocarDia(diaAtual), "Treino completo de volta.")} disabled={ocupado} className="min-h-[44px] px-2 font-bold text-muted underline">Voltar ao completo</button>
+              </div>
+            ) : !terminou && seriesFeitas === 0 && exercicios.length >= 4 ? (
+              <button onClick={poucoTempo} disabled={ocupado} className="mt-2.5 min-h-[44px] w-full rounded-2xl bg-surface2 text-[0.8125rem] font-bold toque disabled:opacity-60">Estou com pouco tempo hoje (versão de 20 min)</button>
+            ) : null}
             <div className="text-[0.75rem] text-muted mt-2.5 leading-relaxed">Na sessão você vê o vídeo de cada exercício, anota carga e repetições, conta como foi e pode gravar a técnica para o treinador corrigir.</div>
           </div>
 
@@ -200,7 +225,7 @@ export default function Treino() {
                     <div className="flex-1 min-w-0">
                       <div className="font-bold text-[0.8125rem] leading-snug">{nomeLimpo(ex.nome)}</div>
                       <div className="font-num text-[0.75rem] text-muted mt-0.5">
-                        {ex.series?.length || 0}x{ex.series?.[0]?.reps || "—"}
+                        {ex.series?.length || 0}x{ex.faixa ? ex.faixa[0] === ex.faixa[1] ? ex.faixa[0] : ex.faixa[0] + "–" + ex.faixa[1] : ex.series?.[0]?.reps || "—"}
                         {un.chave !== "reps" ? ` ${un.curto}` : ""}
                         {ex.series?.[0]?.carga ? ` · ${ex.series[0].carga}kg` : ""}
                         {feitas > 0 && !ex.concluido ? ` · ${feitas} feitas` : ""}

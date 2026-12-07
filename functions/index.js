@@ -78,6 +78,8 @@ app.all('/api/alunos', require('./api/alunos'));
 app.all('/api/alertas', require('./api/alertas'));
 app.all('/api/agenda', require('./api/agenda'));
 app.all('/api/presenca', require('./api/presenca'));
+app.all('/api/periodizacoes', require('./api/periodizacoes'));
+app.all('/api/ajustes', require('./api/ajustes'));
 app.all('/api/config-treinador', require('./api/config-treinador'));
 app.all('/api/assinatura', require('./api/assinatura'));
 app.all('/api/resumo', require('./api/resumo'));

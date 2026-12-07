@@ -4,7 +4,7 @@ import { Avatar, Sheet, inputCls, PrimaryButton, OutlineButton, Spinner } from "
 import { useAlunos, useApiPost } from "../hooks/useData";
 import { useToast } from "./Toast";
 import { ehIOS } from "../lib/pwa";
-import { IconCheckin, IconCard, IconCalendar, IconWallet, IconCheck, IconDumbbell, IconMegaphone, IconCamera, IconHeartbeat, IconUserPlus, IconSearch, IconVideo, IconTrend, IconSend, IconPlay, IconChevronLeft } from "../icons";
+import { IconCheckin, IconCard, IconCalendar, IconWallet, IconCheck, IconDumbbell, IconMegaphone, IconCamera, IconHeartbeat, IconUserPlus, IconSearch, IconVideo, IconTrend, IconSend, IconPlay, IconChevronLeft, IconBlocks } from "../icons";
 
 const iniciais = (nome) => String(nome || "").trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join("").toUpperCase() || "?";
 const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -116,6 +116,7 @@ export function AcoesRapidasTreinador({ onClose }) {
         <Botao icone={IconTrend} rotulo="Relatório" onClick={() => ir("/treinador/publicar-relatorio")} />
         <Botao icone={IconWallet} rotulo="Financeiro" onClick={() => ir("/treinador/financeiro")} destaque />
         <Botao icone={IconCalendar} rotulo="Agenda" onClick={() => ir("/treinador/agenda")} destaque />
+        <Botao icone={IconBlocks} rotulo="Ajustes da semana" onClick={() => ir("/treinador/ajustes")} />
         <Botao icone={IconCheck} rotulo="Presença de hoje" onClick={() => ir("/treinador/alunos?presenca=1")} destaque />
       </div>
       <div className="text-[0.75rem] text-muted mt-4 leading-relaxed">Avaliar, cobrar e atribuir treino já abrem com o modelo e o valor combinados com o aluno.</div>

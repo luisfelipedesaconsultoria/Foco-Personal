@@ -17,6 +17,24 @@ const quandoTxt = (iso) => {
   return `há ${dias} dias`;
 };
 
+// Sugestão de carga para hoje, com o motivo: subir, manter, reduzir (pelo que o aluno marcou nos treinos) ou, com dor, avisar o personal.
+const SUGESTAO = {
+  subir: { texto: (kgn) => `Hoje tente ${kgn} kg`, cor: "text-greenText", fundo: "bg-greenDim" },
+  manter: { texto: (kgn) => `Mantenha ${kgn} kg`, cor: "text-muted", fundo: "bg-surface" },
+  reduzir: { texto: (kgn) => `Hoje use ${kgn} kg (um pouco menos)`, cor: "", fundo: "", estilo: { color: "#C98A1F", background: "rgba(232,162,61,0.16)" } },
+  trocar: { texto: (kgn) => `Dor: vá com ${kgn} kg e avise seu personal`, cor: "", fundo: "", estilo: { color: "#E5484D", background: "rgba(229,72,77,0.14)" } },
+};
+
+function Sugestao({ sugestao, compacto }) {
+  const s = SUGESTAO[sugestao.acao] || SUGESTAO.subir;
+  return (
+    <div className="mt-1">
+      <span className={`inline-block rounded-full px-2.5 py-0.5 text-[0.75rem] font-extrabold ${s.fundo} ${s.cor}`} style={s.estilo}>{s.texto(kgTxt(sugestao.cargaSugerida))}</span>
+      {!compacto && sugestao.motivo && <div className="text-[0.75rem] text-muted mt-1 leading-snug">{sugestao.motivo}</div>}
+    </div>
+  );
+}
+
 // Última vez de um exercício, para o aluno decidir a carga sem sair da tela: carga e repetições da mesma rodada
 // no treino anterior (ou da última série feita), quando foi e a melhor carga.
 export function UltimaVez({ ultima, rodada, sugestao, compacto = false }) {
@@ -37,7 +55,7 @@ export function UltimaVez({ ultima, rodada, sugestao, compacto = false }) {
         </div>
       )}
       {!compacto && <div className="text-muted text-[0.75rem] mt-0.5">{partes}</div>}
-      {sugestao && <div className="mt-1 inline-block rounded-full px-2.5 py-0.5 text-[0.75rem] font-extrabold bg-greenDim text-greenText">Hoje tente {kgTxt(sugestao.cargaSugerida)} kg</div>}
+      {sugestao && <Sugestao sugestao={sugestao} compacto={compacto} />}
     </div>
   );
 }
@@ -64,6 +82,13 @@ export default function BlocoTreino({ bloco, indice, total, rodada, ativoId, onA
   const painel = (classe) =>
     itemAtivo && !serieFeita(itemAtivo, rodada) && (itemAtivo.series || [])[rodada] ? (
       <div className={classe} aria-label={`Registrar ${nomeLimpo(itemAtivo.nome)}`}>
+        {(itemAtivo.faixa || itemAtivo.rir != null) && (
+          <div className="mb-2 text-[0.8125rem] font-extrabold" style={{ color: "rgb(var(--c-marca-texto))" }}>
+            {itemAtivo.faixa ? `Meta: ${itemAtivo.faixa[0] === itemAtivo.faixa[1] ? itemAtivo.faixa[0] : `${itemAtivo.faixa[0]}–${itemAtivo.faixa[1]}`} repetições` : ""}
+            {itemAtivo.faixa && itemAtivo.rir != null ? " · " : ""}
+            {itemAtivo.rir != null ? (itemAtivo.rir === 0 ? "até a falha" : `deixe ${itemAtivo.rir} na reserva`) : ""}
+          </div>
+        )}
         {ultimas?.[itemAtivo.nome] && <div className="mb-3"><UltimaVez ultima={ultimas[itemAtivo.nome]} rodada={rodada} sugestao={sugestoes?.[itemAtivo.nome]} compacto /></div>}
         <div className="flex gap-3">
           <Contador compacto rotulo={ROTULO[unAtivo.chave]} valor={vAtivo.reps} unidade={unAtivo.curto} onMenos={onAjustar(itemAtivo.id, "reps", -1, unAtivo.passo, 1)} onMais={onAjustar(itemAtivo.id, "reps", 1, unAtivo.passo, 1)} />
