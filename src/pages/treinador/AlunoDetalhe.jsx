@@ -14,6 +14,7 @@ import HistoricoTreino from "../../components/HistoricoTreino";
 import EvolucaoFotos from "../../components/EvolucaoFotos";
 import AvaliacoesFisicas from "../../components/AvaliacoesFisicas";
 import PlanoCobranca from "../../components/PlanoCobranca";
+import CombinadosAluno from "../../components/CombinadosAluno";
 import AvaliacaoDoAluno from "../../components/AvaliacaoDoAluno";
 import HistoricoCardio, { FcMaxAluno } from "../../components/HistoricoCardio";
 import { resumoModelo } from "../../lib/montarTreino";
@@ -21,7 +22,7 @@ import { whatsappUrl } from "../../lib/format";
 import { IconChevronLeft, IconDumbbell, IconBlocks, IconTrend, IconPlus, IconSend, IconPlay } from "../../icons";
 
 // Uma ficha por assunto, em vez de uma página enorme.
-const ABAS_ALUNO = [["resumo", "Resumo"], ["treino", "Treino"], ["evolucao", "Evolução"], ["avaliacoes", "Avaliações"], ["cardio", "Cardio"], ["cobranca", "Cobrança"]];
+const ABAS_ALUNO = [["resumo", "Resumo"], ["treino", "Treino"], ["evolucao", "Evolução"], ["avaliacoes", "Avaliações"], ["cardio", "Cardio"], ["cobranca", "Cobrança"], ["combinados", "Combinados"]];
 const MEDIDAS_VAZIAS = { label: "", peso: "", cintura: "", gordura: "", engajamento: "", notasTreinador: "" };
 const STATUS_ROTULO = { ativo: "Ativo", convite_enviado: "Convite enviado", inativo: "Inativo" };
 
@@ -477,6 +478,8 @@ export default function AlunoDetalhe() {
 
         </>
       )}
+
+      {aba === "combinados" && <CombinadosAluno key={aluno.id} aluno={aluno} onSalvo={refetchAlunos} />}
 
       {medidasAberto && (
         <Sheet title="Registrar medidas" onClose={() => setMedidasAberto(false)}>

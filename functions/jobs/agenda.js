@@ -8,6 +8,7 @@ const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { trialVencido } = require('../lib/auth-server');
 const { expandirAgenda, hojeBR, somarDias, diaDe } = require('../lib/agenda');
 const { regraAtiva, antecedenciaMin } = require('../lib/automacoes');
+const { automacaoDoAluno } = require('../lib/regras');
 const { notificarAluno, pushTreinador } = require('../lib/notificar');
 
 const MIN_MS = 60 * 1000;
@@ -21,10 +22,22 @@ async function lembretes(supabase, treinadores, agora) {
   const { data: itens, error } = await supabase.from('agenda').select('id, treinador_id, aluno_id, titulo, inicio, duracao_min, repete, ate, status').in('treinador_id', treinadores.map((t) => t.id)).eq('status', 'agendado');
   if (error) throw error;
   const porTreinador = new Map(treinadores.map((t) => [t.id, t]));
-  for (const o of expandirAgenda((itens || []).filter((i) => i.aluno_id), hoje, ate)) {
+  const comAluno = (itens || []).filter((i) => i.aluno_id);
+  // Exceções por aluno (o personal pode desligar este aviso só para alguns) e aulas que o aluno desmarcou ou perdeu.
+  const idsAluno = [...new Set(comAluno.map((i) => i.aluno_id))];
+  const regrasAluno = new Map();
+  const desmarcadas = new Set();
+  if (idsAluno.length) {
+    const { data: als } = await supabase.from('alunos').select('id, regras').in('id', idsAluno);
+    for (const a of als || []) regrasAluno.set(a.id, a);
+    const { data: fs } = await supabase.from('agenda_faltas').select('agenda_id, ocorrencia').in('aluno_id', idsAluno);
+    for (const f of fs || []) desmarcadas.add(`${f.agenda_id}@${new Date(f.ocorrencia).toISOString()}`);
+  }
+  for (const o of expandirAgenda(comAluno, hoje, ate)) {
     const it = o.item;
     const t = porTreinador.get(it.treinador_id);
-    if (!t || trialVencido(t) || !regraAtiva(t.automacoes, 'agenda_lembrete')) continue;
+    if (!t || trialVencido(t) || desmarcadas.has(`${it.id}@${new Date(o.quando).toISOString()}`)) continue;
+    if (!automacaoDoAluno(regrasAluno.get(it.aluno_id), 'agenda_lembrete', regraAtiva(t.automacoes, 'agenda_lembrete'))) continue;
     const falta = Date.parse(o.quando) - agora;
     if (falta <= 0 || falta > antecedenciaMin(t.automacoes) * MIN_MS) continue; // ainda não é hora, ou já passou
     const chave = `${it.id}@${o.quando}`;

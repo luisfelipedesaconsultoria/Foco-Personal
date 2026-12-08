@@ -1,0 +1,194 @@
+// Regras e combinados: o app dá a função, o personal decide o que vale para cada aluno.
+//  - treinadores.regras: o padrão do personal. Sem escolha dele, vale o PADRAO daqui.
+//  - alunos.regras: exceções por aluno. Chave ausente = o aluno segue o padrão do personal.
+// A tolerância de atraso do padrão do personal continua na coluna treinadores.tolerancia_atraso_dias (já existia).
+//
+// Formato guardado:
+//   { bloqueio: { ativo, toleranciaDias* }, falta: { ativo, avisoHoras, reporDias, semAviso },
+//     gamificacao*, automacoes*: { [id]: boolean } }          (* só no aluno; no personal a gamificação é a coluna própria)
+
+const { REGRAS } = require('./automacoes');
+
+const AVISO_HORAS = [0, 2, 6, 12, 24, 48];
+const REPOR_DIAS = [7, 14, 30, 60];
+const SEM_AVISO = ['perde', 'repoe'];
+const TOLERANCIA_MAX = 30;
+
+// bloqueio.ativo vem ligado porque é o que o app já fazia; falta e reposição é função nova e vem desligada.
+const PADRAO = {
+  bloqueio: { ativo: true },
+  falta: { ativo: false, avisoHoras: 12, reporDias: 14, semAviso: 'perde' },
+};
+
+// Avisos que o aluno recebe e que o personal pode ligar ou desligar aluno por aluno (os do próprio personal ficam de fora).
+const AUTOMACOES_DO_ALUNO = REGRAS.filter((r) => r.grupo !== 'voce').map((r) => r.id);
+
+const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+const primeiro = (...vals) => vals.find((v) => v !== undefined && v !== null);
+const ehBool = (v) => typeof v === 'boolean';
+const ehTolerancia = (v) => Number.isInteger(v) && v >= 0 && v <= TOLERANCIA_MAX;
+
+// Regras que valem de fato para um aluno: o que ele tem de exceção, senão o padrão do personal, senão o padrão do app.
+function efetivas(treinador, aluno) {
+  const t = obj(treinador && treinador.regras);
+  const a = obj(aluno && aluno.regras);
+  const tb = obj(t.bloqueio);
+  const ab = obj(a.bloqueio);
+  const tf = obj(t.falta);
+  const af = obj(a.falta);
+  const tolPersonal = treinador && ehTolerancia(Number(treinador.tolerancia_atraso_dias)) ? Number(treinador.tolerancia_atraso_dias) : 0;
+  const escolher = (chave, valido, padrao) => {
+    const v = primeiro(valido(af[chave]) ? af[chave] : null, valido(tf[chave]) ? tf[chave] : null);
+    return v === null || v === undefined ? padrao : v;
+  };
+  const automacoes = {};
+  for (const [id, v] of Object.entries(obj(a.automacoes))) if (AUTOMACOES_DO_ALUNO.includes(id) && ehBool(v)) automacoes[id] = v;
+
+  const ef = {
+    bloqueio: {
+      ativo: primeiro(ehBool(ab.ativo) ? ab.ativo : null, ehBool(tb.ativo) ? tb.ativo : null, PADRAO.bloqueio.ativo),
+      toleranciaDias: ehTolerancia(ab.toleranciaDias) ? ab.toleranciaDias : tolPersonal,
+    },
+    falta: {
+      ativo: primeiro(ehBool(af.ativo) ? af.ativo : null, ehBool(tf.ativo) ? tf.ativo : null, PADRAO.falta.ativo),
+      avisoHoras: escolher('avisoHoras', (v) => AVISO_HORAS.includes(v), PADRAO.falta.avisoHoras),
+      reporDias: escolher('reporDias', (v) => REPOR_DIAS.includes(v), PADRAO.falta.reporDias),
+      semAviso: escolher('semAviso', (v) => SEM_AVISO.includes(v), PADRAO.falta.semAviso),
+    },
+    gamificacao: primeiro(ehBool(a.gamificacao) ? a.gamificacao : null, treinador ? treinador.gamificacao !== false : true),
+    automacoes, // só as exceções deste aluno; o resto segue o que o personal escolheu em Automações
+  };
+  ef.personalizado = {
+    bloqueio: ehBool(ab.ativo) || ehTolerancia(ab.toleranciaDias),
+    falta: Object.keys(af).some((k) => af[k] !== undefined && af[k] !== null),
+    gamificacao: ehBool(a.gamificacao),
+    automacoes: Object.keys(automacoes),
+  };
+  return ef;
+}
+
+// Uma automação para este aluno: a exceção dele, senão o que o personal escolheu (`padraoDoPersonal`).
+function automacaoDoAluno(aluno, id, padraoDoPersonal) {
+  const v = obj(obj(aluno && aluno.regras).automacoes)[id];
+  return ehBool(v) ? v : padraoDoPersonal;
+}
+
+// Valida e junta o que o personal mandou no padrão dele. Devolve { valor } ou { erro }.
+function validarDoPersonal(atual, body) {
+  const novo = { ...obj(atual) };
+  const b = obj(body);
+  if (b.bloqueio !== undefined) {
+    const x = obj(b.bloqueio);
+    if (x.ativo !== undefined && !ehBool(x.ativo)) return { erro: 'Bloqueio: informe ligado ou desligado.' };
+    novo.bloqueio = { ...obj(novo.bloqueio), ...(x.ativo !== undefined ? { ativo: x.ativo } : {}) };
+  }
+  if (b.falta !== undefined) {
+    const r = lerFalta(b.falta, false);
+    if (r.erro) return r;
+    novo.falta = { ...obj(novo.falta), ...r.valor };
+  }
+  return { valor: novo };
+}
+
+function lerFalta(f, permitirNulo) {
+  const x = obj(f);
+  const saida = {};
+  const campo = (chave, valido, msg) => {
+    if (x[chave] === undefined) return null;
+    if (x[chave] === null && permitirNulo) {
+      saida[chave] = null;
+      return null;
+    }
+    if (!valido(x[chave])) return msg;
+    saida[chave] = x[chave];
+    return null;
+  };
+  const erro =
+    campo('ativo', ehBool, 'Falta e reposição: informe ligado ou desligado.') ||
+    campo('avisoHoras', (v) => AVISO_HORAS.includes(v), 'Antecedência do aviso inválida.') ||
+    campo('reporDias', (v) => REPOR_DIAS.includes(v), 'Prazo da reposição inválido.') ||
+    campo('semAviso', (v) => SEM_AVISO.includes(v), 'Escolha o que acontece quando o aluno avisa tarde.');
+  return erro ? { erro } : { valor: saida };
+}
+
+// Exceções de um aluno. `null` em uma chave devolve aquela regra ao padrão do personal; `restaurar: true` limpa tudo.
+function validarDoAluno(atual, body) {
+  const b = obj(body);
+  if (b.restaurar === true) return { valor: {} };
+  const novo = { ...obj(atual) };
+  const limpar = (grupo, chaves) => {
+    const g = { ...obj(novo[grupo]) };
+    for (const k of chaves) if (g[k] === null || g[k] === undefined) delete g[k];
+    if (Object.keys(g).length) novo[grupo] = g;
+    else delete novo[grupo];
+  };
+
+  if (b.bloqueio !== undefined) {
+    const x = obj(b.bloqueio);
+    const g = { ...obj(novo.bloqueio) };
+    if (x.ativo !== undefined) {
+      if (x.ativo !== null && !ehBool(x.ativo)) return { erro: 'Bloqueio: informe ligado, desligado ou o padrão.' };
+      g.ativo = x.ativo;
+    }
+    if (x.toleranciaDias !== undefined) {
+      if (x.toleranciaDias !== null && !ehTolerancia(x.toleranciaDias)) return { erro: `A tolerância deve ficar entre 0 e ${TOLERANCIA_MAX} dias.` };
+      g.toleranciaDias = x.toleranciaDias;
+    }
+    novo.bloqueio = g;
+    limpar('bloqueio', ['ativo', 'toleranciaDias']);
+  }
+  if (b.falta !== undefined) {
+    const r = lerFalta(b.falta, true);
+    if (r.erro) return r;
+    novo.falta = { ...obj(novo.falta), ...r.valor };
+    limpar('falta', ['ativo', 'avisoHoras', 'reporDias', 'semAviso']);
+  }
+  if (b.gamificacao !== undefined) {
+    if (b.gamificacao === null) delete novo.gamificacao;
+    else if (ehBool(b.gamificacao)) novo.gamificacao = b.gamificacao;
+    else return { erro: 'Níveis e conquistas: informe ligado, desligado ou o padrão.' };
+  }
+  if (b.automacoes !== undefined) {
+    const x = obj(b.automacoes);
+    const g = { ...obj(novo.automacoes) };
+    for (const [id, v] of Object.entries(x)) {
+      if (!AUTOMACOES_DO_ALUNO.includes(id)) return { erro: 'Aviso automático inválido.' };
+      if (v === null) delete g[id];
+      else if (ehBool(v)) g[id] = v;
+      else return { erro: 'Aviso automático: informe ligado, desligado ou o padrão.' };
+    }
+    if (Object.keys(g).length) novo.automacoes = g;
+    else delete novo.automacoes;
+  }
+  return { valor: novo };
+}
+
+const horasTexto = (h) => (h <= 0 ? 'antes do horário marcado' : h % 24 === 0 ? `${h / 24} ${h === 24 ? 'dia' : 'dias'} antes` : `${h} horas antes`);
+
+// O que o aluno enxerga: só as regras que estão valendo para ele, em português simples.
+function combinados(ef) {
+  const lista = [];
+  if (ef.bloqueio.ativo) {
+    const t = ef.bloqueio.toleranciaDias;
+    lista.push({
+      id: 'bloqueio',
+      titulo: 'Mensalidade',
+      texto: t > 0
+        ? `Se a mensalidade passar do vencimento, você tem ${t} ${t === 1 ? 'dia' : 'dias'} de tolerância. Depois disso o treino fica pausado até o pagamento ser confirmado.`
+        : 'Se a mensalidade passar do vencimento, o treino fica pausado até o pagamento ser confirmado.',
+    });
+  }
+  if (ef.falta.ativo) {
+    const f = ef.falta;
+    lista.push({
+      id: 'falta',
+      titulo: 'Faltas e reposição',
+      texto: `Se não puder ir, avise pelo app ${horasTexto(f.avisoHoras)}: a aula vira reposição, e você marca com seu personal em até ${f.reporDias} dias. ${
+        f.semAviso === 'repoe' ? 'Avisando em cima da hora, seu personal ainda combina uma reposição com você.' : 'Avisando em cima da hora ou faltando sem avisar, a aula é considerada dada.'
+      }`,
+    });
+  }
+  return lista;
+}
+
+module.exports = { PADRAO, AVISO_HORAS, REPOR_DIAS, SEM_AVISO, TOLERANCIA_MAX, AUTOMACOES_DO_ALUNO, efetivas, automacaoDoAluno, validarDoPersonal, validarDoAluno, combinados };

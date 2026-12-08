@@ -2,7 +2,7 @@
 // usuário escolhe "Continuar em modo demonstração" no login. Nenhuma chamada
 // de API acontece nesse modo.
 
-export const demoTreinador = { id: "demo-treinador", nome: "Luis Felipe", marca: "GO ON Digital Fit", brandColor: "rgb(var(--c-marca))", vitrine: null };
+export const demoTreinador = { id: "demo-treinador", nome: "Luis Felipe", marca: "GO ON Digital Fit", brandColor: "rgb(var(--c-marca))", vitrine: null, toleranciaAtrasoDias: 0, gamificacao: true, regras: { bloqueio: { ativo: true, toleranciaDias: 0 }, falta: { ativo: true, avisoHoras: 24, reporDias: 14, semAviso: "perde" } } };
 
 export const demoAlunos = [
   { id: "demo-1", treinadorId: "demo-treinador", nome: "Rebeca Vaz", tipo: "consultoria", status: "ativo", idade: 29, pesoKg: 68, genero: "feminino", diasSemTreinar: 0, comTreino: true, gamificacao: true, toleranciaAtrasoDias: 0, treinadorNome: "Luis Felipe" },
@@ -27,6 +27,16 @@ export const demoVitrine = {
   painel: { ocultos: [] },
 };
 export const demoAluno = { ...demoAlunos[0], treinadorNome: "Luis Felipe", treinadorFotoUrl: null, marca: "GO ON Digital Fit", vitrine: demoVitrine };
+
+// Regras e combinados (modo demonstração): o personal usa bloqueio por atraso e faltas com reposição.
+const demoEfetivas = { bloqueio: { ativo: true, toleranciaDias: 0 }, falta: { ativo: true, avisoHoras: 24, reporDias: 14, semAviso: "perde" }, gamificacao: true, automacoes: {}, personalizado: { bloqueio: false, falta: false, gamificacao: false, automacoes: [] } };
+const demoCombinados = [
+  { id: "bloqueio", titulo: "Mensalidade", texto: "Se a mensalidade passar do vencimento, o treino fica pausado até o pagamento ser confirmado." },
+  { id: "falta", titulo: "Faltas e reposição", texto: "Se não puder ir, avise pelo app 1 dia antes: a aula vira reposição, e você marca com seu personal em até 14 dias. Avisando em cima da hora ou faltando sem avisar, a aula é considerada dada." },
+];
+for (const a of demoAlunos) a.regras = { proprias: {}, efetivas: demoEfetivas, combinados: demoCombinados };
+demoAluno.regras = { bloqueio: demoEfetivas.bloqueio, falta: demoEfetivas.falta };
+demoAluno.combinados = demoCombinados;
 
 export const demoPeriodos = [
   { id: "p1", label: "Junho 2026", date: "10 jun 2026", peso: 106.7, cintura: 104, gordura: 38.5, engajamento: 78, pagamentoStatus: "pago", ratings: { adesao: 3, energia: 3, satisfacao: 4 }, quote: "Comecei bem, mas a primeira semana foi difícil de adaptar a rotina.", notasTreinador: "Fase inicial de adaptação." },
@@ -54,7 +64,25 @@ export const demoPagamentos = [
 export const demoAlertas = [
   { alunoId: "demo-2", nome: "João Pedro", telefone: "11999990000", tipo: "sumiu", dias: 9 },
   { alunoId: "demo-3", nome: "Marina Costa", telefone: "11988880000", tipo: "sem_treino", dias: null },
+  { alunoId: "demo-1", nome: "Rebeca Vaz", telefone: "11977770000", tipo: "reposicao", dias: 11, creditos: 1 },
 ];
+
+// Uma aula que a Rebeca desmarcou com antecedência: ainda dá direito a reposição.
+const demoFaltaDia = (() => {
+  const d = new Date();
+  d.setDate(d.getDate() - 2);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+})();
+const demoFaltaPrazo = (() => {
+  const d = new Date();
+  d.setDate(d.getDate() + 12);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+})();
+export const demoFaltas = {
+  hoje: new Date().toISOString().slice(0, 10),
+  abertas: 1,
+  faltas: [{ id: "demo-f1", alunoId: "demo-1", alunoNome: "Rebeca Vaz", agendaId: "ag3", titulo: "Atendimento", ocorrencia: new Date(`${demoFaltaDia}T10:00:00`).toISOString(), tipo: "avisada", origem: "aluno", motivo: "Viagem a trabalho", reposicaoAte: demoFaltaPrazo, reposicaoAgendaId: null, estado: "aberta" }],
+};
 
 export const demoPendencias = [
   { id: "pd1", alunoId: "demo-2", alunoNome: "João Pedro", referencia: "Mensalidade — agosto", data: "2026-08-12" },
@@ -338,6 +366,7 @@ demoExercicios.forEach((e, i) => {
 export const demoAutomacoes = {
   regras: [
     { grupo: "voce", id: "t_chegou", nome: "Aluno chegou", descricao: 'Quando o aluno toca em "Cheguei" no app: você sabe que ele está aí e a presença do dia já fica marcada.', ativo: true, padrao: true },
+    { grupo: "voce", id: "t_falta", nome: "Aluno vai faltar", descricao: "Quando o aluno avisa pelo app que não vai a um atendimento (só para quem usa a regra de falta e reposição).", ativo: true, padrao: true },
     { grupo: "voce", id: "t_dor", nome: "Dor relatada no treino", descricao: "Aviso imediato quando o aluno marca dor num exercício.", ativo: true, padrao: true },
     { grupo: "voce", id: "t_pagamento_informado", nome: "Aluno avisou que pagou", descricao: "Para você conferir e dar baixa.", ativo: true, padrao: true },
     { grupo: "voce", id: "t_mensagem", nome: "Mensagem do aluno", descricao: '"Vou faltar", "estou com dor", dúvidas e recados do aluno.', ativo: true, padrao: true },
@@ -506,6 +535,7 @@ export function demoAgenda(de, ate, alunoId = null, papel = "treinador") {
     if (n === 10) juntar("pagamento", dia, dia, "09:00", "demo-1", dia < hoje ? "Mensalidade paga" : "Mensalidade", dia < hoje ? "pago · R$ 150,00" : "a vencer · R$ 150,00");
     if (n === 5) juntar("avaliacao", dia, dia, "12:00", "demo-1", "Avaliação", "Completa");
     if (sem === 1 || sem === 3) juntar("agendado", `ag1-${dia}`, dia, "08:00", "demo-1", "Atendimento", "toda semana", { agendaId: "ag1", duracaoMin: 60, repete: "semanal", status: "agendado" });
+    if (dia === demoFaltaDia) juntar("agendado", `ag3-${dia}`, dia, "10:00", "demo-1", "Atendimento", `aluno desmarcou · repor até ${demoFaltaPrazo.slice(8, 10)}/${demoFaltaPrazo.slice(5, 7)}`, { agendaId: "ag3", duracaoMin: 60, repete: "nenhuma", status: "agendado", falta: { id: "demo-f1", marca: "desmarcou", estado: "aberta", reposicaoAte: demoFaltaPrazo } });
     if (sem === 5) juntar("agendado", `ag2-${dia}`, dia, "18:00", "demo-2", "Atendimento", "toda semana", { agendaId: "ag2", duracaoMin: 60, repete: "semanal", status: "agendado" });
     for (const [id, alunoMarcado] of Object.entries(demoManuais[dia] || {})) if (alunoMarcado) juntar("presenca", `${dia}${id}`, dia, "12:00", id, "Presença marcada", null);
   }

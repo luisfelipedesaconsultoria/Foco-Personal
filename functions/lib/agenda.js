@@ -5,6 +5,7 @@
 // O dia é o de Brasília (UTC-3, sem horário de verão).
 
 const { emLotes } = require('./atividade');
+const { estadoDaFalta } = require('./faltas');
 
 const FUSO_MS = 3 * 60 * 60 * 1000;
 const DIA_MS = 24 * 60 * 60 * 1000;
@@ -144,7 +145,7 @@ async function eventosDoPeriodo(supabase, { papel, treinadorId, alunoId = null, 
     eventos.push(e);
   };
 
-  const [sessoes, cardio, avaliacoes, pagamentos, periodos, videos, manuais, agendaR, aulasR, recadosR] = await Promise.all([
+  const [sessoes, cardio, avaliacoes, pagamentos, periodos, videos, manuais, agendaR, aulasR, recadosR, faltasR] = await Promise.all([
     emLotes(ids, (l) => supabase.from('treino_sessoes').select('id, aluno_id, titulo, iniciada_em, status, series_feitas, series_previstas, duracao_seg, registrada_por').in('aluno_id', l).gte('iniciada_em', ini).lt('iniciada_em', fim).order('iniciada_em', { ascending: true }).limit(LIMITE_LINHAS)),
     emLotes(ids, (l) => supabase.from('foco_hr_sessions').select('id, aluno_id, modo, created_at, duracao_seg, avg_bpm, aula_id').in('aluno_id', l).gte('created_at', ini).lt('created_at', fim).limit(LIMITE_LINHAS)),
     emLotes(ids, (l) => supabase.from('avaliacoes').select('id, aluno_id, tipo, data, nome_modelo').in('aluno_id', l).gte('data', de).lt('data', diaFim).limit(LIMITE_LINHAS)),
@@ -161,8 +162,13 @@ async function eventosDoPeriodo(supabase, { papel, treinadorId, alunoId = null, 
     papel === 'treinador'
       ? supabase.from('recados_video').select('id, aluno_id, titulo, created_at').eq('treinador_id', treinadorId).gte('created_at', ini).lt('created_at', fim)
       : supabase.from('recados_video').select('id, aluno_id, titulo, created_at').eq('treinador_id', treinadorId).gte('created_at', ini).lt('created_at', fim),
+    // Aulas desmarcadas ou perdidas no período (falta e reposição).
+    papel === 'treinador' && !alunoId
+      ? supabase.from('agenda_faltas').select('id, agenda_id, ocorrencia, tipo, reposicao_ate, reposicao_agenda_id, dispensada').eq('treinador_id', treinadorId).gte('ocorrencia', ini).lt('ocorrencia', fim)
+      : supabase.from('agenda_faltas').select('id, agenda_id, ocorrencia, tipo, reposicao_ate, reposicao_agenda_id, dispensada').eq('aluno_id', alunoId).gte('ocorrencia', ini).lt('ocorrencia', fim),
   ]);
-  for (const r of [manuais, agendaR, aulasR, recadosR]) if (r.error) throw r.error;
+  for (const r of [manuais, agendaR, aulasR, recadosR, faltasR]) if (r.error) throw r.error;
+  const faltaDe = new Map((faltasR.data || []).map((f) => [`${f.agenda_id}@${new Date(f.ocorrencia).toISOString()}`, f]));
 
   for (const s of sessoes) {
     const partes = [s.series_previstas ? `${s.series_feitas}/${s.series_previstas} séries` : null, minutos(s.duracao_seg), s.registrada_por === 'treinador' ? 'com o personal' : null].filter(Boolean);
@@ -200,7 +206,11 @@ async function eventosDoPeriodo(supabase, { papel, treinadorId, alunoId = null, 
   }
   for (const o of expandirAgenda(agendaR.data || [], de, ate)) {
     const it = o.item;
-    juntar('agendado', `${it.id}@${o.quando}`, o.quando, it.aluno_id && quem[it.aluno_id] ? it.aluno_id : null, it.titulo, [it.repete === 'semanal' ? 'toda semana' : null, it.obs].filter(Boolean).join(' · '), { agendaId: it.id, duracaoMin: it.duracao_min, repete: it.repete, status: it.status });
+    const f = faltaDe.get(`${it.id}@${new Date(o.quando).toISOString()}`);
+    const estadoFalta = f ? estadoDaFalta(f, hojeBR()) : null;
+    const marca = f ? (f.tipo === 'avisada' ? 'desmarcou' : 'faltou') : null;
+    const detalhe = [marca === 'desmarcou' ? 'aluno desmarcou' : marca === 'faltou' ? 'faltou' : null, estadoFalta === 'aberta' ? `repor até ${String(f.reposicao_ate).slice(8, 10)}/${String(f.reposicao_ate).slice(5, 7)}` : estadoFalta === 'reposta' ? 'já reposta' : null, it.repete === 'semanal' ? 'toda semana' : null, it.obs].filter(Boolean).join(' · ');
+    juntar('agendado', `${it.id}@${o.quando}`, o.quando, it.aluno_id && quem[it.aluno_id] ? it.aluno_id : null, it.titulo, detalhe, { agendaId: it.id, duracaoMin: it.duracao_min, repete: it.repete, status: it.status, ...(f ? { falta: { id: f.id, marca, estado: estadoFalta, reposicaoAte: f.reposicao_ate ? String(f.reposicao_ate).slice(0, 10) : null } } : {}) });
   }
 
   eventos.sort((a, b) => (a.quando < b.quando ? -1 : a.quando > b.quando ? 1 : 0));

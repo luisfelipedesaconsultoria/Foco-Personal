@@ -5,12 +5,14 @@
 //   { toleranciaAtrasoDias: 0..30 }            dias depois do vencimento antes de bloquear o aluno
 //   { gamificacao: boolean }                   mostra ou esconde níveis, XP e conquistas dos alunos
 //   { vitrine: { frase, cref, whatsapp, destaques, painel } }   o que o aluno vê no início e o painel do personal
+//   { regras: { bloqueio: { ativo }, falta: { ativo, avisoHoras, reporDias, semAviso } } }   o padrão de regras do personal (cada aluno pode ter exceção)
 // Pode vir um campo ou os dois na mesma chamada.
 
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, requireRole } = require('../lib/auth-server');
 const { validarPix } = require('../lib/pix');
 const { limparVitrine } = require('../lib/vitrine');
+const { validarDoPersonal } = require('../lib/regras');
 
 // Cores de marca permitidas (mesmas do app: todas têm contraste garantido).
 // (As cores antigas seguem válidas para quem já escolheu uma delas.)
@@ -34,7 +36,7 @@ module.exports = async (req, res) => {
     const auth = await verifyRequestAuth(req, supabase);
     requireRole(auth, 'treinador');
 
-    const { lembretesAuto, pix, marcaCor, toleranciaAtrasoDias, gamificacao, vitrine } = req.body || {};
+    const { lembretesAuto, pix, marcaCor, toleranciaAtrasoDias, gamificacao, vitrine, regras } = req.body || {};
     const campos = {};
 
     if (toleranciaAtrasoDias !== undefined) {
@@ -69,6 +71,16 @@ module.exports = async (req, res) => {
         return;
       }
       campos.marca_cor = cor;
+    }
+
+    if (regras !== undefined) {
+      const { data: atual } = await supabase.from('treinadores').select('regras').eq('id', auth.treinadorId).maybeSingle();
+      const r = validarDoPersonal(atual && atual.regras, regras);
+      if (r.erro) {
+        res.status(400).json({ error: r.erro });
+        return;
+      }
+      campos.regras = r.valor;
     }
 
     let vitrineSalva;
@@ -108,7 +120,7 @@ module.exports = async (req, res) => {
     }
     const { error } = await supabase.from('treinadores').update(campos).eq('id', auth.treinadorId);
     if (error) throw error;
-    res.status(200).json({ success: true, lembretesAuto, pix: pixSalvo, marcaCor: campos.marca_cor, vitrine: vitrineSalva });
+    res.status(200).json({ success: true, lembretesAuto, pix: pixSalvo, marcaCor: campos.marca_cor, vitrine: vitrineSalva, regras: campos.regras });
   } catch (err) {
     res.status(err.status || 500).json({ error: err.message });
   }

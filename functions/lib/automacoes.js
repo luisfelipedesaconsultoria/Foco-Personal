@@ -13,7 +13,7 @@ const REGRAS = [
   { grupo: 'auto', id: 'avaliacao', nome: 'Avaliação periódica', descricao: 'Pede ao aluno a avaliação no intervalo que você definir na ficha dele (mensal, quinzenal...).', padrao: true },
   { grupo: 'auto', id: 'agenda_lembrete', nome: 'Lembrete do atendimento', descricao: 'Antes do horário de cada atendimento marcado, o aluno recebe um aviso para não esquecer.', padrao: true },
 
-  { grupo: 'evento', id: 'agenda_marcou', nome: 'Atendimento marcado', descricao: 'Quando você marca um atendimento com um aluno, ele é avisado na hora.', padrao: true },
+  { grupo: 'evento', id: 'agenda_marcou', nome: 'Atendimento marcado', descricao: 'Quando você marca um atendimento ou uma reposição com um aluno, ele é avisado na hora.', padrao: true },
   { grupo: 'evento', id: 'treino_novo', nome: 'Treino novo ou ajustado', descricao: 'Quando você monta ou muda o programa, o aluno recebe o aviso.', padrao: true },
   { grupo: 'evento', id: 'aula_ao_vivo', nome: 'Aula ao vivo começou', descricao: 'Quando você abre uma aula, os alunos são chamados para entrar.', padrao: true },
   { grupo: 'evento', id: 'pagamento_confirmado', nome: 'Pagamento confirmado', descricao: 'Quando você dá baixa numa mensalidade, o aluno recebe o "recebemos, obrigado".', padrao: true },
@@ -22,6 +22,7 @@ const REGRAS = [
   { grupo: 'evento', id: 'correcao_respondida', nome: 'Correção de vídeo respondida', descricao: 'O aluno é avisado quando você responde o vídeo de técnica dele.', padrao: true },
 
   { grupo: 'voce', id: 't_chegou', nome: 'Aluno chegou', descricao: 'Quando o aluno toca em "Cheguei" no app: você sabe que ele está aí e a presença do dia já fica marcada.', padrao: true },
+  { grupo: 'voce', id: 't_falta', nome: 'Aluno vai faltar', descricao: 'Quando o aluno avisa pelo app que não vai a um atendimento (só para quem usa a regra de falta e reposição).', padrao: true },
   { grupo: 'voce', id: 't_dor', nome: 'Dor relatada no treino', descricao: 'Aviso imediato quando o aluno marca dor num exercício.', padrao: true },
   { grupo: 'voce', id: 't_pagamento_informado', nome: 'Aluno avisou que pagou', descricao: 'Para você conferir e dar baixa.', padrao: true },
   { grupo: 'voce', id: 't_mensagem', nome: 'Mensagem do aluno', descricao: '"Vou faltar", "estou com dor", dúvidas e recados do aluno.', padrao: true },

@@ -128,6 +128,20 @@ export default function Perfil() {
         )}
       </Card>
 
+      {(aluno.combinados || []).length > 0 && (
+        <>
+          <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">Combinados com seu personal</div>
+          <Card className="space-y-3" aria-label="Combinados com seu personal">
+            {aluno.combinados.map((c) => (
+              <div key={c.id}>
+                <div className="font-bold text-[0.78125rem]">{c.titulo}</div>
+                <div className="text-[0.75rem] text-muted mt-0.5 leading-relaxed">{c.texto}</div>
+              </div>
+            ))}
+          </Card>
+        </>
+      )}
+
       <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">Mensalidade</div>
       <Card role="button" tabIndex={0} onClick={() => navigate("/aluno/pagamentos")} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && navigate("/aluno/pagamentos")} className="flex items-center justify-between cursor-pointer">
         <div className="flex items-center gap-3">

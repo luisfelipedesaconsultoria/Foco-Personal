@@ -1,6 +1,7 @@
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth } = require('../lib/auth-server');
 const { pushTreinador } = require('../lib/notificar');
+const { exigirAcesso } = require('../lib/bloqueio');
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') {
@@ -19,6 +20,7 @@ module.exports = async (req, res) => {
       res.status(403).json({ error: 'Só o aluno faz check-in' });
       return;
     }
+    await exigirAcesso(supabase, auth);
 
     const { adesao, energia, satisfacao } = req.body || {};
     // Cada nota é um inteiro de 1 a 5; qualquer outra coisa é recusada em vez

@@ -10,6 +10,7 @@ import {
   demoPagamentos,
   demoPendencias,
   demoAlertas,
+  demoFaltas,
   demoHRSessions,
   demoAulas,
   demoAulasAluno,
@@ -253,7 +254,7 @@ export function usePagamentosAluno() {
     { pagamentos: demoPagamentos, pix: null },
     async () => {
       const r = await apiGet("/api/pagamentos");
-      return { pagamentos: r.pagamentos || [], pix: r.pix || null };
+      return { pagamentos: r.pagamentos || [], pix: r.pix || null, bloqueio: r.bloqueio || null };
     },
     []
   );
@@ -582,6 +583,23 @@ export function useAgendaAcoes() {
         return { success: true };
       }
       return apiPost(`/api/agenda?acao=${acao}`, corpo);
+    },
+    [isDemo]
+  );
+}
+
+// Faltas e reposições: as do aluno logado ou, para o personal, as de todos os alunos (ou de um, com alunoId).
+export function useFaltas(alunoId = null) {
+  return useResource(demoFaltas, async () => apiGet(`/api/faltas${alunoId ? `?alunoId=${alunoId}` : ""}`), [alunoId]);
+}
+
+// Falta e reposição: faltar (aluno), registrar, ajustar, repor e desfazer (personal).
+export function useFaltasAcoes() {
+  const { isDemo } = useAuth();
+  return useCallback(
+    async (acao, corpo) => {
+      if (isDemo) return { success: true, tipo: "avisada", reposicaoAte: null };
+      return apiPost(`/api/faltas?acao=${acao}`, corpo);
     },
     [isDemo]
   );

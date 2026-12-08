@@ -12,6 +12,7 @@ const { notificarAluno, pushTreinador } = require('../lib/notificar');
 const { trialVencido } = require('../lib/auth-server');
 const { configuracao, montar } = require('../lib/automacoes');
 const { registrarEvento } = require('../lib/eventos');
+const { automacaoDoAluno } = require('../lib/regras');
 
 const TZ = 'America/Sao_Paulo';
 const fmtDia = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' });
@@ -57,11 +58,13 @@ async function rodarAutomacoes({ supabase = getSupabaseAdmin(), agora = Date.now
   for (const t of treinadores || []) {
     if (trialVencido(t)) continue;
     const cfg = configuracao(t.automacoes);
-    const { data: todos } = await supabase.from('alunos').select('id, nome, status, push_token, mensalidade_valor, dia_vencimento, cobranca_auto, meta_semanal, avaliacao_modelo_id, avaliacao_intervalo_dias').eq('treinador_id', t.id);
+    const { data: todos } = await supabase.from('alunos').select('id, nome, status, push_token, mensalidade_valor, dia_vencimento, cobranca_auto, meta_semanal, avaliacao_modelo_id, avaliacao_intervalo_dias, regras').eq('treinador_id', t.id);
     const alunos = (todos || []).filter((a) => a.status === 'ativo');
     if (!alunos.length) continue;
     const ids = alunos.map((a) => a.id);
     const avisadosHoje = new Set();
+    // Cada aviso vale para o aluno se o personal deixou ligado para ele (exceção do aluno) ou, sem exceção, ligado para todos.
+    const liga = (a, id) => automacaoDoAluno(a, id, cfg.ativo[id]);
 
     // 1) Cobrança recorrente: cria a do próximo vencimento quando faltam 5 dias ou menos.
     for (const a of alunos) {
@@ -78,13 +81,14 @@ async function rodarAutomacoes({ supabase = getSupabaseAdmin(), agora = Date.now
     }
 
     // 2) Lembretes de pagamento.
-    if (cfg.ativo.pagamento) {
+    if (alunos.some((a) => liga(a, 'pagamento'))) {
       const { data: pend } = await supabase.from('pagamentos').select('id, aluno_id, data, valor, referencia, status').in('aluno_id', ids).eq('status', 'pendente');
       for (const p of pend || []) {
         const dif = diferencaDias(hoje, String(p.data).slice(0, 10)); // negativo = ainda vai vencer
         const gatilho = dif === -3 ? ['pagamento_antes', -3] : dif === 0 ? ['pagamento_hoje', 0] : dif === 1 ? ['pagamento_atraso', 1] : dif === 7 ? ['pagamento_atraso', 7] : null;
         if (!gatilho) continue;
         const aluno = alunos.find((x) => x.id === p.aluno_id);
+        if (!aluno || !liga(aluno, 'pagamento')) continue;
         const chave = `${p.id}:${gatilho[1]}`;
         if (await jaEnviou(supabase, aluno.id, 'pagamento', chave)) continue;
         const msg = montar(cfg.textos[gatilho[0]], { nome: aluno.nome, valor: p.valor, data: p.data });
@@ -96,10 +100,10 @@ async function rodarAutomacoes({ supabase = getSupabaseAdmin(), agora = Date.now
     }
 
     // 3) Avaliação periódica: pede quando passou o intervalo desde a última avaliação (ou desde que a rotina começou).
-    if (cfg.ativo.avaliacao) {
+    if (alunos.some((a) => liga(a, 'avaliacao'))) {
       for (const a of alunos) {
         const dias = a.avaliacao_intervalo_dias;
-        if (!dias) continue;
+        if (!dias || !liga(a, 'avaliacao')) continue;
         const { data: ult } = await supabase.from('avaliacoes').select('data').eq('aluno_id', a.id).order('data', { ascending: false }).limit(1);
         const ref = ult && ult[0] ? String(ult[0].data).slice(0, 10) : null;
         if (ref && diferencaDias(hoje, ref) < dias) continue;
@@ -116,7 +120,7 @@ async function rodarAutomacoes({ supabase = getSupabaseAdmin(), agora = Date.now
 
     // Treinos da semana (para o lembrete do treino e o resumo de segunda).
     let porAluno = {};
-    if (cfg.ativo.treino || (segunda && cfg.ativo.resumo)) {
+    if (alunos.some((a) => liga(a, 'treino')) || (segunda && alunos.some((a) => liga(a, 'resumo')))) {
       const desde = new Date(Date.parse(`${somarDias(semana, -7)}T00:00:00Z`) - 3 * 3600000).toISOString();
       const { data: regs } = await supabase.from('treino_registros').select('aluno_id, created_at').in('aluno_id', ids).gte('created_at', desde);
       for (const r of regs || []) {
@@ -127,11 +131,11 @@ async function rodarAutomacoes({ supabase = getSupabaseAdmin(), agora = Date.now
     const diasNaSemana = (id, ini) => [...(porAluno[id] || [])].filter((d) => d >= ini && d < somarDias(ini, 7)).length;
 
     // 4) Lembrete do treino.
-    if (cfg.ativo.treino && diaDaSemana(hoje) !== 0) {
+    if (alunos.some((a) => liga(a, 'treino')) && diaDaSemana(hoje) !== 0) {
       const { data: atribuidos } = await supabase.from('treinos_atribuidos').select('aluno_id, treino_hoje').in('aluno_id', ids);
       for (const a of alunos) {
         const at = (atribuidos || []).find((x) => x.aluno_id === a.id);
-        if (!at || !a.push_token || avisadosHoje.has(a.id)) continue;
+        if (!at || !a.push_token || avisadosHoje.has(a.id) || !liga(a, 'treino')) continue;
         if ((porAluno[a.id] || new Set()).has(hoje)) continue;
         const meta = a.meta_semanal || 3;
         if (diasNaSemana(a.id, semana) >= meta) continue;
@@ -147,21 +151,21 @@ async function rodarAutomacoes({ supabase = getSupabaseAdmin(), agora = Date.now
     // 5) Segunda-feira: check-in de bem-estar e resumo da semana.
     if (segunda) {
       const semanaPassada = somarDias(semana, -7);
-      if (cfg.ativo.bemestar) {
+      if (alunos.some((a) => liga(a, 'bemestar'))) {
         for (const a of alunos) {
-          if (!a.push_token || (await jaEnviou(supabase, a.id, 'bemestar', semana))) continue;
+          if (!liga(a, 'bemestar') || !a.push_token || (await jaEnviou(supabase, a.id, 'bemestar', semana))) continue;
           const msg = montar(cfg.textos.bemestar, { nome: a.nome });
           await notificarAluno(supabase, { treinadorId: t.id, alunoId: a.id, titulo: msg.titulo, corpo: msg.corpo, tipo: 'checkin', caminho: '/aluno/checkin' });
           await registrarEnvio(supabase, t.id, a.id, 'bemestar', semana, agora);
           total.bemestar += 1;
         }
       }
-      if (cfg.ativo.resumo) {
+      if (cfg.ativo.resumo || alunos.some((a) => liga(a, 'resumo'))) {
         let treinaram = 0;
         for (const a of alunos) {
           const feitos = diasNaSemana(a.id, semanaPassada);
           if (feitos > 0) treinaram += 1;
-          if (!a.push_token || (await jaEnviou(supabase, a.id, 'resumo', semana))) continue;
+          if (!liga(a, 'resumo') || !a.push_token || (await jaEnviou(supabase, a.id, 'resumo', semana))) continue;
           const msg = montar(cfg.textos.resumo, { nome: a.nome, treinos: feitos, meta: a.meta_semanal || 3 });
           await notificarAluno(supabase, { treinadorId: t.id, alunoId: a.id, titulo: msg.titulo, corpo: msg.corpo, caminho: '/aluno/avaliacao?aba=treinos' });
           await registrarEnvio(supabase, t.id, a.id, 'resumo', semana, agora);

@@ -6,6 +6,7 @@
 const admin = require('./firebase-admin');
 const { destinoPadrao, destinoSeguro } = require('./destinos');
 const { regraAtiva } = require('./automacoes');
+const { automacaoDoAluno } = require('./regras');
 
 const TOKEN_INVALIDO = ['messaging/registration-token-not-registered', 'messaging/invalid-registration-token'];
 
@@ -35,14 +36,16 @@ async function regraLigada(supabase, treinadorId, regra) {
 
 // O aviso do aluno guarda o destino (o sino abre a mesma tela do push). Sem `caminho`, vale o padrão do tipo.
 async function notificarAluno(supabase, { treinadorId, alunoId, titulo, corpo, tipo = 'aviso', caminho, regra }) {
-  const { data: aluno } = await supabase.from('alunos').select('id, nome, push_token').eq('id', alunoId).eq('treinador_id', treinadorId).maybeSingle();
+  const { data: aluno } = await supabase.from('alunos').select('id, nome, push_token, regras').eq('id', alunoId).eq('treinador_id', treinadorId).maybeSingle();
   if (!aluno) return { enviado: false };
 
   const destino = destinoSeguro('aluno', caminho) || destinoPadrao('aluno', tipo);
   await supabase.from('notificacoes').insert({ treinador_id: treinadorId, aluno_id: aluno.id, audience: aluno.nome, titulo, corpo, tipo, destino });
 
   if (!aluno.push_token) return { enviado: false };
-  if (!(await regraLigada(supabase, treinadorId, regra))) return { enviado: false, desligado: true };
+  // O personal pode ter ligado ou desligado este aviso só para este aluno; sem exceção vale a escolha geral dele.
+  const excecao = regra ? automacaoDoAluno(aluno, regra, null) : null;
+  if (excecao === false || (excecao === null && !(await regraLigada(supabase, treinadorId, regra)))) return { enviado: false, desligado: true };
   try {
     await admin.messaging().send({ notification: { title: titulo, body: corpo }, data: { para: 'aluno', destino }, webpush: webpushPara('aluno', destino), token: aluno.push_token });
     return { enviado: true };

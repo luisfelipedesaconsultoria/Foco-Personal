@@ -3,10 +3,13 @@
 //      inativo (aluno inativo perde o acesso ao app e sai da contagem).
 // POST /api/alunos?acao=atualizar — o treinador edita os dados de um aluno seu
 //      (nome, telefone, tipo, modalidade, nível, idade, gênero).
+// POST /api/alunos?acao=regras — o treinador decide quais regras valem para um aluno seu
+//      ({ alunoId, bloqueio?, falta?, gamificacao?, automacoes?, restaurar? }); null devolve a regra ao padrão dele.
 
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, assertAlunoDoTreinador } = require('../lib/auth-server');
 const { ultimaAtividade } = require('../lib/atividade');
+const { validarDoAluno, efetivas, combinados } = require('../lib/regras');
 
 const MODALIDADES = ['musculacao', 'corrida', 'ambos'];
 const NIVEIS = ['iniciante', 'intermediario', 'avancado'];
@@ -172,16 +175,33 @@ module.exports = async (req, res) => {
         return;
       }
 
+      if (req.query.acao === 'regras') {
+        await assertAlunoDoTreinador(supabase, auth.treinadorId, alunoId);
+        const { data: atual } = await supabase.from('alunos').select('regras').eq('id', alunoId).maybeSingle();
+        const r = validarDoAluno(atual && atual.regras, req.body || {});
+        if (r.erro) {
+          res.status(400).json({ error: r.erro });
+          return;
+        }
+        const { error } = await supabase.from('alunos').update({ regras: r.valor }).eq('id', alunoId).eq('treinador_id', auth.treinadorId);
+        if (error) throw error;
+        const { data: t } = await supabase.from('treinadores').select('regras, tolerancia_atraso_dias, gamificacao').eq('id', auth.treinadorId).maybeSingle();
+        const ef = efetivas(t, { regras: r.valor });
+        res.status(200).json({ success: true, regras: r.valor, efetivas: ef, combinados: combinados(ef) });
+        return;
+      }
+
       res.status(400).json({ error: 'acao inválida' });
       return;
     }
 
     const { data, error } = await supabase
       .from('alunos')
-      .select('id, nome, email, telefone, tipo, status, idade, peso_kg, genero, modalidade, nivel, meta_semanal, push_token, foto_url, mensalidade_valor, dia_vencimento, cobranca_auto, avaliacao_modelo_id, avaliacao_intervalo_dias, consentimento_fotos_em, fc_max')
+      .select('id, nome, email, telefone, tipo, status, idade, peso_kg, genero, modalidade, nivel, meta_semanal, push_token, foto_url, mensalidade_valor, dia_vencimento, cobranca_auto, avaliacao_modelo_id, avaliacao_intervalo_dias, consentimento_fotos_em, fc_max, regras')
       .eq('treinador_id', auth.treinadorId)
       .order('nome');
     if (error) throw error;
+    const { data: tr } = await supabase.from('treinadores').select('regras, tolerancia_atraso_dias, gamificacao').eq('id', auth.treinadorId).maybeSingle();
 
     // Última atividade de cada aluno (treino, cardio, check-in): alimenta "treinou há X dias" e os filtros.
     const lista = data || [];
@@ -220,6 +240,10 @@ module.exports = async (req, res) => {
         avaliacaoIntervaloDias: a.avaliacao_intervalo_dias || null,
         consentimentoFotos: !!a.consentimento_fotos_em,
         fcMax: a.fc_max || null,
+        regras: (() => {
+          const ef = efetivas(tr, a);
+          return { proprias: a.regras || {}, efetivas: ef, combinados: combinados(ef) };
+        })(),
       })),
     });
   } catch (err) {

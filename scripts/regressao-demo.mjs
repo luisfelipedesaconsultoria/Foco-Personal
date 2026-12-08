@@ -26,7 +26,7 @@ const roteiroMenu = (rotas) => async ({ ev }) => {
 let falhou = false;
 const planos = [
   ["aluno", ["/aluno/treino", "/aluno/avaliacao", "/aluno/checkin", "/aluno/pagamentos", "/aluno/perfil", "/sessao", "/privacidade"]],
-  ["treinador", ["/treinador/atencao", "/treinador/mais", "/treinador/ajustes", "/treinador/alunos", "/treinador/alunos?filtro=risco", "/treinador/alunos/novo", "/treinador/comunidade", "/treinador/notificacao", "/treinador/recados", "/treinador/treinos", "/treinador/videos", "/treinador/financeiro", "/treinador/cardio", "/treinador/perfil", "/treinador/alunos/demo-1", "/treinador/alunos/demo-1/relatorio"]],
+  ["treinador", ["/treinador/atencao", "/treinador/mais", "/treinador/combinados", "/treinador/ajustes", "/treinador/alunos", "/treinador/alunos?filtro=risco", "/treinador/alunos/novo", "/treinador/comunidade", "/treinador/notificacao", "/treinador/recados", "/treinador/treinos", "/treinador/videos", "/treinador/financeiro", "/treinador/cardio", "/treinador/perfil", "/treinador/alunos/demo-1", "/treinador/alunos/demo-1?aba=combinados", "/treinador/alunos/demo-1/relatorio"]],
   ["admin", ["/admin/treinadores", "/admin/configuracoes"]],
 ];
 for (const [papel, rotas] of planos) {

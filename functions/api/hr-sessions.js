@@ -1,5 +1,6 @@
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, assertAlunoDoTreinador } = require('../lib/auth-server');
+const { exigirAcesso } = require('../lib/bloqueio');
 const { META_SEMANAL_MIN, limparZonas, limparSerie, esforco, minutosAtivos } = require('../lib/cardio');
 const { xpDaSessao, xpDaLinha, aulaValidaParaSessao, aulaDescartada, perfilCardio } = require('../lib/aulas');
 
@@ -85,6 +86,7 @@ module.exports = async (req, res) => {
         return;
       }
       if (!isAluno) await assertAlunoDoTreinador(supabase, auth.treinadorId, alunoId);
+      else await exigirAcesso(supabase, auth);
       // Inteiros dentro de uma faixa plausível, ou null.
       const inteiro = (v, max) => {
         if (v === null || v === undefined || v === '') return null;

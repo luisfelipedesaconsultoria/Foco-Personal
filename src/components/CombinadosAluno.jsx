@@ -1,0 +1,164 @@
+import React, { useState } from "react";
+import { useOutletContext } from "react-router-dom";
+import { useApiPost, useAutomacoes } from "../hooks/useData";
+import { useToast } from "./Toast";
+import { Card, Chip, inputCls } from "./ui";
+import { TOLERANCIAS, AVISO_HORAS, REPOR_DIAS, AVISOS_DO_ALUNO, rotuloTolerancia, rotuloAviso, rotuloPrazo } from "../lib/regras";
+
+const texto = (v) => (v === true ? "ligado" : v === false ? "desligado" : "");
+
+// Três escolhas para uma regra deste aluno: seguir o geral, ligar só para ele ou desligar só para ele.
+function TresEstados({ rotulo, valor, geral, onChange, desabilitado }) {
+  return (
+    <div className="flex gap-2 flex-wrap mt-3" role="group" aria-label={rotulo}>
+      <Chip ativo={valor === null} disabled={desabilitado} onClick={() => onChange(null)}>{geral === null || geral === undefined ? "Como no geral" : `Como no geral (${texto(geral)})`}</Chip>
+      <Chip ativo={valor === true} disabled={desabilitado} onClick={() => onChange(true)}>Ligado só para ele</Chip>
+      <Chip ativo={valor === false} disabled={desabilitado} onClick={() => onChange(false)}>Desligado para ele</Chip>
+    </div>
+  );
+}
+
+function Grupo({ rotulo, children }) {
+  return (
+    <div className="mt-4">
+      <div className="text-[0.75rem] font-bold text-muted mb-2">{rotulo}</div>
+      <div className="flex gap-2 flex-wrap" role="group" aria-label={rotulo}>{children}</div>
+    </div>
+  );
+}
+
+// Combinados de um aluno: o personal decide, regra por regra, o que vale para ele. Sem escolha, vale o geral (Mais → Regras e combinados).
+export default function CombinadosAluno({ aluno, onSalvo }) {
+  const post = useApiPost();
+  const toast = useToast();
+  const { data: auto } = useAutomacoes();
+  const { treinador } = useOutletContext() || {};
+  const [salvando, setSalvando] = useState(false);
+  const [resp, setResp] = useState(null); // resposta do servidor depois de salvar (valores novos na hora)
+  const r = resp || aluno.regras || { proprias: {}, efetivas: {}, combinados: [] };
+  const p = r.proprias || {};
+  const ef = r.efetivas || {};
+  const bloq = ef.bloqueio || { ativo: true, toleranciaDias: 0 };
+  const falta = ef.falta || { ativo: false, avisoHoras: 12, reporDias: 14, semAviso: "perde" };
+  const geralAuto = (id) => !!(auto?.regras || []).find((x) => x.id === id)?.ativo;
+
+  const enviar = async (corpo, mensagem) => {
+    setSalvando(true);
+    try {
+      const res = await post("/api/alunos?acao=regras", { alunoId: aluno.id, ...corpo });
+      if (res && res.efetivas) setResp({ proprias: res.regras || {}, efetivas: res.efetivas, combinados: res.combinados || [] });
+      toast(mensagem, "ok");
+      onSalvo && onSalvo();
+    } catch (err) {
+      toast(err.message || "Não foi possível salvar.");
+    } finally {
+      setSalvando(false);
+    }
+  };
+
+  // O que o geral diz hoje para cada regra (para mostrar "como no geral").
+  const geralBloqueio = treinador?.regras?.bloqueio?.ativo ?? true;
+  const geralFalta = treinador?.regras?.falta?.ativo ?? false;
+  const geralGamificacao = treinador?.gamificacao !== false;
+
+  return (
+    <div>
+      <div className="text-[0.8125rem] text-muted leading-relaxed">
+        Aqui você escolhe o que vale só para {aluno.nome.split(" ")[0]}. Onde não houver escolha, vale o geral, definido em Mais → Regras e combinados.
+      </div>
+
+      <Card className="mt-3">
+        <div className="font-bold text-[0.9375rem]">Mensalidade em atraso</div>
+        <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">{bloq.ativo ? `O treino pausa ${bloq.toleranciaDias > 0 ? `${bloq.toleranciaDias} dias depois` : "no dia seguinte ao"} vencimento.` : "Nada trava por atraso para este aluno."}</div>
+        <TresEstados rotulo="Bloqueio por atraso para este aluno" valor={typeof p.bloqueio?.ativo === "boolean" ? p.bloqueio.ativo : null} geral={geralBloqueio} onChange={(v) => enviar({ bloqueio: { ativo: v } }, v === null ? "Segue o geral." : v ? "Bloqueio ligado só para ele." : "Bloqueio desligado para ele.")} desabilitado={salvando} />
+        {bloq.ativo && (
+          <Grupo rotulo="Tolerância depois do vencimento">
+            {TOLERANCIAS.map((d) => (
+              <Chip key={d} ativo={bloq.toleranciaDias === d} disabled={salvando} onClick={() => enviar({ bloqueio: { toleranciaDias: d } }, `Tolerância de ${rotuloTolerancia(d).toLowerCase()} para ele.`)}>{rotuloTolerancia(d)}</Chip>
+            ))}
+            {typeof p.bloqueio?.toleranciaDias === "number" && (
+              <Chip ativo={false} disabled={salvando} onClick={() => enviar({ bloqueio: { toleranciaDias: null } }, "Tolerância volta ao geral.")}>Voltar ao geral</Chip>
+            )}
+          </Grupo>
+        )}
+      </Card>
+
+      <Card className="mt-3">
+        <div className="font-bold text-[0.9375rem]">Faltas e reposição</div>
+        <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">
+          {falta.ativo ? `O aluno avisa pelo app até ${rotuloAviso(falta.avisoHoras).toLowerCase()}, repõe em até ${falta.reporDias} dias.` : "Sem aviso de falta pelo app para este aluno."}
+        </div>
+        <TresEstados rotulo="Faltas e reposição para este aluno" valor={typeof p.falta?.ativo === "boolean" ? p.falta.ativo : null} geral={geralFalta} onChange={(v) => enviar({ falta: { ativo: v } }, v === null ? "Segue o geral." : v ? "Faltas e reposição ligadas para ele." : "Faltas e reposição desligadas para ele.")} desabilitado={salvando} />
+        {falta.ativo && (
+          <>
+            <Grupo rotulo="Quanto antes ele precisa avisar">
+              {AVISO_HORAS.map((h) => (
+                <Chip key={h} ativo={falta.avisoHoras === h} disabled={salvando} onClick={() => enviar({ falta: { avisoHoras: h } }, `Aviso ${rotuloAviso(h).toLowerCase()} para ele.`)}>{rotuloAviso(h)}</Chip>
+              ))}
+            </Grupo>
+            <Grupo rotulo="Prazo para repor a aula">
+              {REPOR_DIAS.map((d) => (
+                <Chip key={d} ativo={falta.reporDias === d} disabled={salvando} onClick={() => enviar({ falta: { reporDias: d } }, `Reposição em até ${d} dias para ele.`)}>{rotuloPrazo(d)}</Chip>
+              ))}
+            </Grupo>
+            <Grupo rotulo="Se avisar tarde ou faltar sem avisar">
+              <Chip ativo={falta.semAviso === "perde"} disabled={salvando} onClick={() => enviar({ falta: { semAviso: "perde" } }, "Aviso tarde: a aula é dada.")}>A aula é dada</Chip>
+              <Chip ativo={falta.semAviso === "repoe"} disabled={salvando} onClick={() => enviar({ falta: { semAviso: "repoe" } }, "Aviso tarde: ainda pode repor.")}>Ainda pode repor</Chip>
+            </Grupo>
+          </>
+        )}
+        {p.falta && Object.keys(p.falta).length > 1 && (
+          <button disabled={salvando} onClick={() => enviar({ falta: { avisoHoras: null, reporDias: null, semAviso: null } }, "Prazos voltam ao geral.")} className="mt-3 min-h-[44px] text-[0.8125rem] font-bold text-muted underline">Voltar os prazos ao geral</button>
+        )}
+      </Card>
+
+      <Card className="mt-3">
+        <div className="font-bold text-[0.9375rem]">Níveis, XP e conquistas</div>
+        <TresEstados rotulo="Níveis e conquistas para este aluno" valor={typeof p.gamificacao === "boolean" ? p.gamificacao : null} geral={geralGamificacao} onChange={(v) => enviar({ gamificacao: v }, v === null ? "Segue o geral." : v ? "Níveis e conquistas ligados para ele." : "Níveis e conquistas desligados para ele.")} desabilitado={salvando} />
+      </Card>
+
+      <Card className="mt-3">
+        <div className="font-bold text-[0.9375rem]">Avisos automáticos para ele</div>
+        <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">Cada aviso pode seguir o geral, ficar ligado só para ele ou desligado só para ele.</div>
+        <div className="mt-3 space-y-2.5">
+          {AVISOS_DO_ALUNO.map(({ id, nome }) => {
+            const v = p.automacoes && typeof p.automacoes[id] === "boolean" ? p.automacoes[id] : "geral";
+            return (
+              <div key={id} className="flex items-center justify-between gap-3">
+                <label htmlFor={`aviso-${id}`} className="text-[0.8125rem] font-bold flex-1 min-w-0">{nome}</label>
+                <select id={`aviso-${id}`} className={`${inputCls} !w-auto !min-h-[44px] !py-2 text-[0.8125rem]`} disabled={salvando} value={String(v)} onChange={(e) => {
+                  const x = e.target.value === "geral" ? null : e.target.value === "true";
+                  enviar({ automacoes: { [id]: x } }, x === null ? `${nome}: segue o geral.` : x ? `${nome}: ligado só para ele.` : `${nome}: desligado para ele.`);
+                }}>
+                  <option value="geral">Como no geral ({geralAuto(id) ? "ligado" : "desligado"})</option>
+                  <option value="true">Ligado</option>
+                  <option value="false">Desligado</option>
+                </select>
+              </div>
+            );
+          })}
+        </div>
+      </Card>
+
+      <Card className="mt-3">
+        <div className="font-bold text-[0.9375rem]">O que {aluno.nome.split(" ")[0]} lê em “Combinados”</div>
+        {(r.combinados || []).length ? (
+          <div className="mt-2 space-y-3">
+            {r.combinados.map((c) => (
+              <div key={c.id}>
+                <div className="text-[0.8125rem] font-bold">{c.titulo}</div>
+                <div className="text-[0.75rem] text-muted mt-0.5 leading-relaxed">{c.texto}</div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">Nenhuma regra vale para este aluno. Ele não vê a seção Combinados.</div>
+        )}
+      </Card>
+
+      {Object.keys(p).length > 0 && (
+        <button disabled={salvando} onClick={() => enviar({ restaurar: true }, "Tudo volta ao geral para este aluno.")} className="mt-4 min-h-[44px] text-[0.8125rem] font-bold text-muted underline">Voltar tudo ao geral</button>
+      )}
+    </div>
+  );
+}

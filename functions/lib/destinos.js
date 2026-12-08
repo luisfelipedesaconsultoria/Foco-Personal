@@ -19,6 +19,8 @@ function destinoPadrao(papel, tipo, alunoId) {
     case 'checkin_recebido':
     case 'avaliacao_recebida':
       return alunoId ? `/treinador/alunos/${alunoId}` : '/treinador/caixa';
+    case 'aluno_faltou':
+      return '/treinador/atencao';
     case 'aluno_chegou':
       return alunoId ? `/treinador/atendimento/${alunoId}` : '/treinador/agenda';
     case 'aluno_treinou':

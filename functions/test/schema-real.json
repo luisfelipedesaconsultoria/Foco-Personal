@@ -35,7 +35,8 @@
     "avaliacao_intervalo_dias",
     "consentimento_fotos_em",
     "consentimento_fotos_origem",
-    "fc_max"
+    "fc_max",
+    "regras"
   ],
   "anamneses": [
     "id",
@@ -247,7 +248,8 @@
     "push_token",
     "automacoes",
     "plano_ate",
-    "vitrine"
+    "vitrine",
+    "regras"
   ],
   "treino_registros": [
     "id",
@@ -347,5 +349,20 @@
     "dia",
     "created_at",
     "origem"
+  ],
+  "agenda_faltas": [
+    "id",
+    "treinador_id",
+    "aluno_id",
+    "agenda_id",
+    "ocorrencia",
+    "tipo",
+    "origem",
+    "avisou_em",
+    "motivo",
+    "reposicao_ate",
+    "reposicao_agenda_id",
+    "dispensada",
+    "created_at"
   ]
 }

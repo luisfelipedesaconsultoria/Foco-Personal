@@ -18,6 +18,7 @@
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, assertAlunoDoTreinador, comoAluno, requireRole } = require('../lib/auth-server');
 const { notificarAluno } = require('../lib/notificar');
+const { exigirAcesso, estaBloqueado } = require('../lib/bloqueio');
 const { sanitizarDias, treinoDoDia, semanaAtual, linkSeguro } = require('../lib/programa');
 const { registrarEvento } = require('../lib/eventos');
 const { abrirSessao, sessaoAberta, fecharSessao, gravarFeedback } = require('../lib/sessoes');
@@ -160,6 +161,19 @@ module.exports = async (req, res) => {
     // Atendimento presencial: nas ações do aluno, o treinador age em nome do aluno dele (cabeçalho X-Aluno-Id).
     if (req.method === 'GET' || (req.method === 'POST' && ['reiniciar', 'trocar-dia', 'proximo-dia', 'marcar-serie', 'concluir-exercicio', 'trocar-exercicio', 'sincronizar', 'versao-curta'].includes(req.query.acao))) {
       auth = await comoAluno(supabase, auth, req);
+    }
+
+    // Mensalidade vencida além da tolerância (se o personal usa o bloqueio para este aluno): o treino fica pausado.
+    // Leitura devolve "nada" em vez de erro; gravação recusa (402). O personal em atendimento presencial nunca é barrado.
+    if (auth.role === 'aluno') {
+      if (req.method === 'GET') {
+        if (await estaBloqueado(supabase, auth)) {
+          res.status(200).json(req.query.acao === 'historico' ? { ultimas: {}, sugestoes: {}, bloqueado: true } : { treino: null, bloqueado: true });
+          return;
+        }
+      } else {
+        await exigirAcesso(supabase, auth);
+      }
     }
 
     if (req.method === 'GET') {

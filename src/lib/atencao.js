@@ -4,8 +4,8 @@
 const DIA_MS = 24 * 60 * 60 * 1000;
 
 // Mais urgente primeiro: dinheiro e quem sumiu pedem conversa; convite parado e aluno sem treino são rotina.
-const PESO = { pagamento: 0, sumiu: 1, convite_parado: 2, sem_treino: 3 };
-const ROTULO = { pagamento: "Pagamento", sumiu: "Sumiu", convite_parado: "Convite", sem_treino: "Sem treino" };
+const PESO = { pagamento: 0, sumiu: 1, reposicao: 2, convite_parado: 3, sem_treino: 4 };
+const ROTULO = { pagamento: "Pagamento", sumiu: "Sumiu", reposicao: "Reposição", convite_parado: "Convite", sem_treino: "Sem treino" };
 const URGENTES = ["pagamento", "sumiu"];
 
 const primeiroNome = (nome) => String(nome || "").split(" ")[0];
@@ -22,6 +22,7 @@ const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 function textoMotivo(m) {
   if (m.tipo === "pagamento") return `Mensalidade atrasada há ${plural(m.dias, "dia", "dias")}`;
   if (m.tipo === "sumiu") return `Sem atividade há ${plural(m.dias, "dia", "dias")}`;
+  if (m.tipo === "reposicao") return `${plural(m.creditos || 1, "reposição", "reposições")} para marcar · ${m.dias <= 0 ? "vence hoje" : `vence em ${plural(m.dias, "dia", "dias")}`}`;
   if (m.tipo === "convite_parado") return `Convite sem acesso há ${plural(m.dias, "dia", "dias")}`;
   return "Sem treino atribuído";
 }
@@ -31,6 +32,7 @@ function mensagemPara(item) {
   const tipo = item.principal.tipo;
   if (tipo === "pagamento") return `Oi, ${nome}! Sua mensalidade está em aberto. Consegue acertar pelo Pix no app? Qualquer dúvida, me chama.`;
   if (tipo === "sumiu") return `Oi, ${nome}! Notei que faz alguns dias que você não treina. Está tudo bem? Posso ajustar algo no seu plano pra ficar mais fácil?`;
+  if (tipo === "reposicao") return `Oi, ${nome}! Você tem aula para repor. Qual dia e horário ficam bons pra você nos próximos dias?`;
   if (tipo === "convite_parado") return `Oi, ${nome}! Você conseguiu entrar no app do Foco Personal? Se o link não funcionou, me avisa que eu te mando outro.`;
   return `Oi, ${nome}! Vou montar seu treino essa semana. Tem algum objetivo ou limitação que eu deva saber?`;
 }
@@ -48,7 +50,7 @@ export function montarItensAlunos({ alertas = [], pendencias = [], alunos = [], 
 
   for (const a of alertas || []) {
     const item = pegar(a.alunoId, a.nome, a.telefone);
-    item.motivos.push({ tipo: a.tipo, dias: a.dias || 0 });
+    item.motivos.push({ tipo: a.tipo, dias: a.dias || 0, ...(a.creditos ? { creditos: a.creditos } : {}) });
   }
   // Cobrança vencida: uma linha por aluno, pela mais antiga.
   const atrasoPorAluno = new Map();

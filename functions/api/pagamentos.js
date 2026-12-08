@@ -15,6 +15,7 @@ const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, assertAlunoDoTreinador, requireRole } = require('../lib/auth-server');
 const { pushTreinador, notificarAluno } = require('../lib/notificar');
 const { registrarEvento } = require('../lib/eventos');
+const { situacaoBloqueio } = require('../lib/bloqueio');
 
 const DATA_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -237,6 +238,8 @@ module.exports = async (req, res) => {
         avisoPagamentoEm: p.aviso_pagamento_em,
       })),
       pix: trein && trein.pix_chave ? { chave: trein.pix_chave, tipo: trein.pix_tipo, cidade: trein.pix_cidade, recebedor: trein.nome } : null,
+      // O que o personal combinou com este aluno e se o treino está pausado agora (o app mostra o aviso na hora).
+      bloqueio: await situacaoBloqueio(supabase, auth.alunoId),
     });
   } catch (err) {
     res.status(err.status || 500).json({ error: err.message });

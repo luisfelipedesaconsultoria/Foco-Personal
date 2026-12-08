@@ -78,6 +78,7 @@ app.all('/api/alunos', require('./api/alunos'));
 app.all('/api/alertas', require('./api/alertas'));
 app.all('/api/agenda', require('./api/agenda'));
 app.all('/api/presenca', require('./api/presenca'));
+app.all('/api/faltas', require('./api/faltas'));
 app.all('/api/periodizacoes', require('./api/periodizacoes'));
 app.all('/api/ajustes', require('./api/ajustes'));
 app.all('/api/config-treinador', require('./api/config-treinador'));

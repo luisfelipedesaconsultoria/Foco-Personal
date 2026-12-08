@@ -6,11 +6,13 @@
 //   - convite pendente há 3+ dias           -> "convite_parado"
 //   - ativo sem treino atribuído            -> "sem_treino"
 //   - ativo sem atividade há 7+ dias        -> "sumiu"
+//   - aula desmarcada ou perdida que ainda dá direito a reposição (prazo em aberto) -> "reposicao"
 // Alunos inativos não geram alerta.
 
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, requireRole } = require('../lib/auth-server');
 const { ultimaAtividade } = require('../lib/atividade');
+const { hojeBR, diasEntre } = require('../lib/agenda');
 
 const DIA_MS = 24 * 60 * 60 * 1000;
 const DIAS_SUMIDO = 7;
@@ -61,9 +63,28 @@ module.exports = async (req, res) => {
       if (dias >= DIAS_SUMIDO) alertas.push({ alunoId: a.id, nome: a.nome, telefone: a.telefone, tipo: 'sumiu', dias });
     }
 
+    // Reposições em aberto (aula desmarcada ou perdida, ainda dentro do prazo e sem data marcada): uma por aluno.
+    const hoje = hojeBR();
+    const { data: creditos, error: errCred } = await supabase.from('agenda_faltas').select('aluno_id, reposicao_ate').eq('treinador_id', auth.treinadorId).is('reposicao_agenda_id', null).neq('dispensada', true);
+    if (errCred) throw errCred;
+    const porAluno = new Map();
+    for (const c of creditos || []) {
+      const ate = c.reposicao_ate ? String(c.reposicao_ate).slice(0, 10) : null;
+      if (!ate || ate < hoje) continue;
+      const atual = porAluno.get(c.aluno_id) || { creditos: 0, venceEm: Infinity };
+      atual.creditos += 1;
+      atual.venceEm = Math.min(atual.venceEm, diasEntre(hoje, ate));
+      porAluno.set(c.aluno_id, atual);
+    }
+    for (const a of alunos) {
+      const r = porAluno.get(a.id);
+      if (r) alertas.push({ alunoId: a.id, nome: a.nome, telefone: a.telefone, tipo: 'reposicao', dias: r.venceEm, creditos: r.creditos });
+    }
+
     // Quem sumiu há mais tempo primeiro.
-    const peso = { sumiu: 0, convite_parado: 1, sem_treino: 2 };
-    alertas.sort((x, y) => peso[x.tipo] - peso[y.tipo] || (y.dias || 0) - (x.dias || 0));
+    const peso = { sumiu: 0, convite_parado: 1, sem_treino: 2, reposicao: 3 };
+    // (reposição: a que vence primeiro vem antes; os demais: há mais tempo parado primeiro)
+    alertas.sort((x, y) => peso[x.tipo] - peso[y.tipo] || (x.tipo === 'reposicao' ? x.dias - y.dias : (y.dias || 0) - (x.dias || 0)));
 
     res.status(200).json({ alertas });
   } catch (err) {

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
-import { usePagamentos } from "../../hooks/useData";
+import { usePagamentosAluno } from "../../hooks/useData";
 import { demoAluno } from "../../lib/demoData";
 import { hojeISO } from "../../lib/format";
 import BottomNav from "../../components/BottomNav";
@@ -33,14 +33,17 @@ export default function AlunoLayout() {
   const navigate = useNavigate();
   const [rapidas, setRapidas] = useState(false);
   useEffect(() => precarregar("aluno"), []);
-  const { data: pagamentos, loading } = usePagamentos();
+  const { data: dadosPagamento, loading } = usePagamentosAluno();
+  const pagamentos = dadosPagamento?.pagamentos;
   const treino = useTreinoAluno();
 
   const aluno = isDemo ? demoAluno : profile?.aluno;
-  // Só bloqueia cobrança vencida além da tolerância que o treinador escolheu (0 = bloqueia no dia seguinte).
+  // Só bloqueia cobrança vencida além da tolerância que o personal escolheu (0 = no dia seguinte), e só se ele usa o bloqueio
+  // para este aluno. A resposta do servidor manda; sem ela, a conta é feita aqui com as regras do perfil.
   const hoje = hojeISO();
-  const tolerancia = aluno?.toleranciaAtrasoDias || 0;
-  const isBlocked = !isDemo && (pagamentos || []).some((p) => p.status === "pendente" && somarDias(p.data, tolerancia) < hoje);
+  const regra = dadosPagamento?.bloqueio || aluno?.regras?.bloqueio || { ativo: true, toleranciaDias: aluno?.toleranciaAtrasoDias || 0 };
+  const tolerancia = regra.toleranciaDias || 0;
+  const isBlocked = !isDemo && regra.ativo !== false && (pagamentos || []).some((p) => p.status === "pendente" && somarDias(p.data, tolerancia) < hoje);
 
   if (!aluno) {
     return (

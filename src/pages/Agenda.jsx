@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { useAgenda, useAgendaAcoes, useAlunos, useApiPost } from "../hooks/useData";
+import { useNavigate, useOutletContext } from "react-router-dom";
+import { useAgenda, useAgendaAcoes, useAlunos, useApiPost, useFaltasAcoes } from "../hooks/useData";
+import { FormReposicao } from "../components/Reposicao";
 import { useToast } from "../components/Toast";
 import { Card, Avatar, Chip, Sheet, PrimaryButton, OutlineButton, EmptyState, ErrorState, Spinner, inputCls } from "../components/ui";
 import { TIPOS, FILTROS_AGENDA, DIAS_CURTOS, gradeDoMes, hojeLocal, nomeDoMes, primeiroDoMes, somarMeses, diaCompleto, horaDe, deIso } from "../lib/agendaUi";
@@ -114,11 +115,110 @@ function FormAtendimento({ dia, onClose, onSalvo }) {
   );
 }
 
+// O aluno avisa que não vai a um atendimento (só se o personal usa a regra de falta para ele) ou vê o que já combinou.
+function FaltaDoAluno({ ev, regra, onClose, onMudou }) {
+  const acoes = useFaltasAcoes();
+  const toast = useToast();
+  const [motivo, setMotivo] = useState("");
+  const [ocupado, setOcupado] = useState(false);
+  const futuro = Date.parse(ev.quando) > Date.now();
+  const horasAntes = (Date.parse(ev.quando) - Date.now()) / 3600000;
+  const aTempo = regra && horasAntes >= regra.avisoHoras;
+  const prazo = (() => {
+    const d = new Date(`${ev.dia}T12:00:00`);
+    d.setDate(d.getDate() + (regra?.reporDias || 0));
+    return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
+  })();
+  const f = ev.falta;
+  const faltar = async () => {
+    setOcupado(true);
+    try {
+      const r = await acoes("faltar", { agendaId: ev.agendaId, ocorrencia: ev.quando, motivo: motivo.trim() || undefined });
+      toast(r?.reposicaoAte ? "Aviso enviado. Combine a reposição com seu personal." : "Aviso enviado ao seu personal.", "ok");
+      onMudou();
+    } catch (err) {
+      toast(err.message || "Não foi possível avisar agora.");
+      setOcupado(false);
+    }
+  };
+  return (
+    <Sheet title={ev.titulo} onClose={onClose}>
+      <div className="text-[0.875rem] text-muted -mt-2 mb-3">{diaCompleto(ev.dia)} · {horaDe(ev.quando)}{ev.duracaoMin ? ` · ${ev.duracaoMin} min` : ""}</div>
+      {f ? (
+        <div className="rounded-2xl bg-surface2 px-4 py-3 text-[0.875rem] leading-relaxed">
+          <b>Você avisou que não vai.</b>{" "}
+          {f.estado === "aberta" ? `A aula virou reposição: combine o novo horário com seu personal até ${f.reposicaoAte ? `${f.reposicaoAte.slice(8, 10)}/${f.reposicaoAte.slice(5, 7)}` : "o prazo"}.` : f.estado === "reposta" ? "A reposição já está marcada." : f.estado === "vencida" ? "O prazo da reposição terminou. Fale com seu personal." : "Esta aula é considerada dada."}
+        </div>
+      ) : regra?.ativo && futuro ? (
+        <>
+          <div className="rounded-2xl bg-surface2 px-4 py-3 text-[0.8125rem] leading-relaxed text-muted">
+            {aTempo ? `Avisando agora, a aula vira reposição e você tem até ${prazo} para repor.` : regra.semAviso === "repoe" ? `Você está avisando em cima da hora (o combinado é ${regra.avisoHoras <= 0 ? "antes do horário" : `${regra.avisoHoras} h antes`}), mas seu personal ainda deixa repor até ${prazo}.` : `Você está avisando em cima da hora (o combinado é ${regra.avisoHoras <= 0 ? "antes do horário" : `${regra.avisoHoras} h antes`}). Por isso a aula é considerada dada.`}
+          </div>
+          <textarea className={`${inputCls} resize-none mt-3`} rows={2} maxLength={200} placeholder="Motivo (opcional)" aria-label="Motivo" value={motivo} onChange={(e) => setMotivo(e.target.value)} />
+          <PrimaryButton onClick={faltar} disabled={ocupado}>{ocupado ? <Spinner size={18} color="rgb(var(--c-on-marca))" /> : "Não vou poder ir"}</PrimaryButton>
+        </>
+      ) : (
+        <div className="text-[0.8125rem] text-muted">Para remarcar ou cancelar, fale com seu personal.</div>
+      )}
+    </Sheet>
+  );
+}
+
+// O personal registra a falta de um atendimento, dá ou tira a reposição e marca o novo horário.
+function FaltaDoPersonal({ ev, onClose, onMudou }) {
+  const acoes = useFaltasAcoes();
+  const toast = useToast();
+  const [ocupado, setOcupado] = useState(false);
+  const [repondo, setRepondo] = useState(false);
+  const f = ev.falta;
+  const rodar = async (acao, corpo, msg) => {
+    setOcupado(true);
+    try {
+      await acoes(acao, corpo);
+      toast(msg, "ok");
+      onMudou();
+    } catch (err) {
+      toast(err.message || "Não foi possível concluir.");
+      setOcupado(false);
+    }
+  };
+  const base = { agendaId: ev.agendaId, ocorrencia: ev.quando };
+  return (
+    <>
+      <div className="mt-4 text-[0.75rem] font-extrabold tracking-wider uppercase text-muted">Falta e reposição</div>
+      {!f ? (
+        <>
+          <OutlineButton disabled={ocupado} onClick={() => rodar("registrar", { ...base, tipo: "sem_aviso" }, "Falta registrada.")}>Aluno faltou</OutlineButton>
+          <OutlineButton disabled={ocupado} onClick={() => rodar("registrar", { ...base, tipo: "avisada" }, "Registrado: o aluno avisou. A aula virou reposição.")}>Aluno avisou que não vem</OutlineButton>
+        </>
+      ) : (
+        <>
+          <div className="text-[0.8125rem] text-muted mt-2 leading-relaxed">
+            {f.marca === "desmarcou" ? "O aluno desmarcou a tempo." : "Falta sem aviso a tempo."}{" "}
+            {f.estado === "aberta" ? `Pode repor até ${f.reposicaoAte.slice(8, 10)}/${f.reposicaoAte.slice(5, 7)}.` : f.estado === "reposta" ? "Reposição já marcada." : f.estado === "vencida" ? "O prazo da reposição terminou." : "A aula é considerada dada."}
+          </div>
+          {f.estado === "aberta" && <PrimaryButton onClick={() => setRepondo(true)} disabled={ocupado}>Marcar reposição</PrimaryButton>}
+          {(f.estado === "sem_reposicao" || f.estado === "vencida") && (
+            <OutlineButton disabled={ocupado} onClick={() => rodar("ajustar", { id: f.id, reposicao: true }, "Reposição liberada.")}>Liberar reposição</OutlineButton>
+          )}
+          {f.estado === "aberta" && (
+            <OutlineButton disabled={ocupado} onClick={() => rodar("ajustar", { id: f.id, reposicao: false }, "A aula passa a ser considerada dada.")}>Cobrar a aula (sem reposição)</OutlineButton>
+          )}
+          {f.estado !== "reposta" && <OutlineButton disabled={ocupado} onClick={() => rodar("desfazer", { id: f.id }, "Registro apagado.")}>Desfazer o registro</OutlineButton>}
+        </>
+      )}
+      {repondo && <FormReposicao falta={{ id: f.id, alunoNome: ev.nome, ocorrencia: ev.quando, reposicaoAte: f.reposicaoAte }} onClose={() => setRepondo(false)} onFeito={() => { setRepondo(false); onMudou(); }} />}
+    </>
+  );
+}
+
 // Ações de um atendimento marcado (só o personal): atender agora, marcar como feito ou apagar.
 function AcoesAtendimento({ ev, onClose, onMudou }) {
   const navigate = useNavigate();
   const acoes = useAgendaAcoes();
   const toast = useToast();
+  const { data: alunosLista } = useAlunos();
+  const usaFalta = !!(alunosLista || []).find((a) => a.id === ev.alunoId)?.regras?.efetivas?.falta?.ativo;
   const [ocupado, setOcupado] = useState(false);
   const serie = ev.repete === "semanal";
   const rodar = async (acao, corpo, msg) => {
@@ -150,6 +250,7 @@ function AcoesAtendimento({ ev, onClose, onMudou }) {
           <IconCheck size={16} /> Marcar como feito
         </OutlineButton>
       )}
+      {ev.alunoId && (usaFalta || ev.falta) && <FaltaDoPersonal ev={ev} onClose={onClose} onMudou={onMudou} />}
       <OutlineButton disabled={ocupado} onClick={() => rodar("excluir", { id: ev.agendaId }, serie ? "Série apagada." : "Atendimento apagado.")}>
         {serie ? "Apagar a série inteira" : "Apagar atendimento"}
       </OutlineButton>
@@ -197,6 +298,7 @@ export default function Agenda({ papel = "treinador" }) {
   const [marcando, setMarcando] = useState(false);
   const [acaoEv, setAcaoEv] = useState(null);
   const ehTreinador = papel === "treinador";
+  const { aluno: alunoLogado } = useOutletContext() || {};
 
   const grade = useMemo(() => gradeDoMes(mes), [mes]);
   const { data, loading, error, refetch, reload } = useAgenda(grade[0], grade[41], alunoFiltro, papel);
@@ -229,7 +331,7 @@ export default function Agenda({ papel = "treinador" }) {
   };
 
   const abrir = (e) => {
-    if (e.tipo === "agendado" && ehTreinador && e.agendaId) return setAcaoEv(e);
+    if (e.tipo === "agendado" && e.agendaId && (ehTreinador || alunoLogado?.regras?.falta?.ativo || e.falta)) return setAcaoEv(e);
     if (e.destino) navigate(e.destino);
   };
 
@@ -319,7 +421,7 @@ export default function Agenda({ papel = "treinador" }) {
             const Icone = t.icone;
             return (
               <li key={e.id}>
-                <button onClick={() => abrir(e)} className="w-full flex items-center gap-3 min-h-[64px] rounded-[18px] border border-line bg-surface px-3.5 py-2.5 text-left shadow-card toque">
+                <button onClick={() => abrir(e)} className={`w-full flex items-center gap-3 min-h-[64px] rounded-[18px] border border-line bg-surface px-3.5 py-2.5 text-left shadow-card toque ${e.falta && e.falta.estado !== "aberta" ? "opacity-70" : ""}`}>
                   <span className="w-10 h-10 rounded-2xl flex items-center justify-center flex-shrink-0" style={{ background: `${t.cor}26`, color: t.cor }}>
                     <Icone size={19} />
                   </span>
@@ -344,7 +446,8 @@ export default function Agenda({ papel = "treinador" }) {
       )}
 
       {marcando && <FormAtendimento dia={dia} onClose={() => setMarcando(false)} onSalvo={() => { setMarcando(false); refetch(); }} />}
-      {acaoEv && <AcoesAtendimento ev={acaoEv} onClose={() => setAcaoEv(null)} onMudou={() => { setAcaoEv(null); refetch(); }} />}
+      {acaoEv && ehTreinador && <AcoesAtendimento ev={acaoEv} onClose={() => setAcaoEv(null)} onMudou={() => { setAcaoEv(null); refetch(); }} />}
+      {acaoEv && !ehTreinador && <FaltaDoAluno ev={acaoEv} regra={alunoLogado?.regras?.falta} onClose={() => setAcaoEv(null)} onMudou={() => { setAcaoEv(null); refetch(); }} />}
     </div>
   );
 }

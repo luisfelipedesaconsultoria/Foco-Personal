@@ -1,13 +1,14 @@
-import React from "react";
+import React, { useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { useAjustes } from "../../hooks/useData";
 import ListaAjustes from "../../components/periodizacao/ListaAjustes";
+import { ReposicoesDoAluno } from "../../components/Reposicao";
 import { Card, Badge, EmptyState, SectionLabel, Spinner } from "../../components/ui";
 import { whatsappUrl } from "../../lib/format";
 import { suave } from "../../lib/tema";
 import { IconChevronRight, IconCheck } from "../../icons";
 
-const COR = { pagamento: "#FF7A45", sumiu: "#FF7A45", convite_parado: "#C98A1F", sem_treino: "#7C8794" };
+const COR = { pagamento: "#FF7A45", sumiu: "#FF7A45", reposicao: "#7F77DD", convite_parado: "#C98A1F", sem_treino: "#7C8794" };
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 
 function Linha({ titulo, detalhe, onClick }) {
@@ -28,6 +29,7 @@ export default function Atencao() {
   const navigate = useNavigate();
   const { data: aj, refetch: refetchAjustes } = useAjustes();
   const { itensAlunos, novidades, videos, carregando } = atencao;
+  const [reposicao, setReposicao] = useState(null);
   const itens = aj?.itens || [];
   const pendentes = itens.filter((i) => i.status === "pendente" || i.status === "aviso");
   const resolvidos = itens.filter((i) => i.status === "automatico" || i.status === "aprovado");
@@ -72,6 +74,11 @@ export default function Atencao() {
                         <a href={whatsappUrl(a.telefone, a.mensagem)} target="_blank" rel="noopener noreferrer" aria-label={`Enviar aviso para ${a.nome}`} className="min-h-[44px] px-4 rounded-2xl bg-green text-onGreen font-extrabold text-[0.8125rem] toque flex items-center">
                           Enviar aviso
                         </a>
+                        {a.motivos.some((m) => m.tipo === "reposicao") && (
+                          <button onClick={() => setReposicao(a)} className="min-h-[44px] px-4 rounded-2xl bg-surface2 font-bold text-[0.8125rem] toque" aria-label={`Marcar reposição de ${a.nome}`}>
+                            Marcar reposição
+                          </button>
+                        )}
                         <button onClick={() => navigate(`/treinador/alunos/${a.alunoId}`)} className="min-h-[44px] px-4 rounded-2xl bg-surface2 font-bold text-[0.8125rem] toque" aria-label={`Ver ${a.nome}`}>
                           Ver aluno
                         </button>
@@ -119,6 +126,7 @@ export default function Atencao() {
           </div>
         </Card>
       )}
+      {reposicao && <ReposicoesDoAluno alunoId={reposicao.alunoId} nome={reposicao.nome} onClose={() => setReposicao(null)} onMudou={recarregar} />}
     </div>
   );
 }

@@ -11,6 +11,7 @@
 
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, assertAlunoDoTreinador, comoAluno, requireRole } = require('../lib/auth-server');
+const { exigirAcesso } = require('../lib/bloqueio');
 const { abrirSessao, sessaoAberta, fecharSessao, estatisticas, detalheSessao, formatarSessao } = require('../lib/sessoes');
 const { pushTreinador, avisarTreinador } = require('../lib/notificar');
 
@@ -70,6 +71,7 @@ module.exports = async (req, res) => {
     // POST: o aluno treina; no atendimento presencial o treinador registra em nome do aluno dele (X-Aluno-Id).
     auth = await comoAluno(supabase, auth, req);
     requireRole(auth, 'aluno');
+    await exigirAcesso(supabase, auth); // mensalidade vencida (e bloqueio ligado para este aluno): não inicia nem registra treino
     const acao = req.query.acao;
     const body = req.body || {};
 

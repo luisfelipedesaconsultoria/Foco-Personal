@@ -4,6 +4,7 @@ const admin = require('../lib/firebase-admin');
 const { registrarEvento } = require('../lib/eventos');
 const { situacaoAssinatura } = require('../lib/planos');
 const { vitrineDoAluno } = require('../lib/vitrine');
+const { efetivas, combinados } = require('../lib/regras');
 const TERMO_VERSAO = 1; // mantenha igual a api/anamnese.js
 
 module.exports = async (req, res) => {
@@ -69,6 +70,7 @@ module.exports = async (req, res) => {
           lembretesAuto: !!treinador.lembretes_auto,
           marcaCor: treinador.marca_cor || null,
           toleranciaAtrasoDias: treinador.tolerancia_atraso_dias || 0,
+          regras: efetivas(treinador, null),
           gamificacao: treinador.gamificacao !== false,
           fotoUrl: treinador.foto_url || null,
           vitrine: treinador.vitrine || null,
@@ -83,7 +85,7 @@ module.exports = async (req, res) => {
     }
 
     const { data: aluno } = await supabase.from('alunos').select('*').eq('id', auth.alunoId).single();
-    const { data: trein } = await supabase.from('treinadores').select('nome, marca, marca_cor, tolerancia_atraso_dias, gamificacao, foto_url, vitrine').eq('id', aluno.treinador_id).maybeSingle();
+    const { data: trein } = await supabase.from('treinadores').select('nome, marca, marca_cor, tolerancia_atraso_dias, gamificacao, foto_url, vitrine, regras').eq('id', aluno.treinador_id).maybeSingle();
     const { data: termo } = await supabase.from('anamneses').select('termo_aceito, termo_versao').eq('aluno_id', auth.alunoId).maybeSingle();
     // Primeiro acesso: quem entrou pelo link do convite passa a "ativo".
     // Assim o painel do treinador deixa de mostrar o aluno como pendente.
@@ -94,6 +96,7 @@ module.exports = async (req, res) => {
         await registrarEvento(supabase, 'primeiro_acesso_aluno', { treinadorId: aluno.treinador_id, alunoId: aluno.id, unico: true });
       }
     }
+    const regras = efetivas(trein, aluno);
     res.status(200).json({
       role: 'aluno',
       temSenha, claimsAtualizadas,
@@ -118,8 +121,10 @@ module.exports = async (req, res) => {
         treinadorNome: trein ? trein.nome : null,
         treinadorFotoUrl: trein ? trein.foto_url || null : null,
         vitrine: vitrineDoAluno(trein ? trein.vitrine : null),
-        toleranciaAtrasoDias: trein ? trein.tolerancia_atraso_dias || 0 : 0,
-        gamificacao: trein ? trein.gamificacao !== false : true,
+        toleranciaAtrasoDias: regras.bloqueio.toleranciaDias,
+        gamificacao: regras.gamificacao,
+        regras: { bloqueio: regras.bloqueio, falta: regras.falta },
+        combinados: combinados(regras),
         termoAceito: !!(termo && termo.termo_aceito && termo.termo_versao >= TERMO_VERSAO),
       },
     });
