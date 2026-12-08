@@ -565,7 +565,7 @@ let demoAjustesLista = demoAjustesBase();
 
 export function demoAjustes(alunoId) {
   const itens = alunoId ? demoAjustesLista.filter((i) => i.alunoId === alunoId) : demoAjustesLista;
-  return { itens, pendentes: itens.filter((i) => i.status === "pendente").length, total: itens.length };
+  return { itens, pendentes: itens.filter((i) => i.status === "pendente").length, avisos: itens.filter((i) => i.status === "aviso").length, total: itens.length };
 }
 
 export function demoAjustesAplicar(acao, body = {}) {

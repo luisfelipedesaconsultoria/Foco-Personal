@@ -667,7 +667,7 @@ export function useAjustes(alunoId = null) {
 }
 
 export function useAjustesResumo() {
-  return useResource(() => ({ pendentes: demoAjustes().pendentes }), async () => apiGet("/api/ajustes?resumo=1"), []);
+  return useResource(() => { const r = demoAjustes(); return { pendentes: r.pendentes, avisos: r.avisos }; }, async () => apiGet("/api/ajustes?resumo=1"), []);
 }
 
 export function useAjustesAcoes() {

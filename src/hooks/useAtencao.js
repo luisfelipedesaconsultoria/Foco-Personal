@@ -15,7 +15,8 @@ export function useAtencao() {
   const carregando = [rAlunos, rAlertas, rFin, rRev, rCaixa].some((r) => r.loading && r.data == null);
   const novidades = rCaixa.data?.naoLidos || 0;
   const videos = (rRev.data || []).filter((r) => r.status === "pendente").length;
-  const ajustes = rAjustes.data?.pendentes || 0;
+  // Decisões (aumento para aprovar, dor) e avisos (volta de pausa, treino parado, fim de ciclo): os dois pedem o personal.
+  const ajustes = (rAjustes.data?.pendentes || 0) + (rAjustes.data?.avisos || 0);
   const hojeIso = hojeLocal();
 
   const itensAlunos = useMemo(

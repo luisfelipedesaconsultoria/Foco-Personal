@@ -446,6 +446,7 @@ test('painel de ajustes: aprovar, dispensar, aprovar tudo e trocar por dor', asy
   assert.equal(item.para, 63);
   assert.equal(r.corpo.pendentes, 1);
   assert.equal((await chamar(ajustes, 'GET', { resumo: '1' })).corpo.pendentes, 1);
+  assert.equal(typeof (await chamar(ajustes, 'GET', { resumo: '1' })).corpo.avisos, 'number', 'o resumo também conta os avisos (pausa, treino parado, fim de ciclo)');
 
   // Outro treinador não aprova nada de aluno alheio.
   estado.usuario = treinador('t2');

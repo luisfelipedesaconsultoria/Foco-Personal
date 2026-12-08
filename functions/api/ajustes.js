@@ -165,7 +165,8 @@ module.exports = async (req, res) => {
       }
       const itens = await todosOsItens(supabase, auth.treinadorId, q.alunoId || null);
       const pendentes = itens.filter((i) => i.status === 'pendente').length;
-      const valor = q.resumo ? { pendentes, total: itens.length } : { itens, pendentes, total: itens.length };
+      const avisos = itens.filter((i) => i.status === 'aviso').length;
+      const valor = q.resumo ? { pendentes, avisos, total: itens.length } : { itens, pendentes, avisos, total: itens.length };
       if (q.resumo && !q.alunoId) resumos.set(auth.treinadorId, { em: Date.now(), valor });
       res.status(200).json(valor);
       return;

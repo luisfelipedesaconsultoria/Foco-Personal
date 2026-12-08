@@ -29,7 +29,7 @@ console.log("Personal: Hoje, Atenção e Mais");
     confere((await caminho(ev)) === "/treinador/atencao", "a faixa leva para Atenção");
     confere((await temTexto("Mensalidade atrasada há")) && (await temTexto("Sem atividade há 9 dias")), "um aluno junta o atraso e o sumiço, cada motivo em uma frase");
     confere(await ev(`[...document.querySelectorAll('a')].some((a) => /wa\\.me|whatsapp/.test(a.href) && a.getAttribute('aria-label') === 'Enviar aviso para João Pedro')`), "o aviso pronto abre o WhatsApp do aluno");
-    confere(await temTexto("Treinos"), "os ajustes de treino entram na mesma lista");
+    confere((await temTexto("Treinos")) && (await temTexto("Voltando de pausa")), "os ajustes de treino e os avisos de pausa entram na mesma lista");
     await foto("atencao-nova");
     await clicarTexto("Ver aluno", { seletor: "button" });
     await dormir(1200);

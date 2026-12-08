@@ -29,7 +29,7 @@ export default function Atencao() {
   const { data: aj, refetch: refetchAjustes } = useAjustes();
   const { itensAlunos, novidades, videos, carregando } = atencao;
   const itens = aj?.itens || [];
-  const pendentes = itens.filter((i) => i.status === "pendente");
+  const pendentes = itens.filter((i) => i.status === "pendente" || i.status === "aviso");
   const resolvidos = itens.filter((i) => i.status === "automatico" || i.status === "aprovado");
   const vazio = !carregando && !itensAlunos.length && !novidades && !videos && !pendentes.length;
 
@@ -97,12 +97,15 @@ export default function Atencao() {
             <>
               <SectionLabel>Treinos · {pendentes.length}</SectionLabel>
               <ListaAjustes itens={pendentes} recarregar={recarregar} />
-              <button onClick={() => navigate("/treinador/ajustes")} className="mt-2 min-h-[44px] text-[0.8125rem] font-bold text-muted underline">
-                Ver todos os ajustes dos treinos
-              </button>
             </>
           )}
         </>
+      )}
+
+      {!carregando && itens.length > 0 && (
+        <button onClick={() => navigate("/treinador/ajustes")} className="mt-3 min-h-[44px] text-[0.8125rem] font-bold text-muted underline">
+          Ver todos os ajustes dos treinos
+        </button>
       )}
 
       {!carregando && resolvidos.length > 0 && (
