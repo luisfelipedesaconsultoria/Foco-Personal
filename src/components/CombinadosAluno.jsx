@@ -1,9 +1,10 @@
 import React, { useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import { useApiPost, useAutomacoes } from "../hooks/useData";
+import { useAuth } from "../hooks/useAuth";
 import { useToast } from "./Toast";
 import { Card, Chip, inputCls } from "./ui";
-import { TOLERANCIAS, AVISO_HORAS, REPOR_DIAS, AVISOS_DO_ALUNO, rotuloTolerancia, rotuloAviso, rotuloPrazo } from "../lib/regras";
+import { TOLERANCIAS, AVISO_HORAS, REPOR_DIAS, AVISOS_DO_ALUNO, SINAIS_ATENCAO, AVISOS_DE_CUIDADO, PADRAO_REGRAS, rotuloTolerancia, rotuloAviso, rotuloPrazo } from "../lib/regras";
 
 const texto = (v) => (v === true ? "ligado" : v === false ? "desligado" : "");
 
@@ -14,6 +15,20 @@ function TresEstados({ rotulo, valor, geral, onChange, desabilitado }) {
       <Chip ativo={valor === null} disabled={desabilitado} onClick={() => onChange(null)}>{geral === null || geral === undefined ? "Como no geral" : `Como no geral (${texto(geral)})`}</Chip>
       <Chip ativo={valor === true} disabled={desabilitado} onClick={() => onChange(true)}>Ligado só para ele</Chip>
       <Chip ativo={valor === false} disabled={desabilitado} onClick={() => onChange(false)}>Desligado para ele</Chip>
+    </div>
+  );
+}
+
+// Uma regra com três escolhas (como no geral, ligado, desligado) numa linha só, para listas de várias regras.
+function LinhaTres({ id, nome, valor, geral, onChange, desabilitado }) {
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <label htmlFor={id} className="text-[0.8125rem] font-bold flex-1 min-w-0">{nome}</label>
+      <select id={id} className={`${inputCls} !w-auto !min-h-[44px] !py-2 text-[0.8125rem]`} disabled={desabilitado} value={String(valor)} onChange={(e) => onChange(e.target.value === "geral" ? null : e.target.value === "true")}>
+        <option value="geral">Como no geral ({geral ? "ligado" : "desligado"})</option>
+        <option value="true">Ligado</option>
+        <option value="false">Desligado</option>
+      </select>
     </div>
   );
 }
@@ -40,13 +55,17 @@ export default function CombinadosAluno({ aluno, onSalvo }) {
   const ef = r.efetivas || {};
   const bloq = ef.bloqueio || { ativo: true, toleranciaDias: 0 };
   const falta = ef.falta || { ativo: false, avisoHoras: 12, reporDias: 14, semAviso: "perde" };
+  const { isDemo } = useAuth();
+  const geralDe = (grupo, id) => treinador?.regras?.[grupo]?.[id] ?? PADRAO_REGRAS[grupo][id];
+  const propria = (grupo, id) => (typeof p[grupo]?.[id] === "boolean" ? p[grupo][id] : "geral");
+  const aceite = resp?.aceite || r.aceite || {};
   const geralAuto = (id) => !!(auto?.regras || []).find((x) => x.id === id)?.ativo;
 
   const enviar = async (corpo, mensagem) => {
     setSalvando(true);
     try {
       const res = await post("/api/alunos?acao=regras", { alunoId: aluno.id, ...corpo });
-      if (res && res.efetivas) setResp({ proprias: res.regras || {}, efetivas: res.efetivas, combinados: res.combinados || [] });
+      if (res && res.efetivas) setResp({ proprias: res.regras || {}, efetivas: res.efetivas, combinados: res.combinados || [], aceite: res.aceite });
       toast(mensagem, "ok");
       onSalvo && onSalvo();
     } catch (err) {
@@ -138,6 +157,61 @@ export default function CombinadosAluno({ aluno, onSalvo }) {
             );
           })}
         </div>
+      </Card>
+
+      <Card className="mt-3">
+        <div className="font-bold text-[0.9375rem]">Lista Atenção para ele</div>
+        <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">Quais sinais colocam {aluno.nome.split(" ")[0]} na lista. Sumiu, mensalidade e reposição aparecem sempre.</div>
+        <div className="mt-3 space-y-2.5">
+          {SINAIS_ATENCAO.map(({ id, nome }) => (
+            <LinhaTres key={id} id={`sinal-${id}`} nome={nome} valor={propria("atencao", id)} geral={geralDe("atencao", id)} desabilitado={salvando} onChange={(x) => enviar({ atencao: { [id]: x } }, x === null ? `${nome}: segue o geral.` : x ? `${nome}: ligado só para ele.` : `${nome}: desligado para ele.`)} />
+          ))}
+        </div>
+      </Card>
+
+      <Card className="mt-3">
+        <div className="font-bold text-[0.9375rem]">Avisos de cuidado</div>
+        <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">Quais sugestões de mensagem aparecem para {aluno.nome.split(" ")[0]}. {aluno.dataNascimento ? "" : "Para o aniversário, informe a data de nascimento em Editar dados."}</div>
+        <div className="mt-3 space-y-2.5">
+          {AVISOS_DE_CUIDADO.map(({ id, nome }) => (
+            <LinhaTres key={id} id={`cuidado-${id}`} nome={nome} valor={propria("cuidado", id)} geral={geralDe("cuidado", id)} desabilitado={salvando} onChange={(x) => enviar({ cuidado: { [id]: x } }, x === null ? `${nome}: segue o geral.` : x ? `${nome}: ligado só para ele.` : `${nome}: desligado para ele.`)} />
+          ))}
+        </div>
+      </Card>
+
+      <Card className="mt-3">
+        <div className="font-bold text-[0.9375rem]">Confirmação dos combinados</div>
+        <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">
+          {!(r.combinados || []).length
+            ? "Nenhuma regra vale para este aluno: não há o que confirmar."
+            : aceite.aceito
+              ? `Confirmou em ${new Date(aceite.em).toLocaleDateString("pt-BR")}.`
+              : aceite.desatualizado
+                ? "Confirmou antes, mas as regras mudaram desde então. Falta confirmar de novo."
+                : aceite.exigido
+                  ? "Ainda não confirmou."
+                  : "Desligado: o aluno só lê os combinados."}
+        </div>
+        <TresEstados rotulo="Pedir a confirmação dos combinados para este aluno" valor={typeof p.aceite?.ativo === "boolean" ? p.aceite.ativo : null} geral={geralDe("aceite", "ativo")} onChange={(v) => enviar({ aceite: { ativo: v } }, v === null ? "Segue o geral." : v ? "Vai pedir a confirmação para ele." : "Não pede a confirmação para ele.")} desabilitado={salvando} />
+        {aceite.exigido && !aceite.aceito && (r.combinados || []).length > 0 && (
+          <button
+            disabled={salvando}
+            onClick={async () => {
+              setSalvando(true);
+              try {
+                if (!isDemo) await post("/api/combinados?acao=pedir", { alunoId: aluno.id });
+                toast("Aviso enviado. Ele lê e confirma no perfil.", "ok");
+              } catch (err) {
+                toast(err.message || "Não foi possível avisar.");
+              } finally {
+                setSalvando(false);
+              }
+            }}
+            className="mt-3 min-h-[44px] px-4 rounded-2xl bg-surface2 font-bold text-[0.8125rem] toque"
+          >
+            Lembrar de confirmar
+          </button>
+        )}
       </Card>
 
       <Card className="mt-3">

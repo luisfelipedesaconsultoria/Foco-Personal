@@ -7,6 +7,7 @@ import HistoricoTreino from "../../components/HistoricoTreino";
 import EvolucaoFotos from "../../components/EvolucaoFotos";
 import AvaliacoesFisicas from "../../components/AvaliacoesFisicas";
 import Conquistas from "../../components/Conquistas";
+import ProvaProgresso from "../../components/ProvaProgresso";
 import { IconTrend, IconReport } from "../../icons";
 
 // Medida ainda não registrada aparece como "—", nunca "NaN" nem "kg" solto.
@@ -22,6 +23,7 @@ const METRICS = [
 // Evolução: quatro visões. Corpo (peso e medidas ao longo do tempo), Treinos (carga de cada exercício),
 // Avaliações (o aluno registra as dele e o personal comenta) e Conquistas (sequência, nível).
 const ABAS = [
+  ["progresso", "Progresso"],
   ["corpo", "Corpo"],
   ["treinos", "Treinos"],
   ["avaliacoes", "Avaliações"],
@@ -31,8 +33,8 @@ const ABAS = [
 export default function Avaliacao() {
   const { aluno } = useOutletContext();
   const [params, setParams] = useSearchParams();
-  const aba = ABAS.some(([v]) => v === params.get("aba")) ? params.get("aba") : params.get("nova") ? "avaliacoes" : "corpo";
-  const trocar = (v) => setParams(v === "corpo" ? {} : { aba: v }, { replace: true });
+  const aba = ABAS.some(([v]) => v === params.get("aba")) ? params.get("aba") : params.get("nova") ? "avaliacoes" : "progresso";
+  const trocar = (v) => setParams(v === "progresso" ? {} : { aba: v }, { replace: true });
 
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
@@ -44,6 +46,7 @@ export default function Avaliacao() {
           </Chip>
         ))}
       </div>
+      {aba === "progresso" && <ProvaProgresso alunoId={aluno.id} modo="aluno" onRegistrar={() => trocar("avaliacoes")} />}
       {aba === "corpo" && <EvolucaoCorpo aluno={aluno} irParaAvaliacoes={() => trocar("avaliacoes")} />}
       {aba === "treinos" && (
         <>

@@ -5,6 +5,7 @@ import { Card } from "../../components/ui";
 import VitrinePersonal from "../../components/VitrinePersonal";
 import DestaquesPersonal from "../../components/DestaquesPersonal";
 import AvisoMensalidade from "../../components/AvisoMensalidade";
+import { FaixaAceite } from "../../components/AceiteCombinados";
 import RecadoCard from "../../components/RecadoCard";
 import { IconTrend, IconChevronRight } from "../../icons";
 
@@ -67,6 +68,7 @@ export default function Feed() {
     <div className="px-[18px] pt-3 page-enter">
       <VitrinePersonal aluno={aluno} />
       <div className="mt-5 space-y-4 escalonar">
+        <FaixaAceite aluno={aluno} />
         <Semana aluno={aluno} />
         <PedidoAvaliacao />
         <AvisoMensalidade />

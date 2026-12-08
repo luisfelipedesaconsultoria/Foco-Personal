@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useAlunos, useAlertas, useFinanceiro, useRevisoesVideo, useCaixa, useAjustesResumo } from "./useData";
+import { useAlunos, useAlertas, useFinanceiro, useRevisoesVideo, useCaixa, useAjustesResumo, useCuidados } from "./useData";
 import { hojeLocal } from "../lib/agendaUi";
 import { montarItensAlunos, resumoAtencao, totalAtencao } from "../lib/atencao";
 
@@ -11,6 +11,7 @@ export function useAtencao() {
   const rRev = useRevisoesVideo();
   const rCaixa = useCaixa();
   const rAjustes = useAjustesResumo();
+  const rCuidados = useCuidados();
 
   const carregando = [rAlunos, rAlertas, rFin, rRev, rCaixa].some((r) => r.loading && r.data == null);
   const novidades = rCaixa.data?.naoLidos || 0;
@@ -23,7 +24,8 @@ export function useAtencao() {
     () => montarItensAlunos({ alertas: rAlertas.data || [], pendencias: rFin.data?.pendencias || [], alunos: rAlunos.data || [], hojeIso }),
     [rAlertas.data, rFin.data, rAlunos.data, hojeIso]
   );
-  const base = { itensAlunos, novidades, videos, ajustes };
+  const cuidados = rCuidados.data || [];
+  const base = { itensAlunos, novidades, videos, ajustes, cuidados: cuidados.length };
 
   const refetch = () => {
     rAlertas.refetch();
@@ -31,6 +33,7 @@ export function useAtencao() {
     rRev.refetch();
     rCaixa.refetch();
     rAjustes.refetch();
+    rCuidados.refetch();
   };
 
   return {
@@ -39,6 +42,8 @@ export function useAtencao() {
     novidades,
     videos,
     ajustes,
+    cuidados,
+    agirCuidado: rCuidados.agir,
     total: totalAtencao(base),
     resumo: resumoAtencao(base),
     alunos: rAlunos.data || [],

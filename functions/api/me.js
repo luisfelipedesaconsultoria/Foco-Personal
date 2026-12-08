@@ -4,7 +4,7 @@ const admin = require('../lib/firebase-admin');
 const { registrarEvento } = require('../lib/eventos');
 const { situacaoAssinatura } = require('../lib/planos');
 const { vitrineDoAluno } = require('../lib/vitrine');
-const { efetivas, combinados } = require('../lib/regras');
+const { efetivas, combinados, situacaoAceite } = require('../lib/regras');
 const TERMO_VERSAO = 1; // mantenha igual a api/anamnese.js
 
 module.exports = async (req, res) => {
@@ -125,6 +125,7 @@ module.exports = async (req, res) => {
         gamificacao: regras.gamificacao,
         regras: { bloqueio: regras.bloqueio, falta: regras.falta },
         combinados: combinados(regras),
+        aceiteCombinados: (({ hash, ...resto }) => resto)(situacaoAceite(regras, aluno)),
         termoAceito: !!(termo && termo.termo_aceito && termo.termo_versao >= TERMO_VERSAO),
       },
     });

@@ -5,7 +5,8 @@
 //
 // Formato guardado:
 //   { bloqueio: { ativo, toleranciaDias* }, falta: { ativo, avisoHoras, reporDias, semAviso },
-//     gamificacao*, automacoes*: { [id]: boolean } }          (* só no aluno; no personal a gamificação é a coluna própria)
+//     atencao: { faltas, queda, checkin, faltasQtd, checkinDias }, cuidado: { aniversario, retorno, parabens },
+//     aceite: { ativo }, gamificacao*, automacoes*: { [id]: boolean } }          (* só no aluno; no personal a gamificação é a coluna própria)
 
 const { REGRAS } = require('./automacoes');
 
@@ -22,6 +23,35 @@ const PADRAO = {
 
 // Avisos que o aluno recebe e que o personal pode ligar ou desligar aluno por aluno (os do próprio personal ficam de fora).
 const AUTOMACOES_DO_ALUNO = REGRAS.filter((r) => r.grupo !== 'voce').map((r) => r.id);
+
+// Grupos simples (liga/desliga ou uma escolha entre opções), iguais para o padrão do personal e a exceção do aluno.
+//  - atencao: quais sinais colocam o aluno na lista Atenção e a partir de quando.
+//  - cuidado: quais sugestões de aviso de cuidado aparecem (aniversário, volta depois de um tempo parado, parabéns).
+//  - aceite: pedir que o aluno confirme os combinados no app.
+const FALTAS_QTD = [2, 3, 4];
+const CHECKIN_DIAS = [7, 14, 21, 30];
+const GRUPOS = {
+  atencao: {
+    faltas: { bool: true, padrao: true, erro: 'Sinal de faltas: informe ligado ou desligado.' },
+    queda: { bool: true, padrao: true, erro: 'Sinal de queda de frequência: informe ligado ou desligado.' },
+    checkin: { bool: true, padrao: true, erro: 'Sinal de check-in: informe ligado ou desligado.' },
+    faltasQtd: { opcoes: FALTAS_QTD, padrao: 2, erro: 'Quantidade de faltas inválida.' },
+    checkinDias: { opcoes: CHECKIN_DIAS, padrao: 14, erro: 'Prazo do check-in inválido.' },
+    // Aluno sem nenhum contato (aviso do app, check-in, mensagem ou conversa registrada) há alguns dias. Vem desligado: é opcional.
+    contato: { bool: true, padrao: false, erro: 'Sinal de falta de contato: informe ligado ou desligado.' },
+    contatoDias: { opcoes: CHECKIN_DIAS, padrao: 7, erro: 'Prazo sem contato inválido.' },
+  },
+  cuidado: {
+    aniversario: { bool: true, padrao: true, erro: 'Aniversário: informe ligado ou desligado.' },
+    retorno: { bool: true, padrao: true, erro: 'Volta depois de um tempo parado: informe ligado ou desligado.' },
+    parabens: { bool: true, padrao: true, erro: 'Parabéns pela evolução: informe ligado ou desligado.' },
+  },
+  aceite: {
+    ativo: { bool: true, padrao: false, erro: 'Aceite dos combinados: informe ligado ou desligado.' },
+  },
+};
+const valorValido = (def, v) => (def.bool ? typeof v === 'boolean' : def.opcoes.includes(v));
+const PADRAO_GRUPOS = Object.fromEntries(Object.entries(GRUPOS).map(([g, campos]) => [g, Object.fromEntries(Object.entries(campos).map(([k, d]) => [k, d.padrao]))]));
 
 const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
 const primeiro = (...vals) => vals.find((v) => v !== undefined && v !== null);
@@ -58,12 +88,21 @@ function efetivas(treinador, aluno) {
     gamificacao: primeiro(ehBool(a.gamificacao) ? a.gamificacao : null, treinador ? treinador.gamificacao !== false : true),
     automacoes, // só as exceções deste aluno; o resto segue o que o personal escolheu em Automações
   };
+  for (const [g, campos] of Object.entries(GRUPOS)) {
+    const tg = obj(t[g]);
+    const ag = obj(a[g]);
+    ef[g] = {};
+    for (const [k, def] of Object.entries(campos)) {
+      ef[g][k] = valorValido(def, ag[k]) ? ag[k] : valorValido(def, tg[k]) ? tg[k] : def.padrao;
+    }
+  }
   ef.personalizado = {
     bloqueio: ehBool(ab.ativo) || ehTolerancia(ab.toleranciaDias),
     falta: Object.keys(af).some((k) => af[k] !== undefined && af[k] !== null),
     gamificacao: ehBool(a.gamificacao),
     automacoes: Object.keys(automacoes),
   };
+  for (const [g, campos] of Object.entries(GRUPOS)) ef.personalizado[g] = Object.keys(campos).some((k) => valorValido(campos[k], obj(a[g])[k]));
   return ef;
 }
 
@@ -87,7 +126,26 @@ function validarDoPersonal(atual, body) {
     if (r.erro) return r;
     novo.falta = { ...obj(novo.falta), ...r.valor };
   }
+  for (const g of Object.keys(GRUPOS)) {
+    if (b[g] === undefined) continue;
+    const r = lerGrupo(g, b[g], false);
+    if (r.erro) return r;
+    novo[g] = { ...obj(novo[g]), ...r.valor };
+  }
   return { valor: novo };
+}
+
+// Lê os campos enviados de um grupo simples. Com `permitirNulo`, null devolve a regra ao padrão.
+function lerGrupo(grupo, bruto, permitirNulo) {
+  const x = obj(bruto);
+  const saida = {};
+  for (const [k, def] of Object.entries(GRUPOS[grupo])) {
+    if (x[k] === undefined) continue;
+    if (x[k] === null && permitirNulo) saida[k] = null;
+    else if (valorValido(def, x[k])) saida[k] = x[k];
+    else return { erro: def.erro };
+  }
+  return { valor: saida };
 }
 
 function lerFalta(f, permitirNulo) {
@@ -143,6 +201,13 @@ function validarDoAluno(atual, body) {
     novo.falta = { ...obj(novo.falta), ...r.valor };
     limpar('falta', ['ativo', 'avisoHoras', 'reporDias', 'semAviso']);
   }
+  for (const g of Object.keys(GRUPOS)) {
+    if (b[g] === undefined) continue;
+    const r = lerGrupo(g, b[g], true);
+    if (r.erro) return r;
+    novo[g] = { ...obj(novo[g]), ...r.valor };
+    limpar(g, Object.keys(GRUPOS[g]));
+  }
   if (b.gamificacao !== undefined) {
     if (b.gamificacao === null) delete novo.gamificacao;
     else if (ehBool(b.gamificacao)) novo.gamificacao = b.gamificacao;
@@ -191,4 +256,19 @@ function combinados(ef) {
   return lista;
 }
 
-module.exports = { PADRAO, AVISO_HORAS, REPOR_DIAS, SEM_AVISO, TOLERANCIA_MAX, AUTOMACOES_DO_ALUNO, efetivas, automacaoDoAluno, validarDoPersonal, validarDoAluno, combinados };
+// Impressão digital do texto dos combinados: se o personal mudar uma regra, o aceite anterior deixa de valer.
+function hashCombinados(lista) {
+  return require('crypto').createHash('sha1').update(JSON.stringify((lista || []).map((c) => [c.id, c.texto]))).digest('hex').slice(0, 16);
+}
+
+// Aceite dos combinados: o personal pede (aceite.ativo) e o aluno confirma. Mudou uma regra, o aceite antigo deixa de valer.
+function situacaoAceite(ef, aluno) {
+  const lista = combinados(ef);
+  const hash = hashCombinados(lista);
+  const exigido = !!(ef.aceite && ef.aceite.ativo) && lista.length > 0;
+  const ac = obj(aluno && aluno.combinados_aceite);
+  const aceito = !!ac.em && ac.hash === hash;
+  return { exigido, hash, aceito, pendente: exigido && !aceito, em: ac.em || null, desatualizado: !!ac.em && !aceito };
+}
+
+module.exports = { situacaoAceite, hashCombinados, GRUPOS, PADRAO_GRUPOS, FALTAS_QTD, CHECKIN_DIAS, PADRAO, AVISO_HORAS, REPOR_DIAS, SEM_AVISO, TOLERANCIA_MAX, AUTOMACOES_DO_ALUNO, efetivas, automacaoDoAluno, validarDoPersonal, validarDoAluno, combinados };

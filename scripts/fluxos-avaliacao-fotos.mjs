@@ -71,8 +71,8 @@ console.log("Treinador: ficha do aluno");
 
 console.log("Aluno");
 {
-  const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno/avaliacao&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
-    confere(await esperarTexto("Evolução em fotos", 12000), "aba Corpo (a primeira) mostra as fotos");
+  const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno/avaliacao%3Faba%3Dcorpo&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
+    confere(await esperarTexto("Evolução em fotos", 12000), "aba Corpo mostra as fotos");
     confere((await ev(`document.querySelectorAll('img[alt="Frente"]').length`)) >= 2, "o aluno vê as fotos que enviou e as do treinador");
     confere((await temTexto("Comparar antes e depois")) && (await temTexto("+ Novas fotos")), "comparar e enviar novas fotos");
     await foto("fotos-evolucao-aluno");

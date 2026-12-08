@@ -29,14 +29,26 @@ export const demoVitrine = {
 export const demoAluno = { ...demoAlunos[0], treinadorNome: "Luis Felipe", treinadorFotoUrl: null, marca: "GO ON Digital Fit", vitrine: demoVitrine };
 
 // Regras e combinados (modo demonstração): o personal usa bloqueio por atraso e faltas com reposição.
-const demoEfetivas = { bloqueio: { ativo: true, toleranciaDias: 0 }, falta: { ativo: true, avisoHoras: 24, reporDias: 14, semAviso: "perde" }, gamificacao: true, automacoes: {}, personalizado: { bloqueio: false, falta: false, gamificacao: false, automacoes: [] } };
+const demoEfetivas = {
+  bloqueio: { ativo: true, toleranciaDias: 0 },
+  falta: { ativo: true, avisoHoras: 24, reporDias: 14, semAviso: "perde" },
+  atencao: { faltas: true, queda: true, checkin: true, faltasQtd: 2, checkinDias: 14, contato: false, contatoDias: 7 },
+  cuidado: { aniversario: true, retorno: true, parabens: true },
+  aceite: { ativo: true },
+  gamificacao: true,
+  automacoes: {},
+  personalizado: { bloqueio: false, falta: false, gamificacao: false, automacoes: [], atencao: false, cuidado: false, aceite: false },
+};
 const demoCombinados = [
   { id: "bloqueio", titulo: "Mensalidade", texto: "Se a mensalidade passar do vencimento, o treino fica pausado até o pagamento ser confirmado." },
   { id: "falta", titulo: "Faltas e reposição", texto: "Se não puder ir, avise pelo app 1 dia antes: a aula vira reposição, e você marca com seu personal em até 14 dias. Avisando em cima da hora ou faltando sem avisar, a aula é considerada dada." },
 ];
-for (const a of demoAlunos) a.regras = { proprias: {}, efetivas: demoEfetivas, combinados: demoCombinados };
+for (const a of demoAlunos) a.regras = { proprias: {}, efetivas: demoEfetivas, combinados: demoCombinados, aceite: { exigido: true, aceito: false, pendente: true, desatualizado: false, em: null } };
+demoAlunos[0].dataNascimento = "1996-08-14";
 demoAluno.regras = { bloqueio: demoEfetivas.bloqueio, falta: demoEfetivas.falta };
 demoAluno.combinados = demoCombinados;
+// Aceite dos combinados no modo demonstração: o personal pediu e o aluno ainda não confirmou.
+export const demoAceiteInicial = () => ({ exigido: true, hash: "demo", aceito: false, pendente: true, desatualizado: false, em: null, itens: demoCombinados });
 
 export const demoPeriodos = [
   { id: "p1", label: "Junho 2026", date: "10 jun 2026", peso: 106.7, cintura: 104, gordura: 38.5, engajamento: 78, pagamentoStatus: "pago", ratings: { adesao: 3, energia: 3, satisfacao: 4 }, quote: "Comecei bem, mas a primeira semana foi difícil de adaptar a rotina.", notasTreinador: "Fase inicial de adaptação." },
@@ -62,9 +74,17 @@ export const demoPagamentos = [
 // Pendências que o treinador vê em Financeiro — sem isso, o demo de
 // treinador nunca mostra esse recurso.
 export const demoAlertas = [
-  { alunoId: "demo-2", nome: "João Pedro", telefone: "11999990000", tipo: "sumiu", dias: 9 },
-  { alunoId: "demo-3", nome: "Marina Costa", telefone: "11988880000", tipo: "sem_treino", dias: null },
-  { alunoId: "demo-1", nome: "Rebeca Vaz", telefone: "11977770000", tipo: "reposicao", dias: 11, creditos: 1 },
+  { alunoId: "demo-2", nome: "João Pedro", telefone: "11999990000", tipo: "sumiu", dias: 9, contatoDias: 9 },
+  { alunoId: "demo-2", nome: "João Pedro", telefone: "11999990000", tipo: "faltas", dias: 21, qtd: 2, contatoDias: 9 },
+  { alunoId: "demo-2", nome: "João Pedro", telefone: "11999990000", tipo: "sem_checkin", dias: 18, contatoDias: 9 },
+  { alunoId: "demo-3", nome: "Marina Costa", telefone: "11988880000", tipo: "sem_treino", dias: null, contatoDias: null },
+  { alunoId: "demo-1", nome: "Rebeca Vaz", telefone: "11977770000", tipo: "reposicao", dias: 11, creditos: 1, contatoDias: 2 },
+];
+
+// Sugestões de aviso de cuidado (modo demonstração).
+export const demoCuidados = [
+  { alunoId: "demo-1", nome: "Rebeca Vaz", telefone: "11977770000", pushAtivo: true, tipo: "aniversario", titulo: "Aniversário hoje", detalhe: "Faz aniversário hoje", chave: "2026", mensagem: "Parabéns, Rebeca! 🎉 Feliz aniversário! Que seja um ano de muita saúde, energia e evolução. Conte comigo!" },
+  { alunoId: "demo-2", nome: "João Pedro", telefone: "11999990000", pushAtivo: false, tipo: "retorno", titulo: "Voltou a treinar", detalhe: "Treinou de novo depois de 12 dias parado", chave: "2026-12-07", mensagem: "Que bom te ver de volta, João! Fiquei feliz com o seu treino. Vamos retomar com calma e no seu ritmo, combinado?" },
 ];
 
 // Uma aula que a Rebeca desmarcou com antecedência: ainda dá direito a reposição.
@@ -611,3 +631,28 @@ export const demoAlternativas = [
   { nome: "Elevação lateral na máquina", grupo: "Ombros", categoria: "isolado", equipamento: "máquina", videoUrl: null },
   { nome: "Desenvolvimento na máquina", grupo: "Ombros", categoria: "composto", equipamento: "máquina", videoUrl: null },
 ];
+
+// Prova de progresso (modo demonstração): da primeira avaliação até agora e da penúltima até agora.
+export const demoProgresso = {
+  possui: true,
+  registros: 3,
+  inicio: {
+    de: diaDemo(34),
+    ate: diaDemo(4),
+    dias: 30,
+    medidas: [
+      { chave: "cintura", rotulo: "Cintura", unidade: "cm", antes: 74, depois: 71, delta: -3, situacao: "melhorou" },
+      { chave: "peso", rotulo: "Peso", unidade: "kg", antes: 68, depois: 66.8, delta: -1.2, situacao: "mudou" },
+    ],
+    cargas: [
+      { nome: "Supino reto com barra", antes: { carga: 50, reps: 8, dia: diaDemo(34) }, depois: { carga: 67.5, reps: 8, dia: diaDemo(1) }, variacaoPct: 35 },
+      { nome: "Agachamento livre", antes: { carga: 60, reps: 10, dia: diaDemo(33) }, depois: { carga: 90, reps: 10, dia: diaDemo(1) }, variacaoPct: 50 },
+      { nome: "Puxada frontal", antes: { carga: 45, reps: 10, dia: diaDemo(33) }, depois: { carga: 55, reps: 10, dia: diaDemo(2) }, variacaoPct: 22.2 },
+    ],
+    treinos: 14,
+    fotos: null,
+    destaque: "Sua carga no Agachamento livre subiu 50%: de 60 kg para 90 kg.",
+    melhorou: true,
+  },
+  ultima: null,
+};

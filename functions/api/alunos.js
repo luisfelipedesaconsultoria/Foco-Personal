@@ -9,7 +9,7 @@
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, assertAlunoDoTreinador } = require('../lib/auth-server');
 const { ultimaAtividade } = require('../lib/atividade');
-const { validarDoAluno, efetivas, combinados } = require('../lib/regras');
+const { validarDoAluno, efetivas, combinados, situacaoAceite } = require('../lib/regras');
 
 const MODALIDADES = ['musculacao', 'corrida', 'ambos'];
 const NIVEIS = ['iniciante', 'intermediario', 'avancado'];
@@ -96,6 +96,17 @@ function validarEdicao(body) {
   if (body.cobrancaAuto !== undefined) {
     if (typeof body.cobrancaAuto !== 'boolean') return { erro: 'cobrancaAuto deve ser true ou false.' };
     campos.cobranca_auto = body.cobrancaAuto;
+  }
+  // Data de nascimento (AAAA-MM-DD): vale para o aviso de aniversário. A idade continua sendo o número do cadastro.
+  if (body.dataNascimento !== undefined) {
+    if (body.dataNascimento === null || body.dataNascimento === '') {
+      campos.data_nascimento = null;
+    } else {
+      const d = String(body.dataNascimento);
+      const ms = Date.parse(`${d}T12:00:00Z`);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || Number.isNaN(ms) || new Date(ms).toISOString().slice(0, 10) !== d || d > new Date().toISOString().slice(0, 10) || d < '1920-01-01') return { erro: 'Data de nascimento inválida.' };
+      campos.data_nascimento = d;
+    }
   }
   if (body.idade !== undefined) {
     if (body.idade === null || body.idade === '') {
@@ -187,7 +198,8 @@ module.exports = async (req, res) => {
         if (error) throw error;
         const { data: t } = await supabase.from('treinadores').select('regras, tolerancia_atraso_dias, gamificacao').eq('id', auth.treinadorId).maybeSingle();
         const ef = efetivas(t, { regras: r.valor });
-        res.status(200).json({ success: true, regras: r.valor, efetivas: ef, combinados: combinados(ef) });
+        const { data: al } = await supabase.from('alunos').select('combinados_aceite').eq('id', alunoId).maybeSingle();
+        res.status(200).json({ success: true, regras: r.valor, efetivas: ef, combinados: combinados(ef), aceite: situacaoAceite(ef, { combinados_aceite: al && al.combinados_aceite }) });
         return;
       }
 
@@ -197,7 +209,7 @@ module.exports = async (req, res) => {
 
     const { data, error } = await supabase
       .from('alunos')
-      .select('id, nome, email, telefone, tipo, status, idade, peso_kg, genero, modalidade, nivel, meta_semanal, push_token, foto_url, mensalidade_valor, dia_vencimento, cobranca_auto, avaliacao_modelo_id, avaliacao_intervalo_dias, consentimento_fotos_em, fc_max, regras')
+      .select('id, nome, email, telefone, tipo, status, idade, peso_kg, genero, modalidade, nivel, meta_semanal, push_token, foto_url, mensalidade_valor, dia_vencimento, cobranca_auto, avaliacao_modelo_id, avaliacao_intervalo_dias, consentimento_fotos_em, fc_max, regras, data_nascimento, combinados_aceite')
       .eq('treinador_id', auth.treinadorId)
       .order('nome');
     if (error) throw error;
@@ -240,9 +252,10 @@ module.exports = async (req, res) => {
         avaliacaoIntervaloDias: a.avaliacao_intervalo_dias || null,
         consentimentoFotos: !!a.consentimento_fotos_em,
         fcMax: a.fc_max || null,
+        dataNascimento: a.data_nascimento || null,
         regras: (() => {
           const ef = efetivas(tr, a);
-          return { proprias: a.regras || {}, efetivas: ef, combinados: combinados(ef) };
+          return { proprias: a.regras || {}, efetivas: ef, combinados: combinados(ef), aceite: situacaoAceite(ef, a) };
         })(),
       })),
     });

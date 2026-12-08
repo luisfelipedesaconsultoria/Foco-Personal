@@ -11,6 +11,9 @@ import {
   demoPendencias,
   demoAlertas,
   demoFaltas,
+  demoCuidados,
+  demoProgresso,
+  demoAceiteInicial,
   demoHRSessions,
   demoAulas,
   demoAulasAluno,
@@ -603,6 +606,66 @@ export function useFaltasAcoes() {
     },
     [isDemo]
   );
+}
+
+// Avisos de cuidado (aniversário, voltou a treinar, parabéns pela evolução): sugestões prontas que o personal envia em um toque.
+// No modo demonstração a lista vive na memória, para a sugestão sumir assim que for tratada.
+let cuidadosDemo = null;
+const listaCuidadosDemo = () => (cuidadosDemo = cuidadosDemo || demoCuidados.map((c) => ({ ...c })));
+export function useCuidados() {
+  const { isDemo } = useAuth();
+  const r = useResource(() => listaCuidadosDemo().slice(), async () => (await apiGet("/api/cuidados")).itens, []);
+  const { refetch } = r;
+  // acao: "enviar" (o app manda o aviso), "whatsapp" (só registra a conversa) ou "dispensar".
+  const agir = useCallback(
+    async (acao, item) => {
+      if (isDemo) cuidadosDemo = listaCuidadosDemo().filter((c) => !(c.alunoId === item.alunoId && c.tipo === item.tipo && c.chave === item.chave));
+      else await apiPost(`/api/cuidados?acao=${acao}`, { alunoId: item.alunoId, tipo: item.tipo, chave: item.chave });
+      await refetch();
+    },
+    [isDemo, refetch]
+  );
+  return { ...r, agir };
+}
+
+// Registra que o personal falou com o aluno fora do app (WhatsApp, ligação). Alimenta o "último contato" da lista Atenção.
+export function useRegistrarContato() {
+  const { isDemo } = useAuth();
+  return useCallback(
+    async (alunoId, canal = "whatsapp", motivo) => {
+      if (isDemo) return { success: true };
+      return apiPost("/api/contatos", { alunoId, canal, motivo });
+    },
+    [isDemo]
+  );
+}
+
+// Prova de progresso: o que mudou desde o primeiro registro e desde o último (aluno logado, ou o aluno indicado para o personal).
+export function useProgresso(alunoId) {
+  return useResource(demoProgresso, async () => apiGet(`/api/progresso${alunoId ? `?alunoId=${alunoId}` : ""}`), [alunoId]);
+}
+
+export function useAvisarProgresso() {
+  const { isDemo } = useAuth();
+  return useCallback(async (alunoId) => (isDemo ? { success: true } : apiPost("/api/progresso?acao=avisar", { alunoId })), [isDemo]);
+}
+
+// Aceite dos combinados. Aluno: lê e confirma. Personal: vê se o aluno confirmou e pede que confirme.
+let aceiteDemo = null;
+export function useAceiteCombinados(alunoId = null) {
+  const { isDemo } = useAuth();
+  const r = useResource(() => (aceiteDemo = aceiteDemo || demoAceiteInicial()), async () => apiGet(`/api/combinados${alunoId ? `?alunoId=${alunoId}` : ""}`), [alunoId]);
+  const { refetch } = r;
+  const aceitar = useCallback(
+    async (hash) => {
+      if (isDemo) aceiteDemo = { ...(aceiteDemo || demoAceiteInicial()), aceito: true, pendente: false, desatualizado: false, em: new Date().toISOString() };
+      else await apiPost("/api/combinados", { hash });
+      await refetch();
+    },
+    [isDemo, refetch]
+  );
+  const pedir = useCallback(async (id) => (isDemo ? { success: true } : apiPost("/api/combinados?acao=pedir", { alunoId: id })), [isDemo]);
+  return { ...r, aceitar, pedir };
 }
 
 // Presença do dia: quem treinou (automático, do treino, cardio, aula e atendimento) e quem o personal marcou à mão.

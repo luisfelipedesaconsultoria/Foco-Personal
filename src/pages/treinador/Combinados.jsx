@@ -5,7 +5,7 @@ import { useToast } from "../../components/Toast";
 import { Card, Chip } from "../../components/ui";
 import Interruptor from "../../components/Interruptor";
 import { IconChevronLeft, IconChevronRight } from "../../icons";
-import { TOLERANCIAS, AVISO_HORAS, REPOR_DIAS, PADRAO_REGRAS, rotuloTolerancia, rotuloAviso, rotuloPrazo, resumoBloqueio, resumoFalta } from "../../lib/regras";
+import { TOLERANCIAS, AVISO_HORAS, REPOR_DIAS, FALTAS_QTD, CHECKIN_DIAS, SINAIS_ATENCAO, AVISOS_DE_CUIDADO, PADRAO_REGRAS, rotuloTolerancia, rotuloAviso, rotuloPrazo, resumoBloqueio, resumoFalta, resumoSinais } from "../../lib/regras";
 
 function Bloco({ titulo, resumo, ligado, onChange, rotulo, desabilitado, children }) {
   return (
@@ -19,6 +19,22 @@ function Bloco({ titulo, resumo, ligado, onChange, rotulo, desabilitado, childre
       </div>
       {ligado && children}
     </Card>
+  );
+}
+
+// Uma regra de liga/desliga dentro de um cartão, com o texto do que ela faz.
+function LinhaLiga({ nome, texto, ligado, onChange, desabilitado, children }) {
+  return (
+    <div className="py-3 border-t border-line first:border-t-0">
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <div className="font-bold text-[0.875rem]">{nome}</div>
+          <div className="text-[0.75rem] text-muted mt-0.5 leading-relaxed">{texto}</div>
+        </div>
+        <Interruptor ligado={ligado} onChange={onChange} rotulo={nome} desabilitado={desabilitado} />
+      </div>
+      {ligado && children}
+    </div>
   );
 }
 
@@ -41,6 +57,9 @@ export default function Combinados() {
   const [bloqueio, setBloqueio] = useState({ ...PADRAO_REGRAS.bloqueio, ...(base.bloqueio || {}), toleranciaDias: treinador?.toleranciaAtrasoDias || 0 });
   const [falta, setFalta] = useState({ ...PADRAO_REGRAS.falta, ...(base.falta || {}) });
   const [gamificacao, setGamificacao] = useState(treinador?.gamificacao !== false);
+  const [atencao, setAtencao] = useState({ ...PADRAO_REGRAS.atencao, ...(base.atencao || {}) });
+  const [cuidado, setCuidado] = useState({ ...PADRAO_REGRAS.cuidado, ...(base.cuidado || {}) });
+  const [aceite, setAceite] = useState({ ...PADRAO_REGRAS.aceite, ...(base.aceite || {}) });
   const [salvando, setSalvando] = useState(false);
   if (!treinador) return null;
 
@@ -67,6 +86,13 @@ export default function Combinados() {
 
   const mudarFalta = (campos, mensagem) =>
     salvar({ regras: { falta: campos } }, () => { const novo = { ...falta, ...campos }; setFalta(novo); guardar({ falta: novo }); }, mensagem);
+
+  const mudarAtencao = (campos, mensagem) =>
+    salvar({ regras: { atencao: campos } }, () => { const novo = { ...atencao, ...campos }; setAtencao(novo); guardar({ atencao: novo }); }, mensagem);
+  const mudarCuidado = (campos, mensagem) =>
+    salvar({ regras: { cuidado: campos } }, () => { const novo = { ...cuidado, ...campos }; setCuidado(novo); guardar({ cuidado: novo }); }, mensagem);
+  const mudarAceite = (ativo) =>
+    salvar({ regras: { aceite: { ativo } } }, () => { setAceite({ ativo }); guardar({ aceite: { ativo } }); }, ativo ? "Os alunos vão ser convidados a confirmar os combinados." : "Os alunos não precisam confirmar os combinados.");
 
   const alternarGamificacao = () => {
     const novo = !gamificacao;
@@ -108,6 +134,52 @@ export default function Combinados() {
           <Chip ativo={falta.semAviso === "repoe"} disabled={salvando} onClick={() => mudarFalta({ semAviso: "repoe" }, "Aviso tarde: o aluno ainda pode repor.")}>Ainda pode repor</Chip>
         </Opcoes>
         <div className="text-[0.75rem] text-muted mt-3 leading-relaxed">O aluno avisa pelo app, a aula vira reposição com prazo e você marca o novo horário. Em qualquer caso, você pode dar ou tirar a reposição de uma aula.</div>
+      </Bloco>
+
+      <Card className="mt-3">
+        <div className="font-bold text-[0.9375rem]">Quem aparece em Atenção</div>
+        <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">{resumoSinais(atencao)}. Alunos que sumiram, convites parados, mensalidades e reposições aparecem sempre.</div>
+        <div className="mt-2">
+          {SINAIS_ATENCAO.map((sinal) => (
+            <LinhaLiga key={sinal.id} nome={sinal.nome} texto={sinal.texto} ligado={!!atencao[sinal.id]} desabilitado={salvando} onChange={() => mudarAtencao({ [sinal.id]: !atencao[sinal.id] }, atencao[sinal.id] ? `${sinal.nome}: desligado.` : `${sinal.nome}: ligado.`)}>
+              {sinal.id === "faltas" && (
+                <Opcoes rotulo="A partir de quantas faltas">
+                  {FALTAS_QTD.map((n) => (
+                    <Chip key={n} ativo={atencao.faltasQtd === n} disabled={salvando} onClick={() => mudarAtencao({ faltasQtd: n }, `Aparece com ${n} faltas em 3 semanas.`)}>{n} faltas</Chip>
+                  ))}
+                </Opcoes>
+              )}
+              {sinal.id === "checkin" && (
+                <Opcoes rotulo="Depois de quantos dias sem responder">
+                  {CHECKIN_DIAS.map((d) => (
+                    <Chip key={d} ativo={atencao.checkinDias === d} disabled={salvando} onClick={() => mudarAtencao({ checkinDias: d }, `Aparece depois de ${d} dias sem check-in.`)}>{d} dias</Chip>
+                  ))}
+                </Opcoes>
+              )}
+              {sinal.id === "contato" && (
+                <Opcoes rotulo="Depois de quantos dias sem contato">
+                  {CHECKIN_DIAS.map((d) => (
+                    <Chip key={d} ativo={atencao.contatoDias === d} disabled={salvando} onClick={() => mudarAtencao({ contatoDias: d }, `Aparece depois de ${d} dias sem contato.`)}>{d} dias</Chip>
+                  ))}
+                </Opcoes>
+              )}
+            </LinhaLiga>
+          ))}
+        </div>
+      </Card>
+
+      <Card className="mt-3">
+        <div className="font-bold text-[0.9375rem]">Avisos de cuidado</div>
+        <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">Mensagens prontas que aparecem em Atenção para você aprovar e enviar em um toque. Nada sai sem você tocar.</div>
+        <div className="mt-2">
+          {AVISOS_DE_CUIDADO.map((c) => (
+            <LinhaLiga key={c.id} nome={c.nome} texto={c.texto} ligado={!!cuidado[c.id]} desabilitado={salvando} onChange={() => mudarCuidado({ [c.id]: !cuidado[c.id] }, cuidado[c.id] ? `${c.nome}: desligado.` : `${c.nome}: ligado.`)} />
+          ))}
+        </div>
+      </Card>
+
+      <Bloco titulo="Confirmar os combinados" resumo={aceite.ativo ? "O aluno lê as regras que valem para ele e toca em “Li e concordo”" : "Desligado: o aluno só lê os combinados, sem confirmar"} ligado={!!aceite.ativo} onChange={() => mudarAceite(!aceite.ativo)} rotulo="Pedir que o aluno confirme os combinados" desabilitado={salvando}>
+        <div className="text-[0.75rem] text-muted mt-3 leading-relaxed">Fica registrado quando ele confirmou e o texto que leu. Se você mudar uma regra, o app pede de novo. Na ficha do aluno você vê quem já confirmou e pode lembrar quem não confirmou.</div>
       </Bloco>
 
       <Bloco titulo="Níveis, XP e conquistas" resumo={gamificacao ? "Mostra nível e medalhas no início do aluno" : "Desligado: só a semana e a sequência aparecem"} ligado={gamificacao} onChange={alternarGamificacao} rotulo="Níveis, XP e conquistas" desabilitado={salvando} />

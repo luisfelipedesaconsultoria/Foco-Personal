@@ -5,6 +5,9 @@ export const TOLERANCIAS = [0, 3, 7, 15, 30];
 export const AVISO_HORAS = [0, 2, 6, 12, 24, 48];
 export const REPOR_DIAS = [7, 14, 30, 60];
 
+export const FALTAS_QTD = [2, 3, 4];
+export const CHECKIN_DIAS = [7, 14, 21, 30];
+
 export const rotuloTolerancia = (d) => (d === 0 ? "Sem tolerância" : `${d} dias`);
 export const rotuloAviso = (h) => (h === 0 ? "Até o horário" : h % 24 === 0 ? `${h / 24} ${h === 24 ? "dia" : "dias"} antes` : `${h} h antes`);
 export const rotuloPrazo = (d) => `${d} dias`;
@@ -34,4 +37,27 @@ export function resumoFalta(f) {
 export const PADRAO_REGRAS = {
   bloqueio: { ativo: true, toleranciaDias: 0 },
   falta: { ativo: false, avisoHoras: 12, reporDias: 14, semAviso: "perde" },
+  atencao: { faltas: true, queda: true, checkin: true, faltasQtd: 2, checkinDias: 14, contato: false, contatoDias: 7 },
+  cuidado: { aniversario: true, retorno: true, parabens: true },
+  aceite: { ativo: false },
+};
+
+// Sinais da lista Atenção que o personal liga ou desliga (e, por aluno, abre exceção).
+export const SINAIS_ATENCAO = [
+  { id: "faltas", nome: "Faltas seguidas", texto: "Aluno com várias faltas nas últimas 3 semanas (usa a regra de faltas e reposição)." },
+  { id: "queda", nome: "Queda de frequência", texto: "Treina bem menos nas últimas 2 semanas do que nas 2 anteriores." },
+  { id: "checkin", nome: "Check-in parado", texto: "Deixou de responder o check-in da semana." },
+  { id: "contato", nome: "Sem contato", texto: "Nenhum aviso, mensagem ou conversa registrada há alguns dias." },
+];
+
+// Sugestões de aviso de cuidado que o personal aprova e envia em um toque.
+export const AVISOS_DE_CUIDADO = [
+  { id: "aniversario", nome: "Aniversário", texto: "No dia do aniversário (precisa da data de nascimento na ficha)." },
+  { id: "retorno", nome: "Voltou a treinar", texto: "Quando o aluno treina de novo depois de 10 dias ou mais parado." },
+  { id: "parabens", nome: "Parabéns pela evolução", texto: "Quando a avaliação nova mostra melhora nas medidas ou nas cargas." },
+];
+
+export const resumoSinais = (a) => {
+  const ligados = SINAIS_ATENCAO.filter((s) => a[s.id]).map((s) => s.nome.toLowerCase());
+  return ligados.length ? `Entram na lista: ${ligados.join(", ")}` : "Só os sinais básicos: sumiu, convite parado e sem treino";
 };

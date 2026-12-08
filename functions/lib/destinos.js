@@ -6,6 +6,8 @@ const ALUNO = {
   cobranca: '/aluno/pagamentos',
   checkin: '/aluno/checkin',
   conquista: '/aluno/avaliacao',
+  progresso: '/aluno/avaliacao?aba=progresso',
+  combinados: '/aluno/perfil',
   relatorio: '/aluno/avaliacao',
   lembrete_auto: '/aluno/treino',
   treino: '/aluno/treino',

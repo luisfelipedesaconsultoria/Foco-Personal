@@ -7,12 +7,14 @@
 //   - ativo sem treino atribuído            -> "sem_treino"
 //   - ativo sem atividade há 7+ dias        -> "sumiu"
 //   - aula desmarcada ou perdida que ainda dá direito a reposição (prazo em aberto) -> "reposicao"
+//   - faltas seguidas, queda de frequência, check-in parado, sem contato (lib/radar.js; o personal escolhe quais valem)
 // Alunos inativos não geram alerta.
 
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, requireRole } = require('../lib/auth-server');
 const { ultimaAtividade } = require('../lib/atividade');
 const { hojeBR, diasEntre } = require('../lib/agenda');
+const { sinaisDoRadar } = require('../lib/radar');
 
 const DIA_MS = 24 * 60 * 60 * 1000;
 const DIAS_SUMIDO = 7;
@@ -35,7 +37,7 @@ module.exports = async (req, res) => {
 
     const { data: alunos, error } = await supabase
       .from('alunos')
-      .select('id, nome, telefone, status, created_at')
+      .select('id, nome, telefone, status, created_at, regras')
       .eq('treinador_id', auth.treinadorId)
       .neq('status', 'inativo');
     if (error) throw error;
@@ -44,6 +46,7 @@ module.exports = async (req, res) => {
       return;
     }
 
+    const { data: treinador } = await supabase.from('treinadores').select('id, regras, automacoes, tolerancia_atraso_dias, gamificacao').eq('id', auth.treinadorId).maybeSingle();
     const { ultima, comTreino } = await ultimaAtividade(supabase, alunos.map((a) => a.id));
 
     const agora = Date.now();
@@ -81,8 +84,16 @@ module.exports = async (req, res) => {
       if (r) alertas.push({ alunoId: a.id, nome: a.nome, telefone: a.telefone, tipo: 'reposicao', dias: r.venceEm, creditos: r.creditos });
     }
 
+    // Sinais do radar (faltas, queda de frequência, check-in parado, sem contato) e o último contato de cada aluno.
+    const radar = await sinaisDoRadar(supabase, { treinador: treinador || { id: auth.treinadorId }, alunos, agora });
+    alertas.push(...radar.alertas);
+    for (const al of alertas) {
+      const t = radar.contato.get(al.alunoId);
+      al.contatoDias = t ? Math.floor((agora - t) / DIA_MS) : null;
+    }
+
     // Quem sumiu há mais tempo primeiro.
-    const peso = { sumiu: 0, convite_parado: 1, sem_treino: 2, reposicao: 3 };
+    const peso = { sumiu: 0, faltas: 1, queda: 2, reposicao: 3, sem_checkin: 4, sem_contato: 5, convite_parado: 6, sem_treino: 7 };
     // (reposição: a que vence primeiro vem antes; os demais: há mais tempo parado primeiro)
     alertas.sort((x, y) => peso[x.tipo] - peso[y.tipo] || (x.tipo === 'reposicao' ? x.dias - y.dias : (y.dias || 0) - (x.dias || 0)));
 

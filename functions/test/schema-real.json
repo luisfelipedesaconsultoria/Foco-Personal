@@ -36,7 +36,9 @@
     "consentimento_fotos_em",
     "consentimento_fotos_origem",
     "fc_max",
-    "regras"
+    "regras",
+    "data_nascimento",
+    "combinados_aceite"
   ],
   "anamneses": [
     "id",
@@ -363,6 +365,14 @@
     "reposicao_ate",
     "reposicao_agenda_id",
     "dispensada",
+    "created_at"
+  ],
+  "contatos": [
+    "id",
+    "treinador_id",
+    "aluno_id",
+    "canal",
+    "motivo",
     "created_at"
   ]
 }

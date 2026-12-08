@@ -20,7 +20,7 @@ const contagem = (ev) => ev(`(document.body.innerText.match(/(\\d+) exerc[ií]ci
   console.log("Aluno");
   const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno/avaliacao&tema=claro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
     confere(await esperarTexto("Evolução"), "tela Evolução abre");
-    for (const aba of ["Corpo", "Treinos", "Avaliações"]) confere(await temTexto(aba), `aba ${aba}`);
+    for (const aba of ["Progresso", "Corpo", "Treinos", "Avaliações"]) confere(await temTexto(aba), `aba ${aba}`);
 
     await clicarTexto("Treinos", { seletor: "button" });
     await dormir(800);

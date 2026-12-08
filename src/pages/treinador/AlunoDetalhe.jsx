@@ -16,6 +16,7 @@ import AvaliacoesFisicas from "../../components/AvaliacoesFisicas";
 import PlanoCobranca from "../../components/PlanoCobranca";
 import CombinadosAluno from "../../components/CombinadosAluno";
 import AvaliacaoDoAluno from "../../components/AvaliacaoDoAluno";
+import ProvaProgresso from "../../components/ProvaProgresso";
 import HistoricoCardio, { FcMaxAluno } from "../../components/HistoricoCardio";
 import { resumoModelo } from "../../lib/montarTreino";
 import { whatsappUrl } from "../../lib/format";
@@ -147,6 +148,7 @@ export default function AlunoDetalhe() {
       idade: aluno.idade ?? "",
       metaSemanal: aluno.metaSemanal ?? 3,
       genero: aluno.genero || "",
+      dataNascimento: aluno.dataNascimento || "",
     });
     setEditando(true);
   };
@@ -160,7 +162,7 @@ export default function AlunoDetalhe() {
     }
     setSalvandoDados(true);
     try {
-      await post("/api/alunos?acao=atualizar", { alunoId, ...dados, nome: dados.nome.trim(), idade: dados.idade === "" ? null : dados.idade });
+      await post("/api/alunos?acao=atualizar", { alunoId, ...dados, nome: dados.nome.trim(), idade: dados.idade === "" ? null : dados.idade, dataNascimento: dados.dataNascimento || null });
       toast("Dados do aluno atualizados.", "ok");
       setEditando(false);
       refetchAlunos();
@@ -406,6 +408,8 @@ export default function AlunoDetalhe() {
 
       {aba === "evolucao" && (
         <>
+      <SectionLabel>Progresso</SectionLabel>
+      <ProvaProgresso alunoId={alunoId} modo="treinador" nome={aluno.nome} />
       <SectionLabel>Corpo: peso e medidas</SectionLabel>
       <Card className="!p-3.5 space-y-3">
         <Sparkline rotulo="Peso" unidade=" kg" valores={(periodos || []).map((p) => p.peso)} melhorQuando="baixo" />
@@ -529,6 +533,8 @@ export default function AlunoDetalhe() {
                 <option value="masculino">Masculino</option>
               </select>
             </div>
+            <label className="block text-[0.75rem] font-extrabold tracking-wider uppercase text-muted" htmlFor="data-nascimento">Data de nascimento</label>
+            <input id="data-nascimento" className={inputCls} type="date" aria-label="Data de nascimento" value={dados.dataNascimento || ""} onChange={setD("dataNascimento")} min="1920-01-01" max={new Date().toISOString().slice(0, 10)} />
             <label className="block text-[0.75rem] font-extrabold tracking-wider uppercase text-muted" htmlFor="meta-semanal">Meta semanal de treinos</label>
             <select id="meta-semanal" className={inputCls} value={dados.metaSemanal} onChange={setD("metaSemanal")}>
               {[1, 2, 3, 4, 5, 6, 7].map((n) => (
@@ -537,7 +543,7 @@ export default function AlunoDetalhe() {
                 </option>
               ))}
             </select>
-            <div className="text-[0.75rem] text-muted leading-relaxed">Idade e gênero entram no cálculo de calorias do cardio. Modalidade e nível orientam o plano gerado.</div>
+            <div className="text-[0.75rem] text-muted leading-relaxed">Idade e gênero entram no cálculo de calorias do cardio. Modalidade e nível orientam o plano gerado. A data de nascimento serve para o aviso de aniversário.</div>
             <PrimaryButton onClick={handleSalvarDados} disabled={salvandoDados}>
               {salvandoDados ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : "Salvar dados"}
             </PrimaryButton>
