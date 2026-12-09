@@ -12,7 +12,7 @@ export const rotuloEvidencia = (nivel) => EVIDENCIA[nivel]?.rotulo || "Evidênci
 
 // Explica a periodização para o personal: o que é, por que foi indicada, para quem serve, quando evitar e o quanto a
 // ciência sustenta. O aluno nunca vê isso, só o resultado semana a semana.
-export default function CartaoModelo({ modelo, motivos, destaque = false, aberto = false, acaoLabel, onAcao }) {
+export default function CartaoModelo({ modelo, motivos, tituloMotivos = "Por que esta", destaque = false, aberto = false, acaoLabel, onAcao }) {
   if (!modelo) return null;
   const ev = EVIDENCIA[modelo.evidencia?.nivel] || EVIDENCIA.limitada;
   return (
@@ -34,7 +34,7 @@ export default function CartaoModelo({ modelo, motivos, destaque = false, aberto
 
       {motivos?.length > 0 && (
         <div className="mt-3 rounded-2xl bg-surface2 px-3.5 py-2.5">
-          <div className="text-[0.6875rem] font-extrabold tracking-wider uppercase text-greenText">Por que esta</div>
+          <div className="text-[0.6875rem] font-extrabold tracking-wider uppercase text-greenText">{tituloMotivos}</div>
           {motivos.map((m, i) => (
             <div key={i} className="text-[0.8125rem] leading-relaxed mt-1">· {m}</div>
           ))}

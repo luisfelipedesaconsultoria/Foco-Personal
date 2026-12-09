@@ -12,7 +12,9 @@ import { createRequire } from 'node:module';
 import crypto from 'node:crypto';
 
 const require = createRequire(import.meta.url);
-const { NOVOS } = require('../functions/lib/catalogo/exercicios-novos.js');
+const { NOVOS: NOVOS_1 } = require('../functions/lib/catalogo/exercicios-novos.js');
+const { LOTE2 } = require('../functions/lib/catalogo/exercicios-lote2.js');
+const NOVOS = [...NOVOS_1, ...LOTE2];
 const { EXISTENTES_EN } = require('../functions/lib/catalogo/exercicios-existentes.js');
 
 const RAIZ = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
@@ -25,7 +27,21 @@ const opc = (n) => (args.includes(n) ? args[args.indexOf(n) + 1] : null);
 const SO = opc('--so');
 const CONC = Number(opc('--conc')) || 3;
 const REFAZER = args.includes('--refazer');
+// --pais US: busca como alguém de fora do Brasil (vídeos em inglês, de canais estrangeiros).
+const PAIS = opc('--pais') || 'BR';
+const IDIOMA = PAIS === 'BR' ? 'pt-BR' : 'en';
+// --ingles: a segunda consulta também é em inglês (sem a busca em português).
+const INGLES = args.includes('--ingles');
+// --sem-fala: só aceita vídeo sem narração (sem legenda automática) e que possa ser incorporado.
+const SEM_FALA = args.includes('--sem-fala');
+// --ergo: consultas para equipamento funcionando (sem "exercise").
+const ERGO = args.includes('--ergo');
+// --max-seg: duração máxima aceita (padrão 90 s; sequências de alongamento aceitam mais).
+const MAX_SEG = Number(opc('--max-seg')) || 90;
 
+// Título em português: com --pais fora do Brasil, a escolha prefere vídeos de fora.
+const PT = /[ãõç]|\b(de|do|da|dos|das|para|com|como|exerc[ií]cio|alongamento|treino|simples)\b/i;
+const ERGO_RUIM = /form|technique|tutorial|how to|guide|review|tips|learn|proper|explained|mistake|stop |beginner|class|follow|workout|[0-9]+ ?min|vs |best|worth|unboxing|assembly/i;
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 const sem = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -33,21 +49,22 @@ const sem = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLo
 async function baixar(url) {
   const arq = path.join(CACHE, crypto.createHash('sha1').update(url).digest('hex') + '.html');
   if (fs.existsSync(arq)) return fs.readFileSync(arq, 'utf8');
-  for (let t = 0; t < 3; t++) {
+  for (let t = 0; t < 4; t++) {
     try {
       const r = await fetch(url, { headers: { 'User-Agent': UA, 'Accept-Language': 'pt-BR,pt;q=0.9,en;q=0.5', Cookie: 'CONSENT=YES+1; SOCS=CAI' } });
       if (r.ok) {
         const txt = await r.text();
         fs.writeFileSync(arq, txt);
-        await dormir(350);
+        await dormir(900);
         return txt;
       }
     } catch {
       /* tenta de novo */
     }
-    await dormir(1200 * (t + 1));
+    // Limitação de requisições do YouTube: espera mais a cada tentativa em vez de gravar uma falha.
+    await dormir(15000 * (t + 1));
   }
-  return '';
+  throw new Error('YouTube não respondeu (limite de requisições)');
 }
 
 // Extrai um objeto JSON que começa depois de `marcador` (conta as chaves).
@@ -99,7 +116,7 @@ function candidatos(html) {
       const id = o.shortsLockupViewModel.onTap?.innertubeCommand?.reelWatchEndpoint?.videoId;
       const t = o.shortsLockupViewModel.overlayMetadata?.primaryText?.content || '';
       const acess = o.shortsLockupViewModel.accessibilityText || '';
-      const dur = acess.match(/(d+)s*segundos?/i);
+      const dur = acess.match(/(\d+)\s*segundos?/i);
       if (id) out.set(id, { id, titulo: t, seg: dur ? Number(dur[1]) : null, pub: '', canal: '', short: true });
     }
     for (const k in o) visitar(o[k]);
@@ -131,7 +148,7 @@ async function detalhes(id) {
 }
 
 const RUIM = /como fazer|aprenda|aprende|tutorial|dicas?\b|erros?\b|passo a passo|explica|\bvs\b|top ?\d|\d+ (exerc|dicas|erros)|treino completo|aula\b|curso|ensin|por ?que|segredo|anatomia|biomec|guia|ranking|melhor(es)?\b|pior(es)?\b|mito|verdade|review|an[aá]lise|reaction|react\b|vlog|rotina|meu treino|desafio|challenge|full workout|workout routine|how to|tips|mistakes|vs\.|explained|tutorial|beginner'?s guide|complete guide/i;
-const HYPE = /viral|insane|crazy|😱|🔥|💀|🤯|😳|motivation|motiva[cç][aã]o|fail|pr|new pr|d+ ?(kg|lbs?|k)|shortvideo|trending|fyp|asmr|#gym ?(motivation|life|bro)|bodybuilder|cutting|bulking|transformation|before and after|antes e depois|promo|cupom|desconto|suplement|whey/i;
+const HYPE = /viral|insane|crazy|😱|🔥|💀|🤯|😳|motivation|motiva[cç][aã]o|\bfail\b|\bpr\b|new pr|d+ ?(kg|lbs?|k\b)|shortvideo|trending|fyp|asmr|#gym ?(motivation|life|bro)|bodybuilder|cutting|bulking|transformation|before and after|antes e depois|promo|cupom|desconto|suplement|whey/i;
 // Títulos de dica, correção ou "erro comum": o que queremos é só a demonstração do movimento.
 const RUIM2 = /stop |never|don.?t|avoid|mistake|wrong|errad|master |fix |are you|anatomy|best |worst |nunca|pare de|cuidado|variations|(^| )vs( |$)|correct form|proper form|perfect form|do.s &/i;
 const STOP = new Set(['com', 'na', 'no', 'de', 'do', 'da', 'em', 'a', 'o', 'e', 'para', 'the', 'of', 'with', 'on', 'and', 'in', 'to', 'minutos', 'segundos', 'metros', 'repeticoes']);
@@ -176,7 +193,7 @@ function pontuar(c, nome, en) {
 
 // "há 3 meses" -> ano aproximado de publicação (a busca não traz a data exata).
 function anoDoTexto(t) {
-  const m = String(t || '').match(/(d+)s*(ano|anos|mês|meses|semana|semanas|dia|dias|hora|horas)/i);
+  const m = String(t || '').match(/(\d+)\s*(ano|anos|mês|meses|semana|semanas|dia|dias|hora|horas)/i);
   if (!m) return null;
   const n = Number(m[1]);
   const u = m[2].toLowerCase();
@@ -199,23 +216,25 @@ const lerSaida = () => (fs.existsSync(SAIDA) ? JSON.parse(fs.readFileSync(SAIDA,
 const resultado = lerSaida();
 const salvar = () => fs.writeFileSync(SAIDA, JSON.stringify(Object.fromEntries(Object.entries(resultado).sort(([a], [b]) => a.localeCompare(b, 'pt-BR'))), null, 1));
 
-const NOMES = opc('--nomes') ? opc('--nomes').split('|') : null;
+// --nomes "a|b" ou --nomes-arquivo lista.json (vetor de nomes): só estes exercícios.
+const NOMES = opc('--nomes-arquivo') ? JSON.parse(fs.readFileSync(opc('--nomes-arquivo'), 'utf8')) : opc('--nomes') ? opc('--nomes').split('|') : null;
 const lista = [...Object.entries(EXISTENTES_EN).map(([nome, en]) => ({ nome, en })), ...NOVOS.map((l) => ({ nome: l[0], en: l[5] }))].filter((e) => !SO || sem(e.nome).includes(sem(SO))).filter((e) => !NOMES || NOMES.includes(e.nome));
 
 async function curar({ nome, en }) {
   if (resultado[nome] && resultado[nome].id && !REFAZER) return;
   if (resultado[nome] && !resultado[nome].id && !REFAZER && !args.includes('--falhas')) return;
   const limpo = nome.replace(/\([^)]*\)/g, '').trim();
-  const consultas = [`${en} exercise #shorts`, `${limpo} execução #shorts`];
+  const SEQ = MAX_SEG > 90 && !ERGO;
+  const consultas = ERGO ? [`${en}`, `${en} gym machine in use`] : SEQ ? [`${en} routine`, `${en} full routine follow along`] : [`${en} exercise #shorts`, INGLES ? `${en} demonstration` : `${limpo} execução #shorts`];
   const brutos = new Map();
   for (const q of consultas) {
     // sp=EgIYAQ%3D%3D: só vídeos com menos de 4 minutos.
-    const html = await baixar(`https://www.youtube.com/results?search_query=${encodeURIComponent(q)}&sp=EgIYAQ%253D%253D&hl=pt-BR&gl=BR`);
+    const html = await baixar(`https://www.youtube.com/results?search_query=${encodeURIComponent(q)}&sp=EgIYAQ%253D%253D&hl=${IDIOMA}&gl=${PAIS}`);
     for (const c of candidatos(html)) if (!brutos.has(c.id)) brutos.set(c.id, c);
   }
   // Pré-seleção barata: curtos (ou Shorts) e com título compatível quando ele existe.
   const pre = [...brutos.values()]
-    .filter((c) => c.seg == null || (c.seg >= 5 && c.seg <= 90))
+    .filter((c) => c.seg == null || (c.seg >= 5 && c.seg <= MAX_SEG))
     .map((c) => ({ ...c, pre: (c.titulo ? combina(c.titulo, nome, en) : 0.5) * 40 + (c.short ? 12 : 0) + (c.seg != null && c.seg <= 45 ? 10 : 0) - (RUIM.test(c.titulo) ? 40 : 0) }))
     .sort((a, b) => b.pre - a.pre)
     .slice(0, 6);
@@ -223,11 +242,21 @@ async function curar({ nome, en }) {
   let melhor = null;
   const vistos = [];
   for (const c of pre) {
-    if (!c.titulo || (c.seg != null && (c.seg < 5 || c.seg > 90))) continue;
+    if (!c.titulo || (c.seg != null && (c.seg < 5 || c.seg > MAX_SEG))) continue;
     const m = combina(c.titulo, nome, en);
     if (m < 0.5) continue;
+    let semFalaOk = true;
+    if (SEM_FALA) {
+      const d = await detalhes(c.id);
+      if (!d || !d.embed) continue;
+      semFalaOk = d.fala === 'nao';
+    }
     const ano = anoDoTexto(c.pub);
-    let nota = m * 45 + (c.seg != null ? (c.seg <= 40 ? 30 : c.seg <= 60 ? 24 : 10) : 22) + 10 + (ano ? Math.max(0, Math.min(20, (ano - 2019) * 4)) : 10);
+    let nota = m * 45 + (c.seg != null ? (SEQ ? (c.seg >= 45 ? 30 : c.seg >= 25 ? 18 : 6) : c.seg <= 40 ? 30 : c.seg <= 60 ? 24 : 10) : 22) + 10 + (ano ? Math.max(0, Math.min(20, (ano - 2019) * 4)) : 10);
+    if (PAIS !== 'BR' && PT.test(c.titulo)) nota -= 30;
+    // Equipamento funcionando: nada de aula, dica ou treino guiado, e vídeo sem fala vale mais.
+    if (ERGO && ERGO_RUIM.test(c.titulo)) nota -= 50;
+    if (!semFalaOk) nota -= 25;
     if (RUIM.test(c.titulo)) nota -= 40;
     if (HYPE.test(c.titulo)) nota -= 35;
     if (RUIM2.test(c.titulo)) nota -= 45;

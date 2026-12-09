@@ -523,3 +523,120 @@ test('painel: ciclo terminado, pausa e atraso aparecem como itens do aluno', asy
   r = await chamar(ajustes, 'GET');
   assert.equal(r.corpo.itens.find((i) => i.acao === 'fim'), undefined);
 });
+
+// ---------- remodelagem: leque de tipos, variáveis, recado do personal e ciclo do aluno ----------
+
+test('leque ampliado: 16 tipos em famílias, cada um com explicação para o personal e para o aluno', () => {
+  const lista = P.lista();
+  assert.ok(lista.length >= 16);
+  for (const m of lista) {
+    assert.ok(P.FAMILIAS.includes(m.familia), `${m.chave} sem família`);
+    assert.ok(m.paraAluno && m.paraAluno.length > 40, `${m.chave} sem explicação para o aluno`);
+    assert.ok(m.comoFunciona.length >= 2, `${m.chave} sem "como funciona"`);
+  }
+  for (const f of P.FAMILIAS) assert.ok(lista.some((m) => m.familia === f), `família ${f} vazia`);
+});
+
+test('variáveis: volume, esforço, foco de repetições e semana leve valem para o ciclo todo', () => {
+  const base = P.gerarCiclo('linear_classica', 9).semanas;
+  const mais = P.gerarCiclo('linear_classica', 9, { volume: 'mais', esforco: 'intenso', reps: 'forca' }).semanas;
+  const trabalho = (s) => s.tipo !== 'leve';
+  mais.forEach((s, i) => {
+    if (!trabalho(s)) return;
+    assert.equal(s.series, base[i].series + 1, `semana ${i + 1} ganha uma série`);
+    assert.equal(s.rir, Math.max(0, base[i].rir - 1), `semana ${i + 1} chega mais perto do limite`);
+    assert.deepEqual(s.reps, [3, 6]);
+  });
+  const leves = P.gerarCiclo('progressao_simples', 12, { leve: 4 }).semanas.filter((s) => s.tipo === 'leve').map((s) => s.n);
+  assert.deepEqual(leves, [4, 8, 12]);
+  assert.equal(P.gerarCiclo('volume_progressivo', 8, { leve: 'nenhuma' }).semanas.filter((s) => s.tipo === 'leve').length, 0);
+  // Valores inventados voltam ao padrão.
+  assert.deepEqual(P.lerVariaveis({ volume: 'muitíssimo', esforco: 7, reps: 'x', leve: 9 }), { volume: 'padrao', esforco: 'padrao', reps: null, leve: null });
+  // Tipos que variam a intensidade por treino avisam que o foco de repetições não se aplica.
+  const o = P.gerarCiclo('ondulatoria_diaria', 8, { reps: 'forca' });
+  assert.equal(o.avisos.length, 1);
+  assert.deepEqual(o.semanas[0].dias.map((d) => d.reps), P.gerarSemanas('ondulatoria_diaria', 8)[0].dias.map((d) => d.reps));
+  // Séries nunca saem dos limites, mesmo somando várias variáveis.
+  assert.ok(P.gerarCiclo('dose_minima', 8, { volume: 'menos' }).semanas.every((s) => s.series >= -3));
+});
+
+test('tipos novos: blocos terminam leves, conjugada varia por treino e a ondulatória semanal alterna a intensidade', () => {
+  const b = P.gerarSemanas('blocos', 12);
+  assert.equal(b[b.length - 1].tipo, 'leve');
+  assert.ok(b.some((s) => /Acumulação/.test(s.nome)) && b.some((s) => /Transformação/.test(s.nome)) && b.some((s) => /Realização/.test(s.nome)));
+  assert.equal(P.gerarSemanas('conjugada', 8)[0].dias.length, 3);
+  const w = P.gerarSemanas('ondulatoria_semanal', 9);
+  assert.deepEqual([w[0].reps, w[1].reps, w[2].reps], [[4, 6], [8, 10], [12, 15]]);
+  const r = P.gerarSemanas('linear_reversa', 9);
+  assert.ok(r[0].reps[1] < r[8].reps[0], 'começa pesado e termina em repetições altas');
+});
+
+test('recomendação: o tipo escolhido pelo personal manda, e o app avisa se não combina com o perfil', () => {
+  const r = P.recomendarModelo({ objetivo: 'emagrecimento', nivel: 'iniciante', dias: 3, tipo: 'conjugada' });
+  assert.equal(r.modelo, 'conjugada');
+  assert.ok(r.motivos.some((m) => /Você escolheu/.test(m)));
+  assert.ok(r.motivos.some((m) => /Atenção/.test(m)), 'conjugada para emagrecer pede cuidado');
+  assert.equal(P.recomendarModelo({ objetivo: 'hipertrofia', nivel: 'intermediario', dias: 3, tipo: 'inexistente' }).modelo, 'ondulatoria_diaria');
+});
+
+test('recado do personal: "por que assim" e a orientação são texto limpo, limitado e preservado ao editar', () => {
+  const semanas = P.gerarSemanas('blocos', 8);
+  const novo = P.sanitizarPeriodizacao({ modelo: 'blocos', semanas, porque: '  Você  quer\n\n\n\n\nforça. ', orientacao: 'x'.repeat(900), variaveis: { volume: 'mais', leve: 'nenhuma' } });
+  assert.equal(novo.porque, 'Você quer\n\nforça.');
+  assert.equal(novo.orientacao.length, 600);
+  assert.deepEqual(novo.variaveis, { volume: 'mais', esforco: 'padrao', reps: null, leve: 0 });
+  // Sem os campos, mantém o que já existia; vazio apaga.
+  assert.equal(P.sanitizarPeriodizacao({ modelo: 'blocos', semanas }, novo).porque, novo.porque);
+  assert.equal(P.sanitizarPeriodizacao({ modelo: 'blocos', semanas, orientacao: '   ' }, novo).orientacao, null);
+  assert.equal(P.sanitizarPeriodizacao({ modelo: 'blocos', semanas, variaveis: null }, novo).variaveis, null);
+  assert.equal(P.sanitizarPeriodizacao({ modelo: 'blocos', semanas, orientacao: { x: 1 } }).orientacao, '[object Object]'.slice(0, 600));
+});
+
+test('ciclo do aluno: onde está, o que já fez e o que vem; a orientação do personal vai junto', async () => {
+  preparar();
+  estado.usuario = treinador();
+  const per = { modelo: 'blocos', sessoesPorSemana: 2, semanas: P.gerarSemanas('blocos', 8), porque: 'Você vai competir em março.', orientacao: 'Descanse 3 minutos nas séries pesadas.' };
+  await chamar(atribuidos, 'POST', {}, corpo({ periodizacao: per }));
+  estado.usuario = aluno();
+  const r = await chamar(atribuidos, 'GET');
+  const p = r.corpo.treino.programa.periodizacao;
+  assert.equal(p.porque, 'Você vai competir em março.');
+  assert.equal(p.orientacao, 'Descanse 3 minutos nas séries pesadas.');
+  assert.equal(p.ciclo.length, 8);
+  assert.equal(p.ciclo.filter((s) => s.estado === 'atual').length, 1);
+  assert.equal(p.ciclo[0].estado, 'atual');
+  assert.ok(p.ciclo.slice(1).every((s) => s.estado === 'proxima'));
+  assert.ok(p.ciclo[0].meta && p.ciclo[7].ultima);
+  assert.ok(p.fase.titulo && p.fase.texto);
+  assert.match(p.explicacao, /fases/, 'sem o texto do personal, o aluno lê a explicação do tipo em linguagem dele');
+});
+
+test('API: o tipo e as variáveis chegam à recomendação e às semanas; o catálogo vem em famílias', async () => {
+  preparar();
+  estado.usuario = treinador();
+  let r = await chamar(periodizacoes, 'GET');
+  assert.ok(r.corpo.familias.length >= 5 && r.corpo.modelos.every((m) => m.familia && m.paraAluno));
+  r = await chamar(periodizacoes, 'GET', { acao: 'recomendar', objetivo: 'forca', nivel: 'avancado', dias: '4', tipo: 'blocos', semanas: '12', volume: 'mais', leve: '4' });
+  assert.equal(r.codigo, 200);
+  assert.equal(r.corpo.modelo.chave, 'blocos');
+  assert.equal(r.corpo.semanas.length, 12);
+  assert.deepEqual(r.corpo.semanas.filter((s) => s.tipo === 'leve').map((s) => s.n), [4, 8, 12]);
+  assert.ok(r.corpo.porque.length > 40);
+  r = await chamar(periodizacoes, 'GET', { acao: 'semanas', modelo: 'ondulatoria_diaria', semanas: '8', reps: 'forca' });
+  assert.equal(r.corpo.avisos.length, 1);
+});
+
+test('editar mantém o recado; trocar só a orientação não derruba o resto', async () => {
+  const t = preparar();
+  estado.usuario = treinador();
+  await chamar(atribuidos, 'POST', {}, corpo({ periodizacao: { modelo: 'volume_progressivo', sessoesPorSemana: 2, semanas: P.gerarSemanas('volume_progressivo', 6), porque: 'Para crescer.', orientacao: 'Durma bem.' } }));
+  const { dias } = t.treinos_atribuidos[0].programa;
+  await chamar(atribuidos, 'POST', { acao: 'atualizar-programa' }, { alunoId: 'a1', blocoNome: 'Hipertrofia', dias });
+  const per = t.treinos_atribuidos[0].programa.periodizacao;
+  assert.equal(per.porque, 'Para crescer.');
+  assert.equal(per.orientacao, 'Durma bem.');
+  await chamar(atribuidos, 'POST', { acao: 'atualizar-programa' }, { alunoId: 'a1', blocoNome: 'Hipertrofia', dias, periodizacao: { modelo: 'volume_progressivo', semanas: per.semanas, orientacao: 'Beba água.' } });
+  const depois = t.treinos_atribuidos[0].programa.periodizacao;
+  assert.equal(depois.orientacao, 'Beba água.');
+  assert.equal(depois.porque, 'Para crescer.', 'o que não veio fica como estava');
+});

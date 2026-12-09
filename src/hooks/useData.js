@@ -41,7 +41,7 @@ import {
   demoAgendaCriada,
 } from "../lib/demoData";
 import { previa, modeloPorId as modeloPorIdDemo } from "../lib/avaliacoes";
-import { demoRecomendar, demoSemanasDoModelo, demoAjustes, demoAjustesAplicar, demoAlternativas, demoVersaoCurta } from "../lib/demoData";
+import { DEMO_CATALOGO, demoRecomendar, demoSemanasDoModelo, demoAjustes, demoAjustesAplicar, demoAlternativas, demoVersaoCurta } from "../lib/demoData";
 
 function useResource(demoValue, fetcher, deps) {
   const { isDemo } = useAuth();
@@ -731,15 +731,25 @@ export function useRecomendacao() {
   );
 }
 
+// As semanas de um tipo de periodização com as variáveis do personal aplicadas: { semanas, avisos }.
 export function useSemanasDoModelo() {
   const { isDemo } = useAuth();
   return useCallback(
-    async (modelo, semanas) => {
-      if (isDemo) return demoSemanasDoModelo(modelo, semanas);
-      return (await apiGet(`/api/periodizacoes?acao=semanas&modelo=${encodeURIComponent(modelo)}${semanas ? `&semanas=${semanas}` : ""}`)).semanas;
+    async (modelo, semanas, variaveis = {}) => {
+      if (isDemo) return demoSemanasDoModelo(modelo, semanas, variaveis);
+      const qs = new URLSearchParams({ acao: "semanas", modelo });
+      if (semanas) qs.set("semanas", semanas);
+      for (const [k, v] of Object.entries(variaveis || {})) if (v !== undefined && v !== null && v !== "") qs.set(k, String(v));
+      const r = await apiGet(`/api/periodizacoes?${qs.toString()}`);
+      return { semanas: r.semanas, avisos: r.avisos || [] };
     },
     [isDemo]
   );
+}
+
+// Todos os tipos de periodização, agrupados por família, cada um com a explicação (para o personal escolher).
+export function useCatalogoPeriodizacao() {
+  return useResource(DEMO_CATALOGO, async () => apiGet("/api/periodizacoes"), []);
 }
 
 // Itens que o personal precisa olhar nos treinos (cargas, dor, ciclo). Com alunoId, só os daquele aluno.

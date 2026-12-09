@@ -43,11 +43,11 @@ test('todo exercício dos programas existe na biblioteca e os métodos são vál
 });
 
 test('exercícios novos têm nome com unidade coerente, explicação e equipamento válido', () => {
-  const EQUIP = ['Barra', 'Halteres', 'Máquina', 'Polia / cabo', 'Kettlebell', 'Elástico', 'Peso do corpo', 'Ao ar livre', 'Outros'];
+  const EQUIP = ['Barra', 'Halteres', 'Máquina', 'Polia / cabo', 'Kettlebell', 'Elástico', 'Peso do corpo', 'Ergômetro', 'Ao ar livre', 'Outros'];
   for (const e of todosExercicios().filter((x) => !x.existente)) {
     assert.ok(e.explicacao && e.explicacao.length >= 40 && e.explicacao.length <= 600, e.nome);
     assert.ok(EQUIP.includes(e.equipamento), `${e.nome}: equipamento ${e.equipamento}`);
-    assert.ok(['Força', 'Potência', 'Cardio', 'Agilidade', 'Mobilidade'].includes(e.categoria), e.nome);
+    assert.ok(['Força', 'Potência', 'Cardio', 'Agilidade', 'Mobilidade', 'Alongamento'].includes(e.categoria), e.nome);
   }
   assert.ok(unidade('Corrida longa (minutos)') === 'u');
 });

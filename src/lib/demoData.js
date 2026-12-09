@@ -232,6 +232,10 @@ export function demoTreinoAtual() {
         ajuste: "automatico",
         total: 8,
         explicacao: "Cada treino da semana tem uma intensidade diferente: um pesado, um médio e um leve.",
+        porque: "Você já treina com regularidade e consegue 3 treinos por semana. Variar a intensidade em cada treino ajuda a evoluir sem estagnar.",
+        orientacao: "Nos treinos pesados, descanse 2 a 3 minutos entre as séries. Se sentir o ombro, avise antes de continuar.",
+        fase: { titulo: "Mais perto do limite", texto: "Fase de pico: são as semanas mais exigentes do ciclo. Capriche na técnica, no sono e na alimentação." },
+        ciclo: [["Aprender os movimentos","base","Adaptação","10 a 15 repetições · 3 na reserva","feita"],["Mais volume","progressao","Progressão","8 a 12 repetições · 2 na reserva","feita"],["Mais perto do limite","pico","Pico","8 a 10 repetições · 1 na reserva","atual"],["Mais carga","progressao","Progressão","6 a 8 repetições · 2 na reserva","proxima"],["Mais perto do limite","pico","Pico","6 a 8 repetições · 1 na reserva","proxima"],["Mais carga","progressao","Progressão","5 a 6 repetições · 2 na reserva","proxima"],["Pico do ciclo","pico","Pico","4 a 6 repetições · 1 na reserva","proxima"],["Semana leve","leve","Semana leve","8 a 12 repetições · 4 na reserva","proxima"]].map(([nome,tipo,rotuloTipo,meta,estado],i,arr)=>({ n: i + 1, nome, tipo, rotuloTipo, meta, estado, ultima: i === arr.length - 1 })),
         resumo: { semana: 3, total: 8, nome: "Mais perto do limite", tipo: "pico", rotuloTipo: "Pico", meta: "8 a 10 repetições · deixe 1 repetição na reserva", nota: "Cada treino da semana tem uma intensidade: pesado, médio e leve.", fim: false, atrasado: false, sessoesNaSemana: 1, metaSessoes: 2 },
       },
       dias: demoDiasPrograma.map((d, i) => ({ ...d, qtd: d.exercicios.length, exercicios: d.exercicios, feitoEm: i === 0 ? haDiasDemo(1) : i === 1 ? haDiasDemo(3) : null })),
@@ -585,28 +589,64 @@ export function demoPresenca(dia) {
 }
 
 // ---------- Periodização e ajustes da semana (modo demonstração) ----------
-import { DEMO_MODELOS, DEMO_SEMANAS } from "./demoPeriodizacao";
+import { DEMO_MODELOS, DEMO_SEMANAS, DEMO_FAMILIAS } from "./demoPeriodizacao";
 import { avaliarMeta } from "./metas";
 
-export { DEMO_MODELOS, DEMO_SEMANAS };
+export { DEMO_MODELOS, DEMO_SEMANAS, DEMO_FAMILIAS };
 
-// A recomendação do servidor, simplificada: hipertrofia/intermediário/3 dias cai na ondulatória diária.
-export function demoRecomendar({ semanas } = {}) {
-  const modelo = DEMO_MODELOS.find((m) => m.chave === "ondulatoria_diaria");
+export const DEMO_CATALOGO = { modelos: DEMO_MODELOS, familias: DEMO_FAMILIAS };
+
+const limitarDemo = (n, a, b) => Math.min(b, Math.max(a, n));
+const FOCOS_DEMO = { forca: { reps: [3, 6], repsAcc: [6, 8] }, hipertrofia: { reps: [8, 12], repsAcc: [10, 15] }, resistencia: { reps: [15, 20], repsAcc: [15, 20] } };
+
+// Versão enxuta das variáveis do servidor (volume, esforço, foco de repetições e semana leve) sobre as semanas prontas.
+export function demoAplicarVariaveis(semanas, v = {}) {
+  const dv = v.volume === "mais" ? 1 : v.volume === "menos" ? -1 : 0;
+  const de = v.esforco === "conservador" ? 1 : v.esforco === "intenso" ? -1 : 0;
+  const foco = FOCOS_DEMO[v.reps] || null;
+  const leve = v.leve === "nenhuma" ? 0 : Number(v.leve) || null;
+  const avisos = [];
+  let out = (semanas || []).map((s) => ({ ...s, dias: s.dias ? s.dias.map((d) => ({ ...d })) : s.dias }));
+  if (leve !== null) {
+    const sem = [];
+    out.forEach((s, i) => sem.push(s.tipo === "leve" && i > 0 ? { ...sem[i - 1], nota: null } : s));
+    out = sem.map((s, i) => (leve > 0 && i > 0 && (i + 1) % leve === 0 ? { ...s, nome: "Semana leve", tipo: "leve", series: -1, reps: [8, 12], repsAcc: [10, 15], rir: 4, dias: undefined, nota: "Semana leve: menos séries e longe da falha, para o corpo assimilar." } : s));
+  }
+  if (foco && out.some((s) => s.dias && s.dias.length)) avisos.push("O foco de repetições não se aplica a este tipo: ele já define a intensidade de cada treino da semana.");
+  out = out.map((s, i) => {
+    if (s.tipo === "leve") return { ...s, n: i + 1 };
+    const novo = { ...s, n: i + 1, series: limitarDemo((s.series || 0) + dv, -3, 4), rir: s.rir != null ? limitarDemo(s.rir + de, 0, 5) : s.rir };
+    if (s.dias) novo.dias = s.dias.map((d) => ({ ...d, series: d.series != null ? limitarDemo(d.series + dv, -3, 4) : d.series, rir: d.rir != null ? limitarDemo(d.rir + de, 0, 5) : d.rir }));
+    if (foco && !(s.dias && s.dias.length)) Object.assign(novo, { reps: [...foco.reps], repsAcc: [...foco.repsAcc] });
+    return novo;
+  });
+  return { semanas: out, avisos };
+}
+
+// A recomendação do servidor, simplificada: hipertrofia/intermediário/3 dias cai na ondulatória diária; o tipo escolhido manda.
+export function demoRecomendar({ semanas, tipo, volume, esforco, reps, leve } = {}) {
+  const escolhido = tipo && DEMO_MODELOS.find((m) => m.chave === tipo);
+  const modelo = escolhido || DEMO_MODELOS.find((m) => m.chave === "ondulatoria_diaria");
   const n = Number(semanas) || modelo.semanasPadrao;
+  const base = DEMO_SEMANAS[modelo.chave][n] || DEMO_SEMANAS[modelo.chave][modelo.semanasPadrao];
+  const ciclo = demoAplicarVariaveis(base, { volume, esforco, reps, leve });
+  const motivos = escolhido ? [`Você escolheu ${modelo.nome}.`] : ["Com 3 dias por semana, alternar pesado, médio e leve distribui bem o estímulo."];
   return {
     modelo,
-    motivos: ["Com 3 dias por semana, alternar pesado, médio e leve distribui bem o estímulo."],
-    alternativas: DEMO_MODELOS.filter((m) => m.chave !== modelo.chave && ["volume_progressivo", "progressao_simples", "linear_classica"].includes(m.chave)),
-    semanas: DEMO_SEMANAS[modelo.chave][n] || DEMO_SEMANAS[modelo.chave][modelo.semanasPadrao],
+    motivos,
+    alternativas: DEMO_MODELOS.filter((m) => m.chave !== modelo.chave && ["volume_progressivo", "progressao_simples", "linear_classica", "ondulatoria_semanal"].includes(m.chave)),
+    semanas: ciclo.semanas,
+    avisos: ciclo.avisos,
+    porque: [modelo.paraAluno || modelo.resumo, ...motivos.filter((m) => !/^Você escolheu/.test(m))].join(" ").slice(0, 600),
     treinos: demoTreinosTemplates.slice(0, 2).map((t, i) => ({ id: t.id, nome: t.nome, pontos: 12 - i * 4, porque: i === 0 ? ["objetivo igual", "mesmo nível", "3 treinos por semana"] : ["3 treinos por semana"], dias: t.dias.length, nivel: t.nivel, objetivo: t.objetivo })),
   };
 }
 
-export function demoSemanasDoModelo(chave, semanas) {
+export function demoSemanasDoModelo(chave, semanas, variaveis) {
   const por = DEMO_SEMANAS[chave] || {};
   const m = DEMO_MODELOS.find((x) => x.chave === chave);
-  return por[Number(semanas)] || por[m?.semanasPadrao] || [];
+  const base = por[Number(semanas)] || por[m?.semanasPadrao] || [];
+  return demoAplicarVariaveis(base, variaveis);
 }
 
 const demoAjustesBase = () => [

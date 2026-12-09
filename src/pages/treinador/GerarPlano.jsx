@@ -1,10 +1,13 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
-import { useAlunos, useRecomendacao, useSemanasDoModelo, useTreinosTemplates, useTreinoAtribuido, useExercicios, useApiPost } from "../../hooks/useData";
+import { useAlunos, useRecomendacao, useSemanasDoModelo, useCatalogoPeriodizacao, useTreinosTemplates, useTreinoAtribuido, useExercicios, useApiPost } from "../../hooks/useData";
 import { Card, Chip, PrimaryButton, OutlineButton, Spinner, SectionLabel } from "../../components/ui";
 import { useToast } from "../../components/Toast";
 import CartaoModelo from "../../components/periodizacao/CartaoModelo";
 import GradeSemanas from "../../components/periodizacao/GradeSemanas";
+import SeletorTipo from "../../components/periodizacao/SeletorTipo";
+import Variaveis, { VARIAVEIS_PADRAO, resumoVariaveis } from "../../components/periodizacao/Variaveis";
+import RecadoAluno from "../../components/periodizacao/RecadoAluno";
 import ProgramaBuilder from "../../components/ProgramaBuilder";
 import { suave } from "../../lib/tema";
 import { IconChevronLeft, IconBlocks, IconCheck } from "../../icons";
@@ -14,11 +17,11 @@ const OBJETIVOS = [["hipertrofia", "Ganhar massa"], ["forca", "Ficar mais forte"
 const NIVEIS = [["iniciante", "Iniciante"], ["intermediario", "Intermediário"], ["avancado", "Avançado"]];
 const LOCAIS = [["academia", "Academia completa"], ["maquinas", "Só máquinas"], ["casa", "Em casa"]];
 const RESTRICOES = [["joelho", "Joelho"], ["lombar", "Lombar"], ["ombro", "Ombro"]];
-const PASSOS = ["Perfil", "Sugestão", "Semanas"];
+const PASSOS = ["Modo", "Filtros", "Sugestão", "Ajustes"];
 
 function Passos({ atual }) {
   return (
-    <div className="flex items-center gap-2 mb-5" aria-label={`Passo ${atual} de 3`}>
+    <div className="flex items-center gap-2 mb-5" aria-label={`Passo ${atual} de ${PASSOS.length}`}>
       {PASSOS.map((p, i) => (
         <div key={p} className="flex-1">
           <div className="h-1.5 rounded-full" style={{ background: i + 1 <= atual ? MARCA : "rgb(var(--c-line))" }} />
@@ -36,9 +39,19 @@ const Grupo = ({ titulo, children }) => (
   </div>
 );
 
-// Assistente de periodização: perfil do aluno -> periodização indicada (com a explicação) e treinos da biblioteca que
-// combinam -> semanas editáveis -> atribuir. Tudo pode ser mudado; o que o assistente faz é poupar os cliques.
-// Com ?editar=1 abre direto nas semanas da periodização que o aluno já tem.
+const Bloco = ({ titulo, dica, children }) => (
+  <section className="mt-7">
+    <div className="font-display font-bold text-[1rem]">{titulo}</div>
+    {dica && <div className="text-[0.75rem] text-muted mt-0.5 leading-relaxed">{dica}</div>}
+    {children}
+  </section>
+);
+
+const body = (v) => ({ volume: v.volume, esforco: v.esforco, reps: v.reps || null, leve: v.leve || null });
+
+// Assistente de periodização. Modo automático: o app sugere o tipo pelo perfil. Modo manual: o personal escolhe o tipo.
+// Nos dois: filtros (nível, tipo, variáveis) -> sugestão de periodização e treinos -> ajustes semana a semana e o recado
+// para o aluno -> atribuir. Tudo pode ser mudado. Com ?editar=1 abre direto nos ajustes da periodização que o aluno já tem.
 export default function GerarPlano() {
   const { alunoId } = useParams();
   const [params] = useSearchParams();
@@ -48,6 +61,7 @@ export default function GerarPlano() {
   const { data: alunos, loading: carregandoAlunos } = useAlunos();
   const { data: templates } = useTreinosTemplates();
   const { data: exercicios } = useExercicios();
+  const { data: catalogo } = useCatalogoPeriodizacao();
   const { data: atual, loading: carregandoTreino } = useTreinoAtribuido(alunoId);
   const recomendar = useRecomendacao();
   const semanasDoModelo = useSemanasDoModelo();
@@ -56,49 +70,74 @@ export default function GerarPlano() {
   const editar = params.get("editar") === "1";
 
   const [passo, setPasso] = useState(1);
+  const [modo, setModo] = useState("auto");
   const [perfil, setPerfil] = useState({ objetivo: "hipertrofia", nivel: "intermediario", dias: 3, local: "academia", restricoes: [], pausa: false });
+  const [tipo, setTipo] = useState(null);
+  const [variaveis, setVariaveis] = useState(VARIAVEIS_PADRAO);
   const [buscando, setBuscando] = useState(false);
   const [rec, setRec] = useState(null);
   const [modelo, setModelo] = useState(null);
   const [semanas, setSemanas] = useState([]);
+  const [avisos, setAvisos] = useState([]);
   const [treinoSel, setTreinoSel] = useState(null);
   const [ajuste, setAjuste] = useState("automatico");
   const [sessoes, setSessoes] = useState(3);
   const [reiniciar, setReiniciar] = useState(false);
+  const [porque, setPorque] = useState("");
+  const [orientacao, setOrientacao] = useState("");
+  const [porqueMexido, setPorqueMexido] = useState(false);
   const [salvando, setSalvando] = useState(false);
   const [builder, setBuilder] = useState(false);
   const iniciou = useRef(false);
+
+  const modelos = catalogo?.modelos || [];
+  const familias = catalogo?.familias || [];
 
   // O nível do aluno já vem preenchido.
   useEffect(() => {
     if (aluno?.nivel && NIVEIS.some(([v]) => v === aluno.nivel)) setPerfil((p) => ({ ...p, nivel: aluno.nivel }));
   }, [aluno?.nivel]);
 
-  // Modo editar: abre nas semanas que o aluno já tem.
+  // Modo editar: abre nos ajustes da periodização que o aluno já tem.
   useEffect(() => {
     if (!editar || iniciou.current || carregandoTreino || !perAtual?.semanas) return;
     iniciou.current = true;
-    setModelo({ chave: perAtual.modelo, nome: perAtual.nome, resumo: perAtual.explicacao, paraQuem: perAtual.paraQuem, evidencia: perAtual.evidencia });
+    const doCatalogo = modelos.find((m) => m.chave === perAtual.modelo);
+    setModelo(doCatalogo || { chave: perAtual.modelo, nome: perAtual.nome, resumo: perAtual.explicacao, paraQuem: perAtual.paraQuem, evidencia: perAtual.evidencia });
     setSemanas(perAtual.semanas);
     setAjuste(perAtual.ajuste || "automatico");
     setSessoes(perAtual.sessoesPorSemana || atual?.programa?.dias?.length || 3);
+    setPorque(perAtual.porque || "");
+    setOrientacao(perAtual.orientacao || "");
+    setPorqueMexido(true);
+    if (perAtual.variaveis) setVariaveis({ ...VARIAVEIS_PADRAO, ...perAtual.variaveis, reps: perAtual.variaveis.reps || "", leve: perAtual.variaveis.leve === 0 ? "nenhuma" : perAtual.variaveis.leve ? String(perAtual.variaveis.leve) : "" });
     setTreinoSel("atual");
-    setPasso(3);
-  }, [editar, carregandoTreino, perAtual, atual]);
+    setPasso(4);
+  }, [editar, carregandoTreino, perAtual, atual, modelos]);
 
   const mudarPerfil = (patch) => setPerfil((p) => ({ ...p, ...patch }));
   const alternar = (lista, v) => (lista.includes(v) ? lista.filter((x) => x !== v) : [...lista, v]);
+  const textoPorque = (m, motivos) => (m ? [m.paraAluno || m.resumo, ...(motivos || []).filter((x) => !/^Atenção|^Você escolheu/.test(x)).slice(0, 2)].join(" ").slice(0, 600) : "");
+
+  const escolherModo = (m) => {
+    setModo(m);
+    if (m === "manual" && !tipo) setTipo(modelos.find((x) => x.niveis?.includes(perfil.nivel) && x.objetivos?.includes(perfil.objetivo))?.chave || modelos[0]?.chave || null);
+    if (m === "auto") setTipo(null);
+    setPasso(2);
+  };
 
   const verSugestao = async () => {
     setBuscando(true);
     try {
-      const r = await recomendar({ ...perfil, idade: aluno?.idade || undefined });
+      const r = await recomendar({ ...perfil, idade: aluno?.idade || undefined, tipo: tipo || undefined, ...body(variaveis) });
       setRec(r);
       setModelo(r.modelo);
       setSemanas(r.semanas);
+      setAvisos(r.avisos || []);
       setSessoes(perfil.dias);
+      if (!porqueMexido) setPorque(r.porque || textoPorque(r.modelo, r.motivos));
       setTreinoSel(r.treinos?.[0]?.id || (atual?.programa?.dias?.length ? "atual" : null));
-      setPasso(2);
+      setPasso(3);
     } catch (err) {
       toast(err.message || "Não consegui montar a sugestão agora. Tente de novo.");
     } finally {
@@ -106,12 +145,14 @@ export default function GerarPlano() {
     }
   };
 
-  const trocarModelo = async (m, n) => {
+  const trocarModelo = async (m, n, vars = variaveis) => {
     setBuscando(true);
     try {
-      const lista = await semanasDoModelo(m.chave, n || m.semanasPadrao);
+      const r = await semanasDoModelo(m.chave, n || m.semanasPadrao, body(vars));
       setModelo(m);
-      setSemanas(lista);
+      setSemanas(r.semanas);
+      setAvisos(r.avisos || []);
+      if (!porqueMexido && m.chave !== modelo?.chave) setPorque(textoPorque(m, []));
     } catch (err) {
       toast(err.message || "Não foi possível carregar essa periodização.");
     } finally {
@@ -122,7 +163,8 @@ export default function GerarPlano() {
   const opcoesModelos = useMemo(() => (rec ? [rec.modelo, ...(rec.alternativas || [])] : []), [rec]);
   const tpl = (templates || []).find((t) => t.id === treinoSel) || null;
   const usandoAtual = treinoSel === "atual" && !!atual?.programa?.dias?.length;
-  const periodizacao = modelo ? { modelo: modelo.chave, nome: modelo.nome, semanas, ajuste, sessoesPorSemana: sessoes, ...(reiniciar ? { inicio: new Date().toISOString() } : {}) } : null;
+  const periodizacao = modelo ? { modelo: modelo.chave, nome: modelo.nome, semanas, ajuste, sessoesPorSemana: sessoes, porque: porque.trim(), orientacao: orientacao.trim(), variaveis: body(variaveis), ...(reiniciar ? { inicio: new Date().toISOString() } : {}) } : null;
+  const resumoVar = resumoVariaveis(variaveis);
 
   const atribuir = async () => {
     if (!periodizacao || (!tpl && !usandoAtual)) {
@@ -174,9 +216,38 @@ export default function GerarPlano() {
     );
   }
 
+  const voltar = () => (passo > 1 && !(editar && passo === 4) ? setPasso(passo === 4 ? 3 : passo - 1) : navigate(-1));
+  const cartaoTreinos = (
+    <>
+      <SectionLabel>Treinos que combinam</SectionLabel>
+      <div className="space-y-2" role="radiogroup" aria-label="Treinos">
+        {atual?.programa?.dias?.length > 0 && (
+          <button role="radio" aria-checked={treinoSel === "atual"} onClick={() => setTreinoSel("atual")} className="w-full text-left">
+            <Card className="!p-3.5" style={treinoSel === "atual" ? { borderColor: suave(MARCA, 60) } : undefined}>
+              <div className="font-bold text-[0.875rem]">Manter os treinos atuais do aluno</div>
+              <div className="text-[0.75rem] text-muted mt-0.5">{atual.blocoNome} · {atual.programa.dias.length} {atual.programa.dias.length === 1 ? "treino" : "treinos"}. Só entra a periodização por cima.</div>
+            </Card>
+          </button>
+        )}
+        {(rec?.treinos || []).map((t) => (
+          <button key={t.id} role="radio" aria-checked={treinoSel === t.id} onClick={() => setTreinoSel(t.id)} className="w-full text-left">
+            <Card className="!p-3.5" style={treinoSel === t.id ? { borderColor: suave(MARCA, 60) } : undefined}>
+              <div className="flex items-center justify-between gap-2">
+                <div className="font-bold text-[0.875rem]">{t.nome}</div>
+                {treinoSel === t.id && <IconCheck size={16} color={MARCA} />}
+              </div>
+              <div className="text-[0.75rem] text-muted mt-0.5">{t.dias} {t.dias === 1 ? "treino" : "treinos"} por semana{t.porque?.length ? ` · ${t.porque.join(" · ")}` : ""}</div>
+            </Card>
+          </button>
+        ))}
+        {!rec?.treinos?.length && !atual?.programa?.dias?.length && <div className="text-[0.8125rem] text-muted">Nenhum modelo combina bem. Monte os treinos do zero em “Personalizar os treinos”.</div>}
+      </div>
+    </>
+  );
+
   return (
     <div className="px-[18px] pt-6 pb-8 page-enter">
-      <button onClick={() => (passo > 1 && !(editar && passo === 3) ? setPasso(passo - 1) : navigate(-1))} className="flex items-center gap-1 text-[0.75rem] text-muted mb-4 min-h-[44px]">
+      <button onClick={voltar} className="flex items-center gap-1 text-[0.75rem] text-muted mb-4 min-h-[44px]">
         <IconChevronLeft size={15} /> Voltar
       </button>
 
@@ -185,49 +256,97 @@ export default function GerarPlano() {
         <div className="font-display text-[1.125rem] font-bold">Periodização · {aluno.nome}</div>
       </div>
       <div className="text-[0.75rem] text-muted mt-1 mb-5 leading-relaxed">
-        Em poucos cliques o app sugere a periodização e os treinos. Você muda o que quiser. O aluno só vê o treino de cada semana, sem teoria.
+        Escolha o jeito de montar, filtre o que importa e receba a sugestão de periodização e treinos. Você muda o que quiser antes de atribuir.
       </div>
 
       <Passos atual={passo} />
 
       {passo === 1 && (
-        <div>
-          <Grupo titulo="Objetivo">
-            {OBJETIVOS.map(([v, r]) => (
-              <Chip key={v} ativo={perfil.objetivo === v} onClick={() => mudarPerfil({ objetivo: v })}>{r}</Chip>
-            ))}
-          </Grupo>
-          <Grupo titulo="Nível">
-            {NIVEIS.map(([v, r]) => (
-              <Chip key={v} ativo={perfil.nivel === v} onClick={() => mudarPerfil({ nivel: v })}>{r}</Chip>
-            ))}
-          </Grupo>
-          <Grupo titulo="Treinos por semana">
-            {[2, 3, 4, 5, 6].map((n) => (
-              <Chip key={n} ativo={perfil.dias === n} onClick={() => mudarPerfil({ dias: n })} aria-label={`${n} treinos por semana`}>{n}x</Chip>
-            ))}
-          </Grupo>
-          <Grupo titulo="Onde treina">
-            {LOCAIS.map(([v, r]) => (
-              <Chip key={v} ativo={perfil.local === v} onClick={() => mudarPerfil({ local: v })}>{r}</Chip>
-            ))}
-          </Grupo>
-          <Grupo titulo="Cuidados (opcional)">
-            {RESTRICOES.map(([v, r]) => (
-              <Chip key={v} ativo={perfil.restricoes.includes(v)} onClick={() => mudarPerfil({ restricoes: alternar(perfil.restricoes, v) })}>{r}</Chip>
-            ))}
-            <Chip ativo={perfil.pausa} onClick={() => mudarPerfil({ pausa: !perfil.pausa })}>Ficou parado há mais de 2 semanas</Chip>
-          </Grupo>
-          <PrimaryButton onClick={verSugestao} disabled={buscando} className="mt-7">
-            {buscando ? <Spinner size={18} color="rgb(var(--c-on-marca))" /> : "Ver a sugestão"}
-          </PrimaryButton>
-          {perAtual && !editar && <div className="text-[0.75rem] text-muted mt-3 text-center leading-relaxed">O aluno já tem a periodização “{perAtual.nome}”. Ao atribuir uma nova, ela substitui a atual.</div>}
+        <div className="space-y-3" role="radiogroup" aria-label="Como montar">
+          {[
+            ["auto", "Automática", "Você informa o nível, o objetivo e as variáveis. O app sugere o tipo de periodização e os treinos, explicando o motivo."],
+            ["manual", "Manual", "Você escolhe o tipo de periodização e as variáveis. O app monta as semanas e sugere os treinos que combinam."],
+          ].map(([v, t, d]) => (
+            <button key={v} role="radio" aria-checked={modo === v} onClick={() => escolherModo(v)} className="w-full text-left" aria-label={`Montar de forma ${t.toLowerCase()}`}>
+              <Card className="!p-4" style={modo === v ? { borderColor: suave(MARCA, 60) } : undefined}>
+                <div className="font-display font-bold text-[1rem]">{t}</div>
+                <div className="text-[0.8125rem] text-muted mt-1 leading-relaxed">{d}</div>
+              </Card>
+            </button>
+          ))}
+          {perAtual && !editar && <div className="text-[0.75rem] text-muted mt-1 text-center leading-relaxed">O aluno já tem a periodização “{perAtual.nome}”. Ao atribuir uma nova, ela substitui a atual.</div>}
         </div>
       )}
 
-      {passo === 2 && rec && modelo && (
+      {passo === 2 && (
+        <div>
+          <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-greenText">{modo === "auto" ? "Modo automático" : "Modo manual"}</div>
+
+          {modo === "manual" && (
+            <Bloco titulo="Tipo de periodização" dica="Toque num tipo para ler como funciona, para quem serve e quando evitar.">
+              <SeletorTipo modelos={modelos} familias={familias} valor={tipo} onChange={setTipo} perfil={perfil} />
+            </Bloco>
+          )}
+
+          <Bloco titulo="Perfil do aluno" dica="Serve para sugerir o tipo (no automático) e os treinos da biblioteca.">
+            <Grupo titulo="Nível">
+              {NIVEIS.map(([v, r]) => (
+                <Chip key={v} ativo={perfil.nivel === v} onClick={() => mudarPerfil({ nivel: v })}>{r}</Chip>
+              ))}
+            </Grupo>
+            <Grupo titulo="Objetivo">
+              {OBJETIVOS.map(([v, r]) => (
+                <Chip key={v} ativo={perfil.objetivo === v} onClick={() => mudarPerfil({ objetivo: v })}>{r}</Chip>
+              ))}
+            </Grupo>
+            <Grupo titulo="Treinos por semana">
+              {[2, 3, 4, 5, 6].map((n) => (
+                <Chip key={n} ativo={perfil.dias === n} onClick={() => mudarPerfil({ dias: n })} aria-label={`${n} treinos por semana`}>{n}x</Chip>
+              ))}
+            </Grupo>
+            <Grupo titulo="Onde treina">
+              {LOCAIS.map(([v, r]) => (
+                <Chip key={v} ativo={perfil.local === v} onClick={() => mudarPerfil({ local: v })}>{r}</Chip>
+              ))}
+            </Grupo>
+            <Grupo titulo="Cuidados (opcional)">
+              {RESTRICOES.map(([v, r]) => (
+                <Chip key={v} ativo={perfil.restricoes.includes(v)} onClick={() => mudarPerfil({ restricoes: alternar(perfil.restricoes, v) })}>{r}</Chip>
+              ))}
+              <Chip ativo={perfil.pausa} onClick={() => mudarPerfil({ pausa: !perfil.pausa })}>Ficou parado há mais de 2 semanas</Chip>
+            </Grupo>
+          </Bloco>
+
+          {modo === "auto" && (
+            <Bloco titulo="Tipo de periodização" dica="Deixe o app escolher ou fixe um tipo. Toque num tipo para ler como funciona.">
+              <SeletorTipo modelos={modelos} familias={familias} valor={tipo} onChange={setTipo} perfil={perfil} permitirAuto />
+            </Bloco>
+          )}
+
+          <Bloco titulo="Variáveis" dica="Ajustes que valem para o ciclo todo. Tudo no padrão do tipo é um bom começo.">
+            <Variaveis valor={variaveis} onChange={setVariaveis} />
+          </Bloco>
+
+          <PrimaryButton onClick={verSugestao} disabled={buscando || (modo === "manual" && !tipo)} className="mt-7">
+            {buscando ? <Spinner size={18} color="rgb(var(--c-on-marca))" /> : modo === "auto" ? "Ver a sugestão" : "Montar com este tipo"}
+          </PrimaryButton>
+        </div>
+      )}
+
+      {passo === 3 && rec && modelo && (
         <div>
           <CartaoModelo modelo={modelo} motivos={modelo.chave === rec.modelo.chave ? rec.motivos : null} destaque />
+          {avisos.length > 0 && (
+            <div className="mt-3 rounded-2xl px-3.5 py-2.5 text-[0.8125rem] leading-relaxed" style={{ background: "rgba(232,162,61,0.16)" }} role="status">
+              {avisos.map((a, i) => (
+                <div key={i}>{a}</div>
+              ))}
+            </div>
+          )}
+          <div className="text-[0.75rem] text-muted mt-3 leading-relaxed">
+            {resumoVar ? `Variáveis aplicadas: ${resumoVar}. ` : "Variáveis no padrão do tipo. "}
+            <button onClick={() => setPasso(2)} className="underline font-bold min-h-[32px]">Mudar filtros</button>
+          </div>
 
           {opcoesModelos.length > 1 && (
             <>
@@ -242,47 +361,29 @@ export default function GerarPlano() {
             </>
           )}
 
-          <SectionLabel>Treinos que combinam</SectionLabel>
-          <div className="space-y-2" role="radiogroup" aria-label="Treinos">
-            {atual?.programa?.dias?.length > 0 && (
-              <button role="radio" aria-checked={treinoSel === "atual"} onClick={() => setTreinoSel("atual")} className="w-full text-left">
-                <Card className="!p-3.5" style={treinoSel === "atual" ? { borderColor: suave(MARCA, 60) } : undefined}>
-                  <div className="font-bold text-[0.875rem]">Manter os treinos atuais do aluno</div>
-                  <div className="text-[0.75rem] text-muted mt-0.5">{atual.blocoNome} · {atual.programa.dias.length} {atual.programa.dias.length === 1 ? "treino" : "treinos"}. Só entra a periodização por cima.</div>
-                </Card>
-              </button>
-            )}
-            {(rec.treinos || []).map((t) => (
-              <button key={t.id} role="radio" aria-checked={treinoSel === t.id} onClick={() => setTreinoSel(t.id)} className="w-full text-left">
-                <Card className="!p-3.5" style={treinoSel === t.id ? { borderColor: suave(MARCA, 60) } : undefined}>
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="font-bold text-[0.875rem]">{t.nome}</div>
-                    {treinoSel === t.id && <IconCheck size={16} color={MARCA} />}
-                  </div>
-                  <div className="text-[0.75rem] text-muted mt-0.5">{t.dias} {t.dias === 1 ? "treino" : "treinos"} por semana{t.porque?.length ? ` · ${t.porque.join(" · ")}` : ""}</div>
-                </Card>
-              </button>
-            ))}
-            {!rec.treinos?.length && !atual?.programa?.dias?.length && <div className="text-[0.8125rem] text-muted">Nenhum modelo combina bem. Monte os treinos do zero na tela seguinte.</div>}
-          </div>
-
-          <PrimaryButton onClick={atribuir} disabled={salvando || (!tpl && !usandoAtual)} className="mt-6">
-            {salvando ? <Spinner size={18} color="rgb(var(--c-on-marca))" /> : "Atribuir agora"}
-          </PrimaryButton>
-          <OutlineButton onClick={() => setPasso(3)}>Ajustar as semanas antes</OutlineButton>
-        </div>
-      )}
-
-      {passo === 3 && modelo && (
-        <div>
-          {editar && <CartaoModelo modelo={modelo} />}
-          {!editar && rec && modelo.semanasOpcoes?.length > 0 && (
+          {modelo.semanasOpcoes?.length > 0 && (
             <Grupo titulo="Duração do ciclo">
               {modelo.semanasOpcoes.map((n) => (
                 <Chip key={n} ativo={semanas.length === n} disabled={buscando} onClick={() => semanas.length !== n && trocarModelo(modelo, n)}>{n} semanas</Chip>
               ))}
             </Grupo>
           )}
+
+          {cartaoTreinos}
+
+          <SectionLabel>O que o aluno vai ler</SectionLabel>
+          <RecadoAluno porque={porque} orientacao={orientacao} onPorque={(v) => { setPorque(v); setPorqueMexido(true); }} onOrientacao={setOrientacao} />
+
+          <PrimaryButton onClick={atribuir} disabled={salvando || (!tpl && !usandoAtual)} className="mt-6">
+            {salvando ? <Spinner size={18} color="rgb(var(--c-on-marca))" /> : "Atribuir agora"}
+          </PrimaryButton>
+          <OutlineButton onClick={() => setPasso(4)}>Ajustar as semanas antes</OutlineButton>
+        </div>
+      )}
+
+      {passo === 4 && modelo && (
+        <div>
+          {editar && <CartaoModelo modelo={modelo} />}
           <SectionLabel>Semana a semana</SectionLabel>
           <div className="text-[0.75rem] text-muted leading-relaxed mb-3">Cada semana ajusta o treino-base: séries a mais ou a menos, faixa de repetições e esforço (quantas repetições o aluno deixa na reserva). Toque numa semana para editar.</div>
           <GradeSemanas semanas={semanas} onChange={setSemanas} />
@@ -311,10 +412,14 @@ export default function GerarPlano() {
           </div>
 
           {editar && (
-            <label className="flex items-center gap-2.5 mt-5 text-[0.8125rem] min-h-[44px]">
-              <input type="checkbox" checked={reiniciar} onChange={(e) => setReiniciar(e.target.checked)} className="w-5 h-5" />
-              Começar um novo ciclo agora (volta para a semana 1)
-            </label>
+            <>
+              <SectionLabel>O que o aluno vai ler</SectionLabel>
+              <RecadoAluno porque={porque} orientacao={orientacao} onPorque={(v) => { setPorque(v); setPorqueMexido(true); }} onOrientacao={setOrientacao} />
+              <label className="flex items-center gap-2.5 mt-5 text-[0.8125rem] min-h-[44px]">
+                <input type="checkbox" checked={reiniciar} onChange={(e) => setReiniciar(e.target.checked)} className="w-5 h-5" />
+                Começar um novo ciclo agora (volta para a semana 1)
+              </label>
+            </>
           )}
 
           <PrimaryButton onClick={atribuir} disabled={salvando || (!tpl && !usandoAtual)} className="mt-6">

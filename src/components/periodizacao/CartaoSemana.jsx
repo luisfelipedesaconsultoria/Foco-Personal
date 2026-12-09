@@ -1,16 +1,57 @@
 import React, { useState } from "react";
 import { Card, Sheet, OutlineButton } from "../ui";
 import { suave } from "../../lib/tema";
+import { IconMegaphone, IconCheck } from "../../icons";
 
 const COR = { base: "#5FA8FF", progressao: "#2E9E6A", pico: "#E8742D", leve: "#7C8794" };
 
-// O que o aluno vê da periodização: em que semana do ciclo está e o que fazer nela. Sem teoria; quem quiser saber mais
-// abre "Como funciona".
+// Orientação que o personal fixou para o aluno: fica à vista, não escondida no "Como funciona".
+function Fixada({ texto }) {
+  if (!texto) return null;
+  return (
+    <div className="mt-3 rounded-2xl bg-surface2 px-3.5 py-3" role="note" aria-label="Orientação do seu personal">
+      <div className="flex items-center gap-1.5 text-[0.6875rem] font-extrabold tracking-wider uppercase text-greenText">
+        <IconMegaphone size={14} /> Orientação do seu personal
+      </div>
+      <div className="text-[0.875rem] leading-relaxed mt-1 whitespace-pre-line">{texto}</div>
+    </div>
+  );
+}
+
+// O ciclo inteiro em linha: o que já passou, onde o aluno está e o que vem pela frente.
+function Linha({ ciclo }) {
+  return (
+    <ol className="mt-2 space-y-1.5" aria-label="Semanas do seu ciclo">
+      {ciclo.map((s) => {
+        const cor = COR[s.tipo] || COR.progressao;
+        const atual = s.estado === "atual";
+        return (
+          <li key={s.n} aria-current={atual ? "step" : undefined} className="flex items-start gap-3 rounded-2xl px-3 py-2.5" style={{ background: atual ? suave(cor, 16) : "transparent", border: `1.5px solid ${atual ? suave(cor, 60) : "transparent"}` }}>
+            <span className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 text-[0.6875rem] font-extrabold mt-0.5" style={{ background: s.estado === "feita" ? cor : atual ? cor : "rgb(var(--c-surface2))", color: s.estado === "proxima" ? "rgb(var(--c-muted))" : "#fff" }}>
+              {s.estado === "feita" ? <IconCheck size={13} /> : s.n}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className={`block text-[0.875rem] leading-snug ${atual ? "font-bold" : s.estado === "feita" ? "text-muted" : ""}`}>
+                {s.nome}
+                {atual && <span className="ml-2 text-[0.6875rem] font-extrabold uppercase tracking-wider" style={{ color: cor }}>Você está aqui</span>}
+              </span>
+              {s.meta && <span className="block text-[0.75rem] text-muted mt-0.5">{s.meta}</span>}
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+// O que o aluno vê da periodização: o ciclo, onde ele está, por que o personal prescreveu assim e a orientação fixada.
+// Sem teoria pesada; quem quiser ver o ciclo inteiro abre o cartão.
 export default function CartaoSemana({ periodizacao }) {
   const [info, setInfo] = useState(false);
   const r = periodizacao?.resumo;
   if (!periodizacao || !r) return null;
   const cor = COR[r.tipo] || COR.progressao;
+  const porque = periodizacao.porque || periodizacao.explicacao;
   return (
     <>
       <button onClick={() => setInfo(true)} className="mt-5 w-full text-left" aria-label={`Semana ${r.semana} de ${r.total}: ${r.nome}. Toque para entender`}>
@@ -19,24 +60,44 @@ export default function CartaoSemana({ periodizacao }) {
             <span className="text-[0.6875rem] font-extrabold tracking-[0.14em] uppercase" style={{ color: cor }}>
               Semana {Math.min(r.semana, r.total)} de {r.total} · {r.rotuloTipo}
             </span>
-            <span className="text-[0.75rem] font-bold text-muted">Como funciona</span>
+            <span className="text-[0.75rem] font-bold text-muted">Ver o ciclo</span>
           </div>
           <div className="font-display font-bold text-[1.0625rem] leading-snug mt-1">{r.nome}</div>
           {r.meta && <div className="text-[0.875rem] mt-1">{r.meta}</div>}
           {r.nota && <div className="text-[0.8125rem] text-muted mt-1.5 leading-relaxed">{r.nota}</div>}
           {r.fim && <div className="text-[0.8125rem] mt-2 font-bold" style={{ color: cor }}>Você terminou o ciclo! Seu personal vai montar o próximo.</div>}
           {r.atrasado && !r.fim && <div className="text-[0.8125rem] text-muted mt-2">Seu ciclo está esperando você. Volte quando puder: a semana só avança com treino feito.</div>}
+          <Fixada texto={periodizacao.orientacao} />
         </Card>
       </button>
       {info && (
-        <Sheet title="Como funciona o seu ciclo" onClose={() => setInfo(false)}>
-          <div className="text-[0.875rem] leading-relaxed space-y-3">
-            <p>
-              <b>{periodizacao.nome}.</b> {periodizacao.explicacao}
-            </p>
-            <p>Cada semana muda o número de séries, as repetições e o esforço. As cargas que o app sugere vêm do que você marcou nos treinos.</p>
-            <p>Você pode treinar em qualquer dia e na ordem que der. A semana do ciclo avança quando você cumpre os treinos, não pelo calendário: se faltar, ela espera por você.</p>
-            <p>“Repetições na reserva” é quantas você ainda conseguiria fazer no fim da série. Deixar 2 na reserva é parar quando sentir que dava para mais duas.</p>
+        <Sheet title="Seu ciclo de treino" onClose={() => setInfo(false)}>
+          <div className="text-[0.875rem] leading-relaxed space-y-4">
+            {periodizacao.fase && (
+              <div>
+                <div className="text-[0.6875rem] font-extrabold tracking-wider uppercase text-muted">Onde você está</div>
+                <p className="mt-1">
+                  <b>{periodizacao.fase.titulo}.</b> {periodizacao.fase.texto}
+                </p>
+              </div>
+            )}
+            {porque && (
+              <div>
+                <div className="text-[0.6875rem] font-extrabold tracking-wider uppercase text-muted">Por que o treino é assim</div>
+                <p className="mt-1 whitespace-pre-line">{porque}</p>
+              </div>
+            )}
+            <Fixada texto={periodizacao.orientacao} />
+            {periodizacao.ciclo?.length > 0 && (
+              <div>
+                <div className="text-[0.6875rem] font-extrabold tracking-wider uppercase text-muted">O ciclo todo</div>
+                <Linha ciclo={periodizacao.ciclo} />
+              </div>
+            )}
+            <div className="text-[0.8125rem] text-muted space-y-2">
+              <p>Você pode treinar em qualquer dia e na ordem que der. A semana do ciclo avança quando você cumpre os treinos, não pelo calendário: se faltar, ela espera por você.</p>
+              <p>“Repetições na reserva” é quantas você ainda conseguiria fazer no fim da série. Deixar 2 na reserva é parar quando sentir que dava para mais duas. As cargas que o app sugere vêm do que você marcou nos treinos.</p>
+            </div>
           </div>
           <OutlineButton onClick={() => setInfo(false)}>Entendi</OutlineButton>
         </Sheet>

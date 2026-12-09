@@ -95,7 +95,11 @@ function infoPeriodizacao(per, estado, diaAtual, completo) {
     ajuste: per.ajuste,
     total: per.semanas.length,
     resumo: estado ? P.resumoParaAluno(per, estado, diaAtual) : null,
-    explicacao: modelo ? modelo.resumo : null,
+    explicacao: modelo ? modelo.paraAluno || modelo.resumo : null,
+    porque: per.porque || null,
+    orientacao: per.orientacao || null,
+    ciclo: estado ? P.resumoCiclo(per, estado) : null,
+    fase: estado ? P.faseDoAluno(per, estado) : null,
   };
   if (completo) {
     Object.assign(saida, {
@@ -106,6 +110,7 @@ function infoPeriodizacao(per, estado, diaAtual, completo) {
       retorno: !!(estado && estado.retorno),
       diasParado: estado ? estado.diasParado : 0,
       fim: !!(estado && estado.fim),
+      variaveis: per.variaveis || null,
       evidencia: modelo ? modelo.evidencia : null,
       paraQuem: modelo ? modelo.paraQuem : null,
     });

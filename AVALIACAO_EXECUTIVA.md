@@ -445,3 +445,26 @@ Mesmo princípio: **tudo é opcional e o personal decide, no padrão e por aluno
 - O limite por pessoa usa o IP (hash); quem está num Wi-Fi compartilhado divide o limite.
 - Migração **0036** (colunas `pagina` e `pagina_slug` em treinadores e a tabela `interessados`, com acesso só pelo servidor). Aplicar **antes** de publicar o servidor.
 - Testes: 6 novos no servidor (231 no total) e `scripts/fluxos-pagina.mjs` (personal monta e salva, contatos, Atenção, cadastro de aluno, visitante envia o pedido).
+
+## Biblioteca ampliada e periodização remodelada (décima oitava rodada)
+
+**Biblioteca.** +94 exercícios, todos com explicação em português e **vídeo**: mobilidade (20), alongamentos (17), **6 sequências** (aquecimento dinâmico, mobilidade de quadril, de ombros e coluna, alongamento do corpo todo, de pernas, de costas e ombros), core (25), aeróbios (16) e **ergométricos** (11 novos). Surgiu a classe de equipamento **Ergômetro** (os 12 ergométricos que já existiam foram reclassificados) e a categoria **Alongamento**; os dois aparecem como filtros da Biblioteca. O catálogo sincroniza sozinho na próxima abertura da Biblioteca (versão 5); vídeos que o personal trocou à mão não são tocados.
+
+**Vídeos.** Busca preferindo canais de fora do Brasil (busca como usuário dos EUA, títulos em inglês, penalidade para títulos em português). Sequências preferem vídeos de 45 s a 4 min. Para os ergométricos, o critério foi "equipamento funcionando, sem aula": título de dica, técnica ou treino guiado é rejeitado e vídeo sem legenda automática ganha nota. Cinco ergométricos foram escolhidos à mão, porque a busca só achou propaganda ou conversa.
+
+**Periodização, 16 tipos em 5 famílias** (Linear, Ondulatória, Blocos e fases, Esforço e tempo, Momentos da vida). Novos: linear reversa, ondulatória semanal, conjugada, blocos (acumulação, transformação, realização), dois blocos, preparação esportiva, autorregulada e dose mínima. Cada um tem "como funciona", para quem serve, quando evitar, nível de evidência e uma explicação em linguagem de aluno.
+
+**Tela do personal (4 passos).** 1) **Automática ou Manual**. 2) **Filtros em botões**: nível, objetivo, dias, local, cuidados, **tipo de periodização** (lista por família; tocar mostra a explicação e se combina com o aluno) e **variáveis** (volume, esforço, foco das repetições, semana leve). No automático o app escolhe o tipo, mas o personal pode fixar um; no manual ele escolhe. 3) **Sugestão** de periodização e treinos, com duração, outros tipos e os textos para o aluno. 4) **Ajustes** semana a semana, sessões, aumento de carga. Nada é definitivo: tudo pode ser editado antes de atribuir.
+
+**Tela do aluno: o ciclo.** Cartão com a semana, a meta e a **orientação fixada** pelo personal (à vista, não escondida). Ao tocar: **onde você está** (a fase), **por que o treino é assim** (texto do personal, já vem preenchido com uma sugestão editável), a orientação fixada e o **ciclo inteiro** (feitas, a atual marcada "Você está aqui", as próximas). Sem os textos do personal, o aluno lê só a explicação do tipo.
+
+**Quem decide é o personal.** "Por que assim" e "Orientação fixada" são opcionais (até 600 caracteres cada); vazios, nada aparece. As variáveis ficam salvas na periodização para a próxima edição.
+
+**Sem migração.** Tudo mora dentro do programa já existente (`programa.periodizacao`); publicar servidor + app basta.
+
+**Limites e riscos.**
+- Não ouço os vídeos: "sem fala" é inferido pela ausência de legenda automática, que não é prova. Os ergométricos escolhidos à mão e os de "fala desconhecido" merecem uma olhada do administrador; trocar um vídeo na Biblioteca vale para sempre.
+- O YouTube limita requisições; a busca foi feita devagar, com cache local. Vídeos de terceiros podem sair do ar.
+- O foco de repetições não vale para os tipos que já variam a intensidade por treino (ondulatória diária e conjugada): o app avisa em vez de ignorar em silêncio.
+- A evidência de linear reversa, conjugada e preparação esportiva é "limitada" e está dita como tal na tela.
+- Testes: 8 novos no servidor (239 no total) e o fluxo `scripts/fluxos-periodizacao.mjs` reescrito (modo, filtros, tipos, variáveis, recado, ciclo do aluno).

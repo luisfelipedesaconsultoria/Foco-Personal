@@ -15,7 +15,7 @@ const { verifyRequestAuth, requireRole } = require('../lib/auth-server');
 const { linkSeguro } = require('../lib/programa');
 const { garantirCatalogo, MANUAL } = require('../lib/catalogo');
 
-const EQUIPAMENTOS = ['Barra', 'Halteres', 'Máquina', 'Polia / cabo', 'Kettlebell', 'Elástico', 'Peso do corpo', 'Ao ar livre', 'Outros'];
+const EQUIPAMENTOS = ['Barra', 'Halteres', 'Máquina', 'Polia / cabo', 'Kettlebell', 'Elástico', 'Peso do corpo', 'Ergômetro', 'Ao ar livre', 'Outros'];
 
 // Monta os campos enviados e válidos. Devolve { campos } ou { erro }.
 function camposDoCorpo(body, parcial) {

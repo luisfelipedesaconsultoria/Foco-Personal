@@ -21,6 +21,11 @@ const ROTULO_TIPO = { base: 'Adaptação', progressao: 'Progressão', pico: 'Pic
 const limitar = (n, min, max) => Math.min(max, Math.max(min, n));
 const arred5 = (n) => Math.round(n * 2) / 2; // de 0,5 em 0,5 kg
 const inteiro = (v) => (Number.isFinite(Number(v)) ? Math.round(Number(v)) : null);
+// Texto livre do personal: mantém as quebras de linha, tira o excesso de espaços e limita o tamanho.
+const textoLivre = (v, max) => {
+  const t = String(v == null ? '' : v).replace(/\r/g, '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, max);
+  return t || null;
+};
 
 // Exercícios medidos em tempo ou distância não entram na prescrição de repetições.
 const emTempoOuDistancia = (nome) => /\((minutos|segundos|metros)\)/i.test(String(nome || ''));
@@ -133,6 +138,130 @@ function semanasSaude(total) {
   return out;
 }
 
+// Três fases de trás para frente: começa pesado e vai para mais repetições (força, hipertrofia, resistência).
+function semanasLinearReversa(total) {
+  const blocos = [
+    { nome: 'Força: poucas repetições', reps: [4, 6], repsAcc: [6, 8], tipo: 'progressao', rir: 2 },
+    { nome: 'Hipertrofia', reps: [8, 12], repsAcc: [10, 12], tipo: 'progressao', rir: 2 },
+    { nome: 'Resistência muscular', reps: [15, 20], repsAcc: [15, 20], tipo: 'base', rir: 2 },
+  ];
+  const tam = Math.max(1, Math.floor(total / 3));
+  const out = [];
+  for (let i = 0; i < total; i++) {
+    const f = Math.min(2, Math.floor(i / tam));
+    const dentro = i - f * tam;
+    const b = blocos[f];
+    out.push(S(b.nome, b.tipo, { reps: b.reps, repsAcc: b.repsAcc, rir: limitar(b.rir + (dentro === 0 ? 1 : 0), 1, 4), nota: dentro === 0 ? 'Começo de uma nova fase: as repetições mudam e a carga se ajusta.' : null }));
+  }
+  return out;
+}
+
+// Cada semana tem uma intensidade: pesada, média e leve, em ciclos de três.
+function semanasOndulatoriaSemanal(total) {
+  const out = [];
+  for (let i = 0; i < total; i++) {
+    const ultima = i === total - 1 && total >= 6;
+    const f = i % 3;
+    if (ultima) out.push(S('Semana leve', 'leve', { series: -1, reps: [8, 10], repsAcc: [10, 12], rir: 4, nota: 'Recupera antes de começar outro ciclo.' }));
+    else if (f === 0) out.push(S('Semana pesada', 'pico', { reps: [4, 6], repsAcc: [6, 8], rir: 2, nota: 'Menos repetições e mais carga. Descanse bem entre as séries.' }));
+    else if (f === 1) out.push(S('Semana média', 'progressao', { reps: [8, 10], repsAcc: [10, 12], rir: 2 }));
+    else out.push(S('Semana de repetições', 'base', { reps: [12, 15], repsAcc: [12, 15], rir: 3, nota: 'Carga mais leve e mais repetições. Foque no controle do movimento.' }));
+  }
+  return out;
+}
+
+// Acumulação (volume), transformação (intensidade) e realização (pico), com uma semana leve no fim.
+function semanasBlocos(total) {
+  const trabalho = Math.max(3, total - 1);
+  const acum = Math.max(1, Math.round(trabalho * 0.4));
+  const trans = Math.max(1, Math.round(trabalho * 0.35));
+  const out = [];
+  for (let i = 0; i < trabalho; i++) {
+    if (i < acum) {
+      out.push(S(i === 0 ? 'Acumulação: construir volume' : 'Acumulação: mais volume', 'base', { series: i === 0 ? 0 : 1, reps: [10, 15], repsAcc: [12, 15], rir: 3, nota: i === 0 ? 'Fase de volume: mais séries e carga moderada.' : null }));
+    } else if (i < acum + trans) {
+      const k = i - acum;
+      out.push(S(k === 0 ? 'Transformação: mais carga' : 'Transformação: mais perto do limite', 'progressao', { series: 0, reps: [6, 8], repsAcc: [8, 10], rir: k === 0 ? 3 : 2, nota: k === 0 ? 'Fase de intensidade: menos repetições e carga maior.' : null }));
+    } else {
+      const k = i - acum - trans;
+      out.push(S(k === 0 ? 'Realização: carga alta' : 'Realização: pico', 'pico', { series: -1, reps: [3, 5], repsAcc: [6, 8], rir: k === 0 ? 2 : 1, nota: k === 0 ? 'Fase de pico: poucas repetições, técnica firme e bom descanso.' : 'Semana mais pesada do ciclo. Só com técnica perfeita.' }));
+    }
+  }
+  out.push(S('Semana leve', 'leve', { series: -1, reps: [8, 12], repsAcc: [10, 15], rir: 4, nota: 'Recupera e prepara o próximo ciclo.' }));
+  return out;
+}
+
+// Metade do ciclo em volume e metade em intensidade, com semana leve no fim.
+function semanasAcumulacaoIntensificacao(total) {
+  const trabalho = Math.max(2, total - 1);
+  const meio = Math.ceil(trabalho / 2);
+  const out = [];
+  for (let i = 0; i < trabalho; i++) {
+    if (i < meio) out.push(S(i === 0 ? 'Acumulação: volume' : 'Acumulação: mais séries', 'base', { series: Math.min(2, i), reps: [10, 12], repsAcc: [12, 15], rir: 3, nota: i === 0 ? 'Primeira metade: mais séries e carga moderada.' : null }));
+    else {
+      const k = i - meio;
+      out.push(S(k === 0 ? 'Intensificação: mais carga' : 'Intensificação: perto do limite', k === trabalho - meio - 1 ? 'pico' : 'progressao', { series: 0, reps: [5, 8], repsAcc: [8, 10], rir: k === 0 ? 3 : 1, nota: k === 0 ? 'Segunda metade: menos repetições e carga maior.' : null }));
+    }
+  }
+  out.push(S('Semana leve', 'leve', { series: -1, reps: [8, 12], repsAcc: [10, 15], rir: 4, nota: 'Recupera antes do próximo ciclo.' }));
+  return out;
+}
+
+// Repetições fixas; o que muda é o esforço que o aluno deixa de reserva, semana a semana.
+function semanasAutorregulada(total) {
+  const rirs = [3, 3, 2, 2, 1];
+  const out = [];
+  for (let i = 0; i < total; i++) {
+    const leve = (i + 1) % 5 === 0 || i === total - 1;
+    if (leve) out.push(S('Semana leve', 'leve', { series: -1, reps: [8, 12], repsAcc: [10, 15], rir: 4, nota: 'Mesmo treino, mais folga. Recupera para o ciclo seguinte.' }));
+    else out.push(S(`Esforço: ${rirs[i % 5]} na reserva`, i % 5 >= 3 ? 'pico' : 'progressao', { reps: [8, 12], repsAcc: [10, 15], rir: rirs[i % 5], nota: i === 0 ? 'Use a carga que deixe essa quantidade de repetições na reserva. Se estiver mais fácil ou mais difícil, ajuste na hora.' : null }));
+  }
+  return out;
+}
+
+// Poucas séries, esforço alto, e a progressão vem da carga. Para quem tem pouco tempo.
+function semanasDoseMinima(total) {
+  const out = [];
+  for (let i = 0; i < total; i++) {
+    if ((i + 1) % 6 === 0 || (i === total - 1 && total >= 6)) out.push(S('Semana leve', 'leve', { series: -1, reps: [8, 12], repsAcc: [10, 12], rir: 4, nota: 'Mesmos exercícios, menos esforço.' }));
+    else out.push(S(i < 2 ? 'Pegar o jeito' : 'Poucas séries, bem feitas', i < 2 ? 'base' : 'progressao', { series: -1, reps: [8, 12], repsAcc: [10, 12], rir: i < 2 ? 3 : 1, nota: i === 0 ? 'Poucas séries por exercício: cada uma vale. Foque em chegar perto do limite com técnica boa.' : null }));
+  }
+  return out;
+}
+
+// Geral, específica e competitiva: da base ao pico e à manutenção.
+function semanasPreparacaoEsportiva(total) {
+  const trabalho = Math.max(3, total - 1);
+  const geral = Math.max(1, Math.round(trabalho * 0.4));
+  const comp = Math.max(1, Math.round(trabalho * 0.2));
+  const out = [];
+  for (let i = 0; i < trabalho; i++) {
+    if (i < geral) out.push(S(i === 0 ? 'Preparação geral' : 'Geral: mais volume', 'base', { series: i === 0 ? 0 : 1, reps: [10, 15], repsAcc: [12, 15], rir: 3, nota: i === 0 ? 'Base: força geral e resistência para suportar a fase seguinte.' : null }));
+    else if (i < trabalho - comp) {
+      const k = i - geral;
+      out.push(S(k === 0 ? 'Preparação específica' : 'Específica: força e potência', k === trabalho - comp - geral - 1 ? 'pico' : 'progressao', { reps: [4, 6], repsAcc: [6, 8], rir: k === 0 ? 3 : 2, nota: k === 0 ? 'Cargas altas e movimentos explosivos, perto do que o esporte pede.' : null }));
+    } else out.push(S('Fase competitiva: manter', 'leve', { series: -1, reps: [3, 5], repsAcc: [6, 8], rir: 3, nota: 'Menos volume, mantendo a força. O descanso é parte do plano.' }));
+  }
+  out.push(S('Semana leve', 'leve', { series: -1, reps: [8, 12], repsAcc: [10, 12], rir: 4, nota: 'Recupera antes do próximo ciclo.' }));
+  return out;
+}
+
+// Esforço máximo, esforço dinâmico e repetições: três treinos por semana, cada um com sua função.
+function semanasConjugada(total) {
+  const dias = (rir, series = 0) => [
+    { reps: [1, 3], repsAcc: [6, 8], rir, series },
+    { reps: [3, 5], repsAcc: [8, 10], rir: Math.min(5, rir + 2), series: series + 1 },
+    { reps: [8, 12], repsAcc: [10, 15], rir: Math.min(5, rir + 1), series },
+  ];
+  const out = [];
+  for (let i = 0; i < total; i++) {
+    const leve = (i + 1) % 4 === 0 || i === total - 1;
+    if (leve) out.push(S('Semana leve', 'leve', { series: -1, reps: [3, 5], repsAcc: [8, 10], rir: 4, dias: dias(4, -1), nota: 'Mesma estrutura, bem longe do limite.' }));
+    else out.push(S(i % 4 === 2 ? 'Mais perto do máximo' : 'Máximo, dinâmico e repetições', i % 4 === 2 ? 'pico' : 'progressao', { reps: [3, 5], repsAcc: [8, 10], rir: i % 4 === 0 ? 2 : 1, dias: dias(i % 4 === 0 ? 2 : 1), nota: 'Treino 1: carga máxima. Treino 2: velocidade com carga média. Treino 3: repetições.' }));
+  }
+  return out;
+}
+
 // ---------- catálogo ----------
 
 const MODELOS = {
@@ -232,18 +361,287 @@ const MODELOS = {
     semanasPadrao: 12, semanasOpcoes: [8, 12, 16],
     estruturas: ['longevidade', 'corpo todo 2x', 'saúde', 'dia a dia', 'equilíbrio'], gerar: semanasSaude,
   },
+  linear_reversa: {
+    chave: 'linear_reversa',
+    nome: 'Linear reversa (de pesado para mais repetições)',
+    resumo: 'Faz o caminho contrário da linear clássica: começa com poucas repetições e carga alta e termina com muitas repetições e carga menor, desenvolvendo resistência muscular.',
+    comoFunciona: ['Fase 1: 4 a 6 repetições com cargas altas.', 'Fase 2: 8 a 12 repetições, o terreno da hipertrofia.', 'Fase 3: 15 a 20 repetições, com carga menor e muito controle.'],
+    paraQuem: 'Quem já tem boa base de força e quer terminar o ciclo com resistência muscular e condicionamento, como atletas de esportes de longa duração ou quem busca definição.',
+    evitar: 'Iniciantes e quem tem técnica instável: a fase pesada vem logo no começo.',
+    evidencia: { nivel: 'limitada', texto: 'Estudos pequenos mostram resultados parecidos com a linear clássica em força e em massa, com ligeira vantagem em resistência (Prestes et al., 2009). É uma alternativa de variação.' },
+    niveis: ['intermediario', 'avancado'], objetivos: ['hipertrofia', 'condicionamento', 'emagrecimento'], diasSemana: [3, 5],
+    semanasPadrao: 9, semanasOpcoes: [9, 12],
+    estruturas: ['corpo todo', 'abc', 'superiores e inferiores'], gerar: semanasLinearReversa,
+  },
+  ondulatoria_semanal: {
+    chave: 'ondulatoria_semanal',
+    nome: 'Ondulatória semanal (pesada, média e de repetições)',
+    resumo: 'A intensidade muda de semana em semana: uma semana pesada (4 a 6), uma média (8 a 10) e uma de repetições (12 a 15), em ciclos de três.',
+    comoFunciona: ['Semana pesada: menos repetições e mais carga.', 'Semana média: o meio-termo para hipertrofia.', 'Semana de repetições: carga menor, mais repetições e foco no controle.', 'Fecha com uma semana leve quando o ciclo é longo.'],
+    paraQuem: 'Quem treina 2 a 4 vezes por semana e prefere manter o mesmo treino a semana toda, variando o estímulo só entre as semanas.',
+    evitar: 'Iniciantes e quem treina com muita variação de agenda: a semana boa pode ser perdida.',
+    evidencia: { nivel: 'moderada', texto: 'Modelos ondulatórios (diários ou semanais) rendem ganhos de força e massa semelhantes ou levemente melhores que o linear (Harries et al., 2015; Williams et al., 2017).' },
+    niveis: ['intermediario', 'avancado'], objetivos: ['forca', 'hipertrofia'], diasSemana: [2, 4],
+    semanasPadrao: 9, semanasOpcoes: [6, 9, 12],
+    estruturas: ['corpo todo', 'superiores e inferiores', 'abc'], gerar: semanasOndulatoriaSemanal,
+  },
+  blocos: {
+    chave: 'blocos',
+    nome: 'Em blocos (acumulação, transformação e realização)',
+    resumo: 'O ciclo é dividido em três blocos com um objetivo cada: acumular volume, transformar em carga e realizar o pico. Fecha com uma semana leve.',
+    comoFunciona: ['Acumulação: mais séries e carga moderada (10 a 15 repetições).', 'Transformação: menos repetições (6 a 8) e carga maior.', 'Realização: 3 a 5 repetições, menos séries e esforço máximo.', 'Semana leve para assimilar o ciclo.'],
+    paraQuem: 'Avançados que treinam 3 a 6 vezes por semana e querem um pico de força ou desempenho numa data (prova, competição, avaliação).',
+    evitar: 'Iniciantes e quem tem agenda instável: o bloco depende de seguir a ordem das semanas.',
+    evidencia: { nivel: 'moderada', texto: 'A periodização em blocos é usada em esportes de alto rendimento e mostra boa transferência para desempenho em atletas treinados (Issurin, 2010). Para o público geral, a evidência é menor.' },
+    niveis: ['intermediario', 'avancado'], objetivos: ['forca', 'hipertrofia'], diasSemana: [3, 6],
+    semanasPadrao: 12, semanasOpcoes: [8, 12, 16],
+    estruturas: ['abc', 'abcd', 'superiores e inferiores', 'agachamento'], gerar: semanasBlocos,
+  },
+  acumulacao_intensificacao: {
+    chave: 'acumulacao_intensificacao',
+    nome: 'Dois blocos (acumulação e intensificação)',
+    resumo: 'Versão simples da periodização em blocos: a primeira metade acumula volume e a segunda aumenta a carga e a intensidade. Fecha com semana leve.',
+    comoFunciona: ['Primeira metade: 10 a 12 repetições, com séries a mais.', 'Segunda metade: 5 a 8 repetições, carga maior e mais perto do limite.', 'Semana leve no final.'],
+    paraQuem: 'Intermediários que querem ganhar massa e depois converter em força, sem a complexidade de três blocos.',
+    evitar: 'Iniciantes e quem tem pouco tempo de treino: use a progressão simples.',
+    evidencia: { nivel: 'moderada', texto: 'Separar uma fase de volume e outra de intensidade é uma prática comum, com respaldo em revisões sobre periodização (Rhea e Alderman, 2004; Williams et al., 2017).' },
+    niveis: ['intermediario', 'avancado'], objetivos: ['hipertrofia', 'forca'], diasSemana: [3, 5],
+    semanasPadrao: 8, semanasOpcoes: [6, 8, 10],
+    estruturas: ['abc', 'superiores e inferiores', 'corpo todo'], gerar: semanasAcumulacaoIntensificacao,
+  },
+  autorregulada: {
+    chave: 'autorregulada',
+    nome: 'Autorregulada (por esforço, repetições na reserva)',
+    resumo: 'As repetições ficam fixas (8 a 12) e o que muda é o esforço: quantas repetições o aluno deixa na reserva. A carga se ajusta conforme o dia dele.',
+    comoFunciona: ['Cada semana tem um alvo de esforço: 3, 3, 2, 2 e 1 repetição na reserva.', 'O aluno escolhe a carga que deixa essa reserva, e ajusta na hora se o dia está mais fácil ou mais difícil.', 'A cada cinco semanas há uma semana leve.'],
+    paraQuem: 'Intermediários e avançados com boa percepção de esforço, que dormem e se alimentam de forma irregular e precisam de um treino que se adapte ao dia.',
+    evitar: 'Iniciantes: ainda não sabem estimar quantas repetições sobram.',
+    evidencia: { nivel: 'moderada', texto: 'Treinos baseados em esforço percebido e repetições na reserva mostram ganhos de força semelhantes ao de percentuais fixos (Helms et al., 2016; Graham e Cleather, 2021).' },
+    niveis: ['intermediario', 'avancado'], objetivos: ['hipertrofia', 'forca', 'saude'], diasSemana: [2, 5],
+    semanasPadrao: 10, semanasOpcoes: [5, 10, 15],
+    estruturas: ['corpo todo', 'abc', 'superiores e inferiores'], gerar: semanasAutorregulada,
+  },
+  dose_minima: {
+    chave: 'dose_minima',
+    nome: 'Dose mínima (pouco tempo)',
+    resumo: 'Poucas séries por exercício, esforço alto e progressão pela carga. O objetivo é manter ganhos com o mínimo de tempo na academia.',
+    comoFunciona: ['Uma série a menos do que o treino-base, sempre perto do limite.', 'A carga sobe quando o aluno fecha as repetições previstas.', 'A cada seis semanas, uma semana leve.'],
+    paraQuem: 'Quem treina 2 ou 3 vezes por semana, tem pouco tempo ou está numa fase corrida da vida e quer continuar evoluindo.',
+    evitar: 'Quem busca o máximo de hipertrofia: um volume mais alto tende a render mais.',
+    evidencia: { nivel: 'moderada', texto: 'Poucas séries perto da falha mantêm e até aumentam a força e a massa em curto prazo (Ralston et al., 2017; Schoenfeld et al., 2019). O ganho máximo pede mais volume.' },
+    niveis: ['iniciante', 'intermediario', 'avancado'], objetivos: ['saude', 'hipertrofia', 'forca', 'emagrecimento'], diasSemana: [2, 3],
+    semanasPadrao: 8, semanasOpcoes: [6, 8, 12],
+    estruturas: ['corpo todo', 'máquinas', 'saúde'], gerar: semanasDoseMinima,
+  },
+  preparacao_esportiva: {
+    chave: 'preparacao_esportiva',
+    nome: 'Preparação esportiva (geral, específica e competitiva)',
+    resumo: 'Para quem treina para uma prova ou temporada: começa com base geral, passa por força e potência específicas e chega ao período competitivo mantendo a força.',
+    comoFunciona: ['Fase geral: volume e condicionamento de base.', 'Fase específica: cargas altas e movimentos explosivos, 4 a 6 repetições.', 'Fase competitiva: menos volume, mantendo a força.', 'Semana leve no final.'],
+    paraQuem: 'Atletas amadores e quem treina musculação para melhorar em um esporte (corrida, futebol, lutas, crossfit) com data de prova ou temporada.',
+    evitar: 'Quem não tem um alvo com data: nesse caso, use a progressão simples ou o volume progressivo.',
+    evidencia: { nivel: 'limitada', texto: 'Modelo clássico de periodização esportiva (Bompa e Haff, 2009). Muito usado, mas os estudos comparativos são limitados e variam por esporte.' },
+    niveis: ['intermediario', 'avancado'], objetivos: ['forca', 'condicionamento'], diasSemana: [2, 4],
+    semanasPadrao: 12, semanasOpcoes: [8, 12, 16],
+    estruturas: ['corpo todo', 'funcional', 'agachamento'], gerar: semanasPreparacaoEsportiva,
+  },
+  conjugada: {
+    chave: 'conjugada',
+    nome: 'Conjugada (esforço máximo, dinâmico e repetições)',
+    resumo: 'Em cada semana, os treinos têm funções diferentes: um de carga máxima, um de velocidade com carga média e um de repetições. Todos os métodos são trabalhados juntos.',
+    comoFunciona: ['Treino 1: carga máxima (1 a 3 repetições).', 'Treino 2: movimento rápido com carga média, mais séries.', 'Treino 3: repetições (8 a 12) para volume e hipertrofia.', 'A cada quatro semanas, uma semana leve.'],
+    paraQuem: 'Avançados focados em força, que treinam 3 ou 4 vezes por semana e dominam a técnica dos movimentos principais.',
+    evitar: 'Iniciantes, quem tem lesão ou instabilidade e quem treina menos de 3 vezes por semana.',
+    evidencia: { nivel: 'limitada', texto: 'Baseada na prática de treinadores de força. Há pouquíssimos estudos científicos sobre esse modelo. Use com acompanhamento.' },
+    niveis: ['avancado'], objetivos: ['forca'], diasSemana: [3, 4],
+    semanasPadrao: 8, semanasOpcoes: [4, 8, 12],
+    estruturas: ['agachamento', 'força 5x5', 'superiores e inferiores'], gerar: semanasConjugada,
+  },
 };
+
+// Família (para agrupar na tela) e a explicação em linguagem de aluno: por que o ciclo é assim.
+const EXTRAS = {
+  progressao_simples: { familia: 'Linear', paraAluno: 'Seu ciclo é simples de propósito: as séries ficam as mesmas e você sobe as repetições primeiro e a carga depois. Assim você aprende os movimentos, ganha confiança e evolui sem se machucar.' },
+  linear_classica: { familia: 'Linear', paraAluno: 'Seu ciclo tem três fases: primeiro mais repetições para criar base, depois repetições médias para ganhar massa e por fim poucas repetições com carga alta para ganhar força.' },
+  linear_reversa: { familia: 'Linear', paraAluno: 'Seu ciclo começa pesado, com poucas repetições, e vai terminando com mais repetições e carga menor. Primeiro força, depois massa e por fim resistência muscular.' },
+  ondulatoria_diaria: { familia: 'Ondulatória', paraAluno: 'Cada treino da semana tem uma intensidade: um pesado, um médio e um leve. Variar o estímulo ajuda a ganhar força e massa ao mesmo tempo e evita que o corpo estagne.' },
+  ondulatoria_semanal: { familia: 'Ondulatória', paraAluno: 'Seu treino é o mesmo, mas a intensidade muda a cada semana: uma pesada, uma média e uma de mais repetições. Essa variação mantém o corpo respondendo.' },
+  conjugada: { familia: 'Ondulatória', paraAluno: 'Cada treino da semana tem uma função: um com carga máxima, um com velocidade e um com repetições. Trabalhar tudo junto desenvolve força de várias formas.' },
+  volume_progressivo: { familia: 'Blocos e fases', paraAluno: 'A cada poucas semanas entra uma série a mais e você chega mais perto do limite. Quando o corpo já está no máximo que consegue recuperar, vem uma semana leve para você assimilar.' },
+  forca_ondas: { familia: 'Blocos e fases', paraAluno: 'Seu ciclo vai em ondas de quatro semanas: começa firme, fica mais pesado, chega ao pico e depois descarrega. A onda seguinte recomeça um pouco acima da anterior.' },
+  blocos: { familia: 'Blocos e fases', paraAluno: 'Seu ciclo tem três fases: primeiro acumula volume, depois transforma em carga e por fim chega ao pico. A semana leve no final ajuda você a assimilar.' },
+  acumulacao_intensificacao: { familia: 'Blocos e fases', paraAluno: 'Seu ciclo tem duas metades: na primeira você faz mais séries, na segunda aumenta a carga e a intensidade. A semana leve no fim fecha o ciclo.' },
+  preparacao_esportiva: { familia: 'Blocos e fases', paraAluno: 'Seu treino acompanha a preparação para a sua prova ou temporada: primeiro base geral, depois força específica e, perto da data, manutenção para você chegar descansado.' },
+  autorregulada: { familia: 'Esforço e tempo', paraAluno: 'As repetições são as mesmas, e o que muda é o esforço pedido. Você escolhe a carga pela sensação do dia, deixando sempre algumas repetições na reserva.' },
+  dose_minima: { familia: 'Esforço e tempo', paraAluno: 'Seu treino é enxuto: poucas séries por exercício, bem feitas e perto do limite. É o suficiente para você continuar evoluindo gastando pouco tempo.' },
+  retorno: { familia: 'Momentos da vida', paraAluno: 'Depois de uma pausa o corpo precisa de tempo para se readaptar. Por isso começamos leve e a carga volta aos poucos.' },
+  condicionamento_circuito: { familia: 'Momentos da vida', paraAluno: 'Seu treino é em circuito: repetições altas, descanso curto e foco em gastar energia e melhorar o condicionamento. A progressão vem de mais voltas e menos pausa.' },
+  saude_longevidade: { familia: 'Momentos da vida', paraAluno: 'O foco do seu ciclo é manter o hábito e ganhar força com segurança. O esforço é confortável e a cada quatro semanas há uma semana mais tranquila.' },
+};
+for (const [chave, extra] of Object.entries(EXTRAS)) Object.assign(MODELOS[chave], extra);
+
+const FAMILIAS = ['Linear', 'Ondulatória', 'Blocos e fases', 'Esforço e tempo', 'Momentos da vida'];
+
 
 const lista = () => Object.values(MODELOS);
 
 // ---------- montar e validar ----------
 
-function gerarSemanas(chave, semanas) {
+// As semanas de um modelo com as variáveis do personal aplicadas: { semanas, avisos, variaveis }.
+function gerarCiclo(chave, semanas, variaveis) {
   const m = MODELOS[chave];
-  if (!m) return [];
+  if (!m) return { semanas: [], avisos: [], variaveis: lerVariaveis(variaveis) };
   const total = limitar(inteiro(semanas) || m.semanasPadrao, MIN_SEMANAS, MAX_SEMANAS);
-  return m.gerar(total).map((s, i) => ({ ...s, n: i + 1 }));
+  return aplicarVariaveis(m.gerar(total).map((s, i) => ({ ...s, n: i + 1 })), variaveis);
 }
+
+function gerarSemanas(chave, semanas, variaveis) {
+  return gerarCiclo(chave, semanas, variaveis).semanas;
+}
+
+// ---------- variáveis que o personal escolhe ----------
+
+// O personal pode ajustar o modelo sem editar semana por semana:
+//   volume: séries a menos ou a mais em todas as semanas de trabalho;
+//   esforco: repetições na reserva (conservador = +1, intenso = -1);
+//   reps: foco das repetições (força, hipertrofia ou resistência), só nos modelos sem intensidade por treino;
+//   leve: de quantas em quantas semanas entra uma semana leve (0 = sem semana leve; null = como o modelo define).
+const VOLUMES = ['menos', 'padrao', 'mais'];
+const ESFORCOS = ['conservador', 'padrao', 'intenso'];
+const FOCOS_REPS = {
+  forca: { reps: [3, 6], repsAcc: [6, 8], rotulo: 'Força (3 a 6 repetições)' },
+  hipertrofia: { reps: [8, 12], repsAcc: [10, 15], rotulo: 'Hipertrofia (8 a 12 repetições)' },
+  resistencia: { reps: [15, 20], repsAcc: [15, 20], rotulo: 'Resistência (15 a 20 repetições)' },
+};
+const INTERVALOS_LEVE = [3, 4, 5, 6];
+
+function lerVariaveis(v) {
+  const o = v && typeof v === 'object' ? v : {};
+  const leveBruto = o.leve === 'nenhuma' ? 0 : o.leve === null || o.leve === undefined || o.leve === '' ? null : Number(o.leve);
+  return {
+    volume: VOLUMES.includes(o.volume) ? o.volume : 'padrao',
+    esforco: ESFORCOS.includes(o.esforco) ? o.esforco : 'padrao',
+    reps: FOCOS_REPS[o.reps] ? o.reps : null,
+    leve: leveBruto === 0 ? 0 : INTERVALOS_LEVE.includes(leveBruto) ? leveBruto : null,
+  };
+}
+
+const clonar = (s) => ({ ...s, dias: s.dias ? s.dias.map((d) => ({ ...d })) : s.dias });
+
+function semanaLeveDe(ref) {
+  return S('Semana leve', 'leve', {
+    series: -1,
+    reps: [8, 12],
+    repsAcc: [10, 15],
+    rir: 4,
+    dias: ref.dias ? ref.dias.map((d) => ({ ...d, series: -1, rir: 4 })) : undefined,
+    nota: 'Semana leve: menos séries e longe da falha, para o corpo assimilar.',
+  });
+}
+
+// Aplica as variáveis às semanas do modelo. Devolve { semanas, avisos } (avisos: o que não pôde ser aplicado).
+function aplicarVariaveis(semanas, bruto) {
+  const v = lerVariaveis(bruto);
+  const avisos = [];
+  let out = (semanas || []).map(clonar);
+
+  if (v.leve !== null) {
+    // 1) as semanas leves do modelo viram semanas normais (repetem a anterior); 2) entram as do intervalo escolhido.
+    const sem = [];
+    out.forEach((s, i) => sem.push(s.tipo === 'leve' && i > 0 ? { ...clonar(sem[i - 1]), nota: null } : s));
+    out = sem;
+    if (v.leve > 0) out = out.map((s, i) => ((i + 1) % v.leve === 0 && i > 0 ? { ...semanaLeveDe(out[i - 1]), nome: 'Semana leve' } : s));
+  }
+
+  const dv = v.volume === 'mais' ? 1 : v.volume === 'menos' ? -1 : 0;
+  const de = v.esforco === 'conservador' ? 1 : v.esforco === 'intenso' ? -1 : 0;
+  const foco = v.reps ? FOCOS_REPS[v.reps] : null;
+  const temDias = out.some((s) => s.dias && s.dias.length);
+  if (foco && temDias) avisos.push('O foco de repetições não se aplica a este tipo: ele já define a intensidade de cada treino da semana.');
+
+  out = out.map((s) => {
+    if (s.tipo === 'leve') return s;
+    const ajusta = (d) => ({ ...d, series: d.series != null ? limitar(d.series + dv, -3, 4) : d.series, rir: d.rir != null ? limitar(d.rir + de, 0, 5) : d.rir });
+    const novo = { ...s, series: limitar((s.series || 0) + dv, -3, 4), rir: s.rir != null ? limitar(s.rir + de, 0, 5) : s.rir, dias: s.dias ? s.dias.map(ajusta) : s.dias };
+    if (foco && !(s.dias && s.dias.length)) {
+      novo.reps = [...foco.reps];
+      novo.repsAcc = [...foco.repsAcc];
+    }
+    return novo;
+  });
+  return { semanas: out.map((s, i) => ({ ...s, n: i + 1 })), avisos, variaveis: v };
+}
+
+// ---------- o ciclo visto pelo aluno ----------
+
+const FASE_TEXTO = {
+  base: 'Fase de base: o foco é aprender os movimentos e construir volume com carga moderada. Ainda não é hora de buscar o limite.',
+  progressao: 'Fase de progressão: a carga e o esforço sobem aos poucos. Quando fechar todas as séries no topo da faixa, suba a carga.',
+  pico: 'Fase de pico: são as semanas mais exigentes do ciclo. Capriche na técnica, no sono e na alimentação.',
+  leve: 'Semana leve: o esforço é menor de propósito, para o corpo assimilar tudo o que você construiu.',
+};
+
+function metaDaSemana(s) {
+  const faixas = [];
+  const juntar = (f) => {
+    const t = faixaTxt(f);
+    if (t && !faixas.includes(t)) faixas.push(t);
+  };
+  if (s.dias && s.dias.length) s.dias.forEach((d) => juntar(d.reps || s.reps));
+  else juntar(s.reps);
+  const partes = [];
+  if (faixas.length) partes.push(`${faixas.join(' · ')} repetições`);
+  if (s.rir != null) partes.push(s.rir === 0 ? 'até a falha' : `${s.rir} na reserva`);
+  return partes.join(' · ');
+}
+
+// Todas as semanas do ciclo, para o aluno ver onde está: o que já fez, a atual e as próximas.
+function resumoCiclo(periodizacao, estado) {
+  const total = (periodizacao.semanas || []).length;
+  return (periodizacao.semanas || []).map((s, i) => ({
+    n: i + 1,
+    nome: s.nome,
+    tipo: s.tipo,
+    rotuloTipo: ROTULO_TIPO[s.tipo] || 'Semana',
+    meta: metaDaSemana(s),
+    estado: estado.fim || i < estado.indice ? 'feita' : i === estado.indice ? 'atual' : 'proxima',
+    ultima: i === total - 1,
+  }));
+}
+
+// "Onde você está": a explicação da fase em que o aluno está agora.
+function faseDoAluno(periodizacao, estado) {
+  const semana = periodizacao.semanas[Math.min(estado.indice, periodizacao.semanas.length - 1)];
+  if (estado.retorno) return { titulo: 'Voltando com calma', texto: 'Você ficou um tempo sem treinar. Por isso o treino está mais leve e a carga volta aos poucos.' };
+  return { titulo: semana.nome, texto: FASE_TEXTO[semana.tipo] || FASE_TEXTO.progressao };
+}
+
+// Texto sugerido para o "por que assim": a explicação do modelo e os motivos da escolha (sem os avisos para o personal).
+function porqueSugerido(modelo, motivos = []) {
+  const m = typeof modelo === 'string' ? MODELOS[modelo] : modelo;
+  if (!m) return '';
+  const extra = (motivos || []).filter((x) => x && !/^Atenção/.test(x) && !/^Você escolheu/.test(x)).slice(0, 2);
+  return [m.paraAluno || m.resumo, ...extra].join(' ').slice(0, 600);
+}
+
+// O que a tela do personal precisa para listar e explicar cada tipo.
+const publico = (m) => ({
+  chave: m.chave,
+  nome: m.nome,
+  familia: m.familia || null,
+  resumo: m.resumo,
+  comoFunciona: m.comoFunciona,
+  paraQuem: m.paraQuem,
+  evitar: m.evitar,
+  evidencia: m.evidencia,
+  paraAluno: m.paraAluno || null,
+  niveis: m.niveis,
+  objetivos: m.objetivos,
+  diasSemana: m.diasSemana,
+  semanasPadrao: m.semanasPadrao,
+  semanasOpcoes: m.semanasOpcoes,
+});
+
 
 function faixa(v) {
   if (!Array.isArray(v) || v.length !== 2) return null;
@@ -285,6 +683,7 @@ function sanitizarPeriodizacao(p, existente = null) {
   if (semanas.length < 1) return null;
   const inicio = p.inicio && !Number.isNaN(Date.parse(p.inicio)) ? new Date(p.inicio).toISOString() : (existente && existente.inicio) || new Date().toISOString();
   const freq = inteiro(p.sessoesPorSemana);
+  const livre = (campo) => (p[campo] === undefined && existente ? existente[campo] || null : textoLivre(p[campo], 600));
   return {
     modelo: MODELOS[p.modelo] ? p.modelo : 'personalizada',
     nome: String(p.nome || (MODELOS[p.modelo] && MODELOS[p.modelo].nome) || 'Periodização personalizada').trim().slice(0, 80),
@@ -294,6 +693,9 @@ function sanitizarPeriodizacao(p, existente = null) {
     semanas,
     aprovados: (existente && existente.aprovados) || {},
     dispensados: (existente && existente.dispensados) || {},
+    orientacao: livre('orientacao'),
+    porque: livre('porque'),
+    variaveis: p.variaveis === undefined ? (existente && existente.variaveis) || null : p.variaveis ? lerVariaveis(p.variaveis) : null,
   };
 }
 
@@ -472,12 +874,16 @@ const NIVEIS = ['iniciante', 'intermediario', 'avancado'];
 const nivelValido = (n) => (NIVEIS.includes(n) ? n : 'iniciante');
 
 // Escolhe a periodização pelo perfil. Devolve a recomendada, as alternativas e o porquê.
-function recomendarModelo({ objetivo, nivel, dias, idade, pausa, restricoes } = {}) {
+function recomendarModelo({ objetivo, nivel, dias, idade, pausa, restricoes, tipo } = {}) {
   const nv = nivelValido(nivel);
   const freq = limitar(inteiro(dias) || 3, 1, 7);
   const motivos = [];
   let escolha;
-  if (pausa) {
+  if (tipo && MODELOS[tipo]) {
+    escolha = tipo;
+    motivos.push(`Você escolheu ${MODELOS[tipo].nome}.`);
+    if (objetivo && !MODELOS[tipo].objetivos.includes(objetivo)) motivos.push('Atenção: este tipo costuma ser usado para outros objetivos; confira se combina com o aluno.');
+  } else if (pausa) {
     escolha = 'retorno';
     motivos.push('Ficou um tempo sem treinar: recomeçar mais leve evita dor e lesão.');
   } else if (objetivo === 'saude' || (idade && idade >= 60) || (restricoes && restricoes.length && nv === 'iniciante')) {
@@ -549,4 +955,5 @@ function versaoCurta(treino) {
 module.exports = {
   MODELOS, lista, gerarSemanas, sanitizarPeriodizacao, sanitizarSemana, calcularSemana, aplicarPrescricao, resumoParaAluno,
   sugerirCargas, recomendarModelo, rankearTreinos, versaoCurta, emTempoOuDistancia, ROTULO_TIPO, MAX_SEMANAS, MIN_SEMANAS,
+  gerarCiclo, aplicarVariaveis, lerVariaveis, resumoCiclo, faseDoAluno, porqueSugerido, publico, FAMILIAS, FOCOS_REPS, INTERVALOS_LEVE,
 };

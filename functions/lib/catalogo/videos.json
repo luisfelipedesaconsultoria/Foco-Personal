@@ -15,6 +15,28 @@
   "motivo": "sem candidato bom",
   "vistos": []
  },
+ "Abdominal completo (sit-up)": {
+  "id": "2iHHlZdkWbg",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "3 Defferent Situps Exercises |              #shorts #fitness",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Abdominal declinado com anilha": {
+  "id": "WqncEwhPbVc",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Decline Weighted Sit-up",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Abdominal infra (elevação de pernas)": {
   "id": "2wUpI98Ix-k",
   "vertical": true,
@@ -31,6 +53,17 @@
   "motivo": "sem candidato bom",
   "vistos": []
  },
+ "Abdominal na bola suíça": {
+  "id": "yfSi9pYYY0w",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Stability Ball Crunches",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Abdominal na máquina": {
   "id": null,
   "motivo": "sem candidato bom",
@@ -43,6 +76,28 @@
   "pub": "",
   "canal": "",
   "titulo": "Gym Cable Crunch For Six Abs Exercise #shorts",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Abdominal oblíquo (crunch lateral)": {
+  "id": "HykhfAGgIsM",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "OBLIQUE crunch for sides #shorts #abs #workout",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Abdominal oblíquo na polia": {
+  "id": "Hgs5KOvbtWM",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "1/2 Kneeling Cable Oblique Crunch #shorts",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
@@ -83,6 +138,28 @@
   "titulo": "✔Dumbbell Static Lunge – Protect Your Knees &Improve Balance #dumbbellworkout #gymstringerwholesale",
   "nota": 134.2,
   "fala": "nao",
+  "combina": 100
+ },
+ "Afundo com rotação de tronco": {
+  "id": "7ibOiTzXqVE",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Spiderman Lunge with Rotation #crossfit #mobility #exercise",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Afundo com salto alternado": {
+  "id": "BZWrGabX_rU",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Alternating Jumping Lunges",
+  "nota": 92,
+  "fala": "desconhecido",
   "combina": 100
  },
  "Afundo lateral": {
@@ -221,6 +298,17 @@
   "motivo": "sem candidato bom",
   "vistos": []
  },
+ "Agachamento profundo com rotação de tronco": {
+  "id": "hKpehetjeA4",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Deep squat hold with thoracic rotation",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Agachamento sumô": {
   "id": "bRCjBCtBGIo",
   "vertical": true,
@@ -237,10 +325,65 @@
   "motivo": "sem candidato bom",
   "vistos": []
  },
+ "Alongamento de adutores em afundo lateral (segundos)": {
+  "id": "HJT67AzIous",
+  "vertical": false,
+  "seg": 27,
+  "pub": "há 4 anos",
+  "canal": "Strive PT and Training",
+  "titulo": "Adductor Stretch - Side Lunge",
+  "nota": 100,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Alongamento de antebraço (segundos)": {
+  "id": "63LEj3oP6lA",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "WRIST FLEXOR STRETCH",
+  "nota": 80.8,
+  "fala": "desconhecido",
+  "combina": 75
+ },
+ "Alongamento de bíceps na parede (segundos)": {
+  "id": "Qa9clHxo8OA",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Loaded Stretching [Upper Arm] -Neutral Bicep Stretch On Wall",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Alongamento de dorsal no apoio (segundos)": {
+  "id": "NWNoL8jfFmQ",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Bench Lat Stretch",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Alongamento de flexores do quadril (couch stretch)": {
   "id": null,
   "motivo": "sem candidato bom",
   "vistos": []
+ },
+ "Alongamento de flexores do quadril em afundo (segundos)": {
+  "id": "k9kK6su9F1c",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Half Kneeling Hip Flexor Stretch",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
  },
  "Alongamento de glúteo (figura 4)": {
   "id": null,
@@ -273,6 +416,28 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Alongamento de peitoral no batente da porta (segundos)": {
+  "id": "O8rJw_TmC1Y",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Doorway Chest Stretch - Pectoralis Major and Minor exercise",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Alongamento de piriforme sentado (segundos)": {
+  "id": "I2OWZ2IKhbg",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Easiest Piriformis Stretch Seated For Relief",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Alongamento de posterior de coxa": {
   "id": "GNEfNkFuoWU",
   "vertical": true,
@@ -280,6 +445,39 @@
   "pub": "",
   "canal": "",
   "titulo": "90/90 Hamstring Stretch",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Alongamento de posterior de coxa deitado com faixa (segundos)": {
+  "id": "r7Of03DkVMA",
+  "vertical": false,
+  "seg": 29,
+  "pub": "há 11 anos",
+  "canal": "OrthoIndy",
+  "titulo": "Supine Hamstring Stretch With Strap",
+  "nota": 100,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Alongamento de posterior de coxa em pé (segundos)": {
+  "id": "N0fScVRWtfE",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Standing Hamstring & Calf stretch",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Alongamento de quadrado lombar (segundos)": {
+  "id": "9D5SQmkLuw8",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Quadratus lumborum stretch",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
@@ -305,10 +503,98 @@
   "motivo": "sem candidato bom",
   "vistos": []
  },
+ "Alongamento do pombo (segundos)": {
+  "id": "qTxVZVu7YrU",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Pigeon Pose Stretch Workout for Women | Daily Fit Girl #Shorts",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Alongamento do sapo (frog stretch) (segundos)": {
+  "id": "JT9z3l3BceM",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Frog Stretch (Adductors Short)",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Alongamento lateral do pescoço (segundos)": {
+  "id": "Kuun-JQQNbA",
+  "vertical": false,
+  "seg": 32,
+  "pub": "há 8 dias",
+  "canal": "Modern Physical Therapy™ | Joseph Thomas, PT, DPT",
+  "titulo": "Side-Neck Stretch for Upper Trap & Neck Tension | PT Demo",
+  "nota": 100,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Alongamento lateral do tronco em pé (segundos)": {
+  "id": "7T6JUGbL-JY",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Standing Side Bend Stretching🌸😇#yoga #fitness #warmup",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Alongamento mundial (world’s greatest stretch)": {
+  "id": "OCXMbIzYJTQ",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "World's Greatest Stretch",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Alongamento sentado: toque nos pés (segundos)": {
+  "id": "27c_GH-kxCM",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Seated Forward Fold 🧘‍♀️ | Stretch Hamstrings & Calm the Mind | Yoga for Beginners #shorts",
+  "nota": 87,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Alpinista cruzado (cross-body mountain climber)": {
+  "id": "mMQVgu3dX1c",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Cross Body Mountain Climbers",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Anfersen: calcanhar no glúteo (metros)": {
   "id": null,
   "motivo": "sem candidato bom",
   "vistos": []
+ },
+ "Arc trainer (elíptico em arco) (minutos)": {
+  "id": "PL2y9M4WAUY",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Cybex Arc Trainer",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
  },
  "Arremesso de kettlebell (swing americano)": {
   "id": null,
@@ -326,9 +612,48 @@
   "vistos": []
  },
  "Assault bike (minutos)": {
-  "id": null,
-  "motivo": "sem candidato bom",
-  "vistos": []
+  "id": "wF1N48xFcdQ",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Assault bike (air bike)",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Balanço de perna lateral": {
+  "id": "iFQnQpsI91M",
+  "vertical": false,
+  "seg": 34,
+  "pub": "há 4 anos",
+  "canal": "Andrejs Birjukovs | The Resilient Athlete",
+  "titulo": "Lateral Leg Swings | Dynamic Pre-Workout Warm-Up",
+  "nota": 105.6,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Balanço de perna para frente e para trás": {
+  "id": "XOIXuy71GNM",
+  "vertical": false,
+  "seg": 12,
+  "pub": "há 6 meses",
+  "canal": "Vishesh Fitness",
+  "titulo": "Leg Swings Front to Back | Badminton Hip Warm Up Drill",
+  "nota": 100,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Balanço do corpo oco (hollow rock)": {
+  "id": "4PAIwykcoSk",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "HOLLOW BODY ROCK",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
  },
  "Barra fixa": {
   "id": "oWHZjiPBfQ0",
@@ -356,14 +681,59 @@
   "motivo": "sem candidato bom",
   "vistos": []
  },
- "Bicicleta ergométrica (minutos)": {
-  "id": "t1RJe2OMzL4",
+ "Bicicleta de braços (minutos)": {
+  "id": "H0ViplGvG78",
+  "vertical": false,
+  "seg": 18,
+  "pub": "há 3 anos",
+  "canal": "Vegas Fitness Retreats",
+  "titulo": "PhysioTrainer UBE Upper Body Ergometer Arm Bike Pedal Exerciser",
+  "nota": 109.6,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Bicicleta de spinning em pé (minutos)": {
+  "id": "vc0Ud-a8vCg",
+  "vertical": false,
+  "seg": 16,
+  "pub": "há 6 anos",
+  "canal": "FIT Education",
+  "titulo": "Indoor cycling ride profile - Standing climb",
+  "nota": 97.6,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Bicicleta de spinning sentado (minutos)": {
+  "id": "MV1PKTdMiiw",
   "vertical": true,
   "seg": null,
   "pub": "",
   "canal": "",
-  "titulo": "HIT CARDIO stationary bike workout maintain flat tummy  #shorts",
-  "nota": 92,
+  "titulo": "Indoor cycling season has officially started. Indoor mode: ON. #triathlete #cyclist  #cycling #bike",
+  "nota": 60.8,
+  "fala": "desconhecido",
+  "combina": 75
+ },
+ "Bicicleta ergométrica (minutos)": {
+  "id": "NY4_GJnrfKQ",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Soozier Stationary Magnetic Exercise Bike, Belt Drive Training Bicycle, Indoor Cardio Workout",
+  "nota": 80,
+  "fala": "desconhecido",
+  "combina": 100,
+  "origem": "curadoria manual"
+ },
+ "Bicicleta ergométrica reclinada (minutos)": {
+  "id": "3H5lBVwPxgU",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "16-Level Smart Magnetic Resistance Recumbent Bike | Sunny Health and Fitness #exercisebike #homegym",
+  "nota": 87,
   "fala": "desconhecido",
   "combina": 100
  },
@@ -371,6 +741,17 @@
   "id": null,
   "motivo": "sem candidato bom",
   "vistos": []
+ },
+ "Boxe de sombra (minutos)": {
+  "id": "_p_D27Z-iFA",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Shadow Boxing HIIT Workout // Must Try Cardio Workout At Home #shorts",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
  },
  "Burpee": {
   "id": "52e6CxY7siw",
@@ -450,15 +831,70 @@
   "motivo": "sem candidato bom",
   "vistos": []
  },
+ "Caminhada em subida (minutos)": {
+  "id": "xwu6oyeTka4",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Walking uphill isn't cheating #shorts",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Caminhada lateral com mini band": {
   "id": null,
   "motivo": "sem candidato bom",
   "vistos": []
  },
+ "Caminhada nórdica (minutos)": {
+  "id": "kTJ2QZMi-xU",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "A More Powerful Nordic Walking Technique",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Ciclismo ao ar livre (minutos)": {
+  "id": "5sFOj2NH5DI",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Road cycling doesn't count!! #running #jogging #outside #sport #sporty #badweather",
+  "nota": 72,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Circuito de cones em T (T-drill)": {
   "id": null,
   "motivo": "sem candidato bom",
   "vistos": []
+ },
+ "Círculos de braço (arm circles)": {
+  "id": "g0bWDEoLmiI",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Arm Circles | A Look Inside My Warm-Up #Shorts",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Círculos de quadril em quatro apoios": {
+  "id": "wlbJYlwWroY",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Quadruped Hip Circles | Fire Hydrants",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
  },
  "Clamshell com elástico (concha)": {
   "id": null,
@@ -513,9 +949,15 @@
   "vistos": []
  },
  "Corrida em esteira inclinada (minutos)": {
-  "id": null,
-  "motivo": "sem candidato bom",
-  "vistos": []
+  "id": "y8USYyTogh0",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Incline treadmill running! ✨",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
  },
  "Corrida em ritmo de prova (minutos)": {
   "id": null,
@@ -528,9 +970,15 @@
   "vistos": []
  },
  "Corrida intervalada na esteira (minutos)": {
-  "id": null,
-  "motivo": "sem candidato bom",
-  "vistos": []
+  "id": "NAHnZVsEp2Y",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "23-Minute Treadmill Walk + Run Intervals | Hi-Low Intervals",
+  "nota": 67,
+  "fala": "desconhecido",
+  "combina": 100
  },
  "Corrida lateral: shuffle (metros)": {
   "id": null,
@@ -610,6 +1058,17 @@
   "motivo": "sem candidato bom",
   "vistos": []
  },
+ "Dança aeróbica (minutos)": {
+  "id": "OdZJzHbWn_M",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Cardio, but make it FUN 💃🏻 #danceworkout #dancefitness #shorts",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Dead bug": {
   "id": "ZfZnirOwTcU",
   "vertical": true,
@@ -675,6 +1134,39 @@
   "motivo": "sem candidato bom",
   "vistos": []
  },
+ "Deslizamento na parede (wall slide)": {
+  "id": "U3uXhLFYE_U",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Wall Slides for Beginners | Shoulder Mobility Exercise at Home",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Dragon flag": {
+  "id": "oVeqA55VEVo",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Learn the dragon flag #calisthenics",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Elevação de joelhos no banco (knee tuck)": {
+  "id": "o99Zcz9pPvI",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Knee Tucks Off Bench",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Elevação de joelhos suspenso": {
   "id": "menMCCf0PbE",
   "vertical": true,
@@ -682,6 +1174,17 @@
   "pub": "",
   "canal": "",
   "titulo": "Hanging Knee Raise",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Elevação de pernas na barra (toes to bar)": {
+  "id": "A1K7Sv2Fxq8",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Two moms building toes to bar #Shorts",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
@@ -756,9 +1259,16 @@
   "combina": 100
  },
  "Elíptico (minutos)": {
-  "id": null,
-  "motivo": "sem candidato bom",
-  "vistos": []
+  "id": "CNfNbpRsp2A",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Full-Body Cardio, Tiny Space! Marcy NS-40501E Elliptical Trainer",
+  "nota": 80,
+  "fala": "desconhecido",
+  "combina": 100,
+  "origem": "curadoria manual"
  },
  "Empurrar trenó (metros)": {
   "id": "QCsFNab7JO0",
@@ -792,25 +1302,94 @@
   "motivo": "sem candidato bom",
   "vistos": []
  },
+ "Escada de escalada (Jacob’s ladder) (minutos)": {
+  "id": "suCZOexwl0w",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Climbing to the Top - Jacobs Ladder Gronk Fitness Edition",
+  "nota": 77,
+  "fala": "desconhecido",
+  "combina": 67
+ },
+ "Escalador vertical (VersaClimber) (minutos)": {
+  "id": "0UQS1DafV6o",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Kyrie Irving versaclimber workout exercise",
+  "nota": 42,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Esqui nórdico ergométrico (minutos)": {
+  "id": "4AV-uHyftho",
+  "vertical": false,
+  "seg": 23,
+  "pub": "há 4 anos",
+  "canal": "LookWhatIFound",
+  "titulo": "NordicTrack Pro Ski Machine",
+  "nota": 94.4,
+  "fala": "desconhecido",
+  "combina": 75
+ },
+ "Esteira curva, sem motor (minutos)": {
+  "id": "ll5xfNfNHBU",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "commercial fitness gym curved treadmill running machine",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Esteira: caminhada inclinada (minutos)": {
-  "id": null,
-  "motivo": "sem candidato bom",
-  "vistos": []
+  "id": "36jLkEgquKs",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Treadmill - Incline walk",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
  },
  "Esteira: caminhada rápida (minutos)": {
-  "id": null,
-  "motivo": "removido na revisão",
-  "vistos": []
+  "id": "0yH0wP6YsJM",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Brisk walk - Right move on the Treadmill #shorts #fitness #health #balance #weightloss #abs #target",
+  "nota": 57,
+  "fala": "desconhecido",
+  "combina": 67
  },
  "Esteira: corrida leve (minutos)": {
-  "id": null,
-  "motivo": "removido na revisão",
-  "vistos": []
+  "id": "0_QAg7rEv10",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "How 5K running paces looks on a treadmill!",
+  "nota": 80,
+  "fala": "desconhecido",
+  "combina": 100,
+  "origem": "curadoria manual"
  },
  "Esteira: tiros de velocidade (minutos)": {
-  "id": null,
-  "motivo": "sem candidato bom",
-  "vistos": []
+  "id": "-5xr1gf5BJQ",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Sprint Intervals with Curve Treadmill",
+  "nota": 67,
+  "fala": "desconhecido",
+  "combina": 100
  },
  "Extensão de quadril em quatro apoios": {
   "id": null,
@@ -857,6 +1436,17 @@
   "canal": "",
   "titulo": "Diamond Push Up #howtoexercise #pushup #upperbodyexercises",
   "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Flexão lateral com halter (side bend)": {
+  "id": "VwLXMuL_30Q",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "The Dumbbell Side Bend is a great Waist exercise - Save and try your next workout",
+  "nota": 87,
   "fala": "desconhecido",
   "combina": 100
  },
@@ -908,6 +1498,17 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Hidroginástica (minutos)": {
+  "id": "hRnb_Lw0GwE",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Pool Workout: 30-Min Low-Impact Water Aerobics #shorts",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Hip thrust com barra": {
   "id": "mLHwDiVody0",
   "vertical": true,
@@ -955,6 +1556,17 @@
   "motivo": "sem candidato bom",
   "vistos": []
  },
+ "Joelhos ao peito (segundos)": {
+  "id": "iAaLLSALFMg",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Knees to Chest Stretch for Lower Back Comfort and Relaxation",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Kettlebell swing": {
   "id": "x1BHX0UKCdA",
   "vertical": true,
@@ -962,6 +1574,17 @@
   "pub": "",
   "canal": "",
   "titulo": "Kettlebell Swings Workout #Shorts",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "L-sit (segundos)": {
+  "id": "nw-AFqA_X6I",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "It was impressive enough as an L-sit 😓",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
@@ -1029,10 +1652,43 @@
   "motivo": "sem candidato bom",
   "vistos": []
  },
+ "Liberação com bola no glúteo e no peitoral": {
+  "id": "PQtDwmDoalI",
+  "vertical": false,
+  "seg": 36,
+  "pub": "há 5 anos",
+  "canal": "EVO Performance Therapy",
+  "titulo": "Pec Release w/ Lacrosse Ball | EVO Performance Therapy",
+  "nota": 91,
+  "fala": "desconhecido",
+  "combina": 80
+ },
  "Liberação com rolo de espuma": {
   "id": null,
   "motivo": "sem candidato bom",
   "vistos": []
+ },
+ "Limpador de para-brisa (windshield wipers)": {
+  "id": "nQMCWBcvg3o",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Core exercise you are missing out on - Windshield Wipers",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Marcha no lugar (minutos)": {
+  "id": "ALZ3IcUSEtI",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Marching In Place Low-Impact Cardio Exercise",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
  },
  "Mergulho em banco com pés elevados": {
   "id": null,
@@ -1071,10 +1727,33 @@
   "motivo": "sem candidato bom",
   "vistos": []
  },
+ "Minhoca (inchworm)": {
+  "id": "-q1XGQ2VMUU",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Inchworm Exercise",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Mini barreiras: passadas rápidas (minutos)": {
   "id": null,
   "motivo": "sem candidato bom",
   "vistos": []
+ },
+ "Mini stepper (minutos)": {
+  "id": "C7BUfVt5t2g",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Stay fit at home with this mini stepper",
+  "nota": 80,
+  "fala": "desconhecido",
+  "combina": 100,
+  "origem": "curadoria manual"
  },
  "Mobilidade de coluna torácica no rolo": {
   "id": null,
@@ -1085,6 +1764,28 @@
   "id": null,
   "motivo": "sem candidato bom",
   "vistos": []
+ },
+ "Mobilidade de pescoço": {
+  "id": "1pOthG-PrKM",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Neck Mobility Exercises - Cervical Spine Mobility",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Mobilidade de punho e antebraço": {
+  "id": "-2AII36tFvg",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Wrist Mobility exercises #shorts",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
  },
  "Mobilidade de quadril (90/90)": {
   "id": "y_6i7nGHAio",
@@ -1123,6 +1824,17 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Natação: nado crawl (minutos)": {
+  "id": "DT5mUgzQqSI",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "High Elbow Catch & Pull Freestyle Drill #freestyle #swimming #shorts",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Nórdica (Nordic hamstring)": {
   "id": null,
   "motivo": "sem candidato bom",
@@ -1132,6 +1844,17 @@
   "id": null,
   "motivo": "sem candidato bom",
   "vistos": []
+ },
+ "Pallof press com elástico": {
+  "id": "gIWM8bLqRfY",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Upper Body Training | Resistance Band Pallof Press #shorts",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
  },
  "Panturrilha burrinho": {
   "id": null,
@@ -1191,6 +1914,28 @@
   "motivo": "sem candidato bom",
   "vistos": []
  },
+ "Passagem da agulha (thread the needle)": {
+  "id": "h6_v-dZGLjY",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Thread The Needle Stretch",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Passagem de bastão por cima da cabeça com elástico": {
+  "id": "oFFed4KBof4",
+  "vertical": false,
+  "seg": 39,
+  "pub": "há 6 anos",
+  "canal": "Rob Morgan ",
+  "titulo": "Resistance Band Pass Through | Dislocation | Shoulder Mobility",
+  "nota": 100,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Peck deck (voador)": {
   "id": "9UEPW-8Zyqo",
   "vertical": true,
@@ -1224,6 +1969,17 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Polichinelo agachado (squat jack)": {
+  "id": "Aqd7BF21j6s",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Bodyweight Squat Series: Squat Jacks #shorts #bodyweight #squat",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Ponte de glúteos": {
   "id": "LORVjN2bg5o",
   "vertical": true,
@@ -1233,6 +1989,17 @@
   "titulo": "Glute Bridge Form #glutebridge #formcheck #homeworkouts",
   "nota": 136,
   "fala": "nao",
+  "combina": 100
+ },
+ "Ponte de glúteos com marcha": {
+  "id": "ORO64L7Iz4w",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Glute Bridge March",
+  "nota": 92,
+  "fala": "desconhecido",
   "combina": 100
  },
  "Ponte de glúteos unilateral": {
@@ -1266,6 +2033,17 @@
   "motivo": "sem candidato bom",
   "vistos": []
  },
+ "Prancha com joelho ao cotovelo": {
+  "id": "3hy2SjTwIKI",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Plank knee to elbow, ABS Exercise #shorts",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Prancha com toque no ombro": {
   "id": null,
   "motivo": "sem candidato bom",
@@ -1276,6 +2054,17 @@
   "motivo": "sem candidato bom",
   "vistos": []
  },
+ "Prancha de urso (bear hold) (segundos)": {
+  "id": "iu5l64ZtlNs",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "30 Seconds Bear Plank Hold [ Exercise of the Day ]",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Prancha lateral (segundos)": {
   "id": "fzLeV8X0Gb8",
   "vertical": true,
@@ -1283,6 +2072,50 @@
   "pub": "",
   "canal": "",
   "titulo": "Side Plank",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Prancha lateral com elevação de perna (segundos)": {
+  "id": "SHtaNOS6TTo",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Side Plank with Leg Raise",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Prancha lateral com rotação": {
+  "id": "jh8k4oMm9rY",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Side Plank Reach Through/Side Plank with Rotation",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Prancha na bola suíça (segundos)": {
+  "id": "RnbliUtP57I",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Stability Ball Plank Circles",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Prancha reversa (segundos)": {
+  "id": "0lHhIOtoVN4",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Reverse Plank Workout – Strengthen Your Core, Glutes & Back 💪 #shorts",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
@@ -1486,20 +2319,87 @@
   "vistos": []
  },
  "Remo ergométrico (minutos)": {
-  "id": "soveq2xBNpo",
+  "id": "BcatLlbHc-Y",
   "vertical": true,
   "seg": null,
   "pub": "",
   "canal": "",
-  "titulo": "Concept2 Rowing Techniques for HYROX & CrossFit Row Training",
-  "nota": 77,
+  "titulo": "The Merach Nova Row R50 rowing machine burns fat and builds muscle, all at once.",
+  "nota": 80,
   "fala": "desconhecido",
-  "combina": 67
+  "combina": 100,
+  "origem": "curadoria manual"
  },
  "Roda abdominal": {
   "id": null,
   "motivo": "sem candidato bom",
   "vistos": []
+ },
+ "Rolamento na bola suíça (stir the pot)": {
+  "id": "oNYYSow-fH8",
+  "vertical": false,
+  "seg": 30,
+  "pub": "há 3 anos",
+  "canal": "Bodhi Bodies Strength and Yoga",
+  "titulo": "Stability Ball Stir the Pot Exercise Demonstration and Instruction",
+  "nota": 100,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Rolo de espuma: coxa (quadríceps)": {
+  "id": "_sqfk_smpwk",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Quadriceps Foam Rolling Exercises",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Rolo de espuma: dorsal e lateral das costas": {
+  "id": "cUPAOVPXUS4",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Tight lats? Try this self-massage with a foam roller! #shorts",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Rolo de espuma: glúteos": {
+  "id": "UL7589V2fVM",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Piriformis Gluteus Medius Foam Rolling Exercises",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Rolo de espuma: panturrilha": {
+  "id": "9oZXIdOI-Sw",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Foam roll calves",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Rolo de espuma: posterior da coxa": {
+  "id": "bFnKCCgNhGs",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Unlocking Tight Hamstrings: Expert Foam Rolling Techniques #shorts",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
  },
  "Rosca alternada com halteres": {
   "id": "NjCDKI2QwXo",
@@ -1597,6 +2497,17 @@
   "motivo": "sem candidato bom",
   "vistos": []
  },
+ "Rotação de coluna deitado (segundos)": {
+  "id": "ElKoMMaTPCM",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Supine Spinal Twist",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Rotação landmine": {
   "id": null,
   "motivo": "sem candidato bom",
@@ -1614,6 +2525,17 @@
   "pub": "",
   "canal": "",
   "titulo": "russian twist #shorts  #youtubeshorts #gym 🥳🥳🥳",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Saco de pancada (minutos)": {
+  "id": "_R0Ay4mQp8U",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Heavybag work!! #boxing #heavybagworkout",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
@@ -1675,20 +2597,109 @@
   "motivo": "sem candidato bom",
   "vistos": []
  },
+ "Sequência de alongamento de pernas (minutos)": {
+  "id": "015juCrsGxo",
+  "vertical": false,
+  "seg": 107,
+  "pub": "há 2 sem.",
+  "canal": "Sha Fitness",
+  "titulo": "Leg Stretches After a Workout | Post-Workout Cool Down Routine",
+  "nota": 91,
+  "fala": "desconhecido",
+  "combina": 80
+ },
+ "Sequência de alongamento do corpo todo (minutos)": {
+  "id": "jjqlKASrA1g",
+  "vertical": false,
+  "seg": 77,
+  "pub": "há 3 dias",
+  "canal": "Yamate Ria Yoga",
+  "titulo": "Full Body Stretching Routine | Simple Home Stretch to Loosen Up",
+  "nota": 110,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Sequência de alongamento para costas e ombros (minutos)": {
+  "id": "Cqcz2z03fn4",
+  "vertical": false,
+  "seg": 28,
+  "pub": "há 2 meses",
+  "canal": "Vu Ngoc Son",
+  "titulo": "Neck and shoulder stretching exercise. #neckpain #daucovaigay #short",
+  "nota": 87.5,
+  "fala": "desconhecido",
+  "combina": 50
+ },
+ "Sequência de aquecimento dinâmico (minutos)": {
+  "id": "f8a_WXygkRU",
+  "vertical": false,
+  "seg": 60,
+  "pub": "há 6 anos",
+  "canal": "AID Personal Training",
+  "titulo": "One Minute Dynamic Warm-Up Routine",
+  "nota": 97.6,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Sequência de mobilidade de ombros e coluna (minutos)": {
+  "id": "xyUEm5o1E7I",
+  "vertical": false,
+  "seg": 205,
+  "pub": "há 1 ano",
+  "canal": "Alejandro Matias",
+  "titulo": "Follow-Along Shoulder Mobility Routine | Daily Warm-Up for Healthy, Pain-Free Shoulders",
+  "nota": 87,
+  "fala": "desconhecido",
+  "combina": 60
+ },
+ "Sequência de mobilidade de quadril (minutos)": {
+  "id": "DSXAqbBg0oo",
+  "vertical": false,
+  "seg": 118,
+  "pub": "há 4 anos",
+  "canal": "Steph Rose",
+  "titulo": "Improve your Hip and Ankle Mobility with this Workout!",
+  "nota": 83.1,
+  "fala": "desconhecido",
+  "combina": 50
+ },
  "Shuttle run 5-10-5": {
   "id": null,
   "motivo": "sem candidato bom",
   "vistos": []
  },
  "Simulador de escada (minutos)": {
-  "id": null,
-  "motivo": "sem candidato bom",
-  "vistos": []
+  "id": "5JwAMOW-QAw",
+  "vertical": false,
+  "seg": 62,
+  "pub": "há 4 meses",
+  "canal": "Lucia Petit",
+  "titulo": "OWLSKY Stair Stepper for Home,Vertical Climber Exercise Machine with Stable Triangular Frame, Smooth",
+  "nota": 60,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Simulador de escada rolante (minutos)": {
+  "id": "2lrM82sRCmU",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Stairmaster Machine for Mountain Climb Training?",
+  "nota": 47,
+  "fala": "desconhecido",
+  "combina": 100
  },
  "Ski erg (minutos)": {
-  "id": null,
-  "motivo": "sem candidato bom",
-  "vistos": []
+  "id": "a7jTvJLNN0w",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Ski Erg",
+  "nota": 67,
+  "fala": "desconhecido",
+  "combina": 100
  },
  "Skipping A: passada alta (metros)": {
   "id": null,
@@ -1699,6 +2710,28 @@
   "id": null,
   "motivo": "sem candidato bom",
   "vistos": []
+ },
+ "Sprawl": {
+  "id": "_O5S_MMB7kI",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Sprawl",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Step aeróbico (minutos)": {
+  "id": "FJoJTI_2cAg",
+  "vertical": false,
+  "seg": 41,
+  "pub": "há 2 meses",
+  "canal": "CHRISTINA DORNER",
+  "titulo": "Learn Step Aerobics at Home | Beginner Step Workout Program",
+  "nota": 94,
+  "fala": "desconhecido",
+  "combina": 100
  },
  "Stiff com barra": {
   "id": null,
@@ -1730,6 +2763,17 @@
   "id": null,
   "motivo": "sem candidato bom",
   "vistos": []
+ },
+ "Subir escadas (minutos)": {
+  "id": "Si2066z6lZk",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Stair Climbing for Beginners | Easy Fat-Burning Cardio Workout #shorts",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
  },
  "Superman (extensão lombar no solo)": {
   "id": "ZH0FS5Gp_eg",
@@ -1839,6 +2883,28 @@
   "fala": "nao",
   "combina": 100
  },
+ "Tesoura (flutter kick) (segundos)": {
+  "id": "Cz6iXfmgtiw",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Flutter Kicks",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Tesoura cruzada (scissor kicks) (segundos)": {
+  "id": "nXjmYxtZkg0",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Scissor Kicks Core Workout for Strong Abs",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Thruster com halteres": {
   "id": null,
   "motivo": "sem candidato bom",
@@ -1873,6 +2939,39 @@
   "id": null,
   "motivo": "sem candidato bom",
   "vistos": []
+ },
+ "Toque no calcanhar (heel touch)": {
+  "id": "bXU4c1PWRKI",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Tone Abs and Waist with Heel Touch Exercise",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Transição 90/90 (alternar os lados)": {
+  "id": "Ai5VxuqKYuM",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Supported 90/90 Hip Switch for Hip Mobility | #Shorts",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Treino HIIT sem equipamento (minutos)": {
+  "id": "y55hTSVEadY",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "6 Cardio HIIT Moves for Fat Loss | No Equipment Workout #shorts",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
  },
  "Tríceps coice": {
   "id": "WhBxKbe1-NU",

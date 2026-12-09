@@ -6,13 +6,18 @@
 //   - programa pronto entra se a chave (catalogo_chave) ainda não existe.
 // Subir CATALOGO_VERSAO faz a próxima abertura da biblioteca sincronizar de novo.
 
-const { NOVOS } = require('./exercicios-novos');
+const { NOVOS: NOVOS_1 } = require('./exercicios-novos');
+const { LOTE2 } = require('./exercicios-lote2');
 const { EXISTENTES_EN } = require('./exercicios-existentes');
 const { programasMusculacao } = require('./programas-musculacao');
 const { programasEsporte } = require('./programas-esporte');
 const VIDEOS = require('./videos.json');
 
-const CATALOGO_VERSAO = 4;
+const NOVOS = [...NOVOS_1, ...LOTE2];
+const CATALOGO_VERSAO = 5;
+
+// Máquinas de cardio que já existiam como "Máquina": passam a ter o equipamento próprio "Ergômetro" (só o que ainda é do catálogo).
+const ERGOMETRICOS_EXISTENTES = ['Esteira: caminhada rápida (minutos)', 'Esteira: corrida leve (minutos)', 'Esteira: tiros de velocidade (minutos)', 'Esteira: caminhada inclinada (minutos)', 'Corrida intervalada na esteira (minutos)', 'Corrida em esteira inclinada (minutos)', 'Bicicleta ergométrica (minutos)', 'Remo ergométrico (minutos)', 'Elíptico (minutos)', 'Simulador de escada (minutos)', 'Ski erg (minutos)', 'Assault bike (minutos)'];
 const MANUAL = 32767; // admin editou o vídeo à mão: o catálogo não mexe mais
 const CHAVE = 'catalogo_versao';
 const REVERIFICAR_MS = 10 * 60 * 1000;
@@ -40,7 +45,7 @@ async function sincronizar(supabase) {
   const resumo = { exerciciosNovos: 0, videosAtualizados: 0, programasNovos: 0 };
 
   // ----- exercícios -----
-  const { data: atuais, error } = await supabase.from('exercicios').select('id, nome, video_url, catalogo_versao').eq('compartilhado', true);
+  const { data: atuais, error } = await supabase.from('exercicios').select('id, nome, video_url, equipamento, catalogo_versao').eq('compartilhado', true);
   if (error) throw error;
   const porNome = new Map((atuais || []).map((e) => [e.nome, e]));
   const novos = NOVOS.filter(([nome]) => !porNome.has(nome)).map(([nome, categoria, grupo, equipamento, explicacao]) => ({
@@ -59,6 +64,13 @@ async function sincronizar(supabase) {
     if (e2) throw e2;
   }
   resumo.exerciciosNovos = novos.length;
+
+  const reclassificar = (atuais || []).filter((e) => ERGOMETRICOS_EXISTENTES.includes(e.nome) && e.equipamento !== 'Ergômetro' && (e.catalogo_versao ?? 0) !== MANUAL);
+  await emLotes(reclassificar, 12, async (e) => {
+    const { error: e7 } = await supabase.from('exercicios').update({ equipamento: 'Ergômetro' }).eq('id', e.id);
+    if (e7) throw e7;
+  });
+  resumo.ergometricos = reclassificar.length;
 
   const trocas = (atuais || [])
     .filter((e) => (e.catalogo_versao ?? 0) < CATALOGO_VERSAO && linkDoVideo(VIDEOS[e.nome]) && linkDoVideo(VIDEOS[e.nome]) !== e.video_url)

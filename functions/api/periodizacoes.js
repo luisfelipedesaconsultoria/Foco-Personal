@@ -2,6 +2,7 @@
 // GET /api/periodizacoes?acao=semanas&modelo=<chave>&semanas=<n> — as semanas de um modelo, prontas para editar.
 // GET /api/periodizacoes?acao=recomendar&objetivo=&nivel=&dias=&local=&restricoes=joelho,lombar&idade=&pausa=1&semanas=
 //     — a periodização indicada para o perfil, as alternativas e os treinos da biblioteca que combinam.
+//     Aceita também tipo=<chave> (o personal escolheu o tipo) e as variáveis volume, esforco, reps, leve.
 // Só o treinador usa: a montagem é dele. O aluno só vê o resultado (o resumo da semana, em treinos-atribuidos).
 
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
@@ -11,20 +12,9 @@ const P = require('../lib/periodizacao');
 const OBJETIVOS = ['hipertrofia', 'forca', 'emagrecimento', 'condicionamento', 'saude'];
 const LOCAIS = ['academia', 'maquinas', 'casa'];
 
-const publico = (m) => ({
-  chave: m.chave,
-  nome: m.nome,
-  resumo: m.resumo,
-  comoFunciona: m.comoFunciona,
-  paraQuem: m.paraQuem,
-  evitar: m.evitar,
-  evidencia: m.evidencia,
-  niveis: m.niveis,
-  objetivos: m.objetivos,
-  diasSemana: m.diasSemana,
-  semanasPadrao: m.semanasPadrao,
-  semanasOpcoes: m.semanasOpcoes,
-});
+const publico = P.publico;
+
+const variaveisDe = (q) => P.lerVariaveis({ volume: q.volume, esforco: q.esforco, reps: q.reps, leve: q.leve });
 
 module.exports = async (req, res) => {
   const supabase = getSupabaseAdmin();
@@ -46,7 +36,8 @@ module.exports = async (req, res) => {
         res.status(400).json({ error: 'Periodização desconhecida.' });
         return;
       }
-      res.status(200).json({ semanas: P.gerarSemanas(q.modelo, q.semanas) });
+      const ciclo = P.gerarCiclo(q.modelo, q.semanas, variaveisDe(q));
+      res.status(200).json({ semanas: ciclo.semanas, avisos: ciclo.avisos });
       return;
     }
 
@@ -57,7 +48,7 @@ module.exports = async (req, res) => {
       const idade = parseInt(q.idade, 10) || null;
       const local = LOCAIS.includes(q.local) ? q.local : 'academia';
       const restricoes = String(q.restricoes || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean).slice(0, 5);
-      const rec = P.recomendarModelo({ objetivo, nivel, dias, idade, pausa: q.pausa === '1' || q.pausa === 'true', restricoes });
+      const rec = P.recomendarModelo({ objetivo, nivel, dias, idade, pausa: q.pausa === '1' || q.pausa === 'true', restricoes, tipo: P.MODELOS[q.tipo] ? q.tipo : null });
       const modelo = P.MODELOS[rec.modelo];
 
       const { data, error } = await supabase.from('treinos_templates').select('id, nome, nivel, objetivo, modalidade, dias, treinador_id, compartilhado').or(`treinador_id.eq.${auth.treinadorId},compartilhado.eq.true`);
@@ -66,17 +57,20 @@ module.exports = async (req, res) => {
         (data || []).map((t) => ({ ...t, dias: Array.isArray(t.dias) ? t.dias : [] })),
         { objetivo, nivel, dias, local, restricoes }
       );
+      const ciclo = P.gerarCiclo(rec.modelo, q.semanas, variaveisDe(q));
       res.status(200).json({
         modelo: publico(modelo),
         motivos: rec.motivos,
         alternativas: rec.alternativas.map((c) => publico(P.MODELOS[c])),
-        semanas: P.gerarSemanas(rec.modelo, q.semanas),
+        semanas: ciclo.semanas,
+        avisos: ciclo.avisos,
+        porque: P.porqueSugerido(modelo, rec.motivos),
         treinos,
       });
       return;
     }
 
-    res.status(200).json({ modelos: P.lista().map(publico) });
+    res.status(200).json({ modelos: P.lista().map(publico), familias: P.FAMILIAS });
   } catch (err) {
     res.status(err.status || 500).json({ error: err.message });
   }

@@ -44,6 +44,12 @@ export default function ResumoPeriodizacao({ alunoId, treino }) {
         <div className="mt-3">
           <BarraProgresso pct={(Math.min(per.semanaAtual, per.total) / per.total) * 100} altura={8} rotulo="Progresso do ciclo" />
         </div>
+        {per.orientacao && (
+          <div className="mt-3 rounded-2xl bg-surface2 px-3.5 py-2.5 text-[0.8125rem] leading-relaxed">
+            <div className="text-[0.6875rem] font-extrabold tracking-wider uppercase text-greenText">Orientação fixada para o aluno</div>
+            <div className="mt-1 whitespace-pre-line">{per.orientacao}</div>
+          </div>
+        )}
         <OutlineButton onClick={() => navigate(`/treinador/alunos/${alunoId}/gerar-plano?editar=1`)}>Ajustar periodização</OutlineButton>
       </Card>
       {itens.length > 0 && (
