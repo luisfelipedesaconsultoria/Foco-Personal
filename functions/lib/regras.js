@@ -4,7 +4,7 @@
 // A tolerância de atraso do padrão do personal continua na coluna treinadores.tolerancia_atraso_dias (já existia).
 //
 // Formato guardado:
-//   { bloqueio: { ativo, toleranciaDias* }, falta: { ativo, avisoHoras, reporDias, semAviso },
+//   { aula: { podioAoAluno }, bloqueio: { ativo, toleranciaDias* }, falta: { ativo, avisoHoras, reporDias, semAviso },
 //     atencao: { faltas, queda, checkin, faltasQtd, checkinDias }, cuidado: { aniversario, retorno, parabens },
 //     aceite: { ativo }, gamificacao*, automacoes*: { [id]: boolean } }          (* só no aluno; no personal a gamificação é a coluna própria)
 
@@ -53,6 +53,10 @@ const GRUPOS = {
   },
   guarda: {
     videosDias: { opcoes: GUARDA_DIAS, padrao: 90, erro: 'Prazo de guarda dos vídeos inválido.' },
+  },
+  // Fim da aula ao vivo: o aluno vê o pódio da turma (primeiro nome, foto e XP dos três primeiros) além da própria posição.
+  aula: {
+    podioAoAluno: { bool: true, padrao: false, erro: 'Pódio da aula para o aluno: informe ligado ou desligado.' },
   },
 };
 const valorValido = (def, v) => (def.bool ? typeof v === 'boolean' : def.opcoes.includes(v));

@@ -15,6 +15,7 @@ const { verifyRequestAuth, requireRole } = require('../lib/auth-server');
 const { ranking, totais, encerrarVencidas, perfilCardio } = require('../lib/aulas');
 const { notificarVarios } = require('../lib/notificar');
 const { lerMeta, metaGravada, avaliarMeta } = require('../lib/metas');
+const { efetivas } = require('../lib/regras');
 
 const CAMPOS_SESSAO = 'aula_id, aluno_id, xp, esforco, calorias, duracao_seg, avg_bpm, max_bpm, zonas_seg, meta_atingida';
 const COLUNAS_AULA = 'id, titulo, room_code, iniciada_em, comecou_em, encerrada_em, meta';
@@ -43,7 +44,7 @@ async function nomesDos(supabase, ids) {
   return Object.fromEntries((data || []).map((a) => [a.id, { nome: a.nome, fotoUrl: a.foto_url || null }]));
 }
 
-async function detalhe(supabase, aula, { completo, alunoId }) {
+async function detalhe(supabase, aula, { completo, alunoId, podioAberto = false }) {
   const { data, error } = await supabase.from('foco_hr_sessions').select(CAMPOS_SESSAO).eq('aula_id', aula.id);
   if (error) throw error;
   const lista = ranking(data || []);
@@ -53,7 +54,14 @@ async function detalhe(supabase, aula, { completo, alunoId }) {
     return { aula: resumo, ranking: lista.map((a) => ({ ...a, nome: nomes[a.alunoId]?.nome || 'Aluno', fotoUrl: nomes[a.alunoId]?.fotoUrl || null, meta: metaDoAluno(resumo.meta, a) })) };
   }
   const eu = lista.find((a) => a.alunoId === alunoId);
-  return { aula: { id: resumo.id, titulo: resumo.titulo, iniciadaEm: resumo.iniciadaEm, comecouEm: resumo.comecouEm, encerradaEm: resumo.encerradaEm, ativa: resumo.ativa, participantes: resumo.participantes, meta: resumo.meta }, eu: eu ? { ...eu, meta: metaDoAluno(resumo.meta, eu) } : null };
+  // O pódio só vai para o aluno se o personal liberou (regra aula.podioAoAluno): primeiro nome, foto e XP dos três primeiros.
+  let podio = null;
+  if (podioAberto && eu) {
+    const top = lista.filter((a) => a.posicao >= 1 && a.posicao <= 3);
+    const nomes = await nomesDos(supabase, top.map((a) => a.alunoId));
+    podio = top.map((a) => ({ posicao: a.posicao, nome: String(nomes[a.alunoId]?.nome || 'Aluno').trim().split(/\s+/)[0], fotoUrl: nomes[a.alunoId]?.fotoUrl || null, xp: a.xp, eu: a.alunoId === alunoId }));
+  }
+  return { podio, aula: { id: resumo.id, titulo: resumo.titulo, iniciadaEm: resumo.iniciadaEm, comecouEm: resumo.comecouEm, encerradaEm: resumo.encerradaEm, ativa: resumo.ativa, participantes: resumo.participantes, meta: resumo.meta }, eu: eu ? { ...eu, meta: metaDoAluno(resumo.meta, eu) } : null };
 }
 
 module.exports = async (req, res) => {
@@ -91,7 +99,15 @@ module.exports = async (req, res) => {
           res.status(404).json({ error: 'Aula não encontrada' });
           return;
         }
-        const d = await detalhe(supabase, aula, { completo: ehTreinador, alunoId: auth.alunoId });
+        let podioAberto = false;
+        if (!ehTreinador) {
+          const [{ data: trein }, { data: alu }] = await Promise.all([
+            supabase.from('treinadores').select('regras, tolerancia_atraso_dias, gamificacao').eq('id', auth.treinadorId).maybeSingle(),
+            supabase.from('alunos').select('regras').eq('id', auth.alunoId).maybeSingle(),
+          ]);
+          podioAberto = !!efetivas(trein || {}, alu || {}).aula.podioAoAluno;
+        }
+        const d = await detalhe(supabase, aula, { completo: ehTreinador, alunoId: auth.alunoId, podioAberto });
         if (!ehTreinador && !d.eu) {
           res.status(404).json({ error: 'Aula não encontrada' });
           return;

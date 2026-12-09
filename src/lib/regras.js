@@ -42,6 +42,7 @@ export const PADRAO_REGRAS = {
   cuidado: { aniversario: true, retorno: true, parabens: true },
   aceite: { ativo: false },
   guarda: { videosDias: 90 },
+  aula: { podioAoAluno: false },
 };
 
 // Sinais da lista Atenção que o personal liga ou desliga (e, por aluno, abre exceção).

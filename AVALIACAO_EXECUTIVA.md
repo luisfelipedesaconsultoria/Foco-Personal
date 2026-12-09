@@ -488,3 +488,5 @@ Mesmo princípio: **tudo é opcional e o personal decide, no padrão e por aluno
 **Migrações.** 0037 (planos, logo, plano e periodicidade do aluno) e 0038 (`aulas.comecou_em`) precisam ser aplicadas **antes** de publicar as funções, porque o código lê as colunas novas.
 
 **Testes.** 251 no servidor (12 novos: planos e comando de iniciar) e fluxos de tela para marca/planos, aula, bracelete, metas e descarte.
+
+**Pódio da turma para o aluno (opção do personal).** Em Combinados, "Aula ao vivo" → "Pódio da turma para o aluno" (desligado por padrão), com exceção por aluno na ficha dele. Ligado, o aluno vê no fim da aula os três primeiros (primeiro nome, foto e XP) além da própria posição; desligado, só a posição dele. Aluno que não participou da aula não vê nada. Fica dentro de `treinadores.regras` e `alunos.regras`: sem migração; basta publicar as funções e o app. +5 testes no servidor (256 no total).

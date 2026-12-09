@@ -61,6 +61,7 @@ export default function Combinados() {
   const [cuidado, setCuidado] = useState({ ...PADRAO_REGRAS.cuidado, ...(base.cuidado || {}) });
   const [aceite, setAceite] = useState({ ...PADRAO_REGRAS.aceite, ...(base.aceite || {}) });
   const [guarda, setGuarda] = useState({ ...PADRAO_REGRAS.guarda, ...(base.guarda || {}) });
+  const [aulaRegra, setAulaRegra] = useState({ ...PADRAO_REGRAS.aula, ...(base.aula || {}) });
   const [salvando, setSalvando] = useState(false);
   if (!treinador) return null;
 
@@ -92,6 +93,8 @@ export default function Combinados() {
     salvar({ regras: { atencao: campos } }, () => { const novo = { ...atencao, ...campos }; setAtencao(novo); guardar({ atencao: novo }); }, mensagem);
   const mudarCuidado = (campos, mensagem) =>
     salvar({ regras: { cuidado: campos } }, () => { const novo = { ...cuidado, ...campos }; setCuidado(novo); guardar({ cuidado: novo }); }, mensagem);
+  const mudarPodio = (podioAoAluno) =>
+    salvar({ regras: { aula: { podioAoAluno } } }, () => { setAulaRegra({ podioAoAluno }); guardar({ aula: { podioAoAluno } }); }, podioAoAluno ? "No fim da aula, o aluno vê o pódio da turma." : "No fim da aula, o aluno vê só a própria posição.");
   const mudarGuarda = (videosDias) =>
     salvar({ regras: { guarda: { videosDias } } }, () => { setGuarda({ videosDias }); guardar({ guarda: { videosDias } }); }, `Vídeos de correção guardados por ${videosDias} dias.`);
   const mudarAceite = (ativo) =>
@@ -178,6 +181,13 @@ export default function Combinados() {
           {AVISOS_DE_CUIDADO.map((c) => (
             <LinhaLiga key={c.id} nome={c.nome} texto={c.texto} ligado={!!cuidado[c.id]} desabilitado={salvando} onChange={() => mudarCuidado({ [c.id]: !cuidado[c.id] }, cuidado[c.id] ? `${c.nome}: desligado.` : `${c.nome}: ligado.`)} />
           ))}
+        </div>
+      </Card>
+
+      <Card className="mt-3">
+        <div className="font-bold text-[0.9375rem]">Aula ao vivo</div>
+        <div className="mt-2">
+          <LinhaLiga nome="Pódio da turma para o aluno" texto="No fim da aula, o aluno vê os três primeiros (primeiro nome, foto e XP), além da própria posição. Desligado, ele vê só a posição dele. Você sempre vê o ranking completo." ligado={!!aulaRegra.podioAoAluno} desabilitado={salvando} onChange={() => mudarPodio(!aulaRegra.podioAoAluno)} />
         </div>
       </Card>
 

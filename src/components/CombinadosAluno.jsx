@@ -180,6 +180,14 @@ export default function CombinadosAluno({ aluno, onSalvo }) {
       </Card>
 
       <Card className="mt-3">
+        <div className="font-bold text-[0.9375rem]">Aula ao vivo</div>
+        <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">O que {aluno.nome.split(" ")[0]} vê no fim da aula.</div>
+        <div className="mt-3">
+          <LinhaTres id="aula-podio" nome="Pódio da turma" valor={propria("aula", "podioAoAluno")} geral={geralDe("aula", "podioAoAluno")} desabilitado={salvando} onChange={(x) => enviar({ aula: { podioAoAluno: x } }, x === null ? "Pódio da turma: segue o geral." : x ? "Pódio da turma: ele vê." : "Pódio da turma: só a posição dele.")} />
+        </div>
+      </Card>
+
+      <Card className="mt-3">
         <div className="font-bold text-[0.9375rem]">Confirmação dos combinados</div>
         <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">
           {!(r.combinados || []).length

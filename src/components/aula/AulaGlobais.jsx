@@ -174,6 +174,12 @@ export function ResultadoAulaGlobal() {
 
 // ---------- Resultado do treino (aluno) ----------
 
+const DEMO_PODIO = [
+  { posicao: 1, nome: "Ana", fotoUrl: null, xp: 96 },
+  { posicao: 2, nome: "Você", fotoUrl: null, xp: 81, eu: true },
+  { posicao: 3, nome: "Bruno", fotoUrl: null, xp: 64 },
+];
+
 export function ResultadoTreinoGlobal() {
   const t = useTreinoAluno();
   const r = t?.resultado;
@@ -184,13 +190,13 @@ export function ResultadoTreinoGlobal() {
   useEffect(() => {
     setPosicao(null);
     if (!r?.aulaId || t.isDemo) {
-      if (r?.aulaId && t.isDemo) setPosicao({ posicao: 2, participantes: 8 });
+      if (r?.aulaId && t.isDemo) setPosicao({ posicao: 2, participantes: 8, podio: t.aluno?.regras?.aula?.podioAoAluno === false ? null : DEMO_PODIO });
       return undefined;
     }
     let vivo = true;
     const buscar = () =>
       apiGet(`/api/aulas?id=${r.aulaId}`)
-        .then((d) => vivo && d.eu && setPosicao({ posicao: d.eu.posicao, participantes: d.aula.participantes }))
+        .then((d) => vivo && d.eu && setPosicao({ posicao: d.eu.posicao, participantes: d.aula.participantes, podio: d.podio || null }))
         .catch(() => {});
     const ts = [6000, 18000, 40000].map((ms) => setTimeout(buscar, ms));
     return () => {
@@ -246,6 +252,12 @@ export function ResultadoTreinoGlobal() {
             <div className="text-[0.8125rem] leading-snug">
               {posicao ? <><b>{posicao.posicao}º lugar</b> entre {posicao.participantes} {posicao.participantes === 1 ? "aluno" : "alunos"} da aula.</> : <span className="text-muted">Sua posição na aula aparece aqui quando a turma terminar de registrar.</span>}
             </div>
+          </div>
+        )}
+        {gam && r.aula && posicao?.podio?.length > 0 && (
+          <div data-testid="podio-da-turma" className="mt-3 rounded-2xl border border-line bg-surface2/70 p-3.5">
+            <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted text-center mb-3">Pódio da turma</div>
+            <Podio ranking={posicao.podio} />
           </div>
         )}
         <div className="grid grid-cols-3 gap-2 mt-4">
