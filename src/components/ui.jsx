@@ -1,21 +1,33 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { IconLoader, IconClose } from "../icons";
 import { suave } from "../lib/tema";
+
+// Trava a rolagem da página enquanto há folha aberta. Com duas folhas ao mesmo tempo (ou uma abrindo enquanto outra fecha),
+// guardar e devolver o valor anterior deixava a página presa sem rolar; por isso é um contador: a última a fechar destrava.
+let travasDeRolagem = 0;
+function travarRolagem() {
+  travasDeRolagem += 1;
+  document.body.style.overflow = "hidden";
+}
+function destravarRolagem() {
+  travasDeRolagem = Math.max(0, travasDeRolagem - 1);
+  if (travasDeRolagem === 0) document.body.style.overflow = "";
+}
 
 // Modal de baixo para cima: fecha com Escape ou clicando fora, e é anunciado
 // como diálogo para leitores de tela.
 export function Sheet({ title, onClose, children }) {
+  const fechar = useRef(onClose);
+  fechar.current = onClose;
   useEffect(() => {
-    const onKey = (e) => e.key === "Escape" && onClose();
+    const onKey = (e) => e.key === "Escape" && fechar.current();
     document.addEventListener("keydown", onKey);
-    // Com a folha aberta, a página de trás não rola.
-    const overflowAnterior = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    travarRolagem();
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = overflowAnterior;
+      destravarRolagem();
     };
-  }, [onClose]);
+  }, []);
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-[2px] z-50 flex items-end justify-center" onClick={onClose}>

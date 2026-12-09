@@ -92,6 +92,10 @@ export default function Sessao({ atendimento = null }) {
   const post = useApiPost();
   const [resumoEnviado, setResumoEnviado] = useState(false);
   const aoVivo = useTreinoAluno(); // o bracelete do aluno (só existe no app do aluno, não no atendimento do personal)
+  useEffect(() => {
+    if (!atendimento && aoVivo?.treino?.aguardando && !aoVivo.naAula) aoVivo.comecarTreino();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [aoVivo?.treino?.aguardando, atendimento]);
   const [cardioFim, setCardioFim] = useState(null); // o que o bracelete mediu neste treino: { sessao } ou { pendente: true }
 
   const [sessao, setSessao] = useState(null); // { id, iniciadaEm }

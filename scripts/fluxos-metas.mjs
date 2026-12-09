@@ -130,5 +130,28 @@ console.log("Aluno: bracelete dentro do treino de musculação");
   confere(!erros.some(ruido), "sem erros de console");
 }
 
+console.log("Aluno: conectar o bracelete antes do play, em qualquer treino");
+{
+  const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno/treino&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
+    confere(await esperarTexto("Bracelete neste treino", 12000), "tela do treino com o botão de play");
+    confere(await temTexto("Bracelete neste treino"), "a opção de conectar o bracelete aparece junto do play");
+    await foto("treino-play-bracelete");
+    await clicarTexto("Conectar", { seletor: "button" });
+    await dormir(1500);
+    confere(await temTexto("Bracelete pronto"), "o bracelete conecta e mostra o batimento");
+    confere(await temTexto("A medição começa quando você tocar em Começar sessão"), "avisa que só mede depois do play");
+    confere(await ev(`document.querySelector('[data-testid="cardio-no-treino"]')?.innerText.includes('kcal') === false`), "em preparação não conta calorias");
+    await dormir(2500);
+    const play = () => ev(`(() => { const b = [...document.querySelectorAll('button')].find((x) => /(Começar|Continuar) sessão|Treinar de novo/.test(x.innerText)); if (!b) return false; b.click(); return true; })()`);
+    confere(await play(), "o botão de play está na tela");
+    await esperarTexto("EXERCÍCIO", 8000);
+    await dormir(3500);
+    confere(await ev(`!!document.querySelector('[data-testid="cardio-no-treino"]')?.innerText.includes('kcal')`), "depois do play as calorias e a frequência entram no card do treino");
+    confere(await ev(`!document.querySelector('[aria-label^="Treino em andamento"]')`), "sem faixa duplicada: tudo no card do treino");
+    await foto("treino-play-bracelete-sessao");
+  });
+  confere(!erros.some(ruido), "sem erros de console");
+}
+
 console.log(falhas ? `\n${falhas} falha(s)` : "\nTudo certo");
 process.exit(falhas ? 1 : 0);

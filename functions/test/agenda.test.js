@@ -191,3 +191,22 @@ test('calendário: período inválido ou grande demais é recusado; atendimento 
 
   assert.equal(expandirAgenda([{ inicio: base, repete: 'nenhuma' }], '2026-03-10', '2026-03-20').length, 0);
 });
+
+test('bracelete ligado a um treino conta uma coisa só: não vira cardio à parte no calendário nem na presença', async () => {
+  const t = preparar();
+  const hoje = hojeBR();
+  t.treino_sessoes.push({ id: 'sx', aluno_id: U1, titulo: 'A · Peito', iniciada_em: agora(), status: 'concluida', series_feitas: 10, series_previstas: 10, duracao_seg: 3000, registrada_por: 'aluno' });
+  // medição ligada ao treino (U1) e medição avulsa de cardio (U2)
+  t.foco_hr_sessions.push({ id: 'h1', aluno_id: U1, created_at: agora(), duracao_seg: 2900, avg_bpm: 130, aula_id: null, treino_sessao_id: 'sx' });
+  t.foco_hr_sessions.push({ id: 'h2', aluno_id: U2, created_at: agora(), duracao_seg: 1200, avg_bpm: 140, aula_id: null });
+  estado.usuario = treinador();
+  const r = await chamar(agenda, 'GET', { de: hoje, ate: hoje });
+  assert.equal(r.codigo, 200);
+  assert.ok(!r.corpo.eventos.some((e) => e.id === 'cardio:h1'), 'o bracelete do treino não aparece como cardio separado');
+  assert.ok(r.corpo.eventos.some((e) => e.id === 'treino:sx'), 'o treino continua no calendário');
+  assert.ok(r.corpo.eventos.some((e) => e.id === 'cardio:h2'), 'o cardio avulso continua aparecendo');
+  const p = await chamar(presenca, 'GET', { dia: hoje });
+  assert.equal(p.codigo, 200);
+  const por = Object.fromEntries((p.corpo.presencas || p.corpo.alunos || []).map((x) => [x.alunoId || x.aluno_id, x]));
+  if (por[U1]) assert.equal(por[U1].origem, 'treino', 'a presença do aluno vem do treino, não do cardio');
+});

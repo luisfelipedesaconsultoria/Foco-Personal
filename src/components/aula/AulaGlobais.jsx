@@ -65,7 +65,7 @@ export function BarraTreinoAluno({ topo = false }) {
       <span className="ponto-ao-vivo flex-shrink-0" style={pausado ? { background: "#FFB020", animation: "none" } : undefined} />
       <div className="flex-1 min-w-0">
         <div className="text-[0.625rem] font-extrabold tracking-[0.14em]" style={{ color: pausado ? "#FFB020" : "#FF6B6B" }}>
-          {t.naAula ? "AULA AO VIVO" : "TREINO"} · {reconectando ? "RECONECTANDO" : pausado ? "PAUSADO" : "NO AR"}
+          {t.naAula ? "AULA AO VIVO" : "TREINO"} · {x.aguardando ? "PREPARAÇÃO" : reconectando ? "RECONECTANDO" : pausado ? "PAUSADO" : "NO AR"}
         </div>
         <div className="font-bold text-[0.875rem] truncate">{t.naAula ? t.sala.titulo : "Treino individual"}</div>
       </div>
@@ -73,7 +73,7 @@ export function BarraTreinoAluno({ topo = false }) {
         <div className="font-num text-[1.75rem] leading-none tabular-nums batida" style={{ color: cor, animationDuration: x.bpm ? `${Math.max(0.35, 60 / x.bpm)}s` : undefined }}>
           {x.bpm || "--"}
         </div>
-        <div className="text-[0.6875rem] text-muted font-semibold tabular-nums">{mmss(x.elapsedSec)}</div>
+        <div className="text-[0.6875rem] text-muted font-semibold tabular-nums">{x.aguardando ? "--:--" : mmss(x.elapsedSec)}</div>
       </div>
       <IconChevronRight size={16} color="rgb(var(--c-muted))" />
     </button>

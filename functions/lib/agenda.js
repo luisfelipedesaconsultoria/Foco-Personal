@@ -41,13 +41,14 @@ async function presencasDoDia(supabase, treinadorId, dia, alunoIds) {
   const [sessoes, registros, cardio, manuais] = await Promise.all([
     emLotes(alunoIds, (lote) => supabase.from('treino_sessoes').select('aluno_id, iniciada_em, registrada_por').in('aluno_id', lote).gte('iniciada_em', ini).lt('iniciada_em', fim)),
     emLotes(alunoIds, (lote) => supabase.from('treino_registros').select('aluno_id, created_at').in('aluno_id', lote).gte('created_at', ini).lt('created_at', fim)),
-    emLotes(alunoIds, (lote) => supabase.from('foco_hr_sessions').select('aluno_id, created_at, aula_id').in('aluno_id', lote).gte('created_at', ini).lt('created_at', fim)),
+    emLotes(alunoIds, (lote) => supabase.from('foco_hr_sessions').select('aluno_id, created_at, aula_id, treino_sessao_id').in('aluno_id', lote).gte('created_at', ini).lt('created_at', fim)),
     supabase.from('presencas').select('aluno_id, created_at, origem').eq('treinador_id', treinadorId).eq('dia', dia),
   ]);
   if (manuais.error) throw manuais.error;
   for (const s of sessoes) marcar(s.aluno_id, s.registrada_por === 'treinador' ? 'atendimento' : 'treino', s.iniciada_em);
   for (const r of registros) marcar(r.aluno_id, 'treino', r.created_at);
-  for (const c of cardio) marcar(c.aluno_id, c.aula_id ? 'aula' : 'cardio', c.created_at);
+  // Bracelete ligado a um treino faz parte dele (conta uma coisa só): não vira presença de cardio à parte.
+  for (const c of cardio) if (!c.treino_sessao_id) marcar(c.aluno_id, c.aula_id ? 'aula' : 'cardio', c.created_at);
   const meus = new Set(alunoIds);
   for (const m of manuais.data || []) if (meus.has(m.aluno_id)) marcar(m.aluno_id, m.origem === 'aluno' ? 'chegada' : 'manual', m.created_at);
 
@@ -147,7 +148,7 @@ async function eventosDoPeriodo(supabase, { papel, treinadorId, alunoId = null, 
 
   const [sessoes, cardio, avaliacoes, pagamentos, periodos, videos, manuais, agendaR, aulasR, recadosR, faltasR] = await Promise.all([
     emLotes(ids, (l) => supabase.from('treino_sessoes').select('id, aluno_id, titulo, iniciada_em, status, series_feitas, series_previstas, duracao_seg, registrada_por').in('aluno_id', l).gte('iniciada_em', ini).lt('iniciada_em', fim).order('iniciada_em', { ascending: true }).limit(LIMITE_LINHAS)),
-    emLotes(ids, (l) => supabase.from('foco_hr_sessions').select('id, aluno_id, modo, created_at, duracao_seg, avg_bpm, aula_id').in('aluno_id', l).gte('created_at', ini).lt('created_at', fim).limit(LIMITE_LINHAS)),
+    emLotes(ids, (l) => supabase.from('foco_hr_sessions').select('id, aluno_id, modo, created_at, duracao_seg, avg_bpm, aula_id, treino_sessao_id').in('aluno_id', l).gte('created_at', ini).lt('created_at', fim).limit(LIMITE_LINHAS)),
     emLotes(ids, (l) => supabase.from('avaliacoes').select('id, aluno_id, tipo, data, nome_modelo').in('aluno_id', l).gte('data', de).lt('data', diaFim).limit(LIMITE_LINHAS)),
     emLotes(ids, (l) => supabase.from('pagamentos').select('id, aluno_id, referencia, status, data, valor, pago_em').in('aluno_id', l).gte('data', de).lt('data', diaFim).limit(LIMITE_LINHAS)),
     emLotes(ids, (l) => supabase.from('periodos').select('id, aluno_id, label, created_at, origem').in('aluno_id', l).neq('origem', 'aluno').gte('created_at', ini).lt('created_at', fim).limit(LIMITE_LINHAS)),
@@ -175,6 +176,7 @@ async function eventosDoPeriodo(supabase, { papel, treinadorId, alunoId = null, 
     juntar('treino', s.id, s.iniciada_em, s.aluno_id, s.titulo || 'Treino', partes.join(' · ') + (s.status === 'parcial' ? ' · parcial' : ''));
   }
   for (const c of cardio) {
+    if (c.treino_sessao_id) continue; // as métricas do bracelete já aparecem dentro do treino
     const partes = [minutos(c.duracao_seg), c.avg_bpm ? `média ${c.avg_bpm} bpm` : null].filter(Boolean);
     juntar('cardio', c.id, c.created_at, c.aluno_id, c.aula_id ? 'Aula ao vivo' : 'Cardio', partes.join(' · '));
   }

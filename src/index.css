@@ -49,7 +49,6 @@ html {
   text-size-adjust: 100%;
   /* Sem zoom por toque duplo e sem a barra de rolagem "pulando" o layout. */
   touch-action: manipulation;
-  overflow-x: hidden;
   background: rgb(var(--c-bg));
 }
 body {
@@ -59,9 +58,10 @@ body {
   margin: 0;
   min-height: 100vh;
   min-height: 100dvh;
+  /* Corta o que passa da largura SEM criar uma área de rolagem própria: com overflow-x: hidden em html e body ao mesmo tempo,
+     o Android pode prender o gesto de rolagem no body e a página não sobe nem desce. */
   overflow-x: hidden;
-  /* A rolagem de uma folha/lista não "vaza" para a página de trás. */
-  overscroll-behavior-y: contain;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 #root {

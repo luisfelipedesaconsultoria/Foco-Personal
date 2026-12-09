@@ -11,7 +11,9 @@ import { IconBluetooth, IconBattery, IconFlame, IconHeartbeat, IconChevronRight 
 // O cardio dentro do treino de musculação: se o aluno liga o bracelete, as calorias, a frequência e o esforço deste
 // treino ficam ligados a ele (e valem XP). É opcional: sem bracelete, o treino segue como sempre. O menu Cardio continua
 // existindo para treinar só com o bracelete. Não aparece no atendimento do personal (lá não há o treino do aluno).
-export default function CardioNoTreino() {
+// `antes`: na tela do treino, antes de tocar em Começar sessão. O bracelete conecta em preparação (mostra o batimento, mas só
+// mede quando o treino começa) e as métricas passam a fazer parte do treino de musculação.
+export default function CardioNoTreino({ antes = false }) {
   const t = useTreinoAluno();
   const navigate = useNavigate();
   const [escolhendoMeta, setEscolhendoMeta] = useState(false);
@@ -30,7 +32,7 @@ export default function CardioNoTreino() {
             <div className="text-[0.6875rem] text-muted leading-snug">{t.meta ? `Meta: ${rotuloMeta(t.meta)}. ` : ""}{x.error || "Conta as calorias e o esforço deste treino."}</div>
           </div>
           {t.gam && <button onClick={() => setEscolhendoMeta(true)} className="text-[0.75rem] font-bold text-muted min-h-[40px] px-1">Meta</button>}
-          <button onClick={t.iniciarTreino} disabled={conectando} className="bg-green text-onGreen font-extrabold text-[0.75rem] px-3.5 min-h-[40px] rounded-full inline-flex items-center gap-1.5 disabled:opacity-60">
+          <button onClick={antes ? t.prepararTreino : t.iniciarTreino} data-testid="conectar-bracelete-treino" disabled={conectando} className="bg-green text-onGreen font-extrabold text-[0.75rem] px-3.5 min-h-[40px] rounded-full inline-flex items-center gap-1.5 disabled:opacity-60">
             {conectando ? <Spinner size={13} color="rgb(var(--c-on-marca))" /> : <IconBluetooth size={13} color="rgb(var(--c-on-marca))" />} Conectar
           </button>
         </div>
@@ -41,6 +43,23 @@ export default function CardioNoTreino() {
           </Sheet>
         )}
       </>
+    );
+  }
+
+  // Conectado, esperando o treino começar: confere o sinal, e a medição só corre depois do play.
+  if (x.aguardando) {
+    const lendo = x.status === "connected" && !!x.bpm;
+    return (
+      <div data-testid="cardio-no-treino" className="mt-3 rounded-2xl border px-3.5 py-3" style={{ borderColor: "rgb(255 176 32 / 0.55)", background: "linear-gradient(135deg, rgb(255 176 32 / 0.14), rgb(var(--c-surface)) 70%)" }}>
+        <div className="flex items-center gap-3">
+          <span className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 bg-[#FFB020]/20 text-[#FFB020]"><IconHeartbeat size={17} /></span>
+          <div className="flex-1 min-w-0">
+            <div className="font-bold text-[0.8125rem]">{lendo ? `Bracelete pronto · ${x.bpm} bpm` : x.status === "connecting" ? "Conectando ao bracelete…" : "Bracelete conectado, aguardando a leitura…"}</div>
+            <div className="text-[0.6875rem] text-muted leading-snug">A medição começa quando você tocar em {antes ? "Começar sessão" : "Começar"}; calorias e frequência entram no card deste treino.</div>
+          </div>
+          <button onClick={t.cancelarPreparo} aria-label="Desconectar o bracelete" className="text-[0.75rem] font-bold text-muted min-h-[40px] px-2">Tirar</button>
+        </div>
+      </div>
     );
   }
 

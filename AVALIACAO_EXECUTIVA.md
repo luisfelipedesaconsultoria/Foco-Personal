@@ -490,3 +490,11 @@ Mesmo princípio: **tudo é opcional e o personal decide, no padrão e por aluno
 **Testes.** 251 no servidor (12 novos: planos e comando de iniciar) e fluxos de tela para marca/planos, aula, bracelete, metas e descarte.
 
 **Pódio da turma para o aluno (opção do personal).** Em Combinados, "Aula ao vivo" → "Pódio da turma para o aluno" (desligado por padrão), com exceção por aluno na ficha dele. Ligado, o aluno vê no fim da aula os três primeiros (primeiro nome, foto e XP) além da própria posição; desligado, só a posição dele. Aluno que não participou da aula não vê nada. Fica dentro de `treinadores.regras` e `alunos.regras`: sem migração; basta publicar as funções e o app. +5 testes no servidor (256 no total).
+
+## Rolagem no Android, cardio que não conta e bracelete em todo treino (vigésima rodada)
+
+**Rolagem.** Dois suspeitos de a página não subir nem descer no Android foram corrigidos (não tenho um Android para confirmar o toque; o navegador de teste só simula): (1) `html` e `body` com `overflow-x: hidden` juntos, mais `overscroll-behavior-y: contain` no `body`, podem prender o gesto de rolagem no Android; agora o corte lateral é `overflow-x: clip` (não cria área de rolagem) e a regra do `overscroll` saiu; (2) a trava de rolagem das folhas (`Sheet`) guardava e devolvia o valor anterior, e duas folhas abrindo e fechando fora de ordem podiam deixar o `body` preso em `overflow: hidden`; agora é um contador, e a última folha a fechar destrava.
+
+**Cardio não conta na sequência.** A sequência de semanas já contava só treino registrado (séries), então cardio e aula ao vivo não entram. Confirmado e mantido.
+
+**Bracelete em todo treino, contando uma coisa só.** Na tela do treino, junto do botão de play (qualquer prescrição, inclusive corrida), aparece "Bracelete neste treino (opcional)". Conectar antes coloca o bracelete em preparação (mostra o batimento, mede nada); ao tocar em Começar/Continuar sessão a medição começa e as calorias, a frequência e as zonas entram no card do treino, com o resumo no fim. O bracelete ligado a um treino não aparece mais como "cardio" separado no calendário nem conta como presença de cardio: é parte do treino. Testes: 257 no servidor.

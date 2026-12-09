@@ -10,6 +10,8 @@ import { suave } from "../../lib/tema";
 import CartaoSemana from "../../components/periodizacao/CartaoSemana";
 import { IconDumbbell, IconHeartbeat, IconPlay, IconCheck, IconBolt } from "../../icons";
 import BlockedScreen from "./BlockedScreen";
+import CardioNoTreino from "../../components/treino/CardioNoTreino";
+import { useTreinoAluno } from "../../context/TreinoAluno";
 
 const MARCA = "rgb(var(--c-marca))";
 
@@ -28,6 +30,7 @@ export default function Treino() {
   const navigate = useNavigate();
   const { data: treino, loading, error, reload, refetch } = useTreinoAtribuido();
   const reiniciarTreino = useReiniciarTreino();
+  const braceleteAluno = useTreinoAluno(); // o bracelete do aluno: dá para conectar antes do play e as métricas entram no treino
   const trocarDia = useTrocarDia();
   const sincronizar = useSincronizarTreino();
   const versaoCurta = useVersaoCurta();
@@ -182,9 +185,10 @@ export default function Treino() {
                 <span className="font-num text-[1.0625rem]">{pct}%</span>
               </ProgressRing>
             </div>
-            <PrimaryButton onClick={() => navigate("/sessao")} className="!min-h-[58px] !text-[1.0625rem]">
+            <PrimaryButton onClick={() => { if (braceleteAluno?.treino?.aguardando && !braceleteAluno.naAula) braceleteAluno.comecarTreino(); navigate("/sessao"); }} className="!min-h-[58px] !text-[1.0625rem]">
               <IconPlay size={16} color="rgb(var(--c-on-marca))" filled /> {terminou ? "Treinar de novo" : concluidos || seriesFeitas ? "Continuar sessão" : "Começar sessão"}
             </PrimaryButton>
+            {!terminou && <CardioNoTreino antes />}
             {treino.treinoHoje.curto ? (
               <div className="mt-2.5 flex items-center justify-between gap-2 text-[0.75rem]">
                 <span className="font-extrabold" style={{ color: "rgb(var(--c-marca-texto))" }}>Versão curta de hoje (cerca de 20 min)</span>
