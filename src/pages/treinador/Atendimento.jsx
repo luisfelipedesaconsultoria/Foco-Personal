@@ -3,7 +3,7 @@ import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useAlunos, useTreinoAtribuido, useHistoricoTreino, useTrocarDia, useSessaoTreino, useTreinoSessoes, useFinanceiro, useApiPost } from "../../hooks/useData";
 import { useAuth } from "../../hooks/useAuth";
 import { useToast } from "../../components/Toast";
-import { apiGet, atenderAluno } from "../../lib/api";
+import { apiGet, atenderAluno, soltarAtendimento } from "../../lib/api";
 import { Card, Avatar, Chip, PrimaryButton, OutlineButton, Spinner, ErrorState, SectionLabel, Sheet } from "../../components/ui";
 import { formatBRL } from "../../lib/format";
 import CardioIndividual from "../../components/CardioIndividual";
@@ -24,8 +24,9 @@ const NIVEIS = ["Péssimo", "Ruim", "Normal", "Bom", "Ótimo"];
 
 // Liga o atendimento (cabeçalho X-Aluno-Id) ANTES de os filhos pedirem os dados, e desliga ao sair.
 function useAtendimento(alunoId) {
-  useMemo(() => atenderAluno(alunoId), [alunoId]);
-  useEffect(() => () => atenderAluno(null), [alunoId]);
+  const geracao = useMemo(() => atenderAluno(alunoId), [alunoId]);
+  // Só solta se outra tela não assumiu depois (a tela nova monta antes de a antiga sair).
+  useEffect(() => () => soltarAtendimento(geracao), [geracao]);
 }
 
 function useAlunoDoAtendimento(alunoId) {

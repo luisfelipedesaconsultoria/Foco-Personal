@@ -1,22 +1,14 @@
 import { auth } from "./firebase";
+import { atenderAluno, soltarAtendimento, alunoEmAtendimento as alunoAtendido } from "./atendimento";
 
 // Atendimento presencial: enquanto o personal atende um aluno no celular dele, as chamadas levam o aluno no
 // cabeçalho X-Aluno-Id e o servidor trata treino, sessão e séries como do aluno (só vale para aluno do personal).
-let alunoEmAtendimento = null;
-export function atenderAluno(id) {
-  alunoEmAtendimento = id || null;
-}
-
-// No atendimento, o aluno também vai na URL (reserva do cabeçalho X-Aluno-Id; ver comoAluno no servidor).
-function comAtendimento(path) {
-  if (!alunoEmAtendimento) return path;
-  return `${path}${path.includes("?") ? "&" : "?"}atendendo=${encodeURIComponent(alunoEmAtendimento)}`;
-}
+export { atenderAluno, soltarAtendimento };
 
 async function authHeader() {
   if (!auth?.currentUser) return {};
   const token = await auth.currentUser.getIdToken();
-  return { Authorization: `Bearer ${token}`, ...(alunoEmAtendimento ? { "X-Aluno-Id": alunoEmAtendimento } : {}) };
+  return { Authorization: `Bearer ${token}`, ...(alunoAtendido() ? { "X-Aluno-Id": alunoAtendido() } : {}) };
 }
 
 async function handle(res) {
@@ -34,10 +26,10 @@ async function handle(res) {
 const emAndamento = new Map();
 
 export function apiGet(path) {
-  const chave = `${alunoEmAtendimento || ""}|${path}`;
+  const chave = `${alunoAtendido() || ""}|${path}`;
   if (emAndamento.has(chave)) return emAndamento.get(chave);
   const promise = (async () => {
-    const res = await fetch(comAtendimento(path), { headers: await authHeader() });
+    const res = await fetch(path, { headers: await authHeader() });
     return handle(res);
   })().finally(() => emAndamento.delete(chave));
   emAndamento.set(chave, promise);
@@ -45,7 +37,7 @@ export function apiGet(path) {
 }
 
 export async function apiPost(path, body) {
-  const res = await fetch(comAtendimento(path), {
+  const res = await fetch(path, {
     method: "POST",
     headers: { "Content-Type": "application/json", ...(await authHeader()) },
     body: JSON.stringify(body || {}),
