@@ -5,9 +5,13 @@ import { HR_ZONES } from "../../lib/calorieCalc";
 import { MEDALHAS, marcoDaTurma, MARCOS_TURMA } from "../../lib/gamificacao";
 import { LIMITE_ALERTA, mmss } from "../../lib/aoVivo";
 import { suave } from "../../lib/tema";
+import { MetaProgresso, ChipMeta } from "./MetaUI";
 import { IconFlame, IconBolt, IconBattery, IconTrophy } from "../../icons";
 
 const iniciaisDe = (nome) => String(nome || "").trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join("").toUpperCase() || "?";
+// Cor do cartão quando ainda não há leitura (aguardando, sem sinal ou reconectando): um azul-violeta vivo, no lugar do cinza,
+// para o texto e os números continuarem fáceis de ler.
+export const COR_SEM_LEITURA = "#7C8CFF";
 export const primeiroNome = (nome) => String(nome || "").trim().split(/\s+/)[0] || "Aluno";
 
 // Número da posição no ranking: ouro, prata e bronze nos três primeiros.
@@ -38,16 +42,18 @@ export function StatTile({ icone: Icone, valor, rotulo, cor = "rgb(var(--c-marca
 
 // Cartão de um participante da aula: anel com % da FC máxima, zona, BPM pulsando no ritmo real, tempo em cada zona,
 // pontos de esforço, calorias e XP.
-export function CardParticipante({ p, grande = false, acao, mostrarPosicao = true }) {
-  const cor = p.alerta ? "#FF3B3B" : p.zona?.color || "rgb(var(--c-muted))";
+export function CardParticipante({ p, grande = false, acao, mostrarPosicao = true, meta = null }) {
+  const cor = p.alerta ? "#FF3B3B" : p.zona?.color || COR_SEM_LEITURA;
+  // Texto na cor da zona, puxado um pouco para a cor do texto do tema: verde-claro e laranja continuam legíveis no tema claro.
+  const corTxt = p.alerta ? cor : `color-mix(in srgb, ${cor} 70%, rgb(var(--c-ink)))`;
   const tam = grande ? 92 : 60;
   const batida = p.bpm && !p.semSinal ? { animationDuration: `${Math.max(0.35, 60 / p.bpm)}s` } : undefined;
   return (
     <div
       className={`relative rounded-[22px] border overflow-hidden ${p.alerta ? "animate-pulse" : ""}`}
       style={{
-        borderColor: p.alerta ? "#FF3B3B" : p.semSinal ? "rgb(var(--c-line))" : suave(cor, 50),
-        background: `linear-gradient(135deg, ${suave(p.semSinal ? "rgb(var(--c-muted))" : cor, 15)}, rgb(var(--c-surface)) 64%)`,
+        borderColor: p.alerta ? "#FF3B3B" : suave(cor, p.semSinal ? 40 : 50),
+        background: `linear-gradient(135deg, ${suave(cor, p.semSinal ? 24 : 20)}, rgb(var(--c-surface)) 68%)`,
         boxShadow: p.semSinal ? undefined : `0 10px 30px -16px ${cor}`,
       }}
     >
@@ -63,11 +69,11 @@ export function CardParticipante({ p, grande = false, acao, mostrarPosicao = tru
             <div className={`font-display font-bold truncate ${grande ? "text-[1.5rem]" : "text-[0.9375rem]"}`}>{p.nome}</div>
             {p.semSinal ? (
               <div className={`text-muted mt-0.5 ${grande ? "text-[1rem]" : "text-[0.75rem]"}`}>
-                {p.status === "reconnecting" ? "Reconectando o bracelete…" : p.aguardando ? "Aguardando a primeira leitura…" : "Sem sinal"}
+                {p.status === "reconnecting" ? "Reconectando o bracelete…" : p.erro || (p.aguardando ? "Aguardando a primeira leitura…" : "Sem sinal")}
               </div>
             ) : (
               <div className="flex items-center flex-wrap gap-x-2 gap-y-1 mt-1">
-                <span className={`font-extrabold rounded-full px-2.5 py-0.5 ${grande ? "text-[0.9375rem]" : "text-[0.6875rem]"}`} style={{ color: cor, background: suave(cor, 18) }}>
+                <span className={`font-extrabold rounded-full px-2.5 py-0.5 ${grande ? "text-[0.9375rem]" : "text-[0.6875rem]"}`} style={{ color: corTxt, background: suave(cor, 22) }}>
                   Z{p.zona.zone} · {p.zona.label}
                 </span>
                 <span className={`text-muted font-semibold ${grande ? "text-[1rem]" : "text-[0.75rem]"}`}>{Math.round(p.pct * 100)}% da FC máx.</span>
@@ -75,7 +81,7 @@ export function CardParticipante({ p, grande = false, acao, mostrarPosicao = tru
             )}
           </div>
           <div className="text-right flex-shrink-0">
-            <div className={`font-num leading-none ${p.semSinal ? "" : "batida"}`} style={{ color: cor, fontSize: grande ? 76 : 40, ...batida }}>
+            <div className={`font-num leading-none ${p.semSinal ? "" : "batida"}`} style={{ color: corTxt, fontSize: grande ? 76 : 40, ...batida }}>
               {p.semSinal ? "--" : p.bpm}
             </div>
             <div className={`text-muted font-semibold ${grande ? "text-[0.9375rem]" : "text-[0.6875rem]"}`}>bpm</div>
@@ -87,6 +93,7 @@ export function CardParticipante({ p, grande = false, acao, mostrarPosicao = tru
         <div className={grande ? "mt-4" : "mt-3"}>
           <ZonasBarra zonasSeg={p.zonasSeg} altura={grande ? 12 : 7} />
         </div>
+        {meta && <MetaProgresso meta={meta} medido={{ calorias: p.calorias, zonasSeg: p.zonasSeg }} compacto={!grande} />}
         <div className={`flex items-center justify-between gap-2 font-semibold ${grande ? "mt-4 text-[1.0625rem]" : "mt-2.5 text-[0.75rem]"}`}>
           <span className="inline-flex items-center gap-1" style={{ color: "#FF7A45" }}>
             <IconFlame size={grande ? 18 : 13} /> <b className="text-ink">{p.pontos}</b> <span className="text-muted">pts</span>
@@ -218,6 +225,7 @@ export function LinhaRanking({ r }) {
           {r.calorias || 0} kcal · {Math.round((r.duracaoSeg || 0) / 60)} min{r.mediaBpm ? ` · ${r.mediaBpm} bpm médio` : ""}
         </div>
         {r.zonasSeg && <div className="mt-1.5"><ZonasBarra zonasSeg={r.zonasSeg} altura={5} /></div>}
+        {r.meta && <div className="mt-1.5"><ChipMeta meta={r.meta} /></div>}
       </div>
       <div className="text-right flex-shrink-0">
         <div className="font-num text-[1.375rem] leading-none text-greenText">{r.xp}</div>

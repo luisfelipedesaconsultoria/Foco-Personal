@@ -1,0 +1,81 @@
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useTreinoAluno } from "../../context/TreinoAluno";
+import { SeletorMeta, MetaProgresso } from "../aula/MetaUI";
+import { Sheet, PrimaryButton, Spinner } from "../ui";
+import { rotuloMeta } from "../../lib/metas";
+import { mmss } from "../../lib/aoVivo";
+import { suave } from "../../lib/tema";
+import { IconBluetooth, IconBattery, IconFlame, IconHeartbeat, IconChevronRight } from "../../icons";
+
+// O cardio dentro do treino de musculação: se o aluno liga o bracelete, as calorias, a frequência e o esforço deste
+// treino ficam ligados a ele (e valem XP). É opcional: sem bracelete, o treino segue como sempre. O menu Cardio continua
+// existindo para treinar só com o bracelete. Não aparece no atendimento do personal (lá não há o treino do aluno).
+export default function CardioNoTreino() {
+  const t = useTreinoAluno();
+  const navigate = useNavigate();
+  const [escolhendoMeta, setEscolhendoMeta] = useState(false);
+  if (!t || !t.treino.supported) return null;
+  const x = t.treino;
+
+  // Ainda sem bracelete: uma linha discreta para ligar.
+  if (!t.noAr) {
+    const conectando = x.status === "connecting";
+    return (
+      <>
+        <div data-testid="cardio-no-treino" className="mt-3 rounded-2xl border border-dashed border-line px-3.5 py-2.5 flex items-center gap-3">
+          <span className="w-9 h-9 rounded-full bg-greenDim text-greenText flex items-center justify-center flex-shrink-0"><IconHeartbeat size={17} /></span>
+          <div className="flex-1 min-w-0">
+            <div className="font-bold text-[0.8125rem]">Bracelete neste treino <span className="text-muted font-semibold">(opcional)</span></div>
+            <div className="text-[0.6875rem] text-muted leading-snug">{t.meta ? `Meta: ${rotuloMeta(t.meta)}. ` : ""}{x.error || "Conta as calorias e o esforço deste treino."}</div>
+          </div>
+          {t.gam && <button onClick={() => setEscolhendoMeta(true)} className="text-[0.75rem] font-bold text-muted min-h-[40px] px-1">Meta</button>}
+          <button onClick={t.iniciarTreino} disabled={conectando} className="bg-green text-onGreen font-extrabold text-[0.75rem] px-3.5 min-h-[40px] rounded-full inline-flex items-center gap-1.5 disabled:opacity-60">
+            {conectando ? <Spinner size={13} color="rgb(var(--c-on-marca))" /> : <IconBluetooth size={13} color="rgb(var(--c-on-marca))" />} Conectar
+          </button>
+        </div>
+        {escolhendoMeta && (
+          <Sheet title="Meta deste treino" onClose={() => setEscolhendoMeta(false)}>
+            <SeletorMeta valor={t.meta} onChange={t.escolherMeta} titulo="Escolha antes de ligar o bracelete" />
+            <PrimaryButton onClick={() => setEscolhendoMeta(false)}>Pronto</PrimaryButton>
+          </Sheet>
+        )}
+      </>
+    );
+  }
+
+  // Bracelete ligado (ou caído com a medição guardada): o cartão do treino ao vivo, em tamanho de apoio.
+  const cor = x.status === "connected" && x.zone?.color ? x.zone.color : "#7C8CFF";
+  const caiu = x.status === "idle";
+  const reconectando = x.status === "reconnecting";
+  return (
+    <div data-testid="cardio-no-treino" className="mt-3 rounded-2xl border px-3.5 py-3" style={{ borderColor: suave(cor, 50), background: `linear-gradient(135deg, ${suave(cor, 18)}, rgb(var(--c-surface)) 70%)` }}>
+      <div className="flex items-center gap-3">
+        <span className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: suave(cor, 20), color: cor }}><IconHeartbeat size={17} /></span>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-baseline gap-2">
+            <span className={`font-num text-[1.75rem] leading-none tabular-nums ${x.bpm && !caiu ? "batida" : ""}`} style={{ color: `color-mix(in srgb, ${cor} 70%, rgb(var(--c-ink)))`, animationDuration: x.bpm ? `${Math.max(0.35, 60 / x.bpm)}s` : undefined }}>{x.bpm && !caiu ? x.bpm : "--"}</span>
+            <span className="text-[0.6875rem] text-muted font-semibold">bpm</span>
+            {x.zone && x.bpm && !caiu && <span className="text-[0.6875rem] font-extrabold rounded-full px-2 py-0.5" style={{ color: cor, background: suave(cor, 18) }}>Z{x.zone.zone}</span>}
+          </div>
+          <div className="flex items-center gap-3 text-[0.75rem] text-muted font-semibold mt-0.5">
+            <span className="inline-flex items-center gap-1" style={{ color: "#FF7A45" }}><IconFlame size={12} /> <b className="text-ink">{x.calories || 0}</b> <span className="text-muted">kcal</span></span>
+            <span className="tabular-nums">{mmss(x.elapsedSec)}</span>
+            {x.battery != null && <span className="inline-flex items-center gap-1"><IconBattery size={12} /> {x.battery}%</span>}
+          </div>
+        </div>
+        <button onClick={() => navigate("/aluno/cardio")} aria-label="Abrir o monitor de cardio" className="w-10 h-10 flex items-center justify-center text-muted flex-shrink-0"><IconChevronRight size={16} /></button>
+      </div>
+      {t.meta && <MetaProgresso meta={t.meta} medido={{ calorias: x.calories, zonasSeg: x.zonasSeg }} compacto />}
+      {(caiu || reconectando) && (
+        <div className="mt-2.5 flex gap-2">
+          <button onClick={t.retomarTreino} className="flex-1 min-h-[40px] rounded-xl bg-greenDim text-greenText font-extrabold text-[0.75rem] inline-flex items-center justify-center gap-1.5">
+            <IconBluetooth size={13} /> {reconectando ? "Reconectar agora" : "Reconectar o bracelete"}
+          </button>
+          {caiu && <button onClick={t.trocarBracelete} className="min-h-[40px] px-3 rounded-xl bg-surface2 text-muted font-bold text-[0.75rem]">Trocar</button>}
+        </div>
+      )}
+      {caiu && <div className="mt-1.5 text-[0.6875rem] text-muted leading-snug">{x.error || "O bracelete desconectou. O que já foi medido está guardado."}</div>}
+    </div>
+  );
+}

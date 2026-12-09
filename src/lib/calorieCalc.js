@@ -5,7 +5,7 @@ export function estimateMaxHR(age) {
 }
 
 export const HR_ZONES = [
-  { zone: 1, label: "Recuperação", min: 0, max: 60, color: "#7C8578" },
+  { zone: 1, label: "Recuperação", min: 0, max: 60, color: "#4C9AFF" },
   { zone: 2, label: "Leve", min: 60, max: 70, color: "#31E17A" },
   { zone: 3, label: "Moderada", min: 70, max: 80, color: "#8FF0B8" },
   { zone: 4, label: "Intensa", min: 80, max: 90, color: "#FF7A45" },

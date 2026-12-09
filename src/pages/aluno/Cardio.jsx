@@ -4,7 +4,9 @@ import { useTreinoAluno } from "../../context/TreinoAluno";
 import { useResumo, useAulas } from "../../hooks/useData";
 import HistoricoCardio, { ZonasBarra } from "../../components/HistoricoCardio";
 import { HistoricoAulasAluno } from "../../components/aula/HistoricoAulas";
-import { StatTile } from "../../components/aula/AulaUI";
+import { StatTile, COR_SEM_LEITURA } from "../../components/aula/AulaUI";
+import { SeletorMeta, MetaProgresso } from "../../components/aula/MetaUI";
+import { rotuloMeta } from "../../lib/metas";
 import { Card, SectionLabel, Sheet, BarraProgresso, ProgressRing, PrimaryButton, OutlineButton, Spinner } from "../../components/ui";
 import { calcularXP, nivelDoXP } from "../../lib/gamificacao";
 import { HR_ZONES } from "../../lib/calorieCalc";
@@ -98,6 +100,7 @@ function AulaDisponivel({ t, aluno }) {
         <span className="inline-flex items-center gap-2 text-[0.6875rem] font-extrabold tracking-[0.16em] text-[#FF6B6B]"><span className="ponto-ao-vivo" /> AULA AO VIVO</span>
         <div className="font-display font-bold text-[1.25rem] mt-1 leading-tight">{t.aulaAtiva.titulo}</div>
         <div className="text-[0.8125rem] text-muted mt-1 leading-relaxed">{aluno?.treinadorNome ? `${String(aluno.treinadorNome).split(" ")[0]} abriu` : "Seu personal abriu"} a aula. Entre para aparecer no ranking e ganhar XP.</div>
+        {t.gam && t.aulaAtiva.meta && <div data-testid="meta-da-aula" className="inline-flex items-center rounded-full px-3 py-1 mt-2 text-[0.75rem] font-extrabold" style={{ color: "#FFD23F", background: suave("#FFD23F", 16) }}>Meta da aula: {rotuloMeta(t.aulaAtiva.meta)} · +25 XP se bater</div>}
         <PrimaryButton onClick={() => setAbrindo(true)} className="!mt-3.5"><IconPlay size={17} /> Entrar na aula</PrimaryButton>
       </div>
       {abrindo && (
@@ -152,6 +155,11 @@ function IniciarTreino({ t }) {
         <div className="text-[0.8125rem] text-muted leading-relaxed">Funciona com qualquer bracelete BLE (COOSPO, Polar, Garmin…). Cada minuto nas zonas vira ponto de esforço e XP.</div>
       </div>
       {x.error && <div className="text-xs text-coral">{x.error}</div>}
+      {t.gam && (
+        <div className="w-full rounded-2xl border border-line/70 bg-surface2/50 p-3.5">
+          <SeletorMeta valor={t.meta} onChange={t.escolherMeta} titulo="Meta deste treino (opcional)" />
+        </div>
+      )}
       <PrimaryButton onClick={t.iniciarTreino} className="max-w-[240px]">
         <IconBluetooth size={16} color="rgb(var(--c-on-marca))" /> Conectar e começar
       </PrimaryButton>
@@ -180,7 +188,7 @@ function TreinoNoAr({ t, gam }) {
   const conectado = x.status === "connected" || x.status === "reconnecting";
   const reconectando = x.status === "reconnecting";
   const pausado = !conectado && x.status !== "connecting";
-  const cor = pausado ? "rgb(var(--c-muted))" : x.zone?.color || "rgb(var(--c-marca))";
+  const cor = pausado ? COR_SEM_LEITURA : x.zone?.color || "rgb(var(--c-marca))";
   const batida = x.bpm && !pausado ? { animationDuration: `${Math.max(0.35, 60 / x.bpm)}s` } : undefined;
 
   return (
@@ -220,12 +228,19 @@ function TreinoNoAr({ t, gam }) {
           {gam && <StatTile icone={IconFlame} valor={x.pontos} rotulo="pontos de esforço" cor="#FFB020" grande />}
           {gam && <StatTile icone={IconBolt} valor={x.xp} rotulo="XP deste treino" grande />}
         </div>
+        {t.meta && <MetaProgresso meta={t.meta} medido={{ calorias: x.calories, zonasSeg: x.zonasSeg }} />}
         <div className="mt-3.5"><ZonasBarra zonasSeg={x.zonasSeg} altura={10} /></div>
         {t.naAula && <div className="text-[0.75rem] text-muted mt-3 leading-relaxed">Seu personal está vendo sua frequência cardíaca. O treino continua ligado se você abrir outras telas.</div>}
       </div>
 
       {pausado && (
-        <PrimaryButton onClick={t.retomarTreino} className="!mt-3"><IconBluetooth size={16} color="rgb(var(--c-on-marca))" /> Retomar com o bracelete</PrimaryButton>
+        <>
+          <PrimaryButton onClick={t.retomarTreino} className="!mt-3"><IconBluetooth size={16} color="rgb(var(--c-on-marca))" /> Reconectar o bracelete</PrimaryButton>
+          <OutlineButton onClick={t.trocarBracelete}>Trocar de bracelete</OutlineButton>
+        </>
+      )}
+      {reconectando && (
+        <OutlineButton onClick={t.retomarTreino}><IconBluetooth size={16} /> Reconectar agora</OutlineButton>
       )}
       <button onClick={() => setConfirmando(true)} className="btn-3d w-full mt-3 min-h-[54px] rounded-2xl font-extrabold text-[0.9375rem] flex items-center justify-center gap-2 text-white" style={{ background: "#E0412F", ["--sombra-botao"]: "0 4px 0 #8c2417" }}>
         <IconStop size={17} /> {t.naAula ? "Finalizar e sair da aula" : "Finalizar treino"}

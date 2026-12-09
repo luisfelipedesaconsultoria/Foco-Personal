@@ -3,6 +3,7 @@
 // Os totais da sessão são calculados das séries gravadas na hora de fechar, nunca dos números do app.
 
 const { metodoValido } = require('./metodos');
+const { metaGravada } = require('./metas');
 
 const SESSAO_MAX_HORAS = 8; // sessão esquecida aberta fecha sozinha
 const HORA_MS = 60 * 60 * 1000;
@@ -195,6 +196,37 @@ async function gravarFeedback(supabase, { sessao, alunoId, exercicio, parcial, f
   return linha;
 }
 
+// ---------------- cardio ligado ao treino ----------------
+
+// Os dados do bracelete que o aluno mediu durante o treino (foco_hr_sessions.treino_sessao_id), por sessão de treino.
+// É um complemento: se não der para ler (ou ainda não houver a coluna), o treino aparece normalmente, sem o bracelete.
+async function cardiosDasSessoes(supabase, ids) {
+  if (!ids.length) return {};
+  try {
+    const { data, error } = await supabase.from('foco_hr_sessions').select('treino_sessao_id, calorias, avg_bpm, max_bpm, min_bpm, duracao_seg, zonas_seg, xp, meta, meta_atingida').in('treino_sessao_id', ids);
+    if (error) throw error;
+    const por = {};
+    for (const c of data || []) {
+      if (!c.treino_sessao_id || por[c.treino_sessao_id]) continue;
+      const meta = metaGravada(c.meta);
+      por[c.treino_sessao_id] = {
+        calorias: c.calorias ?? null,
+        avgBpm: c.avg_bpm ?? null,
+        maxBpm: c.max_bpm ?? null,
+        minBpm: c.min_bpm ?? null,
+        duracaoSeg: c.duracao_seg ?? null,
+        zonasSeg: Array.isArray(c.zonas_seg) ? c.zonas_seg : null,
+        xp: c.xp ?? 0,
+        meta: meta ? { ...meta, atingida: !!c.meta_atingida } : null,
+      };
+    }
+    return por;
+  } catch (err) {
+    console.warn('Cardio dos treinos indisponível:', err.message);
+    return {};
+  }
+}
+
 // ---------------- estatísticas ----------------
 
 const TZ = 'America/Sao_Paulo';
@@ -258,6 +290,8 @@ async function estatisticas(supabase, alunoId) {
     cursor = somarDias(cursor, -1);
   }
 
+  const cardios = await cardiosDasSessoes(supabase, sessoes.slice(0, 40).map((s) => s.id));
+
   // Exercícios: dificuldade média, quantas vezes parou antes do fim e dor relatada.
   const porExercicio = new Map();
   for (const f of fbs || []) {
@@ -292,7 +326,7 @@ async function estatisticas(supabase, alunoId) {
       sequenciaDias: sequencia,
     },
     semanas,
-    sessoes: sessoes.slice(0, 40).map(formatarSessao),
+    sessoes: sessoes.slice(0, 40).map((s) => ({ ...formatarSessao(s), cardio: cardios[s.id] || null })),
     exercicios: exercicios.sort((a, b) => b.vezes - a.vezes).slice(0, 30),
     maisPesados: exercicios.filter((e) => e.dificuldade != null && e.vezes >= 2).sort((a, b) => b.dificuldade - a.dificuldade).slice(0, 5),
     maisParciais: exercicios.filter((e) => e.parciais >= 2).sort((a, b) => b.parciais - a.parciais).slice(0, 5),
@@ -310,8 +344,9 @@ async function detalheSessao(supabase, sessao) {
   if (e1) throw e1;
   if (e2) throw e2;
   if (e3) throw e3;
+  const cardio = (await cardiosDasSessoes(supabase, [sessao.id]))[sessao.id] || null;
   return {
-    sessao: formatarSessao(sessao),
+    sessao: { ...formatarSessao(sessao), cardio },
     exercicios: (fbs || []).map((f) => ({
       id: f.exercicio_id,
       nome: f.exercicio_nome,
@@ -331,4 +366,4 @@ async function detalheSessao(supabase, sessao) {
   };
 }
 
-module.exports = { xpDaSessao, formatarSessao, sanitizarFeedback, sessaoAberta, abrirSessao, fecharSessao, gravarFeedback, estatisticas, detalheSessao, SESSAO_MAX_HORAS, MOTIVOS };
+module.exports = { xpDaSessao, formatarSessao, sanitizarFeedback, sessaoAberta, abrirSessao, fecharSessao, gravarFeedback, estatisticas, detalheSessao, cardiosDasSessoes, SESSAO_MAX_HORAS, MOTIVOS };

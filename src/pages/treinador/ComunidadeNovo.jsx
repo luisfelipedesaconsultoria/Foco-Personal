@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { apiPost } from "../../lib/api";
 import { useAuth } from "../../hooks/useAuth";
 import { PrimaryButton, Card } from "../../components/ui";
@@ -9,7 +9,9 @@ import { IconChevronLeft } from "../../icons";
 export default function ComunidadeNovo() {
   const navigate = useNavigate();
   const { isDemo } = useAuth();
-  const [form, setForm] = useState({ nome: "", email: "", telefone: "", tipo: "Consultoria online" });
+  // Vindo de "Quem pediu para treinar": nome, telefone e e-mail já preenchidos.
+  const interessado = useLocation().state?.interessado || null;
+  const [form, setForm] = useState({ nome: interessado?.nome || "", email: interessado?.email || "", telefone: interessado?.telefone || "", tipo: "Consultoria online" });
   const [link, setLink] = useState("");
   const [feedback, setFeedback] = useState("");
   const [sending, setSending] = useState(false);
@@ -29,6 +31,7 @@ export default function ComunidadeNovo() {
         setFeedback("Link de demonstração gerado.");
       } else {
         const res = await apiPost("/api/invite-student", form);
+        if (interessado) await apiPost("/api/pagina-publica?acao=interessado", { id: interessado.id, status: "aluno" }).catch(() => {});
         setLink(res.link);
         setFeedback("Aluno cadastrado. Envie o link pra ele pelo WhatsApp ou copie.");
       }

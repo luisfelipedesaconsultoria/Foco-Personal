@@ -2,7 +2,20 @@ const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, assertAlunoDoTreinador } = require('../lib/auth-server');
 const { exigirAcesso } = require('../lib/bloqueio');
 const { META_SEMANAL_MIN, limparZonas, limparSerie, esforco, minutosAtivos } = require('../lib/cardio');
-const { xpDaSessao, xpDaLinha, aulaValidaParaSessao, aulaDescartada, perfilCardio } = require('../lib/aulas');
+const { xpDaSessao, xpDaLinha, aulaValidaParaSessao, aulaDescartada, perfilCardio, MEDIDO_XP, MEDIDO_MIN_SEG } = require('../lib/aulas');
+const { lerMeta, metaGravada, avaliarMeta, META_XP } = require('../lib/metas');
+const { efetivas } = require('../lib/regras');
+
+// A gamificação (XP, metas, níveis) é uma escolha do personal por aluno: sem ela, a meta nem é avaliada.
+async function gamificacaoLigada(supabase, alunoId, treinadorId) {
+  const [{ data: aluno }, { data: treinador }] = await Promise.all([
+    supabase.from('alunos').select('regras').eq('id', alunoId).maybeSingle(),
+    supabase.from('treinadores').select('regras, tolerancia_atraso_dias, gamificacao').eq('id', treinadorId).maybeSingle(),
+  ]);
+  return efetivas(treinador, aluno || { regras: {} }).gamificacao !== false;
+}
+
+const ID_SEGURO = /^[A-Za-z0-9_-]{1,64}$/;
 
 const DIA_MS = 24 * 60 * 60 * 1000;
 // Segunda-feira 00:00 (Brasília) da semana de agora, como instante.
@@ -62,6 +75,8 @@ module.exports = async (req, res) => {
           posicao: s.aula_id ? perfil.posicoes[s.aula_id]?.posicao ?? null : null,
           participantes: s.aula_id ? perfil.posicoes[s.aula_id]?.participantes ?? null : null,
           minutosAtivos: Array.isArray(s.zonas_seg) ? minutosAtivos(s.zonas_seg) : null,
+          meta: metaGravada(s.meta) ? { ...metaGravada(s.meta), atingida: !!s.meta_atingida } : null,
+          treinoSessaoId: s.treino_sessao_id || null,
           id: s.id,
           modo: s.modo,
           roomCode: s.room_code,
@@ -119,14 +134,38 @@ module.exports = async (req, res) => {
         res.status(200).json({ success: true, descartada: true, xp: 0, aulaId: null });
         return;
       }
+      // Meta (gamificação): a da aula vale para todos; fora da aula vale a que o personal ou o aluno escolheu antes de começar.
+      let meta = null;
+      if (aula) {
+        meta = metaGravada(aula.meta);
+      } else {
+        const lida = lerMeta(body.meta);
+        if (lida.erro) {
+          res.status(400).json({ error: lida.erro });
+          return;
+        }
+        meta = lida.meta;
+      }
+      if (meta && !(await gamificacaoLigada(supabase, alunoId, auth.treinadorId))) meta = null;
+      const avaliada = meta ? avaliarMeta(meta, { calorias: campos.calorias, zonasSeg }) : null;
+      // Treino de musculação medido: os dados do bracelete ficam ligados ao treino (precisa ser do próprio aluno).
+      let treinoSessaoId = null;
+      if (typeof body.treinoSessaoId === 'string' && ID_SEGURO.test(body.treinoSessaoId)) {
+        // Um id que não existe (ou que o banco não entende) não derruba o cardio: ele só fica sem a ligação com o treino.
+        const { data: treino, error: erroTreino } = await supabase.from('treino_sessoes').select('id').eq('id', body.treinoSessaoId).eq('aluno_id', alunoId).maybeSingle();
+        if (!erroTreino && treino) treinoSessaoId = treino.id;
+      }
+      const medido = !!treinoSessaoId && (campos.duracao_seg || 0) >= MEDIDO_MIN_SEG && campos.avg_bpm != null;
       const pontos = zonasSeg ? esforco(zonasSeg) : null;
-      const xp = xpDaSessao({ zonasSeg, esforcoPts: pontos, duracaoSeg: campos.duracao_seg, naAula: !!aula });
+      const xp = xpDaSessao({ zonasSeg, esforcoPts: pontos, duracaoSeg: campos.duracao_seg, naAula: !!aula, metaAtingida: !!(avaliada && avaliada.atingida), treinoMedido: medido });
       const { error } = await supabase.from('foco_hr_sessions').insert({
         fc_max: fcMax,
         zonas_seg: zonasSeg,
         serie,
         esforco: pontos,
         xp,
+        ...(meta ? { meta, meta_atingida: avaliada.atingida } : {}),
+        ...(treinoSessaoId ? { treino_sessao_id: treinoSessaoId } : {}),
         aula_id: aula ? aula.id : null,
         aluno_id: alunoId,
         treinador_id: auth.treinadorId,
@@ -136,7 +175,16 @@ module.exports = async (req, res) => {
         ...campos,
       });
       if (error) throw error;
-      res.status(200).json({ success: true, xp, aulaId: aula ? aula.id : null, aulaIgnorada: !!body.aulaId && !aula });
+      res.status(200).json({
+        success: true,
+        xp,
+        aulaId: aula ? aula.id : null,
+        aulaIgnorada: !!body.aulaId && !aula,
+        meta: avaliada ? { ...avaliada, xpBonus: avaliada.atingida ? META_XP : 0 } : null,
+        treinoVinculado: !!treinoSessaoId,
+        treinoMedido: medido,
+        medidoXp: medido ? MEDIDO_XP : 0,
+      });
       return;
     }
 

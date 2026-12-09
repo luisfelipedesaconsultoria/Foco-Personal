@@ -4,6 +4,7 @@ import { useToast } from "./Toast";
 import { Card, ProgressRing, Sheet, ListaSkeleton } from "./ui";
 import { HR_ZONES } from "../lib/calorieCalc";
 import { formatDuration } from "../lib/format";
+import { ChipMeta } from "./aula/MetaUI";
 
 // Tempo em cada zona como uma barra única (cada pedaço na cor da zona).
 export function ZonasBarra({ zonasSeg, altura = 10 }) {
@@ -44,7 +45,8 @@ export function ResumoSessao({ s, onClose, titulo = "Resumo da sessão" }) {
         <div className="rounded-2xl bg-surface2 py-3"><div className="font-num text-[1.25rem]">{s.maxBpm ?? "—"}</div><div className="text-[0.75rem] text-muted">bpm máximo</div></div>
         <div className="rounded-2xl bg-surface2 py-3"><div className="font-num text-[1.25rem]">{s.calorias ?? 0}</div><div className="text-[0.75rem] text-muted">kcal</div></div>
       </div>
-      <div className="text-[0.8125rem] text-muted mt-2">{formatDuration(s.duracaoSeg)} de treino{s.esforco != null ? ` · ${s.esforco} pontos de esforço` : ""}{s.xp != null ? ` · ${s.xp} XP` : ""}{s.aulaTitulo ? ` · aula ${s.aulaTitulo}` : ""}</div>
+      <div className="text-[0.8125rem] text-muted mt-2">{formatDuration(s.duracaoSeg)} de treino{s.esforco != null ? ` · ${s.esforco} pontos de esforço` : ""}{s.xp != null ? ` · ${s.xp} XP` : ""}{s.aulaTitulo ? ` · aula ${s.aulaTitulo}` : ""}{s.treinoSessaoId ? " · medido durante o treino de musculação" : ""}</div>
+      {s.meta && <div className="mt-2"><ChipMeta meta={s.meta} /></div>}
       <div className="mt-4"><CurvaFC serie={s.serie} fcMax={s.fcMax} /></div>
       {s.zonasSeg && (
         <div className="mt-4">
@@ -125,6 +127,7 @@ export default function HistoricoCardio({ alunoId, gamificacao = true }) {
                       {gamificacao && s.xp != null ? <span className="text-greenText font-bold"> · +{s.xp} XP</span> : null}
                       {s.posicao && s.participantes >= 3 ? ` · ${s.posicao}º de ${s.participantes}` : ""}
                     </div>
+                    {gamificacao && s.meta && <div className="mt-1"><ChipMeta meta={s.meta} /></div>}
                   </div>
                   <div className="font-num text-[0.9375rem]">{s.avgBpm ?? "—"} bpm</div>
                 </div>

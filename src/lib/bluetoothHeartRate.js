@@ -55,14 +55,31 @@ export class HeartRateMonitor extends EventTarget {
     this._onDisconnected = this._onDisconnected.bind(this);
   }
 
-  async connect() {
+  // Identificação do aparelho escolhido (o navegador devolve o mesmo id para o mesmo bracelete).
+  get deviceId() {
+    return this.device?.id || null;
+  }
+
+  get temAparelho() {
+    return !!this.device;
+  }
+
+  // `emUso`: ids de braceletes que já estão ligados a outra pessoa. Escolher um deles de novo faria os dois
+  // dividirem a mesma conexão (e um derrubaria o outro), então a escolha é recusada antes de tocar na conexão.
+  async connect({ emUso = [] } = {}) {
     if (!isBluetoothSupported()) {
       throw new Error("Este navegador não suporta Bluetooth. Use Chrome/Edge, ou no iPhone o app Bluefy.");
     }
-    this.device = await navigator.bluetooth.requestDevice({
+    const escolhido = await navigator.bluetooth.requestDevice({
       filters: [{ services: [HR_SERVICE] }],
       optionalServices: [BATTERY_SERVICE],
     });
+    if (escolhido.id && emUso.includes(escolhido.id)) {
+      const erro = new Error("Este bracelete já está ligado a outra pessoa. Escolha outro na lista.");
+      erro.name = "PulseiraEmUso";
+      throw erro;
+    }
+    this.device = escolhido;
     this.device.addEventListener("gattserverdisconnected", this._onDisconnected);
 
     await this._assinar();

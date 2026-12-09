@@ -26,7 +26,7 @@ function encerrar(proc, perfil) {
 }
 
 // roteiro recebe { ev, clicarTexto, temTexto, foto, esperarTexto }.
-export async function sessao(url, roteiro, { largura = 390, altura = 900, pastaFotos = process.argv[2] } = {}) {
+export async function sessao(url, roteiro, { largura = 390, altura = 900, escala = 1, pastaFotos = process.argv[2] } = {}) {
   const porta = 9700 + Math.floor(Math.random() * 200);
   const perfil = mkdtempSync(join(tmpdir(), "edge-"));
   const edge = spawn(EDGE, ["--headless=new", "--disable-gpu", `--remote-debugging-port=${porta}`, `--user-data-dir=${perfil}`, "about:blank"], { stdio: "ignore" });
@@ -71,7 +71,7 @@ export async function sessao(url, roteiro, { largura = 390, altura = 900, pastaF
     await cmd("Page.enable");
     // Guarda as violações de CSP (inclusive no modo somente relatório) para o teste ler depois.
     await cmd("Page.addScriptToEvaluateOnNewDocument", { source: "window.__csp = []; document.addEventListener('securitypolicyviolation', (e) => window.__csp.push(e.violatedDirective + ' <- ' + e.blockedURI));" });
-    await cmd("Emulation.setDeviceMetricsOverride", { width: largura, height: altura, deviceScaleFactor: 1, mobile: true });
+    await cmd("Emulation.setDeviceMetricsOverride", { width: largura, height: altura, deviceScaleFactor: escala, mobile: largura < 768 });
     await cmd("Page.navigate", { url });
     await dormir(7000);
 

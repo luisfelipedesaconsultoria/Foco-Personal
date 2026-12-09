@@ -7,7 +7,8 @@
     "room_code",
     "iniciada_em",
     "encerrada_em",
-    "created_at"
+    "created_at",
+    "meta"
   ],
   "alunos": [
     "id",
@@ -123,7 +124,10 @@
     "serie",
     "esforco",
     "aula_id",
-    "xp"
+    "xp",
+    "meta",
+    "meta_atingida",
+    "treino_sessao_id"
   ],
   "notificacao_curtidas": [
     "notificacao_id",
@@ -251,7 +255,9 @@
     "automacoes",
     "plano_ate",
     "vitrine",
-    "regras"
+    "regras",
+    "pagina",
+    "pagina_slug"
   ],
   "treino_registros": [
     "id",
@@ -373,6 +379,19 @@
     "aluno_id",
     "canal",
     "motivo",
+    "created_at"
+  ],
+  "interessados": [
+    "id",
+    "treinador_id",
+    "nome",
+    "telefone",
+    "email",
+    "servico",
+    "mensagem",
+    "status",
+    "ip_hash",
+    "contatado_em",
     "created_at"
   ]
 }

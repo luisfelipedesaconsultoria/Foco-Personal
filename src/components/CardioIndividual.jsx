@@ -5,6 +5,8 @@ import { useToast } from "./Toast";
 import { apiPost } from "../lib/api";
 import { Card, Avatar, OutlineButton, PrimaryButton, Spinner, Sheet } from "./ui";
 import PainelBPM from "./aula/PainelBPM";
+import { SeletorMeta, MetaProgresso } from "./aula/MetaUI";
+import { rotuloMeta } from "../lib/metas";
 import { AdicionarBracelete } from "../pages/treinador/Cardio";
 import { estimateMaxHR, getHRZone } from "../lib/calorieCalc";
 import { xpAoVivo } from "../lib/gamificacao";
@@ -27,6 +29,7 @@ export default function CardioIndividual({ aluno }) {
   const { isDemo } = useAuth();
   const toast = useToast();
   const hr = a?.hr;
+  const gam = a?.gamificacao !== false; // metas fazem parte da gamificação, que o personal liga ou desliga
   const [adicionando, setAdicionando] = useState(false);
   const [salvando, setSalvando] = useState(null);
   const [confirmar, setConfirmar] = useState(null);
@@ -69,7 +72,7 @@ export default function CardioIndividual({ aluno }) {
       if (isDemo || !slot.profile?.alunoId) {
         toast(slot.profile?.alunoId ? "Sessão encerrada (modo demonstração)." : "Perfil sem cadastro: a sessão não fica no histórico de ninguém.", "ok");
       } else {
-        await apiPost("/api/hr-sessions", {
+        const r = await apiPost("/api/hr-sessions", {
           alunoId: slot.profile.alunoId,
           modo: "individual",
           deviceName: resumo.deviceName,
@@ -81,8 +84,9 @@ export default function CardioIndividual({ aluno }) {
           fcMax: resumo.fcMax,
           zonasSeg: resumo.zonasSeg,
           serie: resumo.serie,
+          meta: gam ? slot.meta || undefined : undefined,
         });
-        toast(`Sessão de cardio de ${slot.label} salva no histórico.`, "ok");
+        toast(r?.meta ? (r.meta.atingida ? `Sessão de ${slot.label} salva. Meta batida: ${rotuloMeta(r.meta)} (+${r.meta.xpBonus} XP)!` : `Sessão de ${slot.label} salva. Meta não batida (${r.meta.pct}% de ${rotuloMeta(r.meta)}).`) : `Sessão de cardio de ${slot.label} salva no histórico.`, "ok");
       }
       if (slot.profile?.alunoId !== aluno.id) hr.removeSlot(slot.id);
     } catch (err) {
@@ -100,15 +104,22 @@ export default function CardioIndividual({ aluno }) {
       {ativos.map((s) => (
         <div key={s.id}>
           <PainelBPM x={xDoSlot(s)} rotulo={s.profile?.alunoId === aluno.id ? "ATENDIMENTO" : "TREINO"} nome={s.label}>
+            {gam && s.meta && <MetaProgresso meta={s.meta} medido={{ calorias: s.calories, zonasSeg: s.zonasSeg }} />}
             <button onClick={() => setConfirmar(s)} disabled={salvando === s.id} className="btn-3d w-full mt-4 min-h-[50px] rounded-2xl font-extrabold text-[0.875rem] flex items-center justify-center gap-2 text-white disabled:opacity-60" style={{ background: "#E5484D" }}>
               {salvando === s.id ? <Spinner size={16} color="#fff" /> : <><IconStop size={16} /> Finalizar e salvar</>}
             </button>
           </PainelBPM>
-          {s.status === "idle" && (
-            <button onClick={() => hr.connectSlot(s.id)} className="mt-2 w-full min-h-[44px] rounded-2xl bg-greenDim text-greenText font-extrabold text-[0.8125rem] inline-flex items-center justify-center gap-1.5">
-              <IconBluetooth size={14} /> Retomar com o bracelete
-            </button>
+          {s.status !== "connected" && (
+            <div className="mt-2 flex gap-2">
+              <button onClick={() => hr.reconectarSlot(s.id)} className="flex-1 min-h-[44px] rounded-2xl bg-greenDim text-greenText font-extrabold text-[0.8125rem] inline-flex items-center justify-center gap-1.5">
+                <IconBluetooth size={14} /> {s.status === "reconnecting" ? "Reconectar agora" : "Reconectar o bracelete"}
+              </button>
+              {s.status === "idle" && (
+                <button onClick={() => hr.connectSlot(s.id)} className="min-h-[44px] px-4 rounded-2xl bg-surface2 text-muted font-bold text-[0.8125rem]">Trocar</button>
+              )}
+            </div>
           )}
+          {s.error && s.status !== "connected" && <div role="alert" className="mt-1.5 text-[0.75rem] text-coral">{s.error}</div>}
         </div>
       ))}
 
@@ -129,6 +140,11 @@ export default function CardioIndividual({ aluno }) {
               </button>
             )}
           </div>
+          {gam && !s.error && s.status !== "connecting" && (
+            <div className="mt-3 pt-3 border-t border-line/60">
+              <SeletorMeta valor={s.meta || null} onChange={(m) => hr.definirMeta(s.id, m)} titulo="Meta deste treino (opcional, antes de começar)" />
+            </div>
+          )}
         </Card>
       ))}
 

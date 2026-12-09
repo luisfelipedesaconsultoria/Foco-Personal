@@ -1,5 +1,5 @@
 import React from "react";
-import { StatTile } from "./AulaUI";
+import { StatTile, COR_SEM_LEITURA } from "./AulaUI";
 import { ZonasBarra } from "../HistoricoCardio";
 import { ProgressRing } from "../ui";
 import { HR_ZONES } from "../../lib/calorieCalc";
@@ -29,7 +29,7 @@ export default function PainelBPM({ x, rotulo = "TREINO", gam = true, nome = nul
   const conectado = x.status === "connected" || x.status === "reconnecting";
   const reconectando = x.status === "reconnecting";
   const pausado = !conectado && x.status !== "connecting";
-  const cor = pausado ? "rgb(var(--c-muted))" : x.zone?.color || "rgb(var(--c-marca))";
+  const cor = pausado ? COR_SEM_LEITURA : x.zone?.color || "rgb(var(--c-marca))";
   const batida = x.bpm && !pausado ? { animationDuration: `${Math.max(0.35, 60 / x.bpm)}s` } : undefined;
 
   return (

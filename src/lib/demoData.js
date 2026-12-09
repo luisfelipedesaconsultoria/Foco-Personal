@@ -334,7 +334,7 @@ export const demoTreinoSessoes = {
   resumo: { sessoes: 14, sessoes30: 9, sessoesAnteriores30: 7, series30: 112, volume30Kg: 18400, volumeAnterior30Kg: 15900, duracaoMediaSeg: 3300, esforcoMedio: 7.2, concluidasPct: 78, xp: 1460, sequenciaDias: 2 },
   semanas: [0, 0, 1, 2, 2, 3, 2, 3, 3, 2, 3, 3].map((n, i) => ({ inicio: diaDemo((11 - i) * 7), sessoes: n, series: n * 13, volumeKg: n * 2100, duracaoSeg: n * 3300 })),
   sessoes: [
-    sessaoDemo("s1", 1, "A · Peito e tríceps", "concluida", 14, 14, 2380, 52, 8, 102),
+    { ...sessaoDemo("s1", 1, "A · Peito e tríceps", "concluida", 14, 14, 2380, 52, 8, 102), cardio: { calorias: 286, avgBpm: 124, maxBpm: 158, minBpm: 92, duracaoSeg: 3100, zonasSeg: [240, 1500, 1000, 360, 0], xp: 80, meta: { tipo: "calorias", alvo: 250, atingida: true } } },
     sessaoDemo("s2", 3, "C · Pernas e ombros", "parcial", 9, 14, 2900, 41, 9, 47, "Joelho incomodou, parei o leg press."),
     sessaoDemo("s3", 5, "B · Costas e bíceps", "concluida", 13, 13, 2100, 49, 7, 99),
     sessaoDemo("s4", 8, "A · Peito e tríceps", "concluida", 14, 14, 2250, 55, 7, 102),
@@ -446,7 +446,7 @@ demoAvaliacoes.forEach((a) => {
 
 // --- Aula ao vivo (demonstração) ---
 
-export const demoAulaAtiva = { id: "demo-aula", titulo: "Funcional das 18h", roomCode: "DEMO42", iniciadaEm: new Date().toISOString() };
+export const demoAulaAtiva = { id: "demo-aula", titulo: "Funcional das 18h", roomCode: "DEMO42", iniciadaEm: new Date().toISOString(), meta: { tipo: "calorias", alvo: 250 } };
 
 // Alunos de exemplo com batimentos que variam (só no modo demonstração). `t` avança a cada 1,5 s.
 const DEMO_TURMA = [
@@ -466,7 +466,7 @@ export function demoParticipantes(t, agora) {
     alunoId: p.id,
     bpm: p.bpm ? p.bpm + Math.round(Math.sin(t + i) * 4) : 0,
     fcMax: p.fcMax,
-    calorias: 40 + t * (i + 2) + (p.bpm ? 90 : 0),
+    calorias: 40 + t * (i + 2) * 6 + (p.bpm ? 90 : 0), // sobe rápido na demonstração, para dar para ver quem bate a meta
     elapsedSec: seg,
     zonasSeg: p.bpm ? p.mix.map((m) => Math.round(m * seg)) : [0, 0, 0, 0, 0],
     ts: p.bpm ? agora : agora - 60000,
@@ -487,6 +487,7 @@ export function demoResultadoAula(aula, participantes) {
     maxBpm: p.bpm ? p.bpm + 8 : null,
     zonasSeg: p.zonasSeg,
     posicao: p.posicao,
+    meta: aula.meta ? avaliarMeta(aula.meta, { calorias: p.calorias || 0, zonasSeg: p.zonasSeg }) : null,
   }));
   return {
     aula: {
@@ -500,6 +501,7 @@ export function demoResultadoAula(aula, participantes) {
       calorias: ranking.reduce((t, a) => t + a.calorias, 0),
       esforco: ranking.reduce((t, a) => t + a.esforco, 0),
       xp: ranking.reduce((t, a) => t + a.xp, 0),
+      meta: aula.meta || null,
     },
     ranking,
   };
@@ -584,6 +586,7 @@ export function demoPresenca(dia) {
 
 // ---------- Periodização e ajustes da semana (modo demonstração) ----------
 import { DEMO_MODELOS, DEMO_SEMANAS } from "./demoPeriodizacao";
+import { avaliarMeta } from "./metas";
 
 export { DEMO_MODELOS, DEMO_SEMANAS };
 

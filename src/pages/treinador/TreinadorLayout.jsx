@@ -20,7 +20,7 @@ const montarNavCelular = (badgeAtencao) => [
   { to: "/treinador", icon: IconHome, label: "Hoje", end: true, tambem: ["/treinador/financeiro", "/treinador/recibo", "/treinador/agenda"] },
   { to: "/treinador/atencao", icon: IconAlert, label: "Atenção", badge: badgeAtencao, tambem: ["/treinador/ajustes", "/treinador/caixa", "/treinador/videos"] },
   { to: "/treinador/alunos", icon: IconPeople, label: "Alunos", tambem: ["/treinador/atendimento"] },
-  { to: "/treinador/mais", icon: IconSettings, label: "Mais", tambem: ["/treinador/comunicar", "/treinador/notificacao", "/treinador/recados", "/treinador/publicar-relatorio", "/treinador/automacoes", "/treinador/combinados", "/treinador/treinos", "/treinador/modelos", "/treinador/cardio", "/treinador/perfil"] },
+  { to: "/treinador/mais", icon: IconSettings, label: "Mais", tambem: ["/treinador/comunicar", "/treinador/notificacao", "/treinador/recados", "/treinador/publicar-relatorio", "/treinador/automacoes", "/treinador/combinados", "/treinador/pagina", "/treinador/treinos", "/treinador/modelos", "/treinador/cardio", "/treinador/perfil"] },
 ];
 
 // No computador: o mesmo menu curto na lateral.
@@ -28,7 +28,7 @@ const NAV_COMPUTADOR = [
   { to: "/treinador", icon: IconHome, label: "Hoje", end: true, tambem: ["/treinador/financeiro", "/treinador/recibo", "/treinador/agenda"] },
   { to: "/treinador/atencao", icon: IconAlert, label: "Atenção", tambem: ["/treinador/ajustes", "/treinador/caixa", "/treinador/videos"] },
   { to: "/treinador/alunos", icon: IconPeople, label: "Alunos", tambem: ["/treinador/atendimento"] },
-  { to: "/treinador/mais", icon: IconSettings, label: "Mais", tambem: ["/treinador/comunicar", "/treinador/notificacao", "/treinador/recados", "/treinador/publicar-relatorio", "/treinador/automacoes", "/treinador/combinados", "/treinador/treinos", "/treinador/modelos", "/treinador/cardio", "/treinador/perfil"] },
+  { to: "/treinador/mais", icon: IconSettings, label: "Mais", tambem: ["/treinador/comunicar", "/treinador/notificacao", "/treinador/recados", "/treinador/publicar-relatorio", "/treinador/automacoes", "/treinador/combinados", "/treinador/pagina", "/treinador/treinos", "/treinador/modelos", "/treinador/cardio", "/treinador/perfil"] },
 ];
 
 export default function TreinadorLayout() {

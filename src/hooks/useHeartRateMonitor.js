@@ -3,12 +3,13 @@ import { HeartRateMonitor, isBluetoothSupported } from "../lib/bluetoothHeartRat
 import { estimateMaxHR, getHRZone, caloriesPerMinute, kJtoKcal } from "../lib/calorieCalc";
 import { somarNaZona } from "../lib/aoVivo";
 
-const TENTATIVAS_RECONEXAO = 8;
+const TENTATIVAS_RECONEXAO = 12;
 const ESPERA_RECONEXAO_MS = 3000;
 
 // `fcMax`: FC máxima definida pelo personal; sem ela vale 208 - 0,7 x idade.
 // Além de média, máxima e calorias, guarda o tempo em cada zona (Z1 a Z5) e a curva da FC (um ponto a cada 10 s).
-// Se o bracelete cair, tenta voltar sozinho (8 vezes, de 3 em 3 s) sem perder o que já foi medido.
+// Se o bracelete cair, tenta voltar sozinho (12 vezes, de 3 em 3 s) sem perder o que já foi medido.
+// `reconectar` volta ao mesmo bracelete na hora, sem abrir a lista do Bluetooth; `connect({ manterDados: true })` troca de bracelete.
 export function useHeartRateMonitor({ weightKg, age, gender, fcMax }) {
   const supported = isBluetoothSupported();
   const [status, setStatus] = useState("idle"); // idle | connecting | connected | reconnecting | error
@@ -115,7 +116,7 @@ export function useHeartRateMonitor({ weightKg, age, gender, fcMax }) {
     if (manualRef.current || monitorRef.current !== monitor) return;
     if (tentativa > TENTATIVAS_RECONEXAO) {
       pararRelogio();
-      setStatus("idle"); // sobrou o que já foi medido: a pessoa retoma ou finaliza
+      setStatus("idle"); // sobrou o que já foi medido: a pessoa reconecta, troca de bracelete ou finaliza
       return;
     }
     reconexaoRef.current = setTimeout(async () => {
@@ -123,6 +124,8 @@ export function useHeartRateMonitor({ weightKg, age, gender, fcMax }) {
       try {
         await monitor.reconnect();
         lastSampleAtRef.current = Date.now();
+        if (!segIniRef.current) iniciarRelogio(); // depois de desistir, o relógio estava parado
+        setError(null);
         setStatus("connected");
       } catch {
         tentarReconectar(monitor, tentativa + 1);
@@ -170,6 +173,26 @@ export function useHeartRateMonitor({ weightKg, age, gender, fcMax }) {
     [aoLeitura, resetar, tentarReconectar]
   );
 
+  // Volta ao mesmo bracelete já (sem esperar a próxima tentativa e sem abrir a lista). Sem bracelete guardado, abre a lista.
+  const reconectar = useCallback(async () => {
+    const monitor = monitorRef.current;
+    if (!monitor?.temAparelho) return connect({ manterDados: true });
+    clearTimeout(reconexaoRef.current);
+    manualRef.current = false;
+    setStatus("reconnecting");
+    try {
+      await monitor.reconnect();
+      lastSampleAtRef.current = Date.now();
+      if (!segIniRef.current) iniciarRelogio();
+      setError(null);
+      setStatus("connected");
+    } catch {
+      tentarReconectar(monitor, 1);
+    }
+    return undefined;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [connect, tentarReconectar]);
+
   const getSummary = useCallback(() => {
     const s = samplesRef.current;
     return {
@@ -206,5 +229,5 @@ export function useHeartRateMonitor({ weightKg, age, gender, fcMax }) {
     []
   );
 
-  return { supported, status, deviceName, bpm, battery, calories, elapsedSec, error, zone, maxHR, stats, zonasSeg, temDados, connect, disconnect, resetar, getSummary };
+  return { supported, status, deviceName, bpm, battery, calories, elapsedSec, error, zone, maxHR, stats, zonasSeg, temDados, connect, reconectar, disconnect, resetar, getSummary };
 }

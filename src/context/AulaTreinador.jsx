@@ -7,6 +7,7 @@ import { generateRoomCode, criarSala, observarSala, encerrarSala, removerPartici
 import { classificar, interpretar, somarNaZona, totaisDaTurma } from "../lib/aoVivo";
 import { estimateMaxHR } from "../lib/calorieCalc";
 import { demoParticipantes, demoResultadoAula } from "../lib/demoData";
+import { avaliarMeta } from "../lib/metas";
 
 // A aula do personal vive aqui, acima das telas: trocar de menu não derruba braceletes, sala nem cronômetro.
 // Só termina quando o personal finaliza (ou depois de 8 h, no servidor).
@@ -58,7 +59,7 @@ export function AulaTreinadorProvider({ treinador, children }) {
     if (isDemo) return;
     try {
       const r = await apiGet("/api/aulas");
-      const ativa = r.ativa ? { id: r.ativa.id, titulo: r.ativa.titulo, iniciadaEm: new Date(r.ativa.iniciadaEm).getTime(), roomCode: r.ativa.roomCode } : null;
+      const ativa = r.ativa ? { id: r.ativa.id, titulo: r.ativa.titulo, iniciadaEm: new Date(r.ativa.iniciadaEm).getTime(), roomCode: r.ativa.roomCode, meta: r.ativa.meta || null } : null;
       setAula((atual) => (ativa ? { ...atual, ...ativa } : atual && atual.id && !atual.demo ? null : atual));
     } catch {
       /* sem rede: segue com o que está guardado */
@@ -167,30 +168,30 @@ export function AulaTreinadorProvider({ treinador, children }) {
   // ---- participantes: braceletes deste aparelho + alunos da sala (ou os de exemplo) ----
   const participantes = useMemo(() => {
     if (!aula) return [];
+    // Braceletes deste aparelho: na demonstração só aparecem se alguém realmente conectar um (o resto é de exemplo).
+    const locais = hr.slots
+      .filter(medindo)
+      .map((s) => ({
+        id: s.id,
+        origem: "local",
+        status: s.status,
+        nome: s.label,
+        iniciais: s.initials,
+        fotoUrl: s.fotoUrl,
+        alunoId: s.profile?.alunoId || null,
+        bpm: s.bpm,
+        fcMax: Number(s.profile?.fcMax) || undefined,
+        idade: s.profile?.age,
+        calorias: s.calories,
+        elapsedSec: s.elapsedSec,
+        zonasSeg: s.zonasSeg,
+        bateria: s.battery,
+        erro: s.error,
+        ts: s.ts || (s.status === "connected" ? agora : null),
+      }));
     const base = isDemo
-      ? demoParticipantes(tDemo, agora)
-      : [
-          ...hr.slots
-            .filter(medindo)
-            .map((s) => ({
-              id: s.id,
-              origem: "local",
-              status: s.status,
-              nome: s.label,
-              iniciais: s.initials,
-              fotoUrl: s.fotoUrl,
-              alunoId: s.profile?.alunoId || null,
-              bpm: s.bpm,
-              fcMax: Number(s.profile?.fcMax) || undefined,
-              idade: s.profile?.age,
-              calorias: s.calories,
-              elapsedSec: s.elapsedSec,
-              zonasSeg: s.zonasSeg,
-              bateria: s.battery,
-              ts: s.ts || (s.status === "connected" ? agora : null),
-            })),
-          ...remotos.map((d) => ({ id: `r_${d.alunoId}`, origem: "remoto", status: "connected", alunoId: d.alunoId, ...d })),
-        ];
+      ? [...locais, ...demoParticipantes(tDemo, agora)]
+      : [...locais, ...remotos.map((d) => ({ id: `r_${d.alunoId}`, origem: "remoto", status: "connected", alunoId: d.alunoId, ...d }))];
     return classificar(base.map((p) => interpretar(p, agora)));
   }, [aula, isDemo, hr.slots, remotos, agora, tDemo]);
 
@@ -200,12 +201,12 @@ export function AulaTreinadorProvider({ treinador, children }) {
 
   // ---- iniciar ----
   const iniciar = useCallback(
-    async (titulo) => {
+    async (titulo, meta = null) => {
       const nome = String(titulo || "").trim() || "Aula ao vivo";
       setIniciando(true);
       try {
         if (isDemo) {
-          setAula({ id: "demo-aula", titulo: nome, iniciadaEm: Date.now(), roomCode: "DEMO42", demo: true });
+          setAula({ id: "demo-aula", titulo: nome, iniciadaEm: Date.now(), roomCode: "DEMO42", demo: true, meta });
           return true;
         }
         const code = generateRoomCode();
@@ -216,8 +217,8 @@ export function AulaTreinadorProvider({ treinador, children }) {
         } catch {
           toast("A sala para alunos entrarem pelo celular está indisponível. A aula segue só com os braceletes deste aparelho.");
         }
-        const r = await apiPost("/api/aulas?acao=iniciar", { titulo: nome, roomCode: sala ? code : undefined });
-        setAula({ id: r.aula.id, titulo: r.aula.titulo, iniciadaEm: new Date(r.aula.iniciadaEm).getTime(), roomCode: r.aula.roomCode });
+        const r = await apiPost("/api/aulas?acao=iniciar", { titulo: nome, roomCode: sala ? code : undefined, meta: meta || undefined });
+        setAula({ id: r.aula.id, titulo: r.aula.titulo, iniciadaEm: new Date(r.aula.iniciadaEm).getTime(), roomCode: r.aula.roomCode, meta: r.aula.meta || null });
         acumuloRemoto.current = {};
         return true;
       } catch (err) {
@@ -389,6 +390,7 @@ export function AulaTreinadorProvider({ treinador, children }) {
     fecharResultado: () => setResultado(null),
     versao,
     isDemo,
+    gamificacao: treinador?.gamificacao !== false, // o personal pode desligar níveis, XP e metas
   };
   return <Ctx.Provider value={valor}>{children}</Ctx.Provider>;
 }

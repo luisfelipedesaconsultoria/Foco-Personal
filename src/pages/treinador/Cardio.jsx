@@ -8,6 +8,8 @@ import { HistoricoAulasTreinador } from "../../components/aula/HistoricoAulas";
 import { Card, Avatar, Chip, PrimaryButton, OutlineButton, Sheet, SectionLabel, Spinner, inputCls } from "../../components/ui";
 import { useToast } from "../../components/Toast";
 import { suave } from "../../lib/tema";
+import { SeletorMeta } from "../../components/aula/MetaUI";
+import { rotuloMeta } from "../../lib/metas";
 import { IconBluetooth, IconPeople, IconCopy, IconClose, IconPlay, IconStop, IconPlus, IconExpand, IconHeartbeat, IconBolt, IconFlame, IconCheck } from "../../icons";
 
 const tituloSugerido = () => {
@@ -32,9 +34,10 @@ export default function Cardio() {
 
 function SemAula({ a }) {
   const [titulo, setTitulo] = useState(tituloSugerido);
+  const [meta, setMeta] = useState(null); // a meta da aula, escolhida antes de começar
   const iniciar = (e) => {
     e.preventDefault();
-    a.iniciar(titulo);
+    a.iniciar(titulo, a.gamificacao ? meta : null);
   };
   return (
     <>
@@ -53,6 +56,12 @@ function SemAula({ a }) {
             Nome da aula
             <input className={`${inputCls} mt-1.5`} value={titulo} onChange={(e) => setTitulo(e.target.value)} maxLength={80} placeholder="Ex.: Funcional das 18h" aria-label="Nome da aula" />
           </label>
+          {a.gamificacao && (
+            <div className="mt-4 rounded-2xl border border-line/70 bg-surface/70 p-3.5">
+              <SeletorMeta valor={meta} onChange={setMeta} titulo="Meta da aula (opcional)" />
+              <div className="text-[0.6875rem] text-muted mt-2 leading-relaxed">Vale para todos os alunos. Cada um vê o próprio progresso e o resultado de cada um aparece no card dele depois da aula.</div>
+            </div>
+          )}
           <PrimaryButton type="submit" disabled={a.iniciando} className="!mt-4">
             {a.iniciando ? <Spinner size={18} color="rgb(var(--c-on-marca))" /> : <><IconPlay size={18} /> Iniciar aula</>}
           </PrimaryButton>
@@ -94,6 +103,7 @@ function AulaAtiva({ a }) {
           <span className="font-num text-[2.5rem] leading-none tabular-nums" aria-label="Tempo de aula">{mmss(elapsedSec)}</span>
         </div>
         <div className="font-display font-bold text-[1.375rem] mt-1 leading-tight">{aula.titulo}</div>
+        {aula.meta && <div data-testid="meta-da-aula" className="inline-flex items-center gap-1.5 mt-1.5 rounded-full px-3 py-1 text-[0.75rem] font-extrabold" style={{ color: "#FFD23F", background: suave("#FFD23F", 16) }}>Meta da aula: {rotuloMeta(aula.meta)}</div>}
         {aula.roomCode && (
           <div className="mt-3 flex items-center justify-between rounded-2xl bg-surface/70 border border-line/70 px-3.5 py-2.5">
             <div>
@@ -150,13 +160,17 @@ function AulaAtiva({ a }) {
             <CardParticipante
               key={p.id}
               p={p}
+              meta={a.gamificacao ? aula.meta : null}
               acao={
                 p.origem === "local" ? (
                   <>
-                    {p.status === "idle" && (
-                      <button onClick={() => hr.connectSlot(p.id)} className="text-[0.75rem] font-extrabold text-greenText min-h-[36px] inline-flex items-center gap-1">
-                        <IconBluetooth size={12} /> Reconectar
+                    {p.status !== "connected" && (
+                      <button onClick={() => hr.reconectarSlot(p.id)} className="text-[0.75rem] font-extrabold text-greenText min-h-[36px] inline-flex items-center gap-1">
+                        <IconBluetooth size={12} /> {p.status === "reconnecting" ? "Reconectar agora" : "Reconectar"}
                       </button>
+                    )}
+                    {p.status === "idle" && (
+                      <button onClick={() => hr.connectSlot(p.id)} className="text-[0.75rem] font-bold text-muted min-h-[36px]">Trocar bracelete</button>
                     )}
                     <button onClick={() => a.liberarLocal(p.id)} className="text-[0.75rem] font-bold text-muted min-h-[36px]">Dispensar e salvar</button>
                   </>
@@ -342,7 +356,7 @@ function Telao({ a, onSair }) {
         <div className="rounded-[22px] border border-white/10 bg-white/[0.04] p-6"><ResumoZonas lista={a.participantes} grande /></div>
       </div>
       <div className="grid gap-4 grid-cols-1 md:grid-cols-2 2xl:grid-cols-3">
-        {a.participantes.map((p) => <CardParticipante key={p.id} p={p} grande />)}
+        {a.participantes.map((p) => <CardParticipante key={p.id} p={p} grande meta={a.gamificacao ? a.aula?.meta : null} />)}
       </div>
     </div>
   );

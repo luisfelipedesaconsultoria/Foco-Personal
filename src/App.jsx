@@ -36,6 +36,8 @@ const TreinadorLayout = lazy(() => import("./pages/treinador/TreinadorLayout"));
 const Inicio = lazy(() => import("./pages/treinador/Inicio"));
 const Comunidade = lazy(() => import("./pages/treinador/Comunidade"));
 const ComunidadeNovo = lazy(() => import("./pages/treinador/ComunidadeNovo"));
+const MinhaPagina = lazy(() => import("./pages/treinador/MinhaPagina"));
+const PaginaPublica = lazy(() => import("./pages/PaginaPublica"));
 const CardioTreinador = lazy(() => import("./pages/treinador/Cardio"));
 const Treinos = lazy(() => import("./pages/treinador/Treinos"));
 const AlunoDetalhe = lazy(() => import("./pages/treinador/AlunoDetalhe"));
@@ -192,6 +194,7 @@ function AppRoutes() {
       <Route path="/boas-vindas" element={<BoasVindas />} />
       <Route path="/privacidade" element={<Privacidade />} />
       <Route path="/comecar" element={<Comecar />} />
+      <Route path="/t/:slug" element={<PaginaPublica />} />
 
       {/* O treino ao vivo do aluno mora acima do treino de musculação e das abas: não desliga ao trocar de tela. */}
       <Route
@@ -249,6 +252,7 @@ function AppRoutes() {
         <Route index element={<Inicio />} />
         <Route path="alunos" element={<Comunidade />} />
         <Route path="alunos/novo" element={<ComunidadeNovo />} />
+        <Route path="pagina" element={<MinhaPagina />} />
         <Route path="comunidade" element={<Navigate to="/treinador/alunos" replace />} />
         <Route path="comunidade/novo" element={<Navigate to="/treinador/alunos/novo" replace />} />
         <Route path="cardio" element={<CardioTreinador />} />

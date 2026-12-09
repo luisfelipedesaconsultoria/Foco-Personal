@@ -20,6 +20,7 @@ const SECOES = [
       "Saúde: questionário de saúde e aceite do termo, peso, medidas, percentual de gordura e check-ins. São dados sensíveis.",
       "Treino: seus programas, séries, cargas e repetições registradas, sessões de cardio e vídeos que você enviar para o treinador corrigir.",
       "Cobrança: mensalidades, vencimentos e avisos de pagamento. Não guardamos número de cartão nem senha de banco.",
+      "Contato pela página do personal: se você preencher o \"Quero treinar\" na página pública de um personal, guardamos nome, WhatsApp, e-mail (se informar), o serviço e a mensagem, só para ele falar com você. Só esse personal vê, e o contato é apagado em 90 dias.",
       "Uso do aparelho: o código do seu aparelho para enviar avisos (push) e eventos de uso do app, como primeiro acesso e primeiro treino, para melhorar o serviço.",
     ],
   },

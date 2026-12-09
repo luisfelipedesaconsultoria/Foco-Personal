@@ -6,6 +6,7 @@ import { apiGet, apiPost } from "../lib/api";
 import { entrarNaSala } from "../lib/salaAoVivo";
 import { estimateMaxHR, getHRZone } from "../lib/calorieCalc";
 import { calcularXP, nivelDoXP, xpAoVivo } from "../lib/gamificacao";
+import { avaliarMeta, META_XP } from "../lib/metas";
 import { somarNaZona } from "../lib/aoVivo";
 import { demoAluno, demoAulaAtiva } from "../lib/demoData";
 
@@ -25,7 +26,10 @@ export function TreinoAlunoProvider({ children }) {
   const hr = useHeartRateMonitor({ weightKg: aluno?.pesoKg, age: aluno?.idade, gender: aluno?.genero, fcMax: aluno?.fcMax });
 
   const [aulaAtiva, setAulaAtiva] = useState(isDemo ? demoAulaAtiva : null);
-  const [sala, setSala] = useState(null); // { aulaId, titulo, code }
+  const [sala, setSala] = useState(null); // { aulaId, titulo, code, meta }
+  const [metaEscolhida, setMetaEscolhida] = useState(null); // meta do cardio individual, escolhida antes do play: { tipo, alvo }
+  const gam = aluno?.gamificacao !== false; // metas fazem parte da gamificação: o personal liga ou desliga para cada aluno
+  const metaAtual = gam ? (sala ? sala.meta || null : metaEscolhida) : null; // dentro da aula vale a meta da aula
   const salaRef = useRef(null); // { enviar, sair }
   const salaInfoRef = useRef(null);
   const [resultado, setResultado] = useState(null);
@@ -132,7 +136,11 @@ export function TreinoAlunoProvider({ children }) {
     await hr.connect();
   }, [isDemo, hr]);
 
+  // Volta ao mesmo bracelete (sem abrir a lista do Bluetooth); `trocarBracelete` abre a lista para escolher outro.
   const retomarTreino = useCallback(async () => {
+    if (!isDemo) await hr.reconectar();
+  }, [isDemo, hr]);
+  const trocarBracelete = useCallback(async () => {
     if (!isDemo) await hr.connect({ manterDados: true });
   }, [isDemo, hr]);
 
@@ -155,7 +163,7 @@ export function TreinoAlunoProvider({ children }) {
       } else {
         salaRef.current = { enviar() {}, sair: async () => {} }; // aula sem sala: a sessão ainda conta na aula
       }
-      salaInfoRef.current = { aulaId: aulaAtiva.id, titulo: aulaAtiva.titulo, code: aulaAtiva.roomCode };
+      salaInfoRef.current = { aulaId: aulaAtiva.id, titulo: aulaAtiva.titulo, code: aulaAtiva.roomCode, meta: aulaAtiva.meta || null };
       setSala(salaInfoRef.current);
       toast("Você entrou na aula.", "ok");
       if (!noAr) await iniciarTreino();
@@ -172,7 +180,9 @@ export function TreinoAlunoProvider({ children }) {
   // Finaliza: grava a sessão (com a aula, se estiver numa), calcula o XP e mostra o resultado.
   // Se não conseguir gravar, a medição fica guardada (pausada) para tentar de novo.
   const finalizarTreino = useCallback(
-    async ({ porAula = false, descartar = false } = {}) => {
+    // treinoSessaoId: o treino de musculação ao qual a medição pertence (o bracelete ligado dentro do treino).
+    // semResultado: quem chama mostra o resultado na própria tela (o resumo do treino), então não abre a folha de resultado.
+    async ({ porAula = false, descartar = false, treinoSessaoId = null, semResultado = false } = {}) => {
       if (finalizando) return null;
       setFinalizando(true);
       try {
@@ -191,6 +201,7 @@ export function TreinoAlunoProvider({ children }) {
           } else {
             hr.resetar();
           }
+          setMetaEscolhida(null);
           setResultado(null);
           toast("Treino descartado: nada foi registrado.", "ok");
           return { descartado: true };
@@ -200,9 +211,14 @@ export function TreinoAlunoProvider({ children }) {
         let xpAntes = null;
         let ganho = xpAoVivo({ zonasSeg: resumo.zonasSeg, elapsedSec: resumo.durationSec, naAula: !!info }).xp;
         let aulaId = info?.aulaId || null;
+        // Meta: dentro da aula vale a da aula (o servidor confere); fora dela, a escolhida antes de começar.
+        const metaDaSessao = gam ? (info ? info.meta || null : metaEscolhida) : null;
+        let metaResultado = metaDaSessao ? avaliarMeta(metaDaSessao, { calorias: resumo.calories, zonasSeg: resumo.zonasSeg }) : null;
+        let medidoXp = 0;
         if (resumo.durationSec > 0) {
           if (isDemo) {
             xpAntes = 1550 + 297;
+            if (metaResultado?.atingida) ganho += META_XP;
           } else {
             xpAntes = await apiGet("/api/resumo").then(calcularXP).catch(() => null);
             try {
@@ -219,10 +235,14 @@ export function TreinoAlunoProvider({ children }) {
                 fcMax: resumo.fcMax,
                 zonasSeg: resumo.zonasSeg,
                 serie: resumo.serie,
+                meta: info ? undefined : metaDaSessao || undefined,
+                treinoSessaoId: treinoSessaoId || undefined,
               });
               if (r.descartada) descartadaPelaAula = true;
               ganho = r.xp ?? ganho;
               aulaId = r.aulaId || null;
+              metaResultado = r.meta || null;
+              medidoXp = r.medidoXp || 0;
             } catch (err) {
               toast("Não foi possível salvar o treino agora. Toque em Finalizar de novo para tentar outra vez.");
               return null;
@@ -236,6 +256,7 @@ export function TreinoAlunoProvider({ children }) {
         } else {
           hr.resetar();
         }
+        setMetaEscolhida(null);
         if (descartadaPelaAula) {
           setResultado(null);
           toast("O personal encerrou a aula sem registro: seu treino desta aula não foi salvo.");
@@ -243,16 +264,16 @@ export function TreinoAlunoProvider({ children }) {
         }
         const antes = xpAntes != null ? nivelDoXP(xpAntes) : null;
         const depois = xpAntes != null ? nivelDoXP(xpAntes + ganho) : null;
-        const sessao = { ...resumo, xp: ganho, ...xpAoVivo({ zonasSeg: resumo.zonasSeg, elapsedSec: resumo.durationSec, naAula: !!aulaId }) };
+        const sessao = { ...resumo, xp: ganho, ...xpAoVivo({ zonasSeg: resumo.zonasSeg, elapsedSec: resumo.durationSec, naAula: !!aulaId }), meta: metaResultado, metaXp: metaResultado?.atingida ? META_XP : 0, medidoXp, treinoVinculado: !!treinoSessaoId };
         const r = { sessao, aula: info ? { id: info.aulaId, titulo: info.titulo } : null, aulaId, porAula, nivelAntes: antes, nivelDepois: depois, subiuDeNivel: !!(antes && depois && depois.numero > antes.numero), vazio: resumo.durationSec <= 0 };
-        setResultado(r);
+        if (!semResultado) setResultado(r);
         setVersao((v) => v + 1);
         return r;
       } finally {
         setFinalizando(false);
       }
     },
-    [finalizando, isDemo, hr, maxHR, sairDaSala, toast]
+    [finalizando, isDemo, hr, maxHR, sairDaSala, toast, gam, metaEscolhida]
   );
   finalizarRef.current = finalizarTreino;
 
@@ -268,6 +289,7 @@ export function TreinoAlunoProvider({ children }) {
       entrando,
       iniciarTreino,
       retomarTreino,
+      trocarBracelete,
       finalizarTreino,
       entrarNaAula,
       sairDaSala,
@@ -276,9 +298,12 @@ export function TreinoAlunoProvider({ children }) {
       fecharResultado: () => setResultado(null),
       versao,
       atualizar,
+      gam,
+      meta: metaAtual,
+      escolherMeta: setMetaEscolhida,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [aluno, isDemo, fonte.status, fonte.bpm, fonte.calories, fonte.elapsedSec, fonte.battery, fonte.zonasSeg, fonte.temDados, fonte.error, noAr, aulaAtiva, sala, entrando, finalizando, resultado, versao, hr.supported]
+    [aluno, isDemo, fonte.status, fonte.bpm, fonte.calories, fonte.elapsedSec, fonte.battery, fonte.zonasSeg, fonte.temDados, fonte.error, noAr, aulaAtiva, sala, entrando, finalizando, resultado, versao, hr.supported, metaAtual, gam]
   );
   return <Ctx.Provider value={valor}>{children}</Ctx.Provider>;
 }

@@ -3,7 +3,7 @@ import { HeartRateMonitor, isBluetoothSupported } from "../lib/bluetoothHeartRat
 import { estimateMaxHR, getHRZone, caloriesPerMinute, kJtoKcal } from "../lib/calorieCalc";
 import { somarNaZona } from "../lib/aoVivo";
 
-const TENTATIVAS_RECONEXAO = 8;
+const TENTATIVAS_RECONEXAO = 12;
 const ESPERA_RECONEXAO_MS = 3000;
 
 const novoSlot = (id, dados) => ({
@@ -54,6 +54,11 @@ export function useHRSlots() {
     clearInterval(st.interval);
     st.monitor?.disconnect();
   };
+
+  // Meta do cardio (gamificação) escolhida antes de começar: { tipo, alvo } ou null.
+  const definirMeta = useCallback((id, meta) => {
+    setSlots((prev) => prev.map((s) => (s.id === id ? { ...s, meta: meta || null } : s)));
+  }, []);
 
   const addSlot = useCallback((slotData) => {
     const id = slotData.id || "slot_" + Date.now() + Math.random().toString(36).slice(2, 6);
@@ -121,29 +126,66 @@ export function useHRSlots() {
     [updateSlot]
   );
 
+  // Uma volta ao mesmo bracelete, sem abrir a lista do Bluetooth. Devolve true se voltou a medir.
+  const voltar = useCallback(
+    async (id, st, monitor) => {
+      if (st.manual || st.monitor !== monitor || st.voltando) return false;
+      st.voltando = true;
+      try {
+        await monitor.reconnect();
+        if (st.manual || st.monitor !== monitor) return false;
+        st.lastSampleAt = Date.now();
+        if (!st.segIni) iniciarRelogio(id, st); // depois de desistir, o relógio estava parado
+        updateSlot(id, { status: "connected", error: null });
+        return true;
+      } catch {
+        return false;
+      } finally {
+        st.voltando = false;
+      }
+    },
+    [updateSlot]
+  );
+
   const tentarReconectar = useCallback(
     (id, st, monitor, tentativa) => {
       if (st.manual || st.monitor !== monitor) return;
       if (tentativa > TENTATIVAS_RECONEXAO) {
         pararRelogio(st);
-        updateSlot(id, { status: "idle", bpm: null, error: "Bracelete sem sinal. Toque em Conectar para retomar." });
+        updateSlot(id, { status: "idle", bpm: null, error: "Bracelete sem sinal. Toque em Reconectar para retomar." });
         return;
       }
+      clearTimeout(st.timer);
       st.timer = setTimeout(async () => {
-        if (st.manual || st.monitor !== monitor) return;
-        try {
-          await monitor.reconnect();
-          st.lastSampleAt = Date.now();
-          updateSlot(id, { status: "connected", error: null });
-        } catch {
-          tentarReconectar(id, st, monitor, tentativa + 1);
-        }
+        if (!(await voltar(id, st, monitor))) tentarReconectar(id, st, monitor, tentativa + 1);
       }, ESPERA_RECONEXAO_MS);
     },
-    [updateSlot]
+    [updateSlot, voltar]
   );
 
-  // Conectar (ou retomar depois de uma queda: o que já foi medido continua).
+  // Bracelete que caiu: volta ao mesmo aparelho já na hora (sem esperar a próxima tentativa e sem abrir a lista).
+  // Se não voltar, segue tentando sozinho; sem aparelho guardado, abre a lista do Bluetooth.
+  const reconectarSlot = useCallback(
+    async (id) => {
+      const st = rt.current[id];
+      const monitor = st?.monitor;
+      if (!monitor?.temAparelho) return connectSlotRef.current(id);
+      clearTimeout(st.timer);
+      st.manual = false;
+      updateSlot(id, { status: "reconnecting", error: null });
+      if (!(await voltar(id, st, monitor))) tentarReconectar(id, st, monitor, 1);
+      return undefined;
+    },
+    [tentarReconectar, updateSlot, voltar]
+  );
+
+  // Braceletes que já estão ligados a outro participante: escolher um deles de novo derrubaria os dois.
+  const idsEmUso = (exceto) =>
+    Object.entries(rt.current)
+      .filter(([k, s]) => k !== exceto && s.monitor?.deviceId && ["connected", "reconnecting"].includes(slotsRef.current.find((x) => x.id === k)?.status))
+      .map(([, s]) => s.monitor.deviceId);
+
+  // Conectar escolhendo o bracelete na lista (ou trocar o bracelete depois de uma queda: o que já foi medido continua).
   const connectSlot = useCallback(
     async (id) => {
       const st = estado(id);
@@ -161,16 +203,20 @@ export function useHRSlots() {
           updateSlot(id, { status: "reconnecting" });
           tentarReconectar(id, st, monitor, 1);
         });
-        const { name } = await monitor.connect();
-        updateSlot(id, { status: "connected", deviceName: name });
+        const { name } = await monitor.connect({ emUso: idsEmUso(id) });
+        updateSlot(id, { status: "connected", deviceName: name, error: null });
         iniciarRelogio(id, st);
       } catch (err) {
+        // Com medição guardada o slot continua na lista dos que medem (volta a "idle"), só com o aviso do que houve.
+        const status = st.samples.n ? "idle" : "error";
         if (err.name === "NotFoundError") updateSlot(id, { status: "idle" });
-        else updateSlot(id, { status: "error", error: err.message });
+        else updateSlot(id, { status, error: err.message });
       }
     },
     [aoLeitura, tentarReconectar, updateSlot]
   );
+  const connectSlotRef = useRef(connectSlot);
+  connectSlotRef.current = connectSlot;
 
   // Resumo da medição de um bracelete (ou null se não mediu nada).
   const resumoDoSlot = useCallback((id) => {
@@ -216,5 +262,5 @@ export function useHRSlots() {
     []
   );
 
-  return { supported, slots, addSlot, removeSlot, connectSlot, finalizarSlot, resumoDoSlot, limparTudo };
+  return { supported, slots, addSlot, removeSlot, definirMeta, connectSlot, reconectarSlot, finalizarSlot, resumoDoSlot, limparTudo };
 }

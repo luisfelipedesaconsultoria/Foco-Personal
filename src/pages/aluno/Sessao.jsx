@@ -9,6 +9,9 @@ import { descansoPadrao } from "../../components/Descanso";
 import { Contador, SerieChips, MetodoChip, MetodoSheet, FeedbackSheet, GravarTecnica, TelaDescanso, EscalaEsforco, Numero } from "../../components/treino/TreinoUI";
 import { unidadeDoExercicio, nomeLimpo, metodoVisivel, agruparBlocos, METODOS } from "../../lib/metodos";
 import BlocoTreino, { UltimaVez } from "../../components/treino/BlocoTreino";
+import CardioNoTreino from "../../components/treino/CardioNoTreino";
+import { useTreinoAluno } from "../../context/TreinoAluno";
+import { ChipMeta } from "../../components/aula/MetaUI";
 import { hojeISO } from "../../lib/format";
 import CompartilharImagem from "../../components/CompartilharImagem";
 import { identidadeDoAluno } from "../../lib/cartaoImagem";
@@ -88,6 +91,8 @@ export default function Sessao({ atendimento = null }) {
   const [trocando, setTrocando] = useState(false);
   const post = useApiPost();
   const [resumoEnviado, setResumoEnviado] = useState(false);
+  const aoVivo = useTreinoAluno(); // o bracelete do aluno (só existe no app do aluno, não no atendimento do personal)
+  const [cardioFim, setCardioFim] = useState(null); // o que o bracelete mediu neste treino: { sessao } ou { pendente: true }
 
   const [sessao, setSessao] = useState(null); // { id, iniciadaEm }
   const [agora, setAgora] = useState(Date.now());
@@ -367,6 +372,11 @@ export default function Sessao({ atendimento = null }) {
     try {
       await aguardarFila();
       const r = await finalizar({ esforco, comentario: comentario.trim() || undefined, local: resumoLocal() });
+      // Com o bracelete ligado, a medição passa a fazer parte deste treino (calorias, zonas e XP do cardio).
+      if (!atendimento && aoVivo?.noAr && !aoVivo.naAula && r?.sessao?.id) { // dentro de uma aula, o bracelete é da aula: ela continua
+        const c = await aoVivo.finalizarTreino({ treinoSessaoId: r.sessao.id, semResultado: true });
+        setCardioFim(c && !c.vazio && !c.descartado ? { sessao: c.sessao } : c ? null : { pendente: true });
+      }
       setResultado(r?.sessao ? r : { sessao: null });
       vibrar([120, 60, 120, 60, 240]);
     } catch (err) {
@@ -427,6 +437,9 @@ export default function Sessao({ atendimento = null }) {
     try {
       await aguardarFila();
       await descartar(id);
+      // O bracelete ligado nesse treino também sai: nada dele fica registrado.
+      const braceleteDoTreino = !atendimento && aoVivo?.noAr && !aoVivo.naAula;
+      if (braceleteDoTreino) await aoVivo.finalizarTreino({ descartar: true });
       pendentes.current.clear();
       setLocais({});
       setFechados({});
@@ -442,7 +455,7 @@ export default function Sessao({ atendimento = null }) {
       inicioLocal.current = Date.now();
       setDescartando(null);
       await refetch();
-      toast("Treino descartado: nada foi registrado.", "ok");
+      if (!braceleteDoTreino) toast("Treino descartado: nada foi registrado.", "ok");
       navigate(casa, { replace: true });
     } catch (err) {
       toast(err.message || "Não foi possível descartar agora.");
@@ -546,6 +559,26 @@ export default function Sessao({ atendimento = null }) {
           <Numero icone={IconBolt} valor={resultado ? `+${sessaoFinal?.xp ?? 0}` : `${r.exercicios}/${r.exerciciosPrevistos}`} rotulo={resultado ? "XP ganhos" : "exercícios feitos"} cor="#FFB020" />
         </div>
 
+        {resultado && cardioFim?.sessao && (
+          <div data-testid="cardio-do-treino" className="rounded-2xl border border-line bg-surface2/60 px-3.5 py-3 mt-3">
+            <div className="flex items-center gap-2 font-extrabold text-[0.8125rem]"><IconHeartbeat size={15} color="#FF6B6B" /> Medido pelo bracelete neste treino</div>
+            <div className="grid grid-cols-3 gap-2 mt-2 text-center">
+              <div><div className="font-num text-[1.25rem]" style={{ color: "#FF7A45" }}>{cardioFim.sessao.calories ?? 0}</div><div className="text-[0.6875rem] text-muted">kcal</div></div>
+              <div><div className="font-num text-[1.25rem]">{cardioFim.sessao.avgBpm ?? "—"}</div><div className="text-[0.6875rem] text-muted">bpm médio</div></div>
+              <div><div className="font-num text-[1.25rem]">{cardioFim.sessao.maxBpm ?? "—"}</div><div className="text-[0.6875rem] text-muted">bpm máximo</div></div>
+            </div>
+            <div className="text-[0.75rem] text-muted mt-2">
+              {cardioFim.sessao.pontos} pts de esforço
+              {cardioFim.sessao.medidoXp ? " · +" + cardioFim.sessao.medidoXp + " XP por treino medido" : ""}
+              {cardioFim.sessao.xp ? " · " + cardioFim.sessao.xp + " XP do cardio" : ""}
+            </div>
+            {cardioFim.sessao.meta && <div className="mt-2"><ChipMeta meta={cardioFim.sessao.meta} /></div>}
+          </div>
+        )}
+        {resultado && cardioFim?.pendente && (
+          <div role="alert" className="rounded-2xl border border-coral/50 px-3.5 py-3 mt-3 text-[0.8125rem] leading-relaxed text-coral">O treino foi salvo, mas a medição do bracelete ainda não. Ela continua guardada: abra o menu Cardio e finalize por lá.</div>
+        )}
+
         {r.parciais.length > 0 && (
           <div className="rounded-2xl border border-line bg-surface2/60 px-3.5 py-3 mt-3 text-[0.8125rem] leading-relaxed">
             <span className="font-extrabold">Encerrados antes do fim: </span>
@@ -638,6 +671,8 @@ export default function Sessao({ atendimento = null }) {
           <IconChevronRight size={13} />
         </button>
       </div>
+
+      {!atendimento && <CardioNoTreino />}
 
       {emBloco && ativoBloco ? (
         <>

@@ -3,6 +3,8 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { Sheet, Confete, BarraProgresso, PrimaryButton, OutlineButton, Spinner } from "../ui";
 import { CurvaFC, ZonasBarra } from "../HistoricoCardio";
 import { Podio, LinhaRanking, StatTile } from "./AulaUI";
+import { ChipMeta } from "./MetaUI";
+import { rotuloMeta } from "../../lib/metas";
 import { useAulaTreinador } from "../../context/AulaTreinador";
 import { useTreinoAluno } from "../../context/TreinoAluno";
 import { apiGet } from "../../lib/api";
@@ -48,7 +50,7 @@ export function BarraTreinoAluno({ topo = false }) {
   const t = useTreinoAluno();
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  if (!t?.noAr || pathname.startsWith("/aluno/cardio")) return null;
+  if (!t?.noAr || pathname.startsWith("/aluno/cardio") || topo) return null; // no treino de musculação (topo) o cartão fica dentro da própria tela
   const x = t.treino;
   const cor = x.zone?.color || "rgb(var(--c-marca))";
   const reconectando = x.status === "reconnecting";
@@ -91,6 +93,11 @@ export function DetalheResultadoAula({ dados }) {
         <div className="mt-5"><Podio ranking={ranking} /></div>
       ) : (
         <div className="mt-5 rounded-2xl bg-surface2 p-5 text-center text-[0.8125rem] text-muted leading-relaxed">Ninguém teve a frequência cardíaca registrada nesta aula.</div>
+      )}
+      {aula.meta && ranking.length > 0 && (
+        <div data-testid="resumo-meta" className="mt-4 rounded-2xl border p-3 text-[0.8125rem] leading-snug" style={{ borderColor: suave("#FFD23F", 40), background: suave("#FFD23F", 10) }}>
+          <b>Meta da aula: {rotuloMeta(aula.meta)}.</b> {ranking.filter((r) => r.meta?.atingida).length} de {ranking.length} {ranking.length === 1 ? "aluno bateu" : "alunos bateram"} a meta.
+        </div>
       )}
       <div className="grid grid-cols-2 gap-2.5 mt-5">
         <StatTile icone={IconHeartbeat} valor={mmss(aula.duracaoSeg)} rotulo="duração" />
@@ -218,8 +225,9 @@ export function ResultadoTreinoGlobal() {
               <span className="font-display font-bold text-[1.125rem] text-muted mb-2">XP</span>
             </div>
             <div className="text-[0.75rem] text-muted mt-1">
-              {s.pontos} pts de esforço{s.presenca ? ` · ${s.presenca} de presença` : ""}{s.intensa ? ` · ${s.intensa} de zona intensa` : ""}
+              {s.pontos} pts de esforço{s.presenca ? ` · ${s.presenca} de presença` : ""}{s.intensa ? ` · ${s.intensa} de zona intensa` : ""}{s.metaXp ? ` · ${s.metaXp} da meta` : ""}{s.medidoXp ? ` · ${s.medidoXp} de treino medido` : ""}
             </div>
+            {s.meta && <div className="mt-2 flex justify-center"><ChipMeta meta={s.meta} /></div>}
           </div>
         )}
         {gam && r.nivelDepois && (

@@ -4,6 +4,8 @@ import { Card, Sheet, ListaSkeleton, EmptyState, ErrorState, Badge } from "./ui"
 import { Numero } from "./treino/TreinoUI";
 import { nomeLimpo, METODOS, agruparBlocos } from "../lib/metodos";
 import { suave } from "../lib/tema";
+import { ChipMeta } from "./aula/MetaUI";
+import { ZonasBarra } from "./HistoricoCardio";
 import { IconDumbbell, IconFlame, IconHeartbeat, IconBolt, IconChevronRight, IconCheck } from "../icons";
 
 const quando = (iso) => new Date(iso).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
@@ -58,6 +60,19 @@ function DetalheSessao({ id, alunoId, onClose }) {
           <div className="text-[0.8125rem] text-muted mt-2">
             {STATUS[s.status]?.[0] || ""}{s.esforco ? ` · esforço ${s.esforco}/10` : ""}{s.xp ? ` · +${s.xp} XP` : ""}
           </div>
+          {s.cardio && (
+            <div data-testid="cardio-da-sessao" className="mt-3 rounded-2xl border border-line bg-surface2/60 px-3.5 py-3">
+              <div className="flex items-center gap-2 font-extrabold text-[0.8125rem]"><IconHeartbeat size={15} color="#FF6B6B" /> Medido pelo bracelete neste treino</div>
+              <div className="grid grid-cols-3 gap-2 mt-2 text-center">
+                <div><div className="font-num text-[1.25rem]" style={{ color: "#FF7A45" }}>{s.cardio.calorias ?? 0}</div><div className="text-[0.6875rem] text-muted">kcal</div></div>
+                <div><div className="font-num text-[1.25rem]">{s.cardio.avgBpm ?? "—"}</div><div className="text-[0.6875rem] text-muted">bpm médio</div></div>
+                <div><div className="font-num text-[1.25rem]">{s.cardio.maxBpm ?? "—"}</div><div className="text-[0.6875rem] text-muted">bpm máximo</div></div>
+              </div>
+              {s.cardio.zonasSeg && <div className="mt-2.5"><ZonasBarra zonasSeg={s.cardio.zonasSeg} altura={8} /></div>}
+              <div className="text-[0.75rem] text-muted mt-2">{duracao(s.cardio.duracaoSeg || 0)} medidos{s.cardio.xp ? " · " + s.cardio.xp + " XP do cardio" : ""}</div>
+              {s.cardio.meta && <div className="mt-2"><ChipMeta meta={s.cardio.meta} /></div>}
+            </div>
+          )}
           {s.registradaPor === "treinador" && <div className="mt-2 text-[0.75rem] font-extrabold text-greenText">Lançado pelo personal (atendimento presencial)</div>}
           {s.checkin && (
             <div className="mt-2 rounded-2xl bg-surface2 px-3.5 py-2.5 text-[0.8125rem] leading-relaxed">
@@ -174,7 +189,7 @@ export default function HistoricoTreino({ alunoId, versao = 0, treinador = false
                   <div className="flex-1 min-w-0">
                     <div className="font-bold text-[0.8125rem] truncate">{quando(s.iniciadaEm)} · {s.titulo}</div>
                     <div className="text-[0.75rem] text-muted mt-0.5">
-                      {s.seriesFeitas}/{s.seriesPrevistas} séries · {duracao(s.duracaoSeg)}{s.volumeKg ? ` · ${volume(s.volumeKg)}` : ""}{s.esforco ? ` · esforço ${s.esforco}` : ""}
+                      {s.seriesFeitas}/{s.seriesPrevistas} séries · {duracao(s.duracaoSeg)}{s.volumeKg ? ` · ${volume(s.volumeKg)}` : ""}{s.esforco ? ` · esforço ${s.esforco}` : ""}{s.cardio ? " · " + (s.cardio.calorias ?? 0) + " kcal medidos" : ""}
                     </div>
                   </div>
                   <span className="text-[0.6875rem] font-extrabold rounded-full px-2.5 py-1 flex-shrink-0 flex items-center gap-1" style={{ color: cor, background: bg }}>

@@ -143,6 +143,9 @@ module.exports = async (req, res) => {
       // As séries ficam com sessao_id nulo se só a sessão for apagada: por isso saem junto, explicitamente.
       const r1 = await supabase.from('treino_registros').delete().eq('sessao_id', alvo.id).eq('aluno_id', auth.alunoId);
       if (r1.error) throw r1.error;
+      // O bracelete medido nesse treino também sai: quem descarta o treino não quer nada dele registrado.
+      const rc = await supabase.from('foco_hr_sessions').delete().eq('treino_sessao_id', alvo.id).eq('aluno_id', auth.alunoId);
+      if (rc.error) throw rc.error;
       const r2 = await supabase.from('treino_feedbacks').delete().eq('sessao_id', alvo.id);
       if (r2.error) throw r2.error;
       const r3 = await supabase.from('treino_sessoes').delete().eq('id', alvo.id).eq('aluno_id', auth.alunoId);

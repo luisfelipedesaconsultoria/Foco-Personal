@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { useAjustes, useRegistrarContato } from "../../hooks/useData";
+import { useInteressados } from "../../hooks/usePaginaPublica";
+import ListaInteressados from "../../components/ListaInteressados";
 import { useToast } from "../../components/Toast";
 import { textoContato } from "../../lib/atencao";
 import ListaAjustes from "../../components/periodizacao/ListaAjustes";
@@ -77,12 +79,14 @@ export default function Atencao() {
   const navigate = useNavigate();
   const registrarContato = useRegistrarContato();
   const { data: aj, refetch: refetchAjustes } = useAjustes();
+  const interessados = useInteressados();
+  const novosContatos = interessados.data ? interessados.data.interessados.filter((i) => i.status === "novo") : [];
   const { itensAlunos, novidades, videos, carregando, cuidados = [], agirCuidado } = atencao;
   const [reposicao, setReposicao] = useState(null);
   const itens = aj?.itens || [];
   const pendentes = itens.filter((i) => i.status === "pendente" || i.status === "aviso");
   const resolvidos = itens.filter((i) => i.status === "automatico" || i.status === "aprovado");
-  const vazio = !carregando && !itensAlunos.length && !novidades && !videos && !pendentes.length && !cuidados.length;
+  const vazio = !carregando && !itensAlunos.length && !novidades && !videos && !pendentes.length && !cuidados.length && !novosContatos.length;
 
   const recarregar = async () => {
     await refetchAjustes();
@@ -102,6 +106,12 @@ export default function Atencao() {
         </div>
       ) : (
         <>
+          {novosContatos.length > 0 && (
+            <>
+              <SectionLabel>Quem pediu para treinar · {novosContatos.length}</SectionLabel>
+              <ListaInteressados interessados={interessados.data.interessados} marcar={interessados.marcar} soNovos />
+            </>
+          )}
           {itensAlunos.length > 0 && (
             <>
               <SectionLabel>Alunos para chamar · {itensAlunos.length}</SectionLabel>

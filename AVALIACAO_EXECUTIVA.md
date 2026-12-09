@@ -404,3 +404,44 @@ Mesmo princípio: **tudo é opcional e o personal decide, no padrão e por aluno
 - **Guarda dos vídeos de correção**: o personal escolhe em Regras e combinados por quantos dias os vídeos que os alunos enviam ficam guardados (30, 60, 90 ou 180; padrão 90). Todo dia, junto dos lembretes das 9h, o servidor apaga o arquivo vencido do armazenamento. A correção, o comentário e o tamanho continuam; a tela do personal avisa "o vídeo foi apagado depois do prazo de guarda". Recados em vídeo do personal não entram (são dele). Se um arquivo não apagar, o registro fica e tenta de novo no dia seguinte. A política de privacidade passou a informar o prazo. Sem migração: "caminho vazio com tamanho preenchido" indica vídeo apagado.
 - Servidor: 219 testes (novos: `guarda-videos.test.js`, 5).
 - Segue fora: página pública do personal (depende de decisões de endereço e do que mostrar) e o Pix automático.
+
+## Aula ao vivo: várias braceletes, reconexão e cartão legível (décima quinta rodada, revisão)
+
+- **Várias braceletes ao mesmo tempo**: a aula e o cardio individual usam a mesma conexão (cada bracelete é um item separado) e medem juntos com braceletes diferentes. O que derrubava as outras era escolher na lista **a mesma bracelete duas vezes**: dois itens passavam a dividir uma só conexão, e tirar ou reconectar um desligava o outro. Agora o app recusa essa escolha ("Este bracelete já está ligado a outra pessoa. Escolha outro na lista") sem tocar na conexão que já funciona.
+- **Reconectar**: quem caiu mostra **Reconectar** (ou **Reconectar agora**, durante as tentativas automáticas) na aula, no cardio individual e no treino do aluno. Volta ao mesmo bracelete **sem abrir a lista do Bluetooth**; se não voltar, segue tentando sozinho (12 tentativas, de 3 em 3 segundos, antes eram 8). **Trocar bracelete** abre a lista para escolher outro, mantendo o que já foi medido. O relógio volta a contar ao reconectar depois de uma desistência.
+- **Cartão de gamificação**: o fundo cinza (zona 1 e "aguardando leitura/sem sinal") passou a azul vivo e azul-violeta; o fundo do cartão ficou mais forte e o número de BPM e a zona ganharam contraste no tema claro.
+- Telas: novo `scripts/fluxos-bracelete.mjs` (Bluetooth de mentira no navegador: três braceletes juntas, bracelete repetida recusada, queda e volta sem abrir a lista, na aula e no individual).
+- Não testado com bracelete de verdade: Bluetooth real depende do aparelho e do navegador.
+
+## Metas do cardio e bracelete dentro do treino (décima sexta rodada)
+
+**Metas (gamificação).** Três tipos: calorias, esforço (minutos x zona) e minutos em zona intensa (zonas 4 e 5), com quatro valores prontos cada. Bater a meta rende +25 XP na sessão.
+- **Antes da aula**: o personal escolhe a meta ao iniciar (vale para todos). Cada aluno vê a meta no app (faixa da aula) e o progresso no próprio card, e o personal vê o progresso de cada um no ranking ao vivo e no telão. No pós, o card de cada aluno mostra "Meta batida · +25" ou "% da meta", e o resultado resume quantos bateram.
+- **Antes do play no cardio individual**: o personal escolhe a meta de cada aluno antes de tocar em Conectar; o aluno escolhe a dele na tela de Cardio. A meta aparece no histórico de cardio de cada sessão.
+- **Quem decide é o personal**: metas fazem parte da gamificação. Com a gamificação desligada para um aluno (ou para todos), a meta nem aparece nem é avaliada. O servidor refaz a conta com os números gravados e usa a meta gravada na aula (o aplicativo não decide se bateu).
+- Banco (migração 0035, **ainda não aplicada**): `aulas.meta`, `foco_hr_sessions.meta`, `meta_atingida` e `treino_sessao_id`.
+
+**Cardio dentro do treino.** Na tela do treino de musculação do aluno há uma linha opcional "Bracelete neste treino" (Conectar e Meta). Ligado, vira um cartão com bpm, zona, kcal, tempo, bateria e meta, com Reconectar se cair; o menu Cardio continua como era. Ao salvar o treino, a medição fica **ligada àquele treino** (calorias, bpm, zonas, XP): aparece no resumo do fim do treino, no histórico de treinos do aluno e do personal (lista e detalhe) e no histórico de cardio. Medição de 10 min ou mais ligada a um treino rende +15 XP ("treino medido"). Descartar o treino descarta também a medição. Dentro de uma aula ao vivo o bracelete é da aula: finalizar o treino de musculação não encerra a aula.
+- O XP do cardio já entrava no nível (cardioXp), então calorias e esforço medidos agora somam ao nível e ao histórico do treino.
+- **Sequência (strike)**: a sequência de semanas continua contando o treino de musculação; o bracelete a deixa mais fiel por verificação (XP de treino medido e o treino marcado como medido), mas não a altera. Fazer o dia de cardio ou aula contar para a sequência é uma regra nova e deve ser opção do personal; ficou como decisão pendente.
+- Limites: o atendimento presencial do personal (`/atendimento/.../treino`) não mostra o cartão (lá o bracelete é o do menu Cardio do personal). Bluetooth real depende do aparelho e do navegador (testado com Bluetooth de mentira).
+- Testes: 6 novos no servidor (225 no total) e `scripts/fluxos-metas.mjs` (aula com meta do início ao resultado, meta no individual do personal, meta do aluno antes do play e resultado, cartão no treino e medição no fim do treino).
+- **Ordem de publicação**: aplicar a migração 0035 antes de publicar o servidor (as colunas novas são gravadas pela API).
+
+## Página pública do personal (décima sétima rodada)
+
+**O que é.** Um endereço (`/t/nome`) que o personal coloca no Instagram. Quem abre, sem login, vê o título, a apresentação, o CREF, os serviços e pode pedir para treinar (formulário "Quero treinar") ou chamar no WhatsApp. Em Mais > "Sua página pública" o personal monta tudo, liga e desliga.
+
+**Quem decide é o personal.** A página nasce **desligada** (endereço inexistente enquanto estiver desligada). Ele escolhe: mostrar ou não os **preços** (vem desligado: sem isso o visitante vê só o nome do serviço), o botão do WhatsApp, o formulário, e os textos. Aviso de "novo contato" também é uma regra em Avisos e automações (vem ligada).
+
+**Contatos (LGPD).** O formulário exige que o visitante aceite que o personal fale com ele; guarda nome, WhatsApp, e-mail opcional, serviço e mensagem; só o personal dono enxerga; apagados em **90 dias** (rotina diária). A política de privacidade ganhou o parágrafo. A página não expõe e-mail, Pix nem id do personal (só foto, nome, marca, CREF e o que ele escreveu).
+- Os contatos novos aparecem na **Atenção** ("Quem pediu para treinar") e geram aviso no sino/push. Cada um tem: WhatsApp com mensagem pronta (marca "já chamado"), **Cadastrar como aluno** (abre o cadastro já preenchido e marca "virou aluno") e Descartar.
+
+**Proteções.** Campo-isca contra robô, limite de 3 pedidos por hora por pessoa e 20 por hora por página, endereço único e sem palavras reservadas (admin, api, login...), tudo validado no servidor.
+
+**Limites e riscos.**
+- É uma página do próprio app (single-page): o Google tende a **não indexar** o conteúdo e o link no WhatsApp/Instagram não mostra pré-visualização com foto e título. O endereço serve para ser compartilhado; para aparecer em busca é preciso gerar uma versão estática ou com pré-renderização (trabalho à parte).
+- Endereço próprio do personal (domínio dele) fica fora; o formato é `foco-personal-app.web.app/t/nome`.
+- O limite por pessoa usa o IP (hash); quem está num Wi-Fi compartilhado divide o limite.
+- Migração **0036** (colunas `pagina` e `pagina_slug` em treinadores e a tabela `interessados`, com acesso só pelo servidor). Aplicar **antes** de publicar o servidor.
+- Testes: 6 novos no servidor (231 no total) e `scripts/fluxos-pagina.mjs` (personal monta e salva, contatos, Atenção, cadastro de aluno, visitante envia o pedido).
