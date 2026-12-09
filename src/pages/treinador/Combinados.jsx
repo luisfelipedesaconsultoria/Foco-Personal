@@ -5,7 +5,7 @@ import { useToast } from "../../components/Toast";
 import { Card, Chip } from "../../components/ui";
 import Interruptor from "../../components/Interruptor";
 import { IconChevronLeft, IconChevronRight } from "../../icons";
-import { TOLERANCIAS, AVISO_HORAS, REPOR_DIAS, FALTAS_QTD, CHECKIN_DIAS, SINAIS_ATENCAO, AVISOS_DE_CUIDADO, PADRAO_REGRAS, rotuloTolerancia, rotuloAviso, rotuloPrazo, resumoBloqueio, resumoFalta, resumoSinais } from "../../lib/regras";
+import { TOLERANCIAS, AVISO_HORAS, REPOR_DIAS, FALTAS_QTD, CHECKIN_DIAS, GUARDA_DIAS, SINAIS_ATENCAO, AVISOS_DE_CUIDADO, PADRAO_REGRAS, rotuloTolerancia, rotuloAviso, rotuloPrazo, resumoBloqueio, resumoFalta, resumoSinais } from "../../lib/regras";
 
 function Bloco({ titulo, resumo, ligado, onChange, rotulo, desabilitado, children }) {
   return (
@@ -60,6 +60,7 @@ export default function Combinados() {
   const [atencao, setAtencao] = useState({ ...PADRAO_REGRAS.atencao, ...(base.atencao || {}) });
   const [cuidado, setCuidado] = useState({ ...PADRAO_REGRAS.cuidado, ...(base.cuidado || {}) });
   const [aceite, setAceite] = useState({ ...PADRAO_REGRAS.aceite, ...(base.aceite || {}) });
+  const [guarda, setGuarda] = useState({ ...PADRAO_REGRAS.guarda, ...(base.guarda || {}) });
   const [salvando, setSalvando] = useState(false);
   if (!treinador) return null;
 
@@ -91,6 +92,8 @@ export default function Combinados() {
     salvar({ regras: { atencao: campos } }, () => { const novo = { ...atencao, ...campos }; setAtencao(novo); guardar({ atencao: novo }); }, mensagem);
   const mudarCuidado = (campos, mensagem) =>
     salvar({ regras: { cuidado: campos } }, () => { const novo = { ...cuidado, ...campos }; setCuidado(novo); guardar({ cuidado: novo }); }, mensagem);
+  const mudarGuarda = (videosDias) =>
+    salvar({ regras: { guarda: { videosDias } } }, () => { setGuarda({ videosDias }); guardar({ guarda: { videosDias } }); }, `Vídeos de correção guardados por ${videosDias} dias.`);
   const mudarAceite = (ativo) =>
     salvar({ regras: { aceite: { ativo } } }, () => { setAceite({ ativo }); guardar({ aceite: { ativo } }); }, ativo ? "Os alunos vão ser convidados a confirmar os combinados." : "Os alunos não precisam confirmar os combinados.");
 
@@ -181,6 +184,16 @@ export default function Combinados() {
       <Bloco titulo="Confirmar os combinados" resumo={aceite.ativo ? "O aluno lê as regras que valem para ele e toca em “Li e concordo”" : "Desligado: o aluno só lê os combinados, sem confirmar"} ligado={!!aceite.ativo} onChange={() => mudarAceite(!aceite.ativo)} rotulo="Pedir que o aluno confirme os combinados" desabilitado={salvando}>
         <div className="text-[0.75rem] text-muted mt-3 leading-relaxed">Fica registrado quando ele confirmou e o texto que leu. Se você mudar uma regra, o app pede de novo. Na ficha do aluno você vê quem já confirmou e pode lembrar quem não confirmou.</div>
       </Bloco>
+
+      <Card className="mt-3">
+        <div className="font-bold text-[0.9375rem]">Guarda dos vídeos de correção</div>
+        <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">Os vídeos que os alunos enviam para você corrigir são apagados depois deste prazo. A correção e o seu comentário continuam. Vale para todos os seus alunos.</div>
+        <Opcoes rotulo="Guardar o vídeo por">
+          {GUARDA_DIAS.map((d) => (
+            <Chip key={d} ativo={guarda.videosDias === d} disabled={salvando} onClick={() => mudarGuarda(d)}>{d} dias</Chip>
+          ))}
+        </Opcoes>
+      </Card>
 
       <Bloco titulo="Níveis, XP e conquistas" resumo={gamificacao ? "Mostra nível e medalhas no início do aluno" : "Desligado: só a semana e a sequência aparecem"} ligado={gamificacao} onChange={alternarGamificacao} rotulo="Níveis, XP e conquistas" desabilitado={salvando} />
 

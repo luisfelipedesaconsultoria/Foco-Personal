@@ -83,7 +83,7 @@ export default function Videos() {
                   </button>
                 )
               )}
-              {!r.temVideo && !isDemo && <div className="text-[0.75rem] text-muted mt-2">Sem arquivo de vídeo neste envio.</div>}
+              {!r.temVideo && !isDemo && <div className="text-[0.75rem] text-muted mt-2">{r.videoApagado ? "O vídeo foi apagado depois do prazo de guarda. O seu retorno continua aqui." : "Sem arquivo de vídeo neste envio."}</div>}
 
               {r.comentario && r.status !== "pendente" && <div className="text-[0.75rem] mt-2.5 leading-relaxed">Seu retorno: "{r.comentario}"</div>}
 

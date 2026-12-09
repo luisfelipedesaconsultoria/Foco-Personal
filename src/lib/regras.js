@@ -7,6 +7,7 @@ export const REPOR_DIAS = [7, 14, 30, 60];
 
 export const FALTAS_QTD = [2, 3, 4];
 export const CHECKIN_DIAS = [7, 14, 21, 30];
+export const GUARDA_DIAS = [30, 60, 90, 180];
 
 export const rotuloTolerancia = (d) => (d === 0 ? "Sem tolerância" : `${d} dias`);
 export const rotuloAviso = (h) => (h === 0 ? "Até o horário" : h % 24 === 0 ? `${h / 24} ${h === 24 ? "dia" : "dias"} antes` : `${h} h antes`);
@@ -40,6 +41,7 @@ export const PADRAO_REGRAS = {
   atencao: { faltas: true, queda: true, checkin: true, faltasQtd: 2, checkinDias: 14, contato: false, contatoDias: 7 },
   cuidado: { aniversario: true, retorno: true, parabens: true },
   aceite: { ativo: false },
+  guarda: { videosDias: 90 },
 };
 
 // Sinais da lista Atenção que o personal liga ou desliga (e, por aluno, abre exceção).

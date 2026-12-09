@@ -145,5 +145,7 @@ exports.lembretesDiarios = onSchedule(
     console.log('automacoesDiarias', JSON.stringify(automacoes));
     const assinaturas = await require('./jobs/assinaturas').avisarAssinaturas();
     console.log('assinaturasDiarias', JSON.stringify(assinaturas));
+    const guarda = await require('./jobs/guarda').apagarVideosAntigos();
+    console.log('guardaVideos', JSON.stringify(guarda));
   }
 );

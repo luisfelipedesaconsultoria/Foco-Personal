@@ -28,8 +28,10 @@ const AUTOMACOES_DO_ALUNO = REGRAS.filter((r) => r.grupo !== 'voce').map((r) => 
 //  - atencao: quais sinais colocam o aluno na lista Atenção e a partir de quando.
 //  - cuidado: quais sugestões de aviso de cuidado aparecem (aniversário, volta depois de um tempo parado, parabéns).
 //  - aceite: pedir que o aluno confirme os combinados no app.
+//  - guarda: por quantos dias os vídeos enviados para correção ficam guardados antes de serem apagados.
 const FALTAS_QTD = [2, 3, 4];
 const CHECKIN_DIAS = [7, 14, 21, 30];
+const GUARDA_DIAS = [30, 60, 90, 180];
 const GRUPOS = {
   atencao: {
     faltas: { bool: true, padrao: true, erro: 'Sinal de faltas: informe ligado ou desligado.' },
@@ -48,6 +50,9 @@ const GRUPOS = {
   },
   aceite: {
     ativo: { bool: true, padrao: false, erro: 'Aceite dos combinados: informe ligado ou desligado.' },
+  },
+  guarda: {
+    videosDias: { opcoes: GUARDA_DIAS, padrao: 90, erro: 'Prazo de guarda dos vídeos inválido.' },
   },
 };
 const valorValido = (def, v) => (def.bool ? typeof v === 'boolean' : def.opcoes.includes(v));
@@ -271,4 +276,4 @@ function situacaoAceite(ef, aluno) {
   return { exigido, hash, aceito, pendente: exigido && !aceito, em: ac.em || null, desatualizado: !!ac.em && !aceito };
 }
 
-module.exports = { situacaoAceite, hashCombinados, GRUPOS, PADRAO_GRUPOS, FALTAS_QTD, CHECKIN_DIAS, PADRAO, AVISO_HORAS, REPOR_DIAS, SEM_AVISO, TOLERANCIA_MAX, AUTOMACOES_DO_ALUNO, efetivas, automacaoDoAluno, validarDoPersonal, validarDoAluno, combinados };
+module.exports = { situacaoAceite, hashCombinados, GRUPOS, PADRAO_GRUPOS, FALTAS_QTD, CHECKIN_DIAS, GUARDA_DIAS, PADRAO, AVISO_HORAS, REPOR_DIAS, SEM_AVISO, TOLERANCIA_MAX, AUTOMACOES_DO_ALUNO, efetivas, automacaoDoAluno, validarDoPersonal, validarDoAluno, combinados };

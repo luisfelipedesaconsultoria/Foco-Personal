@@ -36,6 +36,7 @@ const SECOES = [
     texto: [
       "Você e o seu treinador. A equipe da plataforma só acessa para dar suporte ou corrigir um problema.",
       "Usamos a infraestrutura do Google (Firebase) e do Supabase para guardar e processar os dados, sempre com acesso restrito. Vídeos enviados para correção e recados em arquivo só abrem por links temporários.",
+      "Os vídeos que você envia para correção são apagados depois do prazo que o seu treinador escolheu (30, 60, 90 ou 180 dias; se ele não escolher, 90). A correção e o comentário continuam, só o arquivo some.",
       "A foto de perfil e os vídeos do YouTube indicados pelo treinador abrem para quem tiver o endereço, como em qualquer rede social.",
     ],
   },

@@ -37,9 +37,12 @@ console.log("Personal: Atenção com novos motivos e avisos de cuidado");
 
 console.log("Personal: regras do radar, cuidado e aceite");
 {
-  const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/combinados&tema=escuro`, async ({ ev, esperarTexto, temTexto, foto }) => {
+  const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/combinados&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
     await esperarTexto("Quem aparece em Atenção", 12000);
-    for (const t of ["Avisos de cuidado", "Confirmar os combinados"]) confere(await temTexto(t), `tela: ${t}`);
+    for (const t of ["Avisos de cuidado", "Confirmar os combinados", "Guarda dos vídeos de correção"]) confere(await temTexto(t), `tela: ${t}`);
+    await ev(`[...document.querySelectorAll('[aria-label="Guardar o vídeo por"] button')].find((b) => b.innerText.includes('30 dias')).click()`);
+    await dormir(600);
+    confere(await temTexto("Vídeos de correção guardados por 30 dias."), "o personal escolhe o prazo de guarda dos vídeos");
     await foto("regras-atencao-cuidado");
     confere(await interruptor(ev, "Pedir que o aluno confirme os combinados"), "o interruptor do aceite existe");
     const antes = await interruptor(ev, "Pedir que o aluno confirme os combinados");
@@ -90,11 +93,15 @@ console.log("Aluno: progresso e aceite dos combinados");
   confere(!erros.some(ruido), "sem erros de console");
 }
 {
-  const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno/avaliacao&tema=escuro`, async ({ ev, esperarTexto, temTexto, foto }) => {
+  const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno/avaliacao&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
     await esperarTexto("Desde o início", 12000);
     confere(await ev(`!!document.querySelector('[data-testid="destaque-progresso"]')`), "a aba Progresso abre primeiro, com a frase de destaque");
     confere(await temTexto("Cargas"), "cargas da prova de progresso");
-    await foto("progresso-aluno");
+    confere(await temTexto("Compartilhar minha evolução"), "botão de compartilhar a evolução");
+    await clicarTexto("Compartilhar minha evolução", { seletor: "button" });
+    await esperarTexto("Compartilhar ou salvar", 8000);
+    confere(await ev(`!!document.querySelector('img[alt="Prévia da imagem para compartilhar"]')`) || (await temTexto("Mostrar peso, medidas e valores")), "abre a prévia do cartão com a escolha de mostrar ou ocultar valores");
+    await foto("progresso-compartilhar");
   });
   confere(!erros.some(ruido), "sem erros de console");
 }

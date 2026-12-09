@@ -35,9 +35,10 @@ const demoEfetivas = {
   atencao: { faltas: true, queda: true, checkin: true, faltasQtd: 2, checkinDias: 14, contato: false, contatoDias: 7 },
   cuidado: { aniversario: true, retorno: true, parabens: true },
   aceite: { ativo: true },
+  guarda: { videosDias: 90 },
   gamificacao: true,
   automacoes: {},
-  personalizado: { bloqueio: false, falta: false, gamificacao: false, automacoes: [], atencao: false, cuidado: false, aceite: false },
+  personalizado: { bloqueio: false, falta: false, gamificacao: false, automacoes: [], atencao: false, cuidado: false, aceite: false, guarda: false },
 };
 const demoCombinados = [
   { id: "bloqueio", titulo: "Mensalidade", texto: "Se a mensalidade passar do vencimento, o treino fica pausado até o pagamento ser confirmado." },

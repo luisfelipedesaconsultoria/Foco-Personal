@@ -2,6 +2,9 @@ import React, { useState } from "react";
 import { useProgresso, useAvisarProgresso } from "../hooks/useData";
 import { useToast } from "./Toast";
 import { Card, Chip, EmptyState, ErrorState, Spinner } from "./ui";
+import { useAuth } from "../hooks/useAuth";
+import CompartilharImagem from "./CompartilharImagem";
+import { identidadeDoAluno } from "../lib/cartaoImagem";
 import { formatarDataBR } from "../lib/avaliacoes";
 import { IconTrend } from "../icons";
 
@@ -14,6 +17,28 @@ function tempo(dias) {
   if (dias < 60) return `${Math.round(dias / 7)} semanas`;
   const m = Math.round(dias / 30);
   return `${m} ${m === 1 ? "mês" : "meses"}`;
+}
+
+// Dados do cartão para compartilhar: o maior destaque em número grande, e as medidas e cargas em linhas.
+// Medidas e cargas são pessoais: o aluno escolhe se aparecem (ao ocultar, o cartão só diz quantos indicadores melhoraram).
+function dadosDoCartao(c, aluno) {
+  const bom = (s) => (s === "melhorou" ? true : s === "piorou" ? false : null);
+  const melhor = c.medidas.find((m) => m.situacao === "melhorou");
+  const carga = [...c.cargas].sort((a, b) => b.variacaoPct - a.variacaoPct)[0];
+  let destaque = null;
+  if (melhor) destaque = { rotulo: `${melhor.rotulo} em ${tempo(c.dias)}`, valor: `${sinal(melhor.delta)} ${melhor.unidade}` };
+  else if (carga && carga.variacaoPct > 0) destaque = { rotulo: `${carga.nome} em ${tempo(c.dias)}`, valor: `+${Math.round(carga.variacaoPct)}%` };
+  const linhas = [
+    ...c.medidas.map((m) => ({ rotulo: m.rotulo, valor: `${virgula(m.depois)} ${m.unidade}`, delta: m.situacao === "igual" ? null : m.delta, bom: bom(m.situacao) })),
+    ...c.cargas.map((x) => ({ rotulo: x.nome, valor: `${virgula(x.depois.carga)} kg`, delta: x.variacaoPct ? Math.round(x.variacaoPct) : null, bom: x.variacaoPct > 0 ? true : x.variacaoPct < 0 ? false : null })),
+  ];
+  return {
+    titulo: "Minha evolução",
+    subtitulo: `${formatarDataBR(c.de)} a ${formatarDataBR(c.ate)} · ${tempo(c.dias)}`,
+    destaque,
+    linhas,
+    identidade: identidadeDoAluno(aluno),
+  };
 }
 
 // Foto antes e depois, lado a lado, na mesma posição.
@@ -43,6 +68,7 @@ export default function ProvaProgresso({ alunoId, modo = "aluno", nome, onRegist
   const { data, loading, error, reload } = useProgresso(alunoId);
   const avisar = useAvisarProgresso();
   const toast = useToast();
+  const { profile } = useAuth();
   const [janela, setJanela] = useState("inicio");
   const [avisando, setAvisando] = useState(false);
   const ehAluno = modo === "aluno";
@@ -158,6 +184,18 @@ export default function ProvaProgresso({ alunoId, modo = "aluno", nome, onRegist
       )}
 
       {c.fotos && <FotosLadoALado fotos={c.fotos} />}
+
+      {ehAluno && (c.medidas.length > 0 || c.cargas.length > 0) && (
+        <CompartilharImagem
+          tipo="avaliacao"
+          sensivel
+          nomeArquivo="minha-evolucao"
+          titulo="Minha evolução"
+          rotulo="Compartilhar minha evolução"
+          className="mt-5 min-h-[48px] w-full rounded-2xl bg-surface2 font-extrabold text-[0.875rem] text-greenText toque inline-flex items-center justify-center gap-2"
+          dados={dadosDoCartao(c, profile?.aluno)}
+        />
+      )}
 
       {!ehAluno && (
         <button onClick={enviarAviso} disabled={avisando} className="mt-5 min-h-[48px] w-full rounded-2xl bg-green text-onGreen font-extrabold text-[0.875rem] toque disabled:opacity-60">

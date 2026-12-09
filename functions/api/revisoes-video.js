@@ -81,6 +81,8 @@ module.exports = async (req, res) => {
           status: r.status,
           analiseIA: r.analise_ia,
           temVideo: !!r.video_path,
+          // O arquivo é apagado depois do prazo de guarda (o tamanho fica registrado, o caminho não).
+          videoApagado: !r.video_path && !!r.video_bytes,
           comentario: r.comentario,
           enviadoEm: r.enviado_em,
           resolvidoEm: r.resolvido_em,
