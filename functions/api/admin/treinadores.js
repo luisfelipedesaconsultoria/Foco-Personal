@@ -181,7 +181,7 @@ async function reenviarConvite(supabase, req, res) {
     return;
   }
   const actionCodeSettings = {
-    url: `${process.env.APP_URL || 'https://foco-personal-app.web.app'}/confirmando`,
+    url: `${process.env.APP_URL || 'https://sistemafocopersonal.web.app'}/confirmando`,
     handleCodeInApp: true,
   };
   const link = await admin.auth().generateSignInWithEmailLink(treinador.email, actionCodeSettings);

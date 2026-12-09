@@ -35,7 +35,7 @@ Feita em 03/12/2026, depois do recado em vídeo. Cobre a API (36 arquivos), o ba
 
 ## Ações suas no console (eu não tenho como fazer)
 
-1. **Google Cloud → Credenciais:** restringir a chave web do Firebase aos domínios do app (`foco-personal-app.web.app` e o domínio próprio).
+1. **Google Cloud → Credenciais:** restringir a chave web do Firebase aos domínios do app (`sistemafocopersonal.web.app` e o domínio próprio).
 2. **Firebase → Authentication → Configurações:** ligar a proteção contra enumeração de e-mails e subir o tamanho mínimo da senha.
 3. **Firebase → App Check:** ativar para a API, o Storage e o banco em tempo real (reduz abuso de quem não usa o app).
 4. **Supabase:** ligar backup com restauração por ponto no tempo (plano pago) antes de ter clientes pagantes.

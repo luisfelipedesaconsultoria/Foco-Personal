@@ -1,6 +1,6 @@
 [
   {
-    "origin": ["https://foco-personal-app.web.app", "https://foco-personal-app.firebaseapp.com"],
+    "origin": ["https://sistemafocopersonal.web.app", "https://sistemafocopersonal.firebaseapp.com", "https://foco-personal-app.web.app", "https://foco-personal-app.firebaseapp.com"],
     "method": ["GET"],
     "responseHeader": ["Content-Type"],
     "maxAgeSeconds": 3600

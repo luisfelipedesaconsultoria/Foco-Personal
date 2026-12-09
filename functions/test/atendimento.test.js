@@ -117,3 +117,21 @@ test('o personal troca um exercício do dia no atendimento; o aluno não, e só 
   r = await chamar(atribuidos, 'POST', { acao: 'trocar-exercicio' }, { exercicioId: 'd0-0', nome: 'Crucifixo' });
   assert.equal(r.codigo, 403);
 });
+
+test('atendimento: o aluno também pode ir na URL (?atendendo=), reserva do cabeçalho X-Aluno-Id', async () => {
+  const t = preparar();
+  t.treinos_atribuidos.push({ id: 'ta1', aluno_id: 'a1', treinador_id: 't1', status: 'ativo', programa, created_at: new Date().toISOString() });
+  estado.usuario = treinador();
+  // sem aluno nenhum: o erro que o personal via na aba Treino
+  let r = await chamar(atribuidos, 'GET', {});
+  assert.equal(r.codigo, 400);
+  assert.match(r.corpo.error, /alunoId/);
+  // com o aluno só na URL (o cabeçalho não chegou): funciona como o cabeçalho
+  r = await chamar(atribuidos, 'GET', { atendendo: 'a1' });
+  assert.equal(r.codigo, 200);
+  // aluno de outro personal continua barrado, por qualquer caminho
+  r = await chamar(atribuidos, 'GET', { atendendo: 'x1' });
+  assert.equal(r.codigo, 404);
+  r = await chamar(atribuidos, 'GET', {}, {}, como('x1'));
+  assert.equal(r.codigo, 404);
+});

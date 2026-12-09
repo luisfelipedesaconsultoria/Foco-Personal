@@ -441,7 +441,7 @@ Mesmo princípio: **tudo é opcional e o personal decide, no padrão e por aluno
 
 **Limites e riscos.**
 - É uma página do próprio app (single-page): o Google tende a **não indexar** o conteúdo e o link no WhatsApp/Instagram não mostra pré-visualização com foto e título. O endereço serve para ser compartilhado; para aparecer em busca é preciso gerar uma versão estática ou com pré-renderização (trabalho à parte).
-- Endereço próprio do personal (domínio dele) fica fora; o formato é `foco-personal-app.web.app/t/nome`.
+- Endereço próprio do personal (domínio dele) fica fora; o formato é `sistemafocopersonal.web.app/t/nome`.
 - O limite por pessoa usa o IP (hash); quem está num Wi-Fi compartilhado divide o limite.
 - Migração **0036** (colunas `pagina` e `pagina_slug` em treinadores e a tabela `interessados`, com acesso só pelo servidor). Aplicar **antes** de publicar o servidor.
 - Testes: 6 novos no servidor (231 no total) e `scripts/fluxos-pagina.mjs` (personal monta e salva, contatos, Atenção, cadastro de aluno, visitante envia o pedido).
@@ -498,3 +498,7 @@ Mesmo princípio: **tudo é opcional e o personal decide, no padrão e por aluno
 **Cardio não conta na sequência.** A sequência de semanas já contava só treino registrado (séries), então cardio e aula ao vivo não entram. Confirmado e mantido.
 
 **Bracelete em todo treino, contando uma coisa só.** Na tela do treino, junto do botão de play (qualquer prescrição, inclusive corrida), aparece "Bracelete neste treino (opcional)". Conectar antes coloca o bracelete em preparação (mostra o batimento, mede nada); ao tocar em Começar/Continuar sessão a medição começa e as calorias, a frequência e as zonas entram no card do treino, com o resumo no fim. O bracelete ligado a um treino não aparece mais como "cardio" separado no calendário nem conta como presença de cardio: é parte do treino. Testes: 257 no servidor.
+
+**Endereço do sistema.** O app passou a ser servido em `https://sistemafocopersonal.web.app` (novo site de Hosting `sistemafocopersonal` no mesmo projeto Firebase). O endereço antigo (`foco-personal-app.web.app`) continua no ar com a versão anterior até ser trocado por um redirecionamento. Links de convite, avisos push e a imagem de compartilhamento já apontam para o novo. Pendências fora do código: domínio novo em Authentication → Configurações → Domínios autorizados e, se a chave web do Firebase tiver restrição por site, incluir o novo endereço.
+
+**Redirecionamento e atendimento.** O endereço antigo (`foco-personal-app.web.app`) agora redireciona (301) para o novo, mantendo caminho e parâmetros; só `/api` segue respondendo nele. No atendimento presencial, o aluno atendido passou a ir também na URL (`?atendendo=`) além do cabeçalho `X-Aluno-Id`: a aba Treino mostrava "alunoId é obrigatório" quando o cabeçalho não chegava ao servidor. O servidor aceita os dois caminhos e continua só aceitando aluno do próprio personal.

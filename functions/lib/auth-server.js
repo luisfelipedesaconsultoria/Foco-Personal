@@ -97,7 +97,11 @@ async function assertAlunoDoTreinador(supabase, treinadorId, alunoId) {
 // sem o cabeçalho, ou para quem não é treinador, devolve a autenticação como está.
 async function comoAluno(supabase, auth, req) {
   if (!auth || auth.role !== 'treinador') return auth;
-  const alunoId = req && req.headers ? String(req.headers['x-aluno-id'] || '') : '';
+  // O cabeçalho X-Aluno-Id é o caminho principal; `?atendendo=` vai junto como reserva, porque nem todo caminho entre o
+  // aparelho e a função repassa cabeçalhos próprios, e sem o aluno o personal via "alunoId é obrigatório" no atendimento.
+  const doCabecalho = req && req.headers ? String(req.headers['x-aluno-id'] || '') : '';
+  const daUrl = req && req.query && typeof req.query.atendendo === 'string' ? req.query.atendendo : '';
+  const alunoId = doCabecalho || daUrl;
   if (!alunoId) return auth;
   await assertAlunoDoTreinador(supabase, auth.treinadorId, alunoId);
   return { ...auth, role: 'aluno', alunoId, registradoPor: 'treinador' };

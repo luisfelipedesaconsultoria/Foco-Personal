@@ -11,7 +11,7 @@ const { automacaoDoAluno } = require('./regras');
 const TOKEN_INVALIDO = ['messaging/registration-token-not-registered', 'messaging/invalid-registration-token'];
 
 // Ícone e selo da notificação no celular: a logo do Foco (endereços absolutos, o push exige https).
-const APP = process.env.APP_URL || 'https://foco-personal-app.web.app';
+const APP = process.env.APP_URL || 'https://sistemafocopersonal.web.app';
 
 // Tocar no aviso abre o app na área certa. `para` vai na URL: se o aparelho estiver conectado
 // em outra conta (ex.: a do admin), o app avisa em vez de abrir uma tela que não é a do aviso.

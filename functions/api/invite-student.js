@@ -121,7 +121,7 @@ module.exports = async (req, res) => {
 
     const actionCodeSettings = {
       // Endereço fixo: o cabeçalho Host vem do cliente e não pode decidir para onde o link aponta.
-      url: `${process.env.APP_URL || 'https://foco-personal-app.web.app'}/confirmando`,
+      url: `${process.env.APP_URL || 'https://sistemafocopersonal.web.app'}/confirmando`,
       handleCodeInApp: true,
     };
     const link = await admin.auth().generateSignInWithEmailLink(email, actionCodeSettings);
