@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Sheet, Confete, BarraProgresso, PrimaryButton, OutlineButton, Spinner } from "../ui";
 import { CurvaFC, ZonasBarra } from "../HistoricoCardio";
-import { Podio, LinhaRanking, StatTile } from "./AulaUI";
+import { Podio, LinhaRanking, RankingAnimado, MedalhaPosicao, StatTile } from "./AulaUI";
 import { ChipMeta } from "./MetaUI";
 import { rotuloMeta } from "../../lib/metas";
 import { useAulaTreinador } from "../../context/AulaTreinador";
@@ -32,11 +32,11 @@ export function BarraAulaTreinador() {
     >
       <span className="ponto-ao-vivo flex-shrink-0" />
       <div className="flex-1 min-w-0">
-        <div className="text-[0.625rem] font-extrabold tracking-[0.14em] text-[#FF6B6B]">AO VIVO</div>
+        <div className="text-[0.625rem] font-extrabold tracking-[0.14em]" style={{ color: a.aula.comecouEm ? "#FF6B6B" : "#FFB020" }}>{a.aula.comecouEm ? "AO VIVO" : "SALA DE PREPARAÇÃO"}</div>
         <div className="font-bold text-[0.875rem] truncate">{a.aula.titulo}</div>
       </div>
       <div className="text-right flex-shrink-0">
-        <div className="font-num text-[1.5rem] leading-none tabular-nums">{mmss(a.elapsedSec)}</div>
+        <div className="font-num text-[1.5rem] leading-none tabular-nums">{a.aula.comecouEm ? mmss(a.elapsedSec) : "--:--"}</div>
         <div className="text-[0.6875rem] text-muted font-semibold inline-flex items-center gap-1">
           <IconPeople size={11} /> {a.totais.presentes}
         </div>
@@ -84,13 +84,13 @@ export function BarraTreinoAluno({ topo = false }) {
 
 const dataHora = (iso) => new Date(iso).toLocaleString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 
-export function DetalheResultadoAula({ dados }) {
+export function DetalheResultadoAula({ dados, animado = false }) {
   const { aula, ranking } = dados;
   return (
     <div>
       <div className="text-[0.8125rem] text-muted text-center">{aula.titulo} · {dataHora(aula.iniciadaEm)}</div>
       {ranking.length > 0 ? (
-        <div className="mt-5"><Podio ranking={ranking} /></div>
+        animado ? <div className="mt-4"><RankingAnimado ranking={ranking} /></div> : <div className="mt-5"><Podio ranking={ranking} /></div>
       ) : (
         <div className="mt-5 rounded-2xl bg-surface2 p-5 text-center text-[0.8125rem] text-muted leading-relaxed">Ninguém teve a frequência cardíaca registrada nesta aula.</div>
       )}
@@ -105,7 +105,7 @@ export function DetalheResultadoAula({ dados }) {
         <StatTile icone={IconFlame} valor={aula.calorias} rotulo="kcal da turma" cor="#FF7A45" />
         <StatTile icone={IconBolt} valor={aula.xp} rotulo="XP gerado" />
       </div>
-      {ranking.length > 0 && (
+      {ranking.length > 0 && !animado && (
         <ol className="mt-5 space-y-2" aria-label="Ranking completo">
           {ranking.map((r) => <LinhaRanking key={r.alunoId} r={r} />)}
         </ol>
@@ -148,14 +148,13 @@ export function ResultadoAulaGlobal() {
   if (!resultado || !dados) return null;
   return (
     <>
-      <Confete />
       <Sheet title="Aula finalizada" onClose={a.fecharResultado}>
         <div className="flex justify-center -mt-1 mb-2">
           <span className="w-14 h-14 rounded-full flex items-center justify-center pop" style={{ background: suave("#FFD23F", 18), color: "#FFD23F" }}>
             <IconTrophy size={28} />
           </span>
         </div>
-        <DetalheResultadoAula dados={dados} />
+        <DetalheResultadoAula dados={dados} animado />
         <div className="mt-4 space-y-1.5 text-[0.75rem] text-muted leading-relaxed">
           {resultado.alunosNoCelular > 0 && <div>Quem estava pelo celular registra a própria sessão em alguns segundos. O resultado se atualiza sozinho.</div>}
           {resultado.avulsos > 0 && <div>{resultado.avulsos} {resultado.avulsos === 1 ? "perfil só desta aula não tem" : "perfis só desta aula não têm"} cadastro, então não {resultado.avulsos === 1 ? "entrou" : "entraram"} no histórico.</div>}
@@ -243,7 +242,7 @@ export function ResultadoTreinoGlobal() {
         )}
         {gam && r.aula && (
           <div className="mt-3 rounded-2xl border border-line bg-surface2/70 p-3.5 flex items-center gap-3">
-            <IconTrophy size={22} color={posicao ? "#FFD23F" : "rgb(var(--c-muted))"} />
+            {posicao ? <span key={posicao.posicao} data-testid="posicao-na-aula" className="pop inline-flex"><MedalhaPosicao posicao={posicao.posicao} size={40} /></span> : <IconTrophy size={22} color="rgb(var(--c-muted))" />}
             <div className="text-[0.8125rem] leading-snug">
               {posicao ? <><b>{posicao.posicao}º lugar</b> entre {posicao.participantes} {posicao.participantes === 1 ? "aluno" : "alunos"} da aula.</> : <span className="text-muted">Sua posição na aula aparece aqui quando a turma terminar de registrar.</span>}
             </div>

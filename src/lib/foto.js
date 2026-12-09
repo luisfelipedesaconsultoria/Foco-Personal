@@ -56,3 +56,55 @@ export async function enviarFoto(arquivo) {
 export async function removerFoto() {
   await apiPost("/api/foto", { url: null });
 }
+
+// Logo da marca do personal: cabe inteira num quadrado de 512 px (sem cortar) e mantém o fundo transparente (PNG).
+export function reduzirLogo(arquivo) {
+  return new Promise((resolve, reject) => {
+    if (!arquivo.type.startsWith("image/")) {
+      reject(new Error("Escolha um arquivo de imagem."));
+      return;
+    }
+    if (arquivo.size > MAX_FOTO_MB * 1024 * 1024) {
+      reject(new Error(`Imagem grande demais (máx. ${MAX_FOTO_MB} MB).`));
+      return;
+    }
+    const url = URL.createObjectURL(arquivo);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const esc = Math.min(1, LADO / Math.max(img.width, img.height));
+      const w = Math.max(1, Math.round(img.width * esc));
+      const h = Math.max(1, Math.round(img.height * esc));
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+      canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("Não foi possível preparar a imagem."))), "image/png");
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("Não foi possível abrir essa imagem. Tente outra."));
+    };
+    img.src = url;
+  });
+}
+
+// Sobe a logo (avatars/<uid>/logo-...png) e registra o link como logo do personal.
+export async function enviarLogo(arquivo) {
+  if (!auth?.currentUser || !firebaseApp) throw new Error("Entre na sua conta para trocar a logo.");
+  const blob = await reduzirLogo(arquivo);
+  const { getStorage, ref, uploadBytes, getDownloadURL } = await import("firebase/storage");
+  const r = ref(getStorage(firebaseApp), `avatars/${auth.currentUser.uid}/logo-${Date.now()}.png`);
+  try {
+    await uploadBytes(r, blob, { contentType: "image/png" });
+  } catch (err) {
+    throw new Error(err?.code === "storage/unauthorized" ? "Sem permissão para enviar a logo." : "Não foi possível enviar a logo. Verifique a conexão e tente de novo.");
+  }
+  const url = await getDownloadURL(r);
+  await apiPost("/api/foto", { url, destino: "logo" });
+  return url;
+}
+
+export async function removerLogo() {
+  await apiPost("/api/foto", { url: null, destino: "logo" });
+}

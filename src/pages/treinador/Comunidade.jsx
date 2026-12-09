@@ -81,7 +81,7 @@ export default function Comunidade() {
     [alunos, presenca.mapa]
   );
   const dadosCard = useMemo(
-    () => ({ dia, alunos: presentes.map((a) => ({ nome: a.nome })), fotos: presentes.map((a) => a.fotoUrl || null), identidade: { treinador: treinador?.nome || null, marca: treinador?.marca || null, fotoUrl: treinador?.fotoUrl || null } }),
+    () => ({ dia, alunos: presentes.map((a) => ({ nome: a.nome })), fotos: presentes.map((a) => a.fotoUrl || null), identidade: { treinador: treinador?.nome || null, marca: treinador?.marca || null, fotoUrl: treinador?.fotoUrl || null, logoUrl: treinador?.logoUrl || null } }),
     [dia, presentes, treinador]
   );
 

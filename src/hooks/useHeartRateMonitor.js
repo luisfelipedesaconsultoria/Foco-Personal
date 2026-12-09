@@ -22,6 +22,12 @@ export function useHeartRateMonitor({ weightKg, age, gender, fcMax }) {
   const [stats, setStats] = useState({ avg: null, max: null, min: null });
   const [zonasSeg, setZonasSeg] = useState([0, 0, 0, 0, 0]);
   const [temDados, setTemDados] = useState(false); // há medição que ainda não foi finalizada
+  // Sala de preparação: o bracelete está ligado e lendo (para conferir sinal e bateria), mas o tempo, os pontos e as calorias
+  // só passam a contar depois de `comecar()`.
+  const [aguardando, setAguardando] = useState(false);
+  const contandoRef = useRef(true);
+  const statusRef = useRef("idle");
+  statusRef.current = status;
 
   const monitorRef = useRef(null);
   const samplesRef = useRef({ n: 0, soma: 0, max: 0, min: 999 });
@@ -47,6 +53,8 @@ export function useHeartRateMonitor({ weightKg, age, gender, fcMax }) {
   const segundos = () => baseSecRef.current + (segIniRef.current ? (Date.now() - segIniRef.current) / 1000 : 0);
 
   const resetar = useCallback(() => {
+    contandoRef.current = true;
+    setAguardando(false);
     clearInterval(intervalRef.current);
     clearTimeout(reconexaoRef.current);
     samplesRef.current = { n: 0, soma: 0, max: 0, min: 999 };
@@ -81,6 +89,12 @@ export function useHeartRateMonitor({ weightKg, age, gender, fcMax }) {
     const { heartRate, energyExpended } = e.detail;
     const { weightKg: peso, age: idade, gender: genero, maxHR: fc } = perfilRef.current;
     const now = Date.now();
+    if (!contandoRef.current) {
+      // Preparação: só mostra o batimento; nada é medido nem guardado.
+      setBpm(heartRate);
+      lastSampleAtRef.current = now;
+      return;
+    }
     const s = samplesRef.current;
     s.n += 1;
     s.soma += heartRate;
@@ -124,7 +138,7 @@ export function useHeartRateMonitor({ weightKg, age, gender, fcMax }) {
       try {
         await monitor.reconnect();
         lastSampleAtRef.current = Date.now();
-        if (!segIniRef.current) iniciarRelogio(); // depois de desistir, o relógio estava parado
+        if (contandoRef.current && !segIniRef.current) iniciarRelogio(); // depois de desistir, o relógio estava parado
         setError(null);
         setStatus("connected");
       } catch {
@@ -135,8 +149,9 @@ export function useHeartRateMonitor({ weightKg, age, gender, fcMax }) {
   }, []);
 
   // `manterDados`: retoma a medição depois de uma queda, escolhendo o bracelete de novo, sem zerar nada.
+  // `aguardar`: conecta em preparação (sem contar nada) até alguém chamar `comecar()`.
   const connect = useCallback(
-    async ({ manterDados = false } = {}) => {
+    async ({ manterDados = false, aguardar = false } = {}) => {
       setStatus("connecting");
       setError(null);
       manualRef.current = false;
@@ -145,6 +160,10 @@ export function useHeartRateMonitor({ weightKg, age, gender, fcMax }) {
         const monitor = new HeartRateMonitor();
         monitorRef.current = monitor;
         if (!manterDados) resetar();
+        if (aguardar) {
+          contandoRef.current = false;
+          setAguardando(true);
+        }
         lastSampleAtRef.current = Date.now();
 
         monitor.addEventListener("heartrate", aoLeitura);
@@ -159,7 +178,7 @@ export function useHeartRateMonitor({ weightKg, age, gender, fcMax }) {
         deviceNameRef.current = name;
         setDeviceName(name);
         setStatus("connected");
-        iniciarRelogio();
+        if (contandoRef.current) iniciarRelogio();
       } catch (err) {
         if (err.name === "NotFoundError") {
           setStatus("idle");
@@ -173,6 +192,27 @@ export function useHeartRateMonitor({ weightKg, age, gender, fcMax }) {
     [aoLeitura, resetar, tentarReconectar]
   );
 
+  // O comando de começar: zera o que a preparação possa ter lido e passa a contar tempo, zonas e calorias a partir de agora.
+  const comecar = useCallback(() => {
+    contandoRef.current = true;
+    setAguardando(false);
+    samplesRef.current = { n: 0, soma: 0, max: 0, min: 999 };
+    baseSecRef.current = 0;
+    caloriesAccRef.current = 0;
+    baseEnergyRef.current = null;
+    zonasRef.current = [0, 0, 0, 0, 0];
+    serieRef.current = [];
+    baldeRef.current = { inicio: Date.now(), soma: 0, n: 0 };
+    lastSampleAtRef.current = Date.now();
+    setCalories(0);
+    setElapsedSec(0);
+    setStats({ avg: null, max: null, min: null });
+    setZonasSeg([0, 0, 0, 0, 0]);
+    setTemDados(true);
+    if (["connected", "reconnecting"].includes(statusRef.current)) iniciarRelogio();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Volta ao mesmo bracelete já (sem esperar a próxima tentativa e sem abrir a lista). Sem bracelete guardado, abre a lista.
   const reconectar = useCallback(async () => {
     const monitor = monitorRef.current;
@@ -183,7 +223,7 @@ export function useHeartRateMonitor({ weightKg, age, gender, fcMax }) {
     try {
       await monitor.reconnect();
       lastSampleAtRef.current = Date.now();
-      if (!segIniRef.current) iniciarRelogio();
+      if (contandoRef.current && !segIniRef.current) iniciarRelogio();
       setError(null);
       setStatus("connected");
     } catch {
@@ -229,5 +269,5 @@ export function useHeartRateMonitor({ weightKg, age, gender, fcMax }) {
     []
   );
 
-  return { supported, status, deviceName, bpm, battery, calories, elapsedSec, error, zone, maxHR, stats, zonasSeg, temDados, connect, reconectar, disconnect, resetar, getSummary };
+  return { supported, status, deviceName, bpm, battery, calories, elapsedSec, error, zone, maxHR, stats, zonasSeg, temDados, aguardando, comecar, connect, reconectar, disconnect, resetar, getSummary };
 }

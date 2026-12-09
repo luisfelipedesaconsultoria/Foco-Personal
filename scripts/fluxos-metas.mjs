@@ -25,24 +25,28 @@ const FALSO = `(() => {
 console.log("Personal: meta da aula, do começo ao resultado");
 {
   const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/cardio&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
-    confere(await esperarTexto("Pronto para a aula?", 12000), "tela de iniciar aula");
+    confere(await esperarTexto("Vamos montar a sala?", 12000), "tela de iniciar aula");
     confere((await temTexto("Meta da aula (opcional)")) && (await temTexto("Sem meta")), "o personal escolhe a meta antes de começar");
     await clicarTexto("Calorias", { seletor: "button" });
     await dormir(300);
     confere(await temTexto("250 kcal"), "aparecem as opções de calorias");
     await clicarTexto("150 kcal", { seletor: "button" });
     await foto("meta-aula-escolher");
-    await clicarTexto("Iniciar aula", { seletor: "button" });
+    await clicarTexto("Abrir sala da aula", { seletor: "button" });
+    await esperarTexto("Iniciar aula agora", 6000);
+    await clicarTexto("Iniciar aula agora");
     confere(await esperarTexto("AO VIVO", 6000), "aula iniciada");
     await dormir(2500);
     confere(await ev(`document.querySelector('[data-testid="meta-da-aula"]')?.innerText.includes('150 kcal')`), "a meta aparece no topo da aula");
     confere((await contar(ev, '[data-testid="meta-progresso"]')) >= 3, "cada aluno mostra o progresso da meta no card");
     await foto("meta-aula-ao-vivo");
-    await clicarTexto("Finalizar aula", { ultimo: true });
+    await clicarTexto("Finalizar e salvar a aula completa", { ultimo: true });
     await dormir(600);
-    await clicarTexto("Finalizar e registrar");
+    await clicarTexto("Sim, finalizar e salvar tudo");
     await dormir(1500);
     confere(await temTexto("Aula finalizada"), "resultado da aula");
+    await esperarTexto("foi o destaque da aula", 15000); // a apuração é animada: espera o fim
+    await dormir(1200);
     confere(await ev(`document.querySelector('[data-testid="resumo-meta"]')?.innerText.includes('150 kcal')`), "o resultado resume quantos bateram a meta");
     confere((await contar(ev, '[data-testid="chip-meta"]')) >= 3, "o card de cada aluno no pós mostra o resultado da meta");
     confere(await ev(`[...document.querySelectorAll('[data-testid="chip-meta"]')].some((e) => e.innerText.includes('Meta batida'))`), "quem bateu aparece com a meta batida");
@@ -73,14 +77,18 @@ console.log("Personal: meta no cardio individual do aluno atendido");
 console.log("Aluno: meta antes do play, meta da aula e resultado");
 {
   const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno/cardio&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
-    confere(await esperarTexto("Iniciar treino com bracelete", 12000), "tela do cardio do aluno");
+    confere(await esperarTexto("Treino com bracelete", 12000), "tela do cardio do aluno");
     confere(await ev(`document.querySelector('[data-testid="meta-da-aula"]')?.innerText.includes('250 kcal')`), "a aula aberta mostra a meta da aula");
     confere(await temTexto("Meta deste treino (opcional)"), "o aluno escolhe a meta antes de começar");
     await clicarTexto("Calorias", { seletor: "button", ultimo: true });
     await dormir(300);
     await clicarTexto("150 kcal", { seletor: "button" });
     await foto("meta-aluno-escolher");
-    await clicarTexto("Conectar e começar");
+    await clicarTexto("Conectar bracelete");
+    confere(await esperarTexto("PREPARAÇÃO", 4000), "o aluno conecta em preparação, sem começar o treino");
+    await dormir(2500);
+    confere(await temTexto("ainda não estão contando"), "avisa que o tempo ainda não conta");
+    await clicarTexto("Começar treino");
     await dormir(4500);
     confere(await ev(`document.querySelector('[data-testid="meta-progresso"]')?.innerText.includes('150 kcal')`), "no treino ao vivo aparece o progresso da meta");
     await foto("meta-aluno-ao-vivo");

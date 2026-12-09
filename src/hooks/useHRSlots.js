@@ -32,6 +32,8 @@ export function useHRSlots() {
   const [slots, setSlots] = useState([]);
   const slotsRef = useRef([]);
   slotsRef.current = slots;
+  // Sala de preparação: os braceletes conectam e mostram o batimento, mas nada é contado até `definirAguardar(false)`.
+  const aguardandoRef = useRef(false);
   const rt = useRef({}); // id -> { monitor, samples, baseSec, segIni, lastSampleAt, caloriesAcc, baseEnergy, interval, zonas, serie, balde, manual, timer }
 
   const updateSlot = useCallback((id, patch) => {
@@ -54,6 +56,28 @@ export function useHRSlots() {
     clearInterval(st.interval);
     st.monitor?.disconnect();
   };
+
+  // Liga/desliga a preparação. Ao desligar (o comando de iniciar), a medição de cada bracelete começa do zero, agora.
+  const definirAguardar = useCallback((aguardar) => {
+    const estava = aguardandoRef.current;
+    aguardandoRef.current = !!aguardar;
+    if (!estava || aguardar) return;
+    const agora = Date.now();
+    Object.entries(rt.current).forEach(([id, st]) => {
+      st.samples = { n: 0, soma: 0, max: 0, min: 999 };
+      st.baseSec = 0;
+      st.caloriesAcc = 0;
+      st.baseEnergy = null;
+      st.zonas = [0, 0, 0, 0, 0];
+      st.serie = [];
+      st.balde = { inicio: agora, soma: 0, n: 0 };
+      st.lastSampleAt = agora;
+      const conectado = ["connected", "reconnecting"].includes(slotsRef.current.find((s) => s.id === id)?.status);
+      if (conectado) iniciarRelogio(id, st);
+      else st.segIni = null;
+      updateSlot(id, { calories: 0, elapsedSec: 0, avg: null, max: null, min: null, zonasSeg: [0, 0, 0, 0, 0] });
+    });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Meta do cardio (gamificação) escolhida antes de começar: { tipo, alvo } ou null.
   const definirMeta = useCallback((id, meta) => {
@@ -90,6 +114,12 @@ export function useHRSlots() {
       const perfil = slot?.profile || {};
       const maxHR = Number(perfil.fcMax) || estimateMaxHR(perfil.age);
       const now = Date.now();
+      if (aguardandoRef.current) {
+        // Preparação: só o batimento ao vivo, para conferir o sinal. Nada entra na medição.
+        st.lastSampleAt = now;
+        updateSlot(id, { bpm: heartRate, ts: now, zone: getHRZone(heartRate, maxHR) });
+        return;
+      }
       const sm = st.samples;
       sm.n += 1;
       sm.soma += heartRate;
@@ -135,7 +165,7 @@ export function useHRSlots() {
         await monitor.reconnect();
         if (st.manual || st.monitor !== monitor) return false;
         st.lastSampleAt = Date.now();
-        if (!st.segIni) iniciarRelogio(id, st); // depois de desistir, o relógio estava parado
+        if (!aguardandoRef.current && !st.segIni) iniciarRelogio(id, st); // depois de desistir, o relógio estava parado
         updateSlot(id, { status: "connected", error: null });
         return true;
       } catch {
@@ -205,7 +235,7 @@ export function useHRSlots() {
         });
         const { name } = await monitor.connect({ emUso: idsEmUso(id) });
         updateSlot(id, { status: "connected", deviceName: name, error: null });
-        iniciarRelogio(id, st);
+        if (!aguardandoRef.current) iniciarRelogio(id, st);
       } catch (err) {
         // Com medição guardada o slot continua na lista dos que medem (volta a "idle"), só com o aviso do que houve.
         const status = st.samples.n ? "idle" : "error";
@@ -262,5 +292,5 @@ export function useHRSlots() {
     []
   );
 
-  return { supported, slots, addSlot, removeSlot, definirMeta, connectSlot, reconectarSlot, finalizarSlot, resumoDoSlot, limparTudo };
+  return { supported, slots, addSlot, removeSlot, definirMeta, definirAguardar, connectSlot, reconectarSlot, finalizarSlot, resumoDoSlot, limparTudo };
 }

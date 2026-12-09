@@ -1,6 +1,7 @@
 // Job diário das automações de comunicação (9h de Brasília). Para cada treinador com teste ou plano
 // válido, e conforme o que ele ligou em Automações:
-//   - cobrança recorrente: cria a cobrança do mês 5 dias antes do vencimento (alunos com cobrança automática);
+//   - cobrança recorrente: cria a cobrança 5 dias antes do vencimento (alunos com cobrança automática); planos de
+//     vários meses (trimestral, semestral...) criam uma cobrança a cada período;
 //   - lembretes de pagamento: 3 dias antes, no dia, 1 e 7 dias depois, enquanto estiver pendente;
 //   - lembrete do treino: aluno que ainda não treinou hoje nem bateu a meta (no máximo 3 por semana);
 //   - check-in de bem-estar e resumo da semana: segundas-feiras;
@@ -39,7 +40,20 @@ function proximoVencimento(hoje, dia) {
   const prox = m === 12 ? [a + 1, 1] : [a, m + 1];
   return `${prox[0]}-${String(prox[1]).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
 }
+// Mesmo dia do mês, `meses` meses depois (dia 1 a 28, então nunca cai num mês sem esse dia).
+function somarMeses(dia, meses, diaVenc) {
+  const [a, m] = dia.split('-').map(Number);
+  const total = a * 12 + (m - 1) + meses;
+  return `${Math.floor(total / 12)}-${String((total % 12) + 1).padStart(2, '0')}-${String(diaVenc).padStart(2, '0')}`;
+}
 const referenciaDe = (venc) => `${MESES[Number(venc.slice(5, 7)) - 1]}/${venc.slice(0, 4)}`;
+
+// "Março/2026" no mensal; "Trimestral · Março/2026" nos planos de vários meses (o nome do plano que o personal criou).
+function referenciaPlano(venc, meses, aluno, treinador) {
+  if (meses <= 1) return referenciaDe(venc);
+  const plano = (Array.isArray(treinador.planos_pagamento) ? treinador.planos_pagamento : []).find((p) => p.id === aluno.plano_pagamento_id);
+  return `${plano ? plano.nome : `A cada ${meses} meses`} · ${referenciaDe(venc)}`;
+}
 
 async function jaEnviou(supabase, alunoId, regra, chave) {
   const { data } = await supabase.from('automacao_envios').select('id').eq('aluno_id', alunoId).eq('regra', regra).eq('chave', chave).limit(1);
@@ -54,11 +68,11 @@ async function rodarAutomacoes({ supabase = getSupabaseAdmin(), agora = Date.now
   const semana = inicioSemana(hoje);
   const total = { cobrancasCriadas: 0, lembretesPagamento: 0, lembretesTreino: 0, bemestar: 0, resumos: 0, avaliacoes: 0 };
 
-  const { data: treinadores } = await supabase.from('treinadores').select('id, nome, plano, trial_termina_em, plano_ate, mensalidade, automacoes');
+  const { data: treinadores } = await supabase.from('treinadores').select('id, nome, plano, trial_termina_em, plano_ate, mensalidade, automacoes, planos_pagamento');
   for (const t of treinadores || []) {
     if (trialVencido(t)) continue;
     const cfg = configuracao(t.automacoes);
-    const { data: todos } = await supabase.from('alunos').select('id, nome, status, push_token, mensalidade_valor, dia_vencimento, cobranca_auto, meta_semanal, avaliacao_modelo_id, avaliacao_intervalo_dias, regras').eq('treinador_id', t.id);
+    const { data: todos } = await supabase.from('alunos').select('id, nome, status, push_token, mensalidade_valor, dia_vencimento, cobranca_auto, plano_pagamento_id, intervalo_meses, meta_semanal, avaliacao_modelo_id, avaliacao_intervalo_dias, regras').eq('treinador_id', t.id);
     const alunos = (todos || []).filter((a) => a.status === 'ativo');
     if (!alunos.length) continue;
     const ids = alunos.map((a) => a.id);
@@ -69,11 +83,20 @@ async function rodarAutomacoes({ supabase = getSupabaseAdmin(), agora = Date.now
     // 1) Cobrança recorrente: cria a do próximo vencimento quando faltam 5 dias ou menos.
     for (const a of alunos) {
       if (!a.cobranca_auto || a.mensalidade_valor == null || !a.dia_vencimento) continue;
-      const venc = proximoVencimento(hoje, a.dia_vencimento);
+      let venc = proximoVencimento(hoje, a.dia_vencimento);
+      const meses = a.intervalo_meses || 1;
+      if (meses > 1) {
+        // Plano de vários meses: o próximo vencimento é `meses` meses depois da última cobrança.
+        const { data: ult } = await supabase.from('pagamentos').select('data').eq('aluno_id', a.id).order('data', { ascending: false }).limit(1);
+        if (ult && ult.length) {
+          const prox = somarMeses(String(ult[0].data).slice(0, 10), meses, a.dia_vencimento);
+          if (prox > venc) venc = prox;
+        }
+      }
       if (somarDias(venc, -5) > hoje) continue;
       const { data: existe } = await supabase.from('pagamentos').select('id').eq('aluno_id', a.id).eq('data', venc).limit(1);
       if (existe && existe.length) continue;
-      const { error } = await supabase.from('pagamentos').insert({ aluno_id: a.id, referencia: referenciaDe(venc), data: venc, status: 'pendente', valor: a.mensalidade_valor, origem: 'auto' });
+      const { error } = await supabase.from('pagamentos').insert({ aluno_id: a.id, referencia: referenciaPlano(venc, meses, a, t), data: venc, status: 'pendente', valor: a.mensalidade_valor, origem: 'auto' });
       if (!error) {
         total.cobrancasCriadas += 1;
         await registrarEvento(supabase, 'cobranca_criada', { treinadorId: t.id });

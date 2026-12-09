@@ -42,3 +42,21 @@ export function hojeISO(somarDias = 0) {
   d.setDate(d.getDate() + somarDias);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
+
+// Valor digitado em reais -> centavos. Aceita "149,90", "149.90", "1.234,56" e "R$ 1.234,56". Inválido: undefined; vazio: null.
+export function reaisParaCentavos(texto) {
+  const bruto = String(texto ?? "").replace(/R\$|\s/g, "");
+  if (bruto === "") return null;
+  if (!/^[\d.,]+$/.test(bruto)) return undefined;
+  let s = bruto;
+  const v = s.lastIndexOf(",");
+  const p = s.lastIndexOf(".");
+  if (v >= 0 && p >= 0) s = v > p ? s.replace(/\./g, "").replace(",", ".") : s.replace(/,/g, "");
+  else if (v >= 0) s = s.replace(",", ".");
+  else if (p >= 0 && /^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, ""); // "1.234" = mil duzentos e trinta e quatro
+  const n = Number(s);
+  return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) : undefined;
+}
+
+// Centavos -> texto para o campo de valor ("14990" -> "149,90").
+export const centavosParaCampo = (centavos) => (centavos == null ? "" : (Number(centavos) / 100).toFixed(2).replace(".", ","));

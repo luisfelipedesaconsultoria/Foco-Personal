@@ -2,7 +2,7 @@
 // usuário escolhe "Continuar em modo demonstração" no login. Nenhuma chamada
 // de API acontece nesse modo.
 
-export const demoTreinador = { id: "demo-treinador", nome: "Luis Felipe", marca: "GO ON Digital Fit", brandColor: "rgb(var(--c-marca))", vitrine: null, toleranciaAtrasoDias: 0, gamificacao: true, regras: { bloqueio: { ativo: true, toleranciaDias: 0 }, falta: { ativo: true, avisoHoras: 24, reporDias: 14, semAviso: "perde" } } };
+export const demoTreinador = { id: "demo-treinador", logoUrl: null, planosPagamento: [{ id: "mensal", nome: "Mensal", valor: 14990, meses: 1, descricao: "" }, { id: "trimestral", nome: "Trimestral", valor: 39900, meses: 3, descricao: "" }], nome: "Luis Felipe", marca: "GO ON Digital Fit", brandColor: "rgb(var(--c-marca))", vitrine: null, toleranciaAtrasoDias: 0, gamificacao: true, regras: { bloqueio: { ativo: true, toleranciaDias: 0 }, falta: { ativo: true, avisoHoras: 24, reporDias: 14, semAviso: "perde" } } };
 
 export const demoAlunos = [
   { id: "demo-1", treinadorId: "demo-treinador", nome: "Rebeca Vaz", tipo: "consultoria", status: "ativo", idade: 29, pesoKg: 68, genero: "feminino", diasSemTreinar: 0, comTreino: true, gamificacao: true, toleranciaAtrasoDias: 0, treinadorNome: "Luis Felipe" },
@@ -450,7 +450,7 @@ demoAvaliacoes.forEach((a) => {
 
 // --- Aula ao vivo (demonstração) ---
 
-export const demoAulaAtiva = { id: "demo-aula", titulo: "Funcional das 18h", roomCode: "DEMO42", iniciadaEm: new Date().toISOString(), meta: { tipo: "calorias", alvo: 250 } };
+export const demoAulaAtiva = { id: "demo-aula", titulo: "Funcional das 18h", roomCode: "DEMO42", iniciadaEm: new Date().toISOString(), comecouEm: new Date().toISOString(), meta: { tipo: "calorias", alvo: 250 } };
 
 // Alunos de exemplo com batimentos que variam (só no modo demonstração). `t` avança a cada 1,5 s.
 const DEMO_TURMA = [
@@ -500,7 +500,7 @@ export function demoResultadoAula(aula, participantes) {
       iniciadaEm: new Date(aula.iniciadaEm).toISOString(),
       encerradaEm: new Date().toISOString(),
       ativa: false,
-      duracaoSeg: Math.round((Date.now() - aula.iniciadaEm) / 1000),
+      duracaoSeg: aula.comecouEm ? Math.round((Date.now() - aula.comecouEm) / 1000) : 0,
       participantes: ranking.length,
       calorias: ranking.reduce((t, a) => t + a.calorias, 0),
       esforco: ranking.reduce((t, a) => t + a.esforco, 0),

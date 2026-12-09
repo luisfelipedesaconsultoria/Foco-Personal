@@ -59,6 +59,17 @@ function validarEdicao(body) {
       campos.mensalidade_valor = v;
     }
   }
+  // Plano de pagamento escolhido (do catálogo do personal) e de quantos em quantos meses a cobrança é criada.
+  if (body.planoPagamentoId !== undefined) {
+    const id = body.planoPagamentoId === null || body.planoPagamentoId === '' ? null : String(body.planoPagamentoId);
+    if (id !== null && !/^[\w-]{1,24}$/.test(id)) return { erro: 'Plano inválido.' };
+    campos.plano_pagamento_id = id;
+  }
+  if (body.intervaloMeses !== undefined) {
+    const m = Math.round(Number(body.intervaloMeses));
+    if (![1, 2, 3, 4, 6, 12].includes(m)) return { erro: 'Periodicidade inválida.' };
+    campos.intervalo_meses = m;
+  }
   if (body.diaVencimento !== undefined) {
     if (body.diaVencimento === null || body.diaVencimento === '') {
       campos.dia_vencimento = null;
@@ -209,7 +220,7 @@ module.exports = async (req, res) => {
 
     const { data, error } = await supabase
       .from('alunos')
-      .select('id, nome, email, telefone, tipo, status, idade, peso_kg, genero, modalidade, nivel, meta_semanal, push_token, foto_url, mensalidade_valor, dia_vencimento, cobranca_auto, avaliacao_modelo_id, avaliacao_intervalo_dias, consentimento_fotos_em, fc_max, regras, data_nascimento, combinados_aceite')
+      .select('id, nome, email, telefone, tipo, status, idade, peso_kg, genero, modalidade, nivel, meta_semanal, push_token, foto_url, mensalidade_valor, dia_vencimento, cobranca_auto, plano_pagamento_id, intervalo_meses, avaliacao_modelo_id, avaliacao_intervalo_dias, consentimento_fotos_em, fc_max, regras, data_nascimento, combinados_aceite')
       .eq('treinador_id', auth.treinadorId)
       .order('nome');
     if (error) throw error;
@@ -248,6 +259,8 @@ module.exports = async (req, res) => {
         mensalidadeValor: a.mensalidade_valor ?? null,
         diaVencimento: a.dia_vencimento ?? null,
         cobrancaAuto: !!a.cobranca_auto,
+        planoPagamentoId: a.plano_pagamento_id || null,
+        intervaloMeses: a.intervalo_meses || 1,
         avaliacaoModeloId: a.avaliacao_modelo_id || null,
         avaliacaoIntervaloDias: a.avaliacao_intervalo_dias || null,
         consentimentoFotos: !!a.consentimento_fotos_em,

@@ -3,7 +3,7 @@ import { useNavigate, useOutletContext, useSearchParams } from "react-router-dom
 import { useFinanceiro, useAlunos, useApiPost } from "../../hooks/useData";
 import { Card, Spinner, EmptyState, ErrorState, Sheet, PrimaryButton, OutlineButton, SectionLabel, inputCls, ListaSkeleton } from "../../components/ui";
 import { useToast } from "../../components/Toast";
-import { formatBRL, formatDateBR, hojeISO, whatsappUrl } from "../../lib/format";
+import { formatBRL, formatDateBR, hojeISO, whatsappUrl, reaisParaCentavos, centavosParaCampo } from "../../lib/format";
 import { apiGet } from "../../lib/api";
 import { montarCSV, baixarArquivo, reaisCSV } from "../../lib/csv";
 import { useAuth } from "../../hooks/useAuth";
@@ -57,7 +57,7 @@ export default function Financeiro() {
   const alunosAtivos = (alunos || []).filter((a) => a.status !== "inativo");
 
   const abrir = () => {
-    setForm({ alunoId: "", referencia: referenciaDoMes(), data: hojeISO(5), valor: treinador?.mensalidadeAluno ? String(treinador.mensalidadeAluno / 100) : "" });
+    setForm({ alunoId: "", referencia: referenciaDoMes(), data: hojeISO(5), valor: treinador?.mensalidadeAluno ? centavosParaCampo(treinador.mensalidadeAluno) : "" });
     setAberto(true);
   };
 
@@ -67,7 +67,7 @@ export default function Financeiro() {
     if (!params.get("nova") || !alunos) return;
     const alunoId = params.get("aluno") || "";
     const al = alunos.find((x) => x.id === alunoId);
-    setForm({ alunoId, referencia: referenciaDoMes(), data: hojeISO(5), valor: al?.mensalidadeValor != null ? String(al.mensalidadeValor / 100).replace(".", ",") : treinador?.mensalidadeAluno ? String(treinador.mensalidadeAluno / 100) : "" });
+    setForm({ alunoId, referencia: referenciaDoMes(), data: hojeISO(5), valor: al?.mensalidadeValor != null ? centavosParaCampo(al.mensalidadeValor) : treinador?.mensalidadeAluno ? centavosParaCampo(treinador.mensalidadeAluno) : "" });
     setAberto(true);
     setParams({}, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -84,7 +84,8 @@ export default function Financeiro() {
     }
     setSalvando(true);
     try {
-      const reais = form.valor === "" ? null : Number(String(form.valor).replace(",", "."));
+      const centavosForm = reaisParaCentavos(form.valor);
+      const reais = centavosForm === null || centavosForm === undefined ? centavosForm : centavosForm / 100;
       if (reais !== null && (!Number.isFinite(reais) || reais < 0)) {
         toast("Valor inválido.");
         setSalvando(false);
@@ -246,7 +247,7 @@ export default function Financeiro() {
               onChange={(e) => {
                 // A mensalidade combinada com o aluno já vem preenchida.
                 const al = alunosAtivos.find((x) => x.id === e.target.value);
-                setForm({ ...form, alunoId: e.target.value, valor: al?.mensalidadeValor != null ? String(al.mensalidadeValor / 100).replace(".", ",") : form.valor });
+                setForm({ ...form, alunoId: e.target.value, valor: al?.mensalidadeValor != null ? centavosParaCampo(al.mensalidadeValor) : form.valor });
               }}
             >
               <option value="">Escolha o aluno…</option>

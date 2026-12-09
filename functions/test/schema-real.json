@@ -8,7 +8,8 @@
     "iniciada_em",
     "encerrada_em",
     "created_at",
-    "meta"
+    "meta",
+    "comecou_em"
   ],
   "alunos": [
     "id",
@@ -39,7 +40,9 @@
     "fc_max",
     "regras",
     "data_nascimento",
-    "combinados_aceite"
+    "combinados_aceite",
+    "plano_pagamento_id",
+    "intervalo_meses"
   ],
   "anamneses": [
     "id",
@@ -257,7 +260,9 @@
     "vitrine",
     "regras",
     "pagina",
-    "pagina_slug"
+    "pagina_slug",
+    "planos_pagamento",
+    "logo_url"
   ],
   "treino_registros": [
     "id",

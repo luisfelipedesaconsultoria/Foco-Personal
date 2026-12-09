@@ -4,6 +4,8 @@
 //   { pix: { chave: '' } }                     remove a chave Pix
 //   { toleranciaAtrasoDias: 0..30 }            dias depois do vencimento antes de bloquear o aluno
 //   { gamificacao: boolean }                   mostra ou esconde níveis, XP e conquistas dos alunos
+//   { nome, marca }                            o nome do personal e o da empresa/marca (aparecem para os alunos e nos cartões)
+//   { planosPagamento: [{ id?, nome, valor, meses, descricao? }] }   os planos de pagamento que ele oferece (valor em reais: 149,90)
 //   { vitrine: { frase, cref, whatsapp, destaques, painel } }   o que o aluno vê no início e o painel do personal
 //   { regras: { bloqueio: { ativo }, falta: { ativo, avisoHoras, reporDias, semAviso } } }   o padrão de regras do personal (cada aluno pode ter exceção)
 // Pode vir um campo ou os dois na mesma chamada.
@@ -12,6 +14,7 @@ const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, requireRole } = require('../lib/auth-server');
 const { validarPix } = require('../lib/pix');
 const { limparVitrine } = require('../lib/vitrine');
+const { limparPlanos } = require('../lib/planosPagamento');
 const { validarDoPersonal } = require('../lib/regras');
 
 // Cores de marca permitidas (mesmas do app: todas têm contraste garantido).
@@ -36,8 +39,37 @@ module.exports = async (req, res) => {
     const auth = await verifyRequestAuth(req, supabase);
     requireRole(auth, 'treinador');
 
-    const { lembretesAuto, pix, marcaCor, toleranciaAtrasoDias, gamificacao, vitrine, regras } = req.body || {};
+    const { lembretesAuto, pix, marcaCor, toleranciaAtrasoDias, gamificacao, vitrine, regras, nome, marca, planosPagamento } = req.body || {};
     const campos = {};
+
+    if (nome !== undefined) {
+      const n = String(nome || '').replace(/\s+/g, ' ').trim();
+      if (n.length < 2 || n.length > 80) {
+        res.status(400).json({ error: 'O nome deve ter de 2 a 80 caracteres.' });
+        return;
+      }
+      campos.nome = n;
+    }
+
+    if (marca !== undefined) {
+      const m = String(marca || '').replace(/\s+/g, ' ').trim();
+      if (m.length > 120) {
+        res.status(400).json({ error: 'O nome da marca é longo demais (até 120 caracteres).' });
+        return;
+      }
+      campos.marca = m || null;
+    }
+
+    let planosSalvos;
+    if (planosPagamento !== undefined) {
+      const r = limparPlanos(planosPagamento);
+      if (r.erro) {
+        res.status(400).json({ error: r.erro });
+        return;
+      }
+      campos.planos_pagamento = r.planos;
+      planosSalvos = r.planos;
+    }
 
     if (toleranciaAtrasoDias !== undefined) {
       const dias = Math.round(Number(toleranciaAtrasoDias));
@@ -120,7 +152,7 @@ module.exports = async (req, res) => {
     }
     const { error } = await supabase.from('treinadores').update(campos).eq('id', auth.treinadorId);
     if (error) throw error;
-    res.status(200).json({ success: true, lembretesAuto, pix: pixSalvo, marcaCor: campos.marca_cor, vitrine: vitrineSalva, regras: campos.regras });
+    res.status(200).json({ success: true, lembretesAuto, pix: pixSalvo, marcaCor: campos.marca_cor, nome: campos.nome, marca: campos.marca, planosPagamento: planosSalvos, vitrine: vitrineSalva, regras: campos.regras });
   } catch (err) {
     res.status(err.status || 500).json({ error: err.message });
   }

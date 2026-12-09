@@ -11,6 +11,9 @@ import { avaliarMeta } from "../lib/metas";
 
 // A aula do personal vive aqui, acima das telas: trocar de menu não derruba braceletes, sala nem cronômetro.
 // Só termina quando o personal finaliza (ou depois de 8 h, no servidor).
+// Primeiro vem a SALA DE PREPARAÇÃO (aula aberta, sem relógio): alunos e braceletes conectam e o personal confere se está
+// tudo pronto. O relógio e a medição só começam no comando de iniciar (`comecar`), que o servidor registra em comecouEm.
+const ms = (v) => (v ? new Date(v).getTime() : null);
 const Ctx = createContext(null);
 export const useAulaTreinador = () => useContext(Ctx);
 
@@ -47,6 +50,7 @@ export function AulaTreinadorProvider({ treinador, children }) {
   const [salaErro, setSalaErro] = useState(null);
   const [resultado, setResultado] = useState(null);
   const [iniciando, setIniciando] = useState(false);
+  const [comecando, setComecando] = useState(false);
   const [finalizando, setFinalizando] = useState(false);
   const [versao, setVersao] = useState(0); // muda ao fim de cada aula: o histórico recarrega
   const [agora, setAgora] = useState(Date.now());
@@ -59,7 +63,7 @@ export function AulaTreinadorProvider({ treinador, children }) {
     if (isDemo) return;
     try {
       const r = await apiGet("/api/aulas");
-      const ativa = r.ativa ? { id: r.ativa.id, titulo: r.ativa.titulo, iniciadaEm: new Date(r.ativa.iniciadaEm).getTime(), roomCode: r.ativa.roomCode, meta: r.ativa.meta || null } : null;
+      const ativa = r.ativa ? { id: r.ativa.id, titulo: r.ativa.titulo, iniciadaEm: new Date(r.ativa.iniciadaEm).getTime(), comecouEm: ms(r.ativa.comecouEm), roomCode: r.ativa.roomCode, meta: r.ativa.meta || null } : null;
       setAula((atual) => (ativa ? { ...atual, ...ativa } : atual && atual.id && !atual.demo ? null : atual));
     } catch {
       /* sem rede: segue com o que está guardado */
@@ -90,6 +94,13 @@ export function AulaTreinadorProvider({ treinador, children }) {
   useEffect(() => {
     if (aula) gravarLocal(chaveSlots, hr.slots.map(({ id, label, initials, profile, fotoUrl }) => ({ id, label, initials, profile, fotoUrl })));
   }, [hr.slots, aula, chaveSlots]);
+
+  // ---- preparação: braceletes só mostram o batimento até o comando de iniciar ----
+  const naPreparacao = !!aula && !aula.comecouEm;
+  useEffect(() => {
+    hr.definirAguardar(naPreparacao);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [naPreparacao]);
 
   // ---- cronômetro e tela acesa enquanto a aula durar ----
   useEffect(() => {
@@ -136,9 +147,13 @@ export function AulaTreinadorProvider({ treinador, children }) {
           lista.map((d) => {
             const fcMax = d.fcMax || estimateMaxHR(d.idade);
             const ac = (acumuloRemoto.current[d.alunoId] = acumuloRemoto.current[d.alunoId] || { zonas: [0, 0, 0, 0, 0], ts: d.ts });
-            if (d.fonte !== "entrada" && d.ts && d.ts > ac.ts) {
-              somarNaZona(ac.zonas, d.bpm, fcMax, Math.min((d.ts - ac.ts) / 1000, 10));
-              ac.ts = d.ts;
+            const comeco = aulaRef.current?.comecouEm;
+            if (!comeco) {
+              if (d.ts) ac.ts = d.ts; // preparação: só acompanha o sinal, nada é somado
+            } else if (d.fonte !== "entrada" && d.ts) {
+              const desde = Math.max(ac.ts, comeco); // o que veio antes do comando não conta
+              if (d.ts > desde) somarNaZona(ac.zonas, d.bpm, fcMax, Math.min((d.ts - desde) / 1000, 10));
+              if (d.ts > ac.ts) ac.ts = d.ts;
             }
             return { ...d, fcMax, zonasSeg: ac.zonas.slice(), recebidoEm: agoraMs };
           })
@@ -192,12 +207,15 @@ export function AulaTreinadorProvider({ treinador, children }) {
     const base = isDemo
       ? [...locais, ...demoParticipantes(tDemo, agora)]
       : [...locais, ...remotos.map((d) => ({ id: `r_${d.alunoId}`, origem: "remoto", status: "connected", alunoId: d.alunoId, ...d }))];
-    return classificar(base.map((p) => interpretar(p, agora)));
-  }, [aula, isDemo, hr.slots, remotos, agora, tDemo]);
+    // Na preparação ninguém acumula nada: só o sinal ao vivo.
+    const lidos = naPreparacao ? base.map((p) => ({ ...p, calorias: 0, elapsedSec: 0, zonasSeg: [0, 0, 0, 0, 0] })) : base;
+    return classificar(lidos.map((p) => interpretar(p, agora)));
+  }, [aula, isDemo, hr.slots, remotos, agora, tDemo, naPreparacao]);
 
   const totais = useMemo(() => totaisDaTurma(participantes), [participantes]);
   const pendentes = hr.slots.filter((s) => !medindo(s));
-  const elapsedSec = aula ? Math.max(0, Math.round((agora - (aula.iniciadaEm || agora)) / 1000)) : 0;
+  // O relógio da aula conta do comando de iniciar; na preparação fica parado em zero.
+  const elapsedSec = aula?.comecouEm ? Math.max(0, Math.round((agora - aula.comecouEm) / 1000)) : 0;
 
   // ---- iniciar ----
   const iniciar = useCallback(
@@ -206,7 +224,7 @@ export function AulaTreinadorProvider({ treinador, children }) {
       setIniciando(true);
       try {
         if (isDemo) {
-          setAula({ id: "demo-aula", titulo: nome, iniciadaEm: Date.now(), roomCode: "DEMO42", demo: true, meta });
+          setAula({ id: "demo-aula", titulo: nome, iniciadaEm: Date.now(), comecouEm: null, roomCode: "DEMO42", demo: true, meta });
           return true;
         }
         const code = generateRoomCode();
@@ -218,7 +236,7 @@ export function AulaTreinadorProvider({ treinador, children }) {
           toast("A sala para alunos entrarem pelo celular está indisponível. A aula segue só com os braceletes deste aparelho.");
         }
         const r = await apiPost("/api/aulas?acao=iniciar", { titulo: nome, roomCode: sala ? code : undefined, meta: meta || undefined });
-        setAula({ id: r.aula.id, titulo: r.aula.titulo, iniciadaEm: new Date(r.aula.iniciadaEm).getTime(), roomCode: r.aula.roomCode, meta: r.aula.meta || null });
+        setAula({ id: r.aula.id, titulo: r.aula.titulo, iniciadaEm: new Date(r.aula.iniciadaEm).getTime(), comecouEm: ms(r.aula.comecouEm), roomCode: r.aula.roomCode, meta: r.aula.meta || null });
         acumuloRemoto.current = {};
         return true;
       } catch (err) {
@@ -230,6 +248,28 @@ export function AulaTreinadorProvider({ treinador, children }) {
     },
     [isDemo, treinador?.id, toast]
   );
+
+  // ---- o comando de iniciar: a partir daqui o relógio e a medição de todos contam ----
+  const comecar = useCallback(async () => {
+    const atual = aulaRef.current;
+    if (!atual || atual.comecouEm) return true;
+    setComecando(true);
+    try {
+      if (isDemo) {
+        setAula({ ...atual, comecouEm: Date.now() });
+        return true;
+      }
+      const r = await apiPost("/api/aulas?acao=comecar", { id: atual.id });
+      acumuloRemoto.current = {};
+      setAula((a) => (a && a.id === atual.id ? { ...a, comecouEm: ms(r.aula.comecouEm) || Date.now() } : a));
+      return true;
+    } catch (err) {
+      toast(err.message || "Não foi possível iniciar a aula. Tente de novo.");
+      return false;
+    } finally {
+      setComecando(false);
+    }
+  }, [isDemo, toast]);
 
   // ---- finalizar: grava a sessão de cada aluno, fecha a sala e mostra o resultado ----
   const finalizar = useCallback(async () => {
@@ -383,6 +423,9 @@ export function AulaTreinadorProvider({ treinador, children }) {
     removerRemoto,
     iniciar,
     iniciando,
+    comecar,
+    comecando,
+    naPreparacao,
     finalizar,
     descartar,
     finalizando,

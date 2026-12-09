@@ -1,7 +1,9 @@
 // Aula ao vivo.
 // GET  /api/aulas            treinador: { ativa, aulas[], semana } · aluno: { ativa, aulas[] } (as que ele fez)
 // GET  /api/aulas?id=<id>    detalhe: treinador vê o ranking inteiro; o aluno só a própria posição
-// POST /api/aulas?acao=iniciar    { titulo, roomCode?, meta? } (treinador) abre a aula; se já houver uma aberta, devolve ela.
+// POST /api/aulas?acao=iniciar    { titulo, roomCode?, meta? } (treinador) abre a SALA da aula (preparação: alunos e braceletes se conectam
+//        e conferem tudo, sem relógio); se já houver uma aberta, devolve ela.
+// POST /api/aulas?acao=comecar    { id } (treinador) o comando de iniciar: só a partir dele o relógio e a medição contam (comecouEm).
 //        meta = { tipo: 'calorias'|'pontos'|'intensa', alvo }: a meta da aula (gamificação); bater a meta rende XP extra a cada aluno (lib/metas.js).
 // POST /api/aulas?acao=finalizar  { id } (treinador) encerra e devolve o resultado
 // POST /api/aulas?acao=descartar  { id } (treinador) encerra SEM registrar: apaga a aula e as sessões dela (até 24 h depois de aberta ou fechada).
@@ -15,7 +17,7 @@ const { notificarVarios } = require('../lib/notificar');
 const { lerMeta, metaGravada, avaliarMeta } = require('../lib/metas');
 
 const CAMPOS_SESSAO = 'aula_id, aluno_id, xp, esforco, calorias, duracao_seg, avg_bpm, max_bpm, zonas_seg, meta_atingida';
-const COLUNAS_AULA = 'id, titulo, room_code, iniciada_em, encerrada_em, meta';
+const COLUNAS_AULA = 'id, titulo, room_code, iniciada_em, comecou_em, encerrada_em, meta';
 
 // Segunda-feira 00:00 (Brasília) como instante.
 function inicioDaSemana(agora = Date.now()) {
@@ -24,8 +26,9 @@ function inicioDaSemana(agora = Date.now()) {
   return Date.UTC(br.getUTCFullYear(), br.getUTCMonth(), br.getUTCDate() - dow) + 3 * 60 * 60 * 1000;
 }
 
-const duracao = (a) => Math.max(0, Math.round(((a.encerrada_em ? new Date(a.encerrada_em).getTime() : Date.now()) - new Date(a.iniciada_em).getTime()) / 1000));
-const formatar = (a) => ({ id: a.id, titulo: a.titulo, roomCode: a.room_code, iniciadaEm: a.iniciada_em, encerradaEm: a.encerrada_em, ativa: !a.encerrada_em, duracaoSeg: duracao(a), meta: metaGravada(a.meta) });
+// A duração conta do comando de iniciar; sala que nunca começou tem duração zero.
+const duracao = (a) => (a.comecou_em ? Math.max(0, Math.round(((a.encerrada_em ? new Date(a.encerrada_em).getTime() : Date.now()) - new Date(a.comecou_em).getTime()) / 1000)) : 0);
+const formatar = (a) => ({ id: a.id, titulo: a.titulo, roomCode: a.room_code, iniciadaEm: a.iniciada_em, comecouEm: a.comecou_em || null, comecou: !!a.comecou_em, encerradaEm: a.encerrada_em, ativa: !a.encerrada_em, duracaoSeg: duracao(a), meta: metaGravada(a.meta) });
 
 // A meta da aula contra o que o aluno fez (somando as sessões dele). Bateu = alguma sessão bateu, que é o que rendeu o bônus.
 function metaDoAluno(meta, a) {
@@ -50,7 +53,7 @@ async function detalhe(supabase, aula, { completo, alunoId }) {
     return { aula: resumo, ranking: lista.map((a) => ({ ...a, nome: nomes[a.alunoId]?.nome || 'Aluno', fotoUrl: nomes[a.alunoId]?.fotoUrl || null, meta: metaDoAluno(resumo.meta, a) })) };
   }
   const eu = lista.find((a) => a.alunoId === alunoId);
-  return { aula: { id: resumo.id, titulo: resumo.titulo, iniciadaEm: resumo.iniciadaEm, encerradaEm: resumo.encerradaEm, ativa: resumo.ativa, participantes: resumo.participantes, meta: resumo.meta }, eu: eu ? { ...eu, meta: metaDoAluno(resumo.meta, eu) } : null };
+  return { aula: { id: resumo.id, titulo: resumo.titulo, iniciadaEm: resumo.iniciadaEm, comecouEm: resumo.comecouEm, encerradaEm: resumo.encerradaEm, ativa: resumo.ativa, participantes: resumo.participantes, meta: resumo.meta }, eu: eu ? { ...eu, meta: metaDoAluno(resumo.meta, eu) } : null };
 }
 
 module.exports = async (req, res) => {
@@ -77,7 +80,7 @@ module.exports = async (req, res) => {
 
       // Consulta leve (o app do aluno pergunta a cada poucos segundos se a aula ainda está aberta).
       if (req.query.ativa) {
-        res.status(200).json({ ativa: ativa && { id: ativa.id, titulo: ativa.titulo, roomCode: ativa.roomCode, iniciadaEm: ativa.iniciadaEm, meta: ativa.meta } });
+        res.status(200).json({ ativa: ativa && { id: ativa.id, titulo: ativa.titulo, roomCode: ativa.roomCode, iniciadaEm: ativa.iniciadaEm, comecouEm: ativa.comecouEm, meta: ativa.meta } });
         return;
       }
 
@@ -126,7 +129,7 @@ module.exports = async (req, res) => {
       if (error) throw error;
       const { data: minhas } = ids.length ? await supabase.from('foco_hr_sessions').select('aula_id, calorias, duracao_seg').eq('aluno_id', auth.alunoId).in('aula_id', ids) : { data: [] };
       res.status(200).json({
-        ativa: ativa ? { id: ativa.id, titulo: ativa.titulo, roomCode: ativa.roomCode, iniciadaEm: ativa.iniciadaEm, meta: ativa.meta } : null,
+        ativa: ativa ? { id: ativa.id, titulo: ativa.titulo, roomCode: ativa.roomCode, iniciadaEm: ativa.iniciadaEm, comecouEm: ativa.comecouEm, meta: ativa.meta } : null,
         perfil: { aulas: perfil.aulas, podios: perfil.podios, vitorias: perfil.vitorias },
         aulas: (aulas || []).slice(0, 20).map((a) => {
           const p = perfil.posicoes[a.id];
@@ -174,11 +177,41 @@ module.exports = async (req, res) => {
       // Avisa quem tem o app com avisos ligados: o toque abre o cardio ao vivo. Best-effort.
       try {
         const { data: alunos } = await supabase.from('alunos').select('id, nome, push_token').eq('treinador_id', auth.treinadorId).eq('status', 'ativo').not('push_token', 'is', null);
-        await notificarVarios(supabase, { treinadorId: auth.treinadorId, alunos: alunos || [], titulo: `${titulo} começou`, corpo: lida.meta ? 'Entre agora: a aula tem meta e bater a meta rende XP extra.' : 'Entre agora e ganhe XP com o seu bracelete.', tipo: 'aula', caminho: '/aluno/cardio', regra: 'aula_ao_vivo' });
+        await notificarVarios(supabase, { treinadorId: auth.treinadorId, alunos: alunos || [], titulo: `${titulo}: sala aberta`, corpo: lida.meta ? 'Entre e conecte o bracelete. A aula tem meta (rende XP extra) e começa quando o personal der o comando.' : 'Entre e conecte o bracelete para conferir se está tudo pronto. A aula começa quando o personal der o comando.', tipo: 'aula', caminho: '/aluno/cardio', regra: 'aula_ao_vivo' });
       } catch (err) {
         console.error('Falha ao avisar sobre a aula', err.message);
       }
       res.status(200).json({ aula: formatar(data), jaAtiva: false });
+      return;
+    }
+
+    if (acao === 'comecar') {
+      const { data: aula, error } = await supabase.from('aulas').select(COLUNAS_AULA).eq('id', String(body.id || '')).eq('treinador_id', auth.treinadorId).maybeSingle();
+      if (error) throw error;
+      if (!aula) {
+        res.status(404).json({ error: 'Aula não encontrada' });
+        return;
+      }
+      if (aula.encerrada_em) {
+        res.status(400).json({ error: 'Essa aula já foi encerrada.' });
+        return;
+      }
+      // Repetir o comando não muda a hora em que a aula começou.
+      if (aula.comecou_em) {
+        res.status(200).json({ aula: formatar(aula), jaComecou: true });
+        return;
+      }
+      const agora = new Date().toISOString();
+      const { error: e2 } = await supabase.from('aulas').update({ comecou_em: agora }).eq('id', aula.id).is('comecou_em', null);
+      if (e2) throw e2;
+      // Quem já está na sala vê o relógio começar na hora; quem ainda não entrou recebe o aviso. Best-effort.
+      try {
+        const { data: alunos } = await supabase.from('alunos').select('id, nome, push_token').eq('treinador_id', auth.treinadorId).eq('status', 'ativo').not('push_token', 'is', null);
+        await notificarVarios(supabase, { treinadorId: auth.treinadorId, alunos: alunos || [], titulo: `${aula.titulo} começou`, corpo: 'A aula começou. Entre e conecte o bracelete para contar seus pontos.', tipo: 'aula', caminho: '/aluno/cardio', regra: 'aula_ao_vivo' });
+      } catch (err) {
+        console.error('Falha ao avisar que a aula começou', err.message);
+      }
+      res.status(200).json({ aula: formatar({ ...aula, comecou_em: agora }), jaComecou: false });
       return;
     }
 

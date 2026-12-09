@@ -73,6 +73,8 @@ module.exports = async (req, res) => {
           regras: efetivas(treinador, null),
           gamificacao: treinador.gamificacao !== false,
           fotoUrl: treinador.foto_url || null,
+          logoUrl: treinador.logo_url || null,
+          planosPagamento: Array.isArray(treinador.planos_pagamento) ? treinador.planos_pagamento : [],
           vitrine: treinador.vitrine || null,
           somenteLeitura: trialVencido(treinador),
           assinatura: situacaoAssinatura(treinador), // plano fixo: estado, dias restantes, valor, até quando vale
@@ -85,7 +87,7 @@ module.exports = async (req, res) => {
     }
 
     const { data: aluno } = await supabase.from('alunos').select('*').eq('id', auth.alunoId).single();
-    const { data: trein } = await supabase.from('treinadores').select('nome, marca, marca_cor, tolerancia_atraso_dias, gamificacao, foto_url, vitrine, regras').eq('id', aluno.treinador_id).maybeSingle();
+    const { data: trein } = await supabase.from('treinadores').select('nome, marca, marca_cor, tolerancia_atraso_dias, gamificacao, foto_url, logo_url, vitrine, regras').eq('id', aluno.treinador_id).maybeSingle();
     const { data: termo } = await supabase.from('anamneses').select('termo_aceito, termo_versao').eq('aluno_id', auth.alunoId).maybeSingle();
     // Primeiro acesso: quem entrou pelo link do convite passa a "ativo".
     // Assim o painel do treinador deixa de mostrar o aluno como pendente.
@@ -120,6 +122,7 @@ module.exports = async (req, res) => {
         marcaCor: trein ? trein.marca_cor : null,
         treinadorNome: trein ? trein.nome : null,
         treinadorFotoUrl: trein ? trein.foto_url || null : null,
+        treinadorLogoUrl: trein ? trein.logo_url || null : null,
         vitrine: vitrineDoAluno(trein ? trein.vitrine : null),
         toleranciaAtrasoDias: regras.bloqueio.toleranciaDias,
         gamificacao: regras.gamificacao,

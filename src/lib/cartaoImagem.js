@@ -122,19 +122,6 @@ function estrela(ctx, cx, cy, r, pontas = 5, interno = 0.45) {
   }
   ctx.closePath();
 }
-function escudo(ctx, x, y, w, h) {
-  const c = w * 0.13;
-  ctx.beginPath();
-  ctx.moveTo(x + c, y);
-  ctx.lineTo(x + w - c, y);
-  ctx.quadraticCurveTo(x + w, y, x + w, y + c);
-  ctx.lineTo(x + w, y + h * 0.76);
-  ctx.bezierCurveTo(x + w, y + h * 0.9, x + w * 0.72, y + h * 0.95, x + w * 0.5, y + h);
-  ctx.bezierCurveTo(x + w * 0.28, y + h * 0.95, x, y + h * 0.9, x, y + h * 0.76);
-  ctx.lineTo(x, y + c);
-  ctx.quadraticCurveTo(x, y, x + c, y);
-  ctx.closePath();
-}
 function chama(ctx, cx, cy, s, claro, escuro) {
   const corpo = (k, sx, sy) => {
     ctx.beginPath();
@@ -256,16 +243,70 @@ function fundoMarca(ctx, L, A, m) {
 }
 
 // ---------- peças comuns ----------
-// Topo: marca do app à esquerda, tipo da imagem à direita.
-function topo(ctx, L, cap, t, logo) {
-  if (logo) {
-    ctx.fillStyle = "#FFFFFF";
-    rr(ctx, M, 66, 64, 64, 18);
-    ctx.fill();
-    ctx.drawImage(logo, M + 5, 71, 54, 54);
+// A marca do personal é o destaque de todo cartão: logo (inteira, sobre um ladrilho branco), foto (círculo) ou a inicial.
+function ladrilhoLogo(ctx, img, x, y, s) {
+  ctx.fillStyle = "#FFFFFF";
+  rr(ctx, x, y, s, s, s * 0.26);
+  ctx.fill();
+  const pad = s * 0.1;
+  const e = Math.min((s - pad * 2) / img.width, (s - pad * 2) / img.height);
+  ctx.drawImage(img, x + (s - img.width * e) / 2, y + (s - img.height * e) / 2, img.width * e, img.height * e);
+}
+function circuloFoto(ctx, img, cx, cy, r, t) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.clip();
+  const e = Math.max((r * 2) / img.width, (r * 2) / img.height);
+  ctx.drawImage(img, cx - (img.width * e) / 2, cy - (img.height * e) / 2, img.width * e, img.height * e);
+  ctx.restore();
+  ctx.lineWidth = Math.max(3, r * 0.07);
+  ctx.strokeStyle = t.destaque;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r + 3, 0, Math.PI * 2);
+  ctx.stroke();
+}
+function circuloInicial(ctx, nome, cx, cy, r, t, m) {
+  ctx.fillStyle = rgba(m);
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fill();
+  txt(ctx, String(nome || "F").trim().slice(0, 1).toUpperCase(), cx, cy + r * 0.36, { px: r * 1.05, peso: 900, cor: sobre(m), al: "center" });
+  ctx.lineWidth = Math.max(3, r * 0.07);
+  ctx.strokeStyle = t.destaque;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r + 3, 0, Math.PI * 2);
+  ctx.stroke();
+}
+// Desenha a marca do personal dentro de um quadrado/círculo de lado 2r, com o centro em (cx, cy): logo, senão foto, senão inicial.
+function marcaVisual(ctx, img, id, cx, cy, r, t, m) {
+  if (img.marcaLogo) ladrilhoLogo(ctx, img.marcaLogo, cx - r, cy - r, r * 2);
+  else if (img.avatar) circuloFoto(ctx, img.avatar, cx, cy, r, t);
+  else circuloInicial(ctx, id.marca || id.treinador, cx, cy, r, t, m);
+}
+const temPersonal = (id) => !!(id && (id.treinador || id.marca));
+
+// Topo: a marca do personal à esquerda (logo ou foto, nome e empresa), o tipo da imagem à direita.
+// Sem dados do personal, mostra a marca do app.
+function topo(ctx, L, cap, t, img, id, m) {
+  const w = pilula(ctx, cap, L - M, 68, { fundo: t.destaque, cor: t.sobreDestaque, px: 24, h: 60, al: "right" });
+  if (!temPersonal(id)) {
+    if (img.logo) {
+      ctx.fillStyle = "#FFFFFF";
+      rr(ctx, M, 66, 64, 64, 18);
+      ctx.fill();
+      ctx.drawImage(img.logo, M + 5, 71, 54, 54);
+    }
+    txt(ctx, "FOCO PERSONAL", M + 84, 108, { px: 26, peso: 800, cor: t.texto, esp: 5 });
+    return;
   }
-  txt(ctx, "FOCO PERSONAL", M + 84, 108, { px: 26, peso: 800, cor: t.texto, esp: 5 });
-  pilula(ctx, cap, L - M, 68, { fundo: t.destaque, cor: t.sobreDestaque, px: 24, h: 60, al: "right" });
+  const r = 38;
+  marcaVisual(ctx, img, id, M + r, 98, r, t, m);
+  const tx = M + r * 2 + 22;
+  const lim = L - M - w - 28 - tx;
+  const principal = id.marca || id.treinador;
+  txt(ctx, String(principal).toUpperCase(), tx, 94, { px: 32, peso: 900, cor: t.texto, esp: 2, max: lim });
+  txt(ctx, id.marca && id.treinador ? id.treinador : "Seu personal", tx, 128, { px: 24, peso: 600, cor: t.mudo, max: lim });
 }
 function tituloItalico(ctx, texto, x, y, largura, t, { px = 84, linhas = 2 } = {}) {
   const tam = Math.min(px, pxQueCabe(ctx, String(texto).toUpperCase(), px, largura * 0.95));
@@ -273,48 +314,44 @@ function tituloItalico(ctx, texto, x, y, largura, t, { px = 84, linhas = 2 } = {
   ls.forEach((l, i) => italico(ctx, x, y + i * tam * 1.02, () => txt(ctx, l, 0, 0, { px: tam, peso: 900, cor: t.texto, exp: true })));
   return y + (ls.length - 1) * tam * 1.02;
 }
-function rodape(ctx, L, A, id, t, avatar, logo, m) {
-  const y = A - 210;
-  const g = ctx.createLinearGradient(M, 0, L - M, 0);
-  g.addColorStop(0, rgba(m, 0));
-  g.addColorStop(0.5, t.linha);
-  g.addColorStop(1, rgba(m, 0));
-  ctx.fillStyle = g;
-  ctx.fillRect(M, y, L - 2 * M, 3);
-  const r = 54;
-  const cx = M + r;
-  const cy = y + 46 + r;
-  ctx.save();
-  ctx.beginPath();
-  ctx.arc(cx, cy, r, 0, Math.PI * 2);
-  ctx.clip();
-  if (avatar) {
-    const e = Math.max((r * 2) / avatar.width, (r * 2) / avatar.height);
-    ctx.drawImage(avatar, cx - (avatar.width * e) / 2, cy - (avatar.height * e) / 2, avatar.width * e, avatar.height * e);
-  } else if (logo) {
-    ctx.fillStyle = "#FFFFFF";
-    ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
-    ctx.drawImage(logo, cx - r * 0.86, cy - r * 0.86, r * 1.72, r * 1.72);
-  } else {
-    ctx.fillStyle = rgba(m);
-    ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
-  }
-  ctx.restore();
-  ctx.lineWidth = 4;
-  ctx.strokeStyle = t.destaque;
-  ctx.beginPath();
-  ctx.arc(cx, cy, r + 3, 0, Math.PI * 2);
+// Rodapé: a assinatura do personal em destaque (foto e/ou logo, "treine com", nome e empresa) e o crédito do app, pequeno.
+function rodape(ctx, L, A, id, t, img, m) {
+  const py = A - 200;
+  const ph = 146;
+  const cy = py + ph / 2;
+  ctx.fillStyle = t.painel;
+  rr(ctx, M, py, L - 2 * M, ph, 36);
+  ctx.fill();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = t.linha;
+  rr(ctx, M, py, L - 2 * M, ph, 36);
   ctx.stroke();
-  const tx = M + r * 2 + 30;
-  const quem = id.treinador ? `Treino com ${id.treinador}` : id.marca ? `Treino com ${id.marca}` : "Treino com foco";
-  txt(ctx, quem, tx, cy - 6, { px: 42, peso: 800, cor: t.texto, max: L - tx - M - 90 });
-  txt(ctx, id.treinador && id.marca ? id.marca : "Foco Personal", tx, cy + 40, { px: 30, peso: 600, cor: t.mudo, max: L - tx - M - 90 });
-  if (logo) {
+
+  const personal = temPersonal(id);
+  const r = 54;
+  let ex = M + 26 + r; // centro da marca à esquerda
+  // Com foto E logo, a foto fica à esquerda e a logo à direita; com uma só, ela fica à esquerda.
+  const duas = personal && img.avatar && img.marcaLogo;
+  if (personal) {
+    if (duas) circuloFoto(ctx, img.avatar, ex, cy, r, t);
+    else marcaVisual(ctx, img, id, ex, cy, r, t, m);
+  } else {
+    // Sem dados do personal: a marca do app.
     ctx.fillStyle = "#FFFFFF";
-    rr(ctx, L - M - 68, cy - 34, 68, 68, 20);
+    ctx.beginPath();
+    ctx.arc(ex, cy, r, 0, Math.PI * 2);
     ctx.fill();
-    ctx.drawImage(logo, L - M - 63, cy - 29, 58, 58);
+    if (img.logo) ctx.drawImage(img.logo, ex - r * 0.86, cy - r * 0.86, r * 1.72, r * 1.72);
   }
+  const dir = duas ? 96 + 26 : 26;
+  if (duas) ladrilhoLogo(ctx, img.marcaLogo, L - M - 26 - 96, cy - 48, 96);
+  const tx = ex + r + 30;
+  const lim = L - M - dir - tx;
+  const nome = id.treinador || id.marca || "Foco Personal";
+  txt(ctx, personal ? "TREINE COM" : "TREINO ACOMPANHADO", tx, cy - 34, { px: 22, peso: 800, cor: t.destaque, esp: 5 });
+  txt(ctx, nome, tx, cy + 14, { px: 48, peso: 900, cor: t.texto, max: lim });
+  txt(ctx, id.treinador && id.marca ? id.marca : personal ? "Personal trainer" : "Seu treino, com foco", tx, cy + 52, { px: 28, peso: 600, cor: t.mudo, max: lim });
+  if (personal) txt(ctx, "Feito com Foco Personal", L / 2, A - 22, { px: 22, peso: 600, cor: t.mudo, al: "center", esp: 1 });
 }
 
 function temaDe(nome, m) {
@@ -336,134 +373,78 @@ const TIERS = {
 const CARTOES = {
   // ---- Card de atleta (estilo dos cards de jogo) ----
   atleta: {
-    cap: "Card de atleta",
+    cap: "Meu desempenho",
     fundo: "noite",
+    // Sem moldura de "carta": foto do aluno, nível e os seis indicadores direto sobre o fundo.
     desenhar(ctx, L, A, d, o, m, t, img) {
       const tier = TIERS[d.tier] || TIERS.ouro;
-      // brilho atrás do card, na cor do tier
-      const topoY = 200;
-      const baseY = A - 250;
-      const ch = Math.min(baseY - topoY - 20, (L - 150) * 1.4);
-      const cw = ch / 1.4;
-      const x = (L - cw) / 2;
-      const y = topoY + (baseY - topoY - ch) / 2;
-      const halo = ctx.createRadialGradient(L / 2, y + ch * 0.45, cw * 0.1, L / 2, y + ch * 0.45, cw * 1.05);
-      halo.addColorStop(0, rgba([255, 255, 255], 0.0));
-      halo.addColorStop(0.35, tier.brilho + "55");
-      halo.addColorStop(1, tier.brilho + "00");
+      const cor = tier.brilho;
+      const topoY = 190;
+      const baseY = A - 222;
+      const avail = baseY - topoY;
+      // O formato quadrado é baixo: a foto encolhe para os seis indicadores caberem sem tocar na assinatura.
+      const r = Math.max(56, Math.min(140, (avail - 6 * 60 - 192) / 2.7));
+      const cx = L / 2;
+      const cy = topoY + 14 + r;
+
+      // brilho atrás da foto, na cor do nível
+      const halo = ctx.createRadialGradient(cx, cy, r * 0.4, cx, cy, r * 3.2);
+      halo.addColorStop(0, cor + "44");
+      halo.addColorStop(1, cor + "00");
       ctx.fillStyle = halo;
-      ctx.fillRect(0, 0, L, A);
+      ctx.fillRect(0, topoY - 60, L, r * 6.4);
 
-      // corpo do card
-      ctx.save();
-      ctx.shadowColor = "rgba(0,0,0,0.6)";
-      ctx.shadowBlur = 60;
-      ctx.shadowOffsetY = 24;
-      escudo(ctx, x, y, cw, ch);
-      const g = ctx.createLinearGradient(x, y, x + cw * 0.35, y + ch);
-      g.addColorStop(0, tier.grad[0]);
-      g.addColorStop(0.5, tier.grad[1]);
-      g.addColorStop(1, tier.grad[2]);
-      ctx.fillStyle = g;
-      ctx.fill();
-      ctx.restore();
-
-      ctx.save();
-      escudo(ctx, x, y, cw, ch);
-      ctx.clip();
-      // trama de linhas diagonais
-      ctx.globalAlpha = 0.1;
-      ctx.strokeStyle = tier.texto;
-      ctx.lineWidth = 3;
-      for (let i = -ch; i < cw + ch; i += 26) {
-        ctx.beginPath();
-        ctx.moveTo(x + i, y + ch);
-        ctx.lineTo(x + i + ch * 0.55, y);
-        ctx.stroke();
-      }
-      ctx.globalAlpha = 1;
-      // faixa de brilho
-      const b = ctx.createLinearGradient(x, y, x + cw, y + ch * 0.6);
-      b.addColorStop(0.28, "rgba(255,255,255,0)");
-      b.addColorStop(0.42, "rgba(255,255,255,0.35)");
-      b.addColorStop(0.5, "rgba(255,255,255,0.05)");
-      b.addColorStop(0.62, "rgba(255,255,255,0.22)");
-      b.addColorStop(0.75, "rgba(255,255,255,0)");
-      ctx.fillStyle = b;
-      ctx.fillRect(x, y, cw, ch);
-
-      // foto do atleta
-      const fx = x + cw * 0.34;
-      const fy = y + ch * 0.075;
-      const fw = cw * 0.62;
-      const fh = ch * 0.46;
+      // foto (ou inicial) em círculo com anel
       ctx.save();
       ctx.beginPath();
-      ctx.rect(fx, fy, fw, fh);
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
       ctx.clip();
       if (img.fotos[0]) {
-        foto(ctx, img.fotos[0], fx, fy, fw, fh, t);
+        foto(ctx, img.fotos[0], cx - r, cy - r, r * 2, r * 2, t);
       } else {
-        silhueta(ctx, fx + fw / 2, fy + fh * 0.98, fw * 1.05, rgba(tier.texto === "#F2B705" ? [242, 183, 5] : [0, 0, 0], 0.32));
-        txt(ctx, String(d.nome || "A").trim().slice(0, 1).toUpperCase(), fx + fw / 2, fy + fh * 0.52, { px: fw * 0.55, peso: 900, cor: tier.texto, al: "center", exp: true });
+        ctx.fillStyle = t.painel;
+        ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+        txt(ctx, String(d.nome || "A").trim().slice(0, 1).toUpperCase(), cx, cy + r * 0.36, { px: r * 1.05, peso: 900, cor, al: "center", exp: true });
       }
-      const fade = ctx.createLinearGradient(0, fy + fh * 0.7, 0, fy + fh);
-      fade.addColorStop(0, tier.grad[1] + "00");
-      fade.addColorStop(1, tier.grad[1]);
-      ctx.fillStyle = fade;
-      ctx.fillRect(fx, fy + fh * 0.7, fw, fh * 0.3 + 2);
       ctx.restore();
-
-      // nota geral e posição
-      const px1 = x + cw * 0.17;
-      txt(ctx, String(d.ovr), px1, y + ch * 0.215, { px: cw * 0.205, peso: 900, cor: tier.texto, al: "center", exp: true });
-      txt(ctx, d.tag || "ATL", px1, y + ch * 0.275, { px: cw * 0.07, peso: 800, cor: tier.texto, al: "center", esp: 3 });
-      ctx.fillStyle = tier.texto;
-      ctx.globalAlpha = 0.45;
-      ctx.fillRect(px1 - cw * 0.08, y + ch * 0.295, cw * 0.16, 3);
-      ctx.globalAlpha = 1;
-      txt(ctx, `NV ${d.nivelNumero}`, px1, y + ch * 0.345, { px: cw * 0.06, peso: 800, cor: tier.texto, al: "center", esp: 2 });
-      estrela(ctx, px1, y + ch * 0.41, cw * 0.05);
-      ctx.fillStyle = tier.texto;
-      ctx.fill();
+      ctx.lineWidth = 8;
+      ctx.strokeStyle = cor;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r + 6, 0, Math.PI * 2);
+      ctx.stroke();
 
       // nome
       const nome = String(d.nome || "ATLETA").toUpperCase();
-      const pxNome = pxQueCabe(ctx, nome, cw * 0.105, cw * 0.82, 900, true);
-      txt(ctx, nome, x + cw / 2, y + ch * 0.615, { px: pxNome, peso: 900, cor: tier.texto, al: "center", exp: true });
-      ctx.fillStyle = tier.texto;
-      ctx.globalAlpha = 0.4;
-      ctx.fillRect(x + cw * 0.15, y + ch * 0.645, cw * 0.7, 3);
-      ctx.globalAlpha = 1;
+      const pxNome = pxQueCabe(ctx, nome, Math.min(88, r * 0.7), L - 2 * M, 900, true);
+      const yNome = cy + r + 22 + pxNome;
+      txt(ctx, nome, cx, yNome, { px: pxNome, peso: 900, cor: t.texto, al: "center", exp: true });
 
-      // seis atributos
+      // nível e XP
+      const yPil = yNome + 26;
+      pilula(ctx, `NÍVEL ${d.nivelNumero} · ${String(d.nivelNome || "").toUpperCase()}`, cx, yPil, { fundo: cor, cor: "#17140C", px: 28, h: 56, al: "center" });
+      txt(ctx, `${Number(d.xp || 0).toLocaleString("pt-BR")} XP  ·  desempenho geral ${d.ovr}`, cx, yPil + 56 + 40, { px: 28, peso: 700, cor: t.mudo, al: "center", max: L - 2 * M });
+
+      // seis indicadores em barras
+      const NOMES = { CON: "Consistência", FOR: "Força", RES: "Resistência", INT: "Intensidade", DIS: "Disciplina", EVO: "Evolução" };
       const stats = (d.stats || []).slice(0, 6);
+      const y0 = yPil + 56 + 40 + 34;
+      const rh = Math.max(46, Math.min(84, (baseY - y0) / Math.max(1, stats.length)));
+      const barX = M + 300;
+      const barW = L - M - 110 - barX;
       stats.forEach((s, i) => {
-        const col = i % 2;
-        const lin = Math.floor(i / 2);
-        const sx = x + cw * (col === 0 ? 0.2 : 0.58);
-        const sy = y + ch * (0.715 + lin * 0.075);
-        txt(ctx, s.valor, sx + cw * 0.12, sy, { px: cw * 0.088, peso: 900, cor: tier.texto, al: "right", exp: true });
-        txt(ctx, s.sigla, sx + cw * 0.145, sy, { px: cw * 0.06, peso: 800, cor: tier.texto, esp: 2 });
+        const yy = y0 + i * rh + rh * 0.66;
+        txt(ctx, NOMES[s.sigla] || s.sigla, M, yy, { px: Math.min(34, rh * 0.5), peso: 700, cor: t.texto, max: 290 });
+        ctx.fillStyle = t.painel;
+        rr(ctx, barX, yy - 20, barW, 18, 9);
+        ctx.fill();
+        const g = ctx.createLinearGradient(barX, 0, barX + barW, 0);
+        g.addColorStop(0, cor + "AA");
+        g.addColorStop(1, cor);
+        ctx.fillStyle = g;
+        rr(ctx, barX, yy - 20, Math.max(18, (barW * Math.max(0, Math.min(100, s.valor))) / 100), 18, 9);
+        ctx.fill();
+        txt(ctx, s.valor, L - M, yy, { px: Math.min(38, rh * 0.55), peso: 900, cor, al: "right", exp: true });
       });
-      ctx.restore();
-
-      // moldura do card
-      escudo(ctx, x, y, cw, ch);
-      ctx.lineWidth = 8;
-      ctx.strokeStyle = tier.grad[0];
-      ctx.globalAlpha = 0.9;
-      ctx.stroke();
-      ctx.globalAlpha = 1;
-      escudo(ctx, x + 16, y + 16, cw - 32, ch - 32);
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = tier.texto;
-      ctx.globalAlpha = 0.4;
-      ctx.stroke();
-      ctx.globalAlpha = 1;
-
-      // faixa do tier abaixo do card
-      txt(ctx, `${tier.nome}  ·  ${String(d.nivelNome || "").toUpperCase()}  ·  ${Number(d.xp || 0).toLocaleString("pt-BR")} XP`, L / 2, y + ch + 62, { px: 32, peso: 800, cor: t.mudo, al: "center", esp: 3 });
     },
   },
 
@@ -795,7 +776,7 @@ const CARTOES = {
     fundo: "noite",
     semTopo: true,
     semRodape: true,
-    desenhar(ctx, L, A, d, o, m, t, { fotos, logo, avatar }) {
+    desenhar(ctx, L, A, d, o, m, t, { fotos, logo, avatar, marcaLogo }) {
       const esc = Math.max(0.85, Math.min(1.25, A / 1350));
       const id = d.identidade || {};
       const data = new Date(`${d.dia}T12:00:00`);
@@ -806,27 +787,15 @@ const CARTOES = {
       const r = 66;
       const cx = M + r;
       const cy = 64 + r;
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.clip();
-      if (avatar) {
-        const e = Math.max((r * 2) / avatar.width, (r * 2) / avatar.height);
-        ctx.drawImage(avatar, cx - (avatar.width * e) / 2, cy - (avatar.height * e) / 2, avatar.width * e, avatar.height * e);
-      } else if (logo) {
-        ctx.fillStyle = "#FFFFFF";
-        ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
-        ctx.drawImage(logo, cx - r * 0.86, cy - r * 0.86, r * 1.72, r * 1.72);
+      if (temPersonal(id)) {
+        marcaVisual(ctx, { avatar, marcaLogo }, id, cx, cy, r, t, m);
       } else {
-        ctx.fillStyle = rgba(m);
-        ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fill();
+        if (logo) ctx.drawImage(logo, cx - r * 0.86, cy - r * 0.86, r * 1.72, r * 1.72);
       }
-      ctx.restore();
-      ctx.lineWidth = 5;
-      ctx.strokeStyle = t.destaque;
-      ctx.beginPath();
-      ctx.arc(cx, cy, r + 4, 0, Math.PI * 2);
-      ctx.stroke();
       const tx = M + r * 2 + 30;
       txt(ctx, id.treinador || id.marca || "Foco Personal", tx, cy - 4, { px: 46, peso: 900, cor: t.texto, max: L - tx - M - 250 });
       txt(ctx, id.treinador && id.marca ? id.marca : "Agenda presencial", tx, cy + 42, { px: 30, peso: 600, cor: t.mudo, max: L - tx - M - 250 });
@@ -923,17 +892,19 @@ async function desenhar(tipo, dados, { formato = "feed", ocultar = false, semFot
   const ctx = canvas.getContext("2d");
 
   const id = dados.identidade || {};
-  const [logo, avatar, fotos] = await Promise.all([
+  const [logo, avatar, marcaLogo, fotos] = await Promise.all([
     carregarImagem("/logo.png"),
     semFotos ? null : carregarImagem(id.fotoUrl),
+    semFotos ? null : carregarImagem(id.logoUrl),
     Promise.all((dados.fotos || []).map((u) => (semFotos ? null : carregarImagem(u)))),
   ]);
 
   if (cartao.fundo === "marca") fundoMarca(ctx, L, A, m);
   else fundoNoite(ctx, L, A, m);
-  if (!cartao.semTopo) topo(ctx, L, cartao.cap.toUpperCase(), t, logo);
-  cartao.desenhar(ctx, L, A, dados, { ocultar }, m, t, { fotos, logo, avatar });
-  if (!cartao.semRodape) rodape(ctx, L, A, id, t, avatar, logo, m);
+  const img = { fotos, logo, avatar, marcaLogo };
+  if (!cartao.semTopo) topo(ctx, L, cartao.cap.toUpperCase(), t, img, id, m);
+  cartao.desenhar(ctx, L, A, dados, { ocultar }, m, t, img);
+  if (!cartao.semRodape) rodape(ctx, L, A, id, t, img, m);
 
   return new Promise((resolve, reject) => {
     try {
@@ -949,7 +920,7 @@ export async function gerarImagem(tipo, dados, opcoes = {}) {
   try {
     return { blob: await desenhar(tipo, dados, opcoes), fotosOmitidas: false };
   } catch (err) {
-    const temFoto = (dados.fotos && dados.fotos.some(Boolean)) || (dados.identidade && dados.identidade.fotoUrl);
+    const temFoto = (dados.fotos && dados.fotos.some(Boolean)) || (dados.identidade && (dados.identidade.fotoUrl || dados.identidade.logoUrl));
     if (opcoes.semFotos || !temFoto) throw err;
     return { blob: await desenhar(tipo, dados, { ...opcoes, semFotos: true }), fotosOmitidas: true };
   }
@@ -978,4 +949,7 @@ export async function entregarImagem(blob, nomeArquivo, titulo) {
 }
 
 // Quem aparece no rodapé: o personal do aluno.
-export const identidadeDoAluno = (aluno) => ({ treinador: aluno?.treinadorNome || null, marca: aluno?.marca || null, fotoUrl: aluno?.treinadorFotoUrl || null });
+export const identidadeDoAluno = (aluno) => ({ treinador: aluno?.treinadorNome || null, marca: aluno?.marca || null, fotoUrl: aluno?.treinadorFotoUrl || null, logoUrl: aluno?.treinadorLogoUrl || null });
+
+// O mesmo para quem é o próprio personal (ele gera cartões com a marca dele).
+export const identidadeDoPersonal = (t) => ({ treinador: t?.nome || null, marca: t?.marca || null, fotoUrl: t?.fotoUrl || null, logoUrl: t?.logoUrl || null });

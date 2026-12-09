@@ -12,7 +12,7 @@ import { calcularXP, nivelDoXP } from "../../lib/gamificacao";
 import { HR_ZONES } from "../../lib/calorieCalc";
 import { mmss } from "../../lib/aoVivo";
 import { suave } from "../../lib/tema";
-import { IconBluetooth, IconBattery, IconFlame, IconBolt, IconHeartbeat, IconStop, IconPeople, IconTrophy, IconPlay } from "../../icons";
+import { IconCheck, IconBluetooth, IconBattery, IconFlame, IconBolt, IconHeartbeat, IconStop, IconPeople, IconTrophy, IconPlay } from "../../icons";
 import BlockedScreen from "./BlockedScreen";
 
 export default function Cardio() {
@@ -30,7 +30,7 @@ export default function Cardio() {
 
       {t.aulaAtiva && !t.naAula && <AulaDisponivel t={t} aluno={aluno} />}
 
-      <div className="mt-3">{t.noAr ? <TreinoNoAr t={t} gam={gam} /> : <IniciarTreino t={t} />}</div>
+      <div className="mt-3">{t.noAr ? (t.treino.aguardando ? <Preparo t={t} /> : <TreinoNoAr t={t} gam={gam} />) : <IniciarTreino t={t} />}</div>
 
       <SectionLabel>Suas aulas</SectionLabel>
       <HistoricoAulasAluno versao={t.versao} />
@@ -97,7 +97,7 @@ function AulaDisponivel({ t, aluno }) {
   return (
     <>
       <div className="mt-3 rounded-[24px] border p-4 relative overflow-hidden sobe" style={{ borderColor: "rgb(255 59 59 / 0.5)", background: "linear-gradient(140deg, rgb(255 59 59 / 0.18), rgb(var(--c-surface)) 66%)" }}>
-        <span className="inline-flex items-center gap-2 text-[0.6875rem] font-extrabold tracking-[0.16em] text-[#FF6B6B]"><span className="ponto-ao-vivo" /> AULA AO VIVO</span>
+        <span className="inline-flex items-center gap-2 text-[0.6875rem] font-extrabold tracking-[0.16em] text-[#FF6B6B]"><span className="ponto-ao-vivo" /> {t.aulaAtiva.comecouEm ? "AULA AO VIVO" : "SALA ABERTA"}</span>
         <div className="font-display font-bold text-[1.25rem] mt-1 leading-tight">{t.aulaAtiva.titulo}</div>
         <div className="text-[0.8125rem] text-muted mt-1 leading-relaxed">{aluno?.treinadorNome ? `${String(aluno.treinadorNome).split(" ")[0]} abriu` : "Seu personal abriu"} a aula. Entre para aparecer no ranking e ganhar XP.</div>
         {t.gam && t.aulaAtiva.meta && <div data-testid="meta-da-aula" className="inline-flex items-center rounded-full px-3 py-1 mt-2 text-[0.75rem] font-extrabold" style={{ color: "#FFD23F", background: suave("#FFD23F", 16) }}>Meta da aula: {rotuloMeta(t.aulaAtiva.meta)} · +25 XP se bater</div>}
@@ -107,7 +107,7 @@ function AulaDisponivel({ t, aluno }) {
         <Sheet title="Entrar na aula" onClose={() => setAbrindo(false)}>
           <div className="text-[0.875rem] leading-relaxed">
             <b>{t.aulaAtiva.titulo}</b>
-            <div className="text-muted text-[0.8125rem] mt-1">Seu personal vai ver sua frequência cardíaca em tempo real durante a aula. Você pode sair a qualquer momento.</div>
+            <div className="text-muted text-[0.8125rem] mt-1">Seu personal vai ver sua frequência cardíaca em tempo real durante a aula. Você conecta o bracelete e confere o sinal; o tempo só começa quando a aula for iniciada. Você pode sair a qualquer momento.</div>
           </div>
           <label className="flex items-start gap-2.5 mt-4 text-[0.8125rem] text-muted leading-relaxed cursor-pointer">
             <input type="checkbox" checked={aceito} onChange={(e) => setAceito(e.target.checked)} className="mt-0.5 w-5 h-5 accent-[rgb(var(--c-marca))] flex-shrink-0" />
@@ -151,8 +151,8 @@ function IniciarTreino({ t }) {
         <IconHeartbeat size={26} />
       </div>
       <div>
-        <div className="font-display font-bold text-[1.0625rem] mb-1">Iniciar treino com bracelete</div>
-        <div className="text-[0.8125rem] text-muted leading-relaxed">Funciona com qualquer bracelete BLE (COOSPO, Polar, Garmin…). Cada minuto nas zonas vira ponto de esforço e XP.</div>
+        <div className="font-display font-bold text-[1.0625rem] mb-1">Treino com bracelete</div>
+        <div className="text-[0.8125rem] text-muted leading-relaxed">Funciona com qualquer bracelete BLE (COOSPO, Polar, Garmin…). Primeiro você conecta e confere o sinal; o tempo só começa quando você tocar em Começar. Cada minuto nas zonas vira ponto de esforço e XP.</div>
       </div>
       {x.error && <div className="text-xs text-coral">{x.error}</div>}
       {t.gam && (
@@ -160,10 +160,67 @@ function IniciarTreino({ t }) {
           <SeletorMeta valor={t.meta} onChange={t.escolherMeta} titulo="Meta deste treino (opcional)" />
         </div>
       )}
-      <PrimaryButton onClick={t.iniciarTreino} className="max-w-[240px]">
-        <IconBluetooth size={16} color="rgb(var(--c-on-marca))" /> Conectar e começar
+      <PrimaryButton onClick={t.prepararTreino} data-testid="conectar-bracelete" className="max-w-[240px]">
+        <IconBluetooth size={16} color="rgb(var(--c-on-marca))" /> Conectar bracelete
       </PrimaryButton>
     </Card>
+  );
+}
+
+// Preparação: o bracelete já lê o batimento (para conferir sinal, bateria e login), mas o tempo e os pontos ainda não contam.
+function Preparo({ t }) {
+  const x = t.treino;
+  const conectado = x.status === "connected" || x.status === "reconnecting";
+  const lendo = conectado && !!x.bpm;
+  const caiu = !conectado && x.status !== "connecting";
+  const naAula = t.naAula;
+  const aulaRolando = naAula && !!t.aulaAtiva?.comecouEm && t.aulaAtiva.id === t.sala?.aulaId;
+  const cor = lendo ? x.zone?.color || "rgb(var(--c-marca))" : COR_SEM_LEITURA;
+  const personal = t.aluno?.treinadorNome ? String(t.aluno.treinadorNome).split(" ")[0] : "o personal";
+  const Item = ({ ok, children }) => (
+    <li className="flex items-start gap-2" style={{ color: ok ? undefined : "#FFB020" }}>
+      {ok ? <IconCheck size={15} color="rgb(var(--c-marca-texto))" className="mt-0.5 flex-shrink-0" /> : <IconHeartbeat size={15} className="mt-0.5 flex-shrink-0" />}
+      <span>{children}</span>
+    </li>
+  );
+  return (
+    <>
+      <div data-testid="preparo-treino" className="rounded-[26px] border p-5 relative overflow-hidden" style={{ borderColor: "rgb(255 176 32 / 0.55)", background: "linear-gradient(150deg, rgb(255 176 32 / 0.14), rgb(var(--c-surface)) 62%)" }}>
+        <div className="flex items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-2 text-[0.6875rem] font-extrabold tracking-[0.16em] text-[#FFB020]">
+            <span className="ponto-ao-vivo" style={{ background: "#FFB020", animation: "none" }} />
+            PREPARAÇÃO{naAula ? ` · ${t.sala.titulo.toUpperCase()}` : ""}
+          </span>
+          {x.battery != null && <span className="inline-flex items-center gap-1 text-[0.75rem] text-muted"><IconBattery size={14} /> {x.battery}%</span>}
+        </div>
+        <div className="flex justify-center mt-3">
+          <ProgressRing pct={lendo ? Math.min(100, x.pct * 100) : 0} size={176} stroke={11} color={cor}>
+            <span className="font-num leading-none" style={{ fontSize: 72, color: cor }}>{lendo ? x.bpm : "--"}</span>
+            <span className="text-[0.8125rem] text-muted font-semibold -mt-1">bpm</span>
+          </ProgressRing>
+        </div>
+        <ul className="mt-4 space-y-1.5 text-[0.8125rem]">
+          <Item ok={!!t.aluno?.nome}>Você está logado{t.aluno?.nome ? ` como ${String(t.aluno.nome).split(" ")[0]}` : ""}</Item>
+          <Item ok={conectado}>{conectado ? `Bracelete conectado${x.deviceName ? `: ${x.deviceName}` : ""}` : x.status === "connecting" ? "Conectando ao bracelete…" : "Bracelete desconectado"}</Item>
+          <Item ok={lendo}>{lendo ? "Lendo seu batimento" : "Aguardando a primeira leitura do batimento…"}</Item>
+        </ul>
+        <div className="text-[0.75rem] text-muted mt-3 leading-relaxed">O tempo, os pontos e as calorias ainda não estão contando.</div>
+      </div>
+
+      {caiu && <PrimaryButton onClick={t.retomarTreino} className="!mt-3"><IconBluetooth size={16} color="rgb(var(--c-on-marca))" /> Reconectar o bracelete</PrimaryButton>}
+      {naAula ? (
+        aulaRolando ? (
+          <PrimaryButton onClick={t.comecarTreino} data-testid="comecar-treino" className="!mt-3"><IconPlay size={17} /> Entrar na aula agora</PrimaryButton>
+        ) : (
+          <div data-testid="aguardando-personal" className="mt-3 rounded-2xl border border-line/70 bg-surface/70 p-3.5 text-[0.8125rem] leading-relaxed flex items-center gap-2.5">
+            <Spinner size={16} color="rgb(var(--c-marca))" /> Aguardando {personal} iniciar a aula. Seu tempo começa junto com o dele.
+          </div>
+        )
+      ) : (
+        <PrimaryButton onClick={t.comecarTreino} disabled={!conectado} data-testid="comecar-treino" className="!mt-3"><IconPlay size={17} /> Começar treino</PrimaryButton>
+      )}
+      <OutlineButton onClick={t.cancelarPreparo}>{naAula ? "Sair da sala" : "Cancelar"}</OutlineButton>
+    </>
   );
 }
 

@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 import { Card } from "../../components/ui";
-import FotoPerfil from "../../components/FotoPerfil";
+import IdentidadePersonal from "../../components/IdentidadePersonal";
+import PlanosPagamento from "../../components/PlanosPagamento";
 import { useToast } from "../../components/Toast";
 import { useApiPost } from "../../hooks/useData";
 import RedefinirSenha from "../../components/RedefinirSenha";
@@ -64,10 +65,7 @@ export default function Perfil() {
     <div className="px-[18px] pt-6 pb-4 page-enter">
       <div className="font-display text-[1.3125rem] font-bold mb-4">Perfil</div>
 
-      <Card>
-        <FotoPerfil nome={treinador.nome} fotoUrl={treinador.fotoUrl} />
-        <div className="text-[0.75rem] text-muted mt-3">{treinador.marca}</div>
-      </Card>
+      <IdentidadePersonal treinador={treinador} />
 
       <Link to="/treinador/plano" className="block mt-4">
         <Card className="flex items-center justify-between gap-3">
@@ -84,6 +82,9 @@ export default function Perfil() {
 
       <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">Meu painel e vitrine do aluno</div>
       <EditorVitrine treinador={treinador} />
+
+      <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">Planos de pagamento</div>
+      <PlanosPagamento treinador={treinador} />
 
       <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">Recebimento por Pix</div>
       <ConfigPix pixAtual={treinador.pix} onSalvo={(novo) => { treinador.pix = novo; }} />

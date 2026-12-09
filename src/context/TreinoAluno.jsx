@@ -17,6 +17,7 @@ const Ctx = createContext(null);
 export const useTreinoAluno = () => useContext(Ctx);
 
 const POLL_ATIVA_MS = 20000; // dentro da aula: a cada 20 s
+const POLL_PREPARO_MS = 4000; // esperando o personal iniciar a aula: a cada 4 s (o relógio começa logo depois do comando)
 const POLL_OCIOSO_MS = 60000; // fora dela: a cada minuto
 
 export function TreinoAlunoProvider({ children }) {
@@ -44,6 +45,13 @@ export function TreinoAlunoProvider({ children }) {
     if (!isDemo || !demo) return undefined;
     const t = setInterval(() => {
       const d = demoRef.current;
+      if (!d) return; // o treino acabou de ser encerrado: o efeito limpa este relógio logo em seguida
+      if (d.esperando) {
+        // Preparação: o batimento aparece, mas nada é contado.
+        demoRef.current = { ...d, bpm: Math.round(112 + Math.sin(Date.now() / 3000) * 6) };
+        setDemo(demoRef.current);
+        return;
+      }
       const seg = d.elapsedSec + 1;
       const bpm = Math.round(138 + Math.sin(seg / 6) * 22 + Math.sin(seg / 2.3) * 4);
       const fc = aluno?.fcMax || estimateMaxHR(aluno?.idade);
@@ -56,8 +64,8 @@ export function TreinoAlunoProvider({ children }) {
 
   const maxHR = Number(aluno?.fcMax) || estimateMaxHR(aluno?.idade);
   const fonte = isDemo
-    ? { status: demo ? "connected" : "idle", bpm: demo?.bpm ?? null, calories: demo?.calories ?? 0, elapsedSec: demo?.elapsedSec ?? 0, zonasSeg: demo?.zonasSeg || [0, 0, 0, 0, 0], battery: demo ? 84 : null, deviceName: demo ? "Bracelete de demonstração" : null, temDados: !!demo, error: null }
-    : { status: hr.status, bpm: hr.bpm, calories: hr.calories, elapsedSec: hr.elapsedSec, zonasSeg: hr.zonasSeg, battery: hr.battery, deviceName: hr.deviceName, temDados: hr.temDados, error: hr.error };
+    ? { status: demo ? "connected" : "idle", aguardando: !!demo?.esperando, bpm: demo?.bpm ?? null, calories: demo?.calories ?? 0, elapsedSec: demo?.elapsedSec ?? 0, zonasSeg: demo?.zonasSeg || [0, 0, 0, 0, 0], battery: demo ? 84 : null, deviceName: demo ? "Bracelete de demonstração" : null, temDados: !!demo, error: null }
+    : { status: hr.status, aguardando: hr.aguardando, bpm: hr.bpm, calories: hr.calories, elapsedSec: hr.elapsedSec, zonasSeg: hr.zonasSeg, battery: hr.battery, deviceName: hr.deviceName, temDados: hr.temDados, error: hr.error };
   const xpLive = xpAoVivo({ zonasSeg: fonte.zonasSeg, elapsedSec: fonte.elapsedSec, naAula: !!sala });
   const treino = {
     ...fonte,
@@ -87,14 +95,14 @@ export function TreinoAlunoProvider({ children }) {
   useEffect(() => {
     if (isDemo || !aluno?.id) return undefined;
     atualizar();
-    const t = setInterval(atualizar, sala ? POLL_ATIVA_MS : POLL_OCIOSO_MS);
+    const t = setInterval(atualizar, sala ? (fonte.aguardando ? POLL_PREPARO_MS : POLL_ATIVA_MS) : POLL_OCIOSO_MS);
     const aoVoltar = () => document.visibilityState === "visible" && atualizar();
     document.addEventListener("visibilitychange", aoVoltar);
     return () => {
       clearInterval(t);
       document.removeEventListener("visibilitychange", aoVoltar);
     };
-  }, [isDemo, aluno?.id, sala, atualizar]);
+  }, [isDemo, aluno?.id, sala, fonte.aguardando, atualizar]);
 
   // ---- cada leitura vai para a sala (quando o aluno está numa aula) ----
   const ultimoEnvio = useRef(0);
@@ -127,13 +135,25 @@ export function TreinoAlunoProvider({ children }) {
   }, [noAr, isDemo]);
 
   // ---- ações ----
-  const iniciarTreino = useCallback(async () => {
+  // `aguardar`: conecta o bracelete em preparação (mostra o batimento, mas o tempo e os pontos só contam em `comecarTreino`).
+  const iniciarTreino = useCallback(async ({ aguardar = false } = {}) => {
     if (isDemo) {
-      demoRef.current = { bpm: 110, elapsedSec: 0, calories: 0, zonasSeg: [0, 0, 0, 0, 0] };
+      demoRef.current = { bpm: 110, elapsedSec: 0, calories: 0, zonasSeg: [0, 0, 0, 0, 0], esperando: aguardar === true };
       setDemo(demoRef.current);
       return;
     }
-    await hr.connect();
+    await hr.connect({ aguardar: aguardar === true });
+  }, [isDemo, hr]);
+  const prepararTreino = useCallback(() => iniciarTreino({ aguardar: true }), [iniciarTreino]);
+
+  // O comando de começar do aluno (treino individual) ou a entrada dele numa aula que já está rolando.
+  const comecarTreino = useCallback(() => {
+    if (isDemo) {
+      demoRef.current = { ...(demoRef.current || { bpm: 110 }), esperando: false, elapsedSec: 0, calories: 0, zonasSeg: [0, 0, 0, 0, 0] };
+      setDemo(demoRef.current);
+      return;
+    }
+    hr.comecar();
   }, [isDemo, hr]);
 
   // Volta ao mesmo bracelete (sem abrir a lista do Bluetooth); `trocarBracelete` abre a lista para escolher outro.
@@ -152,6 +172,20 @@ export function TreinoAlunoProvider({ children }) {
     await s?.sair?.();
   }, []);
 
+  // Desiste da preparação: solta o bracelete e sai da sala, sem registrar nada.
+  const cancelarPreparo = useCallback(async () => {
+    await sairDaSala();
+    if (isDemo) {
+      demoRef.current = null;
+      setDemo(null);
+    } else {
+      hr.disconnect();
+      hr.resetar();
+    }
+  }, [isDemo, hr, sairDaSala]);
+
+  const esperavaInicio = useRef(false); // entrou na sala antes da aula começar: o relógio dele começa sozinho no comando do personal
+
   const entrarNaAula = useCallback(async () => {
     if (!aulaAtiva || !aluno) return false;
     setEntrando(true);
@@ -166,7 +200,9 @@ export function TreinoAlunoProvider({ children }) {
       salaInfoRef.current = { aulaId: aulaAtiva.id, titulo: aulaAtiva.titulo, code: aulaAtiva.roomCode, meta: aulaAtiva.meta || null };
       setSala(salaInfoRef.current);
       toast("Você entrou na aula.", "ok");
-      if (!noAr) await iniciarTreino();
+      esperavaInicio.current = !aulaAtiva.comecouEm;
+      // Em preparação: confere o bracelete e o sinal; o tempo só conta depois do comando de iniciar.
+      if (!noAr) await iniciarTreino({ aguardar: true });
       return true;
     } catch (err) {
       salaRef.current = null;
@@ -176,6 +212,15 @@ export function TreinoAlunoProvider({ children }) {
       setEntrando(false);
     }
   }, [aulaAtiva, aluno, isDemo, noAr, iniciarTreino, toast]);
+
+  // O personal deu o comando: quem estava esperando na sala começa a contar agora.
+  useEffect(() => {
+    if (!sala || !fonte.aguardando || !esperavaInicio.current) return;
+    if (aulaAtiva?.id === sala.aulaId && aulaAtiva.comecouEm) {
+      esperavaInicio.current = false;
+      comecarTreino();
+    }
+  }, [sala, fonte.aguardando, aulaAtiva, comecarTreino]);
 
   // Finaliza: grava a sessão (com a aula, se estiver numa), calcula o XP e mostra o resultado.
   // Se não conseguir gravar, a medição fica guardada (pausada) para tentar de novo.
@@ -288,6 +333,9 @@ export function TreinoAlunoProvider({ children }) {
       naAula: !!sala,
       entrando,
       iniciarTreino,
+      prepararTreino,
+      comecarTreino,
+      cancelarPreparo,
       retomarTreino,
       trocarBracelete,
       finalizarTreino,
@@ -303,7 +351,7 @@ export function TreinoAlunoProvider({ children }) {
       escolherMeta: setMetaEscolhida,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [aluno, isDemo, fonte.status, fonte.bpm, fonte.calories, fonte.elapsedSec, fonte.battery, fonte.zonasSeg, fonte.temDados, fonte.error, noAr, aulaAtiva, sala, entrando, finalizando, resultado, versao, hr.supported, metaAtual, gam]
+    [aluno, isDemo, fonte.status, fonte.aguardando, fonte.bpm, fonte.calories, fonte.elapsedSec, fonte.battery, fonte.zonasSeg, fonte.temDados, fonte.error, noAr, aulaAtiva, sala, entrando, finalizando, resultado, versao, hr.supported, metaAtual, gam]
   );
   return <Ctx.Provider value={valor}>{children}</Ctx.Provider>;
 }

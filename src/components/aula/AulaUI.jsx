@@ -1,5 +1,5 @@
-import React from "react";
-import { Avatar, ProgressRing } from "../ui";
+import React, { useEffect, useRef, useState } from "react";
+import { Avatar, ProgressRing, Confete } from "../ui";
 import { ZonasBarra } from "../HistoricoCardio";
 import { HR_ZONES } from "../../lib/calorieCalc";
 import { MEDALHAS, marcoDaTurma, MARCOS_TURMA } from "../../lib/gamificacao";
@@ -42,8 +42,9 @@ export function StatTile({ icone: Icone, valor, rotulo, cor = "rgb(var(--c-marca
 
 // Cartão de um participante da aula: anel com % da FC máxima, zona, BPM pulsando no ritmo real, tempo em cada zona,
 // pontos de esforço, calorias e XP.
-export function CardParticipante({ p, grande = false, acao, mostrarPosicao = true, meta = null }) {
-  const cor = p.alerta ? "#FF3B3B" : p.zona?.color || COR_SEM_LEITURA;
+export function CardParticipante({ p, grande = false, denso = false, acao, mostrarPosicao = true, meta = null }) {
+  if (denso) return <CardDenso p={p} acao={acao} mostrarPosicao={mostrarPosicao} meta={meta} />;
+  const cor =p.alerta ? "#FF3B3B" : p.zona?.color || COR_SEM_LEITURA;
   // Texto na cor da zona, puxado um pouco para a cor do texto do tema: verde-claro e laranja continuam legíveis no tema claro.
   const corTxt = p.alerta ? cor : `color-mix(in srgb, ${cor} 70%, rgb(var(--c-ink)))`;
   const tam = grande ? 92 : 60;
@@ -110,6 +111,64 @@ export function CardParticipante({ p, grande = false, acao, mostrarPosicao = tru
           )}
         </div>
         {acao && <div className="mt-2.5 pt-1 border-t border-line/50 flex items-center justify-end gap-4">{acao}</div>}
+      </div>
+    </div>
+  );
+}
+
+// Versão compacta: vários alunos lado a lado na mesma tela, para o personal ver a turma toda sem rolar.
+function CardDenso({ p, acao, mostrarPosicao, meta }) {
+  const cor = p.alerta ? "#FF3B3B" : p.zona?.color || COR_SEM_LEITURA;
+  const corTxt = p.alerta ? cor : `color-mix(in srgb, ${cor} 70%, rgb(var(--c-ink)))`;
+  const batida = p.bpm && !p.semSinal ? { animationDuration: `${Math.max(0.35, 60 / p.bpm)}s` } : undefined;
+  return (
+    <div
+      data-testid="card-aluno"
+      className={`relative rounded-[20px] border overflow-hidden h-full ${p.alerta ? "animate-pulse" : ""}`}
+      style={{
+        borderColor: p.alerta ? "#FF3B3B" : suave(cor, p.semSinal ? 40 : 50),
+        background: `linear-gradient(135deg, ${suave(cor, p.semSinal ? 24 : 20)}, rgb(var(--c-surface)) 68%)`,
+        boxShadow: p.semSinal ? undefined : `0 10px 30px -16px ${cor}`,
+      }}
+    >
+      <div className="p-3 h-full flex flex-col">
+        <div className="flex items-center gap-2">
+          <div className="relative flex-shrink-0">
+            <ProgressRing pct={p.semSinal ? 0 : Math.min(100, p.pct * 100)} size={46} stroke={4} color={cor}>
+              <Avatar initials={p.iniciais || iniciaisDe(p.nome)} src={p.fotoUrl} color={cor} size={34} />
+            </ProgressRing>
+            {mostrarPosicao && p.posicao ? <MedalhaPosicao posicao={p.posicao} size={19} className="absolute -bottom-1 -left-1" /> : null}
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="font-display font-bold text-[0.8125rem] leading-tight truncate">{p.nome}</div>
+            {p.semSinal ? (
+              <div className="text-muted text-[0.6875rem] leading-tight mt-0.5">
+                {p.status === "reconnecting" ? "Reconectando…" : p.aguardando ? "Sem leitura ainda" : "Sem sinal"}
+              </div>
+            ) : (
+              <div className="text-[0.6875rem] font-extrabold leading-tight mt-0.5 truncate" style={{ color: corTxt }}>
+                Z{p.zona.zone} · {p.zona.label}
+              </div>
+            )}
+          </div>
+        </div>
+        <div className="flex items-end justify-between mt-2">
+          <div className={`font-num leading-none text-[2.25rem] ${p.semSinal ? "" : "batida"}`} style={{ color: corTxt, ...batida }}>{p.semSinal ? "--" : p.bpm}</div>
+          <div className="text-right text-[0.6875rem] text-muted font-semibold leading-tight">
+            <div>bpm{!p.semSinal ? ` · ${Math.round(p.pct * 100)}%` : ""}</div>
+            <div className="tabular-nums">{mmss(p.elapsedSec)}</div>
+          </div>
+        </div>
+        {p.alerta && <div className="font-extrabold text-[#FF3B3B] text-[0.6875rem] mt-1 leading-tight">Acima de {Math.round(LIMITE_ALERTA * 100)}% da FC máx.</div>}
+        <div className="mt-2"><ZonasBarra zonasSeg={p.zonasSeg} altura={6} /></div>
+        {meta && <MetaProgresso meta={meta} medido={{ calorias: p.calorias, zonasSeg: p.zonasSeg }} compacto />}
+        <div className="flex items-center justify-between gap-1 mt-2 text-[0.6875rem] font-semibold">
+          <span className="inline-flex items-center gap-0.5" style={{ color: "#FF7A45" }}><IconFlame size={11} /> <b className="text-ink">{p.pontos}</b></span>
+          <span className="text-muted"><b className="text-ink">{p.calorias || 0}</b> kcal</span>
+          <span className="inline-flex items-center gap-0.5 text-greenText"><IconBolt size={11} /> <b>{p.xp}</b></span>
+          {p.bateria != null && <span className="inline-flex items-center gap-0.5 text-muted"><IconBattery size={11} /> {p.bateria}%</span>}
+        </div>
+        {acao && <div className="mt-auto pt-2"><div className="mt-1 pt-1 border-t border-line/50 flex items-center justify-end flex-wrap gap-x-3">{acao}</div></div>}
       </div>
     </div>
   );
@@ -213,10 +272,10 @@ export function Podio({ ranking, grande = false }) {
   );
 }
 
-// Linha do ranking final de uma aula.
-export function LinhaRanking({ r }) {
+// Linha do ranking final de uma aula. `destaque`: o campeão da aula ganha moldura dourada.
+export function LinhaRanking({ r, destaque = false }) {
   return (
-    <li className="flex items-center gap-3 rounded-2xl bg-surface2/70 border border-line/60 px-3 py-2.5">
+    <li className="flex items-center gap-3 rounded-2xl border px-3 py-2.5" style={destaque ? { borderColor: suave("#FFD23F", 70), background: `linear-gradient(135deg, ${suave("#FFD23F", 20)}, rgb(var(--c-surface2) / 0.7) 70%)`, boxShadow: `0 10px 28px -14px ${MEDALHAS[1]}` } : { borderColor: "rgb(var(--c-line) / 0.6)", background: "rgb(var(--c-surface2) / 0.7)" }}>
       <MedalhaPosicao posicao={r.posicao} size={28} />
       <Avatar initials={iniciaisDe(r.nome)} src={r.fotoUrl} size={36} />
       <div className="flex-1 min-w-0">
@@ -232,5 +291,128 @@ export function LinhaRanking({ r }) {
         <div className="text-[0.625rem] font-bold text-muted">XP</div>
       </div>
     </li>
+  );
+}
+
+// ---------------- Ranking animado (fim da aula) ----------------
+
+const semMovimento = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+// Conta de 0 até o valor, ao longo de `ms`, quando `ativo`.
+function useContagem(alvo, ativo, ms = 900) {
+  const [v, setV] = useState(ativo ? 0 : alvo);
+  useEffect(() => {
+    if (!ativo || semMovimento()) {
+      setV(alvo);
+      return undefined;
+    }
+    let raf;
+    const ini = performance.now();
+    const passo = (agora) => {
+      const t = Math.min(1, (agora - ini) / ms);
+      setV(Math.round(alvo * (1 - Math.pow(1 - t, 3))));
+      if (t < 1) raf = requestAnimationFrame(passo);
+    };
+    raf = requestAnimationFrame(passo);
+    return () => cancelAnimationFrame(raf);
+  }, [alvo, ativo, ms]);
+  return v;
+}
+
+function LinhaAnimada({ r, destaque }) {
+  const xp = useContagem(r.xp, true, 1000);
+  return (
+    <div className="sobe" data-testid="linha-ranking">
+      <ol><LinhaRanking r={{ ...r, xp }} destaque={destaque} /></ol>
+    </div>
+  );
+}
+
+// Ranking final com suspense: apura, revela do último ao primeiro, e termina com pódio, confete e o destaque da aula.
+// Tocar na área pula a animação.
+export function RankingAnimado({ ranking }) {
+  const n = ranking.length;
+  const [revelados, setRevelados] = useState(0); // quantas linhas já apareceram, de baixo para cima
+  const [apurando, setApurando] = useState(true);
+  const jaTerminou = useRef(false); // o resultado se atualiza sozinho depois: quem já viu a apuração não a vê de novo
+
+  useEffect(() => {
+    if (jaTerminou.current) {
+      setRevelados(n);
+      return undefined;
+    }
+    setRevelados(0);
+    setApurando(true);
+    if (!n || semMovimento()) {
+      setRevelados(n);
+      setApurando(false);
+      jaTerminou.current = true;
+      return undefined;
+    }
+    const passo = Math.max(420, Math.min(900, 4200 / n));
+    let intervalo;
+    const inicio = setTimeout(() => {
+      setApurando(false);
+      let k = 0;
+      intervalo = setInterval(() => {
+        k += 1;
+        setRevelados(k);
+        if (k >= n) {
+          clearInterval(intervalo);
+          jaTerminou.current = true;
+        }
+      }, passo);
+    }, 1300);
+    return () => {
+      clearTimeout(inicio);
+      clearInterval(intervalo);
+    };
+  }, [n]);
+
+  const terminou = n > 0 && revelados >= n;
+  const campeao = ranking[0];
+  const pularAnimacao = () => {
+    if (terminou) return;
+    jaTerminou.current = true;
+    setApurando(false);
+    setRevelados(n);
+  };
+
+  if (!n) return null;
+  return (
+    <div data-testid="ranking-animado" onClick={pularAnimacao} className="select-none">
+      {terminou && <Confete quantidade={70} />}
+      <div className="text-center min-h-[34px]">
+        {apurando ? (
+          <div data-testid="apurando" className="inline-flex items-center gap-2 font-display font-bold text-[1rem] text-muted">
+            <IconTrophy size={20} color={MEDALHAS[1]} /> Apurando o ranking da aula…
+          </div>
+        ) : terminou ? (
+          <div data-testid="campeao-da-aula" className="pop font-display font-bold text-[1.0625rem]" style={{ color: "#FFD23F" }}>
+            {primeiroNome(campeao.nome)} foi o destaque da aula · {campeao.xp} XP
+          </div>
+        ) : (
+          <div className="text-[0.8125rem] text-muted font-semibold">Quem fica em {n - revelados}º lugar?</div>
+        )}
+      </div>
+
+      <div className="mt-3" style={{ minHeight: terminou ? 0 : 150 }}>
+        {terminou && <Podio ranking={ranking} />}
+      </div>
+
+      <div className="mt-4 space-y-2" aria-label="Ranking completo" role="list">
+        {ranking.map((r, i) => {
+          const visivel = i >= n - revelados;
+          return visivel ? (
+            <LinhaAnimada key={r.alunoId} r={r} destaque={terminou && i === 0} />
+          ) : (
+            <div key={r.alunoId} className="rounded-2xl border border-dashed border-line/60 h-[58px] flex items-center justify-center text-muted font-num text-[1.125rem]" aria-hidden="true">
+              {apurando ? "" : "?"}
+            </div>
+          );
+        })}
+      </div>
+      {!terminou && !apurando && <div className="text-center text-[0.6875rem] text-muted mt-2">Toque para pular a animação.</div>}
+    </div>
   );
 }

@@ -468,3 +468,23 @@ Mesmo princípio: **tudo é opcional e o personal decide, no padrão e por aluno
 - O foco de repetições não vale para os tipos que já variam a intensidade por treino (ondulatória diária e conjugada): o app avisa em vez de ignorar em silêncio.
 - A evidência de linear reversa, conjugada e preparação esportiva é "limitada" e está dita como tal na tela.
 - Testes: 8 novos no servidor (239 no total) e o fluxo `scripts/fluxos-periodizacao.mjs` reescrito (modo, filtros, tipos, variáveis, recado, ciclo do aluno).
+
+## Marca do personal, planos de pagamento e aula só com comando de iniciar (décima nona rodada)
+
+**Planos de pagamento e valores quebrados.** O personal monta um catálogo em Perfil (nome, valor com centavos e periodicidade: mensal, bimestral, trimestral, quadrimestral, semestral, anual). Na ficha do aluno, em Cobrança, escolhe o plano e o app copia valor e periodicidade. A cobrança automática gera uma cobrança por período (último pagamento + N meses, referência "Trimestral · Dezembro/2026"). Bug corrigido: digitar "149.90" virava R$ 14.990; agora "149,90", "149.90" e "1.234,56" valem, no Financeiro também.
+
+**Nome, empresa e logo.** O personal edita o nome que aparece, o nome da empresa/marca e envia a logo (PNG transparente de até 512 px) em Perfil. A logo usa as regras de armazenamento que já existiam (`avatars/<uid>/`).
+
+**Marca em todo cartão.** Todo cartão de compartilhar (treino, evolução, conquistas, agenda, atleta, comunidade) traz no topo e no rodapé a logo, a foto, o nome e a empresa do personal vinculado ao aluno, em destaque; o crédito do Foco Personal ficou pequeno. O cartão estilo "carta de jogador" foi removido: o card de atleta agora é um quadro limpo com foto, nível, XP e seis barras com nome por extenso.
+
+**Aula ao vivo: o relógio só corre depois do comando.** Abrir a aula agora abre uma **sala de preparação**: sem tempo, sem pontos, sem calorias. Personal e alunos conferem se estão logados e se a pulseira está lendo o batimento (aparece o BPM, a bateria e o nome do aparelho). O personal toca em **Iniciar aula agora**; o relógio começa para todos e a medição de cada um parte do zero. Aluno que já estava na sala começa sozinho em até 4 s; quem entra depois toca em **Entrar na aula agora**. No treino individual do aluno: **Conectar bracelete** (preparação) e depois **Começar treino**. Não mudou: o cardio de atendimento do personal e o bracelete dentro do treino de musculação continuam contando na hora.
+
+**Aula ao vivo: cards lado a lado.** Com 2 ou mais alunos, os cards ficam em grade e se adaptam ao tamanho da turma (versão compacta com BPM, zona, % da FC máxima, tempo, pontos, kcal, XP, bateria), sem fila comprida para rolar. O telão segue a mesma lógica.
+
+**Finalizar.** Cada aluno com bracelete aqui tem **Finalizar e salvar**. A aula toda tem **Finalizar e salvar a aula completa** (no topo e no fim da tela): grava os dados de todos de uma vez e abre o resultado com **ranking animado**: "Apurando o ranking…", revelação do último ao primeiro com XP contando, pódio subindo, confete e o destaque da aula. Tocar pula a animação; quem pede menos movimento no aparelho vê tudo de uma vez. O aluno vê a própria posição com a medalha animada (a lista com os nomes dos colegas continua só com o personal).
+
+**Duas pulseiras ao mesmo tempo.** O conector recusa escolher de novo um bracelete já ligado a outra pessoa (os dois dividiriam a conexão e um derrubaria o outro), e cada slot reconecta sozinho sem abrir a lista. Há fluxo automatizado com dois braceletes simulados (`scripts/fluxos-bracelete.mjs`).
+
+**Migrações.** 0037 (planos, logo, plano e periodicidade do aluno) e 0038 (`aulas.comecou_em`) precisam ser aplicadas **antes** de publicar as funções, porque o código lê as colunas novas.
+
+**Testes.** 251 no servidor (12 novos: planos e comando de iniciar) e fluxos de tela para marca/planos, aula, bracelete, metas e descarte.

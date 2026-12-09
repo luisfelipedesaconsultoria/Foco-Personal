@@ -112,10 +112,12 @@ console.log("Personal: atendimento individual com três braceletes");
 console.log("Personal: aula ao vivo com duas braceletes");
 {
   const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/cardio&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
-    await esperarTexto("Iniciar aula", 12000);
+    await esperarTexto("Abrir sala da aula", 12000);
     await ev(FALSO);
-    await clicarTexto("Iniciar aula", { seletor: "button" });
-    await esperarTexto("Finalizar aula", 8000);
+    await clicarTexto("Abrir sala da aula", { seletor: "button" });
+    await esperarTexto("Finalizar e salvar a aula completa", 8000);
+    await clicarTexto("Iniciar aula agora");
+    await dormir(500);
     await ev(`window.__bt.fila = [window.__bt.novo('P','Pulseira P',128), window.__bt.novo('Q','Pulseira Q',142)]`);
     for (const nome of ["Visitante um", "Visitante dois"]) {
       await clicarTexto("Bracelete", { seletor: "button" });
@@ -142,6 +144,36 @@ console.log("Personal: aula ao vivo com duas braceletes");
     await dormir(2500);
     confere((await ev(`document.body.innerText.includes('128')`)) && !(await temTexto("Reconectar agora")), "a bracelete voltou na aula");
     void lista;
+  });
+  confere(!erros.some(ruido), "sem erros de console");
+}
+
+console.log("Personal: bracelete conectado na sala de preparação NÃO conta tempo até o comando de iniciar");
+{
+  const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/cardio&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
+    await esperarTexto("Abrir sala da aula", 12000);
+    await ev(FALSO);
+    await clicarTexto("Abrir sala da aula", { seletor: "button" });
+    await esperarTexto("Iniciar aula agora", 8000);
+    await ev(`window.__bt.fila = [window.__bt.novo('P','Pulseira P',131)]`);
+    await clicarTexto("Bracelete", { seletor: "button" });
+    await dormir(400);
+    await clicarTexto("Só desta aula", { seletor: "button" });
+    await dormir(300);
+    await ev(`(() => { const i = document.querySelector('input[aria-label="Nome"]'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, 'Visitante preparo'); i.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+    await dormir(300);
+    await clicarTexto("Adicionar", { seletor: "button", ultimo: true });
+    await dormir(600);
+    await clicarTexto("Conectar", { seletor: "button" });
+    await dormir(3800);
+    const tempo = () => ev(`(() => { const m = document.body.innerText.match(/Visitante preparo[\\s\\S]{0,700}?(\\d\\d:\\d\\d)/); return m ? m[1] : null; })()`);
+    confere(await ev(`document.body.innerText.includes('131')`), "na preparação o batimento aparece (131)");
+    confere((await tempo()) === "00:00", `na preparação o tempo do bracelete NÃO corre (${await tempo()})`);
+    await foto("bracelete-preparacao");
+    await clicarTexto("Iniciar aula agora");
+    await dormir(4200);
+    const depois = await tempo();
+    confere(depois && depois !== "00:00", `depois do comando o tempo corre (${depois})`);
   });
   confere(!erros.some(ruido), "sem erros de console");
 }

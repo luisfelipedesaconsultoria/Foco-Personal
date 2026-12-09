@@ -478,7 +478,7 @@ export default function AlunoDetalhe() {
       {aba === "cobranca" && (
         <>
       <SectionLabel>Plano de cobrança</SectionLabel>
-      <PlanoCobranca key={`${aluno.id}-${aluno.mensalidadeValor}-${aluno.diaVencimento}-${aluno.cobrancaAuto}`} aluno={aluno} onSalvo={refetchAlunos} />
+      <PlanoCobranca key={`${aluno.id}-${aluno.mensalidadeValor}-${aluno.diaVencimento}-${aluno.cobrancaAuto}-${aluno.planoPagamentoId}-${aluno.intervaloMeses}`} aluno={aluno} onSalvo={refetchAlunos} />
 
         </>
       )}

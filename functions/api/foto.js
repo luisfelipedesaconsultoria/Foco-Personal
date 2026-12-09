@@ -1,5 +1,6 @@
 // POST /api/foto  { url } — guarda a foto de perfil de quem está logado
 //      (aluno, treinador ou admin). { url: null } remove a foto.
+//      { url, destino: 'logo' } — só o treinador: guarda a logo da marca dele (aparece nos cartões dos alunos).
 // A imagem em si sobe direto do navegador para o Storage (avatars/<uid>/...).
 // Aqui só se confere que o link aponta para a pasta da própria pessoa no nosso
 // bucket, para ninguém gravar um endereço qualquer como "foto".
@@ -34,6 +35,17 @@ module.exports = async (req, res) => {
     const url = (req.body || {}).url;
     if (url !== null && !linkValido(url, auth.uid)) {
       res.status(400).json({ error: 'Link de foto inválido.' });
+      return;
+    }
+
+    if ((req.body || {}).destino === 'logo') {
+      if (auth.role !== 'treinador') {
+        res.status(403).json({ error: 'Só o personal tem logo.' });
+        return;
+      }
+      const { error } = await supabase.from('treinadores').update({ logo_url: url }).eq('id', auth.treinadorId);
+      if (error) throw error;
+      res.status(200).json({ success: true, logoUrl: url });
       return;
     }
 
