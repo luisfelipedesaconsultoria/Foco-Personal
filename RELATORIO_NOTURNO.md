@@ -45,16 +45,12 @@ no navegador e a suíte inteira roda antes de fechar. Nada foi publicado nem com
 - **Testes sem horário escondido:** o teste "treino de hoje já feito" falhava entre 00:00 e 00:30 (e falharia em horário diferente no servidor do CI); agora independe da hora.
   O fluxo do card de agenda no navegador esperava um tempo fixo e oscilava; agora espera até 12 s.
 
-## Para decidir (não mexi: toca em dado, regra de negócio ou banco)
-1. **Retenção de dados.** Nenhuma tabela é limpa com o tempo (\`notificacoes\`, \`automacao_envios\`, \`eventos\`, \`contatos\`, \`treino_registros\` com uma linha por série,
-   sessões de cardio com a série de batimentos). Hoje é pouco (41 avisos no banco), mas cresce por aluno. Sugestão: job mensal que apaga avisos lidos com mais de 180 dias e
-   guarda só o resumo das sessões antigas. Precisa da sua decisão sobre prazo (a regra de "cuidado de aniversário" usa 1 ano de histórico).
-2. **Índices.** Sem urgência com o volume de hoje; quando passar de alguns milhares de linhas, rodar:
-   \`create index on public.avaliacoes (periodo_id); create index on public.treino_sessoes (treino_id); create index on public.revisoes_video (sessao_id); create index on public.agenda_faltas (reposicao_agenda_id); drop index public.exercicios_treinador_idx;\`
-   (o último é duplicado de \`exercicios_treinador_id_idx\`). Não apliquei migração.
-3. **Tabelas antigas sem uso** (0 linhas): \`tenants, students, users, assigned_workouts, workout_templates, workout_feedback, chat_messages, financial_entries, video_review_queue, periodization_proposals, hr_sessions, exercises\` e o esquema \`pt_consultoria\`. Parecem de uma versão anterior do produto; conferir e arquivar.
-4. **Dois arquivos de dependências** (\`package-lock.json\` e \`pnpm-lock.yaml\`): escolher um gerenciador. O CI novo usa o do npm.
-5. **Os 13 avisos de aula já enviados** (tipo \`aula\`, de 06 a 10/12, todos lidos) incluem os de teste. Não apaguei; se quiser, é uma linha de SQL.
+## Decisões (resolvidas em 10/12, depois do relatório)
+1. **Retenção:** criado `functions/jobs/retencao.js` (roda no job diário das 9h, isolado: se falhar, o resto do dia já saiu). Apaga só avisos **lidos** com mais de 180 dias e registros de envio de automação com mais de 500 dias, em lotes. Não toca em séries, cardio, avaliações nem pagamentos. 4 testes. **Entra em vigor só quando publicar.**
+2. **Índices:** aplicada a migração `indices_chaves_estrangeiras`: 4 índices novos (avaliacoes.periodo_id, treino_sessoes.treino_id, revisoes_video.sessao_id, agenda_faltas.reposicao_agenda_id) e removido o índice duplicado de exercicios.
+3. **Tabelas antigas: NÃO mexi, e corrijo o relatório.** Eu havia dito "0 linhas", mas era leitura da estatística do banco (que não estava atualizada). Contagem real: tenants 1, students 4, users 4, workout_templates 5, workout_feedback 2, chat_messages 2, financial_entries 3, exercises 3, assigned_workouts 1, video_review_queue 1; o esquema `pt_consultoria` tem 40 linhas e registrou gravações recentes. Nada no código do app usa essas tabelas e nenhuma chave aponta para elas, mas o banco pode ser compartilhado com outro sistema. Arquivar sem confirmar quem as usa é risco sem ganho.
+4. **Dois lockfiles:** removido `pnpm-lock.yaml`; README passou a mandar `npm ci && npm run build`. Build e testes ok.
+5. **Avisos de aula:** os 13 eram todos de teste, enviados à própria conta do Luis Felipe (personal e aluno). Apagados (e suas curtidas, em cascata). Restam 44 avisos no banco.
 
 ## Acessibilidade (corrigido)
 - Três telas (aviso manual, cadastro de aluno, relatório) tinham os rótulos dos campos como texto solto: leitor de tela não ligava o rótulo ao campo e tocar no rótulo não focava. Agora são `<label>` de verdade. Check-in do aluno: caixa de texto ganhou nome acessível.

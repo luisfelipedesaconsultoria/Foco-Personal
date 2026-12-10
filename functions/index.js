@@ -150,5 +150,11 @@ exports.lembretesDiarios = onSchedule(
     console.log('guardaVideos', JSON.stringify(guarda));
     const interessados = await require('./jobs/interessados').apagarInteressadosAntigos();
     console.log('interessadosAntigos', JSON.stringify(interessados));
+    // Por último e isolada: se a limpeza falhar, os avisos e automações do dia já saíram.
+    try {
+      console.log('retencao', JSON.stringify(await require('./jobs/retencao').limparAntigos()));
+    } catch (e) {
+      console.error('retencao falhou:', e.message);
+    }
   }
 );

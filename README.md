@@ -125,7 +125,7 @@ firebase functions:secrets:set SUPABASE_SERVICE_ROLE_KEY
 
 Deploy (builda o front-end e sobe Hosting + Functions juntos):
 ```bash
-pnpm install && pnpm build
+npm ci && npm run build
 firebase deploy --only hosting,functions
 ```
 
