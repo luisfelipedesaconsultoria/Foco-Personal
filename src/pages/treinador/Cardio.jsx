@@ -9,6 +9,7 @@ import { Card, Avatar, Chip, PrimaryButton, OutlineButton, Sheet, SectionLabel, 
 import { useToast } from "../../components/Toast";
 import { suave } from "../../lib/tema";
 import { SeletorMeta } from "../../components/aula/MetaUI";
+import { AvisoDaAula, AVISO_VAZIO, avisoParaEnvio, avisoInvalido } from "../../components/aula/AvisoAula";
 import { rotuloMeta } from "../../lib/metas";
 import { IconBluetooth, IconPeople, IconCopy, IconClose, IconPlay, IconStop, IconPlus, IconExpand, IconHeartbeat, IconBolt, IconFlame, IconCheck } from "../../icons";
 
@@ -35,9 +36,11 @@ export default function Cardio() {
 function SemAula({ a }) {
   const [titulo, setTitulo] = useState(tituloSugerido);
   const [meta, setMeta] = useState(null); // a meta da aula, escolhida antes de começar
+  const [aviso, setAviso] = useState(AVISO_VAZIO); // aviso no sininho dos alunos: só se o personal quiser
   const iniciar = (e) => {
     e.preventDefault();
-    a.iniciar(titulo, a.gamificacao ? meta : null);
+    if (avisoInvalido(aviso)) return;
+    a.iniciar(titulo, a.gamificacao ? meta : null, avisoParaEnvio(aviso));
   };
   return (
     <>
@@ -62,7 +65,8 @@ function SemAula({ a }) {
               <div className="text-[0.6875rem] text-muted mt-2 leading-relaxed">Vale para todos os alunos. Cada um vê o próprio progresso e o resultado de cada um aparece no card dele depois da aula.</div>
             </div>
           )}
-          <PrimaryButton type="submit" disabled={a.iniciando} className="!mt-4">
+          <AvisoDaAula valor={aviso} onChange={setAviso} />
+          <PrimaryButton type="submit" disabled={a.iniciando || avisoInvalido(aviso)} className="!mt-4">
             {a.iniciando ? <Spinner size={18} color="rgb(var(--c-on-marca))" /> : <><IconPlay size={18} /> Abrir sala da aula</>}
           </PrimaryButton>
           {!a.hr.supported && <div className="text-[0.75rem] text-muted mt-3 leading-relaxed">Este navegador não conecta braceletes. Os alunos ainda entram pelo app deles. Para ligar braceletes aqui use Chrome ou Edge (no iPhone, o app Bluefy).</div>}
@@ -163,7 +167,7 @@ function AulaAtiva({ a }) {
       {!aula.comecouEm && (
         <div data-testid="aviso-nao-comecou" className="mb-3 rounded-2xl border border-[#FFB020]/50 bg-[#FFB020]/10 p-3.5">
           <div className="text-[0.8125rem] leading-relaxed"><b>A aula ainda não começou.</b> Por isso os braceletes só mostram o batimento: pontos, calorias e tempo ficam em zero até o comando de iniciar.</div>
-          <PrimaryButton onClick={a.comecar} disabled={a.comecando} className="!mt-2.5 !min-h-[48px]">
+          <PrimaryButton onClick={() => a.comecar()} disabled={a.comecando} className="!mt-2.5 !min-h-[48px]">
             {a.comecando ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : <><IconPlay size={16} /> Iniciar aula agora</>}
           </PrimaryButton>
         </div>
@@ -260,6 +264,8 @@ export function gradeDaTurma(n, grande = false) {
 // Sala de preparação: o que conferir antes do comando de iniciar. O relógio e a medição só começam no botão.
 function Preparacao({ a, onIncluir }) {
   const { participantes, comecar, comecando } = a;
+  const [aviso, setAviso] = useState(AVISO_VAZIO);
+  const [mostrarAviso, setMostrarAviso] = useState(false);
   const lendo = participantes.filter((p) => !p.semSinal);
   const faltam = participantes.filter((p) => p.semSinal);
   return (
@@ -274,7 +280,12 @@ function Preparacao({ a, onIncluir }) {
         )}
       </ul>
       <OutlineButton onClick={onIncluir} data-testid="incluir-alunos-preparacao" className="!mt-3.5"><IconPlus size={16} /> Incluir alunos na aula</OutlineButton>
-      <PrimaryButton onClick={comecar} disabled={comecando} data-testid="iniciar-aula" className="!mt-2.5">
+      {mostrarAviso ? (
+        <AvisoDaAula valor={aviso} onChange={setAviso} rotulo="Avisar que a aula começou" ajuda="Desligado: só quem já está na sala vê o relógio começar." placeholder="Ex.: Começamos! Entre pelo app." />
+      ) : (
+        <button type="button" onClick={() => { setMostrarAviso(true); setAviso({ ...AVISO_VAZIO, ativo: true, alunoIds: a.aula?.avisoPara || null }); }} data-testid="avisar-que-comecou" className="mt-2.5 min-h-[40px] text-[0.8125rem] font-extrabold text-greenText">Avisar os alunos no sininho que a aula começou</button>
+      )}
+      <PrimaryButton onClick={() => !avisoInvalido(aviso) && comecar(avisoParaEnvio(aviso))} disabled={comecando || avisoInvalido(aviso)} data-testid="iniciar-aula" className="!mt-2.5">
         {comecando ? <Spinner size={18} color="rgb(var(--c-on-marca))" /> : <><IconPlay size={18} /> Iniciar aula agora</>}
       </PrimaryButton>
       <div className="text-[0.6875rem] text-muted mt-2 text-center leading-relaxed">Ao iniciar, o relógio começa para todos ao mesmo tempo e a medição de cada aluno vai do zero.</div>

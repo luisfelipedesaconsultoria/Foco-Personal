@@ -24,7 +24,7 @@ function preparar() {
 test('abrir a sala NÃO começa a aula: sem comecouEm e com duração zero', async () => {
   const t = preparar();
   estado.usuario = treinador;
-  const a = (await chamar(aulasApi, 'POST', { acao: 'iniciar' }, { titulo: 'Funcional' })).corpo.aula;
+  const a = (await chamar(aulasApi, 'POST', { acao: 'iniciar' }, { titulo: 'Funcional', aviso: { ativo: true } })).corpo.aula;
   assert.equal(a.comecouEm, null);
   assert.equal(a.comecou, false);
   assert.equal(a.duracaoSeg, 0);

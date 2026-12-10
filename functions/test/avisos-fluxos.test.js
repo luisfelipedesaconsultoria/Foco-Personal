@@ -38,9 +38,9 @@ test('treino novo e treino ajustado avisam o aluno e o toque abre o treino', asy
   assert.match(t.notificacoes[1].titulo, /ajustado/);
 });
 
-test('aula ao vivo aberta avisa quem tem o app com avisos ligados e abre o cardio', async () => {
+test('aula ao vivo aberta COM o aviso pedido pelo personal avisa quem tem o app com avisos ligados e abre o cardio', async () => {
   const t = preparar();
-  const r = await chamar(aulasApi, 'POST', { acao: 'iniciar' }, { titulo: 'Funcional das 18h' });
+  const r = await chamar(aulasApi, 'POST', { acao: 'iniciar' }, { titulo: 'Funcional das 18h', aviso: { ativo: true } });
   assert.equal(r.codigo, 200);
   const avisos = t.notificacoes.filter((n) => n.tipo === 'aula');
   assert.ok(avisos.length >= 1 && avisos.every((n) => n.destino === '/aluno/cardio'));

@@ -1,9 +1,10 @@
 // Aula ao vivo.
 // GET  /api/aulas            treinador: { ativa, aulas[], semana } · aluno: { ativa, aulas[] } (as que ele fez)
 // GET  /api/aulas?id=<id>    detalhe: treinador vê o ranking inteiro; o aluno só a própria posição
-// POST /api/aulas?acao=iniciar    { titulo, roomCode?, meta? } (treinador) abre a SALA da aula (preparação: alunos e braceletes se conectam
-//        e conferem tudo, sem relógio); se já houver uma aberta, devolve ela.
-// POST /api/aulas?acao=comecar    { id } (treinador) o comando de iniciar: só a partir dele o relógio e a medição contam (comecouEm).
+// POST /api/aulas?acao=iniciar    { titulo, roomCode?, meta?, aviso? } (treinador) abre a SALA da aula (preparação: alunos e braceletes se conectam
+//        e conferem tudo, sem relógio); se já houver uma aberta, devolve ela. NÃO avisa ninguém por conta própria: o aviso no sininho é
+//        opção do personal, aviso = { ativo: true, texto?, alunoIds? } (alunoIds ausente = todos os ativos; o texto aparece na notificação).
+// POST /api/aulas?acao=comecar    { id, aviso? } (treinador) o comando de iniciar (aviso opcional de que começou, igual ao de cima): só a partir dele o relógio e a medição contam (comecouEm).
 //        meta = { tipo: 'calorias'|'pontos'|'intensa', alvo }: a meta da aula (gamificação); bater a meta rende XP extra a cada aluno (lib/metas.js).
 // POST /api/aulas?acao=convidar  { id, alunoIds[] } (treinador) inclui alunos escolhidos na aula (antes ou depois do comando de iniciar):
 //        cada um recebe o aviso de que foi incluído e, ao tocar, entra com o bracelete dele. Só alunos ativos do próprio treinador.
@@ -44,6 +45,22 @@ async function nomesDos(supabase, ids) {
   if (!ids.length) return {};
   const { data } = await supabase.from('alunos').select('id, nome, foto_url').in('id', ids);
   return Object.fromEntries((data || []).map((a) => [a.id, { nome: a.nome, fotoUrl: a.foto_url || null }]));
+}
+
+// Aviso da aula no sininho dos alunos. Só acontece se o personal pediu (aviso.ativo). `alunoIds` ausente = todos os alunos ativos.
+// Devolve { avisados, push } ou { erro } quando o pedido não faz sentido.
+async function avisarAlunos(supabase, treinadorId, aviso, { titulo, corpoPadrao }) {
+  if (!aviso || aviso.ativo !== true) return { avisados: 0, push: 0, semAviso: true };
+  const texto = String(aviso.texto || '').trim().slice(0, 240);
+  const escolha = Array.isArray(aviso.alunoIds) ? [...new Set(aviso.alunoIds.map((x) => String(x)))].slice(0, 500) : null;
+  if (escolha && !escolha.length) return { erro: 'Escolha ao menos um aluno para avisar.' };
+  let q = supabase.from('alunos').select('id, nome, push_token').eq('treinador_id', treinadorId).eq('status', 'ativo');
+  if (escolha) q = q.in('id', escolha);
+  const { data: alunos, error } = await q;
+  if (error) throw error;
+  if (!alunos || !alunos.length) return { avisados: 0, push: 0 };
+  const r = await notificarVarios(supabase, { treinadorId, alunos, titulo, corpo: texto || corpoPadrao, tipo: 'aula', caminho: '/aluno/cardio', regra: 'aula_ao_vivo' });
+  return { avisados: r.avisados, push: r.push || 0 };
 }
 
 async function detalhe(supabase, aula, { completo, alunoId, podioAberto = false }) {
@@ -184,6 +201,10 @@ module.exports = async (req, res) => {
         res.status(400).json({ error: lida.erro });
         return;
       }
+      if (body.aviso && body.aviso.ativo === true && Array.isArray(body.aviso.alunoIds) && !body.aviso.alunoIds.length) {
+        res.status(400).json({ error: 'Escolha ao menos um aluno para avisar.' });
+        return;
+      }
       const titulo = String(body.titulo || '').trim().slice(0, 80) || 'Aula ao vivo';
       const roomCode = typeof body.roomCode === 'string' && /^[A-Za-z0-9]{4,12}$/.test(body.roomCode) ? body.roomCode.toUpperCase() : null;
       const { data, error } = await supabase
@@ -192,14 +213,18 @@ module.exports = async (req, res) => {
         .select(COLUNAS_AULA)
         .single();
       if (error) throw error;
-      // Avisa quem tem o app com avisos ligados: o toque abre o cardio ao vivo. Best-effort.
+      // O aviso no sininho é opção do personal (aviso.ativo), com texto e destinatários dele. Sem pedido, ninguém é avisado.
+      let avisados = 0;
       try {
-        const { data: alunos } = await supabase.from('alunos').select('id, nome, push_token').eq('treinador_id', auth.treinadorId).eq('status', 'ativo').not('push_token', 'is', null);
-        await notificarVarios(supabase, { treinadorId: auth.treinadorId, alunos: alunos || [], titulo: `${titulo}: sala aberta`, corpo: lida.meta ? 'Entre e conecte o bracelete. A aula tem meta (rende XP extra) e começa quando o personal der o comando.' : 'Entre e conecte o bracelete para conferir se está tudo pronto. A aula começa quando o personal der o comando.', tipo: 'aula', caminho: '/aluno/cardio', regra: 'aula_ao_vivo' });
+        const r = await avisarAlunos(supabase, auth.treinadorId, body.aviso, {
+          titulo: `${titulo}: sala aberta`,
+          corpoPadrao: lida.meta ? 'Entre e conecte o bracelete. A aula tem meta (rende XP extra) e começa quando o personal der o comando.' : 'Entre e conecte o bracelete para conferir se está tudo pronto. A aula começa quando o personal der o comando.',
+        });
+        avisados = r.avisados || 0;
       } catch (err) {
         console.error('Falha ao avisar sobre a aula', err.message);
       }
-      res.status(200).json({ aula: formatar(data), jaAtiva: false });
+      res.status(200).json({ aula: formatar(data), jaAtiva: false, avisados });
       return;
     }
 
@@ -263,14 +288,15 @@ module.exports = async (req, res) => {
       const agora = new Date().toISOString();
       const { error: e2 } = await supabase.from('aulas').update({ comecou_em: agora }).eq('id', aula.id).is('comecou_em', null);
       if (e2) throw e2;
-      // Quem já está na sala vê o relógio começar na hora; quem ainda não entrou recebe o aviso. Best-effort.
+      // Quem já está na sala vê o relógio começar na hora. O aviso de que começou só vai se o personal pediu. Best-effort.
+      let avisados = 0;
       try {
-        const { data: alunos } = await supabase.from('alunos').select('id, nome, push_token').eq('treinador_id', auth.treinadorId).eq('status', 'ativo').not('push_token', 'is', null);
-        await notificarVarios(supabase, { treinadorId: auth.treinadorId, alunos: alunos || [], titulo: `${aula.titulo} começou`, corpo: 'A aula começou. Entre e conecte o bracelete para contar seus pontos.', tipo: 'aula', caminho: '/aluno/cardio', regra: 'aula_ao_vivo' });
+        const r = await avisarAlunos(supabase, auth.treinadorId, body.aviso, { titulo: `${aula.titulo} começou`, corpoPadrao: 'A aula começou. Entre e conecte o bracelete para contar seus pontos.' });
+        avisados = r.avisados || 0;
       } catch (err) {
         console.error('Falha ao avisar que a aula começou', err.message);
       }
-      res.status(200).json({ aula: formatar({ ...aula, comecou_em: agora }), jaComecou: false });
+      res.status(200).json({ aula: formatar({ ...aula, comecou_em: agora }), jaComecou: false, avisados });
       return;
     }
 

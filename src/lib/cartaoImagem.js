@@ -11,7 +11,12 @@
 //   comparativo { titulo, antes: { data }, depois: { data }, posicao, variacoes: [{ rotulo, valor }] }   fotos = [antes, depois]
 //   avaliacao   { titulo, subtitulo, destaque: { rotulo, valor }, linhas: [{ rotulo, valor, delta, bom }] }
 //   relatorio   { titulo, grande, legenda, barras: [{ valor, rotulo, destaque }], linhas: [texto] }
+//   cardio      { titulo, nome, posicao?, participantes?, xp?, calorias, avgBpm, maxBpm, duracaoSeg, zonasSeg, meta?, gamificacao }   fotos[0] = foto do aluno
+//   aula        { titulo, quando, duracaoSeg, calorias, xp, gamificacao, meta?, semTotais?, ranking: [{ nome, posicao, xp, calorias, mediaBpm, duracaoSeg, metaAtingida }] }   fotos = foto de cada item do ranking
+//   treino      também aceita `bracelete` { avgBpm, maxBpm, calorias, duracaoSeg, zonasSeg } (o resultado do treino com bracelete)
 //   agenda      { dia, alunos: [{ nome }] }   fotos = foto de cada aluno, na mesma ordem; identidade = o personal
+
+import { HR_ZONES } from "./calorieCalc";
 
 export const FORMATOS_IMAGEM = [
   { id: "feed", rotulo: "Feed", largura: 1080, altura: 1350 },
@@ -362,6 +367,63 @@ function temaDe(nome, m) {
   return { texto: "#F7F5EF", mudo: "rgba(247,245,239,0.62)", linha: "rgba(247,245,239,0.28)", destaque: rgba(m), sobreDestaque: sobre(m), painel: "rgba(255,255,255,0.07)", silhueta: "rgba(255,255,255,0.16)", suave: "rgba(255,255,255,0.08)" };
 }
 
+// ---------- peças dos cartões de resultado com bracelete ----------
+const MEDALHA = { 1: "#F4BC12", 2: "#C9D0D8", 3: "#C98A4B" };
+const tempoCurto = (seg) => {
+  const t = Math.max(0, Math.round(seg || 0));
+  const h = Math.floor(t / 3600);
+  const mm = Math.floor((t % 3600) / 60);
+  const ss = t % 60;
+  return h ? `${h}h${String(mm).padStart(2, "0")}` : `${String(mm).padStart(2, "0")}:${String(ss).padStart(2, "0")}`;
+};
+// Foto do aluno em círculo (ou a inicial) com um anel da cor pedida.
+function avatarRedondo(ctx, imgFoto, nome, cx, cy, r, t, anel) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.clip();
+  if (imgFoto) foto(ctx, imgFoto, cx - r, cy - r, r * 2, r * 2, t);
+  else {
+    ctx.fillStyle = t.painel;
+    ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+    txt(ctx, String(nome || "A").trim().slice(0, 1).toUpperCase(), cx, cy + r * 0.36, { px: r * 1.05, peso: 900, cor: t.texto, al: "center", exp: true });
+  }
+  ctx.restore();
+  ctx.lineWidth = Math.max(3, r * 0.08);
+  ctx.strokeStyle = anel;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r + 3, 0, Math.PI * 2);
+  ctx.stroke();
+}
+// Tempo em cada zona: barra colorida proporcional e, abaixo, a legenda das cinco zonas.
+function barraDeZonas(ctx, x, y, w, t, zonasSeg, { legenda = true, alt = 22 } = {}) {
+  const z = (zonasSeg || [0, 0, 0, 0, 0]).map((v) => Math.max(0, Number(v) || 0));
+  const total = z.reduce((a, b) => a + b, 0);
+  ctx.save();
+  rr(ctx, x, y, w, alt, alt / 2);
+  ctx.clip();
+  ctx.fillStyle = t.suave;
+  ctx.fillRect(x, y, w, alt);
+  if (total > 0) {
+    let cx = x;
+    z.forEach((v, i) => {
+      const lw = (v / total) * w;
+      ctx.fillStyle = HR_ZONES[i].color;
+      ctx.fillRect(cx, y, lw, alt);
+      cx += lw;
+    });
+  }
+  ctx.restore();
+  if (!legenda) return alt;
+  const col = w / 5;
+  z.forEach((v, i) => {
+    const cx = x + col * i + col / 2;
+    txt(ctx, `Z${i + 1}`, cx, y + alt + 38, { px: 26, peso: 900, cor: HR_ZONES[i].color, al: "center", exp: true });
+    txt(ctx, tempoCurto(v), cx, y + alt + 72, { px: 26, peso: 700, cor: t.mudo, al: "center" });
+  });
+  return alt + 84;
+}
+
 // ---------- os cartões ----------
 const TIERS = {
   bronze: { grad: ["#F1C29A", "#C07A3D", "#7A441F"], texto: "#2B1708", brilho: "#E8A96B", nome: "BRONZE" },
@@ -458,7 +520,7 @@ const CARTOES = {
       y += 70 * esc;
       // volume: o número grande
       const vol = d.volume ? Math.round(d.volume).toLocaleString("pt-BR") : String(d.series ?? "—");
-      const pxVol = pxQueCabe(ctx, vol, 250 * esc, L - 2 * M, 900, true);
+      const pxVol = pxQueCabe(ctx, vol, (d.bracelete ? 180 : 250) * esc, L - 2 * M, 900, true);
       italico(ctx, M, y + pxVol * 0.8, () => txt(ctx, vol, 0, 0, { px: pxVol, peso: 900, cor: t.destaque, exp: true, brilho: rgba(m, 0.5) }));
       y += pxVol * 0.8 + 56;
       txt(ctx, d.volume ? "QUILOS LEVANTADOS" : "SÉRIES FEITAS", M, y, { px: 38, peso: 800, cor: t.mudo, esp: 6 });
@@ -479,9 +541,26 @@ const CARTOES = {
         txt(ctx, r, x + 28, y + 122 * esc, { px: 28, peso: 600, cor: t.mudo, max: w3 - 40 });
       });
       y += 150 * esc + 50;
+      // com o bracelete: o resultado do cardio feito junto com o treino
+      const br = d.bracelete;
+      if (br && (br.avgBpm || br.calorias || br.duracaoSeg)) {
+        txt(ctx, "COM BRACELETE", M, y, { px: 26, peso: 800, cor: t.mudo, esp: 6 });
+        y += 22;
+        const trio2 = [[br.avgBpm ?? "—", "bpm médio"], [br.maxBpm ?? "—", "bpm máximo"], [br.calorias ?? "—", "kcal"]];
+        trio2.forEach(([v, r], i) => {
+          const x = M + i * (w3 + 20);
+          ctx.fillStyle = t.suave;
+          rr(ctx, x, y, w3, 118 * esc, 26);
+          ctx.fill();
+          txt(ctx, v, x + 26, y + 66 * esc, { px: pxQueCabe(ctx, String(v), 54, w3 - 52, 900, true), peso: 900, cor: t.texto, exp: true });
+          txt(ctx, r, x + 26, y + 100 * esc, { px: 26, peso: 600, cor: t.mudo, max: w3 - 40 });
+        });
+        y += 118 * esc + 26;
+        y += barraDeZonas(ctx, M, y, L - 2 * M, t, br.zonasSeg, { legenda: A - 230 - y > 190, alt: 20 }) + 36;
+      }
       // parciais por exercício, como as parciais de um treino de corrida
-      const lista = (d.exercicios || []).map((e) => (typeof e === "string" ? { nome: e, volume: 0 } : e)).slice(0, A >= 1700 ? 6 : A >= 1300 ? 4 : 0);
-      if (lista.length) {
+      const lista = (d.exercicios || []).map((e) => (typeof e === "string" ? { nome: e, volume: 0 } : e)).slice(0, Math.max(0, (A >= 1700 ? 6 : A >= 1300 ? 4 : 0) - (br ? (A >= 1700 ? 1 : 3) : 0)));
+      if (lista.length && A - 230 - y > 150) {
         txt(ctx, "PARCIAIS", M, y, { px: 26, peso: 800, cor: t.mudo, esp: 6 });
         y += 24;
         const maior = Math.max(...lista.map((e) => e.volume || 0), 1);
@@ -771,6 +850,162 @@ const CARTOES = {
   },
   // ---- Agenda presencial: quem treinou no dia, com a foto de cada aluno ----
   // dados: { dia: "AAAA-MM-DD", alunos: [{ nome }] }, fotos alinhadas aos alunos; identidade = o personal (foto ou logo dele).
+  // ---- Resultado do cardio com bracelete (um aluno) ----
+  cardio: {
+    cap: "Cardio com bracelete",
+    fundo: "noite",
+    desenhar(ctx, L, A, d, o, m, t, img) {
+      const esc = Math.max(0.78, Math.min(1.3, A / 1350));
+      const gam = d.gamificacao !== false;
+      let y = tituloItalico(ctx, d.titulo || "Cardio", M, 262, L - 2 * M, t, { px: Math.round(72 * Math.min(esc, 1.05)), linhas: A < 1200 ? 1 : 2 });
+      y += 44 * esc;
+
+      // o aluno: foto, nome e a posição na aula (quando houve aula)
+      const r = Math.round(74 * esc);
+      const ouro = d.posicao ? MEDALHA[d.posicao] || t.destaque : t.destaque;
+      avatarRedondo(ctx, img.fotos[0], d.nome, M + r, y + r, r, t, ouro);
+      const tx = M + r * 2 + 30;
+      txt(ctx, String(d.nome || "Aluno"), tx, y + r - 6, { px: 54 * Math.min(esc, 1.05), peso: 900, cor: t.texto, max: L - tx - M });
+      const sub = gam && d.posicao ? `${d.posicao}º lugar${d.participantes ? ` entre ${d.participantes}` : ""}` : d.quando || "Treino individual";
+      txt(ctx, sub, tx, y + r + 38 * esc, { px: 32 * Math.min(esc, 1.05), peso: 800, cor: d.posicao && gam ? ouro : t.mudo, max: L - tx - M });
+      y += r * 2 + 50 * esc;
+
+      // o destaque: XP (gamificação ligada) ou as calorias
+      const grande = gam && d.xp != null ? [`+${d.xp}`, "XP GANHO"] : [String(d.calorias ?? 0), "KCAL GASTAS"];
+      const pxG = pxQueCabe(ctx, grande[0], 190 * esc, L - 2 * M, 900, true);
+      italico(ctx, M, y + pxG * 0.8, () => txt(ctx, grande[0], 0, 0, { px: pxG, peso: 900, cor: t.destaque, exp: true, brilho: rgba(m, 0.5) }));
+      y += pxG * 0.8 + 50 * esc;
+      txt(ctx, grande[1], M, y, { px: 36, peso: 800, cor: t.mudo, esp: 6 });
+      y += 44 * esc;
+
+      const trio = [
+        [d.calorias ?? 0, "kcal"],
+        [d.avgBpm ?? "—", "bpm médio"],
+        [d.maxBpm ?? "—", "bpm máximo"],
+      ];
+      const w3 = (L - 2 * M - 40) / 3;
+      trio.forEach(([v, rot], i) => {
+        const x = M + i * (w3 + 20);
+        ctx.fillStyle = t.suave;
+        rr(ctx, x, y, w3, 140 * esc, 28);
+        ctx.fill();
+        txt(ctx, v, x + 28, y + 78 * esc, { px: pxQueCabe(ctx, String(v), 62, w3 - 56, 900, true), peso: 900, cor: t.texto, exp: true });
+        txt(ctx, rot, x + 28, y + 118 * esc, { px: 28, peso: 600, cor: t.mudo, max: w3 - 40 });
+      });
+      y += 140 * esc + 40 * esc;
+
+      txt(ctx, `TEMPO NAS ZONAS · ${tempoCurto(d.duracaoSeg)}`, M, y, { px: 26, peso: 800, cor: t.mudo, esp: 5 });
+      y += 22;
+      y += barraDeZonas(ctx, M, y, L - 2 * M, t, d.zonasSeg, { legenda: A - y > 330 });
+      if (d.meta && y + 18 + 62 < A - 218) {
+        y += 18;
+        pilula(ctx, d.meta, M, y, { fundo: t.suave, cor: t.texto, px: 28, h: 62 });
+      }
+    },
+  },
+
+  // ---- Resultado da aula ao vivo: todos os participantes ----
+  aula: {
+    cap: "Aula ao vivo",
+    fundo: "noite",
+    desenhar(ctx, L, A, d, o, m, t, img) {
+      const esc = Math.max(0.78, Math.min(1.3, A / 1350));
+      const gam = d.gamificacao !== false;
+      const lista = (d.ranking || []).map((p, i) => ({ ...p, foto: img.fotos[i] || null }));
+      let y = tituloItalico(ctx, d.titulo || "Aula ao vivo", M, 262, L - 2 * M, t, { px: Math.round(76 * Math.min(esc, 1.05)), linhas: A < 1200 ? 1 : 2 });
+      if (d.quando) {
+        y += 44 * esc;
+        txt(ctx, d.quando, M, y, { px: 30, peso: 700, cor: t.mudo, max: L - 2 * M });
+      }
+      y += 34 * esc;
+
+      // totais da turma (o pódio compartilhado pelo aluno não os mostra)
+      const trio = d.semTotais ? [] : [
+        [lista.length, lista.length === 1 ? "aluno" : "alunos"],
+        [d.calorias ?? 0, "kcal da turma"],
+        gam ? [d.xp ?? 0, "XP gerado"] : [tempoCurto(d.duracaoSeg), "de aula"],
+      ];
+      const w3 = (L - 2 * M - 40) / 3;
+      trio.forEach(([v, rot], i) => {
+        const x = M + i * (w3 + 20);
+        ctx.fillStyle = t.suave;
+        rr(ctx, x, y, w3, 132 * esc, 28);
+        ctx.fill();
+        txt(ctx, v, x + 26, y + 72 * esc, { px: pxQueCabe(ctx, String(v), 60, w3 - 52, 900, true), peso: 900, cor: t.texto, exp: true });
+        txt(ctx, rot, x + 26, y + 110 * esc, { px: 26, peso: 600, cor: t.mudo, max: w3 - 36 });
+      });
+      if (trio.length) y += 132 * esc + 36 * esc;
+      if (d.meta) {
+        pilula(ctx, d.meta, M, y, { fundo: t.suave, cor: t.texto, px: 26, h: 56 });
+        y += 56 + 26 * esc;
+      }
+
+      const base = A - 226; // acima da assinatura do personal
+      if (!lista.length) {
+        txt(ctx, "Ninguém teve a frequência registrada nesta aula.", L / 2, y + 120, { px: 34, peso: 700, cor: t.mudo, al: "center", max: L - 2 * M });
+        return;
+      }
+
+      // pódio: os três primeiros, o primeiro maior e no centro
+      const top = gam ? lista.slice(0, 3) : [];
+      const resto = gam ? lista.slice(3) : lista;
+      if (top.length) {
+        const rBase = Math.round(Math.min(104, Math.max(64, (base - y) * (resto.length ? 0.2 : 0.3))) );
+        const ordem = top.length === 3 ? [top[1], top[0], top[2]] : top.length === 2 ? [top[1], top[0]] : [top[0]];
+        const col = (L - 2 * M) / Math.max(ordem.length, 3);
+        const cy0 = y + rBase * 1.25 + 16;
+        ordem.forEach((p, i) => {
+          const centro = top.length === 1 ? L / 2 : M + col * (i + (3 - ordem.length) / 2) + col / 2;
+          const primeiro = p.posicao === 1;
+          const r = primeiro ? rBase * 1.18 : rBase * 0.9;
+          const cy = primeiro ? cy0 - rBase * 0.12 : cy0 + rBase * 0.12;
+          avatarRedondo(ctx, p.foto, p.nome, centro, cy, r, t, MEDALHA[p.posicao] || t.destaque);
+          // medalha numerada
+          ctx.fillStyle = MEDALHA[p.posicao] || t.destaque;
+          ctx.beginPath();
+          ctx.arc(centro + r * 0.78, cy + r * 0.78, 26, 0, Math.PI * 2);
+          ctx.fill();
+          txt(ctx, String(p.posicao), centro + r * 0.78, cy + r * 0.78 + 11, { px: 32, peso: 900, cor: "#1B1405", al: "center", exp: true });
+          txt(ctx, String(p.nome || "Aluno").split(/\s+/)[0].toUpperCase(), centro, cy + r + 44, { px: 30, peso: 900, cor: t.texto, al: "center", max: col - 12, esp: 1 });
+          txt(ctx, `${p.xp} XP`, centro, cy + r + 82, { px: 30, peso: 800, cor: primeiro ? "#F4BC12" : t.destaque, al: "center", exp: true });
+        });
+        y = cy0 + rBase * 1.18 + 96;
+      }
+
+      // os demais participantes, em duas colunas (foto pequena, nome, XP ou kcal)
+      if (resto.length) {
+        const linhasMax = Math.max(1, Math.floor((base - y) / (74 * esc)));
+        const cabem = Math.min(resto.length, linhasMax * 2);
+        const sobra = resto.length - cabem;
+        const mostrados = sobra > 0 ? resto.slice(0, cabem - 1) : resto.slice(0, cabem);
+        const extra = resto.length - mostrados.length;
+        const altL = 74 * esc;
+        const wC = (L - 2 * M - 24) / 2;
+        const itens = extra > 0 ? [...mostrados, { extra }] : mostrados;
+        const porColuna = Math.ceil(itens.length / 2);
+        itens.forEach((p, i) => {
+          const c = Math.floor(i / porColuna);
+          const l = i % porColuna;
+          const x = M + c * (wC + 24);
+          const yy = y + l * altL;
+          ctx.fillStyle = t.suave;
+          rr(ctx, x, yy, wC, altL - 10, 20);
+          ctx.fill();
+          if (p.extra) {
+            txt(ctx, `+${p.extra} ${p.extra === 1 ? "aluno" : "alunos"}`, x + wC / 2, yy + (altL - 10) / 2 + 11, { px: 30, peso: 800, cor: t.mudo, al: "center" });
+            return;
+          }
+          const rr0 = (altL - 10) * 0.36;
+          if (gam) txt(ctx, `${p.posicao}`, x + 20, yy + (altL - 10) / 2 + 11, { px: 28, peso: 900, cor: t.destaque, exp: true });
+          avatarRedondo(ctx, p.foto, p.nome, x + (gam ? 84 : 52), yy + (altL - 10) / 2, rr0, t, "rgba(255,255,255,0.25)");
+          const nx = x + (gam ? 84 : 52) + rr0 + 16;
+          txt(ctx, String(p.nome || "Aluno").split(/\s+/)[0], nx, yy + (altL - 10) / 2 + 10, { px: 28, peso: 800, cor: t.texto, max: wC - (nx - x) - 130 });
+          txt(ctx, gam ? `${p.xp} XP` : `${p.calorias || 0} kcal`, x + wC - 18, yy + (altL - 10) / 2 + 10, { px: 28, peso: 800, cor: t.destaque, al: "right", exp: true });
+        });
+      }
+    },
+  },
+
   agenda: {
     cap: "Agenda do dia",
     fundo: "noite",

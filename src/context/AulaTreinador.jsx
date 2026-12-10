@@ -252,12 +252,13 @@ export function AulaTreinadorProvider({ treinador, children }) {
 
   // ---- iniciar ----
   const iniciar = useCallback(
-    async (titulo, meta = null) => {
+    async (titulo, meta = null, aviso = null) => {
       const nome = String(titulo || "").trim() || "Aula ao vivo";
       setIniciando(true);
       try {
         if (isDemo) {
-          setAula({ id: "demo-aula", titulo: nome, iniciadaEm: Date.now(), comecouEm: null, roomCode: "DEMO42", demo: true, meta });
+          setAula({ id: "demo-aula", titulo: nome, iniciadaEm: Date.now(), comecouEm: null, roomCode: "DEMO42", demo: true, meta, avisoPara: aviso?.ativo ? aviso.alunoIds || null : undefined });
+          if (aviso?.ativo) toast(aviso.alunoIds ? `${aviso.alunoIds.length} ${aviso.alunoIds.length === 1 ? "aluno foi avisado" : "alunos foram avisados"}.` : "Os alunos foram avisados.", "ok");
           return true;
         }
         const code = generateRoomCode();
@@ -268,8 +269,9 @@ export function AulaTreinadorProvider({ treinador, children }) {
         } catch {
           toast("A sala para alunos entrarem pelo celular está indisponível. A aula segue só com os braceletes deste aparelho.");
         }
-        const r = await apiPost("/api/aulas?acao=iniciar", { titulo: nome, roomCode: sala ? code : undefined, meta: meta || undefined });
-        setAula({ id: r.aula.id, titulo: r.aula.titulo, iniciadaEm: new Date(r.aula.iniciadaEm).getTime(), comecouEm: ms(r.aula.comecouEm), roomCode: r.aula.roomCode, meta: r.aula.meta || null });
+        const r = await apiPost("/api/aulas?acao=iniciar", { titulo: nome, roomCode: sala ? code : undefined, meta: meta || undefined, aviso: aviso?.ativo ? aviso : undefined });
+        setAula({ id: r.aula.id, titulo: r.aula.titulo, iniciadaEm: new Date(r.aula.iniciadaEm).getTime(), comecouEm: ms(r.aula.comecouEm), roomCode: r.aula.roomCode, meta: r.aula.meta || null, avisoPara: aviso?.ativo ? aviso.alunoIds || null : undefined });
+        if (aviso?.ativo && r.avisados) toast(r.avisados === 1 ? "1 aluno foi avisado no sininho." : `${r.avisados} alunos foram avisados no sininho.`, "ok");
         acumuloRemoto.current = {};
         return true;
       } catch (err) {
@@ -283,7 +285,7 @@ export function AulaTreinadorProvider({ treinador, children }) {
   );
 
   // ---- o comando de iniciar: a partir daqui o relógio e a medição de todos contam ----
-  const comecar = useCallback(async () => {
+  const comecar = useCallback(async (aviso = null) => {
     const atual = aulaRef.current;
     if (!atual || atual.comecouEm) return true;
     setComecando(true);
@@ -292,7 +294,8 @@ export function AulaTreinadorProvider({ treinador, children }) {
         setAula({ ...atual, comecouEm: Date.now() });
         return true;
       }
-      const r = await apiPost("/api/aulas?acao=comecar", { id: atual.id });
+      const r = await apiPost("/api/aulas?acao=comecar", { id: atual.id, aviso: aviso?.ativo ? aviso : undefined });
+      if (aviso?.ativo && r.avisados) toast(r.avisados === 1 ? "1 aluno foi avisado de que a aula começou." : `${r.avisados} alunos foram avisados de que a aula começou.`, "ok");
       acumuloRemoto.current = {};
       setAula((a) => (a && a.id === atual.id ? { ...a, comecouEm: ms(r.aula.comecouEm) || Date.now() } : a));
       return true;
@@ -468,6 +471,7 @@ export function AulaTreinadorProvider({ treinador, children }) {
     fecharResultado: () => setResultado(null),
     versao,
     isDemo,
+    treinador,
     gamificacao: treinador?.gamificacao !== false, // o personal pode desligar níveis, XP e metas
   };
   return <Ctx.Provider value={valor}>{children}</Ctx.Provider>;

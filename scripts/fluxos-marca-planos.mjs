@@ -16,7 +16,7 @@ const tem = (ev, texto) => ev(`document.body.innerText.split(String.fromCharCode
 const preencher = (ev, aria, valor) =>
   ev(`(() => { const e = document.querySelector('[aria-label=' + JSON.stringify(${JSON.stringify(aria)}) + ']'); if (!e) return false; const set = Object.getOwnPropertyDescriptor(e.constructor.prototype, 'value').set; set.call(e, ${JSON.stringify(valor)}); e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); return true; })()`);
 
-console.log("Personal: nome, empresa, logo e planos no perfil");
+console.log("Personal: nome, empresa e logo no perfil (planos e Pix agora ficam no Financeiro)");
 {
   const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/perfil&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
     confere(await esperarTexto("Logo da sua marca", 12000), "o perfil tem a logo da marca");
@@ -29,7 +29,16 @@ console.log("Personal: nome, empresa, logo e planos no perfil");
     await clicarTexto("Salvar nome e marca");
     await dormir(500);
     confere(await temTexto("Seus alunos já veem o novo nome"), "salva e avisa que os cartões usam o nome novo");
+    confere(!(await temTexto("Planos de pagamento")) && !(await temTexto("Recebimento por Pix")), "o perfil não tem mais planos de pagamento nem Pix (foram para o Financeiro)");
+  });
+  confere(erros.filter(ruido).length === 0, "sem erros de console");
+}
 
+console.log("Personal: planos de pagamento e Pix no Financeiro");
+{
+  const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/financeiro&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
+    confere(await esperarTexto("Planos de pagamento", 12000), "o Financeiro tem os planos de pagamento");
+    confere(await temTexto("Recebimento por Pix"), "e o recebimento por Pix");
     confere(await temTexto("Planos de pagamento") && (await ev(`document.querySelectorAll('[aria-label^="Nome do plano"]').length`)) === 2, "lista os 2 planos já criados");
     await clicarTexto("Novo plano de pagamento");
     await dormir(200);
@@ -46,7 +55,7 @@ console.log("Personal: nome, empresa, logo e planos no perfil");
     await clicarTexto("Salvar planos");
     await dormir(500);
     confere(await temTexto("Planos salvos"), "salva os planos");
-    await foto("perfil-marca-planos");
+    await foto("financeiro-planos");
     await preencher(ev, "Valor do plano 3 em reais", "abc");
     await dormir(200);
     await clicarTexto("Salvar planos");

@@ -126,6 +126,7 @@ export function Badge({ children, color = "rgb(var(--c-marca-texto))", bg = "rgb
 export function Chip({ ativo, children, className = "", ...rest }) {
   return (
     <button
+      type="button"
       aria-pressed={!!ativo}
       className={`flex-shrink-0 min-h-[40px] px-4 rounded-full border-2 text-[0.8125rem] font-bold transition-colors ${ativo ? "bg-green border-green text-onGreen" : "border-line text-muted bg-surface"} ${className}`}
       {...rest}

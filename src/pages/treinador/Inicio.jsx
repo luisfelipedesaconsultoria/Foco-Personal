@@ -45,7 +45,7 @@ export default function Inicio() {
   const passos = [
     { feito: check?.alunos > 0, titulo: "Cadastre seu primeiro aluno", ir: "/treinador/alunos/novo" },
     { feito: !!check?.treinoAtribuido, titulo: "Atribua um treino", ir: "/treinador/treinos" },
-    { feito: !!check?.pix, titulo: "Cadastre sua chave Pix", ir: "/treinador/perfil" },
+    { feito: !!check?.pix, titulo: "Cadastre sua chave Pix", ir: "/treinador/financeiro#pix" },
     { feito: !!check?.cobranca, titulo: "Registre uma cobrança", ir: "/treinador/financeiro" },
     { feito: !!check?.identidade, titulo: "Escolha a cor da sua marca", ir: "/treinador/perfil" },
   ];

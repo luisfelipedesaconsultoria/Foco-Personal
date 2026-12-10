@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
-import { useNavigate, useOutletContext, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useOutletContext, useSearchParams } from "react-router-dom";
+import PlanosPagamento from "../../components/PlanosPagamento";
+import ConfigPix from "../../components/ConfigPix";
 import { useFinanceiro, useAlunos, useApiPost } from "../../hooks/useData";
 import { Card, Spinner, EmptyState, ErrorState, Sheet, PrimaryButton, OutlineButton, SectionLabel, inputCls, ListaSkeleton } from "../../components/ui";
 import { useToast } from "../../components/Toast";
@@ -21,6 +23,13 @@ export default function Financeiro() {
   const toast = useToast();
   const navigate = useNavigate();
   const { treinador } = useOutletContext();
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (!hash) return undefined;
+    const t = setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: "smooth", block: "start" }), 400);
+    return () => clearTimeout(t);
+  }, [hash]);
+  const [, setVersaoPix] = useState(0); // a chave Pix é guardada no próprio perfil carregado: força a tela a refletir quando muda
 
   const [aberto, setAberto] = useState(false);
   const [form, setForm] = useState({ alunoId: "", referencia: "", data: "", valor: "" });
@@ -151,8 +160,8 @@ export default function Financeiro() {
         <Card className="mb-4 !p-3.5">
           <div className="text-[0.75rem] font-bold">Cadastre sua chave Pix</div>
           <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">Sem ela o aluno não vê QR code nem copia e cola para pagar.</div>
-          <button onClick={() => navigate("/treinador/perfil")} className="mt-2 text-[0.75rem] font-bold text-greenText">
-            Cadastrar no perfil
+          <button onClick={() => document.getElementById("pix")?.scrollIntoView({ behavior: "smooth", block: "start" })} className="mt-2 text-[0.75rem] font-bold text-greenText">
+            Cadastrar aqui embaixo
           </button>
         </Card>
       )}
@@ -221,6 +230,16 @@ export default function Financeiro() {
           </div>
         </>
       )}
+
+      <div id="planos" className="scroll-mt-4">
+        <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">Planos de pagamento</div>
+        <PlanosPagamento treinador={treinador} />
+      </div>
+
+      <div id="pix" className="scroll-mt-4">
+        <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">Recebimento por Pix</div>
+        <ConfigPix pixAtual={treinador.pix} onSalvo={(novo) => { treinador.pix = novo; setVersaoPix((v) => v + 1); }} />
+      </div>
 
       <div className="mt-6">
         <OutlineButton onClick={() => { const h = hojeISO(); setExportando({ de: h.slice(0, 8) + "01", ate: h }); }}>Exportar para o contador (planilha)</OutlineButton>

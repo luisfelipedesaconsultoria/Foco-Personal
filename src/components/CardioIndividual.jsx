@@ -4,10 +4,15 @@ import { useAuth } from "../hooks/useAuth";
 import { useToast } from "./Toast";
 import { apiPost } from "../lib/api";
 import { Card, Avatar, OutlineButton, PrimaryButton, Spinner, Sheet } from "./ui";
+import CompartilharImagem from "./CompartilharImagem";
+import { identidadeDoPersonal } from "../lib/cartaoImagem";
+import { mmss } from "../lib/aoVivo";
 import PainelBPM from "./aula/PainelBPM";
 import { SeletorMeta, MetaProgresso } from "./aula/MetaUI";
 import { rotuloMeta } from "../lib/metas";
-import { AdicionarBracelete } from "../pages/treinador/Cardio";
+import { AdicionarBracelete, gradeDaTurma } from "../pages/treinador/Cardio";
+import { CardParticipante } from "./aula/AulaUI";
+import { interpretar } from "../lib/aoVivo";
 import { estimateMaxHR, getHRZone } from "../lib/calorieCalc";
 import { xpAoVivo } from "../lib/gamificacao";
 import { IconBluetooth, IconClose, IconPlay, IconPlus, IconStop } from "../icons";
@@ -15,6 +20,28 @@ import { IconBluetooth, IconClose, IconPlay, IconPlus, IconStop } from "../icons
 // Bracelete que já mediu algo (ligado, reconectando ou caído com a medição guardada).
 // O bracelete em preparação (`aguardando`) já mostra o batimento, mas ainda não mede: espera o Começar.
 const medindo = (s) => !s.aguardando && (["connected", "reconnecting"].includes(s.status) || (s.status === "idle" && (s.elapsedSec > 0 || s.zonasSeg.some(Boolean))));
+
+// O bracelete deste aparelho no formato dos cards da aula (batimento, zonas, calorias, tempo, bateria).
+function participanteDoSlot(s) {
+  return {
+    id: s.id,
+    origem: "local",
+    status: s.status,
+    nome: s.label,
+    iniciais: s.initials,
+    fotoUrl: s.fotoUrl,
+    alunoId: s.profile?.alunoId || null,
+    bpm: s.bpm,
+    fcMax: Number(s.profile?.fcMax) || undefined,
+    idade: s.profile?.age,
+    calorias: s.calories,
+    elapsedSec: s.elapsedSec,
+    zonasSeg: s.zonasSeg,
+    bateria: s.battery,
+    erro: s.error || s.aviso || null,
+    ts: s.ts || (s.status === "connected" ? Date.now() : null),
+  };
+}
 
 function xDoSlot(s) {
   const maxHR = Number(s.profile?.fcMax) || estimateMaxHR(s.profile?.age);
@@ -34,6 +61,7 @@ export default function CardioIndividual({ aluno }) {
   const [adicionando, setAdicionando] = useState(false);
   const [salvando, setSalvando] = useState(null);
   const [confirmar, setConfirmar] = useState(null);
+  const [resultado, setResultado] = useState(null); // o que acabou de ser salvo: vira o card de resultado para compartilhar
   const [, setTick] = useState(0);
 
   useEffect(() => {
@@ -75,6 +103,8 @@ export default function CardioIndividual({ aluno }) {
         toast("Nada foi medido ainda.");
         return;
       }
+      let xpGanho = null;
+      let rotuloDaMeta = null;
       if (isDemo || !slot.profile?.alunoId) {
         toast(slot.profile?.alunoId ? "Sessão encerrada (modo demonstração)." : "Perfil sem cadastro: a sessão não fica no histórico de ninguém.", "ok");
       } else {
@@ -92,8 +122,30 @@ export default function CardioIndividual({ aluno }) {
           serie: resumo.serie,
           meta: gam ? slot.meta || undefined : undefined,
         });
+        xpGanho = r?.xp ?? null;
+        rotuloDaMeta = r?.meta ? `${r.meta.atingida ? "Meta batida" : "Meta"}: ${rotuloMeta(r.meta)}` : null;
         toast(r?.meta ? (r.meta.atingida ? `Sessão de ${slot.label} salva. Meta batida: ${rotuloMeta(r.meta)} (+${r.meta.xpBonus} XP)!` : `Sessão de ${slot.label} salva. Meta não batida (${r.meta.pct}% de ${rotuloMeta(r.meta)}).`) : `Sessão de cardio de ${slot.label} salva no histórico.`, "ok");
       }
+      // O resultado vira um card para compartilhar: título da aula (se há uma aberta) ou do cardio, aluno, números e a marca do personal.
+      setResultado({
+        nome: slot.label,
+        resumo,
+        dados: {
+          titulo: a.ativa && a.aula?.titulo ? a.aula.titulo : "Cardio individual",
+          nome: slot.label,
+          quando: "Treino individual",
+          xp: gam ? xpGanho : null,
+          gamificacao: gam,
+          calorias: resumo.calories,
+          avgBpm: resumo.avgBpm,
+          maxBpm: resumo.maxBpm,
+          duracaoSeg: resumo.durationSec,
+          zonasSeg: resumo.zonasSeg,
+          meta: gam ? rotuloDaMeta : null,
+          fotos: [slot.fotoUrl || null],
+          identidade: identidadeDoPersonal(a.treinador),
+        },
+      });
       if (slot.profile?.alunoId !== aluno.id) hr.removeSlot(slot.id);
     } catch (err) {
       toast(err.message || "Não foi possível salvar a sessão.");
@@ -107,7 +159,36 @@ export default function CardioIndividual({ aluno }) {
     <div className="space-y-3">
       {a.ativa && <div className="rounded-2xl bg-surface2 px-3.5 py-2.5 text-[0.8125rem] text-muted leading-relaxed">Há uma aula ao vivo aberta. Os braceletes são os mesmos da aula; aqui a sessão é gravada como individual.</div>}
 
-      {ativos.map((s) => (
+      {/* Dois ou mais braceletes: cards lado a lado, como na aula ao vivo, para acompanhar todos sem rolar a tela. */}
+      {ativos.length >= 2 && (
+        <div data-testid="grade-cardio" style={gradeDaTurma(ativos.length)}>
+          {ativos.map((s) => {
+            const p = interpretar(participanteDoSlot(s), Date.now(), false);
+            return (
+              <CardParticipante
+                key={s.id}
+                p={p}
+                denso
+                mostrarPosicao={false}
+                meta={gam ? s.meta || null : null}
+                acao={
+                  <>
+                    {s.status !== "connected" && (
+                      <button onClick={() => hr.reconectarSlot(s.id)} className="text-[0.75rem] font-extrabold text-greenText min-h-[36px] inline-flex items-center gap-1">
+                        <IconBluetooth size={12} /> {s.status === "reconnecting" ? "Reconectar agora" : "Reconectar"}
+                      </button>
+                    )}
+                    {s.status === "idle" && <button onClick={() => hr.connectSlot(s.id)} className="text-[0.75rem] font-bold text-muted min-h-[36px]">Trocar</button>}
+                    <button onClick={() => setConfirmar(s)} disabled={salvando === s.id} data-testid="finalizar-slot" className="text-[0.75rem] font-extrabold text-coral min-h-[36px] disabled:opacity-60">{salvando === s.id ? "Salvando…" : "Finalizar e salvar"}</button>
+                  </>
+                }
+              />
+            );
+          })}
+        </div>
+      )}
+
+      {ativos.length === 1 && ativos.map((s) => (
         <div key={s.id}>
           <PainelBPM x={xDoSlot(s)} rotulo={s.profile?.alunoId === aluno.id ? "ATENDIMENTO" : "TREINO"} nome={s.label}>
             {gam && s.meta && <MetaProgresso meta={s.meta} medido={{ calorias: s.calories, zonasSeg: s.zonasSeg }} />}
@@ -170,6 +251,29 @@ export default function CardioIndividual({ aluno }) {
       </OutlineButton>
 
       {adicionando && <AdicionarBracelete hr={hr} onClose={() => setAdicionando(false)} />}
+      {resultado && (
+        <Sheet title="Cardio salvo" onClose={() => setResultado(null)}>
+          <div data-testid="resultado-cardio" className="text-center">
+            <div className="font-display font-bold text-[1.125rem]">{resultado.nome}</div>
+            <div className="text-[0.8125rem] text-muted mt-0.5">{resultado.dados.titulo} · {mmss(resultado.resumo.durationSec)}</div>
+            {resultado.dados.xp != null && <div className="font-num text-[3.25rem] leading-none text-greenText mt-3">+{resultado.dados.xp}<span className="font-display font-bold text-[1rem] text-muted ml-1.5">XP</span></div>}
+            <div className="grid grid-cols-3 gap-2 mt-4">
+              <div className="rounded-2xl bg-surface2 py-2.5"><div className="font-num text-[1.25rem]" style={{ color: "#FF7A45" }}>{resultado.resumo.calories}</div><div className="text-[0.6875rem] text-muted">kcal</div></div>
+              <div className="rounded-2xl bg-surface2 py-2.5"><div className="font-num text-[1.25rem]">{resultado.resumo.avgBpm}</div><div className="text-[0.6875rem] text-muted">bpm médio</div></div>
+              <div className="rounded-2xl bg-surface2 py-2.5"><div className="font-num text-[1.25rem]">{resultado.resumo.maxBpm}</div><div className="text-[0.6875rem] text-muted">bpm máximo</div></div>
+            </div>
+          </div>
+          <CompartilharImagem
+            tipo="cardio"
+            dados={resultado.dados}
+            nomeArquivo="resultado-cardio"
+            titulo={resultado.dados.titulo}
+            rotulo="Gerar card do resultado"
+            className="inline-flex items-center justify-center gap-2 w-full min-h-[48px] mt-4 rounded-2xl bg-greenDim text-greenText font-extrabold text-[0.875rem]"
+          />
+          <PrimaryButton onClick={() => setResultado(null)}>Fechar</PrimaryButton>
+        </Sheet>
+      )}
       {confirmar && (
         <Sheet title="Finalizar este treino?" onClose={() => setConfirmar(null)}>
           <div className="text-[0.875rem] leading-relaxed">

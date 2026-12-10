@@ -624,6 +624,7 @@ export default function Sessao({ atendimento = null }) {
                     volume: sessaoFinal?.volumeKg ?? r.volume,
                     duracao: duracaoCurta(sessaoFinal?.duracaoSeg ?? decorrido),
                     xp: sessaoFinal?.xp ?? null,
+                    bracelete: cardioFim?.sessao ? { avgBpm: cardioFim.sessao.avgBpm ?? null, maxBpm: cardioFim.sessao.maxBpm ?? null, calorias: cardioFim.sessao.calories ?? 0, duracaoSeg: cardioFim.sessao.durationSec || 0, zonasSeg: cardioFim.sessao.zonasSeg } : undefined,
                     exercicios: exercicios.map((e) => ({
                       nome: nomeLimpo(e.nome),
                       volume: (e.series || []).reduce((t, _, i) => {

@@ -12,7 +12,7 @@ const TIPOS = [
 ];
 const ROTULO = Object.fromEntries(TIPOS.map((t) => [t.v, t.label]));
 
-// Cartão do perfil do treinador: cadastra a chave Pix que os alunos dele usam
+// Cartão do Financeiro do treinador: cadastra a chave Pix que os alunos dele usam
 // para pagar. O treinador confere o resumo antes de salvar (erro de digitação
 // manda o dinheiro para outra pessoa).
 export default function ConfigPix({ pixAtual, onSalvo }) {

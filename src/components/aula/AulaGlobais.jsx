@@ -11,6 +11,8 @@ import { apiGet } from "../../lib/api";
 import { mmss } from "../../lib/aoVivo";
 import { HR_ZONES } from "../../lib/calorieCalc";
 import { suave } from "../../lib/tema";
+import CompartilharImagem from "../CompartilharImagem";
+import { identidadeDoPersonal, identidadeDoAluno } from "../../lib/cartaoImagem";
 import { IconPeople, IconTrophy, IconBolt, IconFlame, IconHeartbeat, IconChevronRight, IconCheck } from "../../icons";
 
 const POSICAO_BASE = "bottom-[calc(5.6rem+env(safe-area-inset-bottom))]";
@@ -83,6 +85,22 @@ export function BarraTreinoAluno({ topo = false }) {
 // ---------- Resultado da aula (personal) ----------
 
 const dataHora = (iso) => new Date(iso).toLocaleString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+
+// Dados do card de resultado da aula: todos os participantes que tiveram a frequência registrada, com foto, XP e calorias.
+export function cartaoDaAula({ aula, ranking }, treinador, gamificacao = true) {
+  return {
+    titulo: aula.titulo,
+    quando: `${new Date(aula.iniciadaEm).toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit" })} · ${new Date(aula.iniciadaEm).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}${aula.duracaoSeg ? ` · ${Math.max(1, Math.round(aula.duracaoSeg / 60))} min` : ""}`,
+    duracaoSeg: aula.duracaoSeg || 0,
+    calorias: aula.calorias || 0,
+    xp: aula.xp || 0,
+    gamificacao,
+    meta: aula.meta ? `Meta: ${rotuloMeta(aula.meta)}` : null,
+    ranking: ranking.map((r) => ({ nome: r.nome, posicao: r.posicao, xp: r.xp, calorias: r.calorias, mediaBpm: r.mediaBpm, duracaoSeg: r.duracaoSeg, metaAtingida: !!r.meta?.atingida })),
+    fotos: ranking.map((r) => r.fotoUrl || null),
+    identidade: identidadeDoPersonal(treinador),
+  };
+}
 
 export function DetalheResultadoAula({ dados, animado = false }) {
   const { aula, ranking } = dados;
@@ -165,6 +183,18 @@ export function ResultadoAulaGlobal() {
           <OutlineButton onClick={atualizar} disabled={atualizando}>
             {atualizando ? <Spinner size={16} /> : "Atualizar resultado"}
           </OutlineButton>
+        )}
+        {dados.ranking.length > 0 && (
+          <div className="flex justify-center mt-2">
+            <CompartilharImagem
+              tipo="aula"
+              dados={cartaoDaAula(dados, a.treinador, a.gamificacao)}
+              nomeArquivo="resultado-da-aula"
+              titulo={dados.aula.titulo}
+              rotulo="Gerar card da aula"
+              className="inline-flex items-center justify-center gap-2 w-full min-h-[48px] rounded-2xl bg-greenDim text-greenText font-extrabold text-[0.875rem]"
+            />
+          </div>
         )}
         <PrimaryButton onClick={a.fecharResultado}>Fechar</PrimaryButton>
       </Sheet>
@@ -279,6 +309,53 @@ export function ResultadoTreinoGlobal() {
           </ul>
         </div>
         <div className="flex items-center gap-1.5 mt-4 text-[0.75rem] text-muted"><IconCheck size={13} color="rgb(var(--c-marca-texto))" /> Salvo no seu histórico e no do seu personal.</div>
+        <div className="mt-3 space-y-2">
+          <CompartilharImagem
+            tipo="cardio"
+            dados={{
+              titulo: r.aula?.titulo || "Cardio individual",
+              nome: String(t.aluno?.nome || "Eu"),
+              quando: "Treino individual",
+              posicao: gam && r.aula && posicao ? posicao.posicao : null,
+              participantes: posicao?.participantes || null,
+              xp: gam ? s.xp : null,
+              gamificacao: gam,
+              calorias: s.calories ?? 0,
+              avgBpm: s.avgBpm ?? null,
+              maxBpm: s.maxBpm ?? null,
+              duracaoSeg: s.durationSec || 0,
+              zonasSeg: s.zonasSeg,
+              meta: s.meta ? `${s.meta.atingida ? "Meta batida" : "Meta"}: ${rotuloMeta(s.meta)}` : null,
+              fotos: [t.aluno?.fotoUrl || null],
+              identidade: identidadeDoAluno(t.aluno),
+            }}
+            nomeArquivo="meu-cardio"
+            titulo={r.aula?.titulo || "Meu cardio"}
+            rotulo="Gerar card do meu resultado"
+            className="inline-flex items-center justify-center gap-2 w-full min-h-[48px] rounded-2xl bg-greenDim text-greenText font-extrabold text-[0.875rem]"
+          />
+          {gam && r.aula && posicao?.podio?.length > 0 && (
+            <CompartilharImagem
+              tipo="aula"
+              dados={{
+                titulo: r.aula.titulo,
+                quando: "Pódio da turma",
+                semTotais: true,
+                duracaoSeg: 0,
+                calorias: 0,
+                xp: 0,
+                gamificacao: true,
+                ranking: posicao.podio.map((p) => ({ nome: p.nome, posicao: p.posicao, xp: p.xp })),
+                fotos: posicao.podio.map((p) => p.fotoUrl || null),
+                identidade: identidadeDoAluno(t.aluno),
+              }}
+              nomeArquivo="podio-da-aula"
+              titulo={r.aula.titulo}
+              rotulo="Gerar card do pódio"
+              className="inline-flex items-center justify-center gap-2 w-full min-h-[48px] rounded-2xl bg-surface2 text-muted font-extrabold text-[0.875rem]"
+            />
+          )}
+        </div>
         <PrimaryButton onClick={t.fecharResultado}>Fechar</PrimaryButton>
       </Sheet>
     </>

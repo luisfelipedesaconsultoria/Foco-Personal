@@ -33,7 +33,7 @@ const GRUPOS = [
   },
   {
     titulo: "Conta",
-    itens: [{ to: "/treinador/perfil", icon: IconAthlete, nome: "Perfil e plano", detalhe: "Dados, Pix, marca e assinatura" }],
+    itens: [{ to: "/treinador/perfil", icon: IconAthlete, nome: "Perfil e plano", detalhe: "Dados, marca e assinatura" }],
   },
 ];
 

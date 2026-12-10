@@ -2,11 +2,9 @@ import React, { useState } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 import { Card } from "../../components/ui";
 import IdentidadePersonal from "../../components/IdentidadePersonal";
-import PlanosPagamento from "../../components/PlanosPagamento";
 import { useToast } from "../../components/Toast";
 import { useApiPost } from "../../hooks/useData";
 import RedefinirSenha from "../../components/RedefinirSenha";
-import ConfigPix from "../../components/ConfigPix";
 import IdentidadeMarca from "../../components/IdentidadeMarca";
 import EditorVitrine from "../../components/EditorVitrine";
 import { ativarPush } from "../../lib/push";
@@ -82,12 +80,6 @@ export default function Perfil() {
 
       <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">Meu painel e vitrine do aluno</div>
       <EditorVitrine treinador={treinador} />
-
-      <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">Planos de pagamento</div>
-      <PlanosPagamento treinador={treinador} />
-
-      <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">Recebimento por Pix</div>
-      <ConfigPix pixAtual={treinador.pix} onSalvo={(novo) => { treinador.pix = novo; }} />
 
       <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">Regras do app dos alunos</div>
       <Link to="/treinador/combinados">
