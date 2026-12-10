@@ -84,11 +84,11 @@ export default function IdentidadePersonal({ treinador }) {
       <div className="mt-4 grid gap-2.5">
         <label className="block text-[0.75rem] font-bold text-muted">
           Seu nome (aparece para o aluno)
-          <input className={inputCls} value={nome} maxLength={80} onChange={(e) => setNome(e.target.value)} placeholder="Ex.: Luis Felipe" aria-label="Seu nome" />
+          <input className={inputCls} value={nome} maxLength={80} onChange={(e) => setNome(e.target.value)} placeholder="Ex.: Ana Souza" aria-label="Seu nome" />
         </label>
         <label className="block text-[0.75rem] font-bold text-muted">
           Empresa ou marca (opcional)
-          <input className={inputCls} value={marca} maxLength={120} onChange={(e) => setMarca(e.target.value)} placeholder="Ex.: GO ON Digital Fit" aria-label="Nome da empresa ou marca" />
+          <input className={inputCls} value={marca} maxLength={120} onChange={(e) => setMarca(e.target.value)} placeholder="Ex.: Studio Ana Souza" aria-label="Nome da empresa ou marca" />
         </label>
       </div>
 

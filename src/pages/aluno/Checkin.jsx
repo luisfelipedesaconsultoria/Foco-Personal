@@ -95,6 +95,7 @@ export default function Checkin() {
             value={answers.texto}
             onChange={(e) => setAnswers((a) => ({ ...a, texto: e.target.value }))}
             placeholder="Como foi seu mês, o que sentiu, dificuldades..."
+            aria-label="Conte algo ao seu treinador"
           />
           <PrimaryButton onClick={submit} disabled={sending}>
             Enviar check-in

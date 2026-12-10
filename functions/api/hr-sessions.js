@@ -5,6 +5,7 @@ const { META_SEMANAL_MIN, limparZonas, limparSerie, esforco, minutosAtivos } = r
 const { xpDaSessao, xpDaLinha, aulaValidaParaSessao, aulaDescartada, perfilCardio, MEDIDO_XP, MEDIDO_MIN_SEG } = require('../lib/aulas');
 const { lerMeta, metaGravada, avaliarMeta, META_XP } = require('../lib/metas');
 const { efetivas } = require('../lib/regras');
+const { inicioDaSemana } = require('../lib/tempo');
 
 // A gamificação (XP, metas, níveis) é uma escolha do personal por aluno: sem ela, a meta nem é avaliada.
 async function gamificacaoLigada(supabase, alunoId, treinadorId) {
@@ -18,12 +19,6 @@ async function gamificacaoLigada(supabase, alunoId, treinadorId) {
 const ID_SEGURO = /^[A-Za-z0-9_-]{1,64}$/;
 
 const DIA_MS = 24 * 60 * 60 * 1000;
-// Segunda-feira 00:00 (Brasília) da semana de agora, como instante.
-function inicioDaSemana(agora = Date.now()) {
-  const br = new Date(agora - 3 * 60 * 60 * 1000);
-  const dow = (br.getUTCDay() + 6) % 7;
-  return Date.UTC(br.getUTCFullYear(), br.getUTCMonth(), br.getUTCDate() - dow) + 3 * 60 * 60 * 1000;
-}
 
 module.exports = async (req, res) => {
   const supabase = getSupabaseAdmin();

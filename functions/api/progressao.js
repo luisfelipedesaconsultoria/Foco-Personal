@@ -5,6 +5,7 @@
 
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, assertAlunoDoTreinador, requireRole } = require('../lib/auth-server');
+const { lerPaginas } = require('../lib/atividade');
 
 const TZ = 'America/Sao_Paulo';
 const DIA_MS = 24 * 60 * 60 * 1000;
@@ -51,14 +52,15 @@ module.exports = async (req, res) => {
     }
 
     const desde = new Date(Date.now() - 400 * DIA_MS).toISOString();
-    const { data, error } = await supabase
-      .from('treino_registros')
-      .select('exercicio_nome, reps, carga, created_at')
-      .eq('aluno_id', alunoId)
-      .gte('created_at', desde)
-      .order('created_at', { ascending: false })
-      .limit(8000);
-    if (error) throw error;
+    // Uma linha por série registrada: em 400 dias passa de 1000 (o corte do banco), então lê por páginas.
+    const data = await lerPaginas(() =>
+      supabase
+        .from('treino_registros')
+        .select('exercicio_nome, reps, carga, created_at')
+        .eq('aluno_id', alunoId)
+        .gte('created_at', desde)
+        .order('created_at', { ascending: false })
+    );
 
     // exercício -> dia -> melhor série (maior 1RM estimado; sem 1RM, a maior carga) e volume do dia.
     const porExercicio = new Map();

@@ -5,6 +5,7 @@
 // POST   /api/treinos-templates?acao=excluir&id=<id> — apaga um template PRÓPRIO.
 
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
+const { lerPaginas } = require('../lib/atividade');
 const { verifyRequestAuth, requireRole } = require('../lib/auth-server');
 
 const { sanitizarDias } = require('../lib/programa');
@@ -58,10 +59,12 @@ module.exports = async (req, res) => {
 
     if (req.method === 'GET') {
       await garantirCatalogo(supabase);
-      let consulta = supabase.from('treinos_templates').select('*');
-      consulta = souAdmin ? consulta.eq('compartilhado', true) : consulta.or(`treinador_id.eq.${auth.treinadorId},compartilhado.eq.true`);
-      const { data, error } = await consulta.order('nome');
-      if (error) throw error;
+      // Consulta nova a cada página (o construtor do Supabase acumula filtros se for reaproveitado).
+      const consulta = () => {
+        const c = supabase.from('treinos_templates').select('*');
+        return souAdmin ? c.eq('compartilhado', true) : c.or(`treinador_id.eq.${auth.treinadorId},compartilhado.eq.true`);
+      };
+      const data = await lerPaginas(() => consulta().order('nome'));
       res.status(200).json({
         templates: (data || []).map((t) => ({
           id: t.id,

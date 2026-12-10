@@ -6,6 +6,7 @@ import { useToast } from "../../components/Toast";
 import { Card, OutlineButton, PrimaryButton, SectionLabel, Spinner, inputCls } from "../../components/ui";
 import RedefinirSenha from "../../components/RedefinirSenha";
 import FotoPerfil from "../../components/FotoPerfil";
+import { precoDoPlano } from "../../lib/plataforma";
 
 export default function AdminConfiguracoes() {
   const { logout, profile, firebaseUser } = useAuth();
@@ -48,7 +49,7 @@ export default function AdminConfiguracoes() {
 
       <SectionLabel>Plano dos treinadores</SectionLabel>
       <Card className="!p-3.5">
-        <div className="font-bold text-[0.78125rem]">R$ 29,90 por mês, tudo liberado</div>
+        <div className="font-bold text-[0.78125rem]">{precoDoPlano()} por mês, tudo liberado</div>
         <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">
           Teste grátis de 7 dias para quem se cadastra. Depois do teste, ou do mês pago, o painel fica só para consulta (com 5 dias de carência na renovação). Os alunos nunca perdem acesso por isso.
         </div>

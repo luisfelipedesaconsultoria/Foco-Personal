@@ -177,9 +177,9 @@ const inputCls = "w-full bg-surface border border-line rounded-xl px-3.5 py-3 te
 
 function Field({ label, children }) {
   return (
-    <div className="mb-3.5">
-      <div className="text-[0.75rem] font-extrabold tracking-wide uppercase text-muted mb-1.5">{label}</div>
+    <label className="block mb-3.5">
+      <span className="block text-[0.75rem] font-extrabold tracking-wide uppercase text-muted mb-1.5">{label}</span>
       {children}
-    </div>
+    </label>
   );
 }

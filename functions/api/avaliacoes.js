@@ -15,6 +15,7 @@ const admin = require('../lib/firebase-admin');
 const { urlFoto } = require('../lib/fotos');
 const { notificarAluno, pushTreinador } = require('../lib/notificar');
 const { registrarEvento } = require('../lib/eventos');
+const { hojeBR } = require('../lib/tempo');
 const { porId, validarMedidas, validarMedidasCampos, calcular, paraPeriodo } = require('../lib/avaliacoes');
 
 const DIA_MS = 24 * 60 * 60 * 1000;
@@ -57,7 +58,7 @@ const dataBR = (iso) => String(iso).split('-').reverse().join('/');
 
 // AAAA-MM-DD válido, não no futuro e de até 5 anos atrás. Sem data: hoje (fuso de Brasília).
 function dataValida(texto) {
-  const hoje = new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  const hoje = hojeBR();
   if (texto === undefined || texto === null || texto === '') return hoje;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(texto) || Number.isNaN(Date.parse(texto))) return null;
   if (texto > hoje) return null;

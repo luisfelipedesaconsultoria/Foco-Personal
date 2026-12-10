@@ -39,8 +39,9 @@ function criarBanco(tabelas) {
     const filtros = [];
     let operacao = 'select';
     let payload = null;
-    let ordem = null;
+    const ordens = [];
     let limite = null;
+    let deslocamento = 0;
     let opcoes = {};
     const chaves = (p) => (Array.isArray(p) ? p : [p]).forEach((linha) => Object.keys(linha || {}).forEach((c) => conferirColuna(nome, c, 'gravação')));
     const b = {
@@ -75,7 +76,8 @@ function criarBanco(tabelas) {
         filtros.push((r) => partes.some(([c, op, v]) => (op === 'is' ? r[c] === null || r[c] === undefined : String(r[c]) === v)));
         return b;
       },
-      order(c, o) { conferirColuna(nome, c, 'order'); ordem = [c, o && o.ascending === false ? -1 : 1]; return b; },
+      order(c, o) { conferirColuna(nome, c, 'order'); ordens.push([c, o && o.ascending === false ? -1 : 1]); return b; },
+      range(de, ate) { deslocamento = de; limite = ate - de + 1; return b; }, // como o PostgREST: o range vale mais que o limit
       limit(n) { limite = n; return b; },
       maybeSingle() { b._um = 'talvez'; return b; },
       single() { b._um = 'unico'; return b; },
@@ -98,8 +100,13 @@ function criarBanco(tabelas) {
           if (operacao === 'update') { sel.forEach((r) => Object.assign(r, payload)); resultado = { data: b._um ? sel[0] || null : sel, error: null }; }
           else if (operacao === 'delete') { tabelas[nome] = linhas.filter((r) => !sel.includes(r)); resultado = { data: sel, error: null }; }
           else {
-            if (ordem) sel = [...sel].sort((x, y) => (x[ordem[0]] > y[ordem[0]] ? 1 : -1) * ordem[1]);
-            if (limite) sel = sel.slice(0, limite);
+            if (ordens.length) {
+              sel = [...sel].sort((x, y) => {
+                for (const [c, dir] of ordens) { if (x[c] !== y[c]) return (x[c] > y[c] ? 1 : -1) * dir; }
+                return 0;
+              });
+            }
+            if (limite) sel = sel.slice(deslocamento, deslocamento + limite);
             const comAluno = (r) => ({ ...r, alunos: (tabelas.alunos || []).find((x) => x.id === r.aluno_id) || null });
             resultado = { data: b._um ? (sel[0] ? comAluno(sel[0]) : null) : sel.map(comAluno), error: null, count: sel.length };
             if (opcoes.head) resultado.data = null;
@@ -181,4 +188,17 @@ async function chamar(handler, metodo, query, body, cabecalhos) {
 // Para quem só quer o banco de mentira e usa o Firebase de verdade (ex.: emulador): desliga as trocas de módulo.
 const restaurarModulos = () => { Module._load = original; };
 
-module.exports = { criarBanco, arquivos, estado, chamar, restaurarModulos };
+// Imita o corte do servidor real: nenhuma consulta devolve mais que `max` linhas (o Supabase corta em 1000, sem avisar).
+// Quem lê tudo precisa paginar (lib/atividade.js: lerPaginas/emLotes).
+function cortarEm(banco, max = 1000) {
+  const original = banco.from;
+  banco.from = (nome) => {
+    const b = original(nome);
+    const then = b.then;
+    b.then = (ok, err) => then.call(b, (r) => ok({ ...r, data: Array.isArray(r.data) ? r.data.slice(0, max) : r.data }), err);
+    return b;
+  };
+  return banco;
+}
+
+module.exports = { criarBanco, cortarEm, arquivos, estado, chamar, restaurarModulos };

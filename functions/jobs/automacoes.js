@@ -14,6 +14,7 @@ const { trialVencido } = require('../lib/auth-server');
 const { configuracao, montar } = require('../lib/automacoes');
 const { registrarEvento } = require('../lib/eventos');
 const { automacaoDoAluno } = require('../lib/regras');
+const { emLotes } = require('../lib/atividade');
 
 const TZ = 'America/Sao_Paulo';
 const fmtDia = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' });
@@ -105,8 +106,8 @@ async function rodarAutomacoes({ supabase = getSupabaseAdmin(), agora = Date.now
 
     // 2) Lembretes de pagamento.
     if (alunos.some((a) => liga(a, 'pagamento'))) {
-      const { data: pend } = await supabase.from('pagamentos').select('id, aluno_id, data, valor, referencia, status').in('aluno_id', ids).eq('status', 'pendente');
-      for (const p of pend || []) {
+      const pend = await emLotes(ids, (lote) => supabase.from('pagamentos').select('id, aluno_id, data, valor, referencia, status').in('aluno_id', lote).eq('status', 'pendente'));
+      for (const p of pend) {
         const dif = diferencaDias(hoje, String(p.data).slice(0, 10)); // negativo = ainda vai vencer
         const gatilho = dif === -3 ? ['pagamento_antes', -3] : dif === 0 ? ['pagamento_hoje', 0] : dif === 1 ? ['pagamento_atraso', 1] : dif === 7 ? ['pagamento_atraso', 7] : null;
         if (!gatilho) continue;
@@ -145,8 +146,9 @@ async function rodarAutomacoes({ supabase = getSupabaseAdmin(), agora = Date.now
     let porAluno = {};
     if (alunos.some((a) => liga(a, 'treino')) || (segunda && alunos.some((a) => liga(a, 'resumo')))) {
       const desde = new Date(Date.parse(`${somarDias(semana, -7)}T00:00:00Z`) - 3 * 3600000).toISOString();
-      const { data: regs } = await supabase.from('treino_registros').select('aluno_id, created_at').in('aluno_id', ids).gte('created_at', desde);
-      for (const r of regs || []) {
+      // Uma linha por série registrada: passa de 1000 com poucos alunos, então lê por páginas.
+      const regs = await emLotes(ids, (lote) => supabase.from('treino_registros').select('aluno_id, created_at').in('aluno_id', lote).gte('created_at', desde));
+      for (const r of regs) {
         const dia = diaBR(Date.parse(r.created_at));
         (porAluno[r.aluno_id] = porAluno[r.aluno_id] || new Set()).add(dia);
       }
@@ -155,7 +157,7 @@ async function rodarAutomacoes({ supabase = getSupabaseAdmin(), agora = Date.now
 
     // 4) Lembrete do treino.
     if (alunos.some((a) => liga(a, 'treino')) && diaDaSemana(hoje) !== 0) {
-      const { data: atribuidos } = await supabase.from('treinos_atribuidos').select('aluno_id, treino_hoje').in('aluno_id', ids);
+      const atribuidos = await emLotes(ids, (lote) => supabase.from('treinos_atribuidos').select('aluno_id, treino_hoje').in('aluno_id', lote));
       for (const a of alunos) {
         const at = (atribuidos || []).find((x) => x.aluno_id === a.id);
         if (!at || !a.push_token || avisadosHoje.has(a.id) || !liga(a, 'treino')) continue;

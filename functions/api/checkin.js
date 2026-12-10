@@ -46,7 +46,7 @@ module.exports = async (req, res) => {
     } else {
       await supabase.from('periodos').insert({
         aluno_id: auth.alunoId,
-        label: new Date().toLocaleString('pt-BR', { month: 'long', year: 'numeric' }),
+        label: new Date().toLocaleString('pt-BR', { month: 'long', year: 'numeric', timeZone: 'America/Sao_Paulo' }),
         ratings_json: ratings,
         quote: texto || null,
         origem: 'aluno',

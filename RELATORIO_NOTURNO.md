@@ -1,0 +1,93 @@
+# Relatório da varredura noturna (10/12/2026)
+
+**Estado:** tudo está só no seu computador. Nada foi commitado, enviado ao GitHub nem publicado: só você decide. Servidor: 275 testes passando (eram 266). Compilação ok.
+Fluxos de navegador (30 roteiros + o teste de fumaça de todas as telas, claro e escuro): ok. Dois roteiros oscilaram uma vez enquanto eu compilava ao mesmo tempo
+(card de agenda e biblioteca do admin) e passaram sozinhos em seguida; o da agenda foi reforçado para esperar em vez de contar tempo fixo.
+**Limite honesto:** a leitura por páginas foi validada com um banco de mentira que imita o corte de 1000 linhas; não tenho a chave do banco real aqui para
+testar contra ele. Depois de publicar, vale abrir Progressão, Financeiro > exportar e uma aula e conferir.
+
+
+Regra seguida: nada sensível foi mexido (autenticação, regras de acesso, banco, deploy). Cada correção tem teste ou fluxo
+no navegador e a suíte inteira roda antes de fechar. Nada foi publicado nem commitado sem estar verde; o deploy só acontece quando você pedir.
+
+## Corrigido
+
+1. **Fuso horário no Financeiro (bug real).** O resumo do Financeiro (recebido no mês, a receber, atrasado) usava a data do
+   servidor (UTC). Entre 21h e meia-noite em Brasília o servidor já estava no dia seguinte: cobrança que vence "hoje" aparecia como
+   atrasada e, na última noite do mês, o mês virava antes da hora. Agora usa o dia de Brasília (`functions/lib/tempo.js`, com testes).
+2. **Rótulo do check-in mensal** (`checkin.js`) usava o mês do servidor; agora fixa America/Sao_Paulo.
+3. **Cálculo de "hoje/semana" duplicado em 4 arquivos** (aulas, hr-sessions, avaliações, agenda) consolidado em `functions/lib/tempo.js`.
+4. **Preço do plano (R$ 29,90) espalhado em 3 telas** agora vem de um ponto só no front (`src/lib/plataforma.js`), usando o valor real
+   da assinatura quando existe; a fonte da verdade segue sendo `functions/lib/planos.js`.
+5. **Leitura cortada em 1000 linhas (risco de dados errados com mais alunos).** O Supabase devolve no máximo 1000 linhas por
+   consulta e não avisa. As leituras por lote (`emLotes`: atividade do aluno, agenda, radar de atenção, resumo semanal e lembrete de treino)
+   e os 3 avisos/contatos do radar agora são lidos por páginas até acabar (`lerPaginas`, com id como desempate). Efeito: o aviso de aluno
+   "sumido", o "sem contato" e o lembrete/resumo de treino não erram mais quando o personal passa de umas dezenas de alunos. Teste novo com 2.500 linhas.
+   **O caso mais visível: a Progressão do aluno.** A tela lia as séries dos últimos 400 dias com `limit(8000)`, mas o banco corta em 1000. Quem treina 3x/semana passa disso em ~4 meses e, depois, a "primeira sessão", o recorde e a variação % passavam a contar só os últimos meses (reproduzi no teste: a primeira carga saía 40 kg em vez de 10 kg). O mesmo vale para o Resumo da semana, a Prova de progresso, o XP total do aluno no cardio e a posição dele nas últimas 30 aulas. Todos agora leem por páginas.
+   **Lembretes automáticos (roda a cada 15 min para todos os personais):** buscava todos os atendimentos da plataforma de uma vez (corte de 1000 = lembrete que não sai quando a plataforma cresce), com listas de ids longas, e o resumo das 7h consultava as cobranças da plataforma inteira uma vez por personal e filtrava no código. Agora lê em lotes/páginas e filtra a cobrança por personal no próprio banco. Também a biblioteca de exercícios e de treinos (cresce com as cópias dos personais).
+   **Exportação para o contador** também estava limitada a 1000 linhas (o `limit(5000)` do código era cortado pelo banco): um ano de cobranças de uma carteira de ~100 alunos já passa disso e a planilha sairia incompleta, sem aviso. Corrigido com a mesma leitura por páginas; teste com 2.300 linhas.
+6. **Rede fraca no celular.** As chamadas da API não tinham limite de tempo (spinner infinito) e a queda de rede aparecia como
+   "Failed to fetch". Agora a leitura desiste em 30 s, a gravação em 90 s, e a mensagem é "Sem conexão com a internet…" / "A conexão demorou demais…".
+7. **Aba aberta depois de uma atualização do app.** Quem estava com o app aberto e tocava numa tela ainda não carregada via "Algo deu errado… avise seu treinador". Agora a tela diz "O app foi atualizado — toque em recarregar" (não recarrega sozinha, para não derrubar uma aula ao vivo com bracelete).
+8. **Placeholders com dados reais.** O cadastro do personal sugeria "Luis Felipe" e "GO ON Digital Fit" como exemplo para qualquer personal; agora usa nomes genéricos.
+
+## Verificado e sem problema
+- Nenhum segredo no código versionado (a chave `apiKey` do `firebase-messaging-sw.js` é a chave pública do app web; não é segredo).
+- `functions/.env` fora do git; URLs do app têm variável de ambiente com padrão.
+- Gravações (update/delete) revisadas à mão: todas as que recebem id vindo do usuário conferem a posse (treinador/aluno) antes de gravar.
+- Sem `console.log` solto, sem `innerHTML`/`eval`, links externos com `noopener`.
+- Banco (somente leitura): os avisos do Supabase são todos de nível INFO/WARN sem urgência — RLS ligado sem política (intencional: só o servidor com chave de serviço acessa),
+  um índice duplicado em `exercicios` e 4 chaves estrangeiras sem índice em tabelas em uso (ver "Para decidir").
+- Ainda ficam alguns endpoints que listam sem paginar (lista de pendências do Financeiro, histórico de aulas): hoje o volume é pequeno, ver "Para decidir".
+
+## Também feito (infraestrutura)
+- **CI no GitHub** (`.github/workflows/ci.yml`): a cada envio roda os testes do servidor e compila o app. Não publica nada.
+- **Testes sem horário escondido:** o teste "treino de hoje já feito" falhava entre 00:00 e 00:30 (e falharia em horário diferente no servidor do CI); agora independe da hora.
+  O fluxo do card de agenda no navegador esperava um tempo fixo e oscilava; agora espera até 12 s.
+
+## Para decidir (não mexi: toca em dado, regra de negócio ou banco)
+1. **Retenção de dados.** Nenhuma tabela é limpa com o tempo (\`notificacoes\`, \`automacao_envios\`, \`eventos\`, \`contatos\`, \`treino_registros\` com uma linha por série,
+   sessões de cardio com a série de batimentos). Hoje é pouco (41 avisos no banco), mas cresce por aluno. Sugestão: job mensal que apaga avisos lidos com mais de 180 dias e
+   guarda só o resumo das sessões antigas. Precisa da sua decisão sobre prazo (a regra de "cuidado de aniversário" usa 1 ano de histórico).
+2. **Índices.** Sem urgência com o volume de hoje; quando passar de alguns milhares de linhas, rodar:
+   \`create index on public.avaliacoes (periodo_id); create index on public.treino_sessoes (treino_id); create index on public.revisoes_video (sessao_id); create index on public.agenda_faltas (reposicao_agenda_id); drop index public.exercicios_treinador_idx;\`
+   (o último é duplicado de \`exercicios_treinador_id_idx\`). Não apliquei migração.
+3. **Tabelas antigas sem uso** (0 linhas): \`tenants, students, users, assigned_workouts, workout_templates, workout_feedback, chat_messages, financial_entries, video_review_queue, periodization_proposals, hr_sessions, exercises\` e o esquema \`pt_consultoria\`. Parecem de uma versão anterior do produto; conferir e arquivar.
+4. **Dois arquivos de dependências** (\`package-lock.json\` e \`pnpm-lock.yaml\`): escolher um gerenciador. O CI novo usa o do npm.
+5. **Os 13 avisos de aula já enviados** (tipo \`aula\`, de 06 a 10/12, todos lidos) incluem os de teste. Não apaguei; se quiser, é uma linha de SQL.
+
+## Acessibilidade (corrigido)
+- Três telas (aviso manual, cadastro de aluno, relatório) tinham os rótulos dos campos como texto solto: leitor de tela não ligava o rótulo ao campo e tocar no rótulo não focava. Agora são `<label>` de verdade. Check-in do aluno: caixa de texto ganhou nome acessível.
+- Conferi: nenhum botão só de ícone sem nome acessível; `prefers-reduced-motion` respeitado.
+
+## Ideias para melhorar (nada disso foi feito)
+
+### Design
+1. **Financeiro em abas** (Cobranças · Planos · Pix). Com planos e Pix agora na mesma tela, ela ficou longa; abas ou um menu de seções com a lista de pendências sempre no topo resolvem.
+2. **Cartões de resultado com a cor da marca do personal** (hoje seguem o tema fixo) e um quarto formato "story animado" (MP4 curto de 5 s com o pódio subindo) para a turma postar.
+3. **Telão** com QR code para entrar na aula, fonte maior a partir de 8 alunos e modo "só pódio" nos últimos 2 minutos para criar tensão.
+4. **Zoom e acessibilidade no celular:** o app bloqueia o zoom (`user-scalable=no`) porque os campos têm 13 px e o iPhone dá zoom sozinho ao focar. Subir os campos para 16 px e liberar o zoom atende leitores com baixa visão sem quebrar nada.
+5. **Estados vazios ilustrados** e um tour de 3 passos para o aluno novo (conectar bracelete, ver treino, ver o sino).
+6. **Gráficos de evolução** com a linha da meta e as zonas de frequência coloridas (hoje só números e barras).
+
+### Produto
+1. **"Aluno sumido" configurável.** Os sinais de atenção já são escolhidos pelo personal, mas "sem atividade há 7 dias" e "convite parado há 3 dias" são fixos (\`alertas.js\`). Seguindo o seu princípio, entram em Regras e combinados com liga/desliga e prazo.
+2. **Pesos da gamificação pelo personal** (XP por presença, por esforço, por meta; hoje 20/15/15/25 fixos em \`lib/aulas.js\` e \`lib/metas.js\`), com opção de ranking por esforço relativo à idade/frequência máxima para a turma competir de forma justa.
+3. **Recolher aviso enviado.** Se o personal mandou o aviso errado (ou de teste), poder apagar do sino de todos os alunos.
+4. **Aula ao vivo recorrente:** criar "Spinning terça e quinta 18h", com lembrete opcional ao aluno 1 hora antes e histórico por turma (média de kcal, frequência, quem sumiu da turma).
+5. **Ranking mensal e temporadas** (zera todo mês, medalha de campeão): reforça retenção sem custo.
+6. **Relatório mensal automático do aluno** (imagem pronta para o WhatsApp) com a marca do personal, gerado no dia 1.
+7. **Link da página pública do personal (/t/slug) no rodapé dos cartões do aluno:** cada cartão compartilhado vira captação (já foi oferecido antes e ficou sem resposta).
+8. **Cobrança:** baixa automática do Pix (via provedor), 2ª via do recibo em PDF e mensagem pronta de cobrança pelo WhatsApp com o valor e a chave.
+9. **Avaliação com comparação lado a lado de fotos** e linha do tempo com o peso/medidas.
+
+### Soluções técnicas
+1. **Separar o modo demonstração do pacote de produção** (~20% do arquivo principal do app são dados de demo; carregar sob demanda deixa a primeira abertura mais rápida em 4G).
+2. **Fila offline no treino:** registrar série sem sinal e sincronizar depois (academia de subsolo é comum).
+3. **Monitor de erros do app** (Sentry ou similar, ou um endpoint próprio): hoje erro de cliente só aparece se o aluno avisar. Incluir o contador "bracelete caiu/travou" por aula para diagnosticar o problema do bracelete com dados reais.
+4. **iPhone + bracelete:** o Safari não tem Web Bluetooth. Um aplicativo "casca" (Capacitor) só para o iPhone libera o bracelete sem o Bluefy.
+5. **Limite de requisições compartilhado:** hoje é em memória por instância; com mais de uma instância o limite vira por instância. Mover para um contador central quando crescer. Ativar o App Check do Firebase.
+6. **Lint e checagem de tipos** (ESLint + JSDoc/TypeScript gradual) para pegar erro antes do navegador.
+7. **Testes automáticos de navegador no CI** (os fluxos de `scripts/` hoje rodam só na sua máquina).
+8. **Listas com paginação** no Financeiro (pendências/pagos), histórico de aulas e feed de avisos quando passarem de algumas centenas.
+9. **Backup e exportação por personal** (CSV/JSON de alunos, treinos e sessões) para portabilidade e LGPD.

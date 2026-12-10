@@ -1,0 +1,31 @@
+# Confere a cada envio: testes do servidor (sem rede, banco de mentira) e a compilação do app.
+# Não publica nada: o deploy continua manual (npm run deploy).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            functions/package-lock.json
+      - name: Testes do servidor
+        working-directory: functions
+        run: |
+          npm ci
+          npm test
+      - name: Compilar o app
+        run: |
+          npm ci
+          npm run build

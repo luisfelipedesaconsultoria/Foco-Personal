@@ -19,16 +19,12 @@ const { ranking, totais, encerrarVencidas, perfilCardio } = require('../lib/aula
 const { notificarVarios } = require('../lib/notificar');
 const { lerMeta, metaGravada, avaliarMeta } = require('../lib/metas');
 const { efetivas } = require('../lib/regras');
+const { inicioDaSemana } = require('../lib/tempo');
+const { lerPaginas } = require('../lib/atividade');
 
 const CAMPOS_SESSAO = 'aula_id, aluno_id, xp, esforco, calorias, duracao_seg, avg_bpm, max_bpm, zonas_seg, meta_atingida';
 const COLUNAS_AULA = 'id, titulo, room_code, iniciada_em, comecou_em, encerrada_em, meta';
 
-// Segunda-feira 00:00 (Brasília) como instante.
-function inicioDaSemana(agora = Date.now()) {
-  const br = new Date(agora - 3 * 60 * 60 * 1000);
-  const dow = (br.getUTCDay() + 6) % 7;
-  return Date.UTC(br.getUTCFullYear(), br.getUTCMonth(), br.getUTCDate() - dow) + 3 * 60 * 60 * 1000;
-}
 
 // A duração conta do comando de iniciar; sala que nunca começou tem duração zero.
 const duracao = (a) => (a.comecou_em ? Math.max(0, Math.round(((a.encerrada_em ? new Date(a.encerrada_em).getTime() : Date.now()) - new Date(a.comecou_em).getTime()) / 1000)) : 0);
@@ -139,8 +135,8 @@ module.exports = async (req, res) => {
         const { data: aulas, error } = await supabase.from('aulas').select(COLUNAS_AULA).eq('treinador_id', auth.treinadorId).order('iniciada_em', { ascending: false }).limit(30);
         if (error) throw error;
         const ids = (aulas || []).map((a) => a.id);
-        const { data: sessoes, error: e2 } = ids.length ? await supabase.from('foco_hr_sessions').select(CAMPOS_SESSAO).in('aula_id', ids) : { data: [] };
-        if (e2) throw e2;
+        // Várias aulas x a turma de cada uma podem passar de 1000 linhas (corte do banco): lê por páginas.
+        const sessoes = ids.length ? await lerPaginas(() => supabase.from('foco_hr_sessions').select(CAMPOS_SESSAO).in('aula_id', ids)) : [];
         const rankings = new Map(ids.map((id) => [id, ranking((sessoes || []).filter((s) => s.aula_id === id))]));
         const nomes = await nomesDos(supabase, [...new Set([...rankings.values()].flatMap((l) => l.slice(0, 3).map((a) => a.alunoId)))]);
         const lista = (aulas || []).map((a) => {

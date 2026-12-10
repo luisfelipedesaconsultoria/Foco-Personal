@@ -4,6 +4,7 @@ import { Card, Badge, PrimaryButton, OutlineButton, EmptyState, ErrorState, Shee
 import LinkConvite from "../../components/LinkConvite";
 import { useToast } from "../../components/Toast";
 import { formatBRL, diasAte } from "../../lib/format";
+import { precoDoPlano } from "../../lib/plataforma";
 import { IconPeople, IconPlus } from "../../icons";
 
 const FORM_VAZIO = { nome: "", email: "", marca: "", mensalidade: "" };
@@ -236,7 +237,7 @@ export default function AdminTreinadores() {
               </div>
 
               <label className="text-[0.75rem] font-extrabold tracking-wide uppercase text-muted block mb-1.5" htmlFor="mensalidade-edit">
-                Mensalidade (R$) <span className="normal-case font-semibold">· plano padrão R$ 29,90</span>
+                Mensalidade (R$) <span className="normal-case font-semibold">· plano padrão {precoDoPlano()}</span>
               </label>
               <input
                 id="mensalidade-edit"

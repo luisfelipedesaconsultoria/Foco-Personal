@@ -229,7 +229,10 @@ test('fila: treino de hoje já feito em outro dia manda avançar; feito hoje, n�
   // Feito hoje mesmo: fica na tela de parabéns, não avança sozinho.
   linha.treino_hoje = { ...linha.treino_hoje, diaIndex: 0, exercicios: linha.treino_hoje.exercicios.map((e) => ({ ...e, concluido: true })) };
   t.treino_sessoes.length = 0;
-  t.treino_sessoes.push({ ...sessaoFeita(linha.id, 0, 0.2), iniciada_em: horasAtras(0.5) });
+  // "Hoje" é o dia de Brasília: logo depois da meia-noite, meia hora atrás já é ontem, então a sessão fica mais perto de agora.
+  const msDoDia = (Date.now() - 3 * 3600 * 1000) % (24 * 3600 * 1000);
+  const atras = (ms) => new Date(Date.now() - Math.min(ms, msDoDia / 2)).toISOString();
+  t.treino_sessoes.push({ ...sessaoFeita(linha.id, 0, 0.2), iniciada_em: atras(30 * 60 * 1000), encerrada_em: atras(12 * 60 * 1000) });
   r = await chamar(atribuidos, 'GET');
   assert.equal(r.corpo.treino.programa.avancarPara, null);
 });

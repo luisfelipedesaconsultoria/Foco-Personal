@@ -304,16 +304,18 @@ function AppRoutes() {
 
 // Evita a tela em branco quando algum componente quebra: mostra uma saída.
 class ErrorBoundary extends React.Component {
-  state = { erro: false };
-  static getDerivedStateFromError() {
-    return { erro: true };
+  state = { erro: false, atualizou: false };
+  static getDerivedStateFromError(erro) {
+    // Depois de uma versão nova, uma aba que já estava aberta pede um arquivo antigo que não existe mais: não é defeito, só falta recarregar.
+    const msg = String((erro && erro.message) || "");
+    return { erro: true, atualizou: /dynamically imported module|Importing a module script failed|Loading chunk|Unexpected token '<'/i.test(msg) };
   }
   render() {
     if (!this.state.erro) return this.props.children;
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-4 px-7 text-center">
-        <div className="font-display font-bold text-lg">Algo deu errado</div>
-        <div className="text-[0.78125rem] text-muted">Tente recarregar a página. Se continuar, avise seu treinador.</div>
+        <div className="font-display font-bold text-lg">{this.state.atualizou ? "O app foi atualizado" : "Algo deu errado"}</div>
+        <div className="text-[0.78125rem] text-muted">{this.state.atualizou ? "Toque em recarregar para abrir a versão nova." : "Tente recarregar a página. Se continuar, avise seu treinador."}</div>
         <button onClick={() => window.location.assign("/")} className="bg-green text-onGreen font-extrabold text-[0.8125rem] px-6 py-3 rounded-2xl">
           Recarregar
         </button>

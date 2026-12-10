@@ -7,7 +7,7 @@
 const { emLotes } = require('./atividade');
 const { estadoDaFalta } = require('./faltas');
 
-const FUSO_MS = 3 * 60 * 60 * 1000;
+const { FUSO_MS, hojeBR } = require('./tempo');
 const DIA_MS = 24 * 60 * 60 * 1000;
 const LIMITE_LINHAS = 1500;
 
@@ -16,7 +16,6 @@ const dataValida = (s) => {
   const d = new Date(`${s}T12:00:00Z`);
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
 };
-const hojeBR = (agora = Date.now()) => new Date(agora - FUSO_MS).toISOString().slice(0, 10);
 const diaDe = (iso) => new Date(Date.parse(iso) - FUSO_MS).toISOString().slice(0, 10);
 const inicioDoDia = (dia) => new Date(Date.parse(`${dia}T00:00:00Z`) + FUSO_MS).toISOString();
 const somarDias = (dia, n) => new Date(Date.parse(`${dia}T00:00:00Z`) + n * DIA_MS).toISOString().slice(0, 10);

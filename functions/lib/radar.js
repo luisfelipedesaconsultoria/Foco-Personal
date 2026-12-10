@@ -6,7 +6,7 @@
 // Cada sinal é uma escolha do personal (padrão dele e exceção por aluno): ver `atencao` em lib/regras.js.
 // Também calcula o último contato com cada aluno, que aparece no cartão da lista.
 
-const { emLotes } = require('./atividade');
+const { emLotes, lerPaginas } = require('./atividade');
 const { efetivas, automacaoDoAluno } = require('./regras');
 const { configuracao } = require('./automacoes');
 const { hojeBR, diaDe, somarDias } = require('./agenda');
@@ -25,15 +25,16 @@ async function ultimoContato(supabase, treinadorId, agora) {
     if (!id || Number.isNaN(t)) return;
     if (!mapa.has(id) || t > mapa.get(id)) mapa.set(id, t);
   };
+  // Lidos por páginas: o banco corta em 1000 linhas e, com muitos alunos, 60 dias de avisos passam disso.
   const [contatos, avisos, envios] = await Promise.all([
-    supabase.from('contatos').select('aluno_id, created_at').eq('treinador_id', treinadorId).gte('created_at', desde),
-    supabase.from('notificacoes').select('aluno_id, enviado_em, audience').eq('treinador_id', treinadorId).gte('enviado_em', desde),
-    supabase.from('automacao_envios').select('aluno_id, enviado_em').eq('treinador_id', treinadorId).gte('enviado_em', desde),
+    lerPaginas(() => supabase.from('contatos').select('aluno_id, created_at').eq('treinador_id', treinadorId).gte('created_at', desde)),
+    lerPaginas(() => supabase.from('notificacoes').select('aluno_id, enviado_em, audience').eq('treinador_id', treinadorId).gte('enviado_em', desde)),
+    lerPaginas(() => supabase.from('automacao_envios').select('aluno_id, enviado_em').eq('treinador_id', treinadorId).gte('enviado_em', desde)),
   ]);
-  for (const c of contatos.data || []) marcar(c.aluno_id, c.created_at);
+  for (const c of contatos) marcar(c.aluno_id, c.created_at);
   // Aviso para o aluno tem "audience" (nome dele); os que chegam para o personal não têm.
-  for (const n of avisos.data || []) if (n.audience) marcar(n.aluno_id, n.enviado_em);
-  for (const e of envios.data || []) marcar(e.aluno_id, e.enviado_em);
+  for (const n of avisos) if (n.audience) marcar(n.aluno_id, n.enviado_em);
+  for (const e of envios) marcar(e.aluno_id, e.enviado_em);
   return mapa;
 }
 

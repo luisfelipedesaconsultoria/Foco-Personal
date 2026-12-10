@@ -9,12 +9,13 @@ import IdentidadeMarca from "../../components/IdentidadeMarca";
 import EditorVitrine from "../../components/EditorVitrine";
 import { ativarPush } from "../../lib/push";
 import { useAuth } from "../../hooks/useAuth";
+import { precoDoPlano } from "../../lib/plataforma";
 
 // Resumo de uma linha da assinatura para o perfil.
 function textoPlano(a) {
   const dias = a.diasRestantes;
   if (a.estado === "trial") return dias == null ? "Teste grátis" : `Teste grátis: ${dias <= 0 ? "termina hoje" : `${dias} dia${dias === 1 ? "" : "s"} restantes`}`;
-  if (a.estado === "trial_vencido") return "Teste terminou · assine por R$ 29,90 por mês";
+  if (a.estado === "trial_vencido") return `Teste terminou · assine por ${precoDoPlano(a)} por mês`;
   if (a.estado === "em_atraso") return "Mês pago venceu · renove para não interromper";
   if (a.estado === "vencido") return "Assinatura vencida · só consulta até renovar";
   return a.planoAte ? `Ativo até ${new Date(a.planoAte).toLocaleDateString("pt-BR")}` : "Ativo";
@@ -69,7 +70,7 @@ export default function Perfil() {
         <Card className="flex items-center justify-between gap-3">
           <div>
             <div className="font-bold text-[0.78125rem]">Plano e assinatura</div>
-            <div className="text-[0.75rem] text-muted mt-1">{treinador.assinatura ? textoPlano(treinador.assinatura) : "Plano Foco Personal · R$ 29,90 por mês"}</div>
+            <div className="text-[0.75rem] text-muted mt-1">{treinador.assinatura ? textoPlano(treinador.assinatura) : `Plano Foco Personal · ${precoDoPlano()} por mês`}</div>
           </div>
           <span className="text-greenText font-bold text-[0.8125rem]">Ver</span>
         </Card>

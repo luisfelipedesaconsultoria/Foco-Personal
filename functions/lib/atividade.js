@@ -6,16 +6,30 @@
 // estourava o limite, então a consulta roda em lotes e os resultados são juntados.
 const LOTE = 100;
 
+// O Supabase devolve no máximo 1000 linhas por consulta, sem avisar. Por isso cada lote é lido em páginas (range) até
+// acabar, com o id como desempate para a ordem ficar estável entre uma página e outra. Quem chama pode ter o próprio
+// order; o id entra depois dele.
+const PAGINA = 1000;
+const MAX_PAGINAS = 50; // trava de segurança: 50 mil linhas por lote
+
+// Lê uma consulta inteira, página por página. `montar()` devolve a consulta (de uma tabela com coluna id).
+async function lerPaginas(montar) {
+  const linhas = [];
+  for (let p = 0; p < MAX_PAGINAS; p += 1) {
+    const r = await montar().order('id', { ascending: true }).range(p * PAGINA, (p + 1) * PAGINA - 1);
+    if (r.error) throw r.error;
+    const dados = r.data || [];
+    linhas.push(...dados);
+    if (dados.length < PAGINA) break;
+  }
+  return linhas;
+}
+
 async function emLotes(ids, consulta) {
   const partes = [];
   for (let i = 0; i < ids.length; i += LOTE) partes.push(ids.slice(i, i + LOTE));
-  const respostas = await Promise.all(partes.map(consulta));
-  const linhas = [];
-  for (const r of respostas) {
-    if (r.error) throw r.error;
-    linhas.push(...(r.data || []));
-  }
-  return linhas;
+  const respostas = await Promise.all(partes.map((lote) => lerPaginas(() => consulta(lote))));
+  return respostas.flat();
 }
 
 function maisRecente(mapa, id, iso) {
@@ -47,4 +61,4 @@ async function ultimaAtividade(supabase, alunoIds) {
   return { ultima, comTreino };
 }
 
-module.exports = { ultimaAtividade, emLotes };
+module.exports = { ultimaAtividade, emLotes, lerPaginas };

@@ -11,6 +11,7 @@
 //      "minha versão" devolve o exercício original); os da plataforma só o admin apaga.
 
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
+const { lerPaginas } = require('../lib/atividade');
 const { verifyRequestAuth, requireRole } = require('../lib/auth-server');
 const { linkSeguro } = require('../lib/programa');
 const { garantirCatalogo, MANUAL } = require('../lib/catalogo');
@@ -56,11 +57,13 @@ module.exports = async (req, res) => {
     if (req.method === 'GET') {
       // Primeira abertura depois de uma versão nova: traz os exercícios, vídeos e programas do catálogo.
       await garantirCatalogo(supabase);
-      let query = supabase.from('exercicios').select('*');
-      query = souAdmin ? query.eq('compartilhado', true) : query.or(`treinador_id.eq.${auth.treinadorId},compartilhado.eq.true`);
-      const { data, error } = await query.order('nome');
-      if (error) throw error;
-      const lista = data || [];
+      // Consulta nova a cada página (o construtor do Supabase acumula filtros se for reaproveitado).
+      const query = () => {
+        const q = supabase.from('exercicios').select('*');
+        return souAdmin ? q.eq('compartilhado', true) : q.or(`treinador_id.eq.${auth.treinadorId},compartilhado.eq.true`);
+      };
+      // A biblioteca (plataforma + as cópias do personal) cresce: lê por páginas para não parar nas 1000 primeiras.
+      const lista = await lerPaginas(() => query().order('nome'));
       // O original some da biblioteca de quem tem a própria versão dele.
       const substituidos = new Set(souAdmin ? [] : lista.filter((e) => e.treinador_id === auth.treinadorId && e.origem_id).map((e) => e.origem_id));
       res.status(200).json({

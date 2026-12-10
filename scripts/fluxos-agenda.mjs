@@ -86,8 +86,13 @@ console.log("Personal: presença do dia na lista de alunos");
     await foto("presenca-lista");
     confere(await temTexto("Gerar card do dia"), "botão do card do dia aparece");
     await clicarTexto("Gerar card do dia");
-    await dormir(2500);
-    confere(await ev(`!!document.querySelector('img[alt^="Prévia da imagem"]')`), "prévia do card de agenda aparece");
+    // A imagem é desenhada no navegador (fontes e fotos): espera até 12 s em vez de um tempo fixo, que oscilava com a máquina ocupada.
+    let previa = false;
+    for (let i = 0; i < 24 && !previa; i++) {
+      await dormir(500);
+      previa = await ev(`!!document.querySelector('img[alt^="Prévia da imagem"]')`);
+    }
+    confere(previa, "prévia do card de agenda aparece");
     await foto("card-agenda");
     await ev(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))`);
     await dormir(400);

@@ -16,6 +16,8 @@ const { verifyRequestAuth, assertAlunoDoTreinador, requireRole } = require('../l
 const { pushTreinador, notificarAluno } = require('../lib/notificar');
 const { registrarEvento } = require('../lib/eventos');
 const { situacaoBloqueio } = require('../lib/bloqueio');
+const { hojeBR, limitesDoMes } = require('../lib/tempo');
+const { lerPaginas } = require('../lib/atividade');
 
 const DATA_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -176,15 +178,16 @@ module.exports = async (req, res) => {
         res.status(400).json({ error: 'Período inválido.' });
         return;
       }
-      const { data, error } = await supabase
-        .from('pagamentos')
-        .select('*, alunos!inner(nome, treinador_id)')
-        .eq('alunos.treinador_id', auth.treinadorId)
-        .gte('data', de)
-        .lt('data', new Date(Date.parse(`${ate}T12:00:00Z`) + 86400000).toISOString().slice(0, 10))
-        .order('data')
-        .limit(5000);
-      if (error) throw error;
+      // Lido por páginas: o banco corta em 1000 linhas por consulta, e um ano de cobranças de uma carteira grande passa disso.
+      const data = await lerPaginas(() =>
+        supabase
+          .from('pagamentos')
+          .select('*, alunos!inner(nome, treinador_id)')
+          .eq('alunos.treinador_id', auth.treinadorId)
+          .gte('data', de)
+          .lt('data', new Date(Date.parse(`${ate}T12:00:00Z`) + 86400000).toISOString().slice(0, 10))
+          .order('data')
+      );
       res.status(200).json({ linhas: (data || []).map((x) => ({ aluno: x.alunos && x.alunos.nome, referencia: x.referencia, vencimento: x.data, valor: x.valor, status: x.status, pagoEm: x.pago_em || null, origem: x.origem || 'manual' })) });
       return;
     }
@@ -202,14 +205,12 @@ module.exports = async (req, res) => {
       const pagos = g.data || [];
       const mapear = (x) => ({ id: x.id, alunoId: x.aluno_id, alunoNome: x.alunos && x.alunos.nome, referencia: x.referencia, data: x.data, status: x.status, valor: x.valor, avisoPagamentoEm: x.aviso_pagamento_em });
       // Números do painel: recebido no mês (cobranças pagas com vencimento neste mês), a receber e atrasado.
-      const hoje = new Date();
-      const iso = (d) => d.toISOString().slice(0, 10);
-      const inicioMes = iso(new Date(Date.UTC(hoje.getFullYear(), hoje.getMonth(), 1)));
-      const inicioProx = iso(new Date(Date.UTC(hoje.getFullYear(), hoje.getMonth() + 1, 1)));
+      // O mês e o "hoje" são os de Brasília (o servidor roda em UTC e, depois das 21h, já estaria no dia seguinte).
+      const { inicioMes, inicioProx } = limitesDoMes();
       const mes = await doTreinador().eq('status', 'pago').gte('data', inicioMes).lt('data', inicioProx);
       if (mes.error) throw mes.error;
       const soma = (lista) => lista.reduce((t, x) => t + (x.valor || 0), 0);
-      const hojeIso = iso(hoje);
+      const hojeIso = hojeBR();
       const atrasadas = pendentes.filter((x) => String(x.data).slice(0, 10) < hojeIso);
       const doMes = pendentes.filter((x) => String(x.data).slice(0, 10) >= inicioMes && String(x.data).slice(0, 10) < inicioProx);
       const resumo = {

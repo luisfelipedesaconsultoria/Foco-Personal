@@ -10,6 +10,7 @@ const { expandirAgenda, hojeBR, somarDias, diaDe } = require('../lib/agenda');
 const { regraAtiva, antecedenciaMin } = require('../lib/automacoes');
 const { automacaoDoAluno } = require('../lib/regras');
 const { notificarAluno, pushTreinador } = require('../lib/notificar');
+const { emLotes, lerPaginas } = require('../lib/atividade');
 
 const MIN_MS = 60 * 1000;
 const hhmm = (iso) => new Date(Date.parse(iso) - 3 * 60 * MIN_MS).toISOString().slice(11, 16);
@@ -19,8 +20,8 @@ async function lembretes(supabase, treinadores, agora) {
   let enviados = 0;
   const hoje = hojeBR(agora);
   const ate = somarDias(hoje, 1);
-  const { data: itens, error } = await supabase.from('agenda').select('id, treinador_id, aluno_id, titulo, inicio, duracao_min, repete, ate, status').in('treinador_id', treinadores.map((t) => t.id)).eq('status', 'agendado');
-  if (error) throw error;
+  // Todos os personais juntos passam fácil de 1000 atendimentos (corte do banco) e a lista de ids ficaria longa demais: lê em lotes e por páginas.
+  const itens = await emLotes(treinadores.map((t) => t.id), (lote) => supabase.from('agenda').select('id, treinador_id, aluno_id, titulo, inicio, duracao_min, repete, ate, status').in('treinador_id', lote).eq('status', 'agendado'));
   const porTreinador = new Map(treinadores.map((t) => [t.id, t]));
   const comAluno = (itens || []).filter((i) => i.aluno_id);
   // Exceções por aluno (o personal pode desligar este aviso só para alguns) e aulas que o aluno desmarcou ou perdeu.
@@ -28,10 +29,10 @@ async function lembretes(supabase, treinadores, agora) {
   const regrasAluno = new Map();
   const desmarcadas = new Set();
   if (idsAluno.length) {
-    const { data: als } = await supabase.from('alunos').select('id, regras').in('id', idsAluno);
-    for (const a of als || []) regrasAluno.set(a.id, a);
-    const { data: fs } = await supabase.from('agenda_faltas').select('agenda_id, ocorrencia').in('aluno_id', idsAluno);
-    for (const f of fs || []) desmarcadas.add(`${f.agenda_id}@${new Date(f.ocorrencia).toISOString()}`);
+    const als = await emLotes(idsAluno, (lote) => supabase.from('alunos').select('id, regras').in('id', lote));
+    for (const a of als) regrasAluno.set(a.id, a);
+    const fs = await emLotes(idsAluno, (lote) => supabase.from('agenda_faltas').select('agenda_id, ocorrencia').in('aluno_id', lote));
+    for (const f of fs) desmarcadas.add(`${f.agenda_id}@${new Date(f.ocorrencia).toISOString()}`);
   }
   for (const o of expandirAgenda(comAluno, hoje, ate)) {
     const it = o.item;
@@ -62,8 +63,9 @@ async function resumoDaManha(supabase, treinadores, agora) {
     if (ja && ja.length) continue;
     const { data: itens } = await supabase.from('agenda').select('id, aluno_id, titulo, inicio, duracao_min, repete, ate, status').eq('treinador_id', t.id).eq('status', 'agendado');
     const doDia = expandirAgenda(itens || [], hoje, hoje).sort((a, b) => (a.quando < b.quando ? -1 : 1));
-    const { data: cobr } = await supabase.from('pagamentos').select('id, aluno_id, status, data, alunos(treinador_id)').eq('status', 'pendente').eq('data', hoje);
-    const vencem = (cobr || []).filter((c) => !c.alunos || c.alunos.treinador_id === t.id).length;
+    // Só as cobranças dos alunos deste personal (antes vinha a plataforma inteira, uma vez por personal, e o banco corta em 1000).
+    const cobr = await lerPaginas(() => supabase.from('pagamentos').select('id, aluno_id, status, data, alunos!inner(treinador_id)').eq('alunos.treinador_id', t.id).eq('status', 'pendente').eq('data', hoje));
+    const vencem = cobr.length;
     if (!doDia.length && !vencem) continue;
     const partes = [];
     if (doDia.length) partes.push(`${plural(doDia.length, 'atendimento', 'atendimentos')} (primeiro às ${hhmm(doDia[0].quando)})`);

@@ -3,6 +3,7 @@
 // (avaliações, evolução do corpo e séries de treino): ninguém preenche nada novo.
 
 const { diasEntre, hojeBR, diaDe, somarDias } = require('./agenda');
+const { lerPaginas } = require('./atividade');
 
 const arred = (n, c = 1) => Math.round(n * 10 ** c) / 10 ** c;
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
@@ -187,8 +188,7 @@ async function progressoDoAluno(supabase, alunoId, agora = Date.now()) {
   if (e1) throw e1;
   if (e2) throw e2;
   const desde = somarDias(hoje, -400);
-  const { data: series, error: e3 } = await supabase.from('treino_registros').select('exercicio_nome, reps, carga, created_at').eq('aluno_id', alunoId).gte('created_at', new Date(Date.parse(`${desde}T00:00:00Z`)).toISOString()).order('created_at', { ascending: true }).limit(8000);
-  if (e3) throw e3;
+  const series = await lerPaginas(() => supabase.from('treino_registros').select('exercicio_nome, reps, carga, created_at').eq('aluno_id', alunoId).gte('created_at', new Date(Date.parse(`${desde}T00:00:00Z`)).toISOString()).order('created_at', { ascending: true }));
   const registros = (series || []).map((r) => ({ ...r, dia: diaDe(r.created_at) }));
   return montarProgresso({ avaliacoes: avaliacoes || [], periodos: periodos || [], registros, hoje });
 }

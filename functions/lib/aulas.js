@@ -5,6 +5,7 @@
 // Os totais da aula nunca ficam guardados: saem das sessões, então não desincronizam.
 
 const { esforco } = require('./cardio');
+const { lerPaginas } = require('./atividade');
 const { META_XP } = require('./metas');
 
 const PRESENCA_XP = 20;
@@ -97,22 +98,22 @@ async function aulaDescartada(supabase, aulaId) {
 
 // Visão do aluno: XP total, aulas, pódios e a posição dele em cada aula.
 async function perfilCardio(supabase, alunoId) {
-  const { data: minhas, error } = await supabase
-    .from('foco_hr_sessions')
-    .select('aula_id, xp, esforco, zonas_seg, duracao_seg, created_at')
-    .eq('aluno_id', alunoId)
-    .order('created_at', { ascending: false })
-    .limit(1000);
-  if (error) throw error;
+  // Todas as sessões do aluno (o XP total precisa de todas; o banco corta em 1000 por consulta).
+  const minhas = await lerPaginas(() =>
+    supabase
+      .from('foco_hr_sessions')
+      .select('aula_id, xp, esforco, zonas_seg, duracao_seg, created_at')
+      .eq('aluno_id', alunoId)
+      .order('created_at', { ascending: false })
+  );
   const xpTotal = (minhas || []).reduce((t, s) => t + xpDaLinha(s), 0);
   const aulaIds = [...new Set((minhas || []).map((s) => s.aula_id).filter(Boolean))].slice(0, 30);
   const posicoes = {};
   if (aulaIds.length) {
-    const { data: todas, error: e2 } = await supabase
-      .from('foco_hr_sessions')
-      .select('aula_id, aluno_id, xp, esforco, calorias, duracao_seg, avg_bpm, max_bpm, zonas_seg')
-      .in('aula_id', aulaIds);
-    if (e2) throw e2;
+    // 30 aulas x a turma de cada uma passam de 1000 linhas: lê por páginas para a posição do aluno não sair errada.
+    const todas = await lerPaginas(() =>
+      supabase.from('foco_hr_sessions').select('aula_id, aluno_id, xp, esforco, calorias, duracao_seg, avg_bpm, max_bpm, zonas_seg').in('aula_id', aulaIds)
+    );
     for (const id of aulaIds) {
       const lista = ranking((todas || []).filter((s) => s.aula_id === id));
       const eu = lista.find((a) => a.alunoId === alunoId);

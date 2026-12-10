@@ -21,6 +21,25 @@ async function handle(res) {
   return res.json();
 }
 
+// Sem resposta o app não pode ficar girando para sempre (rede fraca no celular): a leitura desiste em 30 s e a gravação em
+// 90 s, e a queda de rede vira uma frase em português em vez de "Failed to fetch".
+const LIMITE_LEITURA_MS = 30000;
+const LIMITE_GRAVACAO_MS = 90000;
+
+async function pedir(path, opcoes, limiteMs) {
+  const controle = new AbortController();
+  const relogio = setTimeout(() => controle.abort(), limiteMs);
+  try {
+    return await fetch(path, { ...opcoes, signal: controle.signal });
+  } catch (err) {
+    const e = new Error(err && err.name === "AbortError" ? "A conexão demorou demais. Tente de novo." : "Sem conexão com a internet. Confira o sinal e tente de novo.");
+    e.status = 0;
+    throw e;
+  } finally {
+    clearTimeout(relogio);
+  }
+}
+
 // GETs idênticos disparados ao mesmo tempo (ex.: dois hooks que leem
 // /api/admin/treinadores na mesma tela) compartilham uma única requisição.
 const emAndamento = new Map();
@@ -30,7 +49,7 @@ export function apiGet(path) {
   if (emAndamento.has(chave)) return emAndamento.get(chave);
   const promise = (async () => {
     // Sempre do servidor: nada de resposta guardada (o treino do dia muda a cada toque do aluno ou do personal).
-    const res = await fetch(path, { headers: await authHeader(), cache: "no-store" });
+    const res = await pedir(path, { headers: await authHeader(), cache: "no-store" }, LIMITE_LEITURA_MS);
     return handle(res);
   })().finally(() => emAndamento.delete(chave));
   emAndamento.set(chave, promise);
@@ -40,10 +59,14 @@ export function apiGet(path) {
 export async function apiPost(path, body) {
   // Uma gravação invalida as leituras em andamento: um GET disparado antes dela traria o dado velho.
   emAndamento.clear();
-  const res = await fetch(path, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...(await authHeader()) },
-    body: JSON.stringify(body || {}),
-  });
+  const res = await pedir(
+    path,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...(await authHeader()) },
+      body: JSON.stringify(body || {}),
+    },
+    LIMITE_GRAVACAO_MS
+  );
   return handle(res);
 }
