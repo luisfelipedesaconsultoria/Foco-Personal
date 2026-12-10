@@ -1,0 +1,195 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Foco Personal — Apresentação</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+@page { size: 1280px 720px; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #888; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font-family: "Inter", system-ui, sans-serif; color: #0E1A13; }
+.slide { width: 1280px; height: 720px; position: relative; overflow: hidden; display: flex; align-items: center; gap: 24px; padding: 56px 64px 64px; background: #F4F6F1; page-break-after: always; break-after: page; }
+.slide.escuro { background: radial-gradient(900px 520px at 85% 8%, rgba(49,225,122,.20), transparent 62%), #0A120E; color: #F2F6F1; }
+.slide.inverso { flex-direction: row-reverse; }
+.texto { flex: 0 0 450px; display: flex; flex-direction: column; justify-content: center; position: relative; z-index: 5; }
+.midia { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; position: relative; }
+.etiqueta { align-self: flex-start; font: 800 12px/1 "Inter"; letter-spacing: .12em; text-transform: uppercase; color: #0B6B3A; background: rgba(31,190,106,.16); padding: 8px 12px; border-radius: 99px; margin-bottom: 18px; }
+.escuro .etiqueta { color: #31E17A; background: rgba(49,225,122,.14); }
+h1, h2, h3 { font-family: "Space Grotesk", "Inter", sans-serif; letter-spacing: -.02em; }
+h2 { font-size: 42px; line-height: 1.07; font-weight: 700; }
+h2 em, h1 em { font-style: normal; color: #14A85B; }
+.escuro h2 em, .escuro h1 em { color: #31E17A; }
+.sub { font-size: 18px; line-height: 1.45; margin-top: 14px; color: #4C5B52; }
+.escuro .sub { color: #B8C4BB; }
+.pontos { list-style: none; margin-top: 22px; display: grid; gap: 11px; }
+.pontos li { display: flex; gap: 12px; font-size: 16px; line-height: 1.4; color: #26352C; }
+.escuro .pontos li { color: #DCE6DE; }
+.pontos b { flex: 0 0 9px; height: 9px; margin-top: 7px; border-radius: 50%; background: #1FBE6A; }
+.pontos li span b { background: none; width: auto; height: auto; margin: 0; display: inline; font-weight: 800; color: inherit; border-radius: 0; }
+.celular { position: relative; height: var(--alt); aspect-ratio: 390 / 844; border-radius: 40px; border: 9px solid #0B0F0D; background: #000; box-shadow: 0 28px 50px rgba(8,20,13,.32), 0 0 0 1.5px rgba(255,255,255,.08); overflow: hidden; flex: none; }
+.celular + .celular { margin-left: -38px; }
+.celular img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+.janela { border-radius: 14px; overflow: hidden; background: #fff; border: 1px solid #CED5CB; box-shadow: 0 28px 54px rgba(8,20,13,.30); flex: none; }
+.janela .barra { display: flex; align-items: center; gap: 7px; height: 34px; padding: 0 14px; background: #E8ECE5; border-bottom: 1px solid #D3D9D0; }
+.janela .barra i { width: 10px; height: 10px; border-radius: 50%; background: #BCC4B9; }
+.janela .barra span { margin-left: 12px; flex: 1; max-width: 300px; background: #fff; border-radius: 99px; padding: 5px 12px; font-size: 11px; color: #6A7A70; }
+.janela img { width: 100%; display: block; }
+.centro { width: 100%; display: flex; flex-direction: column; align-items: center; text-align: center; }
+h2.grande { font-size: 46px; max-width: 980px; }
+.capa h1 { font-size: 46px; line-height: 1.04; font-weight: 700; }
+.logo-capa { height: 78px; width: 78px; margin-bottom: 26px; border-radius: 20px; }
+.selos { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+.selos span { font-size: 13px; font-weight: 700; padding: 9px 14px; border-radius: 99px; border: 1.5px solid rgba(49,225,122,.45); color: #31E17A; }
+.problema .cartoes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-top: 44px; width: 100%; }
+.problema .cartoes div { text-align: left; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.10); border-radius: 18px; padding: 20px 18px; min-height: 168px; }
+.problema .cartoes strong { display: block; font: 700 19px "Space Grotesk"; color: #31E17A; margin-bottom: 10px; }
+.problema .cartoes span { font-size: 14.5px; line-height: 1.45; color: #C9D5CC; }
+.solucao .tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; margin-top: 12px; width: 100%; max-width: 1000px; }
+.solucao .coluna { display: flex; flex-direction: column; align-items: center; }
+.solucao .coluna .celular { margin-bottom: 14px; }
+.solucao h3 { font-size: 26px; }
+.solucao p { font-size: 15px; color: #4C5B52; margin-top: 6px; max-width: 270px; line-height: 1.4; }
+.planos .planos-cartoes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 22px; }
+.plano { position: relative; background: #fff; border: 2px solid #D3D9D0; border-radius: 20px; padding: 18px; }
+.plano.destaque { border-color: #1FBE6A; background: #E3F5EA; }
+.plano h3 { font-size: 22px; }
+.plano p { font-size: 13px; color: #4C5B52; margin-top: 4px; line-height: 1.35; }
+.plano ul { list-style: none; margin-top: 12px; display: grid; gap: 7px; }
+.plano li { font-size: 13px; padding-left: 20px; position: relative; line-height: 1.3; }
+.plano li::before { content: ""; position: absolute; left: 2px; top: 5px; width: 8px; height: 8px; border-radius: 50%; background: #1FBE6A; }
+.plano .selo { position: absolute; top: -11px; right: 14px; font-size: 11px; font-weight: 800; background: #1FBE6A; color: #04210F; padding: 5px 10px; border-radius: 99px; }
+.planos .nota { font-size: 13px; color: #4C5B52; margin-top: 14px; }
+.final .qr { display: flex; align-items: center; gap: 22px; margin-top: 38px; background: #fff; color: #0E1A13; border-radius: 24px; padding: 18px 28px 18px 18px; text-align: left; }
+.final .qr img { width: 150px; height: 150px; }
+.final .qr strong { display: block; font: 700 24px "Space Grotesk"; }
+.final .qr span { display: block; margin-top: 6px; font-size: 16px; color: #14804A; font-weight: 700; }
+.rodape { position: absolute; left: 64px; right: 64px; bottom: 22px; display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; letter-spacing: .06em; color: #8A978E; text-transform: uppercase; }
+.escuro .rodape { color: #5E6F64; }
+</style></head><body><section class="slide escuro capa">
+  <div class="texto" style="flex-basis:560px">
+    <img class="logo-capa" src="logo.png" alt="Foco Personal">
+    <h1>O app que faz o aluno <em>treinar, pagar e continuar.</em></h1>
+    <p class="sub">Treino, cobrança por Pix, vídeo e acompanhamento do personal trainer em um só lugar. No celular do aluno, com a sua marca.</p>
+    <div class="selos"><span>Teste grátis por 7 dias</span><span>Sem cartão</span><span>Funciona no iPhone e no Android</span></div>
+  </div>
+  <div class="midia"><div class="celular" style="--alt:540px;transform:translateY(30px);z-index:1"><img src="capturas/treinador-inicio.png" alt="treinador-inicio"></div><div class="celular" style="--alt:600px;transform:translateY(-10px);z-index:2"><img src="capturas/aluno-inicio.png" alt="aluno-inicio"></div></div>
+<div class="rodape"><span>Foco Personal</span><span>1 / 22</span></div></section>
+<section class="slide escuro problema">
+  <div class="centro">
+    <div class="etiqueta">O problema</div>
+    <h2 class="grande">Sua consultoria vive em cinco ferramentas.<br><em>E o aluno some sem você ver.</em></h2>
+    <div class="cartoes">
+      <div><strong>WhatsApp</strong><span>O treino vai em texto ou PDF e se perde na conversa.</span></div>
+      <div><strong>Planilha</strong><span>Carga, evolução e medidas em arquivos soltos.</span></div>
+      <div><strong>Pix na mão</strong><span>Cobrança no constrangimento e comprovante por foto.</span></div>
+      <div><strong>Vídeos soltos</strong><span>Correção de execução no zap, sem histórico.</span></div>
+      <div><strong>Ninguém avisa</strong><span>Quem parou de treinar você descobre quando já cancelou.</span></div>
+    </div>
+  </div>
+<div class="rodape"><span>Foco Personal</span><span>2 / 22</span></div></section>
+<section class="slide solucao">
+  <div class="centro">
+    <div class="etiqueta">A solução</div>
+    <h2 class="grande">Um app para <em>treinar, cobrar e reter.</em></h2>
+    <div class="tres">
+      <div class="coluna"><div class="celular" style="--alt:400px;transform:translateY(0px);z-index:1"><img src="capturas/aluno-treino.png" alt="aluno-treino"></div><h3>Treinar</h3><p>Programas A/B/C com vídeo em cada exercício e sessão guiada.</p></div>
+      <div class="coluna"><div class="celular" style="--alt:400px;transform:translateY(0px);z-index:1"><img src="capturas/treinador-financeiro.png" alt="treinador-financeiro"></div><h3>Cobrar</h3><p>Pix com QR code, painel do que entrou e do que atrasou.</p></div>
+      <div class="coluna"><div class="celular" style="--alt:400px;transform:translateY(0px);z-index:1"><img src="capturas/treinador-inicio-fazer-agora.png" alt="treinador-inicio-fazer-agora"></div><h3>Reter</h3><p>Alertas de quem vai sumir e mensagem pronta para chamar.</p></div>
+    </div>
+  </div>
+<div class="rodape"><span>Foco Personal</span><span>3 / 22</span></div></section>
+<section class="slide  ">
+    <div class="texto" style="flex-basis:450px"><div class="etiqueta">Como funciona</div><h2>Do cadastro ao primeiro treino em <em>minutos</em>.</h2><p class="sub">Três passos, todos no celular.</p><ul class="pontos"><li><b></b><span><b>1. Cadastre o aluno:</b> nome e WhatsApp. O app gera o link de acesso para você mandar.</span></li><li><b></b><span><b>2. Escolha um modelo e atribua:</b> 37 treinos e programas prontos, editáveis na hora.</span></li><li><b></b><span><b>3. Acompanhe:</b> o painel mostra quem treinou, quem sumiu e quem deve.</span></li></ul></div>
+    <div class="midia"><div class="celular" style="--alt:480px;transform:translateY(18px);z-index:1"><img src="capturas/treinador-alunos.png" alt="treinador-alunos"></div><div class="celular" style="--alt:540px;transform:translateY(-8px);z-index:3"><img src="capturas/treinador-previa-programa.png" alt="treinador-previa-programa"></div><div class="celular" style="--alt:480px;transform:translateY(18px);z-index:2"><img src="capturas/treinador-inicio.png" alt="treinador-inicio"></div></div>
+  <div class="rodape"><span>Foco Personal</span><span>4 / 22</span></div></section>
+<section class="slide  ">
+    <div class="texto" style="flex-basis:450px"><div class="etiqueta">Para o aluno · Início</div><h2>Abriu o app, <em>já sabe o que fazer.</em></h2><ul class="pontos"><li><b></b><span>Treino de hoje em destaque, com número de exercícios e tempo estimado</span></li><li><b></b><span>Semana em bolinhas e meta definida pelo seu treinador</span></li><li><b></b><span>Sequência de semanas seguidas, nível e conquistas (opcionais)</span></li><li><b></b><span>Recado em vídeo do treinador logo no topo</span></li><li><b></b><span>Mensalidade a vencer avisada no lugar certo</span></li></ul></div>
+    <div class="midia"><div class="celular" style="--alt:600px;transform:translateY(0px);z-index:2"><img src="capturas/aluno-inicio.png" alt="aluno-inicio"></div><div class="celular" style="--alt:600px;transform:translateY(0px);z-index:1"><img src="capturas/aluno-inicio-semana.png" alt="aluno-inicio-semana"></div></div>
+  <div class="rodape"><span>Foco Personal</span><span>5 / 22</span></div></section>
+<section class="slide escuro ">
+    <div class="texto" style="flex-basis:450px"><div class="etiqueta">Para o aluno · Treino</div><h2>Uma série por vez. <em>Sem planilha, sem dúvida.</em></h2><ul class="pontos"><li><b></b><span>Contadores grandes de repetições e carga, fáceis de ajustar com a mão suada</span></li><li><b></b><span>Descanso em tela cheia e comemoração ao terminar</span></li><li><b></b><span>“Ver como fazer”: vídeo do exercício dentro do treino</span></li><li><b></b><span>Recado do treinador no exercício certo</span></li><li><b></b><span>Programa com vários dias (A/B/C): o aluno escolhe o dia ou avança</span></li></ul></div>
+    <div class="midia"><div class="celular" style="--alt:480px;transform:translateY(18px);z-index:1"><img src="capturas/aluno-treino.png" alt="aluno-treino"></div><div class="celular" style="--alt:540px;transform:translateY(-8px);z-index:3"><img src="capturas/aluno-sessao.png" alt="aluno-sessao"></div><div class="celular" style="--alt:480px;transform:translateY(18px);z-index:2"><img src="capturas/aluno-sessao-video.png" alt="aluno-sessao-video"></div></div>
+  <div class="rodape"><span>Foco Personal</span><span>6 / 22</span></div></section>
+<section class="slide  ">
+    <div class="texto" style="flex-basis:450px"><div class="etiqueta">Para o treinador · Treinos</div><h2>Comece com <em>131 exercícios</em> e 37 modelos prontos.</h2><p class="sub">Nenhuma conta nova começa vazia.</p><ul class="pontos"><li><b></b><span>Todos os exercícios com vídeo de execução e explicação</span></li><li><b></b><span>17 programas de vários dias: full body, ABC, ABCD, PPL, glúteos, em casa, 50+, corrida 5 km e mais</span></li><li><b></b><span>Duplique, edite e guarde os seus próprios treinos</span></li><li><b></b><span>Troque o vídeo pelo seu: basta colar um link do YouTube</span></li></ul></div>
+    <div class="midia"><div class="celular" style="--alt:560px;transform:translateY(0px);z-index:1"><img src="capturas/treinador-biblioteca.png" alt="treinador-biblioteca"></div><div class="celular" style="--alt:600px;transform:translateY(-10px);z-index:2"><img src="capturas/treinador-previa-programa.png" alt="treinador-previa-programa"></div></div>
+  <div class="rodape"><span>Foco Personal</span><span>7 / 22</span></div></section>
+<section class="slide escuro ">
+    <div class="texto" style="flex-basis:450px"><div class="etiqueta">Para o treinador · Atribuir</div><h2>Personalize na hora <em>de enviar ao aluno.</em></h2><ul class="pontos"><li><b></b><span>Troque exercícios, séries, repetições, carga e descanso</span></li><li><b></b><span>Observação e vídeo por exercício</span></li><li><b></b><span>Dias A, B, C... no mesmo programa</span></li><li><b></b><span>Depois de enviado, ainda dá para ajustar o treino daquele aluno</span></li><li><b></b><span>A semana do programa é contada sozinha</span></li></ul></div>
+    <div class="midia"><div class="celular" style="--alt:600px;transform:translateY(0px);z-index:2"><img src="capturas/treinador-editor-programa.png" alt="treinador-editor-programa"></div><div class="celular" style="--alt:600px;transform:translateY(0px);z-index:1"><img src="capturas/treinador-editor-video.png" alt="treinador-editor-video"></div></div>
+  <div class="rodape"><span>Foco Personal</span><span>8 / 22</span></div></section>
+<section class="slide  ">
+    <div class="texto" style="flex-basis:450px"><div class="etiqueta">Diferencial · Recado em vídeo</div><h2>Seu rosto na tela do aluno, <em>todo dia que ele abre o app.</em></h2><p class="sub">Boas-vindas, explicação do programa, correção de técnica ou motivação.</p><ul class="pontos"><li><b></b><span>Grave na hora pela câmera, envie da galeria (até 100 MB) ou cole um link do YouTube</span></li><li><b></b><span>Para todos os alunos ou só para um</span></li><li><b></b><span>O aluno é avisado no celular e vê o selo “Novo”</span></li><li><b></b><span>Você vê quantos já assistiram</span></li></ul></div>
+    <div class="midia"><div class="celular" style="--alt:480px;transform:translateY(18px);z-index:1"><img src="capturas/treinador-recados.png" alt="treinador-recados"></div><div class="celular" style="--alt:540px;transform:translateY(-8px);z-index:3"><img src="capturas/treinador-novo-recado.png" alt="treinador-novo-recado"></div><div class="celular" style="--alt:480px;transform:translateY(18px);z-index:2"><img src="capturas/aluno-inicio.png" alt="aluno-inicio"></div></div>
+  <div class="rodape"><span>Foco Personal</span><span>9 / 22</span></div></section>
+<section class="slide escuro ">
+    <div class="texto" style="flex-basis:450px"><div class="etiqueta">Para o treinador · Correções</div><h2>Corrija a execução <em>sem depender do zap.</em></h2><p class="sub">O aluno grava o exercício e manda pelo app. Você responde no mesmo lugar.</p><ul class="pontos"><li><b></b><span>Fila de vídeos dos alunos com o que está pendente</span></li><li><b></b><span>Aprove ou peça para repetir, com comentário</span></li><li><b></b><span>Histórico guardado por aluno</span></li><li><b></b><span>Os arquivos só abrem por link temporário</span></li></ul></div>
+    <div class="midia"><div class="celular" style="--alt:600px;transform:translateY(0px);z-index:2"><img src="capturas/treinador-correcoes.png" alt="treinador-correcoes"></div><div class="celular" style="--alt:560px;transform:translateY(14px);z-index:1"><img src="capturas/aluno-sessao-video.png" alt="aluno-sessao-video"></div></div>
+  <div class="rodape"><span>Foco Personal</span><span>10 / 22</span></div></section>
+<section class="slide  ">
+    <div class="texto" style="flex-basis:450px"><div class="etiqueta">Acompanhamento · Evolução</div><h2>O aluno vê o resultado. <em>Você prova o seu trabalho.</em></h2><ul class="pontos"><li><b></b><span>Peso, cintura, % de gordura e engajamento por período, com comparação</span></li><li><b></b><span>Check-in rápido do aluno (2 minutos) que vira dado para o treinador</span></li><li><b></b><span>Relatório de acompanhamento para imprimir ou salvar em PDF</span></li><li><b></b><span>Resumo da semana pronto para mandar por WhatsApp</span></li></ul></div>
+    <div class="midia"><div class="celular" style="--alt:480px;transform:translateY(18px);z-index:1"><img src="capturas/aluno-evolucao.png" alt="aluno-evolucao"></div><div class="celular" style="--alt:540px;transform:translateY(-8px);z-index:3"><img src="capturas/treinador-relatorio-aluno.png" alt="treinador-relatorio-aluno"></div><div class="celular" style="--alt:480px;transform:translateY(18px);z-index:2"><img src="capturas/aluno-checkin.png" alt="aluno-checkin"></div></div>
+  <div class="rodape"><span>Foco Personal</span><span>11 / 22</span></div></section>
+<section class="slide escuro ">
+    <div class="texto" style="flex-basis:460px"><div class="etiqueta">Retenção · Início do treinador</div><h2>Saiba quem vai sumir <em>antes de sumir.</em></h2><ul class="pontos"><li><b></b><span>Receita do mês, % de alunos que treinaram na semana e alunos em risco</span></li><li><b></b><span>Fila “Fazer agora”: vídeo para corrigir, cobrança atrasada, aluno sem treino</span></li><li><b></b><span>“Quem chamar hoje”, com a mensagem de WhatsApp já escrita</span></li><li><b></b><span>Lembrete automático por push às 9h para quem sumiu (ligue ou desligue)</span></li></ul></div>
+    <div class="midia"><div class="janela" style="width:670px"><div class="barra"><i></i><i></i><i></i><span>foco-personal-app.web.app</span></div><img src="capturas/pc-inicio.png" alt="pc-inicio"></div></div>
+  <div class="rodape"><span>Foco Personal</span><span>12 / 22</span></div></section>
+<section class="slide  ">
+    <div class="texto" style="flex-basis:440px"><div class="etiqueta">Alunos · Versão para computador</div><h2>Dezenas de alunos <em>sob controle.</em></h2><ul class="pontos"><li><b></b><span>Busca por nome e filtros: em risco, sem treino, convite pendente, inativos</span></li><li><b></b><span>“Treinou há X dias” em cada aluno, quem precisa de atenção primeiro</span></li><li><b></b><span>Menu lateral no computador e barra de baixo no celular</span></li><li><b></b><span>A mesma conta nos dois, sem instalar nada</span></li></ul></div>
+    <div class="midia"><div class="janela" style="width:680px"><div class="barra"><i></i><i></i><i></i><span>foco-personal-app.web.app</span></div><img src="capturas/pc-alunos.png" alt="pc-alunos"></div></div>
+  <div class="rodape"><span>Foco Personal</span><span>13 / 22</span></div></section>
+<section class="slide escuro ">
+    <div class="texto" style="flex-basis:450px"><div class="etiqueta">Financeiro · Pix</div><h2>Cobre sem constrangimento. <em>Receba direto na sua conta.</em></h2><ul class="pontos"><li><b></b><span>O aluno paga por QR code ou “copia e cola” com a sua chave Pix</span></li><li><b></b><span>Painel: recebido no mês, a receber e atrasado</span></li><li><b></b><span>Cobrança vencida com botão “Cobrar no WhatsApp”</span></li><li><b></b><span>O aluno avisa que pagou e você dá a baixa</span></li><li><b></b><span>Você escolhe a tolerância antes de bloquear o acesso: 0, 3, 7 ou 15 dias</span></li></ul></div>
+    <div class="midia"><div class="celular" style="--alt:480px;transform:translateY(18px);z-index:1"><img src="capturas/treinador-financeiro.png" alt="treinador-financeiro"></div><div class="celular" style="--alt:540px;transform:translateY(-8px);z-index:3"><img src="capturas/treinador-nova-cobranca.png" alt="treinador-nova-cobranca"></div><div class="celular" style="--alt:480px;transform:translateY(18px);z-index:2"><img src="capturas/aluno-pagamentos.png" alt="aluno-pagamentos"></div></div>
+  <div class="rodape"><span>Foco Personal</span><span>14 / 22</span></div></section>
+<section class="slide  ">
+    <div class="texto" style="flex-basis:450px"><div class="etiqueta">Sua marca</div><h2>O app dos seus alunos <em>com a sua cara.</em></h2><ul class="pontos"><li><b></b><span>Escolha a cor da marca entre 7 opções com contraste garantido: vale para todos os seus alunos</span></li><li><b></b><span>Foto de perfil para treinador e alunos</span></li><li><b></b><span>Tema claro, escuro ou automático e tamanho de letra ajustável</span></li><li><b></b><span>Instala na tela inicial do celular, sem passar pela loja</span></li></ul></div>
+    <div class="midia"><div class="celular" style="--alt:480px;transform:translateY(18px);z-index:1"><img src="capturas/treinador-perfil.png" alt="treinador-perfil"></div><div class="celular" style="--alt:540px;transform:translateY(-8px);z-index:3"><img src="capturas/aluno-inicio.png" alt="aluno-inicio"></div><div class="celular" style="--alt:480px;transform:translateY(18px);z-index:2"><img src="capturas/aluno-inicio-escuro.png" alt="aluno-inicio-escuro"></div></div>
+  <div class="rodape"><span>Foco Personal</span><span>15 / 22</span></div></section>
+<section class="slide escuro ">
+    <div class="texto" style="flex-basis:450px"><div class="etiqueta">Comunicação · Avisos</div><h2>Fale com todos <em>ou com um só.</em></h2><ul class="pontos"><li><b></b><span>Notificação no celular para toda a base, só presencial, só online ou um aluno</span></li><li><b></b><span>Modelos prontos: motivação, lembrete de pagamento, validação semanal</span></li><li><b></b><span>Pré-visualização de como o aluno vai ver</span></li><li><b></b><span>No iPhone, o aluno instala o app na tela inicial para receber os avisos</span></li></ul></div>
+    <div class="midia"><div class="celular" style="--alt:600px;transform:translateY(0px);z-index:2"><img src="capturas/treinador-avisar.png" alt="treinador-avisar"></div><div class="celular" style="--alt:560px;transform:translateY(14px);z-index:1"><img src="capturas/aluno-perfil.png" alt="aluno-perfil"></div></div>
+  <div class="rodape"><span>Foco Personal</span><span>16 / 22</span></div></section>
+<section class="slide  ">
+    <div class="texto" style="flex-basis:450px"><div class="etiqueta">Engajamento</div><h2>Constância vira <em>hábito e conquista.</em></h2><ul class="pontos"><li><b></b><span>Sequência semanal (e não diária), que respeita o dia de descanso</span></li><li><b></b><span>Meta de 1 a 7 dias por semana, definida por aluno</span></li><li><b></b><span>Nível, XP e conquistas: o treinador liga ou desliga</span></li><li><b></b><span>Cartão “minha semana” na cor da marca para o aluno postar e te divulgar</span></li></ul></div>
+    <div class="midia"><div class="celular" style="--alt:600px;transform:translateY(0px);z-index:2"><img src="capturas/aluno-inicio-semana.png" alt="aluno-inicio-semana"></div><div class="celular" style="--alt:560px;transform:translateY(14px);z-index:1"><img src="capturas/aluno-inicio-escuro.png" alt="aluno-inicio-escuro"></div></div>
+  <div class="rodape"><span>Foco Personal</span><span>17 / 22</span></div></section>
+<section class="slide escuro ">
+    <div class="texto" style="flex-basis:450px"><div class="etiqueta">Plano Completo · Cardio ao vivo</div><h2>A frequência cardíaca da turma <em>no telão.</em></h2><ul class="pontos"><li><b></b><span>Cada aluno conecta o bracelete ou a cinta Bluetooth</span></li><li><b></b><span>O treinador vê todos em tempo real, com alerta de zona alta</span></li><li><b></b><span>Modo turma, com código da sala, ou modo individual</span></li><li><b></b><span>Histórico de cada sessão: média, máxima e calorias</span></li><li><b></b><span>Funciona no Chrome do Android e no computador</span></li></ul></div>
+    <div class="midia"><div class="celular" style="--alt:600px;transform:translateY(0px);z-index:2"><img src="capturas/treinador-cardio.png" alt="treinador-cardio"></div><div class="celular" style="--alt:560px;transform:translateY(14px);z-index:1"><img src="capturas/aluno-cardio.png" alt="aluno-cardio"></div></div>
+  <div class="rodape"><span>Foco Personal</span><span>18 / 22</span></div></section>
+<section class="slide  ">
+    <div class="texto" style="flex-basis:450px"><div class="etiqueta">Gestão da plataforma</div><h2>Quem administra enxerga <em>o negócio inteiro.</em></h2><ul class="pontos"><li><b></b><span>Treinadores, plano de cada um e período de teste</span></li><li><b></b><span>Receita recorrente e quantos alunos a plataforma atende</span></li><li><b></b><span>Funil de uso: convites, primeiro acesso, primeiro treino, cobranças</span></li><li><b></b><span>Biblioteca de exercícios compartilhada com todos os treinadores</span></li></ul></div>
+    <div class="midia"><div class="celular" style="--alt:560px;transform:translateY(14px);z-index:1"><img src="capturas/admin-visao.png" alt="admin-visao"></div><div class="celular" style="--alt:600px;transform:translateY(-8px);z-index:2"><img src="capturas/admin-treinadores.png" alt="admin-treinadores"></div></div>
+  <div class="rodape"><span>Foco Personal</span><span>19 / 22</span></div></section>
+<section class="slide escuro ">
+    <div class="texto" style="flex-basis:520px"><div class="etiqueta">Segurança e privacidade</div><h2>Dado de saúde tratado <em>com seriedade.</em></h2><ul class="pontos"><li><b></b><span>Acesso ao banco só pelo servidor: o navegador nunca fala direto com os dados</span></li><li><b></b><span>Um treinador nunca vê alunos de outro (testes automáticos cobrem isso)</span></li><li><b></b><span>Vídeos e recados em arquivo só abrem por link temporário</span></li><li><b></b><span>O aluno baixa os próprios dados e exclui a conta quando quiser (LGPD)</span></li><li><b></b><span>Questionário de saúde com termo no primeiro acesso e política de privacidade pública</span></li></ul></div>
+    <div class="midia"><div class="celular" style="--alt:600px;transform:translateY(0px);z-index:1"><img src="capturas/aluno-perfil.png" alt="aluno-perfil"></div></div>
+  <div class="rodape"><span>Foco Personal</span><span>20 / 22</span></div></section>
+<section class="slide planos">
+  <div class="texto" style="flex-basis:620px">
+    <div class="etiqueta">Comece hoje</div>
+    <h2>Teste <em>7 dias grátis.</em><br>Sem cartão.</h2>
+    <p class="sub">Escolha o plano, crie a conta e cadastre seu primeiro aluno. Tudo liberado durante o teste.</p>
+    <div class="planos-cartoes">
+      <div class="plano">
+        <h3>Essencial</h3>
+        <p>Para organizar seus alunos, treinos e cobranças.</p>
+        <ul><li>Alunos ilimitados</li><li>Programas A/B/C e biblioteca com vídeos</li><li>Cobrança por Pix e lembretes</li><li>Avisos no celular do aluno</li></ul>
+      </div>
+      <div class="plano destaque">
+        <span class="selo">Mais completo</span>
+        <h3>Completo</h3>
+        <p>Tudo do Essencial, mais vídeo e acompanhamento ao vivo.</p>
+        <ul><li>Recado em vídeo e correção de execução</li><li>Sala de cardio ao vivo</li><li>Painel de retenção dos alunos</li></ul>
+      </div>
+    </div>
+    <p class="nota">O valor de cada plano é informado antes do fim do teste.</p>
+  </div>
+  <div class="midia"><div class="celular" style="--alt:620px;transform:translateY(0px);z-index:1"><img src="capturas/publico-comecar.png" alt="publico-comecar"></div></div>
+<div class="rodape"><span>Foco Personal</span><span>21 / 22</span></div></section>
+<section class="slide escuro final">
+  <div class="centro">
+    <img class="logo-capa" src="logo.png" alt="Foco Personal">
+    <h2 class="grande">Seu próximo aluno <em>pode treinar hoje.</em></h2>
+    <div class="qr"><img src="data:image/png;base64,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" alt="QR code do cadastro"><div><strong>Aponte a câmera e comece</strong><span>foco-personal-app.web.app/comecar</span></div></div>
+  </div>
+<div class="rodape"><span>Foco Personal</span><span>22 / 22</span></div></section></body></html>
