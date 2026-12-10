@@ -123,6 +123,11 @@ export class HeartRateMonitor extends EventTarget {
     this.dispatchEvent(new CustomEvent("disconnected"));
   }
 
+  // Derruba só a conexão (mantém os ouvintes): quem escuta o evento "disconnected" cuida de refazer.
+  derrubar() {
+    if (this.device?.gatt?.connected) this.device.gatt.disconnect();
+  }
+
   disconnect() {
     if (this.hrChar) {
       this.hrChar.removeEventListener("characteristicvaluechanged", this._onValueChanged);

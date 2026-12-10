@@ -10,10 +10,11 @@ import { rotuloMeta } from "../lib/metas";
 import { AdicionarBracelete } from "../pages/treinador/Cardio";
 import { estimateMaxHR, getHRZone } from "../lib/calorieCalc";
 import { xpAoVivo } from "../lib/gamificacao";
-import { IconBluetooth, IconClose, IconPlus, IconStop } from "../icons";
+import { IconBluetooth, IconClose, IconPlay, IconPlus, IconStop } from "../icons";
 
 // Bracelete que já mediu algo (ligado, reconectando ou caído com a medição guardada).
-const medindo = (s) => ["connected", "reconnecting"].includes(s.status) || (s.status === "idle" && (s.elapsedSec > 0 || s.zonasSeg.some(Boolean)));
+// O bracelete em preparação (`aguardando`) já mostra o batimento, mas ainda não mede: espera o Começar.
+const medindo = (s) => !s.aguardando && (["connected", "reconnecting"].includes(s.status) || (s.status === "idle" && (s.elapsedSec > 0 || s.zonasSeg.some(Boolean))));
 
 function xDoSlot(s) {
   const maxHR = Number(s.profile?.fcMax) || estimateMaxHR(s.profile?.age);
@@ -52,6 +53,11 @@ export default function CardioIndividual({ aluno }) {
 
   if (!hr) return <Card className="text-[0.875rem] text-muted">O monitor ao vivo não está disponível agora.</Card>;
 
+  // Conecta em preparação: o bracelete mostra o batimento e a medição só começa no Começar. Sem Bluetooth no aparelho, explica.
+  const conectar = (s) => {
+    if (!hr.supported) return toast("Este aparelho não conecta braceletes pelo navegador. Use o Chrome no Android ou no computador (no iPhone, o app Bluefy).");
+    hr.connectSlot(s.id, { aguardar: true });
+  };
   const ativos = hr.slots.filter(medindo);
   const pendentes = hr.slots.filter((s) => !medindo(s));
 
@@ -129,11 +135,20 @@ export default function CardioIndividual({ aluno }) {
             <Avatar initials={s.initials} src={s.fotoUrl} color="rgb(var(--c-marca))" />
             <div className="flex-1 min-w-0">
               <div className="font-bold text-[0.9375rem] truncate">{s.label}</div>
-              <div className={`text-[0.75rem] mt-0.5 ${s.error ? "text-coral" : "text-muted"}`}>{s.status === "connecting" ? "Conectando…" : s.error || "Ligue o bracelete e toque em Conectar"}</div>
+              <div data-testid={s.aguardando && s.status === "connected" ? "slot-preparacao" : undefined} className={`text-[0.75rem] mt-0.5 ${s.error ? "text-coral" : "text-muted"}`}>{s.status === "connecting" ? "Conectando…" : s.error || (s.aguardando && s.status === "connected" ? (s.bpm ? `Bracelete pronto · ${s.bpm} bpm. Toque em Começar quando for a hora.` : "Bracelete conectado, aguardando a leitura…") : "Ligue o bracelete e toque em Conectar. O tempo só conta quando você tocar em Começar.")}</div>
             </div>
-            <button onClick={() => hr.connectSlot(s.id)} disabled={s.status === "connecting" || !hr.supported} className="bg-green text-onGreen font-extrabold text-[0.8125rem] px-4 min-h-[44px] rounded-full flex items-center gap-1.5 disabled:opacity-60">
-              {s.status === "connecting" ? <Spinner size={14} color="rgb(var(--c-on-marca))" /> : <IconBluetooth size={14} color="rgb(var(--c-on-marca))" />} Conectar
-            </button>
+            {s.aguardando && s.status === "connected" ? (
+              <button onClick={() => hr.comecarSlot(s.id)} data-testid="comecar-slot" className="bg-green text-onGreen font-extrabold text-[0.8125rem] px-4 min-h-[44px] rounded-full flex items-center gap-1.5">
+                <IconPlay size={13} color="rgb(var(--c-on-marca))" filled /> Começar
+              </button>
+            ) : (
+              <button onClick={() => conectar(s)} disabled={s.status === "connecting"} data-testid="conectar-slot" className="bg-green text-onGreen font-extrabold text-[0.8125rem] px-4 min-h-[44px] rounded-full flex items-center gap-1.5 disabled:opacity-60">
+                {s.status === "connecting" ? <Spinner size={14} color="rgb(var(--c-on-marca))" /> : <IconBluetooth size={14} color="rgb(var(--c-on-marca))" />} Conectar
+              </button>
+            )}
+            {s.aguardando && s.status === "connected" && (
+              <button onClick={() => { hr.finalizarSlot(s.id); if (s.profile?.alunoId !== aluno.id) hr.removeSlot(s.id); }} aria-label={`Desconectar o bracelete de ${s.label}`} className="text-[0.75rem] font-bold text-muted min-h-[40px] px-1">Tirar</button>
+            )}
             {s.profile?.alunoId !== aluno.id && (
               <button onClick={() => hr.removeSlot(s.id)} aria-label={`Remover ${s.label}`} className="w-10 h-10 flex items-center justify-center text-muted">
                 <IconClose size={15} />
@@ -150,7 +165,7 @@ export default function CardioIndividual({ aluno }) {
 
       {!hr.supported && <Card className="text-[0.8125rem] text-muted leading-relaxed">Este navegador não conecta braceletes. Use o Chrome no Android ou no computador (no iPhone, o app Bluefy).</Card>}
 
-      <OutlineButton onClick={() => setAdicionando(true)} disabled={!hr.supported} className="!mt-1">
+      <OutlineButton onClick={() => (hr.supported ? setAdicionando(true) : toast("Este aparelho não conecta braceletes pelo navegador. Use o Chrome no Android ou no computador (no iPhone, o app Bluefy)."))} className="!mt-1">
         <IconPlus size={16} /> Adicionar outro aluno com bracelete
       </OutlineButton>
 

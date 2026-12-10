@@ -143,7 +143,7 @@ function CardDenso({ p, acao, mostrarPosicao, meta }) {
             <div className="font-display font-bold text-[0.8125rem] leading-tight truncate">{p.nome}</div>
             {p.semSinal ? (
               <div className="text-muted text-[0.6875rem] leading-tight mt-0.5">
-                {p.status === "reconnecting" ? "Reconectando…" : p.aguardando ? "Sem leitura ainda" : "Sem sinal"}
+                {p.status === "reconnecting" ? "Reconectando…" : p.erro || (p.aguardando ? "Sem leitura ainda" : "Sem sinal")}
               </div>
             ) : (
               <div className="text-[0.6875rem] font-extrabold leading-tight mt-0.5 truncate" style={{ color: corTxt }}>

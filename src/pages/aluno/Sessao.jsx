@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { useTreinoAtribuido, useMarcarSerie, useConcluirExercicio, useHistoricoTreino, useReiniciarTreino, useProximoDia, usePagamentos, useSessaoTreino, useApiPost, useExercicios, useSincronizarTreino } from "../../hooks/useData";
+import { useTreinoAtribuido, useMarcarSerie, useConcluirExercicio, useHistoricoTreino, useReiniciarTreino, useProximoDia, useTrocarDia, usePagamentos, useSessaoTreino, useApiPost, useExercicios, useSincronizarTreino } from "../../hooks/useData";
 import { useAuth } from "../../hooks/useAuth";
 import { useToast } from "../../components/Toast";
 import { BarraProgresso, PrimaryButton, OutlineButton, Spinner, Confete, Sheet, ErrorState, inputCls } from "../../components/ui";
@@ -72,6 +72,8 @@ function TrocarExercicio({ ex, onClose, onTrocado }) {
 export default function Sessao({ atendimento = null }) {
   const navigate = useNavigate();
   const casa = atendimento ? `/treinador/atendimento/${atendimento.alunoId}` : "/aluno";
+  // O menu onde se escolhe o treino do dia: a aba Treino do atendimento, ou a tela Treino do aluno.
+  const menuTreino = atendimento ? `/treinador/atendimento/${atendimento.alunoId}?aba=treino` : "/aluno/treino";
   const toast = useToast();
   const [params] = useSearchParams();
   const { isDemo, profile } = useAuth();
@@ -85,6 +87,8 @@ export default function Sessao({ atendimento = null }) {
   const concluirExercicio = useConcluirExercicio();
   const reiniciarTreino = useReiniciarTreino();
   const proximoDia = useProximoDia();
+  const trocarDia = useTrocarDia();
+  const [escolhendo, setEscolhendo] = useState(false); // lista de treinos do programa, para trocar no meio da sessão
   const { iniciar, finalizar, descartar } = useSessaoTreino();
   const [descartando, setDescartando] = useState(null); // { id? }: pedindo confirmação para não registrar o treino
   const [descartandoOcupado, setDescartandoOcupado] = useState(false);
@@ -460,7 +464,7 @@ export default function Sessao({ atendimento = null }) {
       setDescartando(null);
       await refetch();
       if (!braceleteDoTreino) toast("Treino descartado: nada foi registrado.", "ok");
-      navigate(casa, { replace: true });
+      navigate(menuTreino, { replace: true });
     } catch (err) {
       toast(err.message || "Não foi possível descartar agora.");
     } finally {
@@ -535,6 +539,7 @@ export default function Sessao({ atendimento = null }) {
               </PrimaryButton>
             )}
             <OutlineButton onClick={() => recomecar(reiniciarTreino, "Nova sessão pronta. Bom treino!")} disabled={reiniciando}>Treinar de novo</OutlineButton>
+            {dias.length > 1 && <OutlineButton onClick={() => navigate(menuTreino, { replace: true })}>Escolher outro treino</OutlineButton>}
             <OutlineButton onClick={() => navigate(casa, { replace: true })}>Voltar ao início</OutlineButton>
           </div>
         </div>
@@ -869,7 +874,17 @@ export default function Sessao({ atendimento = null }) {
           <div className="text-[0.875rem] text-muted leading-relaxed">
             {feitas} de {totalSeries} séries feitas · {mmss(decorrido)}. O que você já marcou está salvo.
           </div>
-          <PrimaryButton onClick={() => navigate(casa)}>Continuar depois</PrimaryButton>
+          <PrimaryButton onClick={() => navigate(menuTreino)}>Continuar depois</PrimaryButton>
+          {dias.length > 1 && (
+            <OutlineButton
+              onClick={() => {
+                setSaindo(false);
+                setEscolhendo(true);
+              }}
+            >
+              Escolher outro treino
+            </OutlineButton>
+          )}
           <OutlineButton
             onClick={() => {
               setSaindo(false);
@@ -889,6 +904,38 @@ export default function Sessao({ atendimento = null }) {
           <button onClick={() => setSaindo(false)} className="w-full min-h-[44px] text-[0.8125rem] font-bold text-muted underline mt-1">
             Voltar ao exercício
           </button>
+        </Sheet>
+      )}
+
+      {escolhendo && (
+        <Sheet title="Escolher o treino" onClose={() => !avancando && setEscolhendo(false)}>
+          <div className="text-[0.8125rem] text-muted leading-relaxed">
+            {feitas > 0 ? `O que você já marcou (${feitas} séries) fica salvo no histórico. ` : ""}Qualquer treino vale em qualquer dia.
+          </div>
+          <div className="space-y-2 mt-3" data-testid="escolher-treino">
+            {dias.map((d, i) => {
+              const [letra, ...resto] = String(d.nome).split(" · ");
+              return (
+                <button
+                  key={d.id || i}
+                  disabled={avancando}
+                  onClick={async () => {
+                    if (i === diaAtual) return setEscolhendo(false);
+                    await recomecar(() => trocarDia(i), `Treino ${letra} aberto.`);
+                    setEscolhendo(false);
+                  }}
+                  className="w-full min-h-[52px] rounded-2xl border border-line bg-surface2/60 px-3.5 py-2.5 text-left flex items-center gap-3 toque disabled:opacity-60"
+                >
+                  <span className="w-9 h-9 rounded-xl bg-surface flex items-center justify-center font-display font-bold flex-shrink-0">{letra.length <= 3 ? letra : i + 1}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-bold text-[0.875rem] truncate">{resto.length ? resto.join(" · ") : d.nome}</span>
+                    <span className="block text-[0.75rem] text-muted">{d.qtd ?? d.exercicios?.length ?? 0} exercícios{i === diaAtual ? " · o de agora" : ""}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <OutlineButton onClick={() => setEscolhendo(false)} disabled={avancando}>Voltar ao treino</OutlineButton>
         </Sheet>
       )}
 

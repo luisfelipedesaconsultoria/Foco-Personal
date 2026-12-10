@@ -57,6 +57,7 @@ console.log("Personal: atendimento individual com três braceletes");
     // liga o primeiro (Rebeca), adiciona e liga mais dois
     await clicarTexto("Conectar", { seletor: "button" });
     await dormir(2500);
+    await ev(`document.querySelector('[data-testid="comecar-slot"]')?.click()`);
     for (const nome of ["João Pedro", "Marina Costa"]) {
       await clicarTexto("Adicionar outro aluno", { seletor: "button" });
       await dormir(500);
@@ -66,6 +67,7 @@ console.log("Personal: atendimento individual com três braceletes");
       await dormir(600);
       await clicarTexto("Conectar", { seletor: "button" });
       await dormir(2500);
+      await ev(`document.querySelector('[data-testid="comecar-slot"]')?.click()`);
     }
     const tres = await bpmsNaTela(ev);
     confere(tres.split(",").length === 3 && ["120", "135", "150"].every((v) => tres.split(",").includes(v)), `as três braceletes medem ao mesmo tempo (${tres})`);
@@ -120,13 +122,13 @@ console.log("Personal: aula ao vivo com duas braceletes");
     await dormir(500);
     await ev(`window.__bt.fila = [window.__bt.novo('P','Pulseira P',128), window.__bt.novo('Q','Pulseira Q',142)]`);
     for (const nome of ["Visitante um", "Visitante dois"]) {
-      await clicarTexto("Bracelete", { seletor: "button" });
+      await clicarTexto("Incluir alunos", { seletor: "button" });
       await dormir(400);
       await clicarTexto("Só desta aula", { seletor: "button" });
       await dormir(300);
       await ev(`(() => { const i = document.querySelector('input[aria-label="Nome"]'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, ${JSON.stringify(nome)}); i.dispatchEvent(new Event('input', { bubbles: true })); })()`);
       await dormir(300);
-      await clicarTexto("Adicionar", { seletor: "button", ultimo: true });
+      await ev(`[...document.querySelectorAll('button')].filter((x) => x.innerText.trim() === 'Incluir').pop().click()`);
       await dormir(600);
       await clicarTexto("Conectar", { seletor: "button" });
       await dormir(2500);
@@ -156,13 +158,13 @@ console.log("Personal: bracelete conectado na sala de preparação NÃO conta te
     await clicarTexto("Abrir sala da aula", { seletor: "button" });
     await esperarTexto("Iniciar aula agora", 8000);
     await ev(`window.__bt.fila = [window.__bt.novo('P','Pulseira P',131)]`);
-    await clicarTexto("Bracelete", { seletor: "button" });
+    await clicarTexto("Incluir alunos", { seletor: "button" });
     await dormir(400);
     await clicarTexto("Só desta aula", { seletor: "button" });
     await dormir(300);
     await ev(`(() => { const i = document.querySelector('input[aria-label="Nome"]'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, 'Visitante preparo'); i.dispatchEvent(new Event('input', { bubbles: true })); })()`);
     await dormir(300);
-    await clicarTexto("Adicionar", { seletor: "button", ultimo: true });
+    await ev(`[...document.querySelectorAll('button')].filter((x) => x.innerText.trim() === 'Incluir').pop().click()`);
     await dormir(600);
     await clicarTexto("Conectar", { seletor: "button" });
     await dormir(3800);

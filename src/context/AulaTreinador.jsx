@@ -18,7 +18,7 @@ const Ctx = createContext(null);
 export const useAulaTreinador = () => useContext(Ctx);
 
 // Bracelete que já mediu algo (ligado, reconectando ou caído com a medição guardada); os outros ficam em "para conectar".
-const medindo = (s) => ["connected", "reconnecting"].includes(s.status) || (s.status === "idle" && (s.elapsedSec > 0 || s.zonasSeg.some(Boolean)));
+const medindo = (s) => !s.aguardando && (["connected", "reconnecting"].includes(s.status) || (s.status === "idle" && (s.elapsedSec > 0 || s.zonasSeg.some(Boolean))));
 
 const lerLocal = (chave) => {
   try {
@@ -43,10 +43,12 @@ export function AulaTreinadorProvider({ treinador, children }) {
   const tid = treinador?.id || "demo";
   const chaveAula = `foco:aula:${tid}`;
   const chaveSlots = `foco:aula-slots:${tid}`;
+  const chaveChamados = `foco:aula-chamados:${tid}`;
 
   const [aula, setAula] = useState(() => lerLocal(chaveAula)); // { id, titulo, iniciadaEm, roomCode }
   const [carregando, setCarregando] = useState(!isDemo);
   const [remotos, setRemotos] = useState([]);
+  const [chamados, setChamados] = useState(() => lerLocal(`foco:aula-chamados:${treinador?.id || "demo"}`) || []); // alunos que o personal incluiu e chamou pelo app: [{ aulaId, alunoId, nome, em }]
   const [salaErro, setSalaErro] = useState(null);
   const [resultado, setResultado] = useState(null);
   const [iniciando, setIniciando] = useState(false);
@@ -201,7 +203,9 @@ export function AulaTreinadorProvider({ treinador, children }) {
         elapsedSec: s.elapsedSec,
         zonasSeg: s.zonasSeg,
         bateria: s.battery,
-        erro: s.error,
+        erro: s.error || s.aviso || null,
+        quedas: s.quedas || 0,
+        travou: s.travou || 0,
         ts: s.ts || (s.status === "connected" ? agora : null),
       }));
     const base = isDemo
@@ -213,6 +217,35 @@ export function AulaTreinadorProvider({ treinador, children }) {
   }, [aula, isDemo, hr.slots, remotos, agora, tDemo, naPreparacao]);
 
   const totais = useMemo(() => totaisDaTurma(participantes), [participantes]);
+
+  // ---- alunos incluídos pelo personal (antes ou durante a aula): recebem o aviso e entram pelo app deles ----
+  useEffect(() => gravarLocal(chaveChamados, chamados), [chamados, chaveChamados]);
+  const chamarAlunos = useCallback(
+    async (alunos) => {
+      const atual = aulaRef.current;
+      if (!atual || !alunos?.length) return false;
+      try {
+        let avisados = alunos.length;
+        if (!isDemo) {
+          const r = await apiPost("/api/aulas?acao=convidar", { id: atual.id, alunoIds: alunos.map((x) => x.id) });
+          avisados = r?.convidados?.length ?? alunos.length;
+        }
+        const em = Date.now();
+        setChamados((prev) => [...prev.filter((c) => !(c.aulaId === atual.id && alunos.some((x) => x.id === c.alunoId))), ...alunos.map((x) => ({ aulaId: atual.id, alunoId: x.id, nome: x.nome, em }))].slice(-200));
+        toast(avisados === 1 ? `${alunos[0].nome.split(" ")[0]} foi chamado para a aula.` : `${avisados} alunos foram chamados para a aula.`, "ok");
+        return true;
+      } catch (err) {
+        toast(err.message || "Não foi possível chamar os alunos agora.");
+        return false;
+      }
+    },
+    [isDemo, toast]
+  );
+  // Chamados que ainda não aparecem na aula (nem entraram pelo app, nem têm bracelete aqui).
+  const esperando = useMemo(
+    () => chamados.filter((c) => c.aulaId === aula?.id && !participantes.some((p) => p.alunoId === c.alunoId) && !hr.slots.some((s) => s.profile?.alunoId === c.alunoId)),
+    [chamados, aula?.id, participantes, hr.slots]
+  );
   const pendentes = hr.slots.filter((s) => !medindo(s));
   // O relógio da aula conta do comando de iniciar; na preparação fica parado em zero.
   const elapsedSec = aula?.comecouEm ? Math.max(0, Math.round((agora - aula.comecouEm) / 1000)) : 0;
@@ -417,6 +450,8 @@ export function AulaTreinadorProvider({ treinador, children }) {
     hr,
     participantes,
     pendentes,
+    esperando,
+    chamarAlunos,
     totais,
     salaErro,
     liberarLocal,

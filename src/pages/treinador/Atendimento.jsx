@@ -317,13 +317,27 @@ function AbaTreino({ aluno, versao }) {
   return (
     <>
       {dias.length > 1 && (
-        <div className="fileira mb-3">
-          {dias.map((d, i) => (
-            <Chip key={d.id || i} ativo={i === diaAtual} disabled={ocupado} onClick={() => mudarDia(i)}>
-              {String(d.nome).split(" · ")[0]}
-            </Chip>
-          ))}
-        </div>
+        <>
+          <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mb-2">Qual treino o aluno vai fazer?</div>
+          <div className="space-y-2 mb-4" data-testid="escolher-treino-aluno">
+            {dias.map((d, i) => {
+              const [letra, ...resto] = String(d.nome).split(" · ");
+              const ativo = i === diaAtual;
+              return (
+                <button key={d.id || i} onClick={() => mudarDia(i)} disabled={ocupado} aria-pressed={ativo} className="w-full text-left disabled:opacity-60">
+                  <Card className="!p-3 flex items-center gap-3" style={ativo ? { borderColor: suave("rgb(var(--c-marca))", 60) } : undefined}>
+                    <div className="w-10 h-10 rounded-2xl flex items-center justify-center font-display font-bold flex-shrink-0" style={{ background: suave("rgb(var(--c-marca))", ativo ? 24 : 10), color: "rgb(var(--c-marca-texto))" }}>{letra.length <= 3 ? letra : i + 1}</div>
+                    <div className="min-w-0 flex-1">
+                      <div className="font-bold text-[0.875rem] truncate">{resto.length ? resto.join(" · ") : d.nome}</div>
+                      <div className="text-[0.75rem] text-muted">{d.exercicios?.length ?? d.qtd ?? 0} exercícios{d.feitoEm ? ` · feito em ${new Date(d.feitoEm).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}` : " · ainda não feito"}</div>
+                    </div>
+                    {ativo && <span className="text-[0.625rem] font-extrabold tracking-wider uppercase rounded-full px-2 py-1" style={{ color: "rgb(var(--c-marca-texto))", background: suave("rgb(var(--c-marca))", 16) }}>Escolhido</span>}
+                  </Card>
+                </button>
+              );
+            })}
+          </div>
+        </>
       )}
       <div className="rounded-[26px] border p-4" style={{ borderColor: suave("rgb(var(--c-marca))", 45), background: `linear-gradient(150deg, ${suave("rgb(var(--c-marca))", 16)}, rgb(var(--c-surface)) 62%)` }}>
         <div className="text-[0.6875rem] font-extrabold tracking-[0.14em] uppercase" style={{ color: "rgb(var(--c-marca-texto))" }}>Treino de hoje</div>

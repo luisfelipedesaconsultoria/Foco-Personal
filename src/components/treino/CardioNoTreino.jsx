@@ -17,8 +17,22 @@ export default function CardioNoTreino({ antes = false }) {
   const t = useTreinoAluno();
   const navigate = useNavigate();
   const [escolhendoMeta, setEscolhendoMeta] = useState(false);
-  if (!t || !t.treino.supported) return null;
+  if (!t) return null;
   const x = t.treino;
+
+  // O navegador não fala com braceletes (iPhone no Safari/Chrome, ou um navegador sem Web Bluetooth): em vez de sumir sem
+  // explicar, o cartão fica na tela dizendo o que fazer. O treino de musculação segue normal.
+  if (!x.supported) {
+    return (
+      <div data-testid="cardio-no-treino" className="mt-3 rounded-2xl border border-dashed border-line px-3.5 py-2.5 flex items-start gap-3">
+        <span className="w-9 h-9 rounded-full bg-surface2 text-muted flex items-center justify-center flex-shrink-0"><IconHeartbeat size={17} /></span>
+        <div className="flex-1 min-w-0">
+          <div className="font-bold text-[0.8125rem]">Bracelete neste treino <span className="text-muted font-semibold">(opcional)</span></div>
+          <div data-testid="bracelete-indisponivel" className="text-[0.6875rem] text-muted leading-snug mt-0.5">Este navegador não conecta braceletes. No Android use o Chrome; no iPhone abra o Foco Personal pelo app Bluefy. O treino funciona normalmente sem ele.</div>
+        </div>
+      </div>
+    );
+  }
 
   // Ainda sem bracelete: uma linha discreta para ligar.
   if (!t.noAr) {

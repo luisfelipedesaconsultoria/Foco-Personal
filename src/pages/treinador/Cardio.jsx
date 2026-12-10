@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useAulaTreinador } from "../../context/AulaTreinador";
 import { useAlunos } from "../../hooks/useData";
 import { mmss } from "../../lib/aoVivo";
@@ -122,7 +122,7 @@ function AulaAtiva({ a }) {
           </div>
         )}
         <div className="text-[0.75rem] text-muted mt-2.5 leading-relaxed">Os alunos veem esta aula no app deles e entram com um toque. O código serve de apoio.</div>
-        {!aula.comecouEm && <Preparacao a={a} />}
+        {!aula.comecouEm && <Preparacao a={a} onIncluir={() => setAdicionando(true)} />}
         {aula.comecouEm && (
           <button onClick={() => setConfirmando(true)} data-testid="finalizar-topo" className="mt-3 w-full min-h-[44px] rounded-xl border border-[#FF3B3B]/60 text-[#FF6B6B] font-extrabold text-[0.8125rem] inline-flex items-center justify-center gap-2">
             <IconStop size={14} /> Finalizar e salvar a aula completa
@@ -160,6 +160,14 @@ function AulaAtiva({ a }) {
           </div>
         )}
       </div>
+      {!aula.comecouEm && (
+        <div data-testid="aviso-nao-comecou" className="mb-3 rounded-2xl border border-[#FFB020]/50 bg-[#FFB020]/10 p-3.5">
+          <div className="text-[0.8125rem] leading-relaxed"><b>A aula ainda não começou.</b> Por isso os braceletes só mostram o batimento: pontos, calorias e tempo ficam em zero até o comando de iniciar.</div>
+          <PrimaryButton onClick={a.comecar} disabled={a.comecando} className="!mt-2.5 !min-h-[48px]">
+            {a.comecando ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : <><IconPlay size={16} /> Iniciar aula agora</>}
+          </PrimaryButton>
+        </div>
+      )}
       {participantes.length === 0 ? (
         <Card className="text-center !p-6 flex flex-col items-center gap-2.5">
           <div className="w-12 h-12 rounded-full bg-greenDim text-greenText flex items-center justify-center"><IconPeople size={22} /></div>
@@ -185,6 +193,9 @@ function AulaAtiva({ a }) {
                     {p.status === "idle" && (
                       <button onClick={() => hr.connectSlot(p.id)} className="text-[0.75rem] font-bold text-muted min-h-[36px]">Trocar bracelete</button>
                     )}
+                    {(p.quedas > 0 || p.travou > 0) && (
+                      <span data-testid="quedas-bracelete" className="text-[0.6875rem] text-muted">{p.quedas > 0 ? `caiu ${p.quedas}×` : ""}{p.quedas > 0 && p.travou > 0 ? " · " : ""}{p.travou > 0 ? `travou ${p.travou}× (refeito sozinho)` : ""}</span>
+                    )}
                     <button onClick={() => a.liberarLocal(p.id)} className="text-[0.75rem] font-bold text-muted min-h-[36px]">Finalizar e salvar</button>
                   </>
                 ) : (
@@ -193,6 +204,19 @@ function AulaAtiva({ a }) {
               }
             />
           ))}
+        </div>
+      )}
+
+      {/* Alunos chamados que ainda não entraram */}
+      {a.esperando.length > 0 && (
+        <div data-testid="alunos-chamados" className="mt-3 rounded-2xl border border-line/70 bg-surface2/60 px-3.5 py-3">
+          <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted">Chamados, ainda não entraram</div>
+          <div className="mt-1.5 flex flex-wrap gap-1.5">
+            {a.esperando.map((c) => (
+              <span key={c.alunoId} className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1 text-[0.8125rem] font-bold">{String(c.nome).split(" ")[0]}</span>
+            ))}
+          </div>
+          <button onClick={() => a.chamarAlunos(a.esperando.map((c) => ({ id: c.alunoId, nome: c.nome })))} className="mt-2 min-h-[40px] text-[0.8125rem] font-extrabold text-greenText">Chamar de novo</button>
         </div>
       )}
 
@@ -207,11 +231,7 @@ function AulaAtiva({ a }) {
       )}
 
       <div className="grid grid-cols-2 gap-2.5 mt-4">
-        {hr.supported ? (
-          <OutlineButton onClick={() => setAdicionando(true)} className="!mt-0"><IconPlus size={16} /> Bracelete</OutlineButton>
-        ) : (
-          <OutlineButton disabled className="!mt-0">Sem Bluetooth</OutlineButton>
-        )}
+        <OutlineButton onClick={() => setAdicionando(true)} data-testid="incluir-alunos" className="!mt-0"><IconPlus size={16} /> Incluir alunos</OutlineButton>
         <OutlineButton onClick={() => setTelao(true)} className="!mt-0" disabled={!participantes.length}><IconExpand size={16} /> Telão</OutlineButton>
       </div>
       <button onClick={() => setConfirmando(true)} className="btn-3d w-full mt-3 min-h-[54px] rounded-2xl font-extrabold text-[0.9375rem] flex items-center justify-center gap-2 text-white" style={{ background: "#E0412F", ["--sombra-botao"]: "0 4px 0 #8c2417" }}>
@@ -219,7 +239,7 @@ function AulaAtiva({ a }) {
       </button>
       <div className="text-[0.75rem] text-muted mt-2 text-center leading-relaxed">A aula continua ligada se você abrir outras telas. Só termina quando você finalizar.</div>
 
-      {adicionando && <AdicionarBracelete hr={hr} onClose={() => setAdicionando(false)} />}
+      {adicionando && <IncluirAlunos a={a} onClose={() => setAdicionando(false)} />}
       {confirmando && <ConfirmarFim a={a} onClose={() => setConfirmando(false)} />}
       {telao && <Telao a={a} onSair={() => setTelao(false)} />}
     </>
@@ -231,19 +251,21 @@ function AulaAtiva({ a }) {
 // Grade dos cards: um aluno ocupa a largura toda; de dois em diante ficam lado a lado, com a largura mínima se adaptando
 // ao tamanho da turma (a tela ocupa o espaço, sem fila comprida para rolar).
 export function gradeDaTurma(n, grande = false) {
-  const minimo = grande ? (n <= 2 ? 360 : n <= 4 ? 320 : n <= 9 ? 270 : 230) : n <= 2 ? 150 : n <= 6 ? 156 : 140;
-  return { display: "grid", gap: grande ? 16 : 10, gridTemplateColumns: n <= 1 ? "1fr" : `repeat(auto-fit, minmax(min(100%, ${minimo}px), 1fr))` };
+  // No telão (grande) a largura mínima também é pequena: no celular os cards ficam lado a lado como na tela normal, e numa TV a
+  // linha se enche sozinha (cada card cresce para ocupar o espaço).
+  const minimo = grande ? (n <= 2 ? 150 : 160) : n <= 2 ? 150 : n <= 6 ? 156 : 140;
+  return { display: "grid", gap: grande ? 12 : 10, gridTemplateColumns: n <= 1 ? "1fr" : `repeat(auto-fit, minmax(min(100%, ${minimo}px), 1fr))` };
 }
 
 // Sala de preparação: o que conferir antes do comando de iniciar. O relógio e a medição só começam no botão.
-function Preparacao({ a }) {
+function Preparacao({ a, onIncluir }) {
   const { participantes, comecar, comecando } = a;
   const lendo = participantes.filter((p) => !p.semSinal);
   const faltam = participantes.filter((p) => p.semSinal);
   return (
     <div data-testid="preparacao" className="mt-4 rounded-2xl border border-[#FFB020]/50 bg-[#FFB020]/10 p-3.5">
       <div className="font-bold text-[0.875rem]">Confira antes de começar</div>
-      <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">O tempo ainda não está correndo. Peça para os alunos entrarem e conectarem o bracelete; quando estiver tudo pronto, inicie.</div>
+      <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">O tempo ainda não está correndo. Inclua os alunos que vão participar (ou peça para entrarem pelo app) e confira os braceletes; quando estiver tudo pronto, inicie.</div>
       <ul className="mt-2.5 space-y-1.5 text-[0.8125rem]">
         <li className="flex items-start gap-2"><IconCheck size={15} color="rgb(var(--c-marca-texto))" className="mt-0.5 flex-shrink-0" /> {participantes.length} na sala (logados no app ou com bracelete aqui)</li>
         <li className="flex items-start gap-2"><IconHeartbeat size={15} className="mt-0.5 flex-shrink-0" /> {lendo.length} com o bracelete lendo o batimento</li>
@@ -251,11 +273,117 @@ function Preparacao({ a }) {
           <li className="flex items-start gap-2 text-[#FFB020]"><IconClose size={14} className="mt-0.5 flex-shrink-0" /> Ainda sem leitura: {faltam.slice(0, 4).map((p) => String(p.nome).split(" ")[0]).join(", ")}{faltam.length > 4 ? ` e mais ${faltam.length - 4}` : ""}</li>
         )}
       </ul>
-      <PrimaryButton onClick={comecar} disabled={comecando} data-testid="iniciar-aula" className="!mt-3.5">
+      <OutlineButton onClick={onIncluir} data-testid="incluir-alunos-preparacao" className="!mt-3.5"><IconPlus size={16} /> Incluir alunos na aula</OutlineButton>
+      <PrimaryButton onClick={comecar} disabled={comecando} data-testid="iniciar-aula" className="!mt-2.5">
         {comecando ? <Spinner size={18} color="rgb(var(--c-on-marca))" /> : <><IconPlay size={18} /> Iniciar aula agora</>}
       </PrimaryButton>
       <div className="text-[0.6875rem] text-muted mt-2 text-center leading-relaxed">Ao iniciar, o relógio começa para todos ao mesmo tempo e a medição de cada aluno vai do zero.</div>
     </div>
+  );
+}
+
+// Incluir alunos na aula, antes do play ou com ela rolando. Cada aluno escolhido entra de um destes jeitos:
+//  - "No meu celular": o bracelete dele conecta neste aparelho (precisa de Bluetooth no navegador);
+//  - "Pelo app dele": ele recebe o aviso, toca e entra com o bracelete e o celular dele.
+// Quem não tem Bluetooth neste aparelho (iPhone, por exemplo) usa só o segundo; "Só desta aula" (sem cadastro) é sempre neste celular.
+function IncluirAlunos({ a, onClose }) {
+  const { data: alunos, loading } = useAlunos();
+  const { hr } = a;
+  const [tab, setTab] = useState("alunos");
+  const [modo, setModo] = useState(hr.supported ? "aqui" : "app");
+  const [escolhidos, setEscolhidos] = useState([]);
+  const [busca, setBusca] = useState("");
+  const [nome, setNome] = useState("");
+  const [genero, setGenero] = useState("masculino");
+  const [enviando, setEnviando] = useState(false);
+  const jaNaAula = new Set([
+    ...a.participantes.map((p) => p.alunoId),
+    ...hr.slots.map((s) => s.profile?.alunoId),
+  ].filter(Boolean));
+  const lista = (alunos || [])
+    .filter((x) => x.status !== "inativo" && !jaNaAula.has(x.id))
+    .filter((x) => !busca.trim() || String(x.nome).toLowerCase().includes(busca.trim().toLowerCase()));
+  const alternar = (id) => setEscolhidos((l) => (l.includes(id) ? l.filter((x) => x !== id) : [...l, id]));
+  const todos = lista.length > 0 && lista.every((x) => escolhidos.includes(x.id));
+
+  const incluir = async () => {
+    const sel = (alunos || []).filter((x) => escolhidos.includes(x.id));
+    if (!sel.length) return;
+    setEnviando(true);
+    try {
+      if (modo === "aqui") {
+        sel.forEach((x) => hr.addSlot({ label: x.nome, initials: x.nome.slice(0, 2).toUpperCase(), fotoUrl: x.fotoUrl, profile: { alunoId: x.id, age: x.idade, weightKg: x.pesoKg, gender: x.genero, fcMax: x.fcMax } }));
+        onClose();
+      } else if (await a.chamarAlunos(sel.map((x) => ({ id: x.id, nome: x.nome })))) onClose();
+    } finally {
+      setEnviando(false);
+    }
+  };
+  const incluirAvulso = () => {
+    if (!nome.trim()) return;
+    hr.addSlot({ label: nome.trim(), initials: nome.trim().slice(0, 2).toUpperCase(), profile: { age: 30, weightKg: 70, gender: genero } });
+    onClose();
+  };
+
+  return (
+    <Sheet title="Incluir alunos na aula" onClose={onClose}>
+      <div className="flex gap-2 mb-3">
+        <Chip ativo={tab === "alunos"} onClick={() => setTab("alunos")} className="flex-1">Meus alunos</Chip>
+        <Chip ativo={tab === "avulso"} onClick={() => setTab("avulso")} className="flex-1">Só desta aula</Chip>
+      </div>
+      {tab === "alunos" ? (
+        <>
+          <div className="flex gap-2 mb-3" role="group" aria-label="Como os alunos entram">
+            {hr.supported && <Chip ativo={modo === "aqui"} onClick={() => setModo("aqui")} className="flex-1" data-testid="modo-aqui">No meu celular</Chip>}
+            <Chip ativo={modo === "app"} onClick={() => setModo("app")} className="flex-1" data-testid="modo-app">Pelo app dele</Chip>
+          </div>
+          <div className="text-[0.75rem] text-muted leading-relaxed mb-2.5">
+            {modo === "aqui"
+              ? "O bracelete de cada um conecta neste celular (toque em Conectar depois de incluir)."
+              : "Cada aluno recebe o aviso, toca e entra com o bracelete e o celular dele."}
+            {!hr.supported && " Este aparelho não conecta braceletes pelo navegador; por isso os alunos entram pelo app deles."}
+          </div>
+          <input className={`${inputCls} !mb-2`} placeholder="Buscar aluno" value={busca} onChange={(e) => setBusca(e.target.value)} aria-label="Buscar aluno" />
+          {loading && !alunos ? (
+            <div className="py-6 flex justify-center"><Spinner size={20} color="rgb(var(--c-marca))" /></div>
+          ) : lista.length === 0 ? (
+            <div className="text-[0.8125rem] text-muted py-4 text-center">{busca ? "Nenhum aluno com esse nome." : "Todos os seus alunos já estão na aula."}</div>
+          ) : (
+            <>
+              <button onClick={() => setEscolhidos(todos ? [] : lista.map((x) => x.id))} className="min-h-[40px] text-[0.8125rem] font-extrabold text-greenText">{todos ? "Desmarcar todos" : `Marcar todos (${lista.length})`}</button>
+              <div data-testid="lista-incluir" className="space-y-1.5 max-h-[38vh] overflow-y-auto">
+                {lista.map((x) => {
+                  const marcado = escolhidos.includes(x.id);
+                  const chamado = a.esperando.some((c) => c.alunoId === x.id);
+                  return (
+                    <button key={x.id} onClick={() => alternar(x.id)} aria-pressed={marcado} className="w-full min-h-[48px] rounded-2xl border px-3 py-2 flex items-center gap-3 text-left toque" style={{ borderColor: marcado ? "rgb(var(--c-marca))" : undefined, background: marcado ? suave("rgb(var(--c-marca))", 12) : undefined }}>
+                      <Avatar initials={String(x.nome).slice(0, 2).toUpperCase()} src={x.fotoUrl} color="rgb(var(--c-marca))" />
+                      <span className="flex-1 min-w-0 font-bold text-[0.875rem] truncate">{x.nome}</span>
+                      {chamado && <span className="text-[0.625rem] font-extrabold uppercase tracking-wider text-muted">chamado</span>}
+                      <span className="w-6 h-6 rounded-full border flex items-center justify-center flex-shrink-0" style={{ borderColor: "rgb(var(--c-marca))", background: marcado ? "rgb(var(--c-marca))" : undefined }}>{marcado && <IconCheck size={14} color="rgb(var(--c-on-marca))" />}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          )}
+          <PrimaryButton onClick={incluir} disabled={!escolhidos.length || enviando} data-testid="confirmar-incluir">
+            {enviando ? <Spinner size={18} color="rgb(var(--c-on-marca))" /> : escolhidos.length ? `Incluir ${escolhidos.length} ${escolhidos.length === 1 ? "aluno" : "alunos"}` : "Escolha os alunos"}
+          </PrimaryButton>
+          {a.aula?.comecouEm && <div className="text-[0.75rem] text-muted mt-2 leading-relaxed">A aula já está rolando: quem entrar agora conta a partir do momento em que entrar.</div>}
+        </>
+      ) : (
+        <div className="space-y-2.5">
+          <input className={inputCls} placeholder="Nome (só para esta aula)" value={nome} onChange={(e) => setNome(e.target.value)} aria-label="Nome" />
+          <select className={inputCls} value={genero} onChange={(e) => setGenero(e.target.value)} aria-label="Gênero">
+            <option value="masculino">Masculino</option>
+            <option value="feminino">Feminino</option>
+          </select>
+          <div className="text-[0.75rem] text-muted leading-relaxed">Perfil sem cadastro aparece no ranking, mas não fica no histórico de ninguém. O bracelete conecta neste celular.{!hr.supported ? " Este aparelho não conecta braceletes pelo navegador." : ""}</div>
+          <PrimaryButton onClick={incluirAvulso} disabled={!nome.trim() || !hr.supported}>Incluir</PrimaryButton>
+        </div>
+      )}
+    </Sheet>
   );
 }
 
@@ -365,7 +493,18 @@ function ConfirmarFim({ a, onClose }) {
 }
 
 // Telão: tela cheia para projetar no estúdio. Mantém a tela acesa quando o navegador permite.
-function Telao({ a, onSair }) {
+function Telao({ a, onSair: aoSair }) {
+  // A função de sair é recriada a cada atualização da tela; sem isto, o pedido de tela cheia e de tela acesa era refeito a cada segundo.
+  const sairRef = useRef(aoSair);
+  sairRef.current = aoSair;
+  const onSair = useCallback(() => sairRef.current(), []);
+  // Tela pequena (celular): cards compactos, para caberem lado a lado.
+  const [estreito, setEstreito] = useState(() => typeof window !== "undefined" && window.innerWidth < 768);
+  useEffect(() => {
+    const aoRedimensionar = () => setEstreito(window.innerWidth < 768);
+    window.addEventListener("resize", aoRedimensionar);
+    return () => window.removeEventListener("resize", aoRedimensionar);
+  }, []);
   useEffect(() => {
     let trava = null;
     navigator.wakeLock?.request("screen").then((t) => (trava = t)).catch(() => {});
@@ -380,28 +519,33 @@ function Telao({ a, onSair }) {
   }, [onSair]);
 
   return (
-    <div className="fixed inset-0 z-[70] overflow-y-auto p-4 md:p-8" style={{ background: "radial-gradient(120% 90% at 50% 0%, #14201a, #000 70%)" }} role="dialog" aria-modal="true" aria-label="Telão da aula">
+    <div className="fixed inset-0 z-[70] overflow-y-auto p-4 md:p-8 text-ink" style={{ background: "rgb(var(--c-bg))" }} role="dialog" aria-modal="true" aria-label="Telão da aula">
       <div className="flex items-start justify-between gap-4 mb-5">
         <div>
-          <span className="inline-flex items-center gap-2 text-[0.8125rem] font-extrabold tracking-[0.18em] text-[#FF6B6B]"><span className="ponto-ao-vivo" /> AO VIVO</span>
-          <div className="font-display font-bold text-[1.75rem] md:text-[2.5rem] leading-tight text-white">{a.aula.titulo}</div>
+          {a.aula.comecouEm ? (
+            <span className="inline-flex items-center gap-2 text-[0.8125rem] font-extrabold tracking-[0.18em] text-[#FF6B6B]"><span className="ponto-ao-vivo" /> AO VIVO</span>
+          ) : (
+            <span data-testid="telao-preparacao" className="inline-flex items-center gap-2 text-[0.8125rem] font-extrabold tracking-[0.18em] text-[#FFB020]"><span className="ponto-ao-vivo" style={{ background: "#FFB020", animation: "none" }} /> SALA DE PREPARAÇÃO</span>
+          )}
+          <div className="font-display font-bold text-[1.75rem] md:text-[2.5rem] leading-tight">{a.aula.titulo}</div>
         </div>
         <div className="flex items-center gap-4">
           <div className="text-right">
-            <div className="font-num text-[3.5rem] md:text-[5rem] leading-none tabular-nums text-white">{a.aula.comecouEm ? mmss(a.elapsedSec) : "--:--"}</div>
-            {a.aula.roomCode && <div className="text-[0.875rem] text-white/60 font-semibold">Código <b className="text-white tracking-widest">{a.aula.roomCode}</b></div>}
+            <div className="font-num text-[3.5rem] md:text-[5rem] leading-none tabular-nums">{a.aula.comecouEm ? mmss(a.elapsedSec) : "--:--"}</div>
+            {a.aula.roomCode && <div className="text-[0.875rem] text-muted font-semibold">Código <b className="text-ink tracking-widest">{a.aula.roomCode}</b></div>}
           </div>
-          <button onClick={onSair} aria-label="Sair do telão" className="p-3.5 rounded-full border border-white/25 text-white/80 flex-shrink-0">
+          <button onClick={onSair} aria-label="Sair do telão" className="p-3.5 rounded-full border border-line text-muted flex-shrink-0">
             <IconClose size={24} />
           </button>
         </div>
       </div>
       <div className="grid gap-4 lg:grid-cols-[1fr_1.4fr] mb-5">
         <EnergiaTurma pontos={a.totais.pontos} grande />
-        <div className="rounded-[22px] border border-white/10 bg-white/[0.04] p-6"><ResumoZonas lista={a.participantes} grande /></div>
+        <div className="rounded-[22px] border border-line bg-surface p-6"><ResumoZonas lista={a.participantes} grande /></div>
       </div>
-      <div style={gradeDaTurma(a.participantes.length, true)}>
-        {a.participantes.map((p) => <CardParticipante key={p.id} p={p} grande={a.participantes.length <= 4} denso={a.participantes.length > 4} meta={a.gamificacao ? a.aula?.meta : null} />)}
+      {!a.aula.comecouEm && <div className="mb-3 rounded-2xl border border-[#FFB020]/50 bg-[#FFB020]/10 px-4 py-2.5 text-[0.875rem] font-semibold">A aula ainda não começou: os braceletes só mostram o batimento. Pontos, calorias e tempo contam depois do comando de iniciar.</div>}
+      <div data-testid="grade-telao" style={gradeDaTurma(a.participantes.length, true)}>
+        {a.participantes.map((p) => <CardParticipante key={p.id} p={p} grande={!estreito && a.participantes.length <= 4} denso={estreito || a.participantes.length > 4} meta={a.gamificacao ? a.aula?.meta : null} />)}
       </div>
     </div>
   );

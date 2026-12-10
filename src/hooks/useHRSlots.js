@@ -3,8 +3,11 @@ import { HeartRateMonitor, isBluetoothSupported } from "../lib/bluetoothHeartRat
 import { estimateMaxHR, getHRZone, caloriesPerMinute, kJtoKcal } from "../lib/calorieCalc";
 import { somarNaZona } from "../lib/aoVivo";
 
-const TENTATIVAS_RECONEXAO = 12;
+const TENTATIVAS_RECONEXAO = 40; // ~2 minutos tentando sozinho antes de pedir o Reconectar
 const ESPERA_RECONEXAO_MS = 3000;
+// Bracelete que continua "conectado" mas parou de mandar leitura (o Bluetooth do celular às vezes trava sem avisar):
+// passado esse tempo sem nenhuma leitura, a conexão é derrubada e refeita sozinha.
+const SEM_LEITURA_MS = 12000;
 
 const novoSlot = (id, dados) => ({
   id,
@@ -53,6 +56,7 @@ export function useHRSlots() {
     if (!st) return;
     st.manual = true;
     clearTimeout(st.timer);
+    clearTimeout(st.avisoTimer);
     clearInterval(st.interval);
     st.monitor?.disconnect();
   };
@@ -77,6 +81,25 @@ export function useHRSlots() {
       else st.segIni = null;
       updateSlot(id, { calories: 0, elapsedSec: 0, avg: null, max: null, min: null, zonasSeg: [0, 0, 0, 0, 0] });
     });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // O comando de começar de um bracelete só (cardio individual): zera o que a preparação leu e passa a medir a partir de agora.
+  const comecarSlot = useCallback((id) => {
+    const st = rt.current[id];
+    if (!st) return;
+    st.aguardar = false;
+    const agora = Date.now();
+    st.samples = { n: 0, soma: 0, max: 0, min: 999 };
+    st.baseSec = 0;
+    st.caloriesAcc = 0;
+    st.baseEnergy = null;
+    st.zonas = [0, 0, 0, 0, 0];
+    st.serie = [];
+    st.balde = { inicio: agora, soma: 0, n: 0 };
+    st.lastSampleAt = agora;
+    const conectado = ["connected", "reconnecting"].includes(slotsRef.current.find((s) => s.id === id)?.status);
+    if (conectado && !aguardandoRef.current) iniciarRelogio(id, st);
+    updateSlot(id, { aguardando: false, calories: 0, elapsedSec: 0, avg: null, max: null, min: null, zonasSeg: [0, 0, 0, 0, 0] });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Meta do cardio (gamificação) escolhida antes de começar: { tipo, alvo } ou null.
@@ -109,15 +132,24 @@ export function useHRSlots() {
 
   const aoLeitura = useCallback(
     (id, st, e) => {
-      const { heartRate, energyExpended } = e.detail;
+      const { heartRate, energyExpended, contactSupported, contactDetected } = e.detail;
+      st.recebeu = true;
+      st.lastRecvAt = Date.now();
+      // Bracelete que manda 0 (ou avisa que não toca a pele) não está lendo: não entra na medição e o personal vê o motivo.
+      const aviso = !heartRate || (contactSupported && !contactDetected) ? "Sem contato com a pele" : null;
       const slot = slotsRef.current.find((s) => s.id === id);
       const perfil = slot?.profile || {};
       const maxHR = Number(perfil.fcMax) || estimateMaxHR(perfil.age);
       const now = Date.now();
-      if (aguardandoRef.current) {
-        // Preparação: só o batimento ao vivo, para conferir o sinal. Nada entra na medição.
+      if (aguardandoRef.current || st.aguardar) {
+        // Preparação (da aula toda ou só deste bracelete): só o batimento ao vivo, para conferir o sinal. Nada entra na medição.
         st.lastSampleAt = now;
-        updateSlot(id, { bpm: heartRate, ts: now, zone: getHRZone(heartRate, maxHR) });
+        updateSlot(id, { bpm: heartRate || null, ts: now, zone: heartRate ? getHRZone(heartRate, maxHR) : null, aviso });
+        return;
+      }
+      if (!heartRate) {
+        st.lastSampleAt = now;
+        updateSlot(id, { bpm: null, ts: now, aviso });
         return;
       }
       const sm = st.samples;
@@ -151,6 +183,7 @@ export function useHRSlots() {
         min: sm.min,
         zone: getHRZone(heartRate, maxHR),
         zonasSeg: st.zonas.slice(),
+        aviso,
       });
     },
     [updateSlot]
@@ -165,7 +198,8 @@ export function useHRSlots() {
         await monitor.reconnect();
         if (st.manual || st.monitor !== monitor) return false;
         st.lastSampleAt = Date.now();
-        if (!aguardandoRef.current && !st.segIni) iniciarRelogio(id, st); // depois de desistir, o relógio estava parado
+        st.lastRecvAt = Date.now();
+        if (!aguardandoRef.current && !st.aguardar && !st.segIni) iniciarRelogio(id, st); // depois de desistir, o relógio estava parado
         updateSlot(id, { status: "connected", error: null });
         return true;
       } catch {
@@ -216,11 +250,13 @@ export function useHRSlots() {
       .map(([, s]) => s.monitor.deviceId);
 
   // Conectar escolhendo o bracelete na lista (ou trocar o bracelete depois de uma queda: o que já foi medido continua).
+  // `aguardar`: conecta em preparação (só o batimento aparece); a medição deste bracelete começa em `comecarSlot`.
   const connectSlot = useCallback(
-    async (id) => {
+    async (id, { aguardar = false } = {}) => {
       const st = estado(id);
       st.manual = false;
-      updateSlot(id, { status: "connecting", error: null });
+      if (aguardar === true) st.aguardar = true;
+      updateSlot(id, { status: "connecting", error: null, aguardando: !!st.aguardar });
       try {
         st.monitor?.disconnect();
         const monitor = new HeartRateMonitor();
@@ -230,12 +266,19 @@ export function useHRSlots() {
         monitor.addEventListener("battery", (e) => updateSlot(id, { battery: e.detail.level }));
         monitor.addEventListener("disconnected", () => {
           if (st.manual || st.monitor !== monitor) return;
-          updateSlot(id, { status: "reconnecting" });
+          setSlots((prev) => prev.map((x) => (x.id === id ? { ...x, status: "reconnecting", quedas: (x.quedas || 0) + 1 } : x)));
           tentarReconectar(id, st, monitor, 1);
         });
         const { name } = await monitor.connect({ emUso: idsEmUso(id) });
-        updateSlot(id, { status: "connected", deviceName: name, error: null });
-        if (!aguardandoRef.current) iniciarRelogio(id, st);
+        updateSlot(id, { status: "connected", deviceName: name, error: null, aviso: null });
+        // Conectou mas nenhuma leitura chegou: o bracelete não está transmitindo batimento (fora do pulso, transmissão desligada...).
+        st.recebeu = false;
+        st.lastRecvAt = Date.now();
+        clearTimeout(st.avisoTimer);
+        st.avisoTimer = setTimeout(() => {
+          if (!st.recebeu && !st.manual && st.monitor === monitor) updateSlot(id, { aviso: "Conectado, mas sem batimento" });
+        }, 8000);
+        if (!aguardandoRef.current && !st.aguardar) iniciarRelogio(id, st);
       } catch (err) {
         // Com medição guardada o slot continua na lista dos que medem (volta a "idle"), só com o aviso do que houve.
         const status = st.samples.n ? "idle" : "error";
@@ -273,7 +316,7 @@ export function useHRSlots() {
       const resumo = resumoDoSlot(id);
       parar(id);
       delete rt.current[id];
-      updateSlot(id, { status: "idle", bpm: null, ts: null, calories: 0, elapsedSec: 0, avg: null, max: null, min: null, zone: null, zonasSeg: [0, 0, 0, 0, 0], error: null });
+      updateSlot(id, { status: "idle", aguardando: false, bpm: null, ts: null, calories: 0, elapsedSec: 0, avg: null, max: null, min: null, zone: null, zonasSeg: [0, 0, 0, 0, 0], error: null });
       return resumo;
     },
     [resumoDoSlot, updateSlot]
@@ -285,6 +328,30 @@ export function useHRSlots() {
     setSlots([]);
   }, []);
 
+  // Vigia: bracelete "conectado" que parou de mandar leitura é derrubado e volta pelo caminho normal de reconexão.
+  useEffect(() => {
+    const vigiar = () => {
+      const agora = Date.now();
+      Object.entries(rt.current).forEach(([id, st]) => {
+        const slot = slotsRef.current.find((s) => s.id === id);
+        if (!st.monitor || st.manual || st.voltando || slot?.status !== "connected" || !st.recebeu) return;
+        if (agora - (st.lastRecvAt || agora) < SEM_LEITURA_MS) return;
+        const monitor = st.monitor;
+        updateSlot(id, { status: "reconnecting", error: null, travou: (slot.travou || 0) + 1 });
+        try { monitor.derrubar(); } catch { /* já estava caído */ }
+        tentarReconectar(id, st, monitor, 1);
+      });
+    };
+    const t = setInterval(vigiar, 4000);
+    // Ao voltar para o app (tela desligada, outra aba), confere na hora.
+    const aoVoltar = () => document.visibilityState === "visible" && vigiar();
+    document.addEventListener("visibilitychange", aoVoltar);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener("visibilitychange", aoVoltar);
+    };
+  }, [tentarReconectar, updateSlot]);
+
   useEffect(
     () => () => {
       Object.keys(rt.current).forEach(parar);
@@ -292,5 +359,5 @@ export function useHRSlots() {
     []
   );
 
-  return { supported, slots, addSlot, removeSlot, definirMeta, definirAguardar, connectSlot, reconectarSlot, finalizarSlot, resumoDoSlot, limparTudo };
+  return { supported, slots, addSlot, removeSlot, definirMeta, definirAguardar, comecarSlot, connectSlot, reconectarSlot, finalizarSlot, resumoDoSlot, limparTudo };
 }

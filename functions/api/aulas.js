@@ -5,6 +5,8 @@
 //        e conferem tudo, sem relógio); se já houver uma aberta, devolve ela.
 // POST /api/aulas?acao=comecar    { id } (treinador) o comando de iniciar: só a partir dele o relógio e a medição contam (comecouEm).
 //        meta = { tipo: 'calorias'|'pontos'|'intensa', alvo }: a meta da aula (gamificação); bater a meta rende XP extra a cada aluno (lib/metas.js).
+// POST /api/aulas?acao=convidar  { id, alunoIds[] } (treinador) inclui alunos escolhidos na aula (antes ou depois do comando de iniciar):
+//        cada um recebe o aviso de que foi incluído e, ao tocar, entra com o bracelete dele. Só alunos ativos do próprio treinador.
 // POST /api/aulas?acao=finalizar  { id } (treinador) encerra e devolve o resultado
 // POST /api/aulas?acao=descartar  { id } (treinador) encerra SEM registrar: apaga a aula e as sessões dela (até 24 h depois de aberta ou fechada).
 //        Os alunos que ainda estavam na aula e tentarem gravar a sessão recebem { descartada: true } e nada é salvo.
@@ -198,6 +200,47 @@ module.exports = async (req, res) => {
         console.error('Falha ao avisar sobre a aula', err.message);
       }
       res.status(200).json({ aula: formatar(data), jaAtiva: false });
+      return;
+    }
+
+    if (acao === 'convidar') {
+      const { data: aula, error } = await supabase.from('aulas').select(COLUNAS_AULA).eq('id', String(body.id || '')).eq('treinador_id', auth.treinadorId).maybeSingle();
+      if (error) throw error;
+      if (!aula) {
+        res.status(404).json({ error: 'Aula não encontrada' });
+        return;
+      }
+      if (aula.encerrada_em) {
+        res.status(400).json({ error: 'Esta aula já terminou.' });
+        return;
+      }
+      const ids = Array.isArray(body.alunoIds) ? [...new Set(body.alunoIds.map((x) => String(x)))].slice(0, 100) : [];
+      if (!ids.length) {
+        res.status(400).json({ error: 'Escolha ao menos um aluno.' });
+        return;
+      }
+      const { data: alunos, error: e1 } = await supabase.from('alunos').select('id, nome, push_token').eq('treinador_id', auth.treinadorId).eq('status', 'ativo').in('id', ids);
+      if (e1) throw e1;
+      if (!alunos || !alunos.length) {
+        res.status(404).json({ error: 'Esses alunos não foram encontrados.' });
+        return;
+      }
+      const rolando = !!aula.comecou_em;
+      let r = { avisados: 0, push: 0 };
+      try {
+        r = await notificarVarios(supabase, {
+          treinadorId: auth.treinadorId,
+          alunos,
+          titulo: rolando ? `${aula.titulo}: entre agora` : `${aula.titulo}: você foi incluído`,
+          corpo: rolando ? 'Seu personal incluiu você na aula que está rolando. Toque, entre e conecte o bracelete.' : 'Seu personal incluiu você na aula. Toque, entre e conecte o bracelete; a aula começa quando ele der o comando.',
+          tipo: 'aula',
+          caminho: '/aluno/cardio',
+          regra: 'aula_ao_vivo',
+        });
+      } catch (err) {
+        console.error('Falha ao avisar os alunos incluídos na aula', err.message);
+      }
+      res.status(200).json({ convidados: alunos.map((a) => ({ id: a.id, nome: a.nome })), avisados: r.avisados, push: r.push || 0 });
       return;
     }
 
