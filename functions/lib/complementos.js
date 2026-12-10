@@ -4,6 +4,8 @@
 
 const { lerPaginas } = require('./atividade');
 const { ESPORTIVAS } = require('./modalidades');
+const { unidadeDoNome } = require('./unidades');
+const { circuitoDeMobilidade } = require('./circuito');
 
 const semAcento = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
@@ -121,7 +123,7 @@ function lerComplementos(c) {
 
 // ---------- montar ----------
 
-const unidade = (nome) => (/\(minutos\)/i.test(nome) ? 'min' : /\(segundos\)/i.test(nome) ? 'seg' : /\(metros\)/i.test(nome) ? 'm' : null);
+const unidade = unidadeDoNome;
 
 // Cardio preferido por posição e lugar: o primeiro que existir na biblioteca (a ordem é a preferência).
 const CARDIO_PREFERIDO = {
@@ -205,7 +207,9 @@ function aplicarComplementos(dias, bruto, biblioteca) {
     if (cardioDepois) depois.push(linha(cardioDepois, 'cardio', 'pos', [{ reps: cfg.cardioMin, carga: null }], 'Ao final do treino, em ritmo constante.'));
     // O cardio depois vem antes do alongamento final.
     depois.sort((a, b) => (a.tipoComplemento === 'cardio' ? -1 : 0) - (b.tipoComplemento === 'cardio' ? -1 : 0));
-    return { ...dia, exercicios: [...antes, ...dia.exercicios, ...depois].slice(0, 40) };
+    // Mobilidade e alongamento seguidos viram um circuito (uma volta = um de cada, descanso curto só no fim da volta).
+    const categoriaDe = (n) => (indice.get(semAcento(n)) || {}).categoria || '';
+    return { ...dia, exercicios: [...circuitoDeMobilidade(antes, categoriaDe), ...dia.exercicios, ...circuitoDeMobilidade(depois, categoriaDe)].slice(0, 40) };
   });
 }
 

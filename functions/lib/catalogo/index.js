@@ -13,10 +13,11 @@ const { EXISTENTES_EN } = require('./exercicios-existentes');
 const { programasMusculacao } = require('./programas-musculacao');
 const { programasEsporte } = require('./programas-esporte');
 const { programasModalidades } = require('./programas-modalidades');
+const { circuitoDeMobilidade } = require('./../circuito');
 const VIDEOS = require('./videos.json');
 
 const NOVOS = [...NOVOS_1, ...LOTE2, ...LOTE3];
-const CATALOGO_VERSAO = 6;
+const CATALOGO_VERSAO = 7;
 
 // Máquinas de cardio que já existiam como "Máquina": passam a ter o equipamento próprio "Ergômetro" (só o que ainda é do catálogo).
 const ERGOMETRICOS_EXISTENTES = ['Esteira: caminhada rápida (minutos)', 'Esteira: corrida leve (minutos)', 'Esteira: tiros de velocidade (minutos)', 'Esteira: caminhada inclinada (minutos)', 'Corrida intervalada na esteira (minutos)', 'Corrida em esteira inclinada (minutos)', 'Bicicleta ergométrica (minutos)', 'Remo ergométrico (minutos)', 'Elíptico (minutos)', 'Simulador de escada (minutos)', 'Ski erg (minutos)', 'Assault bike (minutos)'];
@@ -31,12 +32,36 @@ const todosExercicios = () => [
   ...NOVOS.map(([nome, categoria, grupo, equipamento, explicacao]) => ({ nome, categoria, grupo, equipamento, explicacao })),
 ];
 
+const CATEGORIA = new Map(NOVOS.map(([nome, categoria]) => [nome, categoria]));
+const categoriaDe = (nome) => CATEGORIA.get(nome) || '';
+
 // Programas já prontos para gravar em treinos_templates (dias com id e exercícios do primeiro dia).
+// Mobilidade e alongamento seguidos entram em circuito.
 function programas() {
   return [...programasMusculacao(), ...programasEsporte(), ...programasModalidades()].map((p) => {
-    const dias = p.dias.map((d, i) => ({ id: `d${i}`, nome: d.nome, exercicios: d.exercicios }));
+    const dias = p.dias.map((d, i) => ({ id: `d${i}`, nome: d.nome, exercicios: circuitoDeMobilidade(d.exercicios, categoriaDe) }));
     return { ...p, dias, exercicios: dias[0].exercicios };
   });
+}
+
+// Dias do banco com o método e o descanso do circuito do catálogo. Devolve null se nada muda ou se os exercícios não batem.
+function comCircuitos(atuais, novos) {
+  if (!Array.isArray(atuais) || !Array.isArray(novos) || atuais.length !== novos.length) return null;
+  let mudou = false;
+  const dias = atuais.map((d, i) => {
+    const lista = (d && d.exercicios) || [];
+    const nova = novos[i].exercicios || [];
+    if (lista.length !== nova.length || lista.some((e, k) => e.nome !== nova[k].nome)) return d;
+    return {
+      ...d,
+      exercicios: lista.map((e, k) => {
+        if (nova[k].metodo !== 'circuito' || e.metodo) return e;
+        mudou = true;
+        return { ...e, metodo: 'circuito', ...(e.descanso ? {} : { descanso: nova[k].descanso }) };
+      }),
+    };
+  });
+  return mudou ? dias : null;
 }
 
 async function emLotes(lista, tamanho, fn) {
@@ -84,7 +109,7 @@ async function sincronizar(supabase) {
   resumo.videosAtualizados = trocas.length;
 
   // ----- programas prontos -----
-  const { data: jaTem, error: e4 } = await supabase.from('treinos_templates').select('catalogo_chave, nome').eq('compartilhado', true);
+  const { data: jaTem, error: e4 } = await supabase.from('treinos_templates').select('id, catalogo_chave, nome, dias').eq('compartilhado', true);
   if (e4) throw e4;
   const chaves = new Set((jaTem || []).map((t) => t.catalogo_chave).filter(Boolean));
   const nomes = new Set((jaTem || []).map((t) => t.nome));
@@ -108,6 +133,21 @@ async function sincronizar(supabase) {
     if (e5) throw e5;
   }
   resumo.programasNovos = faltam.length;
+
+  // Programas da plataforma que já estavam no banco: mobilidade e alongamento passam a ser circuito.
+  // Só mexe onde os exercícios são os mesmos do catálogo (o que o admin editou à mão fica como está).
+  const doCatalogo = new Map(programas().map((p) => [p.chave, p]));
+  const circuitos = [];
+  for (const t of jaTem || []) {
+    const p = t.catalogo_chave && doCatalogo.get(t.catalogo_chave);
+    const dias = p && comCircuitos(t.dias, p.dias);
+    if (dias) circuitos.push({ id: t.id, dias });
+  }
+  await emLotes(circuitos, 12, async (c) => {
+    const { error: e8 } = await supabase.from('treinos_templates').update({ dias: c.dias, exercicios: c.dias[0].exercicios }).eq('id', c.id);
+    if (e8) throw e8;
+  });
+  resumo.programasComCircuito = circuitos.length;
 
   // A versão só é gravada no fim: se algo falhar no meio, a próxima abertura tenta de novo.
   const agora = new Date().toISOString();

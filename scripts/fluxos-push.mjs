@@ -59,8 +59,8 @@ console.log("Personal: trocar exercício no atendimento");
   const { erros } = await sessao(`${base}?demo=treinador&ir=/atendimento/demo-1/treino&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
     await esperarTexto("Atendimento · Rebeca Vaz", 12000);
     await dormir(1200);
-    confere(await temTexto("Trocar este exercício (só hoje)"), "botão de trocar exercício");
-    await clicarTexto("Trocar este exercício (só hoje)");
+    confere(await temTexto("Trocar"), "botão de trocar exercício");
+    await clicarTexto("Trocar");
     await dormir(700);
     confere((await temTexto("Trocar exercício de hoje")) && (await temTexto("o programa do aluno não muda")), "folha com a biblioteca e o aviso de que vale só hoje");
     await foto("trocar-exercicio");

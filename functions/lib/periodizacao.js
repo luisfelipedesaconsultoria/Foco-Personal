@@ -33,7 +33,7 @@ const textoLivre = (v, max) => {
 };
 
 // Exercícios medidos em tempo ou distância não entram na prescrição de repetições.
-const emTempoOuDistancia = (nome) => /\((minutos|segundos|metros)\)/i.test(String(nome || ''));
+const { emTempoOuDistancia } = require('./unidades');
 
 // ---------- semanas de cada modelo ----------
 

@@ -8,8 +8,10 @@ import VideoExercicio from "../../components/VideoExercicio";
 import { descansoPadrao } from "../../components/Descanso";
 import { Contador, SerieChips, MetodoChip, MetodoSheet, FeedbackSheet, GravarTecnica, TelaDescanso, EscalaEsforco, Numero } from "../../components/treino/TreinoUI";
 import { unidadeDoExercicio, nomeLimpo, metodoVisivel, agruparBlocos, METODOS } from "../../lib/metodos";
+import { sugerirSubstitutos } from "../../lib/substitutos";
 import BlocoTreino, { UltimaVez } from "../../components/treino/BlocoTreino";
 import CardioNoTreino from "../../components/treino/CardioNoTreino";
+import TelaExercicio from "../../components/treino/TelaExercicio";
 import { useTreinoAluno } from "../../context/TreinoAluno";
 import { ChipMeta } from "../../components/aula/MetaUI";
 import { hojeISO } from "../../lib/format";
@@ -26,16 +28,42 @@ const ROTULO_UNIDADE = { reps: "Repetições", min: "Minutos", s: "Segundos", m:
 
 const semAcentoSessao = (t) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
+function ListaTroca({ titulo, subtitulo, itens, trocando, onEscolher }) {
+  return (
+    <section>
+      {titulo && (
+        <div className="mb-2 px-0.5">
+          <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted">{titulo}</div>
+          {subtitulo && <div className="text-[0.75rem] text-muted mt-0.5">{subtitulo}</div>}
+        </div>
+      )}
+      <div className="space-y-1.5">
+        {itens.map(({ e, motivo }) => (
+          <button key={e.id} onClick={() => onEscolher(e)} disabled={!!trocando} className="w-full flex items-center justify-between gap-3 min-h-[52px] rounded-2xl bg-surface2 px-3.5 py-2 text-left disabled:opacity-60 toque">
+            <span className="min-w-0">
+              <span className="block font-bold text-[0.875rem] truncate">{nomeLimpo(e.nome)}</span>
+              {motivo && <span className="block text-[0.75rem] text-muted truncate">{motivo}</span>}
+            </span>
+            {trocando === e.id && <Spinner size={16} />}
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 // Atendimento presencial: o personal troca o exercício da vez por outro da biblioteca (aparelho ocupado, dor, ajuste).
 // Vale só para o dia de hoje; o programa do aluno não muda. É um componente à parte porque só o personal lê a biblioteca.
-function TrocarExercicio({ ex, onClose, onTrocado }) {
+function TrocarExercicio({ ex, hoje = [], onClose, onTrocado }) {
   const { data: lista, loading } = useExercicios();
   const post = useApiPost();
   const toast = useToast();
   const [busca, setBusca] = useState("");
   const [trocando, setTrocando] = useState(null);
   const termo = semAcentoSessao(busca.trim());
-  const achados = (lista || []).filter((e) => !termo || semAcentoSessao(`${e.nome} ${e.grupoMuscular || ""}`).includes(termo)).slice(0, 30);
+  const achados = termo ? (lista || []).filter((e) => semAcentoSessao(`${e.nome} ${e.grupoMuscular || ""}`).includes(termo)).slice(0, 30) : [];
+  // Sem busca: só o que realmente substitui (mesmo movimento, mesma unidade), do mais parecido ao menos parecido.
+  const sugestoes = useMemo(() => sugerirSubstitutos({ nome: ex.nome }, lista || [], { excluir: hoje }), [lista, ex.nome, hoje.join("|")]); // eslint-disable-line react-hooks/exhaustive-deps
   const escolher = async (e) => {
     setTrocando(e.id);
     try {
@@ -50,19 +78,19 @@ function TrocarExercicio({ ex, onClose, onTrocado }) {
   return (
     <Sheet title="Trocar exercício de hoje" onClose={onClose}>
       <div className="text-[0.8125rem] text-muted -mt-2 mb-3 leading-relaxed">No lugar de <b>{nomeLimpo(ex.nome)}</b>. As séries ficam como estão e o programa do aluno não muda.</div>
-      <input className={inputCls} placeholder="Buscar exercício ou músculo" aria-label="Buscar exercício" value={busca} onChange={(e) => setBusca(e.target.value)} autoFocus />
-      <div className="mt-3 space-y-1.5 max-h-[46vh] overflow-y-auto">
+      <input className={inputCls} placeholder="Buscar outro exercício ou músculo" aria-label="Buscar exercício" value={busca} onChange={(e) => setBusca(e.target.value)} autoFocus />
+      <div className="mt-3 max-h-[52vh] overflow-y-auto space-y-4">
         {loading && !lista ? <div className="py-6 flex justify-center"><Spinner size={20} color={MARCA} /></div> : null}
-        {achados.map((e) => (
-          <button key={e.id} onClick={() => escolher(e)} disabled={!!trocando} className="w-full flex items-center justify-between gap-3 min-h-[52px] rounded-2xl bg-surface2 px-3.5 text-left disabled:opacity-60 toque">
-            <span className="min-w-0">
-              <span className="block font-bold text-[0.875rem] truncate">{e.nome}</span>
-              {e.grupoMuscular && <span className="block text-[0.75rem] text-muted truncate">{e.grupoMuscular}</span>}
-            </span>
-            {trocando === e.id && <Spinner size={16} />}
-          </button>
-        ))}
-        {!loading && !achados.length && <div className="text-[0.8125rem] text-muted py-3">Nenhum exercício encontrado.</div>}
+        {termo ? (
+          <ListaTroca itens={achados.map((e) => ({ e, motivo: e.grupoMuscular || "" }))} trocando={trocando} onEscolher={escolher} />
+        ) : (
+          <>
+            {sugestoes.diretos.length > 0 && <ListaTroca titulo="Substitutos diretos" subtitulo="Mesmo movimento, no mesmo formato de série" itens={sugestoes.diretos} trocando={trocando} onEscolher={escolher} />}
+            {sugestoes.musculo.length > 0 && <ListaTroca titulo="Mesmo músculo, outro movimento" itens={sugestoes.musculo} trocando={trocando} onEscolher={escolher} />}
+            {!loading && !sugestoes.diretos.length && !sugestoes.musculo.length && <div className="text-[0.8125rem] text-muted py-3">Não achei um substituto direto para este exercício. Busque pelo nome ou pelo músculo.</div>}
+          </>
+        )}
+        {termo && !loading && !achados.length && <div className="text-[0.8125rem] text-muted py-3">Nenhum exercício encontrado.</div>}
       </div>
     </Sheet>
   );
@@ -158,6 +186,27 @@ export default function Sessao({ atendimento = null }) {
   const un = ex ? unidadeDoExercicio(ex.nome) : unidadeDoExercicio("");
   const ultima = ex ? historico?.ultimas?.[ex.nome] : null;
   const sugestao = ex ? historico?.sugestoes?.[ex.nome] : null;
+  // Carga que cada série começa mostrando: a prescrita (ou a da última vez) e, se o aluno já mudou a carga numa série
+  // anterior deste exercício, essa carga vale para as próximas. Ele preenche uma vez e segue em frente, sem digitar a cada série.
+  const cargaPrevista = (e, i) => {
+    const ult = historico?.ultimas?.[e.nome]?.series;
+    return e.series?.[i]?.carga ?? ult?.[i]?.carga ?? ult?.[(ult?.length || 1) - 1]?.carga ?? null;
+  };
+  const cargaInicial = (e, indice) => {
+    let carga = cargaPrevista(e, indice);
+    for (let i = 0; i < indice; i += 1) {
+      const f = serieFeita(e, i);
+      if (f && f.carga != null && f.carga !== cargaPrevista(e, i)) carga = f.carga;
+    }
+    return carga;
+  };
+  // A carga que o aluno está pondo agora vale para as séries que faltam (aparece nelas e entra sozinha quando chegar a vez).
+  const cargaMudou = !!ex && !!serie && valores.carga != null && valores.carga !== cargaPrevista(ex, idxSerie);
+  const cargaDasSeries = (i) => {
+    if (!ex || un.sem_carga || idxSerie < 0) return null;
+    if (i === idxSerie) return valores.carga ?? null;
+    return i > idxSerie ? (cargaMudou ? valores.carga : cargaInicial(ex, i)) : null;
+  };
   const progresso = totalSeries ? exercicios.reduce((a, e) => a + (encerrado(e) ? e.series.length : nFeitas(e)), 0) / totalSeries : 0;
 
   // Blocos (bi-set, super-set, tri-set, circuito...): exercícios seguidos com o mesmo método de bloco ficam numa
@@ -193,7 +242,7 @@ export default function Sessao({ atendimento = null }) {
   const chave = ex ? `${ex.id}:${idxSerie}` : "";
   useEffect(() => {
     if (!ex || !serie) return setValores({});
-    setValores({ reps: serie.reps ?? (un.chave === "reps" ? 10 : un.chave === "min" ? 10 : 30), carga: un.sem_carga ? null : serie.carga ?? ultima?.series?.[idxSerie]?.carga ?? null });
+    setValores({ reps: serie.reps ?? (un.chave === "reps" ? 10 : un.chave === "min" ? 10 : 30), carga: un.sem_carga ? null : cargaInicial(ex, idxSerie) });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chave]);
 
@@ -211,9 +260,7 @@ export default function Sessao({ atendimento = null }) {
     const e = ativoBloco;
     const s = e.series[rodadaBloco];
     const u = unidadeDoExercicio(e.nome);
-    const ult = historico?.ultimas?.[e.nome];
-    const cargaUltima = ult?.series?.[rodadaBloco]?.carga ?? ult?.series?.[(ult?.series?.length || 1) - 1]?.carga ?? null;
-    setValoresBloco((v) => ({ ...v, [e.id]: { reps: s?.reps ?? (u.chave === "reps" ? 10 : u.chave === "min" ? 10 : 30), carga: u.sem_carga ? null : s?.carga ?? cargaUltima } }));
+    setValoresBloco((v) => ({ ...v, [e.id]: { reps: s?.reps ?? (u.chave === "reps" ? 10 : u.chave === "min" ? 10 : 30), carga: u.sem_carga ? null : cargaInicial(e, rodadaBloco) } }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chaveBloco]);
   const ajustarBloco = (id, campo, delta, passo, min) => () =>
@@ -664,132 +711,59 @@ export default function Sessao({ atendimento = null }) {
   const prescrito = serie ? `${faixaTxt ?? serie.reps ?? "—"} ${un.curto}${serie.carga ? ` · ${serie.carga} kg` : ""}` : "";
   const metodo = metodoVisivel(ex.metodo);
 
+  // Tela fixa, sem rolagem (TelaExercicio). Em bloco (bi-set, circuito...), o exercício da vez ocupa a tela e os outros viram abas.
+  const ativoItem = emBloco && ativoBloco ? ativoBloco : ex;
+  const unItem = emBloco && ativoBloco ? unidadeDoExercicio(ativoBloco.nome) : un;
+  const serieItem = emBloco && ativoBloco ? rodadaBloco : idxSerie;
+  const valoresItem = emBloco && ativoBloco ? valoresBloco[ativoBloco.id] || {} : valores;
+  const ajustarItem = emBloco && ativoBloco ? (campo, d, passo, min) => ajustarBloco(ativoBloco.id, campo, d, passo, min) : ajustar;
+  const feitasDoItem = nFeitas(ativoItem);
+  const progressoDe = (e) => (encerrado(e) ? 1 : e.series?.length ? nFeitas(e) / e.series.length : 0);
+  const abas = emBloco && ativoBloco
+    ? blocoAtual.itens.map((e, k) => ({ id: e.id, letra: String.fromCharCode(65 + k), nome: nomeLimpo(e.nome), ativo: e.id === ativoBloco.id, feito: encerrado(e) || !!serieFeita(e, rodadaBloco), escolhivel: !encerrado(e) && !serieFeita(e, rodadaBloco) }))
+    : null;
+
   return (
-    <div className="min-h-screen max-w-[420px] mx-auto px-[18px] pt-[calc(1rem+env(safe-area-inset-top))] pb-0 flex flex-col page-enter">
-      {atendimento && (
-        <div className="mb-2 inline-flex self-start items-center gap-1.5 rounded-full bg-greenDim text-greenText px-3 py-1 text-[0.75rem] font-extrabold">Atendimento · {atendimento.nome}</div>
-      )}
-      <div className="flex items-center gap-3">
-        <button onClick={() => setSaindo(true)} aria-label="Sair ou encerrar o treino" className="w-11 h-11 -ml-2 flex items-center justify-center text-muted rounded-full flex-shrink-0">
-          <IconClose size={22} />
-        </button>
-        <div className="flex-1 min-w-0">
-          <BarraProgresso pct={progresso * 100} altura={12} rotulo="Progresso da sessão" />
-        </div>
-        <button onClick={() => setRoteiro(true)} aria-label="Ver todos os exercícios do treino" className="min-h-[44px] px-3 rounded-full border-2 border-line text-[0.8125rem] font-bold flex items-center gap-1.5 flex-shrink-0">
-          <span className="font-num">{exercicios.length - abertos.length}/{exercicios.length}</span>
-          <IconChevronRight size={13} />
-        </button>
-      </div>
-
-      {!atendimento && <CardioNoTreino />}
-
-      {emBloco && ativoBloco ? (
-        <>
-          <BlocoTreino
-            bloco={blocoAtual}
-            indice={blocos.filter((b) => b.bloco || true).indexOf(blocoAtual) + 1}
-            total={blocos.length}
-            rodada={rodadaBloco}
-            ativoId={ativoBloco.id}
-            onAtivar={setFocoId}
-            serieFeita={serieFeita}
-            encerrado={encerrado}
-            valores={valoresBloco}
-            onAjustar={ajustarBloco}
-            ultimas={historico?.ultimas}
-            sugestoes={historico?.sugestoes}
-            onMetodo={setMetodoAberto}
-            tempo={mmss(decorrido)}
-          />
-          <button onClick={() => setFeedback({ bloco: blocoAtual, parcial: true })} className="mt-3 w-full min-h-[48px] rounded-2xl border-2 border-line text-[0.875rem] font-bold">
-            Encerrar este bloco agora
-          </button>
-        </>
-      ) : (
-      <>
-      <div className="mt-4 rounded-[26px] border p-4 relative overflow-hidden" style={{ borderColor: suave(MARCA, 45), background: `linear-gradient(150deg, ${suave(MARCA, 16)}, rgb(var(--c-surface)) 62%)`, boxShadow: `0 18px 44px -28px ${MARCA}` }}>
-        <div className="flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-2 text-[0.6875rem] font-extrabold tracking-[0.14em]" style={{ color: "rgb(var(--c-marca-texto))" }}>
-            <span className="ponto-ao-vivo" /> EXERCÍCIO {idxEx + 1} DE {exercicios.length}
-          </span>
-          <span className="font-num text-[0.9375rem] text-muted" aria-label="Tempo de treino">{mmss(decorrido)}</span>
-        </div>
-
-        {ex.videoUrl && (
-          <div className="mt-3">
-            <VideoExercicio url={ex.videoUrl} titulo={ex.nome} autoplay />
-          </div>
-        )}
-
-        <h1 className="font-display font-bold text-[1.625rem] leading-tight mt-3">{nomeLimpo(ex.nome)}</h1>
-        <div className="flex flex-wrap items-center gap-2 mt-2.5">
-          <span className="inline-flex items-center min-h-[34px] rounded-full px-3 text-[0.8125rem] font-extrabold" style={{ color: "rgb(var(--c-marca-texto))", background: suave(MARCA, 16) }}>
-            Série {Math.min(idxSerie + 1, ex.series.length)} de {ex.series.length} · {prescrito}
-          </span>
-          <span className="inline-flex items-center min-h-[34px] rounded-full px-3 text-[0.8125rem] font-bold text-muted bg-surface2">Descanso {ex.descanso || descansoPadrao()} s</span>
-          {ex.rir != null && <span className="inline-flex items-center min-h-[34px] rounded-full px-3 text-[0.8125rem] font-bold text-muted bg-surface2">{ex.rir === 0 ? "Até a falha" : `Deixe ${ex.rir} na reserva`}</span>}
-          {metodo && <MetodoChip chave={ex.metodo} onClick={() => setMetodoAberto(ex.metodo)} />}
-        </div>
-
-        {ultima && (
-          <div className="mt-3">
-            <UltimaVez ultima={ultima} rodada={Math.max(0, idxSerie)} sugestao={sugestao} />
-          </div>
-        )}
-
-        {ex.obs && (
-          <div className="mt-3 rounded-2xl border-2 border-line bg-surface2 px-4 py-3 text-[0.875rem] leading-relaxed">
-            <span className="font-extrabold text-greenText">Recado do treinador: </span>
-            {ex.obs}
-          </div>
-        )}
-        {ex.dica && (
-          <details className="mt-3 rounded-2xl bg-surface2/70 px-4 py-2.5 text-[0.875rem] leading-relaxed">
-            <summary className="font-bold cursor-pointer min-h-[32px] flex items-center">Como executar</summary>
-            <p className="mt-1 pb-1 text-muted">{ex.dica}</p>
-          </details>
-        )}
-      </div>
-
-      <div className="mt-3 rounded-[22px] border border-line bg-surface p-3.5 shadow-card">
-        <SerieChips series={ex.series} feita={(i) => serieFeita(ex, i)} atual={idxSerie} unidade={un.curto} />
-
-      </div>
-
-      <div className="mt-3 rounded-[24px] border border-line bg-surface p-5 shadow-card">
-        <div className="flex gap-4">
-          <Contador rotulo={ROTULO_UNIDADE[un.chave]} valor={valores.reps} unidade={un.curto} onMenos={ajustar("reps", -1, un.passo, 1)} onMais={ajustar("reps", 1, un.passo, 1)} />
-          {!un.sem_carga && <Contador rotulo="Carga" valor={valores.carga} unidade="kg" placeholder="0" onMenos={ajustar("carga", -1, 2.5, 0)} onMais={ajustar("carga", 1, 2.5, 0)} />}
-        </div>
-      </div>
-
-      {!atendimento && (
-        <div className="mt-3">
-          <GravarTecnica exercicioNome={ex.nome} sessaoId={sessao?.id} />
-        </div>
-      )}
-
-      {atendimento && feitasDoEx === 0 && (
-        <button onClick={() => setTrocando(true)} className="mt-3 w-full min-h-[48px] rounded-2xl bg-surface2 text-[0.875rem] font-bold toque">
-          Trocar este exercício (só hoje)
-        </button>
-      )}
-      {trocando && <TrocarExercicio ex={ex} onClose={() => setTrocando(false)} onTrocado={() => { setTrocando(false); refetch(); }} />}
-
-      <button onClick={() => setFeedback({ ex, parcial: true })} className="mt-3 w-full min-h-[48px] rounded-2xl border-2 border-line text-[0.875rem] font-bold">
-        {feitasDoEx > 0 ? `Encerrar este exercício agora (${feitasDoEx}/${ex.series.length})` : "Pular este exercício"}
-      </button>
-
-      </>
-      )}
-
-      {/* O botão principal acompanha a rolagem: dá para marcar a série sem procurar o botão. */}
-      <div className="sticky bottom-0 z-10 -mx-[18px] mt-4 px-[18px] pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]" style={{ background: "linear-gradient(to top, rgb(var(--c-bg)) 70%, transparent)" }}>
-        <PrimaryButton onClick={emBloco && ativoBloco ? blocoFeito : serieFeitaAgora} disabled={emBloco && ativoBloco ? false : !serie} className="!min-h-[60px] !text-[1.0625rem] !mt-0">
-          <IconCheck size={20} color="rgb(var(--c-on-marca))" /> {emBloco && ativoBloco ? `Feito: ${nomeLimpo(ativoBloco.nome)}` : "Série feita"}
-        </PrimaryButton>
-      </div>
+    <>
+      <TelaExercicio
+        ex={ativoItem}
+        indice={exercicios.length - abertos.length + 1}
+        total={exercicios.length}
+        itens={exercicios}
+        progressoDe={progressoDe}
+        atualId={ex.id}
+        tempo={mmss(decorrido)}
+        atendimento={atendimento?.nome}
+        kicker={emBloco && ativoBloco ? `${METODOS[blocoAtual.metodo]?.nome || "Bloco"} · rodada ${Math.min(rodadaBloco + 1, blocoAtual.rodadas)} de ${blocoAtual.rodadas}` : `Exercício ${idxEx + 1} de ${exercicios.length}`}
+        rotuloRodada={emBloco ? "Exercícios do bloco, na ordem" : undefined}
+        titulo={nomeLimpo(ativoItem.nome)}
+        serieIdx={serieItem}
+        series={ativoItem.series}
+        serieFeita={(i) => serieFeita(ativoItem, i)}
+        cargaDe={emBloco ? undefined : cargaDasSeries}
+        un={unItem}
+        valores={valoresItem}
+        ajustar={ajustarItem}
+        ultima={historico?.ultimas?.[ativoItem.nome]}
+        sugestao={historico?.sugestoes?.[ativoItem.nome]}
+        podeFinalizar={emBloco && ativoBloco ? true : !!serie}
+        rotuloBotao={emBloco && ativoBloco ? `Feito: ${nomeLimpo(ativoBloco.nome)}` : "Série feita"}
+        onFinalizar={emBloco && ativoBloco ? blocoFeito : serieFeitaAgora}
+        onFechar={() => setSaindo(true)}
+        onRoteiro={() => setRoteiro(true)}
+        abas={abas}
+        onAba={setFocoId}
+        onTrocar={atendimento && !emBloco && feitasDoEx === 0 ? () => setTrocando(true) : null}
+        acaoEncerrar={emBloco ? "Encerrar bloco" : feitasDoEx > 0 ? "Encerrar" : "Pular"}
+        onEncerrar={() => setFeedback(emBloco && ativoBloco ? { bloco: blocoAtual, parcial: true } : { ex, parcial: true })}
+        onMetodo={setMetodoAberto}
+        gravarTecnica={!atendimento}
+        sessaoId={sessao?.id}
+        cardio={!atendimento ? <CardioNoTreino /> : null}
+        bpm={!atendimento && aoVivo?.noAr ? aoVivo.treino?.bpm : null}
+        kcal={!atendimento && aoVivo?.noAr ? aoVivo.treino?.calories : null}
+      />
+      {trocando && <TrocarExercicio ex={ex} hoje={exercicios.map((e) => e.nome)} onClose={() => setTrocando(false)} onTrocado={() => { setTrocando(false); refetch(); }} />}
 
       {confirmacaoDescarte}
       {metodoAberto && <MetodoSheet chave={metodoAberto} onClose={() => setMetodoAberto(null)} />}
@@ -941,6 +915,6 @@ export default function Sessao({ atendimento = null }) {
       )}
 
       {descanso && <TelaDescanso duracao={descanso.duracao} proxima={descanso.proxima} metodo={descanso.metodo} onFim={() => setDescanso(null)} />}
-    </div>
+    </>
   );
 }

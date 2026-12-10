@@ -87,9 +87,9 @@ const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
       // sessão: o exercício atual é o 2º do dia A (o 1º já vem feito na demonstração)
       await ev(`history.pushState({}, "", "/sessao"); window.dispatchEvent(new PopStateEvent("popstate"))`);
       await dormir(1500);
-      r.recado = await temTexto("Recado do treinador");
+      r.recado = await temTexto("Recado");
       // O vídeo agora aparece direto na tela da sessão (sem precisar abrir nada).
-      r.botaoVideo = await temTexto("Como executar");
+      r.botaoVideo = await temTexto("Detalhes");
       await foto("12-sessao");
       await dormir(600);
       r.sheetVideo = await ev(`!!document.querySelector('iframe[title^="Vídeo"]')`);

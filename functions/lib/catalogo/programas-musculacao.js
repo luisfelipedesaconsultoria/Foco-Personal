@@ -3,6 +3,9 @@
 // grupo muscular. Cada objetivo muda séries, repetições, descanso e método; cada nível, o volume.
 // Todo exercício citado aqui precisa existir na biblioteca (um teste confere).
 
+const { unidadeDoNome } = require('../unidades');
+const emSegundos = (nome) => unidadeDoNome(nome) === 'seg';
+
 const NIVEIS = ['iniciante', 'intermediario', 'avancado'];
 const ROTULO_NIVEL = { iniciante: 'iniciante', intermediario: 'intermediário', avancado: 'avançado' };
 
@@ -409,7 +412,7 @@ function escolher(chave, nivelIdx, desloc, usados) {
 function seriesDe(nome, tipo, esq, nivelIdx, obj, estr) {
   let [n, reps] = esq[tipo] || esq.S;
   const base = [30, 40, 50][nivelIdx];
-  if (/\(segundos\)/.test(nome)) reps = base;
+  if (emSegundos(nome)) reps = base;
   else if (/\(minutos\)/.test(nome)) {
     n = 1;
     reps = tipo === 'K' ? ([20, 25, 30][nivelIdx] + (obj === 'emagrecimento' ? 5 : 0)) : [1, 2, 3][nivelIdx];
@@ -427,14 +430,14 @@ function seriesDe(nome, tipo, esq, nivelIdx, obj, estr) {
   }
   if (tipo === 'M') {
     n = 2;
-    reps = /\(segundos\)/.test(nome) ? 30 : /alongamento|postura|cachorro|agachamento profundo|figura/i.test(nome) ? 30 : 10;
+    reps = emSegundos(nome) || /alongamento|postura|cachorro|agachamento profundo|figura|cobra|ponte de coluna/i.test(nome) ? 30 : 10;
   }
   return Array.from({ length: n }, () => ({ reps, carga: null, feita: false }));
 }
 
 function metodoDe(nome, tipo, i, total, ctx) {
   const { obj, estr, nivelIdx } = ctx;
-  if (/\(segundos\)/.test(nome) && tipo !== 'M') return 'isometria';
+  if (emSegundos(nome) && tipo !== 'M') return 'isometria';
   if (/unilateral|búlgaro|Afundo|Passada/i.test(nome) && obj !== 'saude') return 'unilateral';
   if (estr.hiit && (tipo === 'F' || tipo === 'K')) return obj === 'condicionamento' && estr.nome.startsWith('Tabata') ? 'tabata' : 'intervalado';
   if (estr.nome.startsWith('AMRAP')) return i < total / 2 ? 'amrap' : 'emom';

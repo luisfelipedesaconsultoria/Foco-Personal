@@ -1,0 +1,274 @@
+import React, { useLayoutEffect, useRef, useState } from "react";
+import { Sheet, PrimaryButton } from "../ui";
+import VideoExercicio from "../VideoExercicio";
+import { MetodoChip, GravarTecnica } from "./TreinoUI";
+import { UltimaVez } from "./BlocoTreino";
+import { METODOS, nomeLimpo } from "../../lib/metodos";
+import { ehVertical, youtubeId, miniatura } from "../../lib/youtube";
+import { IconClose, IconCheck, IconPlay, IconHeartbeat } from "../../icons";
+
+// Tela do exercício (aluno, treino em andamento), no estilo "Atleta": números enormes, um botão grande no polegar e
+// NENHUMA rolagem. A tela tem a altura do celular; o vídeo é a única peça flexível (ocupa o que sobra, e some para um
+// botão "Vídeo" quando sobra pouco). O que é raro de usar (como executar, método, gravar técnica, bracelete, histórico
+// completo) fica no painel "Detalhes", a um toque.
+
+const num = { fontStretch: "70%", fontWeight: 800, letterSpacing: "-0.01em" };
+const kg = (n) => String(Math.round(Number(n) * 100) / 100).replace(".", ",");
+
+// Barra de progresso do treino: um segmento por exercício (cheio = feito, meio = em andamento). Com muitos exercícios vira uma barra só.
+function Segmentos({ itens, atualId, progressoDe }) {
+  if (itens.length > 14) {
+    const pct = (itens.reduce((t, i) => t + progressoDe(i), 0) / itens.length) * 100;
+    return (
+      <span className="block h-[7px] w-full rounded-full bg-line overflow-hidden">
+        <span className="block h-full rounded-full bg-green transition-all" style={{ width: `${pct}%` }} />
+      </span>
+    );
+  }
+  return (
+    <span className="flex w-full gap-[5px]">
+      {itens.map((i) => {
+        const p = progressoDe(i);
+        return (
+          <span key={i.id} className={`relative h-[7px] flex-1 rounded-full overflow-hidden ${i.id === atualId ? "bg-green/30" : "bg-line"}`}>
+            <span className="absolute inset-y-0 left-0 bg-green rounded-full transition-all" style={{ width: `${p * 100}%` }} />
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
+// O vídeo ocupa o espaço que sobrou. Se sobrar pouco, não aparece (e a tela mostra o botão "Vídeo").
+function EspacoVideo({ url, titulo, onAbrir }) {
+  const ref = useRef(null);
+  const [cabe, setCabe] = useState(true);
+  const [caixa, setCaixa] = useState(null);
+  const vertical = ehVertical(url);
+  const minimo = vertical ? 150 : 92;
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const medir = () => {
+      const ok = el.clientHeight >= minimo;
+      setCabe(ok);
+      // O maior quadro com a proporção do vídeo (16:9 ou 9:16) que cabe no espaço.
+      const razao = vertical ? 9 / 16 : 16 / 9;
+      const largura = Math.min(el.clientWidth, el.clientHeight * razao);
+      setCaixa({ largura: Math.floor(largura), altura: Math.floor(largura / razao) });
+    };
+    medir();
+    const ro = new ResizeObserver(medir);
+    ro.observe(el);
+    return () => ro.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [minimo]);
+  return (
+    <div ref={ref} className="relative flex-1 min-h-[48px] my-2.5">
+      {cabe && caixa ? (
+        <div className="absolute inset-0 flex items-center justify-center">
+          <VideoExercicio url={url} titulo={titulo} autoplay encaixar={caixa} />
+        </div>
+      ) : (
+        <button onClick={onAbrir} aria-label={`Assistir ao vídeo: ${titulo}`} className="absolute inset-0 rounded-2xl overflow-hidden border border-line bg-black group">
+          {youtubeId(url) && <img src={miniatura(youtubeId(url))} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover opacity-60" />}
+          <span className="absolute inset-0 flex items-center justify-center gap-2.5 text-white font-extrabold text-[0.875rem]">
+            <span className="w-10 h-10 rounded-full bg-green flex items-center justify-center"><IconPlay size={16} color="rgb(var(--c-on-marca))" filled /></span>
+            Ver como se faz
+          </span>
+        </button>
+      )}
+    </div>
+  );
+}
+
+// Um contador grande: o número é o herói; − e + com 52 px de altura, fáceis de acertar suado.
+function Contador({ rotulo, valor, unidade, onMenos, onMais, placeholder = "0" }) {
+  return (
+    <div className="flex-1 min-w-0 rounded-[22px] bg-surface2 border border-line px-3 pt-2.5 pb-3">
+      <div className="text-[0.6875rem] font-extrabold tracking-[0.16em] uppercase text-muted">{rotulo}</div>
+      <div className="flex items-baseline justify-center gap-1.5 h-[56px] mt-0.5">
+        <span className="font-display leading-none text-[3.1rem]" style={num} aria-live="polite">{valor != null ? kg(valor) : placeholder}</span>
+        {unidade && <span className="text-[0.8125rem] font-bold text-muted">{unidade}</span>}
+      </div>
+      <div className="flex gap-2 mt-1.5">
+        <button onClick={onMenos} aria-label={`Diminuir ${rotulo}`} className="flex-1 h-[52px] rounded-2xl bg-surface border border-line text-[1.5rem] font-bold toque">−</button>
+        <button onClick={onMais} aria-label={`Aumentar ${rotulo}`} className="flex-1 h-[52px] rounded-2xl bg-surface border border-line text-[1.5rem] font-bold toque">+</button>
+      </div>
+    </div>
+  );
+}
+
+// Séries do exercício numa linha só: feita (✓ e o que fez), a da vez (destaque) e as que faltam (com a carga que valerá).
+function Series({ series, feita, atual, unidade, cargaDe }) {
+  return (
+    <div className="flex gap-1.5" role="list" aria-label="Séries do exercício">
+      {series.map((s, i) => {
+        const f = feita(i);
+        const e = i === atual;
+        const carga = f?.carga ?? cargaDe?.(i) ?? s.carga;
+        return (
+          <div
+            key={i}
+            role="listitem"
+            aria-label={`Série ${i + 1}${f ? " feita" : e ? " atual" : ""}`}
+            className={`flex-1 min-w-0 rounded-2xl px-1.5 h-[46px] flex flex-col items-center justify-center border-2 ${f ? "border-green/50 bg-greenDim" : e ? "border-green bg-surface" : "border-line bg-surface2/60"}`}
+          >
+            <span className={`text-[0.625rem] font-extrabold tracking-wider leading-none flex items-center gap-0.5 ${f || e ? "text-greenText" : "text-muted"}`}>
+              {f ? <IconCheck size={10} /> : null}S{i + 1}
+            </span>
+            <span className="font-num text-[0.8125rem] leading-tight mt-0.5 truncate max-w-full">
+              {f?.reps ?? s.reps ?? "—"}
+              {carga ? <span className="text-muted font-bold"> ×{kg(carga)}</span> : <span className="text-muted text-[0.625rem] font-bold"> {unidade}</span>}
+            </span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+// "Última vez" e a sugestão de hoje, numa linha. Toque abre o histórico completo, com o motivo da sugestão.
+const SUG = { subir: "Hoje tente", manter: "Mantenha", reduzir: "Hoje use", trocar: "Com dor, vá com" };
+function LinhaUltimaVez({ ultima, rodada, sugestao, onToque }) {
+  if (!ultima?.series?.length) return null;
+  const s = ultima.series[rodada] || ultima.series[ultima.series.length - 1];
+  return (
+    <button onClick={onToque} className="w-full min-h-[34px] flex items-center gap-2 text-left text-[0.8125rem] mb-2" aria-label="Última vez neste exercício. Toque para ver o histórico">
+      <span className="font-extrabold flex-shrink-0" style={{ color: "rgb(var(--c-marca-texto))" }}>Última vez</span>
+      <span className="font-semibold text-muted truncate">{s?.carga != null ? `${kg(s.carga)} kg × ${s.reps ?? "—"}` : `${s?.reps ?? "—"}`}</span>
+      {sugestao && (
+        <span className="ml-auto flex-shrink-0 rounded-full px-2.5 py-0.5 text-[0.75rem] font-extrabold bg-greenDim text-greenText">
+          {SUG[sugestao.acao] || SUG.subir} {kg(sugestao.cargaSugerida)} kg
+        </span>
+      )}
+    </button>
+  );
+}
+
+export default function TelaExercicio({
+  ex, indice, total, itens, progressoDe, atualId, tempo, atendimento, kicker, titulo,
+  serieIdx, series, serieFeita, cargaDe, un, valores, ajustar, ultima, sugestao,
+  podeFinalizar, rotuloBotao, onFinalizar, onFechar, onRoteiro,
+  abas, onAba, onTrocar, acaoEncerrar, onEncerrar, onMetodo, gravarTecnica, sessaoId, cardio, bpm, kcal, rotuloRodada,
+}) {
+  const [detalhes, setDetalhes] = useState(false);
+  const [videoAberto, setVideoAberto] = useState(false);
+  const metodo = ex.metodo && ex.metodo !== "normal" && METODOS[ex.metodo];
+  const faixa = ex.faixa ? (ex.faixa[0] === ex.faixa[1] ? `${ex.faixa[0]}` : `${ex.faixa[0]}–${ex.faixa[1]}`) : null;
+  const meta = [
+    faixa ? `Meta ${faixa} ${un.curto}` : null,
+    `Descanso ${ex.descanso || 90} s`,
+    ex.rir != null ? (ex.rir === 0 ? "Até a falha" : `Deixe ${ex.rir} na reserva`) : null,
+  ].filter(Boolean);
+  const tamanhoTitulo = titulo.length > 34 ? "1.2rem" : titulo.length > 22 ? "1.45rem" : "1.7rem";
+  const temDetalhe = !!(ex.dica || ex.obs || ultima || metodo || cardio);
+
+  return (
+    <div data-tela-exercicio className="h-[100dvh] max-w-[420px] mx-auto px-4 pt-[calc(0.5rem+env(safe-area-inset-top))] pb-[calc(0.75rem+env(safe-area-inset-bottom))] flex flex-col overflow-hidden page-enter">
+      {/* topo: sair, progresso (toque abre a lista) e tempo */}
+      <div className="flex items-center gap-2 flex-shrink-0">
+        <button onClick={onFechar} aria-label="Sair ou encerrar o treino" className="w-11 h-11 -ml-2 flex items-center justify-center text-muted rounded-full flex-shrink-0">
+          <IconClose size={22} />
+        </button>
+        <button onClick={onRoteiro} aria-label="Ver todos os exercícios do treino" className="flex-1 min-w-0 min-h-[44px] flex items-center gap-2.5">
+          <Segmentos itens={itens} atualId={atualId} progressoDe={progressoDe} />
+          <span className="font-num text-[0.75rem] text-muted flex-shrink-0">{indice}/{total}</span>
+        </button>
+        <span className="font-num text-[0.9375rem] text-muted w-[46px] text-right flex-shrink-0" aria-label="Tempo de treino">{tempo}</span>
+      </div>
+
+      {/* nome e meta */}
+      <div className="flex-shrink-0 mt-0.5">
+        <div className="text-[0.6875rem] font-extrabold tracking-[0.16em] uppercase flex items-center gap-1.5" style={{ color: "rgb(var(--c-marca-texto))" }}>
+          <span className="ponto-ao-vivo" />
+          <span className="truncate">{kicker}</span>
+          {bpm ? <span aria-label="Frequência cardíaca do bracelete" className="ml-auto inline-flex items-center gap-1 flex-shrink-0 text-ink"><IconHeartbeat size={13} /> <b className="font-num">{bpm}</b>{kcal ? <span className="text-muted font-bold normal-case tracking-normal">· {kcal} kcal</span> : null}</span> : null}
+        </div>
+        {atendimento && <div className="text-[0.75rem] font-extrabold text-greenText mt-0.5 truncate">Atendimento · {atendimento}</div>}
+        <h1 className="font-display uppercase leading-[1.02] mt-1 line-clamp-2" style={{ ...num, fontSize: tamanhoTitulo }}>{titulo}</h1>
+        {abas && (
+          <div className="flex gap-1.5 mt-1.5" role="tablist" aria-label={rotuloRodada}>
+            {abas.map((a) => (
+              <button
+                key={a.id}
+                role="tab"
+                aria-selected={a.ativo}
+                disabled={!a.escolhivel}
+                onClick={() => onAba(a.id)}
+                className={`flex-1 min-w-0 min-h-[36px] rounded-xl px-2 text-[0.75rem] font-extrabold truncate border-2 ${a.ativo ? "bg-green text-onGreen border-green" : a.feito ? "border-green/50 bg-greenDim text-greenText" : "border-line text-muted"}`}
+              >
+                {a.feito ? "✓ " : `${a.letra} · `}{a.nome}
+              </button>
+            ))}
+          </div>
+        )}
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1.5 text-[0.8125rem] font-semibold text-muted">
+          {meta.map((m, i) => (
+            <span key={m} className="inline-flex items-center gap-2">{i > 0 && <span aria-hidden="true" className="w-1 h-1 rounded-full bg-line" />}{m}</span>
+          ))}
+          {metodo && !abas && <MetodoChip chave={ex.metodo} onClick={() => onMetodo(ex.metodo)} />}
+        </div>
+      </div>
+
+      {ex.videoUrl ? <EspacoVideo url={ex.videoUrl} titulo={ex.nome} onAbrir={() => setVideoAberto(true)} /> : <div className="flex-1 min-h-[6px]" />}
+
+      <div className="flex-shrink-0">
+        <LinhaUltimaVez ultima={ultima} rodada={serieIdx} sugestao={sugestao} onToque={() => setDetalhes(true)} />
+        {ex.obs && (
+          <button onClick={() => setDetalhes(true)} className="w-full mb-2 rounded-xl bg-surface2 px-3 min-h-[36px] flex items-center gap-2 text-left text-[0.75rem]" aria-label="Recado do treinador. Toque para ler">
+            <span className="font-extrabold text-greenText flex-shrink-0">Recado</span>
+            <span className="truncate text-muted font-semibold">{ex.obs}</span>
+          </button>
+        )}
+        <Series series={series} feita={serieFeita} atual={serieIdx} unidade={un.curto} cargaDe={cargaDe} />
+        <div className="flex gap-2.5 mt-2">
+          <Contador rotulo={ROTULO[un.chave]} valor={valores.reps} unidade={un.curto} onMenos={ajustar("reps", -1, un.passo, 1)} onMais={ajustar("reps", 1, un.passo, 1)} />
+          {!un.sem_carga && <Contador rotulo="Carga" valor={valores.carga} unidade="kg" onMenos={ajustar("carga", -1, 2.5, 0)} onMais={ajustar("carga", 1, 2.5, 0)} />}
+        </div>
+        <PrimaryButton onClick={onFinalizar} disabled={!podeFinalizar} className="!min-h-[64px] !text-[1.0625rem] !mt-2.5 !rounded-[22px] uppercase tracking-wide">
+          <IconCheck size={21} color="rgb(var(--c-on-marca))" /> {rotuloBotao}
+        </PrimaryButton>
+        <div className="flex items-stretch mt-0.5 text-[0.8125rem] font-bold text-muted">
+          {onTrocar && <button onClick={onTrocar} className="flex-1 min-h-[44px]">Trocar</button>}
+          <button onClick={() => setDetalhes(true)} className="flex-1 min-h-[44px] relative">
+            Detalhes{temDetalhe && <span aria-hidden="true" className="absolute top-2.5 ml-1 w-1.5 h-1.5 rounded-full bg-green" />}
+          </button>
+          <button onClick={onEncerrar} className="flex-1 min-h-[44px]">{acaoEncerrar}</button>
+        </div>
+      </div>
+
+      {videoAberto && (
+        <Sheet title={`Vídeo: ${nomeLimpo(ex.nome)}`} onClose={() => setVideoAberto(false)}>
+          <VideoExercicio url={ex.videoUrl} titulo={ex.nome} autoplay />
+        </Sheet>
+      )}
+
+      {detalhes && (
+        <Sheet title="Detalhes do exercício" onClose={() => setDetalhes(false)}>
+          <div className="space-y-3">
+            <div className="text-[0.9375rem] font-bold">{nomeLimpo(ex.nome)}</div>
+            <div className="text-[0.8125rem] text-muted">{meta.join(" · ")}</div>
+            {ultima && <UltimaVez ultima={ultima} rodada={serieIdx} sugestao={sugestao} />}
+            {ex.obs && (
+              <div className="rounded-2xl border-2 border-line bg-surface2 px-4 py-3 text-[0.875rem] leading-relaxed">
+                <span className="font-extrabold text-greenText">Recado do treinador: </span>{ex.obs}
+              </div>
+            )}
+            {ex.dica && (
+              <div className="rounded-2xl bg-surface2/70 px-4 py-3 text-[0.875rem] leading-relaxed">
+                <div className="font-bold mb-1">Como executar</div>
+                <p className="text-muted">{ex.dica}</p>
+              </div>
+            )}
+            {metodo && <MetodoChip chave={ex.metodo} onClick={() => { setDetalhes(false); onMetodo(ex.metodo); }} />}
+            {cardio}
+            {gravarTecnica && <GravarTecnica exercicioNome={ex.nome} sessaoId={sessaoId} />}
+          </div>
+        </Sheet>
+      )}
+    </div>
+  );
+}
+
+const ROTULO = { reps: "Repetições", min: "Minutos", s: "Segundos", m: "Metros" };

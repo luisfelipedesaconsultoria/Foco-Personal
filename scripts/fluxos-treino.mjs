@@ -37,10 +37,14 @@ console.log("Aluno: tela de treino");
     confere(await temTexto("EXERCÍCIO"), "sessão abre");
     confere(await ev(`!!document.querySelector('iframe[title^="Vídeo"]')`), "vídeo do exercício já aparece na tela");
     confere((await temTexto("Série")) && (await temTexto("Descanso")), "série, meta e descanso");
-    confere(await temTexto("Como executar"), "explicação do exercício");
-    confere((await temTexto("Gravar agora")) && (await temTexto("Da galeria")), "gravar a técnica está na sessão");
-    confere(await ev(`!!document.querySelector('input[type=file][capture]')`), "entrada da câmera (capture) existe");
     await foto("treino-sessao");
+    await clicarTexto("Detalhes");
+    await dormir(500);
+    confere(await temTexto("Como executar"), "explicação do exercício (em Detalhes)");
+    confere((await temTexto("Gravar agora")) && (await temTexto("Da galeria")), "gravar a técnica está em Detalhes");
+    confere(await ev(`!!document.querySelector('input[type=file][capture]')`), "entrada da câmera (capture) existe");
+    await ev(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))`);
+    await dormir(300);
 
     // Método
     if (await temTexto("Drop set")) {
@@ -67,7 +71,7 @@ console.log("Aluno: tela de treino");
     await dormir(400);
 
     // Encerrar o exercício pela metade
-    await clicarTexto("Encerrar este exercício agora");
+    await ev(`[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Encerrar').click()`);
     await dormir(600);
     confere((await temTexto("Encerrar este exercício?")) && (await temTexto("Por que parou?")), "pede o motivo ao encerrar pela metade");
     await clicarTexto("Pesado");

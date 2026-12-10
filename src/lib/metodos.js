@@ -185,11 +185,16 @@ export const metodoDe = (chave) => (chave && METODOS[chave]) || null;
 // "Série tradicional" não precisa de destaque na tela.
 export const metodoVisivel = (chave) => (chave && chave !== "normal" ? METODOS[chave] || null : null);
 
+// O que se faz parado por um tempo (alongamentos, postura da criança, agachamento isométrico) é medido em segundos
+// mesmo sem o sufixo no nome. Esta lista precisa ser a mesma de functions/lib/unidades.js (um teste confere).
+export const TEMPO_PELO_NOME = /^(alongamento(?! mundial)|postura da crianca|cobra \(|cachorro olhando|ponte de coluna|agachamento isometrico|agachamento profundo \(mobilidade\))/;
+const semAcentoMetodos = (t) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
 // Unidade de cada exercício, pelo sufixo do nome: "(minutos)", "(segundos)", "(metros)"; o resto é repetição.
 export function unidadeDoExercicio(nome) {
   const n = String(nome || "").toLowerCase();
   if (/\(.*minutos?.*\)/.test(n)) return { chave: "min", plural: "minutos", curto: "min", sem_carga: true, passo: 1 };
-  if (/\(.*segundos?.*\)/.test(n)) return { chave: "s", plural: "segundos", curto: "s", sem_carga: true, passo: 5 };
+  if (/\(.*segundos?.*\)/.test(n) || TEMPO_PELO_NOME.test(semAcentoMetodos(n))) return { chave: "s", plural: "segundos", curto: "s", sem_carga: true, passo: 5 };
   // Distância: só tem carga quando o exercício carrega peso (fazendeiro, trenó...).
   if (/\(.*metros?.*\)/.test(n)) return { chave: "m", plural: "metros", curto: "m", sem_carga: !/fazendeiro|trenó|peso/.test(n), passo: n.includes("tiros de") ? 100 : 5 };
   return { chave: "reps", plural: "repetições", curto: "reps", sem_carga: false, passo: 1 };

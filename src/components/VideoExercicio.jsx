@@ -7,15 +7,18 @@ import { IconPlay } from "../icons";
 // - `autoplay`: a demonstração já aparece rodando, sem som e em repetição (tela de treino).
 // Vídeos na vertical (Shorts) ganham um quadro de celular, limitado em altura para caber na tela.
 // Link de outro site: botão que abre em outra aba.
-export default function VideoExercicio({ url, titulo = "exercício", onPlay, autoplay = false }) {
+export default function VideoExercicio({ url, titulo = "exercício", onPlay, autoplay = false, encaixar = false }) {
   const [tocando, setTocando] = useState(autoplay);
   const id = youtubeId(url);
   const vertical = ehVertical(url);
 
   if (id) {
-    const quadro = vertical ? { aspectRatio: "9 / 16", height: "min(46vh, 400px)", margin: "0 auto" } : undefined;
+    // `encaixar` ({ largura, altura }): o quadro já vem do tamanho exato que cabe no espaço reservado pelo pai (a tela do exercício não rola).
+    const quadro = encaixar
+      ? { width: encaixar.largura, height: encaixar.altura }
+      : vertical ? { aspectRatio: "9 / 16", height: "min(46vh, 400px)", margin: "0 auto" } : undefined;
     return (
-      <div className={`relative overflow-hidden bg-black border border-line rounded-2xl ${vertical ? "" : "w-full aspect-video"}`} style={quadro}>
+      <div className={`relative overflow-hidden bg-black border border-line rounded-2xl ${vertical || encaixar ? "" : "w-full aspect-video"}`} style={quadro}>
         {tocando ? (
           <iframe
             key={id}

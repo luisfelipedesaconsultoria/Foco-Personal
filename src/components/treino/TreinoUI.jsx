@@ -32,12 +32,13 @@ export function Contador({ rotulo, valor, unidade, onMenos, onMais, placeholder 
 }
 
 // ---------- Séries do exercício: o que já foi, a da vez e as que faltam ----------
-export function SerieChips({ series, feita, atual, unidade }) {
+export function SerieChips({ series, feita, atual, unidade, cargaDe }) {
   return (
     <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1" role="list" aria-label="Séries do exercício">
       {series.map((s, i) => {
         const f = feita(i);
         const e = i === atual;
+        const carga = f?.carga ?? cargaDe?.(i) ?? s.carga;
         return (
           <div
             key={i}
@@ -50,7 +51,7 @@ export function SerieChips({ series, feita, atual, unidade }) {
               {f?.reps ?? s.reps ?? "—"}
               <span className="text-muted text-[0.6875rem] ml-0.5">{unidade}</span>
             </div>
-            {(f?.carga ?? s.carga) ? <div className="text-[0.6875rem] text-muted">{f?.carga ?? s.carga} kg</div> : <div className="text-[0.6875rem] text-transparent">.</div>}
+            {carga ? <div className="text-[0.6875rem] text-muted">{carga} kg</div> : <div className="text-[0.6875rem] text-transparent">.</div>}
           </div>
         );
       })}
