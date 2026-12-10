@@ -14,7 +14,8 @@ import crypto from 'node:crypto';
 const require = createRequire(import.meta.url);
 const { NOVOS: NOVOS_1 } = require('../functions/lib/catalogo/exercicios-novos.js');
 const { LOTE2 } = require('../functions/lib/catalogo/exercicios-lote2.js');
-const NOVOS = [...NOVOS_1, ...LOTE2];
+const { LOTE3 } = require('../functions/lib/catalogo/exercicios-lote3.js');
+const NOVOS = [...NOVOS_1, ...LOTE2, ...LOTE3];
 const { EXISTENTES_EN } = require('../functions/lib/catalogo/exercicios-existentes.js');
 
 const RAIZ = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');

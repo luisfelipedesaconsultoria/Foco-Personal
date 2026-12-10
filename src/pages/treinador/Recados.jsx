@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useRecados, useAlunos, useApiPost } from "../../hooks/useData";
 import { useAuth } from "../../hooks/useAuth";
 import { useToast } from "../../components/Toast";
-import { Card, Badge, Sheet, PrimaryButton, OutlineButton, EmptyState, ErrorState, ListaSkeleton, Spinner, Chip, inputCls } from "../../components/ui";
+import { Card, Badge, Sheet, PrimaryButton, OutlineButton, EmptyState, ErrorState, ListaSkeleton, Spinner, Chip, inputCls, Campo } from "../../components/ui";
 import VideoExercicio from "../../components/VideoExercicio";
 import { uploadVideo, MAX_RECADO_MB } from "../../lib/uploadVideo";
 import { apiGet } from "../../lib/api";
@@ -189,16 +189,22 @@ export default function Recados() {
           }}
         >
           <div className="space-y-2.5">
-            <input className={inputCls} placeholder="Título (ex.: Bem-vindo! Como vamos trabalhar)" aria-label="Título do recado" value={titulo} onChange={(e) => setTitulo(e.target.value)} maxLength={120} />
-            <textarea className={`${inputCls} resize-none`} rows={2} placeholder="Mensagem curta (opcional)" aria-label="Mensagem do recado" value={mensagem} onChange={(e) => setMensagem(e.target.value)} maxLength={600} />
-            <select className={inputCls} aria-label="Para quem" value={destino} onChange={(e) => setDestino(e.target.value)}>
-              <option value="">Para todos os meus alunos</option>
-              {ativos.map((a) => (
-                <option key={a.id} value={a.id}>
-                  Só para {a.nome}
-                </option>
-              ))}
-            </select>
+            <Campo rotulo="Título">
+              <input className={inputCls} placeholder="Ex.: Bem-vindo! Como vamos trabalhar" aria-label="Título do recado" value={titulo} onChange={(e) => setTitulo(e.target.value)} maxLength={120} />
+            </Campo>
+            <Campo rotulo="Mensagem" dica="Opcional. Um texto curto que acompanha o recado.">
+              <textarea className={`${inputCls} resize-none`} rows={2} placeholder="Escreva uma mensagem curta" aria-label="Mensagem do recado" value={mensagem} onChange={(e) => setMensagem(e.target.value)} maxLength={600} />
+            </Campo>
+            <Campo rotulo="Para quem">
+              <select className={inputCls} aria-label="Para quem" value={destino} onChange={(e) => setDestino(e.target.value)}>
+                <option value="">Para todos os meus alunos</option>
+                {ativos.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    Só para {a.nome}
+                  </option>
+                ))}
+              </select>
+            </Campo>
           </div>
 
           <div className="flex gap-2 mt-4">
@@ -235,7 +241,9 @@ export default function Recados() {
             </div>
           ) : (
             <div key="youtube" className="mt-3 space-y-2.5">
-              <input className={inputCls} type="url" inputMode="url" placeholder="Cole o link do vídeo do YouTube" aria-label="Link do YouTube" value={link} onChange={(e) => setLink(e.target.value)} maxLength={300} />
+              <Campo rotulo="Link do vídeo do YouTube">
+                <input className={inputCls} type="url" inputMode="url" placeholder="https://www.youtube.com/watch?v=…" aria-label="Link do YouTube" value={link} onChange={(e) => setLink(e.target.value)} maxLength={300} />
+              </Campo>
               {idLink ? <VideoExercicio url={normalizarLink(link)} titulo="Prévia do recado" /> : link.trim() ? <div className="text-[0.8125rem] text-coral">Esse link não parece ser do YouTube.</div> : <div className="text-[0.75rem] text-muted">Dica: suba o vídeo no seu canal como "não listado" e cole o link aqui.</div>}
             </div>
           )}

@@ -54,6 +54,21 @@ export function Sheet({ title, onClose, children }) {
 export const inputCls =
   "w-full bg-surface2 border-2 border-line rounded-2xl px-4 py-3.5 text-ink text-[0.9375rem] outline-none placeholder:text-muted focus:border-green transition-colors";
 
+// Rótulo de campo: sempre visível acima do campo (o placeholder some quando a pessoa digita), em um estilo só.
+export const rotuloCls = "block text-[0.75rem] font-extrabold tracking-wide uppercase text-muted mb-1.5";
+
+// Campo de formulário: rótulo em cima, o campo embaixo e, se precisar, uma dica pequena. O <label> envolve o campo,
+// então tocar no rótulo foca o campo e o leitor de tela lê o nome certo. Use em popups e telas de cadastro.
+export function Campo({ rotulo, dica, className = "", children }) {
+  return (
+    <label className={`block ${className}`}>
+      <span className={rotuloCls}>{rotulo}</span>
+      {children}
+      {dica && <span className="block text-[0.6875rem] text-muted mt-1.5 leading-relaxed">{dica}</span>}
+    </label>
+  );
+}
+
 // Marca do app: a logo (círculo com as duas figuras) sobre um tile branco, igual ao ícone do app, com o
 // nome ao lado. O fundo branco garante contraste nos dois temas (a logo original é transparente).
 export function Logo({ size = 28, texto = true }) {

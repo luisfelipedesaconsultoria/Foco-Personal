@@ -4,7 +4,7 @@ import { useAlunos, useTreinoAtribuido, useHistoricoTreino, useTrocarDia, useSes
 import { useAuth } from "../../hooks/useAuth";
 import { useToast } from "../../components/Toast";
 import { apiGet, atenderAluno, soltarAtendimento } from "../../lib/api";
-import { Card, Avatar, Chip, PrimaryButton, OutlineButton, Spinner, ErrorState, SectionLabel, Sheet } from "../../components/ui";
+import { Card, Avatar, Chip, PrimaryButton, OutlineButton, Spinner, ErrorState, SectionLabel, Sheet, Campo, inputCls } from "../../components/ui";
 import { formatBRL } from "../../lib/format";
 import CardioIndividual from "../../components/CardioIndividual";
 import HistoricoTreino from "../../components/HistoricoTreino";
@@ -262,8 +262,10 @@ function AbaCheckin({ aluno, onFeito }) {
           <span className="font-bold text-[0.9375rem]">Sentindo alguma dor?</span>
           <span className="font-extrabold text-[0.8125rem]">{dor ? "Sim" : "Não"}</span>
         </button>
-        {dor && <input className="mt-2 w-full bg-surface2 rounded-2xl px-4 py-3 text-[0.9375rem] outline-none" placeholder="Onde? (ex.: ombro direito)" aria-label="Local da dor" maxLength={60} value={dorLocal} onChange={(e) => setDorLocal(e.target.value)} />}
-        <textarea className="mt-3 w-full bg-surface2 rounded-2xl px-4 py-3 text-[0.9375rem] outline-none resize-none" rows={2} placeholder="Observação (opcional)" aria-label="Observação do check-in" maxLength={300} value={obs} onChange={(e) => setObs(e.target.value)} />
+        {dor && <input className={`${inputCls} mt-2`} placeholder="Onde? Ex.: ombro direito" aria-label="Local da dor" maxLength={60} value={dorLocal} onChange={(e) => setDorLocal(e.target.value)} />}
+        <Campo rotulo="Observação" dica="Opcional.">
+          <textarea className={`${inputCls} resize-none`} rows={2} placeholder="Algo que vale registrar" aria-label="Observação do check-in" maxLength={300} value={obs} onChange={(e) => setObs(e.target.value)} />
+        </Campo>
         <PrimaryButton onClick={registrar} disabled={salvando}>
           {salvando ? <Spinner size={18} color="rgb(var(--c-on-marca))" /> : <><IconCheck size={18} color="rgb(var(--c-on-marca))" /> Registrar check-in</>}
         </PrimaryButton>

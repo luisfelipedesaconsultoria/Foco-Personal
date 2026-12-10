@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
-import { useAlunos, useRecomendacao, useSemanasDoModelo, useCatalogoPeriodizacao, useTreinosTemplates, useTreinoAtribuido, useExercicios, useApiPost } from "../../hooks/useData";
+import { useAlunos, useRecomendacao, useSemanasDoModelo, useCatalogoPeriodizacao, useTreinosTemplates, useTreinoAtribuido, useExercicios, useApiPost, useComplementosSugeridos } from "../../hooks/useData";
 import { Card, Chip, PrimaryButton, OutlineButton, Spinner, SectionLabel } from "../../components/ui";
 import { useToast } from "../../components/Toast";
 import CartaoModelo from "../../components/periodizacao/CartaoModelo";
@@ -8,6 +8,9 @@ import GradeSemanas from "../../components/periodizacao/GradeSemanas";
 import SeletorTipo from "../../components/periodizacao/SeletorTipo";
 import Variaveis, { VARIAVEIS_PADRAO, resumoVariaveis } from "../../components/periodizacao/Variaveis";
 import RecadoAluno from "../../components/periodizacao/RecadoAluno";
+import Secao from "../../components/periodizacao/Secao";
+import Complementos, { COMPLEMENTOS_VAZIO, resumoComplementos, complementosDosDias } from "../../components/periodizacao/Complementos";
+import NomesDoPrograma from "../../components/periodizacao/NomesDoPrograma";
 import ProgramaBuilder from "../../components/ProgramaBuilder";
 import { suave } from "../../lib/tema";
 import { IconChevronLeft, IconBlocks, IconCheck } from "../../icons";
@@ -16,7 +19,19 @@ const MARCA = "rgb(var(--c-marca))";
 const OBJETIVOS = [["hipertrofia", "Ganhar massa"], ["forca", "Ficar mais forte"], ["emagrecimento", "Emagrecer"], ["condicionamento", "Condicionamento"], ["saude", "Saúde e longevidade"]];
 const NIVEIS = [["iniciante", "Iniciante"], ["intermediario", "Intermediário"], ["avancado", "Avançado"]];
 const LOCAIS = [["academia", "Academia completa"], ["maquinas", "Só máquinas"], ["casa", "Em casa"]];
-const RESTRICOES = [["joelho", "Joelho"], ["lombar", "Lombar"], ["ombro", "Ombro"]];
+const RESTRICOES = [["joelho", "Joelho"], ["lombar", "Lombar"], ["ombro", "Ombro"], ["quadril", "Quadril"], ["pescoco", "Pescoço"], ["punho", "Punho ou cotovelo"], ["tornozelo", "Tornozelo"]];
+// O que o personal escolheu por último (mobilidade, alongamento, cardio) vira o ponto de partida do próximo aluno.
+const CHAVE_PADRAO_COMPLEMENTOS = "foco:complementos:padrao";
+const lerPadraoComplementos = () => {
+  try {
+    const v = JSON.parse(localStorage.getItem(CHAVE_PADRAO_COMPLEMENTOS) || "null");
+    return v && typeof v === "object" ? { ...COMPLEMENTOS_VAZIO, ...v } : COMPLEMENTOS_VAZIO;
+  } catch {
+    return COMPLEMENTOS_VAZIO;
+  }
+};
+const temComplemento = (c) => !!c && (c.mobilidade || c.alongamento || c.cardio);
+const nomeDe = (lista, chave) => (lista.find(([v]) => v === chave) || [])[1] || "";
 const PASSOS = ["Modo", "Filtros", "Sugestão", "Ajustes"];
 
 function Passos({ atual }) {
@@ -89,14 +104,47 @@ export default function GerarPlano() {
   const [salvando, setSalvando] = useState(false);
   const [builder, setBuilder] = useState(false);
   const iniciou = useRef(false);
+  const sugerirComplementos = useComplementosSugeridos();
+  const [modalidade, setModalidade] = useState("musculacao");
+  const [aberta, setAberta] = useState("modalidade");
+  const [complementos, setComplementos] = useState(lerPadraoComplementos);
+  const [compMexido, setCompMexido] = useState(false);
+  const [sug, setSug] = useState(null);
+  const [nomePrograma, setNomePrograma] = useState("");
+  const [nomesDias, setNomesDias] = useState([]);
+  const [abertaFim, setAbertaFim] = useState(null);
+  const [todosTreinos, setTodosTreinos] = useState(false);
 
   const modelos = catalogo?.modelos || [];
   const familias = catalogo?.familias || [];
+  const modalidades = catalogo?.modalidades || [];
 
   // O nível do aluno já vem preenchido.
   useEffect(() => {
     if (aluno?.nivel && NIVEIS.some(([v]) => v === aluno.nivel)) setPerfil((p) => ({ ...p, nivel: aluno.nivel }));
   }, [aluno?.nivel]);
+
+  // A modalidade do cadastro do aluno já vem escolhida.
+  useEffect(() => {
+    if (aluno?.modalidade && modalidades.some((m) => m.chave === aluno.modalidade)) setModalidade(aluno.modalidade);
+  }, [aluno?.modalidade, modalidades.length]);
+
+  // Sugestão de mobilidade, alongamento e cardio para este aluno: muda com o perfil, a modalidade e os cuidados.
+  const chaveSugestao = JSON.stringify([aluno?.id, perfil.objetivo, perfil.nivel, perfil.restricoes, perfil.pausa, modalidade, aluno?.idade]);
+  useEffect(() => {
+    if (!aluno) return undefined;
+    let vivo = true;
+    const t = setTimeout(() => {
+      sugerirComplementos({ alunoId: aluno.id, objetivo: perfil.objetivo, nivel: perfil.nivel, idade: aluno.idade || undefined, restricoes: perfil.restricoes, pausa: perfil.pausa, modalidade })
+        .then((r) => vivo && setSug(r))
+        .catch(() => vivo && setSug(null));
+    }, 250);
+    return () => {
+      vivo = false;
+      clearTimeout(t);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chaveSugestao]);
 
   // Modo editar: abre nos ajustes da periodização que o aluno já tem.
   useEffect(() => {
@@ -112,15 +160,22 @@ export default function GerarPlano() {
     setPorqueMexido(true);
     if (perAtual.variaveis) setVariaveis({ ...VARIAVEIS_PADRAO, ...perAtual.variaveis, reps: perAtual.variaveis.reps || "", leve: perAtual.variaveis.leve === 0 ? "nenhuma" : perAtual.variaveis.leve ? String(perAtual.variaveis.leve) : "" });
     setTreinoSel("atual");
+    setComplementos(complementosDosDias(atual?.programa?.dias) || COMPLEMENTOS_VAZIO);
     setPasso(4);
   }, [editar, carregandoTreino, perAtual, atual, modelos]);
 
   const mudarPerfil = (patch) => setPerfil((p) => ({ ...p, ...patch }));
+  const mudarComplementos = (c) => {
+    setCompMexido(true);
+    setComplementos(c);
+  };
+  const usarSugestao = () => mudarComplementos({ mobilidade: !!sug?.mobilidade, alongamento: sug?.alongamento || null, cardio: sug?.cardio || null, cardioMin: sug?.cardioMin || 10 });
   const alternar = (lista, v) => (lista.includes(v) ? lista.filter((x) => x !== v) : [...lista, v]);
   const textoPorque = (m, motivos) => (m ? [m.paraAluno || m.resumo, ...(motivos || []).filter((x) => !/^Atenção|^Você escolheu/.test(x)).slice(0, 2)].join(" ").slice(0, 600) : "");
 
   const escolherModo = (m) => {
     setModo(m);
+    setAberta(m === "manual" ? "tipo" : "modalidade");
     if (m === "manual" && !tipo) setTipo(modelos.find((x) => x.niveis?.includes(perfil.nivel) && x.objetivos?.includes(perfil.objetivo))?.chave || modelos[0]?.chave || null);
     if (m === "auto") setTipo(null);
     setPasso(2);
@@ -129,7 +184,7 @@ export default function GerarPlano() {
   const verSugestao = async () => {
     setBuscando(true);
     try {
-      const r = await recomendar({ ...perfil, idade: aluno?.idade || undefined, tipo: tipo || undefined, ...body(variaveis) });
+      const r = await recomendar({ ...perfil, modalidade, idade: aluno?.idade || undefined, tipo: tipo || undefined, ...body(variaveis) });
       setRec(r);
       setModelo(r.modelo);
       setSemanas(r.semanas);
@@ -165,6 +220,21 @@ export default function GerarPlano() {
   const usandoAtual = treinoSel === "atual" && !!atual?.programa?.dias?.length;
   const periodizacao = modelo ? { modelo: modelo.chave, nome: modelo.nome, semanas, ajuste, sessoesPorSemana: sessoes, porque: porque.trim(), orientacao: orientacao.trim(), variaveis: body(variaveis), ...(reiniciar ? { inicio: new Date().toISOString() } : {}) } : null;
   const resumoVar = resumoVariaveis(variaveis);
+  const diasBase = usandoAtual ? atual.programa.dias : tpl?.dias || [];
+
+  // Os nomes do programa e de cada treino vêm do treino escolhido e o personal troca como quiser.
+  useEffect(() => {
+    setNomePrograma(usandoAtual ? atual?.blocoNome || "" : tpl?.nome || "");
+    setNomesDias(diasBase.map((d) => ({ nome: d.nome || "", original: d.nome || "" })));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [treinoSel, tpl?.id, usandoAtual, atual?.blocoNome]);
+
+  const regioes = useMemo(() => [...new Set([...(perfil.restricoes || []), ...(sug?.regioes || [])])], [perfil.restricoes, sug]);
+  const cfgComplementos = temComplemento(complementos) ? { ...complementos, regioes, local: perfil.local } : null;
+  const diasComNomes = diasBase.map((d, i) => ({ ...d, nome: (nomesDias[i]?.nome || "").trim() || d.nome }));
+  const nomeFinal = (nomePrograma || "").trim() || (usandoAtual ? atual?.blocoNome : tpl?.nome) || "";
+  // Em um programa que o aluno já tem, mobilidade/alongamento/cardio só mudam se o personal mexeu neles.
+  const corpoComplementos = usandoAtual ? (compMexido ? { complementos: cfgComplementos } : {}) : cfgComplementos ? { complementos: cfgComplementos } : {};
 
   const atribuir = async () => {
     if (!periodizacao || (!tpl && !usandoAtual)) {
@@ -174,10 +244,17 @@ export default function GerarPlano() {
     setSalvando(true);
     try {
       if (usandoAtual) {
-        await post("/api/treinos-atribuidos?acao=atualizar-programa", { alunoId, blocoNome: atual.blocoNome, descricao: atual.programa.descricao, semanasTotais: semanas.length, dias: atual.programa.dias, periodizacao });
+        await post("/api/treinos-atribuidos?acao=atualizar-programa", { alunoId, blocoNome: nomeFinal, descricao: atual.programa.descricao, semanasTotais: semanas.length, dias: diasComNomes, periodizacao, ...corpoComplementos });
         toast("Periodização atualizada. O aluno já vê a semana nova.", "ok");
       } else {
-        await post("/api/treinos-atribuidos", { alunoId, blocoNome: tpl.nome, descricao: tpl.descricao, semanasTotais: semanas.length, dias: tpl.dias, templateId: tpl.id, periodizacao });
+        await post("/api/treinos-atribuidos", { alunoId, blocoNome: nomeFinal, descricao: tpl.descricao, semanasTotais: semanas.length, dias: diasComNomes, templateId: tpl.id, periodizacao, ...corpoComplementos });
+        if (cfgComplementos) {
+          try {
+            localStorage.setItem(CHAVE_PADRAO_COMPLEMENTOS, JSON.stringify({ mobilidade: complementos.mobilidade, alongamento: complementos.alongamento, cardio: complementos.cardio, cardioMin: complementos.cardioMin }));
+          } catch {
+            /* sem armazenamento: o padrão só não é lembrado */
+          }
+        }
         toast(`Periodização atribuída${aluno ? ` a ${aluno.nome}` : ""}. Ela já aparece no app do aluno.`, "ok");
       }
       navigate(`/treinador/alunos/${alunoId}?aba=treino`);
@@ -215,6 +292,20 @@ export default function GerarPlano() {
       </div>
     );
   }
+
+  const alternarSecao = (id) => setAberta((x) => (x === id ? null : id));
+  const alternarFim = (id) => setAbertaFim((x) => (x === id ? null : id));
+  const blocoFinal = (
+    <>
+      <SectionLabel>Personalizar</SectionLabel>
+      <Secao id="nomes" titulo="Nome do programa e dos treinos" resumo={nomeFinal || "Dê um nome"} aberto={abertaFim === "nomes"} onToggle={() => alternarFim("nomes")} feito={!!nomeFinal}>
+        <NomesDoPrograma programa={nomePrograma} onPrograma={setNomePrograma} dias={nomesDias} onDias={setNomesDias} original={usandoAtual ? atual?.blocoNome : tpl?.nome} />
+      </Secao>
+      <Secao id="complementos-fim" titulo="Mobilidade, alongamento e cardio" resumo={resumoComplementos(temComplemento(complementos) ? complementos : null)} aberto={abertaFim === "complementos"} onToggle={() => alternarFim("complementos")} feito={temComplemento(complementos)}>
+        <Complementos valor={complementos} onChange={mudarComplementos} sugestao={sug} onUsarSugestao={usarSugestao} mexido={compMexido} />
+      </Secao>
+    </>
+  );
 
   const voltar = () => (passo > 1 && !(editar && passo === 4) ? setPasso(passo === 4 ? 3 : passo - 1) : navigate(-1));
   const cartaoTreinos = (
@@ -282,13 +373,23 @@ export default function GerarPlano() {
         <div>
           <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-greenText">{modo === "auto" ? "Modo automático" : "Modo manual"}</div>
 
+          <Secao id="modalidade" titulo="Modalidade" resumo={nomeDe(modalidades.map((m) => [m.chave, m.nome]), modalidade) || "Escolha"} aberto={aberta === "modalidade"} onToggle={() => alternarSecao("modalidade")} feito>
+            <div className="text-[0.8125rem] text-muted leading-relaxed">Para qual modalidade é esta periodização? O app monta a sugestão a partir dela.</div>
+            <div className="fileira flex-wrap gap-2 mt-3" role="radiogroup" aria-label="Modalidade">
+              {modalidades.map((m) => (
+                <Chip key={m.chave} ativo={modalidade === m.chave} role="radio" aria-checked={modalidade === m.chave} onClick={() => { setModalidade(m.chave); setAberta(modo === "manual" ? "tipo" : "perfil"); }}>{m.nome}</Chip>
+              ))}
+            </div>
+            {modalidades.find((m) => m.chave === modalidade)?.dica && <div className="text-[0.75rem] text-muted mt-2.5 leading-relaxed">{modalidades.find((m) => m.chave === modalidade).dica}</div>}
+          </Secao>
+
           {modo === "manual" && (
-            <Bloco titulo="Tipo de periodização" dica="Toque num tipo para ler como funciona, para quem serve e quando evitar.">
+            <Secao id="tipo" titulo="Tipo de periodização" resumo={modelos.find((m) => m.chave === tipo)?.nome.split(" (")[0] || "Escolha um tipo"} aberto={aberta === "tipo"} onToggle={() => alternarSecao("tipo")} feito={!!tipo}>
               <SeletorTipo modelos={modelos} familias={familias} valor={tipo} onChange={setTipo} perfil={perfil} />
-            </Bloco>
+            </Secao>
           )}
 
-          <Bloco titulo="Perfil do aluno" dica="Serve para sugerir o tipo (no automático) e os treinos da biblioteca.">
+          <Secao id="perfil" titulo="Perfil do aluno" resumo={`${nomeDe(NIVEIS, perfil.nivel)} · ${nomeDe(OBJETIVOS, perfil.objetivo)} · ${perfil.dias}x · ${nomeDe(LOCAIS, perfil.local)}${perfil.restricoes.length ? ` · cuidado: ${perfil.restricoes.map((r) => nomeDe(RESTRICOES, r).toLowerCase()).join(", ")}` : ""}`} aberto={aberta === "perfil"} onToggle={() => alternarSecao("perfil")} feito>
             <Grupo titulo="Nível">
               {NIVEIS.map(([v, r]) => (
                 <Chip key={v} ativo={perfil.nivel === v} onClick={() => mudarPerfil({ nivel: v })}>{r}</Chip>
@@ -313,21 +414,26 @@ export default function GerarPlano() {
               {RESTRICOES.map(([v, r]) => (
                 <Chip key={v} ativo={perfil.restricoes.includes(v)} onClick={() => mudarPerfil({ restricoes: alternar(perfil.restricoes, v) })}>{r}</Chip>
               ))}
-              <Chip ativo={perfil.pausa} onClick={() => mudarPerfil({ pausa: !perfil.pausa })}>Ficou parado há mais de 2 semanas</Chip>
+              <Chip ativo={perfil.pausa} onClick={() => mudarPerfil({ pausa: !perfil.pausa })}>Parado há mais de 2 semanas</Chip>
             </Grupo>
-          </Bloco>
+          </Secao>
 
           {modo === "auto" && (
-            <Bloco titulo="Tipo de periodização" dica="Deixe o app escolher ou fixe um tipo. Toque num tipo para ler como funciona.">
+            <Secao id="tipo" titulo="Tipo de periodização" resumo={modelos.find((m) => m.chave === tipo)?.nome.split(" (")[0] || "O app escolhe pelo perfil"} aberto={aberta === "tipo"} onToggle={() => alternarSecao("tipo")} feito>
               <SeletorTipo modelos={modelos} familias={familias} valor={tipo} onChange={setTipo} perfil={perfil} permitirAuto />
-            </Bloco>
+            </Secao>
           )}
 
-          <Bloco titulo="Variáveis" dica="Ajustes que valem para o ciclo todo. Tudo no padrão do tipo é um bom começo.">
-            <Variaveis valor={variaveis} onChange={setVariaveis} />
-          </Bloco>
+          <Secao id="complementos" titulo="Mobilidade, alongamento e cardio" resumo={resumoComplementos(temComplemento(complementos) ? complementos : null)} aberto={aberta === "complementos"} onToggle={() => alternarSecao("complementos")} feito={temComplemento(complementos)}>
+            <Complementos valor={complementos} onChange={mudarComplementos} sugestao={sug} onUsarSugestao={usarSugestao} mexido={compMexido} />
+          </Secao>
 
-          <PrimaryButton onClick={verSugestao} disabled={buscando || (modo === "manual" && !tipo)} className="mt-7">
+          <Secao id="variaveis" titulo="Variáveis" resumo={resumoVar || "Padrão do tipo"} aberto={aberta === "variaveis"} onToggle={() => alternarSecao("variaveis")} feito={!!resumoVar}>
+            <div className="text-[0.8125rem] text-muted leading-relaxed mb-1">Ajustes que valem para o ciclo todo. Tudo no padrão do tipo é um bom começo.</div>
+            <Variaveis valor={variaveis} onChange={setVariaveis} />
+          </Secao>
+
+          <PrimaryButton onClick={verSugestao} disabled={buscando || (modo === "manual" && !tipo)} className="mt-6">
             {buscando ? <Spinner size={18} color="rgb(var(--c-on-marca))" /> : modo === "auto" ? "Ver a sugestão" : "Montar com este tipo"}
           </PrimaryButton>
         </div>
@@ -371,6 +477,8 @@ export default function GerarPlano() {
 
           {cartaoTreinos}
 
+          {blocoFinal}
+
           <SectionLabel>O que o aluno vai ler</SectionLabel>
           <RecadoAluno porque={porque} orientacao={orientacao} onPorque={(v) => { setPorque(v); setPorqueMexido(true); }} onOrientacao={setOrientacao} />
 
@@ -384,6 +492,7 @@ export default function GerarPlano() {
       {passo === 4 && modelo && (
         <div>
           {editar && <CartaoModelo modelo={modelo} />}
+          {editar && blocoFinal}
           <SectionLabel>Semana a semana</SectionLabel>
           <div className="text-[0.75rem] text-muted leading-relaxed mb-3">Cada semana ajusta o treino-base: séries a mais ou a menos, faixa de repetições e esforço (quantas repetições o aluno deixa na reserva). Toque numa semana para editar.</div>
           <GradeSemanas semanas={semanas} onChange={setSemanas} />

@@ -594,7 +594,42 @@ import { avaliarMeta } from "./metas";
 
 export { DEMO_MODELOS, DEMO_SEMANAS, DEMO_FAMILIAS };
 
-export const DEMO_CATALOGO = { modelos: DEMO_MODELOS, familias: DEMO_FAMILIAS };
+export const DEMO_MODALIDADES = [
+  { chave: "musculacao", nome: "Musculação", dica: "Treino de força e hipertrofia com pesos e máquinas." },
+  { chave: "funcional", nome: "Funcional", dica: "Movimentos do dia a dia, corpo todo, com poucos equipamentos." },
+  { chave: "calistenia", nome: "Calistenia", dica: "Peso do corpo: barra, paralelas, flexões e progressões." },
+  { chave: "corrida", nome: "Corrida", dica: "Base aeróbica, intervalos e força para correr melhor." },
+  { chave: "ciclismo", nome: "Ciclismo", dica: "Bike na rua ou ergométrica, com força para as pernas." },
+  { chave: "natacao", nome: "Natação", dica: "Força e mobilidade de apoio para o nado, fora da água." },
+  { chave: "lutas", nome: "Lutas", dica: "Condicionamento e força para boxe, muay thai, jiu-jitsu e similares." },
+  { chave: "futebol", nome: "Futebol", dica: "Velocidade, agilidade, potência e prevenção de lesão." },
+  { chave: "ambos", nome: "Musculação e corrida", dica: "Divide a semana entre força e corrida." },
+];
+
+export const DEMO_CATALOGO = { modelos: DEMO_MODELOS, familias: DEMO_FAMILIAS, modalidades: DEMO_MODALIDADES };
+
+// Mobilidade, alongamento e cardio sugeridos (as mesmas regras do servidor, em versão enxuta).
+export function demoComplementos({ objetivo, nivel, idade, restricoes, pausa, modalidade } = {}) {
+  const lista = [...new Set((restricoes || "").split(",").map((s) => s.trim()).filter(Boolean))];
+  const rotulos = lista.map((r) => (r === "pescoco" ? "pescoço" : r === "punho" ? "punho ou cotovelo" : r));
+  const esportiva = ["corrida", "futebol", "ciclismo", "natacao", "lutas", "ambos"].includes(modalidade);
+  const idadeN = Number(idade) || 0;
+  const motivos = {
+    mobilidade: lista.length ? `Cuidado com ${rotulos.join(" e ")}: mobilidade antes da carga prepara a região.` : pausa ? "Voltando de uma pausa: mobilizar as articulações antes reduz o risco de desconforto." : nivel === "iniciante" ? "Iniciante: a mobilidade ensina o movimento e prepara o corpo antes da carga." : "Prepara as articulações antes da carga e melhora a amplitude dos movimentos.",
+  };
+  let alongamento = null;
+  if (lista.length || pausa || idadeN >= 50 || objetivo === "saude" || esportiva) {
+    alongamento = "depois";
+    motivos.alongamento = lista.length ? `Alongar ${rotulos.join(" e ")} ao final ajuda a recuperar e a manter a amplitude.` : "Ao final do treino ajuda a recuperar e a manter a flexibilidade.";
+  }
+  let cardio = null;
+  let cardioMin = 10;
+  if (objetivo === "emagrecimento") { cardio = "depois"; cardioMin = nivel === "iniciante" ? 15 : 20; motivos.cardio = "Emagrecimento: cardio depois da musculação gasta mais energia sem tirar força do treino."; }
+  else if (objetivo === "condicionamento") { cardio = "depois"; cardioMin = 15; motivos.cardio = "Condicionamento: um bloco de cardio ao final constrói o fôlego sem atrapalhar a carga."; }
+  else if (objetivo === "saude" || idadeN >= 60) { cardio = "depois"; motivos.cardio = "Saúde: cardio leve e constante protege o coração e ajuda na recuperação."; }
+  else if (modalidade === "futebol") { cardio = "antes"; cardioMin = 8; motivos.cardio = "Futebol: um cardio leve antes eleva a temperatura do corpo e prepara para o jogo."; }
+  return { mobilidade: true, alongamento, cardio, cardioMin, regioes: lista, motivos, dores: [] };
+}
 
 const limitarDemo = (n, a, b) => Math.min(b, Math.max(a, n));
 const FOCOS_DEMO = { forca: { reps: [3, 6], repsAcc: [6, 8] }, hipertrofia: { reps: [8, 12], repsAcc: [10, 15] }, resistencia: { reps: [15, 20], repsAcc: [15, 20] } };

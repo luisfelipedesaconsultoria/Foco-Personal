@@ -87,3 +87,12 @@ no navegador e a suíte inteira roda antes de fechar. Nada foi publicado nem com
 7. **Testes automáticos de navegador no CI** (os fluxos de `scripts/` hoje rodam só na sua máquina).
 8. **Listas com paginação** no Financeiro (pendências/pagos), histórico de aulas e feed de avisos quando passarem de algumas centenas.
 9. **Backup e exportação por personal** (CSV/JSON de alunos, treinos e sessões) para portabilidade e LGPD.
+
+## Periodização, popups e biblioteca (10/12, ainda não publicado)
+
+- **Popups**: todos os campos agora têm rótulo visível (componente `Campo`) e o mesmo estilo; campo de data/hora ajustado para o iPhone (`index.css`). Só dá para confirmar o iPhone depois de publicar.
+- **Periodização**: a tela de filtros virou 5 seções recolhíveis (modalidade, perfil, tipo, mobilidade/alongamento/cardio, variáveis), uma aberta por vez. Os tipos aparecem em um botão por família, que abre o submenu.
+- **Modalidade**: o personal escolhe (musculação, funcional, calistenia, corrida, ciclismo, natação, lutas, futebol, musculação+corrida). Ela pesa na sugestão do tipo e dos treinos. O cadastro do aluno continua só com musculação/corrida/ambos (há restrição no banco; mudar exige migração).
+- **Mobilidade, alongamento e cardio**: o personal escolhe se entram (antes/depois, minutos do cardio) e o app sugere pelo objetivo, nível, idade, cuidados marcados e dor relatada nos treinos. Entram em todos os treinos, com vídeo; ficam fora da prescrição da semana e do treino curto.
+- **Nomes**: o personal renomeia o programa e cada treino ao atribuir e ao editar.
+- **Biblioteca (versão 6)**: +82 exercícios (calistenia, ciclismo, natação, lutas) e +54 programas (12 por modalidade nova e 6 de musculação+corrida). **Todos os 446 exercícios têm vídeo** (210 buscados agora, 32 trazidos do banco). Há teste que impede exercício sem vídeo.

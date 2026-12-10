@@ -39,15 +39,15 @@ export function FormReposicao({ falta, onClose, onFeito }) {
       </div>
       <div className="grid grid-cols-2 gap-2.5">
         <div>
-          <label className="block text-[0.75rem] font-bold text-muted mb-1.5" htmlFor="rep-dia">Dia</label>
+          <label className="block text-[0.75rem] font-extrabold tracking-wide uppercase text-muted mb-1.5" htmlFor="rep-dia">Dia</label>
           <input id="rep-dia" type="date" className={inputCls} value={dia} onChange={(e) => { setDia(e.target.value); setForaDoPrazo(false); }} />
         </div>
         <div>
-          <label className="block text-[0.75rem] font-bold text-muted mb-1.5" htmlFor="rep-hora">Hora</label>
+          <label className="block text-[0.75rem] font-extrabold tracking-wide uppercase text-muted mb-1.5" htmlFor="rep-hora">Hora</label>
           <input id="rep-hora" type="time" className={inputCls} value={hora} onChange={(e) => setHora(e.target.value)} />
         </div>
       </div>
-      <label className="block text-[0.75rem] font-bold text-muted mt-3 mb-1.5">Duração</label>
+      <label className="block text-[0.75rem] font-extrabold tracking-wide uppercase text-muted mb-1.5 mt-3">Duração</label>
       <div className="flex gap-2">
         {[30, 45, 60, 90].map((m) => (
           <Chip key={m} ativo={duracao === m} onClick={() => setDuracao(m)}>{m} min</Chip>

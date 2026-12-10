@@ -41,7 +41,7 @@ import {
   demoAgendaCriada,
 } from "../lib/demoData";
 import { previa, modeloPorId as modeloPorIdDemo } from "../lib/avaliacoes";
-import { DEMO_CATALOGO, demoRecomendar, demoSemanasDoModelo, demoAjustes, demoAjustesAplicar, demoAlternativas, demoVersaoCurta } from "../lib/demoData";
+import { DEMO_CATALOGO, demoComplementos, demoRecomendar, demoSemanasDoModelo, demoAjustes, demoAjustesAplicar, demoAlternativas, demoVersaoCurta } from "../lib/demoData";
 
 function useResource(demoValue, fetcher, deps) {
   const { isDemo } = useAuth();
@@ -750,6 +750,23 @@ export function useSemanasDoModelo() {
 // Todos os tipos de periodização, agrupados por família, cada um com a explicação (para o personal escolher).
 export function useCatalogoPeriodizacao() {
   return useResource(DEMO_CATALOGO, async () => apiGet("/api/periodizacoes"), []);
+}
+
+// Mobilidade, alongamento e cardio que o sistema sugere para o aluno (objetivo, nível, idade, cuidados e dor relatada).
+export function useComplementosSugeridos() {
+  const { isDemo } = useAuth();
+  return useCallback(
+    async (params) => {
+      if (isDemo) return demoComplementos({ ...params, restricoes: Array.isArray(params?.restricoes) ? params.restricoes.join(",") : params?.restricoes });
+      const qs = new URLSearchParams({ acao: "complementos" });
+      for (const [k, v] of Object.entries(params || {})) {
+        if (v === undefined || v === null || v === "" || v === false) continue;
+        qs.set(k, Array.isArray(v) ? v.join(",") : v === true ? "1" : String(v));
+      }
+      return apiGet(`/api/periodizacoes?${qs.toString()}`);
+    },
+    [isDemo]
+  );
 }
 
 // Itens que o personal precisa olhar nos treinos (cargas, dor, ciclo). Com alunoId, só os daquele aluno.

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { Badge, Card, Chip, EmptyState, ErrorState, ListaSkeleton, OutlineButton, PrimaryButton, Sheet, Spinner, inputCls } from "./ui";
+import { Badge, Card, Chip, EmptyState, ErrorState, ListaSkeleton, OutlineButton, PrimaryButton, Sheet, Spinner, inputCls, Campo } from "./ui";
 import VideoExercicio from "./VideoExercicio";
 import FiltrosSheet, { contarFiltros } from "./FiltrosSheet";
 import { useApiPost } from "../hooks/useData";
@@ -252,34 +252,46 @@ export default function BibliotecaExercicios({ modo = "treinador", exercicios, l
         <Sheet title={form.id ? "Editar exercício" : souAdmin ? "Novo exercício da plataforma" : "Novo exercício"} onClose={() => setForm(null)}>
           {!souAdmin && !form.id && <div className="text-[0.75rem] text-muted -mt-1 mb-3 leading-relaxed">Vai para Meus exercícios: só você e seus alunos veem.</div>}
           <div className="space-y-2.5">
-            <input className={inputCls} placeholder="Nome (ex.: Supino reto)" aria-label="Nome do exercício" value={form.nome} onChange={set("nome")} maxLength={120} />
+            <Campo rotulo="Nome">
+              <input className={inputCls} placeholder="Ex.: Supino reto" aria-label="Nome do exercício" value={form.nome} onChange={set("nome")} maxLength={120} />
+            </Campo>
             <div className="grid grid-cols-2 gap-2.5">
-              <select className={inputCls} aria-label="Categoria" value={form.categoria} onChange={set("categoria")}>
-                {Array.from(new Set([...categorias, form.categoria].filter(Boolean))).map((c) => (
-                  <option key={c} value={c}>{c}</option>
-                ))}
-              </select>
-              <select className={inputCls} aria-label="Equipamento" value={form.equipamento} onChange={set("equipamento")}>
-                <option value="">Equipamento…</option>
-                {EQUIPAMENTOS.map((c) => (
-                  <option key={c} value={c}>{c}</option>
-                ))}
-              </select>
+              <Campo rotulo="Categoria">
+                <select className={inputCls} aria-label="Categoria" value={form.categoria} onChange={set("categoria")}>
+                  {Array.from(new Set([...categorias, form.categoria].filter(Boolean))).map((c) => (
+                    <option key={c} value={c}>{c}</option>
+                  ))}
+                </select>
+              </Campo>
+              <Campo rotulo="Equipamento">
+                <select className={inputCls} aria-label="Equipamento" value={form.equipamento} onChange={set("equipamento")}>
+                  <option value="">Escolher…</option>
+                  {EQUIPAMENTOS.map((c) => (
+                    <option key={c} value={c}>{c}</option>
+                  ))}
+                </select>
+              </Campo>
             </div>
-            <input className={inputCls} list="grupos-musculares" placeholder="Grupo muscular (ex.: Peito)" aria-label="Grupo muscular" value={form.grupoMuscular} onChange={set("grupoMuscular")} maxLength={60} />
+            <Campo rotulo="Grupo muscular">
+              <input className={inputCls} list="grupos-musculares" placeholder="Ex.: Peito" aria-label="Grupo muscular" value={form.grupoMuscular} onChange={set("grupoMuscular")} maxLength={60} />
+            </Campo>
             <datalist id="grupos-musculares">
               {grupos.filter((g) => g !== "Todos").map((g) => (
                 <option key={g} value={g} />
               ))}
             </datalist>
-            <input className={inputCls} placeholder="Link do vídeo (YouTube)" aria-label="Link do vídeo" type="url" inputMode="url" value={form.videoUrl} onChange={set("videoUrl")} maxLength={300} />
+            <Campo rotulo="Vídeo (link do YouTube)">
+              <input className={inputCls} placeholder="https://www.youtube.com/watch?v=…" aria-label="Link do vídeo" type="url" inputMode="url" value={form.videoUrl} onChange={set("videoUrl")} maxLength={300} />
+            </Campo>
             {idVideo && (
               <div className="flex items-center gap-3">
                 <img src={miniatura(idVideo)} alt="" className="w-28 aspect-video object-cover rounded-lg border border-line" />
                 <span className="text-[0.75rem] text-greenText font-bold">Vídeo do YouTube reconhecido</span>
               </div>
             )}
-            <textarea className={`${inputCls} resize-none`} rows={3} placeholder="Como executar (opcional)" aria-label="Explicação" value={form.explicacao} onChange={set("explicacao")} maxLength={600} />
+            <Campo rotulo="Como executar" dica="Opcional. O aluno lê este texto junto do vídeo.">
+              <textarea className={`${inputCls} resize-none`} rows={3} placeholder="Posição inicial, movimento e o que evitar" aria-label="Explicação" value={form.explicacao} onChange={set("explicacao")} maxLength={600} />
+            </Campo>
             <PrimaryButton onClick={salvar} disabled={salvando}>
               {salvando ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : "Salvar exercício"}
             </PrimaryButton>

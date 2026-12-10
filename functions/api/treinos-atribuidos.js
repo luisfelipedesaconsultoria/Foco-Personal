@@ -23,6 +23,7 @@ const { sanitizarDias, treinoDoDia, semanaAtual, linkSeguro } = require('../lib/
 const { registrarEvento } = require('../lib/eventos');
 const { abrirSessao, sessaoAberta, fecharSessao, gravarFeedback } = require('../lib/sessoes');
 const P = require('../lib/periodizacao');
+const { aplicarComplementos, bibliotecaDoTreinador } = require('../lib/complementos');
 const { ultimaSessaoPorExercicio, feedbacksRecentes, treinoIntacto, sessoesDoPrograma, estadoDaSemana, treinoDoDiaComSemana, filaDoPrograma } = require('../lib/treino-fila');
 
 // Vídeos que a primeira versão da biblioteca usava (longos, com explicação): quem tem a biblioteca
@@ -441,6 +442,8 @@ module.exports = async (req, res) => {
         res.status(400).json({ error: 'Inclua pelo menos um exercício no treino.' });
         return;
       }
+      // Mobilidade, alongamento e cardio escolhidos pelo personal entram em cada dia (e saem se ele desmarcar).
+      if (body.complementos !== undefined) dias = sanitizarDias(aplicarComplementos(dias, body.complementos, await bibliotecaDoTreinador(supabase, auth.treinadorId)));
       const programa = { descricao: body.descricao ? String(body.descricao).slice(0, 300) : null, dias };
       const periodizacaoDoCorpo = (existente) => (body.periodizacao === undefined ? existente || null : P.sanitizarPeriodizacao(body.periodizacao, existente));
       const nomeBloco = String(blocoNome || dias[0].nome).trim().slice(0, 120);

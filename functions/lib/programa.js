@@ -35,6 +35,9 @@ function sanitizarLinha(e) {
     obs: e.obs ? String(e.obs).trim().slice(0, 400) || undefined : undefined,
     descanso: descanso || undefined,
     metodo: metodoValido(e.metodo) && e.metodo !== 'normal' ? e.metodo : undefined,
+    // Linhas que o sistema acrescentou (mobilidade, alongamento, cardio): ficam marcadas para serem refeitas sem duplicar.
+    tipoComplemento: ['mobilidade', 'alongamento', 'cardio'].includes(e.tipoComplemento) ? e.tipoComplemento : undefined,
+    fase: e.fase === 'pre' || e.fase === 'pos' ? e.fase : undefined,
     series: series.length ? series : [{ reps: 10, carga: null, feita: false }],
   };
 }

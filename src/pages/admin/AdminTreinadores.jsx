@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useAdminTreinadores, useInviteTreinador, useApiPost } from "../../hooks/useData";
-import { Card, Badge, PrimaryButton, OutlineButton, EmptyState, ErrorState, Sheet, Spinner, inputCls, ListaSkeleton } from "../../components/ui";
+import { Card, Badge, PrimaryButton, OutlineButton, EmptyState, ErrorState, Sheet, Spinner, inputCls, ListaSkeleton, Campo } from "../../components/ui";
 import LinkConvite from "../../components/LinkConvite";
 import { useToast } from "../../components/Toast";
 import { formatBRL, diasAte } from "../../lib/format";
@@ -214,10 +214,18 @@ export default function AdminTreinadores() {
             <LinkConvite link={link} nome={form.nome.trim()} papel="treinador" />
           ) : (
             <div className="space-y-2.5">
-              <input className={inputCls} placeholder="Nome" aria-label="Nome" value={form.nome} onChange={(e) => setForm({ ...form, nome: e.target.value })} />
-              <input className={inputCls} placeholder="E-mail" aria-label="E-mail" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
-              <input className={inputCls} placeholder="Marca (opcional)" aria-label="Marca" value={form.marca} onChange={(e) => setForm({ ...form, marca: e.target.value })} />
-              <input className={inputCls} placeholder="Mensalidade R$ (opcional)" aria-label="Mensalidade em reais" type="number" inputMode="decimal" value={form.mensalidade} onChange={(e) => setForm({ ...form, mensalidade: e.target.value })} />
+              <Campo rotulo="Nome">
+                <input className={inputCls} placeholder="Ex.: Ana Souza" aria-label="Nome" value={form.nome} onChange={(e) => setForm({ ...form, nome: e.target.value })} />
+              </Campo>
+              <Campo rotulo="E-mail">
+                <input className={inputCls} placeholder="nome@exemplo.com" aria-label="E-mail" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+              </Campo>
+              <Campo rotulo="Marca" dica="Opcional. Nome do estúdio ou da marca do personal.">
+                <input className={inputCls} placeholder="Ex.: Studio Ana Souza" aria-label="Marca" value={form.marca} onChange={(e) => setForm({ ...form, marca: e.target.value })} />
+              </Campo>
+              <Campo rotulo="Mensalidade (R$)" dica="Opcional.">
+                <input className={inputCls} placeholder="Ex.: 29,90" aria-label="Mensalidade em reais" type="number" inputMode="decimal" value={form.mensalidade} onChange={(e) => setForm({ ...form, mensalidade: e.target.value })} />
+              </Campo>
               <PrimaryButton onClick={handleCriar} disabled={sending}>
                 {sending ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : "Cadastrar e gerar link"}
               </PrimaryButton>

@@ -5,7 +5,7 @@ import { mmss } from "../../lib/aoVivo";
 import { LIMITE_ALERTA } from "../../lib/aoVivo";
 import { CardParticipante, EnergiaTurma, ResumoZonas, StatTile } from "../../components/aula/AulaUI";
 import { HistoricoAulasTreinador } from "../../components/aula/HistoricoAulas";
-import { Card, Avatar, Chip, PrimaryButton, OutlineButton, Sheet, SectionLabel, Spinner, inputCls } from "../../components/ui";
+import { Card, Avatar, Chip, PrimaryButton, OutlineButton, Sheet, SectionLabel, Spinner, inputCls, Campo } from "../../components/ui";
 import { useToast } from "../../components/Toast";
 import { suave } from "../../lib/tema";
 import { SeletorMeta } from "../../components/aula/MetaUI";
@@ -385,11 +385,15 @@ function IncluirAlunos({ a, onClose }) {
         </>
       ) : (
         <div className="space-y-2.5">
-          <input className={inputCls} placeholder="Nome (só para esta aula)" value={nome} onChange={(e) => setNome(e.target.value)} aria-label="Nome" />
-          <select className={inputCls} value={genero} onChange={(e) => setGenero(e.target.value)} aria-label="Gênero">
-            <option value="masculino">Masculino</option>
-            <option value="feminino">Feminino</option>
-          </select>
+          <Campo rotulo="Nome do participante">
+            <input className={inputCls} placeholder="Ex.: Maria (visitante)" value={nome} onChange={(e) => setNome(e.target.value)} aria-label="Nome" />
+          </Campo>
+          <Campo rotulo="Gênero">
+            <select className={inputCls} value={genero} onChange={(e) => setGenero(e.target.value)} aria-label="Gênero">
+              <option value="masculino">Masculino</option>
+              <option value="feminino">Feminino</option>
+            </select>
+          </Campo>
           <div className="text-[0.75rem] text-muted leading-relaxed">Perfil sem cadastro aparece no ranking, mas não fica no histórico de ninguém. O bracelete conecta neste celular.{!hr.supported ? " Este aparelho não conecta braceletes pelo navegador." : ""}</div>
           <PrimaryButton onClick={incluirAvulso} disabled={!nome.trim() || !hr.supported}>Incluir</PrimaryButton>
         </div>
@@ -444,17 +448,23 @@ export function AdicionarBracelete({ hr, onClose }) {
         <Chip ativo={tab === "avulso"} onClick={() => setTab("avulso")} className="flex-1">Só desta aula</Chip>
       </div>
       {tab === "aluno" ? (
-        <select className={inputCls} value={alunoId} onChange={(e) => setAlunoId(e.target.value)} aria-label="Aluno">
-          <option value="">Selecione o aluno</option>
-          {disponiveis.map((x) => <option key={x.id} value={x.id}>{x.nome}</option>)}
-        </select>
+        <Campo rotulo="Aluno">
+          <select className={inputCls} value={alunoId} onChange={(e) => setAlunoId(e.target.value)} aria-label="Aluno">
+            <option value="">Selecione o aluno</option>
+            {disponiveis.map((x) => <option key={x.id} value={x.id}>{x.nome}</option>)}
+          </select>
+        </Campo>
       ) : (
         <div className="space-y-2.5">
-          <input className={inputCls} placeholder="Nome (só para esta aula)" value={nome} onChange={(e) => setNome(e.target.value)} aria-label="Nome" />
-          <select className={inputCls} value={genero} onChange={(e) => setGenero(e.target.value)} aria-label="Gênero">
-            <option value="masculino">Masculino</option>
-            <option value="feminino">Feminino</option>
-          </select>
+          <Campo rotulo="Nome do participante">
+            <input className={inputCls} placeholder="Ex.: Maria (visitante)" value={nome} onChange={(e) => setNome(e.target.value)} aria-label="Nome" />
+          </Campo>
+          <Campo rotulo="Gênero">
+            <select className={inputCls} value={genero} onChange={(e) => setGenero(e.target.value)} aria-label="Gênero">
+              <option value="masculino">Masculino</option>
+              <option value="feminino">Feminino</option>
+            </select>
+          </Campo>
           <div className="text-[0.75rem] text-muted leading-relaxed">Perfil sem cadastro aparece no ranking, mas não fica no histórico de ninguém.</div>
         </div>
       )}

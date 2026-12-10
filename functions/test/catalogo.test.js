@@ -99,3 +99,23 @@ test('garantirCatalogo respeita a versão já gravada e a trava dos testes', asy
   assert.equal(estado.banco.tabelas.exercicios.length, 0);
   process.env.CATALOGO_AUTO = 'nao';
 });
+
+test('toda modalidade do assistente de periodização tem programas prontos, 4 por nível nas esportivas e de luta', () => {
+  const { CHAVES } = require('../lib/modalidades');
+  const ps = programas();
+  for (const m of CHAVES) assert.ok(ps.some((p) => p.modalidade === m), `modalidade ${m} sem programa pronto`);
+  for (const m of ['calistenia', 'ciclismo', 'natacao', 'lutas']) {
+    assert.equal(ps.filter((p) => p.modalidade === m).length, 12, m);
+    for (const nivel of ['iniciante', 'intermediario', 'avancado']) assert.equal(ps.filter((p) => p.modalidade === m && p.nivel === nivel).length, 4, `${m} ${nivel}`);
+  }
+});
+
+test('exercícios de mobilidade, alongamento e cardio existem em quantidade para montar os complementos', () => {
+  const por = (cat) => todosExercicios().filter((e) => e.categoria === cat).length; // só os do catálogo novo têm categoria aqui
+  assert.ok(por('Mobilidade') >= 30 && por('Alongamento') >= 20 && por('Cardio') >= 60);
+});
+
+test('nenhum exercício da biblioteca fica sem vídeo', () => {
+  const sem = todosExercicios().filter((e) => !(VIDEOS[e.nome] && VIDEOS[e.nome].id)).map((e) => e.nome);
+  assert.deepEqual(sem, [], `sem vídeo: ${sem.join(', ')}`);
+});

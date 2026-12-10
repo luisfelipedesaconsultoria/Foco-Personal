@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAvaliacoes, useAvaliacaoAcoes, useModelosAvaliacao } from "../hooks/useData";
 import { useModeloFotos, CAMPOS_FOTOS, lembrarConsentimento, comConsentimento } from "../hooks/useModeloFotos";
-import { Card, EmptyState, ErrorState, ListaSkeleton, OutlineButton, PrimaryButton, Sheet, Spinner, inputCls } from "./ui";
+import { Card, EmptyState, ErrorState, ListaSkeleton, OutlineButton, PrimaryButton, Sheet, Spinner, inputCls, Campo } from "./ui";
 import CampoFoto from "./CampoFoto";
 import { useToast } from "./Toast";
 import CompartilharImagem from "./CompartilharImagem";
@@ -144,12 +144,12 @@ export function FormAvaliacao({ modelo, aluno, quem, onClose, onSalvar }) {
       </p>
       <div className="space-y-2.5 mt-3">
         <label className="block">
-          <span className="text-[0.75rem] font-bold text-muted">Data da medição</span>
+          <span className="block text-[0.75rem] font-extrabold tracking-wide uppercase text-muted mb-1.5">Data da medição</span>
           <input type="date" className={inputCls} value={data} max={hoje()} onChange={(e) => setData(e.target.value || hoje())} />
         </label>
         {precisaSexo && (
           <label className="block">
-            <span className="text-[0.75rem] font-bold text-muted">Sexo (para o cálculo)</span>
+            <span className="block text-[0.75rem] font-extrabold tracking-wide uppercase text-muted mb-1.5">Sexo (para o cálculo)</span>
             <select className={inputCls} value={valores.sexo || ""} onChange={mudar("sexo")}>
               <option value="">Escolher…</option>
               <option value="feminino">Feminino</option>
@@ -159,7 +159,7 @@ export function FormAvaliacao({ modelo, aluno, quem, onClose, onSalvar }) {
         )}
         {precisaIdade && (
           <label className="block">
-            <span className="text-[0.75rem] font-bold text-muted">Idade</span>
+            <span className="block text-[0.75rem] font-extrabold tracking-wide uppercase text-muted mb-1.5">Idade</span>
             <input className={inputCls} inputMode="numeric" placeholder="anos" value={valores.idade || ""} onChange={mudar("idade")} />
           </label>
         )}
@@ -195,13 +195,13 @@ export function FormAvaliacao({ modelo, aluno, quem, onClose, onSalvar }) {
           if (t === "texto")
             return (
               <label key={c.key} className="block">
-                <span className="text-[0.75rem] font-bold text-muted">{c.label}</span>
+                <span className="block text-[0.75rem] font-extrabold tracking-wide uppercase text-muted mb-1.5">{c.label}</span>
                 <textarea className={`${inputCls} resize-none`} rows={2} maxLength={300} value={valores[c.key] ?? ""} onChange={mudar(c.key)} aria-label={c.label} />
               </label>
             );
           return (
             <label key={c.key} className="block">
-              <span className="text-[0.75rem] font-bold text-muted">
+              <span className="block text-[0.75rem] font-extrabold tracking-wide uppercase text-muted mb-1.5">
                 {c.label} ({c.unit}){c.obrigatorio ? " *" : ""}
               </span>
               <input className={inputCls} inputMode="decimal" placeholder={c.unit} value={valores[c.key] ?? ""} onChange={mudar(c.key)} aria-label={`${c.label} em ${c.unit}`} />
@@ -209,7 +209,9 @@ export function FormAvaliacao({ modelo, aluno, quem, onClose, onSalvar }) {
             </label>
           );
         })}
-        <textarea className={`${inputCls} resize-none`} rows={2} placeholder="Observações (opcional)" aria-label="Observações" value={obs} onChange={(e) => setObs(e.target.value)} maxLength={500} />
+        <Campo rotulo="Observações" dica="Opcional.">
+          <textarea className={`${inputCls} resize-none`} rows={2} placeholder="Algo que vale registrar nesta medição" aria-label="Observações" value={obs} onChange={(e) => setObs(e.target.value)} maxLength={500} />
+        </Campo>
       </div>
 
       {precisaConsentir && (

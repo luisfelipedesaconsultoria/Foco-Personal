@@ -8,6 +8,9 @@
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, requireRole } = require('../lib/auth-server');
 const P = require('../lib/periodizacao');
+const { sugerirComplementos, doresRecentes } = require('../lib/complementos');
+const { MODALIDADES, CHAVES: CHAVES_MODALIDADE } = require('../lib/modalidades');
+const { assertAlunoDoTreinador } = require('../lib/auth-server');
 
 const OBJETIVOS = ['hipertrofia', 'forca', 'emagrecimento', 'condicionamento', 'saude'];
 const LOCAIS = ['academia', 'maquinas', 'casa'];
@@ -41,21 +44,43 @@ module.exports = async (req, res) => {
       return;
     }
 
+    // Sugestão de mobilidade, alongamento e cardio para o aluno (objetivo, nível, idade, cuidados e dor relatada).
+    if (q.acao === 'complementos') {
+      const restricoes = String(q.restricoes || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean).slice(0, 7);
+      let dores = [];
+      if (q.alunoId) {
+        await assertAlunoDoTreinador(supabase, auth.treinadorId, q.alunoId);
+        dores = await doresRecentes(supabase, q.alunoId);
+      }
+      const sugestao = sugerirComplementos({
+        objetivo: OBJETIVOS.includes(q.objetivo) ? q.objetivo : null,
+        nivel: ['iniciante', 'intermediario', 'avancado'].includes(q.nivel) ? q.nivel : null,
+        idade: parseInt(q.idade, 10) || null,
+        restricoes,
+        pausa: q.pausa === '1' || q.pausa === 'true',
+        modalidade: CHAVES_MODALIDADE.includes(q.modalidade) ? q.modalidade : null,
+        dores,
+      });
+      res.status(200).json({ ...sugestao, dores });
+      return;
+    }
+
     if (q.acao === 'recomendar') {
       const objetivo = OBJETIVOS.includes(q.objetivo) ? q.objetivo : 'hipertrofia';
       const nivel = ['iniciante', 'intermediario', 'avancado'].includes(q.nivel) ? q.nivel : 'iniciante';
       const dias = Math.min(7, Math.max(1, parseInt(q.dias, 10) || 3));
       const idade = parseInt(q.idade, 10) || null;
       const local = LOCAIS.includes(q.local) ? q.local : 'academia';
-      const restricoes = String(q.restricoes || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean).slice(0, 5);
-      const rec = P.recomendarModelo({ objetivo, nivel, dias, idade, pausa: q.pausa === '1' || q.pausa === 'true', restricoes, tipo: P.MODELOS[q.tipo] ? q.tipo : null });
+      const restricoes = String(q.restricoes || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean).slice(0, 7);
+      const modalidade = CHAVES_MODALIDADE.includes(q.modalidade) ? q.modalidade : 'musculacao';
+      const rec = P.recomendarModelo({ objetivo, nivel, dias, idade, pausa: q.pausa === '1' || q.pausa === 'true', restricoes, tipo: P.MODELOS[q.tipo] ? q.tipo : null, modalidade });
       const modelo = P.MODELOS[rec.modelo];
 
       const { data, error } = await supabase.from('treinos_templates').select('id, nome, nivel, objetivo, modalidade, dias, treinador_id, compartilhado').or(`treinador_id.eq.${auth.treinadorId},compartilhado.eq.true`);
       if (error) throw error;
       const treinos = P.rankearTreinos(
         (data || []).map((t) => ({ ...t, dias: Array.isArray(t.dias) ? t.dias : [] })),
-        { objetivo, nivel, dias, local, restricoes }
+        { objetivo, nivel, dias, local, restricoes, modalidade }
       );
       const ciclo = P.gerarCiclo(rec.modelo, q.semanas, variaveisDe(q));
       res.status(200).json({
@@ -70,7 +95,7 @@ module.exports = async (req, res) => {
       return;
     }
 
-    res.status(200).json({ modelos: P.lista().map(publico), familias: P.FAMILIAS });
+    res.status(200).json({ modelos: P.lista().map(publico), familias: P.FAMILIAS, modalidades: MODALIDADES });
   } catch (err) {
     res.status(err.status || 500).json({ error: err.message });
   }

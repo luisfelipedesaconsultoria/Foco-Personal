@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useModelosAvaliacao, useApiPost } from "../../hooks/useData";
 import AbasAlunos from "../../components/AbasAlunos";
-import { Card, Chip, EmptyState, ErrorState, ListaSkeleton, OutlineButton, PrimaryButton, Sheet, Spinner, inputCls } from "../../components/ui";
+import { Card, Chip, EmptyState, ErrorState, ListaSkeleton, OutlineButton, PrimaryButton, Sheet, Spinner, inputCls, Campo } from "../../components/ui";
 import { useToast } from "../../components/Toast";
 import { MODELOS, CATALOGO, INICIOS, itemDoCatalogo, tipoDoCampo } from "../../lib/avaliacoes";
 import { IconPlus, IconTrend } from "../../icons";
@@ -52,7 +52,9 @@ function Construtor({ inicial, onClose, onSalvo }) {
   const perguntas = campos.filter((c) => c.key.startsWith("pergunta_"));
   return (
     <Sheet title={inicial?.id ? "Editar modelo" : "Novo modelo de avaliação"} onClose={onClose}>
-      <input className={inputCls} placeholder="Nome (ex.: Check-in do mês)" aria-label="Nome do modelo" value={nome} onChange={(e) => setNome(e.target.value)} maxLength={80} />
+      <Campo rotulo="Nome do modelo">
+        <input className={inputCls} placeholder="Ex.: Check-in do mês" aria-label="Nome do modelo" value={nome} onChange={(e) => setNome(e.target.value)} maxLength={80} />
+      </Campo>
       {!inicial?.id && (
         <div className="mt-3">
           <div className="text-[0.75rem] font-bold uppercase tracking-wide text-muted mb-1.5">Começar de um modelo</div>
@@ -84,10 +86,14 @@ function Construtor({ inicial, onClose, onSalvo }) {
           </div>
         ))}
         <div className="grid grid-cols-[1fr_auto] gap-2">
-          <input className={inputCls} placeholder="Ex.: Como está sua alimentação?" aria-label="Nova pergunta" value={pergunta} onChange={(e) => setPergunta(e.target.value)} maxLength={60} />
-          <select className={inputCls} aria-label="Tipo da resposta" value={tipoPergunta} onChange={(e) => setTipoPergunta(e.target.value)}>
-            {Object.entries(NOME_TIPO).map(([v, r]) => <option key={v} value={v}>{r}</option>)}
-          </select>
+          <Campo rotulo="Nova pergunta">
+            <input className={inputCls} placeholder="Ex.: Como está sua alimentação?" aria-label="Nova pergunta" value={pergunta} onChange={(e) => setPergunta(e.target.value)} maxLength={60} />
+          </Campo>
+          <Campo rotulo="Resposta">
+            <select className={inputCls} aria-label="Tipo da resposta" value={tipoPergunta} onChange={(e) => setTipoPergunta(e.target.value)}>
+              {Object.entries(NOME_TIPO).map(([v, r]) => <option key={v} value={v}>{r}</option>)}
+            </select>
+          </Campo>
         </div>
         <button onClick={adicionarPergunta} disabled={!pergunta.trim()} className="mt-1 min-h-[44px] text-[0.8125rem] font-bold text-greenText disabled:opacity-40">Adicionar pergunta</button>
       </div>

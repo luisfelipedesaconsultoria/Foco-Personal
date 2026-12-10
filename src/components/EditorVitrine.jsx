@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Card, PrimaryButton, OutlineButton, Sheet, inputCls } from "./ui";
+import { Card, PrimaryButton, OutlineButton, Sheet, inputCls, Campo } from "./ui";
 import { useToast } from "./Toast";
 import { useApiPost } from "../hooks/useData";
 import { useAuth } from "../hooks/useAuth";
@@ -74,15 +74,15 @@ export default function EditorVitrine({ treinador }) {
     <>
       <Card>
         <div className="text-[0.8125rem] text-muted leading-relaxed">Sua foto, seu nome e sua frase abrem o app do aluno. A foto é a do seu perfil, acima.</div>
-        <label className="block text-[0.75rem] font-bold text-muted mt-3.5 mb-1.5" htmlFor="vit-frase">Frase de apresentação</label>
+        <label className="block text-[0.75rem] font-extrabold tracking-wide uppercase text-muted mb-1.5 mt-3.5" htmlFor="vit-frase">Frase de apresentação</label>
         <input id="vit-frase" className={inputCls} maxLength={90} placeholder="Treino com método e constância" value={frase} onChange={(e) => setFrase(e.target.value)} />
         <div className="grid grid-cols-2 gap-2.5">
           <div>
-            <label className="block text-[0.75rem] font-bold text-muted mt-3 mb-1.5" htmlFor="vit-cref">CREF</label>
+            <label className="block text-[0.75rem] font-extrabold tracking-wide uppercase text-muted mb-1.5 mt-3" htmlFor="vit-cref">CREF</label>
             <input id="vit-cref" className={inputCls} maxLength={40} placeholder="CREF 012345-G/SP" value={cref} onChange={(e) => setCref(e.target.value)} />
           </div>
           <div>
-            <label className="block text-[0.75rem] font-bold text-muted mt-3 mb-1.5" htmlFor="vit-zap">WhatsApp</label>
+            <label className="block text-[0.75rem] font-extrabold tracking-wide uppercase text-muted mb-1.5 mt-3" htmlFor="vit-zap">WhatsApp</label>
             <input id="vit-zap" className={inputCls} inputMode="tel" placeholder="(11) 91234-5678" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} />
           </div>
         </div>
@@ -105,12 +105,20 @@ export default function EditorVitrine({ treinador }) {
             </div>
             {d.tipo !== "recado" && (
               <div className="mt-2.5 space-y-2">
-                <input className={inputCls} maxLength={60} placeholder="Título" aria-label="Título do destaque" value={d.titulo || ""} onChange={(e) => mudar(i, { titulo: e.target.value })} />
-                <textarea className={`${inputCls} resize-none`} rows={2} maxLength={240} placeholder="Texto (opcional)" aria-label="Texto do destaque" value={d.texto || ""} onChange={(e) => mudar(i, { texto: e.target.value })} />
+                <Campo rotulo="Título">
+                  <input className={inputCls} maxLength={60} placeholder="Ex.: Planos a partir de R$ 99" aria-label="Título do destaque" value={d.titulo || ""} onChange={(e) => mudar(i, { titulo: e.target.value })} />
+                </Campo>
+                <Campo rotulo="Texto" dica="Opcional.">
+                  <textarea className={`${inputCls} resize-none`} rows={2} maxLength={240} placeholder="Uma frase que explica o destaque" aria-label="Texto do destaque" value={d.texto || ""} onChange={(e) => mudar(i, { texto: e.target.value })} />
+                </Campo>
                 {d.tipo === "link" && (
                   <div className="grid grid-cols-[1fr_110px] gap-2">
-                    <input className={inputCls} inputMode="url" autoCapitalize="none" placeholder="https://..." aria-label="Endereço do link" value={d.url || ""} onChange={(e) => mudar(i, { url: e.target.value })} />
-                    <input className={inputCls} maxLength={30} placeholder="Abrir" aria-label="Texto do botão" value={d.rotulo || ""} onChange={(e) => mudar(i, { rotulo: e.target.value })} />
+                    <Campo rotulo="Endereço do link">
+                      <input className={inputCls} inputMode="url" autoCapitalize="none" placeholder="https://..." aria-label="Endereço do link" value={d.url || ""} onChange={(e) => mudar(i, { url: e.target.value })} />
+                    </Campo>
+                    <Campo rotulo="Botão">
+                      <input className={inputCls} maxLength={30} placeholder="Abrir" aria-label="Texto do botão" value={d.rotulo || ""} onChange={(e) => mudar(i, { rotulo: e.target.value })} />
+                    </Campo>
                   </div>
                 )}
               </div>

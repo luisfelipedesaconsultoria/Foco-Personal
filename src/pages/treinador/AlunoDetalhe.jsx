@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 import { useAlunos, usePeriodos, useTreinoAtribuido, useTreinosTemplates, useExercicios, useApiPost } from "../../hooks/useData";
-import { Card, Avatar, PrimaryButton, OutlineButton, Spinner, EmptyState, ErrorState, SectionLabel, Sheet, Badge, Chip, inputCls, ListaSkeleton } from "../../components/ui";
+import { Card, Avatar, PrimaryButton, OutlineButton, Spinner, EmptyState, ErrorState, SectionLabel, Sheet, Badge, Chip, inputCls, ListaSkeleton, Campo } from "../../components/ui";
 import LinkConvite from "../../components/LinkConvite";
 import { useToast } from "../../components/Toast";
 import Sparkline from "../../components/Sparkline";
@@ -488,14 +488,26 @@ export default function AlunoDetalhe() {
       {medidasAberto && (
         <Sheet title="Registrar medidas" onClose={() => setMedidasAberto(false)}>
           <div className="space-y-2.5">
-            <input className={inputCls} placeholder="Período (ex.: Dezembro/2026)" aria-label="Período" value={medidas.label} onChange={setM("label")} maxLength={60} />
+            <Campo rotulo="Período">
+              <input className={inputCls} placeholder="Ex.: Dezembro/2026" aria-label="Período" value={medidas.label} onChange={setM("label")} maxLength={60} />
+            </Campo>
             <div className="grid grid-cols-2 gap-2.5">
-              <input className={inputCls} placeholder="Peso (kg)" aria-label="Peso em kg" type="number" inputMode="decimal" min="0" value={medidas.peso} onChange={setM("peso")} />
-              <input className={inputCls} placeholder="Cintura (cm)" aria-label="Cintura em cm" type="number" inputMode="decimal" min="0" value={medidas.cintura} onChange={setM("cintura")} />
-              <input className={inputCls} placeholder="Gordura (%)" aria-label="Percentual de gordura" type="number" inputMode="decimal" min="0" max="100" value={medidas.gordura} onChange={setM("gordura")} />
-              <input className={inputCls} placeholder="Engajamento (%)" aria-label="Engajamento em porcentagem" type="number" inputMode="decimal" min="0" max="100" value={medidas.engajamento} onChange={setM("engajamento")} />
+              <Campo rotulo="Peso (kg)">
+                <input className={inputCls} placeholder="0" aria-label="Peso em kg" type="number" inputMode="decimal" min="0" value={medidas.peso} onChange={setM("peso")} />
+              </Campo>
+              <Campo rotulo="Cintura (cm)">
+                <input className={inputCls} placeholder="0" aria-label="Cintura em cm" type="number" inputMode="decimal" min="0" value={medidas.cintura} onChange={setM("cintura")} />
+              </Campo>
+              <Campo rotulo="Gordura (%)">
+                <input className={inputCls} placeholder="0" aria-label="Percentual de gordura" type="number" inputMode="decimal" min="0" max="100" value={medidas.gordura} onChange={setM("gordura")} />
+              </Campo>
+              <Campo rotulo="Engajamento (%)">
+                <input className={inputCls} placeholder="0" aria-label="Engajamento em porcentagem" type="number" inputMode="decimal" min="0" max="100" value={medidas.engajamento} onChange={setM("engajamento")} />
+              </Campo>
             </div>
-            <textarea className={`${inputCls} resize-none`} rows={3} placeholder="Observações do treinador (opcional)" aria-label="Observações" value={medidas.notasTreinador} onChange={setM("notasTreinador")} maxLength={1000} />
+            <Campo rotulo="Observações" dica="Opcional. O aluno vê este texto junto das medidas.">
+              <textarea className={`${inputCls} resize-none`} rows={3} placeholder="Como o aluno está evoluindo" aria-label="Observações" value={medidas.notasTreinador} onChange={setM("notasTreinador")} maxLength={1000} />
+            </Campo>
             <PrimaryButton onClick={handleSalvarMedidas} disabled={salvandoMedidas}>
               {salvandoMedidas ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : "Salvar medidas"}
             </PrimaryButton>
@@ -507,31 +519,45 @@ export default function AlunoDetalhe() {
       {editando && (
         <Sheet title="Dados do aluno" onClose={() => setEditando(false)}>
           <div className="space-y-2.5">
-            <input className={inputCls} placeholder="Nome" aria-label="Nome" value={dados.nome} onChange={setD("nome")} maxLength={120} />
-            <input className={inputCls} placeholder="Telefone / WhatsApp" aria-label="Telefone" inputMode="tel" value={dados.telefone} onChange={setD("telefone")} maxLength={30} />
-            <select className={inputCls} aria-label="Tipo de atendimento" value={dados.tipo} onChange={setD("tipo")}>
-              <option value="consultoria">Consultoria online</option>
-              <option value="presencial">Presencial</option>
-            </select>
-            <select className={inputCls} aria-label="Modalidade" value={dados.modalidade} onChange={setD("modalidade")}>
-              <option value="">Modalidade não definida</option>
-              <option value="musculacao">Musculação</option>
-              <option value="corrida">Corrida</option>
-              <option value="ambos">Musculação e corrida</option>
-            </select>
-            <select className={inputCls} aria-label="Nível" value={dados.nivel} onChange={setD("nivel")}>
-              <option value="">Nível não definido</option>
-              <option value="iniciante">Iniciante</option>
-              <option value="intermediario">Intermediário</option>
-              <option value="avancado">Avançado</option>
-            </select>
-            <div className="grid grid-cols-2 gap-2.5">
-              <input className={inputCls} placeholder="Idade" aria-label="Idade" type="number" inputMode="numeric" min="10" max="100" value={dados.idade} onChange={setD("idade")} />
-              <select className={inputCls} aria-label="Gênero" value={dados.genero} onChange={setD("genero")}>
-                <option value="">Gênero</option>
-                <option value="feminino">Feminino</option>
-                <option value="masculino">Masculino</option>
+            <Campo rotulo="Nome">
+              <input className={inputCls} placeholder="Nome completo" aria-label="Nome" value={dados.nome} onChange={setD("nome")} maxLength={120} />
+            </Campo>
+            <Campo rotulo="Telefone / WhatsApp">
+              <input className={inputCls} placeholder="(11) 91234-5678" aria-label="Telefone" inputMode="tel" value={dados.telefone} onChange={setD("telefone")} maxLength={30} />
+            </Campo>
+            <Campo rotulo="Tipo de atendimento">
+              <select className={inputCls} aria-label="Tipo de atendimento" value={dados.tipo} onChange={setD("tipo")}>
+                <option value="consultoria">Consultoria online</option>
+                <option value="presencial">Presencial</option>
               </select>
+            </Campo>
+            <Campo rotulo="Modalidade">
+              <select className={inputCls} aria-label="Modalidade" value={dados.modalidade} onChange={setD("modalidade")}>
+                <option value="">Modalidade não definida</option>
+                <option value="musculacao">Musculação</option>
+                <option value="corrida">Corrida</option>
+                <option value="ambos">Musculação e corrida</option>
+              </select>
+            </Campo>
+            <Campo rotulo="Nível">
+              <select className={inputCls} aria-label="Nível" value={dados.nivel} onChange={setD("nivel")}>
+                <option value="">Nível não definido</option>
+                <option value="iniciante">Iniciante</option>
+                <option value="intermediario">Intermediário</option>
+                <option value="avancado">Avançado</option>
+              </select>
+            </Campo>
+            <div className="grid grid-cols-2 gap-2.5">
+              <Campo rotulo="Idade">
+                <input className={inputCls} placeholder="Anos" aria-label="Idade" type="number" inputMode="numeric" min="10" max="100" value={dados.idade} onChange={setD("idade")} />
+              </Campo>
+              <Campo rotulo="Gênero">
+                <select className={inputCls} aria-label="Gênero" value={dados.genero} onChange={setD("genero")}>
+                  <option value="">Gênero</option>
+                  <option value="feminino">Feminino</option>
+                  <option value="masculino">Masculino</option>
+                </select>
+              </Campo>
             </div>
             <label className="block text-[0.75rem] font-extrabold tracking-wider uppercase text-muted" htmlFor="data-nascimento">Data de nascimento</label>
             <input id="data-nascimento" className={inputCls} type="date" aria-label="Data de nascimento" value={dados.dataNascimento || ""} onChange={setD("dataNascimento")} min="1920-01-01" max={new Date().toISOString().slice(0, 10)} />

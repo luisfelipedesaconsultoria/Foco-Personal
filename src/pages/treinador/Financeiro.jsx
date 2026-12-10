@@ -3,7 +3,7 @@ import { useLocation, useNavigate, useOutletContext, useSearchParams } from "rea
 import PlanosPagamento from "../../components/PlanosPagamento";
 import ConfigPix from "../../components/ConfigPix";
 import { useFinanceiro, useAlunos, useApiPost } from "../../hooks/useData";
-import { Card, Spinner, EmptyState, ErrorState, Sheet, PrimaryButton, OutlineButton, SectionLabel, inputCls, ListaSkeleton } from "../../components/ui";
+import { Card, Spinner, EmptyState, ErrorState, Sheet, PrimaryButton, OutlineButton, SectionLabel, inputCls, ListaSkeleton, Campo } from "../../components/ui";
 import { useToast } from "../../components/Toast";
 import { formatBRL, formatDateBR, hojeISO, whatsappUrl, reaisParaCentavos, centavosParaCampo } from "../../lib/format";
 import { apiGet } from "../../lib/api";
@@ -258,7 +258,8 @@ export default function Financeiro() {
 
       {aberto && (
         <Sheet title="Nova cobrança" onClose={() => setAberto(false)}>
-          <div className="space-y-2.5">
+          <div className="space-y-3.5">
+            <Campo rotulo="Aluno">
             <select
               className={inputCls}
               aria-label="Aluno"
@@ -276,12 +277,16 @@ export default function Financeiro() {
                 </option>
               ))}
             </select>
-            <input className={inputCls} placeholder="Referência (ex.: Dezembro/2026)" aria-label="Referência" value={form.referencia} onChange={(e) => setForm({ ...form, referencia: e.target.value })} maxLength={60} />
-            <input className={inputCls} placeholder="Valor em R$ (ex.: 150,00)" aria-label="Valor em reais" inputMode="decimal" value={form.valor} onChange={(e) => setForm({ ...form, valor: e.target.value })} />
-            <label className="block text-[0.75rem] font-extrabold tracking-wide uppercase text-muted" htmlFor="venc">
-              Vencimento
-            </label>
-            <input id="venc" className={inputCls} type="date" value={form.data} onChange={(e) => setForm({ ...form, data: e.target.value })} />
+            </Campo>
+            <Campo rotulo="Referência" dica="O que está sendo cobrado, como aparece para o aluno.">
+              <input className={inputCls} placeholder="Ex.: Dezembro/2026" aria-label="Referência" value={form.referencia} onChange={(e) => setForm({ ...form, referencia: e.target.value })} maxLength={60} />
+            </Campo>
+            <Campo rotulo="Valor (R$)">
+              <input className={inputCls} placeholder="Ex.: 150,00" aria-label="Valor em reais" inputMode="decimal" value={form.valor} onChange={(e) => setForm({ ...form, valor: e.target.value })} />
+            </Campo>
+            <Campo rotulo="Vencimento">
+              <input id="venc" className={inputCls} type="date" value={form.data} onChange={(e) => setForm({ ...form, data: e.target.value })} />
+            </Campo>
             <PrimaryButton onClick={criar} disabled={salvando}>
               {salvando ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : "Registrar cobrança"}
             </PrimaryButton>

@@ -50,6 +50,8 @@ function linhaDoApi(e, banco) {
     videoUrl: base.videoUrl || "",
     obs: base.obs || "",
     dica: base.dica,
+    tipoComplemento: base.tipoComplemento,
+    fase: base.fase,
   };
   linha.orig = { n: linha.series, reps: linha.reps, carga: linha.carga, series: series.map((s) => ({ reps: s.reps, carga: s.carga ?? null })) };
   return linha;
@@ -70,6 +72,8 @@ function linhaParaApi(l) {
     metodo: l.metodo && l.metodo !== "normal" ? l.metodo : undefined,
     videoUrl: l.videoUrl.trim() ? normalizarLink(l.videoUrl) : undefined,
     obs: l.obs.trim() || undefined,
+    tipoComplemento: l.tipoComplemento,
+    fase: l.fase,
   };
 }
 
@@ -89,7 +93,7 @@ function paraDias(inicial, banco) {
 // Editor de programas: serve para criar/editar um modelo da biblioteca, para
 // personalizar um modelo na hora de atribuir e para editar o treino de um aluno.
 //   modo: "modelo" | "atribuir" | "editar-atribuido"
-export default function ProgramaBuilder({ modo = "modelo", inicial, exercicios, alunos, alunoId, templateId, periodizacao, onClose, onSaved }) {
+export default function ProgramaBuilder({ modo = "modelo", inicial, exercicios, alunos, alunoId, templateId, periodizacao, complementos, onClose, onSaved }) {
   const post = useApiPost();
   const toast = useToast();
   const [nome, setNome] = useState(inicial?.nome || inicial?.blocoNome || "");
@@ -165,23 +169,25 @@ export default function ProgramaBuilder({ modo = "modelo", inicial, exercicios, 
     }
     const semanasNum = parseInt(semanas, 10);
     const comum = { nome: nome.trim(), descricao: descricao.trim() || null, dias: diasApi };
+    // Modelo da biblioteca não leva mobilidade, alongamento e cardio: esses entram por aluno.
+    const comumModelo = { ...comum, dias: diasApi.map((d) => ({ ...d, exercicios: d.exercicios.filter((e) => !e.tipoComplemento) })) };
     setSalvando(true);
     try {
       if (modo === "modelo") {
-        const corpo = { ...comum, modalidade, nivel: nivel || null, objetivo: objetivo || null, semanas: semanasNum > 0 ? semanasNum : null };
+        const corpo = { ...comumModelo, modalidade, nivel: nivel || null, objetivo: objetivo || null, semanas: semanasNum > 0 ? semanasNum : null };
         if (inicial?.id && inicial.editavel !== false) await post(`/api/treinos-templates?acao=atualizar&id=${inicial.id}`, corpo);
         else await post("/api/treinos-templates", corpo);
         toast(inicial?.id ? "Modelo atualizado." : "Modelo criado.", "ok");
       } else {
         // `periodizacao` (vinda do assistente de periodização) vai junto com os treinos; sem ela, a que o aluno já tem é mantida.
-        const corpo = { alunoId: alunoSel, blocoNome: comum.nome, descricao: comum.descricao, semanasTotais: periodizacao?.semanas?.length || (semanasNum > 0 ? semanasNum : null), dias: diasApi, ...(periodizacao ? { periodizacao } : {}) };
+        const corpo = { alunoId: alunoSel, blocoNome: comum.nome, descricao: comum.descricao, semanasTotais: periodizacao?.semanas?.length || (semanasNum > 0 ? semanasNum : null), dias: diasApi, ...(periodizacao ? { periodizacao } : {}), ...(complementos !== undefined ? { complementos } : {}) };
         if (modo === "editar-atribuido") {
           await post("/api/treinos-atribuidos?acao=atualizar-programa", corpo);
           toast("Treino do aluno atualizado.", "ok");
         } else {
           await post("/api/treinos-atribuidos", { ...corpo, templateId });
           if (guardar) {
-            await post("/api/treinos-templates", { ...comum, modalidade, nivel: nivel || null, objetivo: objetivo || null, semanas: semanasNum > 0 ? semanasNum : null }).catch(() => {});
+            await post("/api/treinos-templates", { ...comumModelo, modalidade, nivel: nivel || null, objetivo: objetivo || null, semanas: semanasNum > 0 ? semanasNum : null }).catch(() => {});
           }
           const alvo = (alunos || []).find((a) => a.id === alunoSel)?.nome;
           toast(`Treino atribuído${alvo ? ` a ${alvo}` : ""}. Ele já aparece no app do aluno.`, "ok");

@@ -10,6 +10,11 @@
 //     reps: [min, max], repsAcc: [min, max] (acessórios), rir: 0..5 (repetições na reserva), nota, dias?: [...] }
 // `dias` (opcional) varia o ajuste por treino do programa (ondulatória diária: pesado, médio, leve).
 
+const { ESPORTIVAS, nomeDa } = require('./modalidades');
+
+// Modalidades que aceitam treinos uma da outra quando falta treino da própria.
+const PARENTES = { musculacao: ['funcional'], funcional: ['musculacao', 'calistenia'], calistenia: ['funcional'], ambos: ['musculacao', 'corrida'] };
+
 const MAX_SEMANAS = 16;
 const MIN_SEMANAS = 3;
 const DIA_MS = 24 * 60 * 60 * 1000;
@@ -781,7 +786,8 @@ function aplicarPrescricao(treino, periodizacao, estado, diaIndex = 0) {
   const ef = ajusteEfetivo(semana, diaIndex, estado.retorno);
   let principais = 0;
   const exercicios = (treino.exercicios || []).map((e, i) => {
-    if (emTempoOuDistancia(e.nome)) return e;
+    // Mobilidade, alongamento e cardio não entram na prescrição da semana nem contam como exercício principal.
+    if (e.tipoComplemento || emTempoOuDistancia(e.nome)) return e;
     const principal = principais < 2;
     principais += 1;
     const f = principal ? ef.reps : ef.repsAcc;
@@ -874,7 +880,7 @@ const NIVEIS = ['iniciante', 'intermediario', 'avancado'];
 const nivelValido = (n) => (NIVEIS.includes(n) ? n : 'iniciante');
 
 // Escolhe a periodização pelo perfil. Devolve a recomendada, as alternativas e o porquê.
-function recomendarModelo({ objetivo, nivel, dias, idade, pausa, restricoes, tipo } = {}) {
+function recomendarModelo({ objetivo, nivel, dias, idade, pausa, restricoes, tipo, modalidade } = {}) {
   const nv = nivelValido(nivel);
   const freq = limitar(inteiro(dias) || 3, 1, 7);
   const motivos = [];
@@ -883,6 +889,9 @@ function recomendarModelo({ objetivo, nivel, dias, idade, pausa, restricoes, tip
     escolha = tipo;
     motivos.push(`Você escolheu ${MODELOS[tipo].nome}.`);
     if (objetivo && !MODELOS[tipo].objetivos.includes(objetivo)) motivos.push('Atenção: este tipo costuma ser usado para outros objetivos; confira se combina com o aluno.');
+  } else if (modalidade && ESPORTIVAS.includes(modalidade) && !pausa && nv !== 'iniciante' && freq <= 4) {
+    escolha = 'preparacao_esportiva';
+    motivos.push(`${nomeDa(modalidade)}: a preparação por fases (base, força específica e período competitivo) combina com a modalidade.`);
   } else if (pausa) {
     escolha = 'retorno';
     motivos.push('Ficou um tempo sem treinar: recomeçar mais leve evita dor e lesão.');
@@ -927,8 +936,12 @@ function rankearTreinos(templates, { objetivo, nivel, dias, local, restricoes = 
     if (nivel && t.nivel === nivel) { pontos += 3; porque.push('mesmo nível'); }
     const dif = Math.abs(nDias - freq);
     if (dif === 0) { pontos += 4; porque.push(`${nDias} treinos por semana`); } else pontos -= dif * 2;
-    if (modalidade && t.modalidade === modalidade) pontos += 1;
-    else if (modalidade === 'musculacao' && t.modalidade && t.modalidade !== 'musculacao' && t.modalidade !== 'funcional') pontos -= 6;
+    // A modalidade escolhida pelo personal manda: treino da mesma modalidade sobe, de outra desce (funcional e calistenia são parentes).
+    if (modalidade && t.modalidade) {
+      if (t.modalidade === modalidade) { pontos += 6; porque.push('é da modalidade escolhida'); }
+      else if (PARENTES[modalidade] && PARENTES[modalidade].includes(t.modalidade)) pontos -= 1;
+      else pontos -= 8;
+    }
     if (local === 'casa') { if (nome.includes('casa')) { pontos += 3; porque.push('feito para casa'); } else if (nome.includes('maquina')) pontos -= 3; }
     if (local === 'maquinas') { if (nome.includes('maquina')) { pontos += 3; porque.push('só máquinas'); } if (nome.includes('casa')) pontos -= 3; }
     if (pesos.includes('joelho') && nome.includes('joelho')) { pontos += 4; porque.push('protege os joelhos'); }
@@ -944,7 +957,8 @@ function rankearTreinos(templates, { objetivo, nivel, dias, local, restricoes = 
 // Versão de ~20 minutos do treino de hoje: os quatro primeiros exercícios, com no máximo 3 séries nos dois
 // principais e 2 nos demais. Só vale para hoje (o programa não muda).
 function versaoCurta(treino) {
-  const exs = (treino.exercicios || []).slice(0, 4).map((e, i) => {
+  // O treino curto é só o treino: sem mobilidade, alongamento e cardio (quem tem pouco tempo vai direto ao principal).
+  const exs = (treino.exercicios || []).filter((e) => !e.tipoComplemento).slice(0, 4).map((e, i) => {
     const tempo = emTempoOuDistancia(e.nome);
     const maxSeries = tempo ? (e.series || []).length : i < 2 ? 3 : 2;
     return { ...e, atual: i === 0, series: (e.series || []).slice(0, Math.max(1, maxSeries)).map((s) => ({ ...s, feita: false })) };

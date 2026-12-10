@@ -3,7 +3,7 @@ import { useNavigate, useOutletContext } from "react-router-dom";
 import { useAgenda, useAgendaAcoes, useAlunos, useApiPost, useFaltasAcoes } from "../hooks/useData";
 import { FormReposicao } from "../components/Reposicao";
 import { useToast } from "../components/Toast";
-import { Card, Avatar, Chip, Sheet, PrimaryButton, OutlineButton, EmptyState, ErrorState, Spinner, inputCls } from "../components/ui";
+import { Card, Avatar, Chip, Sheet, PrimaryButton, OutlineButton, EmptyState, ErrorState, Spinner, inputCls, Campo } from "../components/ui";
 import { TIPOS, FILTROS_AGENDA, DIAS_CURTOS, gradeDoMes, hojeLocal, nomeDoMes, primeiroDoMes, somarMeses, diaCompleto, horaDe, deIso } from "../lib/agendaUi";
 import { IconChevronLeft, IconChevronRight, IconPlus, IconCalendar, IconPlay, IconCheck } from "../icons";
 
@@ -73,26 +73,26 @@ function FormAtendimento({ dia, onClose, onSalvo }) {
 
   return (
     <Sheet title="Marcar atendimento" onClose={onClose}>
-      <label className="block text-[0.75rem] font-bold text-muted mb-1.5">Aluno</label>
+      <label className="block text-[0.75rem] font-extrabold tracking-wide uppercase text-muted mb-1.5">Aluno</label>
       <select className={inputCls} value={alunoId} onChange={(e) => setAlunoId(e.target.value)} aria-label="Aluno do atendimento">
         <option value="">Sem aluno específico</option>
         {ativos.map((a) => (
           <option key={a.id} value={a.id}>{a.nome}</option>
         ))}
       </select>
-      <label className="block text-[0.75rem] font-bold text-muted mt-3 mb-1.5">Título</label>
+      <label className="block text-[0.75rem] font-extrabold tracking-wide uppercase text-muted mb-1.5 mt-3">Título</label>
       <input className={inputCls} value={titulo} maxLength={80} onChange={(e) => setTitulo(e.target.value)} aria-label="Título" />
       <div className="grid grid-cols-2 gap-2.5 mt-3">
         <div>
-          <label className="block text-[0.75rem] font-bold text-muted mb-1.5">Dia</label>
+          <label className="block text-[0.75rem] font-extrabold tracking-wide uppercase text-muted mb-1.5">Dia</label>
           <input type="date" className={inputCls} value={data} onChange={(e) => setData(e.target.value)} aria-label="Dia" />
         </div>
         <div>
-          <label className="block text-[0.75rem] font-bold text-muted mb-1.5">Hora</label>
+          <label className="block text-[0.75rem] font-extrabold tracking-wide uppercase text-muted mb-1.5">Hora</label>
           <input type="time" className={inputCls} value={hora} onChange={(e) => setHora(e.target.value)} aria-label="Hora" />
         </div>
       </div>
-      <label className="block text-[0.75rem] font-bold text-muted mt-3 mb-1.5">Duração</label>
+      <label className="block text-[0.75rem] font-extrabold tracking-wide uppercase text-muted mb-1.5 mt-3">Duração</label>
       <div className="flex gap-2">
         {[30, 45, 60, 90].map((m) => (
           <Chip key={m} ativo={duracao === m} onClick={() => setDuracao(m)}>{m} min</Chip>
@@ -107,7 +107,9 @@ function FormAtendimento({ dia, onClose, onSalvo }) {
           <span className={`block w-6 h-6 rounded-full bg-white transition-transform ${semanal ? "translate-x-5" : ""}`} />
         </span>
       </button>
-      <textarea className={`${inputCls} resize-none mt-3`} rows={2} maxLength={300} placeholder="Observação (opcional)" aria-label="Observação" value={obs} onChange={(e) => setObs(e.target.value)} />
+      <Campo rotulo="Observação" dica="Opcional.">
+        <textarea className={`${inputCls} resize-none`} rows={2} maxLength={300} placeholder="Algo que o aluno precisa saber" aria-label="Observação" value={obs} onChange={(e) => setObs(e.target.value)} />
+      </Campo>
       <PrimaryButton onClick={salvar} disabled={salvando}>
         {salvando ? <Spinner size={18} color="rgb(var(--c-on-marca))" /> : "Marcar atendimento"}
       </PrimaryButton>
@@ -154,7 +156,9 @@ function FaltaDoAluno({ ev, regra, onClose, onMudou }) {
           <div className="rounded-2xl bg-surface2 px-4 py-3 text-[0.8125rem] leading-relaxed text-muted">
             {aTempo ? `Avisando agora, a aula vira reposição e você tem até ${prazo} para repor.` : regra.semAviso === "repoe" ? `Você está avisando em cima da hora (o combinado é ${regra.avisoHoras <= 0 ? "antes do horário" : `${regra.avisoHoras} h antes`}), mas seu personal ainda deixa repor até ${prazo}.` : `Você está avisando em cima da hora (o combinado é ${regra.avisoHoras <= 0 ? "antes do horário" : `${regra.avisoHoras} h antes`}). Por isso a aula é considerada dada.`}
           </div>
-          <textarea className={`${inputCls} resize-none mt-3`} rows={2} maxLength={200} placeholder="Motivo (opcional)" aria-label="Motivo" value={motivo} onChange={(e) => setMotivo(e.target.value)} />
+          <Campo rotulo="Motivo" dica="Opcional.">
+            <textarea className={`${inputCls} resize-none`} rows={2} maxLength={200} placeholder="Por que não vai acontecer" aria-label="Motivo" value={motivo} onChange={(e) => setMotivo(e.target.value)} />
+          </Campo>
           <PrimaryButton onClick={faltar} disabled={ocupado}>{ocupado ? <Spinner size={18} color="rgb(var(--c-on-marca))" /> : "Não vou poder ir"}</PrimaryButton>
         </>
       ) : (
