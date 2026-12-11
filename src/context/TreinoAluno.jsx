@@ -3,6 +3,7 @@ import { useAuth } from "../hooks/useAuth";
 import { useHeartRateMonitor } from "../hooks/useHeartRateMonitor";
 import { useToast } from "../components/Toast";
 import { apiGet, apiPost } from "../lib/api";
+import { manterTelaAcesa } from "../lib/telaAcesa";
 import { entrarNaSala } from "../lib/salaAoVivo";
 import { estimateMaxHR, getHRZone } from "../lib/calorieCalc";
 import { calcularXP, nivelDoXP, xpAoVivo } from "../lib/gamificacao";
@@ -117,20 +118,15 @@ export function TreinoAlunoProvider({ children }) {
   // ---- tela acesa e aviso antes de fechar enquanto o treino está no ar ----
   useEffect(() => {
     if (!noAr) return undefined;
-    let trava = null;
-    const pedir = () => navigator.wakeLock?.request("screen").then((t) => (trava = t)).catch(() => {});
-    pedir();
-    const aoVoltar = () => document.visibilityState === "visible" && pedir();
-    document.addEventListener("visibilitychange", aoVoltar);
+    const soltarTela = manterTelaAcesa(); // Wake Lock, ou o vídeo mudo onde ele não existe (Bluefy no iPhone)
     const aviso = (e) => {
       e.preventDefault();
       e.returnValue = "";
     };
     if (!isDemo) window.addEventListener("beforeunload", aviso);
     return () => {
-      document.removeEventListener("visibilitychange", aoVoltar);
       window.removeEventListener("beforeunload", aviso);
-      trava?.release?.().catch(() => {});
+      soltarTela();
     };
   }, [noAr, isDemo]);
 

@@ -8,6 +8,7 @@ import { classificar, interpretar, somarNaZona, totaisDaTurma } from "../lib/aoV
 import { estimateMaxHR } from "../lib/calorieCalc";
 import { demoParticipantes, demoResultadoAula } from "../lib/demoData";
 import { avaliarMeta } from "../lib/metas";
+import { manterTelaAcesa } from "../lib/telaAcesa";
 
 // A aula do personal vive aqui, acima das telas: trocar de menu não derruba braceletes, sala nem cronômetro.
 // Só termina quando o personal finaliza (ou depois de 8 h, no servidor).
@@ -113,20 +114,15 @@ export function AulaTreinadorProvider({ treinador, children }) {
 
   useEffect(() => {
     if (!aula) return undefined;
-    let trava = null;
-    const pedir = () => navigator.wakeLock?.request("screen").then((t) => (trava = t)).catch(() => {});
-    pedir();
-    const aoVoltar = () => document.visibilityState === "visible" && pedir();
-    document.addEventListener("visibilitychange", aoVoltar);
+    const soltarTela = manterTelaAcesa(); // Wake Lock, ou o vídeo mudo onde ele não existe (Bluefy no iPhone)
     const aviso = (e) => {
       e.preventDefault();
       e.returnValue = "";
     };
     if (!isDemo) window.addEventListener("beforeunload", aviso); // recarregar derrubaria os braceletes
     return () => {
-      document.removeEventListener("visibilitychange", aoVoltar);
       window.removeEventListener("beforeunload", aviso);
-      trava?.release?.().catch(() => {});
+      soltarTela();
     };
   }, [aula, isDemo]);
 

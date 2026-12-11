@@ -352,6 +352,21 @@ export function useHRSlots() {
     };
   }, [tentarReconectar, updateSlot]);
 
+  // Voltou para o app depois de um tempo fora (outro app, tela apagada) e algum bracelete desistiu de reconectar:
+  // tenta de novo na hora, sem esperar o toque em Reconectar. O aparelho já foi autorizado, então não abre a lista.
+  useEffect(() => {
+    const retomar = () => {
+      if (document.visibilityState !== "visible") return;
+      Object.entries(rt.current).forEach(([id, st]) => {
+        const slot = slotsRef.current.find((s) => s.id === id);
+        if (!st.monitor?.temAparelho || st.manual || st.voltando || slot?.status !== "idle" || !slot?.error) return;
+        reconectarSlot(id);
+      });
+    };
+    document.addEventListener("visibilitychange", retomar);
+    return () => document.removeEventListener("visibilitychange", retomar);
+  }, [reconectarSlot]);
+
   useEffect(
     () => () => {
       Object.keys(rt.current).forEach(parar);

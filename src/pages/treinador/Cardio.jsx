@@ -13,6 +13,7 @@ import { AvisoDaAula, AVISO_VAZIO, avisoParaEnvio, avisoInvalido } from "../../c
 import { rotuloMeta } from "../../lib/metas";
 import { IconBluetooth, IconPeople, IconCopy, IconClose, IconPlay, IconStop, IconPlus, IconExpand, IconHeartbeat, IconBolt, IconFlame, IconCheck } from "../../icons";
 import { alunoAtivo } from "../../lib/situacaoAluno";
+import { manterTelaAcesa } from "../../lib/telaAcesa";
 
 const tituloSugerido = () => {
   const d = new Date();
@@ -514,61 +515,120 @@ function ConfirmarFim({ a, onClose }) {
   );
 }
 
+// Formato da tela, pelo tamanho real: celular em pé, celular deitado (largo, mas baixo) ou tela grande (TV, notebook).
+// Só a largura não basta: um celular deitado tem mais de 768 px de largura e menos de 400 de altura.
+export function formatoDaTela(largura, altura) {
+  const deitadoCurto = largura > altura && altura < 520;
+  const tv = !deitadoCurto && largura >= 1024 && altura >= 560;
+  const estreito = !deitadoCurto && largura < 768;
+  return { deitadoCurto, tv, estreito };
+}
+
+function useFormatoDaTela() {
+  const ler = () => (typeof window === "undefined" ? formatoDaTela(390, 800) : formatoDaTela(window.innerWidth, window.innerHeight));
+  const [formato, setFormato] = useState(ler);
+  useEffect(() => {
+    let tempo;
+    const atualizar = () => setFormato(ler());
+    // O iPhone informa o tamanho antigo logo ao girar: lê de novo um instante depois.
+    const aoGirar = () => {
+      atualizar();
+      clearTimeout(tempo);
+      tempo = setTimeout(atualizar, 350);
+    };
+    window.addEventListener("resize", atualizar);
+    window.addEventListener("orientationchange", aoGirar);
+    return () => {
+      clearTimeout(tempo);
+      window.removeEventListener("resize", atualizar);
+      window.removeEventListener("orientationchange", aoGirar);
+    };
+  }, []);
+  return formato;
+}
+
 // Telão: tela cheia para projetar no estúdio. Mantém a tela acesa quando o navegador permite.
+// Três jeitos de montar, conforme o formato: em pé (empilhado), deitado (placar à esquerda, alunos à direita) e tela grande.
 function Telao({ a, onSair: aoSair }) {
   // A função de sair é recriada a cada atualização da tela; sem isto, o pedido de tela cheia e de tela acesa era refeito a cada segundo.
   const sairRef = useRef(aoSair);
   sairRef.current = aoSair;
   const onSair = useCallback(() => sairRef.current(), []);
-  // Tela pequena (celular): cards compactos, para caberem lado a lado.
-  const [estreito, setEstreito] = useState(() => typeof window !== "undefined" && window.innerWidth < 768);
+  const { deitadoCurto, tv, estreito } = useFormatoDaTela();
   useEffect(() => {
-    const aoRedimensionar = () => setEstreito(window.innerWidth < 768);
-    window.addEventListener("resize", aoRedimensionar);
-    return () => window.removeEventListener("resize", aoRedimensionar);
-  }, []);
-  useEffect(() => {
-    let trava = null;
-    navigator.wakeLock?.request("screen").then((t) => (trava = t)).catch(() => {});
+    const soltarTela = manterTelaAcesa();
     document.documentElement.requestFullscreen?.().catch(() => {});
     const aoTecla = (e) => e.key === "Escape" && onSair();
     document.addEventListener("keydown", aoTecla);
     return () => {
       document.removeEventListener("keydown", aoTecla);
-      trava?.release?.().catch(() => {});
+      soltarTela();
       if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
     };
   }, [onSair]);
 
+  const n = a.participantes.length;
+  const denso = estreito || deitadoCurto || n > 4;
+  const comecou = !!a.aula.comecouEm;
+  const cards = a.participantes.map((p) => <CardParticipante key={p.id} p={p} grande={!denso} denso={denso} meta={a.gamificacao ? a.aula?.meta : null} />);
+  const aviso = !comecou && (
+    <div className={`rounded-2xl border border-[#FFB020]/50 bg-[#FFB020]/10 font-semibold ${deitadoCurto ? "mb-2 px-3 py-1.5 text-[0.75rem]" : "mb-3 px-4 py-2.5 text-[0.875rem]"}`}>
+      A aula ainda não começou: os braceletes só mostram o batimento. Pontos, calorias e tempo contam depois do comando de iniciar.
+    </div>
+  );
+  const selo = comecou ? (
+    <span className="inline-flex items-center gap-2 text-[0.6875rem] md:text-[0.8125rem] font-extrabold tracking-[0.18em] text-[#FF6B6B]"><span className="ponto-ao-vivo" /> AO VIVO</span>
+  ) : (
+    <span data-testid="telao-preparacao" className="inline-flex items-center gap-2 text-[0.6875rem] md:text-[0.8125rem] font-extrabold tracking-[0.18em] text-[#FFB020]"><span className="ponto-ao-vivo" style={{ background: "#FFB020", animation: "none" }} /> SALA DE PREPARAÇÃO</span>
+  );
+  const cabecalho = (
+    <div className={`flex items-start justify-between gap-3 ${deitadoCurto ? "mb-2" : "mb-4"}`}>
+      <div className="min-w-0">
+        {selo}
+        <div className="font-display font-bold leading-tight truncate" style={{ fontSize: tv ? "clamp(1.75rem, 3vw, 2.5rem)" : deitadoCurto ? "1.125rem" : "1.5rem" }}>{a.aula.titulo}</div>
+      </div>
+      <div className="flex items-center gap-3 flex-shrink-0">
+        <div className="text-right">
+          <div className="font-num leading-none tabular-nums" style={{ fontSize: tv ? "clamp(3.5rem, 6vw, 5rem)" : deitadoCurto ? "2.25rem" : "3rem" }}>{comecou ? mmss(a.elapsedSec) : "--:--"}</div>
+          {a.aula.roomCode && <div className={`text-muted font-semibold ${deitadoCurto ? "text-[0.6875rem]" : "text-[0.8125rem]"}`}>Código <b className="text-ink tracking-widest">{a.aula.roomCode}</b></div>}
+        </div>
+        <button onClick={onSair} aria-label="Sair do telão" className={`rounded-full border border-line text-muted flex-shrink-0 ${deitadoCurto ? "p-2" : "p-3"}`}>
+          <IconClose size={deitadoCurto ? 18 : 22} />
+        </button>
+      </div>
+    </div>
+  );
+  const placar = (
+    <>
+      <EnergiaTurma pontos={a.totais.pontos} grande={tv} compacto={!tv} />
+      <div className={`rounded-[22px] border border-line bg-surface ${tv ? "p-5 flex flex-col justify-center" : "px-3 py-2.5 mt-2"}`}><ResumoZonas lista={a.participantes} grande={tv} /></div>
+    </>
+  );
+
+  // Deitado: o placar (energia e zonas) fica à esquerda e os alunos, à direita, rolando sozinhos. Nada empurra nada para baixo.
+  if (deitadoCurto) {
+    return (
+      <div data-testid="telao" data-formato="deitado" className="fixed inset-0 z-[70] flex flex-col p-3 text-ink overflow-hidden" style={{ background: "rgb(var(--c-bg))" }} role="dialog" aria-modal="true" aria-label="Telão da aula">
+        {cabecalho}
+        {aviso}
+        <div className="flex-1 min-h-0 grid gap-3" style={{ gridTemplateColumns: "minmax(0, 40%) minmax(0, 1fr)" }}>
+          <div className="min-w-0 overflow-y-auto">{placar}</div>
+          <div data-testid="grade-telao" className="min-w-0 overflow-y-auto content-start" style={gradeDaTurma(n, true)}>{cards}</div>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="fixed inset-0 z-[70] overflow-y-auto p-4 md:p-8 text-ink" style={{ background: "rgb(var(--c-bg))" }} role="dialog" aria-modal="true" aria-label="Telão da aula">
-      <div className="flex items-start justify-between gap-4 mb-5">
-        <div>
-          {a.aula.comecouEm ? (
-            <span className="inline-flex items-center gap-2 text-[0.8125rem] font-extrabold tracking-[0.18em] text-[#FF6B6B]"><span className="ponto-ao-vivo" /> AO VIVO</span>
-          ) : (
-            <span data-testid="telao-preparacao" className="inline-flex items-center gap-2 text-[0.8125rem] font-extrabold tracking-[0.18em] text-[#FFB020]"><span className="ponto-ao-vivo" style={{ background: "#FFB020", animation: "none" }} /> SALA DE PREPARAÇÃO</span>
-          )}
-          <div className="font-display font-bold text-[1.75rem] md:text-[2.5rem] leading-tight">{a.aula.titulo}</div>
-        </div>
-        <div className="flex items-center gap-4">
-          <div className="text-right">
-            <div className="font-num text-[3.5rem] md:text-[5rem] leading-none tabular-nums">{a.aula.comecouEm ? mmss(a.elapsedSec) : "--:--"}</div>
-            {a.aula.roomCode && <div className="text-[0.875rem] text-muted font-semibold">Código <b className="text-ink tracking-widest">{a.aula.roomCode}</b></div>}
-          </div>
-          <button onClick={onSair} aria-label="Sair do telão" className="p-3.5 rounded-full border border-line text-muted flex-shrink-0">
-            <IconClose size={24} />
-          </button>
-        </div>
-      </div>
-      <div className="grid gap-4 lg:grid-cols-[1fr_1.4fr] mb-5">
-        <EnergiaTurma pontos={a.totais.pontos} grande />
-        <div className="rounded-[22px] border border-line bg-surface p-6"><ResumoZonas lista={a.participantes} grande /></div>
-      </div>
-      {!a.aula.comecouEm && <div className="mb-3 rounded-2xl border border-[#FFB020]/50 bg-[#FFB020]/10 px-4 py-2.5 text-[0.875rem] font-semibold">A aula ainda não começou: os braceletes só mostram o batimento. Pontos, calorias e tempo contam depois do comando de iniciar.</div>}
-      <div data-testid="grade-telao" style={gradeDaTurma(a.participantes.length, true)}>
-        {a.participantes.map((p) => <CardParticipante key={p.id} p={p} grande={!estreito && a.participantes.length <= 4} denso={estreito || a.participantes.length > 4} meta={a.gamificacao ? a.aula?.meta : null} />)}
-      </div>
+    <div data-testid="telao" data-formato={tv ? "grande" : "em-pe"} className={`fixed inset-0 z-[70] overflow-y-auto text-ink ${tv ? "p-8" : "p-4"}`} style={{ background: "rgb(var(--c-bg))" }} role="dialog" aria-modal="true" aria-label="Telão da aula">
+      {cabecalho}
+      {tv ? (
+        <div className="grid gap-4 lg:grid-cols-[1fr_1.4fr] mb-5">{placar}</div>
+      ) : (
+        <div className="mb-3">{placar}</div>
+      )}
+      {aviso}
+      <div data-testid="grade-telao" style={gradeDaTurma(n, true)}>{cards}</div>
     </div>
   );
 }

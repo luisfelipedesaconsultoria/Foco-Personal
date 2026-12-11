@@ -186,45 +186,51 @@ export function ResumoZonas({ lista, grande = false }) {
           return n ? <div key={z.zone} style={{ width: `${(n / total) * 100}%`, background: z.color }} className="transition-all duration-700" /> : null;
         })}
       </div>
-      <div className="flex flex-wrap gap-1.5 mt-2.5">
+      {/* Sempre em uma linha só: as seis etiquetas dividem a largura e encolhem junto com a tela. */}
+      <div className={`flex flex-nowrap items-center ${grande ? "gap-2 mt-3" : "gap-1 mt-2"}`}>
         {HR_ZONES.map((z) => {
           const n = ativos.filter((p) => p.zona?.zone === z.zone).length;
           return (
-            <span key={z.zone} className={`font-bold rounded-full ${grande ? "text-[0.9375rem] px-3.5 py-1.5" : "text-[0.75rem] px-2.5 py-1"}`} style={{ color: z.color, background: suave(z.color, 14), opacity: n ? 1 : 0.4 }}>
-              Z{z.zone} · {n}
+            <span key={z.zone} className={`flex-1 min-w-0 text-center whitespace-nowrap font-bold rounded-full ${grande ? "px-2 py-1.5" : "px-1 py-1"}`} style={{ color: z.color, background: suave(z.color, 14), opacity: n ? 1 : 0.4, fontSize: grande ? "clamp(0.8125rem, 1.5vw, 1.0625rem)" : "0.6875rem" }}>
+              Z{z.zone}·{n}
             </span>
           );
         })}
-        <span className={`font-bold rounded-full bg-surface2 text-muted ${grande ? "text-[0.9375rem] px-3.5 py-1.5" : "text-[0.75rem] px-2.5 py-1"}`}>Sem sinal · {lista.length - ativos.length}</span>
+        <span className={`flex-[2] min-w-0 text-center whitespace-nowrap truncate font-bold rounded-full bg-surface2 text-muted ${grande ? "px-2 py-1.5" : "px-1 py-1"}`} style={{ fontSize: grande ? "clamp(0.8125rem, 1.5vw, 1.0625rem)" : "0.6875rem" }}>
+          Sem sinal·{lista.length - ativos.length}
+        </span>
       </div>
     </div>
   );
 }
 
 // Energia da turma: a soma dos pontos de todos, com marcos coletivos para bater.
-export function EnergiaTurma({ pontos, grande = false }) {
+// Três tamanhos: normal (tela do personal), compacto (celular no telão, em pé ou deitado) e grande (TV e telas largas;
+// cresce com a tela, mas nunca passa de um teto, para não virar um bloco desproporcional).
+export function EnergiaTurma({ pontos, grande = false, compacto = false }) {
   const m = marcoDaTurma(pontos);
+  const pequeno = compacto && !grande;
   return (
     <div className="rounded-[22px] border border-[#FF7A45]/40 overflow-hidden relative" style={{ background: "linear-gradient(135deg, rgb(255 122 69 / 0.20), rgb(var(--c-surface)) 70%)" }}>
-      <div className={grande ? "p-6" : "p-4"}>
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 font-display font-bold" style={{ color: "#FF9A6C", fontSize: grande ? "1.25rem" : "0.9375rem" }}>
-            <IconFlame size={grande ? 24 : 18} /> Energia da turma
+      <div className={grande ? "p-5" : pequeno ? "px-3 py-2.5" : "px-3.5 py-3"}>
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 font-display font-bold min-w-0" style={{ color: "#FF9A6C", fontSize: grande ? "clamp(1rem, 1.8vw, 1.25rem)" : pequeno ? "0.8125rem" : "0.875rem" }}>
+            <IconFlame size={grande ? 22 : pequeno ? 14 : 16} /> <span className="truncate">Energia da turma</span>
           </div>
-          <span className={`font-extrabold rounded-full px-3 py-1 ${grande ? "text-[1rem]" : "text-[0.6875rem]"}`} style={{ background: "rgb(255 122 69 / 0.18)", color: "#FFB089" }}>
+          <span className={`font-extrabold rounded-full flex-shrink-0 ${grande ? "text-[0.9375rem] px-3 py-1" : "text-[0.625rem] px-2.5 py-0.5"}`} style={{ background: "rgb(255 122 69 / 0.18)", color: "#FFB089" }}>
             {m.atual ? m.atual.nome : "Esquentando"}
           </span>
         </div>
-        <div className="flex items-end gap-2 mt-2">
-          <span className="font-num leading-none text-ink" style={{ fontSize: grande ? 84 : 46 }}>{pontos}</span>
-          <span className={`text-muted font-semibold mb-1.5 ${grande ? "text-[1.125rem]" : "text-[0.8125rem]"}`}>pontos de esforço</span>
+        <div className="flex items-end gap-2 mt-1">
+          <span className="font-num leading-none text-ink" style={{ fontSize: grande ? "clamp(44px, min(6vw, 11vh), 76px)" : pequeno ? 28 : 34 }}>{pontos}</span>
+          <span className={`text-muted font-semibold mb-0.5 ${grande ? "text-[1rem]" : "text-[0.75rem]"}`}>pontos de esforço</span>
         </div>
-        <div className={`relative w-full rounded-full overflow-hidden bg-surface2 mt-3 ${grande ? "h-4" : "h-2.5"}`} role="progressbar" aria-valuenow={Math.round(m.pct)} aria-valuemin={0} aria-valuemax={100} aria-label="Progresso para o próximo marco da turma">
+        <div className={`relative w-full rounded-full overflow-hidden bg-surface2 ${grande ? "h-3.5 mt-3" : "h-2 mt-2"}`} role="progressbar" aria-valuenow={Math.round(m.pct)} aria-valuemin={0} aria-valuemax={100} aria-label="Progresso para o próximo marco da turma">
           <div className="h-full rounded-full transition-all duration-700 relative overflow-hidden" style={{ width: `${m.pct}%`, background: "linear-gradient(90deg, #FF7A45, #FFD23F)" }}>
             <div className="absolute inset-0 brilho-xp" />
           </div>
         </div>
-        <div className={`flex items-center justify-between mt-2 text-muted font-semibold ${grande ? "text-[1rem]" : "text-[0.75rem]"}`}>
+        <div className={`flex items-center justify-between gap-2 text-muted font-semibold ${grande ? "mt-2.5 text-[0.9375rem]" : "mt-1.5 text-[0.6875rem]"}`}>
           <span>{m.proximo ? `Faltam ${m.proximo.pts - pontos} pts para “${m.proximo.nome}”` : "Todos os marcos conquistados"}</span>
           <span className="inline-flex gap-1" aria-hidden="true">
             {MARCOS_TURMA.map((x) => (
