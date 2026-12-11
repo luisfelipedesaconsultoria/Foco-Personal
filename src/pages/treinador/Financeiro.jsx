@@ -127,7 +127,7 @@ export default function Financeiro() {
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
       <div className="flex items-center justify-between mb-4">
-        <div className="font-display text-[1.3125rem] font-bold">Financeiro</div>
+        <h1 className="font-display text-[1.625rem] font-bold">Financeiro</h1>
         <button onClick={abrir} aria-label="Nova cobrança" className="w-11 h-11 rounded-full bg-green text-onGreen flex items-center justify-center flex-shrink-0">
           <IconPlus size={17} />
         </button>

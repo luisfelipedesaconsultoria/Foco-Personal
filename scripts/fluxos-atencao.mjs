@@ -43,7 +43,7 @@ console.log("Personal: Hoje, Atenção e Mais");
     await clicarTexto("Biblioteca de treinos", { seletor: "button" });
     await dormir(1200);
     confere((await caminho(ev)) === "/treinador/treinos", "a biblioteca abre a partir de Mais");
-    confere(/Mais/.test(await ev(`document.querySelector('nav[aria-label="Menu principal"] a[class*="text-greenText"]')?.innerText || ''`)), "Mais fica marcado enquanto está na biblioteca");
+    confere(/Mais/.test(await ev(`document.querySelector('nav[aria-label="Menu principal"] a.bg-green')?.innerText || ''`)), "Mais fica marcado enquanto está na biblioteca");
   });
   if (erros.some(ruido)) console.log(erros.filter(ruido).slice(0, 4));
   confere(!erros.some(ruido), "sem erros de console");

@@ -24,7 +24,7 @@ export default function Cardio() {
 
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
-      <div className="font-display text-[1.3125rem] font-bold mb-4">Treino ao vivo</div>
+      <h1 className="font-display text-[1.625rem] font-bold mb-4">Treino ao vivo</h1>
 
       {gam && <NivelCard versao={t.versao} />}
 

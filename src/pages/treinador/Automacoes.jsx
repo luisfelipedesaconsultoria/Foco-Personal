@@ -139,7 +139,7 @@ export default function Automacoes() {
       <button onClick={() => navigate(-1)} className="inline-flex items-center gap-1 min-h-[44px] text-[0.8125rem] font-bold text-muted -ml-1">
         <IconChevronLeft size={14} /> Voltar
       </button>
-      <h1 className="font-display text-[1.3125rem] font-bold">Avisos e automações</h1>
+      <h1 className="font-display text-[1.625rem] font-bold">Avisos e automações</h1>
       <div className="text-[0.8125rem] text-muted mt-0.5 leading-relaxed">Escolha quais push você e seus alunos recebem. Já vem ligado o que mais faz sentido: mexa só no que quiser.</div>
 
       {loading ? (

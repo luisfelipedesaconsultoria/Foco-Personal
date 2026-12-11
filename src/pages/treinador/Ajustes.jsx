@@ -39,7 +39,7 @@ export default function Ajustes() {
       </button>
       <div className="flex items-center gap-2">
         <IconBlocks size={18} color="rgb(var(--c-marca))" />
-        <h1 className="font-display text-[1.3125rem] font-bold">Ajustes da semana</h1>
+        <h1 className="font-display text-[1.625rem] font-bold">Ajustes da semana</h1>
       </div>
       <div className="text-[0.8125rem] text-muted mt-1 leading-relaxed">O que os alunos mostraram nos treinos e o app sugere mudar: carga, dor, volta de pausa e fim de ciclo.</div>
 

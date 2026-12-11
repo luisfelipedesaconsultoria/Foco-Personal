@@ -40,7 +40,7 @@ export default function Avisos() {
       <button onClick={() => navigate(-1)} className="inline-flex items-center gap-1 min-h-[44px] text-[0.8125rem] font-bold text-muted -ml-1">
         <IconChevronLeft size={14} /> Voltar
       </button>
-      <div className="font-display text-[1.3125rem] font-bold mb-3">Avisos do seu personal</div>
+      <h1 className="font-display text-[1.625rem] font-bold mb-3">Avisos do seu personal</h1>
       {loading ? (
         <ListaSkeleton />
       ) : error && !notificacoes ? (

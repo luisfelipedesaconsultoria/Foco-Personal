@@ -14,7 +14,7 @@ export default function AdminOverview() {
 
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
-      <div className="font-display text-[1.3125rem] font-bold">Plataforma</div>
+      <h1 className="font-display text-[1.625rem] font-bold">Plataforma</h1>
       <div className="text-[0.75rem] text-muted mt-0.5">Visão geral de todos os treinadores</div>
 
       <div className="grid grid-cols-2 gap-2.5 mt-5">

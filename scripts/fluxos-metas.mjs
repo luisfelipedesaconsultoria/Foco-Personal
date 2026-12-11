@@ -149,7 +149,7 @@ console.log("Aluno: conectar o bracelete antes do play, em qualquer treino");
     confere(await temTexto("A medição começa quando você tocar em Começar sessão"), "avisa que só mede depois do play");
     confere(await ev(`document.querySelector('[data-testid="cardio-no-treino"]')?.innerText.includes('kcal') === false`), "em preparação não conta calorias");
     await dormir(2500);
-    const play = () => ev(`(() => { const b = [...document.querySelectorAll('button')].find((x) => /(Começar|Continuar) sessão|Treinar de novo/.test(x.innerText)); if (!b) return false; b.click(); return true; })()`);
+    const play = () => ev(`(() => { const b = [...document.querySelectorAll('button')].find((x) => /(Começar|Continuar) sessão|Treinar de novo/i.test(x.innerText)); if (!b) return false; b.click(); return true; })()`);
     confere(await play(), "o botão de play está na tela");
     await esperarTexto("EXERCÍCIO", 8000);
     await dormir(3500);

@@ -117,7 +117,7 @@ export default function Treino() {
 
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
-      <div className="font-display text-[1.3125rem] font-bold">Treino</div>
+      <h1 className="font-display text-[1.625rem] font-bold">Treino</h1>
       <div className="text-[0.8125rem] text-muted mt-0.5">{subtitulo}</div>
 
       <FeatureGrid>

@@ -47,7 +47,7 @@ export default function ComunidadeNovo() {
       <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-[0.75rem] font-bold text-muted mb-4">
         <IconChevronLeft size={16} /> Voltar
       </button>
-      <div className="font-display text-[1.3125rem] font-bold mb-5">Cadastrar aluno</div>
+      <h1 className="font-display text-[1.625rem] font-bold mb-5">Cadastrar aluno</h1>
 
       <Field label="Nome completo"><input className={inputCls} placeholder="Nome do aluno" value={form.nome} onChange={set("nome")} /></Field>
       <Field label="E-mail"><input type="email" className={inputCls} placeholder="email@exemplo.com" value={form.email} onChange={set("email")} /></Field>

@@ -40,7 +40,7 @@ export function Sheet({ title, onClose, children }) {
       >
         <div className="w-10 h-1.5 rounded-full bg-line mx-auto mb-3" aria-hidden="true" />
         <div className="flex items-center justify-between mb-4">
-          <div className="font-display font-bold text-[1.0625rem]">{title}</div>
+          <div className="titulo-atleta text-[1.375rem]">{title}</div>
           <button onClick={onClose} aria-label="Fechar" className="w-10 h-10 -mr-2 flex items-center justify-center text-muted rounded-full">
             <IconClose size={18} />
           </button>
@@ -126,7 +126,7 @@ export function BarraProgresso({ pct = 0, altura = 10, cor = "rgb(var(--c-marca)
 }
 
 export function SectionLabel({ children }) {
-  return <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-7 mb-2.5">{children}</div>;
+  return <div className="rotulo-atleta text-muted mt-7 mb-2.5">{children}</div>;
 }
 
 export function Badge({ children, color = "rgb(var(--c-marca-texto))", bg = "rgb(var(--c-marca) / 0.14)" }) {
@@ -154,7 +154,7 @@ export function Chip({ ativo, children, className = "", ...rest }) {
 export function Card({ children, dark = true, featured = false, className = "", ...rest }) {
   return (
     <div
-      className={`rounded-[22px] border p-4 shadow-card ${featured ? "border-green shadow-glow" : "border-line/40"} ${className}`}
+      className={`rounded-[24px] border p-4 shadow-card ${featured ? "border-green shadow-glow" : "border-line"} ${className}`}
       style={{ background: dark ? "rgb(var(--c-surface))" : "rgb(var(--c-surface2))" }}
       {...rest}
     >
@@ -167,7 +167,7 @@ export function Card({ children, dark = true, featured = false, className = "", 
 export function PrimaryButton({ children, className = "", ...rest }) {
   return (
     <button
-      className={`btn-3d w-full mt-2.5 min-h-[52px] bg-green text-onGreen font-extrabold text-[0.9375rem] rounded-[18px] disabled:opacity-50 flex items-center justify-center gap-2 ${className}`}
+      className={`btn-3d w-full mt-2.5 min-h-[58px] bg-green text-onGreen font-extrabold text-[0.9375rem] uppercase tracking-[0.04em] rounded-[20px] disabled:opacity-50 flex items-center justify-center gap-2 ${className}`}
       {...rest}
     >
       {children}
@@ -178,7 +178,7 @@ export function PrimaryButton({ children, className = "", ...rest }) {
 export function OutlineButton({ children, className = "", ...rest }) {
   return (
     <button
-      className={`btn-3d w-full mt-2.5 min-h-[50px] bg-surface2 text-ink font-bold text-[0.875rem] rounded-[18px] disabled:opacity-50 flex items-center justify-center gap-2 ${className}`}
+      className={`btn-3d w-full mt-2.5 min-h-[54px] bg-surface2 border border-line text-ink font-extrabold text-[0.8125rem] uppercase tracking-[0.04em] rounded-[20px] disabled:opacity-50 flex items-center justify-center gap-2 ${className}`}
       {...rest}
     >
       {children}
@@ -194,7 +194,7 @@ export function EmptyState({ icon: Icon, title, description, acao }) {
           <Icon size={24} />
         </div>
       )}
-      <div className="font-display font-bold text-[1rem] mb-1.5">{title}</div>
+      <div className="titulo-atleta text-[1.25rem] mb-1.5">{title}</div>
       <div className="text-[0.8125rem] text-muted leading-relaxed">{description}</div>
       {acao}
     </div>
@@ -240,7 +240,7 @@ export function FeatureTile({ icon: Icon, label, sublabel, onClick, accent = "rg
   return (
     <button
       onClick={onClick}
-      className="relative flex flex-col items-start gap-3 rounded-[20px] border border-line p-4 text-left min-h-[112px] active:scale-[0.97] transition-transform shadow-card overflow-hidden"
+      className="relative flex flex-col items-start gap-3 rounded-[24px] border border-line p-4 text-left min-h-[116px] active:scale-[0.97] transition-transform shadow-card overflow-hidden"
       style={{ background: `linear-gradient(155deg, ${suave(accent, 20)}, rgb(var(--c-surface)) 70%)` }}
     >
       {badge != null && badge > 0 && (
@@ -252,7 +252,7 @@ export function FeatureTile({ icon: Icon, label, sublabel, onClick, accent = "rg
         <Icon size={22} />
       </div>
       <div>
-        <div className="font-display font-bold text-[0.9375rem] leading-tight">{label}</div>
+        <div className="font-bold text-[1rem] leading-tight">{label}</div>
         {sublabel && <div className="text-[0.75rem] text-muted mt-0.5">{sublabel}</div>}
       </div>
     </button>
@@ -295,7 +295,7 @@ export function Fileira({ titulo, acao, children }) {
   return (
     <section className="mt-6">
       <div className="flex items-baseline justify-between mb-2.5">
-        <h2 className="font-display font-bold text-[1.0625rem]">{titulo}</h2>
+        <h2 className="titulo-atleta text-[1.25rem]">{titulo}</h2>
         {acao}
       </div>
       <div className="fileira">{children}</div>

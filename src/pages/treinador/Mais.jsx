@@ -1,7 +1,7 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import { Card, SectionLabel } from "../../components/ui";
-import { IconBell, IconCamera, IconVideo, IconMegaphone, IconReport, IconHeartbeat, IconSettings, IconCheckin, IconDumbbell, IconWallet, IconCalendar, IconAthlete, IconCheck, IconChevronRight } from "../../icons";
+import { SectionLabel } from "../../components/ui";
+import { IconBell, IconCamera, IconVideo, IconMegaphone, IconReport, IconHeartbeat, IconSettings, IconCheckin, IconDumbbell, IconWallet, IconCalendar, IconAthlete, IconCheck } from "../../icons";
 
 // Mais: tudo o que não precisa de você todo dia. Cada item é um toque; nada daqui disputa a atenção de Hoje e Atenção.
 const GRUPOS = [
@@ -46,20 +46,19 @@ export default function Mais() {
       {GRUPOS.map((g) => (
         <React.Fragment key={g.titulo}>
           <SectionLabel>{g.titulo}</SectionLabel>
-          <Card className="!p-0 overflow-hidden divide-y divide-line">
+          <div className="grid grid-cols-2 gap-2.5">
             {g.itens.map(({ to, icon: Icon, nome, detalhe }) => (
-              <button key={to} onClick={() => navigate(to)} className="w-full flex items-center gap-3 min-h-[64px] px-4 text-left toque">
-                <span className="w-10 h-10 rounded-2xl bg-greenDim text-greenText flex items-center justify-center flex-shrink-0">
-                  <Icon size={19} />
+              <button key={to} onClick={() => navigate(to)} className="rounded-[24px] border border-line bg-surface p-4 text-left min-h-[132px] flex flex-col justify-between gap-3 shadow-card toque [&:last-child:nth-child(odd)]:col-span-2">
+                <span className="w-11 h-11 rounded-2xl bg-green text-onGreen flex items-center justify-center flex-shrink-0">
+                  <Icon size={22} />
                 </span>
-                <span className="flex-1 min-w-0">
-                  <span className="block font-bold text-[0.9375rem] truncate">{nome}</span>
-                  <span className="block text-[0.75rem] text-muted truncate">{detalhe}</span>
+                <span className="block min-w-0">
+                  <span className="block font-extrabold text-[0.9375rem] leading-tight">{nome}</span>
+                  <span className="block text-[0.6875rem] text-muted mt-1 leading-snug line-clamp-2">{detalhe}</span>
                 </span>
-                <IconChevronRight size={16} color="rgb(var(--c-muted))" />
               </button>
             ))}
-          </Card>
+          </div>
         </React.Fragment>
       ))}
     </div>

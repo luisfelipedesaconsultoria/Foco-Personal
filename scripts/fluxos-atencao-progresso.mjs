@@ -85,7 +85,7 @@ console.log("Aluno: progresso e aceite dos combinados");
     confere(await temTexto("Combinados com seu personal"), "seção de combinados");
     confere(await ev(`!!document.querySelector('[data-testid="bloco-aceite"]')`), "bloco de confirmação");
     await foto("aluno-aceite");
-    await ev(`[...document.querySelectorAll('button')].find((b) => b.innerText.includes('Li e concordo')).click()`);
+    await ev(`[...document.querySelectorAll('button')].find((b) => b.innerText.toLowerCase().includes('li e concordo')).click()`);
     await dormir(1000);
     confere(await temTexto("Confirmado em"), "mostra a data da confirmação");
     confere(!(await temTexto("Li e concordo")), "o botão some depois de confirmar");

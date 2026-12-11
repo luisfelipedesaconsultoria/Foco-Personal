@@ -125,7 +125,7 @@ export default function AdminBiblioteca() {
 
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
-      <div className="font-display text-[1.3125rem] font-bold">Biblioteca</div>
+      <h1 className="font-display text-[1.625rem] font-bold">Biblioteca</h1>
       <div className="text-[0.75rem] text-muted mt-0.5">Exercícios e modelos compartilhados com todos os treinadores. Os treinadores não podem apagar o que você cadastra aqui.</div>
       <div className="flex gap-2 mt-4">
         <Chip ativo={aba === "exercicios"} onClick={() => setAba("exercicios")}>Exercícios{exercicios?.length ? ` (${exercicios.length})` : ""}</Chip>

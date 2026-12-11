@@ -154,7 +154,7 @@ export default function AdminTreinadores() {
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
       <div className="flex items-center justify-between">
-        <div className="font-display text-[1.3125rem] font-bold">Treinadores</div>
+        <h1 className="font-display text-[1.625rem] font-bold">Treinadores</h1>
         <button
           onClick={() => setOpen(true)}
           aria-label="Novo treinador"

@@ -12,9 +12,9 @@ const reaisInteiros = (centavos) => (Math.round((centavos || 0) / 100)).toLocale
 function Numero({ valor, rotulo, destaque, onClick }) {
   const Tag = onClick ? "button" : "div";
   return (
-    <Tag onClick={onClick} className="flex-1 min-w-0 rounded-[18px] border border-line bg-surface p-3 shadow-card text-left">
-      <div className={`font-num text-[1.1875rem] leading-none truncate ${destaque ? "text-coral" : "text-ink"}`}>{valor}</div>
-      <div className="text-[0.75rem] text-muted mt-1.5 leading-tight">{rotulo}</div>
+    <Tag onClick={onClick} className="flex-1 min-w-0 rounded-[22px] border border-line bg-surface p-3.5 shadow-card text-left">
+      <div className={`font-num text-[1.625rem] leading-none truncate ${destaque ? "text-coral" : "text-ink"}`}>{valor}</div>
+      <div className="text-[0.75rem] text-muted mt-2 leading-tight">{rotulo}</div>
     </Tag>
   );
 }
@@ -34,6 +34,8 @@ export default function Inicio() {
   const rPresenca = usePresenca(hojeIso);
   const atendimentosHoje = (rAgenda.data?.eventos || []).filter((e) => e.tipo === "agendado").slice(0, 4);
   const treinaramHoje = Object.keys(rPresenca.mapa || {}).length;
+  const agoraMs = Date.now();
+  const proximoAtendimento = atendimentosHoje.find((e) => new Date(e.quando).getTime() >= agoraMs - 30 * 60000) || null;
   // O personal escolhe em Perfil → Meu painel quais blocos aparecem aqui.
   const ocultos = treinador?.vitrine?.painel?.ocultos || [];
 
@@ -85,6 +87,18 @@ export default function Inicio() {
           </span>
           <IconChevronRight size={16} color="rgb(var(--c-muted))" />
         </button>
+      )}
+
+      {/* O próximo atendimento é o herói da tela: um bloco amarelo com o botão para começar. */}
+      {!carregando && proximoAtendimento && (
+        <div className="mt-3 rounded-[28px] bg-green text-onGreen p-5 relative overflow-hidden">
+          <div className="rotulo-atleta opacity-80">Próximo · {horaDe(proximoAtendimento.quando)}</div>
+          <div className="titulo-atleta text-[2.1rem] mt-1.5 line-clamp-2">{proximoAtendimento.nome || proximoAtendimento.titulo}</div>
+          {proximoAtendimento.nome && proximoAtendimento.titulo && <div className="text-[0.875rem] font-bold opacity-80 mt-1 truncate">{proximoAtendimento.titulo}</div>}
+          <button onClick={() => navigate(proximoAtendimento.destino)} className="mt-4 min-h-[48px] rounded-full px-5 inline-flex items-center gap-2 font-extrabold text-[0.8125rem] uppercase tracking-[0.04em] toque" style={{ background: "rgb(24 16 2)", color: "rgb(var(--c-marca-texto))" }}>
+            Iniciar atendimento <IconChevronRight size={15} />
+          </button>
+        </div>
       )}
 
       {!carregando && (

@@ -38,7 +38,7 @@ export default function Avaliacao() {
 
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
-      <div className="font-display text-[1.3125rem] font-bold mb-3">Evolução</div>
+      <h1 className="font-display text-[1.625rem] font-bold mb-3">Evolução</h1>
       <div className="fileira mb-4">
         {ABAS.map(([v, r]) => (
           <Chip key={v} ativo={aba === v} onClick={() => trocar(v)}>

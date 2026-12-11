@@ -128,7 +128,7 @@ console.log("Personal: aula ao vivo com duas braceletes");
       await dormir(300);
       await ev(`(() => { const i = document.querySelector('input[aria-label="Nome"]'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, ${JSON.stringify(nome)}); i.dispatchEvent(new Event('input', { bubbles: true })); })()`);
       await dormir(300);
-      await ev(`[...document.querySelectorAll('button')].filter((x) => x.innerText.trim() === 'Incluir').pop().click()`);
+      await ev(`[...document.querySelectorAll('button')].filter((x) => x.innerText.trim().toLowerCase() === 'incluir').pop().click()`);
       await dormir(600);
       await clicarTexto("Conectar", { seletor: "button" });
       await dormir(2500);
@@ -164,7 +164,7 @@ console.log("Personal: bracelete conectado na sala de preparação NÃO conta te
     await dormir(300);
     await ev(`(() => { const i = document.querySelector('input[aria-label="Nome"]'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, 'Visitante preparo'); i.dispatchEvent(new Event('input', { bubbles: true })); })()`);
     await dormir(300);
-    await ev(`[...document.querySelectorAll('button')].filter((x) => x.innerText.trim() === 'Incluir').pop().click()`);
+    await ev(`[...document.querySelectorAll('button')].filter((x) => x.innerText.trim().toLowerCase() === 'incluir').pop().click()`);
     await dormir(600);
     await clicarTexto("Conectar", { seletor: "button" });
     await dormir(3800);

@@ -46,7 +46,7 @@ export default function PublicarRelatorio() {
       <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-[0.75rem] font-bold text-muted mb-4">
         <IconChevronLeft size={16} /> Voltar
       </button>
-      <div className="font-display text-[1.3125rem] font-bold mb-5">Publicar relatório</div>
+      <h1 className="font-display text-[1.625rem] font-bold mb-5">Publicar relatório</h1>
 
       <Field label="Aluno">
         <select className={inputCls} value={alunoId} onChange={(e) => { setAlunoId(e.target.value); setPeriodoId(""); }}>

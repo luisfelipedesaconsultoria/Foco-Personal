@@ -19,7 +19,7 @@ console.log("Aluno: treino, sair sem registrar");
     // o treino é uma linha da lista "Seus treinos": tocar nela já começa a sessão
     await ev(`[...document.querySelectorAll('button')].find((b) => b.innerText.split('\\n')[0].trim() === 'B' && b.innerText.includes('exercícios')).click()`);
     await dormir(700);
-    if (await ev(`document.body.innerText.includes('Trocar de treino?')`)) await clicarTexto('Trocar e começar');
+    if (await ev(`document.body.innerText.toLowerCase().includes('trocar de treino?')`)) await clicarTexto('Trocar e começar');
     await dormir(2400);
     await clicarTexto("Feito: Puxada frontal");
     await dormir(500);
@@ -46,7 +46,7 @@ console.log("Aluno: treino, desfazer depois de salvar");
     // o treino é uma linha da lista "Seus treinos": tocar nela já começa a sessão
     await ev(`[...document.querySelectorAll('button')].find((b) => b.innerText.split('\\n')[0].trim() === 'B' && b.innerText.includes('exercícios')).click()`);
     await dormir(700);
-    if (await ev(`document.body.innerText.includes('Trocar de treino?')`)) await clicarTexto('Trocar e começar');
+    if (await ev(`document.body.innerText.toLowerCase().includes('trocar de treino?')`)) await clicarTexto('Trocar e começar');
     await dormir(2400);
     await clicarTexto("Feito: Puxada frontal");
     await dormir(500);

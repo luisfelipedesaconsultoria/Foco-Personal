@@ -42,7 +42,7 @@ console.log("Aula com vários braceletes e telão");
       await dormir(300);
       await ev(nomeAvulso(nome));
       await dormir(200);
-      await ev(`[...document.querySelectorAll("button")].filter((x) => x.innerText.trim() === "Incluir").pop().click()`);
+      await ev(`[...document.querySelectorAll("button")].filter((x) => x.innerText.trim().toLowerCase() === "incluir").pop().click()`);
       await dormir(600);
       await clicarTexto("Conectar");
       await dormir(1500);

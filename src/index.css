@@ -159,9 +159,15 @@ select {
   animation: spin 0.8s linear infinite;
 }
 
-/* Títulos e números: Archivo em largura expandida, com algarismos de mesma largura. */
-.font-display { font-stretch: 108%; letter-spacing: -0.012em; }
-.font-num { font-stretch: 100%; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+/* Estilo "Atleta": Archivo condensada em caixa-alta nos títulos de tela (h1) e nos números grandes; títulos menores e
+   nomes ficam em largura normal e caixa normal (leem melhor). Algarismos de mesma largura. */
+.font-display { font-stretch: 100%; letter-spacing: -0.01em; }
+h1, h1.font-display { font-stretch: 72%; font-weight: 800; text-transform: uppercase; letter-spacing: 0; line-height: 1.04; text-wrap: balance; }
+.font-num { font-stretch: 78%; font-weight: 800; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+/* Título curto em caixa-alta condensada para blocos e folhas (Sheet, cartões de destaque). */
+.titulo-atleta { font-family: "Archivo", "Figtree", system-ui, sans-serif; font-stretch: 72%; font-weight: 800; text-transform: uppercase; letter-spacing: 0; line-height: 1.05; }
+/* Rótulo pequeno de bloco: caixa-alta espaçada. */
+.rotulo-atleta { font-size: 0.6875rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; }
 
 .no-scrollbar::-webkit-scrollbar {
   display: none;
@@ -244,6 +250,8 @@ select {
    rápido. O efeito vale para todo botão com fundo da marca e para os que usam .btn-3d, sem mexer tela por tela. */
 :root { --flutua-brilho: rgb(255 255 255 / 0.3); --flutua-sec-brilho: rgb(255 255 255 / 0.55); --flutua-sec-sombra: rgb(24 23 20 / 0.28); }
 html[data-tema="escuro"] { --flutua-sec-brilho: rgb(255 255 255 / 0.07); --flutua-sec-sombra: rgb(0 0 0 / 0.55); }
+/* Todo botão de ação na cor da marca fala no mesmo tom: caixa-alta, levemente espaçado (os de alternar, com aria-pressed, ficam como estão). */
+button.bg-green:not([aria-pressed]) { text-transform: uppercase; letter-spacing: 0.04em; }
 .btn-3d,
 button.bg-green:not([aria-pressed]) {
   transition: transform 0.09s ease-out, box-shadow 0.09s ease-out, opacity 0.12s ease;

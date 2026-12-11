@@ -114,3 +114,12 @@ no navegador e a suíte inteira roda antes de fechar. Nada foi publicado nem com
 - Blocos (bi-set, circuito): o exercício da vez ocupa a tela e os outros viram abas A · B · C no topo, com ✓ nos já feitos da rodada.
 - Fonte Archivo agora com o eixo de largura 62–125 (antes 100–125) para a caixa-alta condensada (`index.html`).
 - Medição: `node scripts/medir-sessao.mjs [pasta]` confere que a tela cabe sem rolagem em 360x640, 375x667, 390x844 e 412x915, para exercício único, bi-set e circuito. Tudo cabe. Fluxos ajustados ao novo texto/posição dos botões: fluxos-treino, fluxos-push, fluxos-programas, fluxos-metas, fluxos-atendimento, fluxos-sessao-troca.
+
+## Redesenho "Atleta" em todo o sistema (sem publicar ainda)
+- Tela do exercício: cartões de repetições e carga menores; Exercícios, Trocar, Detalhes e Pular/Encerrar viraram botões logo abaixo dos cartões, e "Série feita" fica por último, na zona do polegar. O botão **Exercícios** (lista do treino, para escolher outro) agora existe também embaixo, não só no topo.
+- Base: títulos de tela (h1) em condensado caixa-alta; números grandes condensados; rótulos pequenos espaçados; botões de ação da cor da marca em caixa-alta; cartões com borda `border-line` e canto 24 px; folhas (Sheet) com título condensado.
+- Ícones: conjunto novo (`src/icons/glifos.js` + componente `Glifo`) em todo o app.
+- Barra inferior: item ativo vira bloco amarelo com ícone e nome; os demais mantêm ícone e nome. "Mais" do personal usa o ícone de grade.
+- Mais (personal): lista virou grade de blocos 2 colunas. Hoje (personal): bloco amarelo "Próximo atendimento" quando há atendimento no dia; números maiores.
+- Verificação: 307 testes, build, regressão em demo (aluno/personal/admin, claro e escuro), medição sem rolagem em 4 tamanhos e todos os fluxos `scripts/fluxos-*.mjs` passando. Os testes foram ajustados onde liam texto em caixa-alta (o CSS devolve maiúsculas em `innerText`) e para as abas de bi-set/circuito.
+- Nada foi commitado nem publicado.

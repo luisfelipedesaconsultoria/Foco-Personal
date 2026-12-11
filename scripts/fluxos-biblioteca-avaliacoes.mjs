@@ -148,7 +148,7 @@ const contagem = (ev) => ev(`(document.body.innerText.match(/(\\d+) exerc[ií]ci
     await clicarTexto("Novo exercício", { seletor: "button" });
     await dormir(500);
     confere(await temTexto("Vai para Meus exercícios"), "novo exercício avisa que vai para Meus exercícios");
-    confere(await temTexto("Equipamento…"), "formulário tem equipamento");
+    confere(await temTexto("Equipamento"), "formulário tem equipamento");
     await ev(`document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }))`);
     await dormir(300);
 

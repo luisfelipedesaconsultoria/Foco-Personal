@@ -35,7 +35,7 @@ for (const [largura, altura, nome] of tamanhos) {
       await esperarTexto("Exercícios de hoje", 12000);
       await ev(`[...document.querySelectorAll('button')].find((b) => b.innerText.split('\\n')[0].trim() === '${letra}' && b.innerText.includes('exercícios')).click()`);
       await dormir(700);
-      if (await ev(`document.body.innerText.includes('Trocar de treino?')`)) await clicarTexto("Trocar e começar");
+      if (await ev(`document.body.innerText.toLowerCase().includes('trocar de treino?')`)) await clicarTexto("Trocar e começar");
       await dormir(2400);
       await ev(`history.pushState({}, "", "/aluno/treino"); window.dispatchEvent(new PopStateEvent("popstate"))`);
       await dormir(1500);

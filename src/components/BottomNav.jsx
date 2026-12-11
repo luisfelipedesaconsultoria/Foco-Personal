@@ -16,17 +16,17 @@ export default function BottomNav({ items, className = "", centro }) {
       key={to}
       to={to}
       end={end}
-      className={({ isActive }) => `flex-1 flex flex-col items-center justify-center gap-0.5 min-h-[56px] text-[0.75rem] font-bold transition-colors ${isActive || (tambem || []).some((p) => pathname.startsWith(p)) ? "text-greenText" : "text-muted"}`}
+      className={({ isActive }) => `flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 min-h-[56px] mx-0.5 rounded-[22px] text-[0.6875rem] font-extrabold transition-colors ${isActive || (tambem || []).some((p) => pathname.startsWith(p)) ? "bg-green text-onGreen" : "text-muted"}`}
     >
       {({ isActive: ativoPadrao }) => {
         const isActive = ativoPadrao || (tambem || []).some((p) => pathname.startsWith(p));
         return (
         <>
-          <span className={`relative flex items-center justify-center h-8 px-4 transition-transform duration-200 ${isActive ? "scale-110" : ""}`}>
+          <span className="relative flex items-center justify-center h-7 px-4">
             <Icon size={23} duo={isActive} strokeWidth={isActive ? 2 : 1.75} />
             {badge > 0 && <span className="absolute -top-0.5 right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-coral text-white text-[0.625rem] font-extrabold flex items-center justify-center">{badge > 9 ? "9+" : badge}</span>}
           </span>
-          <span className="leading-none">{label}</span>
+          <span className="leading-none truncate max-w-full">{label}</span>
         </>
         );
       }}
@@ -35,7 +35,7 @@ export default function BottomNav({ items, className = "", centro }) {
   return (
     <nav
       aria-label="Menu principal"
-      className={`nao-imprimir fixed bottom-[calc(0.5rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 w-[calc(100%-20px)] max-w-[400px] rounded-[30px] bg-surface/95 backdrop-blur-xl border border-line/60 shadow-[0_12px_32px_rgba(0,0,0,0.32)] flex items-center px-1.5 py-1.5 z-40 ${className}`}
+      className={`nao-imprimir fixed bottom-[calc(0.5rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 w-[calc(100%-20px)] max-w-[400px] rounded-[30px] bg-surface/95 backdrop-blur-xl border border-line shadow-[0_12px_32px_rgba(0,0,0,0.32)] flex items-center px-1.5 py-1.5 z-40 ${className}`}
     >
       {esquerda.map(renderItem)}
       {centro && (

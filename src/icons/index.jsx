@@ -1,4 +1,5 @@
 import React from "react";
+import { ICONES } from "./glifos";
 
 // Base wrapper — todo ícone do app nasce daqui: traço único, geométrico, bold.
 // Nenhum ícone deste arquivo vem de biblioteca externa (lucide/feather/heroicons) —
@@ -23,13 +24,22 @@ function Base({ size = 22, color = "currentColor", strokeWidth = 1.8, className,
   );
 }
 
-// Início — casa com porta.
-export function IconHome(props) {
+// Glifo: ícone do conjunto novo (grade de 24 px, traço único). f = preenchimento (só aparece com `duo`), s = contorno,
+// k = detalhe interno. Os desenhos vêm de ./glifos.js (o mesmo conjunto da galeria de propostas).
+function Glifo({ nome, duo = false, ...props }) {
+  const d = ICONES[nome];
   return (
-    <Base {...props}>
-      <path d="M4 11.2 12 4l8 7.2V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z" />
+    <Base strokeWidth={1.7} {...props}>
+      {d.f && <g fill="currentColor" fillOpacity={duo ? 0.2 : 0} stroke="none" dangerouslySetInnerHTML={{ __html: d.f }} />}
+      <g dangerouslySetInnerHTML={{ __html: d.s }} />
+      {d.k && <g dangerouslySetInnerHTML={{ __html: d.k }} />}
     </Base>
   );
+}
+
+// Início — casa.
+export function IconHome(props) {
+  return <Glifo nome="inicio" {...props} />;
 }
 
 // Feed — linha do tempo com um pulso (ECG) atravessando, em vez de uma casinha genérica.
@@ -43,16 +53,7 @@ export function IconFeed(props) {
 
 // Avaliação — barras crescentes com seta de tendência.
 export function IconTrend(props) {
-  return (
-    <Base {...props}>
-      <path d="M3 20V13" />
-      <path d="M9 20V9" />
-      <path d="M15 20v-5" />
-      <path d="M21 20V6" />
-      <path d="M16 4l5 0 0 5" />
-      <path d="M21 4l-6.5 6.5-3-3L4 15" />
-    </Base>
-  );
+  return <Glifo nome="relatorio" {...props} />;
 }
 
 // Relatório — anel com um segmento em destaque (gráfico de progresso).
@@ -77,12 +78,7 @@ export function IconCheckin(props) {
 
 // Cardio — coração com traço de batimento.
 export function IconHeartbeat(props) {
-  return (
-    <Base {...props}>
-      <path d="M12 20.5S3 14.8 3 8.9C3 5.6 5.5 3.3 8.4 3.3c1.6 0 3.1.8 3.6 2 .5-1.2 2-2 3.6-2C18.5 3.3 21 5.6 21 8.9c0 5.9-9 11.6-9 11.6z" />
-      <path d="M6.5 11h2.3l1.4-2.6 1.8 5 1.3-2.4h3" />
-    </Base>
-  );
+  return <Glifo nome="cardio" {...props} />;
 }
 
 // Bluetooth — símbolo padrão da tecnologia (pictograma universal, não é logotipo de app).
@@ -96,56 +92,27 @@ export function IconBluetooth(props) {
 
 // Pagamentos — cartão com tarja e chip.
 export function IconCard(props) {
-  return (
-    <Base {...props}>
-      <rect x="2.5" y="5.5" width="19" height="13" rx="2.5" />
-      <path d="M2.5 10h19" />
-      <rect x="5.5" y="13" width="4" height="2.4" rx="0.6" />
-    </Base>
-  );
+  return <Glifo nome="financeiro" {...props} />;
 }
 
 // Perfil — atleta: cabeça + ombros angulares (silhueta em movimento).
 export function IconAthlete(props) {
-  return (
-    <Base {...props}>
-      <circle cx="12" cy="6.2" r="3.2" />
-      <path d="M5 20c0-4.5 3.5-7 7-7s7 2.5 7 7" />
-    </Base>
-  );
+  return <Glifo nome="perfil" {...props} />;
 }
 
 // Comunidade — duas pessoas (chevron sobre oval).
 export function IconPeople(props) {
-  return (
-    <Base {...props}>
-      <circle cx="8.5" cy="8" r="2.6" />
-      <path d="M3.5 19c0-3 2.2-5 5-5s5 2 5 5" />
-      <circle cx="17" cy="9.2" r="2.1" />
-      <path d="M14.8 12.2c2.6.1 4.7 1.9 4.7 4.8" />
-    </Base>
-  );
+  return <Glifo nome="alunos" {...props} />;
 }
 
 // Financeiro — carteira com moeda.
 export function IconWallet(props) {
-  return (
-    <Base {...props}>
-      <path d="M3.5 7.5A2.5 2.5 0 0 1 6 5h11a2 2 0 0 1 2 2v1" />
-      <rect x="3.5" y="7.5" width="17" height="11.5" rx="2.5" />
-      <circle cx="16" cy="13.2" r="1.6" />
-    </Base>
-  );
+  return <Glifo nome="financeiro" {...props} />;
 }
 
 // Notificação — sino.
 export function IconBell(props) {
-  return (
-    <Base {...props}>
-      <path d="M18 16v-5a6 6 0 10-12 0v5l-2 2v1h16v-1z" />
-      <path d="M10 21a2 2 0 004 0" />
-    </Base>
-  );
+  return <Glifo nome="aviso" {...props} />;
 }
 
 // Cadastro — pessoa + mais.
@@ -161,21 +128,12 @@ export function IconUserPlus(props) {
 
 // Publicar — megafone angular.
 export function IconMegaphone(props) {
-  return (
-    <Base {...props}>
-      <path d="M3 10v4a1 1 0 001 1h2l1 5h2l-1-5h1l9 4V6l-9 4H4a1 1 0 00-1 1z" />
-      <path d="M19 9.5a3.5 3.5 0 010 5" />
-    </Base>
-  );
+  return <Glifo nome="mensagem" {...props} />;
 }
 
 // Curtir — chama, marca própria no lugar do "kudos" do Strava.
 export function IconFlame(props) {
-  return (
-    <Base {...props}>
-      <path d="M12 21.5s-6.5-3.8-6.5-9.2c0-3 1.9-4.8 2.9-6.6.6 1.6 1.5 2.4 2.5 2.9-.2-2.4.6-4.6 3-6.1-.4 2.6.6 4.1 2.3 5.8 1.6 1.6 2.3 3.1 2.3 5C18.5 17.5 12 21.5 12 21.5z" />
-    </Base>
-  );
+  return <Glifo nome="chama" {...props} />;
 }
 
 export function IconPlay(props) {
@@ -219,11 +177,7 @@ export function IconClose(props) {
 }
 
 export function IconPlus(props) {
-  return (
-    <Base {...props}>
-      <path d="M12 5v14M5 12h14" />
-    </Base>
-  );
+  return <Glifo nome="novo" {...props} />;
 }
 
 export function IconSend(props) {
@@ -263,21 +217,7 @@ export function IconBattery(props) {
 
 // Configurações — dial com marcações radiais (em vez da engrenagem clássica).
 export function IconSettings(props) {
-  return (
-    <Base {...props}>
-      <circle cx="12" cy="12" r="3.4" />
-      {[0, 60, 120, 180, 240, 300].map((deg) => (
-        <line
-          key={deg}
-          x1="12"
-          y1="3.2"
-          x2="12"
-          y2="5.4"
-          transform={`rotate(${deg} 12 12)`}
-        />
-      ))}
-    </Base>
-  );
+  return <Glifo nome="ajustes" {...props} />;
 }
 
 export function IconLogout(props) {
@@ -299,36 +239,17 @@ export function IconLoader(props) {
 
 // Treino — barra de peso angular (haltere estilizado, não ícone de ginásio genérico).
 export function IconDumbbell(props) {
-  return (
-    <Base {...props}>
-      <path d="M5 9v6M3.5 10.5v3M20.5 10.5v3M19 9v6" />
-      <path d="M7.5 12h9" />
-      <rect x="5.5" y="10" width="2.2" height="4" rx="0.6" />
-      <rect x="16.3" y="10" width="2.2" height="4" rx="0.6" />
-    </Base>
-  );
+  return <Glifo nome="treino" {...props} />;
 }
 
 // Vídeo — moldura com play, pra revisão de técnica.
 export function IconVideo(props) {
-  return (
-    <Base {...props}>
-      <rect x="2.5" y="5.5" width="14" height="13" rx="2.5" />
-      <path d="M16.5 10l5-3v10l-5-3z" strokeLinejoin="round" />
-    </Base>
-  );
+  return <Glifo nome="video" {...props} />;
 }
 
 // Periodização — blocos escalonados (ciclos de treino), não um gráfico de pizza genérico.
 export function IconBlocks(props) {
-  return (
-    <Base {...props}>
-      <rect x="2.5" y="15" width="4.5" height="6" rx="1.2" />
-      <rect x="9.5" y="10.5" width="4.5" height="10.5" rx="1.2" />
-      <rect x="16.5" y="6" width="4.5" height="15" rx="1.2" />
-      <path d="M3 8.5l5.5-4 5 3 5.5-4.5" />
-    </Base>
-  );
+  return <Glifo nome="periodizacao" {...props} />;
 }
 
 // Admin — escudo com marca central, autoridade da plataforma.
@@ -361,12 +282,7 @@ export function IconTrash(props) {
 }
 
 export function IconSearch(props) {
-  return (
-    <Base {...props}>
-      <circle cx="11" cy="11" r="6.5" />
-      <path d="M16 16l4.5 4.5" />
-    </Base>
-  );
+  return <Glifo nome="busca" {...props} />;
 }
 
 export function IconArrowUp(props) {
@@ -389,13 +305,7 @@ export function IconArrowDown(props) {
 
 // Troféu — pódio e conquistas.
 export function IconTrophy(props) {
-  return (
-    <Base {...props}>
-      <path d="M8 4h8v6a4 4 0 0 1-8 0z" />
-      <path d="M8 6H5a1 1 0 0 0-1 1c0 2.5 1.6 4 4 4M16 6h3a1 1 0 0 1 1 1c0 2.5-1.6 4-4 4" />
-      <path d="M12 14v4M8.5 20h7" />
-    </Base>
-  );
+  return <Glifo nome="trofeu" {...props} />;
 }
 
 // Raio — XP.
@@ -427,22 +337,71 @@ export function IconExpand(props) {
 
 // Calendário — agenda com argolas e um dia marcado.
 export function IconCalendar(props) {
-  return (
-    <Base {...props}>
-      <rect x="3.5" y="5" width="17" height="15.5" rx="3" />
-      <path d="M3.5 10h17M8 3v4M16 3v4" />
-      <circle cx="12" cy="15" r="1.6" fill="currentColor" stroke="none" />
-    </Base>
-  );
+  return <Glifo nome="agenda" {...props} />;
 }
 
 // Atenção — triângulo de aviso.
 export function IconAlert(props) {
+  return <Glifo nome="atencao" {...props} />;
+}
+
+// Lista de exercícios — três linhas com marcadores.
+export function IconList(props) {
   return (
     <Base {...props}>
-      <path d="M12 4 21 19H3z" />
-      <path d="M12 10v4.2" />
-      <path d="M12 17v.1" />
+      <path d="M9 6.5h11M9 12h11M9 17.5h11" />
+      <path d="M4.2 6.5h.1M4.2 12h.1M4.2 17.5h.1" strokeWidth="2.6" />
     </Base>
   );
+}
+
+// Trocar — duas setas em sentidos opostos.
+export function IconSwap(props) {
+  return <Glifo nome="trocar" {...props} />;
+}
+
+// Detalhes — círculo com "i".
+export function IconInfo(props) {
+  return (
+    <Base {...props}>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 11v5.2" />
+      <path d="M12 7.9v.1" strokeWidth="2.4" />
+    </Base>
+  );
+}
+
+// Pular — seta para frente com barra.
+export function IconSkip(props) {
+  return (
+    <Base {...props}>
+      <path d="M6 6.5 14.5 12 6 17.5z" />
+      <path d="M18 6v12" />
+    </Base>
+  );
+}
+
+// Descanso — cronômetro.
+export function IconTimer(props) {
+  return <Glifo nome="tempo" {...props} />;
+}
+
+// Meta — alvo.
+export function IconTarget(props) {
+  return <Glifo nome="meta" {...props} />;
+}
+
+// Mais — quatro blocos.
+export function IconGrid(props) {
+  return <Glifo nome="mais" {...props} />;
+}
+
+// Feito — círculo com tique.
+export function IconDone(props) {
+  return <Glifo nome="feito" {...props} />;
+}
+
+// Kettlebell.
+export function IconKettlebell(props) {
+  return <Glifo nome="kettlebell" {...props} />;
 }

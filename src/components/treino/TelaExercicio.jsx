@@ -5,7 +5,7 @@ import { MetodoChip, GravarTecnica } from "./TreinoUI";
 import { UltimaVez } from "./BlocoTreino";
 import { METODOS, nomeLimpo } from "../../lib/metodos";
 import { ehVertical, youtubeId, miniatura } from "../../lib/youtube";
-import { IconClose, IconCheck, IconPlay, IconHeartbeat } from "../../icons";
+import { IconClose, IconCheck, IconPlay, IconHeartbeat, IconList, IconSwap, IconInfo, IconSkip } from "../../icons";
 
 // Tela do exercício (aluno, treino em andamento), no estilo "Atleta": números enormes, um botão grande no polegar e
 // NENHUMA rolagem. A tela tem a altura do celular; o vídeo é a única peça flexível (ocupa o que sobra, e some para um
@@ -85,15 +85,15 @@ function EspacoVideo({ url, titulo, onAbrir }) {
 // Um contador grande: o número é o herói; − e + com 52 px de altura, fáceis de acertar suado.
 function Contador({ rotulo, valor, unidade, onMenos, onMais, placeholder = "0" }) {
   return (
-    <div className="flex-1 min-w-0 rounded-[22px] bg-surface2 border border-line px-3 pt-2.5 pb-3">
-      <div className="text-[0.6875rem] font-extrabold tracking-[0.16em] uppercase text-muted">{rotulo}</div>
-      <div className="flex items-baseline justify-center gap-1.5 h-[56px] mt-0.5">
-        <span className="font-display leading-none text-[3.1rem]" style={num} aria-live="polite">{valor != null ? kg(valor) : placeholder}</span>
+    <div className="flex-1 min-w-0 rounded-[18px] bg-surface2 border border-line px-2.5 pt-2 pb-2.5">
+      <div className="text-[0.625rem] font-extrabold tracking-[0.16em] uppercase text-muted">{rotulo}</div>
+      <div className="flex items-baseline justify-center gap-1.5 h-[44px]">
+        <span className="font-display leading-none text-[2.5rem]" style={num} aria-live="polite">{valor != null ? kg(valor) : placeholder}</span>
         {unidade && <span className="text-[0.8125rem] font-bold text-muted">{unidade}</span>}
       </div>
-      <div className="flex gap-2 mt-1.5">
-        <button onClick={onMenos} aria-label={`Diminuir ${rotulo}`} className="flex-1 h-[52px] rounded-2xl bg-surface border border-line text-[1.5rem] font-bold toque">−</button>
-        <button onClick={onMais} aria-label={`Aumentar ${rotulo}`} className="flex-1 h-[52px] rounded-2xl bg-surface border border-line text-[1.5rem] font-bold toque">+</button>
+      <div className="flex gap-2 mt-1">
+        <button onClick={onMenos} aria-label={`Diminuir ${rotulo}`} className="flex-1 h-[44px] rounded-xl bg-surface border border-line text-[1.375rem] font-bold toque">−</button>
+        <button onClick={onMais} aria-label={`Aumentar ${rotulo}`} className="flex-1 h-[44px] rounded-xl bg-surface border border-line text-[1.375rem] font-bold toque">+</button>
       </div>
     </div>
   );
@@ -112,7 +112,7 @@ function Series({ series, feita, atual, unidade, cargaDe }) {
             key={i}
             role="listitem"
             aria-label={`Série ${i + 1}${f ? " feita" : e ? " atual" : ""}`}
-            className={`flex-1 min-w-0 rounded-2xl px-1.5 h-[46px] flex flex-col items-center justify-center border-2 ${f ? "border-green/50 bg-greenDim" : e ? "border-green bg-surface" : "border-line bg-surface2/60"}`}
+            className={`flex-1 min-w-0 rounded-xl px-1.5 h-[38px] flex flex-col items-center justify-center border-2 ${f ? "border-green/50 bg-greenDim" : e ? "border-green bg-surface" : "border-line bg-surface2/60"}`}
           >
             <span className={`text-[0.625rem] font-extrabold tracking-wider leading-none flex items-center gap-0.5 ${f || e ? "text-greenText" : "text-muted"}`}>
               {f ? <IconCheck size={10} /> : null}S{i + 1}
@@ -125,6 +125,17 @@ function Series({ series, feita, atual, unidade, cargaDe }) {
         );
       })}
     </div>
+  );
+}
+
+// Botão de ação secundária: ícone e nome, com 48 px de altura, sempre visível (nada de texto solto).
+function BotaoAcao({ icone: Icone, rotulo, onClick, aviso = false, rotuloAria }) {
+  return (
+    <button onClick={onClick} aria-label={rotuloAria} className="relative flex-1 min-w-0 h-[48px] rounded-[14px] bg-surface2 border border-line flex flex-col items-center justify-center gap-0.5 text-[0.6875rem] font-bold toque">
+      <Icone size={17} />
+      <span className="truncate max-w-full px-1">{rotulo}</span>
+      {aviso && <span aria-hidden="true" className="absolute top-1.5 right-2.5 w-2 h-2 rounded-full bg-green" />}
+    </button>
   );
 }
 
@@ -196,9 +207,10 @@ export default function TelaExercicio({
                 aria-selected={a.ativo}
                 disabled={!a.escolhivel}
                 onClick={() => onAba(a.id)}
-                className={`flex-1 min-w-0 min-h-[36px] rounded-xl px-2 text-[0.75rem] font-extrabold truncate border-2 ${a.ativo ? "bg-green text-onGreen border-green" : a.feito ? "border-green/50 bg-greenDim text-greenText" : "border-line text-muted"}`}
+                className={`min-w-0 min-h-[36px] rounded-xl px-2 text-[0.75rem] font-extrabold truncate border-2 ${a.ativo ? "flex-[3] bg-green text-onGreen border-green" : a.feito ? "flex-1 border-green/50 bg-greenDim text-greenText" : "flex-1 border-line text-muted"}`}
+                aria-label={`${a.letra}: ${a.nome}`}
               >
-                {a.feito ? "✓ " : `${a.letra} · `}{a.nome}
+                {a.ativo ? `${a.letra} · ${a.nome}` : a.feito ? "✓" : abas.length > 2 ? a.letra : `${a.letra} · ${a.nome}`}
               </button>
             ))}
           </div>
@@ -211,7 +223,12 @@ export default function TelaExercicio({
         </div>
       </div>
 
-      {ex.videoUrl ? <EspacoVideo url={ex.videoUrl} titulo={ex.nome} onAbrir={() => setVideoAberto(true)} /> : <div className="flex-1 min-h-[6px]" />}
+      {ex.videoUrl ? <EspacoVideo url={ex.videoUrl} titulo={ex.nome} onAbrir={() => setVideoAberto(true)} /> : (
+        <div className="flex-1 min-h-[6px] flex flex-col items-center justify-center" aria-hidden="true">
+          <span className="text-[0.6875rem] font-extrabold tracking-[0.2em] uppercase text-muted">Série</span>
+          <span className="font-display leading-none text-[4.5rem] text-green" style={num}>{Math.min(serieIdx + 1, series.length)}<span className="text-muted">/{series.length}</span></span>
+        </div>
+      )}
 
       <div className="flex-shrink-0">
         <LinhaUltimaVez ultima={ultima} rodada={serieIdx} sugestao={sugestao} onToque={() => setDetalhes(true)} />
@@ -226,16 +243,15 @@ export default function TelaExercicio({
           <Contador rotulo={ROTULO[un.chave]} valor={valores.reps} unidade={un.curto} onMenos={ajustar("reps", -1, un.passo, 1)} onMais={ajustar("reps", 1, un.passo, 1)} />
           {!un.sem_carga && <Contador rotulo="Carga" valor={valores.carga} unidade="kg" onMenos={ajustar("carga", -1, 2.5, 0)} onMais={ajustar("carga", 1, 2.5, 0)} />}
         </div>
-        <PrimaryButton onClick={onFinalizar} disabled={!podeFinalizar} className="!min-h-[64px] !text-[1.0625rem] !mt-2.5 !rounded-[22px] uppercase tracking-wide">
+        <div className="flex gap-2 mt-2" role="group" aria-label="Ações do exercício">
+          <BotaoAcao icone={IconList} onClick={onRoteiro} rotulo="Exercícios" rotuloAria="Ver todos os exercícios do treino e escolher outro" />
+          {onTrocar && <BotaoAcao icone={IconSwap} onClick={onTrocar} rotulo="Trocar" />}
+          <BotaoAcao icone={IconInfo} onClick={() => setDetalhes(true)} rotulo="Detalhes" aviso={temDetalhe} />
+          <BotaoAcao icone={IconSkip} onClick={onEncerrar} rotulo={acaoEncerrar} />
+        </div>
+        <PrimaryButton onClick={onFinalizar} disabled={!podeFinalizar} className="!min-h-[60px] !text-[1.0625rem] !mt-2 !rounded-[20px] uppercase tracking-wide">
           <IconCheck size={21} color="rgb(var(--c-on-marca))" /> {rotuloBotao}
         </PrimaryButton>
-        <div className="flex items-stretch mt-0.5 text-[0.8125rem] font-bold text-muted">
-          {onTrocar && <button onClick={onTrocar} className="flex-1 min-h-[44px]">Trocar</button>}
-          <button onClick={() => setDetalhes(true)} className="flex-1 min-h-[44px] relative">
-            Detalhes{temDetalhe && <span aria-hidden="true" className="absolute top-2.5 ml-1 w-1.5 h-1.5 rounded-full bg-green" />}
-          </button>
-          <button onClick={onEncerrar} className="flex-1 min-h-[44px]">{acaoEncerrar}</button>
-        </div>
       </div>
 
       {videoAberto && (

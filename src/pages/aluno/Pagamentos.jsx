@@ -23,7 +23,7 @@ export default function Pagamentos() {
 
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
-      <div className="font-display text-[1.3125rem] font-bold mb-4">Pagamentos</div>
+      <h1 className="font-display text-[1.625rem] font-bold mb-4">Pagamentos</h1>
 
       <div
         className="rounded-2xl p-[18px] relative overflow-hidden border"

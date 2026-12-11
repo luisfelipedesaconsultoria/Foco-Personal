@@ -71,7 +71,7 @@ export default function Plano() {
       <Link to="/treinador/perfil" className="text-[0.8125rem] font-bold text-muted">
         ← Perfil
       </Link>
-      <div className="font-display text-[1.3125rem] font-bold mt-3">Plano e assinatura</div>
+      <h1 className="font-display text-[1.625rem] font-bold mt-3">Plano e assinatura</h1>
 
       {loading ? (
         <ListaSkeleton />

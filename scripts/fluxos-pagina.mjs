@@ -23,7 +23,7 @@ console.log("Personal: monta a página, vê os contatos e a Atenção");
     await clicarTexto("Adicionar serviço");
     await dormir(300);
     confere((await ev(`document.querySelectorAll('[data-testid="servico-editor"]').length`)) === 2, "adiciona um serviço");
-    confere(await ev(`document.body.innerText.includes('Salvar página')`), "o botão de salvar acende depois da mudança");
+    confere(await ev(`document.body.innerText.toLowerCase().includes('salvar página')`), "o botão de salvar acende depois da mudança");
     await clicarTexto("Salvar página");
     await dormir(600);
     confere(await temTexto("Tudo salvo"), "salva a página");

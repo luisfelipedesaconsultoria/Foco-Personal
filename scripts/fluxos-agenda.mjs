@@ -147,10 +147,10 @@ console.log("Aluno: agenda e blocos em cards");
     // o treino é uma linha da lista "Seus treinos": tocar nela já começa a sessão
     await ev(`[...document.querySelectorAll('button')].find((b) => b.innerText.split('\\n')[0].trim() === 'B' && b.innerText.includes('exercícios')).click()`);
     await dormir(700);
-    if (await ev(`document.body.innerText.includes('Trocar de treino?')`)) await clicarTexto('Trocar e começar');
+    if (await ev(`document.body.innerText.toLowerCase().includes('trocar de treino?')`)) await clicarTexto('Trocar e começar');
     await dormir(2400);
-    const n2 = await ev(`document.querySelectorAll('ol[aria-label^="Exercícios do bloco"] > li').length`);
-    confere(n2 === 2, `bi-set: dois cards (${n2})`);
+    const n2 = await ev(`document.querySelectorAll('[role="tablist"] [role="tab"]').length`);
+    confere(n2 === 2, `bi-set: duas abas, A e B (${n2})`);
     await foto("bloco-2-cards");
     await ev(`document.querySelector('button[aria-label="Ver todos os exercícios do treino"]').click()`);
     await dormir(600);
@@ -171,11 +171,10 @@ console.log("Aluno: agenda e blocos em cards");
     // o treino é uma linha da lista "Seus treinos": tocar nela já começa a sessão
     await ev(`[...document.querySelectorAll('button')].find((b) => b.innerText.split('\\n')[0].trim() === 'C' && b.innerText.includes('exercícios')).click()`);
     await dormir(700);
-    if (await ev(`document.body.innerText.includes('Trocar de treino?')`)) await clicarTexto('Trocar e começar');
+    if (await ev(`document.body.innerText.toLowerCase().includes('trocar de treino?')`)) await clicarTexto('Trocar e começar');
     await dormir(2400);
-    const n4 = await ev(`document.querySelectorAll('ol[aria-label^="Exercícios do bloco"] > li').length`);
-    const colunas = await ev(`getComputedStyle(document.querySelector('ol[aria-label^="Exercícios do bloco"]')).gridTemplateColumns.split(' ').length`);
-    confere(n4 === 4 && colunas === 2, `circuito de 4: grade 2 por 2 (${n4} cards, ${colunas} colunas)`);
+    const n4 = await ev(`document.querySelectorAll('[role="tablist"] [role="tab"]').length`);
+    confere(n4 === 4, `circuito de 4: quatro abas (${n4})`);
     await foto("bloco-4-cards");
   });
   if (erros.some(ruido)) console.log(erros.filter(ruido).slice(0, 4));

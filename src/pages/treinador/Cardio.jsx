@@ -44,7 +44,7 @@ function SemAula({ a }) {
   };
   return (
     <>
-      <div className="font-display text-[1.3125rem] font-bold mb-4">Monitor ao vivo</div>
+      <h1 className="font-display text-[1.625rem] font-bold mb-4">Monitor ao vivo</h1>
       <form onSubmit={iniciar} className="relative rounded-[26px] border overflow-hidden p-5" style={{ borderColor: suave("rgb(var(--c-marca))", 45), background: "linear-gradient(145deg, rgb(var(--c-marca) / 0.22), rgb(var(--c-surface)) 66%)", boxShadow: "0 18px 40px -24px rgb(var(--c-marca))" }}>
         <span className="absolute -right-6 -top-6 opacity-[0.10] text-greenText" aria-hidden="true"><IconHeartbeat size={170} /></span>
         <div className="relative">

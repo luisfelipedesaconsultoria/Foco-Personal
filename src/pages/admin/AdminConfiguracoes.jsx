@@ -39,7 +39,7 @@ export default function AdminConfiguracoes() {
 
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
-      <div className="font-display text-[1.3125rem] font-bold">Configurações</div>
+      <h1 className="font-display text-[1.625rem] font-bold">Configurações</h1>
       <div className="text-[0.75rem] text-muted mt-0.5">Padrões da plataforma</div>
 
       <SectionLabel>Minha foto</SectionLabel>

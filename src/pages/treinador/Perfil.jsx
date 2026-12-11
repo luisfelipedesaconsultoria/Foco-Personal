@@ -62,7 +62,7 @@ export default function Perfil() {
 
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
-      <div className="font-display text-[1.3125rem] font-bold mb-4">Perfil</div>
+      <h1 className="font-display text-[1.625rem] font-bold mb-4">Perfil</h1>
 
       <IdentidadePersonal treinador={treinador} />
 
