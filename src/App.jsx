@@ -1,4 +1,4 @@
-import React, { Suspense, lazy } from "react";
+import React, { Suspense, lazy, useEffect, useState } from "react";
 import { Routes, Route, Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "./hooks/useAuth";
 import { Spinner } from "./components/ui";
@@ -7,6 +7,8 @@ import { getMessaging, onMessage } from "firebase/messaging";
 import { firebaseApp, FIREBASE_CONFIGURED } from "./lib/firebase";
 import { caminhoInterno } from "./lib/avisos";
 import { TreinoAlunoProvider } from "./context/TreinoAluno";
+import { apiGet } from "./lib/api";
+import { demoAlunos } from "./lib/demoData";
 import { AulaGlobaisAluno } from "./components/aula/AulaGlobais";
 
 import Login from "./pages/Login";
@@ -189,6 +191,36 @@ function SessaoComBarra() {
 // Só no modo demonstração (sem Firebase ou VITE_ENABLE_DEMO): telas que precisam de login real para aparecer.
 const MODO_DEMO = !FIREBASE_CONFIGURED || import.meta.env.VITE_ENABLE_DEMO === "true";
 
+// Contexto do bracelete do aluno atendido, montado uma vez para todas as telas do personal. Só trabalha dentro de um atendimento
+// (/treinador/atendimento/:id ou /atendimento/:id/treino); nas outras telas fica parado.
+function BraceleteDoAtendimento() {
+  const { pathname } = useLocation();
+  const { isDemo } = useAuth();
+  const achou = pathname.match(/^\/(?:treinador\/)?atendimento\/([^/]+)/);
+  const alunoId = achou ? decodeURIComponent(achou[1]) : null;
+  const [aluno, setAluno] = useState(null);
+  useEffect(() => {
+    setAluno(null);
+    if (!alunoId) return undefined;
+    if (isDemo) {
+      setAluno(demoAlunos.find((a) => a.id === alunoId) || null);
+      return undefined;
+    }
+    let cancelado = false;
+    apiGet("/api/alunos")
+      .then((r) => !cancelado && setAluno((r.alunos || []).find((a) => a.id === alunoId) || null))
+      .catch(() => {});
+    return () => {
+      cancelado = true;
+    };
+  }, [alunoId, isDemo]);
+  return (
+    <TreinoAlunoProvider somenteAtendimento atendimento={alunoId ? { alunoId, aluno } : null}>
+      <Outlet />
+    </TreinoAlunoProvider>
+  );
+}
+
 function AppRoutes() {
   return (
     <Suspense fallback={<TelaCarregando />}>
@@ -243,6 +275,14 @@ function AppRoutes() {
       </Route>
       </Route>
 
+      {/* O bracelete do aluno atendido vive acima da central do atendimento e do treino em tela cheia: conectado numa, continua na outra. */}
+      <Route
+        element={
+          <RequireRole role="treinador">
+            <BraceleteDoAtendimento />
+          </RequireRole>
+        }
+      >
       {/* Atendimento presencial: o treino do aluno lançado pelo personal, em tela cheia como o do aluno. */}
       <Route
         path="/atendimento/:alunoId/treino"
@@ -292,6 +332,7 @@ function AppRoutes() {
         <Route path="modelos" element={<ModelosAvaliacao />} />
         <Route path="publicar-relatorio" element={<PublicarRelatorio />} />
         <Route path="perfil" element={<PerfilTreinador />} />
+      </Route>
       </Route>
 
       <Route

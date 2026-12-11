@@ -24,10 +24,13 @@ const POLL_OCIOSO_MS = 60000; // fora dela: a cada minuto
 // `atendimento` ({ alunoId, aluno }): o personal está atendendo o aluno presencialmente e liga o bracelete DELE no celular do
 // personal. Vale o mesmo treino com bracelete do app do aluno (conectar, acompanhar, gravar), mas sem aula ao vivo, sem sala e
 // gravando a medição em nome do aluno atendido.
-export function TreinoAlunoProvider({ children, atendimento = null }) {
+// `somenteAtendimento`: o contexto fica montado acima das telas do personal (a central do atendimento e o treino em tela
+// cheia), para o bracelete conectado numa continuar ligado na outra. Fora de um atendimento ele fica parado, e ao sair do
+// atendimento (ou trocar de aluno) solta o bracelete.
+export function TreinoAlunoProvider({ children, atendimento = null, somenteAtendimento = false }) {
   const { isDemo, profile } = useAuth();
   const toast = useToast();
-  const aluno = atendimento ? atendimento.aluno : isDemo ? demoAluno : profile?.aluno;
+  const aluno = atendimento ? atendimento.aluno : somenteAtendimento ? null : isDemo ? demoAluno : profile?.aluno;
   const hr = useHeartRateMonitor({ weightKg: aluno?.pesoKg, age: aluno?.idade, gender: aluno?.genero, fcMax: aluno?.fcMax });
 
   const [aulaAtiva, setAulaAtiva] = useState(isDemo ? demoAulaAtiva : null);
@@ -183,6 +186,17 @@ export function TreinoAlunoProvider({ children, atendimento = null }) {
     }
   }, [isDemo, hr, sairDaSala]);
 
+  // Saiu do atendimento (ou passou para outro aluno): o bracelete e a medição daquele aluno saem junto.
+  const soltarRef = useRef(null);
+  soltarRef.current = cancelarPreparo;
+  const chaveAtendimento = somenteAtendimento ? atendimento?.alunoId || null : null;
+  useEffect(() => {
+    if (!somenteAtendimento) return undefined;
+    return () => {
+      soltarRef.current?.();
+    };
+  }, [somenteAtendimento, chaveAtendimento]);
+
   const esperavaInicio = useRef(false); // entrou na sala antes da aula começar: o relógio dele começa sozinho no comando do personal
 
   const entrarNaAula = useCallback(async () => {
@@ -326,6 +340,7 @@ export function TreinoAlunoProvider({ children, atendimento = null }) {
     () => ({
       aluno,
       isDemo,
+      atendimento: !!atendimento,
       treino,
       noAr,
       aulaAtiva,

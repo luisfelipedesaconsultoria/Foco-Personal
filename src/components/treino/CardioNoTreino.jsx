@@ -98,7 +98,7 @@ export default function CardioNoTreino({ antes = false, compacto = false }) {
             {x.battery != null && <span className="inline-flex items-center gap-1"><IconBattery size={12} /> {x.battery}%</span>}
           </div>
         </div>
-        <button onClick={() => navigate("/aluno/cardio")} aria-label="Abrir o monitor de cardio" className="w-10 h-10 flex items-center justify-center text-muted flex-shrink-0"><IconChevronRight size={16} /></button>
+        {!t.atendimento && <button onClick={() => navigate("/aluno/cardio")} aria-label="Abrir o monitor de cardio" className="w-10 h-10 flex items-center justify-center text-muted flex-shrink-0"><IconChevronRight size={16} /></button>}
       </div>
       {t.meta && <MetaProgresso meta={t.meta} medido={{ calorias: x.calories, zonasSeg: x.zonasSeg }} compacto />}
       {(caiu || reconectando) && (

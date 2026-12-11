@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useAlunos, useTreinoAtribuido, useHistoricoTreino, useTrocarDia, useSessaoTreino, useTreinoSessoes, useFinanceiro, useApiPost } from "../../hooks/useData";
 import { useAuth } from "../../hooks/useAuth";
-import { TreinoAlunoProvider } from "../../context/TreinoAluno";
+import CardioNoTreino from "../../components/treino/CardioNoTreino";
 import { useToast } from "../../components/Toast";
 import { apiGet, atenderAluno, soltarAtendimento } from "../../lib/api";
 import { Card, Avatar, Chip, PrimaryButton, OutlineButton, Spinner, ErrorState, SectionLabel, Sheet, Campo, inputCls } from "../../components/ui";
@@ -41,12 +41,8 @@ export function SessaoAtendimento() {
   const { alunoId } = useParams();
   useAtendimento(alunoId);
   const { aluno } = useAlunoDoAtendimento(alunoId);
-  // O bracelete do aluno atendido liga no celular do personal: o contexto do treino com bracelete vale aqui também.
-  return (
-    <TreinoAlunoProvider atendimento={{ alunoId, aluno }}>
-      <Sessao atendimento={{ alunoId, nome: aluno?.nome || "aluno" }} />
-    </TreinoAlunoProvider>
-  );
+  // O bracelete do aluno atendido vem do contexto montado acima das rotas do personal (BraceleteDoAtendimento, em App.jsx).
+  return <Sessao atendimento={{ alunoId, nome: aluno?.nome || "aluno" }} />;
 }
 
 // ---------------- Central do atendimento presencial ----------------
@@ -356,6 +352,7 @@ function AbaTreino({ aluno, versao }) {
         <PrimaryButton onClick={() => navigate(`/atendimento/${aluno.id}/treino`)} className="!min-h-[58px] !text-[1.0625rem]">
           <IconPlay size={16} color="rgb(var(--c-on-marca))" filled /> {feitas > 0 ? "Continuar o treino do aluno" : "Começar o treino do aluno"}
         </PrimaryButton>
+        <CardioNoTreino antes />
         <div className="text-[0.75rem] text-muted mt-2.5 leading-relaxed">Você marca as séries, a carga e o feedback na palma da mão. Bi-set, super-set e circuito aparecem em blocos.</div>
       </div>
 
