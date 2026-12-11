@@ -1,5 +1,5 @@
--- RASCUNHO: NÃO APLICADA. Cadastro do aluno pela tela de login, com código do personal ou convite individual.
--- Ver docs/cadastro-aluno-autonomo.md. Só entra no banco quando o dono do projeto pedir.
+-- Aplicada em 2026-12-11. Cadastro do aluno pela tela de login, com código do personal ou convite individual.
+-- Ver docs/cadastro-aluno-autonomo.md.
 --
 --  - treinadores.codigo_aluno: código geral do personal (ex.: ANA7K4Q). Único. Ele pode trocar ou pausar (regra cadastro.codigoAtivo).
 --  - convites_aluno: convite individual, de uso único, com validade; guarda quem foi convidado e, depois, qual aluno usou.

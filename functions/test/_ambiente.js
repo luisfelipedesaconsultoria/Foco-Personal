@@ -8,13 +8,6 @@ process.env.CATALOGO_AUTO = 'nao';
 // O banco de mentira não reclama de coluna que não existe, e foi assim que um erro só apareceria em produção.
 // Estas conferências comparam cada tabela e coluna usada pelo código com o esquema de produção (schema-real.json).
 const ESQUEMA = JSON.parse(JSON.stringify(require('./schema-real.json')));
-// Migrações escritas e ainda não aplicadas (schema-pendente.json): só valem nos testes, para o esquema real continuar honesto.
-const PENDENTE = require('./schema-pendente.json');
-for (const [tabela, colunas] of Object.entries(PENDENTE)) {
-  if (tabela.startsWith('_')) continue;
-  ESQUEMA[tabela] = Array.isArray(ESQUEMA[tabela]) ? [...new Set([...ESQUEMA[tabela], ...colunas])] : colunas;
-}
-
 function conferirTabela(nome) {
   if (!Array.isArray(ESQUEMA[nome])) throw new Error(`Contrato: a tabela "${nome}" não existe no banco de produção (schema-real.json).`);
 }

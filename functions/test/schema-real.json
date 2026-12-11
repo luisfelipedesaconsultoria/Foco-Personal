@@ -42,7 +42,9 @@
     "data_nascimento",
     "combinados_aceite",
     "plano_pagamento_id",
-    "intervalo_meses"
+    "intervalo_meses",
+    "cadastro_origem",
+    "cadastro_consentimento_em"
   ],
   "anamneses": [
     "id",
@@ -262,7 +264,8 @@
     "pagina",
     "pagina_slug",
     "planos_pagamento",
-    "logo_url"
+    "logo_url",
+    "codigo_aluno"
   ],
   "treino_registros": [
     "id",
@@ -397,6 +400,26 @@
     "status",
     "ip_hash",
     "contatado_em",
+    "created_at"
+  ],
+  "convites_aluno": [
+    "id",
+    "treinador_id",
+    "codigo",
+    "nome",
+    "telefone",
+    "email",
+    "interessado_id",
+    "expira_em",
+    "usado_em",
+    "aluno_id",
+    "revogado_em",
+    "created_at"
+  ],
+  "tentativas_codigo": [
+    "id",
+    "ip_hash",
+    "ok",
     "created_at"
   ]
 }

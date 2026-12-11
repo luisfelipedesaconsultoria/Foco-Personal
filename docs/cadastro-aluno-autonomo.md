@@ -63,7 +63,7 @@ O aluno se cadastra sozinho na tela de login e se vincula a um personal por um c
 - Navegador: cadastro com código na URL, tela de espera, aprovação pelo personal e entrada do aluno.
 
 ## Andamento
-**Servidor: feito e testado (sem deploy, migração não aplicada).**
+**Servidor: feito, testado e publicado.**
 - `functions/lib/cadastro-aluno.js`, `functions/api/cadastro-aluno.js`, `functions/api/convites-aluno.js` (rotas registradas em `functions/index.js`).
 - `alunos.js`: `acao=aprovar` e `acao=recusar`. `auth-server.js`: `acessoDoAluno` (aguardando barrado em tudo; `/api/me` passa com `permitirAguardando`). `me.js`: resposta mínima para a tela de espera e o token do aguardando sai com `papel: 'aguardando'` (não entra na sala de aula).
 - Regras `cadastro.aprovacao` e `cadastro.codigoAtivo` (padrão ligado), aviso `t_aluno_cadastrou`, destino `aluno_cadastrou`, evento `aluno_cadastrado_sozinho`.
@@ -71,7 +71,7 @@ O aluno se cadastra sozinho na tela de login e se vincula a um personal por um c
 - Testes: `functions/test/cadastro-aluno.test.js` (19) e `functions/test/schema-pendente.json` (colunas da migração ainda não aplicada, lidas só pelos testes).
 - `eventos.tipo` e `notificacoes.tipo` não têm restrição no banco: não precisam de migração.
 
-**Telas: feitas e testadas no navegador (modo demonstração), sem deploy.**
+**Telas: feitas, testadas no navegador (modo demonstração) e publicadas.**
 - Aluno: `/cadastro-aluno` (código digitado ou vindo do link/QR; convite individual já vem com nome e e-mail), botão "Criar minha conta de aluno" na tela de entrada, tela de espera `AguardandoAprovacao` (confere sozinha a cada 30 s e ao voltar ao app, chama o personal no WhatsApp, sair, ou apagar o cadastro — LGPD, `/api/conta` aceita quem está aguardando). O app trava quem está aguardando em `RequireRole`.
 - Personal: `/treinador/convidar` (código, QR, copiar, WhatsApp, gerar outro com confirmação, as duas chaves — pausar o código e aprovar cada aluno —, convite individual com validade de 3/7/15/30 dias e lista com cancelar), card em Mais e atalho em Regras e combinados.
 - Aprovações: seção "Esperando sua aprovação" em Atenção (conta no selo e no resumo de Hoje), filtro "Aguardando aprovação" em Alunos, folha de situação e ficha do aluno com Aprovar/Recusar (escolhe consultoria ou presencial; recusar pede confirmação).
@@ -79,7 +79,7 @@ O aluno se cadastra sozinho na tela de login e se vincula a um personal por um c
 - Seletores do app (agenda, aula ao vivo, aviso da aula, programa, financeiro, recados, ações rápidas) usam `alunoAtivo` e não listam quem espera.
 - Fluxo de navegador: `scripts/fluxos-cadastro-aluno.mjs`. Rota `/demo-aguardando` existe só no modo demonstração.
 
-**Falta (só com a aprovação do dono):** aplicar a migração 0039 no banco, mover `schema-pendente.json` para `schema-real.json`, e publicar tudo junto (servidor + telas).
+**Banco: migração 0039 aplicada em 2026-12-11 (projeto GO-ON); `schema-real.json` atualizado e `schema-pendente.json` removido. Publicado junto com as telas.**
 
 ## Ordem de construção sugerida
 1. Migração (aprovação do dono) → 2. Servidor + testes → 3. Telas de cadastro e de espera → 4. Convidar alunos e aprovações do personal → 5. Ligação com a página de vendas → 6. Fluxos de navegador.

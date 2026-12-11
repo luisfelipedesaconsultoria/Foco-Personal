@@ -1,7 +1,0 @@
-{
-  "_nota": "Colunas de migrações AINDA NÃO APLICADAS no banco de produção (rascunhos em supabase/migrations). Só os testes leem este arquivo: o código novo roda contra o banco de mentira sem fingir que o esquema real já mudou. Ao aplicar a migração 0039, mova estas colunas para schema-real.json e apague este arquivo.",
-  "treinadores": ["codigo_aluno"],
-  "alunos": ["cadastro_origem", "cadastro_consentimento_em"],
-  "convites_aluno": ["id", "treinador_id", "codigo", "nome", "telefone", "email", "interessado_id", "expira_em", "usado_em", "aluno_id", "revogado_em", "created_at"],
-  "tentativas_codigo": ["id", "ip_hash", "ok", "created_at"]
-}
