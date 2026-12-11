@@ -117,8 +117,16 @@ export default function CardioNoTreino({ antes = false, compacto = false }) {
 // Faixa de uma linha na própria tela do exercício (sem rolagem): o bracelete fica à vista durante o treino.
 // Sem bracelete: convite para conectar. Com bracelete: batimento, zona, calorias e tempo ao vivo; se cair, reconecta num toque.
 function FaixaBracelete({ t, x, antes }) {
-  if (!x.supported) return null; // o cartão completo (em Detalhes) explica por que não há bracelete neste navegador
   const base = "mt-1.5 rounded-2xl border px-3 min-h-[44px] flex items-center gap-2.5 flex-shrink-0";
+  // Navegador sem Bluetooth (Safari ou o app normal no iPhone): a faixa não some em silêncio, diz o que fazer.
+  if (!x.supported) {
+    return (
+      <div data-testid="faixa-bracelete-indisponivel" className={`${base} border-dashed border-line`}>
+        <span className="text-muted flex-shrink-0"><IconHeartbeat size={16} /></span>
+        <div className="flex-1 min-w-0 text-[0.6875rem] text-muted font-semibold leading-tight">Bracelete: este navegador não conecta. No iPhone, abra o Foco Personal pelo Bluefy; no Android, pelo Chrome.</div>
+      </div>
+    );
+  }
   if (!t.noAr) {
     const conectando = x.status === "connecting";
     return (

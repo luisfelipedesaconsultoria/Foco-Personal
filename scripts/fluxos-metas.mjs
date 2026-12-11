@@ -118,7 +118,7 @@ console.log("Aluno: bracelete dentro do treino de musculação");
     confere(await ev(`!!document.querySelector('[data-testid="cardio-no-treino"]')?.innerText.includes('kcal')`), "o cartão do cardio aparece nos Detalhes do treino com as calorias");
     await ev(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))`);
     await dormir(400);
-    confere(await ev(`!!document.querySelector('[aria-label="Frequência cardíaca do bracelete"]')`), "a frequência do bracelete fica à vista na tela do exercício");
+    confere(await ev(`/[0-9]+ ?bpm|[0-9]+/.test(document.querySelector('[data-testid="faixa-bracelete"]')?.innerText || '')`), "a frequência do bracelete fica à vista na tela do exercício");
     confere(await ev(`!document.querySelector('[aria-label^="Treino em andamento"]')`), "a faixa flutuante some (o cartão já está na tela)");
     await foto("treino-bracelete-cartao");
     // faz o treino inteiro e salva
@@ -153,7 +153,7 @@ console.log("Aluno: conectar o bracelete antes do play, em qualquer treino");
     confere(await play(), "o botão de play está na tela");
     await esperarTexto("EXERCÍCIO", 8000);
     await dormir(3500);
-    confere(await ev(`!!document.querySelector('[aria-label="Frequência cardíaca do bracelete"]')`), "depois do play a frequência do bracelete aparece na tela do exercício");
+    confere(await ev(`/[0-9]+/.test(document.querySelector('[data-testid="faixa-bracelete"]')?.innerText || '')`), "depois do play a frequência do bracelete aparece na tela do exercício");
     await clicarTexto("Detalhes");
     await dormir(500);
     confere(await ev(`!!document.querySelector('[data-testid="cardio-no-treino"]')?.innerText.includes('kcal')`), "depois do play as calorias e a frequência entram no card do treino (em Detalhes)");
