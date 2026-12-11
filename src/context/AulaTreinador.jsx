@@ -350,6 +350,33 @@ export function AulaTreinadorProvider({ treinador, children }) {
           falhas += 1;
         }
       }
+      // Alunos que estão pelo celular gravam a própria sessão quando o aplicativo deles percebe o fim da aula (pode levar
+      // alguns segundos, ou mais se a tela estiver apagada). Para o resultado não sair zerado, o painel grava já uma sessão
+      // provisória com o que acompanhou ao vivo; a sessão do próprio aluno substitui esta quando chegar (o servidor cuida disso).
+      const jaGravados = new Set(hr.slots.map((s) => s.profile?.alunoId).filter(Boolean));
+      for (const d of remotos) {
+        if (!d.alunoId || jaGravados.has(d.alunoId)) continue;
+        const dur = Math.round(Math.min(d.elapsedSec || 0, atual.comecouEm ? (Date.now() - atual.comecouEm) / 1000 : 0));
+        if (dur <= 0) continue;
+        try {
+          await apiPost("/api/hr-sessions", {
+            alunoId: d.alunoId,
+            aulaId: atual.id,
+            modo: "turma",
+            roomCode: atual.roomCode,
+            deviceName: "Painel da aula",
+            avgBpm: null,
+            maxBpm: null,
+            minBpm: null,
+            calorias: Math.round(d.calorias || 0),
+            duracaoSeg: dur,
+            fcMax: d.fcMax || null,
+            zonasSeg: (d.zonasSeg || [0, 0, 0, 0, 0]).map((v) => Math.round(v)),
+          });
+        } catch {
+          /* o aplicativo do aluno ainda grava a sessão dele */
+        }
+      }
       const r = await apiPost("/api/aulas?acao=finalizar", { id: atual.id });
       if (atual.roomCode) await encerrarSala(treinador.id, atual.roomCode).catch(() => {});
       hr.limparTudo();
@@ -366,7 +393,7 @@ export function AulaTreinadorProvider({ treinador, children }) {
     } finally {
       setFinalizando(false);
     }
-  }, [isDemo, participantes, hr, remotos.length, treinador?.id, chaveSlots, toast]);
+  }, [isDemo, participantes, hr, remotos, treinador?.id, chaveSlots, toast]);
 
   // ---- finalizar SEM registrar (foi sem querer): apaga a aula e as sessões dela e solta os braceletes ----
   const descartar = useCallback(async () => {

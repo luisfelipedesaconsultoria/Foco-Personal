@@ -158,7 +158,7 @@ export function ResultadoAulaGlobal() {
   // Quem estava no celular grava a própria sessão alguns segundos depois: o resultado se atualiza sozinho.
   useEffect(() => {
     if (!resultado || resultado.demo) return undefined;
-    const ts = [9000, 22000, 45000].map((ms) => setTimeout(atualizar, ms));
+    const ts = [4000, 9000, 22000, 45000].map((ms) => setTimeout(atualizar, ms));
     return () => ts.forEach(clearTimeout);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [resultado]);

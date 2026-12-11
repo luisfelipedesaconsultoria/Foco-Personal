@@ -153,6 +153,16 @@ module.exports = async (req, res) => {
       const medido = !!treinoSessaoId && (campos.duracao_seg || 0) >= MEDIDO_MIN_SEG && campos.avg_bpm != null;
       const pontos = zonasSeg ? esforco(zonasSeg) : null;
       const xp = xpDaSessao({ zonasSeg, esforcoPts: pontos, duracaoSeg: campos.duracao_seg, naAula: !!aula, metaAtingida: !!(avaliada && avaliada.atingida), treinoMedido: medido });
+      // Sessão provisória do painel da aula (o personal encerrou antes do celular do aluno gravar): só vale se o aluno
+      // ainda não tem sessão nesta aula; quando a do próprio aluno chega, ela substitui esta.
+      const PROVISORIA = 'Painel da aula';
+      if (!isAluno && aula && body.deviceName === PROVISORIA) {
+        const { data: existente } = await supabase.from('foco_hr_sessions').select('id').eq('aula_id', aula.id).eq('aluno_id', alunoId).limit(1);
+        if (existente && existente.length) {
+          res.status(200).json({ success: true, xp: 0, aulaId: aula.id, jaExiste: true });
+          return;
+        }
+      }
       const { error } = await supabase.from('foco_hr_sessions').insert({
         fc_max: fcMax,
         zonas_seg: zonasSeg,
@@ -170,6 +180,10 @@ module.exports = async (req, res) => {
         ...campos,
       });
       if (error) throw error;
+      // A sessão do próprio aluno chegou: tira a provisória que o painel gravou no fim da aula.
+      if (isAluno && aula && body.deviceName !== PROVISORIA) {
+        await supabase.from('foco_hr_sessions').delete().eq('aula_id', aula.id).eq('aluno_id', alunoId).eq('device_name', PROVISORIA);
+      }
       res.status(200).json({
         success: true,
         xp,

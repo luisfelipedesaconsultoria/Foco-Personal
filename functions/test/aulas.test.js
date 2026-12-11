@@ -153,3 +153,33 @@ test('aula esquecida aberta fecha sozinha depois de 8 horas', async () => {
   assert.ok(t.aulas[0].encerrada_em);
   assert.equal(new Date(t.aulas[0].encerrada_em).getTime() - new Date(t.aulas[0].iniciada_em).getTime(), 8 * 3600 * 1000);
 });
+
+test('fim da aula com aluno no celular: o painel grava uma sessão provisória e a do aluno a substitui', async () => {
+  const t = preparar();
+  estado.usuario = treinador();
+  const a = await chamar(aulasApi, 'POST', { acao: 'iniciar' }, { titulo: 'Funcional', roomCode: 'ZZZ234' });
+  const id = a.corpo.aula.id;
+  const provisoria = { alunoId: 'a1', aulaId: id, modo: 'turma', deviceName: 'Painel da aula', avgBpm: null, maxBpm: null, minBpm: null, calorias: 210, duracaoSeg: 1500, fcMax: 188, zonasSeg: [0, 300, 600, 300, 0] };
+  assert.equal((await chamar(hr, 'POST', {}, provisoria)).codigo, 200);
+  assert.equal(t.foco_hr_sessions.length, 1, 'grava com o que o painel acompanhou');
+  assert.equal((await chamar(hr, 'POST', {}, provisoria)).corpo.jaExiste, true, 'duas vezes não duplica');
+  assert.equal(t.foco_hr_sessions.length, 1);
+
+  // o resultado já não sai zerado
+  const fim = await chamar(aulasApi, 'POST', { acao: 'finalizar' }, { id });
+  assert.equal(fim.corpo.ranking.length, 1);
+  assert.equal(fim.corpo.ranking[0].calorias, 210);
+
+  // o celular do aluno chega depois: a sessão real entra e a provisória sai
+  estado.usuario = aluno('a1');
+  assert.equal((await chamar(hr, 'POST', {}, sessao([0, 200, 700, 400, 0], { aulaId: id, deviceName: 'Polar H10', calorias: 320 }))).codigo, 200);
+  assert.equal(t.foco_hr_sessions.length, 1, 'não conta duas vezes');
+  assert.equal(t.foco_hr_sessions[0].device_name, 'Polar H10');
+  estado.usuario = treinador();
+  assert.equal((await chamar(aulasApi, 'GET', { id })).corpo.ranking[0].calorias, 320);
+
+  // se o aluno já tinha gravado, o painel não grava por cima
+  estado.usuario = treinador();
+  assert.equal((await chamar(hr, 'POST', {}, { ...provisoria, alunoId: 'a1' })).corpo.jaExiste, true);
+  assert.equal(t.foco_hr_sessions.length, 1);
+});

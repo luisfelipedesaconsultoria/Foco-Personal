@@ -16,7 +16,7 @@ import { demoAluno, demoAulaAtiva } from "../lib/demoData";
 const Ctx = createContext(null);
 export const useTreinoAluno = () => useContext(Ctx);
 
-const POLL_ATIVA_MS = 20000; // dentro da aula: a cada 20 s
+const POLL_ATIVA_MS = 8000; // dentro da aula: a cada 8 s (o fim da aula grava a sessão logo)
 const POLL_PREPARO_MS = 4000; // esperando o personal iniciar a aula: a cada 4 s (o relógio começa logo depois do comando)
 const POLL_OCIOSO_MS = 60000; // fora dela: a cada minuto
 
