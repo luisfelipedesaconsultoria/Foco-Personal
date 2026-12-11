@@ -44,7 +44,12 @@ test('painel financeiro: recebido no mês, a receber e atrasado só do treinador
   estado.usuario = treinador();
   const r = await chamar(pagamentos, 'GET');
   assert.equal(r.codigo, 200);
-  assert.deepEqual(r.corpo.resumo, { previstoMes: 35000, recebidoMes: 35000, aReceber: 15000, atrasado: 10000, qtdAtrasadas: 1 });
+  const { previstoMes, recebidoMes, aReceber, atrasado, qtdAtrasadas } = r.corpo.resumo;
+  assert.deepEqual({ previstoMes, recebidoMes, aReceber, atrasado, qtdAtrasadas }, { previstoMes: 35000, recebidoMes: 35000, aReceber: 15000, atrasado: 10000, qtdAtrasadas: 1 });
+  // saúde do caixa: só do treinador; o aluno atrasado (a1) conta uma vez
+  assert.equal(r.corpo.resumo.alunosAtrasados, 1);
+  assert.equal(r.corpo.resumo.recebidoMesAnterior, 0);
+  assert.deepEqual(r.corpo.resumo.aguardandoBaixa, { valor: 0, qtd: 0 });
 });
 
 test('tolerância de atraso e gamificação: valida limites e grava', async () => {

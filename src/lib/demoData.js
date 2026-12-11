@@ -15,6 +15,9 @@ demoAlunos[0].diaVencimento = 10;
 demoAlunos[0].cobrancaAuto = true;
 demoAlunos[1].mensalidadeValor = 18000;
 demoAlunos[1].diaVencimento = 12;
+demoAlunos[0].resumo = { pagamento: { estado: "em_dia" }, avaliacao: { feita: true, ultimaEm: "2026-11-20", dias: 20, intervaloDias: 30, vencida: false } };
+demoAlunos[1].resumo = { pagamento: { estado: "atrasado", atrasoDias: 5, pendentes: 1, avisou: false }, avaliacao: { feita: false, ultimaEm: null, dias: null, intervaloDias: 30, vencida: true } };
+demoAlunos[2].resumo = { pagamento: { estado: "sem_mensalidade" }, avaliacao: { feita: false, ultimaEm: null, dias: null, intervaloDias: null, vencida: false } };
 export const demoVitrine = {
   frase: "Treino com método e constância",
   cref: "CREF 012345-G/SP",
@@ -150,6 +153,15 @@ export const demoAdminStats = {
   ativos: demoTreinadoresAdmin.filter((t) => t.plano === "ativo").length,
   totalAlunos: demoTreinadoresAdmin.reduce((acc, t) => acc + t.totalAlunos, 0),
   emAtraso: 0,
+  atencao: [
+    { tipo: "trial_acaba", peso: 3, id: "dt1", nome: "Treino com a Ana", texto: "Teste acaba em 2 dia(s), já tem 6 aluno(s)" },
+    { tipo: "parado", peso: 4, id: "dt2", nome: "Bruno Fit", texto: "Cadastrado há 8 dias e ainda sem alunos ativos: ajude a começar" },
+  ],
+  pagantes: 1,
+  conversaoPct: 50,
+  novos7: 1,
+  trialsExpirando: 1,
+  semAlunos: 1,
   mrr: demoTreinadoresAdmin.filter((t) => t.estado === "ativo").reduce((acc, t) => acc + t.mensalidade, 0),
 };
 

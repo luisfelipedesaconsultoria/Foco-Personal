@@ -243,7 +243,7 @@ export function usePagamentos() {
 // Financeiro do treinador: pendências e últimos pagos.
 export function useFinanceiro() {
   return useResource(
-    { pendencias: demoPendencias, pagos: [], resumo: { recebidoMes: 45000, aReceber: 15000, atrasado: 15000, qtdAtrasadas: 1 } },
+    { pendencias: demoPendencias, pagos: [], resumo: { recebidoMes: 45000, aReceber: 15000, atrasado: 15000, qtdAtrasadas: 1, recebidoMesAnterior: 38000, proximos7: { valor: 18000, qtd: 1 }, aguardandoBaixa: { valor: 15000, qtd: 1 }, mrr: 33000, ticketMedio: 16500, alunosComMensalidade: 2, alunosSemMensalidade: 1, alunosAtrasados: 1, inadimplenciaPct: 50 } },
     async () => {
       const r = await apiGet("/api/pagamentos");
       return { pendencias: r.pendencias || [], pagos: r.pagos || [], resumo: r.resumo || null };

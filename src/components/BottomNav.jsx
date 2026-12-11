@@ -1,9 +1,9 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { IconPlus } from "../icons";
 
-// Menu inferior: o item ativo ganha uma "pílula" atrás do ícone (estilo de app,
-// não de site) e cada alvo de toque tem pelo menos 56 px de altura.
+// Menu inferior: o item ativo ganha a cor da marca e um traço no topo (sem bloco de fundo) e cada alvo de toque tem
+// pelo menos 56 px de altura.
 // `centro` ({ rotulo, onClick }) põe o botão de ações rápidas no meio da barra, com 2 itens de cada lado.
 export default function BottomNav({ items, className = "", centro }) {
   const { pathname } = useLocation();
@@ -11,17 +11,22 @@ export default function BottomNav({ items, className = "", centro }) {
   const esquerda = centro ? items.slice(0, metade) : items;
   const direita = centro ? items.slice(metade) : [];
   // `tambem`: outras telas que pertencem a este menu (ex.: Treinos fica dentro de Alunos).
+  // Resposta imediata ao toque: o item já fica marcado antes de a tela nova abrir (a troca de tela pode levar um instante).
+  const [tocado, setTocado] = useState(null);
+  useEffect(() => setTocado(null), [pathname]);
   const renderItem = ({ to, icon: Icon, label, end, badge, tambem }) => (
     <NavLink
       key={to}
       to={to}
       end={end}
-      className={({ isActive }) => `flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 min-h-[56px] mx-0.5 rounded-[22px] text-[0.6875rem] font-extrabold transition-colors ${isActive || (tambem || []).some((p) => pathname.startsWith(p)) ? "bg-green text-onGreen" : "text-muted"}`}
+      onPointerDown={() => setTocado(to)}
+      className={({ isActive }) => `relative flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 min-h-[56px] text-[0.6875rem] font-extrabold select-none [touch-action:manipulation] active:opacity-70 ${(tocado ? tocado === to : isActive || (tambem || []).some((p) => pathname.startsWith(p))) ? "text-greenText" : "text-muted"}`}
     >
       {({ isActive: ativoPadrao }) => {
-        const isActive = ativoPadrao || (tambem || []).some((p) => pathname.startsWith(p));
+        const isActive = tocado ? tocado === to : ativoPadrao || (tambem || []).some((p) => pathname.startsWith(p));
         return (
         <>
+          {isActive && <span aria-hidden="true" className="absolute top-0 left-1/2 -translate-x-1/2 w-7 h-[3px] rounded-full bg-green" />}
           <span className="relative flex items-center justify-center h-7 px-4">
             <Icon size={23} duo={isActive} strokeWidth={isActive ? 2 : 1.75} />
             {badge > 0 && <span className="absolute -top-0.5 right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-coral text-white text-[0.625rem] font-extrabold flex items-center justify-center">{badge > 9 ? "9+" : badge}</span>}

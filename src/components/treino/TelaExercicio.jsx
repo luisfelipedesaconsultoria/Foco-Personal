@@ -161,7 +161,7 @@ export default function TelaExercicio({
   ex, indice, total, itens, progressoDe, atualId, tempo, atendimento, kicker, titulo,
   serieIdx, series, serieFeita, cargaDe, un, valores, ajustar, ultima, sugestao,
   podeFinalizar, rotuloBotao, onFinalizar, onFechar, onRoteiro,
-  abas, onAba, onTrocar, acaoEncerrar, onEncerrar, onMetodo, gravarTecnica, sessaoId, cardio, bpm, kcal, rotuloRodada,
+  abas, onAba, onTrocar, acaoEncerrar, onEncerrar, onMetodo, gravarTecnica, sessaoId, cardio, faixaCardio, bpm, kcal, rotuloRodada,
 }) {
   const [detalhes, setDetalhes] = useState(false);
   const [videoAberto, setVideoAberto] = useState(false);
@@ -194,7 +194,7 @@ export default function TelaExercicio({
         <div className="text-[0.6875rem] font-extrabold tracking-[0.16em] uppercase flex items-center gap-1.5" style={{ color: "rgb(var(--c-marca-texto))" }}>
           <span className="ponto-ao-vivo" />
           <span className="truncate">{kicker}</span>
-          {bpm ? <span aria-label="Frequência cardíaca do bracelete" className="ml-auto inline-flex items-center gap-1 flex-shrink-0 text-ink"><IconHeartbeat size={13} /> <b className="font-num">{bpm}</b>{kcal ? <span className="text-muted font-bold normal-case tracking-normal">· {kcal} kcal</span> : null}</span> : null}
+          {bpm && !faixaCardio ? <span aria-label="Frequência cardíaca do bracelete" className="ml-auto inline-flex items-center gap-1 flex-shrink-0 text-ink"><IconHeartbeat size={13} /> <b className="font-num">{bpm}</b>{kcal ? <span className="text-muted font-bold normal-case tracking-normal">· {kcal} kcal</span> : null}</span> : null}
         </div>
         {atendimento && <div className="text-[0.75rem] font-extrabold text-greenText mt-0.5 truncate">Atendimento · {atendimento}</div>}
         {/* Bloco (bi-set, circuito, super-série): todos os exercícios ficam à vista, para organizar os aparelhos. O ativo fica em destaque. */}
@@ -226,6 +226,8 @@ export default function TelaExercicio({
           {metodo && !abas && <MetodoChip chave={ex.metodo} onClick={() => onMetodo(ex.metodo)} />}
         </div>
       </div>
+
+      {faixaCardio}
 
       {ex.videoUrl ? <EspacoVideo url={ex.videoUrl} titulo={ex.nome} onAbrir={() => setVideoAberto(true)} /> : (
         <div className="flex-1 min-h-[6px] flex flex-col items-center justify-center" aria-hidden="true">

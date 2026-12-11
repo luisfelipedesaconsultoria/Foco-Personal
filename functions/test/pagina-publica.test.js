@@ -143,3 +143,60 @@ test('contatos com mais de 90 dias são apagados', async () => {
   assert.equal(r.apagados, 1);
   assert.deepEqual(t.interessados.map((i) => i.id), ['i2']);
 });
+
+// ---- Página de vendas + pré-cadastro por plano ----
+const URL_OK = 'https://firebasestorage.googleapis.com/v0/b/foco.appspot.com/o/avatars%2Fu-t1%2Fpagina-1.jpg?alt=media&token=x';
+const vendas = (extra = {}) => ({ ativo: true, modelo: 'elite', cores: { principal: '#C9A45C', destaque: 'vermelho' }, capa: URL_OK, galeria: [URL_OK, 'https://evil.com/x.jpg'], headline: 'Seu corpo, seu plano', dores: ['a', '', 'b'], resultados: [{ numero: '120', rotulo: 'alunos' }, { numero: '', rotulo: 'x' }], depoimentos: [{ nome: 'Carla', texto: 'Mudou minha vida', resultado: '-9 kg' }, { nome: '', texto: 'sem nome' }], mostrarPix: true, ...extra });
+
+test('página de vendas: valida modelo, cores, imagens só da pasta do personal e exige plano', () => {
+  const r = limparPagina(pagina({ vendas: vendas() }), 'u-t1');
+  assert.ok(r.pagina, r.erro);
+  const v = r.pagina.vendas;
+  assert.equal(v.modelo, 'elite');
+  assert.equal(v.cores.principal, '#c9a45c');
+  assert.equal(v.cores.destaque, null, 'cor inválida é descartada');
+  assert.equal(v.capa, URL_OK);
+  assert.deepEqual(v.galeria, [URL_OK], 'link de fora é descartado');
+  assert.deepEqual(v.dores, ['a', 'b']);
+  assert.equal(v.resultados.length, 1);
+  assert.equal(v.depoimentos.length, 1);
+  assert.equal(r.pagina.mostrarPrecos, true, 'página de vendas mostra os preços');
+  // imagem de outra pasta não passa
+  assert.equal(limparPagina(pagina({ vendas: vendas({ capa: URL_OK }) }), 'u-outro').pagina.vendas.capa, null);
+  assert.equal(limparPagina(pagina({ vendas: vendas({ modelo: 'zzz' }) }), 'u-t1').pagina.vendas.modelo, 'energia');
+  assert.ok(limparPagina(pagina({ servicos: [], vendas: vendas() }), 'u-t1').erro, 'sem plano não liga a página de vendas');
+  // só um plano em destaque
+  const d = limparPagina(pagina({ servicos: [{ nome: 'A', preco: 10, destaque: true }, { nome: 'B', preco: 20, destaque: true }] }), 'u-t1');
+  assert.deepEqual(d.pagina.servicos.map((s) => s.destaque), [true, false]);
+  assert.ok(limparPagina(pagina({ servicos: [{ nome: 'A', precoDe: -1 }] }), 'u-t1').erro);
+});
+
+test('pré-cadastro pelo plano: marca o pedido, avisa o personal e só mostra o Pix se ele ligou', async () => {
+  const t = preparar();
+  estado.usuario = treinador();
+  const salvo = await chamar(api, 'POST', { acao: 'salvar' }, { pagina: pagina({ vendas: vendas({ capa: null, galeria: [] }) }) });
+  assert.equal(salvo.codigo, 200);
+  estado.usuario = null;
+  const pub = await chamar(api, 'GET', { slug: 'ana-fit' });
+  assert.equal(pub.corpo.pagina.vendas.modelo, 'elite');
+  assert.ok(!JSON.stringify(pub.corpo).includes('segredo'), 'a chave Pix não vai na página');
+
+  assert.equal((await chamar(api, 'POST', { slug: 'ana-fit' }, pedido({ preCadastro: true }))).codigo, 400, 'pré-cadastro exige plano');
+  const r = await chamar(api, 'POST', { slug: 'ana-fit' }, pedido({ preCadastro: true, servico: 'm2', mensagem: 'Emagrecer 8 kg' }));
+  assert.equal(r.codigo, 200);
+  assert.equal(r.corpo.preCadastro, true);
+  assert.equal(r.corpo.pix.chave, 'segredo', 'Pix só depois do pré-cadastro e com o personal autorizando');
+  assert.ok(t.interessados[0].mensagem.startsWith('[Pré-cadastro] Plano Presencial'));
+  assert.match(t.notificacoes[0].titulo, /Pré-cadastro/);
+  assert.match(t.notificacoes[0].corpo, /Aguardando a sua aprovação/);
+
+  estado.usuario = treinador();
+  const lista = await chamar(api, 'GET', { acao: 'interessados' });
+  assert.equal(lista.corpo.interessados[0].preCadastro, true);
+
+  // Pix desligado: o visitante não recebe a chave
+  await chamar(api, 'POST', { acao: 'salvar' }, { pagina: pagina({ vendas: vendas({ capa: null, galeria: [], mostrarPix: false }) }) });
+  estado.usuario = null;
+  const r2 = await chamar(api, 'POST', { slug: 'ana-fit' }, pedido({ preCadastro: true, servico: 'm1', telefone: '(11) 97777-6666' }));
+  assert.equal(r2.corpo.pix, null);
+});

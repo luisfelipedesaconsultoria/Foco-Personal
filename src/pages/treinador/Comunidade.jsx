@@ -1,4 +1,6 @@
 import AbasAlunos from "../../components/AbasAlunos";
+import ResumoAluno, { itensDoAluno } from "../../components/ResumoAluno";
+import { situacao } from "../../lib/situacaoAluno";
 import React, { useMemo, useState } from "react";
 import { useNavigate, useOutletContext, useSearchParams } from "react-router-dom";
 import { useAlunos, usePresenca } from "../../hooks/useData";
@@ -10,16 +12,7 @@ import { IconUserPlus, IconPeople, IconSearch, IconCheck, IconChevronLeft, IconC
 
 const semAcento = (t) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
-// Situação de cada aluno em uma linha: o que o treinador precisa saber para decidir se chama.
-export function situacao(a) {
-  if (a.status === "inativo") return { chave: "inativo", peso: 5, texto: "Inativo", cor: "rgb(var(--c-muted))" };
-  if (a.status === "convite_enviado") return { chave: "convite", peso: 2, texto: "Convite enviado, ainda não entrou", cor: "#C98A1F" };
-  if (!a.comTreino) return { chave: "sem-treino", peso: 1, texto: "Sem treino atribuído", cor: "#C98A1F" };
-  if (a.diasSemTreinar == null) return { chave: "nunca", peso: 3, texto: "Ainda não treinou", cor: "rgb(var(--c-muted))" };
-  if (a.diasSemTreinar >= 7) return { chave: "risco", peso: 0, texto: `Sem treinar há ${a.diasSemTreinar} dias`, cor: "rgb(var(--c-coral))" };
-  const texto = a.diasSemTreinar === 0 ? "Treinou hoje" : a.diasSemTreinar === 1 ? "Treinou ontem" : `Treinou há ${a.diasSemTreinar} dias`;
-  return { chave: "em-dia", peso: 4, texto, cor: "rgb(var(--c-marca-texto))" };
-}
+export { situacao };
 
 const FILTROS = [
   { valor: "todos", rotulo: "Todos", vale: () => true },
@@ -48,6 +41,7 @@ export default function Comunidade() {
   const [params, setParams] = useSearchParams();
   const { data: alunos, loading, error, reload } = useAlunos();
   const [busca, setBusca] = useState("");
+  const [aberto, setAberto] = useState(null); // aluno cujo resumo está aberto
   const filtro = FILTROS.some((f) => f.valor === params.get("filtro")) ? params.get("filtro") : "todos";
 
   const linhas = useMemo(() => (alunos || []).map((a) => ({ a, s: situacao(a) })), [alunos]);
@@ -162,8 +156,8 @@ export default function Comunidade() {
                 key={a.id}
                 role="button"
                 tabIndex={0}
-                onClick={() => navigate(`/treinador/alunos/${a.id}`)}
-                onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && navigate(`/treinador/alunos/${a.id}`)}
+                onClick={() => setAberto(a.id)}
+                onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && setAberto(a.id)}
                 className="w-full flex items-center gap-3 text-left cursor-pointer"
               >
                 <Avatar initials={a.nome.slice(0, 2).toUpperCase()} src={a.fotoUrl} />
@@ -173,6 +167,7 @@ export default function Comunidade() {
                     {s.texto}
                   </div>
                   <div className="text-[0.75rem] text-muted capitalize">{a.tipo}{a.pushAtivo ? " · push ativo" : ""}</div>
+                  <Pendencias aluno={a} />
                 </div>
                 {a.status !== "inativo" && (() => {
                   const p = presenca.mapa[a.id];
@@ -190,6 +185,24 @@ export default function Comunidade() {
           </div>
         )}
       </div>
+      {aberto && alunos?.find((x) => x.id === aberto) && <ResumoAluno aluno={alunos.find((x) => x.id === aberto)} onClose={() => setAberto(null)} />}
+    </div>
+  );
+}
+
+// Selos curtos na linha: só o que pede ação (mensalidade, avaliação, aceite). O resto fica no resumo.
+function Pendencias({ aluno }) {
+  if (aluno.status === "inativo") return null;
+  const itens = itensDoAluno(aluno).filter((i) => (i.tom === "ruim" || i.tom === "atencao") && ["pag", "aval", "aceite"].includes(i.chave));
+  if (!itens.length) return null;
+  const rotulos = { pag: "Mensalidade", aval: "Avaliação", aceite: "Aceite pendente" };
+  return (
+    <div className="flex flex-wrap gap-1 mt-1" data-testid="pendencias">
+      {itens.slice(0, 3).map((i) => (
+        <span key={i.chave} className="text-[0.6875rem] font-extrabold rounded-full px-2 py-0.5" style={{ color: i.tom === "ruim" ? "rgb(var(--c-coral))" : "#C98A1F", background: `color-mix(in srgb, ${i.tom === "ruim" ? "rgb(var(--c-coral))" : "#C98A1F"} 14%, transparent)` }}>
+          {i.chave === "pag" && i.tom === "ruim" ? "Atrasada" : i.chave === "aval" ? (aluno.resumo?.avaliacao?.feita ? "Refazer avaliação" : "Sem avaliação") : i.chave === "pag" ? "Vence logo" : rotulos[i.chave]}
+        </span>
+      ))}
     </div>
   );
 }

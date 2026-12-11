@@ -24,7 +24,7 @@ const hashIp = (ip) => crypto.createHash('sha256').update(`${ip || ''}:foco-inte
 
 async function treinadorDaPagina(supabase, slug) {
   if (!/^[a-z0-9-]{3,40}$/.test(String(slug || ''))) return null;
-  const { data, error } = await supabase.from('treinadores').select('id, nome, marca, marca_cor, foto_url, pagina').eq('pagina_slug', slug).maybeSingle();
+  const { data, error } = await supabase.from('treinadores').select('id, nome, marca, marca_cor, foto_url, logo_url, pix_chave, pix_tipo, pagina').eq('pagina_slug', slug).maybeSingle();
   if (error) throw error;
   if (!data || !data.pagina || data.pagina.ativa !== true) return null;
   return data;
@@ -80,8 +80,13 @@ module.exports = async (req, res) => {
       const { error } = await supabase.from('interessados').insert({ treinador_id: t.id, ip_hash: ip, status: 'novo', ...l.dados });
       if (error) throw error;
       // Avisa o personal (se ele não desligou o aviso). Falha no aviso não derruba o pedido.
-      await avisarTreinador(supabase, t.id, { regra: 't_interessado', titulo: 'Novo contato pela sua página', corpo: `${l.dados.nome} quer treinar${l.dados.servico ? ` (${l.dados.servico})` : ''}.`, tipo: 'interessado', caminho: '/treinador/atencao' }).catch(() => {});
-      res.status(200).json({ success: true });
+      const titulo = l.preCadastro ? 'Pré-cadastro novo na sua página' : 'Novo contato pela sua página';
+      const aviso = l.preCadastro ? `${l.dados.nome} escolheu o plano ${l.plano} e fez o pré-cadastro. Aguardando a sua aprovação.` : `${l.dados.nome} quer treinar${l.dados.servico ? ` (${l.dados.servico})` : ''}.`;
+      await avisarTreinador(supabase, t.id, { regra: 't_interessado', titulo, corpo: aviso, tipo: 'interessado', caminho: '/treinador/atencao' }).catch(() => {});
+      // Pré-cadastro: devolve como pagar (Pix) só se o personal ligou isso na página de vendas.
+      const vendas = t.pagina.vendas && t.pagina.vendas.ativo ? t.pagina.vendas : null;
+      const pix = l.preCadastro && vendas && vendas.mostrarPix && t.pix_chave ? { chave: t.pix_chave, tipo: t.pix_tipo || null } : null;
+      res.status(200).json({ success: true, preCadastro: !!l.preCadastro, pix });
       return;
     }
 
@@ -97,7 +102,7 @@ module.exports = async (req, res) => {
         .order('created_at', { ascending: false })
         .limit(60);
       if (error) throw error;
-      const lista = (data || []).map((i) => ({ id: i.id, nome: i.nome, telefone: i.telefone, email: i.email || null, servico: i.servico || null, mensagem: i.mensagem || null, status: i.status, criadoEm: i.created_at, contatadoEm: i.contatado_em || null }));
+      const lista = (data || []).map((i) => ({ id: i.id, nome: i.nome, telefone: i.telefone, email: i.email || null, servico: i.servico || null, mensagem: i.mensagem || null, status: i.status, preCadastro: String(i.mensagem || "").startsWith('[Pré-cadastro]'), criadoEm: i.created_at, contatadoEm: i.contatado_em || null }));
       res.status(200).json({ interessados: lista, novos: lista.filter((i) => i.status === 'novo').length });
       return;
     }
@@ -116,7 +121,7 @@ module.exports = async (req, res) => {
     const body = req.body || {};
 
     if (q.acao === 'salvar') {
-      const l = limparPagina(body.pagina);
+      const l = limparPagina(body.pagina, auth.uid);
       if (l.erro) {
         res.status(400).json({ error: l.erro });
         return;

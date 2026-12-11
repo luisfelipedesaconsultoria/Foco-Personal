@@ -9,6 +9,7 @@ const admin = require('../../lib/firebase-admin');
 const { getSupabaseAdmin } = require('../../lib/supabase-admin');
 const { verifyRequestAuth, requireRole } = require('../../lib/auth-server');
 const { funil } = require('../../lib/eventos');
+const { painelAdmin } = require('../../lib/admin-painel');
 const { PRECO_MENSAL, situacaoAssinatura, somarMeses, referenciaDoMes } = require('../../lib/planos');
 
 const DIA_MS = 24 * 60 * 60 * 1000;
@@ -68,6 +69,7 @@ async function listar(supabase, res) {
       emAtraso: lista.filter((t) => t.estado === 'em_atraso' || t.estado === 'vencido').length,
       totalAlunos: lista.reduce((acc, t) => acc + t.totalAlunos, 0),
       mrr,
+      ...painelAdmin(lista),
     },
   });
 }

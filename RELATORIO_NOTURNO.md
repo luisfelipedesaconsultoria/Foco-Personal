@@ -133,3 +133,37 @@ no navegador e a suíte inteira roda antes de fechar. Nada foi publicado nem com
 - Tela de bi-set, super-série, circuito etc.: todos os exercícios do bloco aparecem juntos (grade de 2 colunas; 3 colunas para 3, 5 ou mais), o ativo em amarelo, os feitos com ✓; toque troca o exercício da rodada. O nome grande do exercício sai do topo nesses blocos (o ativo já está destacado na grade) para caber sem rolagem.
 - Mobilidade e alongamento seguidos agora viram circuito também quando o personal os inclui à mão (antes só valia para os complementos automáticos e programas prontos). Servidor: ao atribuir/atualizar o programa (categoria da biblioteca pelo id, senão o nome). App: treinos já atribuídos antes são agrupados na leitura. Quem já tem método próprio é respeitado.
 - 317 testes; fluxos e regressão passando.
+
+---
+
+# Relatório da noite (11/12/2026) — nada foi commitado, publicado nem migrado
+
+Tudo abaixo está só na sua pasta. Testes: 322 passando; build ok; fluxos de navegador (regressão geral, páginas, vendas, atenção, agenda, regras, treino, bracelete, medição sem rolagem) ok.
+
+## Feito
+1. **Menu de baixo**: sem a "pílula" amarela; o item ativo ganha só cor + uma barra fina no topo, e muda no instante do toque (antes esperava a navegação). **Agenda no lugar de Atenção.** O selo de Atenção foi para o ícone Hoje; Atenção segue na faixa do Hoje e num bloco novo em Mais.
+2. **Bracelete na tela do treino** (voltou): faixa de uma linha entre as metas e o vídeo. Sem bracelete: "Bracelete (opcional) · Conectar". Conectado: batimento ao vivo, zona, kcal; se cair, "Reconectar" no mesmo lugar. Cabe sem rolagem em 360×640. (Tinha ido para dentro de "Detalhes" no redesenho.)
+3. **Alunos → toque na linha abre a situação do aluno**: treino atribuído ou não, frequência, mensalidade (em dia / vence em N dias / atrasada há N dias / aluno avisou que pagou), avaliação (feita há N dias, hora de refazer, nunca feita), aceite dos combinados, app/avisos; botão do próximo passo (cobrar, lembrar do convite, atribuir treino, chamar, marcar avaliação), WhatsApp, Atender agora e ficha completa. A linha da lista mostra selos "Atrasada", "Sem avaliação", "Aceite pendente". Dados em 2 consultas em lote (sem N+1).
+4. **3 páginas de vendas** (`/t/seu-endereço`): **Energia** (escuro, condensado, números em destaque), **Elite** (serifa e dourado, autoridade) e **Acolher** (claro, humano, para iniciantes). Estrutura que converte: promessa → "você se reconhece?" → sua história → o que recebe → 3 passos → depoimentos → planos (com "mais escolhido", preço riscado, itens) → garantia → FAQ → chamada final + barra fixa. Nada de prova social inventada: números, depoimentos, garantia, urgência e bônus só aparecem se você preencher. O personal edita: modelo, 2 cores, foto de capa e galeria (até 4), todos os textos, planos, e se mostra o Pix depois do pré-cadastro.
+   - **Plano → subpágina → pré-cadastro** (`/t/endereço/plano/ID`), sem você mandar link. O personal recebe aviso "fulano escolheu o plano X e fez o pré-cadastro, aguardando a sua aprovação"; na lista de interessados aparece como "Aguardando aprovação" com botão **Aprovar e cadastrar**. Sem migração: o plano vai no campo de serviço/mensagem do pedido que já existia.
+5. **Financeiro — "Saúde do caixa"**: receita recorrente e ticket médio, comparação com o mês passado, vence nos próximos 7 dias, "aluno avisou que pagou, falta dar baixa", inadimplência %, alunos ativos sem mensalidade.
+6. **Painel do admin**: "Precisa da sua atenção" (pedido de assinatura, plano vencido/em atraso, teste acabando em ≤3 dias, teste vencido, cadastrado há 5+ dias sem aluno) e "Saúde da carteira" (pagantes, conversão teste→plano, novos em 7 dias, sem aluno ativo).
+
+## Varredura de controle (somente leitura, projeto GO-ON)
+- **Segurança**: 42 tabelas com RLS ligado e sem política = acesso só pelo servidor (service role). É o desenho certo. Nenhum alerta de risco.
+- **Desempenho**: 15 chaves estrangeiras sem índice, todas em tabelas antigas (`students`, `tenants`, `chat_messages`…); 14 índices ainda sem uso. Só aviso, nada urgente.
+- **Dados reais**: o personal **não tem push ativado** (1 de 1) — avisos como "pré-cadastro novo" chegam só dentro do app. Vale ativar no celular dele. 1 de 2 alunos sem push; os 2 alunos ativos **sem nenhuma avaliação**; 1 cobrança vencida.
+- **Destino das notificações**: o aviso do pré-cadastro usa a regra existente `t_interessado` (o personal pode desligar nas regras), grava no feed e tenta push.
+
+## Ideias que NÃO implementei (para você escolher)
+- **Financeiro**: cobrança automática com lembrete (3 dias antes, no dia, +2 dias) e botão "enviar cobrança pelo WhatsApp" em lote para os atrasados; gráfico de recebido por mês; relatório do contador em 1 toque.
+- **Hoje**: virar uma fila única "o sistema já fez / falta você decidir" (reativação automática de quem sumiu, aniversários, avaliações vencidas), para o personal só atender.
+- **Alunos**: filtro "mensalidade atrasada" e "avaliação vencida" na lista; ação em lote (mandar recado para todos em risco).
+- **Página de vendas**: pixel/Instagram, vídeo de apresentação, contador de vagas real (conta alunos ativos), página por serviço e QR code para imprimir.
+- **Admin**: alerta de treinador sem push, de queda de uso (menos treinos em 14 dias) e e-mail/WhatsApp de boas-vindas para quem se cadastra sozinho.
+
+## Pontos de atenção
+- A página de vendas só liga se houver pelo menos um plano e o preço passa a ser público (a página de vendas mostra preços).
+- O Pix só vai ao visitante **depois** do pré-cadastro e se o personal ligar a opção.
+- Imagens da página sobem para a pasta do próprio personal (limite do Storage já existente: 3 MB; reduzimos para ~1280 px).
+- Aprovar o pré-cadastro usa o fluxo "Cadastrar como aluno" que já existia; a cobrança/aprovação do pagamento continua manual.

@@ -763,6 +763,7 @@ export default function Sessao({ atendimento = null }) {
         gravarTecnica={!atendimento}
         sessaoId={sessao?.id}
         cardio={!atendimento ? <CardioNoTreino /> : null}
+        faixaCardio={!atendimento ? <CardioNoTreino compacto /> : null}
         bpm={!atendimento && aoVivo?.noAr ? aoVivo.treino?.bpm : null}
         kcal={!atendimento && aoVivo?.noAr ? aoVivo.treino?.calories : null}
       />

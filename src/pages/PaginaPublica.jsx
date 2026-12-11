@@ -6,6 +6,7 @@ import { whatsappUrl } from "../lib/format";
 import { rotuloPreco } from "../lib/paginaPublica";
 import { lerPaginaPublica, enviarInteresse } from "../hooks/usePaginaPublica";
 import { IconCheck, IconSend } from "../icons";
+import PaginaVendas from "../components/vendas/PaginaVendas";
 
 // Página pública do personal (/t/nome): sem login. Quem visita vê o que o personal quis mostrar
 // e pode pedir contato ("Quero treinar") ou chamar no WhatsApp.
@@ -40,6 +41,8 @@ export default function PaginaPublica() {
         <p className="text-[0.875rem] text-muted mt-2">{estado === "naoExiste" ? "O endereço pode estar errado ou a página não está publicada." : "Confira a conexão e tente de novo em instantes."}</p>
       </div>
     );
+
+  if (pagina.vendas && pagina.servicos.length) return <PaginaVendas pagina={pagina} slug={slug} />;
 
   const nomeExibido = pagina.marca || pagina.nome;
   const ligacao = pagina.whatsapp ? whatsappUrl(pagina.whatsapp, `Oi${pagina.nome ? `, ${pagina.nome.split(" ")[0]}` : ""}! Vi sua página e quero saber mais sobre o treino.`) : null;

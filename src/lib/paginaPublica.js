@@ -28,6 +28,7 @@ export const PAGINA_VAZIA = {
   formulario: true,
   mostrarPrecos: false,
   servicos: [],
+  vendas: null,
 };
 
 export const mensagemPara = (nome) => `Oi${nome ? `, ${String(nome).split(" ")[0]}` : ""}! Vi seu contato pela minha página e vamos conversar sobre o seu treino. Qual é o seu objetivo?`;

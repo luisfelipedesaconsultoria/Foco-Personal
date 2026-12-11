@@ -213,7 +213,28 @@ module.exports = async (req, res) => {
       const hojeIso = hojeBR();
       const atrasadas = pendentes.filter((x) => String(x.data).slice(0, 10) < hojeIso);
       const doMes = pendentes.filter((x) => String(x.data).slice(0, 10) >= inicioMes && String(x.data).slice(0, 10) < inicioProx);
+      // Saúde do caixa: mês anterior, próximos 7 dias, aguardando baixa, recorrência e quem está sem mensalidade.
+      const [anoAtual, mesAtual] = inicioMes.split('-').map(Number);
+      const inicioAnterior = new Date(Date.UTC(anoAtual, mesAtual - 2, 1)).toISOString().slice(0, 10);
+      const anterior = await doTreinador().eq('status', 'pago').gte('data', inicioAnterior).lt('data', inicioMes);
+      if (anterior.error) throw anterior.error;
+      const em7 = new Date(Date.parse(`${hojeIso}T00:00:00Z`) + 7 * 86400000).toISOString().slice(0, 10);
+      const proximos7 = pendentes.filter((x) => { const d = String(x.data).slice(0, 10); return d >= hojeIso && d <= em7; });
+      const aguardando = pendentes.filter((x) => x.aviso_pagamento_em);
+      const { data: ativos } = await supabase.from('alunos').select('id, mensalidade_valor, status').eq('treinador_id', auth.treinadorId).eq('status', 'ativo');
+      const comMensalidade = (ativos || []).filter((a) => a.mensalidade_valor != null && a.mensalidade_valor > 0);
+      const mrr = comMensalidade.reduce((t, a) => t + a.mensalidade_valor, 0);
+      const alunosAtrasados = new Set(atrasadas.map((x) => x.aluno_id)).size;
       const resumo = {
+        recebidoMesAnterior: soma(anterior.data || []),
+        proximos7: { valor: soma(proximos7), qtd: proximos7.length },
+        aguardandoBaixa: { valor: soma(aguardando), qtd: aguardando.length },
+        mrr,
+        ticketMedio: comMensalidade.length ? Math.round(mrr / comMensalidade.length) : 0,
+        alunosComMensalidade: comMensalidade.length,
+        alunosSemMensalidade: (ativos || []).length - comMensalidade.length,
+        alunosAtrasados,
+        inadimplenciaPct: comMensalidade.length ? Math.round((alunosAtrasados / comMensalidade.length) * 100) : 0,
         previstoMes: soma(mes.data || []) + soma(doMes),
         recebidoMes: soma(mes.data || []),
         aReceber: soma(pendentes),

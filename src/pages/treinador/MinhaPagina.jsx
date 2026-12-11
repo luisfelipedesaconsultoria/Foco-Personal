@@ -6,6 +6,7 @@ import { useToast } from "../../components/Toast";
 import { Card, PrimaryButton, SectionLabel, Spinner, inputCls } from "../../components/ui";
 import Interruptor from "../../components/Interruptor";
 import ListaInteressados from "../../components/ListaInteressados";
+import EditorVendas, { CamposPlanoVendas } from "../../components/vendas/EditorVendas";
 import { PAGINA_VAZIA, SERVICOS_MAX, slugDe, urlDaPagina } from "../../lib/paginaPublica";
 import { whatsappUrl } from "../../lib/format";
 import { IconChevronLeft, IconCopy, IconCheck, IconPlus, IconTrash, IconSend } from "../../icons";
@@ -65,7 +66,7 @@ export default function MinhaPagina() {
   const gravar = async () => {
     setSalvando(true);
     try {
-      const r = await salvar({ ...p, slug: slugDe(p.slug), servicos: p.servicos.map((s) => ({ ...s, preco: s.preco === "" || s.preco == null ? null : s.preco })) });
+      const r = await salvar({ ...p, slug: slugDe(p.slug), servicos: p.servicos.map((s) => ({ ...s, preco: s.preco === "" || s.preco == null ? null : s.preco, precoDe: s.precoDe === "" || s.precoDe == null ? null : s.precoDe })) });
       setP({ ...PAGINA_VAZIA, ...r.pagina });
       setSujo(false);
       toast(r.pagina.ativa ? "Página publicada." : "Rascunho salvo. A página continua desligada.", "ok");
@@ -144,6 +145,7 @@ export default function MinhaPagina() {
                   <div className="flex-1"><Campo rotulo="Preço (R$)"><input className={inputCls} value={s.preco ?? ""} onChange={(e) => mudarServico(i, "preco", e.target.value)} inputMode="decimal" placeholder="Opcional" aria-label={`Preço do serviço ${i + 1}`} /></Campo></div>
                   <button onClick={() => mudar("servicos", p.servicos.filter((_, j) => j !== i))} aria-label={`Remover serviço ${s.nome || i + 1}`} className="mb-3.5 min-h-[48px] min-w-[48px] rounded-2xl bg-surface2 flex items-center justify-center toque"><IconTrash size={16} /></button>
                 </div>
+                {p.vendas && p.vendas.ativo && <CamposPlanoVendas s={s} i={i} mudarServico={mudarServico} haDestaque={p.servicos.some((x, j) => j !== i && x.destaque)} />}
               </Card>
             ))}
             {p.servicos.length < SERVICOS_MAX && (
@@ -152,6 +154,8 @@ export default function MinhaPagina() {
               </button>
             )}
           </div>
+
+          <EditorVendas p={p} mudar={mudar} />
 
           <SectionLabel>Você decide</SectionLabel>
           <Card>

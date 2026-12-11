@@ -156,6 +156,8 @@ export default function Financeiro() {
         </div>
       )}
 
+      {resumo && resumo.mrr != null && <SaudeDoCaixa resumo={resumo} />}
+
       {!treinador?.pix?.chave && (
         <Card className="mb-4 !p-3.5">
           <div className="text-[0.75rem] font-bold">Cadastre sua chave Pix</div>
@@ -295,5 +297,34 @@ export default function Financeiro() {
         </Sheet>
       )}
     </div>
+  );
+}
+
+// Painel curto do que o personal precisa para decidir no financeiro: recorrência, comparação, o que vem aí e onde está o vazamento.
+function SaudeDoCaixa({ resumo: r }) {
+  const dif = r.recebidoMesAnterior > 0 ? Math.round(((r.recebidoMes - r.recebidoMesAnterior) / r.recebidoMesAnterior) * 100) : null;
+  const linhas = [
+    { rotulo: "Receita recorrente (mensalidades ativas)", valor: formatBRL(r.mrr), nota: r.alunosComMensalidade ? `${r.alunosComMensalidade} alunos · ticket médio ${formatBRL(r.ticketMedio)}` : "Defina a mensalidade na ficha de cada aluno" },
+    { rotulo: "Mês passado", valor: formatBRL(r.recebidoMesAnterior), nota: dif == null ? null : `Este mês está ${dif >= 0 ? "+" : ""}${dif}% em relação ao anterior`, tom: dif != null && dif < 0 ? "ruim" : null },
+    { rotulo: "Vence nos próximos 7 dias", valor: formatBRL(r.proximos7.valor), nota: r.proximos7.qtd ? `${r.proximos7.qtd} ${r.proximos7.qtd === 1 ? "cobrança" : "cobranças"}` : "Nada vencendo" },
+  ];
+  if (r.aguardandoBaixa.qtd > 0) linhas.push({ rotulo: "Aluno avisou que pagou, falta sua baixa", valor: formatBRL(r.aguardandoBaixa.valor), nota: `Confira o Pix e dê baixa (${r.aguardandoBaixa.qtd})`, tom: "atencao" });
+  if (r.alunosAtrasados > 0) linhas.push({ rotulo: "Inadimplência", valor: `${r.inadimplenciaPct}%`, nota: `${r.alunosAtrasados} ${r.alunosAtrasados === 1 ? "aluno atrasado" : "alunos atrasados"} de ${r.alunosComMensalidade} com mensalidade`, tom: "ruim" });
+  if (r.alunosSemMensalidade > 0) linhas.push({ rotulo: "Sem mensalidade definida", valor: String(r.alunosSemMensalidade), nota: "Alunos ativos que não geram cobrança", tom: "atencao" });
+  return (
+    <Card className="mb-4 !p-0 overflow-hidden" data-testid="saude-caixa">
+      <div className="px-3.5 pt-3 pb-1 text-[0.75rem] font-bold tracking-wider uppercase text-muted">Saúde do caixa</div>
+      <ul className="divide-y divide-line">
+        {linhas.map((l) => (
+          <li key={l.rotulo} className="px-3.5 py-2.5 flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <div className="text-[0.8125rem] font-semibold leading-snug">{l.rotulo}</div>
+              {l.nota && <div className={`text-[0.75rem] mt-0.5 leading-snug ${l.tom === "ruim" ? "text-coral" : "text-muted"}`}>{l.nota}</div>}
+            </div>
+            <div className={`font-num text-[1.0625rem] flex-shrink-0 ${l.tom === "ruim" ? "text-coral" : ""}`}>{l.valor}</div>
+          </li>
+        ))}
+      </ul>
+    </Card>
   );
 }

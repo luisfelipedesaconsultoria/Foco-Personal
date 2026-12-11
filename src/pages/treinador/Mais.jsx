@@ -1,6 +1,7 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import { IconBell, IconCamera, IconVideo, IconMegaphone, IconReport, IconHeartbeat, IconSettings, IconCheckin, IconDumbbell, IconWallet, IconCalendar, IconAthlete, IconCheck } from "../../icons";
+import { useAtencao } from "../../hooks/useAtencao";
+import { IconAlert, IconBell, IconCamera, IconVideo, IconMegaphone, IconReport, IconHeartbeat, IconSettings, IconCheckin, IconDumbbell, IconWallet, IconCalendar, IconAthlete, IconCheck } from "../../icons";
 
 // Mais: tudo o que não precisa de você todo dia. Cada item é um toque; nada daqui disputa a atenção de Hoje e Atenção.
 const GRUPOS = [
@@ -11,6 +12,7 @@ const GRUPOS = [
   {
     titulo: "Seus alunos",
     itens: [
+      { to: "/treinador/atencao", icon: IconAlert, nome: "Atenção", detalhe: "Quem precisa de você hoje", atencao: true },
       { to: "/treinador/combinados", icon: IconCheck, nome: "Regras e combinados", detalhe: "Atraso, faltas e reposição: o que vale para cada aluno" },
       { to: "/treinador/pagina", icon: IconMegaphone, nome: "Sua página pública", detalhe: "Endereço para o Instagram e pedidos de quem quer treinar" },
       { to: "/treinador/agenda", icon: IconCalendar, nome: "Agenda", detalhe: "Atendimentos, presença e horários" },
@@ -38,6 +40,7 @@ const GRUPOS = [
 
 export default function Mais() {
   const navigate = useNavigate();
+  const atencao = useAtencao();
   return (
     <div className="px-[18px] pt-6 pb-8 page-enter">
       <h1 className="font-display text-[1.625rem] font-bold leading-tight">Mais</h1>
@@ -46,12 +49,13 @@ export default function Mais() {
         <React.Fragment key={g.titulo}>
           <div className="rotulo-atleta text-muted mt-4 mb-2">{g.titulo}</div>
           <div className="grid grid-cols-2 gap-2">
-            {g.itens.map(({ to, icon: Icon, nome, detalhe }) => (
+            {g.itens.map(({ to, icon: Icon, nome, detalhe, atencao: ehAtencao }) => (
               <button key={to} onClick={() => navigate(to)} title={detalhe} className="rounded-[16px] border border-line bg-surface px-2.5 min-h-[52px] flex items-center gap-2.5 text-left toque [&:last-child:nth-child(odd)]:col-span-2">
                 <span className="w-8 h-8 rounded-[10px] bg-greenDim text-greenText flex items-center justify-center flex-shrink-0">
                   <Icon size={17} />
                 </span>
                 <span className="min-w-0 flex-1 font-bold text-[0.8125rem] leading-tight line-clamp-2">{nome}</span>
+                {ehAtencao && atencao?.total > 0 && <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-coral text-white text-[0.6875rem] font-extrabold flex items-center justify-center flex-shrink-0">{atencao.total > 9 ? "9+" : atencao.total}</span>}
               </button>
             ))}
           </div>

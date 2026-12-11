@@ -108,3 +108,47 @@ export async function enviarLogo(arquivo) {
 export async function removerLogo() {
   await apiPost("/api/foto", { url: null, destino: "logo" });
 }
+
+// Foto da página de vendas: mantém a proporção (até 1280 px de largura), JPEG. Sobe para avatars/<uid>/ e devolve o link.
+// Só o link fica na página; o servidor confere que aponta para a pasta do próprio personal.
+export function reduzirImagemPagina(arquivo) {
+  return new Promise((resolve, reject) => {
+    if (!arquivo.type.startsWith("image/")) {
+      reject(new Error("Escolha um arquivo de imagem."));
+      return;
+    }
+    if (arquivo.size > MAX_FOTO_MB * 1024 * 1024) {
+      reject(new Error(`Imagem grande demais (máx. ${MAX_FOTO_MB} MB).`));
+      return;
+    }
+    const url = URL.createObjectURL(arquivo);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const esc = Math.min(1, 1280 / Math.max(img.width, img.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(img.width * esc));
+      canvas.height = Math.max(1, Math.round(img.height * esc));
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("Não foi possível preparar a imagem."))), "image/jpeg", 0.82);
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("Não foi possível abrir essa imagem. Tente outra."));
+    };
+    img.src = url;
+  });
+}
+
+export async function enviarImagemPagina(arquivo) {
+  if (!auth?.currentUser || !firebaseApp) throw new Error("Entre na sua conta para enviar imagens.");
+  const blob = await reduzirImagemPagina(arquivo);
+  const { getStorage, ref, uploadBytes, getDownloadURL } = await import("firebase/storage");
+  const r = ref(getStorage(firebaseApp), `avatars/${auth.currentUser.uid}/pagina-${Date.now()}.jpg`);
+  try {
+    await uploadBytes(r, blob, { contentType: "image/jpeg" });
+  } catch (err) {
+    throw new Error(err?.code === "storage/unauthorized" ? "Sem permissão para enviar a imagem." : "Não foi possível enviar a imagem. Verifique a conexão e tente de novo.");
+  }
+  return getDownloadURL(r);
+}

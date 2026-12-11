@@ -17,7 +17,7 @@ console.log("Personal: Hoje, Atenção e Mais");
 {
   const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
     await esperarTexto("de você", 12000);
-    confere((await rotulosNav(ev)) === "Hoje|Atenção|Alunos|Mais", `menu: ${await rotulosNav(ev)}`);
+    confere((await rotulosNav(ev)) === "Hoje|Agenda|Alunos|Mais", `menu: ${await rotulosNav(ev)}`);
     confere(await ev(`!!document.querySelector('nav[aria-label="Menu principal"] button[aria-label="Ações rápidas"]')`), "botão central (+) continua no meio");
     confere((await temTexto("Agenda de hoje")) && (await temTexto("Presença de hoje")), "Hoje mostra agenda e presença");
     confere(!(await temTexto("Ajustes da semana")) && !(await temTexto("Precisa de você")), "Hoje não repete a lista nem o card de ajustes");
@@ -43,7 +43,7 @@ console.log("Personal: Hoje, Atenção e Mais");
     await clicarTexto("Biblioteca de treinos", { seletor: "button" });
     await dormir(1200);
     confere((await caminho(ev)) === "/treinador/treinos", "a biblioteca abre a partir de Mais");
-    confere(/Mais/.test(await ev(`document.querySelector('nav[aria-label="Menu principal"] a.bg-green')?.innerText || ''`)), "Mais fica marcado enquanto está na biblioteca");
+    confere(/Mais/.test(await ev(`document.querySelector('nav[aria-label="Menu principal"] a.text-greenText')?.innerText || ''`)), "Mais fica marcado enquanto está na biblioteca");
   });
   if (erros.some(ruido)) console.log(erros.filter(ruido).slice(0, 4));
   confere(!erros.some(ruido), "sem erros de console");

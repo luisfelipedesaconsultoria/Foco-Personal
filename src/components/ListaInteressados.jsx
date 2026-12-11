@@ -41,13 +41,18 @@ export default function ListaInteressados({ interessados, marcar, soNovos = fals
         <Card key={i.id} role="listitem" className="!p-3.5" data-testid="interessado">
           <div className="flex items-start justify-between gap-2">
             <div className="font-bold text-[0.9375rem] truncate">{i.nome}</div>
-            <Badge color={COR[i.status]} bg={suave(COR[i.status], 16)}>{ROTULO[i.status] || i.status}</Badge>
+            {i.preCadastro && i.status !== "aluno" && i.status !== "descartado" ? (
+              <Badge color="#C98A1F" bg={suave("#C98A1F", 18)}>Aguardando aprovação</Badge>
+            ) : (
+              <Badge color={COR[i.status]} bg={suave(COR[i.status], 16)}>{ROTULO[i.status] || i.status}</Badge>
+            )}
           </div>
+          {i.preCadastro && <div className="text-[0.75rem] font-extrabold uppercase tracking-wide text-greenText mt-1">Pré-cadastro pela página · escolheu o plano {i.servico}</div>}
           <div className="text-[0.8125rem] text-muted mt-1 leading-snug">
-            {i.servico ? `${i.servico} · ` : ""}
+            {!i.preCadastro && i.servico ? `${i.servico} · ` : ""}
             {quando(i.criadoEm)}
           </div>
-          {i.mensagem && <div className="mt-2 rounded-xl bg-surface2 px-3 py-2 text-[0.8125rem] leading-relaxed">{i.mensagem}</div>}
+          {i.mensagem && <div className="mt-2 rounded-xl bg-surface2 px-3 py-2 text-[0.8125rem] leading-relaxed">{i.preCadastro ? i.mensagem.replace("[Pré-cadastro] ", "") : i.mensagem}</div>}
           {(i.status === "novo" || i.status === "contatado") && (
             <div className="flex flex-wrap gap-2 mt-3">
               <a
@@ -66,7 +71,7 @@ export default function ListaInteressados({ interessados, marcar, soNovos = fals
                 aria-label={`Cadastrar ${i.nome} como aluno`}
                 className="min-h-[44px] px-4 rounded-2xl bg-surface2 font-bold text-[0.8125rem] toque disabled:opacity-60"
               >
-                Cadastrar como aluno
+                {i.preCadastro ? "Aprovar e cadastrar" : "Cadastrar como aluno"}
               </button>
               <button disabled={ocupado === i.id} onClick={() => mudar(i, "descartado", "Contato descartado.")} aria-label={`Descartar contato de ${i.nome}`} className="min-h-[44px] px-3 text-[0.8125rem] font-bold text-muted underline disabled:opacity-60">
                 Descartar

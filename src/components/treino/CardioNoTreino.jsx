@@ -13,12 +13,13 @@ import { IconBluetooth, IconBattery, IconFlame, IconHeartbeat, IconChevronRight 
 // existindo para treinar só com o bracelete. Não aparece no atendimento do personal (lá não há o treino do aluno).
 // `antes`: na tela do treino, antes de tocar em Começar sessão. O bracelete conecta em preparação (mostra o batimento, mas só
 // mede quando o treino começa) e as métricas passam a fazer parte do treino de musculação.
-export default function CardioNoTreino({ antes = false }) {
+export default function CardioNoTreino({ antes = false, compacto = false }) {
   const t = useTreinoAluno();
   const navigate = useNavigate();
   const [escolhendoMeta, setEscolhendoMeta] = useState(false);
   if (!t) return null;
   const x = t.treino;
+  if (compacto) return <FaixaBracelete t={t} x={x} antes={antes} />;
 
   // O navegador não fala com braceletes (iPhone no Safari/Chrome, ou um navegador sem Web Bluetooth): em vez de sumir sem
   // explicar, o cartão fica na tela dizendo o que fazer. O treino de musculação segue normal.
@@ -109,6 +110,38 @@ export default function CardioNoTreino({ antes = false }) {
         </div>
       )}
       {caiu && <div className="mt-1.5 text-[0.6875rem] text-muted leading-snug">{x.error || "O bracelete desconectou. O que já foi medido está guardado."}</div>}
+    </div>
+  );
+}
+
+// Faixa de uma linha na própria tela do exercício (sem rolagem): o bracelete fica à vista durante o treino.
+// Sem bracelete: convite para conectar. Com bracelete: batimento, zona, calorias e tempo ao vivo; se cair, reconecta num toque.
+function FaixaBracelete({ t, x, antes }) {
+  if (!x.supported) return null; // o cartão completo (em Detalhes) explica por que não há bracelete neste navegador
+  const base = "mt-1.5 rounded-2xl border px-3 min-h-[44px] flex items-center gap-2.5 flex-shrink-0";
+  if (!t.noAr) {
+    const conectando = x.status === "connecting";
+    return (
+      <div data-testid="faixa-bracelete" className={`${base} border-dashed border-line`}>
+        <span className="text-greenText flex-shrink-0"><IconHeartbeat size={16} /></span>
+        <div className="flex-1 min-w-0 text-[0.75rem] font-bold truncate">Bracelete <span className="text-muted font-semibold">(opcional)</span>{x.error ? <span className="text-coral font-semibold"> · {x.error}</span> : null}</div>
+        <button onClick={antes ? t.prepararTreino : t.iniciarTreino} data-testid="conectar-bracelete-faixa" disabled={conectando} className="bg-green text-onGreen font-extrabold text-[0.75rem] px-3 min-h-[34px] rounded-full inline-flex items-center gap-1.5 disabled:opacity-60">
+          {conectando ? <Spinner size={12} color="rgb(var(--c-on-marca))" /> : <IconBluetooth size={12} color="rgb(var(--c-on-marca))" />} Conectar
+        </button>
+      </div>
+    );
+  }
+  const cor = x.status === "connected" && x.zone?.color ? x.zone.color : "#7C8CFF";
+  const caiu = x.status === "idle";
+  const reconectando = x.status === "reconnecting";
+  return (
+    <div data-testid="faixa-bracelete" className={base} style={{ borderColor: suave(cor, 50), background: suave(cor, 12) }}>
+      <span className="flex-shrink-0" style={{ color: cor }}><IconHeartbeat size={17} /></span>
+      <span className={`font-num text-[1.375rem] leading-none tabular-nums ${x.bpm && !caiu ? "batida" : ""}`} style={{ color: `color-mix(in srgb, ${cor} 70%, rgb(var(--c-ink)))`, animationDuration: x.bpm ? `${Math.max(0.35, 60 / x.bpm)}s` : undefined }}>{x.bpm || "—"}</span>
+      <span className="text-[0.6875rem] text-muted font-semibold -ml-1">bpm</span>
+      {x.zone && x.bpm && !caiu && <span className="text-[0.6875rem] font-extrabold rounded-full px-2 py-0.5" style={{ color: cor, background: suave(cor, 18) }}>Z{x.zone.zone}</span>}
+      <span className="ml-auto inline-flex items-center gap-1 text-[0.75rem] font-semibold" style={{ color: "#FF7A45" }}><IconFlame size={12} /> <b className="text-ink">{x.calories || 0}</b> <span className="text-muted">kcal</span></span>
+      {(caiu || reconectando) && <button onClick={t.retomarTreino} className="min-h-[34px] px-3 rounded-full bg-greenDim text-greenText font-extrabold text-[0.6875rem]">{reconectando ? "Reconectar" : "Reconectar"}</button>}
     </div>
   );
 }

@@ -38,6 +38,7 @@ const Comunidade = lazy(() => import("./pages/treinador/Comunidade"));
 const ComunidadeNovo = lazy(() => import("./pages/treinador/ComunidadeNovo"));
 const MinhaPagina = lazy(() => import("./pages/treinador/MinhaPagina"));
 const PaginaPublica = lazy(() => import("./pages/PaginaPublica"));
+const PaginaPlano = lazy(() => import("./components/vendas/PaginaPlano"));
 const CardioTreinador = lazy(() => import("./pages/treinador/Cardio"));
 const Treinos = lazy(() => import("./pages/treinador/Treinos"));
 const AlunoDetalhe = lazy(() => import("./pages/treinador/AlunoDetalhe"));
@@ -195,6 +196,7 @@ function AppRoutes() {
       <Route path="/privacidade" element={<Privacidade />} />
       <Route path="/comecar" element={<Comecar />} />
       <Route path="/t/:slug" element={<PaginaPublica />} />
+      <Route path="/t/:slug/plano/:id" element={<PaginaPlano />} />
 
       {/* O treino ao vivo do aluno mora acima do treino de musculação e das abas: não desliga ao trocar de tela. */}
       <Route

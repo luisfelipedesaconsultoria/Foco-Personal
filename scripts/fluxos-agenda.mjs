@@ -18,7 +18,7 @@ console.log("Personal: menu curto, números do financeiro e ações rápidas");
     await esperarTexto("Olá", 12000);
     await dormir(800);
     const menu = await ev(`[...document.querySelectorAll('nav[aria-label="Menu principal"] a')].map((a) => a.innerText.trim()).join("|")`);
-    confere(/Atenção/.test(menu) && /Mais/.test(menu) && !/Financeiro/.test(menu), `menu de baixo é Hoje, Atenção, Alunos e Mais (${menu.replace(/\n/g, " ")})`);
+    confere(/Agenda/.test(menu) && /Mais/.test(menu) && !/Financeiro/.test(menu), `menu de baixo é Hoje, Agenda, Alunos e Mais (${menu.replace(/\n/g, " ")})`);
     confere((await temTexto("recebido neste mês")) && (await temTexto("Agenda de hoje")) && (await temTexto("Presença de hoje")), "início tem os números do financeiro, Agenda de hoje e Presença de hoje");
     await foto("inicio-personal");
     await clicarTexto("recebido neste mês");

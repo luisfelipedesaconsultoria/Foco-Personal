@@ -9,6 +9,7 @@
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, assertAlunoDoTreinador } = require('../lib/auth-server');
 const { ultimaAtividade } = require('../lib/atividade');
+const { situacaoDosAlunos } = require('../lib/situacao-alunos');
 const { validarDoAluno, efetivas, combinados, situacaoAceite } = require('../lib/regras');
 
 const MODALIDADES = ['musculacao', 'corrida', 'ambos'];
@@ -234,6 +235,13 @@ module.exports = async (req, res) => {
     } catch (err) {
       console.warn('Atividade dos alunos indisponível:', err.message);
     }
+    // Pagamento e avaliação de cada aluno, para o resumo rápido da lista (falha aqui não derruba a lista).
+    let resumos = {};
+    try {
+      resumos = await situacaoDosAlunos(supabase, lista);
+    } catch (err) {
+      console.warn('Resumo dos alunos indisponível:', err.message);
+    }
     const agora = Date.now();
     const DIA_MS = 24 * 60 * 60 * 1000;
 
@@ -242,6 +250,7 @@ module.exports = async (req, res) => {
         ultimaAtividadeEm: atividade.ultima[a.id] ? new Date(atividade.ultima[a.id]).toISOString() : null,
         diasSemTreinar: atividade.ultima[a.id] ? Math.floor((agora - atividade.ultima[a.id]) / DIA_MS) : null,
         comTreino: atividade.comTreino.has(a.id),
+        resumo: resumos[a.id] || null,
         id: a.id,
         nome: a.nome,
         fotoUrl: a.foto_url || null,
