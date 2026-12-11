@@ -1,0 +1,71 @@
+# Cadastro do aluno pela tela de login (desenho)
+
+Status: **desenho, nada implementado**. Decisões adotadas (as recomendadas, não contestadas): os dois tipos de código, aprovação ligada por padrão, senha criada na hora.
+
+## Objetivo
+O aluno se cadastra sozinho na tela de login e se vincula a um personal por um código. O personal decide se aprova antes (padrão) ou se o aluno entra direto.
+
+## Como é hoje
+- Só o personal cadastra o aluno (`/api/invite-student`): cria a ficha `convite_enviado` e devolve um link de e-mail.
+- `alunos.email` é único e `alunos.firebase_uid` é único: **um aluno pertence a um só personal**.
+- `alunos.status` aceita `ativo`, `convite_enviado`, `inativo`. Automações, alertas, cobranças e aulas já filtram `status = 'ativo'`, então um status novo fica de fora sem mexer neles.
+- O cadastro do personal (`/comecar`, `/api/cadastro-treinador`) já tem o padrão a copiar: rota pública, limite por IP, campo-isca, conta criada no servidor, desfaz se o banco falhar.
+
+## Fluxo do aluno
+1. Login: botão **"Sou aluno, quero me cadastrar"** → `/cadastro-aluno` (aceita `?codigo=XXXX` do link/QR, já preenchido).
+2. Código → o servidor diz de quem é (nome/marca do personal) antes de pedir o resto, para o aluno confirmar que é o personal certo.
+3. Nome, WhatsApp, e-mail, senha, aceite da política de privacidade (data gravada).
+4. Resultado:
+   - **Aprovação ligada (padrão):** ficha `aguardando`. O aluno entra no app e vê só a tela "Aguardando aprovação de <personal>", com o WhatsApp dele.
+   - **Aprovação desligada:** ficha `ativo`, entra direto.
+5. Se o e-mail já está em uma ficha `convite_enviado` **do mesmo personal**, o aluno **se vincula a ela** (senha nova, vira `aguardando`/`ativo`) em vez de criar outra.
+6. E-mail que já tem conta em outro lugar: resposta neutra ("já existe uma conta com este e-mail: entre ou recupere a senha"). Troca de personal fica fora desta etapa.
+
+## Dois tipos de código
+- **Geral** (`treinadores.codigo_aluno`, ex.: `ANA7K4Q`): 7 caracteres sem 0/O/1/I. O personal vê em **Mais → Convidar alunos**, com link e QR, pode **gerar outro** (o antigo deixa de valer) e **pausar**.
+- **Individual** (`convites_aluno`): uso único, validade escolhida (7 dias por padrão), com nome e WhatsApp já preenchidos. Quem usa pula a aprovação (o próprio personal convidou).
+- Ligação com a página de vendas: ao **aprovar um pré-cadastro**, o app cria o convite individual e abre o WhatsApp do interessado com o link pronto.
+
+## Regras do personal (grupo `cadastro` em Combinados, sem migração)
+- `aprovacao` (padrão **ligado**): aluno novo espera a aprovação.
+- `codigoAtivo` (padrão **ligado**): o código geral aceita cadastros.
+- São padrões do personal; não existe exceção por aluno (o aluno ainda não existe).
+
+## Lado do personal
+- **Convidar alunos** (em Mais): código geral (copiar, WhatsApp, QR, gerar outro, pausar) e convites individuais (criar, ver usados/pendentes/vencidos, revogar).
+- **Aprovações**: aparecem em Atenção e no Hoje ("fulano se cadastrou com o seu código") e no sininho (regra de aviso própria, que ele pode desligar). Ações: **Aprovar** (escolhe presencial/consultoria, opcionalmente a mensalidade) e **Recusar** (vira `inativo`).
+- Lista de Alunos ganha o filtro "Aguardando aprovação"; o resumo do aluno mostra o selo e o botão Aprovar.
+
+## Servidor
+- `POST /api/cadastro-aluno` (público): `{ codigo, nome, telefone, email, senha, aceito, site }`.
+  - `GET ?codigo=` devolve só `{ personal: { nome, marca, fotoUrl } }` (sem e-mail, sem id) para a tela confirmar.
+  - Valida tudo; cria o usuário no Firebase Auth e a ficha; desfaz o usuário se o banco falhar.
+  - Limite por IP (tentativas de código errado bloqueiam por uma hora, tabela `tentativas_codigo`) + campo-isca. Resposta igual para código inexistente, pausado ou vencido.
+- `GET/POST /api/convites-aluno` (personal): lista, cria, revoga; gerar/pausar o código geral.
+- `POST /api/alunos?acao=aprovar|recusar` (personal): muda o status e avisa o aluno (push/sino).
+- `auth-server.js`: ficha `aguardando` autentica como aluno **com `aguardando: true`**; todas as rotas recusam (403 com `aguardando`), exceto `/api/me`, que devolve o estado para a tela de espera. Aluno `inativo` continua barrado como hoje.
+- Notificações: aviso ao personal (`t_aluno_cadastrou`) e ao aluno quando aprovado/recusado, dentro das regras de aviso existentes.
+
+## App
+- `Login.jsx`: botão novo; `CadastroAluno.jsx` (rota pública `/cadastro-aluno`); `AguardandoAprovacao.jsx` (tela do aluno pendente, com sair e atualizar); `ConvidarAlunos.jsx` (personal); ajustes em `Comunidade.jsx` (filtro e selo), `ResumoAluno.jsx` (aprovar), `Atencao.jsx`/`Inicio.jsx` (fila de aprovações), `Combinados.jsx` (duas chaves), `ListaInteressados.jsx` ("Aprovar e cadastrar" passa a gerar o convite individual).
+
+## Banco (rascunho em `supabase/migrations/0039_cadastro_aluno_codigo.sql`, não aplicado)
+- `treinadores.codigo_aluno` (único), tabela `convites_aluno`, `alunos.status` + `'aguardando'`, `alunos.cadastro_origem`, `alunos.cadastro_consentimento_em`, tabela `tentativas_codigo`.
+- Tabelas antigas e a restrição de modalidade intactas.
+
+## Segurança e privacidade
+- Código geral com 7 caracteres (32^7 ≈ 3,4 bilhões) + limite por IP: adivinhar não é viável.
+- O código só vincula ao personal; ninguém vê dados de ninguém antes da aprovação.
+- Aceite da política de privacidade com data. `aguardando` sem aprovação em 30 dias pode ser apagado por tarefa diária (a combinar).
+
+## Testes previstos
+- Servidor: código válido/errado/pausado/vencido/usado, limite por IP, e-mail duplicado, vínculo a ficha `convite_enviado` do mesmo personal, aprovar/recusar só do próprio personal, `aguardando` barrado nas rotas, convite individual de uso único.
+- Navegador: cadastro com código na URL, tela de espera, aprovação pelo personal e entrada do aluno.
+
+## Ordem de construção sugerida
+1. Migração (aprovação do dono) → 2. Servidor + testes → 3. Telas de cadastro e de espera → 4. Convidar alunos e aprovações do personal → 5. Ligação com a página de vendas → 6. Fluxos de navegador.
+
+## Pontos em aberto
+- Aluno que quer trocar de personal (e-mail único): fora desta etapa.
+- Confirmar o e-mail com link? Não no começo (o personal é o filtro); fácil de ligar depois.
+- Validade padrão do convite individual (proposta: 7 dias).
