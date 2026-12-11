@@ -91,8 +91,9 @@ export function montarItensAlunos({ alertas = [], pendencias = [], alunos = [], 
 }
 
 // Resumo em uma linha, para a faixa de "Hoje": "2 alunos para chamar · 1 vídeo para corrigir".
-export function resumoAtencao({ itensAlunos = [], novidades = 0, videos = 0, ajustes = 0, cuidados = 0 }) {
+export function resumoAtencao({ itensAlunos = [], novidades = 0, videos = 0, ajustes = 0, cuidados = 0, aguardando = 0 }) {
   const partes = [];
+  if (aguardando) partes.push(plural(aguardando, "aluno esperando aprovação", "alunos esperando aprovação"));
   if (itensAlunos.length) partes.push(plural(itensAlunos.length, "aluno para chamar", "alunos para chamar"));
   if (videos) partes.push(plural(videos, "vídeo para corrigir", "vídeos para corrigir"));
   if (ajustes) partes.push(plural(ajustes, "ajuste de treino", "ajustes de treino"));
@@ -101,6 +102,6 @@ export function resumoAtencao({ itensAlunos = [], novidades = 0, videos = 0, aju
   return partes.join(" · ");
 }
 
-export function totalAtencao({ itensAlunos = [], novidades = 0, videos = 0, ajustes = 0, cuidados = 0 }) {
-  return itensAlunos.length + (videos > 0 ? 1 : 0) + (novidades > 0 ? 1 : 0) + (ajustes || 0) + (cuidados || 0);
+export function totalAtencao({ itensAlunos = [], novidades = 0, videos = 0, ajustes = 0, cuidados = 0, aguardando = 0 }) {
+  return (aguardando || 0) + itensAlunos.length + (videos > 0 ? 1 : 0) + (novidades > 0 ? 1 : 0) + (ajustes || 0) + (cuidados || 0);
 }

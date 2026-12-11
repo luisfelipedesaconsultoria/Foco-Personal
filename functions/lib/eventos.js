@@ -8,6 +8,7 @@ const TIPOS = new Set([
   'treinador_cadastrado',
   'treinador_convidado',
   'convite_aluno_enviado',
+  'aluno_cadastrado_sozinho',
   'primeiro_acesso_aluno',
   'treino_atribuido',
   'primeiro_treino',

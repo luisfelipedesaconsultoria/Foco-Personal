@@ -50,7 +50,7 @@ module.exports = async (req, res) => {
     const tipoFinal = TIPOS.includes(type) ? type : 'aviso';
     const destino = destinoSeguro('aluno', destinoPedido) || destinoPadrao('aluno', tipoFinal);
 
-    let query = supabase.from('alunos').select('id, nome, tipo, push_token').eq('treinador_id', treinadorId).neq('status', 'inativo');
+    let query = supabase.from('alunos').select('id, nome, tipo, push_token').eq('treinador_id', treinadorId).not('status', 'in', '(inativo,aguardando)');
     if (alunoId) {
       query = query.eq('id', alunoId);
     } else if (GRUPOS.includes(audience)) {

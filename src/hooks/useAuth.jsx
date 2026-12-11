@@ -304,6 +304,8 @@ export function AuthProvider({ children }) {
   const refreshProfile = useCallback(async () => {
     try {
       const me = await apiGet("/api/me");
+      // Papel e vínculo acabaram de mudar no token (ex.: o personal aprovou o cadastro): pede um token novo uma vez.
+      if (me.claimsAtualizadas) await auth?.currentUser?.getIdToken(true).catch(() => {});
       setProfile(me);
       return me;
     } catch {

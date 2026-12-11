@@ -13,7 +13,28 @@ function trialVencido(treinador) {
   return !!treinador && situacaoAssinatura(treinador).somenteLeitura;
 }
 
-async function verifyRequestAuth(req, supabase) {
+// O que um aluno pode fazer conforme o status da ficha. Inativo perde o acesso; quem se cadastrou sozinho e espera a
+// aprovação do personal ('aguardando') só passa onde a rota pede `permitirAguardando` (o /api/me, que mostra a tela de espera).
+function acessoDoAluno(aluno, uid, opcoes = {}) {
+  // Aluno inativo perde o acesso: antes "inativo" era só um rótulo e a
+  // pessoa continuava usando o app normalmente.
+  if (aluno.status === 'inativo') {
+    const err = new Error('Seu acesso está desativado. Fale com seu treinador.');
+    err.status = 403;
+    throw err;
+  }
+  if (aluno.status === 'aguardando') {
+    if (!opcoes.permitirAguardando) {
+      const err = new Error('Seu cadastro está aguardando a aprovação do seu personal.');
+      err.status = 403;
+      throw err;
+    }
+    return { role: 'aluno', aguardando: true, treinadorId: aluno.treinador_id, alunoId: aluno.id, uid };
+  }
+  return { role: 'aluno', treinadorId: aluno.treinador_id, alunoId: aluno.id, uid };
+}
+
+async function verifyRequestAuth(req, supabase, opcoes = {}) {
   const authHeader = req.headers.authorization || '';
   const idToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
   if (!idToken) {
@@ -64,16 +85,7 @@ async function verifyRequestAuth(req, supabase) {
   }
 
   const { data: aluno } = await supabase.from('alunos').select('id, treinador_id, status').eq('firebase_uid', decoded.uid).maybeSingle();
-  if (aluno) {
-    // Aluno inativo perde o acesso: antes "inativo" era só um rótulo e a
-    // pessoa continuava usando o app normalmente.
-    if (aluno.status === 'inativo') {
-      const err = new Error('Seu acesso está desativado. Fale com seu treinador.');
-      err.status = 403;
-      throw err;
-    }
-    return { role: 'aluno', treinadorId: aluno.treinador_id, alunoId: aluno.id, uid: decoded.uid };
-  }
+  if (aluno) return acessoDoAluno(aluno, decoded.uid, opcoes);
 
   const err = new Error('Usuário não encontrado — peça pro seu treinador (ou pro admin) te cadastrar.');
   err.status = 403;
@@ -111,4 +123,4 @@ function requireRole(auth, ...roles) {
   }
 }
 
-module.exports = { verifyRequestAuth, assertAlunoDoTreinador, comoAluno, requireRole, trialVencido };
+module.exports = { acessoDoAluno, verifyRequestAuth, assertAlunoDoTreinador, comoAluno, requireRole, trialVencido };

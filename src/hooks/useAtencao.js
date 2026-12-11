@@ -25,9 +25,12 @@ export function useAtencao() {
     [rAlertas.data, rFin.data, rAlunos.data, hojeIso]
   );
   const cuidados = rCuidados.data || [];
-  const base = { itensAlunos, novidades, videos, ajustes, cuidados: cuidados.length };
+  // Quem se cadastrou sozinho com o código e espera o personal aprovar.
+  const aguardando = (rAlunos.data || []).filter((a) => a.status === "aguardando");
+  const base = { itensAlunos, novidades, videos, ajustes, cuidados: cuidados.length, aguardando: aguardando.length };
 
   const refetch = () => {
+    rAlunos.refetch();
     rAlertas.refetch();
     rFin.refetch();
     rRev.refetch();
@@ -43,6 +46,8 @@ export function useAtencao() {
     videos,
     ajustes,
     cuidados,
+    aguardando,
+    recarregarAlunos: () => rAlunos.refetch(true),
     agirCuidado: rCuidados.agir,
     total: totalAtencao(base),
     resumo: resumoAtencao(base),

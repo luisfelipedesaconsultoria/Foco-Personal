@@ -30,6 +30,7 @@ const REGRAS = [
   { grupo: 'voce', id: 't_checkin', nome: 'Check-in mensal respondido', descricao: 'O aluno respondeu o questionário do mês.', padrao: true },
   { grupo: 'voce', id: 't_avaliacao', nome: 'Avaliação feita pelo aluno', descricao: 'O aluno registrou uma avaliação ou fotos sozinho.', padrao: true },
   { grupo: 'voce', id: 't_resumo_dia', nome: 'Resumo da manhã', descricao: 'Todo dia às 7h: os atendimentos marcados e as cobranças que vencem hoje.', padrao: true },
+  { grupo: 'voce', id: 't_aluno_cadastrou', nome: 'Aluno se cadastrou com seu código', descricao: 'Um aluno novo se cadastrou sozinho pelo código ou convite e, se a aprovação estiver ligada, espera você aprovar.', padrao: true },
   { grupo: 'voce', id: 't_interessado', nome: 'Novo contato pela sua página', descricao: 'Alguém preencheu o "Quero treinar" da sua página pública.', padrao: true },
   { grupo: 'voce', id: 't_treinou', nome: 'Aluno terminou um treino', descricao: 'Um aviso a cada treino concluído pelo aluno. Costuma ser muito aviso: por isso vem desligado.', padrao: false },
 ];

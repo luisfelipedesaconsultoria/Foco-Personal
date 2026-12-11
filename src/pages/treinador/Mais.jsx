@@ -13,6 +13,7 @@ const GRUPOS = [
     titulo: "Seus alunos",
     itens: [
       { to: "/treinador/atencao", icon: IconAlert, nome: "Atenção", detalhe: "Quem precisa de você hoje", atencao: true },
+      { to: "/treinador/convidar", icon: IconAthlete, nome: "Convidar alunos", detalhe: "Seu código e convites para o aluno se cadastrar sozinho" },
       { to: "/treinador/combinados", icon: IconCheck, nome: "Regras e combinados", detalhe: "Atraso, faltas e reposição: o que vale para cada aluno" },
       { to: "/treinador/pagina", icon: IconMegaphone, nome: "Sua página pública", detalhe: "Endereço para o Instagram e pedidos de quem quer treinar" },
       { to: "/treinador/agenda", icon: IconCalendar, nome: "Agenda", detalhe: "Atendimentos, presença e horários" },

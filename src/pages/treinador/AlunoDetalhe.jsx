@@ -1,6 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
+import AprovarAluno from "../../components/AprovarAluno";
+import { useAprovarAluno } from "../../hooks/useConvites";
+import { alunoAtivo } from "../../lib/situacaoAluno";
 import { useAlunos, usePeriodos, useTreinoAtribuido, useTreinosTemplates, useExercicios, useApiPost } from "../../hooks/useData";
 import { Card, Avatar, PrimaryButton, OutlineButton, Spinner, EmptyState, ErrorState, SectionLabel, Sheet, Badge, Chip, inputCls, ListaSkeleton, Campo } from "../../components/ui";
 import LinkConvite from "../../components/LinkConvite";
@@ -25,7 +28,7 @@ import { IconChevronLeft, IconDumbbell, IconBlocks, IconTrend, IconPlus, IconSen
 // Uma ficha por assunto, em vez de uma página enorme.
 const ABAS_ALUNO = [["resumo", "Resumo"], ["treino", "Treino"], ["evolucao", "Evolução"], ["avaliacoes", "Avaliações"], ["cardio", "Cardio"], ["cobranca", "Cobrança"], ["combinados", "Combinados"]];
 const MEDIDAS_VAZIAS = { label: "", peso: "", cintura: "", gordura: "", engajamento: "", notasTreinador: "" };
-const STATUS_ROTULO = { ativo: "Ativo", convite_enviado: "Convite enviado", inativo: "Inativo" };
+const STATUS_ROTULO = { ativo: "Ativo", convite_enviado: "Convite enviado", inativo: "Inativo", aguardando: "Aguardando aprovação" };
 
 const fmt = (v, un = "") => (v == null || v === "" ? "—" : `${v}${un}`);
 
@@ -38,6 +41,7 @@ export default function AlunoDetalhe() {
   const { data: templates } = useTreinosTemplates();
   const { data: exercicios } = useExercicios();
   const post = useApiPost();
+  const decidirCadastro = useAprovarAluno(refetchAlunos);
   const { isDemo } = useAuth();
   const toast = useToast();
   const [builder, setBuilder] = useState(null); // { modo, inicial, templateId }
@@ -259,7 +263,13 @@ export default function AlunoDetalhe() {
         </Badge>
       </div>
 
-      {aluno.status !== "inativo" && (
+      {aluno.status === "aguardando" && (
+        <div className="mt-4">
+          <AprovarAluno aluno={aluno} decidir={decidirCadastro} />
+        </div>
+      )}
+
+      {alunoAtivo(aluno) && (
         <button onClick={() => navigate(`/treinador/atendimento/${aluno.id}`)} className="mt-4 w-full min-h-[56px] rounded-[20px] bg-green text-onGreen flex items-center justify-center gap-2.5 font-display font-extrabold text-[1rem] toque">
           <IconPlay size={18} color="rgb(var(--c-on-marca))" filled /> Atender agora (presencial)
         </button>
@@ -317,7 +327,7 @@ export default function AlunoDetalhe() {
         )}
       </Card>
 
-      {aluno.status !== "convite_enviado" &&
+      {aluno.status !== "convite_enviado" && aluno.status !== "aguardando" &&
         (aluno.status === "inativo" || confirmarInativar ? (
           <div className="mt-8">
             {aluno.status !== "inativo" && <div className="text-[0.75rem] text-muted mb-2">O aluno perde o acesso ao app até você reativar. Confirmar?</div>}

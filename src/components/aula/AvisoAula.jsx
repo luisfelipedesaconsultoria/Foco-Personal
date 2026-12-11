@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useAlunos } from "../../hooks/useData";
 import { Avatar, Chip, Spinner, inputCls } from "../ui";
 import Interruptor from "../Interruptor";
+import { alunoAtivo } from "../../lib/situacaoAluno";
 
 // O aviso da aula no sininho dos alunos é escolha do personal: ligado ou não, com o texto que ele quiser e para todos
 // ou só para alguns alunos. `valor` = { ativo, texto, alunoIds } (alunoIds null = todos os ativos). Desligado por padrão:
@@ -11,7 +12,7 @@ export const AVISO_VAZIO = { ativo: false, texto: "", alunoIds: null };
 export function AvisoDaAula({ valor, onChange, rotulo = "Avisar os alunos no sininho", ajuda = "Desligado: ninguém recebe aviso. Ligue para mandar a notificação de que a aula vai começar.", placeholder = "Ex.: Traga uma toalha e chegue 5 min antes." }) {
   const { data: alunos, loading } = useAlunos();
   const [busca, setBusca] = useState("");
-  const ativos = (alunos || []).filter((x) => x.status !== "inativo");
+  const ativos = (alunos || []).filter(alunoAtivo);
   const escolhendo = Array.isArray(valor.alunoIds);
   const lista = ativos.filter((x) => !busca.trim() || String(x.nome).toLowerCase().includes(busca.trim().toLowerCase()));
   const marcado = (id) => escolhendo && valor.alunoIds.includes(id);

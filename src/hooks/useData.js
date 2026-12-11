@@ -84,7 +84,8 @@ function useResource(demoValue, fetcher, deps) {
 }
 
 export function useAlunos() {
-  const r = useResource(demoAlunos, async () => (await apiGet("/api/alunos")).alunos, []);
+  // Demonstração: cópia a cada leitura, para a tela perceber quando um aluno muda (ex.: aprovado) e redesenhar.
+  const r = useResource(() => demoAlunos.map((a) => ({ ...a })), async () => (await apiGet("/api/alunos")).alunos, []);
   return r;
 }
 

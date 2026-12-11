@@ -56,7 +56,7 @@ test('regras: sem escolha vale o padrão do app; o aluno pode ter exceção; sem
   assert.deepEqual(excecao.bloqueio, { ativo: true, toleranciaDias: 7 });
   assert.deepEqual(excecao.falta, { ativo: true, avisoHoras: 2, reporDias: 30, semAviso: 'repoe' }, 'o que não tem exceção continua o do personal');
   assert.equal(excecao.gamificacao, true);
-  assert.deepEqual(excecao.personalizado, { bloqueio: true, falta: true, gamificacao: true, automacoes: [], atencao: false, cuidado: false, aceite: false, guarda: false, treino: false, aula: false });
+  assert.deepEqual(excecao.personalizado, { bloqueio: true, falta: true, gamificacao: true, automacoes: [], atencao: false, cuidado: false, aceite: false, guarda: false, treino: false, aula: false, cadastro: false });
   assert.equal(efetivas(personal, { regras: {} }).personalizado.falta, false);
 
   // valores inválidos guardados no banco são ignorados, nunca quebram

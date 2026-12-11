@@ -115,7 +115,7 @@ module.exports = async (req, res) => {
       const { data: vistos } = ids.length ? await supabase.from('recados_vistos').select('recado_id').in('recado_id', ids) : { data: [] };
       const contagem = {};
       for (const v of vistos || []) contagem[v.recado_id] = (contagem[v.recado_id] || 0) + 1;
-      const { count: totalAlunos } = await supabase.from('alunos').select('id', { count: 'exact', head: true }).eq('treinador_id', auth.treinadorId).neq('status', 'inativo');
+      const { count: totalAlunos } = await supabase.from('alunos').select('id', { count: 'exact', head: true }).eq('treinador_id', auth.treinadorId).not('status', 'in', '(inativo,aguardando)');
       res.status(200).json({
         totalAlunos: totalAlunos || 0,
         recados: (data || []).map((r) => ({

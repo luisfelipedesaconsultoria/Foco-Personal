@@ -3,6 +3,8 @@ import { useNavigate, useOutletContext } from "react-router-dom";
 import { useAjustes, useRegistrarContato } from "../../hooks/useData";
 import { useInteressados } from "../../hooks/usePaginaPublica";
 import ListaInteressados from "../../components/ListaInteressados";
+import AprovarAluno from "../../components/AprovarAluno";
+import { useAprovarAluno } from "../../hooks/useConvites";
 import { useToast } from "../../components/Toast";
 import { textoContato } from "../../lib/atencao";
 import ListaAjustes from "../../components/periodizacao/ListaAjustes";
@@ -81,12 +83,13 @@ export default function Atencao() {
   const { data: aj, refetch: refetchAjustes } = useAjustes();
   const interessados = useInteressados();
   const novosContatos = interessados.data ? interessados.data.interessados.filter((i) => i.status === "novo") : [];
-  const { itensAlunos, novidades, videos, carregando, cuidados = [], agirCuidado } = atencao;
+  const { itensAlunos, novidades, videos, carregando, cuidados = [], agirCuidado, aguardando = [], recarregarAlunos } = atencao;
+  const decidirAluno = useAprovarAluno(recarregarAlunos);
   const [reposicao, setReposicao] = useState(null);
   const itens = aj?.itens || [];
   const pendentes = itens.filter((i) => i.status === "pendente" || i.status === "aviso");
   const resolvidos = itens.filter((i) => i.status === "automatico" || i.status === "aprovado");
-  const vazio = !carregando && !itensAlunos.length && !novidades && !videos && !pendentes.length && !cuidados.length && !novosContatos.length;
+  const vazio = !carregando && !itensAlunos.length && !novidades && !videos && !pendentes.length && !cuidados.length && !novosContatos.length && !aguardando.length;
 
   const recarregar = async () => {
     await refetchAjustes();
@@ -106,6 +109,17 @@ export default function Atencao() {
         </div>
       ) : (
         <>
+          {aguardando.length > 0 && (
+            <>
+              <SectionLabel>Esperando sua aprovação · {aguardando.length}</SectionLabel>
+              <div className="text-[0.75rem] text-muted -mt-1 mb-2.5 leading-relaxed">Cadastraram-se sozinhos com o seu código. Só entram no app depois que você aprovar.</div>
+              <div className="space-y-2.5" role="list" aria-label="Alunos esperando aprovação">
+                {aguardando.map((a) => (
+                  <AprovarAluno key={a.id} aluno={a} decidir={decidirAluno} abrirFicha={() => navigate(`/treinador/alunos/${a.id}`)} />
+                ))}
+              </div>
+            </>
+          )}
           {novosContatos.length > 0 && (
             <>
               <SectionLabel>Quem pediu para treinar · {novosContatos.length}</SectionLabel>

@@ -86,7 +86,7 @@ async function todosOsItens(supabase, treinadorId, soAluno = null) {
   if (soAluno) consulta = consulta.eq('id', soAluno);
   const { data: alunos, error } = await consulta;
   if (error) throw error;
-  const ativos = (alunos || []).filter((a) => a.status !== 'inativo');
+  const ativos = (alunos || []).filter((a) => a.status !== 'inativo' && a.status !== 'aguardando');
   const itens = [];
   for (let i = 0; i < ativos.length; i += 6) {
     const lote = await Promise.all(

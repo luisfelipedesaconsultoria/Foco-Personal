@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { Sheet, Avatar } from "./ui";
 import { formatBRL, whatsappUrl } from "../lib/format";
 import { situacao } from "../lib/situacaoAluno";
+import AprovarAluno from "./AprovarAluno";
+import { useAprovarAluno } from "../hooks/useConvites";
 import { IconCheck, IconAlert, IconChevronRight } from "../icons";
 
 const VERDE = "rgb(var(--c-marca-texto))";
@@ -77,8 +79,22 @@ export function proximoPasso(a, itens) {
 const COR = { ok: VERDE, atencao: ALERTA, ruim: RUIM, neutro: NEUTRO };
 
 // Painel de situação do aluno: tudo o que o personal precisa para decidir em poucos segundos.
-export default function ResumoAluno({ aluno: a, onClose }) {
+export default function ResumoAluno({ aluno: a, onClose, onMudou }) {
   const navigate = useNavigate();
+  const decidir = useAprovarAluno(async () => {
+    if (onMudou) await onMudou();
+    onClose();
+  });
+  // Cadastrou-se sozinho e espera: o que importa é aprovar ou recusar.
+  if (a.status === "aguardando") {
+    return (
+      <Sheet title="Aluno novo" onClose={onClose}>
+        <div data-testid="resumo-aluno">
+          <AprovarAluno aluno={a} decidir={decidir} abrirFicha={() => { onClose(); navigate(`/treinador/alunos/${a.id}`); }} />
+        </div>
+      </Sheet>
+    );
+  }
   const itens = itensDoAluno(a);
   const passo = proximoPasso(a, itens);
   const ir = (rota) => {

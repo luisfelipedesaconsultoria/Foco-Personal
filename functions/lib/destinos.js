@@ -23,6 +23,8 @@ function destinoPadrao(papel, tipo, alunoId) {
       return alunoId ? `/treinador/alunos/${alunoId}` : '/treinador/caixa';
     case 'aluno_faltou':
       return '/treinador/atencao';
+    case 'aluno_cadastrou':
+      return alunoId ? `/treinador/alunos/${alunoId}` : '/treinador/atencao';
     case 'aluno_chegou':
       return alunoId ? `/treinador/atendimento/${alunoId}` : '/treinador/agenda';
     case 'aluno_treinou':

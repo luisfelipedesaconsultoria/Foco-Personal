@@ -1,6 +1,8 @@
 // GET  /api/alunos — roster do treinador.
 // POST /api/alunos?acao=status — o treinador marca um aluno seu como ativo ou
 //      inativo (aluno inativo perde o acesso ao app e sai da contagem).
+// POST /api/alunos?acao=aprovar|recusar — aluno que se cadastrou sozinho (status "aguardando"): o personal aprova ({ alunoId, tipo? })
+//      e ele entra ativo, ou recusa e ele fica inativo.
 // POST /api/alunos?acao=atualizar — o treinador edita os dados de um aluno seu
 //      (nome, telefone, tipo, modalidade, nível, idade, gênero).
 // POST /api/alunos?acao=regras — o treinador decide quais regras valem para um aluno seu
@@ -11,6 +13,7 @@ const { verifyRequestAuth, assertAlunoDoTreinador } = require('../lib/auth-serve
 const { ultimaAtividade } = require('../lib/atividade');
 const { situacaoDosAlunos } = require('../lib/situacao-alunos');
 const { validarDoAluno, efetivas, combinados, situacaoAceite } = require('../lib/regras');
+const { notificarAluno } = require('../lib/notificar');
 
 const MODALIDADES = ['musculacao', 'corrida', 'ambos'];
 const NIVEIS = ['iniciante', 'intermediario', 'avancado'];
@@ -170,6 +173,38 @@ module.exports = async (req, res) => {
         return;
       }
 
+      // Aluno que se cadastrou sozinho e espera: o personal aprova (entra ativo) ou recusa (fica inativo, sem acesso).
+      if (req.query.acao === 'aprovar' || req.query.acao === 'recusar') {
+        const { data: a } = await supabase.from('alunos').select('id, nome, status').eq('id', alunoId).eq('treinador_id', auth.treinadorId).maybeSingle();
+        if (!a) {
+          res.status(404).json({ error: 'Aluno não encontrado' });
+          return;
+        }
+        if (a.status !== 'aguardando') {
+          res.status(409).json({ error: 'Este aluno não está aguardando aprovação.' });
+          return;
+        }
+        const aprovar = req.query.acao === 'aprovar';
+        const campos = { status: aprovar ? 'ativo' : 'inativo' };
+        if (aprovar) {
+          const b = req.body || {};
+          if (b.tipo !== undefined) {
+            if (!['presencial', 'consultoria'].includes(b.tipo)) {
+              res.status(400).json({ error: 'Tipo de atendimento inválido.' });
+              return;
+            }
+            campos.tipo = b.tipo;
+          }
+        }
+        const { error } = await supabase.from('alunos').update(campos).eq('id', alunoId).eq('treinador_id', auth.treinadorId).eq('status', 'aguardando');
+        if (error) throw error;
+        if (aprovar) {
+          await notificarAluno(supabase, { treinadorId: auth.treinadorId, alunoId, titulo: 'Cadastro aprovado', corpo: 'Seu personal aprovou seu cadastro. Já pode usar o app.', tipo: 'aviso' }).catch(() => {});
+        }
+        res.status(200).json({ success: true, status: campos.status });
+        return;
+      }
+
       if (req.query.acao === 'atualizar') {
         const { campos, erro } = validarEdicao(req.body || {});
         if (erro) {
@@ -221,7 +256,7 @@ module.exports = async (req, res) => {
 
     const { data, error } = await supabase
       .from('alunos')
-      .select('id, nome, email, telefone, tipo, status, idade, peso_kg, genero, modalidade, nivel, meta_semanal, push_token, foto_url, mensalidade_valor, dia_vencimento, cobranca_auto, plano_pagamento_id, intervalo_meses, avaliacao_modelo_id, avaliacao_intervalo_dias, consentimento_fotos_em, fc_max, regras, data_nascimento, combinados_aceite')
+      .select('id, created_at, nome, email, telefone, tipo, status, idade, peso_kg, genero, modalidade, nivel, meta_semanal, push_token, foto_url, mensalidade_valor, dia_vencimento, cobranca_auto, plano_pagamento_id, intervalo_meses, avaliacao_modelo_id, avaliacao_intervalo_dias, consentimento_fotos_em, fc_max, regras, data_nascimento, combinados_aceite')
       .eq('treinador_id', auth.treinadorId)
       .order('nome');
     if (error) throw error;
@@ -252,6 +287,7 @@ module.exports = async (req, res) => {
         comTreino: atividade.comTreino.has(a.id),
         resumo: resumos[a.id] || null,
         id: a.id,
+        criadoEm: a.created_at || null,
         nome: a.nome,
         fotoUrl: a.foto_url || null,
         email: a.email,

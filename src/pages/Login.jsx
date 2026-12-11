@@ -202,7 +202,14 @@ export default function Login() {
         )}
 
         <div className="mt-7 pt-5 border-t border-line text-[0.75rem] text-muted leading-relaxed">
-          <div className="font-bold text-ink text-[0.75rem] mb-1">Recebeu um convite?</div>
+          <div className="rounded-2xl border border-line p-3.5 mb-4">
+            <div className="font-bold text-ink text-[0.8125rem]">Sou aluno e ainda não tenho conta</div>
+            <div className="mt-0.5">Use o código que seu personal te mandou.</div>
+            <a href="/cadastro-aluno" data-testid="criar-conta-aluno" className="inline-block mt-1 font-bold text-greenText underline min-h-[32px]">
+              Criar minha conta de aluno
+            </a>
+          </div>
+          <div className="font-bold text-ink text-[0.75rem] mb-1">Recebeu um convite por e-mail?</div>
           Abra o link que seu treinador mandou. Nele você cria sua senha. Perdeu o link?{" "}
           <button type="button" onClick={handleLink} disabled={enviandoEmail} className="font-bold text-greenText underline disabled:opacity-50">
             Receber um link por e-mail

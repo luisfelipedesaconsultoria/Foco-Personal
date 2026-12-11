@@ -58,6 +58,11 @@ const GRUPOS = {
   treino: {
     trocaExercicio: { bool: true, padrao: false, erro: 'Troca de exercício pelo aluno: informe ligado ou desligado.' },
   },
+  // Cadastro do aluno pela tela de login (código do personal): se o aluno novo espera a aprovação, e se o código geral aceita cadastros.
+  cadastro: {
+    aprovacao: { bool: true, padrao: true, erro: 'Aprovação de aluno novo: informe ligado ou desligado.' },
+    codigoAtivo: { bool: true, padrao: true, erro: 'Código de cadastro: informe ligado ou desligado.' },
+  },
   // Fim da aula ao vivo: o aluno vê o pódio da turma (primeiro nome, foto e XP dos três primeiros) além da própria posição.
   aula: {
     podioAoAluno: { bool: true, padrao: false, erro: 'Pódio da aula para o aluno: informe ligado ou desligado.' },

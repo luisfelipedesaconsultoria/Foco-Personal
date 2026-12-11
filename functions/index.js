@@ -73,6 +73,8 @@ app.all('/api/me', require('./api/me'));
 app.all('/api/foto', require('./api/foto'));
 app.all('/api/conta', require('./api/conta'));
 app.all('/api/cadastro-treinador', require('./api/cadastro-treinador'));
+app.all('/api/cadastro-aluno', require('./api/cadastro-aluno'));
+app.all('/api/convites-aluno', require('./api/convites-aluno'));
 app.all('/api/recados', require('./api/recados'));
 app.all('/api/alunos', require('./api/alunos'));
 app.all('/api/alertas', require('./api/alertas'));

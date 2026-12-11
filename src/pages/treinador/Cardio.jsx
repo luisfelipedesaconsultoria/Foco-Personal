@@ -12,6 +12,7 @@ import { SeletorMeta } from "../../components/aula/MetaUI";
 import { AvisoDaAula, AVISO_VAZIO, avisoParaEnvio, avisoInvalido } from "../../components/aula/AvisoAula";
 import { rotuloMeta } from "../../lib/metas";
 import { IconBluetooth, IconPeople, IconCopy, IconClose, IconPlay, IconStop, IconPlus, IconExpand, IconHeartbeat, IconBolt, IconFlame, IconCheck } from "../../icons";
+import { alunoAtivo } from "../../lib/situacaoAluno";
 
 const tituloSugerido = () => {
   const d = new Date();
@@ -312,7 +313,7 @@ function IncluirAlunos({ a, onClose }) {
     ...hr.slots.map((s) => s.profile?.alunoId),
   ].filter(Boolean));
   const lista = (alunos || [])
-    .filter((x) => x.status !== "inativo" && !jaNaAula.has(x.id))
+    .filter((x) => alunoAtivo(x) && !jaNaAula.has(x.id))
     .filter((x) => !busca.trim() || String(x.nome).toLowerCase().includes(busca.trim().toLowerCase()));
   const alternar = (id) => setEscolhidos((l) => (l.includes(id) ? l.filter((x) => x !== id) : [...l, id]));
   const todos = lista.length > 0 && lista.every((x) => escolhidos.includes(x.id));
@@ -427,7 +428,7 @@ export function AdicionarBracelete({ hr, onClose }) {
   const [nome, setNome] = useState("");
   const [genero, setGenero] = useState("masculino");
   const existentes = hr.slots.map((s) => s.profile?.alunoId).filter(Boolean);
-  const disponiveis = (alunos || []).filter((x) => !existentes.includes(x.id) && x.status !== "inativo");
+  const disponiveis = (alunos || []).filter((x) => !existentes.includes(x.id) && alunoAtivo(x));
 
   const confirmar = () => {
     if (tab === "aluno") {

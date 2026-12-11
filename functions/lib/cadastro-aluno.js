@@ -1,0 +1,98 @@
+// Cadastro do aluno pela tela de login: códigos do personal, validação e busca do código.
+// Ver docs/cadastro-aluno-autonomo.md.
+//
+// Dois tipos de código, de tamanhos diferentes para nunca se confundirem:
+//   - geral (7 caracteres): fica na linha do personal (`treinadores.codigo_aluno`) e serve a qualquer aluno enquanto estiver ligado;
+//   - individual (8 caracteres): `convites_aluno`, de uso único, com validade, para um aluno que o personal escolheu.
+// O alfabeto não tem 0/O/1/I: o aluno digita o código ditado ou lido numa foto sem se confundir.
+
+const crypto = require('node:crypto');
+
+const ALFABETO = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const TAM_GERAL = 7;
+const TAM_INDIVIDUAL = 8;
+const VALIDADE_PADRAO_DIAS = 7;
+const VALIDADE_MAX_DIAS = 30;
+const MAX_CONVITES_ABERTOS = 200;
+const ERROS_POR_HORA = 10; // tentativas de código errado por endereço antes de bloquear por uma hora
+const HORA_MS = 60 * 60 * 1000;
+
+function gerarCodigo(tamanho) {
+  const bytes = crypto.randomBytes(tamanho);
+  return Array.from(bytes, (b) => ALFABETO[b % ALFABETO.length]).join('');
+}
+
+// Tira espaço, hífen e minúsculas ("ab c-d2 3k" → "ABCD23K"). Só letras e números valem.
+function normalizarCodigo(texto) {
+  return String(texto || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+}
+
+const formatoDoCodigo = (c) => (c.length === TAM_GERAL || c.length === TAM_INDIVIDUAL) && [...c].every((ch) => ALFABETO.includes(ch));
+
+const soDigitos = (v) => String(v || '').replace(/\D/g, '');
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// Confere o que o aluno digitou. Devolve { dados } ou { erro }.
+function validarCadastro(body) {
+  const b = body && typeof body === 'object' ? body : {};
+  const nome = String(b.nome || '').trim().replace(/\s+/g, ' ');
+  if (nome.length < 2 || nome.length > 80) return { erro: 'Digite seu nome (de 2 a 80 caracteres).' };
+  const telefone = soDigitos(b.telefone);
+  if (telefone.length < 10 || telefone.length > 13) return { erro: 'Digite seu WhatsApp com DDD.' };
+  const email = String(b.email || '').trim().toLowerCase();
+  if (!EMAIL.test(email) || email.length > 200) return { erro: 'E-mail inválido.' };
+  const senha = String(b.senha || '');
+  if (senha.length < 8 || senha.length > 128) return { erro: 'A senha precisa ter de 8 a 128 caracteres.' };
+  if (b.aceito !== true) return { erro: 'Aceite a política de privacidade para continuar.' };
+  const codigo = normalizarCodigo(b.codigo);
+  if (!formatoDoCodigo(codigo)) return { erro: 'Código inválido ou vencido. Peça um novo ao seu personal.' };
+  return { dados: { nome, telefone, email, senha, codigo } };
+}
+
+// Quem é o dono do código? Devolve { treinador, convite? } ou null (código inexistente, pausado, vencido, usado ou revogado:
+// o aluno não deve saber qual, só que não vale).
+async function resolverCodigo(supabase, codigo) {
+  if (!formatoDoCodigo(codigo)) return null;
+  if (codigo.length === TAM_GERAL) {
+    const { data: t } = await supabase.from('treinadores').select('*').eq('codigo_aluno', codigo).maybeSingle();
+    if (!t) return null;
+    if (!regraDoCadastro(t).codigoAtivo) return null;
+    return { treinador: t, convite: null };
+  }
+  const { data: c } = await supabase.from('convites_aluno').select('*').eq('codigo', codigo).maybeSingle();
+  if (!c || c.usado_em || c.revogado_em || new Date(c.expira_em).getTime() <= Date.now()) return null;
+  const { data: t } = await supabase.from('treinadores').select('*').eq('id', c.treinador_id).maybeSingle();
+  if (!t) return null;
+  return { treinador: t, convite: c };
+}
+
+// As duas chaves do personal (grupo "cadastro" em Combinados), com o padrão do app quando ele nunca mexeu.
+function regraDoCadastro(treinador) {
+  const g = treinador && treinador.regras && typeof treinador.regras === 'object' ? treinador.regras.cadastro : null;
+  const x = g && typeof g === 'object' ? g : {};
+  return {
+    aprovacao: typeof x.aprovacao === 'boolean' ? x.aprovacao : true,
+    codigoAtivo: typeof x.codigoAtivo === 'boolean' ? x.codigoAtivo : true,
+  };
+}
+
+// Código geral do personal: devolve o que existe ou cria um novo (único).
+async function garantirCodigoGeral(supabase, treinador, { trocar = false } = {}) {
+  if (treinador.codigo_aluno && !trocar) return treinador.codigo_aluno;
+  for (let i = 0; i < 6; i += 1) {
+    const novo = gerarCodigo(TAM_GERAL);
+    const { data: usado } = await supabase.from('treinadores').select('id').eq('codigo_aluno', novo).maybeSingle();
+    if (usado) continue;
+    const { error } = await supabase.from('treinadores').update({ codigo_aluno: novo }).eq('id', treinador.id);
+    if (error) throw error;
+    return novo;
+  }
+  throw Object.assign(new Error('Não foi possível gerar o código agora. Tente de novo.'), { status: 503 });
+}
+
+const linkDoCadastro = (codigo) => `${process.env.APP_URL || 'https://sistemafocopersonal.web.app'}/cadastro-aluno?codigo=${codigo}`;
+
+module.exports = {
+  ALFABETO, TAM_GERAL, TAM_INDIVIDUAL, VALIDADE_PADRAO_DIAS, VALIDADE_MAX_DIAS, MAX_CONVITES_ABERTOS, ERROS_POR_HORA, HORA_MS,
+  gerarCodigo, normalizarCodigo, formatoDoCodigo, validarCadastro, resolverCodigo, regraDoCadastro, garantirCodigoGeral, linkDoCadastro,
+};

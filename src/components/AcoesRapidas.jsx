@@ -5,6 +5,7 @@ import { useAlunos, useApiPost } from "../hooks/useData";
 import { useToast } from "./Toast";
 import { ehIOS } from "../lib/pwa";
 import { IconCheckin, IconCard, IconCalendar, IconWallet, IconCheck, IconDumbbell, IconMegaphone, IconCamera, IconHeartbeat, IconUserPlus, IconSearch, IconVideo, IconTrend, IconSend, IconPlay, IconChevronLeft, IconBlocks } from "../icons";
+import { alunoAtivo } from "../lib/situacaoAluno";
 
 const iniciais = (nome) => String(nome || "").trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join("").toUpperCase() || "?";
 const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -43,7 +44,7 @@ export function AcoesRapidasTreinador({ onClose }) {
   const [acao, setAcao] = useState(null);
   const [busca, setBusca] = useState("");
 
-  const ativos = useMemo(() => (alunos || []).filter((a) => a.status !== "inativo"), [alunos]);
+  const ativos = useMemo(() => (alunos || []).filter(alunoAtivo), [alunos]);
   const recentes = useMemo(() => {
     const ids = lerRecentes();
     const dos = ids.map((id) => ativos.find((a) => a.id === id)).filter(Boolean);

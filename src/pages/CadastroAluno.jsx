@@ -1,0 +1,224 @@
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
+import { useAuth } from "../hooks/useAuth";
+import { apiGet, apiPost } from "../lib/api";
+import { Logo, PrimaryButton, Spinner, inputCls, Avatar } from "../components/ui";
+
+const DESTINO = { admin: "/admin", treinador: "/treinador", aluno: "/aluno" };
+const limpar = (c) => String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+const mascaraTel = (v) => {
+  const d = String(v || "").replace(/\D/g, "").slice(0, 11);
+  if (d.length <= 2) return d;
+  if (d.length <= 7) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
+  return `(${d.slice(0, 2)}) ${d.slice(2, d.length - 4)}-${d.slice(-4)}`;
+};
+
+// Cadastro do aluno pela tela de login: o código que o personal mandou (ou o link/QR com o código) leva ao formulário.
+// Endereço para o personal divulgar: /cadastro-aluno (ou /cadastro-aluno?codigo=XXXXXXX).
+export default function CadastroAluno() {
+  const { signInWithPassword, loading, role } = useAuth();
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const [codigo, setCodigo] = useState(limpar(params.get("codigo")));
+  const [conferindo, setConferindo] = useState(false);
+  const [dono, setDono] = useState(null); // { personal, individual, previa } quando o código vale
+  const [erroCodigo, setErroCodigo] = useState("");
+  const [form, setForm] = useState({ nome: "", telefone: "", email: "", senha: "", site: "" });
+  const [verSenha, setVerSenha] = useState(false);
+  const [aceito, setAceito] = useState(false);
+  const [erro, setErro] = useState("");
+  const [enviando, setEnviando] = useState(false);
+  const emCadastro = useRef(false); // segura o redirecionamento automático enquanto a conta é criada
+
+  const conferir = useCallback(async (texto) => {
+    const c = limpar(texto);
+    setErroCodigo("");
+    if (c.length < 7) {
+      setErroCodigo("O código tem 7 ou 8 letras e números. Confira com o seu personal.");
+      return;
+    }
+    setConferindo(true);
+    try {
+      const r = await apiGet(`/api/cadastro-aluno?codigo=${encodeURIComponent(c)}`);
+      setDono(r);
+      setCodigo(c);
+      // Convite individual: o personal já preencheu o que sabe.
+      if (r.previa) setForm((f) => ({ ...f, nome: r.previa.nome || f.nome, telefone: r.previa.telefone ? mascaraTel(r.previa.telefone) : f.telefone, email: r.previa.email || f.email }));
+    } catch (err) {
+      setDono(null);
+      setErroCodigo(err.message || "Não foi possível conferir o código agora.");
+    } finally {
+      setConferindo(false);
+    }
+  }, []);
+
+  // Veio pelo link ou QR com o código: já confere sozinho.
+  useEffect(() => {
+    const c = limpar(params.get("codigo"));
+    if (c.length >= 7) conferir(c);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  if (!loading && role && !emCadastro.current) return <Navigate to={DESTINO[role] || "/"} replace />;
+
+  const set = (campo) => (e) => setForm((f) => ({ ...f, [campo]: campo === "telefone" ? mascaraTel(e.target.value) : e.target.value }));
+
+  const enviar = async (e) => {
+    e.preventDefault();
+    // Lê os campos direto do formulário: o preenchimento automático nem sempre avisa o React.
+    const campos = e.currentTarget.elements;
+    const dados = {
+      nome: String(campos.nome?.value ?? form.nome).trim(),
+      telefone: String(campos.telefone?.value ?? form.telefone).trim(),
+      email: String(campos.username?.value ?? form.email).trim(),
+      senha: String(campos.password?.value ?? form.senha),
+    };
+    setErro("");
+    if (!dados.nome) return setErro("Digite seu nome.");
+    if (dados.telefone.replace(/\D/g, "").length < 10) return setErro("Digite seu WhatsApp com DDD.");
+    if (!dados.email) return setErro("Digite seu e-mail.");
+    if (dados.senha.length < 8) return setErro("A senha precisa ter pelo menos 8 caracteres.");
+    if (!aceito) return setErro("Aceite a política de privacidade para continuar.");
+    setEnviando(true);
+    emCadastro.current = true;
+    try {
+      await apiPost("/api/cadastro-aluno", { ...dados, codigo, aceito: true, site: form.site });
+    } catch (err) {
+      setEnviando(false);
+      emCadastro.current = false;
+      setErro(err.message || "Não foi possível criar a conta agora.");
+      return;
+    }
+    // Conta criada: entra com a senha que acabou de escolher. Quem espera aprovação cai na tela de espera.
+    const r = await signInWithPassword(dados.email, dados.senha);
+    setEnviando(false);
+    if (!r.ok) {
+      emCadastro.current = false;
+      setErro(`Sua conta foi criada, mas o login falhou: ${r.error || "tente entrar pela tela inicial."}`);
+      return;
+    }
+    navigate("/aluno", { replace: true });
+  };
+
+  const p = dono?.personal;
+  return (
+    <div className="min-h-screen px-[18px] py-8 page-enter max-w-[480px] mx-auto" data-testid="cadastro-aluno">
+      <Logo size={36} />
+      <h1 className="font-display text-[2rem] font-bold leading-[1.1] mt-6">Criar minha conta de aluno</h1>
+      <p className="text-[0.9375rem] text-muted mt-3 leading-relaxed">Use o código que o seu personal te mandou. Com ele sua conta fica ligada ao treino dele.</p>
+
+      {!dono ? (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            conferir(codigo);
+          }}
+          noValidate
+          className="mt-6"
+        >
+          <label htmlFor="cad-codigo" className="block text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mb-1.5">
+            Código do personal
+          </label>
+          <input
+            id="cad-codigo"
+            name="codigo"
+            className={`${inputCls} font-num text-[1.5rem] tracking-[0.18em] uppercase text-center`}
+            value={codigo}
+            onChange={(e) => setCodigo(limpar(e.target.value).slice(0, 8))}
+            autoComplete="off"
+            autoCapitalize="characters"
+            spellCheck={false}
+            maxLength={9}
+            placeholder="ABC23XY"
+            aria-describedby={erroCodigo ? "erro-codigo" : undefined}
+          />
+          {erroCodigo && (
+            <div id="erro-codigo" role="alert" className="text-[0.8125rem] text-coral mt-3 leading-relaxed">
+              {erroCodigo}
+            </div>
+          )}
+          <PrimaryButton type="submit" disabled={conferindo || codigo.length < 7}>
+            {conferindo ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : "Continuar"}
+          </PrimaryButton>
+          <div className="text-[0.75rem] text-muted text-center mt-3 leading-relaxed">Ainda não tem o código? Peça ao seu personal: ele fica em “Convidar alunos” no app dele.</div>
+        </form>
+      ) : (
+        <form onSubmit={enviar} noValidate className="mt-6">
+          <div className="rounded-[20px] border-2 border-green bg-greenDim p-4 flex items-center gap-3" data-testid="personal-do-codigo">
+            <Avatar initials={String(p.nome || "?").slice(0, 2).toUpperCase()} src={p.fotoUrl} size={44} />
+            <div className="min-w-0 flex-1">
+              <div className="text-[0.75rem] font-extrabold uppercase tracking-wide text-muted">Você vai treinar com</div>
+              <div className="font-display font-bold text-[1.0625rem] truncate">{p.marca || p.nome}</div>
+              {p.marca && <div className="text-[0.8125rem] text-muted truncate">{p.nome}</div>}
+            </div>
+            <button type="button" onClick={() => { setDono(null); setErro(""); }} className="text-[0.75rem] font-bold text-greenText underline min-h-[44px] px-1 flex-shrink-0">
+              Trocar
+            </button>
+          </div>
+
+          <label htmlFor="cad-nome" className="block text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-5 mb-1.5">
+            Seu nome
+          </label>
+          <input id="cad-nome" name="nome" className={inputCls} value={form.nome} onChange={set("nome")} autoComplete="name" maxLength={80} placeholder="Nome e sobrenome" />
+
+          <label htmlFor="cad-tel" className="block text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-4 mb-1.5">
+            WhatsApp
+          </label>
+          <input id="cad-tel" name="telefone" type="tel" className={inputCls} value={form.telefone} onChange={set("telefone")} autoComplete="tel" inputMode="tel" placeholder="(11) 91234-5678" />
+
+          <label htmlFor="cad-email" className="block text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-4 mb-1.5">
+            E-mail
+          </label>
+          <input id="cad-email" name="username" type="email" className={inputCls} value={form.email} onChange={set("email")} autoComplete="username" inputMode="email" autoCapitalize="none" placeholder="voce@exemplo.com" />
+
+          <label htmlFor="cad-senha" className="block text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-4 mb-1.5">
+            Crie uma senha
+          </label>
+          <div className="relative">
+            <input id="cad-senha" name="password" type={verSenha ? "text" : "password"} className={`${inputCls} pr-20`} value={form.senha} onChange={set("senha")} autoComplete="new-password" placeholder="Pelo menos 8 caracteres" />
+            <button type="button" onClick={() => setVerSenha((v) => !v)} aria-label={verSenha ? "Esconder senha" : "Mostrar senha"} className="absolute right-3 top-1/2 -translate-y-1/2 text-[0.75rem] font-bold text-greenText min-h-[44px] px-2">
+              {verSenha ? "Esconder" : "Mostrar"}
+            </button>
+          </div>
+
+          {/* Campo escondido: só robô preenche. */}
+          <div aria-hidden="true" style={{ position: "absolute", left: "-9999px", height: 0, overflow: "hidden" }}>
+            <label htmlFor="cad-site">Não preencha</label>
+            <input id="cad-site" name="site" tabIndex={-1} autoComplete="off" value={form.site} onChange={set("site")} />
+          </div>
+
+          <label className="flex items-start gap-3 mt-5 text-[0.8125rem] leading-relaxed cursor-pointer">
+            <input type="checkbox" checked={aceito} onChange={(e) => setAceito(e.target.checked)} className="mt-1 w-5 h-5 accent-[rgb(var(--c-marca))] flex-shrink-0" />
+            <span>
+              Li e aceito a{" "}
+              <a href="/privacidade" target="_blank" rel="noopener noreferrer" className="font-bold text-greenText underline">
+                política de privacidade
+              </a>
+              .
+            </span>
+          </label>
+
+          {erro && (
+            <div role="alert" className="text-[0.8125rem] text-coral mt-3 leading-relaxed">
+              {erro}
+            </div>
+          )}
+
+          <PrimaryButton type="submit" disabled={enviando}>
+            {enviando ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : "Criar minha conta"}
+          </PrimaryButton>
+          <div className="text-[0.75rem] text-muted text-center mt-3 leading-relaxed">
+            {dono.individual ? "Este convite é só seu e vale uma vez." : "Seu personal pode precisar aprovar o seu acesso antes de você entrar."}
+          </div>
+        </form>
+      )}
+
+      <div className="text-center mt-8 text-[0.8125rem] text-muted">
+        Já tem conta?{" "}
+        <Link to="/" className="font-bold text-greenText underline">
+          Entrar
+        </Link>
+      </div>
+    </div>
+  );
+}

@@ -9,6 +9,7 @@ import { uploadVideo, MAX_RECADO_MB } from "../../lib/uploadVideo";
 import { apiGet } from "../../lib/api";
 import { youtubeId, miniatura, normalizarLink } from "../../lib/youtube";
 import { IconChevronLeft, IconPlus, IconVideo, IconCamera, IconTrash, IconPlay } from "../../icons";
+import { alunoAtivo } from "../../lib/situacaoAluno";
 
 const tamanho = (bytes) => (bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.round(bytes / 1024)} KB`);
 const dataBR = (iso) => new Date(iso).toLocaleDateString("pt-BR");
@@ -40,7 +41,7 @@ export default function Recados() {
   const [apagando, setApagando] = useState(null);
 
   const recados = data?.recados || [];
-  const ativos = (alunos || []).filter((a) => a.status !== "inativo");
+  const ativos = (alunos || []).filter(alunoAtivo);
   const idLink = youtubeId(normalizarLink(link));
 
   const limpar = () => {

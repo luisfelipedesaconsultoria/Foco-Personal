@@ -5,6 +5,7 @@ import { useToast } from "./Toast";
 import { whatsappUrl } from "../lib/format";
 import { mensagemPara } from "../lib/paginaPublica";
 import { suave } from "../lib/tema";
+import { useCriarConvite } from "../hooks/useConvites";
 
 const ROTULO = { novo: "Novo", contatado: "Já chamado", aluno: "Virou aluno", descartado: "Descartado" };
 const COR = { novo: "#2FA37A", contatado: "#C98A1F", aluno: "#7F77DD", descartado: "#7C8794" };
@@ -20,6 +21,8 @@ export default function ListaInteressados({ interessados, marcar, soNovos = fals
   const toast = useToast();
   const navigate = useNavigate();
   const [ocupado, setOcupado] = useState(null);
+  const [convites, setConvites] = useState({}); // contato -> convite individual já criado
+  const criarConvite = useCriarConvite();
   const lista = soNovos ? interessados.filter((i) => i.status === "novo") : interessados;
 
   const mudar = async (i, status, aviso) => {
@@ -29,6 +32,20 @@ export default function ListaInteressados({ interessados, marcar, soNovos = fals
       if (aviso) toast(aviso, "ok");
     } catch (err) {
       toast(err.message || "Não foi possível salvar.");
+    } finally {
+      setOcupado(null);
+    }
+  };
+
+  // Convite do app para este contato: uso único, vale 7 dias e já entra sem esperar aprovação (foi o personal quem escolheu).
+  const convidar = async (i) => {
+    setOcupado(i.id);
+    try {
+      const c = await criarConvite({ nome: i.nome, telefone: i.telefone, email: i.email || undefined, dias: 7, interessadoId: i.id });
+      setConvites((m) => ({ ...m, [i.id]: c }));
+      toast("Convite criado. Vale por 7 dias.", "ok");
+    } catch (err) {
+      toast(err.message || "Não foi possível criar o convite.");
     } finally {
       setOcupado(null);
     }
@@ -73,9 +90,29 @@ export default function ListaInteressados({ interessados, marcar, soNovos = fals
               >
                 {i.preCadastro ? "Aprovar e cadastrar" : "Cadastrar como aluno"}
               </button>
+              {!convites[i.id] && (
+                <button disabled={ocupado === i.id} onClick={() => convidar(i)} aria-label={`Enviar convite do app para ${i.nome}`} className="min-h-[44px] px-4 rounded-2xl bg-surface2 font-bold text-[0.8125rem] toque disabled:opacity-60">
+                  Convidar para o app
+                </button>
+              )}
               <button disabled={ocupado === i.id} onClick={() => mudar(i, "descartado", "Contato descartado.")} aria-label={`Descartar contato de ${i.nome}`} className="min-h-[44px] px-3 text-[0.8125rem] font-bold text-muted underline disabled:opacity-60">
                 Descartar
               </button>
+            </div>
+          )}
+          {convites[i.id] && (
+            <div className="mt-3 rounded-xl bg-surface2 px-3.5 py-3" data-testid="convite-do-contato">
+              <div className="text-[0.75rem] font-extrabold uppercase tracking-wide text-muted">Convite pronto · vale 7 dias</div>
+              <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">{i.nome.split(" ")[0]} cria a conta pelo link e já entra, sem esperar aprovação.</div>
+              <a
+                href={whatsappUrl(i.telefone, `Oi, ${i.nome.split(" ")[0]}! Para entrar no meu app de treino, crie sua conta por este link: ${convites[i.id].link}`)}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => i.status === "novo" && mudar(i, "contatado")}
+                className="mt-2.5 min-h-[44px] px-4 rounded-2xl bg-green text-onGreen font-extrabold text-[0.8125rem] toque inline-flex items-center"
+              >
+                Enviar no WhatsApp
+              </a>
             </div>
           )}
         </Card>

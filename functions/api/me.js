@@ -19,7 +19,7 @@ module.exports = async (req, res) => {
   }
 
   try {
-    const auth = await verifyRequestAuth(req, supabase);
+    const auth = await verifyRequestAuth(req, supabase, { permitirAguardando: true });
 
     // A conta já tem senha? O Firebase NÃO diz isso ao consultar um usuário (o `passwordHash` só
     // vem na listagem; na consulta individual chega vazio). Antes o app dependia dele e mandava
@@ -38,7 +38,10 @@ module.exports = async (req, res) => {
       // Papel e vínculo vão dentro do token de login (claims). As regras de
       // segurança da sala de cardio ao vivo leem esses campos: o aluno só
       // escreve na sala do próprio treinador e só o treinador lê a sala.
-      const alvo = { papel: auth.role, treinadorId: auth.treinadorId || null, alunoId: auth.alunoId || null };
+      // Quem se cadastrou sozinho e espera a aprovação NÃO recebe o papel de aluno (não entra na sala de aula do personal).
+      const alvo = auth.aguardando
+        ? { papel: 'aguardando', treinadorId: null, alunoId: null }
+        : { papel: auth.role, treinadorId: auth.treinadorId || null, alunoId: auth.alunoId || null };
       const papelMudou = atuais.papel !== alvo.papel || (atuais.treinadorId || null) !== alvo.treinadorId || (atuais.alunoId || null) !== alvo.alunoId;
       const marcarSenha = temSenha && !atuais.senhaDefinida;
       if (papelMudou || marcarSenha) {
@@ -87,6 +90,31 @@ module.exports = async (req, res) => {
     }
 
     const { data: aluno } = await supabase.from('alunos').select('*').eq('id', auth.alunoId).single();
+
+    // Cadastrou sozinho e espera o personal aprovar: só o necessário para a tela de espera, nada do resto do app.
+    if (auth.aguardando) {
+      const { data: t } = await supabase.from('treinadores').select('nome, marca, marca_cor, foto_url, logo_url, pagina').eq('id', aluno.treinador_id).maybeSingle();
+      const zap = t && t.pagina && typeof t.pagina === 'object' ? String(t.pagina.whatsapp || '').replace(/\D/g, '') : '';
+      res.status(200).json({
+        role: 'aluno',
+        aguardando: true,
+        temSenha, claimsAtualizadas,
+        aluno: {
+          id: aluno.id,
+          nome: aluno.nome,
+          email: aluno.email,
+          status: 'aguardando',
+          marca: t ? t.marca : null,
+          marcaCor: t ? t.marca_cor : null,
+          treinadorNome: t ? t.nome : null,
+          treinadorFotoUrl: t ? t.foto_url || null : null,
+          treinadorLogoUrl: t ? t.logo_url || null : null,
+          treinadorWhatsapp: zap.length >= 10 ? zap : null,
+        },
+      });
+      return;
+    }
+
     const { data: trein } = await supabase.from('treinadores').select('nome, marca, marca_cor, tolerancia_atraso_dias, gamificacao, foto_url, logo_url, vitrine, regras').eq('id', aluno.treinador_id).maybeSingle();
     const { data: termo } = await supabase.from('anamneses').select('termo_aceito, termo_versao').eq('aluno_id', auth.alunoId).maybeSingle();
     // Primeiro acesso: quem entrou pelo link do convite passa a "ativo".

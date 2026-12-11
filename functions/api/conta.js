@@ -33,7 +33,8 @@ module.exports = async (req, res) => {
   }
 
   try {
-    const auth = await verifyRequestAuth(req, supabase);
+    // Quem se cadastrou sozinho e espera a aprovação também pode exportar e apagar os próprios dados (LGPD).
+    const auth = await verifyRequestAuth(req, supabase, { permitirAguardando: true });
     requireRole(auth, 'aluno');
     const acao = req.query.acao;
 

@@ -114,7 +114,10 @@ export default function Combinados() {
         <IconChevronLeft size={16} /> Mais
       </button>
       <h1 className="font-display text-[1.625rem] font-bold leading-tight">Regras e combinados</h1>
-      <div className="text-[0.8125rem] text-muted mt-1 leading-relaxed">
+      <button onClick={() => navigate("/treinador/convidar")} className="mt-3 w-full min-h-[48px] rounded-2xl border border-line bg-surface px-3.5 text-left text-[0.8125rem] toque">
+        <b>Aluno novo se cadastra sozinho?</b> <span className="text-muted">O código e a aprovação ficam em Convidar alunos.</span>
+      </button>
+      <div className="text-[0.8125rem] text-muted mt-3 leading-relaxed">
         O app oferece as funções; você decide quais valem. Isto é o padrão para todos os seus alunos. Para um aluno específico, abra a ficha dele em <b>Combinados</b>.
       </div>
 

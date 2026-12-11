@@ -39,7 +39,7 @@ module.exports = async (req, res) => {
       .from('alunos')
       .select('id, nome, telefone, status, created_at, regras')
       .eq('treinador_id', auth.treinadorId)
-      .neq('status', 'inativo');
+      .not('status', 'in', '(inativo,aguardando)');
     if (error) throw error;
     if (!alunos?.length) {
       res.status(200).json({ alertas: [] });

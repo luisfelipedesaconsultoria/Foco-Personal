@@ -16,6 +16,8 @@ const Termo = lazy(() => import("./pages/aluno/Termo"));
 const BoasVindas = lazy(() => import("./pages/BoasVindas"));
 const Privacidade = lazy(() => import("./pages/Privacidade"));
 const Comecar = lazy(() => import("./pages/Comecar"));
+const CadastroAluno = lazy(() => import("./pages/CadastroAluno"));
+const AguardandoAprovacao = lazy(() => import("./pages/aluno/AguardandoAprovacao"));
 const Recibo = lazy(() => import("./pages/Recibo"));
 const Laudo = lazy(() => import("./pages/Laudo"));
 
@@ -52,6 +54,7 @@ const Comunicar = lazy(() => import("./pages/treinador/Comunicar"));
 const Caixa = lazy(() => import("./pages/treinador/Caixa"));
 const Automacoes = lazy(() => import("./pages/treinador/Automacoes"));
 const Combinados = lazy(() => import("./pages/treinador/Combinados"));
+const ConvidarAlunos = lazy(() => import("./pages/treinador/ConvidarAlunos"));
 const Plano = lazy(() => import("./pages/treinador/Plano"));
 const ModelosAvaliacao = lazy(() => import("./pages/treinador/ModelosAvaliacao"));
 const PublicarRelatorio = lazy(() => import("./pages/treinador/PublicarRelatorio"));
@@ -83,6 +86,8 @@ function RequireRole({ role, children }) {
   // Sem sessão (ex.: tocou num aviso com o login vencido): vai ao login e volta para o destino depois de entrar.
   if (!currentRole) return <Navigate to={`/?ir=${encodeURIComponent(pathname + search)}`} replace />;
   if (currentRole !== role) return <Navigate to="/" replace />;
+  // Aluno que se cadastrou sozinho e espera o personal aprovar: só vê a tela de espera (o servidor também recusa o resto).
+  if (role === "aluno" && !isDemo && profile?.aguardando) return <AguardandoAprovacao />;
   // Entrou pelo link do convite e ainda não tem senha: cria agora.
   if (precisaDefinirSenha) return <Navigate to="/definir-senha" replace />;
   // Aluno só entra no app depois do questionário de saúde e do termo (LGPD).
@@ -181,6 +186,9 @@ function SessaoComBarra() {
   );
 }
 
+// Só no modo demonstração (sem Firebase ou VITE_ENABLE_DEMO): telas que precisam de login real para aparecer.
+const MODO_DEMO = !FIREBASE_CONFIGURED || import.meta.env.VITE_ENABLE_DEMO === "true";
+
 function AppRoutes() {
   return (
     <Suspense fallback={<TelaCarregando />}>
@@ -195,6 +203,8 @@ function AppRoutes() {
       <Route path="/boas-vindas" element={<BoasVindas />} />
       <Route path="/privacidade" element={<Privacidade />} />
       <Route path="/comecar" element={<Comecar />} />
+      <Route path="/cadastro-aluno" element={<CadastroAluno />} />
+      {MODO_DEMO && <Route path="/demo-aguardando" element={<AguardandoAprovacao demoAluno={{ nome: "Paula Mendes", email: "paula@exemplo.com", marca: "Ana Fit", treinadorNome: "Ana Souza", treinadorWhatsapp: "11912345678" }} />} />}
       <Route path="/t/:slug" element={<PaginaPublica />} />
       <Route path="/t/:slug/plano/:id" element={<PaginaPlano />} />
 
@@ -277,6 +287,7 @@ function AppRoutes() {
         <Route path="caixa" element={<Caixa />} />
         <Route path="automacoes" element={<Automacoes />} />
         <Route path="combinados" element={<Combinados />} />
+        <Route path="convidar" element={<ConvidarAlunos />} />
         <Route path="plano" element={<Plano />} />
         <Route path="modelos" element={<ModelosAvaliacao />} />
         <Route path="publicar-relatorio" element={<PublicarRelatorio />} />

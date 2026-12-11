@@ -1,6 +1,6 @@
 import AbasAlunos from "../../components/AbasAlunos";
 import ResumoAluno, { itensDoAluno } from "../../components/ResumoAluno";
-import { situacao } from "../../lib/situacaoAluno";
+import { situacao, alunoAtivo } from "../../lib/situacaoAluno";
 import React, { useMemo, useState } from "react";
 import { useNavigate, useOutletContext, useSearchParams } from "react-router-dom";
 import { useAlunos, usePresenca } from "../../hooks/useData";
@@ -16,6 +16,7 @@ export { situacao };
 
 const FILTROS = [
   { valor: "todos", rotulo: "Todos", vale: () => true },
+  { valor: "aguardando", rotulo: "Aguardando aprovação", vale: (s) => s.chave === "aguardando" },
   { valor: "risco", rotulo: "Em risco", vale: (s) => s.chave === "risco" },
   { valor: "sem-treino", rotulo: "Sem treino", vale: (s) => s.chave === "sem-treino" },
   { valor: "convite", rotulo: "Convite pendente", vale: (s) => s.chave === "convite" },
@@ -169,7 +170,7 @@ export default function Comunidade() {
                   <div className="text-[0.75rem] text-muted capitalize">{a.tipo}{a.pushAtivo ? " · push ativo" : ""}</div>
                   <Pendencias aluno={a} />
                 </div>
-                {a.status !== "inativo" && (() => {
+                {alunoAtivo(a) && (() => {
                   const p = presenca.mapa[a.id];
                   return (
                     <button onClick={(e) => marcarPresenca(a, e)} aria-pressed={!!p} aria-label={p ? `${a.nome} presente (${ORIGEM_CURTA[p.origem] || "automático"}). ${p.manual ? "Toque para desmarcar." : ""}` : `Marcar presença de ${a.nome}`} className="flex flex-col items-center gap-0.5 min-w-[52px] flex-shrink-0 toque">
@@ -185,14 +186,14 @@ export default function Comunidade() {
           </div>
         )}
       </div>
-      {aberto && alunos?.find((x) => x.id === aberto) && <ResumoAluno aluno={alunos.find((x) => x.id === aberto)} onClose={() => setAberto(null)} />}
+      {aberto && alunos?.find((x) => x.id === aberto) && <ResumoAluno aluno={alunos.find((x) => x.id === aberto)} onClose={() => setAberto(null)} onMudou={reload} />}
     </div>
   );
 }
 
 // Selos curtos na linha: só o que pede ação (mensalidade, avaliação, aceite). O resto fica no resumo.
 function Pendencias({ aluno }) {
-  if (aluno.status === "inativo") return null;
+  if (!alunoAtivo(aluno)) return null;
   const itens = itensDoAluno(aluno).filter((i) => (i.tom === "ruim" || i.tom === "atencao") && ["pag", "aval", "aceite"].includes(i.chave));
   if (!itens.length) return null;
   const rotulos = { pag: "Mensalidade", aval: "Avaliação", aceite: "Aceite pendente" };

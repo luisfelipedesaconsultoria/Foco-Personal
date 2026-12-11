@@ -6,6 +6,7 @@ import { useToast } from "../components/Toast";
 import { Card, Avatar, Chip, Sheet, PrimaryButton, OutlineButton, EmptyState, ErrorState, Spinner, inputCls, Campo } from "../components/ui";
 import { TIPOS, FILTROS_AGENDA, DIAS_CURTOS, gradeDoMes, hojeLocal, nomeDoMes, primeiroDoMes, somarMeses, diaCompleto, horaDe, deIso } from "../lib/agendaUi";
 import { IconChevronLeft, IconChevronRight, IconPlus, IconCalendar, IconPlay, IconCheck } from "../icons";
+import { alunoAtivo } from "../lib/situacaoAluno";
 
 const iniciais = (nome) => String(nome || "").trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join("").toUpperCase() || "?";
 
@@ -47,7 +48,7 @@ function FormAtendimento({ dia, onClose, onSalvo }) {
   const [semanal, setSemanal] = useState(false);
   const [obs, setObs] = useState("");
   const [salvando, setSalvando] = useState(false);
-  const ativos = (alunos || []).filter((a) => a.status !== "inativo");
+  const ativos = (alunos || []).filter(alunoAtivo);
 
   const salvar = async () => {
     if (!data || !hora) return toast("Escolha o dia e a hora.");
@@ -277,7 +278,7 @@ function SeletorAluno({ valor, onChange }) {
             <button onClick={() => { onChange(null); setAberto(false); }} className={`w-full min-h-[52px] rounded-2xl px-4 text-left font-bold text-[0.9375rem] ${!valor ? "bg-greenDim text-greenText" : "bg-surface2"}`}>
               Todos os alunos
             </button>
-            {(alunos || []).filter((a) => a.status !== "inativo").map((a) => (
+            {(alunos || []).filter(alunoAtivo).map((a) => (
               <button key={a.id} onClick={() => { onChange(a.id); setAberto(false); }} className={`w-full flex items-center gap-3 min-h-[52px] rounded-2xl px-3.5 text-left ${valor === a.id ? "bg-greenDim text-greenText" : "bg-surface2"}`}>
                 <Avatar initials={iniciais(a.nome)} src={a.fotoUrl} size={34} />
                 <span className="font-bold text-[0.9375rem] truncate">{a.nome}</span>

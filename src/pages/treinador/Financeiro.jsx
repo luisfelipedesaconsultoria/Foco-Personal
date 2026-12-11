@@ -10,6 +10,7 @@ import { apiGet } from "../../lib/api";
 import { montarCSV, baixarArquivo, reaisCSV } from "../../lib/csv";
 import { useAuth } from "../../hooks/useAuth";
 import { IconWallet, IconPlus } from "../../icons";
+import { alunoAtivo } from "../../lib/situacaoAluno";
 
 function referenciaDoMes() {
   const mes = new Date().toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
@@ -63,7 +64,7 @@ export default function Financeiro() {
   const hoje = hojeISO();
   const telefoneDe = (alunoId) => (alunos || []).find((a) => a.id === alunoId)?.telefone;
   const pagos = data?.pagos || [];
-  const alunosAtivos = (alunos || []).filter((a) => a.status !== "inativo");
+  const alunosAtivos = (alunos || []).filter(alunoAtivo);
 
   const abrir = () => {
     setForm({ alunoId: "", referencia: referenciaDoMes(), data: hojeISO(5), valor: treinador?.mensalidadeAluno ? centavosParaCampo(treinador.mensalidadeAluno) : "" });

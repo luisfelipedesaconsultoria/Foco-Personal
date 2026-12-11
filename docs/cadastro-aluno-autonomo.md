@@ -18,8 +18,8 @@ O aluno se cadastra sozinho na tela de login e se vincula a um personal por um c
 4. Resultado:
    - **Aprovação ligada (padrão):** ficha `aguardando`. O aluno entra no app e vê só a tela "Aguardando aprovação de <personal>", com o WhatsApp dele.
    - **Aprovação desligada:** ficha `ativo`, entra direto.
-5. Se o e-mail já está em uma ficha `convite_enviado` **do mesmo personal**, o aluno **se vincula a ela** (senha nova, vira `aguardando`/`ativo`) em vez de criar outra.
-6. E-mail que já tem conta em outro lugar: resposta neutra ("já existe uma conta com este e-mail: entre ou recupere a senha"). Troca de personal fica fora desta etapa.
+5. **E-mail que já tem conta ou ficha (inclusive a que o próprio personal criou como "convite enviado") NUNCA é vinculado por aqui.** Resposta neutra: "já existe uma conta com este e-mail: entre, use 'Esqueci minha senha' ou 'Receber um link por e-mail'". Motivo de segurança: vincular deixaria quem sabe o código e o e-mail de outra pessoa definir a senha da conta dela e tomar o convite. Quem foi cadastrado pelo personal continua entrando pelo link do e-mail, que prova que o e-mail é dele. (Isso substitui a ideia inicial de "vincular à ficha existente".)
+6. Troca de personal fica fora desta etapa.
 
 ## Dois tipos de código
 - **Geral** (`treinadores.codigo_aluno`, ex.: `ANA7K4Q`): 7 caracteres sem 0/O/1/I. O personal vê em **Mais → Convidar alunos**, com link e QR, pode **gerar outro** (o antigo deixa de valer) e **pausar**.
@@ -61,6 +61,25 @@ O aluno se cadastra sozinho na tela de login e se vincula a um personal por um c
 ## Testes previstos
 - Servidor: código válido/errado/pausado/vencido/usado, limite por IP, e-mail duplicado, vínculo a ficha `convite_enviado` do mesmo personal, aprovar/recusar só do próprio personal, `aguardando` barrado nas rotas, convite individual de uso único.
 - Navegador: cadastro com código na URL, tela de espera, aprovação pelo personal e entrada do aluno.
+
+## Andamento
+**Servidor: feito e testado (sem deploy, migração não aplicada).**
+- `functions/lib/cadastro-aluno.js`, `functions/api/cadastro-aluno.js`, `functions/api/convites-aluno.js` (rotas registradas em `functions/index.js`).
+- `alunos.js`: `acao=aprovar` e `acao=recusar`. `auth-server.js`: `acessoDoAluno` (aguardando barrado em tudo; `/api/me` passa com `permitirAguardando`). `me.js`: resposta mínima para a tela de espera e o token do aguardando sai com `papel: 'aguardando'` (não entra na sala de aula).
+- Regras `cadastro.aprovacao` e `cadastro.codigoAtivo` (padrão ligado), aviso `t_aluno_cadastrou`, destino `aluno_cadastrou`, evento `aluno_cadastrado_sozinho`.
+- Quatro filtros "diferente de inativo" (`ajustes`, `alertas`, `recados`, `send-notification`) agora também excluem `aguardando`.
+- Testes: `functions/test/cadastro-aluno.test.js` (19) e `functions/test/schema-pendente.json` (colunas da migração ainda não aplicada, lidas só pelos testes).
+- `eventos.tipo` e `notificacoes.tipo` não têm restrição no banco: não precisam de migração.
+
+**Telas: feitas e testadas no navegador (modo demonstração), sem deploy.**
+- Aluno: `/cadastro-aluno` (código digitado ou vindo do link/QR; convite individual já vem com nome e e-mail), botão "Criar minha conta de aluno" na tela de entrada, tela de espera `AguardandoAprovacao` (confere sozinha a cada 30 s e ao voltar ao app, chama o personal no WhatsApp, sair, ou apagar o cadastro — LGPD, `/api/conta` aceita quem está aguardando). O app trava quem está aguardando em `RequireRole`.
+- Personal: `/treinador/convidar` (código, QR, copiar, WhatsApp, gerar outro com confirmação, as duas chaves — pausar o código e aprovar cada aluno —, convite individual com validade de 3/7/15/30 dias e lista com cancelar), card em Mais e atalho em Regras e combinados.
+- Aprovações: seção "Esperando sua aprovação" em Atenção (conta no selo e no resumo de Hoje), filtro "Aguardando aprovação" em Alunos, folha de situação e ficha do aluno com Aprovar/Recusar (escolhe consultoria ou presencial; recusar pede confirmação).
+- Página de vendas: "Convidar para o app" no contato/pré-cadastro gera o convite individual (7 dias, entra sem aprovação), abre o WhatsApp com o link e, quando o aluno se cadastra, o contato vira "Virou aluno".
+- Seletores do app (agenda, aula ao vivo, aviso da aula, programa, financeiro, recados, ações rápidas) usam `alunoAtivo` e não listam quem espera.
+- Fluxo de navegador: `scripts/fluxos-cadastro-aluno.mjs`. Rota `/demo-aguardando` existe só no modo demonstração.
+
+**Falta (só com a aprovação do dono):** aplicar a migração 0039 no banco, mover `schema-pendente.json` para `schema-real.json`, e publicar tudo junto (servidor + telas).
 
 ## Ordem de construção sugerida
 1. Migração (aprovação do dono) → 2. Servidor + testes → 3. Telas de cadastro e de espera → 4. Convidar alunos e aprovações do personal → 5. Ligação com a página de vendas → 6. Fluxos de navegador.

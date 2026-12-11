@@ -6,6 +6,7 @@ import { diasDoModelo, enriquecerLinha } from "../lib/montarTreino";
 import { youtubeId, miniatura, normalizarLink, linkValido } from "../lib/youtube";
 import { METODOS, METODOS_BLOCO } from "../lib/metodos";
 import { IconClose, IconPlus, IconPlay, IconSearch, IconArrowUp, IconArrowDown, IconTrash, IconCopy, IconCheck } from "../icons";
+import { alunoAtivo } from "../lib/situacaoAluno";
 
 const MODALIDADES = [
   { v: "musculacao", label: "Musculação" },
@@ -212,7 +213,7 @@ export default function ProgramaBuilder({ modo = "modelo", inicial, exercicios, 
   }
 
   const num = "w-full bg-surface2 border-2 border-line rounded-xl px-2 py-2 text-ink text-[0.8125rem] outline-none focus:border-green text-center";
-  const alunosAtivos = (alunos || []).filter((a) => a.status !== "inativo");
+  const alunosAtivos = (alunos || []).filter(alunoAtivo);
 
   return (
     <Sheet title={titulo} onClose={onClose}>
