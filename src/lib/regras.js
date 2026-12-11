@@ -43,6 +43,7 @@ export const PADRAO_REGRAS = {
   aceite: { ativo: false },
   guarda: { videosDias: 90 },
   aula: { podioAoAluno: false },
+  treino: { trocaExercicio: false },
 };
 
 // Sinais da lista Atenção que o personal liga ou desliga (e, por aluno, abre exceção).

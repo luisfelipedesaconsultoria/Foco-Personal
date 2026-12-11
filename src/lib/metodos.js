@@ -227,3 +227,53 @@ export function agruparBlocos(exercicios = []) {
   }
   return blocos.map((b) => ({ ...b, rodadas: Math.max(...b.itens.map((e) => (e.series || []).length), 0) }));
 }
+
+// ---- Mobilidade e alongamento em circuito ----
+// Exercícios de mobilidade/alongamento seguidos viram um circuito só (uma volta = um de cada, descanso curto no fim da volta),
+// mesmo quando o personal os incluiu à mão ou o treino foi atribuído antes desta regra. Espelha functions/lib/circuito.js
+// (um teste confere que as duas listas de nomes são iguais).
+export const MOBILIDADE_PELO_NOME = /^(alongamento|mobilidade|postura da crianca|cobra \(|cachorro olhando|gato-camelo|rotacao toracica|joelhos ao peito|ponte de coluna|passada do aranha|passagem da agulha|agachamento profundo|minhoca|circulos de |deslizamento na parede)/;
+export const DESCANSO_ENTRE_VOLTAS = 15;
+
+const ehMobilidadeOuAlongamento = (e) => {
+  const u = unidadeDoExercicio(e.nome).chave;
+  if (u === "min" || u === "m") return false;
+  const c = semAcentoMetodos(e.categoria);
+  if (c === "mobilidade" || c === "alongamento") return true;
+  if (c) return false;
+  return MOBILIDADE_PELO_NOME.test(semAcentoMetodos(e.nome));
+};
+
+export function circuitoDeMobilidade(exercicios = []) {
+  const lista = exercicios.map((e) => ({ ...e }));
+  const serve = (e) => !e.metodo && ehMobilidadeOuAlongamento(e);
+  let i = 0;
+  while (i < lista.length) {
+    if (!serve(lista[i])) {
+      i += 1;
+      continue;
+    }
+    let j = i;
+    while (j + 1 < lista.length && serve(lista[j + 1])) j += 1;
+    if (j > i) {
+      for (let k = i; k <= j; k += 1) {
+        lista[k].metodo = "circuito";
+        if (!lista[k].descanso) lista[k].descanso = DESCANSO_ENTRE_VOLTAS;
+      }
+    }
+    i = j + 1;
+  }
+  return lista;
+}
+
+// Aplica o agrupamento ao treino que chega do servidor (dia de hoje e dias do programa).
+export function treinoComMobilidadeEmCircuito(treino) {
+  if (!treino) return treino;
+  const hoje = treino.treinoHoje;
+  const programa = treino.programa;
+  return {
+    ...treino,
+    treinoHoje: hoje && Array.isArray(hoje.exercicios) ? { ...hoje, exercicios: circuitoDeMobilidade(hoje.exercicios) } : hoje,
+    programa: programa && Array.isArray(programa.dias) ? { ...programa, dias: programa.dias.map((d) => (Array.isArray(d.exercicios) ? { ...d, exercicios: circuitoDeMobilidade(d.exercicios) } : d)) } : programa,
+  };
+}

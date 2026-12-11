@@ -62,6 +62,7 @@ export default function Combinados() {
   const [aceite, setAceite] = useState({ ...PADRAO_REGRAS.aceite, ...(base.aceite || {}) });
   const [guarda, setGuarda] = useState({ ...PADRAO_REGRAS.guarda, ...(base.guarda || {}) });
   const [aulaRegra, setAulaRegra] = useState({ ...PADRAO_REGRAS.aula, ...(base.aula || {}) });
+  const [treinoRegra, setTreinoRegra] = useState({ ...PADRAO_REGRAS.treino, ...(base.treino || {}) });
   const [salvando, setSalvando] = useState(false);
   if (!treinador) return null;
 
@@ -95,6 +96,8 @@ export default function Combinados() {
     salvar({ regras: { cuidado: campos } }, () => { const novo = { ...cuidado, ...campos }; setCuidado(novo); guardar({ cuidado: novo }); }, mensagem);
   const mudarPodio = (podioAoAluno) =>
     salvar({ regras: { aula: { podioAoAluno } } }, () => { setAulaRegra({ podioAoAluno }); guardar({ aula: { podioAoAluno } }); }, podioAoAluno ? "No fim da aula, o aluno vê o pódio da turma." : "No fim da aula, o aluno vê só a própria posição.");
+  const mudarTrocaExercicio = (trocaExercicio) =>
+    salvar({ regras: { treino: { trocaExercicio } } }, () => { setTreinoRegra({ trocaExercicio }); guardar({ treino: { trocaExercicio } }); }, trocaExercicio ? "O aluno pode trocar o exercício do dia por outro do mesmo músculo." : "Só você troca o exercício do aluno.");
   const mudarGuarda = (videosDias) =>
     salvar({ regras: { guarda: { videosDias } } }, () => { setGuarda({ videosDias }); guardar({ guarda: { videosDias } }); }, `Vídeos de correção guardados por ${videosDias} dias.`);
   const mudarAceite = (ativo) =>
@@ -181,6 +184,13 @@ export default function Combinados() {
           {AVISOS_DE_CUIDADO.map((c) => (
             <LinhaLiga key={c.id} nome={c.nome} texto={c.texto} ligado={!!cuidado[c.id]} desabilitado={salvando} onChange={() => mudarCuidado({ [c.id]: !cuidado[c.id] }, cuidado[c.id] ? `${c.nome}: desligado.` : `${c.nome}: ligado.`)} />
           ))}
+        </div>
+      </Card>
+
+      <Card className="mt-3">
+        <div className="font-bold text-[0.9375rem]">Treino</div>
+        <div className="mt-2">
+          <LinhaLiga nome="Aluno troca o exercício do dia" texto="Na sessão, o aluno pode trocar um exercício por outro do mesmo músculo, só naquele dia (o programa não muda). Desligado, só você troca." ligado={!!treinoRegra.trocaExercicio} desabilitado={salvando} onChange={() => mudarTrocaExercicio(!treinoRegra.trocaExercicio)} />
         </div>
       </Card>
 

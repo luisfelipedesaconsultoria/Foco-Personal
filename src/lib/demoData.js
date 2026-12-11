@@ -46,7 +46,7 @@ const demoCombinados = [
 ];
 for (const a of demoAlunos) a.regras = { proprias: {}, efetivas: demoEfetivas, combinados: demoCombinados, aceite: { exigido: true, aceito: false, pendente: true, desatualizado: false, em: null } };
 demoAlunos[0].dataNascimento = "1996-08-14";
-demoAluno.regras = { bloqueio: demoEfetivas.bloqueio, falta: demoEfetivas.falta };
+demoAluno.regras = { bloqueio: demoEfetivas.bloqueio, falta: demoEfetivas.falta, treino: { trocaExercicio: true } };
 demoAluno.combinados = demoCombinados;
 // Aceite dos combinados no modo demonstração: o personal pediu e o aluno ainda não confirmou.
 export const demoAceiteInicial = () => ({ exigido: true, hash: "demo", aceito: false, pendente: true, desatualizado: false, em: null, itens: demoCombinados });

@@ -123,3 +123,13 @@ no navegador e a suíte inteira roda antes de fechar. Nada foi publicado nem com
 - Mais (personal): lista virou grade de blocos 2 colunas. Hoje (personal): bloco amarelo "Próximo atendimento" quando há atendimento no dia; números maiores.
 - Verificação: 307 testes, build, regressão em demo (aluno/personal/admin, claro e escuro), medição sem rolagem em 4 tamanhos e todos os fluxos `scripts/fluxos-*.mjs` passando. Os testes foram ajustados onde liam texto em caixa-alta (o CSS devolve maiúsculas em `innerText`) e para as abas de bi-set/circuito.
 - Nada foi commitado nem publicado.
+
+## Ajustes após o redesenho (Mais compacto e troca de exercício pelo aluno)
+- Mais (personal): blocos retangulares de 52 px, ícone pequeno e suave ao lado do nome; a tela inteira cabe sem rolar em 390x844.
+- Troca do exercício do dia pelo aluno: nova regra `treino.trocaExercicio` (padrão do personal em Regras e combinados > Treino; exceção por aluno na ficha dele). Vem DESLIGADA. Ligada, aparece o botão Trocar na tela do exercício (antes de fazer a primeira série) com substitutos diretos, mesmo músculo e busca. O servidor só aceita escolha da biblioteca do próprio personal (nome, vídeo e dica vêm de lá) e vale só para o dia. Sem migração: a regra fica no JSON `regras` existente.
+- 312 testes; regressão e fluxos passando. Nada publicado.
+
+## Blocos sempre à vista e mobilidade em circuito
+- Tela de bi-set, super-série, circuito etc.: todos os exercícios do bloco aparecem juntos (grade de 2 colunas; 3 colunas para 3, 5 ou mais), o ativo em amarelo, os feitos com ✓; toque troca o exercício da rodada. O nome grande do exercício sai do topo nesses blocos (o ativo já está destacado na grade) para caber sem rolagem.
+- Mobilidade e alongamento seguidos agora viram circuito também quando o personal os inclui à mão (antes só valia para os complementos automáticos e programas prontos). Servidor: ao atribuir/atualizar o programa (categoria da biblioteca pelo id, senão o nome). App: treinos já atribuídos antes são agrupados na leitura. Quem já tem método próprio é respeitado.
+- 317 testes; fluxos e regressão passando.

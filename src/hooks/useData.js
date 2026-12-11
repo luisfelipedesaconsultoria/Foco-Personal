@@ -41,6 +41,7 @@ import {
   demoAgendaCriada,
 } from "../lib/demoData";
 import { previa, modeloPorId as modeloPorIdDemo } from "../lib/avaliacoes";
+import { treinoComMobilidadeEmCircuito } from "../lib/metodos";
 import { DEMO_CATALOGO, demoComplementos, demoRecomendar, demoSemanasDoModelo, demoAjustes, demoAjustesAplicar, demoAlternativas, demoVersaoCurta } from "../lib/demoData";
 
 function useResource(demoValue, fetcher, deps) {
@@ -359,6 +360,11 @@ export function useExercicios() {
   return useResource(demoExercicios, async () => (await apiGet("/api/exercicios")).exercicios, []);
 }
 
+// Para trocar o exercício do dia: o personal usa a biblioteca dele; o aluno (se o personal liberou) recebe a mesma lista pelo treino dele.
+export function useExerciciosParaTroca(comoAluno) {
+  return useResource(demoExercicios, async () => (await apiGet(comoAluno ? "/api/treinos-atribuidos?acao=biblioteca-troca" : "/api/exercicios")).exercicios, [comoAluno]);
+}
+
 export function useTreinosTemplates() {
   return useResource(demoTreinosTemplates, async () => (await apiGet("/api/treinos-templates")).templates, []);
 }
@@ -377,7 +383,7 @@ export function useDuplicarTemplate() {
 export function useTreinoAtribuido(alunoId) {
   return useResource(
     demoTreinoAtual,
-    async () => (await apiGet(`/api/treinos-atribuidos${alunoId ? `?alunoId=${alunoId}` : ""}`)).treino,
+    async () => treinoComMobilidadeEmCircuito((await apiGet(`/api/treinos-atribuidos${alunoId ? `?alunoId=${alunoId}` : ""}`)).treino),
     [alunoId]
   );
 }

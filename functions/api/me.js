@@ -126,7 +126,7 @@ module.exports = async (req, res) => {
         vitrine: vitrineDoAluno(trein ? trein.vitrine : null),
         toleranciaAtrasoDias: regras.bloqueio.toleranciaDias,
         gamificacao: regras.gamificacao,
-        regras: { bloqueio: regras.bloqueio, falta: regras.falta },
+        regras: { bloqueio: regras.bloqueio, falta: regras.falta, treino: regras.treino },
         combinados: combinados(regras),
         aceiteCombinados: (({ hash, ...resto }) => resto)(situacaoAceite(regras, aluno)),
         termoAceito: !!(termo && termo.termo_aceito && termo.termo_versao >= TERMO_VERSAO),

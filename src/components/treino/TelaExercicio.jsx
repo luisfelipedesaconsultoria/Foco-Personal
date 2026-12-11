@@ -197,9 +197,10 @@ export default function TelaExercicio({
           {bpm ? <span aria-label="Frequência cardíaca do bracelete" className="ml-auto inline-flex items-center gap-1 flex-shrink-0 text-ink"><IconHeartbeat size={13} /> <b className="font-num">{bpm}</b>{kcal ? <span className="text-muted font-bold normal-case tracking-normal">· {kcal} kcal</span> : null}</span> : null}
         </div>
         {atendimento && <div className="text-[0.75rem] font-extrabold text-greenText mt-0.5 truncate">Atendimento · {atendimento}</div>}
-        <h1 className="font-display uppercase leading-[1.02] mt-1 line-clamp-2" style={{ ...num, fontSize: tamanhoTitulo }}>{titulo}</h1>
+        {/* Bloco (bi-set, circuito, super-série): todos os exercícios ficam à vista, para organizar os aparelhos. O ativo fica em destaque. */}
+        <h1 className={abas ? "sr-only" : "font-display uppercase leading-[1.02] mt-1 line-clamp-2"} style={abas ? undefined : { ...num, fontSize: tamanhoTitulo }}>{titulo}</h1>
         {abas && (
-          <div className="flex gap-1.5 mt-1.5" role="tablist" aria-label={rotuloRodada}>
+          <div className={`grid gap-1.5 mt-1.5 ${abas.length === 2 || abas.length === 4 ? "grid-cols-2" : "grid-cols-3"}`} role="tablist" aria-label={rotuloRodada}>
             {abas.map((a) => (
               <button
                 key={a.id}
@@ -207,10 +208,13 @@ export default function TelaExercicio({
                 aria-selected={a.ativo}
                 disabled={!a.escolhivel}
                 onClick={() => onAba(a.id)}
-                className={`min-w-0 min-h-[36px] rounded-xl px-2 text-[0.75rem] font-extrabold truncate border-2 ${a.ativo ? "flex-[3] bg-green text-onGreen border-green" : a.feito ? "flex-1 border-green/50 bg-greenDim text-greenText" : "flex-1 border-line text-muted"}`}
                 aria-label={`${a.letra}: ${a.nome}`}
+                className={`min-w-0 min-h-[40px] rounded-xl border-2 px-1.5 py-1 flex items-center gap-1.5 text-left ${a.ativo ? "bg-green text-onGreen border-green" : a.feito ? "border-green/50 bg-greenDim text-greenText" : "border-line bg-surface text-ink"}`}
               >
-                {a.ativo ? `${a.letra} · ${a.nome}` : a.feito ? "✓" : abas.length > 2 ? a.letra : `${a.letra} · ${a.nome}`}
+                <span className={`w-5 h-5 rounded-md flex-shrink-0 flex items-center justify-center text-[0.6875rem] font-extrabold ${a.ativo ? "bg-black/15" : a.feito ? "bg-green/25" : "bg-surface2 text-muted"}`}>
+                  {a.feito ? <IconCheck size={11} /> : a.letra}
+                </span>
+                <span className="min-w-0 flex-1 text-[0.75rem] font-bold leading-tight line-clamp-2">{a.nome}</span>
               </button>
             ))}
           </div>

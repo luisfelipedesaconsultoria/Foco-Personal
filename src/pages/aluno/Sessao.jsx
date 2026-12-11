@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { useTreinoAtribuido, useMarcarSerie, useConcluirExercicio, useHistoricoTreino, useReiniciarTreino, useProximoDia, useTrocarDia, usePagamentos, useSessaoTreino, useApiPost, useExercicios, useSincronizarTreino } from "../../hooks/useData";
+import { useTreinoAtribuido, useMarcarSerie, useConcluirExercicio, useHistoricoTreino, useReiniciarTreino, useProximoDia, useTrocarDia, usePagamentos, useSessaoTreino, useApiPost, useExerciciosParaTroca, useSincronizarTreino } from "../../hooks/useData";
 import { useAuth } from "../../hooks/useAuth";
 import { useToast } from "../../components/Toast";
 import { BarraProgresso, PrimaryButton, OutlineButton, Spinner, Confete, Sheet, ErrorState, inputCls } from "../../components/ui";
@@ -8,6 +8,7 @@ import VideoExercicio from "../../components/VideoExercicio";
 import { descansoPadrao } from "../../components/Descanso";
 import { Contador, SerieChips, MetodoChip, MetodoSheet, FeedbackSheet, GravarTecnica, TelaDescanso, EscalaEsforco, Numero } from "../../components/treino/TreinoUI";
 import { unidadeDoExercicio, nomeLimpo, metodoVisivel, agruparBlocos, METODOS } from "../../lib/metodos";
+import { demoAluno } from "../../lib/demoData";
 import { sugerirSubstitutos } from "../../lib/substitutos";
 import BlocoTreino, { UltimaVez } from "../../components/treino/BlocoTreino";
 import CardioNoTreino from "../../components/treino/CardioNoTreino";
@@ -54,8 +55,8 @@ function ListaTroca({ titulo, subtitulo, itens, trocando, onEscolher }) {
 
 // Atendimento presencial: o personal troca o exercício da vez por outro da biblioteca (aparelho ocupado, dor, ajuste).
 // Vale só para o dia de hoje; o programa do aluno não muda. É um componente à parte porque só o personal lê a biblioteca.
-function TrocarExercicio({ ex, hoje = [], onClose, onTrocado }) {
-  const { data: lista, loading } = useExercicios();
+function TrocarExercicio({ ex, hoje = [], comoAluno = false, onClose, onTrocado }) {
+  const { data: lista, loading } = useExerciciosParaTroca(comoAluno);
   const post = useApiPost();
   const toast = useToast();
   const [busca, setBusca] = useState("");
@@ -67,7 +68,7 @@ function TrocarExercicio({ ex, hoje = [], onClose, onTrocado }) {
   const escolher = async (e) => {
     setTrocando(e.id);
     try {
-      await post("/api/treinos-atribuidos?acao=trocar-exercicio", { exercicioId: ex.id, nome: e.nome, videoUrl: e.videoUrl || undefined, dica: e.explicacao || undefined });
+      await post("/api/treinos-atribuidos?acao=trocar-exercicio", comoAluno ? { exercicioId: ex.id, substitutoId: e.id } : { exercicioId: ex.id, nome: e.nome, videoUrl: e.videoUrl || undefined, dica: e.explicacao || undefined });
       toast(`Trocado por ${e.nome} (só hoje).`, "ok");
       onTrocado();
     } catch (err) {
@@ -77,7 +78,7 @@ function TrocarExercicio({ ex, hoje = [], onClose, onTrocado }) {
   };
   return (
     <Sheet title="Trocar exercício de hoje" onClose={onClose}>
-      <div className="text-[0.8125rem] text-muted -mt-2 mb-3 leading-relaxed">No lugar de <b>{nomeLimpo(ex.nome)}</b>. As séries ficam como estão e o programa do aluno não muda.</div>
+      <div className="text-[0.8125rem] text-muted -mt-2 mb-3 leading-relaxed">No lugar de <b>{nomeLimpo(ex.nome)}</b>. As séries ficam como estão e {comoAluno ? "o seu programa" : "o programa do aluno"} não muda.</div>
       <input className={inputCls} placeholder="Buscar outro exercício ou músculo" aria-label="Buscar exercício" value={busca} onChange={(e) => setBusca(e.target.value)} autoFocus />
       <div className="mt-3 max-h-[52vh] overflow-y-auto space-y-4">
         {loading && !lista ? <div className="py-6 flex justify-center"><Spinner size={20} color={MARCA} /></div> : null}
@@ -105,6 +106,8 @@ export default function Sessao({ atendimento = null }) {
   const toast = useToast();
   const [params] = useSearchParams();
   const { isDemo, profile } = useAuth();
+  // O personal sempre troca no atendimento; o aluno só troca se o personal liberou (Combinados > Treino).
+  const podeTrocar = !!atendimento || !!(isDemo ? demoAluno : profile?.aluno)?.regras?.treino?.trocaExercicio;
   const { data: treino, loading, error: erroTreino, refetch, reload } = useTreinoAtribuido();
   const { data: historico } = useHistoricoTreino();
   const { data: pagamentos } = usePagamentos();
@@ -753,7 +756,7 @@ export default function Sessao({ atendimento = null }) {
         onRoteiro={() => setRoteiro(true)}
         abas={abas}
         onAba={setFocoId}
-        onTrocar={atendimento && !emBloco && feitasDoEx === 0 ? () => setTrocando(true) : null}
+        onTrocar={podeTrocar && !emBloco && feitasDoEx === 0 ? () => setTrocando(true) : null}
         acaoEncerrar={emBloco ? "Encerrar bloco" : feitasDoEx > 0 ? "Encerrar" : "Pular"}
         onEncerrar={() => setFeedback(emBloco && ativoBloco ? { bloco: blocoAtual, parcial: true } : { ex, parcial: true })}
         onMetodo={setMetodoAberto}
@@ -763,7 +766,7 @@ export default function Sessao({ atendimento = null }) {
         bpm={!atendimento && aoVivo?.noAr ? aoVivo.treino?.bpm : null}
         kcal={!atendimento && aoVivo?.noAr ? aoVivo.treino?.calories : null}
       />
-      {trocando && <TrocarExercicio ex={ex} hoje={exercicios.map((e) => e.nome)} onClose={() => setTrocando(false)} onTrocado={() => { setTrocando(false); refetch(); }} />}
+      {trocando && <TrocarExercicio ex={ex} hoje={exercicios.map((e) => e.nome)} comoAluno={!atendimento} onClose={() => setTrocando(false)} onTrocado={() => { setTrocando(false); refetch(); }} />}
 
       {confirmacaoDescarte}
       {metodoAberto && <MetodoSheet chave={metodoAberto} onClose={() => setMetodoAberto(null)} />}

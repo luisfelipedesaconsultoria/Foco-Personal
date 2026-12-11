@@ -10,8 +10,11 @@
 //      { exercicioId, parcial, feedback: { dificuldade, dor, dorLocal, comentario, motivo } }).
 //      O feedback fica gravado na sessão de treino (ver treino-sessoes.js e lib/sessoes.js).
 // POST /api/treinos-atribuidos?acao=reiniciar        — aluno refaz o dia atual.
-// POST /api/treinos-atribuidos?acao=trocar-exercicio  — atendimento presencial: o personal troca um exercício do dia de hoje
-//      ({ exercicioId, nome, videoUrl?, dica? }) enquanto nada foi feito nele. Vale só para o dia atual (o programa não muda).
+// POST /api/treinos-atribuidos?acao=trocar-exercicio  — o personal (atendimento presencial) ou o aluno, se o personal liberou
+//      (regra treino.trocaExercicio), troca um exercício do dia de hoje enquanto nada foi feito nele. O personal manda
+//      { exercicioId, nome, videoUrl?, dica? }; o aluno manda { exercicioId, substitutoId } (nome, vídeo e dica vêm da
+//      biblioteca). Vale só para o dia atual (o programa não muda).
+// GET  /api/treinos-atribuidos?acao=biblioteca-troca — aluno com a troca liberada: a biblioteca do personal para escolher o substituto.
 // POST /api/treinos-atribuidos?acao=trocar-dia       — aluno escolhe o dia do programa.
 // POST /api/treinos-atribuidos?acao=proximo-dia      — aluno avança para o próximo dia.
 
@@ -24,6 +27,8 @@ const { registrarEvento } = require('../lib/eventos');
 const { abrirSessao, sessaoAberta, fecharSessao, gravarFeedback } = require('../lib/sessoes');
 const P = require('../lib/periodizacao');
 const { aplicarComplementos, bibliotecaDoTreinador } = require('../lib/complementos');
+const { efetivas } = require('../lib/regras');
+const { circuitoDeMobilidade } = require('../lib/circuito');
 const { ultimaSessaoPorExercicio, feedbacksRecentes, treinoIntacto, sessoesDoPrograma, estadoDaSemana, treinoDoDiaComSemana, filaDoPrograma } = require('../lib/treino-fila');
 
 // Vídeos que a primeira versão da biblioteca usava (longos, com explicação): quem tem a biblioteca
@@ -34,6 +39,35 @@ const idDoVideo = (u) => {
   return m ? m[1] : null;
 };
 const videoAntigo = (u) => VIDEOS_ANTIGOS.has(idDoVideo(u));
+
+// O aluno só troca exercício se o personal liberou (padrão dele ou exceção deste aluno). O personal em atendimento sempre pode.
+async function trocaLiberada(supabase, auth) {
+  if (auth.registradoPor === 'treinador') return true;
+  const [{ data: trein }, { data: alu }] = await Promise.all([
+    supabase.from('treinadores').select('regras, tolerancia_atraso_dias, gamificacao').eq('id', auth.treinadorId).maybeSingle(),
+    supabase.from('alunos').select('regras').eq('id', auth.alunoId).maybeSingle(),
+  ]);
+  return !!efetivas(trein || {}, alu || {}).treino.trocaExercicio;
+}
+
+// Mobilidade e alongamento seguidos viram um circuito, também quando o personal os incluiu à mão (a categoria vem da
+// biblioteca, pelo id do exercício; sem ela vale o nome). Quem já tem método próprio é respeitado.
+async function mobilidadeEmCircuito(supabase, dias) {
+  const categorias = new Map();
+  try {
+    const ids = [...new Set(dias.flatMap((d) => d.exercicios.map((e) => e.exercicioId).filter(Boolean)))];
+    if (ids.length) {
+      const { data } = await supabase.from('exercicios').select('id, categoria').in('id', ids);
+      for (const e of data || []) categorias.set(e.id, e.categoria);
+    }
+  } catch (_) {
+    // sem a categoria, o nome basta
+  }
+  return dias.map((d) => ({
+    ...d,
+    exercicios: circuitoDeMobilidade(d.exercicios.map((e) => ({ ...e, categoria: categorias.get(e.exercicioId) }))).map(({ categoria, ...resto }) => resto),
+  }));
+}
 
 // Fecha a sessão aberta (troca de dia, treino reiniciado...) sem perder o que já foi feito.
 async function fecharAberta(supabase, alunoId, treinoHoje) {
@@ -194,6 +228,15 @@ module.exports = async (req, res) => {
         const { data: a } = await supabase.from('alunos').select('treinador_id').eq('id', alunoId).maybeSingle();
         treinadorId = a && a.treinador_id;
       }
+      if (req.query.acao === 'biblioteca-troca') {
+        if (auth.role !== 'aluno' || !(await trocaLiberada(supabase, { ...auth, treinadorId }))) {
+          res.status(403).json({ error: 'A troca de exercício não está liberada para você.' });
+          return;
+        }
+        const lista = await bibliotecaDoTreinador(supabase, treinadorId);
+        res.status(200).json({ exercicios: lista.map((e) => ({ id: e.id, nome: e.nome, categoria: e.categoria, grupoMuscular: e.grupo_muscular, equipamento: e.equipamento || null, videoUrl: e.video_url })) });
+        return;
+      }
       if (req.query.acao === 'historico') {
         const { data: aberta } = await supabase.from('treino_sessoes').select('id').eq('aluno_id', alunoId).is('encerrada_em', null).maybeSingle();
         const ultimas = await ultimaSessaoPorExercicio(supabase, alunoId, aberta && aberta.id);
@@ -321,8 +364,9 @@ module.exports = async (req, res) => {
 
       if (acao === 'trocar-exercicio') {
         requireRole(auth, 'aluno');
-        // Quem prescreve é o personal: o aluno comum não troca o exercício sozinho.
-        if (auth.registradoPor !== 'treinador') {
+        // Quem prescreve é o personal: o aluno só troca se o personal liberou essa função para ele.
+        const porAluno = auth.registradoPor !== 'treinador';
+        if (!(await trocaLiberada(supabase, auth))) {
           res.status(403).json({ error: 'Só o seu personal troca um exercício.' });
           return;
         }
@@ -339,7 +383,17 @@ module.exports = async (req, res) => {
           res.status(404).json({ error: 'Exercício não encontrado no treino de hoje' });
           return;
         }
-        const nome = String(corpo.nome || '').trim().slice(0, 120);
+        let escolhido = corpo;
+        if (porAluno) {
+          // O aluno escolhe da biblioteca do personal: nome, vídeo e dica vêm de lá, não do que o aparelho mandar.
+          const { data: sub } = await supabase.from('exercicios').select('id, nome, video_url, explicacao, treinador_id, compartilhado').eq('id', String(corpo.substitutoId || '')).maybeSingle();
+          if (!sub || !(sub.compartilhado || sub.treinador_id === auth.treinadorId)) {
+            res.status(404).json({ error: 'Esse exercício não está na biblioteca do seu personal.' });
+            return;
+          }
+          escolhido = { nome: sub.nome, videoUrl: sub.video_url, dica: sub.explicacao };
+        }
+        const nome = String(escolhido.nome || '').trim().slice(0, 120);
         if (!nome) {
           res.status(400).json({ error: 'Escolha o exercício que entra no lugar.' });
           return;
@@ -348,7 +402,7 @@ module.exports = async (req, res) => {
           res.status(400).json({ error: 'Esse exercício já foi começado. Encerre-o antes de trocar.' });
           return;
         }
-        lista[i] = { ...lista[i], nome, videoUrl: linkSeguro(corpo.videoUrl) || undefined, dica: corpo.dica ? String(corpo.dica).trim().slice(0, 600) : undefined, trocadoDe: lista[i].trocadoDe || lista[i].nome };
+        lista[i] = { ...lista[i], nome, videoUrl: linkSeguro(escolhido.videoUrl) || undefined, dica: escolhido.dica ? String(escolhido.dica).trim().slice(0, 600) : undefined, trocadoDe: lista[i].trocadoDe || lista[i].nome };
         hoje.exercicios = lista;
         const { error: errTroca } = await supabase.from('treinos_atribuidos').update({ treino_hoje: hoje, updated_at: new Date().toISOString() }).eq('id', atualTreino.id);
         if (errTroca) throw errTroca;
@@ -444,6 +498,7 @@ module.exports = async (req, res) => {
       }
       // Mobilidade, alongamento e cardio escolhidos pelo personal entram em cada dia (e saem se ele desmarcar).
       if (body.complementos !== undefined) dias = sanitizarDias(aplicarComplementos(dias, body.complementos, await bibliotecaDoTreinador(supabase, auth.treinadorId)));
+      dias = await mobilidadeEmCircuito(supabase, dias);
       const programa = { descricao: body.descricao ? String(body.descricao).slice(0, 300) : null, dias };
       const periodizacaoDoCorpo = (existente) => (body.periodizacao === undefined ? existente || null : P.sanitizarPeriodizacao(body.periodizacao, existente));
       const nomeBloco = String(blocoNome || dias[0].nome).trim().slice(0, 120);

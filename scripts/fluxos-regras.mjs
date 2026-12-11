@@ -20,7 +20,7 @@ console.log("Personal: Regras e combinados (padrão para todos)");
 {
   const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/mais&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
     await esperarTexto("Regras e combinados", 12000);
-    confere(await temTexto("Atraso, faltas e reposição"), "Mais mostra o atalho Regras e combinados");
+    confere(await temTexto("Regras e combinados"), "Mais mostra o atalho Regras e combinados");
     await clicarTexto("Regras e combinados", { seletor: "button" });
     await dormir(1200);
     confere((await caminho(ev)) === "/treinador/combinados", "abre a tela de regras");
