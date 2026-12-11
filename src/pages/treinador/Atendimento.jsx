@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useAlunos, useTreinoAtribuido, useHistoricoTreino, useTrocarDia, useSessaoTreino, useTreinoSessoes, useFinanceiro, useApiPost } from "../../hooks/useData";
 import { useAuth } from "../../hooks/useAuth";
+import { TreinoAlunoProvider } from "../../context/TreinoAluno";
 import { useToast } from "../../components/Toast";
 import { apiGet, atenderAluno, soltarAtendimento } from "../../lib/api";
 import { Card, Avatar, Chip, PrimaryButton, OutlineButton, Spinner, ErrorState, SectionLabel, Sheet, Campo, inputCls } from "../../components/ui";
@@ -40,7 +41,12 @@ export function SessaoAtendimento() {
   const { alunoId } = useParams();
   useAtendimento(alunoId);
   const { aluno } = useAlunoDoAtendimento(alunoId);
-  return <Sessao atendimento={{ alunoId, nome: aluno?.nome || "aluno" }} />;
+  // O bracelete do aluno atendido liga no celular do personal: o contexto do treino com bracelete vale aqui também.
+  return (
+    <TreinoAlunoProvider atendimento={{ alunoId, aluno }}>
+      <Sessao atendimento={{ alunoId, nome: aluno?.nome || "aluno" }} />
+    </TreinoAlunoProvider>
+  );
 }
 
 // ---------------- Central do atendimento presencial ----------------

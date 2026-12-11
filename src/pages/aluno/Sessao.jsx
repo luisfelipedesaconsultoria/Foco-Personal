@@ -126,11 +126,11 @@ export default function Sessao({ atendimento = null }) {
   const [trocando, setTrocando] = useState(false);
   const post = useApiPost();
   const [resumoEnviado, setResumoEnviado] = useState(false);
-  const aoVivo = useTreinoAluno(); // o bracelete do aluno (só existe no app do aluno, não no atendimento do personal)
+  const aoVivo = useTreinoAluno(); // o bracelete: do aluno, no app dele, ou do aluno atendido, no celular do personal
   useEffect(() => {
-    if (!atendimento && aoVivo?.treino?.aguardando && !aoVivo.naAula) aoVivo.comecarTreino();
+    if (aoVivo?.treino?.aguardando && !aoVivo.naAula) aoVivo.comecarTreino();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [aoVivo?.treino?.aguardando, atendimento]);
+  }, [aoVivo?.treino?.aguardando]);
   const [cardioFim, setCardioFim] = useState(null); // o que o bracelete mediu neste treino: { sessao } ou { pendente: true }
 
   const [sessao, setSessao] = useState(null); // { id, iniciadaEm }
@@ -431,7 +431,7 @@ export default function Sessao({ atendimento = null }) {
       await aguardarFila();
       const r = await finalizar({ esforco, comentario: comentario.trim() || undefined, local: resumoLocal() });
       // Com o bracelete ligado, a medição passa a fazer parte deste treino (calorias, zonas e XP do cardio).
-      if (!atendimento && aoVivo?.noAr && !aoVivo.naAula && r?.sessao?.id) { // dentro de uma aula, o bracelete é da aula: ela continua
+      if (aoVivo?.noAr && !aoVivo.naAula && r?.sessao?.id) { // dentro de uma aula, o bracelete é da aula: ela continua
         const c = await aoVivo.finalizarTreino({ treinoSessaoId: r.sessao.id, semResultado: true });
         setCardioFim(c && !c.vazio && !c.descartado ? { sessao: c.sessao } : c ? null : { pendente: true });
       }
@@ -496,7 +496,7 @@ export default function Sessao({ atendimento = null }) {
       await aguardarFila();
       await descartar(id);
       // O bracelete ligado nesse treino também sai: nada dele fica registrado.
-      const braceleteDoTreino = !atendimento && aoVivo?.noAr && !aoVivo.naAula;
+      const braceleteDoTreino = aoVivo?.noAr && !aoVivo.naAula;
       if (braceleteDoTreino) await aoVivo.finalizarTreino({ descartar: true });
       pendentes.current.clear();
       setLocais({});
@@ -762,10 +762,10 @@ export default function Sessao({ atendimento = null }) {
         onMetodo={setMetodoAberto}
         gravarTecnica={!atendimento}
         sessaoId={sessao?.id}
-        cardio={!atendimento ? <CardioNoTreino /> : null}
-        faixaCardio={!atendimento ? <CardioNoTreino compacto /> : null}
-        bpm={!atendimento && aoVivo?.noAr ? aoVivo.treino?.bpm : null}
-        kcal={!atendimento && aoVivo?.noAr ? aoVivo.treino?.calories : null}
+        cardio={aoVivo ? <CardioNoTreino /> : null}
+        faixaCardio={aoVivo ? <CardioNoTreino compacto /> : null}
+        bpm={aoVivo?.noAr ? aoVivo.treino?.bpm : null}
+        kcal={aoVivo?.noAr ? aoVivo.treino?.calories : null}
       />
       {trocando && <TrocarExercicio ex={ex} hoje={exercicios.map((e) => e.nome)} comoAluno={!atendimento} onClose={() => setTrocando(false)} onTrocado={() => { setTrocando(false); refetch(); }} />}
 

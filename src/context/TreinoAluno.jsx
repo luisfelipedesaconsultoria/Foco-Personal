@@ -21,10 +21,13 @@ const POLL_ATIVA_MS = 8000; // dentro da aula: a cada 8 s (o fim da aula grava a
 const POLL_PREPARO_MS = 4000; // esperando o personal iniciar a aula: a cada 4 s (o relógio começa logo depois do comando)
 const POLL_OCIOSO_MS = 60000; // fora dela: a cada minuto
 
-export function TreinoAlunoProvider({ children }) {
+// `atendimento` ({ alunoId, aluno }): o personal está atendendo o aluno presencialmente e liga o bracelete DELE no celular do
+// personal. Vale o mesmo treino com bracelete do app do aluno (conectar, acompanhar, gravar), mas sem aula ao vivo, sem sala e
+// gravando a medição em nome do aluno atendido.
+export function TreinoAlunoProvider({ children, atendimento = null }) {
   const { isDemo, profile } = useAuth();
   const toast = useToast();
-  const aluno = isDemo ? demoAluno : profile?.aluno;
+  const aluno = atendimento ? atendimento.aluno : isDemo ? demoAluno : profile?.aluno;
   const hr = useHeartRateMonitor({ weightKg: aluno?.pesoKg, age: aluno?.idade, gender: aluno?.genero, fcMax: aluno?.fcMax });
 
   const [aulaAtiva, setAulaAtiva] = useState(isDemo ? demoAulaAtiva : null);
@@ -81,7 +84,7 @@ export function TreinoAlunoProvider({ children }) {
   // ---- a aula do personal: pergunta se continua aberta ----
   const finalizarRef = useRef(null);
   const atualizar = useCallback(async () => {
-    if (isDemo) return;
+    if (isDemo || atendimento) return;
     try {
       const r = await apiGet("/api/aulas?ativa=1");
       setAulaAtiva(r.ativa);
@@ -91,10 +94,10 @@ export function TreinoAlunoProvider({ children }) {
     } catch {
       /* sem rede: tenta no próximo ciclo */
     }
-  }, [isDemo]);
+  }, [isDemo, atendimento]);
 
   useEffect(() => {
-    if (isDemo || !aluno?.id) return undefined;
+    if (isDemo || atendimento || !aluno?.id) return undefined;
     atualizar();
     const t = setInterval(atualizar, sala ? (fonte.aguardando ? POLL_PREPARO_MS : POLL_ATIVA_MS) : POLL_OCIOSO_MS);
     const aoVoltar = () => document.visibilityState === "visible" && atualizar();
@@ -261,9 +264,10 @@ export function TreinoAlunoProvider({ children }) {
             xpAntes = 1550 + 297;
             if (metaResultado?.atingida) ganho += META_XP;
           } else {
-            xpAntes = await apiGet("/api/resumo").then(calcularXP).catch(() => null);
+            xpAntes = atendimento ? null : await apiGet("/api/resumo").then(calcularXP).catch(() => null);
             try {
               const r = await apiPost("/api/hr-sessions", {
+                alunoId: atendimento?.alunoId, // o personal grava em nome do aluno atendido; no app do aluno o servidor usa o login
                 modo: info ? "turma" : "individual",
                 aulaId: info?.aulaId,
                 roomCode: info?.code,
@@ -314,7 +318,7 @@ export function TreinoAlunoProvider({ children }) {
         setFinalizando(false);
       }
     },
-    [finalizando, isDemo, hr, maxHR, sairDaSala, toast, gam, metaEscolhida]
+    [finalizando, isDemo, atendimento, hr, maxHR, sairDaSala, toast, gam, metaEscolhida]
   );
   finalizarRef.current = finalizarTreino;
 

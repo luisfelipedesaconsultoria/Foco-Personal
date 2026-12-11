@@ -10,7 +10,7 @@ import { IconBluetooth, IconBattery, IconFlame, IconHeartbeat, IconChevronRight 
 
 // O cardio dentro do treino de musculação: se o aluno liga o bracelete, as calorias, a frequência e o esforço deste
 // treino ficam ligados a ele (e valem XP). É opcional: sem bracelete, o treino segue como sempre. O menu Cardio continua
-// existindo para treinar só com o bracelete. Não aparece no atendimento do personal (lá não há o treino do aluno).
+// existindo para treinar só com o bracelete. No atendimento presencial o personal liga o bracelete do aluno atendido no próprio celular.
 // `antes`: na tela do treino, antes de tocar em Começar sessão. O bracelete conecta em preparação (mostra o batimento, mas só
 // mede quando o treino começa) e as métricas passam a fazer parte do treino de musculação.
 export default function CardioNoTreino({ antes = false, compacto = false }) {
@@ -29,7 +29,7 @@ export default function CardioNoTreino({ antes = false, compacto = false }) {
         <span className="w-9 h-9 rounded-full bg-surface2 text-muted flex items-center justify-center flex-shrink-0"><IconHeartbeat size={17} /></span>
         <div className="flex-1 min-w-0">
           <div className="font-bold text-[0.8125rem]">Bracelete neste treino <span className="text-muted font-semibold">(opcional)</span></div>
-          <div data-testid="bracelete-indisponivel" className="text-[0.6875rem] text-muted leading-snug mt-0.5">Este navegador não conecta braceletes. No Android use o Chrome; no iPhone abra o Foco Personal pelo app Bluefy. O treino funciona normalmente sem ele.</div>
+          <div data-testid="bracelete-indisponivel" className="text-[0.6875rem] text-muted leading-snug mt-0.5">Este navegador não conecta braceletes. Abra o Foco Personal pelo Bluefy (iPhone), pelo Chrome (Android) ou pelo Chrome/Edge no computador. O treino funciona normalmente sem ele.</div>
         </div>
       </div>
     );
@@ -123,7 +123,7 @@ function FaixaBracelete({ t, x, antes }) {
     return (
       <div data-testid="faixa-bracelete-indisponivel" className={`${base} border-dashed border-line`}>
         <span className="text-muted flex-shrink-0"><IconHeartbeat size={16} /></span>
-        <div className="flex-1 min-w-0 text-[0.6875rem] text-muted font-semibold leading-tight">Bracelete: este navegador não conecta. No iPhone, abra o Foco Personal pelo Bluefy; no Android, pelo Chrome.</div>
+        <div className="flex-1 min-w-0 text-[0.6875rem] text-muted font-semibold leading-tight">Bracelete: este navegador não conecta. Abra pelo Bluefy (iPhone), Chrome (Android) ou Chrome/Edge no computador.</div>
       </div>
     );
   }
