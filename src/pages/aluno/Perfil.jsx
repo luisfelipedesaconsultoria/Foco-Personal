@@ -10,7 +10,7 @@ import RedefinirSenha from "../../components/RedefinirSenha";
 import ConviteInstalar from "../../components/ConviteInstalar";
 import FotoPerfil from "../../components/FotoPerfil";
 import CombinadosDoAluno from "../../components/AceiteCombinados";
-import { IconBell, IconCheck, IconCard, IconChevronRight } from "../../icons";
+import { IconBell, IconCheck, IconCard, IconChevronRight, IconInfo } from "../../icons";
 
 export default function Perfil() {
   const { aluno } = useOutletContext();
@@ -140,6 +140,20 @@ export default function Perfil() {
           <div>
             <div className="font-bold text-[0.78125rem]">Meus pagamentos</div>
             <div className="text-[0.75rem] text-muted">Cobranças, Pix e comprovantes</div>
+          </div>
+        </div>
+        <IconChevronRight size={16} color="rgb(var(--c-muted))" />
+      </Card>
+
+      <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">Ajuda</div>
+      <Card role="button" tabIndex={0} data-testid="abrir-tutorial" onClick={() => navigate("/aluno/tutorial")} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && navigate("/aluno/tutorial")} className="flex items-center justify-between cursor-pointer toque">
+        <div className="flex items-center gap-3">
+          <div className="w-9 h-9 rounded-[11px] bg-greenDim text-greenText flex items-center justify-center">
+            <IconInfo size={16} />
+          </div>
+          <div>
+            <div className="font-bold text-[0.78125rem]">Como usar o app</div>
+            <div className="text-[0.75rem] text-muted">Para que serve cada menu e submenu</div>
           </div>
         </div>
         <IconChevronRight size={16} color="rgb(var(--c-muted))" />

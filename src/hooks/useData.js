@@ -39,6 +39,7 @@ import {
   demoPresenca,
   demoManuais,
   demoAgendaCriada,
+  demoProximosEventos,
 } from "../lib/demoData";
 import { previa, modeloPorId as modeloPorIdDemo } from "../lib/avaliacoes";
 import { treinoComMobilidadeEmCircuito } from "../lib/metodos";
@@ -583,13 +584,19 @@ export function useAgenda(de, ate, alunoId = null, papel = "treinador") {
   return useResource(() => demoAgenda(de, ate, alunoId, papel), async () => apiGet(`/api/agenda?de=${de}&ate=${ate}${alunoId ? `&alunoId=${alunoId}` : ""}`), [de, ate, alunoId, papel]);
 }
 
+// Eventos que vêm pela frente (tela de início do personal e do aluno).
+export function useProximosEventos(papel = "treinador") {
+  return useResource(() => demoProximosEventos(papel), async () => apiGet("/api/agenda?eventos=1"), [papel]);
+}
+
 // Atendimentos agendados: criar, atualizar (status, horário...) e excluir.
 export function useAgendaAcoes() {
   const { isDemo } = useAuth();
   return useCallback(
     async (acao, corpo) => {
       if (isDemo) {
-        if (acao === "criar") demoAgendaCriada.push({ id: `demo-${Date.now()}`, titulo: corpo.titulo, inicio: String(corpo.inicioLocal || corpo.inicio).slice(0, 16), alunoId: corpo.alunoId || null, duracaoMin: corpo.duracaoMin || 60, repete: corpo.repete || "nenhuma" });
+        if (acao === "criar") demoAgendaCriada.push({ id: `demo-${Date.now()}`, titulo: corpo.titulo, inicio: String(corpo.inicioLocal || corpo.inicio).slice(0, 16), alunoId: corpo.alunoId || null, duracaoMin: corpo.duracaoMin || 60, repete: corpo.repete || "nenhuma", categoria: corpo.tipo || "atendimento", local: corpo.local || null, obs: corpo.obs || null, paraTodos: corpo.paraTodos === true || (corpo.paraTodos === undefined && !corpo.alunoId && (corpo.tipo === "evento" || corpo.tipo === "aula_grupo")) });
+        if (acao === "excluir") { const i = demoAgendaCriada.findIndex((c) => c.id === corpo.id); if (i >= 0) demoAgendaCriada.splice(i, 1); }
         return { success: true };
       }
       return apiPost(`/api/agenda?acao=${acao}`, corpo);

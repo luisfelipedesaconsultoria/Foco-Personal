@@ -4,8 +4,8 @@ import { useAgenda, useAgendaAcoes, useAlunos, useApiPost, useFaltasAcoes } from
 import { FormReposicao } from "../components/Reposicao";
 import { useToast } from "../components/Toast";
 import { Card, Avatar, Chip, Sheet, PrimaryButton, OutlineButton, EmptyState, ErrorState, Spinner, inputCls, Campo } from "../components/ui";
-import { TIPOS, FILTROS_AGENDA, DIAS_CURTOS, gradeDoMes, hojeLocal, nomeDoMes, primeiroDoMes, somarMeses, diaCompleto, horaDe, deIso } from "../lib/agendaUi";
-import { IconChevronLeft, IconChevronRight, IconPlus, IconCalendar, IconPlay, IconCheck } from "../icons";
+import { TIPOS, CATEGORIAS, ORDEM_CATEGORIAS, PUBLICOS, IDEIAS_DE_EVENTO, aparenciaDe, FILTROS_AGENDA, DIAS_CURTOS, gradeDoMes, hojeLocal, nomeDoMes, primeiroDoMes, somarMeses, diaCompleto, horaDe, deIso } from "../lib/agendaUi";
+import { IconChevronLeft, IconChevronRight, IconPlus, IconCalendar, IconPlay, IconCheck, IconCheckin } from "../icons";
 import { alunoAtivo } from "../lib/situacaoAluno";
 
 const iniciais = (nome) => String(nome || "").trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join("").toUpperCase() || "?";
@@ -35,36 +35,69 @@ function Cheguei() {
   );
 }
 
-// Marcar um atendimento: com um aluno (ou livre), dia, hora, duração e, se quiser, toda semana.
-function FormAtendimento({ dia, onClose, onSalvo }) {
+// Chave de ligar e desligar, no mesmo estilo dos ajustes.
+function Chave({ ligado, onChange, titulo, detalhe, testid }) {
+  return (
+    <button onClick={() => onChange(!ligado)} role="switch" aria-checked={ligado} data-testid={testid} className="mt-3 w-full min-h-[52px] rounded-2xl bg-surface2 px-4 flex items-center justify-between text-left">
+      <span>
+        <span className="block font-bold text-[0.9375rem]">{titulo}</span>
+        <span className="block text-[0.75rem] text-muted">{detalhe}</span>
+      </span>
+      <span className={`w-12 h-7 rounded-full p-0.5 flex-shrink-0 transition-colors ${ligado ? "bg-green" : "bg-line"}`}>
+        <span className={`block w-6 h-6 rounded-full bg-white transition-transform ${ligado ? "translate-x-5" : ""}`} />
+      </span>
+    </button>
+  );
+}
+
+const rotuloCampo = "block text-[0.75rem] font-extrabold tracking-wide uppercase text-muted mb-1.5";
+
+// Passo 2: só o que aquele tipo pede (aluno, título, dia, hora, duração, local, repetição, observação, aviso).
+function FormMarcar({ tipo, dia, onTrocar, onSalvo }) {
+  const c = CATEGORIAS[tipo];
   const acoes = useAgendaAcoes();
   const toast = useToast();
   const { data: alunos } = useAlunos();
+  const [publico, setPublico] = useState(c.publicos[0]);
   const [alunoId, setAlunoId] = useState("");
-  const [titulo, setTitulo] = useState("Atendimento");
+  const [titulo, setTitulo] = useState("");
   const [data, setData] = useState(dia);
-  const [hora, setHora] = useState("08:00");
-  const [duracao, setDuracao] = useState(60);
+  const [hora, setHora] = useState(tipo === "evento" ? "09:00" : "08:00");
+  const [duracao, setDuracao] = useState(c.duracoes.includes(60) ? 60 : c.duracoes[0]);
+  const [local, setLocal] = useState("");
   const [semanal, setSemanal] = useState(false);
   const [obs, setObs] = useState("");
+  const [avisar, setAvisar] = useState(true);
   const [salvando, setSalvando] = useState(false);
   const ativos = (alunos || []).filter(alunoAtivo);
+  const nome = ativos.find((a) => a.id === alunoId)?.nome;
+  const primeiro = nome ? nome.split(" ")[0] : "";
+  const tituloAuto = tipo === "evento" || tipo === "outro" ? "" : primeiro && publico === "aluno" ? `${c.rotulo} · ${primeiro}` : c.rotulo;
+  const precisaTitulo = tipo === "evento" || tipo === "outro";
+  const Icone = c.icone;
+  const avisaAluno = publico === "aluno";
+  const avisaTodos = publico === "todos";
 
   const salvar = async () => {
+    if (publico === "aluno" && !alunoId) return toast(tipo === "avaliacao" ? "Escolha o aluno da avaliação." : "Escolha o aluno.");
+    if (precisaTitulo && !titulo.trim()) return toast(tipo === "evento" ? "Dê um nome ao evento." : "Dê um nome ao compromisso.");
     if (!data || !hora) return toast("Escolha o dia e a hora.");
     setSalvando(true);
     try {
-      const nome = ativos.find((a) => a.id === alunoId)?.nome;
       await acoes("criar", {
-        titulo: titulo.trim() || (nome ? `Atendimento · ${nome.split(" ")[0]}` : "Atendimento"),
+        tipo,
+        titulo: titulo.trim() || tituloAuto || c.rotulo,
         inicio: new Date(`${data}T${hora}:00`).toISOString(),
         inicioLocal: `${data}T${hora}`,
-        alunoId: alunoId || undefined,
+        alunoId: avisaAluno ? alunoId : undefined,
+        paraTodos: avisaTodos,
+        local: local.trim() || undefined,
         duracaoMin: duracao,
-        repete: semanal ? "semanal" : "nenhuma",
+        repete: c.semanal && semanal ? "semanal" : "nenhuma",
         obs: obs.trim() || undefined,
+        avisar: publico === "ninguem" ? false : avisar,
       });
-      toast(alunoId ? "Atendimento marcado. O aluno foi avisado." : "Atendimento marcado.", "ok");
+      toast(publico !== "ninguem" && avisar ? (avisaTodos ? "Marcado. Os alunos foram avisados." : "Marcado. O aluno foi avisado.") : "Marcado na agenda.", "ok");
       onSalvo();
     } catch (err) {
       toast(err.message || "Não foi possível marcar.");
@@ -73,47 +106,147 @@ function FormAtendimento({ dia, onClose, onSalvo }) {
   };
 
   return (
-    <Sheet title="Marcar atendimento" onClose={onClose}>
-      <label className="block text-[0.75rem] font-extrabold tracking-wide uppercase text-muted mb-1.5">Aluno</label>
-      <select className={inputCls} value={alunoId} onChange={(e) => setAlunoId(e.target.value)} aria-label="Aluno do atendimento">
-        <option value="">Sem aluno específico</option>
-        {ativos.map((a) => (
-          <option key={a.id} value={a.id}>{a.nome}</option>
-        ))}
-      </select>
-      <label className="block text-[0.75rem] font-extrabold tracking-wide uppercase text-muted mb-1.5 mt-3">Título</label>
-      <input className={inputCls} value={titulo} maxLength={80} onChange={(e) => setTitulo(e.target.value)} aria-label="Título" />
+    <div data-testid={`marcar-form-${tipo}`}>
+      <div className="flex items-center gap-3 -mt-1 mb-3">
+        <span className="w-10 h-10 rounded-2xl flex items-center justify-center flex-shrink-0" style={{ background: `${c.cor}26`, color: c.cor }}>
+          <Icone size={19} />
+        </span>
+        <span className="flex-1 min-w-0">
+          <span className="block font-bold text-[0.9375rem]">{c.rotulo}</span>
+          <span className="block text-[0.75rem] text-muted truncate">{c.detalhe}</span>
+        </span>
+        <button onClick={onTrocar} data-testid="marcar-trocar-tipo" className="min-h-[44px] px-3 text-[0.8125rem] font-bold text-greenText">Trocar</button>
+      </div>
+
+      {c.publicos.length > 1 && (
+        <>
+          <label className={rotuloCampo}>Para quem</label>
+          <div className="flex gap-2 flex-wrap" role="group" aria-label="Para quem">
+            {c.publicos.map((p) => (
+              <Chip key={p} ativo={publico === p} onClick={() => setPublico(p)}>{PUBLICOS[p]}</Chip>
+            ))}
+          </div>
+        </>
+      )}
+      {publico === "aluno" && (
+        <>
+          <label className={`${rotuloCampo} mt-3`}>Aluno</label>
+          <select className={inputCls} value={alunoId} onChange={(e) => setAlunoId(e.target.value)} aria-label="Aluno">
+            <option value="">Escolha o aluno</option>
+            {ativos.map((a) => (
+              <option key={a.id} value={a.id}>{a.nome}</option>
+            ))}
+          </select>
+        </>
+      )}
+
+      <label className={`${rotuloCampo} mt-3`}>{precisaTitulo ? (tipo === "evento" ? "Nome do evento" : "Título") : "Título"}</label>
+      <input className={inputCls} value={titulo} maxLength={80} placeholder={tituloAuto || (tipo === "evento" ? "Ex.: Corrida em grupo" : "Ex.: Reunião com o nutricionista")} onChange={(e) => setTitulo(e.target.value)} aria-label="Título" />
+      {tipo === "evento" && (
+        <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-1 px-1 mt-2" role="group" aria-label="Ideias de evento">
+          {IDEIAS_DE_EVENTO.map((i) => (
+            <Chip key={i} ativo={titulo === i} onClick={() => setTitulo(i)}>{i}</Chip>
+          ))}
+        </div>
+      )}
+
       <div className="grid grid-cols-2 gap-2.5 mt-3">
         <div>
-          <label className="block text-[0.75rem] font-extrabold tracking-wide uppercase text-muted mb-1.5">Dia</label>
+          <label className={rotuloCampo}>Dia</label>
           <input type="date" className={inputCls} value={data} onChange={(e) => setData(e.target.value)} aria-label="Dia" />
         </div>
         <div>
-          <label className="block text-[0.75rem] font-extrabold tracking-wide uppercase text-muted mb-1.5">Hora</label>
+          <label className={rotuloCampo}>Hora</label>
           <input type="time" className={inputCls} value={hora} onChange={(e) => setHora(e.target.value)} aria-label="Hora" />
         </div>
       </div>
-      <label className="block text-[0.75rem] font-extrabold tracking-wide uppercase text-muted mb-1.5 mt-3">Duração</label>
-      <div className="flex gap-2">
-        {[30, 45, 60, 90].map((m) => (
-          <Chip key={m} ativo={duracao === m} onClick={() => setDuracao(m)}>{m} min</Chip>
+      <label className={`${rotuloCampo} mt-3`}>Duração</label>
+      <div className="flex gap-2 flex-wrap">
+        {c.duracoes.map((m) => (
+          <Chip key={m} ativo={duracao === m} onClick={() => setDuracao(m)}>{m >= 120 ? `${m / 60} h` : `${m} min`}</Chip>
         ))}
       </div>
-      <button onClick={() => setSemanal((v) => !v)} role="switch" aria-checked={semanal} className="mt-4 w-full min-h-[52px] rounded-2xl bg-surface2 px-4 flex items-center justify-between text-left">
-        <span>
-          <span className="block font-bold text-[0.9375rem]">Repetir toda semana</span>
-          <span className="block text-[0.75rem] text-muted">Mesmo dia e hora, sem precisar marcar de novo</span>
-        </span>
-        <span className={`w-12 h-7 rounded-full p-0.5 flex-shrink-0 transition-colors ${semanal ? "bg-green" : "bg-line"}`}>
-          <span className={`block w-6 h-6 rounded-full bg-white transition-transform ${semanal ? "translate-x-5" : ""}`} />
-        </span>
-      </button>
-      <Campo rotulo="Observação" dica="Opcional.">
-        <textarea className={`${inputCls} resize-none`} rows={2} maxLength={300} placeholder="Algo que o aluno precisa saber" aria-label="Observação" value={obs} onChange={(e) => setObs(e.target.value)} />
+
+      {c.local && (
+        <>
+          <label className={`${rotuloCampo} mt-3`}>Local</label>
+          <input className={inputCls} value={local} maxLength={80} placeholder={tipo === "evento" ? "Ex.: Parque Ibirapuera" : "Opcional"} onChange={(e) => setLocal(e.target.value)} aria-label="Local" />
+        </>
+      )}
+
+      {c.semanal && <Chave ligado={semanal} onChange={setSemanal} titulo="Repetir toda semana" detalhe="Mesmo dia e hora, sem precisar marcar de novo" testid="marcar-semanal" />}
+
+      <Campo rotulo={tipo === "evento" ? "Descrição" : "Observação"} dica="Opcional.">
+        <textarea className={`${inputCls} resize-none`} rows={2} maxLength={300} placeholder={tipo === "evento" ? "O que levar, ponto de encontro, como chegar" : "Algo que o aluno precisa saber"} aria-label="Observação" value={obs} onChange={(e) => setObs(e.target.value)} />
       </Campo>
-      <PrimaryButton onClick={salvar} disabled={salvando}>
-        {salvando ? <Spinner size={18} color="rgb(var(--c-on-marca))" /> : "Marcar atendimento"}
+
+      {publico !== "ninguem" && (
+        <Chave ligado={avisar} onChange={setAvisar} titulo={avisaTodos ? "Avisar todos os alunos" : "Avisar o aluno"} detalhe={avisaTodos ? "Cada aluno recebe o aviso e vê na agenda e no início" : "Ele recebe o aviso e vê na agenda"} testid="marcar-avisar" />
+      )}
+
+      <PrimaryButton onClick={salvar} disabled={salvando} data-testid="marcar-salvar">
+        {salvando ? <Spinner size={18} color="rgb(var(--c-on-marca))" /> : `Marcar ${c.rotulo.toLowerCase()}`}
       </PrimaryButton>
+    </div>
+  );
+}
+
+// Marcar algo na agenda: primeiro escolhe o quê (atendimento, aula avulsa, avaliação física, evento...), depois só o que aquele tipo pede.
+// "Compromisso" cria do zero, sem tipo definido.
+function MarcarSheet({ dia, onClose, onSalvo }) {
+  const [tipo, setTipo] = useState(null);
+  return (
+    <Sheet title={tipo ? "Marcar na agenda" : "O que você quer marcar?"} onClose={onClose}>
+      {!tipo ? (
+        <div className="grid grid-cols-2 gap-2.5" data-testid="marcar-tipos">
+          {ORDEM_CATEGORIAS.map((k) => {
+            const c = CATEGORIAS[k];
+            const Icone = c.icone;
+            return (
+              <button key={k} onClick={() => setTipo(k)} data-testid={`marcar-${k}`} className="rounded-[18px] border border-line bg-surface p-3 text-left min-h-[104px] toque flex flex-col gap-1.5">
+                <span className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: `${c.cor}26`, color: c.cor }}>
+                  <Icone size={18} />
+                </span>
+                <span className="block font-bold text-[0.9375rem] leading-tight">{c.rotulo}</span>
+                <span className="block text-[0.75rem] text-muted leading-snug">{c.detalhe}</span>
+              </button>
+            );
+          })}
+        </div>
+      ) : (
+        <FormMarcar tipo={tipo} dia={dia} onTrocar={() => setTipo(null)} onSalvo={onSalvo} />
+      )}
+    </Sheet>
+  );
+}
+
+// Um evento: o que, quando, onde e para quem. O personal também pode apagar.
+function DetalheEvento({ ev, ehTreinador, onClose, onMudou }) {
+  const acoes = useAgendaAcoes();
+  const toast = useToast();
+  const [ocupado, setOcupado] = useState(false);
+  const apagar = async () => {
+    setOcupado(true);
+    try {
+      await acoes("excluir", { id: ev.agendaId });
+      toast("Evento apagado.", "ok");
+      onMudou();
+    } catch (err) {
+      toast(err.message || "Não foi possível apagar.");
+      setOcupado(false);
+    }
+  };
+  return (
+    <Sheet title={ev.titulo} onClose={onClose}>
+      <div data-testid="detalhe-evento">
+        <div className="text-[0.875rem] text-muted -mt-2 mb-3 first-letter:uppercase">{diaCompleto(ev.dia)} · {horaDe(ev.quando)}{ev.duracaoMin ? ` · ${ev.duracaoMin >= 120 ? `${ev.duracaoMin / 60} h` : `${ev.duracaoMin} min`}` : ""}</div>
+        {ev.local && <div className="rounded-2xl bg-surface2 px-4 py-3 text-[0.875rem]"><b>Local:</b> {ev.local}</div>}
+        {ev.obs && <div className="rounded-2xl bg-surface2 px-4 py-3 text-[0.875rem] leading-relaxed mt-2">{ev.obs}</div>}
+        {ehTreinador && <div className="text-[0.75rem] text-muted mt-3">{ev.paraTodos ? "Para todos os seus alunos." : ev.nome ? `Só para ${ev.nome}.` : "Só na sua agenda."}</div>}
+        {ehTreinador && (
+          <OutlineButton disabled={ocupado} onClick={apagar}>Apagar evento</OutlineButton>
+        )}
+      </div>
     </Sheet>
   );
 }
@@ -226,6 +359,7 @@ function AcoesAtendimento({ ev, onClose, onMudou }) {
   const usaFalta = !!(alunosLista || []).find((a) => a.id === ev.alunoId)?.regras?.efetivas?.falta?.ativo;
   const [ocupado, setOcupado] = useState(false);
   const serie = ev.repete === "semanal";
+  const categoria = ev.categoria || "atendimento";
   const rodar = async (acao, corpo, msg) => {
     setOcupado(true);
     try {
@@ -240,12 +374,23 @@ function AcoesAtendimento({ ev, onClose, onMudou }) {
   return (
     <Sheet title={ev.titulo} onClose={onClose}>
       <div className="text-[0.875rem] text-muted -mt-2 mb-3">
+        {CATEGORIAS[categoria]?.rotulo ? `${CATEGORIAS[categoria].rotulo} · ` : ""}
         {ev.nome ? `${ev.nome} · ` : ""}
         {horaDe(ev.quando)}
         {ev.duracaoMin ? ` · ${ev.duracaoMin} min` : ""}
         {serie ? " · toda semana" : ""}
       </div>
-      {ev.alunoId && (
+      {categoria === "avaliacao" && ev.alunoId && (
+        <PrimaryButton onClick={() => { onClose(); navigate(`/treinador/alunos/${ev.alunoId}?aba=avaliacoes`); }}>
+          <IconCheckin size={16} color="rgb(var(--c-on-marca))" /> Fazer a avaliação agora
+        </PrimaryButton>
+      )}
+      {categoria === "aula_grupo" && (
+        <PrimaryButton onClick={() => { onClose(); navigate("/treinador/cardio"); }}>
+          <IconPlay size={16} color="rgb(var(--c-on-marca))" filled /> Abrir a aula ao vivo
+        </PrimaryButton>
+      )}
+      {ev.alunoId && categoria !== "avaliacao" && categoria !== "aula_grupo" && (
         <PrimaryButton onClick={() => { onClose(); navigate(`/treinador/atendimento/${ev.alunoId}`); }}>
           <IconPlay size={16} color="rgb(var(--c-on-marca))" filled /> Atender agora
         </PrimaryButton>
@@ -256,8 +401,8 @@ function AcoesAtendimento({ ev, onClose, onMudou }) {
         </OutlineButton>
       )}
       {ev.alunoId && (usaFalta || ev.falta) && <FaltaDoPersonal ev={ev} onClose={onClose} onMudou={onMudou} />}
-      <OutlineButton disabled={ocupado} onClick={() => rodar("excluir", { id: ev.agendaId }, serie ? "Série apagada." : "Atendimento apagado.")}>
-        {serie ? "Apagar a série inteira" : "Apagar atendimento"}
+      <OutlineButton disabled={ocupado} onClick={() => rodar("excluir", { id: ev.agendaId }, serie ? "Série apagada." : categoria === "atendimento" ? "Atendimento apagado." : "Apagado da agenda.")}>
+        {serie ? "Apagar a série inteira" : categoria === "atendimento" ? "Apagar atendimento" : "Apagar da agenda"}
       </OutlineButton>
     </Sheet>
   );
@@ -322,7 +467,7 @@ export default function Agenda({ papel = "treinador" }) {
   const resumo = useMemo(() => {
     const c = {};
     for (const e of data?.eventos || []) if (e.dia.slice(0, 7) === mes.slice(0, 7)) c[e.tipo] = (c[e.tipo] || 0) + 1;
-    return [["treino", "treinos"], ["agendado", "atendimentos"], ["avaliacao", "avaliações"], ["pagamento", "cobranças"]].filter(([t]) => c[t]).map(([t, r]) => `${c[t]} ${r}`).join(" · ");
+    return [["treino", "treinos"], ["agendado", "atendimentos"], ["evento", "eventos"], ["avaliacao", "avaliações"], ["pagamento", "cobranças"]].filter(([t]) => c[t]).map(([t, r]) => `${c[t]} ${c[t] === 1 ? (r.endsWith("ões") ? `${r.slice(0, -3)}ão` : r.slice(0, -1)) : r}`).join(" · ");
   }, [data, mes]);
 
   const irMes = (n) => {
@@ -336,6 +481,7 @@ export default function Agenda({ papel = "treinador" }) {
   };
 
   const abrir = (e) => {
+    if (e.tipo === "evento") return setAcaoEv(e);
     if (e.tipo === "agendado" && e.agendaId && (ehTreinador || alunoLogado?.regras?.falta?.ativo || e.falta)) return setAcaoEv(e);
     if (e.destino) navigate(e.destino);
   };
@@ -422,7 +568,7 @@ export default function Agenda({ papel = "treinador" }) {
       ) : doDia.length ? (
         <ul className="space-y-2">
           {doDia.map((e) => {
-            const t = TIPOS[e.tipo] || TIPOS.recado;
+            const t = aparenciaDe(e);
             const Icone = t.icone;
             return (
               <li key={e.id}>
@@ -445,14 +591,15 @@ export default function Agenda({ papel = "treinador" }) {
         <EmptyState
           icon={IconCalendar}
           title="Nada neste dia"
-          description={ehTreinador ? "Marque um atendimento ou escolha outro dia no calendário." : "Quando seu personal marcar um atendimento, ele aparece aqui."}
-          acao={ehTreinador ? <button onClick={() => setMarcando(true)} className="mt-3 min-h-[44px] px-5 rounded-full bg-green text-onGreen text-[0.8125rem] font-extrabold">Marcar atendimento</button> : null}
+          description={ehTreinador ? "Marque um atendimento, uma aula, uma avaliação ou um evento, ou escolha outro dia no calendário." : "Quando seu personal marcar um atendimento, ele aparece aqui."}
+          acao={ehTreinador ? <button onClick={() => setMarcando(true)} className="mt-3 min-h-[44px] px-5 rounded-full bg-green text-onGreen text-[0.8125rem] font-extrabold">Marcar na agenda</button> : null}
         />
       )}
 
-      {marcando && <FormAtendimento dia={dia} onClose={() => setMarcando(false)} onSalvo={() => { setMarcando(false); refetch(); }} />}
-      {acaoEv && ehTreinador && <AcoesAtendimento ev={acaoEv} onClose={() => setAcaoEv(null)} onMudou={() => { setAcaoEv(null); refetch(); }} />}
-      {acaoEv && !ehTreinador && <FaltaDoAluno ev={acaoEv} regra={alunoLogado?.regras?.falta} onClose={() => setAcaoEv(null)} onMudou={() => { setAcaoEv(null); refetch(); }} />}
+      {marcando && <MarcarSheet dia={dia} onClose={() => setMarcando(false)} onSalvo={() => { setMarcando(false); refetch(); }} />}
+      {acaoEv?.tipo === "evento" && <DetalheEvento ev={acaoEv} ehTreinador={ehTreinador} onClose={() => setAcaoEv(null)} onMudou={() => { setAcaoEv(null); refetch(); }} />}
+      {acaoEv && acaoEv.tipo !== "evento" && ehTreinador && <AcoesAtendimento ev={acaoEv} onClose={() => setAcaoEv(null)} onMudou={() => { setAcaoEv(null); refetch(); }} />}
+      {acaoEv && acaoEv.tipo !== "evento" && !ehTreinador && <FaltaDoAluno ev={acaoEv} regra={alunoLogado?.regras?.falta} onClose={() => setAcaoEv(null)} onMudou={() => { setAcaoEv(null); refetch(); }} />}
     </div>
   );
 }

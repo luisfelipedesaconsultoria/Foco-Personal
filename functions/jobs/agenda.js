@@ -14,6 +14,8 @@ const { emLotes, lerPaginas } = require('../lib/atividade');
 
 const MIN_MS = 60 * 1000;
 const hhmm = (iso) => new Date(Date.parse(iso) - 3 * 60 * MIN_MS).toISOString().slice(11, 16);
+// Como o lembrete chama o que está marcado.
+const SEU = { atendimento: 'Seu atendimento', aula: 'Sua aula', aula_grupo: 'Sua aula', avaliacao: 'Sua avaliação física', evento: 'O evento', outro: 'Seu compromisso' };
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 
 async function lembretes(supabase, treinadores, agora) {
@@ -21,7 +23,7 @@ async function lembretes(supabase, treinadores, agora) {
   const hoje = hojeBR(agora);
   const ate = somarDias(hoje, 1);
   // Todos os personais juntos passam fácil de 1000 atendimentos (corte do banco) e a lista de ids ficaria longa demais: lê em lotes e por páginas.
-  const itens = await emLotes(treinadores.map((t) => t.id), (lote) => supabase.from('agenda').select('id, treinador_id, aluno_id, titulo, inicio, duracao_min, repete, ate, status').in('treinador_id', lote).eq('status', 'agendado'));
+  const itens = await emLotes(treinadores.map((t) => t.id), (lote) => supabase.from('agenda').select('id, treinador_id, aluno_id, titulo, inicio, duracao_min, repete, ate, status, tipo').in('treinador_id', lote).eq('status', 'agendado'));
   const porTreinador = new Map(treinadores.map((t) => [t.id, t]));
   const comAluno = (itens || []).filter((i) => i.aluno_id);
   // Exceções por aluno (o personal pode desligar este aviso só para alguns) e aulas que o aluno desmarcou ou perdeu.
@@ -46,7 +48,7 @@ async function lembretes(supabase, treinadores, agora) {
     if (jaAvisado && jaAvisado.length) continue;
     const { error: e1 } = await supabase.from('automacao_envios').insert({ treinador_id: t.id, aluno_id: it.aluno_id, regra: 'agenda_lembrete', chave });
     if (e1) continue; // já avisado (ou falha ao registrar: melhor não repetir aviso)
-    await notificarAluno(supabase, { treinadorId: t.id, alunoId: it.aluno_id, titulo: `${it.titulo} às ${hhmm(o.quando)}`, corpo: `Seu atendimento começa em ${Math.max(1, Math.round(falta / MIN_MS))} min. Até já!`, tipo: 'aula', caminho: '/aluno/agenda' });
+    await notificarAluno(supabase, { treinadorId: t.id, alunoId: it.aluno_id, titulo: `${it.titulo} às ${hhmm(o.quando)}`, corpo: `${SEU[it.tipo] || SEU.atendimento} começa em ${Math.max(1, Math.round(falta / MIN_MS))} min. Até já!`, tipo: 'aula', caminho: '/aluno/agenda' });
     enviados += 1;
   }
   return enviados;
@@ -61,14 +63,17 @@ async function resumoDaManha(supabase, treinadores, agora) {
     if (!t.push_token || trialVencido(t) || !regraAtiva(t.automacoes, 't_resumo_dia')) continue;
     const { data: ja } = await supabase.from('automacao_envios').select('id').eq('treinador_id', t.id).eq('regra', 't_resumo_dia').eq('chave', hoje).limit(1);
     if (ja && ja.length) continue;
-    const { data: itens } = await supabase.from('agenda').select('id, aluno_id, titulo, inicio, duracao_min, repete, ate, status').eq('treinador_id', t.id).eq('status', 'agendado');
+    const { data: itens } = await supabase.from('agenda').select('id, aluno_id, titulo, inicio, duracao_min, repete, ate, status, tipo').eq('treinador_id', t.id).eq('status', 'agendado');
     const doDia = expandirAgenda(itens || [], hoje, hoje).sort((a, b) => (a.quando < b.quando ? -1 : 1));
     // Só as cobranças dos alunos deste personal (antes vinha a plataforma inteira, uma vez por personal, e o banco corta em 1000).
     const cobr = await lerPaginas(() => supabase.from('pagamentos').select('id, aluno_id, status, data, alunos!inner(treinador_id)').eq('alunos.treinador_id', t.id).eq('status', 'pendente').eq('data', hoje));
     const vencem = cobr.length;
     if (!doDia.length && !vencem) continue;
     const partes = [];
-    if (doDia.length) partes.push(`${plural(doDia.length, 'atendimento', 'atendimentos')} (primeiro às ${hhmm(doDia[0].quando)})`);
+    const compromissos = doDia.filter((o) => o.item.tipo !== 'evento');
+    const eventos = doDia.filter((o) => o.item.tipo === 'evento');
+    if (compromissos.length) partes.push(`${plural(compromissos.length, 'atendimento', 'atendimentos')} (primeiro às ${hhmm(compromissos[0].quando)})`);
+    if (eventos.length) partes.push(`${plural(eventos.length, 'evento', 'eventos')} (${eventos.map((o) => `${o.item.titulo} às ${hhmm(o.quando)}`).join(', ')})`);
     if (vencem) partes.push(`${plural(vencem, 'cobrança vence', 'cobranças vencem')} hoje`);
     const { error } = await supabase.from('automacao_envios').insert({ treinador_id: t.id, aluno_id: null, regra: 't_resumo_dia', chave: hoje });
     if (error) continue;

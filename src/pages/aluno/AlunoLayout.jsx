@@ -18,7 +18,7 @@ const NAV_ITEMS = [
   { to: "/aluno", icon: IconHome, label: "Início", end: true, tambem: ["/aluno/avisos"] },
   { to: "/aluno/treino", icon: IconDumbbell, label: "Treino", tambem: ["/aluno/cardio"] },
   { to: "/aluno/avaliacao", icon: IconTrend, label: "Evolução" },
-  { to: "/aluno/perfil", icon: IconAthlete, label: "Conta", tambem: ["/aluno/pagamentos"] },
+  { to: "/aluno/perfil", icon: IconAthlete, label: "Conta", tambem: ["/aluno/pagamentos", "/aluno/tutorial"] },
 ];
 
 // Data (AAAA-MM-DD) somada de N dias, sem depender do fuso do aparelho.

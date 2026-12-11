@@ -1,7 +1,7 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { useAtencao } from "../../hooks/useAtencao";
-import { IconAlert, IconBell, IconCamera, IconVideo, IconMegaphone, IconReport, IconHeartbeat, IconSettings, IconCheckin, IconDumbbell, IconWallet, IconCalendar, IconAthlete, IconCheck } from "../../icons";
+import { IconAlert, IconBell, IconCamera, IconVideo, IconMegaphone, IconReport, IconHeartbeat, IconSettings, IconCheckin, IconDumbbell, IconWallet, IconCalendar, IconAthlete, IconCheck, IconInfo } from "../../icons";
 
 // Mais: tudo o que não precisa de você todo dia. Cada item é um toque; nada daqui disputa a atenção de Hoje e Atenção.
 const GRUPOS = [
@@ -36,6 +36,10 @@ const GRUPOS = [
   {
     titulo: "Conta",
     itens: [{ to: "/treinador/perfil", icon: IconAthlete, nome: "Perfil e plano", detalhe: "Dados, marca e assinatura" }],
+  },
+  {
+    titulo: "Ajuda",
+    itens: [{ to: "/treinador/tutorial", icon: IconInfo, nome: "Tutorial", detalhe: "Para que serve cada menu e submenu do sistema" }],
   },
 ];
 

@@ -1,14 +1,17 @@
 // Calendário de tudo que acontece e atendimentos agendados.
 // GET  /api/agenda?de=AAAA-MM-DD&ate=AAAA-MM-DD[&alunoId=]   eventos do período (até 93 dias).
 //        treinador: todos os alunos dele (ou um, com alunoId) · aluno: só os dele.
-// POST /api/agenda?acao=criar        (treinador) { titulo, inicio (ISO), alunoId?, duracaoMin?, repete?: 'semanal', ate?, obs? }
+// GET  /api/agenda?eventos=1[&de=&ate=]   só os eventos que vêm pela frente (padrão: próximos 60 dias): alimenta o início.
+// POST /api/agenda?acao=criar        (treinador) { titulo, inicio (ISO), tipo?, alunoId?, paraTodos?, local?, avisar?, duracaoMin?, repete?: 'semanal', ate?, obs? }
+//        tipo: atendimento (padrão) | aula | aula_grupo | avaliacao (pede aluno) | evento (sem aluno vale para todos) | outro.
+//        paraTodos: aparece para todos os alunos do personal (só sem aluno específico). avisar (padrão sim): manda aviso ao aluno / aos alunos.
 // POST /api/agenda?acao=atualizar    (treinador) { id, ...campos } · status: agendado | feito | cancelado
 // POST /api/agenda?acao=excluir      (treinador) { id }
 
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, assertAlunoDoTreinador, requireRole } = require('../lib/auth-server');
-const { eventosDoPeriodo, dataValida, hojeBR, diaDe, somarDias, diasEntre } = require('../lib/agenda');
-const { notificarAluno } = require('../lib/notificar');
+const { eventosDoPeriodo, proximosEventos, dataValida, hojeBR, diaDe, somarDias, diasEntre, TIPOS_AGENDA } = require('../lib/agenda');
+const { notificarAluno, notificarVarios } = require('../lib/notificar');
 
 const erro = (status, msg) => Object.assign(new Error(msg), { status });
 const UUID = /^[A-Za-z0-9_-]{1,60}$/; // formato do id; quem não é do personal cai no 404 da conferência de dono
@@ -39,6 +42,10 @@ function lerCampos(b, { parcial = false } = {}) {
     if (b.ate !== null && !dataValida(b.ate)) throw erro(400, 'Data final inválida.');
     c.ate = b.ate;
   }
+  if (b.local !== undefined) {
+    const l = b.local === null ? null : String(b.local).trim().slice(0, 80);
+    c.local = l || null;
+  }
   if (b.obs !== undefined) {
     const o = b.obs === null ? null : String(b.obs).trim().slice(0, 300);
     c.obs = o || null;
@@ -49,6 +56,16 @@ function lerCampos(b, { parcial = false } = {}) {
   }
   return c;
 }
+
+// Título do aviso para quem recebe, de acordo com o que foi marcado.
+const AVISO_DO_TIPO = {
+  atendimento: 'Atendimento marcado',
+  aula: 'Aula marcada',
+  aula_grupo: 'Aula em grupo marcada',
+  avaliacao: 'Avaliação física marcada',
+  evento: 'Novo evento',
+  outro: 'Compromisso marcado',
+};
 
 const horaBR = (iso) => new Date(Date.parse(iso) - 3 * 3600 * 1000).toISOString().slice(11, 16);
 const diaBR = (iso) => {
@@ -73,6 +90,14 @@ module.exports = async (req, res) => {
 
     if (req.method === 'GET') {
       const hoje = hojeBR();
+      if (req.query.eventos) {
+        const ini = dataValida(req.query.de) ? req.query.de : hoje;
+        const fim = dataValida(req.query.ate) ? req.query.ate : somarDias(ini, 60);
+        if (fim < ini || diasEntre(ini, fim) > 186) throw erro(400, 'Período inválido.');
+        const eventos = await proximosEventos(supabase, { papel: auth.role, treinadorId: auth.treinadorId, alunoId: auth.role === 'aluno' ? auth.alunoId : null, de: ini, ate: fim });
+        res.status(200).json({ de: ini, ate: fim, hoje, eventos });
+        return;
+      }
       const de = req.query.de || `${hoje.slice(0, 8)}01`;
       const ate = req.query.ate || somarDias(`${hoje.slice(0, 8)}01`, 31).slice(0, 8) + '01';
       if (!dataValida(de) || !dataValida(ate) || ate < de) throw erro(400, 'Período inválido.');
@@ -94,25 +119,44 @@ module.exports = async (req, res) => {
 
     if (acao === 'criar') {
       const campos = lerCampos(b);
+      const tipo = b.tipo === undefined || b.tipo === null ? 'atendimento' : String(b.tipo);
+      const regra = TIPOS_AGENDA[tipo];
+      if (!regra) throw erro(400, 'Tipo de compromisso inválido.');
+      campos.tipo = tipo;
       if (b.alunoId) {
         if (!UUID.test(String(b.alunoId))) throw erro(400, 'Aluno inválido.');
         await assertAlunoDoTreinador(supabase, auth.treinadorId, b.alunoId);
         campos.aluno_id = b.alunoId;
+      } else if (regra.aluno === 'sim') {
+        throw erro(400, `Escolha o aluno: ${regra.rotulo.toLowerCase()} é sempre de um aluno.`);
       }
+      // Para todos os alunos: só sem aluno específico. Evento e aula em grupo sem aluno valem para todos, a não ser que o personal diga que não.
+      const quer = b.paraTodos === undefined || b.paraTodos === null ? (tipo === 'evento' || tipo === 'aula_grupo') && !campos.aluno_id : b.paraTodos === true;
+      if (quer && campos.aluno_id) throw erro(400, 'Para todos os alunos, não escolha um aluno específico.');
+      if (quer && !regra.paraTodos) throw erro(400, `${regra.rotulo} é sempre de um aluno.`);
+      campos.para_todos = quer;
       const { data, error } = await supabase.from('agenda').insert({ ...campos, treinador_id: auth.treinadorId }).select('id').single();
       if (error) throw error;
-      if (campos.aluno_id && Date.parse(campos.inicio) > Date.now()) {
-        await notificarAluno(supabase, {
+      let avisados = 0;
+      if (b.avisar !== false && Date.parse(campos.inicio) > Date.now()) {
+        const aviso = {
           treinadorId: auth.treinadorId,
-          alunoId: campos.aluno_id,
-          titulo: 'Atendimento marcado',
-          corpo: `${campos.titulo}: ${diaBR(campos.inicio)} às ${horaBR(campos.inicio)}${campos.repete === 'semanal' ? ', toda semana' : ''}.`,
+          titulo: AVISO_DO_TIPO[tipo],
+          corpo: `${campos.titulo}: ${diaBR(campos.inicio)} às ${horaBR(campos.inicio)}${campos.local ? ` · ${campos.local}` : ''}${campos.repete === 'semanal' ? ', toda semana' : ''}.`,
           tipo: 'aula',
           caminho: '/aluno/agenda',
           regra: 'agenda_marcou',
-        }).catch(() => {});
+        };
+        if (campos.aluno_id) {
+          await notificarAluno(supabase, { ...aviso, alunoId: campos.aluno_id }).catch(() => {});
+          avisados = 1;
+        } else if (quer) {
+          const { data: ativos } = await supabase.from('alunos').select('id, nome, push_token').eq('treinador_id', auth.treinadorId).eq('status', 'ativo').limit(1000);
+          const r = await notificarVarios(supabase, { ...aviso, alunos: ativos || [] }).catch(() => null);
+          avisados = r?.avisados || 0;
+        }
       }
-      res.status(200).json({ success: true, id: data?.id });
+      res.status(200).json({ success: true, id: data?.id, avisados });
       return;
     }
 

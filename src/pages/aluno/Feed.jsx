@@ -7,6 +7,7 @@ import DestaquesPersonal from "../../components/DestaquesPersonal";
 import AvisoMensalidade from "../../components/AvisoMensalidade";
 import { FaixaAceite } from "../../components/AceiteCombinados";
 import RecadoCard from "../../components/RecadoCard";
+import ProximosEventos from "../../components/ProximosEventos";
 import { IconTrend, IconChevronRight } from "../../icons";
 
 const SETE_DIAS = 7 * 24 * 60 * 60 * 1000;
@@ -71,6 +72,7 @@ export default function Feed() {
         <FaixaAceite aluno={aluno} />
         <Semana aluno={aluno} />
         <PedidoAvaliacao />
+        <ProximosEventos papel="aluno" />
         <AvisoMensalidade />
         {temConfiguracao ? <DestaquesPersonal destaques={destaques} /> : <RecadoCard />}
       </div>

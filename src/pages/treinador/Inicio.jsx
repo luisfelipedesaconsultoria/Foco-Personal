@@ -3,6 +3,7 @@ import { useNavigate, useOutletContext } from "react-router-dom";
 import { useChecklist, useAgenda, usePresenca } from "../../hooks/useData";
 import { hojeLocal, horaDe } from "../../lib/agendaUi";
 import { Card } from "../../components/ui";
+import ProximosEventos from "../../components/ProximosEventos";
 import { situacao } from "./Comunidade";
 import { IconChevronRight, IconCheck, IconCalendar, IconAlert } from "../../icons";
 
@@ -127,6 +128,8 @@ export default function Inicio() {
           </button>
         </Card>
       )}
+
+      {!carregando && <ProximosEventos papel="treinador" className="mt-3" />}
 
       {!carregando && !ocultos.includes("numeros") && (
         <div className="flex gap-2.5 mt-3">

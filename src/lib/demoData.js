@@ -92,6 +92,12 @@ export const demoCuidados = [
 ];
 
 // Uma aula que a Rebeca desmarcou com antecedência: ainda dá direito a reposição.
+// O primeiro sábado de hoje em diante: o evento de exemplo da demonstração (corrida em grupo).
+const demoEventoDia = (() => {
+  const d = new Date();
+  d.setDate(d.getDate() + ((6 - d.getDay() + 7) % 7 || 7));
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+})();
 const demoFaltaDia = (() => {
   const d = new Date();
   d.setDate(d.getDate() - 2);
@@ -561,6 +567,7 @@ export function demoAgenda(de, ate, alunoId = null, papel = "treinador") {
       pagamento: base ? "/aluno/pagamentos" : "/treinador/financeiro",
       agendado: base ? "/aluno/agenda" : `/treinador/atendimento/${alunoDe}`,
       presenca: base ? "/aluno/agenda" : `/treinador/alunos/${alunoDe}`,
+      evento: base ? "/aluno/agenda" : "/treinador/agenda",
     };
     eventos.push({ id: `${tipo}:${id}`, tipo, quando: new Date(`${dia}T${hora}:00`).toISOString(), dia, alunoId: alunoDe, nome: a?.nome || null, fotoUrl: null, titulo, detalhe, destino: destinos[tipo], ...extra });
   };
@@ -576,14 +583,25 @@ export function demoAgenda(de, ate, alunoId = null, papel = "treinador") {
     if (sem === 1 || sem === 3) juntar("agendado", `ag1-${dia}`, dia, "08:00", "demo-1", "Atendimento", "toda semana", { agendaId: "ag1", duracaoMin: 60, repete: "semanal", status: "agendado" });
     if (dia === demoFaltaDia) juntar("agendado", `ag3-${dia}`, dia, "10:00", "demo-1", "Atendimento", `aluno desmarcou · repor até ${demoFaltaPrazo.slice(8, 10)}/${demoFaltaPrazo.slice(5, 7)}`, { agendaId: "ag3", duracaoMin: 60, repete: "nenhuma", status: "agendado", falta: { id: "demo-f1", marca: "desmarcou", estado: "aberta", reposicaoAte: demoFaltaPrazo } });
     if (sem === 5) juntar("agendado", `ag2-${dia}`, dia, "18:00", "demo-2", "Atendimento", "toda semana", { agendaId: "ag2", duracaoMin: 60, repete: "semanal", status: "agendado" });
+    if (dia === demoEventoDia) juntar("evento", `ev1-${dia}`, dia, "07:00", null, "Corrida em grupo", "Parque Ibirapuera", { agendaId: "ev1", duracaoMin: 90, repete: "nenhuma", status: "agendado", categoria: "evento", local: "Parque Ibirapuera", obs: "Traga água e tênis de corrida. Chegue 10 minutos antes.", paraTodos: true });
     for (const [id, alunoMarcado] of Object.entries(demoManuais[dia] || {})) if (alunoMarcado) juntar("presenca", `${dia}${id}`, dia, "12:00", id, "Presença marcada", null);
   }
   for (const c of demoAgendaCriada) {
     const dia = c.inicio.slice(0, 10);
-    if (dia >= de && dia <= ate) juntar("agendado", c.id, dia, c.inicio.slice(11, 16), c.alunoId, c.titulo, c.repete === "semanal" ? "toda semana" : null, { agendaId: c.id, duracaoMin: c.duracaoMin, repete: c.repete, status: "agendado" });
+    const categoria = c.categoria || "atendimento";
+    if (dia >= de && dia <= ate) juntar(categoria === "evento" ? "evento" : "agendado", c.id, dia, c.inicio.slice(11, 16), c.alunoId, c.titulo, [c.repete === "semanal" ? "toda semana" : null, c.local].filter(Boolean).join(" · ") || null, { agendaId: c.id, duracaoMin: c.duracaoMin, repete: c.repete, status: "agendado", categoria, local: c.local || null, obs: c.obs || null, paraTodos: !!c.paraTodos });
   }
-  const filtrado = eventos.filter((e) => (papel === "aluno" ? !e.alunoId || e.alunoId === "demo-1" : !alunoId || e.alunoId === alunoId));
+  const filtrado = eventos.filter((e) => (papel === "aluno" ? e.alunoId === "demo-1" || e.paraTodos : !alunoId || e.alunoId === alunoId || e.paraTodos));
   return { de, ate, hoje, eventos: filtrado.sort((x, y) => (x.quando < y.quando ? -1 : 1)) };
+}
+
+// Os eventos dos próximos 60 dias (início do personal e do aluno).
+export function demoProximosEventos(papel = "treinador") {
+  const ini = new Date();
+  const fim = new Date();
+  fim.setDate(fim.getDate() + 60);
+  const r = demoAgenda(demoIso(ini), demoIso(fim), null, papel);
+  return { de: r.de, ate: r.ate, hoje: r.hoje, eventos: r.eventos.filter((e) => e.tipo === "evento") };
 }
 
 export function demoPresenca(dia) {

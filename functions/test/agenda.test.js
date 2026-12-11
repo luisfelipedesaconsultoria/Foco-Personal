@@ -210,3 +210,129 @@ test('bracelete ligado a um treino conta uma coisa só: não vira cardio à part
   const por = Object.fromEntries((p.corpo.presencas || p.corpo.alunos || []).map((x) => [x.alunoId || x.aluno_id, x]));
   if (por[U1]) assert.equal(por[U1].origem, 'treino', 'a presença do aluno vem do treino, não do cardio');
 });
+
+// ---------------- tipos de compromisso e eventos ----------------
+
+const diaFuturo = (n) => `${somarDias(hojeBR(), n)}T12:00:00.000Z`;
+const ativos = (t) => t.alunos.forEach((a) => { if (a.treinador_id === 't1') a.status = 'ativo'; });
+
+test('tipos: cada tipo guarda o que o personal escolheu; sem tipo continua atendimento', async () => {
+  const t = preparar();
+  ativos(t);
+  estado.usuario = treinador();
+  let r = await chamar(agenda, 'POST', { acao: 'criar' }, { titulo: 'Atendimento Ana', inicio: diaFuturo(2), alunoId: U1 });
+  assert.equal(r.codigo, 200);
+  assert.equal(t.agenda[0].tipo, 'atendimento');
+  assert.equal(t.agenda[0].para_todos, false);
+
+  r = await chamar(agenda, 'POST', { acao: 'criar' }, { titulo: 'Aula avulsa · Ana', inicio: diaFuturo(3), tipo: 'aula', alunoId: U1, duracaoMin: 45 });
+  assert.equal(r.codigo, 200);
+  assert.equal(t.agenda[1].tipo, 'aula');
+  assert.equal(t.notificacoes.at(-1).titulo, 'Aula marcada');
+
+  r = await chamar(agenda, 'POST', { acao: 'criar' }, { titulo: 'x', inicio: diaFuturo(3), tipo: 'inventado' });
+  assert.equal(r.codigo, 400);
+});
+
+test('avaliação física pede aluno; aula avulsa e atendimento nunca valem para todos', async () => {
+  const t = preparar();
+  ativos(t);
+  estado.usuario = treinador();
+  let r = await chamar(agenda, 'POST', { acao: 'criar' }, { titulo: 'Avaliação', inicio: diaFuturo(2), tipo: 'avaliacao' });
+  assert.equal(r.codigo, 400, 'sem aluno não marca avaliação');
+  r = await chamar(agenda, 'POST', { acao: 'criar' }, { titulo: 'Avaliação · Ana', inicio: diaFuturo(2), tipo: 'avaliacao', alunoId: U1 });
+  assert.equal(r.codigo, 200);
+  assert.equal(t.notificacoes.at(-1).titulo, 'Avaliação física marcada');
+  r = await chamar(agenda, 'POST', { acao: 'criar' }, { titulo: 'Aula', inicio: diaFuturo(2), tipo: 'aula', paraTodos: true });
+  assert.equal(r.codigo, 400, 'aula avulsa é de um aluno só');
+  r = await chamar(agenda, 'POST', { acao: 'criar' }, { titulo: 'Evento', inicio: diaFuturo(2), tipo: 'evento', alunoId: U1, paraTodos: true });
+  assert.equal(r.codigo, 400, 'para todos não combina com um aluno específico');
+  assert.equal(t.agenda.length, 1);
+});
+
+test('evento sem aluno vale para todos: aparece para cada aluno, avisa só os ativos e não vaza para outro personal', async () => {
+  const t = preparar();
+  ativos(t);
+  t.alunos.find((a) => a.id === U3).status = 'aguardando';
+  estado.usuario = treinador();
+  const r = await chamar(agenda, 'POST', { acao: 'criar' }, { titulo: 'Corrida no parque', inicio: diaFuturo(5), tipo: 'evento', local: 'Parque Ibirapuera', obs: 'Traga água' });
+  assert.equal(r.codigo, 200);
+  assert.equal(t.agenda[0].para_todos, true, 'evento sem aluno vale para todos');
+  assert.equal(t.agenda[0].local, 'Parque Ibirapuera');
+  assert.equal(r.corpo.avisados, 2, 'só Ana e Bruno (ativos) recebem; Carla aguarda aprovação');
+  assert.deepEqual(t.notificacoes.map((n) => n.aluno_id).sort(), [U1, U2].sort());
+  assert.match(t.notificacoes[0].corpo, /Parque Ibirapuera/);
+
+  const de = somarDias(hojeBR(), 0);
+  const ate = somarDias(hojeBR(), 10);
+  for (const [quem, id] of [['Ana', U1], ['Bruno', U2], ['Carla', U3]]) {
+    estado.usuario = aluno(id);
+    const v = await chamar(agenda, 'GET', { de, ate });
+    const ev = v.corpo.eventos.find((e) => e.tipo === 'evento');
+    assert.ok(ev, `${quem} vê o evento na agenda`);
+    assert.equal(ev.titulo, 'Corrida no parque');
+    assert.equal(ev.local, 'Parque Ibirapuera');
+    assert.equal(ev.obs, 'Traga água');
+    assert.equal(ev.destino, '/aluno/agenda');
+  }
+  estado.usuario = { role: 'aluno', alunoId: X1, treinadorId: 't2', uid: 'uid-x' };
+  const outro = await chamar(agenda, 'GET', { de, ate });
+  assert.equal(outro.corpo.eventos.filter((e) => e.tipo === 'evento').length, 0, 'aluno de outro personal não vê');
+
+  estado.usuario = treinador();
+  const meu = await chamar(agenda, 'GET', { de, ate });
+  assert.equal(meu.corpo.eventos.filter((e) => e.tipo === 'evento').length, 1);
+  const um = await chamar(agenda, 'GET', { de, ate, alunoId: U2 });
+  assert.equal(um.corpo.eventos.filter((e) => e.tipo === 'evento').length, 1, 'na agenda de um aluno só, o evento de todos também aparece');
+});
+
+test('evento de um aluno só aparece só para ele e pode ficar sem aviso', async () => {
+  const t = preparar();
+  ativos(t);
+  estado.usuario = treinador();
+  const r = await chamar(agenda, 'POST', { acao: 'criar' }, { titulo: 'Churrasco da turma', inicio: diaFuturo(4), tipo: 'evento', alunoId: U1, avisar: false });
+  assert.equal(r.codigo, 200);
+  assert.equal(t.agenda[0].para_todos, false);
+  assert.equal(t.notificacoes.length, 0, 'sem aviso quando o personal desliga');
+  const de = somarDias(hojeBR(), 0);
+  const ate = somarDias(hojeBR(), 10);
+  estado.usuario = aluno(U1);
+  assert.equal((await chamar(agenda, 'GET', { de, ate })).corpo.eventos.filter((e) => e.tipo === 'evento').length, 1);
+  estado.usuario = aluno(U2);
+  assert.equal((await chamar(agenda, 'GET', { de, ate })).corpo.eventos.filter((e) => e.tipo === 'evento').length, 0);
+});
+
+test('próximos eventos: leve, só eventos, com o destino de cada papel', async () => {
+  const t = preparar();
+  ativos(t);
+  estado.usuario = treinador();
+  await chamar(agenda, 'POST', { acao: 'criar' }, { titulo: 'Workshop de mobilidade', inicio: diaFuturo(3), tipo: 'evento', avisar: false });
+  await chamar(agenda, 'POST', { acao: 'criar' }, { titulo: 'Atendimento Ana', inicio: diaFuturo(1), alunoId: U1, avisar: false });
+  let r = await chamar(agenda, 'GET', { eventos: '1' });
+  assert.equal(r.codigo, 200);
+  assert.deepEqual(r.corpo.eventos.map((e) => e.titulo), ['Workshop de mobilidade'], 'atendimento não entra');
+  assert.equal(r.corpo.eventos[0].destino, '/treinador/agenda');
+  estado.usuario = aluno(U2);
+  r = await chamar(agenda, 'GET', { eventos: '1' });
+  assert.deepEqual(r.corpo.eventos.map((e) => e.titulo), ['Workshop de mobilidade']);
+  assert.equal(r.corpo.eventos[0].destino, '/aluno/agenda');
+  estado.usuario = aluno(U1);
+  assert.equal((await chamar(agenda, 'GET', { eventos: '1', de: '2020-01-01', ate: '2020-01-02' })).corpo.eventos.length, 0);
+});
+
+test('destino do que foi marcado: avaliação abre a avaliação do aluno, aula em grupo abre a aula', async () => {
+  const t = preparar();
+  ativos(t);
+  estado.usuario = treinador();
+  await chamar(agenda, 'POST', { acao: 'criar' }, { titulo: 'Avaliação · Ana', inicio: diaFuturo(2), tipo: 'avaliacao', alunoId: U1, avisar: false });
+  await chamar(agenda, 'POST', { acao: 'criar' }, { titulo: 'Funcional das 7h', inicio: diaFuturo(2), tipo: 'aula_grupo', avisar: false });
+  const de = somarDias(hojeBR(), 0);
+  const ate = somarDias(hojeBR(), 5);
+  const meu = (await chamar(agenda, 'GET', { de, ate })).corpo.eventos;
+  assert.equal(meu.find((e) => e.categoria === 'avaliacao').destino, `/treinador/alunos/${U1}?aba=avaliacoes`);
+  assert.equal(meu.find((e) => e.categoria === 'aula_grupo').destino, '/treinador/cardio');
+  estado.usuario = aluno(U1);
+  const dele = (await chamar(agenda, 'GET', { de, ate })).corpo.eventos;
+  assert.equal(dele.find((e) => e.categoria === 'avaliacao').destino, '/aluno/avaliacao?aba=avaliacoes');
+  assert.equal(dele.find((e) => e.categoria === 'aula_grupo').destino, '/aluno/cardio', 'aula em grupo é para todos: o aluno vê');
+});

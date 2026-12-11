@@ -16,7 +16,7 @@ import { IconHome, IconPeople, IconGrid, IconAlert, IconPlus, IconCalendar } fro
 // No celular: quatro superfícies e o botão de ações rápidas (+) no meio.
 //   Hoje (o dia e quem precisa de você: o selo mostra os assuntos de Atenção) · Agenda · + · Alunos (situação de cada um) · Mais
 // Tudo o que não pede o personal todo dia fica em Mais (inclusive a lista de Atenção completa).
-const TAMBEM_MAIS = ["/treinador/comunicar", "/treinador/notificacao", "/treinador/recados", "/treinador/publicar-relatorio", "/treinador/automacoes", "/treinador/combinados", "/treinador/pagina", "/treinador/treinos", "/treinador/modelos", "/treinador/cardio", "/treinador/perfil", "/treinador/financeiro", "/treinador/recibo"];
+const TAMBEM_MAIS = ["/treinador/tutorial", "/treinador/comunicar", "/treinador/notificacao", "/treinador/recados", "/treinador/publicar-relatorio", "/treinador/automacoes", "/treinador/combinados", "/treinador/pagina", "/treinador/treinos", "/treinador/modelos", "/treinador/cardio", "/treinador/perfil", "/treinador/financeiro", "/treinador/recibo"];
 const montarNavCelular = (badgeAtencao) => [
   { to: "/treinador", icon: IconHome, label: "Hoje", end: true, badge: badgeAtencao, tambem: ["/treinador/atencao", "/treinador/ajustes", "/treinador/caixa", "/treinador/videos"] },
   { to: "/treinador/agenda", icon: IconCalendar, label: "Agenda" },

@@ -4,7 +4,7 @@ import { sessao, dormir } from "./edge.mjs";
 const base = "http://localhost:5199/";
 const alvos = [
   ["/treinador/financeiro", 'button[aria-label="Nova cobrança"]', "popup-cobranca", "Financeiro"],
-  ["/treinador/agenda", null, "popup-agenda", "Marcar atendimento"],
+  ["/treinador/agenda", null, "popup-agenda", "Marcar"],
   ["/treinador/recados", 'button[aria-label="Novo recado em vídeo"]', "popup-recado", "Recados"],
   ["/treinador/avaliacoes", 'button[aria-label="Novo modelo de avaliação"]', "popup-modelo", "Modelos"],
 ];

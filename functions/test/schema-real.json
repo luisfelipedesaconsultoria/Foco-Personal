@@ -356,7 +356,10 @@
     "ate",
     "status",
     "obs",
-    "created_at"
+    "created_at",
+    "tipo",
+    "local",
+    "para_todos"
   ],
   "presencas": [
     "id",

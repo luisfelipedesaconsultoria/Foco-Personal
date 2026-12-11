@@ -1,0 +1,98 @@
+// Tutorial do sistema: personal (Mais → Tutorial) e aluno (Conta → Como usar o app).
+//   1) VITE_ENABLE_DEMO=true npx vite --port 5199 --strictPort
+//   2) node scripts/fluxos-tutorial.mjs [pasta-de-fotos]
+import { sessao, dormir } from "./edge.mjs";
+
+const base = "http://localhost:5199/";
+let falhas = 0;
+const confere = (ok, msg) => {
+  console.log(`${ok ? "  ok " : "  FALHOU"} ${msg}`);
+  if (!ok) falhas += 1;
+};
+const ruido = (e) => !/favicon|Failed to load resource|net::ERR|googleapis|gstatic|ytimg|youtube/i.test(e);
+const preencher = (ev, rotulo, valor) =>
+  ev(`(() => { const el = document.querySelector('[aria-label="${rotulo}"]'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, ${JSON.stringify(valor)}); el.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`);
+const grupos = (ev) => ev(`[...document.querySelectorAll('[data-testid^="tutorial-grupo-"]')].map((g) => g.getAttribute('data-testid').replace('tutorial-grupo-', ''))`);
+const itens = (ev) => ev(`document.querySelectorAll('[data-testid="tutorial-item"]').length`);
+
+console.log("Personal: Mais → Tutorial");
+{
+  const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/mais&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
+    confere(await esperarTexto("Ajuda", 12000), "Mais tem o grupo Ajuda");
+    await foto("mais-ajuda");
+    await clicarTexto("Tutorial");
+    await dormir(800);
+    confere((await ev(`location.pathname`)) === "/treinador/tutorial", "abre a tela do tutorial");
+    confere(await temTexto("Como usar o Foco Personal"), "com o título e a introdução");
+    const g = await grupos(ev);
+    confere(["menu", "hoje", "agenda", "alunos"].every((x) => g.includes(x)), `grupos do menu principal (${g.length} no total)`);
+    confere((await itens(ev)) >= 4, "o primeiro grupo já vem aberto, com os itens do menu");
+    confere((await temTexto("Hoje")) && (await temTexto("Agenda")) && (await temTexto("Alunos")) && (await temTexto("Botão + (ações rápidas)")), "explica Hoje, Agenda, Alunos, Mais e o botão +");
+    await foto("tutorial-personal");
+    // abrir um grupo
+    await ev(`document.querySelector('[data-testid="tutorial-grupo-agenda"] button').click()`);
+    await dormir(400);
+    confere((await temTexto("Marcar: o que você quer marcar?")) && (await temTexto("Evento")), "grupo Agenda explica os tipos do Marcar");
+    // busca sem acento e com acento
+    await preencher(ev, "Buscar no tutorial", "avaliacao");
+    await dormir(400);
+    confere((await itens(ev)) >= 2 && (await temTexto("Avaliação física")), "a busca acha 'avaliação' mesmo sem o acento");
+    await preencher(ev, "Buscar no tutorial", "bracelete");
+    await dormir(400);
+    confere((await temTexto("Bracelete no atendimento")) && (await temTexto("Bluefy")), "a busca acha o bracelete e cita o Bluefy");
+    await preencher(ev, "Buscar no tutorial", "zzzxxx");
+    await dormir(400);
+    confere(await temTexto("Nada encontrado"), "busca sem resultado avisa");
+    await preencher(ev, "Buscar no tutorial", "evento");
+    await dormir(400);
+    await foto("tutorial-busca");
+    // Abrir leva à tela
+    await preencher(ev, "Buscar no tutorial", "Financeiro");
+    await dormir(400);
+    await ev(`[...document.querySelectorAll('[data-testid="tutorial-item"] button')].find((b) => /Abrir/.test(b.innerText))?.click()`);
+    await dormir(1000);
+    confere((await ev(`location.pathname`)).startsWith("/treinador/"), `Abrir leva à tela (${await ev(`location.pathname`)})`);
+  });
+  confere(erros.filter(ruido).length === 0, `sem erros de console${erros.filter(ruido).length ? ": " + erros.filter(ruido)[0] : ""}`);
+}
+
+console.log("Personal: todas as telas do tutorial existem");
+{
+  const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/tutorial&tema=escuro`, async ({ ev, esperarTexto }) => {
+    await esperarTexto("Como usar o Foco Personal", 12000);
+    const rotas = await ev(`(async () => { const mod = await import('/src/lib/tutorial.js'); return [...new Set(mod.TUTORIAL_PERSONAL.grupos.flatMap((g) => g.itens.map((i) => i.rota)).filter(Boolean))]; })()`);
+    confere(rotas.length >= 15, `${rotas.length} telas ligadas ao tutorial do personal`);
+    const validas = ["/treinador", "/treinador/agenda", "/treinador/alunos", "/treinador/mais", "/treinador/atencao", "/treinador/convidar", "/treinador/combinados", "/treinador/pagina", "/treinador/financeiro", "/treinador/caixa", "/treinador/comunicar", "/treinador/treinos", "/treinador/modelos", "/treinador/recados", "/treinador/videos", "/treinador/publicar-relatorio", "/treinador/cardio", "/treinador/automacoes", "/treinador/perfil", "/treinador/alunos/novo", "/treinador/alunos?presenca=1"];
+    const fora = rotas.filter((r) => !validas.includes(r));
+    confere(fora.length === 0, `todas apontam para rotas que existem${fora.length ? ": " + fora.join(", ") : ""}`);
+  });
+  confere(erros.filter(ruido).length === 0, "sem erros de console");
+}
+
+console.log("Aluno: Conta → Como usar o app");
+{
+  const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno/perfil&tema=escuro`, async ({ ev, esperarTexto, temTexto, foto }) => {
+    confere(await esperarTexto("Como usar o app", 12000), "Conta tem o atalho Como usar o app");
+    await ev(`document.querySelector('[data-testid="abrir-tutorial"]').click()`);
+    await dormir(800);
+    confere((await ev(`location.pathname`)) === "/aluno/tutorial", "abre o tutorial do aluno");
+    confere((await temTexto("Início")) && (await temTexto("Treino")) && (await temTexto("Evolução")) && (await temTexto("Conta")), "explica os quatro menus");
+    await foto("tutorial-aluno");
+    await preencher(ev, "Buscar no tutorial", "bracelete");
+    await dormir(400);
+    confere((await temTexto("Bracelete de batimento")) && (await temTexto("Bluefy")), "busca acha o bracelete e cita o Bluefy, Chrome ou computador");
+    await preencher(ev, "Buscar no tutorial", "evento");
+    await dormir(400);
+    confere(await temTexto("Próximos eventos"), "o tutorial do aluno explica os eventos");
+    await ev(`[...document.querySelectorAll('[data-testid="tutorial-item"] button')].find((b) => /Abrir/.test(b.innerText))?.click()`);
+    await dormir(1000);
+    confere((await ev(`location.pathname`)).startsWith("/aluno"), "Abrir leva à tela do aluno");
+    const aluno = await ev(`(async () => { const m = await import('/src/lib/tutorial.js'); return [...new Set(m.TUTORIAL_ALUNO.grupos.flatMap((g) => g.itens.map((i) => i.rota)).filter(Boolean))]; })()`);
+    const validas = ["/aluno", "/aluno/treino", "/aluno/avaliacao", "/aluno/perfil", "/aluno/agenda", "/aluno/avisos", "/aluno/checkin", "/aluno/pagamentos", "/aluno/cardio", "/aluno/avaliacao?aba=avaliacoes", "/aluno/avaliacao?aba=corpo", "/aluno/avaliacao?aba=treinos", "/aluno/avaliacao?aba=conquistas"];
+    confere(aluno.every((r) => validas.includes(r)), "todas as telas do tutorial do aluno existem");
+  });
+  confere(erros.filter(ruido).length === 0, `sem erros de console${erros.filter(ruido).length ? ": " + erros.filter(ruido)[0] : ""}`);
+}
+
+console.log(falhas ? `\n${falhas} falha(s)` : "\nTudo certo");
+process.exit(falhas ? 1 : 0);

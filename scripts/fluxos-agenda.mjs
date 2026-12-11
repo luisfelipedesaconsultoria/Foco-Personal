@@ -56,11 +56,14 @@ console.log("Personal: agenda");
     // marcar um atendimento novo
     await clicarTexto("Marcar");
     await dormir(600);
+    confere(await temTexto("O que você quer marcar?"), "marcar pergunta primeiro o que será marcado");
+    await ev(`document.querySelector('[data-testid="marcar-atendimento"]').click()`);
+    await dormir(500);
     confere(await temTexto("Repetir toda semana"), "formulário de atendimento abre");
-    await ev(`(() => { const s = document.querySelector('select[aria-label="Aluno do atendimento"]'); const o = [...s.options].find((x) => /Marina/.test(x.text)); const set = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set; set.call(s, o.value); s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+    await ev(`(() => { const s = document.querySelector('select[aria-label="Aluno"]'); const o = [...s.options].find((x) => /Marina/.test(x.text)); const set = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set; set.call(s, o.value); s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
     await clicarTexto("Marcar atendimento");
     await dormir(900);
-    confere(await temTexto("Atendimento marcado"), "atendimento salvo, com aviso ao aluno");
+    confere(await temTexto("O aluno foi avisado"), "atendimento salvo, com aviso ao aluno");
     // filtros
     await clicarTexto("Cobranças");
     await dormir(400);

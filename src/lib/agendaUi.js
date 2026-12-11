@@ -1,5 +1,5 @@
 // Calendário: datas (AAAA-MM-DD, no fuso do aparelho) e como cada tipo de evento aparece.
-import { IconDumbbell, IconHeartbeat, IconCheckin, IconWallet, IconReport, IconVideo, IconCamera, IconCalendar, IconCheck } from "../icons";
+import { IconDumbbell, IconHeartbeat, IconCheckin, IconWallet, IconReport, IconVideo, IconCamera, IconCalendar, IconCheck, IconTrophy, IconPeople, IconTimer, IconBolt } from "../icons";
 
 const pad = (n) => String(n).padStart(2, "0");
 export const isoDe = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -44,7 +44,25 @@ export const TIPOS = {
   correcao: { rotulo: "Correção", cor: "#EF9F27", icone: IconVideo },
   recado: { rotulo: "Recado", cor: "#5DCAA5", icone: IconCamera },
   presenca: { rotulo: "Presença", cor: "#639922", icone: IconCheck, semHora: true },
+  evento: { rotulo: "Evento", cor: "#C77DFF", icone: IconTrophy },
 };
+
+// O que o personal pode marcar na agenda (o mesmo `tipo` que o servidor guarda). `publicos`: para quem vale, o primeiro é o padrão:
+// "aluno" (um aluno), "todos" (todos os alunos dele) ou "ninguem" (só na agenda do personal).
+export const CATEGORIAS = {
+  atendimento: { rotulo: "Atendimento", detalhe: "Treino com o personal, com um aluno", cor: "#7F77DD", icone: IconDumbbell, publicos: ["aluno", "ninguem"], duracoes: [30, 45, 60, 90], semanal: true, local: false },
+  aula: { rotulo: "Aula avulsa", detalhe: "Uma aula única, fora da rotina do aluno", cor: "#F2B705", icone: IconTimer, publicos: ["aluno", "ninguem"], duracoes: [30, 45, 60, 90], semanal: false, local: true },
+  aula_grupo: { rotulo: "Aula em grupo", detalhe: "Turma, com aula ao vivo e cardio", cor: "#FF7A45", icone: IconPeople, publicos: ["todos", "ninguem"], duracoes: [30, 45, 60, 90], semanal: true, local: true },
+  avaliacao: { rotulo: "Avaliação física", detalhe: "Medidas, fotos e cardio de um aluno", cor: "#378ADD", icone: IconCheckin, publicos: ["aluno"], duracoes: [30, 45, 60, 90], semanal: false, local: true },
+  evento: { rotulo: "Evento", detalhe: "Corrida, workshop, confraternização...", cor: "#C77DFF", icone: IconTrophy, publicos: ["todos", "aluno"], duracoes: [60, 90, 120, 180], semanal: false, local: true },
+  outro: { rotulo: "Compromisso", detalhe: "Qualquer outra coisa, do zero", cor: "#8A8F98", icone: IconBolt, publicos: ["ninguem", "aluno", "todos"], duracoes: [30, 45, 60, 90], semanal: true, local: true },
+};
+export const ORDEM_CATEGORIAS = ["atendimento", "aula", "aula_grupo", "avaliacao", "evento", "outro"];
+export const PUBLICOS = { aluno: "Um aluno", todos: "Todos os alunos", ninguem: "Só eu" };
+export const IDEIAS_DE_EVENTO = ["Corrida em grupo", "Aula aberta", "Workshop", "Confraternização", "Treino ao ar livre", "Desafio do mês"];
+
+// Como cada item aparece na lista e no calendário: o atendimento marcado mostra o tipo que o personal escolheu.
+export const aparenciaDe = (e) => (e.tipo === "agendado" && CATEGORIAS[e.categoria] ? CATEGORIAS[e.categoria] : TIPOS[e.tipo] || TIPOS.recado);
 
 // Filtros da tela (um toque): quais tipos cada um deixa passar.
 export const FILTROS_AGENDA = [
@@ -53,4 +71,5 @@ export const FILTROS_AGENDA = [
   { valor: "treinos", rotulo: "Treinos", tipos: ["treino", "cardio", "aula"] },
   { valor: "cobrancas", rotulo: "Cobranças", tipos: ["pagamento"] },
   { valor: "avaliacoes", rotulo: "Avaliações", tipos: ["avaliacao", "relatorio"] },
+  { valor: "eventos", rotulo: "Eventos", tipos: ["evento"] },
 ];
