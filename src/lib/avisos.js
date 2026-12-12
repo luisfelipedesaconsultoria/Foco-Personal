@@ -20,6 +20,8 @@ export const META_AVISO = {
   pagamento_recebido: { rotulo: "Pagamento", icone: IconWallet, acao: "Abrir financeiro" },
   avaliacao_recebida: { rotulo: "Avaliação", icone: IconTrend, acao: "Ver avaliação" },
   mensagem_aluno: { rotulo: "Mensagem", icone: IconMegaphone, acao: "Responder" },
+  chat_aluno: { rotulo: "Mensagem", icone: IconMegaphone, acao: "Responder" },
+  chat_treinador: { rotulo: "Mensagem", icone: IconMegaphone, acao: "Responder" },
   video_correcao: { rotulo: "Vídeo", icone: IconVideo, acao: "Corrigir vídeo" },
   assinatura: { rotulo: "Assinatura", icone: IconSettings, acao: "Ver plano" },
   resumo_semana: { rotulo: "Resumo", icone: IconReport, acao: "Abrir" },
@@ -35,6 +37,7 @@ const ALUNO = {
   conquista: "/aluno/avaliacao",
   progresso: "/aluno/avaliacao?aba=progresso",
   combinados: "/aluno/perfil",
+  chat_treinador: "/aluno/mensagens",
   relatorio: "/aluno/avaliacao",
   lembrete_auto: "/aluno/treino",
   treino: "/aluno/treino",
@@ -54,6 +57,8 @@ export function destinoPadrao(papel, tipo, alunoId) {
       return alunoId ? `/treinador/alunos/${alunoId}` : "/treinador";
     case "mensagem_aluno":
       return "/treinador/caixa";
+    case "chat_aluno":
+      return alunoId ? `/treinador/alunos/${alunoId}?aba=mensagens` : "/treinador/caixa";
     case "pagamento_recebido":
       return "/treinador/financeiro";
     case "video_correcao":

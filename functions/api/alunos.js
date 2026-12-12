@@ -132,6 +132,18 @@ function validarEdicao(body) {
       campos.idade = idade;
     }
   }
+  // Organização própria do treinador: nunca aparece pro aluno (api/me.js não lê estas colunas).
+  if (body.tags !== undefined) {
+    const lista = Array.isArray(body.tags) ? body.tags : [];
+    const tags = [...new Set(lista.map((t) => String(t).trim()).filter(Boolean))].slice(0, 10);
+    if (tags.some((t) => t.length > 24)) return { erro: 'Cada tag pode ter até 24 caracteres.' };
+    campos.tags = tags;
+  }
+  if (body.notaPrivada !== undefined) {
+    const nota = String(body.notaPrivada || '').trim();
+    if (nota.length > 2000) return { erro: 'A nota pode ter até 2000 caracteres.' };
+    campos.nota_privada = nota || null;
+  }
   return { campos };
 }
 
@@ -256,7 +268,7 @@ module.exports = async (req, res) => {
 
     const { data, error } = await supabase
       .from('alunos')
-      .select('id, created_at, nome, email, telefone, tipo, status, idade, peso_kg, genero, modalidade, nivel, meta_semanal, push_token, foto_url, mensalidade_valor, dia_vencimento, cobranca_auto, plano_pagamento_id, intervalo_meses, avaliacao_modelo_id, avaliacao_intervalo_dias, consentimento_fotos_em, fc_max, regras, data_nascimento, combinados_aceite')
+      .select('id, created_at, nome, email, telefone, tipo, status, idade, peso_kg, genero, modalidade, nivel, meta_semanal, push_token, foto_url, mensalidade_valor, dia_vencimento, cobranca_auto, plano_pagamento_id, intervalo_meses, avaliacao_modelo_id, avaliacao_intervalo_dias, consentimento_fotos_em, fc_max, regras, data_nascimento, combinados_aceite, tags, nota_privada')
       .eq('treinador_id', auth.treinadorId)
       .order('nome');
     if (error) throw error;
@@ -311,6 +323,8 @@ module.exports = async (req, res) => {
         consentimentoFotos: !!a.consentimento_fotos_em,
         fcMax: a.fc_max || null,
         dataNascimento: a.data_nascimento || null,
+        tags: a.tags || [],
+        notaPrivada: a.nota_privada || null,
         regras: (() => {
           const ef = efetivas(tr, a);
           return { proprias: a.regras || {}, efetivas: ef, combinados: combinados(ef), aceite: situacaoAceite(ef, a) };

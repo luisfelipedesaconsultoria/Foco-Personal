@@ -52,7 +52,7 @@ export default function Comunidade() {
     const termo = semAcento(busca.trim());
     const vale = FILTROS.find((f) => f.valor === filtro).vale;
     return linhas
-      .filter((l) => vale(l.s) && (!termo || semAcento(l.a.nome).includes(termo) || semAcento(l.a.email).includes(termo)))
+      .filter((l) => vale(l.s) && (!termo || semAcento(l.a.nome).includes(termo) || semAcento(l.a.email).includes(termo) || (l.a.tags || []).some((t) => semAcento(t).includes(termo))))
       .sort((x, y) => x.s.peso - y.s.peso || (y.a.diasSemTreinar || 0) - (x.a.diasSemTreinar || 0) || String(x.a.nome).localeCompare(String(y.a.nome), "pt-BR"));
   }, [linhas, filtro, busca]);
 
@@ -168,6 +168,15 @@ export default function Comunidade() {
                     {s.texto}
                   </div>
                   <div className="text-[0.75rem] text-muted capitalize">{a.tipo}{a.pushAtivo ? " · push ativo" : ""}</div>
+                  {a.tags?.length > 0 && (
+                    <div className="flex flex-wrap gap-1 mt-1">
+                      {a.tags.map((t) => (
+                        <span key={t} className="text-[0.625rem] font-bold px-1.5 py-0.5 rounded-full bg-surface2 text-muted">
+                          {t}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                   <Pendencias aluno={a} />
                 </div>
                 {alunoAtivo(a) && (() => {

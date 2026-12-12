@@ -10,7 +10,7 @@ import RedefinirSenha from "../../components/RedefinirSenha";
 import ConviteInstalar from "../../components/ConviteInstalar";
 import FotoPerfil from "../../components/FotoPerfil";
 import CombinadosDoAluno from "../../components/AceiteCombinados";
-import { IconBell, IconCheck, IconCard, IconChevronRight, IconInfo } from "../../icons";
+import { IconBell, IconCheck, IconCard, IconChevronRight, IconInfo, IconMegaphone } from "../../icons";
 
 export default function Perfil() {
   const { aluno } = useOutletContext();
@@ -130,6 +130,20 @@ export default function Perfil() {
       </Card>
 
       <CombinadosDoAluno aluno={aluno} />
+
+      <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">Fale com seu treinador</div>
+      <Card role="button" tabIndex={0} onClick={() => navigate("/aluno/mensagens")} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && navigate("/aluno/mensagens")} className="flex items-center justify-between cursor-pointer">
+        <div className="flex items-center gap-3">
+          <div className="w-9 h-9 rounded-[11px] bg-greenDim text-greenText flex items-center justify-center">
+            <IconMegaphone size={16} />
+          </div>
+          <div>
+            <div className="font-bold text-[0.78125rem]">Mensagens</div>
+            <div className="text-[0.75rem] text-muted">Converse direto com seu treinador</div>
+          </div>
+        </div>
+        <IconChevronRight size={16} color="rgb(var(--c-muted))" />
+      </Card>
 
       <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">Mensalidade</div>
       <Card role="button" tabIndex={0} onClick={() => navigate("/aluno/pagamentos")} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && navigate("/aluno/pagamentos")} className="flex items-center justify-between cursor-pointer">

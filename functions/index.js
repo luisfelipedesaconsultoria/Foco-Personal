@@ -97,6 +97,7 @@ app.all('/api/avaliacoes', require('./api/avaliacoes'));
 app.all('/api/progressao', require('./api/progressao'));
 app.all('/api/caixa', require('./api/caixa'));
 app.all('/api/mensagem-aluno', require('./api/mensagem-aluno'));
+app.all('/api/mensagens', require('./api/mensagens'));
 app.all('/api/automacoes', require('./api/automacoes'));
 app.all('/api/modelos-avaliacao', require('./api/modelos-avaliacao'));
 app.all('/api/checkin', require('./api/checkin'));

@@ -44,7 +44,9 @@
     "plano_pagamento_id",
     "intervalo_meses",
     "cadastro_origem",
-    "cadastro_consentimento_em"
+    "cadastro_consentimento_em",
+    "tags",
+    "nota_privada"
   ],
   "anamneses": [
     "id",
@@ -424,5 +426,14 @@
     "ip_hash",
     "ok",
     "created_at"
+  ],
+  "mensagens": [
+    "id",
+    "treinador_id",
+    "aluno_id",
+    "remetente",
+    "texto",
+    "enviado_em",
+    "lida_em"
   ]
 }

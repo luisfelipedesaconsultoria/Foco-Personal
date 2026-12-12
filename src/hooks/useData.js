@@ -40,6 +40,7 @@ import {
   demoManuais,
   demoAgendaCriada,
   demoProximosEventos,
+  demoMensagens,
 } from "../lib/demoData";
 import { previa, modeloPorId as modeloPorIdDemo } from "../lib/avaliacoes";
 import { treinoComMobilidadeEmCircuito } from "../lib/metodos";
@@ -167,6 +168,37 @@ export function useProgressao(alunoId) {
 // Caixa de entrada do treinador: check-ins, pagamentos informados e avaliações novas dos alunos.
 export function useCaixa() {
   return useResource(demoCaixa, async () => apiGet("/api/caixa"), []);
+}
+
+// Chat com o treinador (aluno, sem alunoId) ou com um aluno específico (treinador, com alunoId).
+// No modo demonstração a lista vive na memória, pra mensagem enviada aparecer na hora.
+let mensagensDemo = null;
+const listaMensagensDemo = () => (mensagensDemo = mensagensDemo || demoMensagens.map((m) => ({ ...m })));
+export function useMensagens(alunoId) {
+  return useResource(() => listaMensagensDemo(), async () => (await apiGet(`/api/mensagens${alunoId ? `?alunoId=${alunoId}` : ""}`)).mensagens, [alunoId]);
+}
+
+export function useEnviarMensagem(alunoId) {
+  const { isDemo, role } = useAuth();
+  return useCallback(
+    async (texto) => {
+      if (isDemo) {
+        const nova = { id: "m" + Date.now(), remetente: role === "treinador" ? "treinador" : "aluno", texto, enviadoEm: new Date().toISOString(), lida: false };
+        listaMensagensDemo().push(nova);
+        return { success: true, mensagem: nova };
+      }
+      return apiPost("/api/mensagens", alunoId ? { texto, alunoId } : { texto });
+    },
+    [isDemo, role, alunoId]
+  );
+}
+
+export function useMarcarMensagensLidas(alunoId) {
+  const { isDemo } = useAuth();
+  return useCallback(() => {
+    if (isDemo) return Promise.resolve({ success: true });
+    return apiPost(`/api/mensagens?acao=marcar-lida`, alunoId ? { alunoId } : {});
+  }, [isDemo, alunoId]);
 }
 
 // Avisos do sino, no mesmo formato para os dois papéis: o aluno lê o feed, o treinador a caixa de entrada.

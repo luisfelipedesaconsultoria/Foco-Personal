@@ -8,6 +8,7 @@ const ALUNO = {
   conquista: '/aluno/avaliacao',
   progresso: '/aluno/avaliacao?aba=progresso',
   combinados: '/aluno/perfil',
+  chat_treinador: '/aluno/mensagens',
   relatorio: '/aluno/avaliacao',
   lembrete_auto: '/aluno/treino',
   treino: '/aluno/treino',
@@ -31,6 +32,8 @@ function destinoPadrao(papel, tipo, alunoId) {
       return alunoId ? `/treinador/alunos/${alunoId}` : '/treinador';
     case 'mensagem_aluno':
       return '/treinador/caixa';
+    case 'chat_aluno':
+      return alunoId ? `/treinador/alunos/${alunoId}?aba=mensagens` : '/treinador/caixa';
     case 'pagamento_recebido':
       return '/treinador/financeiro';
     case 'video_correcao':

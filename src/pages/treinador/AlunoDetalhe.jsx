@@ -20,13 +20,14 @@ import PlanoCobranca from "../../components/PlanoCobranca";
 import CombinadosAluno from "../../components/CombinadosAluno";
 import AvaliacaoDoAluno from "../../components/AvaliacaoDoAluno";
 import ProvaProgresso from "../../components/ProvaProgresso";
+import Chat from "../../components/Chat";
 import HistoricoCardio, { FcMaxAluno } from "../../components/HistoricoCardio";
 import { resumoModelo } from "../../lib/montarTreino";
 import { whatsappUrl } from "../../lib/format";
 import { IconChevronLeft, IconDumbbell, IconBlocks, IconTrend, IconPlus, IconSend, IconPlay } from "../../icons";
 
 // Uma ficha por assunto, em vez de uma página enorme.
-const ABAS_ALUNO = [["resumo", "Resumo"], ["treino", "Treino"], ["evolucao", "Evolução"], ["avaliacoes", "Avaliações"], ["cardio", "Cardio"], ["cobranca", "Cobrança"], ["combinados", "Combinados"]];
+const ABAS_ALUNO = [["resumo", "Resumo"], ["treino", "Treino"], ["evolucao", "Evolução"], ["avaliacoes", "Avaliações"], ["cardio", "Cardio"], ["cobranca", "Cobrança"], ["combinados", "Combinados"], ["mensagens", "Mensagens"]];
 const MEDIDAS_VAZIAS = { label: "", peso: "", cintura: "", gordura: "", engajamento: "", notasTreinador: "" };
 const STATUS_ROTULO = { ativo: "Ativo", convite_enviado: "Convite enviado", inativo: "Inativo", aguardando: "Aguardando aprovação" };
 
@@ -153,6 +154,8 @@ export default function AlunoDetalhe() {
       metaSemanal: aluno.metaSemanal ?? 3,
       genero: aluno.genero || "",
       dataNascimento: aluno.dataNascimento || "",
+      tags: (aluno.tags || []).join(", "),
+      notaPrivada: aluno.notaPrivada || "",
     });
     setEditando(true);
   };
@@ -166,7 +169,15 @@ export default function AlunoDetalhe() {
     }
     setSalvandoDados(true);
     try {
-      await post("/api/alunos?acao=atualizar", { alunoId, ...dados, nome: dados.nome.trim(), idade: dados.idade === "" ? null : dados.idade, dataNascimento: dados.dataNascimento || null });
+      await post("/api/alunos?acao=atualizar", {
+        alunoId,
+        ...dados,
+        nome: dados.nome.trim(),
+        idade: dados.idade === "" ? null : dados.idade,
+        dataNascimento: dados.dataNascimento || null,
+        tags: dados.tags.split(",").map((t) => t.trim()).filter(Boolean),
+        notaPrivada: dados.notaPrivada.trim() || null,
+      });
       toast("Dados do aluno atualizados.", "ok");
       setEditando(false);
       refetchAlunos();
@@ -263,6 +274,16 @@ export default function AlunoDetalhe() {
         </Badge>
       </div>
 
+      {aluno.tags?.length > 0 && (
+        <div className="flex flex-wrap gap-1.5 mt-2.5">
+          {aluno.tags.map((t) => (
+            <span key={t} className="text-[0.6875rem] font-bold px-2 py-1 rounded-full bg-surface2 text-muted">
+              {t}
+            </span>
+          ))}
+        </div>
+      )}
+
       {aluno.status === "aguardando" && (
         <div className="mt-4">
           <AprovarAluno aluno={aluno} decidir={decidirCadastro} />
@@ -304,6 +325,15 @@ export default function AlunoDetalhe() {
         {gerandoResumo ? <Spinner size={15} /> : <IconSend size={15} />} Enviar resumo da semana (WhatsApp)
       </OutlineButton>
       <OutlineButton onClick={() => navigate(`/treinador/alunos/${alunoId}/relatorio`)}>Relatório para imprimir ou salvar em PDF</OutlineButton>
+
+      {aluno.notaPrivada && (
+        <>
+          <SectionLabel>Sua nota privada</SectionLabel>
+          <Card className="!p-3.5">
+            <div className="text-[0.8125rem] leading-relaxed whitespace-pre-wrap">{aluno.notaPrivada}</div>
+          </Card>
+        </>
+      )}
 
       <SectionLabel>Anamnese e termo</SectionLabel>
       <Card className="!p-3.5">
@@ -495,6 +525,8 @@ export default function AlunoDetalhe() {
 
       {aba === "combinados" && <CombinadosAluno key={aluno.id} aluno={aluno} onSalvo={refetchAlunos} />}
 
+      {aba === "mensagens" && <Chat key={alunoId} alunoId={alunoId} meuPapel="treinador" />}
+
       {medidasAberto && (
         <Sheet title="Registrar medidas" onClose={() => setMedidasAberto(false)}>
           <div className="space-y-2.5">
@@ -580,6 +612,14 @@ export default function AlunoDetalhe() {
               ))}
             </select>
             <div className="text-[0.75rem] text-muted leading-relaxed">Idade e gênero entram no cálculo de calorias do cardio. Modalidade e nível orientam o plano gerado. A data de nascimento serve para o aviso de aniversário.</div>
+
+            <Campo rotulo="Tags" dica="Separadas por vírgula. Só pra sua organização.">
+              <input className={inputCls} placeholder="Ex.: vip, manhã, lesão no joelho" aria-label="Tags" value={dados.tags} onChange={setD("tags")} maxLength={300} />
+            </Campo>
+            <Campo rotulo="Nota privada" dica="Só você vê. O aluno nunca tem acesso a este campo.">
+              <textarea className={`${inputCls} resize-none`} rows={3} placeholder="Observações suas sobre este aluno" aria-label="Nota privada" value={dados.notaPrivada} onChange={setD("notaPrivada")} maxLength={2000} />
+            </Campo>
+
             <PrimaryButton onClick={handleSalvarDados} disabled={salvandoDados}>
               {salvandoDados ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : "Salvar dados"}
             </PrimaryButton>

@@ -7,7 +7,7 @@ import { whatsappUrl } from "../../lib/format";
 import { destinoDe, metaAviso } from "../../lib/avisos";
 import { IconBell, IconChevronLeft, IconChevronRight } from "../../icons";
 
-const ROTULO = { dor_relatada: "Dor no treino", checkin_recebido: "Check-in", pagamento_recebido: "Pagamento", avaliacao_recebida: "Avaliação", mensagem_aluno: "Mensagem", video_correcao: "Vídeo" };
+const ROTULO = { dor_relatada: "Dor no treino", checkin_recebido: "Check-in", pagamento_recebido: "Pagamento", avaliacao_recebida: "Avaliação", mensagem_aluno: "Mensagem", chat_aluno: "Mensagem", video_correcao: "Vídeo" };
 const quando = (iso) => {
   const h = Math.floor((Date.now() - new Date(iso).getTime()) / 3600000);
   if (h < 1) return "agora";

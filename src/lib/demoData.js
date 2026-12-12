@@ -10,6 +10,9 @@ export const demoAlunos = [
   { id: "demo-3", treinadorId: "demo-treinador", nome: "Marina Costa", tipo: "consultoria", status: "ativo", idade: 26, pesoKg: 60, genero: "feminino", diasSemTreinar: null, comTreino: false },
 ];
 
+demoAlunos[0].tags = ["vip", "manhã"];
+demoAlunos[0].notaPrivada = "Já teve lesão no joelho direito — evitar agachamento profundo sem supervisão.";
+demoAlunos[1].tags = ["tarde"];
 demoAlunos[0].mensalidadeValor = 15000;
 demoAlunos[0].diaVencimento = 10;
 demoAlunos[0].cobrancaAuto = true;
@@ -379,6 +382,12 @@ export const demoSessaoDetalhe = (id) => ({
     { id: "d0-1", nome: "Leg press 45°", metodo: null, parcial: true, motivo: "dor", dificuldade: 5, dor: true, dorLocal: "joelho direito", comentario: "Doeu na descida.", seriesFeitas: 1, seriesPrevistas: 3, volumeKg: 1440, series: [{ reps: 12, carga: 120 }], videos: 0 },
   ],
 });
+
+export const demoMensagens = [
+  { id: "m1", remetente: "aluno", texto: "Oi! Posso treinar amanhã de manhã em vez de à tarde?", enviadoEm: new Date(Date.now() - 20 * 3600 * 1000).toISOString(), lida: true },
+  { id: "m2", remetente: "treinador", texto: "Pode sim! Te espero às 7h.", enviadoEm: new Date(Date.now() - 19 * 3600 * 1000).toISOString(), lida: true },
+  { id: "m3", remetente: "aluno", texto: "Combinado, obrigado!", enviadoEm: new Date(Date.now() - 18 * 3600 * 1000).toISOString(), lida: false },
+];
 
 export const demoCaixa = {
   itens: [
