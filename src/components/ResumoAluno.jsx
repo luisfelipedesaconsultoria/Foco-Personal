@@ -8,7 +8,7 @@ import { useAprovarAluno } from "../hooks/useConvites";
 import { IconCheck, IconAlert, IconChevronRight } from "../icons";
 
 const VERDE = "rgb(var(--c-marca-texto))";
-const ALERTA = "#C98A1F";
+const ALERTA = "rgb(var(--c-atencao-texto))";
 const RUIM = "rgb(var(--c-coral))";
 const NEUTRO = "rgb(var(--c-muted))";
 

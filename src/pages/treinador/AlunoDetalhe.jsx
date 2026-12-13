@@ -274,7 +274,7 @@ export default function AlunoDetalhe() {
           <div className="text-[0.75rem] text-muted capitalize mt-0.5">{aluno.tipo}</div>
         </div>
         <Badge
-          color={aluno.status === "ativo" ? "rgb(var(--c-marca))" : aluno.status === "inativo" ? "rgb(var(--c-muted))" : "#E8A23D"}
+          color={aluno.status === "ativo" ? "rgb(var(--c-marca-texto))" : aluno.status === "inativo" ? "rgb(var(--c-muted))" : "#E8A23D"}
           bg={aluno.status === "ativo" ? "rgb(var(--c-marca) / 0.14)" : aluno.status === "inativo" ? "rgba(138,147,138,0.16)" : "rgba(232,162,61,0.14)"}
         >
           {STATUS_ROTULO[aluno.status] || aluno.status}

@@ -4,7 +4,7 @@ import { useToast } from "./Toast";
 import { whatsappUrl } from "../lib/format";
 import { suave } from "../lib/tema";
 
-const COR = "#C98A1F";
+const COR = "rgb(var(--c-atencao-texto))";
 
 function quando(iso) {
   const d = new Date(iso);

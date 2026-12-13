@@ -12,8 +12,8 @@ const VALIDADES = [3, 7, 15, 30];
 const ESTADO = {
   aberto: { rotulo: "Aberto", cor: "#2FA37A" },
   usado: { rotulo: "Já usado", cor: "#7F77DD" },
-  vencido: { rotulo: "Vencido", cor: "#7C8794" },
-  revogado: { rotulo: "Cancelado", cor: "#7C8794" },
+  vencido: { rotulo: "Vencido", cor: "rgb(var(--c-muted))" },
+  revogado: { rotulo: "Cancelado", cor: "rgb(var(--c-muted))" },
 };
 
 async function copiar(texto) {

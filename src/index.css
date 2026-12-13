@@ -18,6 +18,12 @@ html[data-tema="escuro"] {
   --c-marca-profunda: 122 84 0;
   --c-on-marca: 24 16 2;
   --c-coral: 255 122 69;
+  --c-atencao-texto: 201 138 31;
+  --c-sucesso-texto: 47 163 122;
+  --c-roxo-texto: 127 119 221;
+  --c-azul-texto: 95 168 255;
+  --c-laranja-texto: 232 116 45;
+  --c-vermelho-texto: 229 72 77;
   --sombra-card: 0 1px 0 rgb(255 255 255 / 0.04) inset;
   --sombra-botao: none;
 }
@@ -35,6 +41,12 @@ html[data-tema="claro"] {
   --c-marca-profunda: 122 84 0;
   --c-on-marca: 24 16 2;
   --c-coral: 201 66 16;
+  --c-atencao-texto: 140 85 10;
+  --c-sucesso-texto: 26 90 67;
+  --c-roxo-texto: 70 65 122;
+  --c-azul-texto: 52 92 140;
+  --c-laranja-texto: 128 64 25;
+  --c-vermelho-texto: 160 50 54;
   --sombra-card: 0 1px 2px rgb(24 23 20 / 0.05), 0 6px 18px rgb(24 23 20 / 0.05);
   --sombra-botao: none;
 }

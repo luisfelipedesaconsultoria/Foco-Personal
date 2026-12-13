@@ -14,8 +14,8 @@ import { whatsappUrl } from "../../lib/format";
 import { suave } from "../../lib/tema";
 import { IconChevronRight, IconCheck } from "../../icons";
 
-const COR = { pagamento: "#FF7A45", sumiu: "#FF7A45", faltas: "#FF7A45", queda: "#E8A23D", reposicao: "#7F77DD", sem_checkin: "#C98A1F", sem_contato: "#7C8794", convite_parado: "#C98A1F", sem_treino: "#7C8794" };
-const COR_CUIDADO = "#2FA37A";
+const COR = { pagamento: "rgb(var(--c-coral))", sumiu: "rgb(var(--c-coral))", faltas: "rgb(var(--c-coral))", queda: "rgb(var(--c-atencao-texto))", reposicao: "rgb(var(--c-roxo-texto))", sem_checkin: "rgb(var(--c-atencao-texto))", sem_contato: "rgb(var(--c-muted))", convite_parado: "rgb(var(--c-atencao-texto))", sem_treino: "rgb(var(--c-muted))" };
+const COR_CUIDADO = "rgb(var(--c-sucesso-texto))";
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 
 function Linha({ titulo, detalhe, onClick }) {

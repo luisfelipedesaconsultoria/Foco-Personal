@@ -3,7 +3,7 @@ import { useLocation, useNavigate, useOutletContext, useSearchParams } from "rea
 import PlanosPagamento from "../../components/PlanosPagamento";
 import ConfigPix from "../../components/ConfigPix";
 import { useFinanceiro, useAlunos, useApiPost } from "../../hooks/useData";
-import { Card, Spinner, EmptyState, ErrorState, Sheet, PrimaryButton, OutlineButton, SectionLabel, inputCls, ListaSkeleton, Campo } from "../../components/ui";
+import { Card, Spinner, EmptyState, ErrorState, Sheet, PrimaryButton, OutlineButton, SectionLabel, inputCls, ListaSkeleton, Campo, Chip } from "../../components/ui";
 import { useToast } from "../../components/Toast";
 import { formatBRL, formatDateBR, hojeISO, whatsappUrl, reaisParaCentavos, centavosParaCampo } from "../../lib/format";
 import { apiGet } from "../../lib/api";
@@ -17,6 +17,8 @@ function referenciaDoMes() {
   return mes.charAt(0).toUpperCase() + mes.slice(1).replace(" de ", "/");
 }
 
+const ABAS_FINANCEIRO = [["cobrancas", "Cobranças"], ["planos", "Planos"], ["pix", "Pix"]];
+
 export default function Financeiro() {
   const { data, loading, error, refetch, reload } = useFinanceiro();
   const { data: alunos } = useAlunos();
@@ -25,10 +27,11 @@ export default function Financeiro() {
   const navigate = useNavigate();
   const { treinador } = useOutletContext();
   const { hash } = useLocation();
+  // Links de outras telas usam #planos/#pix (ou ?nova=1) pra cair já na aba certa aqui.
+  const [aba, setAba] = useState(() => (hash === "#planos" ? "planos" : hash === "#pix" ? "pix" : "cobrancas"));
   useEffect(() => {
-    if (!hash) return undefined;
-    const t = setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: "smooth", block: "start" }), 400);
-    return () => clearTimeout(t);
+    if (hash === "#planos") setAba("planos");
+    else if (hash === "#pix") setAba("pix");
   }, [hash]);
   const [, setVersaoPix] = useState(0); // a chave Pix é guardada no próprio perfil carregado: força a tela a refletir quando muda
 
@@ -79,6 +82,7 @@ export default function Financeiro() {
     const al = alunos.find((x) => x.id === alunoId);
     setForm({ alunoId, referencia: referenciaDoMes(), data: hojeISO(5), valor: al?.mensalidadeValor != null ? centavosParaCampo(al.mensalidadeValor) : treinador?.mensalidadeAluno ? centavosParaCampo(treinador.mensalidadeAluno) : "" });
     setAberto(true);
+    setAba("cobrancas");
     setParams({}, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params, alunos]);
@@ -159,94 +163,100 @@ export default function Financeiro() {
 
       {resumo && resumo.mrr != null && <SaudeDoCaixa resumo={resumo} />}
 
-      {!treinador?.pix?.chave && (
-        <Card className="mb-4 !p-3.5">
-          <div className="text-[0.75rem] font-bold">Cadastre sua chave Pix</div>
-          <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">Sem ela o aluno não vê QR code nem copia e cola para pagar.</div>
-          <button onClick={() => document.getElementById("pix")?.scrollIntoView({ behavior: "smooth", block: "start" })} className="mt-2 text-[0.75rem] font-bold text-greenText">
-            Cadastrar aqui embaixo
-          </button>
-        </Card>
-      )}
+      <nav aria-label="Seções do financeiro" className="fileira mb-4">
+        {ABAS_FINANCEIRO.map(([v, r]) => (
+          <Chip key={v} ativo={aba === v} onClick={() => setAba(v)}>
+            {r}
+          </Chip>
+        ))}
+      </nav>
 
-      <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mb-2.5">Pendências</div>
-      {loading ? (
-        <ListaSkeleton />
-      ) : error && !data ? (
-        <ErrorState message={error} onRetry={reload} />
-      ) : !pendencias.length ? (
-        <EmptyState icon={IconWallet} title="Nenhuma pendência" description="Registre a cobrança do mês no botão +. Se o vencimento passar sem pagamento, o aluno fica sem acesso ao treino até você dar baixa." />
-      ) : (
-        <div className="space-y-2">
-          {pendencias.map((p) => (
-            <Card key={p.id} className="!p-3.5 flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <div className="font-bold text-[0.78125rem] truncate">{p.alunoNome}</div>
-                <div className="text-[0.75rem] text-muted mt-0.5">
-                  {p.referencia} · vence {formatDateBR(p.data)}{p.valor ? ` · ${formatBRL(p.valor)}` : ""}
-                </div>
-                {p.avisoPagamentoEm && <div className="text-[0.75rem] font-bold text-greenText mt-0.5">Aluno avisou que pagou. Confira no Pix.</div>}
-                {String(p.data).slice(0, 10) < hoje && !p.avisoPagamentoEm && <div className="text-[0.75rem] font-bold text-coral mt-0.5">Em atraso</div>}
-              </div>
-              <div className="flex flex-col items-end gap-1 flex-shrink-0">
-                <button onClick={() => marcar(p.id, "pago")} disabled={marcando === p.id} className="min-h-[36px] text-[0.75rem] font-bold text-greenText disabled:opacity-50">
-                  {marcando === p.id ? "..." : "Marcar pago"}
-                </button>
-                {telefoneDe(p.alunoId) && String(p.data).slice(0, 10) < hoje && (
-                  <a
-                    href={whatsappUrl(telefoneDe(p.alunoId), `Oi, ${String(p.alunoNome || "").split(" ")[0]}! Passando para lembrar da mensalidade de ${p.referencia}, que venceu em ${formatDateBR(p.data)}. Qualquer dúvida é só me chamar.`)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="min-h-[36px] flex items-center text-[0.75rem] font-bold text-muted underline"
-                  >
-                    Cobrar no WhatsApp
-                  </a>
-                )}
-              </div>
-            </Card>
-          ))}
-        </div>
-      )}
-
-      {pagos.length > 0 && (
+      {aba === "cobrancas" && (
         <>
-          <SectionLabel>Pagos recentemente</SectionLabel>
-          <div className="space-y-2">
-            {pagos.map((p) => (
-              <Card key={p.id} className="!p-3.5 flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="font-bold text-[0.78125rem] truncate">{p.alunoNome}</div>
-                  <div className="text-[0.75rem] text-muted mt-0.5">
-                    {p.referencia} · {formatDateBR(p.data)}
+          {!treinador?.pix?.chave && (
+            <Card className="mb-4 !p-3.5">
+              <div className="text-[0.75rem] font-bold">Cadastre sua chave Pix</div>
+              <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">Sem ela o aluno não vê QR code nem copia e cola para pagar.</div>
+              <button onClick={() => setAba("pix")} className="mt-2 text-[0.75rem] font-bold text-greenText">
+                Cadastrar na aba Pix
+              </button>
+            </Card>
+          )}
+
+          <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mb-2.5">Pendências</div>
+          {loading ? (
+            <ListaSkeleton />
+          ) : error && !data ? (
+            <ErrorState message={error} onRetry={reload} />
+          ) : !pendencias.length ? (
+            <EmptyState icon={IconWallet} title="Nenhuma pendência" description="Registre a cobrança do mês no botão +. Se o vencimento passar sem pagamento, o aluno fica sem acesso ao treino até você dar baixa." />
+          ) : (
+            <div className="space-y-2">
+              {pendencias.map((p) => (
+                <Card key={p.id} className="!p-3.5 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="font-bold text-[0.78125rem] truncate">{p.alunoNome}</div>
+                    <div className="text-[0.75rem] text-muted mt-0.5">
+                      {p.referencia} · vence {formatDateBR(p.data)}{p.valor ? ` · ${formatBRL(p.valor)}` : ""}
+                    </div>
+                    {p.avisoPagamentoEm && <div className="text-[0.75rem] font-bold text-greenText mt-0.5">Aluno avisou que pagou. Confira no Pix.</div>}
+                    {String(p.data).slice(0, 10) < hoje && !p.avisoPagamentoEm && <div className="text-[0.75rem] font-bold text-coral mt-0.5">Em atraso</div>}
                   </div>
-                </div>
-                <div className="flex flex-col items-end flex-shrink-0">
-                  <button onClick={() => navigate(`/treinador/recibo/${p.id}`)} className="min-h-[36px] text-[0.75rem] font-bold text-greenText">
-                    Recibo
-                  </button>
-                  <button onClick={() => marcar(p.id, "pendente")} disabled={marcando === p.id} className="min-h-[36px] text-[0.75rem] text-muted underline disabled:opacity-50">
-                    Reabrir
-                  </button>
-                </div>
-              </Card>
-            ))}
+                  <div className="flex flex-col items-end gap-1 flex-shrink-0">
+                    <button onClick={() => marcar(p.id, "pago")} disabled={marcando === p.id} className="min-h-[36px] text-[0.75rem] font-bold text-greenText disabled:opacity-50">
+                      {marcando === p.id ? "..." : "Marcar pago"}
+                    </button>
+                    {telefoneDe(p.alunoId) && String(p.data).slice(0, 10) < hoje && (
+                      <a
+                        href={whatsappUrl(telefoneDe(p.alunoId), `Oi, ${String(p.alunoNome || "").split(" ")[0]}! Passando para lembrar da mensalidade de ${p.referencia}, que venceu em ${formatDateBR(p.data)}. Qualquer dúvida é só me chamar.`)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="min-h-[36px] flex items-center text-[0.75rem] font-bold text-muted underline"
+                      >
+                        Cobrar no WhatsApp
+                      </a>
+                    )}
+                  </div>
+                </Card>
+              ))}
+            </div>
+          )}
+
+          {pagos.length > 0 && (
+            <>
+              <SectionLabel>Pagos recentemente</SectionLabel>
+              <div className="space-y-2">
+                {pagos.map((p) => (
+                  <Card key={p.id} className="!p-3.5 flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="font-bold text-[0.78125rem] truncate">{p.alunoNome}</div>
+                      <div className="text-[0.75rem] text-muted mt-0.5">
+                        {p.referencia} · {formatDateBR(p.data)}
+                      </div>
+                    </div>
+                    <div className="flex flex-col items-end flex-shrink-0">
+                      <button onClick={() => navigate(`/treinador/recibo/${p.id}`)} className="min-h-[36px] text-[0.75rem] font-bold text-greenText">
+                        Recibo
+                      </button>
+                      <button onClick={() => marcar(p.id, "pendente")} disabled={marcando === p.id} className="min-h-[36px] text-[0.75rem] text-muted underline disabled:opacity-50">
+                        Reabrir
+                      </button>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            </>
+          )}
+
+          <div className="mt-6">
+            <OutlineButton onClick={() => { const h = hojeISO(); setExportando({ de: h.slice(0, 8) + "01", ate: h }); }}>Exportar para o contador (planilha)</OutlineButton>
           </div>
         </>
       )}
 
-      <div id="planos" className="scroll-mt-4">
-        <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">Planos de pagamento</div>
-        <PlanosPagamento treinador={treinador} />
-      </div>
+      {aba === "planos" && <PlanosPagamento treinador={treinador} />}
 
-      <div id="pix" className="scroll-mt-4">
-        <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">Recebimento por Pix</div>
-        <ConfigPix pixAtual={treinador.pix} onSalvo={(novo) => { treinador.pix = novo; setVersaoPix((v) => v + 1); }} />
-      </div>
-
-      <div className="mt-6">
-        <OutlineButton onClick={() => { const h = hojeISO(); setExportando({ de: h.slice(0, 8) + "01", ate: h }); }}>Exportar para o contador (planilha)</OutlineButton>
-      </div>
+      {aba === "pix" && <ConfigPix pixAtual={treinador.pix} onSalvo={(novo) => { treinador.pix = novo; setVersaoPix((v) => v + 1); }} />}
 
       {exportando && (
         <Sheet title="Exportar cobranças" onClose={() => setExportando(null)}>

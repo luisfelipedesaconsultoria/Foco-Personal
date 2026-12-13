@@ -11,6 +11,10 @@ export default function AdminFaturamento() {
   const stats = useAdminStats();
   const { data: treinadores, loading, error, reload } = useAdminTreinadores();
   const ativos = (treinadores || []).filter((t) => t.plano === "ativo");
+  const emTrial = (treinadores || [])
+    .filter((t) => t.plano === "trial")
+    .map((t) => ({ ...t, diasRestantes: t.trialTerminaEm ? Math.ceil((new Date(t.trialTerminaEm).getTime() - Date.now()) / 86400000) : null }))
+    .sort((a, b) => (a.diasRestantes ?? 999) - (b.diasRestantes ?? 999));
   const dataBR = (iso) => new Date(iso).toLocaleDateString("pt-BR");
   const situacao = (t) => (t.estado === "vencido" ? "Vencido" : t.estado === "em_atraso" ? "Em atraso" : t.planoAte ? `Pago até ${dataBR(t.planoAte)}` : "Sem vencimento");
 
@@ -46,6 +50,27 @@ export default function AdminFaturamento() {
             </Card>
           ))}
         </div>
+      )}
+
+      {!loading && emTrial.length > 0 && (
+        <>
+          <SectionLabel>Em trial · {emTrial.length}</SectionLabel>
+          <div className="space-y-2">
+            {emTrial.map((t) => (
+              <Card key={t.id} className="!p-3.5 flex items-center justify-between">
+                <div>
+                  <div className="font-bold text-[0.78125rem]">{t.nome}</div>
+                  <div className="text-[0.75rem] text-muted mt-0.5">
+                    {t.totalAlunos} alunos ·{" "}
+                    <span className={t.diasRestantes != null && t.diasRestantes <= 3 ? "text-coral font-bold" : ""}>
+                      {t.diasRestantes == null ? "Sem data de fim" : t.diasRestantes <= 0 ? "Trial venceu" : `Termina em ${t.diasRestantes} ${t.diasRestantes === 1 ? "dia" : "dias"}`}
+                    </span>
+                  </div>
+                </div>
+              </Card>
+            ))}
+          </div>
+        </>
       )}
     </div>
   );

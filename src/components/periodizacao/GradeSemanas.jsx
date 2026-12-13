@@ -2,10 +2,10 @@ import React, { useState } from "react";
 import { Badge, inputCls } from "../ui";
 
 const TIPOS = {
-  base: { rotulo: "Adaptação", cor: "#5FA8FF", fundo: "rgba(95,168,255,0.16)" },
-  progressao: { rotulo: "Progressão", cor: "#2E9E6A", fundo: "rgba(46,158,106,0.16)" },
-  pico: { rotulo: "Pico", cor: "#E8742D", fundo: "rgba(232,116,45,0.16)" },
-  leve: { rotulo: "Semana leve", cor: "#7C8794", fundo: "rgba(124,135,148,0.2)" },
+  base: { rotulo: "Adaptação", cor: "rgb(var(--c-azul-texto))", fundo: "rgba(95,168,255,0.16)" },
+  progressao: { rotulo: "Progressão", cor: "rgb(var(--c-sucesso-texto))", fundo: "rgba(46,158,106,0.16)" },
+  pico: { rotulo: "Pico", cor: "rgb(var(--c-laranja-texto))", fundo: "rgba(232,116,45,0.16)" },
+  leve: { rotulo: "Semana leve", cor: "rgb(var(--c-muted))", fundo: "rgba(124,135,148,0.2)" },
 };
 
 const RIR = [

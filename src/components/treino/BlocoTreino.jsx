@@ -21,8 +21,8 @@ const quandoTxt = (iso) => {
 const SUGESTAO = {
   subir: { texto: (kgn) => `Hoje tente ${kgn} kg`, cor: "text-greenText", fundo: "bg-greenDim" },
   manter: { texto: (kgn) => `Mantenha ${kgn} kg`, cor: "text-muted", fundo: "bg-surface" },
-  reduzir: { texto: (kgn) => `Hoje use ${kgn} kg (um pouco menos)`, cor: "", fundo: "", estilo: { color: "#C98A1F", background: "rgba(232,162,61,0.16)" } },
-  trocar: { texto: (kgn) => `Dor: vá com ${kgn} kg e avise seu personal`, cor: "", fundo: "", estilo: { color: "#E5484D", background: "rgba(229,72,77,0.14)" } },
+  reduzir: { texto: (kgn) => `Hoje use ${kgn} kg (um pouco menos)`, cor: "", fundo: "", estilo: { color: "rgb(var(--c-atencao-texto))", background: "rgba(232,162,61,0.16)" } },
+  trocar: { texto: (kgn) => `Dor: vá com ${kgn} kg e avise seu personal`, cor: "", fundo: "", estilo: { color: "rgb(var(--c-vermelho-texto))", background: "rgba(229,72,77,0.14)" } },
 };
 
 function Sugestao({ sugestao, compacto }) {

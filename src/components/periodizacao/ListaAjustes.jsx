@@ -8,19 +8,19 @@ import { suave } from "../../lib/tema";
 const kg = (n) => `${String(Math.round(Number(n) * 100) / 100).replace(".", ",")} kg`;
 
 const ROTULO = {
-  subir: { texto: "Subir carga", cor: "#2E9E6A" },
-  reduzir: { texto: "Reduzir carga", cor: "#C98A1F" },
-  trocar: { texto: "Dor: trocar exercício", cor: "#E5484D" },
-  fim: { texto: "Ciclo terminou", cor: "#5FA8FF" },
-  atrasado: { texto: "Treino parado", cor: "#C98A1F" },
-  retorno: { texto: "Voltando de pausa", cor: "#7C8794" },
+  subir: { texto: "Subir carga", cor: "rgb(var(--c-sucesso-texto))" },
+  reduzir: { texto: "Reduzir carga", cor: "rgb(var(--c-atencao-texto))" },
+  trocar: { texto: "Dor: trocar exercício", cor: "rgb(var(--c-vermelho-texto))" },
+  fim: { texto: "Ciclo terminou", cor: "rgb(var(--c-azul-texto))" },
+  atrasado: { texto: "Treino parado", cor: "rgb(var(--c-atencao-texto))" },
+  retorno: { texto: "Voltando de pausa", cor: "rgb(var(--c-muted))" },
 };
 
 const STATUS = {
   pendente: null,
-  aprovado: { texto: "Aprovado", cor: "#2E9E6A" },
-  automatico: { texto: "O aluno já vê", cor: "#7C8794" },
-  aviso: { texto: "Aviso", cor: "#7C8794" },
+  aprovado: { texto: "Aprovado", cor: "rgb(var(--c-sucesso-texto))" },
+  automatico: { texto: "O aluno já vê", cor: "rgb(var(--c-muted))" },
+  aviso: { texto: "Aviso", cor: "rgb(var(--c-muted))" },
 };
 
 // Escolhe o exercício que entra no lugar de um que machuca: mesmo grupo muscular, composto antes de isolado.

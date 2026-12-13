@@ -4,6 +4,7 @@ import { useAssinatura, useApiPost } from "../../hooks/useData";
 import { Card, PrimaryButton, ErrorState, Spinner, ListaSkeleton, Badge } from "../../components/ui";
 import { useToast } from "../../components/Toast";
 import { formatBRL } from "../../lib/format";
+import { suave } from "../../lib/tema";
 import { IconCheck } from "../../icons";
 
 const dataBR = (iso) => new Date(iso).toLocaleDateString("pt-BR");
@@ -15,20 +16,20 @@ function descrever(a) {
   switch (a.estado) {
     case "trial":
       return {
-        selo: "Teste grátis", cor: "#E8A23D",
+        selo: "Teste grátis", cor: "rgb(var(--c-atencao-texto))",
         titulo: d == null ? "Teste grátis em andamento" : d <= 0 ? "Seu teste termina hoje" : `Seu teste termina em ${plural(d)}`,
         texto: `Tudo está liberado. Para continuar depois do teste, assine por ${formatBRL(a.valor)} por mês.`,
         acao: "Quero assinar",
       };
     case "trial_vencido":
-      return { selo: "Teste terminou", cor: "#FF7A45", titulo: "Seu teste terminou", texto: "O painel está só para consulta: não dá para cadastrar nem alterar nada até assinar. Seus alunos continuam com acesso normal.", acao: "Quero assinar" };
+      return { selo: "Teste terminou", cor: "rgb(var(--c-coral))", titulo: "Seu teste terminou", texto: "O painel está só para consulta: não dá para cadastrar nem alterar nada até assinar. Seus alunos continuam com acesso normal.", acao: "Quero assinar" };
     case "em_atraso":
-      return { selo: "Em atraso", cor: "#E8A23D", titulo: "Seu mês pago venceu", texto: "Você está na carência: tudo continua liberado por alguns dias. Renove para não ficar só com a consulta.", acao: "Já paguei / quero renovar" };
+      return { selo: "Em atraso", cor: "rgb(var(--c-atencao-texto))", titulo: "Seu mês pago venceu", texto: "Você está na carência: tudo continua liberado por alguns dias. Renove para não ficar só com a consulta.", acao: "Já paguei / quero renovar" };
     case "vencido":
-      return { selo: "Vencida", cor: "#FF7A45", titulo: "Sua assinatura venceu", texto: "O painel está só para consulta até renovar. Seus alunos continuam com acesso normal.", acao: "Já paguei / quero renovar" };
+      return { selo: "Vencida", cor: "rgb(var(--c-coral))", titulo: "Sua assinatura venceu", texto: "O painel está só para consulta até renovar. Seus alunos continuam com acesso normal.", acao: "Já paguei / quero renovar" };
     default:
       return {
-        selo: "Ativo", cor: "rgb(var(--c-marca))",
+        selo: "Ativo", cor: "rgb(var(--c-marca-texto))",
         titulo: a.planoAte ? `Pago até ${dataBR(a.planoAte)}` : "Plano ativo",
         texto: a.planoAte ? (d != null && d <= 5 ? `Faltam ${plural(Math.max(d, 0))} para o fim do mês pago. Renove para não interromper.` : "Tudo liberado. A renovação é mensal.") : "Plano ativo, sem data de vencimento.",
         acao: a.planoAte && d != null && d <= 5 ? "Já paguei / quero renovar" : null,
@@ -94,7 +95,7 @@ export default function Plano() {
                       <span className="text-[0.875rem] text-muted font-semibold"> /mês</span>
                     </div>
                   </div>
-                  <Badge color={d.cor} bg={`${d.cor === "rgb(var(--c-marca))" ? "rgb(var(--c-marca) / 0.14)" : `${d.cor}24`}`}>
+                  <Badge color={d.cor} bg={d.cor === "rgb(var(--c-marca-texto))" ? "rgb(var(--c-marca) / 0.14)" : suave(d.cor, 14)}>
                     {d.selo}
                   </Badge>
                 </div>

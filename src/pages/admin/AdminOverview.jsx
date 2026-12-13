@@ -101,9 +101,9 @@ export default function AdminOverview() {
       <SectionLabel>Funções</SectionLabel>
       <FeatureGrid>
         <FeatureTile icon={IconPeople} label="Treinadores" sublabel="Cadastrar e gerenciar" accent="rgb(var(--c-marca))" onClick={() => navigate("/admin/treinadores")} />
-        <FeatureTile icon={IconWallet} label="Faturamento" sublabel="MRR e planos" accent="#5FA8FF" onClick={() => navigate("/admin/faturamento")} />
-        <FeatureTile icon={IconVideo} label="Biblioteca" sublabel="Exercícios compartilhados" accent="#E8A23D" onClick={() => navigate("/admin/biblioteca")} />
-        <FeatureTile icon={IconSettings} label="Configurações" sublabel="Trial e planos padrão" accent="#B98EFF" onClick={() => navigate("/admin/configuracoes")} />
+        <FeatureTile icon={IconWallet} label="Faturamento" sublabel="MRR e planos" accent="#E8A23D" onClick={() => navigate("/admin/faturamento")} />
+        <FeatureTile icon={IconVideo} label="Biblioteca" sublabel="Exercícios compartilhados" accent="#C98A1F" onClick={() => navigate("/admin/biblioteca")} />
+        <FeatureTile icon={IconSettings} label="Configurações" sublabel="Trial e planos padrão" accent="#D9B65C" onClick={() => navigate("/admin/configuracoes")} />
       </FeatureGrid>
     </div>
   );

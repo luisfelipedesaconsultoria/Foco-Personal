@@ -209,7 +209,7 @@ function Pendencias({ aluno }) {
   return (
     <div className="flex flex-wrap gap-1 mt-1" data-testid="pendencias">
       {itens.slice(0, 3).map((i) => (
-        <span key={i.chave} className="text-[0.6875rem] font-extrabold rounded-full px-2 py-0.5" style={{ color: i.tom === "ruim" ? "rgb(var(--c-coral))" : "#C98A1F", background: `color-mix(in srgb, ${i.tom === "ruim" ? "rgb(var(--c-coral))" : "#C98A1F"} 14%, transparent)` }}>
+        <span key={i.chave} className="text-[0.6875rem] font-extrabold rounded-full px-2 py-0.5" style={{ color: i.tom === "ruim" ? "rgb(var(--c-coral))" : "rgb(var(--c-atencao-texto))", background: `color-mix(in srgb, ${i.tom === "ruim" ? "rgb(var(--c-coral))" : "rgb(var(--c-atencao-texto))"} 14%, transparent)` }}>
           {i.chave === "pag" && i.tom === "ruim" ? "Atrasada" : i.chave === "aval" ? (aluno.resumo?.avaliacao?.feita ? "Refazer avaliação" : "Sem avaliação") : i.chave === "pag" ? "Vence logo" : rotulos[i.chave]}
         </span>
       ))}

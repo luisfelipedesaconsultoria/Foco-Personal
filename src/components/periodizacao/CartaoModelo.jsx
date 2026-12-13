@@ -3,9 +3,9 @@ import { Card, Badge } from "../ui";
 import { IconBlocks } from "../../icons";
 
 const EVIDENCIA = {
-  forte: { rotulo: "Evidência forte", cor: "#2E9E6A", fundo: "rgba(46,158,106,0.14)" },
-  moderada: { rotulo: "Evidência moderada", cor: "#C98A1F", fundo: "rgba(232,162,61,0.16)" },
-  limitada: { rotulo: "Evidência limitada", cor: "#7C8794", fundo: "rgba(124,135,148,0.18)" },
+  forte: { rotulo: "Evidência forte", cor: "rgb(var(--c-sucesso-texto))", fundo: "rgba(46,158,106,0.14)" },
+  moderada: { rotulo: "Evidência moderada", cor: "rgb(var(--c-atencao-texto))", fundo: "rgba(232,162,61,0.16)" },
+  limitada: { rotulo: "Evidência limitada", cor: "rgb(var(--c-muted))", fundo: "rgba(124,135,148,0.18)" },
 };
 
 export const rotuloEvidencia = (nivel) => EVIDENCIA[nivel]?.rotulo || "Evidência";

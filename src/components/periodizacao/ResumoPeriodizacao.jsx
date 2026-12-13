@@ -38,7 +38,7 @@ export default function ResumoPeriodizacao({ alunoId, treino }) {
           </div>
           <div className="flex flex-col items-end gap-1 flex-shrink-0">
             {per.fim && <Badge color="#5FA8FF" bg="rgba(95,168,255,0.16)">Ciclo terminou</Badge>}
-            {per.retorno && <Badge color="#7C8794" bg="rgba(124,135,148,0.2)">Voltando de pausa</Badge>}
+            {per.retorno && <Badge color="rgb(var(--c-muted))" bg="rgba(124,135,148,0.2)">Voltando de pausa</Badge>}
           </div>
         </div>
         <div className="mt-3">

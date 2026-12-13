@@ -3,7 +3,7 @@ import { Card, Sheet, OutlineButton } from "../ui";
 import { suave } from "../../lib/tema";
 import { IconMegaphone, IconCheck } from "../../icons";
 
-const COR = { base: "#5FA8FF", progressao: "#2E9E6A", pico: "#E8742D", leve: "#7C8794" };
+const COR = { base: "rgb(var(--c-azul-texto))", progressao: "rgb(var(--c-sucesso-texto))", pico: "rgb(var(--c-laranja-texto))", leve: "rgb(var(--c-muted))" };
 
 // Orientação que o personal fixou para o aluno: fica à vista, não escondida no "Como funciona".
 function Fixada({ texto }) {

@@ -66,7 +66,7 @@ export default function Checkin() {
       </div>
 
       {step < 3 && (
-        <div className="page-enter">
+        <div className="page-enter min-h-[56vh] flex flex-col justify-center">
           <div className="text-[0.75rem] font-extrabold text-greenText tracking-wide">{step + 1} de 4</div>
           <div className="font-display text-[1.3125rem] font-bold mt-2.5 leading-snug">{STEPS[step].title}</div>
           <div className="flex gap-2.5 mt-7">
@@ -81,6 +81,10 @@ export default function Checkin() {
                 {n}
               </button>
             ))}
+          </div>
+          <div className="flex justify-between mt-2 px-1 text-[0.6875rem] font-bold text-muted">
+            <span>Pouco</span>
+            <span>Muito</span>
           </div>
         </div>
       )}

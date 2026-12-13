@@ -8,7 +8,7 @@ import { suave } from "../lib/tema";
 import { useCriarConvite } from "../hooks/useConvites";
 
 const ROTULO = { novo: "Novo", contatado: "Já chamado", aluno: "Virou aluno", descartado: "Descartado" };
-const COR = { novo: "#2FA37A", contatado: "#C98A1F", aluno: "#7F77DD", descartado: "#7C8794" };
+const COR = { novo: "rgb(var(--c-sucesso-texto))", contatado: "rgb(var(--c-atencao-texto))", aluno: "rgb(var(--c-roxo-texto))", descartado: "rgb(var(--c-muted))" };
 
 function quando(iso) {
   const d = new Date(iso);
@@ -59,7 +59,7 @@ export default function ListaInteressados({ interessados, marcar, soNovos = fals
           <div className="flex items-start justify-between gap-2">
             <div className="font-bold text-[0.9375rem] truncate">{i.nome}</div>
             {i.preCadastro && i.status !== "aluno" && i.status !== "descartado" ? (
-              <Badge color="#C98A1F" bg={suave("#C98A1F", 18)}>Aguardando aprovação</Badge>
+              <Badge color="rgb(var(--c-atencao-texto))" bg={suave("rgb(var(--c-atencao-texto))", 18)}>Aguardando aprovação</Badge>
             ) : (
               <Badge color={COR[i.status]} bg={suave(COR[i.status], 16)}>{ROTULO[i.status] || i.status}</Badge>
             )}

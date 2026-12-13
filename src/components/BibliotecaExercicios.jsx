@@ -184,8 +184,9 @@ export default function BibliotecaExercicios({ modo = "treinador", exercicios, l
                   {id ? (
                     <img src={miniatura(id)} alt="" loading="lazy" className="w-16 aspect-video object-cover rounded-lg flex-shrink-0 border border-line" />
                   ) : (
-                    <div className="w-16 aspect-video rounded-lg bg-greenDim text-greenText flex items-center justify-center flex-shrink-0">
-                      <IconDumbbell size={18} />
+                    <div className="w-16 aspect-video rounded-lg bg-surface2 text-muted flex flex-col items-center justify-center gap-0.5 flex-shrink-0 border border-line border-dashed">
+                      <IconDumbbell size={15} />
+                      <span className="text-[0.5rem] font-bold leading-none">Sem vídeo</span>
                     </div>
                   )}
                   <div className="min-w-0 flex-1">
@@ -280,7 +281,7 @@ export default function BibliotecaExercicios({ modo = "treinador", exercicios, l
                 <option key={g} value={g} />
               ))}
             </datalist>
-            <Campo rotulo="Vídeo (link do YouTube)">
+            <Campo rotulo="Vídeo (link do YouTube)" dica={souAdmin && !form.videoUrl.trim() ? "Recomendado: exercícios da plataforma com vídeo ajudam todos os treinadores e ficam mais claros para o aluno." : undefined}>
               <input className={inputCls} placeholder="https://www.youtube.com/watch?v=…" aria-label="Link do vídeo" type="url" inputMode="url" value={form.videoUrl} onChange={set("videoUrl")} maxLength={300} />
             </Campo>
             {idVideo && (
