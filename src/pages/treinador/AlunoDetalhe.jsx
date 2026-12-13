@@ -82,6 +82,13 @@ export default function AlunoDetalhe() {
     return () => clearTimeout(t);
   }, [acaoRapida, aluno]);
 
+  // Um aviso (ex.: nova mensagem de um aluno) pode levar direto pra aba certa de um aluno que
+  // o treinador já está vendo — o React reaproveita esta mesma instância do componente (só o
+  // alunoId/aba da URL mudam), então sem isto a aba pedida era ignorada se a tela já estava aberta.
+  useEffect(() => {
+    if (abaPedida && ABAS_ALUNO.some(([v]) => v === abaPedida)) setAba(abaPedida);
+  }, [abaPedida, alunoId]);
+
   const setM = (campo) => (e) => setMedidas((m) => ({ ...m, [campo]: e.target.value }));
 
   const abrirMedidas = () => {
