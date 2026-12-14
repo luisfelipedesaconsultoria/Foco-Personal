@@ -11,6 +11,7 @@ import { Card, Avatar, Chip, PrimaryButton, OutlineButton, Sheet, SectionLabel, 
 import { useToast } from "../../components/Toast";
 import { suave } from "../../lib/tema";
 import { SeletorMeta } from "../../components/aula/MetaUI";
+import TelaoCompacto from "../../components/aula/TelaoCompacto";
 import { AvisoDaAula, AVISO_VAZIO, avisoParaEnvio, avisoInvalido } from "../../components/aula/AvisoAula";
 import { rotuloMeta } from "../../lib/metas";
 import { IconBluetooth, IconPeople, IconCopy, IconClose, IconPlay, IconStop, IconPlus, IconExpand, IconHeartbeat, IconBolt, IconFlame, IconCheck } from "../../icons";
@@ -589,7 +590,7 @@ export function formatoDaTela(largura, altura) {
   const deitadoCurto = largura > altura && altura < 520;
   const tv = !deitadoCurto && largura >= 1024 && altura >= 560;
   const estreito = !deitadoCurto && largura < 768;
-  return { deitadoCurto, tv, estreito };
+  return { deitadoCurto, tv, estreito, paisagem: largura > altura };
 }
 
 function useFormatoDaTela() {
@@ -622,7 +623,7 @@ function Telao({ a, onSair: aoSair }) {
   const sairRef = useRef(aoSair);
   sairRef.current = aoSair;
   const onSair = useCallback(() => sairRef.current(), []);
-  const { deitadoCurto, tv, estreito } = useFormatoDaTela();
+  const { tv, paisagem } = useFormatoDaTela();
   useEffect(() => {
     const soltarTela = manterTelaAcesa();
     document.documentElement.requestFullscreen?.().catch(() => {});
@@ -635,90 +636,60 @@ function Telao({ a, onSair: aoSair }) {
     };
   }, [onSair]);
 
+  // Celular (em pé ou deitado) e telas pequenas: layout compacto, tudo na tela, sem rolagem (ver TelaoCompacto).
+  if (!tv) return <TelaoCompacto a={a} onSair={onSair} deitado={paisagem} />;
+
   const n = a.participantes.length;
   const comecou = !!a.aula.comecouEm;
-  // O tamanho do cartão acompanha a tela e quantos alunos há: poucos alunos ocupam a altura toda (números grandes), muitos ficam
-  // lado a lado, e no celular deitado (pouca altura) tudo fica compacto e rola.
-  const tamCard = deitadoCurto ? "p" : tv ? (n <= 2 ? "g" : n <= 4 ? "m" : "p") : n <= 3 ? "m" : "p";
-  const preencher = !deitadoCurto && n <= (tv ? 4 : 3);
+  // TV e notebook: o tamanho do cartão acompanha quantos alunos há; poucos ocupam a altura toda (números grandes).
+  const tamCard = n <= 2 ? "g" : n <= 4 ? "m" : "p";
+  const preencher = n <= 4;
   const cards = a.participantes.map((p) => <CardParticipante key={p.id} p={p} tamanho={tamCard} preencher={preencher} meta={a.gamificacao ? a.aula?.meta : null} />);
-  const colunasEmPe = !tv && !deitadoCurto && n <= 3; // celular em pé com poucos alunos: um cartão por linha, cada um com bastante altura
   const aviso = !comecou && (
-    <div className={`rounded-2xl border border-[#FFB020]/50 bg-[#FFB020]/10 font-semibold ${deitadoCurto ? "mb-2 px-3 py-1.5 text-[0.75rem]" : "mb-3 px-4 py-2.5 text-[0.875rem]"}`}>
+    <div className="mb-3 rounded-2xl border border-[#FFB020]/50 bg-[#FFB020]/10 font-semibold px-4 py-2.5 text-[0.875rem]">
       A aula ainda não começou: os braceletes só mostram o batimento. Pontos, calorias e tempo contam depois do comando de iniciar.
     </div>
   );
   const selo = comecou ? (
-    <span className="inline-flex items-center gap-2 text-[0.6875rem] md:text-[0.8125rem] font-extrabold tracking-[0.18em] text-[#FF6B6B]"><span className="ponto-ao-vivo" /> AO VIVO</span>
+    <span className="inline-flex items-center gap-2 text-[0.8125rem] font-extrabold tracking-[0.18em] text-[#FF6B6B]"><span className="ponto-ao-vivo" /> AO VIVO</span>
   ) : (
-    <span data-testid="telao-preparacao" className="inline-flex items-center gap-2 text-[0.6875rem] md:text-[0.8125rem] font-extrabold tracking-[0.18em] text-[#FFB020]"><span className="ponto-ao-vivo" style={{ background: "#FFB020", animation: "none" }} /> SALA DE PREPARAÇÃO</span>
+    <span data-testid="telao-preparacao" className="inline-flex items-center gap-2 text-[0.8125rem] font-extrabold tracking-[0.18em] text-[#FFB020]"><span className="ponto-ao-vivo" style={{ background: "#FFB020", animation: "none" }} /> SALA DE PREPARAÇÃO</span>
   );
   const cabecalho = (
-    <div className={`flex items-start justify-between gap-3 ${deitadoCurto ? "mb-2" : "mb-4"}`}>
+    <div className="flex items-start justify-between gap-3 mb-4">
       <div className="min-w-0">
         {selo}
-        <div className="font-display font-bold leading-tight truncate" style={{ fontSize: tv ? "clamp(1.75rem, 3vw, 2.5rem)" : deitadoCurto ? "1.125rem" : "1.5rem" }}>{a.aula.titulo}</div>
+        <div className="font-display font-bold leading-tight truncate" style={{ fontSize: "clamp(1.75rem, 3vw, 2.5rem)" }}>{a.aula.titulo}</div>
       </div>
       <div className="flex items-center gap-3 flex-shrink-0">
         <div className="text-right">
-          <div className="font-num leading-none tabular-nums" style={{ fontSize: tv ? "clamp(3.5rem, 6vw, 5rem)" : deitadoCurto ? "2.25rem" : "3rem" }}>{comecou ? mmss(a.elapsedSec) : "--:--"}</div>
-          {a.aula.roomCode && <div className={`text-muted font-semibold ${deitadoCurto ? "text-[0.6875rem]" : "text-[0.8125rem]"}`}>Código <b className="text-ink tracking-widest">{a.aula.roomCode}</b></div>}
+          <div className="font-num leading-none tabular-nums" style={{ fontSize: "clamp(3.5rem, 6vw, 5rem)" }}>{comecou ? mmss(a.elapsedSec) : "--:--"}</div>
+          {a.aula.roomCode && <div className="text-muted font-semibold text-[0.8125rem]">Código <b className="text-ink tracking-widest">{a.aula.roomCode}</b></div>}
         </div>
-        <button onClick={onSair} aria-label="Sair do telão" className={`rounded-full border border-line text-muted flex-shrink-0 ${deitadoCurto ? "p-2" : "p-3"}`}>
-          <IconClose size={deitadoCurto ? 18 : 22} />
+        <button onClick={onSair} aria-label="Sair do telão" className="rounded-full border border-line text-muted flex-shrink-0 p-3">
+          <IconClose size={22} />
         </button>
       </div>
     </div>
   );
   const metaDaAula = a.gamificacao ? a.aula?.meta : null;
-  const energia = <EnergiaTurma pontos={a.totais.pontos} presentes={a.totais.presentes} config={a.energiaTurma.config} grande={tv} compacto={!tv} />;
-  const metas = metaDaAula && n > 0 ? <div className={tv ? "" : "mt-2"}><PlacarMetas participantes={a.participantes} meta={metaDaAula} grande={tv} compacto={!tv} /></div> : null;
-  const kcal = n > 0 ? <div className={tv ? "" : "mt-2"}><CaloriasTotais lista={a.participantes} rotulo="Calorias da turma" grande={tv} compacto={!tv} /></div> : null;
-  const zonas = <div className={`rounded-[22px] border border-line bg-surface ${tv ? "p-5 flex flex-col justify-center flex-1" : "px-3 py-2.5 mt-2"}`}><ResumoZonas lista={a.participantes} grande={tv} /></div>;
-  // Tela grande: energia à esquerda; meta da turma e zonas empilhadas à direita, sem deixar buraco na grade.
-  const placar = tv ? (
-    <>
-      <div className="flex flex-col gap-4">{energia}</div>
-      <div className="flex flex-col gap-4">{kcal}{metas}{zonas}</div>
-    </>
-  ) : (
-    <>
-      {energia}
-      {kcal}
-      {metas}
-      {zonas}
-    </>
-  );
+  const energia = <EnergiaTurma pontos={a.totais.pontos} presentes={a.totais.presentes} config={a.energiaTurma.config} grande />;
+  const metas = metaDaAula && n > 0 ? <PlacarMetas participantes={a.participantes} meta={metaDaAula} grande /> : null;
+  const kcal = n > 0 ? <CaloriasTotais lista={a.participantes} rotulo="Calorias da turma" grande /> : null;
+  const zonas = <div className="rounded-[22px] border border-line bg-surface p-5 flex flex-col justify-center flex-1"><ResumoZonas lista={a.participantes} grande /></div>;
 
-  // Deitado: o placar (energia e zonas) fica à esquerda e os alunos, à direita, rolando sozinhos. Nada empurra nada para baixo.
-  if (deitadoCurto) {
-    return (
-      <div data-testid="telao" data-formato="deitado" className="fixed inset-0 z-[70] flex flex-col p-3 text-ink overflow-hidden" style={{ background: "rgb(var(--c-bg))" }} role="dialog" aria-modal="true" aria-label="Telão da aula">
-        {cabecalho}
-        {aviso}
-        <FaixaCelebracao eventos={a.celebracoes} />
-        <div className="flex-1 min-h-0 grid gap-3" style={{ gridTemplateColumns: "minmax(0, 40%) minmax(0, 1fr)" }}>
-          <div className="min-w-0 overflow-y-auto">{placar}</div>
-          <div data-testid="grade-telao" className="min-w-0 overflow-y-auto content-start" style={gradeDaTurma(n, true)}>{cards}</div>
-        </div>
-      </div>
-    );
-  }
-
-  // Em pé ou tela grande: o cabeçalho e o placar ficam no alto e a grade de alunos ocupa TODO o resto da altura (cada cartão
-  // cresce para preencher), em vez de deixar um vazio embaixo quando há poucos alunos. Com muitos alunos, rola.
+  // Tela grande: energia à esquerda; meta da turma e zonas empilhadas à direita, sem deixar buraco na grade. Com muitos alunos, rola.
   return (
-    <div data-testid="telao" data-formato={tv ? "grande" : "em-pe"} className="fixed inset-0 z-[70] overflow-y-auto text-ink" style={{ background: "rgb(var(--c-bg))" }} role="dialog" aria-modal="true" aria-label="Telão da aula">
+    <div data-testid="telao" data-formato="grande" className="fixed inset-0 z-[70] overflow-y-auto text-ink" style={{ background: "rgb(var(--c-bg))" }} role="dialog" aria-modal="true" aria-label="Telão da aula">
       <FaixaCelebracao eventos={a.celebracoes} />
-      <div className={`min-h-full flex flex-col ${tv ? "p-8" : "p-4"}`}>
+      <div className="min-h-full flex flex-col p-8">
         {cabecalho}
-        {tv ? (
-          <div className="grid gap-4 lg:grid-cols-[1fr_1.4fr] mb-5">{placar}</div>
-        ) : (
-          <div className="mb-3">{placar}</div>
-        )}
+        <div className="grid gap-4 lg:grid-cols-[1fr_1.4fr] mb-5">
+          <div className="flex flex-col gap-4">{energia}</div>
+          <div className="flex flex-col gap-4">{kcal}{metas}{zonas}</div>
+        </div>
         {aviso}
-        <div data-testid="grade-telao" className="flex-1" style={{ ...gradeDaTurma(n, true), ...(colunasEmPe ? { gridTemplateColumns: "1fr" } : {}), gridAutoRows: preencher ? "minmax(min-content, 1fr)" : undefined, minHeight: preencher ? 0 : undefined }}>{cards}</div>
+        <div data-testid="grade-telao" className="flex-1" style={{ ...gradeDaTurma(n, true), gridAutoRows: preencher ? "minmax(min-content, 1fr)" : undefined, minHeight: preencher ? 0 : undefined }}>{cards}</div>
       </div>
     </div>
   );

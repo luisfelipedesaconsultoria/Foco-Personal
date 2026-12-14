@@ -246,8 +246,8 @@ export function FaixaCelebracao({ eventos }) {
         <div key={e.id} data-testid={`celebracao-${e.tipo}`} className="celebra rounded-2xl border px-4 py-2.5 flex items-center gap-3 shadow-card backdrop-blur-xl" style={{ borderColor: suave(OURO, 70), background: `linear-gradient(135deg, ${suave(OURO, 28)}, rgb(var(--c-surface) / 0.96) 72%)` }}>
           <span className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: OURO, color: "#1b1400" }}>{e.tipo === "turma" ? <IconFlame size={19} /> : <IconTrophy size={19} />}</span>
           <div className="min-w-0">
-            <div className="font-display font-bold text-[0.9375rem] leading-tight truncate">{e.titulo}</div>
-            {e.texto && <div className="text-[0.75rem] text-muted leading-tight truncate">{e.texto}</div>}
+            <div className="font-display font-bold text-[0.9375rem] leading-tight">{e.titulo}</div>
+            {e.texto && <div className="text-[0.75rem] text-muted leading-tight">{e.texto}</div>}
           </div>
         </div>
       ))}

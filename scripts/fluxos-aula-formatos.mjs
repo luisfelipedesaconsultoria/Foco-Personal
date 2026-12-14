@@ -18,8 +18,7 @@ const medir = (escopo) => `(() => {
   const zonas = raiz.querySelector('[aria-label="Alunos por zona"]');
   const chips = zonas ? [...zonas.querySelectorAll(':scope > div:last-child > span')] : [];
   const tops = chips.map((c) => Math.round(c.getBoundingClientRect().top));
-  const titulo = [...raiz.querySelectorAll('span, div')].find((e) => e.children.length === 0 && e.textContent.trim() === 'Energia da turma');
-  const card = titulo ? titulo.closest('.rounded-\\\\[22px\\\\]') : null;
+  const card = raiz.querySelector('[data-testid="energia-turma"]');
   const cortado = chips.some((c) => c.scrollWidth > c.clientWidth + 1 && !c.className.includes('truncate'));
   return {
     chips: chips.length,
@@ -34,7 +33,7 @@ const medir = (escopo) => `(() => {
 
 const formatos = [
   { nome: "celular em pé", largura: 390, altura: 844, esperado: "em-pe", energiaMax: 150 },
-  { nome: "celular deitado", largura: 844, altura: 390, esperado: "deitado", energiaMax: 150 },
+  { nome: "celular deitado", largura: 844, altura: 390, esperado: "deitado", energiaMax: 200 },
   { nome: "notebook", largura: 1280, altura: 720, esperado: "grande", energiaMax: 260 },
   { nome: "TV", largura: 1920, altura: 1080, esperado: "grande", energiaMax: 260 },
 ];
@@ -65,12 +64,13 @@ for (const f of formatos) {
       confere(!m.cortado, "telão: nenhuma etiqueta cortada");
       confere(m.energiaAltura != null && m.energiaAltura <= f.energiaMax, `telão: energia da turma proporcional (${m.energiaAltura}px, máximo ${f.energiaMax}px)`);
       confere(!m.rolagemLateral, "telão sem rolagem horizontal");
-      const cards = await ev(`[...document.querySelectorAll('[data-testid="grade-telao"] > *')].map((c) => { const r = c.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), t: Math.round(r.top) }; })`);
+      if (f.esperado !== "grande") confere(await ev(`(() => { const e = document.querySelector('[data-testid="telao"]'); return e.scrollHeight <= e.clientHeight + 1; })()`), "celular: o telão cabe na tela, sem rolagem vertical");
+      const cards = await ev(`[...document.querySelectorAll('[data-testid="telao"] [data-testid="card-aluno"]')].map((c) => { const r = c.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), t: Math.round(r.top) }; })`);
       confere(cards.length >= 2, `telão mostra os alunos (${cards.length} cards)`);
       if (f.esperado === "deitado") {
         const topo = await ev(`document.querySelector('[data-testid="telao"] [data-testid="grade-telao"]').getBoundingClientRect().left > innerWidth * 0.3`);
         confere(topo, "deitado: os alunos ficam à direita do placar");
-        confere(await ev(`(() => { const c = document.querySelector('[data-testid="grade-telao"] > *').getBoundingClientRect(); return c.bottom <= innerHeight && c.top >= 0; })()`), "deitado: o primeiro aluno aparece inteiro na tela");
+        confere(await ev(`(() => { const c = document.querySelector('[data-testid="telao"] [data-testid="card-aluno"]').getBoundingClientRect(); return c.bottom <= innerHeight && c.top >= 0; })()`), "deitado: o primeiro aluno aparece inteiro na tela");
       }
       await foto(`formato-${f.esperado}-${f.largura}-telao`);
       // gira o celular com o telão aberto: o formato acompanha

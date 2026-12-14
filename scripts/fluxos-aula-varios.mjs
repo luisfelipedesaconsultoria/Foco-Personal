@@ -68,7 +68,7 @@ console.log("Aula com vários braceletes e telão");
     await clicarTexto("Telão");
     await dormir(900);
     await foto("aula-varios-telao");
-    confere(await ev(`(() => { const c = [...document.querySelectorAll('[data-testid="grade-telao"] > *')]; return c.length >= 2 && Math.abs(c[0].getBoundingClientRect().top - c[1].getBoundingClientRect().top) < 4; })()`), "no telão os cards ficam lado a lado");
+    confere(await ev(`(() => { const c = [...document.querySelectorAll('[data-testid="telao"] [data-testid="card-aluno"]')]; return c.length >= 2 && Math.abs(c[0].getBoundingClientRect().top - c[1].getBoundingClientRect().top) < 4; })()`), "no telão os cards ficam lado a lado");
     confere(await ev(`(() => { const m = getComputedStyle(document.querySelector('[aria-label="Telão da aula"]')).backgroundColor.match(/[0-9]+/g).map(Number); return m[0] > 200 && m[1] > 200; })()`), "o telão tem fundo claro");
     confere(!(await temTexto("SALA DE PREPARAÇÃO")), "depois de iniciar o telão não fala mais em preparação");
   });

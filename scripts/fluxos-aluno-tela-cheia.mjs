@@ -22,7 +22,7 @@ const FALSO_WAKE = `(() => {
   } } });
 })()`;
 
-for (const [nome, largura, altura] of [["em pé", 390, 844], ["deitado", 844, 390]]) {
+for (const [nome, largura, altura] of [["em pé", 390, 844], ["em pé (tela baixa)", 390, 650], ["deitado", 844, 390], ["deitado (tela baixa)", 844, 340]]) {
   console.log(`Aluno: tela cheia no cardio (${nome})`);
   const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno/cardio&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
     await ev(FALSO_WAKE);
@@ -42,6 +42,7 @@ for (const [nome, largura, altura] of [["em pé", 390, 844], ["deitado", 844, 39
     await ev(`document.querySelector('[data-testid="abrir-tela-cheia"]').click()`);
     await dormir(1200);
     confere(await ev(`!!document.querySelector('[data-testid="tela-cheia-treino"]')`), "a tela cheia abre");
+    confere(await ev(`(() => { const e = document.querySelector('[data-testid="tela-cheia-treino"]'); return e.scrollHeight <= e.clientHeight + 1; })()`), "tudo cabe na tela, sem rolagem");
     confere((await ev(`window.__wake.ativos`)) >= 1, "a tela fica acesa (Wake Lock ativo)");
     const m = await ev(`(() => {
       const r = document.querySelector('[data-testid="tela-cheia-treino"]').getBoundingClientRect();

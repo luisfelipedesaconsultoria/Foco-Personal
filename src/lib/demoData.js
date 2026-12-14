@@ -485,10 +485,27 @@ const DEMO_TURMA = [
   { id: "d2", nome: "Bruno Lima", bpm: 171, fcMax: 186, mix: [0, 0.1, 0.25, 0.4, 0.25] },
   { id: "d3", nome: "Carla Dias", bpm: 149, fcMax: 190, mix: [0.05, 0.2, 0.45, 0.3, 0] },
   { id: "d4", nome: "Diego Alves", bpm: 0, fcMax: 184, mix: [1, 0, 0, 0, 0] },
+  { id: "d5", nome: "Elisa Prado", bpm: 142, fcMax: 188, mix: [0.1, 0.3, 0.4, 0.2, 0] },
+  { id: "d6", nome: "Fábio Costa", bpm: 160, fcMax: 185, mix: [0, 0.15, 0.35, 0.35, 0.15] },
+  { id: "d7", nome: "Gabi Nunes", bpm: 118, fcMax: 190, mix: [0.2, 0.5, 0.3, 0, 0] },
+  { id: "d8", nome: "Hugo Reis", bpm: 176, fcMax: 184, mix: [0, 0.05, 0.2, 0.4, 0.35] },
+  { id: "d9", nome: "Iara Melo", bpm: 135, fcMax: 189, mix: [0.1, 0.4, 0.4, 0.1, 0] },
+  { id: "d10", nome: "João Vaz", bpm: 152, fcMax: 186, mix: [0.05, 0.25, 0.4, 0.25, 0.05] },
+  { id: "d11", nome: "Kátia Lins", bpm: 124, fcMax: 191, mix: [0.2, 0.45, 0.35, 0, 0] },
+  { id: "d12", nome: "Leo Matos", bpm: 166, fcMax: 187, mix: [0, 0.1, 0.3, 0.4, 0.2] },
 ];
+// Na demonstração a turma tem 4 alunos; "?turma=N" (de 1 a 12) muda isso para testar telas com poucos ou muitos alunos.
+const tamanhoDaTurmaDemo = () => {
+  try {
+    const n = Number(new URLSearchParams(window.location.search).get("turma")) || Number(sessionStorage.getItem("foco:demo-turma")) || 4;
+    return Math.max(1, Math.min(DEMO_TURMA.length, n));
+  } catch {
+    return 4;
+  }
+};
 export function demoParticipantes(t, agora) {
   const seg = 420 + t * 3;
-  return DEMO_TURMA.map((p, i) => ({
+  return DEMO_TURMA.slice(0, tamanhoDaTurmaDemo()).map((p, i) => ({
     id: p.id,
     origem: "local",
     status: "connected",
