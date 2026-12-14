@@ -6,13 +6,14 @@ import HistoricoCardio, { ZonasBarra } from "../../components/HistoricoCardio";
 import { HistoricoAulasAluno } from "../../components/aula/HistoricoAulas";
 import { StatTile, COR_SEM_LEITURA } from "../../components/aula/AulaUI";
 import { SeletorMeta, MetaDestaque } from "../../components/aula/MetaUI";
+import TelaCheiaTreino from "../../components/aula/TelaCheiaTreino";
 import { rotuloMeta } from "../../lib/metas";
 import { Card, SectionLabel, Sheet, BarraProgresso, ProgressRing, PrimaryButton, OutlineButton, Spinner } from "../../components/ui";
 import { calcularXP, nivelDoXP } from "../../lib/gamificacao";
 import { HR_ZONES } from "../../lib/calorieCalc";
 import { mmss } from "../../lib/aoVivo";
 import { suave } from "../../lib/tema";
-import { IconCheck, IconBluetooth, IconBattery, IconFlame, IconBolt, IconHeartbeat, IconStop, IconPeople, IconTrophy, IconPlay } from "../../icons";
+import { IconCheck, IconBluetooth, IconBattery, IconFlame, IconBolt, IconHeartbeat, IconStop, IconPeople, IconTrophy, IconPlay, IconExpand } from "../../icons";
 import BlockedScreen from "./BlockedScreen";
 
 export default function Cardio() {
@@ -242,6 +243,7 @@ function EscadaZonas({ atual }) {
 function TreinoNoAr({ t, gam }) {
   const x = t.treino;
   const [confirmando, setConfirmando] = useState(false);
+  const [telaCheia, setTelaCheia] = useState(false);
   const conectado = x.status === "connected" || x.status === "reconnecting";
   const reconectando = x.status === "reconnecting";
   const pausado = !conectado && x.status !== "connecting";
@@ -256,7 +258,10 @@ function TreinoNoAr({ t, gam }) {
             <span className="ponto-ao-vivo" style={pausado ? { background: "#FFB020", animation: "none" } : undefined} />
             {t.naAula ? `AULA · ${t.sala.titulo.toUpperCase()}` : "TREINO"}{reconectando ? " · RECONECTANDO" : pausado ? " · PAUSADO" : ""}
           </span>
-          {x.battery != null && <span className="inline-flex items-center gap-1 text-[0.75rem] text-muted"><IconBattery size={14} /> {x.battery}%</span>}
+          <span className="inline-flex items-center gap-2.5">
+            {x.battery != null && <span className="inline-flex items-center gap-1 text-[0.75rem] text-muted"><IconBattery size={14} /> {x.battery}%</span>}
+            <button onClick={() => setTelaCheia(true)} data-testid="abrir-tela-cheia" aria-label="Abrir em tela cheia" className="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-full border border-line text-[0.75rem] font-extrabold text-greenText"><IconExpand size={14} /> Tela cheia</button>
+          </span>
         </div>
 
         <div className="flex justify-center mt-3">
@@ -306,6 +311,7 @@ function TreinoNoAr({ t, gam }) {
         <OutlineButton onClick={t.sairDaSala}>Sair da aula e seguir treinando sozinho</OutlineButton>
       )}
 
+      {telaCheia && <TelaCheiaTreino t={t} gam={gam} onSair={() => setTelaCheia(false)} />}
       {confirmando && (
         <Sheet title="Finalizar treino?" onClose={() => !t.finalizando && setConfirmando(false)}>
           <div className="text-[0.875rem] leading-relaxed">
