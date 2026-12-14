@@ -73,7 +73,7 @@ module.exports = async (req, res) => {
       // Tipos diferentes pra cada direção: "chat_aluno" é só da caixa de entrada do treinador
       // (como checkin_recebido, nunca aparece no feed do próprio aluno); "chat_treinador" é o
       // que o aluno vê no feed/sino dele.
-      const destinoThread = `/treinador/alunos/${alunoId}?aba=mensagens`;
+      const destinoThread = `/treinador/alunos/${alunoId}/mensagens`; // botão Mensagens do perfil do aluno
       if (remetente === 'aluno') {
         const { data: quem } = await supabase.from('alunos').select('nome').eq('id', alunoId).maybeSingle();
         const titulo = `${quem?.nome || 'Aluno'} mandou uma mensagem`;

@@ -46,7 +46,8 @@
     "cadastro_origem",
     "cadastro_consentimento_em",
     "tags",
-    "nota_privada"
+    "nota_privada",
+    "rotina"
   ],
   "anamneses": [
     "id",
@@ -361,7 +362,8 @@
     "created_at",
     "tipo",
     "local",
-    "para_todos"
+    "para_todos",
+    "origem"
   ],
   "presencas": [
     "id",

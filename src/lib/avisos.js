@@ -58,7 +58,7 @@ export function destinoPadrao(papel, tipo, alunoId) {
     case "mensagem_aluno":
       return "/treinador/caixa";
     case "chat_aluno":
-      return alunoId ? `/treinador/alunos/${alunoId}?aba=mensagens` : "/treinador/caixa";
+      return alunoId ? `/treinador/alunos/${alunoId}/mensagens` : "/treinador/caixa";
     case "pagamento_recebido":
       return "/treinador/financeiro";
     case "video_correcao":

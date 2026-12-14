@@ -21,6 +21,7 @@ const { registrarEvento } = require('../lib/eventos');
 const { trialVencido } = require('../lib/auth-server');
 const { avisarTreinador } = require('../lib/notificar');
 const { temSenhaDefinitiva } = require('../lib/senha-provisoria');
+const { idadeDe } = require('../lib/idade');
 const { validarCadastro, resolverCodigo, normalizarCodigo, formatoDoCodigo, regraDoCadastro, ERROS_POR_HORA, HORA_MS } = require('../lib/cadastro-aluno');
 
 const MAX_POR_HORA = 8; // cadastros por endereço
@@ -152,7 +153,7 @@ const handler = async (req, res) => {
       if (/Código inválido/.test(v.erro)) await anotarErro(supabase, ip);
       throw erro(400, v.erro);
     }
-    const { nome, telefone, email, senha, codigo } = v.dados;
+    const { nome, telefone, email, senha, codigo, dataNascimento } = v.dados;
 
     let treinador;
     let convite = null;
@@ -202,9 +203,18 @@ const handler = async (req, res) => {
         conviteTomado = convite.id;
       }
       const agora = new Date().toISOString();
+      // A data de nascimento do próprio aluno entra só se o personal não tiver anotado a dele.
+      const dadosNasc = {};
+      if (dataNascimento) {
+        const { data: fichaNasc } = await supabase.from('alunos').select('data_nascimento').eq('id', jaAluno.id).maybeSingle();
+        if (!fichaNasc || !fichaNasc.data_nascimento) {
+          dadosNasc.data_nascimento = dataNascimento;
+          dadosNasc.idade = idadeDe(dataNascimento);
+        }
+      }
       const { error: eFicha } = await supabase
         .from('alunos')
-        .update({ status: 'ativo', telefone: jaAluno.telefone || telefone, cadastro_consentimento_em: agora, cadastro_origem: 'personal' })
+        .update({ status: 'ativo', telefone: jaAluno.telefone || telefone, cadastro_consentimento_em: agora, cadastro_origem: 'personal', ...dadosNasc })
         .eq('id', jaAluno.id)
         .eq('treinador_id', treinador.id)
         .eq('status', 'convite_enviado');
@@ -266,6 +276,7 @@ const handler = async (req, res) => {
         firebase_uid: user.uid,
         cadastro_origem: convite ? 'convite' : 'codigo',
         cadastro_consentimento_em: agora,
+        ...(dataNascimento ? { data_nascimento: dataNascimento, idade: idadeDe(dataNascimento) } : {}),
       })
       .select('id')
       .single();

@@ -21,14 +21,16 @@ import PlanoCobranca from "../../components/PlanoCobranca";
 import CombinadosAluno from "../../components/CombinadosAluno";
 import AvaliacaoDoAluno from "../../components/AvaliacaoDoAluno";
 import ProvaProgresso from "../../components/ProvaProgresso";
-import Chat from "../../components/Chat";
 import HistoricoCardio, { FcMaxAluno } from "../../components/HistoricoCardio";
+import { NascimentoEFc, RotinaSemanal, textoDaRotina } from "../../components/FichaSaude";
+import NotasDoCheckin from "../../components/NotasDoCheckin";
+import { idadeDe } from "../../lib/idade";
 import { resumoModelo } from "../../lib/montarTreino";
 import { whatsappUrl } from "../../lib/format";
-import { IconChevronLeft, IconDumbbell, IconBlocks, IconTrend, IconPlus, IconSend, IconPlay } from "../../icons";
+import { IconChevronLeft, IconDumbbell, IconBlocks, IconTrend, IconPlus, IconSend, IconPlay, IconMegaphone } from "../../icons";
 
 // Uma ficha por assunto, em vez de uma página enorme.
-const ABAS_ALUNO = [["resumo", "Resumo"], ["treino", "Treino"], ["evolucao", "Evolução"], ["avaliacoes", "Avaliações"], ["cardio", "Cardio"], ["cobranca", "Cobrança"], ["combinados", "Combinados"], ["mensagens", "Mensagens"]];
+const ABAS_ALUNO = [["resumo", "Resumo"], ["treino", "Treino"], ["evolucao", "Evolução"], ["avaliacoes", "Avaliações"], ["cardio", "Cardio"], ["cobranca", "Cobrança"], ["combinados", "Combinados"]];
 const MEDIDAS_VAZIAS = { label: "", peso: "", cintura: "", gordura: "", engajamento: "", notasTreinador: "" };
 const STATUS_ROTULO = { ativo: "Ativo", convite_enviado: "Convite enviado", inativo: "Inativo", aguardando: "Aguardando aprovação" };
 
@@ -92,7 +94,9 @@ export default function AlunoDetalhe() {
   // alunoId/aba da URL mudam), então sem isto a aba pedida era ignorada se a tela já estava aberta.
   useEffect(() => {
     if (abaPedida && ABAS_ALUNO.some(([v]) => v === abaPedida)) setAba(abaPedida);
-  }, [abaPedida, alunoId]);
+    // Avisos antigos apontam para ?aba=mensagens: a conversa agora tem tela própria (botão Mensagens).
+    if (abaPedida === "mensagens") navigate(`/treinador/alunos/${alunoId}/mensagens`, { replace: true });
+  }, [abaPedida, alunoId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const setM = (campo) => (e) => setMedidas((m) => ({ ...m, [campo]: e.target.value }));
 
@@ -171,10 +175,12 @@ export default function AlunoDetalhe() {
       tipo: aluno.tipo || "consultoria",
       modalidade: aluno.modalidade || "",
       nivel: aluno.nivel || "",
-      idade: aluno.idade ?? "",
+      idade: aluno.dataNascimento ? "" : aluno.idade ?? "",
       metaSemanal: aluno.metaSemanal ?? 3,
       genero: aluno.genero || "",
       dataNascimento: aluno.dataNascimento || "",
+      fcMax: aluno.fcMax ? String(aluno.fcMax) : "",
+      rotina: (aluno.rotina || []).map((r) => ({ dia: r.dia, hora: r.hora || null })),
       tags: (aluno.tags || []).join(", "),
       notaPrivada: aluno.notaPrivada || "",
     });
@@ -188,14 +194,33 @@ export default function AlunoDetalhe() {
       toast("O nome não pode ficar vazio.");
       return;
     }
+    if (dados.dataNascimento) {
+      const idade = idadeDe(dados.dataNascimento);
+      if (idade === null || idade < 10 || idade > 100) {
+        toast("Confira a data de nascimento: a idade deve ficar entre 10 e 100 anos.");
+        return;
+      }
+    }
+    if (dados.fcMax && (Number(dados.fcMax) < 120 || Number(dados.fcMax) > 230)) {
+      toast("A FC máxima deve ficar entre 120 e 230 bpm.");
+      return;
+    }
+    if (dados.tipo === "presencial" && dados.rotina.some((r) => !r.hora)) {
+      toast("Informe o horário de cada dia de treino.");
+      return;
+    }
     setSalvandoDados(true);
     try {
+      const { idade: idadeDigitada, ...resto } = dados;
       await post("/api/alunos?acao=atualizar", {
         alunoId,
-        ...dados,
+        ...resto,
         nome: dados.nome.trim(),
-        idade: dados.idade === "" ? null : dados.idade,
+        // Com a data de nascimento a idade é calculada pelo sistema; sem ela vale a digitada.
+        ...(dados.dataNascimento ? {} : { idade: idadeDigitada === "" ? null : idadeDigitada }),
         dataNascimento: dados.dataNascimento || null,
+        fcMax: dados.fcMax === "" ? null : Number(dados.fcMax),
+        rotina: dados.rotina,
         tags: dados.tags.split(",").map((t) => t.trim()).filter(Boolean),
         notaPrivada: dados.notaPrivada.trim() || null,
       });
@@ -299,6 +324,8 @@ export default function AlunoDetalhe() {
 
   const pendente = aluno.status === "convite_enviado";
   const periodosRecentes = [...(periodos || [])].reverse();
+  // Check-ins mensais que o aluno respondeu (notas e a pergunta de bebida alcoólica), do mais novo para o mais antigo.
+  const checkinsDoAluno = periodosRecentes.filter((p) => p.ratings && p.ratings.adesao).slice(0, 3);
 
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
@@ -310,7 +337,16 @@ export default function AlunoDetalhe() {
         <Avatar initials={aluno.nome.slice(0, 2).toUpperCase()} src={aluno.fotoUrl} size={44} />
         <div className="flex-1 min-w-0">
           <div className="font-display text-[1.0625rem] font-bold truncate">{aluno.nome}</div>
-          <div className="text-[0.75rem] text-muted capitalize mt-0.5">{aluno.tipo}</div>
+          <div className="text-[0.75rem] text-muted mt-0.5">
+            <span className="capitalize">{aluno.tipo}</span>
+            {aluno.idade ? " · " + aluno.idade + " anos" : ""}
+            {aluno.fcMaxEfetiva ? " · FC máx. " + aluno.fcMaxEfetiva + " bpm" : ""}
+          </div>
+          {aluno.rotina?.length > 0 && (
+            <div data-testid="rotina-do-aluno" className="text-[0.75rem] text-greenText font-bold mt-0.5 truncate">
+              {textoDaRotina(aluno.rotina)}
+            </div>
+          )}
         </div>
         <Badge
           color={aluno.status === "ativo" ? "rgb(var(--c-marca-texto))" : aluno.status === "inativo" ? "rgb(var(--c-muted))" : "#E8A23D"}
@@ -341,6 +377,15 @@ export default function AlunoDetalhe() {
           <IconPlay size={18} color="rgb(var(--c-on-marca))" filled /> Atender agora (presencial)
         </button>
       )}
+
+      <button onClick={() => navigate(`/treinador/alunos/${aluno.id}/mensagens`)} data-testid="abrir-mensagens" className="mt-3 w-full min-h-[52px] rounded-[20px] border-2 border-line bg-surface flex items-center justify-center gap-2.5 font-display font-extrabold text-[0.9375rem] toque relative">
+        <IconMegaphone size={18} /> Mensagens
+        {aluno.mensagensNaoLidas > 0 && (
+          <span data-testid="mensagens-nao-lidas" aria-label={`${aluno.mensagensNaoLidas} ${aluno.mensagensNaoLidas === 1 ? "mensagem nova" : "mensagens novas"}`} className="min-w-[24px] h-6 px-1.5 rounded-full bg-coral text-white text-[0.75rem] font-extrabold flex items-center justify-center">
+            {aluno.mensagensNaoLidas > 9 ? "9+" : aluno.mensagensNaoLidas}
+          </span>
+        )}
+      </button>
 
       {pendente && (
         <Card className="mt-4 !p-3.5 border-[#E8A23D]/40">
@@ -545,6 +590,21 @@ export default function AlunoDetalhe() {
       )}
 
 
+      {checkinsDoAluno.length > 0 && (
+        <>
+          <SectionLabel>Check-ins do aluno</SectionLabel>
+          <div className="space-y-2" data-testid="checkins-do-aluno">
+            {checkinsDoAluno.map((p) => (
+              <Card key={p.id} className="!p-3.5">
+                <div className="font-bold text-[0.8125rem] mb-2.5">{p.label}</div>
+                <NotasDoCheckin ratings={p.ratings} />
+                {p.quote && <div className="text-[0.78125rem] italic text-ink/85 leading-relaxed mt-2.5">"{p.quote}"</div>}
+              </Card>
+            ))}
+          </div>
+        </>
+      )}
+
       <SectionLabel>Treinos feitos</SectionLabel>
       <HistoricoTreino alunoId={alunoId} treinador />
 
@@ -584,8 +644,6 @@ export default function AlunoDetalhe() {
       )}
 
       {aba === "combinados" && <CombinadosAluno key={aluno.id} aluno={aluno} onSalvo={refetchAlunos} />}
-
-      {aba === "mensagens" && <Chat key={alunoId} alunoId={alunoId} meuPapel="treinador" />}
 
       {medidasAberto && (
         <Sheet title="Registrar medidas" onClose={() => setMedidasAberto(false)}>
@@ -649,20 +707,20 @@ export default function AlunoDetalhe() {
                 <option value="avancado">Avançado</option>
               </select>
             </Campo>
-            <div className="grid grid-cols-2 gap-2.5">
-              <Campo rotulo="Idade">
+            <Campo rotulo="Gênero">
+              <select className={inputCls} aria-label="Gênero" value={dados.genero} onChange={setD("genero")}>
+                <option value="">Gênero</option>
+                <option value="feminino">Feminino</option>
+                <option value="masculino">Masculino</option>
+              </select>
+            </Campo>
+            <NascimentoEFc nascimento={dados.dataNascimento} onNascimento={(v) => setDados((d) => ({ ...d, dataNascimento: v }))} fcMax={dados.fcMax} onFcMax={(v) => setDados((d) => ({ ...d, fcMax: v }))} />
+            {!dados.dataNascimento && (
+              <Campo rotulo="Idade" dica="Só se você não souber a data de nascimento. Com a data, a idade é calculada sozinha.">
                 <input className={inputCls} placeholder="Anos" aria-label="Idade" type="number" inputMode="numeric" min="10" max="100" value={dados.idade} onChange={setD("idade")} />
               </Campo>
-              <Campo rotulo="Gênero">
-                <select className={inputCls} aria-label="Gênero" value={dados.genero} onChange={setD("genero")}>
-                  <option value="">Gênero</option>
-                  <option value="feminino">Feminino</option>
-                  <option value="masculino">Masculino</option>
-                </select>
-              </Campo>
-            </div>
-            <label className="block text-[0.75rem] font-extrabold tracking-wider uppercase text-muted" htmlFor="data-nascimento">Data de nascimento</label>
-            <input id="data-nascimento" className={inputCls} type="date" aria-label="Data de nascimento" value={dados.dataNascimento || ""} onChange={setD("dataNascimento")} min="1920-01-01" max={new Date().toISOString().slice(0, 10)} />
+            )}
+            <RotinaSemanal rotina={dados.rotina} presencial={dados.tipo === "presencial"} onChange={(r) => setDados((d) => ({ ...d, rotina: r }))} />
             <label className="block text-[0.75rem] font-extrabold tracking-wider uppercase text-muted" htmlFor="meta-semanal">Meta semanal de treinos</label>
             <select id="meta-semanal" className={inputCls} value={dados.metaSemanal} onChange={setD("metaSemanal")}>
               {[1, 2, 3, 4, 5, 6, 7].map((n) => (
@@ -671,7 +729,7 @@ export default function AlunoDetalhe() {
                 </option>
               ))}
             </select>
-            <div className="text-[0.75rem] text-muted leading-relaxed">Idade e gênero entram no cálculo de calorias do cardio. Modalidade e nível orientam o plano gerado. A data de nascimento serve para o aviso de aniversário.</div>
+            <div className="text-[0.75rem] text-muted leading-relaxed">Idade e gênero entram no cálculo de calorias do cardio, e a idade define a FC máxima das zonas. Modalidade e nível orientam o plano gerado. A data de nascimento também serve para o aviso de aniversário.</div>
 
             <Campo rotulo="Tags" dica="Separadas por vírgula. Só pra sua organização.">
               <input className={inputCls} placeholder="Ex.: vip, manhã, lesão no joelho" aria-label="Tags" value={dados.tags} onChange={setD("tags")} maxLength={300} />

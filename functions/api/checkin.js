@@ -22,7 +22,7 @@ module.exports = async (req, res) => {
     }
     await exigirAcesso(supabase, auth);
 
-    const { adesao, energia, satisfacao } = req.body || {};
+    const { adesao, energia, satisfacao, dieta, alcool } = req.body || {};
     // Cada nota é um inteiro de 1 a 5; qualquer outra coisa é recusada em vez
     // de gravar lixo (antes aceitava "abc" ou 9999).
     const nota = (v) => (Number.isInteger(Number(v)) && Number(v) >= 1 && Number(v) <= 5 ? Number(v) : null);
@@ -30,6 +30,20 @@ module.exports = async (req, res) => {
     if (Object.values(ratings).some((n) => n === null)) {
       res.status(400).json({ error: 'Responda as três perguntas com notas de 1 a 5.' });
       return;
+    }
+    // Perguntas extras do mês (opcionais): adesão à dieta (1 a 5) e bebida alcoólica no período.
+    const dietaNota = dieta === undefined || dieta === null || dieta === '' ? null : nota(dieta);
+    if (dieta !== undefined && dieta !== null && dieta !== '' && dietaNota === null) {
+      res.status(400).json({ error: 'A adesão à dieta deve ser uma nota de 1 a 5.' });
+      return;
+    }
+    if (dietaNota !== null) ratings.dieta = dietaNota;
+    if (alcool !== undefined && alcool !== null && alcool !== '') {
+      if (!['nao', 'pouco', 'frequente'].includes(alcool)) {
+        res.status(400).json({ error: 'Resposta inválida sobre bebida alcoólica.' });
+        return;
+      }
+      ratings.alcool = alcool;
     }
     const texto = req.body && req.body.texto ? String(req.body.texto).trim().slice(0, 1000) : null;
 

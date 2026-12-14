@@ -6,18 +6,29 @@ import { useToast } from "../../components/Toast";
 import { IconClose, IconCheck, IconChevronLeft } from "../../icons";
 import BlockedScreen from "./BlockedScreen";
 
+// Perguntas de nota (1 a 5), uma por tela; depois a de bebida alcoólica (escolha) e o campo livre.
 const STEPS = [
   { field: "adesao", title: "Como está sua adesão à rotina esse mês?" },
   { field: "energia", title: "Como está sua energia e disposição?" },
   { field: "satisfacao", title: "Sua satisfação com o acompanhamento?" },
+  { field: "dieta", title: "Como foi a sua alimentação? Conseguiu seguir a dieta?" },
 ];
+const ALCOOL = [
+  ["nao", "Não bebi"],
+  ["pouco", "Pouco, de vez em quando"],
+  ["frequente", "Com frequência"],
+];
+const PASSO_ALCOOL = STEPS.length; // 4
+const PASSO_TEXTO = STEPS.length + 1; // 5
+const PASSO_FIM = STEPS.length + 2; // 6
+const TOTAL = STEPS.length + 2;
 
 export default function Checkin() {
   const navigate = useNavigate();
   const { isBlocked } = useOutletContext();
   const enviarCheckin = useEnviarCheckin();
   const [step, setStep] = useState(0);
-  const [answers, setAnswers] = useState({ adesao: null, energia: null, satisfacao: null, texto: "" });
+  const [answers, setAnswers] = useState({ adesao: null, energia: null, satisfacao: null, dieta: null, alcool: null, texto: "" });
   const [sending, setSending] = useState(false);
   const toast = useToast();
   const avancando = useRef(false);
@@ -37,7 +48,7 @@ export default function Checkin() {
     setSending(true);
     try {
       await enviarCheckin(answers);
-      setStep(4);
+      setStep(PASSO_FIM);
     } catch (err) {
       toast(err.message || "Não foi possível enviar o check-in. Tente de novo.");
     } finally {
@@ -45,7 +56,7 @@ export default function Checkin() {
     }
   };
 
-  const progress = step === 4 ? 100 : ((step + 1) / 4) * 100;
+  const progress = step === PASSO_FIM ? 100 : ((step + 1) / (TOTAL + 1)) * 100;
 
   if (isBlocked) return <BlockedScreen />;
 
@@ -58,16 +69,16 @@ export default function Checkin() {
         <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-[0.75rem] font-bold text-muted">
           <IconClose size={16} /> Fechar
         </button>
-        {step > 0 && step < 4 && (
+        {step > 0 && step < PASSO_FIM && (
           <button onClick={() => setStep((s) => s - 1)} className="flex items-center gap-1 text-[0.75rem] font-bold text-muted mr-8">
             <IconChevronLeft size={16} /> Voltar
           </button>
         )}
       </div>
 
-      {step < 3 && (
+      {step < STEPS.length && (
         <div className="page-enter min-h-[56vh] flex flex-col justify-center">
-          <div className="text-[0.75rem] font-extrabold text-greenText tracking-wide">{step + 1} de 4</div>
+          <div className="text-[0.75rem] font-extrabold text-greenText tracking-wide">{step + 1} de {TOTAL}</div>
           <div className="font-display text-[1.3125rem] font-bold mt-2.5 leading-snug">{STEPS[step].title}</div>
           <div className="flex gap-2.5 mt-7">
             {[1, 2, 3, 4, 5].map((n) => (
@@ -89,9 +100,28 @@ export default function Checkin() {
         </div>
       )}
 
-      {step === 3 && (
+      {step === PASSO_ALCOOL && (
+        <div className="page-enter min-h-[56vh] flex flex-col justify-center">
+          <div className="text-[0.75rem] font-extrabold text-greenText tracking-wide">{step + 1} de {TOTAL}</div>
+          <div className="font-display text-[1.3125rem] font-bold mt-2.5 leading-snug">Neste período, você tomou bebida alcoólica?</div>
+          <div className="space-y-2.5 mt-7">
+            {ALCOOL.map(([v, r]) => (
+              <button
+                key={v}
+                data-testid={"checkin-alcool-" + v}
+                onClick={() => pick("alcool", v)}
+                className={"w-full min-h-[56px] rounded-2xl px-4 text-left font-bold text-[0.9375rem] border-[1.5px] transition-all " + (answers.alcool === v ? "bg-greenDim border-green text-greenText" : "bg-surface border-line text-ink")}
+              >
+                {r}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {step === PASSO_TEXTO && (
         <div className="page-enter">
-          <div className="text-[0.75rem] font-extrabold text-greenText tracking-wide">4 de 4</div>
+          <div className="text-[0.75rem] font-extrabold text-greenText tracking-wide">{TOTAL} de {TOTAL}</div>
           <div className="font-display text-[1.3125rem] font-bold mt-2.5 leading-snug">Quer contar algo pro seu treinador?</div>
           <textarea
             className="w-full bg-surface border border-line rounded-xl px-3.5 py-3 text-ink text-[0.8125rem] outline-none focus:border-green mt-5 resize-none"
@@ -107,7 +137,7 @@ export default function Checkin() {
         </div>
       )}
 
-      {step === 4 && (
+      {step === PASSO_FIM && (
         <div className="page-enter flex flex-col items-center text-center pt-16">
           <div className="w-16 h-16 rounded-full bg-greenDim text-greenText border-2 border-green flex items-center justify-center shadow-glow mb-6">
             <IconCheck size={26} />

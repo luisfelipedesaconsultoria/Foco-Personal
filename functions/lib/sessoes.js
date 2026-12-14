@@ -38,7 +38,20 @@ const formatarSessao = (s) => ({
   checkin: s.checkin || null,
 });
 
-// Check-in de quem chega para treinar: energia e sono de 1 a 5, dor (com o local) e uma observação. Tudo opcional.
+// Perguntas de escolha do check-in de chegada (valores aceitos de cada uma). O app mostra os rótulos.
+//   dieta    seguiu a dieta?            sim | parte | nao | sem (não faz dieta)
+//   refeicao comeu antes do treino?     sim | leve | nao
+//   alcool   bebida alcoólica (24 h)    nao | pouco | muito
+//   agua     hidratação do dia          pouca | ok | boa
+const ESCOLHAS_CHECKIN = {
+  dieta: ['sim', 'parte', 'nao', 'sem'],
+  refeicao: ['sim', 'leve', 'nao'],
+  alcool: ['nao', 'pouco', 'muito'],
+  agua: ['pouca', 'ok', 'boa'],
+};
+
+// Check-in de quem chega para treinar: energia, sono e humor de 1 a 5, dor (com o local), dieta, refeição, álcool,
+// hidratação e uma observação. Tudo opcional; o que vier fora do combinado é descartado.
 function sanitizarCheckin(c) {
   if (!c || typeof c !== 'object') return null;
   const nota = (v) => {
@@ -53,7 +66,11 @@ function sanitizarCheckin(c) {
     dorLocal: dor && c.dorLocal ? String(c.dorLocal).trim().slice(0, 60) || null : null,
     obs: c.obs ? String(c.obs).trim().slice(0, 300) || null : null,
   };
-  return saida.energia || saida.sono || saida.dor || saida.obs ? saida : null;
+  // Humor e as perguntas de escolha só entram quando respondidas (os check-ins antigos continuam com o mesmo formato).
+  if (nota(c.humor)) saida.humor = nota(c.humor);
+  for (const [campo, validos] of Object.entries(ESCOLHAS_CHECKIN)) if (validos.includes(c[campo])) saida[campo] = c[campo];
+  const algum = saida.energia || saida.sono || saida.humor || saida.dor || saida.obs || Object.keys(ESCOLHAS_CHECKIN).some((k) => saida[k]);
+  return algum ? saida : null;
 }
 
 const previstosDoTreino = (treinoHoje) => {
@@ -366,4 +383,4 @@ async function detalheSessao(supabase, sessao) {
   };
 }
 
-module.exports = { xpDaSessao, formatarSessao, sanitizarFeedback, sessaoAberta, abrirSessao, fecharSessao, gravarFeedback, estatisticas, detalheSessao, cardiosDasSessoes, SESSAO_MAX_HORAS, MOTIVOS };
+module.exports = { xpDaSessao, formatarSessao, sanitizarCheckin, ESCOLHAS_CHECKIN, sanitizarFeedback, sessaoAberta, abrirSessao, fecharSessao, gravarFeedback, estatisticas, detalheSessao, cardiosDasSessoes, SESSAO_MAX_HORAS, MOTIVOS };

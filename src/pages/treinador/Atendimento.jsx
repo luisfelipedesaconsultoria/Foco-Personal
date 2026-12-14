@@ -13,6 +13,8 @@ import Sessao from "../aluno/Sessao";
 import { UltimaVez } from "../../components/treino/BlocoTreino";
 import { agruparBlocos, metodoVisivel, nomeLimpo, unidadeDoExercicio } from "../../lib/metodos";
 import { suave } from "../../lib/tema";
+import { PERGUNTAS_ESCOLHA } from "../../lib/checkin";
+import ResumoCheckin from "../../components/ResumoCheckin";
 import { IconChevronLeft, IconWallet, IconDumbbell, IconHeartbeat, IconCheckin, IconPlay, IconTrend, IconCamera, IconCard, IconMegaphone, IconVideo, IconAthlete, IconBolt, IconCheck } from "../../icons";
 
 const ABAS = [
@@ -102,6 +104,22 @@ export default function Atendimento() {
 }
 
 // ---------------- Check-in de chegada ----------------
+
+// Pergunta de escolha (dieta, álcool...): toque numa opção; tocar de novo desmarca. Tudo é opcional.
+function Escolha({ pergunta, valor, onChange }) {
+  return (
+    <div className="mt-3.5">
+      <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mb-2">{pergunta.rotulo}</div>
+      <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={pergunta.rotulo}>
+        {pergunta.opcoes.map(([v, r]) => (
+          <button key={v} type="button" role="radio" aria-checked={valor === v} data-testid={"checkin-" + pergunta.campo + "-" + v} onClick={() => onChange(valor === v ? null : v)} className={"min-h-[44px] px-4 rounded-2xl text-[0.8125rem] font-bold " + (valor === v ? "bg-green text-onGreen" : "bg-surface2 text-muted")}>
+            {r}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 function Escala({ rotulo, valor, onChange }) {
   return (
@@ -215,6 +233,8 @@ function AbaCheckin({ aluno, onFeito }) {
   const { isDemo } = useAuth();
   const [energia, setEnergia] = useState(null);
   const [sono, setSono] = useState(null);
+  const [humor, setHumor] = useState(null);
+  const [habitos, setHabitos] = useState({}); // dieta, refeicao, alcool, agua
   const [dor, setDor] = useState(false);
   const [dorLocal, setDorLocal] = useState("");
   const [obs, setObs] = useState("");
@@ -229,7 +249,7 @@ function AbaCheckin({ aluno, onFeito }) {
   const registrar = async () => {
     setSalvando(true);
     try {
-      const checkin = { energia, sono, dor, dorLocal: dor ? dorLocal.trim() : undefined, obs: obs.trim() || undefined };
+      const checkin = { energia, sono, humor, ...habitos, dor, dorLocal: dor ? dorLocal.trim() : undefined, obs: obs.trim() || undefined };
       const r = await iniciar(checkin);
       setAberta(r.sessao);
       toast(r.nova ? "Check-in registrado e treino aberto." : "Check-in registrado na sessão em andamento.", "ok");
@@ -248,18 +268,21 @@ function AbaCheckin({ aluno, onFeito }) {
         <Card className="!p-3.5 mb-3">
           <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-greenText">Sessão em andamento</div>
           <div className="font-bold text-[0.9375rem] mt-0.5">{aberta.titulo || "Treino de hoje"}</div>
-          {aberta.checkin && (
-            <div className="text-[0.8125rem] text-muted mt-1">
-              Check-in: energia {aberta.checkin.energia ?? "—"}/5 · sono {aberta.checkin.sono ?? "—"}/5{aberta.checkin.dor ? ` · dor${aberta.checkin.dorLocal ? ` em ${aberta.checkin.dorLocal}` : ""}` : ""}
-            </div>
-          )}
+          {aberta.checkin && <ResumoCheckin checkin={aberta.checkin} className="mt-1.5" />}
         </Card>
       )}
       <Card>
         <div className="font-display font-bold text-[1.0625rem]">Como {String(aluno.nome).split(" ")[0]} chegou hoje?</div>
-        <div className="text-[0.8125rem] text-muted mt-1">Dois toques bastam. Fica no histórico do treino e ajuda a decidir a carga do dia.</div>
+        <div className="text-[0.8125rem] text-muted mt-1">Tudo é opcional: toque no que importa. Fica no histórico do treino e ajuda a decidir a carga do dia.</div>
         <Escala rotulo="Energia" valor={energia} onChange={setEnergia} />
         <Escala rotulo="Sono da noite" valor={sono} onChange={setSono} />
+        <Escala rotulo="Humor" valor={humor} onChange={setHumor} />
+        <div className="mt-6 pt-1 border-t border-line">
+          <div className="font-display font-bold text-[0.9375rem] mt-3">Alimentação e hábitos</div>
+          {PERGUNTAS_ESCOLHA.map((p) => (
+            <Escolha key={p.campo} pergunta={p} valor={habitos[p.campo] || null} onChange={(v) => setHabitos((h) => ({ ...h, [p.campo]: v }))} />
+          ))}
+        </div>
         <button onClick={() => setDor((d) => !d)} role="switch" aria-checked={dor} className={`mt-4 w-full min-h-[52px] rounded-2xl px-4 flex items-center justify-between text-left ${dor ? "bg-[#FF6B6B]/15 text-[#FF6B6B]" : "bg-surface2"}`}>
           <span className="font-bold text-[0.9375rem]">Sentindo alguma dor?</span>
           <span className="font-extrabold text-[0.8125rem]">{dor ? "Sim" : "Não"}</span>

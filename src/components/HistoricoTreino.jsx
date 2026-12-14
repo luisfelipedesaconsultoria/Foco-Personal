@@ -6,6 +6,7 @@ import { nomeLimpo, METODOS, agruparBlocos } from "../lib/metodos";
 import { suave } from "../lib/tema";
 import { ChipMeta } from "./aula/MetaUI";
 import { ZonasBarra } from "./HistoricoCardio";
+import ResumoCheckin from "./ResumoCheckin";
 import { IconDumbbell, IconFlame, IconHeartbeat, IconBolt, IconChevronRight, IconCheck } from "../icons";
 
 const quando = (iso) => new Date(iso).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
@@ -76,10 +77,8 @@ function DetalheSessao({ id, alunoId, onClose }) {
           {s.registradaPor === "treinador" && <div className="mt-2 text-[0.75rem] font-extrabold text-greenText">Lançado pelo personal (atendimento presencial)</div>}
           {s.checkin && (
             <div className="mt-2 rounded-2xl bg-surface2 px-3.5 py-2.5 text-[0.8125rem] leading-relaxed">
-              <span className="font-extrabold">Check-in de chegada: </span>
-              energia {s.checkin.energia ?? "—"}/5 · sono {s.checkin.sono ?? "—"}/5
-              {s.checkin.dor ? <span className="font-bold text-[#FF6B6B]"> · dor{s.checkin.dorLocal ? ` em ${s.checkin.dorLocal}` : ""}</span> : null}
-              {s.checkin.obs ? ` · "${s.checkin.obs}"` : ""}
+              <div className="font-extrabold mb-0.5">Check-in de chegada</div>
+              <ResumoCheckin checkin={s.checkin} />
             </div>
           )}
           {s.comentario && <div className="mt-2 rounded-2xl bg-surface2 px-3.5 py-2.5 text-[0.8125rem] leading-relaxed">"{s.comentario}"</div>}

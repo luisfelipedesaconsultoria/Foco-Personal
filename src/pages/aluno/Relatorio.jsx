@@ -1,4 +1,5 @@
 import React from "react";
+import NotasDoCheckin from "../../components/NotasDoCheckin";
 import { useNavigate, useOutletContext, useParams } from "react-router-dom";
 import { usePeriodos } from "../../hooks/useData";
 import { Card, SectionLabel, Spinner } from "../../components/ui";
@@ -109,20 +110,8 @@ export default function Relatorio() {
       </Card>
 
       <SectionLabel>Feedback enviado</SectionLabel>
-      <Card className="!p-3.5 space-y-2.5">
-        {Object.entries({ adesao: "Adesão à rotina", energia: "Energia/disposição", satisfacao: "Satisfação" }).map(([k, label]) => {
-          const v = p.ratings?.[k] || 0;
-          return (
-            <div key={k} className="flex items-center justify-between">
-              <span className="text-[0.78125rem]">{label}</span>
-              <div className="flex gap-1">
-                {Array.from({ length: 5 }, (_, i) => (
-                  <span key={i} className="w-2 h-2 rounded-full" style={{ background: i < v ? "rgb(var(--c-marca))" : "#232739" }} />
-                ))}
-              </div>
-            </div>
-          );
-        })}
+      <Card className="!p-3.5">
+        <NotasDoCheckin ratings={p.ratings} />
       </Card>
       {p.quote && (
         <Card className="!p-3.5 !border-l-4 !border-l-green mt-2.5 rounded-l-none">

@@ -63,7 +63,7 @@ export default function Chat({ alunoId, meuPapel }) {
         <div ref={fimRef} />
       </div>
 
-      <div className="flex gap-2 mt-3 sticky bottom-[calc(1rem+env(safe-area-inset-bottom))]">
+      <div className="flex gap-2 mt-3 sticky bottom-[calc(5.75rem+env(safe-area-inset-bottom))] md:bottom-4">
         <textarea
           className={`${inputCls} resize-none flex-1`}
           rows={1}

@@ -5,8 +5,8 @@
 export const demoTreinador = { id: "demo-treinador", logoUrl: null, planosPagamento: [{ id: "mensal", nome: "Mensal", valor: 14990, meses: 1, descricao: "" }, { id: "trimestral", nome: "Trimestral", valor: 39900, meses: 3, descricao: "" }], nome: "Luis Felipe", marca: "GO ON Digital Fit", brandColor: "rgb(var(--c-marca))", vitrine: null, toleranciaAtrasoDias: 0, gamificacao: true, regras: { bloqueio: { ativo: true, toleranciaDias: 0 }, falta: { ativo: true, avisoHoras: 24, reporDias: 14, semAviso: "perde" } } };
 
 export const demoAlunos = [
-  { id: "demo-1", treinadorId: "demo-treinador", nome: "Rebeca Vaz", tipo: "consultoria", status: "ativo", idade: 29, pesoKg: 68, genero: "feminino", diasSemTreinar: 0, comTreino: true, gamificacao: true, toleranciaAtrasoDias: 0, treinadorNome: "Luis Felipe" },
-  { id: "demo-2", treinadorId: "demo-treinador", nome: "João Pedro", tipo: "presencial", status: "ativo", idade: 34, pesoKg: 82, genero: "masculino", diasSemTreinar: 9, comTreino: true },
+  { id: "demo-1", treinadorId: "demo-treinador", nome: "Rebeca Vaz", tipo: "consultoria", status: "ativo", idade: 29, fcMaxAuto: 188, fcMaxEfetiva: 188, rotina: [{ dia: 2, hora: null }, { dia: 4, hora: null }, { dia: 6, hora: null }], pesoKg: 68, genero: "feminino", diasSemTreinar: 0, comTreino: true, gamificacao: true, toleranciaAtrasoDias: 0, treinadorNome: "Luis Felipe" },
+  { id: "demo-2", treinadorId: "demo-treinador", nome: "João Pedro", tipo: "presencial", status: "ativo", idade: 34, dataNascimento: "1992-04-18", fcMaxAuto: 184, fcMaxEfetiva: 184, rotina: [{ dia: 1, hora: "18:00" }, { dia: 3, hora: "18:00" }, { dia: 5, hora: "07:00" }], mensagensNaoLidas: 2, pesoKg: 82, genero: "masculino", diasSemTreinar: 9, comTreino: true },
   { id: "demo-3", treinadorId: "demo-treinador", nome: "Marina Costa", tipo: "consultoria", status: "ativo", idade: 26, pesoKg: 60, genero: "feminino", diasSemTreinar: null, comTreino: false },
 ];
 

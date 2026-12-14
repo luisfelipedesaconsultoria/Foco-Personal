@@ -2,7 +2,9 @@
 // (treinadorId vem do próprio auth.treinadorId, nunca de um singleton
 // bootstrap — cada treinador só cadastra alunos no próprio tenant).
 //
-// POST /api/invite-student { nome, email, telefone?, tipo?, modalidade?, acesso?, gerarLink? }
+// POST /api/invite-student { nome, email, telefone?, tipo?, modalidade?, genero?, dataNascimento?, fcMax?, rotina?, acesso?, gerarLink? }
+//   dataNascimento (AAAA-MM-DD): a idade e a FC máxima estimada do sistema saem dela. fcMax: medida pelo personal (opcional, vale mais).
+//   rotina: [{ dia: 0..6, hora: 'HH:MM' }] — dias de treino; no presencial vira atendimento semanal na agenda do personal.
 //   Cria (ou atualiza) a ficha "convite enviado" e entrega o acesso, de um destes jeitos:
 //     acesso: 'senha'  → cria o login com uma SENHA PROVISÓRIA (devolvida uma única vez); o aluno troca no 1º acesso.
 //                        Quem já escolheu a própria senha não é tocado (`jaTemSenha: true`).
@@ -23,6 +25,8 @@ const { gerarSenhaProvisoria, temSenhaDefinitiva } = require('../lib/senha-provi
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth } = require('../lib/auth-server');
 const { registrarEvento } = require('../lib/eventos');
+const { dataDeNascimento, idadeDe } = require('../lib/idade');
+const { validarRotina, sincronizarRotina } = require('../lib/rotina');
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MODALIDADES = ['musculacao', 'corrida', 'ambos'];
@@ -76,6 +80,45 @@ module.exports = async (req, res) => {
     return;
   }
 
+  // Ficha de saúde e rotina (tudo opcional, conferido antes de criar qualquer conta).
+  const b = req.body || {};
+  const extras = {};
+  if (b.genero) {
+    if (!['masculino', 'feminino'].includes(b.genero)) {
+      res.status(400).json({ error: 'Gênero inválido.' });
+      return;
+    }
+    extras.genero = b.genero;
+  }
+  if (b.dataNascimento) {
+    const d = dataDeNascimento(b.dataNascimento);
+    const idade = d ? idadeDe(d) : null;
+    if (!d || idade === null || idade < 10 || idade > 100) {
+      res.status(400).json({ error: 'Data de nascimento inválida (a idade deve ficar entre 10 e 100 anos).' });
+      return;
+    }
+    extras.data_nascimento = d;
+    extras.idade = idade;
+  }
+  if (b.fcMax !== undefined && b.fcMax !== null && b.fcMax !== '') {
+    const v = Math.round(Number(b.fcMax));
+    if (!Number.isFinite(v) || v < 120 || v > 230) {
+      res.status(400).json({ error: 'A FC máxima deve ficar entre 120 e 230 bpm.' });
+      return;
+    }
+    extras.fc_max = v;
+  }
+  const presencial = tipo === 'Presencial';
+  const rotinaConferida = validarRotina(b.rotina, { presencial });
+  if (rotinaConferida.erro) {
+    res.status(400).json({ error: rotinaConferida.erro });
+    return;
+  }
+  if (rotinaConferida.rotina.length) {
+    extras.rotina = rotinaConferida.rotina;
+    extras.meta_semanal = rotinaConferida.rotina.length;
+  }
+
   try {
     const adminEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
     if (adminEmail && email === adminEmail) {
@@ -114,6 +157,7 @@ module.exports = async (req, res) => {
       tipo: tipo === 'Presencial' ? 'presencial' : 'consultoria',
       modalidade: modalidade || null,
       firebase_uid: user.uid,
+      ...extras,
     };
 
     let alunoId;
@@ -131,6 +175,11 @@ module.exports = async (req, res) => {
       const { data: novo, error } = await supabase.from('alunos').insert({ ...campos, treinador_id: treinadorId, email, status: 'convite_enviado' }).select('id').single();
       if (error) throw error;
       alunoId = novo.id;
+    }
+
+    // Presencial com rotina: os atendimentos semanais já entram na agenda do personal.
+    if (extras.rotina) {
+      await sincronizarRotina(supabase, { treinadorId, alunoId, nome: String(nome).trim(), tipo: campos.tipo, rotina: extras.rotina }).catch((err) => console.warn('Rotina não sincronizada:', err.message));
     }
 
     // Acesso por e-mail + senha provisória: o sistema já cria o login e o personal só repassa. No primeiro acesso o aluno

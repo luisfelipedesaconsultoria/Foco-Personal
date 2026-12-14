@@ -48,6 +48,7 @@ const PaginaPlano = lazy(() => import("./components/vendas/PaginaPlano"));
 const CardioTreinador = lazy(() => import("./pages/treinador/Cardio"));
 const Treinos = lazy(() => import("./pages/treinador/Treinos"));
 const AlunoDetalhe = lazy(() => import("./pages/treinador/AlunoDetalhe"));
+const MensagensAluno = lazy(() => import("./pages/treinador/MensagensAluno"));
 const GerarPlano = lazy(() => import("./pages/treinador/GerarPlano"));
 const RelatorioAluno = lazy(() => import("./pages/treinador/RelatorioAluno"));
 const Videos = lazy(() => import("./pages/treinador/Videos"));
@@ -315,6 +316,7 @@ function AppRoutes() {
         <Route path="cardio" element={<CardioTreinador />} />
         <Route path="treinos" element={<Treinos />} />
         <Route path="alunos/:alunoId" element={<AlunoDetalhe />} />
+        <Route path="alunos/:alunoId/mensagens" element={<MensagensAluno />} />
         <Route path="atendimento/:alunoId" element={<Atendimento />} />
         <Route path="agenda" element={<Agenda papel="treinador" />} />
         <Route path="ajustes" element={<Ajustes />} />

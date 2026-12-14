@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { idadeDe, hojeISO } from "../lib/idade";
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import { apiGet, apiPost } from "../lib/api";
@@ -26,7 +27,7 @@ export default function CadastroAluno() {
   const [conferindo, setConferindo] = useState(false);
   const [dono, setDono] = useState(preEmail ? { personal: pre.personal || {}, individual: false, previa: null, porEmail: true } : null); // { personal, individual, previa } quando o código vale
   const [erroCodigo, setErroCodigo] = useState("");
-  const [form, setForm] = useState({ nome: "", telefone: "", email: preEmail, senha: "", site: "" });
+  const [form, setForm] = useState({ nome: "", telefone: "", email: preEmail, senha: "", site: "", dataNascimento: "" });
   const [verSenha, setVerSenha] = useState(false);
   const [aceito, setAceito] = useState(false);
   const [erro, setErro] = useState("");
@@ -75,6 +76,7 @@ export default function CadastroAluno() {
       telefone: String(campos.telefone?.value ?? form.telefone).trim(),
       email: String(campos.username?.value ?? form.email).trim(),
       senha: String(campos.password?.value ?? form.senha),
+      dataNascimento: String(campos.dataNascimento?.value ?? form.dataNascimento).trim(),
     };
     setErro("");
     // Pré-cadastro achado pelo e-mail: o nome já está na ficha que o personal fez.
@@ -82,6 +84,12 @@ export default function CadastroAluno() {
     if (dados.telefone.replace(/\D/g, "").length < 10) return setErro("Digite seu WhatsApp com DDD.");
     if (!dados.email) return setErro("Digite seu e-mail.");
     if (dados.senha.length < 8) return setErro("A senha precisa ter pelo menos 8 caracteres.");
+    if (dados.dataNascimento) {
+      const idade = idadeDe(dados.dataNascimento);
+      if (idade === null || idade < 10 || idade > 100) return setErro("Confira a data de nascimento.");
+    } else {
+      delete dados.dataNascimento;
+    }
     if (!aceito) return setErro("Aceite a política de privacidade para continuar.");
     setEnviando(true);
     emCadastro.current = true;
@@ -175,6 +183,12 @@ export default function CadastroAluno() {
             WhatsApp
           </label>
           <input id="cad-tel" name="telefone" type="tel" className={inputCls} value={form.telefone} onChange={set("telefone")} autoComplete="tel" inputMode="tel" placeholder="(11) 91234-5678" />
+
+          <label htmlFor="cad-nasc" className="block text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-4 mb-1.5">
+            Data de nascimento
+          </label>
+          <input id="cad-nasc" name="dataNascimento" type="date" className={inputCls} value={form.dataNascimento} onChange={set("dataNascimento")} autoComplete="bday" min="1920-01-01" max={hojeISO()} />
+          <div className="text-[0.6875rem] text-muted mt-1.5 leading-relaxed">Opcional. Ajuda o seu personal a calcular suas zonas de batimento e a cuidar do seu treino.</div>
 
           <label htmlFor="cad-email" className="block text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-4 mb-1.5">
             E-mail

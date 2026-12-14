@@ -5,7 +5,7 @@
 // POST /api/alunos?acao=aprovar|recusar — aluno que se cadastrou sozinho (status "aguardando"): o personal aprova ({ alunoId, tipo? })
 //      e ele entra ativo, ou recusa e ele fica inativo.
 // POST /api/alunos?acao=atualizar — o treinador edita os dados de um aluno seu
-//      (nome, telefone, tipo, modalidade, nível, idade, gênero).
+//      (nome, telefone, tipo, modalidade, nível, data de nascimento (a idade e a FC máxima estimada saem dela), gênero, rotina de treino).
 // POST /api/alunos?acao=regras — o treinador decide quais regras valem para um aluno seu
 //      ({ alunoId, bloqueio?, falta?, gamificacao?, automacoes?, restaurar? }); null devolve a regra ao padrão dele.
 
@@ -18,6 +18,8 @@ const { ultimaAtividade } = require('../lib/atividade');
 const { situacaoDosAlunos } = require('../lib/situacao-alunos');
 const { validarDoAluno, efetivas, combinados, situacaoAceite } = require('../lib/regras');
 const { notificarAluno } = require('../lib/notificar');
+const { dataDeNascimento, idadeDe, idadeAtual, fcMaxDoAluno } = require('../lib/idade');
+const { validarRotina, sincronizarRotina } = require('../lib/rotina');
 
 const MODALIDADES = ['musculacao', 'corrida', 'ambos'];
 const NIVEIS = ['iniciante', 'intermediario', 'avancado'];
@@ -116,18 +118,21 @@ function validarEdicao(body) {
     if (typeof body.cobrancaAuto !== 'boolean') return { erro: 'cobrancaAuto deve ser true ou false.' };
     campos.cobranca_auto = body.cobrancaAuto;
   }
-  // Data de nascimento (AAAA-MM-DD): vale para o aviso de aniversário. A idade continua sendo o número do cadastro.
+  // Data de nascimento (AAAA-MM-DD): a idade e a FC máxima estimada saem dela (e o aviso de aniversário também). Com a data,
+  // a idade digitada é ignorada: a que vale é a calculada, que muda sozinha no aniversário.
   if (body.dataNascimento !== undefined) {
     if (body.dataNascimento === null || body.dataNascimento === '') {
       campos.data_nascimento = null;
     } else {
-      const d = String(body.dataNascimento);
-      const ms = Date.parse(`${d}T12:00:00Z`);
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || Number.isNaN(ms) || new Date(ms).toISOString().slice(0, 10) !== d || d > new Date().toISOString().slice(0, 10) || d < '1920-01-01') return { erro: 'Data de nascimento inválida.' };
+      const d = dataDeNascimento(body.dataNascimento);
+      if (!d) return { erro: 'Data de nascimento inválida.' };
+      const idade = idadeDe(d);
+      if (idade === null || idade < 10 || idade > 100) return { erro: 'A idade pela data de nascimento deve ficar entre 10 e 100 anos.' };
       campos.data_nascimento = d;
+      campos.idade = idade;
     }
   }
-  if (body.idade !== undefined) {
+  if (body.idade !== undefined && campos.idade === undefined) {
     if (body.idade === null || body.idade === '') {
       campos.idade = null;
     } else {
@@ -240,16 +245,44 @@ module.exports = async (req, res) => {
       }
 
       if (req.query.acao === 'atualizar') {
-        const { campos, erro } = validarEdicao(req.body || {});
+        const body_ = req.body || {};
+        const { campos, erro } = validarEdicao(body_);
         if (erro) {
           res.status(400).json({ error: erro });
           return;
         }
-        if (!Object.keys(campos).length) {
+        if (!Object.keys(campos).length && body_.rotina === undefined) {
           res.status(400).json({ error: 'Nada para atualizar' });
           return;
         }
         await assertAlunoDoTreinador(supabase, auth.treinadorId, alunoId);
+        // Rotina (dias e horários): confere pelo tipo que o aluno terá depois desta edição (no presencial o horário é obrigatório).
+        const mexeNaRotina = body_.rotina !== undefined || campos.tipo !== undefined || campos.nome !== undefined;
+        let atual = null;
+        if (mexeNaRotina) {
+          const r = await supabase.from('alunos').select('id, nome, tipo, rotina').eq('id', alunoId).eq('treinador_id', auth.treinadorId).maybeSingle();
+          if (r.error) throw r.error;
+          atual = r.data;
+          if (!atual) {
+            res.status(404).json({ error: 'Aluno não encontrado' });
+            return;
+          }
+          const tipoFinal = campos.tipo || atual.tipo;
+          if (body_.rotina !== undefined) {
+            const v = validarRotina(body_.rotina, { presencial: tipoFinal === 'presencial' });
+            if (v.erro) {
+              res.status(400).json({ error: v.erro });
+              return;
+            }
+            campos.rotina = v.rotina.length ? v.rotina : null;
+            // A meta semanal acompanha os dias da rotina, a não ser que o personal tenha escolhido outra.
+            if (v.rotina.length && body_.metaSemanal === undefined) campos.meta_semanal = v.rotina.length;
+          } else if (tipoFinal === 'presencial' && campos.tipo !== undefined && (atual.rotina || []).some((x) => !x.hora)) {
+            // Virou presencial com uma rotina sem horário (era online): o personal precisa dizer a que horas.
+            res.status(400).json({ error: 'Para o atendimento presencial, informe o horário de cada dia da rotina.' });
+            return;
+          }
+        }
         // O modelo padrão tem de ser um dos prontos do app ou um modelo deste treinador.
         if (campos.avaliacao_modelo_id) {
           const { porId } = require('../lib/avaliacoes');
@@ -263,6 +296,15 @@ module.exports = async (req, res) => {
         }
         const { error } = await supabase.from('alunos').update(campos).eq('id', alunoId).eq('treinador_id', auth.treinadorId);
         if (error) throw error;
+        if (atual) {
+          await sincronizarRotina(supabase, {
+            treinadorId: auth.treinadorId,
+            alunoId,
+            nome: campos.nome || atual.nome,
+            tipo: campos.tipo || atual.tipo,
+            rotina: campos.rotina !== undefined ? campos.rotina || [] : atual.rotina || [],
+          });
+        }
         res.status(200).json({ success: true });
         return;
       }
@@ -290,7 +332,7 @@ module.exports = async (req, res) => {
 
     const { data, error } = await supabase
       .from('alunos')
-      .select('id, created_at, nome, email, telefone, tipo, status, idade, peso_kg, genero, modalidade, nivel, meta_semanal, push_token, foto_url, mensalidade_valor, dia_vencimento, cobranca_auto, plano_pagamento_id, intervalo_meses, avaliacao_modelo_id, avaliacao_intervalo_dias, consentimento_fotos_em, fc_max, regras, data_nascimento, combinados_aceite, tags, nota_privada')
+      .select('id, created_at, nome, email, telefone, tipo, status, idade, peso_kg, genero, modalidade, nivel, meta_semanal, push_token, foto_url, mensalidade_valor, dia_vencimento, cobranca_auto, plano_pagamento_id, intervalo_meses, avaliacao_modelo_id, avaliacao_intervalo_dias, consentimento_fotos_em, fc_max, regras, data_nascimento, combinados_aceite, tags, nota_privada, rotina')
       .eq('treinador_id', auth.treinadorId)
       .order('nome');
     if (error) throw error;
@@ -311,6 +353,15 @@ module.exports = async (req, res) => {
     } catch (err) {
       console.warn('Resumo dos alunos indisponível:', err.message);
     }
+    // Mensagens dos alunos que o personal ainda não leu (aparece no botão Mensagens do perfil de cada um).
+    const naoLidas = {};
+    try {
+      const { data: msgs, error: eMsg } = await supabase.from('mensagens').select('aluno_id').eq('treinador_id', auth.treinadorId).eq('remetente', 'aluno').is('lida_em', null);
+      if (eMsg) throw eMsg;
+      for (const m of msgs || []) naoLidas[m.aluno_id] = (naoLidas[m.aluno_id] || 0) + 1;
+    } catch (err) {
+      console.warn('Mensagens não lidas indisponíveis:', err.message);
+    }
     const agora = Date.now();
     const DIA_MS = 24 * 60 * 60 * 1000;
 
@@ -328,7 +379,7 @@ module.exports = async (req, res) => {
         telefone: a.telefone,
         tipo: a.tipo,
         status: a.status,
-        idade: a.idade,
+        idade: idadeAtual(a),
         pesoKg: a.peso_kg,
         genero: a.genero,
         modalidade: a.modalidade,
@@ -343,8 +394,10 @@ module.exports = async (req, res) => {
         avaliacaoModeloId: a.avaliacao_modelo_id || null,
         avaliacaoIntervaloDias: a.avaliacao_intervalo_dias || null,
         consentimentoFotos: !!a.consentimento_fotos_em,
-        fcMax: a.fc_max || null,
+        ...fcMaxDoAluno(a),
         dataNascimento: a.data_nascimento || null,
+        rotina: Array.isArray(a.rotina) ? a.rotina : [],
+        mensagensNaoLidas: naoLidas[a.id] || 0,
         tags: a.tags || [],
         notaPrivada: a.nota_privada || null,
         regras: (() => {

@@ -7,6 +7,7 @@
 // O alfabeto não tem 0/O/1/I: o aluno digita o código ditado ou lido numa foto sem se confundir.
 
 const crypto = require('node:crypto');
+const { dataDeNascimento, idadeDe } = require('./idade');
 
 const ALFABETO = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const TAM_GERAL = 7;
@@ -45,10 +46,17 @@ function validarCadastro(body, { porEmail = false } = {}) {
   const senha = String(b.senha || '');
   if (senha.length < 8 || senha.length > 128) return { erro: 'A senha precisa ter de 8 a 128 caracteres.' };
   if (b.aceito !== true) return { erro: 'Aceite a política de privacidade para continuar.' };
-  if (porEmail) return { dados: { nome, telefone, email, senha, codigo: null } };
+  // Data de nascimento (opcional): a idade e a FC máxima estimada do aluno saem dela.
+  let dataNascimento = null;
+  if (b.dataNascimento) {
+    dataNascimento = dataDeNascimento(b.dataNascimento);
+    const idade = dataNascimento ? idadeDe(dataNascimento) : null;
+    if (!dataNascimento || idade === null || idade < 10 || idade > 100) return { erro: 'Data de nascimento inválida.' };
+  }
+  if (porEmail) return { dados: { nome, telefone, email, senha, codigo: null, dataNascimento } };
   const codigo = normalizarCodigo(b.codigo);
   if (!formatoDoCodigo(codigo)) return { erro: 'Código inválido ou vencido. Peça um novo ao seu personal.' };
-  return { dados: { nome, telefone, email, senha, codigo } };
+  return { dados: { nome, telefone, email, senha, codigo, dataNascimento } };
 }
 
 // Quem é o dono do código? Devolve { treinador, convite? } ou null (código inexistente, pausado, vencido, usado ou revogado:

@@ -16,6 +16,7 @@ const { urlFoto } = require('../lib/fotos');
 const { notificarAluno, pushTreinador } = require('../lib/notificar');
 const { registrarEvento } = require('../lib/eventos');
 const { hojeBR } = require('../lib/tempo');
+const { idadeAtual } = require('../lib/idade');
 const { porId, validarMedidas, validarMedidasCampos, calcular, paraPeriodo } = require('../lib/avaliacoes');
 
 const DIA_MS = 24 * 60 * 60 * 1000;
@@ -154,7 +155,7 @@ module.exports = async (req, res) => {
     if (!souAluno) await assertAlunoDoTreinador(supabase, auth.treinadorId, alunoId);
     const data = dataValida(body.data);
     if (!data) throw erro(400, 'Data inválida: use uma data de até 5 anos atrás, que não seja futura.');
-    const { data: aluno } = await supabase.from('alunos').select('id, nome, genero, idade, treinador_id, consentimento_fotos_em').eq('id', alunoId).maybeSingle();
+    const { data: aluno } = await supabase.from('alunos').select('id, nome, genero, idade, data_nascimento, treinador_id, consentimento_fotos_em').eq('id', alunoId).maybeSingle();
     if (!aluno) throw erro(404, 'Aluno não encontrado');
     const modelo = await resolverModelo(supabase, aluno.treinador_id, body.tipo);
     if (!modelo) throw erro(400, 'Tipo de avaliação inválido.');
@@ -185,7 +186,7 @@ module.exports = async (req, res) => {
     const { medidas, erro: msg } = modelo.esquema ? validarMedidasCampos(modelo.esquema, body.medidas) : validarMedidas(body.tipo, body.medidas);
     if (msg) throw erro(400, msg);
     if (!Object.keys(medidas).length && !fotos.length) throw erro(400, 'Preencha pelo menos um item ou envie uma foto.');
-    const resultado = calcular(modelo.esquema ? 'personalizado' : body.tipo, medidas, { genero: aluno.genero, idade: aluno.idade });
+    const resultado = calcular(modelo.esquema ? 'personalizado' : body.tipo, medidas, { genero: aluno.genero, idade: idadeAtual(aluno) });
 
     // Ponto na evolução do corpo (peso, cintura, % de gordura), quando houver algum desses números.
     let periodoId = null;

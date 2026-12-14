@@ -6,6 +6,7 @@ const { situacaoAssinatura } = require('../lib/planos');
 const { vitrineDoAluno } = require('../lib/vitrine');
 const { provisoriaFoiTrocada } = require('../lib/senha-provisoria');
 const { efetivas, combinados, situacaoAceite } = require('../lib/regras');
+const { idadeAtual, fcMaxDoAluno } = require('../lib/idade');
 const TERMO_VERSAO = 1; // mantenha igual a api/anamnese.js
 
 module.exports = async (req, res) => {
@@ -142,13 +143,13 @@ module.exports = async (req, res) => {
         email: aluno.email,
         tipo: aluno.tipo,
         status: aluno.status,
-        idade: aluno.idade,
+        idade: idadeAtual(aluno), // da data de nascimento, quando o personal cadastrou
         pesoKg: aluno.peso_kg,
         genero: aluno.genero,
         treinadorId: aluno.treinador_id,
         pushAtivo: !!aluno.push_token,
         consentimentoFotos: !!aluno.consentimento_fotos_em,
-        fcMax: aluno.fc_max || null,
+        ...fcMaxDoAluno(aluno), // fcMax (medida), fcMaxAuto (pela idade) e fcMaxEfetiva
         avaliacaoModeloId: aluno.avaliacao_modelo_id || null,
         metaSemanal: aluno.meta_semanal || 3,
         fotoUrl: aluno.foto_url || null,
