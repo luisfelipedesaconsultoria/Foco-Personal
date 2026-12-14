@@ -3,7 +3,9 @@ import { useAulaTreinador } from "../../context/AulaTreinador";
 import { useAlunos } from "../../hooks/useData";
 import { mmss } from "../../lib/aoVivo";
 import { LIMITE_ALERTA } from "../../lib/aoVivo";
-import { CardParticipante, EnergiaTurma, ResumoZonas, StatTile } from "../../components/aula/AulaUI";
+import { ResumoZonas, StatTile } from "../../components/aula/AulaUI";
+import { CardParticipante, EnergiaTurma, PlacarMetas, FaixaCelebracao, CaloriasTotais } from "../../components/aula/CardsAula";
+import { NIVEIS_ENERGIA, ENERGIA_MIN, ENERGIA_MAX, totalDaEnergia, marcosDaTurma } from "../../lib/gamificacao";
 import { HistoricoAulasTreinador } from "../../components/aula/HistoricoAulas";
 import { Card, Avatar, Chip, PrimaryButton, OutlineButton, Sheet, SectionLabel, Spinner, inputCls, Campo } from "../../components/ui";
 import { useToast } from "../../components/Toast";
@@ -90,6 +92,7 @@ function AulaAtiva({ a }) {
   const [adicionando, setAdicionando] = useState(false);
   const [telao, setTelao] = useState(false);
   const [confirmando, setConfirmando] = useState(false);
+  const [ajustandoEnergia, setAjustandoEnergia] = useState(false);
 
   const lista = ordem === "alerta" ? [...participantes].sort((x, y) => Number(y.alerta) - Number(x.alerta) || Number(x.semSinal) - Number(y.semSinal) || (y.pct || 0) - (x.pct || 0)) : participantes;
   const emAlerta = participantes.filter((p) => p.alerta);
@@ -141,7 +144,9 @@ function AulaAtiva({ a }) {
         </div>
       </div>
 
-      <div className="mt-3"><EnergiaTurma pontos={totais.pontos} /></div>
+      <FaixaCelebracao eventos={a.celebracoes} />
+      <div className="mt-3"><EnergiaTurma pontos={totais.pontos} presentes={totais.presentes} config={a.energiaTurma.config} onAjustar={() => setAjustandoEnergia(true)} /></div>
+      {a.gamificacao && aula.meta && participantes.length > 0 && <div className="mt-3"><PlacarMetas participantes={participantes} meta={aula.meta} /></div>}
 
       {participantes.length > 0 && (
         <Card className="mt-3 !p-4">
@@ -246,6 +251,7 @@ function AulaAtiva({ a }) {
       <div className="text-[0.75rem] text-muted mt-2 text-center leading-relaxed">A aula continua ligada se você abrir outras telas. Só termina quando você finalizar.</div>
 
       {adicionando && <IncluirAlunos a={a} onClose={() => setAdicionando(false)} />}
+      {ajustandoEnergia && <AjustarEnergia a={a} onClose={() => setAjustandoEnergia(false)} />}
       {confirmando && <ConfirmarFim a={a} onClose={() => setConfirmando(false)} />}
       {telao && <Telao a={a} onSair={() => setTelao(false)} />}
     </>
@@ -253,6 +259,68 @@ function AulaAtiva({ a }) {
 }
 
 // ---------------- Peças ----------------
+
+// Ajustar a energia da turma: o sistema calcula a régua pelo número de alunos na aula (automática, em três níveis), ou o
+// personal digita o total de pontos do topo da régua. Os marcos intermediários seguem em proporção (10%, 30%, 60%).
+function AjustarEnergia({ a, onClose }) {
+  const { config, presentes } = a.energiaTurma;
+  const n = Math.max(1, presentes);
+  const [modo, setModo] = useState(config.modo === "manual" ? "manual" : "auto");
+  const [nivel, setNivel] = useState(config.nivel || "normal");
+  const [valor, setValor] = useState(String(config.modo === "manual" && config.total ? config.total : totalDaEnergia(n, { modo: "auto", nivel })));
+  const total = Number(valor);
+  const valido = modo === "auto" || (Number.isFinite(total) && total >= ENERGIA_MIN && total <= ENERGIA_MAX);
+  const marcos = marcosDaTurma(n, { modo, nivel, total: valido ? total : null });
+  const salvar = () => {
+    a.ajustarEnergia({ modo, nivel, total: modo === "manual" ? Math.round(total) : null });
+    onClose();
+  };
+  return (
+    <Sheet title="Energia da turma" onClose={onClose}>
+      <div data-testid="ajustar-energia-painel" className="text-[0.8125rem] text-muted leading-relaxed">
+        A régua da energia acompanha o tamanho da aula: hoje são <b className="text-ink">{n} {n === 1 ? "aluno" : "alunos"}</b>. Quanto mais alunos, mais pontos para chegar ao topo.
+      </div>
+      <div className="flex gap-2 mt-3" role="group" aria-label="Como a régua é definida">
+        <Chip ativo={modo === "auto"} onClick={() => setModo("auto")} className="flex-1" data-testid="energia-automatica">Automática</Chip>
+        <Chip ativo={modo === "manual"} onClick={() => setModo("manual")} className="flex-1" data-testid="energia-manual">Eu defino</Chip>
+      </div>
+      {modo === "auto" ? (
+        <div className="grid grid-cols-3 gap-2 mt-3" role="group" aria-label="Nível da aula">
+          {Object.entries(NIVEIS_ENERGIA).map(([k, v]) => (
+            <button key={k} type="button" aria-pressed={nivel === k} onClick={() => setNivel(k)} data-testid={`energia-nivel-${k}`} className="rounded-2xl border-2 px-2 py-2.5 text-center toque" style={{ borderColor: nivel === k ? "rgb(var(--c-marca))" : "rgb(var(--c-line))", background: nivel === k ? "rgb(var(--c-marca) / 0.12)" : undefined }}>
+              <div className="font-bold text-[0.875rem]">{v.rotulo}</div>
+              <div className="font-num text-[1.125rem] leading-tight mt-0.5">{n * v.porAluno}</div>
+              <div className="text-[0.625rem] text-muted">{v.porAluno} por aluno</div>
+            </button>
+          ))}
+        </div>
+      ) : (
+        <div className="mt-3">
+          <label className="block text-[0.75rem] font-bold text-muted">
+            Pontos para chegar ao topo
+            <input data-testid="energia-total" className={`${inputCls} mt-1.5`} inputMode="numeric" value={valor} onChange={(e) => setValor(e.target.value.replace(/\D/g, "").slice(0, 5))} aria-label="Total de pontos da turma" />
+          </label>
+          <div className="flex flex-wrap gap-1.5 mt-2">
+            {[0.5, 1, 1.5, 2].map((f) => (
+              <button key={f} type="button" onClick={() => setValor(String(Math.max(ENERGIA_MIN, Math.round((n * 250 * f) / 5) * 5)))} className="min-h-[36px] px-3 rounded-full border border-line text-[0.75rem] font-bold text-muted">{Math.max(ENERGIA_MIN, Math.round((n * 250 * f) / 5) * 5)}</button>
+            ))}
+          </div>
+          {!valido && <div role="alert" className="text-[0.75rem] text-coral mt-2">Digite entre {ENERGIA_MIN} e {ENERGIA_MAX} pontos.</div>}
+        </div>
+      )}
+      <div className="mt-4 rounded-2xl bg-surface2 px-3.5 py-3" data-testid="energia-previa">
+        <div className="text-[0.6875rem] font-extrabold tracking-wider uppercase text-muted">Marcos desta aula</div>
+        <ul className="mt-1.5 space-y-1">
+          {marcos.map((m) => (
+            <li key={m.pts} className="flex items-center justify-between text-[0.8125rem]"><span className="font-semibold">{m.nome}</span><span className="font-num tabular-nums">{m.pts} pts</span></li>
+          ))}
+        </ul>
+      </div>
+      <PrimaryButton onClick={salvar} disabled={!valido} data-testid="salvar-energia">Salvar</PrimaryButton>
+      <div className="text-[0.6875rem] text-muted mt-2 leading-relaxed text-center">Vale só para esta aula. Os pontos já feitos continuam; só a régua muda.</div>
+    </Sheet>
+  );
+}
 
 // Grade dos cards: um aluno ocupa a largura toda; de dois em diante ficam lado a lado, com a largura mínima se adaptando
 // ao tamanho da turma (a tela ocupa o espaço, sem fila comprida para rolar).
@@ -568,9 +636,13 @@ function Telao({ a, onSair: aoSair }) {
   }, [onSair]);
 
   const n = a.participantes.length;
-  const denso = estreito || deitadoCurto || n > 4;
   const comecou = !!a.aula.comecouEm;
-  const cards = a.participantes.map((p) => <CardParticipante key={p.id} p={p} grande={!denso} denso={denso} meta={a.gamificacao ? a.aula?.meta : null} />);
+  // O tamanho do cartão acompanha a tela e quantos alunos há: poucos alunos ocupam a altura toda (números grandes), muitos ficam
+  // lado a lado, e no celular deitado (pouca altura) tudo fica compacto e rola.
+  const tamCard = deitadoCurto ? "p" : tv ? (n <= 2 ? "g" : n <= 4 ? "m" : "p") : n <= 3 ? "m" : "p";
+  const preencher = !deitadoCurto && n <= (tv ? 4 : 3);
+  const cards = a.participantes.map((p) => <CardParticipante key={p.id} p={p} tamanho={tamCard} preencher={preencher} meta={a.gamificacao ? a.aula?.meta : null} />);
+  const colunasEmPe = !tv && !deitadoCurto && n <= 3; // celular em pé com poucos alunos: um cartão por linha, cada um com bastante altura
   const aviso = !comecou && (
     <div className={`rounded-2xl border border-[#FFB020]/50 bg-[#FFB020]/10 font-semibold ${deitadoCurto ? "mb-2 px-3 py-1.5 text-[0.75rem]" : "mb-3 px-4 py-2.5 text-[0.875rem]"}`}>
       A aula ainda não começou: os braceletes só mostram o batimento. Pontos, calorias e tempo contam depois do comando de iniciar.
@@ -598,10 +670,23 @@ function Telao({ a, onSair: aoSair }) {
       </div>
     </div>
   );
-  const placar = (
+  const metaDaAula = a.gamificacao ? a.aula?.meta : null;
+  const energia = <EnergiaTurma pontos={a.totais.pontos} presentes={a.totais.presentes} config={a.energiaTurma.config} grande={tv} compacto={!tv} />;
+  const metas = metaDaAula && n > 0 ? <div className={tv ? "" : "mt-2"}><PlacarMetas participantes={a.participantes} meta={metaDaAula} grande={tv} compacto={!tv} /></div> : null;
+  const kcal = n > 0 ? <div className={tv ? "" : "mt-2"}><CaloriasTotais lista={a.participantes} rotulo="Calorias da turma" grande={tv} compacto={!tv} /></div> : null;
+  const zonas = <div className={`rounded-[22px] border border-line bg-surface ${tv ? "p-5 flex flex-col justify-center flex-1" : "px-3 py-2.5 mt-2"}`}><ResumoZonas lista={a.participantes} grande={tv} /></div>;
+  // Tela grande: energia à esquerda; meta da turma e zonas empilhadas à direita, sem deixar buraco na grade.
+  const placar = tv ? (
     <>
-      <EnergiaTurma pontos={a.totais.pontos} grande={tv} compacto={!tv} />
-      <div className={`rounded-[22px] border border-line bg-surface ${tv ? "p-5 flex flex-col justify-center" : "px-3 py-2.5 mt-2"}`}><ResumoZonas lista={a.participantes} grande={tv} /></div>
+      <div className="flex flex-col gap-4">{energia}</div>
+      <div className="flex flex-col gap-4">{kcal}{metas}{zonas}</div>
+    </>
+  ) : (
+    <>
+      {energia}
+      {kcal}
+      {metas}
+      {zonas}
     </>
   );
 
@@ -611,6 +696,7 @@ function Telao({ a, onSair: aoSair }) {
       <div data-testid="telao" data-formato="deitado" className="fixed inset-0 z-[70] flex flex-col p-3 text-ink overflow-hidden" style={{ background: "rgb(var(--c-bg))" }} role="dialog" aria-modal="true" aria-label="Telão da aula">
         {cabecalho}
         {aviso}
+        <FaixaCelebracao eventos={a.celebracoes} />
         <div className="flex-1 min-h-0 grid gap-3" style={{ gridTemplateColumns: "minmax(0, 40%) minmax(0, 1fr)" }}>
           <div className="min-w-0 overflow-y-auto">{placar}</div>
           <div data-testid="grade-telao" className="min-w-0 overflow-y-auto content-start" style={gradeDaTurma(n, true)}>{cards}</div>
@@ -619,16 +705,21 @@ function Telao({ a, onSair: aoSair }) {
     );
   }
 
+  // Em pé ou tela grande: o cabeçalho e o placar ficam no alto e a grade de alunos ocupa TODO o resto da altura (cada cartão
+  // cresce para preencher), em vez de deixar um vazio embaixo quando há poucos alunos. Com muitos alunos, rola.
   return (
-    <div data-testid="telao" data-formato={tv ? "grande" : "em-pe"} className={`fixed inset-0 z-[70] overflow-y-auto text-ink ${tv ? "p-8" : "p-4"}`} style={{ background: "rgb(var(--c-bg))" }} role="dialog" aria-modal="true" aria-label="Telão da aula">
-      {cabecalho}
-      {tv ? (
-        <div className="grid gap-4 lg:grid-cols-[1fr_1.4fr] mb-5">{placar}</div>
-      ) : (
-        <div className="mb-3">{placar}</div>
-      )}
-      {aviso}
-      <div data-testid="grade-telao" style={gradeDaTurma(n, true)}>{cards}</div>
+    <div data-testid="telao" data-formato={tv ? "grande" : "em-pe"} className="fixed inset-0 z-[70] overflow-y-auto text-ink" style={{ background: "rgb(var(--c-bg))" }} role="dialog" aria-modal="true" aria-label="Telão da aula">
+      <FaixaCelebracao eventos={a.celebracoes} />
+      <div className={`min-h-full flex flex-col ${tv ? "p-8" : "p-4"}`}>
+        {cabecalho}
+        {tv ? (
+          <div className="grid gap-4 lg:grid-cols-[1fr_1.4fr] mb-5">{placar}</div>
+        ) : (
+          <div className="mb-3">{placar}</div>
+        )}
+        {aviso}
+        <div data-testid="grade-telao" className="flex-1" style={{ ...gradeDaTurma(n, true), ...(colunasEmPe ? { gridTemplateColumns: "1fr" } : {}), gridAutoRows: preencher ? "minmax(min-content, 1fr)" : undefined, minHeight: preencher ? 0 : undefined }}>{cards}</div>
+      </div>
     </div>
   );
 }

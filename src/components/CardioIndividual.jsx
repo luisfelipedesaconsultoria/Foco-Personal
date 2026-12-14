@@ -8,10 +8,12 @@ import CompartilharImagem from "./CompartilharImagem";
 import { identidadeDoPersonal } from "../lib/cartaoImagem";
 import { mmss } from "../lib/aoVivo";
 import PainelBPM from "./aula/PainelBPM";
-import { SeletorMeta, MetaProgresso } from "./aula/MetaUI";
+import { SeletorMeta, MetaDestaque } from "./aula/MetaUI";
 import { rotuloMeta } from "../lib/metas";
 import { AdicionarBracelete, gradeDaTurma } from "../pages/treinador/Cardio";
-import { CardParticipante } from "./aula/AulaUI";
+import { CardParticipante, CaloriasTotais } from "./aula/CardsAula";
+import { MetricasDaSessao } from "./aula/ResumoAula";
+import { ZonasBarra } from "./HistoricoCardio";
 import { interpretar } from "../lib/aoVivo";
 import { estimateMaxHR, getHRZone } from "../lib/calorieCalc";
 import { xpAoVivo } from "../lib/gamificacao";
@@ -160,6 +162,7 @@ export default function CardioIndividual({ aluno }) {
       {a.ativa && <div className="rounded-2xl bg-surface2 px-3.5 py-2.5 text-[0.8125rem] text-muted leading-relaxed">Há uma aula ao vivo aberta. Os braceletes são os mesmos da aula; aqui a sessão é gravada como individual.</div>}
 
       {/* Dois ou mais braceletes: cards lado a lado, como na aula ao vivo, para acompanhar todos sem rolar a tela. */}
+      {ativos.length >= 2 && <CaloriasTotais lista={ativos.map((s) => ({ calorias: s.calories }))} rotulo="Calorias de todos" />}
       {ativos.length >= 2 && (
         <div data-testid="grade-cardio" style={gradeDaTurma(ativos.length)}>
           {ativos.map((s) => {
@@ -191,7 +194,7 @@ export default function CardioIndividual({ aluno }) {
       {ativos.length === 1 && ativos.map((s) => (
         <div key={s.id}>
           <PainelBPM x={xDoSlot(s)} rotulo={s.profile?.alunoId === aluno.id ? "ATENDIMENTO" : "TREINO"} nome={s.label}>
-            {gam && s.meta && <MetaProgresso meta={s.meta} medido={{ calorias: s.calories, zonasSeg: s.zonasSeg }} />}
+            {gam && s.meta && <MetaDestaque tamanho="m" meta={s.meta} medido={{ calorias: s.calories, zonasSeg: s.zonasSeg }} />}
             <button onClick={() => setConfirmar(s)} disabled={salvando === s.id} className="btn-3d w-full mt-4 min-h-[50px] rounded-2xl font-extrabold text-[0.875rem] flex items-center justify-center gap-2 text-white disabled:opacity-60" style={{ background: "#E5484D" }}>
               {salvando === s.id ? <Spinner size={16} color="#fff" /> : <><IconStop size={16} /> Finalizar e salvar</>}
             </button>
@@ -262,6 +265,8 @@ export default function CardioIndividual({ aluno }) {
               <div className="rounded-2xl bg-surface2 py-2.5"><div className="font-num text-[1.25rem]">{resultado.resumo.avgBpm}</div><div className="text-[0.6875rem] text-muted">bpm médio</div></div>
               <div className="rounded-2xl bg-surface2 py-2.5"><div className="font-num text-[1.25rem]">{resultado.resumo.maxBpm}</div><div className="text-[0.6875rem] text-muted">bpm máximo</div></div>
             </div>
+            <MetricasDaSessao sessao={{ calories: resultado.resumo.calories, avgBpm: resultado.resumo.avgBpm, maxBpm: resultado.resumo.maxBpm, durationSec: resultado.resumo.durationSec, zonasSeg: resultado.resumo.zonasSeg, fcMax: resultado.resumo.fcMax }} />
+            {resultado.resumo.zonasSeg && <div className="mt-3"><ZonasBarra zonasSeg={resultado.resumo.zonasSeg} altura={12} /></div>}
           </div>
           <CompartilharImagem
             tipo="cardio"

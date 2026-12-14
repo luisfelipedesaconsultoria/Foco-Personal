@@ -4,6 +4,7 @@ import { Sheet, Confete, BarraProgresso, PrimaryButton, OutlineButton, Spinner }
 import { CurvaFC, ZonasBarra } from "../HistoricoCardio";
 import { Podio, LinhaRanking, RankingAnimado, MedalhaPosicao, StatTile } from "./AulaUI";
 import { ChipMeta } from "./MetaUI";
+import { ResumoDaAula, MetricasDaSessao } from "./ResumoAula";
 import { rotuloMeta } from "../../lib/metas";
 import { useAulaTreinador } from "../../context/AulaTreinador";
 import { useTreinoAluno } from "../../context/TreinoAluno";
@@ -102,7 +103,7 @@ export function cartaoDaAula({ aula, ranking }, treinador, gamificacao = true) {
   };
 }
 
-export function DetalheResultadoAula({ dados, animado = false }) {
+export function DetalheResultadoAula({ dados, animado = false, energia, gamificacao = true }) {
   const { aula, ranking } = dados;
   return (
     <div>
@@ -117,12 +118,16 @@ export function DetalheResultadoAula({ dados, animado = false }) {
           <b>Meta da aula: {rotuloMeta(aula.meta)}.</b> {ranking.filter((r) => r.meta?.atingida).length} de {ranking.length} {ranking.length === 1 ? "aluno bateu" : "alunos bateram"} a meta.
         </div>
       )}
-      <div className="grid grid-cols-2 gap-2.5 mt-5">
-        <StatTile icone={IconHeartbeat} valor={mmss(aula.duracaoSeg)} rotulo="duração" />
-        <StatTile icone={IconPeople} valor={aula.participantes} rotulo="alunos registrados" />
-        <StatTile icone={IconFlame} valor={aula.calorias} rotulo="kcal da turma" cor="#FF7A45" />
-        <StatTile icone={IconBolt} valor={aula.xp} rotulo="XP gerado" />
-      </div>
+      {ranking.length > 0 ? (
+        <ResumoDaAula aula={aula} ranking={ranking} energia={energia} gamificacao={gamificacao} />
+      ) : (
+        <div className="grid grid-cols-2 gap-2.5 mt-5">
+          <StatTile icone={IconHeartbeat} valor={mmss(aula.duracaoSeg)} rotulo="duração" />
+          <StatTile icone={IconPeople} valor={aula.participantes} rotulo="alunos registrados" />
+          <StatTile icone={IconFlame} valor={aula.calorias} rotulo="kcal da turma" cor="#FF7A45" />
+          <StatTile icone={IconBolt} valor={aula.xp} rotulo="XP gerado" />
+        </div>
+      )}
       {ranking.length > 0 && !animado && (
         <ol className="mt-5 space-y-2" aria-label="Ranking completo">
           {ranking.map((r) => <LinhaRanking key={r.alunoId} r={r} />)}
@@ -172,7 +177,7 @@ export function ResultadoAulaGlobal() {
             <IconTrophy size={28} />
           </span>
         </div>
-        <DetalheResultadoAula dados={dados} animado />
+        <DetalheResultadoAula dados={dados} animado energia={resultado.energia} gamificacao={a.gamificacao} />
         <div className="mt-4 space-y-1.5 text-[0.75rem] text-muted leading-relaxed">
           {resultado.alunosNoCelular > 0 && <div>Quem estava pelo celular registra a própria sessão em alguns segundos. O resultado se atualiza sozinho.</div>}
           {resultado.avulsos > 0 && <div>{resultado.avulsos} {resultado.avulsos === 1 ? "perfil só desta aula não tem" : "perfis só desta aula não têm"} cadastro, então não {resultado.avulsos === 1 ? "entrou" : "entraram"} no histórico.</div>}
@@ -295,6 +300,7 @@ export function ResultadoTreinoGlobal() {
           <StatTile valor={s.maxBpm ?? "—"} rotulo="bpm máximo" />
           <StatTile valor={s.calories ?? 0} rotulo="kcal" />
         </div>
+        <MetricasDaSessao sessao={s} />
         <div className="text-[0.8125rem] text-muted mt-2">{mmss(s.durationSec)} de treino</div>
         <div className="mt-3"><CurvaFC serie={s.serie} fcMax={s.fcMax} /></div>
         <div className="mt-3">

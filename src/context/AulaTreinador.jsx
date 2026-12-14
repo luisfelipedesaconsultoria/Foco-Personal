@@ -8,6 +8,8 @@ import { classificar, interpretar, somarNaZona, totaisDaTurma } from "../lib/aoV
 import { estimateMaxHR } from "../lib/calorieCalc";
 import { demoParticipantes, demoResultadoAula } from "../lib/demoData";
 import { avaliarMeta } from "../lib/metas";
+import { ENERGIA_PADRAO, marcosDaTurma, marcoDaTurma } from "../lib/gamificacao";
+import { useCelebracoes } from "../hooks/useCelebracoes";
 import { manterTelaAcesa } from "../lib/telaAcesa";
 
 // A aula do personal vive aqui, acima das telas: trocar de menu não derruba braceletes, sala nem cronômetro.
@@ -214,6 +216,19 @@ export function AulaTreinadorProvider({ treinador, children }) {
 
   const totais = useMemo(() => totaisDaTurma(participantes), [participantes]);
 
+  // ---- energia da turma: a régua acompanha quantos alunos estão na aula; o personal pode ajustar (nível ou total) ----
+  const energiaConfig = aula?.energia || ENERGIA_PADRAO;
+  const energiaTurma = useMemo(() => {
+    const marcos = marcosDaTurma(totais.presentes, energiaConfig);
+    const m = marcoDaTurma(totais.pontos, marcos);
+    return { config: energiaConfig, marcos, pontos: totais.pontos, presentes: totais.presentes, conquistados: marcos.filter((x) => totais.pontos >= x.pts).length, ...m };
+  }, [totais.presentes, totais.pontos, energiaConfig]);
+  const ajustarEnergia = useCallback((config) => setAula((a) => (a ? { ...a, energia: config } : a)), []);
+
+  // ---- comemorações: meta batida (um aluno ou a turma toda) e marcos da energia da turma ----
+  const gamificacaoLigada = treinador?.gamificacao !== false;
+  const celebracoes = useCelebracoes({ ativo: !!aula?.comecouEm && gamificacaoLigada, participantes, meta: gamificacaoLigada ? aula?.meta : null, marcos: energiaTurma });
+
   // ---- alunos incluídos pelo personal (antes ou durante a aula): recebem o aviso e entram pelo app deles ----
   useEffect(() => gravarLocal(chaveChamados, chamados), [chamados, chaveChamados]);
   const chamarAlunos = useCallback(
@@ -311,7 +326,7 @@ export function AulaTreinadorProvider({ treinador, children }) {
     try {
       if (isDemo) {
         const r = demoResultadoAula(atual, participantes);
-        setResultado({ ...r, demo: true });
+        setResultado({ ...r, demo: true, energia: atual.energia || null });
         setAula(null);
         hr.limparTudo();
         gravarLocal(chaveSlots, null);
@@ -379,7 +394,7 @@ export function AulaTreinadorProvider({ treinador, children }) {
       gravarLocal(chaveSlots, null);
       acumuloRemoto.current = {};
       restaurado.current = false;
-      setResultado({ ...r, avulsos, falhas, alunosNoCelular: remotos.length });
+      setResultado({ ...r, avulsos, falhas, alunosNoCelular: remotos.length, energia: atual.energia || null });
       setAula(null);
       setVersao((v) => v + 1);
       return r;
@@ -479,6 +494,9 @@ export function AulaTreinadorProvider({ treinador, children }) {
     esperando,
     chamarAlunos,
     totais,
+    energiaTurma,
+    ajustarEnergia,
+    celebracoes,
     salaErro,
     liberarLocal,
     removerRemoto,

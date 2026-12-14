@@ -2,10 +2,14 @@
 // (treinadorId vem do próprio auth.treinadorId, nunca de um singleton
 // bootstrap — cada treinador só cadastra alunos no próprio tenant).
 //
-// POST /api/invite-student { nome, email, telefone?, tipo?, modalidade?, gerarLink? }
-//   Cria (ou atualiza) a ficha "convite enviado". Com `gerarLink: false` só cadastra e devolve o alunoId;
-//   sem ele (ou true) devolve também o link de acesso, no endereço do app. O aluno conclui o cadastro pelo
-//   link, ou sozinho em /cadastro-aluno com o código do personal e o MESMO e-mail (ver cadastro-aluno.js).
+// POST /api/invite-student { nome, email, telefone?, tipo?, modalidade?, acesso?, gerarLink? }
+//   Cria (ou atualiza) a ficha "convite enviado" e entrega o acesso, de um destes jeitos:
+//     acesso: 'senha'  → cria o login com uma SENHA PROVISÓRIA (devolvida uma única vez); o aluno troca no 1º acesso.
+//                        Quem já escolheu a própria senha não é tocado (`jaTemSenha: true`).
+//     gerarLink: false → só cadastra e devolve o alunoId.
+//     (nenhum)         → devolve o link de acesso, no endereço do app.
+//   O aluno também pode concluir sozinho: pelo código do personal, ou direto pelo site digitando o e-mail
+//   ("Primeiro acesso"), sem link e sem senha provisória (ver cadastro-aluno.js).
 //
 // Segurança: o link devolvido é uma credencial de login. Por isso a rota
 // falha fechada (sem Supabase não autentica ninguém) e recusa e-mails que
@@ -14,7 +18,8 @@
 
 const admin = require('../lib/firebase-admin');
 const { contaParaConvite } = require('../lib/contas');
-const { linkDeAcesso } = require('../lib/link-acesso');
+const { linkDeAcesso, enderecoDoApp } = require('../lib/link-acesso');
+const { gerarSenhaProvisoria, temSenhaDefinitiva } = require('../lib/senha-provisoria');
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth } = require('../lib/auth-server');
 const { registrarEvento } = require('../lib/eventos');
@@ -126,6 +131,21 @@ module.exports = async (req, res) => {
       const { data: novo, error } = await supabase.from('alunos').insert({ ...campos, treinador_id: treinadorId, email, status: 'convite_enviado' }).select('id').single();
       if (error) throw error;
       alunoId = novo.id;
+    }
+
+    // Acesso por e-mail + senha provisória: o sistema já cria o login e o personal só repassa. No primeiro acesso o aluno
+    // troca por uma senha dele (a conta carrega `senhaProvisoria` até lá). Quem já escolheu a própria senha não é tocado.
+    if (req.body.acesso === 'senha') {
+      if (temSenhaDefinitiva(user)) {
+        res.status(200).json({ success: true, uid: user.uid, alunoId, link: null, senhaProvisoria: null, jaTemSenha: true, appUrl: enderecoDoApp() });
+        return;
+      }
+      const senhaProvisoria = gerarSenhaProvisoria();
+      await admin.auth().updateUser(user.uid, { password: senhaProvisoria, displayName: String(nome).trim() });
+      await admin.auth().setCustomUserClaims(user.uid, { ...(user.customClaims || {}), senhaDefinida: false, senhaProvisoria: true, senhaProvisoriaEm: Date.now() });
+      await registrarEvento(supabase, 'convite_aluno_enviado', { treinadorId });
+      res.status(200).json({ success: true, uid: user.uid, alunoId, link: null, senhaProvisoria, jaTemSenha: false, appUrl: enderecoDoApp() });
+      return;
     }
 
     // "Só cadastrar": a ficha fica pronta e o personal manda o acesso depois (ou o aluno conclui sozinho com o código).

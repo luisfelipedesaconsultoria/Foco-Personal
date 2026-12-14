@@ -1,6 +1,6 @@
 import React from "react";
 import { BarraProgresso } from "../ui";
-import { TIPOS_META, META_XP, rotuloMeta, avaliarMeta } from "../../lib/metas";
+import { TIPOS_META, META_XP, rotuloMeta, avaliarMeta, etapaDaMeta, valorFormatado } from "../../lib/metas";
 import { suave } from "../../lib/tema";
 import { IconCheck, IconBolt, IconTrophy } from "../../icons";
 
@@ -48,6 +48,55 @@ export function MetaProgresso({ meta, medido, compacto = false }) {
         <span className="tabular-nums" style={{ color: av.atingida ? OURO : undefined }}>{av.atingida ? `batida · +${META_XP} XP` : `${av.pct}%`}</span>
       </div>
       <div className="mt-1"><BarraProgresso pct={av.pct} altura={compacto ? 5 : 8} cor={cor} rotulo={`Progresso da meta de ${rotuloMeta(meta)}`} /></div>
+    </div>
+  );
+}
+
+// A meta em destaque nos cartões do aluno ao vivo: o número medido grande ("603") com o alvo ao lado ("/ 400 kcal"),
+// uma barra com marcas em 25, 50 e 75%, e a etapa em que o aluno está (Esquentando, Quase lá...). Ao bater, o bloco vira
+// ouro, mostra o bônus de XP e, se passar do alvo, quanto ele superou. `tamanho`: "p" (cartão estreito), "m" ou "g" (telão).
+const TAMANHOS_META = {
+  p: { num: "1.625rem", alvo: "0.6875rem", rot: "0.625rem", etapa: "0.6875rem", barra: 8, gap: "mt-2" },
+  m: { num: "clamp(1.875rem, 5vh, 3rem)", alvo: "0.8125rem", rot: "0.6875rem", etapa: "0.8125rem", barra: 11, gap: "mt-3" },
+  g: { num: "clamp(2.5rem, 8vh, 4.5rem)", alvo: "1rem", rot: "0.8125rem", etapa: "1rem", barra: 16, gap: "mt-4" },
+};
+export function MetaDestaque({ meta, medido, tamanho = "p" }) {
+  const av = avaliarMeta(meta, medido);
+  if (!av) return null;
+  const t = TAMANHOS_META[tamanho] || TAMANHOS_META.p;
+  const un = TIPOS_META[meta.tipo].unidade;
+  const etapa = etapaDaMeta(av.pct);
+  const cor = etapa.cor;
+  const passou = av.atingida && av.bruto > 100;
+  return (
+    <div
+      data-testid="meta-destaque"
+      data-etapa={av.atingida ? "batida" : String(Math.floor(av.pct / 25) * 25)}
+      className={`${t.gap} rounded-2xl border px-2.5 pt-2 pb-2.5 relative overflow-hidden ${av.atingida ? "meta-batida" : ""}`}
+      style={{ borderColor: suave(cor, av.atingida ? 80 : 40), background: `linear-gradient(135deg, ${suave(cor, av.atingida ? 26 : 12)}, rgb(var(--c-surface) / 0.6))`, boxShadow: av.atingida ? `0 0 22px -6px ${cor}` : undefined }}
+    >
+      <div className="flex items-center justify-between gap-1.5 font-extrabold uppercase tracking-wider" style={{ fontSize: t.rot, color: cor }}>
+        <span className="inline-flex items-center gap-1 min-w-0">
+          {av.atingida ? <IconCheck size={12} /> : <IconTrophy size={12} />}
+          <span className="truncate">Meta · {tamanho === "p" ? un : TIPOS_META[meta.tipo].rotulo}</span>
+        </span>
+        <span className="tabular-nums flex-shrink-0">{av.atingida ? `+${META_XP} XP` : `${av.pct}%`}</span>
+      </div>
+      <div className="flex items-baseline gap-1.5 mt-0.5 min-w-0">
+        <span className="font-num leading-none tabular-nums text-ink" style={{ fontSize: t.num }}>{valorFormatado(meta, av.valor)}</span>
+        <span className="text-muted font-semibold truncate" style={{ fontSize: t.alvo }}>/ {meta.alvo} {un}</span>
+      </div>
+      <div className="relative mt-1.5 rounded-full overflow-hidden bg-surface2" style={{ height: t.barra }} role="progressbar" aria-valuenow={av.pct} aria-valuemin={0} aria-valuemax={100} aria-label={`Progresso da meta de ${rotuloMeta(meta)}`}>
+        <div className="h-full rounded-full transition-all duration-700 relative overflow-hidden" style={{ width: `${av.pct}%`, background: av.atingida ? "linear-gradient(90deg, #FFB020, #FFD23F)" : `linear-gradient(90deg, ${suave(cor, 70)}, ${cor})` }}>
+          {av.atingida && <div className="absolute inset-0 brilho-xp" />}
+        </div>
+        {[25, 50, 75].map((m) => (
+          <span key={m} aria-hidden="true" className="absolute top-0 bottom-0 w-px" style={{ left: `${m}%`, background: "rgb(var(--c-bg) / 0.55)" }} />
+        ))}
+      </div>
+      <div className="mt-1 font-bold truncate" style={{ fontSize: t.etapa, color: cor }}>
+        {av.atingida ? (passou ? `Meta batida · ${av.bruto - 100}% acima` : "Meta batida!") : tamanho === "p" ? `Faltam ${valorFormatado(meta, Math.max(0, av.alvo - av.valor))} ${un}` : `${etapa.nome} · faltam ${valorFormatado(meta, Math.max(0, av.alvo - av.valor))} ${un}`}
+      </div>
     </div>
   );
 }

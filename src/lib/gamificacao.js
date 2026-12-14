@@ -25,18 +25,63 @@ export function xpAoVivo({ zonasSeg, elapsedSec = 0, naAula = false }) {
 }
 
 // Energia da turma: marcos coletivos na soma dos pontos de todos os alunos da aula.
-export const MARCOS_TURMA = [
-  { pts: 100, nome: "Aquecida" },
-  { pts: 300, nome: "Pegando fogo" },
-  { pts: 600, nome: "Em chamas" },
-  { pts: 1000, nome: "Lendária" },
+// A régua acompanha o tamanho da turma: o topo ("Lendária") vale N alunos x pontos por aluno, e os outros marcos são
+// frações dele (10%, 30%, 60%). Com 1 ou 2 alunos os marcos vêm perto, sem os 100 pontos fixos de antes; com a sala cheia,
+// ficam mais altos. O personal escolhe o nível (leve, normal, desafio) ou digita o total que quiser.
+export const NIVEIS_ENERGIA = {
+  leve: { rotulo: "Leve", porAluno: 150 },
+  normal: { rotulo: "Normal", porAluno: 250 },
+  desafio: { rotulo: "Desafio", porAluno: 400 },
+};
+export const FRACOES_TURMA = [
+  { frac: 0.1, nome: "Aquecida" },
+  { frac: 0.3, nome: "Pegando fogo" },
+  { frac: 0.6, nome: "Em chamas" },
+  { frac: 1, nome: "Lendária" },
 ];
-export function marcoDaTurma(pontos) {
-  const conquistados = MARCOS_TURMA.filter((m) => pontos >= m.pts);
+export const ENERGIA_PADRAO = { modo: "auto", nivel: "normal", total: null };
+export const ENERGIA_MIN = 20;
+export const ENERGIA_MAX = 20000;
+
+// Total de pontos do topo da régua: automático (presentes x nível) ou o número que o personal digitou.
+export function totalDaEnergia(presentes, config) {
+  const c = { ...ENERGIA_PADRAO, ...(config || {}) };
+  if (c.modo === "manual" && Number(c.total) > 0) return Math.min(ENERGIA_MAX, Math.max(ENERGIA_MIN, Math.round(Number(c.total))));
+  const n = Math.max(1, Math.round(Number(presentes) || 0));
+  return n * (NIVEIS_ENERGIA[c.nivel] || NIVEIS_ENERGIA.normal).porAluno;
+}
+
+// Os quatro marcos da turma: [{ pts, nome }], crescentes, o último igual ao total.
+export function marcosDaTurma(presentes, config) {
+  const total = totalDaEnergia(presentes, config);
+  const passo = total >= 100 ? 5 : 1; // marcos "redondos" (25, 75, 150...) quando o total é grande
+  let anterior = 0;
+  return FRACOES_TURMA.map((f, i) => {
+    const bruto = i === FRACOES_TURMA.length - 1 ? total : Math.round((total * f.frac) / passo) * passo;
+    const pts = Math.max(anterior + 1, bruto);
+    anterior = pts;
+    return { pts, nome: f.nome };
+  });
+}
+
+// Marcos para 4 alunos no nível normal: 100, 300, 600 e 1000 (a régua de antes).
+export const MARCOS_TURMA = marcosDaTurma(4);
+
+// Onde a turma está: marco atual (ou null), próximo (ou null), % da régua inteira e % até o próximo marco.
+export function marcoDaTurma(pontos, marcos = MARCOS_TURMA) {
+  const conquistados = marcos.filter((m) => pontos >= m.pts);
   const atual = conquistados[conquistados.length - 1] || null;
-  const proximo = MARCOS_TURMA.find((m) => pontos < m.pts) || null;
+  const proximo = marcos.find((m) => pontos < m.pts) || null;
   const base = atual ? atual.pts : 0;
-  return { atual, proximo, pct: proximo ? ((pontos - base) / (proximo.pts - base)) * 100 : 100 };
+  const topo = marcos[marcos.length - 1].pts;
+  return {
+    atual,
+    proximo,
+    pct: proximo ? ((pontos - base) / (proximo.pts - base)) * 100 : 100,
+    pctTotal: Math.min(100, (pontos / topo) * 100),
+    total: topo,
+    completa: pontos >= topo,
+  };
 }
 
 // Medalhas do pódio (cores do ouro, prata e bronze).

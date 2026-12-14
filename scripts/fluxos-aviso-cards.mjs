@@ -74,6 +74,7 @@ console.log("Cardio individual: braceletes lado a lado e card do resultado");
     const grade = await ev(`(() => { const c = [...document.querySelectorAll('[data-testid="grade-cardio"] > *')]; return { n: c.length, mesmaLinha: c.length > 1 && Math.abs(c[0].getBoundingClientRect().top - c[1].getBoundingClientRect().top) < 4 }; })()`);
     confere(grade && grade.n === 3, `os três braceletes aparecem na grade (${grade && grade.n})`);
     confere(grade && grade.mesmaLinha, "os cards ficam lado a lado, sem precisar rolar a tela");
+    confere(await ev(`(() => { const e = document.querySelector('[data-testid="calorias-totais"]'); return !!e && e.innerText.includes("3 alunos") && Number(e.querySelector('[data-testid="calorias-total-valor"]').innerText) >= 0; })()`), "as calorias de todos aparecem somadas (3 alunos)");
     await foto("cardio-lado-a-lado");
     // finalizar o primeiro e ver o card de resultado
     await ev(`document.querySelector('[data-testid="finalizar-slot"]').click()`);

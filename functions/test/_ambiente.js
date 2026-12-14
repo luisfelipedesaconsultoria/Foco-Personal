@@ -138,7 +138,7 @@ Module._load = function (pedido, pai, ...resto) {
           const c = estado.contas[uid];
           if (!c) { const e = new Error('nao existe'); e.code = 'auth/user-not-found'; throw e; }
           if (campos.password !== undefined && campos.password.length < 6) { const e = new Error('fraca'); e.code = 'auth/invalid-password'; throw e; }
-          if (campos.password !== undefined) { c.senha = campos.password; c.providerData = [{ providerId: 'password' }]; }
+          if (campos.password !== undefined) { c.senha = campos.password; c.providerData = [{ providerId: 'password' }]; c.tokensValidAfterTime = new Date(estado.agora || Date.now()).toUTCString(); }
           if (campos.displayName !== undefined) c.displayName = campos.displayName;
           return c;
         },

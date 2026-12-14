@@ -13,7 +13,8 @@ async function contaParaConvite(admin, { email, nome }) {
   const user = await admin.auth().getUserByEmail(email);
   const claims = user.customClaims || {};
   const temSenhaPropria = (user.providerData || []).some((p) => p && p.providerId === 'password');
-  const criadaPorFora = temSenhaPropria && !user.emailVerified && !claims.papel;
+  // A senha provisória que o próprio sistema criou para o aluno não é "de fora": a conta é reaproveitada.
+  const criadaPorFora = temSenhaPropria && !user.emailVerified && !claims.papel && !claims.senhaProvisoria;
   if (!criadaPorFora) return { user, recriada: false };
   await admin.auth().deleteUser(user.uid);
   return { user: await admin.auth().createUser({ email, displayName: nome }), recriada: true };

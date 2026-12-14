@@ -20,6 +20,7 @@ const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { registrarEvento } = require('../lib/eventos');
 const { trialVencido } = require('../lib/auth-server');
 const { avisarTreinador } = require('../lib/notificar');
+const { temSenhaDefinitiva } = require('../lib/senha-provisoria');
 const { validarCadastro, resolverCodigo, normalizarCodigo, formatoDoCodigo, regraDoCadastro, ERROS_POR_HORA, HORA_MS } = require('../lib/cadastro-aluno');
 
 const MAX_POR_HORA = 8; // cadastros por endereço
@@ -60,8 +61,8 @@ async function preCadastroDisponivel(admin, ficha, treinador) {
     const conta = await admin.auth().getUser(ficha.firebase_uid);
     if (!conta) return null;
     const claims = conta.customClaims || {};
-    const temSenha = !!claims.senhaDefinida || (conta.providerData || []).some((p) => p && p.providerId === 'password');
-    return temSenha ? null : { claims };
+    // A senha provisória que o sistema criou para o aluno não conta: ele ainda pode concluir sozinho.
+    return temSenhaDefinitiva(conta) ? null : { claims };
   } catch (err) {
     return null; // conta sumiu ou o Firebase não respondeu: não arrisca
   }
@@ -210,7 +211,7 @@ const handler = async (req, res) => {
       if (eFicha) throw eFicha;
       try {
         await admin.auth().updateUser(jaAluno.firebase_uid, { password: senha, displayName: jaAluno.nome || nome });
-        await admin.auth().setCustomUserClaims(jaAluno.firebase_uid, { ...(pre.claims || {}), papel: 'aluno', treinadorId: treinador.id, alunoId: jaAluno.id, senhaDefinida: true });
+        await admin.auth().setCustomUserClaims(jaAluno.firebase_uid, { ...(pre.claims || {}), papel: 'aluno', treinadorId: treinador.id, alunoId: jaAluno.id, senhaDefinida: true, senhaProvisoria: false });
       } catch (err) {
         // Não deixa a ficha ativa sem senha: volta ao pré-cadastro para a pessoa tentar de novo.
         await supabase.from('alunos').update({ status: 'convite_enviado' }).eq('id', jaAluno.id).then(() => {}, () => {});

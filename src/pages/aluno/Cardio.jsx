@@ -5,7 +5,7 @@ import { useResumo, useAulas } from "../../hooks/useData";
 import HistoricoCardio, { ZonasBarra } from "../../components/HistoricoCardio";
 import { HistoricoAulasAluno } from "../../components/aula/HistoricoAulas";
 import { StatTile, COR_SEM_LEITURA } from "../../components/aula/AulaUI";
-import { SeletorMeta, MetaProgresso } from "../../components/aula/MetaUI";
+import { SeletorMeta, MetaDestaque } from "../../components/aula/MetaUI";
 import { rotuloMeta } from "../../lib/metas";
 import { Card, SectionLabel, Sheet, BarraProgresso, ProgressRing, PrimaryButton, OutlineButton, Spinner } from "../../components/ui";
 import { calcularXP, nivelDoXP } from "../../lib/gamificacao";
@@ -285,7 +285,7 @@ function TreinoNoAr({ t, gam }) {
           {gam && <StatTile icone={IconFlame} valor={x.pontos} rotulo="pontos de esforço" cor="#FFB020" grande />}
           {gam && <StatTile icone={IconBolt} valor={x.xp} rotulo="XP deste treino" grande />}
         </div>
-        {t.meta && <MetaProgresso meta={t.meta} medido={{ calorias: x.calories, zonasSeg: x.zonasSeg }} />}
+        {t.meta && <MetaDestaque tamanho="m" meta={t.meta} medido={{ calorias: x.calories, zonasSeg: x.zonasSeg }} />}
         <div className="mt-3.5"><ZonasBarra zonasSeg={x.zonasSeg} altura={10} /></div>
         {t.naAula && <div className="text-[0.75rem] text-muted mt-3 leading-relaxed">Seu personal está vendo sua frequência cardíaca. O treino continua ligado se você abrir outras telas.</div>}
       </div>

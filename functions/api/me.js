@@ -4,6 +4,7 @@ const admin = require('../lib/firebase-admin');
 const { registrarEvento } = require('../lib/eventos');
 const { situacaoAssinatura } = require('../lib/planos');
 const { vitrineDoAluno } = require('../lib/vitrine');
+const { provisoriaFoiTrocada } = require('../lib/senha-provisoria');
 const { efetivas, combinados, situacaoAceite } = require('../lib/regras');
 const TERMO_VERSAO = 1; // mantenha igual a api/anamnese.js
 
@@ -27,12 +28,16 @@ module.exports = async (req, res) => {
     // claims da conta, gravada quando a pessoa entra com e-mail e senha ou cria a senha no app
     // (o app avisa com `?senha=1`). Se a consulta falhar, não trava a pessoa (true).
     let temSenha = true;
+    let provisoria = false;
     let claimsAtualizadas = false;
     let fotoAdmin = null;
     try {
       const conta = await admin.auth().getUser(auth.uid);
       const atuais = conta.customClaims || {};
-      temSenha = !!atuais.senhaDefinida || req.query.senha === '1' || !!conta.passwordHash;
+      // Senha provisória (aluno cadastrado pelo personal): enquanto não trocar, conta como "sem senha" e o app leva a
+      // pessoa à tela de criar a própria. Entrar com a provisória (?senha=1) NÃO libera: só a troca de verdade.
+      provisoria = !!atuais.senhaProvisoria && !provisoriaFoiTrocada(conta);
+      temSenha = !provisoria && (!!atuais.senhaDefinida || req.query.senha === '1' || !!conta.passwordHash);
       fotoAdmin = conta.photoURL || null;
 
       // Papel e vínculo vão dentro do token de login (claims). As regras de
@@ -43,10 +48,10 @@ module.exports = async (req, res) => {
         ? { papel: 'aguardando', treinadorId: null, alunoId: null }
         : { papel: auth.role, treinadorId: auth.treinadorId || null, alunoId: auth.alunoId || null };
       const papelMudou = atuais.papel !== alvo.papel || (atuais.treinadorId || null) !== alvo.treinadorId || (atuais.alunoId || null) !== alvo.alunoId;
-      const marcarSenha = temSenha && !atuais.senhaDefinida;
+      const marcarSenha = temSenha && (!atuais.senhaDefinida || !!atuais.senhaProvisoria);
       if (papelMudou || marcarSenha) {
         // Mantém as outras claims (o set substitui o conjunto inteiro).
-        await admin.auth().setCustomUserClaims(auth.uid, { ...atuais, ...alvo, ...(temSenha ? { senhaDefinida: true } : {}) });
+        await admin.auth().setCustomUserClaims(auth.uid, { ...atuais, ...alvo, ...(temSenha ? { senhaDefinida: true, ...(atuais.senhaProvisoria ? { senhaProvisoria: false } : {}) } : {}) });
         if (papelMudou) claimsAtualizadas = true; // o app pede um token novo uma vez
       }
     } catch (err) {
@@ -130,6 +135,7 @@ module.exports = async (req, res) => {
     res.status(200).json({
       role: 'aluno',
       temSenha, claimsAtualizadas,
+      senhaProvisoria: provisoria, // entrou com a senha provisória: o app leva a pessoa a criar a própria
       aluno: {
         id: aluno.id,
         nome: aluno.nome,

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTreinoAluno } from "../../context/TreinoAluno";
-import { SeletorMeta, MetaProgresso } from "../aula/MetaUI";
+import { SeletorMeta, MetaDestaque } from "../aula/MetaUI";
 import { Sheet, PrimaryButton, Spinner } from "../ui";
 import { rotuloMeta } from "../../lib/metas";
 import { mmss } from "../../lib/aoVivo";
@@ -100,7 +100,7 @@ export default function CardioNoTreino({ antes = false, compacto = false }) {
         </div>
         {!t.atendimento && <button onClick={() => navigate("/aluno/cardio")} aria-label="Abrir o monitor de cardio" className="w-10 h-10 flex items-center justify-center text-muted flex-shrink-0"><IconChevronRight size={16} /></button>}
       </div>
-      {t.meta && <MetaProgresso meta={t.meta} medido={{ calorias: x.calories, zonasSeg: x.zonasSeg }} compacto />}
+      {t.meta && <MetaDestaque tamanho="p" meta={t.meta} medido={{ calorias: x.calories, zonasSeg: x.zonasSeg }} />}
       {(caiu || reconectando) && (
         <div className="mt-2.5 flex gap-2">
           <button onClick={t.retomarTreino} className="flex-1 min-h-[40px] rounded-xl bg-greenDim text-greenText font-extrabold text-[0.75rem] inline-flex items-center justify-center gap-1.5">

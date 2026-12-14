@@ -26,9 +26,26 @@ export function valorDaMeta(meta, { calorias = 0, zonasSeg } = {}) {
   return minutos(z[3] + z[4]);
 }
 
-// { tipo, alvo, valor, pct (0 a 100), atingida } ou null sem meta
+// { tipo, alvo, valor, pct (0 a 100), bruto (% sem teto, passa de 100 quando supera a meta), atingida } ou null sem meta
 export function avaliarMeta(meta, medido) {
   if (!meta || !TIPOS_META[meta.tipo]) return null;
   const valor = valorDaMeta(meta, medido);
-  return { tipo: meta.tipo, alvo: meta.alvo, valor, pct: Math.min(100, Math.round((valor / meta.alvo) * 100)), atingida: valor >= meta.alvo };
+  const bruto = Math.round((valor / meta.alvo) * 100);
+  return { tipo: meta.tipo, alvo: meta.alvo, valor, pct: Math.min(100, bruto), bruto, atingida: valor >= meta.alvo };
+}
+
+// Etapas do caminho até a meta, para a gamificação: cada uma tem um nome e uma cor que esquenta até o ouro.
+export const ETAPAS_META = [
+  { de: 0, nome: "Vamos lá", cor: "#7C8CFF" },
+  { de: 25, nome: "Esquentando", cor: "#4DD6A5" },
+  { de: 50, nome: "Metade do caminho", cor: "#FFB020" },
+  { de: 75, nome: "Quase lá", cor: "#FF7A45" },
+  { de: 100, nome: "Meta batida", cor: "#FFD23F" },
+];
+export const etapaDaMeta = (pct) => [...ETAPAS_META].reverse().find((e) => pct >= e.de) || ETAPAS_META[0];
+
+// Valor da meta para mostrar: "164", "7,5" (minutos) conforme o tipo.
+export function valorFormatado(meta, valor) {
+  if (!meta || !TIPOS_META[meta.tipo]) return "0";
+  return meta.tipo === "intensa" ? String(Math.round((Number(valor) || 0) * 10) / 10).replace(".", ",") : String(Math.round(Number(valor) || 0));
 }

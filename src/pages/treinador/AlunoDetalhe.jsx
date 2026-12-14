@@ -7,6 +7,7 @@ import { alunoAtivo } from "../../lib/situacaoAluno";
 import { useAlunos, usePeriodos, useTreinoAtribuido, useTreinosTemplates, useExercicios, useApiPost } from "../../hooks/useData";
 import { Card, Avatar, PrimaryButton, OutlineButton, Spinner, EmptyState, ErrorState, SectionLabel, Sheet, Badge, Chip, inputCls, ListaSkeleton, Campo } from "../../components/ui";
 import LinkConvite from "../../components/LinkConvite";
+import AcessoAluno from "../../components/AcessoAluno";
 import { useToast } from "../../components/Toast";
 import Sparkline from "../../components/Sparkline";
 import { apiGet } from "../../lib/api";
@@ -43,7 +44,7 @@ export default function AlunoDetalhe() {
   const { data: exercicios } = useExercicios();
   const post = useApiPost();
   const decidirCadastro = useAprovarAluno(refetchAlunos);
-  const { isDemo } = useAuth();
+  const { isDemo, profile } = useAuth();
   const toast = useToast();
   const [builder, setBuilder] = useState(null); // { modo, inicial, templateId }
   const [gerandoResumo, setGerandoResumo] = useState(false);
@@ -61,6 +62,7 @@ export default function AlunoDetalhe() {
 
   const [conviteAberto, setConviteAberto] = useState(false);
   const [link, setLink] = useState("");
+  const [acesso, setAcesso] = useState(null); // { senha, appUrl, jaTemSenha } do último acesso gerado
   const [gerandoLink, setGerandoLink] = useState(false);
   const [mudandoStatus, setMudandoStatus] = useState(false);
   const [confirmarInativar, setConfirmarInativar] = useState(false);
@@ -133,20 +135,29 @@ export default function AlunoDetalhe() {
     }
   };
 
-  const handleGerarLink = async () => {
+  // Reenvia o acesso de quem ainda não entrou: uma senha provisória nova (padrão) ou, se o personal preferir, um link.
+  const handleGerarLink = async (modo = "senha") => {
     setConviteAberto(true);
     setLink("");
+    setAcesso(null);
     setGerandoLink(true);
     try {
+      if (isDemo) {
+        setLink(modo === "link" ? `${window.location.origin}/confirmando?demo=1` : "");
+        setAcesso({ senha: modo === "senha" ? "K7M2-9QXA" : null, appUrl: window.location.origin, jaTemSenha: false });
+        return;
+      }
       const res = await post("/api/invite-student", {
         nome: aluno.nome,
         email: aluno.email,
         telefone: aluno.telefone,
         tipo: aluno.tipo === "presencial" ? "Presencial" : "Consultoria online",
+        acesso: modo,
       });
       setLink(res.link || "");
+      setAcesso({ senha: res.senhaProvisoria || null, appUrl: res.appUrl || window.location.origin, jaTemSenha: !!res.jaTemSenha });
     } catch (err) {
-      toast(err.message || "Não foi possível gerar o link.");
+      toast(err.message || "Não foi possível gerar o acesso.");
       setConviteAberto(false);
     } finally {
       setGerandoLink(false);
@@ -334,10 +345,10 @@ export default function AlunoDetalhe() {
       {pendente && (
         <Card className="mt-4 !p-3.5 border-[#E8A23D]/40">
           <div className="text-[0.75rem] font-bold">Ainda não entrou no app</div>
-          <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">O aluno vira "Ativo" no primeiro acesso. Se o link expirou ou se perdeu, gere um novo e mande pelo WhatsApp.</div>
+          <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">O aluno vira "Ativo" no primeiro acesso. Se ele perdeu o acesso, gere uma nova senha provisória e mande pelo WhatsApp. Ele também pode entrar sozinho: digita o e-mail na tela de entrada e toca em "Primeiro acesso".</div>
           <div className="flex flex-wrap items-center gap-x-5 mt-1.5">
-            <button onClick={handleGerarLink} disabled={gerandoLink} className="min-h-[44px] flex items-center gap-1.5 text-[0.75rem] font-bold text-greenText disabled:opacity-50">
-              <IconSend size={14} /> Reenviar convite
+            <button onClick={() => handleGerarLink("senha")} disabled={gerandoLink} data-testid="reenviar-acesso" className="min-h-[44px] flex items-center gap-1.5 text-[0.75rem] font-bold text-greenText disabled:opacity-50">
+              <IconSend size={14} /> Reenviar acesso
             </button>
             <button onClick={() => setExcluirAberto(true)} data-testid="excluir-cadastro" className="min-h-[44px] text-[0.75rem] font-bold text-coral">
               Excluir cadastro
@@ -695,11 +706,22 @@ export default function AlunoDetalhe() {
       )}
 
       {conviteAberto && (
-        <Sheet title="Convite do aluno" onClose={() => setConviteAberto(false)}>
-          {gerandoLink || !link ? (
+        <Sheet title="Acesso do aluno" onClose={() => setConviteAberto(false)}>
+          {gerandoLink || !acesso ? (
             <ListaSkeleton />
-          ) : (
+          ) : acesso.jaTemSenha ? (
+            <div data-testid="ja-tem-senha" className="text-[0.875rem] leading-relaxed">
+              {aluno.nome.split(" ")[0]} já criou a própria senha, então ela não é trocada. Se ele esqueceu, é só tocar em "Esqueci minha senha" na tela de entrada.
+            </div>
+          ) : link ? (
             <LinkConvite link={link} nome={aluno.nome} telefone={aluno.telefone} />
+          ) : (
+            <>
+              <AcessoAluno nome={aluno.nome} email={aluno.email} telefone={aluno.telefone} senha={acesso.senha} appUrl={acesso.appUrl} marca={profile?.treinador?.marca} />
+              <button type="button" onClick={() => handleGerarLink("link")} className="mt-3 min-h-[44px] text-[0.75rem] font-bold text-muted underline">
+                Prefere mandar um link em vez da senha?
+              </button>
+            </>
           )}
         </Sheet>
       )}

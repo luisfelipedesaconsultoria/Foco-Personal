@@ -9,7 +9,7 @@ const MIN = 8;
 // Primeiro acesso: quem entrou pelo link do convite cria a própria senha.
 // Daí em diante o login é com e-mail e senha.
 export default function DefinirSenha() {
-  const { loading, role, firebaseUser, precisaDefinirSenha, definirSenha, logout } = useAuth();
+  const { loading, role, firebaseUser, profile, precisaDefinirSenha, definirSenha, logout } = useAuth();
   const navigate = useNavigate();
   const [senha, setSenha] = useState("");
   const [confirma, setConfirma] = useState("");
@@ -62,7 +62,9 @@ export default function DefinirSenha() {
         <Logo size={30} />
         <div className="font-display text-[1.625rem] font-bold mt-5">Crie sua senha</div>
         <div className="text-[0.78125rem] text-muted mt-2 leading-relaxed">
-          Você entrou pelo link de acesso. Defina uma senha para entrar nas próximas vezes só com e-mail e senha.
+          {profile?.senhaProvisoria
+            ? "Você entrou com a senha provisória que o seu personal mandou. Crie agora a sua própria senha: nas próximas vezes você entra só com o e-mail e ela."
+            : "Você entrou pelo link de acesso. Defina uma senha para entrar nas próximas vezes só com e-mail e senha."}
         </div>
 
         <div className="text-[0.75rem] text-muted mt-5">

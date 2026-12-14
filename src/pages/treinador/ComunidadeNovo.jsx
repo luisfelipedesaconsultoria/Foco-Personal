@@ -4,23 +4,24 @@ import { apiPost } from "../../lib/api";
 import { useAuth } from "../../hooks/useAuth";
 import { PrimaryButton, OutlineButton, Card, Campo, Spinner, inputCls } from "../../components/ui";
 import LinkConvite from "../../components/LinkConvite";
+import AcessoAluno from "../../components/AcessoAluno";
 import { IconChevronLeft, IconCheck } from "../../icons";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const VAZIO = { nome: "", email: "", telefone: "", tipo: "Consultoria online" };
 
-// Cadastrar aluno (pré-cadastro): o personal preenche o que sabe e conclui. O aluno entra de duas formas, à escolha dele:
-// pelo link de acesso (gerado aqui ou depois, na ficha do aluno) ou criando a conta sozinho com o código do personal e o
-// mesmo e-mail. Concluir NÃO obriga a gerar link.
+// Cadastrar aluno: uma tela, um botão. O sistema cria o acesso na hora (e-mail + senha provisória) e o personal só manda
+// pelo WhatsApp. O aluno troca a senha no primeiro acesso. Ele também pode concluir sozinho: pelo site, digitando o e-mail
+// ("Primeiro acesso"), ou com o código do personal. O link de acesso continua disponível, como alternativa.
 export default function ComunidadeNovo() {
   const navigate = useNavigate();
-  const { isDemo } = useAuth();
+  const { isDemo, profile } = useAuth();
   // Vindo de "Quem pediu para treinar": nome, telefone e e-mail já preenchidos.
   const interessado = useLocation().state?.interessado || null;
   const [form, setForm] = useState({ ...VAZIO, nome: interessado?.nome || "", email: interessado?.email || "", telefone: interessado?.telefone || "" });
   const [erro, setErro] = useState("");
-  const [enviando, setEnviando] = useState(null); // "concluir" | "link" | null
-  const [feito, setFeito] = useState(null); // { alunoId, nome, telefone, link }
+  const [enviando, setEnviando] = useState(false);
+  const [feito, setFeito] = useState(null); // { alunoId, nome, email, telefone, senhaProvisoria, appUrl, jaTemSenha, link }
   const [gerandoLink, setGerandoLink] = useState(false);
 
   const set = (campo) => (e) => setForm((f) => ({ ...f, [campo]: e.target.value }));
@@ -32,41 +33,43 @@ export default function ComunidadeNovo() {
     return "";
   };
 
-  // Salva o pré-cadastro. Com `comLink`, já devolve o link de acesso.
-  const cadastrar = async (comLink) => {
-    const dados = { nome: form.nome.trim(), email: form.email.trim().toLowerCase(), telefone: form.telefone.trim(), tipo: form.tipo, gerarLink: comLink };
+  // Salva a ficha e entrega o acesso: `acesso` = "senha" (senha provisória) ou "link" (link de acesso).
+  const cadastrar = async (acesso) => {
+    const dados = { nome: form.nome.trim(), email: form.email.trim().toLowerCase(), telefone: form.telefone.trim(), tipo: form.tipo, acesso, gerarLink: acesso === "link" };
     if (isDemo) {
       const { demoAlunos } = await import("../../lib/demoData");
-      const id = `demo-novo-${Date.now()}`;
-      demoAlunos.push({ id, treinadorId: "demo-treinador", nome: dados.nome, email: dados.email, telefone: dados.telefone || null, tipo: dados.tipo === "Presencial" ? "presencial" : "consultoria", status: "convite_enviado", comTreino: false, diasSemTreinar: null });
-      return { alunoId: id, link: comLink ? `${window.location.origin}/confirmando?demo=1` : null };
+      if (!demoAlunos.some((a) => a.email === dados.email)) {
+        demoAlunos.push({ id: `demo-novo-${Date.now()}`, treinadorId: "demo-treinador", nome: dados.nome, email: dados.email, telefone: dados.telefone || null, tipo: dados.tipo === "Presencial" ? "presencial" : "consultoria", status: "convite_enviado", comTreino: false, diasSemTreinar: null });
+      }
+      const id = demoAlunos.find((a) => a.email === dados.email).id;
+      return { alunoId: id, link: acesso === "link" ? `${window.location.origin}/confirmando?demo=1` : null, senhaProvisoria: acesso === "senha" ? "K7M2-9QXA" : null, jaTemSenha: false, appUrl: window.location.origin };
     }
     const res = await apiPost("/api/invite-student", dados);
     if (interessado) await apiPost("/api/pagina-publica?acao=interessado", { id: interessado.id, status: "aluno" }).catch(() => {});
-    return { alunoId: res.alunoId, link: res.link || null };
+    return { alunoId: res.alunoId, link: res.link || null, senhaProvisoria: res.senhaProvisoria || null, jaTemSenha: !!res.jaTemSenha, appUrl: res.appUrl || window.location.origin };
   };
 
-  const enviar = async (comLink) => {
+  const enviar = async () => {
     const msg = validar();
     setErro(msg);
     if (msg) return;
-    setEnviando(comLink ? "link" : "concluir");
+    setEnviando(true);
     try {
-      const r = await cadastrar(comLink);
-      setFeito({ alunoId: r.alunoId, nome: form.nome.trim(), telefone: form.telefone, link: r.link });
+      const r = await cadastrar("senha");
+      setFeito({ ...r, nome: form.nome.trim(), email: form.email.trim().toLowerCase(), telefone: form.telefone });
     } catch (err) {
       setErro(err.message || "Não foi possível cadastrar agora. Tente de novo.");
     } finally {
-      setEnviando(null);
+      setEnviando(false);
     }
   };
 
-  // Depois de concluir: gera (ou gera de novo) o link de acesso do aluno recém-cadastrado.
+  // Alternativa à senha: gera o link de acesso do aluno recém-cadastrado.
   const gerarLink = async () => {
     setGerandoLink(true);
     setErro("");
     try {
-      const r = await cadastrar(true);
+      const r = await cadastrar("link");
       setFeito((f) => ({ ...f, link: r.link }));
     } catch (err) {
       setErro(err.message || "Não foi possível gerar o link agora.");
@@ -96,38 +99,45 @@ export default function ComunidadeNovo() {
             <div className="text-[0.8125rem] text-muted truncate">{feito.nome}</div>
           </div>
         </div>
-        <div className="text-[0.8125rem] text-muted mt-3 leading-relaxed">A ficha já está nos seus alunos. Ele vira "Ativo" quando entrar no app pela primeira vez.</div>
 
         <Card className="mt-5">
-          <div className="font-bold text-[0.875rem]">Como ele entra</div>
-          {feito.link ? (
-            <div className="mt-3">
+          {feito.jaTemSenha ? (
+            <div data-testid="ja-tem-senha" className="text-[0.8125rem] leading-relaxed">
+              <div className="font-bold text-[0.875rem]">Ele já tem acesso</div>
+              <div className="text-muted mt-1">{String(feito.nome).split(" ")[0]} já criou a própria senha, então ela não é trocada. Se ele esqueceu, é só tocar em "Esqueci minha senha" na tela de entrada.</div>
+            </div>
+          ) : feito.link ? (
+            <div>
+              <div className="font-bold text-[0.875rem] mb-2">Link de acesso</div>
               <LinkConvite link={feito.link} nome={feito.nome} telefone={feito.telefone} />
             </div>
           ) : (
-            <>
-              <div className="text-[0.8125rem] text-muted mt-1 leading-relaxed">Mande o link de acesso agora, ou depois pela ficha dele ("Reenviar convite").</div>
-              <PrimaryButton type="button" onClick={gerarLink} disabled={gerandoLink} data-testid="gerar-link-depois">
-                {gerandoLink ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : "Gerar link de acesso"}
-              </PrimaryButton>
-            </>
+            <div>
+              <div className="font-bold text-[0.875rem] mb-2.5">Acesso pronto para mandar</div>
+              <AcessoAluno nome={feito.nome} email={feito.email} telefone={feito.telefone} senha={feito.senhaProvisoria} appUrl={feito.appUrl} marca={profile?.treinador?.marca} />
+            </div>
           )}
-          <div className="text-[0.75rem] text-muted mt-4 pt-3 border-t border-line leading-relaxed">
-            Se preferir, ele mesmo conclui, sem link e sem código: na tela de entrada do app, digita o e-mail e toca em "Primeiro acesso". O sistema acha este cadastro, ele confirma o WhatsApp e cria a senha.
-          </div>
+          {!feito.jaTemSenha && !feito.link && (
+            <button type="button" onClick={gerarLink} disabled={gerandoLink} data-testid="gerar-link-depois" className="mt-3 min-h-[44px] text-[0.75rem] font-bold text-muted underline disabled:opacity-50">
+              {gerandoLink ? "Gerando…" : "Prefere mandar um link em vez da senha?"}
+            </button>
+          )}
         </Card>
+        <div className="text-[0.75rem] text-muted mt-3 leading-relaxed">
+          Ele também pode concluir sozinho: na tela de entrada do app, digita o e-mail e toca em "Primeiro acesso". Ele vira "Ativo" no primeiro acesso.
+        </div>
         {erro && (
           <div role="alert" className="text-[0.8125rem] text-coral mt-3 leading-relaxed">
             {erro}
           </div>
         )}
 
-        <PrimaryButton type="button" onClick={() => navigate(`/treinador/alunos/${feito.alunoId}`)} data-testid="ver-aluno-cadastrado">
+        <OutlineButton type="button" onClick={() => navigate(`/treinador/alunos/${feito.alunoId}`)} data-testid="ver-aluno-cadastrado">
           Ver o aluno
-        </PrimaryButton>
-        <OutlineButton type="button" onClick={outro}>
-          Cadastrar outro aluno
         </OutlineButton>
+        <button type="button" onClick={outro} className="w-full mt-1 min-h-[44px] text-[0.8125rem] font-bold text-greenText" data-testid="cadastrar-outro">
+          Cadastrar outro aluno
+        </button>
       </div>
     );
   }
@@ -138,13 +148,13 @@ export default function ComunidadeNovo() {
         <IconChevronLeft size={16} /> Voltar
       </button>
       <h1 className="font-display text-[1.625rem] font-bold leading-tight">Cadastrar aluno</h1>
-      <div className="text-[0.8125rem] text-muted mt-1 mb-5 leading-relaxed">Preencha o que você já sabe. Depois de concluir, você decide como ele entra no app.</div>
+      <div className="text-[0.8125rem] text-muted mt-1 mb-5 leading-relaxed">Ao concluir, o acesso do aluno já fica pronto (e-mail e senha provisória) para você mandar pelo WhatsApp.</div>
 
       <form
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
-          enviar(false);
+          enviar();
         }}
       >
         <Campo rotulo="Nome completo" className="mb-3.5">
@@ -153,7 +163,7 @@ export default function ComunidadeNovo() {
         <Campo rotulo="E-mail" dica="É com ele que o aluno entra no app." className="mb-3.5">
           <input name="email" type="email" inputMode="email" autoCapitalize="none" className={inputCls} placeholder="email@exemplo.com" value={form.email} onChange={set("email")} autoComplete="off" />
         </Campo>
-        <Campo rotulo="WhatsApp" dica="Opcional. Com o número, o link já abre a conversa com ele." className="mb-3.5">
+        <Campo rotulo="WhatsApp" dica="Opcional. Com o número, o acesso já abre a conversa com ele." className="mb-3.5">
           <input name="telefone" type="tel" inputMode="tel" className={inputCls} placeholder="(00) 00000-0000" value={form.telefone} onChange={set("telefone")} autoComplete="off" />
         </Campo>
         <Campo rotulo="Tipo de atendimento" className="mb-1">
@@ -169,12 +179,9 @@ export default function ComunidadeNovo() {
           </div>
         )}
 
-        <PrimaryButton type="submit" disabled={!!enviando} data-testid="concluir-cadastro">
-          {enviando === "concluir" ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : "Concluir cadastro"}
+        <PrimaryButton type="submit" disabled={enviando} data-testid="concluir-cadastro">
+          {enviando ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : "Cadastrar aluno"}
         </PrimaryButton>
-        <OutlineButton type="button" onClick={() => enviar(true)} disabled={!!enviando} data-testid="cadastrar-e-gerar-link">
-          {enviando === "link" ? <Spinner size={16} /> : "Concluir e gerar link de acesso"}
-        </OutlineButton>
       </form>
     </div>
   );
