@@ -132,6 +132,167 @@ test('e-mail que já tem conta não é vinculado nem tomado: nem a ficha criada 
   assert.equal(Object.keys(estado.contas).length, 0, 'nenhuma senha foi definida em conta existente');
 });
 
+// A ficha 'a1' (Convidada) é o pré-cadastro feito pelo personal t1; a conta de login dela nunca teve senha.
+function pre({ telefone = '11988887777', conta = {} } = {}) {
+  const t = preparar();
+  t.alunos[0].telefone = telefone;
+  t.alunos[0].tipo = 'presencial';
+  estado.contas['u-conv'] = { uid: 'u-conv', email: 'convidada@x.com', displayName: 'Convidada', customClaims: {}, emailVerified: false, providerData: [], ...conta };
+  return t;
+}
+const doPre = (extra = {}) => dados({ nome: 'Convidada Souza', email: 'convidada@x.com', ...extra });
+
+test('pré-cadastro: o aluno conclui com o código do personal, define a senha e a ficha dele fica ativa (sem criar outra)', async () => {
+  const t = pre();
+  const r = await chamar(cadastro, 'POST', {}, doPre());
+  assert.equal(r.codigo, 200);
+  assert.equal(r.corpo.aguardando, false, 'o próprio personal cadastrou: sem aprovação');
+  assert.equal(r.corpo.preCadastro, true);
+  assert.equal(t.alunos.length, 2, 'nenhuma ficha nova');
+  const ficha = t.alunos[0];
+  assert.deepEqual([ficha.id, ficha.status, ficha.nome, ficha.tipo, ficha.cadastro_origem], ['a1', 'ativo', 'Convidada', 'presencial', 'personal'], 'dados do personal mantidos');
+  assert.ok(ficha.cadastro_consentimento_em, 'o aceite da política fica gravado');
+  const conta = estado.contas['u-conv'];
+  assert.equal(conta.senha, 'senha-forte-1', 'a mesma conta de login ganhou a senha');
+  assert.deepEqual([conta.customClaims.papel, conta.customClaims.treinadorId, conta.customClaims.alunoId, conta.customClaims.senhaDefinida], ['aluno', 't1', 'a1', true]);
+  assert.equal(arquivos.usuariosApagados.length, 0, 'não apaga nem recria o login');
+  assert.ok(t.notificacoes.some((n) => n.tipo === 'aluno_cadastrou' && /concluiu o cadastro/.test(n.titulo)), 'o personal é avisado');
+});
+
+test('pré-cadastro: o WhatsApp digitado tem de bater com o que o personal anotou (outras pessoas não tomam a ficha)', async () => {
+  const t = pre();
+  const errado = await chamar(cadastro, 'POST', {}, doPre({ telefone: '(21) 97777-0000' }));
+  assert.equal(errado.codigo, 400);
+  assert.match(errado.corpo.error, /WhatsApp não confere/);
+  assert.equal(t.alunos[0].status, 'convite_enviado');
+  assert.equal(estado.contas['u-conv'].senha, undefined, 'nenhuma senha definida');
+  // com ou sem DDD/nono dígito/máscara, o número é o mesmo
+  assert.equal((await chamar(cadastro, 'POST', {}, doPre({ telefone: '11 9 8888-7777' }))).codigo, 200);
+});
+
+test('pré-cadastro sem telefone anotado: conclui só com o código e o e-mail', async () => {
+  const t = pre({ telefone: null });
+  assert.equal((await chamar(cadastro, 'POST', {}, doPre())).codigo, 200);
+  assert.equal(t.alunos[0].telefone, '11988887777', 'o número digitado fica na ficha');
+});
+
+test('pré-cadastro: só vale uma vez, só para conta sem senha e só do personal do código', async () => {
+  // conta que já criou a senha: é caso de entrar/recuperar, não de concluir
+  pre({ conta: { customClaims: { senhaDefinida: true } } });
+  assert.equal((await chamar(cadastro, 'POST', {}, doPre())).codigo, 409);
+  pre({ conta: { providerData: [{ providerId: 'password' }] } });
+  assert.equal((await chamar(cadastro, 'POST', {}, doPre())).codigo, 409);
+  // aluno de outro personal, mesmo sem senha
+  const t = pre();
+  estado.contas['u-bia'] = { uid: 'u-bia', email: 'dabia@x.com', customClaims: {}, providerData: [] };
+  t.alunos[1].status = 'convite_enviado';
+  t.alunos[1].firebase_uid = 'u-bia';
+  const r = await chamar(cadastro, 'POST', {}, dados({ email: 'dabia@x.com' }));
+  assert.equal(r.codigo, 409);
+  assert.equal(estado.contas['u-bia'].senha, undefined);
+  // ficha que não é pré-cadastro (já ativa) nunca é concluída por aqui
+  const t2 = pre();
+  t2.alunos[0].status = 'ativo';
+  assert.equal((await chamar(cadastro, 'POST', {}, doPre())).codigo, 409);
+  // e concluir de novo, depois de concluído, também cai aqui
+  pre();
+  assert.equal((await chamar(cadastro, 'POST', {}, doPre())).codigo, 200);
+  assert.equal((await chamar(cadastro, 'POST', {}, doPre({ senha: 'outra-senha-9' }))).codigo, 409);
+  assert.equal(estado.contas['u-conv'].senha, 'senha-forte-1', 'a segunda tentativa não troca a senha');
+});
+
+test('pré-cadastro com convite individual: o convite é gasto e fica ligado à ficha', async () => {
+  const t = pre();
+  t.convites_aluno.push({ id: 'c1', treinador_id: 't1', codigo: INDIVIDUAL, email: 'convidada@x.com', expira_em: new Date(Date.now() + 86400000).toISOString(), usado_em: null, revogado_em: null });
+  const r = await chamar(cadastro, 'POST', {}, doPre({ codigo: INDIVIDUAL }));
+  assert.equal(r.codigo, 200);
+  assert.ok(t.convites_aluno[0].usado_em);
+  assert.equal(t.convites_aluno[0].aluno_id, 'a1');
+  assert.equal(t.alunos.length, 2);
+});
+
+test('pré-cadastro: se a senha não pôde ser gravada, a ficha volta a "convite enviado" e o convite fica livre', async () => {
+  const t = pre();
+  t.convites_aluno.push({ id: 'c1', treinador_id: 't1', codigo: INDIVIDUAL, email: 'convidada@x.com', expira_em: new Date(Date.now() + 86400000).toISOString(), usado_em: null, revogado_em: null });
+  Object.defineProperty(estado.contas['u-conv'], 'senha', { set() { const e = new Error('recusada'); e.code = 'auth/internal-error'; throw e; }, get() { return undefined; }, configurable: true });
+  const r = await chamar(cadastro, 'POST', {}, doPre({ codigo: INDIVIDUAL }));
+  assert.equal(r.codigo, 500);
+  assert.equal(t.alunos[0].status, 'convite_enviado', 'não fica ativa sem senha');
+  assert.equal(t.convites_aluno[0].usado_em, null);
+});
+
+// ---- aluno que entra direto pelo site: digita o e-mail e o sistema acha o pré-cadastro (sem código) ----
+const semCodigo = (extra = {}) => ({ porEmail: true, email: 'convidada@x.com', telefone: '(11) 98888-7777', senha: 'senha-forte-1', aceito: true, ...extra });
+
+test('pelo e-mail: acha o pré-cadastro e devolve só o personal, sem dados de ninguém', async () => {
+  pre();
+  const r = await chamar(cadastro, 'POST', { acao: 'pre' }, { email: ' Convidada@X.com ' });
+  assert.equal(r.codigo, 200);
+  assert.equal(r.corpo.encontrado, true);
+  assert.equal(r.corpo.personal.nome, 'Ana Personal');
+  assert.equal(r.corpo.pedeTelefone, true, 'o personal anotou o WhatsApp: o aluno confirma o número');
+  assert.deepEqual(Object.keys(r.corpo).sort(), ['encontrado', 'pedeTelefone', 'personal']);
+  assert.ok(!JSON.stringify(r.corpo).includes('Convidada') && !JSON.stringify(r.corpo).includes('segredo'), 'nem o nome do aluno nem o e-mail do personal');
+  pre({ telefone: null });
+  assert.equal((await chamar(cadastro, 'POST', { acao: 'pre' }, { email: 'convidada@x.com' })).corpo.pedeTelefone, false);
+});
+
+test('pelo e-mail: sem pré-cadastro, com senha já criada, de conta ativa ou e-mail ruim: mesma resposta, nada é revelado', async () => {
+  pre();
+  const msg = (await chamar(cadastro, 'POST', { acao: 'pre' }, { email: 'ninguem@x.com' }));
+  assert.equal(msg.codigo, 404);
+  for (const email of ['dabia@x.com', 'ana@segredo.com']) {
+    const r = await chamar(cadastro, 'POST', { acao: 'pre' }, { email });
+    assert.equal(r.codigo, 404, email);
+    assert.equal(r.corpo.error, msg.corpo.error, 'a resposta não diz o motivo');
+  }
+  pre({ conta: { customClaims: { senhaDefinida: true } } });
+  assert.equal((await chamar(cadastro, 'POST', { acao: 'pre' }, { email: 'convidada@x.com' })).codigo, 404, 'quem já criou a senha só entra');
+  assert.equal((await chamar(cadastro, 'POST', { acao: 'pre' }, { email: 'sem-arroba' })).codigo, 400);
+});
+
+test('pelo e-mail: conclui sem código e sem digitar o nome; a ficha do personal vira ativa e nada novo é criado', async () => {
+  const t = pre();
+  const r = await chamar(cadastro, 'POST', {}, semCodigo());
+  assert.equal(r.codigo, 200);
+  assert.equal(r.corpo.preCadastro, true);
+  assert.equal(r.corpo.aguardando, false);
+  assert.equal(t.alunos.length, 2);
+  assert.deepEqual([t.alunos[0].status, t.alunos[0].nome, t.alunos[0].tipo], ['ativo', 'Convidada', 'presencial']);
+  const conta = estado.contas['u-conv'];
+  assert.equal(conta.senha, 'senha-forte-1');
+  assert.deepEqual([conta.customClaims.papel, conta.customClaims.alunoId], ['aluno', 'a1']);
+  assert.ok(t.notificacoes.some((n) => /concluiu o cadastro/.test(n.titulo)), 'o personal é avisado');
+  // depois de concluído não há mais pré-cadastro
+  assert.equal((await chamar(cadastro, 'POST', {}, semCodigo({ senha: 'outra-senha-9' }))).codigo, 404);
+  assert.equal(estado.contas['u-conv'].senha, 'senha-forte-1');
+});
+
+test('pelo e-mail: nunca cria conta nova (só conclui pré-cadastro que existe) e o WhatsApp tem de bater', async () => {
+  const t = pre();
+  const novo = await chamar(cadastro, 'POST', {}, semCodigo({ email: 'ninguem@x.com' }));
+  assert.equal(novo.codigo, 404);
+  assert.equal(t.alunos.length, 2);
+  assert.equal(Object.keys(estado.contas).length, 1, 'nenhuma conta criada');
+  const errado = await chamar(cadastro, 'POST', {}, semCodigo({ telefone: '(21) 97777-0000' }));
+  assert.equal(errado.codigo, 400);
+  assert.match(errado.corpo.error, /WhatsApp não confere/);
+  assert.equal(estado.contas['u-conv'].senha, undefined);
+  assert.equal(t.alunos[0].status, 'convite_enviado');
+  // sem aceite ou com senha curta, não conclui
+  assert.equal((await chamar(cadastro, 'POST', {}, semCodigo({ aceito: false }))).codigo, 400);
+  assert.equal((await chamar(cadastro, 'POST', {}, semCodigo({ senha: 'curta' }))).codigo, 400);
+  assert.equal(t.alunos[0].status, 'convite_enviado');
+});
+
+test('pelo e-mail: tentar adivinhar e-mails ou o WhatsApp esbarra no limite de erros do endereço', async () => {
+  pre();
+  for (let i = 0; i < 10; i += 1) assert.equal((await chamarDe('5.5.5.5', cadastro, 'POST', { acao: 'pre' }, { email: `x${i}@x.com` })).codigo, 404);
+  assert.equal((await chamarDe('5.5.5.5', cadastro, 'POST', { acao: 'pre' }, { email: 'convidada@x.com' })).codigo, 429, 'até o e-mail certo é barrado');
+  assert.equal((await chamarDe('5.5.5.5', cadastro, 'POST', {}, semCodigo())).codigo, 429);
+  assert.equal((await chamarDe('6.6.6.6', cadastro, 'POST', { acao: 'pre' }, { email: 'convidada@x.com' })).codigo, 200, 'outro endereço não é afetado');
+});
+
 test('convite individual: uso único, já entra ativo, marca o contato da página como aluno', async () => {
   const t = preparar();
   t.interessados.push({ id: 'i1', treinador_id: 't1', nome: 'João', telefone: '11988887777', status: 'novo' });

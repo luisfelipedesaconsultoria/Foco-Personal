@@ -12,7 +12,7 @@ const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, requireRole } = require('../lib/auth-server');
 const { registrarEvento } = require('../lib/eventos');
 
-const BUCKET = process.env.STORAGE_BUCKET || undefined;
+const { apagarAluno } = require('../lib/excluir-aluno');
 
 // Tabelas com dados do aluno (todas têm a coluna aluno_id).
 const TABELAS = ['anamneses', 'periodos', 'avaliacoes', 'treinos_atribuidos', 'treino_registros', 'pagamentos', 'notificacoes', 'revisoes_video', 'recados_vistos', 'foco_hr_sessions', 'notificacao_curtidas', 'propostas_periodizacao'];
@@ -60,30 +60,9 @@ module.exports = async (req, res) => {
         res.status(400).json({ error: 'Para excluir, confirme digitando EXCLUIR.' });
         return;
       }
-      // Arquivos do aluno no Storage (vídeos de execução e foto). Se falhar, a exclusão dos dados segue.
-      // Fotos de avaliação: apaga os arquivos listados nas avaliações (podem ter sido enviados pelo treinador) e a pasta do aluno.
-      try {
-        const { data: avs } = await supabase.from('avaliacoes').select('fotos').eq('aluno_id', auth.alunoId);
-        for (const a of avs || []) for (const f of Array.isArray(a.fotos) ? a.fotos : []) await admin.storage().bucket(BUCKET).file(f.path).delete().catch(() => {});
-      } catch (err) {
-        console.warn('Fotos de avaliação não apagadas:', err.message);
-      }
-      for (const prefixo of [`videos/${auth.uid}/`, `avatars/${auth.uid}/`, `fotos/${auth.uid}/`]) {
-        try {
-          await admin.storage().bucket(BUCKET).deleteFiles({ prefix: prefixo });
-        } catch (err) {
-          console.warn('Arquivos não apagados em', prefixo, err.message);
-        }
-      }
-      // As tabelas ligadas ao aluno saem em cascata.
-      const { error } = await supabase.from('alunos').delete().eq('id', auth.alunoId).eq('treinador_id', auth.treinadorId);
-      if (error) throw error;
+      // Arquivos, ficha (as tabelas ligadas saem em cascata) e login. Falha em arquivo ou login não impede a exclusão dos dados.
+      await apagarAluno({ admin, supabase, aluno: { id: auth.alunoId, treinador_id: auth.treinadorId, firebase_uid: auth.uid } });
       await registrarEvento(supabase, 'conta_excluida', { treinadorId: auth.treinadorId });
-      try {
-        await admin.auth().deleteUser(auth.uid);
-      } catch (err) {
-        console.warn('Login não apagado:', err.code || err.message);
-      }
       res.status(200).json({ success: true });
       return;
     }

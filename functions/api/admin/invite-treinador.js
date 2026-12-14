@@ -5,6 +5,7 @@
 
 const admin = require('../../lib/firebase-admin');
 const { contaParaConvite } = require('../../lib/contas');
+const { linkDeAcesso } = require('../../lib/link-acesso');
 const { getSupabaseAdmin } = require('../../lib/supabase-admin');
 const { verifyRequestAuth, requireRole } = require('../../lib/auth-server');
 const { registrarEvento } = require('../../lib/eventos');
@@ -69,11 +70,7 @@ module.exports = async (req, res) => {
 
     const { user } = await contaParaConvite(admin, { email, nome });
 
-    const actionCodeSettings = {
-      url: `${process.env.APP_URL || 'https://sistemafocopersonal.web.app'}/confirmando`,
-      handleCodeInApp: true,
-    };
-    const link = await admin.auth().generateSignInWithEmailLink(email, actionCodeSettings);
+    const link = await linkDeAcesso(admin, email);
 
     const trialTerminaEm = new Date(Date.now() + diasTrialNum * 24 * 60 * 60 * 1000).toISOString();
 

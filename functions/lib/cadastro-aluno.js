@@ -33,10 +33,11 @@ const soDigitos = (v) => String(v || '').replace(/\D/g, '');
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // Confere o que o aluno digitou. Devolve { dados } ou { erro }.
-function validarCadastro(body) {
+// `porEmail`: conclusão do pré-cadastro só com o e-mail, sem código — o nome já está na ficha do personal e o código não existe.
+function validarCadastro(body, { porEmail = false } = {}) {
   const b = body && typeof body === 'object' ? body : {};
   const nome = String(b.nome || '').trim().replace(/\s+/g, ' ');
-  if (nome.length < 2 || nome.length > 80) return { erro: 'Digite seu nome (de 2 a 80 caracteres).' };
+  if (!(porEmail && !nome) && (nome.length < 2 || nome.length > 80)) return { erro: 'Digite seu nome (de 2 a 80 caracteres).' };
   const telefone = soDigitos(b.telefone);
   if (telefone.length < 10 || telefone.length > 13) return { erro: 'Digite seu WhatsApp com DDD.' };
   const email = String(b.email || '').trim().toLowerCase();
@@ -44,6 +45,7 @@ function validarCadastro(body) {
   const senha = String(b.senha || '');
   if (senha.length < 8 || senha.length > 128) return { erro: 'A senha precisa ter de 8 a 128 caracteres.' };
   if (b.aceito !== true) return { erro: 'Aceite a política de privacidade para continuar.' };
+  if (porEmail) return { dados: { nome, telefone, email, senha, codigo: null } };
   const codigo = normalizarCodigo(b.codigo);
   if (!formatoDoCodigo(codigo)) return { erro: 'Código inválido ou vencido. Peça um novo ao seu personal.' };
   return { dados: { nome, telefone, email, senha, codigo } };

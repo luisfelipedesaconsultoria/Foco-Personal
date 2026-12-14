@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import { apiGet, apiPost } from "../lib/api";
 import { Logo, PrimaryButton, Spinner, inputCls, Avatar } from "../components/ui";
@@ -19,11 +19,14 @@ export default function CadastroAluno() {
   const { signInWithPassword, loading, role } = useAuth();
   const navigate = useNavigate();
   const [params] = useSearchParams();
+  // Vindo da tela de entrada: o sistema achou o pré-cadastro deste e-mail, então não pede código (o e-mail não vai na URL).
+  const pre = useLocation().state;
+  const preEmail = pre && pre.preEmail ? String(pre.preEmail) : "";
   const [codigo, setCodigo] = useState(limpar(params.get("codigo")));
   const [conferindo, setConferindo] = useState(false);
-  const [dono, setDono] = useState(null); // { personal, individual, previa } quando o código vale
+  const [dono, setDono] = useState(preEmail ? { personal: pre.personal || {}, individual: false, previa: null, porEmail: true } : null); // { personal, individual, previa } quando o código vale
   const [erroCodigo, setErroCodigo] = useState("");
-  const [form, setForm] = useState({ nome: "", telefone: "", email: "", senha: "", site: "" });
+  const [form, setForm] = useState({ nome: "", telefone: "", email: preEmail, senha: "", site: "" });
   const [verSenha, setVerSenha] = useState(false);
   const [aceito, setAceito] = useState(false);
   const [erro, setErro] = useState("");
@@ -74,7 +77,8 @@ export default function CadastroAluno() {
       senha: String(campos.password?.value ?? form.senha),
     };
     setErro("");
-    if (!dados.nome) return setErro("Digite seu nome.");
+    // Pré-cadastro achado pelo e-mail: o nome já está na ficha que o personal fez.
+    if (!dono?.porEmail && !dados.nome) return setErro("Digite seu nome.");
     if (dados.telefone.replace(/\D/g, "").length < 10) return setErro("Digite seu WhatsApp com DDD.");
     if (!dados.email) return setErro("Digite seu e-mail.");
     if (dados.senha.length < 8) return setErro("A senha precisa ter pelo menos 8 caracteres.");
@@ -82,7 +86,7 @@ export default function CadastroAluno() {
     setEnviando(true);
     emCadastro.current = true;
     try {
-      await apiPost("/api/cadastro-aluno", { ...dados, codigo, aceito: true, site: form.site });
+      await apiPost("/api/cadastro-aluno", dono?.porEmail ? { ...dados, porEmail: true, aceito: true, site: form.site } : { ...dados, codigo, aceito: true, site: form.site });
     } catch (err) {
       setEnviando(false);
       emCadastro.current = false;
@@ -104,8 +108,10 @@ export default function CadastroAluno() {
   return (
     <div className="min-h-screen px-[18px] py-8 page-enter max-w-[480px] mx-auto" data-testid="cadastro-aluno">
       <Logo size={36} />
-      <h1 className="font-display text-[2rem] font-bold leading-[1.1] mt-6">Criar minha conta de aluno</h1>
-      <p className="text-[0.9375rem] text-muted mt-3 leading-relaxed">Use o código que o seu personal te mandou. Com ele sua conta fica ligada ao treino dele.</p>
+      <h1 className="font-display text-[2rem] font-bold leading-[1.1] mt-6">{dono?.porEmail ? "Concluir meu cadastro" : "Criar minha conta de aluno"}</h1>
+      <p className="text-[0.9375rem] text-muted mt-3 leading-relaxed">
+        {dono?.porEmail ? "Seu personal já cadastrou você. Confirme seu WhatsApp e crie a sua senha para entrar." : "Use o código que o seu personal te mandou. Com ele sua conta fica ligada ao treino dele."}
+      </p>
 
       {!dono ? (
         <form
@@ -151,17 +157,21 @@ export default function CadastroAluno() {
               <div className="font-display font-bold text-[1.0625rem] truncate">{p.marca || p.nome}</div>
               {p.marca && <div className="text-[0.8125rem] text-muted truncate">{p.nome}</div>}
             </div>
-            <button type="button" onClick={() => { setDono(null); setErro(""); }} className="text-[0.75rem] font-bold text-greenText underline min-h-[44px] px-1 flex-shrink-0">
-              Trocar
+            <button type="button" onClick={() => (dono.porEmail ? navigate("/", { replace: true }) : (setDono(null), setErro("")))} className="text-[0.75rem] font-bold text-greenText underline min-h-[44px] px-1 flex-shrink-0">
+              {dono.porEmail ? "Voltar" : "Trocar"}
             </button>
           </div>
 
-          <label htmlFor="cad-nome" className="block text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-5 mb-1.5">
-            Seu nome
-          </label>
-          <input id="cad-nome" name="nome" className={inputCls} value={form.nome} onChange={set("nome")} autoComplete="name" maxLength={80} placeholder="Nome e sobrenome" />
+          {!dono.porEmail && (
+            <>
+              <label htmlFor="cad-nome" className="block text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-5 mb-1.5">
+                Seu nome
+              </label>
+              <input id="cad-nome" name="nome" className={inputCls} value={form.nome} onChange={set("nome")} autoComplete="name" maxLength={80} placeholder="Nome e sobrenome" />
+            </>
+          )}
 
-          <label htmlFor="cad-tel" className="block text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-4 mb-1.5">
+          <label htmlFor="cad-tel" className={`block text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mb-1.5 ${dono.porEmail ? "mt-5" : "mt-4"}`}>
             WhatsApp
           </label>
           <input id="cad-tel" name="telefone" type="tel" className={inputCls} value={form.telefone} onChange={set("telefone")} autoComplete="tel" inputMode="tel" placeholder="(11) 91234-5678" />
@@ -169,7 +179,7 @@ export default function CadastroAluno() {
           <label htmlFor="cad-email" className="block text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-4 mb-1.5">
             E-mail
           </label>
-          <input id="cad-email" name="username" type="email" className={inputCls} value={form.email} onChange={set("email")} autoComplete="username" inputMode="email" autoCapitalize="none" placeholder="voce@exemplo.com" />
+          <input id="cad-email" name="username" type="email" className={`${inputCls} ${dono.porEmail ? "opacity-70" : ""}`} value={form.email} onChange={set("email")} readOnly={!!dono.porEmail} autoComplete="username" inputMode="email" autoCapitalize="none" placeholder="voce@exemplo.com" />
 
           <label htmlFor="cad-senha" className="block text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-4 mb-1.5">
             Crie uma senha
@@ -205,10 +215,11 @@ export default function CadastroAluno() {
           )}
 
           <PrimaryButton type="submit" disabled={enviando}>
-            {enviando ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : "Criar minha conta"}
+            {enviando ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : dono.porEmail ? "Concluir cadastro" : "Criar minha conta"}
           </PrimaryButton>
           <div className="text-[0.75rem] text-muted text-center mt-3 leading-relaxed">
-            {dono.individual ? "Este convite é só seu e vale uma vez." : "Seu personal pode precisar aprovar o seu acesso antes de você entrar."}
+            {dono.porEmail ? "Use o mesmo WhatsApp que o seu personal tem. Você entra na hora, sem esperar aprovação." : dono.individual ? "Este convite é só seu e vale uma vez." : "Seu personal pode precisar aprovar o seu acesso antes de você entrar."}
+            {!dono.porEmail && <div className="mt-1">Se ele já te cadastrou, use o mesmo e-mail e WhatsApp que ele tem: sua ficha é concluída aqui.</div>}
           </div>
         </form>
       )}

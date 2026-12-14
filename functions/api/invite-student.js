@@ -2,6 +2,11 @@
 // (treinadorId vem do próprio auth.treinadorId, nunca de um singleton
 // bootstrap — cada treinador só cadastra alunos no próprio tenant).
 //
+// POST /api/invite-student { nome, email, telefone?, tipo?, modalidade?, gerarLink? }
+//   Cria (ou atualiza) a ficha "convite enviado". Com `gerarLink: false` só cadastra e devolve o alunoId;
+//   sem ele (ou true) devolve também o link de acesso, no endereço do app. O aluno conclui o cadastro pelo
+//   link, ou sozinho em /cadastro-aluno com o código do personal e o MESMO e-mail (ver cadastro-aluno.js).
+//
 // Segurança: o link devolvido é uma credencial de login. Por isso a rota
 // falha fechada (sem Supabase não autentica ninguém) e recusa e-mails que
 // já pertencem ao admin, a um treinador ou a aluno de outro treinador —
@@ -9,6 +14,7 @@
 
 const admin = require('../lib/firebase-admin');
 const { contaParaConvite } = require('../lib/contas');
+const { linkDeAcesso } = require('../lib/link-acesso');
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth } = require('../lib/auth-server');
 const { registrarEvento } = require('../lib/eventos');
@@ -105,6 +111,7 @@ module.exports = async (req, res) => {
       firebase_uid: user.uid,
     };
 
+    let alunoId;
     if (existente) {
       // Reenvio de convite para aluno do próprio treinador: atualiza os dados
       // e NÃO mexe no status (não rebaixa um aluno já ativo para "convite enviado").
@@ -114,20 +121,24 @@ module.exports = async (req, res) => {
       if (!atualizacao.modalidade) delete atualizacao.modalidade;
       const { error } = await supabase.from('alunos').update(atualizacao).eq('id', existente.id).eq('treinador_id', treinadorId);
       if (error) throw error;
+      alunoId = existente.id;
     } else {
-      const { error } = await supabase.from('alunos').insert({ ...campos, treinador_id: treinadorId, email, status: 'convite_enviado' });
+      const { data: novo, error } = await supabase.from('alunos').insert({ ...campos, treinador_id: treinadorId, email, status: 'convite_enviado' }).select('id').single();
       if (error) throw error;
+      alunoId = novo.id;
     }
 
-    const actionCodeSettings = {
-      // Endereço fixo: o cabeçalho Host vem do cliente e não pode decidir para onde o link aponta.
-      url: `${process.env.APP_URL || 'https://sistemafocopersonal.web.app'}/confirmando`,
-      handleCodeInApp: true,
-    };
-    const link = await admin.auth().generateSignInWithEmailLink(email, actionCodeSettings);
+    // "Só cadastrar": a ficha fica pronta e o personal manda o acesso depois (ou o aluno conclui sozinho com o código).
+    if (req.body.gerarLink === false) {
+      res.status(200).json({ success: true, uid: user.uid, alunoId, link: null });
+      return;
+    }
+
+    // Link no endereço do app (o endereço vem do ambiente: o cabeçalho Host do cliente não decide para onde aponta).
+    const link = await linkDeAcesso(admin, email);
     await registrarEvento(supabase, 'convite_aluno_enviado', { treinadorId });
 
-    res.status(200).json({ success: true, uid: user.uid, link });
+    res.status(200).json({ success: true, uid: user.uid, alunoId, link });
   } catch (err) {
     res.status(err.status || 500).json({ error: err.message });
   }

@@ -1,6 +1,7 @@
 // GET  /api/alunos — roster do treinador.
 // POST /api/alunos?acao=status — o treinador marca um aluno seu como ativo ou
 //      inativo (aluno inativo perde o acesso ao app e sai da contagem).
+// POST /api/alunos?acao=excluir — apaga o aluno de vez ({ alunoId, confirmar: 'EXCLUIR' }): dados, arquivos e login.
 // POST /api/alunos?acao=aprovar|recusar — aluno que se cadastrou sozinho (status "aguardando"): o personal aprova ({ alunoId, tipo? })
 //      e ele entra ativo, ou recusa e ele fica inativo.
 // POST /api/alunos?acao=atualizar — o treinador edita os dados de um aluno seu
@@ -8,8 +9,11 @@
 // POST /api/alunos?acao=regras — o treinador decide quais regras valem para um aluno seu
 //      ({ alunoId, bloqueio?, falta?, gamificacao?, automacoes?, restaurar? }); null devolve a regra ao padrão dele.
 
+const admin = require('../lib/firebase-admin');
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, assertAlunoDoTreinador } = require('../lib/auth-server');
+const { apagarAluno } = require('../lib/excluir-aluno');
+const { registrarEvento } = require('../lib/eventos');
 const { ultimaAtividade } = require('../lib/atividade');
 const { situacaoDosAlunos } = require('../lib/situacao-alunos');
 const { validarDoAluno, efetivas, combinados, situacaoAceite } = require('../lib/regras');
@@ -169,6 +173,24 @@ module.exports = async (req, res) => {
       const { alunoId } = req.body || {};
       if (!alunoId) {
         res.status(400).json({ error: 'alunoId é obrigatório' });
+        return;
+      }
+
+      // Exclui o aluno de vez (dados, arquivos e login), como o próprio aluno pode fazer em Conta. Não tem volta:
+      // o app confirma antes e quem só quer pausar usa "Inativar". Libera o e-mail para um cadastro novo.
+      if (req.query.acao === 'excluir') {
+        if ((req.body || {}).confirmar !== 'EXCLUIR') {
+          res.status(400).json({ error: 'Para excluir, confirme a exclusão.' });
+          return;
+        }
+        const { data: a } = await supabase.from('alunos').select('id, treinador_id, firebase_uid').eq('id', alunoId).eq('treinador_id', auth.treinadorId).maybeSingle();
+        if (!a) {
+          res.status(404).json({ error: 'Aluno não encontrado' });
+          return;
+        }
+        await apagarAluno({ admin, supabase, aluno: a });
+        await registrarEvento(supabase, 'conta_excluida', { treinadorId: auth.treinadorId });
+        res.status(200).json({ success: true });
         return;
       }
 

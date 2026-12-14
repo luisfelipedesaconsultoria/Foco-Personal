@@ -5,6 +5,7 @@ import { isSignInWithEmailLink } from "firebase/auth";
 import { PrimaryButton, OutlineButton, Logo, Spinner, inputCls } from "../components/ui";
 import { auth, FIREBASE_CONFIGURED } from "../lib/firebase";
 import { caminhoInterno } from "../lib/avisos";
+import { apiPost } from "../lib/api";
 
 // Os botões "demo" só aparecem sem Firebase configurado (ou se alguém ligar de
 // propósito com VITE_ENABLE_DEMO=true) — em produção o usuário real não os vê.
@@ -29,6 +30,8 @@ export default function Login() {
   const [aviso, setAviso] = useState("");
   const [entrando, setEntrando] = useState(false);
   const [enviandoEmail, setEnviandoEmail] = useState(false);
+  const [procurando, setProcurando] = useState(false);
+  const [preAchado, setPreAchado] = useState(null); // { email, personal, pedeTelefone }
   const MOSTRAR_DEMO_ATIVO = MOSTRAR_DEMO && new URLSearchParams(window.location.search).has("demo");
 
   useEffect(() => {
@@ -65,15 +68,48 @@ export default function Login() {
     const emailDigitado = String(campos.username?.value ?? email).trim();
     const senhaDigitada = String(campos.password?.value ?? senha);
     if (!emailDigitado || !senhaDigitada) {
-      setErro("Digite seu e-mail e sua senha.");
+      // Só o e-mail: pode ser o primeiro acesso de quem o personal já cadastrou. Confere antes de pedir a senha.
+      if (emailDigitado && !senhaDigitada && (await procurarPreCadastro(emailDigitado, { silencioso: true }))) return;
+      setErro(emailDigitado ? "Digite sua senha." : "Digite seu e-mail e sua senha.");
       return;
     }
+    setPreAchado(null);
     setEntrando(true);
     const r = await signInWithPassword(emailDigitado, senhaDigitada);
+    if (!r.ok) {
+      // Não entrou: pode ser alguém que o personal já cadastrou e ainda não criou a senha. Se for, oferece concluir.
+      const achou = await procurarPreCadastro(emailDigitado, { silencioso: true });
+      if (!achou) setErro(r.error || "Não foi possível entrar.");
+    }
     setEntrando(false);
-    if (!r.ok) setErro(r.error || "Não foi possível entrar.");
     // Quando entra, o efeito acima leva a pessoa para a tela do papel dela.
   };
+
+  // O aluno entrou direto pelo site: lê o e-mail e vê se o personal já fez o pré-cadastro dele.
+  // Achou: mostra o personal e leva para concluir (só falta o WhatsApp, a senha e o aceite).
+  const procurarPreCadastro = async (emailDigitado, { silencioso = false } = {}) => {
+    const e = String(emailDigitado || "").trim();
+    if (!e || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) {
+      if (!silencioso) setErro("Digite seu e-mail acima e toque de novo em \"Primeiro acesso\".");
+      return false;
+    }
+    if (!silencioso) setProcurando(true);
+    try {
+      const r = await apiPost("/api/cadastro-aluno?acao=pre", { email: e.toLowerCase() });
+      setPreAchado({ email: e.toLowerCase(), personal: r.personal, pedeTelefone: !!r.pedeTelefone });
+      setErro("");
+      setAviso("");
+      return true;
+    } catch (err) {
+      setPreAchado(null);
+      if (!silencioso) setErro(err.status === 404 ? err.message : err.message || "Não foi possível conferir agora. Tente de novo.");
+      return false;
+    } finally {
+      if (!silencioso) setProcurando(false);
+    }
+  };
+
+  const concluirCadastro = () => navigate("/cadastro-aluno", { state: { preEmail: preAchado.email, personal: preAchado.personal, pedeTelefone: preAchado.pedeTelefone } });
 
   const handleEsqueci = async () => {
     setErro("");
@@ -147,7 +183,10 @@ export default function Login() {
             inputMode="email"
             autoCapitalize="none"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              setPreAchado(null);
+            }}
             placeholder="seuemail@exemplo.com"
           />
 
@@ -182,9 +221,23 @@ export default function Login() {
           <PrimaryButton type="submit" disabled={entrando}>
             {entrando ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : "Entrar"}
           </PrimaryButton>
+          <button type="button" onClick={() => procurarPreCadastro(document.getElementById("login-email")?.value ?? email)} disabled={procurando || entrando} data-testid="primeiro-acesso" className="w-full mt-3 min-h-[44px] text-[0.8125rem] font-bold text-greenText underline disabled:opacity-50">
+            {procurando ? "Procurando seu cadastro…" : "Primeiro acesso? Meu personal já me cadastrou"}
+          </button>
         </form>
 
-        {(erro || authError) && (
+        {preAchado && (
+          <div className="mt-4 rounded-2xl border-2 border-green bg-greenDim p-4" data-testid="pre-cadastro-achado" role="status">
+            <div className="font-bold text-[0.9375rem]">Encontramos seu cadastro</div>
+            <div className="text-[0.8125rem] text-muted mt-1 leading-relaxed">
+              {preAchado.personal?.marca || preAchado.personal?.nome} já cadastrou você. Falta só criar a sua senha para entrar.
+            </div>
+            <button type="button" onClick={concluirCadastro} data-testid="concluir-meu-cadastro" className="btn-3d w-full mt-3 min-h-[50px] bg-green text-onGreen font-extrabold text-[0.875rem] uppercase tracking-[0.04em] rounded-[18px]">
+              Concluir meu cadastro
+            </button>
+          </div>
+        )}
+        {!preAchado && (erro || authError) && (
           <div role="alert" className="text-[0.75rem] text-coral mt-3 leading-relaxed">
             {erro || authError}
           </div>
@@ -204,7 +257,7 @@ export default function Login() {
         <div className="mt-7 pt-5 border-t border-line text-[0.75rem] text-muted leading-relaxed">
           <div className="rounded-2xl border border-line p-3.5 mb-4">
             <div className="font-bold text-ink text-[0.8125rem]">Sou aluno e ainda não tenho conta</div>
-            <div className="mt-0.5">Use o código que seu personal te mandou.</div>
+            <div className="mt-0.5">Use o código que seu personal te mandou. Se ele já te cadastrou, não precisa de código: digite seu e-mail acima e toque em "Primeiro acesso".</div>
             <a href="/cadastro-aluno" data-testid="criar-conta-aluno" className="inline-block mt-1 font-bold text-greenText underline min-h-[32px]">
               Criar minha conta de aluno
             </a>

@@ -64,6 +64,9 @@ export default function AlunoDetalhe() {
   const [gerandoLink, setGerandoLink] = useState(false);
   const [mudandoStatus, setMudandoStatus] = useState(false);
   const [confirmarInativar, setConfirmarInativar] = useState(false);
+  const [excluirAberto, setExcluirAberto] = useState(false);
+  const [confirmaExcluir, setConfirmaExcluir] = useState("");
+  const [excluindo, setExcluindo] = useState(false);
 
   const [editando, setEditando] = useState(false);
   const [dados, setDados] = useState({});
@@ -234,6 +237,31 @@ export default function AlunoDetalhe() {
     }
   };
 
+  const fecharExcluir = () => {
+    if (excluindo) return;
+    setExcluirAberto(false);
+    setConfirmaExcluir("");
+  };
+
+  // Exclui o aluno de vez (dados, arquivos e login). Sem volta: quem só quer pausar usa "Inativar".
+  const handleExcluir = async () => {
+    setExcluindo(true);
+    try {
+      if (isDemo) {
+        const { demoAlunos } = await import("../../lib/demoData");
+        const i = demoAlunos.findIndex((x) => x.id === alunoId);
+        if (i >= 0) demoAlunos.splice(i, 1);
+      } else {
+        await post("/api/alunos?acao=excluir", { alunoId, confirmar: "EXCLUIR" });
+      }
+      toast("Aluno excluído.", "ok");
+      navigate("/treinador/alunos", { replace: true });
+    } catch (err) {
+      toast(err.message || "Não foi possível excluir o aluno.");
+      setExcluindo(false);
+    }
+  };
+
   if (loadingAlunos) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -307,9 +335,14 @@ export default function AlunoDetalhe() {
         <Card className="mt-4 !p-3.5 border-[#E8A23D]/40">
           <div className="text-[0.75rem] font-bold">Ainda não entrou no app</div>
           <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">O aluno vira "Ativo" no primeiro acesso. Se o link expirou ou se perdeu, gere um novo e mande pelo WhatsApp.</div>
-          <button onClick={handleGerarLink} disabled={gerandoLink} className="flex items-center gap-1.5 mt-2.5 text-[0.75rem] font-bold text-greenText disabled:opacity-50">
-            <IconSend size={14} /> Reenviar convite
-          </button>
+          <div className="flex flex-wrap items-center gap-x-5 mt-1.5">
+            <button onClick={handleGerarLink} disabled={gerandoLink} className="min-h-[44px] flex items-center gap-1.5 text-[0.75rem] font-bold text-greenText disabled:opacity-50">
+              <IconSend size={14} /> Reenviar convite
+            </button>
+            <button onClick={() => setExcluirAberto(true)} data-testid="excluir-cadastro" className="min-h-[44px] text-[0.75rem] font-bold text-coral">
+              Excluir cadastro
+            </button>
+          </div>
         </Card>
       )}
 
@@ -384,6 +417,15 @@ export default function AlunoDetalhe() {
             Inativar aluno
           </button>
         ))}
+
+      {/* Quem ainda não entrou já tem "Excluir cadastro" no aviso lá em cima. */}
+      {aluno.status !== "convite_enviado" && (
+        <div className="mt-6 pt-4 border-t border-line">
+          <button onClick={() => setExcluirAberto(true)} data-testid="excluir-aluno" className="min-h-[44px] text-[0.75rem] font-bold text-coral">
+            Excluir aluno
+          </button>
+        </div>
+      )}
 
         </>
       )}
@@ -659,6 +701,39 @@ export default function AlunoDetalhe() {
           ) : (
             <LinkConvite link={link} nome={aluno.nome} telefone={aluno.telefone} />
           )}
+        </Sheet>
+      )}
+
+      {excluirAberto && (
+        <Sheet title={pendente ? "Excluir cadastro?" : "Excluir aluno?"} onClose={fecharExcluir}>
+          <div data-testid="confirmar-exclusao">
+            {pendente || aluno.status === "aguardando" ? (
+              <div className="text-[0.875rem] leading-relaxed">
+                O cadastro de <b>{aluno.nome}</b> será removido. Como ele ainda não entrou no app, não há treinos nem dados para perder. O e-mail fica livre para um novo cadastro.
+              </div>
+            ) : (
+              <>
+                <div className="text-[0.875rem] leading-relaxed">
+                  <b>{aluno.nome}</b> e tudo dele serão apagados de vez: treinos feitos, avaliações, fotos, cobranças e o acesso ao app. <b>Não dá para desfazer.</b>
+                </div>
+                <div className="text-[0.8125rem] text-muted mt-2 leading-relaxed">Se você só quer pausar, use "Inativar aluno": o histórico fica guardado.</div>
+                <Campo rotulo="Digite EXCLUIR para confirmar" className="mt-4">
+                  <input className={inputCls} value={confirmaExcluir} onChange={(e) => setConfirmaExcluir(e.target.value)} autoComplete="off" autoCapitalize="characters" aria-label="Digite EXCLUIR para confirmar" />
+                </Campo>
+              </>
+            )}
+            <button
+              onClick={handleExcluir}
+              disabled={excluindo || (!(pendente || aluno.status === "aguardando") && confirmaExcluir.trim().toUpperCase() !== "EXCLUIR")}
+              data-testid="confirmar-excluir"
+              className="btn-3d w-full mt-5 min-h-[54px] rounded-[20px] bg-coral text-white font-extrabold text-[0.875rem] uppercase tracking-[0.04em] disabled:opacity-50 flex items-center justify-center gap-2"
+            >
+              {excluindo ? <Spinner size={16} color="#fff" /> : pendente || aluno.status === "aguardando" ? "Excluir cadastro" : "Excluir definitivamente"}
+            </button>
+            <OutlineButton onClick={fecharExcluir} disabled={excluindo}>
+              Cancelar
+            </OutlineButton>
+          </div>
         </Sheet>
       )}
     </div>

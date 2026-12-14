@@ -8,8 +8,11 @@
 //
 // Rota pública: valida tudo, responde igual para código inexistente, pausado, vencido ou usado, limita tentativas
 // por endereço (memória + tabela `tentativas_codigo`) e desfaz a conta de login se o cadastro no banco falhar.
-// Um e-mail que já tem conta (inclusive ficha criada pelo personal) NUNCA é vinculado por aqui: quem sabe o código e o
-// e-mail de outra pessoa não pode tomar o convite dela. Quem já foi cadastrado entra pelo link do e-mail ou por "Esqueci minha senha".
+// Um e-mail que já tem conta NUNCA é vinculado por aqui: quem sabe o código e o e-mail de outra pessoa não pode tomar
+// a conta dela. Quem já tem senha entra com ela, por "Esqueci minha senha" ou pelo link do e-mail.
+// Única exceção: o PRÉ-CADASTRO feito pelo próprio personal (ficha "convite enviado", conta que nunca teve senha) do
+// mesmo personal do código. O aluno conclui aqui definindo a senha, desde que o WhatsApp bata com o que o personal anotou;
+// a ficha do personal (nome, tipo, modalidade) é mantida e ela já entra ativa.
 
 const crypto = require('node:crypto');
 const admin = require('../lib/firebase-admin');
@@ -25,6 +28,8 @@ const tentativas = new Map(); // ip -> { n, fim } (por instância: freio simples
 const hashIp = (ip) => crypto.createHash('sha256').update(`${ip || ''}:foco-cadastro-aluno`).digest('hex').slice(0, 32);
 const erro = (status, mensagem) => Object.assign(new Error(mensagem), { status });
 const CODIGO_INVALIDO = 'Código inválido ou vencido. Peça um novo ao seu personal.';
+const SEM_PRE_CADASTRO = 'Não encontramos um pré-cadastro com este e-mail. Se você já criou sua senha, é só entrar; se não, peça o código ao seu personal.';
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const JA_EXISTE = 'Já existe uma conta com este e-mail. Entre com sua senha, use "Esqueci minha senha" ou "Receber um link por e-mail".';
 
 function limite(ip) {
@@ -46,6 +51,38 @@ async function errosRecentes(supabase, ipHash) {
   return (data || []).length;
 }
 const anotarErro = (supabase, ipHash) => supabase.from('tentativas_codigo').insert({ ip_hash: ipHash, ok: false }).then(() => {}, () => {});
+
+// A ficha criada pelo personal (status "convite enviado") pode ser concluída pelo aluno quando é do mesmo personal do
+// código e a conta de login dela nunca teve senha nem entrou (conta criada só para o convite). Devolve { claims } ou null.
+async function preCadastroDisponivel(admin, ficha, treinador) {
+  if (ficha.treinador_id !== treinador.id || ficha.status !== 'convite_enviado' || !ficha.firebase_uid) return null;
+  try {
+    const conta = await admin.auth().getUser(ficha.firebase_uid);
+    if (!conta) return null;
+    const claims = conta.customClaims || {};
+    const temSenha = !!claims.senhaDefinida || (conta.providerData || []).some((p) => p && p.providerId === 'password');
+    return temSenha ? null : { claims };
+  } catch (err) {
+    return null; // conta sumiu ou o Firebase não respondeu: não arrisca
+  }
+}
+
+// Mesmo WhatsApp (os 8 últimos dígitos, sem DDI/DDD/nono). Se o personal não anotou o número, não há o que comparar.
+function telefoneConfere(anotado, digitado) {
+  const a = String(anotado || '').replace(/\D/g, '');
+  if (a.length < 8) return true;
+  return a.slice(-8) === String(digitado || '').replace(/\D/g, '').slice(-8);
+}
+
+// Pré-cadastro de um e-mail (feito por qualquer personal), pronto para o aluno concluir. Devolve { ficha, treinador, pre } ou null.
+async function acharPreCadastro(supabase, email) {
+  const { data: ficha } = await supabase.from('alunos').select('id, treinador_id, status, nome, telefone, firebase_uid').eq('email', email).maybeSingle();
+  if (!ficha) return null;
+  const { data: treinador } = await supabase.from('treinadores').select('*').eq('id', ficha.treinador_id).maybeSingle();
+  if (!treinador) return null;
+  const pre = await preCadastroDisponivel(admin, ficha, treinador);
+  return pre ? { ficha, treinador, pre } : null;
+}
 
 const publico = (t) => ({ nome: t.nome, marca: t.marca || null, fotoUrl: t.foto_url || null, logoUrl: t.logo_url || null });
 
@@ -83,6 +120,20 @@ const handler = async (req, res) => {
       return;
     }
 
+    // ---------- POST ?acao=pre: este e-mail tem pré-cadastro? (aluno que entrou direto pelo site) ----------
+    if (req.query && req.query.acao === 'pre') {
+      if ((await errosRecentes(supabase, ip)) >= ERROS_POR_HORA) throw erro(429, 'Muitas tentativas. Tente de novo mais tarde.');
+      const email = String((req.body || {}).email || '').trim().toLowerCase();
+      if (!EMAIL_RE.test(email) || email.length > 200) throw erro(400, 'E-mail inválido.');
+      const achado = await acharPreCadastro(supabase, email);
+      if (!achado) {
+        await anotarErro(supabase, ip);
+        throw erro(404, SEM_PRE_CADASTRO);
+      }
+      res.status(200).json({ encontrado: true, personal: publico(achado.treinador), pedeTelefone: String(achado.ficha.telefone || '').replace(/\D/g, '').length >= 8 });
+      return;
+    }
+
     // ---------- POST: cadastrar ----------
     const body = req.body || {};
     // Campo escondido que só robô preenche: finge sucesso e não cria nada.
@@ -93,29 +144,93 @@ const handler = async (req, res) => {
     if (!limite(req.ip || 'sem-ip')) throw erro(429, 'Muitos cadastros deste endereço. Tente de novo mais tarde.');
     if ((await errosRecentes(supabase, ip)) >= ERROS_POR_HORA) throw erro(429, 'Muitas tentativas com código errado. Tente de novo mais tarde.');
 
-    const v = validarCadastro(body);
+    // Sem código: o aluno entrou direto pelo site, digitou o e-mail e o sistema achou o pré-cadastro dele.
+    const porEmail = body.porEmail === true && !body.codigo;
+    const v = validarCadastro(body, { porEmail });
     if (v.erro) {
       if (/Código inválido/.test(v.erro)) await anotarErro(supabase, ip);
       throw erro(400, v.erro);
     }
     const { nome, telefone, email, senha, codigo } = v.dados;
 
-    const r = await resolverCodigo(supabase, codigo);
-    if (!r) {
-      await anotarErro(supabase, ip);
-      throw erro(404, CODIGO_INVALIDO);
+    let treinador;
+    let convite = null;
+    let jaAluno = null;
+    let preAchado = null;
+    if (porEmail) {
+      const achado = await acharPreCadastro(supabase, email);
+      if (!achado) {
+        await anotarErro(supabase, ip);
+        throw erro(404, SEM_PRE_CADASTRO);
+      }
+      ({ treinador, ficha: jaAluno, pre: preAchado } = achado);
+    } else {
+      const r = await resolverCodigo(supabase, codigo);
+      if (!r) {
+        await anotarErro(supabase, ip);
+        throw erro(404, CODIGO_INVALIDO);
+      }
+      ({ treinador, convite } = r);
     }
-    const { treinador, convite } = r;
     if (trialVencido(treinador)) throw erro(403, 'Este personal não está aceitando novos alunos no momento. Fale com ele.');
     if (convite && convite.email && convite.email.toLowerCase() !== email) throw erro(400, 'Use o mesmo e-mail em que seu personal te convidou.');
 
     const adminEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
     if (adminEmail && email === adminEmail) throw erro(409, JA_EXISTE);
-    const [{ data: jaAluno }, { data: jaTreinador }] = await Promise.all([
-      supabase.from('alunos').select('id').eq('email', email).maybeSingle(),
+    const [achadoAluno, { data: jaTreinador }] = await Promise.all([
+      jaAluno ? Promise.resolve({ data: jaAluno }) : supabase.from('alunos').select('id, treinador_id, status, nome, telefone, firebase_uid').eq('email', email).maybeSingle(),
       supabase.from('treinadores').select('id').eq('email', email).maybeSingle(),
     ]);
-    if (jaAluno || jaTreinador) throw erro(409, JA_EXISTE);
+    jaAluno = achadoAluno.data;
+    if (jaTreinador) throw erro(409, JA_EXISTE);
+
+    // Pré-cadastro: o próprio personal já cadastrou esta pessoa e ela ainda não entrou. Concluir aqui só define a senha
+    // e ativa a ficha dele — não cria outra. Para não deixar quem sabe o código e o e-mail de outra pessoa tomar a
+    // ficha dela, o WhatsApp digitado tem de bater com o que o personal anotou (quando ele anotou).
+    if (jaAluno) {
+      const pre = preAchado || (await preCadastroDisponivel(admin, jaAluno, treinador));
+      if (!pre) throw erro(409, JA_EXISTE);
+      if (!telefoneConfere(jaAluno.telefone, telefone)) {
+        await anotarErro(supabase, ip); // adivinhar o número também conta como tentativa errada
+        throw erro(400, 'O WhatsApp não confere com o que o seu personal cadastrou. Use o mesmo número que ele tem.');
+      }
+      // Convite individual: reserva antes de mexer na ficha (duas pessoas com o mesmo convite: só uma passa).
+      if (convite) {
+        const { data: tomado } = await supabase.from('convites_aluno').update({ usado_em: new Date().toISOString() }).eq('id', convite.id).is('usado_em', null).select('id');
+        if (!tomado || !tomado.length) throw erro(409, 'Este convite já foi usado. Peça um novo ao seu personal.');
+        conviteTomado = convite.id;
+      }
+      const agora = new Date().toISOString();
+      const { error: eFicha } = await supabase
+        .from('alunos')
+        .update({ status: 'ativo', telefone: jaAluno.telefone || telefone, cadastro_consentimento_em: agora, cadastro_origem: 'personal' })
+        .eq('id', jaAluno.id)
+        .eq('treinador_id', treinador.id)
+        .eq('status', 'convite_enviado');
+      if (eFicha) throw eFicha;
+      try {
+        await admin.auth().updateUser(jaAluno.firebase_uid, { password: senha, displayName: jaAluno.nome || nome });
+        await admin.auth().setCustomUserClaims(jaAluno.firebase_uid, { ...(pre.claims || {}), papel: 'aluno', treinadorId: treinador.id, alunoId: jaAluno.id, senhaDefinida: true });
+      } catch (err) {
+        // Não deixa a ficha ativa sem senha: volta ao pré-cadastro para a pessoa tentar de novo.
+        await supabase.from('alunos').update({ status: 'convite_enviado' }).eq('id', jaAluno.id).then(() => {}, () => {});
+        if (err.code === 'auth/invalid-password') throw erro(400, 'Senha fraca demais. Use pelo menos 8 caracteres.');
+        throw err;
+      }
+      if (convite) await supabase.from('convites_aluno').update({ aluno_id: jaAluno.id }).eq('id', convite.id);
+      conviteTomado = null; // concluído: nada a devolver
+      await registrarEvento(supabase, 'aluno_cadastrado_sozinho', { treinadorId: treinador.id, alunoId: jaAluno.id });
+      await avisarTreinador(supabase, treinador.id, {
+        regra: 't_aluno_cadastrou',
+        alunoId: jaAluno.id,
+        titulo: 'Aluno concluiu o cadastro',
+        corpo: `${jaAluno.nome || nome} criou a senha e já pode entrar no app.`,
+        tipo: 'aluno_cadastrou',
+        caminho: `/treinador/alunos/${jaAluno.id}`,
+      }).catch(() => {});
+      res.status(200).json({ success: true, aguardando: false, preCadastro: true, personal: publico(treinador) });
+      return;
+    }
 
     // Convite individual: reserva antes de criar qualquer coisa (duas pessoas com o mesmo convite: só uma passa).
     if (convite) {

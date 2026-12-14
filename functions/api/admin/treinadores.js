@@ -9,6 +9,7 @@ const admin = require('../../lib/firebase-admin');
 const { getSupabaseAdmin } = require('../../lib/supabase-admin');
 const { verifyRequestAuth, requireRole } = require('../../lib/auth-server');
 const { funil } = require('../../lib/eventos');
+const { linkDeAcesso } = require('../../lib/link-acesso');
 const { painelAdmin } = require('../../lib/admin-painel');
 const { PRECO_MENSAL, situacaoAssinatura, somarMeses, referenciaDoMes } = require('../../lib/planos');
 
@@ -182,11 +183,7 @@ async function reenviarConvite(supabase, req, res) {
     res.status(404).json({ error: 'Treinador não encontrado' });
     return;
   }
-  const actionCodeSettings = {
-    url: `${process.env.APP_URL || 'https://sistemafocopersonal.web.app'}/confirmando`,
-    handleCodeInApp: true,
-  };
-  const link = await admin.auth().generateSignInWithEmailLink(treinador.email, actionCodeSettings);
+  const link = await linkDeAcesso(admin, treinador.email);
   res.status(200).json({ success: true, link });
 }
 

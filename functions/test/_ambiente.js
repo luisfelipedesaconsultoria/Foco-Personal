@@ -134,6 +134,16 @@ Module._load = function (pedido, pai, ...resto) {
           return estado.contas[uid];
         },
         setCustomUserClaims: async (uid, claims) => { estado.contas[uid].customClaims = claims; },
+        updateUser: async (uid, campos) => {
+          const c = estado.contas[uid];
+          if (!c) { const e = new Error('nao existe'); e.code = 'auth/user-not-found'; throw e; }
+          if (campos.password !== undefined && campos.password.length < 6) { const e = new Error('fraca'); e.code = 'auth/invalid-password'; throw e; }
+          if (campos.password !== undefined) { c.senha = campos.password; c.providerData = [{ providerId: 'password' }]; }
+          if (campos.displayName !== undefined) c.displayName = campos.displayName;
+          return c;
+        },
+        // Como o Firebase de verdade: o link nasce no endereço dele, com a chave, o código e o modo.
+        generateSignInWithEmailLink: async (email, { url }) => `https://foco-personal-app.firebaseapp.com/__/auth/links?apiKey=CHAVE&mode=signIn&oobCode=COD-${encodeURIComponent(email)}&continueUrl=${encodeURIComponent(url)}&lang=en`,
         deleteUser: async (uid) => { arquivos.usuariosApagados.push(uid); delete estado.contas[uid]; },
         createUser: async ({ email, password, displayName }) => {
           if (Object.values(estado.contas).some((c) => c.email === email)) { const e = new Error('existe'); e.code = 'auth/email-already-exists'; throw e; }
