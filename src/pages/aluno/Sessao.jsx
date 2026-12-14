@@ -42,8 +42,8 @@ function ListaTroca({ titulo, subtitulo, itens, trocando, onEscolher }) {
         {itens.map(({ e, motivo }) => (
           <button key={e.id} onClick={() => onEscolher(e)} disabled={!!trocando} className="w-full flex items-center justify-between gap-3 min-h-[52px] rounded-2xl bg-surface2 px-3.5 py-2 text-left disabled:opacity-60 toque">
             <span className="min-w-0">
-              <span className="block font-bold text-[0.875rem] truncate">{nomeLimpo(e.nome)}</span>
-              {motivo && <span className="block text-[0.75rem] text-muted truncate">{motivo}</span>}
+              <span className="block font-bold text-[0.875rem] break-words">{nomeLimpo(e.nome)}</span>
+              {motivo && <span className="block text-[0.75rem] text-muted break-words">{motivo}</span>}
             </span>
             {trocando === e.id && <Spinner size={16} />}
           </button>
@@ -807,7 +807,7 @@ export default function Sessao({ atendimento = null }) {
                         >
                           <span className={`w-7 h-7 rounded-full flex items-center justify-center text-[0.75rem] font-extrabold flex-shrink-0 ${fechado ? "bg-green text-onGreen" : "bg-surface2 text-muted"}`}>{fechado ? <IconCheck size={13} color="rgb(var(--c-on-marca))" /> : i + 1}</span>
                           <span className="flex-1 min-w-0">
-                            <span className="block font-bold text-[0.875rem] truncate">{nomeLimpo(e.nome)}</span>
+                            <span className="block font-bold text-[0.875rem] break-words">{nomeLimpo(e.nome)}</span>
                             <span className="block text-[0.75rem] text-muted">
                               {nFeitas(e)}/{e.series.length} séries{parcialDe(e) ? " · encerrado antes" : ""}
                               {!b.bloco && metodoVisivel(e.metodo) ? ` · ${metodoVisivel(e.metodo).nome}` : ""}
@@ -907,7 +907,7 @@ export default function Sessao({ atendimento = null }) {
                 >
                   <span className="w-9 h-9 rounded-xl bg-surface flex items-center justify-center font-display font-bold flex-shrink-0">{letra.length <= 3 ? letra : i + 1}</span>
                   <span className="min-w-0 flex-1">
-                    <span className="block font-bold text-[0.875rem] truncate">{resto.length ? resto.join(" · ") : d.nome}</span>
+                    <span className="block font-bold text-[0.875rem] break-words">{resto.length ? resto.join(" · ") : d.nome}</span>
                     <span className="block text-[0.75rem] text-muted">{d.qtd ?? d.exercicios?.length ?? 0} exercícios{i === diaAtual ? " · o de agora" : ""}</span>
                   </span>
                 </button>

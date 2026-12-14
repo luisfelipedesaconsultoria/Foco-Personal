@@ -80,8 +80,8 @@ export default function Atendimento() {
         <Avatar initials={String(aluno.nome).slice(0, 2).toUpperCase()} src={aluno.fotoUrl} size={56} color="rgb(var(--c-on-marca))" />
         <div className="min-w-0 flex-1">
           <div className="text-[0.625rem] font-extrabold tracking-[0.14em] uppercase opacity-70">Atendimento presencial</div>
-          <div className="font-display font-extrabold text-[1.25rem] leading-tight truncate">{aluno.nome}</div>
-          <div className="text-[0.75rem] font-semibold opacity-80 leading-snug line-clamp-2">Tudo que você registrar aqui vai para o histórico do aluno.</div>
+          <div className="font-display font-extrabold text-[1.25rem] leading-tight break-words">{aluno.nome}</div>
+          <div className="text-[0.75rem] font-semibold opacity-80 leading-snug">Tudo que você registrar aqui vai para o histórico do aluno.</div>
         </div>
       </div>
 
@@ -177,8 +177,8 @@ function Briefing({ aluno }) {
         <Icone size={17} />
       </span>
       <span className="flex-1 min-w-0">
-        <span className="block font-bold text-[0.875rem] truncate">{titulo}</span>
-        {detalhe && <span className="block text-[0.75rem] text-muted truncate">{detalhe}</span>}
+        <span className="block font-bold text-[0.875rem] break-words">{titulo}</span>
+        {detalhe && <span className="block text-[0.75rem] text-muted break-words">{detalhe}</span>}
       </span>
       {acao}
     </div>
@@ -355,7 +355,7 @@ function AbaTreino({ aluno, versao }) {
                   <Card className="!p-3 flex items-center gap-3" style={ativo ? { borderColor: suave("rgb(var(--c-marca))", 60) } : undefined}>
                     <div className="w-10 h-10 rounded-2xl flex items-center justify-center font-display font-bold flex-shrink-0" style={{ background: suave("rgb(var(--c-marca))", ativo ? 24 : 10), color: "rgb(var(--c-marca-texto))" }}>{letra.length <= 3 ? letra : i + 1}</div>
                     <div className="min-w-0 flex-1">
-                      <div className="font-bold text-[0.875rem] truncate">{resto.length ? resto.join(" · ") : d.nome}</div>
+                      <div className="font-bold text-[0.875rem] break-words">{resto.length ? resto.join(" · ") : d.nome}</div>
                       <div className="text-[0.75rem] text-muted">{d.exercicios?.length ?? d.qtd ?? 0} exercícios{d.feitoEm ? ` · feito em ${new Date(d.feitoEm).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}` : " · ainda não feito"}</div>
                     </div>
                     {ativo && <span className="text-[0.625rem] font-extrabold tracking-wider uppercase rounded-full px-2 py-1" style={{ color: "rgb(var(--c-marca-texto))", background: suave("rgb(var(--c-marca))", 16) }}>Escolhido</span>}
@@ -393,7 +393,7 @@ function AbaTreino({ aluno, versao }) {
               return (
                 <Card key={e.id} className="!p-3 mb-2">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="font-bold text-[0.9375rem] min-w-0 truncate">{nomeLimpo(e.nome)}</div>
+                    <div className="font-bold text-[0.9375rem] min-w-0 break-words">{nomeLimpo(e.nome)}</div>
                     <div className="font-num text-[0.8125rem] text-muted flex-shrink-0">
                       {e.series?.length || 0}x{e.series?.[0]?.reps || "—"}
                       {un.chave !== "reps" ? ` ${un.curto}` : ""}

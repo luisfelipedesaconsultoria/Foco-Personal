@@ -426,7 +426,7 @@ function SeletorAluno({ valor, onChange }) {
             {(alunos || []).filter(alunoAtivo).map((a) => (
               <button key={a.id} onClick={() => { onChange(a.id); setAberto(false); }} className={`w-full flex items-center gap-3 min-h-[52px] rounded-2xl px-3.5 text-left ${valor === a.id ? "bg-greenDim text-greenText" : "bg-surface2"}`}>
                 <Avatar initials={iniciais(a.nome)} src={a.fotoUrl} size={34} />
-                <span className="font-bold text-[0.9375rem] truncate">{a.nome}</span>
+                <span className="font-bold text-[0.9375rem] break-words">{a.nome}</span>
               </button>
             ))}
           </div>
@@ -577,7 +577,7 @@ export default function Agenda({ papel = "treinador" }) {
                     <Icone size={19} />
                   </span>
                   <span className="flex-1 min-w-0">
-                    <span className="block font-bold text-[0.9375rem] truncate">{ehTreinador && e.nome ? `${e.nome} · ` : ""}{e.titulo}</span>
+                    <span className="block font-bold text-[0.9375rem] break-words">{ehTreinador && e.nome ? `${e.nome} · ` : ""}{e.titulo}</span>
                     <span className="block text-[0.75rem] text-muted truncate">{[t.rotulo, e.detalhe].filter(Boolean).join(" · ")}</span>
                   </span>
                   {!t.semHora && <span className="font-num text-[0.8125rem] text-muted flex-shrink-0">{horaDe(e.quando)}</span>}

@@ -47,7 +47,7 @@ export default function AdminOverview() {
                     <button onClick={() => navigate("/admin/treinadores")} className="w-full text-left px-3.5 py-3 flex items-start gap-3 toque">
                       <span className="mt-1.5 w-2 h-2 rounded-full flex-shrink-0" style={{ background: a.peso <= 1 ? "rgb(var(--c-coral))" : "#C98A1F" }} aria-hidden="true" />
                       <span className="min-w-0">
-                        <span className="block font-bold text-[0.875rem] truncate">{a.nome}</span>
+                        <span className="block font-bold text-[0.875rem] break-words">{a.nome}</span>
                         <span className="block text-[0.75rem] text-muted leading-snug">{a.texto}</span>
                       </span>
                     </button>

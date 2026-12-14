@@ -336,7 +336,7 @@ export default function AlunoDetalhe() {
       <div className="flex items-center gap-3">
         <Avatar initials={aluno.nome.slice(0, 2).toUpperCase()} src={aluno.fotoUrl} size={44} />
         <div className="flex-1 min-w-0">
-          <div className="font-display text-[1.0625rem] font-bold truncate">{aluno.nome}</div>
+          <div className="font-display text-[1.0625rem] font-bold break-words">{aluno.nome}</div>
           <div className="text-[0.75rem] text-muted mt-0.5">
             <span className="capitalize">{aluno.tipo}</span>
             {aluno.idade ? " · " + aluno.idade + " anos" : ""}

@@ -196,9 +196,9 @@ export default function TelaExercicio({
           <span className="truncate">{kicker}</span>
           {bpm && !faixaCardio ? <span aria-label="Frequência cardíaca do bracelete" className="ml-auto inline-flex items-center gap-1 flex-shrink-0 text-ink"><IconHeartbeat size={13} /> <b className="font-num">{bpm}</b>{kcal ? <span className="text-muted font-bold normal-case tracking-normal">· {kcal} kcal</span> : null}</span> : null}
         </div>
-        {atendimento && <div className="text-[0.75rem] font-extrabold text-greenText mt-0.5 truncate">Atendimento · {atendimento}</div>}
+        {atendimento && <div className="text-[0.75rem] font-extrabold text-greenText mt-0.5 break-words">Atendimento · {atendimento}</div>}
         {/* Bloco (bi-set, circuito, super-série): todos os exercícios ficam à vista, para organizar os aparelhos. O ativo fica em destaque. */}
-        <h1 className={abas ? "sr-only" : "font-display uppercase leading-[1.02] mt-1 line-clamp-2"} style={abas ? undefined : { ...num, fontSize: tamanhoTitulo }}>{titulo}</h1>
+        <h1 className={abas ? "sr-only" : "font-display uppercase leading-[1.02] mt-1 break-words"} style={abas ? undefined : { ...num, fontSize: tamanhoTitulo }}>{titulo}</h1>
         {abas && (
           <div className={`grid gap-1.5 mt-1.5 ${abas.length === 2 || abas.length === 4 ? "grid-cols-2" : "grid-cols-3"}`} role="tablist" aria-label={rotuloRodada}>
             {abas.map((a) => (
@@ -214,7 +214,7 @@ export default function TelaExercicio({
                 <span className={`w-5 h-5 rounded-md flex-shrink-0 flex items-center justify-center text-[0.6875rem] font-extrabold ${a.ativo ? "bg-black/15" : a.feito ? "bg-green/25" : "bg-surface2 text-muted"}`}>
                   {a.feito ? <IconCheck size={11} /> : a.letra}
                 </span>
-                <span className="min-w-0 flex-1 text-[0.75rem] font-bold leading-tight line-clamp-2">{a.nome}</span>
+                <span className="min-w-0 flex-1 text-[0.75rem] font-bold leading-tight break-words">{a.nome}</span>
               </button>
             ))}
           </div>

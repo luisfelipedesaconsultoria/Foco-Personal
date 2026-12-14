@@ -70,7 +70,7 @@ export default function FotoPerfil({ nome, fotoUrl, tamanho = 84, onMudou }) {
         <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={escolher} aria-label="Escolher foto de perfil" />
       </div>
       <div className="min-w-0">
-        <div className="font-bold text-[0.9375rem] truncate">{nome}</div>
+        <div className="font-bold text-[0.9375rem] break-words">{nome}</div>
         <div className="flex items-center gap-3 mt-1">
           <button onClick={() => inputRef.current?.click()} disabled={enviando} className="min-h-[36px] text-[0.8125rem] font-bold text-greenText">
             {atual ? "Trocar foto" : "Adicionar foto"}

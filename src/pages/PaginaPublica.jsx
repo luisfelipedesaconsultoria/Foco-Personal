@@ -56,7 +56,7 @@ export default function PaginaPublica() {
           <div className="w-14 h-14 rounded-full bg-greenDim text-greenText flex items-center justify-center font-display font-bold text-[1.25rem]" aria-hidden="true">{(nomeExibido || "?").slice(0, 1).toUpperCase()}</div>
         )}
         <div className="min-w-0">
-          <div className="font-display font-bold text-[1.0625rem] truncate">{nomeExibido}</div>
+          <div className="font-display font-bold text-[1.0625rem] break-words">{nomeExibido}</div>
           {pagina.cref && <div className="text-[0.75rem] text-muted">CREF {pagina.cref}</div>}
         </div>
       </header>

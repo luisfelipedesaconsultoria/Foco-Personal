@@ -22,7 +22,7 @@ export default function VitrinePersonal({ aluno }) {
         </div>
         <div className="min-w-0 flex-1">
           <div className="text-[0.625rem] font-extrabold tracking-[0.14em] uppercase opacity-70">Seu personal</div>
-          <h1 className="font-display font-extrabold text-[1.1875rem] leading-tight truncate">{nome}</h1>
+          <h1 className="font-display font-extrabold text-[1.1875rem] leading-tight break-words">{nome}</h1>
           {linhaApoio && <div className="text-[0.6875rem] font-semibold opacity-75 truncate">{linhaApoio}</div>}
           {v.frase && <p className="text-[0.75rem] leading-snug mt-1 opacity-90 line-clamp-2">“{v.frase}”</p>}
         </div>

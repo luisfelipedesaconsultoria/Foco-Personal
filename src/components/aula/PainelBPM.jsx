@@ -2,10 +2,11 @@ import React from "react";
 import { StatTile, COR_SEM_LEITURA } from "./AulaUI";
 import { ZonasBarra } from "../HistoricoCardio";
 import { ProgressRing } from "../ui";
+import TextoAjustado, { variantesDoNome } from "../TextoAjustado";
 import { HR_ZONES } from "../../lib/calorieCalc";
 import { mmss } from "../../lib/aoVivo";
 import { suave } from "../../lib/tema";
-import { IconBattery, IconFlame, IconBolt, IconHeartbeat } from "../../icons";
+import { IconBattery, IconFlame, IconBolt, IconHeartbeat, IconExpand } from "../../icons";
 
 export function EscadaZonas({ atual }) {
   return (
@@ -25,7 +26,7 @@ export function EscadaZonas({ atual }) {
 // A mesma tela de treino ao vivo que o aluno vê (anel com os batimentos, zona, escada de zonas, calorias, tempo, pontos e XP),
 // agora também usada pelo personal no atendimento individual. `x`: { bpm, pct, zone, calories, elapsedSec, pontos, xp,
 // zonasSeg, status, battery }.
-export default function PainelBPM({ x, rotulo = "TREINO", gam = true, nome = null, children }) {
+export default function PainelBPM({ x, rotulo = "TREINO", gam = true, nome = null, onTelaCheia = null, children }) {
   const conectado = x.status === "connected" || x.status === "reconnecting";
   const reconectando = x.status === "reconnecting";
   const pausado = !conectado && x.status !== "connecting";
@@ -40,13 +41,18 @@ export default function PainelBPM({ x, rotulo = "TREINO", gam = true, nome = nul
           {rotulo}
           {reconectando ? " · RECONECTANDO" : pausado ? " · PAUSADO" : ""}
         </span>
-        {x.battery != null && (
-          <span className="inline-flex items-center gap-1 text-[0.75rem] text-muted">
-            <IconBattery size={14} /> {x.battery}%
-          </span>
-        )}
+        <span className="inline-flex items-center gap-2.5">
+          {x.battery != null && (
+            <span className="inline-flex items-center gap-1 text-[0.75rem] text-muted">
+              <IconBattery size={14} /> {x.battery}%
+            </span>
+          )}
+          {onTelaCheia && (
+            <button onClick={onTelaCheia} data-testid="abrir-tela-cheia" aria-label="Abrir em tela cheia" className="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-full border border-line text-[0.75rem] font-extrabold text-greenText"><IconExpand size={14} /> Tela cheia</button>
+          )}
+        </span>
       </div>
-      {nome && <div className="font-display font-bold text-[1.25rem] mt-1.5 truncate">{nome}</div>}
+      {nome && <TextoAjustado textos={variantesDoNome(nome)} max={20} min={13} quebrar className="font-display font-bold mt-1.5" />}
 
       <div className="flex justify-center mt-3">
         <ProgressRing pct={Math.min(100, (x.pct || 0) * 100)} size={208} stroke={13} color={cor}>

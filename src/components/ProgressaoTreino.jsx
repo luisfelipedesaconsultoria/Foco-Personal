@@ -82,7 +82,7 @@ export default function ProgressaoTreino({ alunoId }) {
           <ul className="mt-2 space-y-1.5">
             {recordesRecentes.map((r) => (
               <li key={r.nome} className="flex justify-between gap-3 text-[0.8125rem]">
-                <span className="truncate">{r.nome}</span>
+                <span className="break-words">{r.nome}</span>
                 <span className="font-bold flex-shrink-0 flex items-center gap-1">
                   {kg(r.carga)} × {r.reps}
                   {!alunoId && (
@@ -126,7 +126,7 @@ export default function ProgressaoTreino({ alunoId }) {
             <button key={e.nome} onClick={() => setAberto(e)} className="w-full text-left">
               <Card className="!p-3.5 flex items-center gap-3">
                 <div className="min-w-0 flex-1">
-                  <div className="font-bold text-[0.875rem] truncate">{e.nome}</div>
+                  <div className="font-bold text-[0.875rem] break-words">{e.nome}</div>
                   <div className="text-[0.75rem] text-muted mt-0.5">
                     Recorde {kg(e.recorde.carga)} × {e.recorde.reps} · {e.vezes} {e.vezes === 1 ? "treino" : "treinos"}
                   </div>

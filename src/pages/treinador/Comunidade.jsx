@@ -163,7 +163,7 @@ export default function Comunidade() {
               >
                 <Avatar initials={a.nome.slice(0, 2).toUpperCase()} src={a.fotoUrl} />
                 <div className="flex-1 min-w-0">
-                  <div className="font-bold text-[0.875rem] truncate">{a.nome}</div>
+                  <div className="font-bold text-[0.875rem] break-words">{a.nome}</div>
                   <div className="text-[0.75rem] mt-0.5 font-semibold" style={{ color: s.cor }}>
                     {s.texto}
                   </div>

@@ -319,7 +319,7 @@ function CartaoAvaliacao({ av, anterior, modo, alunoId, onComentar, onExcluir, o
         <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 mt-3">
           {campos.map((c) => (
             <div key={c.key} className={`flex justify-between gap-2 text-[0.8125rem] ${tipoDoCampo(c) === "texto" ? "col-span-2" : ""}`}>
-              <dt className="text-muted truncate">{c.label}</dt>
+              <dt className="text-muted break-words">{c.label}</dt>
               <dd className="font-bold flex-shrink-0 text-right">{valorDoCampo(c, av.medidas[c.key])}</dd>
             </div>
           ))}

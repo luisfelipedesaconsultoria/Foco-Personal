@@ -47,7 +47,7 @@ function Semana({ aluno }) {
   return (
     <div className="flex items-center justify-between gap-3">
       <div className="min-w-0">
-        <div className="font-display font-bold text-[1.25rem] leading-tight truncate">Olá, {aluno.nome?.split(" ")[0]}</div>
+        <div className="font-display font-bold text-[1.25rem] leading-tight break-words">Olá, {aluno.nome?.split(" ")[0]}</div>
         <div className="text-[0.8125rem] text-muted mt-0.5">{texto}</div>
       </div>
       <div className="flex gap-1.5 flex-shrink-0" role="img" aria-label={texto}>

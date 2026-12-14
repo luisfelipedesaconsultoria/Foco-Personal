@@ -162,8 +162,8 @@ export default function CadastroAluno() {
             <Avatar initials={String(p.nome || "?").slice(0, 2).toUpperCase()} src={p.fotoUrl} size={44} />
             <div className="min-w-0 flex-1">
               <div className="text-[0.75rem] font-extrabold uppercase tracking-wide text-muted">Você vai treinar com</div>
-              <div className="font-display font-bold text-[1.0625rem] truncate">{p.marca || p.nome}</div>
-              {p.marca && <div className="text-[0.8125rem] text-muted truncate">{p.nome}</div>}
+              <div className="font-display font-bold text-[1.0625rem] break-words">{p.marca || p.nome}</div>
+              {p.marca && <div className="text-[0.8125rem] text-muted break-words">{p.nome}</div>}
             </div>
             <button type="button" onClick={() => (dono.porEmail ? navigate("/", { replace: true }) : (setDono(null), setErro("")))} className="text-[0.75rem] font-bold text-greenText underline min-h-[44px] px-1 flex-shrink-0">
               {dono.porEmail ? "Voltar" : "Trocar"}

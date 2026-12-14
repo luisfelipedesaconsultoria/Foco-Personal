@@ -59,7 +59,7 @@ export default function Mais() {
                 <span className="w-8 h-8 rounded-[10px] bg-greenDim text-greenText flex items-center justify-center flex-shrink-0">
                   <Icon size={17} />
                 </span>
-                <span className="min-w-0 flex-1 font-bold text-[0.8125rem] leading-tight line-clamp-2">{nome}</span>
+                <span className="min-w-0 flex-1 font-bold text-[0.8125rem] leading-tight break-words">{nome}</span>
                 {ehAtencao && atencao?.total > 0 && <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-coral text-white text-[0.6875rem] font-extrabold flex items-center justify-center flex-shrink-0">{atencao.total > 9 ? "9+" : atencao.total}</span>}
               </button>
             ))}

@@ -22,7 +22,7 @@ function Linha({ titulo, detalhe, onClick }) {
   return (
     <button onClick={onClick} className="w-full flex items-center gap-3 min-h-[56px] text-left toque">
       <span className="flex-1 min-w-0">
-        <span className="block text-[0.9375rem] font-bold truncate">{titulo}</span>
+        <span className="block text-[0.9375rem] font-bold break-words">{titulo}</span>
         <span className="block text-[0.75rem] text-muted mt-0.5 truncate">{detalhe}</span>
       </span>
       <IconChevronRight size={16} color="rgb(var(--c-muted))" />
@@ -47,7 +47,7 @@ function CartaoCuidado({ item, agir }) {
   return (
     <Card role="listitem" className="!p-3.5">
       <div className="flex items-start justify-between gap-2">
-        <div className="font-bold text-[0.9375rem] truncate">{item.nome}</div>
+        <div className="font-bold text-[0.9375rem] break-words">{item.nome}</div>
         <Badge color={COR_CUIDADO} bg={suave(COR_CUIDADO, 16)}>{item.titulo}</Badge>
       </div>
       <div className="text-[0.8125rem] text-muted mt-1.5 leading-snug">{item.detalhe}</div>
@@ -135,7 +135,7 @@ export default function Atencao() {
                   return (
                     <Card key={a.alunoId} role="listitem" className="!p-3.5" style={a.urgente ? { borderColor: suave(cor, 45) } : undefined}>
                       <div className="flex items-start justify-between gap-2">
-                        <div className="font-bold text-[0.9375rem] truncate">{a.nome}</div>
+                        <div className="font-bold text-[0.9375rem] break-words">{a.nome}</div>
                         <Badge color={cor} bg={suave(cor, 16)}>{a.rotulo}</Badge>
                       </div>
                       <div className="mt-1.5 space-y-0.5">

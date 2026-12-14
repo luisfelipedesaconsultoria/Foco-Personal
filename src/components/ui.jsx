@@ -282,7 +282,7 @@ export function Poster({ titulo, subtitulo, icon: Icon, accent = "rgb(var(--c-ma
         <span className="absolute top-3 left-3 text-[0.75rem] font-extrabold px-2.5 py-1 rounded-full bg-surface/85 text-ink backdrop-blur">{selo}</span>
       )}
       <span className="absolute inset-x-0 bottom-0 p-3.5 bg-gradient-to-t from-surface via-surface/80 to-transparent">
-        <span className="block font-display font-bold text-[0.9375rem] leading-tight line-clamp-2">{titulo}</span>
+        <span className="block font-display font-bold text-[0.9375rem] leading-tight break-words">{titulo}</span>
         {subtitulo && <span className="block text-[0.75rem] text-muted mt-1 line-clamp-1">{subtitulo}</span>}
         {children}
       </span>

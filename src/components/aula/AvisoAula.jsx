@@ -58,7 +58,7 @@ export function AvisoDaAula({ valor, onChange, rotulo = "Avisar os alunos no sin
                     {lista.map((x) => (
                       <button type="button" key={x.id} onClick={() => alternar(x.id)} aria-pressed={marcado(x.id)} className="w-full min-h-[46px] rounded-2xl border px-3 py-1.5 flex items-center gap-3 text-left toque" style={{ borderColor: marcado(x.id) ? "rgb(var(--c-marca))" : "rgb(var(--c-line))" }}>
                         <Avatar initials={String(x.nome).slice(0, 2).toUpperCase()} src={x.fotoUrl} color="rgb(var(--c-marca))" />
-                        <span className="flex-1 min-w-0 font-bold text-[0.875rem] truncate">{x.nome}</span>
+                        <span className="flex-1 min-w-0 font-bold text-[0.875rem] break-words">{x.nome}</span>
                         <span className="w-6 h-6 rounded-full border flex items-center justify-center flex-shrink-0 text-[0.75rem] font-extrabold" style={{ borderColor: "rgb(var(--c-marca))", background: marcado(x.id) ? "rgb(var(--c-marca))" : undefined, color: "rgb(var(--c-on-marca))" }}>{marcado(x.id) ? "✓" : ""}</span>
                       </button>
                     ))}

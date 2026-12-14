@@ -30,7 +30,7 @@ export default function ResumoPeriodizacao({ alunoId, treino }) {
       <Card className="!p-3.5 mt-3">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <div className="font-bold text-[0.8125rem] truncate">{per.nome}</div>
+            <div className="font-bold text-[0.8125rem] break-words">{per.nome}</div>
             <div className="text-[0.75rem] text-muted mt-0.5">
               Semana {Math.min(per.semanaAtual, per.total)} de {per.total}
               {semana ? ` · ${semana.nome}` : ""}

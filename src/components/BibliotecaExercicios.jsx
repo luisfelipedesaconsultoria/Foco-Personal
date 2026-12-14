@@ -190,7 +190,7 @@ export default function BibliotecaExercicios({ modo = "treinador", exercicios, l
                     </div>
                   )}
                   <div className="min-w-0 flex-1">
-                    <div className="font-bold text-[0.9375rem] truncate">{e.nome}</div>
+                    <div className="font-bold text-[0.9375rem] break-words">{e.nome}</div>
                     <div className="text-[0.75rem] text-muted mt-0.5 truncate">
                       {e.grupoMuscular || "Sem grupo"} · {e.equipamento || e.categoria || "Sem categoria"}
                     </div>

@@ -195,7 +195,7 @@ export default function Financeiro() {
               {pendencias.map((p) => (
                 <Card key={p.id} className="!p-3.5 flex items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <div className="font-bold text-[0.78125rem] truncate">{p.alunoNome}</div>
+                    <div className="font-bold text-[0.78125rem] break-words">{p.alunoNome}</div>
                     <div className="text-[0.75rem] text-muted mt-0.5">
                       {p.referencia} · vence {formatDateBR(p.data)}{p.valor ? ` · ${formatBRL(p.valor)}` : ""}
                     </div>
@@ -229,7 +229,7 @@ export default function Financeiro() {
                 {pagos.map((p) => (
                   <Card key={p.id} className="!p-3.5 flex items-center justify-between gap-3">
                     <div className="min-w-0">
-                      <div className="font-bold text-[0.78125rem] truncate">{p.alunoNome}</div>
+                      <div className="font-bold text-[0.78125rem] break-words">{p.alunoNome}</div>
                       <div className="text-[0.75rem] text-muted mt-0.5">
                         {p.referencia} · {formatDateBR(p.data)}
                       </div>

@@ -301,7 +301,7 @@ export default function ProgramaBuilder({ modo = "modelo", inicial, exercicios, 
             <div key={l.key} className="rounded-2xl border-2 border-line p-3 bg-surface">
               <div className="flex items-center gap-1.5">
                 <span className="w-6 h-6 rounded-full bg-greenDim text-greenText text-[0.75rem] font-extrabold flex items-center justify-center flex-shrink-0">{i + 1}</span>
-                <div className="flex-1 min-w-0 font-bold text-[0.875rem] truncate">{l.nome}</div>
+                <div className="flex-1 min-w-0 font-bold text-[0.875rem] break-words">{l.nome}</div>
                 <button onClick={() => moverLinha(i, -1)} disabled={i === 0} aria-label={`Subir ${l.nome}`} className="w-9 h-9 flex items-center justify-center text-muted disabled:opacity-30">
                   <IconArrowUp size={15} />
                 </button>
@@ -463,7 +463,7 @@ function BancoExercicios({ exercicios, jaNoDia, onAdicionar, onVoltar, total }) 
           return (
             <button key={e.id} onClick={() => onAdicionar(e)} className="w-full flex items-center gap-3 rounded-2xl bg-surface2 px-3.5 py-3 text-left active:scale-[0.99] transition-transform">
               <div className="min-w-0 flex-1">
-                <div className="font-bold text-[0.875rem] truncate">{e.nome}</div>
+                <div className="font-bold text-[0.875rem] break-words">{e.nome}</div>
                 <div className="text-[0.75rem] text-muted truncate">{e.grupoMuscular || "Sem grupo"}{e.equipamento ? ` · ${e.equipamento}` : ""}{e.meu ? " · meu" : ""}</div>
               </div>
               {e.videoUrl && <IconPlay size={13} color="rgb(var(--c-marca-texto))" filled aria-label="Tem vídeo" />}

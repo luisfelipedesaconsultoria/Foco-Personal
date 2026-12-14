@@ -39,7 +39,7 @@ export default function ProximosEventos({ papel = "treinador", limite = 3, class
             <span className="text-[0.625rem] font-extrabold uppercase text-muted mt-1">{deIso(e.dia).toLocaleDateString("pt-BR", { month: "short" }).replace(".", "")}</span>
           </span>
           <span className="flex-1 min-w-0">
-            <span className="block font-bold text-[0.875rem] truncate">{e.titulo}</span>
+            <span className="block font-bold text-[0.875rem] break-words">{e.titulo}</span>
             <span className="block text-[0.75rem] text-muted truncate first-letter:uppercase">{[quando(e), horaDe(e.quando), e.local].filter(Boolean).join(" · ")}</span>
           </span>
         </button>

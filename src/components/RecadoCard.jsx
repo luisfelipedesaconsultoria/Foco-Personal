@@ -113,7 +113,7 @@ export default function RecadoCard() {
             {lista.map((x, i) =>
               i === indice ? null : (
                 <button key={x.id} onClick={() => setIndice(i)} className="flex-shrink-0 max-w-[200px] text-left rounded-2xl border border-line bg-surface px-3.5 py-2.5 min-h-[44px]">
-                  <span className="block text-[0.8125rem] font-bold truncate">{x.titulo}</span>
+                  <span className="block text-[0.8125rem] font-bold break-words">{x.titulo}</span>
                   <span className="block text-[0.75rem] text-muted">{quando(x.criadoEm)}{!x.visto && !vistosAgora[x.id] ? " · novo" : ""}</span>
                 </button>
               )

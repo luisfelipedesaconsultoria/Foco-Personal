@@ -113,7 +113,7 @@ export default function ComunidadeNovo() {
           </div>
           <div className="min-w-0">
             <h1 className="font-display text-[1.375rem] font-bold leading-tight">Aluno cadastrado</h1>
-            <div className="text-[0.8125rem] text-muted truncate">{feito.nome}</div>
+            <div className="text-[0.8125rem] text-muted break-words">{feito.nome}</div>
           </div>
         </div>
         {feito.rotina?.length > 0 && (

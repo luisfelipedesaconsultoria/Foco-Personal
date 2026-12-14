@@ -36,7 +36,7 @@ export function BarraAulaTreinador() {
       <span className="ponto-ao-vivo flex-shrink-0" />
       <div className="flex-1 min-w-0">
         <div className="text-[0.625rem] font-extrabold tracking-[0.14em]" style={{ color: a.aula.comecouEm ? "#FF6B6B" : "#FFB020" }}>{a.aula.comecouEm ? "AO VIVO" : "SALA DE PREPARAÇÃO"}</div>
-        <div className="font-bold text-[0.875rem] truncate">{a.aula.titulo}</div>
+        <div className="font-bold text-[0.875rem] break-words">{a.aula.titulo}</div>
       </div>
       <div className="text-right flex-shrink-0">
         <div className="font-num text-[1.5rem] leading-none tabular-nums">{a.aula.comecouEm ? mmss(a.elapsedSec) : "--:--"}</div>
@@ -70,7 +70,7 @@ export function BarraTreinoAluno({ topo = false }) {
         <div className="text-[0.625rem] font-extrabold tracking-[0.14em]" style={{ color: pausado ? "#FFB020" : "#FF6B6B" }}>
           {t.naAula ? "AULA AO VIVO" : "TREINO"} · {x.aguardando ? "PREPARAÇÃO" : reconectando ? "RECONECTANDO" : pausado ? "PAUSADO" : "NO AR"}
         </div>
-        <div className="font-bold text-[0.875rem] truncate">{t.naAula ? t.sala.titulo : "Treino individual"}</div>
+        <div className="font-bold text-[0.875rem] break-words">{t.naAula ? t.sala.titulo : "Treino individual"}</div>
       </div>
       <div className="text-right flex-shrink-0">
         <div className="font-num text-[1.75rem] leading-none tabular-nums batida" style={{ color: cor, animationDuration: x.bpm ? `${Math.max(0.35, 60 / x.bpm)}s` : undefined }}>

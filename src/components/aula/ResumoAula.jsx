@@ -44,7 +44,7 @@ export function ResumoDaAula({ aula, ranking, energia, gamificacao = true }) {
         <ul className="mt-2.5 grid grid-cols-1 gap-y-1">
           {HR_ZONES.map((z, i) => (
             <li key={z.zone} className="flex items-center justify-between text-[0.75rem]">
-              <span className="flex items-center gap-2 min-w-0"><span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ background: z.color }} /><span className="truncate">Z{z.zone} · {z.label}</span></span>
+              <span className="flex items-center gap-2 min-w-0"><span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ background: z.color }} /><span className="break-words">Z{z.zone} · {z.label}</span></span>
               <span className="font-bold tabular-nums">{mmss(r.zonasSeg[i])}</span>
             </li>
           ))}
@@ -87,8 +87,8 @@ export function ResumoDaAula({ aula, ranking, energia, gamificacao = true }) {
               <li key={d.id} className="flex items-center gap-3 rounded-2xl border border-line bg-surface2/60 px-3 py-2.5">
                 <Avatar initials={iniciaisDe(d.aluno.nome)} src={d.aluno.fotoUrl} color={OURO} size={34} />
                 <div className="min-w-0 flex-1">
-                  <div className="text-[0.6875rem] font-bold text-muted truncate">{d.titulo}</div>
-                  <div className="font-display font-bold text-[0.875rem] truncate">{d.aluno.nome}</div>
+                  <div className="text-[0.6875rem] font-bold text-muted break-words">{d.titulo}</div>
+                  <div className="font-display font-bold text-[0.875rem] break-words">{d.aluno.nome}</div>
                 </div>
                 <span className="font-num text-[1.0625rem] flex-shrink-0 tabular-nums">{d.valor}</span>
               </li>

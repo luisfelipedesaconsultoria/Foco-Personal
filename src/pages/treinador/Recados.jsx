@@ -158,7 +158,7 @@ export default function Recados() {
                     </span>
                   </button>
                   <div className="min-w-0 flex-1">
-                    <div className="font-bold text-[0.9375rem] leading-tight line-clamp-2">{r.titulo}</div>
+                    <div className="font-bold text-[0.9375rem] leading-tight break-words">{r.titulo}</div>
                     <div className="text-[0.75rem] text-muted mt-1">
                       {dataBR(r.criadoEm)} · {r.alunoId ? `Para ${r.alunoNome || "um aluno"}` : "Todos os alunos"}
                     </div>

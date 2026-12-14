@@ -94,8 +94,8 @@ export default function Inicio() {
       {!carregando && proximoAtendimento && (
         <div className="mt-3 rounded-[28px] bg-green text-onGreen p-5 relative overflow-hidden">
           <div className="rotulo-atleta opacity-80">Próximo · {horaDe(proximoAtendimento.quando)}</div>
-          <div className="titulo-atleta text-[2.1rem] mt-1.5 line-clamp-2">{proximoAtendimento.nome || proximoAtendimento.titulo}</div>
-          {proximoAtendimento.nome && proximoAtendimento.titulo && <div className="text-[0.875rem] font-bold opacity-80 mt-1 truncate">{proximoAtendimento.titulo}</div>}
+          <div className="titulo-atleta text-[2.1rem] mt-1.5 break-words">{proximoAtendimento.nome || proximoAtendimento.titulo}</div>
+          {proximoAtendimento.nome && proximoAtendimento.titulo && <div className="text-[0.875rem] font-bold opacity-80 mt-1 break-words">{proximoAtendimento.titulo}</div>}
           <button onClick={() => navigate(proximoAtendimento.destino)} className="mt-4 min-h-[48px] rounded-full px-5 inline-flex items-center gap-2 font-extrabold text-[0.8125rem] uppercase tracking-[0.04em] toque" style={{ background: "rgb(24 16 2)", color: "rgb(var(--c-marca-texto))" }}>
             Iniciar atendimento <IconChevronRight size={15} />
           </button>
@@ -117,7 +117,7 @@ export default function Inicio() {
           {atendimentosHoje.map((e) => (
             <button key={e.id} onClick={() => navigate(e.destino)} className="w-full flex items-center gap-3 min-h-[48px] px-4 border-t border-line text-left toque">
               <span className="font-num text-[0.8125rem] text-muted w-12">{horaDe(e.quando)}</span>
-              <span className="flex-1 min-w-0 text-[0.875rem] font-bold truncate">{e.nome || e.titulo}</span>
+              <span className="flex-1 min-w-0 text-[0.875rem] font-bold break-words">{e.nome || e.titulo}</span>
               <span className="text-[0.75rem] font-extrabold text-greenText">Atender</span>
             </button>
           ))}
@@ -146,7 +146,7 @@ export default function Inicio() {
           </span>
           <span className="flex-1 min-w-0">
             <span className="block text-[0.75rem] font-bold text-greenText">Comece por aqui · {concluidos} de {passos.length}</span>
-            <span className="block text-[0.9375rem] font-bold truncate">{proximoPasso.titulo}</span>
+            <span className="block text-[0.9375rem] font-bold break-words">{proximoPasso.titulo}</span>
           </span>
           <IconChevronRight size={16} color="rgb(var(--c-muted))" />
         </button>

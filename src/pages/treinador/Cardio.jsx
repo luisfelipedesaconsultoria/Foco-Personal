@@ -440,7 +440,7 @@ function IncluirAlunos({ a, onClose }) {
                   return (
                     <button key={x.id} onClick={() => alternar(x.id)} aria-pressed={marcado} className="w-full min-h-[48px] rounded-2xl border px-3 py-2 flex items-center gap-3 text-left toque" style={{ borderColor: marcado ? "rgb(var(--c-marca))" : undefined, background: marcado ? suave("rgb(var(--c-marca))", 12) : undefined }}>
                       <Avatar initials={String(x.nome).slice(0, 2).toUpperCase()} src={x.fotoUrl} color="rgb(var(--c-marca))" />
-                      <span className="flex-1 min-w-0 font-bold text-[0.875rem] truncate">{x.nome}</span>
+                      <span className="flex-1 min-w-0 font-bold text-[0.875rem] break-words">{x.nome}</span>
                       {chamado && <span className="text-[0.625rem] font-extrabold uppercase tracking-wider text-muted">chamado</span>}
                       <span className="w-6 h-6 rounded-full border flex items-center justify-center flex-shrink-0" style={{ borderColor: "rgb(var(--c-marca))", background: marcado ? "rgb(var(--c-marca))" : undefined }}>{marcado && <IconCheck size={14} color="rgb(var(--c-on-marca))" />}</span>
                     </button>
@@ -479,7 +479,7 @@ function SlotPendente({ slot, onConnect, onRemove }) {
       <div className="flex items-center gap-3">
         <Avatar initials={slot.initials} src={slot.fotoUrl} color="rgb(var(--c-marca))" />
         <div className="flex-1 min-w-0">
-          <div className="font-bold text-[0.875rem] truncate">{slot.label}</div>
+          <div className="font-bold text-[0.875rem] break-words">{slot.label}</div>
           <div className={`text-[0.75rem] mt-0.5 ${slot.error ? "text-coral" : "text-muted"}`}>{slot.status === "connecting" ? "Conectando…" : slot.error || "Bracelete ainda não conectado"}</div>
         </div>
         <button onClick={onConnect} disabled={slot.status === "connecting"} className="bg-green text-onGreen font-extrabold text-[0.75rem] px-3.5 min-h-[40px] rounded-full flex items-center gap-1.5 disabled:opacity-60">
@@ -659,7 +659,7 @@ function Telao({ a, onSair: aoSair }) {
     <div className="flex items-start justify-between gap-3 mb-4">
       <div className="min-w-0">
         {selo}
-        <div className="font-display font-bold leading-tight truncate" style={{ fontSize: "clamp(1.75rem, 3vw, 2.5rem)" }}>{a.aula.titulo}</div>
+        <div className="font-display font-bold leading-tight break-words" style={{ fontSize: "clamp(1.75rem, 3vw, 2.5rem)" }}>{a.aula.titulo}</div>
       </div>
       <div className="flex items-center gap-3 flex-shrink-0">
         <div className="text-right">

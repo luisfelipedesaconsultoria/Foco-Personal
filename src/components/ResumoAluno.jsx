@@ -110,7 +110,7 @@ export default function ResumoAluno({ aluno: a, onClose, onMudou }) {
         <div className="flex items-center gap-3">
           <Avatar initials={a.nome.slice(0, 2).toUpperCase()} src={a.fotoUrl} />
           <div className="min-w-0 flex-1">
-            <div className="font-bold text-[1rem] truncate">{a.nome}</div>
+            <div className="font-bold text-[1rem] break-words">{a.nome}</div>
             <div className="text-[0.75rem] text-muted capitalize">{a.tipo}{a.status === "inativo" ? " · inativo" : ""}</div>
           </div>
           <span className="text-[0.75rem] font-extrabold rounded-full px-3 py-1 flex-shrink-0" style={{ color: pendencias ? ALERTA : VERDE, background: `color-mix(in srgb, ${pendencias ? ALERTA : "rgb(var(--c-marca-texto))"} 14%, transparent)` }}>

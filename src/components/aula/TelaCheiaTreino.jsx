@@ -8,6 +8,7 @@ import { mmss } from "../../lib/aoVivo";
 import { manterTelaAcesa } from "../../lib/telaAcesa";
 import { suave } from "../../lib/tema";
 import useCaixa from "../../lib/useCaixa";
+import TextoAjustado from "../TextoAjustado";
 import { IconBattery, IconFlame, IconBolt, IconClose } from "../../icons";
 
 // Tela cheia do treino do aluno: só o que importa durante o esforço, em tamanho grande, para olhar de longe (bracelete no braço,
@@ -19,7 +20,7 @@ import { IconBattery, IconFlame, IconBolt, IconClose } from "../../icons";
 function Numero({ rotulo, icone, cor, children }) {
   return (
     <div className="rounded-xl border border-line bg-surface2/70 px-2 py-1.5 min-w-0">
-      <div className="flex items-center gap-1 text-[0.625rem] font-bold truncate" style={{ color: cor }}>{icone}<span className="truncate">{rotulo}</span></div>
+      <div className="flex items-center gap-1 text-[0.625rem] font-bold" style={{ color: cor }}>{icone}<span className="break-words">{rotulo}</span></div>
       <div className="font-num leading-none tabular-nums mt-0.5 text-[1.5rem]">{children}</div>
     </div>
   );
@@ -61,6 +62,12 @@ export default function TelaCheiaTreino({ t, gam = true, onSair: aoSair }) {
   const cor = pausado ? COR_SEM_LEITURA : x.zone?.color || "rgb(var(--c-marca))";
   const batida = x.bpm && !pausado ? { animationDuration: `${Math.max(0.35, 60 / x.bpm)}s` } : undefined;
   const zonaAtual = !pausado && x.bpm ? x.zone?.zone : 0;
+  // Cabeçalho: aula ao vivo, treino do aluno ou (no atendimento do personal) o nome de quem está medindo.
+  const titulo = String(t.naAula ? t.sala?.titulo || "" : t.titulo || "").toUpperCase();
+  const base = t.naAula ? "AULA" : t.rotulo || "TREINO";
+  const cabecalho = titulo ? `${base} · ${titulo}` : base;
+  const cabecalhoCurto = base;
+  const estado = reconectando ? " · RECONECTANDO" : pausado ? " · PAUSADO" : "";
 
   // O anel ocupa a caixa do meio (menos a linha da zona), sem passar da largura.
   const reservaZona = 36;
@@ -81,9 +88,9 @@ export default function TelaCheiaTreino({ t, gam = true, onSair: aoSair }) {
       aria-label="Treino em tela cheia"
     >
       <div className="flex items-center justify-between gap-3 flex-shrink-0">
-        <span className="inline-flex items-center gap-2 text-[0.6875rem] font-extrabold tracking-[0.16em] min-w-0" style={{ color: pausado ? "#FFB020" : "#FF6B6B" }}>
+        <span className="inline-flex items-center gap-2 text-[0.6875rem] font-extrabold tracking-[0.16em] min-w-0 flex-1" style={{ color: pausado ? "#FFB020" : "#FF6B6B" }}>
           <span className="ponto-ao-vivo flex-shrink-0" style={pausado ? { background: "#FFB020", animation: "none" } : undefined} />
-          <span className="truncate">{t.naAula ? `AULA · ${String(t.sala?.titulo || "").toUpperCase()}` : "TREINO"}{reconectando ? " · RECONECTANDO" : pausado ? " · PAUSADO" : ""}</span>
+          <span className="flex-1 min-w-0"><TextoAjustado textos={[`${cabecalho}${estado}`, `${cabecalhoCurto}${estado}`, cabecalhoCurto]} max={11} min={8.5} /></span>
         </span>
         <div className="flex items-center gap-2.5 flex-shrink-0">
           {x.battery != null && <span className="inline-flex items-center gap-1 text-[0.75rem] text-muted"><IconBattery size={14} /> {x.battery}%</span>}

@@ -82,7 +82,7 @@ export default function Caixa() {
                     <span className="text-[0.6875rem] font-extrabold tracking-wide uppercase text-greenText">{ROTULO[n.tipo] || "Aviso"}</span>
                     <span className="text-[0.75rem] text-muted">{quando(n.enviadoEm)}</span>
                   </div>
-                  <div className="font-bold text-[0.9375rem] truncate">{n.titulo}</div>
+                  <div className="font-bold text-[0.9375rem] break-words">{n.titulo}</div>
                   <div className="text-[0.8125rem] text-muted truncate">{n.corpo}</div>
                 </div>
                 <IconChevronRight size={15} color="rgb(var(--c-muted))" />

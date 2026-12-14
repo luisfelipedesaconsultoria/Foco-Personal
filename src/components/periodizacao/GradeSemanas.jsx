@@ -93,7 +93,7 @@ export default function GradeSemanas({ semanas, onChange }) {
             <button type="button" onClick={() => setAberta(ab ? -1 : i)} aria-expanded={ab} aria-label={`Semana ${i + 1}: ${s.nome}`} className="w-full text-left px-3.5 py-3 flex items-center gap-3 toque">
               <span className="font-num text-[0.8125rem] font-extrabold text-muted w-8">S{i + 1}</span>
               <span className="min-w-0 flex-1">
-                <span className="block font-bold text-[0.8125rem] leading-snug truncate">{s.nome}</span>
+                <span className="block font-bold text-[0.8125rem] leading-snug break-words">{s.nome}</span>
                 <span className="block text-[0.75rem] text-muted truncate">{resumo}</span>
               </span>
               <Badge color={t.cor} bg={t.fundo}>{t.rotulo}</Badge>

@@ -29,7 +29,15 @@ export function variantesDoNome(nome) {
   return [...new Set(lista)];
 }
 
-export default function TextoAjustado({ textos, max = 16, min = 10, piso = 8, quebrar = false, className = "", style, titulo }) {
+// Aceita tamanhos em px (número) ou em rem ("0.8125rem"); qualquer outra coisa vira o padrão.
+const emPx = (v, padrao) => {
+  if (typeof v === "number") return v;
+  const n = parseFloat(v);
+  return Number.isFinite(n) ? (String(v).endsWith("rem") ? n * 16 : n) : padrao;
+};
+
+export default function TextoAjustado({ textos, max: maxBruto = 16, min = 10, piso = 8, quebrar = false, className = "", style, titulo }) {
+  const max = emPx(maxBruto, 16);
   const lista = (Array.isArray(textos) ? textos : [textos]).map((t) => String(t ?? ""));
   const ref = useRef(null);
   const [res, setRes] = useState({ i: 0, tam: min, quebra: false });
@@ -48,7 +56,7 @@ export default function TextoAjustado({ textos, max = 16, min = 10, piso = 8, qu
     let escolha = null;
     for (let i = 0; i < textos_.length; i++) {
       const largura100 = larguraBase(textos_[i], fonte) + (tracking / fonteAtual) * 100 * textos_[i].length;
-      const tam = Math.min(max, (w / Math.max(1, largura100)) * 100 * 0.95);
+      const tam = Math.min(max, ((w * 0.985 - 0.5) / Math.max(1, largura100)) * 100);
       escolha = { i, tam, quebra: false };
       if (tam >= min) break;
     }

@@ -1,3 +1,4 @@
+import TextoAjustado from "../TextoAjustado";
 import React from "react";
 import { BarraProgresso } from "../ui";
 import { TIPOS_META, META_XP, rotuloMeta, avaliarMeta, etapaDaMeta, valorFormatado } from "../../lib/metas";
@@ -76,15 +77,15 @@ export function MetaDestaque({ meta, medido, tamanho = "p" }) {
       style={{ borderColor: suave(cor, av.atingida ? 80 : 40), background: `linear-gradient(135deg, ${suave(cor, av.atingida ? 26 : 12)}, rgb(var(--c-surface) / 0.6))`, boxShadow: av.atingida ? `0 0 22px -6px ${cor}` : undefined }}
     >
       <div className="flex items-center justify-between gap-1.5 font-extrabold uppercase tracking-wider" style={{ fontSize: t.rot, color: cor }}>
-        <span className="inline-flex items-center gap-1 min-w-0">
+        <span className="inline-flex items-center gap-1 min-w-0 flex-1">
           {av.atingida ? <IconCheck size={12} /> : <IconTrophy size={12} />}
-          <span className="truncate">Meta · {tamanho === "p" ? un : TIPOS_META[meta.tipo].rotulo}</span>
+          <span className="flex-1 min-w-0"><TextoAjustado textos={[`Meta · ${tamanho === "p" ? un : TIPOS_META[meta.tipo].rotulo}`, `Meta · ${un}`, "Meta"]} max={t.rot} min={8.5} /></span>
         </span>
         <span className="tabular-nums flex-shrink-0">{av.atingida ? `+${META_XP} XP` : `${av.pct}%`}</span>
       </div>
       <div className="flex items-baseline gap-1.5 mt-0.5 min-w-0">
         <span className="font-num leading-none tabular-nums text-ink" style={{ fontSize: t.num }}>{valorFormatado(meta, av.valor)}</span>
-        <span className="text-muted font-semibold truncate" style={{ fontSize: t.alvo }}>/ {meta.alvo} {un}</span>
+        <span className="flex-1 min-w-0"><TextoAjustado textos={[`/ ${meta.alvo} ${un}`, `/ ${meta.alvo}`]} max={t.alvo} min={8.5} className="text-muted font-semibold" /></span>
       </div>
       <div className="relative mt-1.5 rounded-full overflow-hidden bg-surface2" style={{ height: t.barra }} role="progressbar" aria-valuenow={av.pct} aria-valuemin={0} aria-valuemax={100} aria-label={`Progresso da meta de ${rotuloMeta(meta)}`}>
         <div className="h-full rounded-full transition-all duration-700 relative overflow-hidden" style={{ width: `${av.pct}%`, background: av.atingida ? "linear-gradient(90deg, #FFB020, #FFD23F)" : `linear-gradient(90deg, ${suave(cor, 70)}, ${cor})` }}>
@@ -94,9 +95,13 @@ export function MetaDestaque({ meta, medido, tamanho = "p" }) {
           <span key={m} aria-hidden="true" className="absolute top-0 bottom-0 w-px" style={{ left: `${m}%`, background: "rgb(var(--c-bg) / 0.55)" }} />
         ))}
       </div>
-      <div className="mt-1 font-bold truncate" style={{ fontSize: t.etapa, color: cor }}>
-        {av.atingida ? (passou ? `Meta batida · ${av.bruto - 100}% acima` : "Meta batida!") : tamanho === "p" ? `Faltam ${valorFormatado(meta, Math.max(0, av.alvo - av.valor))} ${un}` : `${etapa.nome} · faltam ${valorFormatado(meta, Math.max(0, av.alvo - av.valor))} ${un}`}
-      </div>
+      <TextoAjustado
+        textos={av.atingida ? (passou ? [`Meta batida · ${av.bruto - 100}% acima`, "Meta batida!"] : ["Meta batida!", "Batida!"]) : tamanho === "p" ? [`Faltam ${valorFormatado(meta, Math.max(0, av.alvo - av.valor))} ${un}`, `Faltam ${valorFormatado(meta, Math.max(0, av.alvo - av.valor))}`] : [`${etapa.nome} · faltam ${valorFormatado(meta, Math.max(0, av.alvo - av.valor))} ${un}`, `Faltam ${valorFormatado(meta, Math.max(0, av.alvo - av.valor))} ${un}`, `Faltam ${valorFormatado(meta, Math.max(0, av.alvo - av.valor))}`]}
+        max={t.etapa}
+        min={8.5}
+        className="mt-1 font-bold"
+        style={{ color: cor }}
+      />
     </div>
   );
 }

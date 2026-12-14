@@ -32,8 +32,8 @@ export default function MensagensAluno() {
       <div className="flex items-center gap-3 mt-1 mb-4">
         <Avatar initials={aluno.nome.slice(0, 2).toUpperCase()} src={aluno.fotoUrl} size={44} />
         <div className="min-w-0">
-          <h1 className="font-display text-[1.375rem] font-bold leading-tight truncate">Mensagens</h1>
-          <div className="text-[0.8125rem] text-muted truncate">Conversa com {aluno.nome}</div>
+          <h1 className="font-display text-[1.375rem] font-bold leading-tight break-words">Mensagens</h1>
+          <div className="text-[0.8125rem] text-muted break-words">Conversa com {aluno.nome}</div>
         </div>
       </div>
       <Chat key={alunoId} alunoId={alunoId} meuPapel="treinador" />

@@ -144,7 +144,7 @@ export default function Treino() {
                       {letra.length <= 3 ? letra : i + 1}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="font-bold text-[0.875rem] leading-snug truncate">{resto.length ? resto.join(" · ") : d.nome}</div>
+                      <div className="font-bold text-[0.875rem] leading-snug break-words">{resto.length ? resto.join(" · ") : d.nome}</div>
                       <div className="text-[0.75rem] text-muted mt-0.5">
                         {d.qtd ?? d.exercicios?.length ?? 0} exercícios · {emAndamento ? "em andamento" : feitoHa(d.feitoEm)}
                       </div>

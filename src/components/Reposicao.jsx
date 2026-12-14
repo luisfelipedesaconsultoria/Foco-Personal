@@ -78,7 +78,7 @@ export function ReposicoesDoAluno({ alunoId, nome, onClose, onMudou }) {
             {abertas.map((f) => (
               <li key={f.id} className="rounded-2xl bg-surface2 px-3.5 py-3 flex items-center gap-3">
                 <span className="flex-1 min-w-0">
-                  <span className="block font-bold text-[0.9375rem] truncate">{f.titulo} · {quandoTexto(f.ocorrencia)}</span>
+                  <span className="block font-bold text-[0.9375rem] break-words">{f.titulo} · {quandoTexto(f.ocorrencia)}</span>
                   <span className="block text-[0.75rem] text-muted">{f.tipo === "avisada" ? "Avisou a tempo" : "Aviso tarde"} · repor até {dm(f.reposicaoAte)}</span>
                 </span>
                 <button onClick={() => setMarcando(f)} className="min-h-[44px] px-4 rounded-2xl bg-green text-onGreen font-extrabold text-[0.8125rem] toque" aria-label={`Marcar reposição de ${quandoTexto(f.ocorrencia)}`}>Marcar</button>

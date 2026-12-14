@@ -8,6 +8,7 @@ import CompartilharImagem from "./CompartilharImagem";
 import { identidadeDoPersonal } from "../lib/cartaoImagem";
 import { mmss } from "../lib/aoVivo";
 import PainelBPM from "./aula/PainelBPM";
+import TelaCheiaTreino from "./aula/TelaCheiaTreino";
 import { SeletorMeta, MetaDestaque } from "./aula/MetaUI";
 import { rotuloMeta } from "../lib/metas";
 import { AdicionarBracelete, gradeDaTurma } from "../pages/treinador/Cardio";
@@ -17,7 +18,7 @@ import { ZonasBarra } from "./HistoricoCardio";
 import { interpretar } from "../lib/aoVivo";
 import { estimateMaxHR, getHRZone } from "../lib/calorieCalc";
 import { xpAoVivo } from "../lib/gamificacao";
-import { IconBluetooth, IconClose, IconPlay, IconPlus, IconStop } from "../icons";
+import { IconBluetooth, IconClose, IconExpand, IconPlay, IconPlus, IconStop } from "../icons";
 
 // Bracelete que já mediu algo (ligado, reconectando ou caído com a medição guardada).
 // O bracelete em preparação (`aguardando`) já mostra o batimento, mas ainda não mede: espera o Começar.
@@ -63,6 +64,7 @@ export default function CardioIndividual({ aluno }) {
   const [adicionando, setAdicionando] = useState(false);
   const [salvando, setSalvando] = useState(null);
   const [confirmar, setConfirmar] = useState(null);
+  const [telaCheiaId, setTelaCheiaId] = useState(null); // bracelete aberto em tela cheia, como o aluno faz no cardio dele
   const [resultado, setResultado] = useState(null); // o que acabou de ser salvo: vira o card de resultado para compartilhar
   const [, setTick] = useState(0);
 
@@ -182,6 +184,7 @@ export default function CardioIndividual({ aluno }) {
                       </button>
                     )}
                     {s.status === "idle" && <button onClick={() => hr.connectSlot(s.id)} className="text-[0.75rem] font-bold text-muted min-h-[36px]">Trocar</button>}
+                    <button onClick={() => setTelaCheiaId(s.id)} data-testid="abrir-tela-cheia" className="text-[0.75rem] font-extrabold text-greenText min-h-[36px] inline-flex items-center gap-1"><IconExpand size={12} /> Tela cheia</button>
                     <button onClick={() => setConfirmar(s)} disabled={salvando === s.id} data-testid="finalizar-slot" className="text-[0.75rem] font-extrabold text-coral min-h-[36px] disabled:opacity-60">{salvando === s.id ? "Salvando…" : "Finalizar e salvar"}</button>
                   </>
                 }
@@ -193,7 +196,7 @@ export default function CardioIndividual({ aluno }) {
 
       {ativos.length === 1 && ativos.map((s) => (
         <div key={s.id}>
-          <PainelBPM x={xDoSlot(s)} rotulo={s.profile?.alunoId === aluno.id ? "ATENDIMENTO" : "TREINO"} nome={s.label}>
+          <PainelBPM x={xDoSlot(s)} rotulo={s.profile?.alunoId === aluno.id ? "ATENDIMENTO" : "TREINO"} nome={s.label} onTelaCheia={() => setTelaCheiaId(s.id)}>
             {gam && s.meta && <MetaDestaque tamanho="m" meta={s.meta} medido={{ calorias: s.calories, zonasSeg: s.zonasSeg }} />}
             <button onClick={() => setConfirmar(s)} disabled={salvando === s.id} className="btn-3d w-full mt-4 min-h-[50px] rounded-2xl font-extrabold text-[0.875rem] flex items-center justify-center gap-2 text-white disabled:opacity-60" style={{ background: "#E5484D" }}>
               {salvando === s.id ? <Spinner size={16} color="#fff" /> : <><IconStop size={16} /> Finalizar e salvar</>}
@@ -218,7 +221,7 @@ export default function CardioIndividual({ aluno }) {
           <div className="flex items-center gap-3">
             <Avatar initials={s.initials} src={s.fotoUrl} color="rgb(var(--c-marca))" />
             <div className="flex-1 min-w-0">
-              <div className="font-bold text-[0.9375rem] truncate">{s.label}</div>
+              <div className="font-bold text-[0.9375rem] break-words">{s.label}</div>
               <div data-testid={s.aguardando && s.status === "connected" ? "slot-preparacao" : undefined} className={`text-[0.75rem] mt-0.5 ${s.error ? "text-coral" : "text-muted"}`}>{s.status === "connecting" ? "Conectando…" : s.error || (s.aguardando && s.status === "connected" ? (s.bpm ? `Bracelete pronto · ${s.bpm} bpm. Toque em Começar quando for a hora.` : "Bracelete conectado, aguardando a leitura…") : "Ligue o bracelete e toque em Conectar. O tempo só conta quando você tocar em Começar.")}</div>
             </div>
             {s.aguardando && s.status === "connected" ? (
@@ -279,6 +282,12 @@ export default function CardioIndividual({ aluno }) {
           <PrimaryButton onClick={() => setResultado(null)}>Fechar</PrimaryButton>
         </Sheet>
       )}
+      {(() => {
+        // Tela cheia do bracelete escolhido; se ele foi finalizado ou desligado, a tela fecha sozinha.
+        const s = telaCheiaId ? ativos.find((x) => x.id === telaCheiaId) : null;
+        if (!s) return null;
+        return <TelaCheiaTreino t={{ treino: xDoSlot(s), naAula: false, meta: s.meta || null, titulo: s.label, rotulo: s.profile?.alunoId === aluno.id ? "ATENDIMENTO" : "TREINO" }} gam={gam} onSair={() => setTelaCheiaId(null)} />;
+      })()}
       {confirmar && (
         <Sheet title="Finalizar este treino?" onClose={() => setConfirmar(null)}>
           <div className="text-[0.875rem] leading-relaxed">

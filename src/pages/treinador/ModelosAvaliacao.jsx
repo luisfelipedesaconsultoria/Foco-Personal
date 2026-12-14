@@ -81,7 +81,7 @@ function Construtor({ inicial, onClose, onSalvo }) {
         <div className="text-[0.75rem] font-bold uppercase tracking-wide text-muted mb-1.5">Suas perguntas</div>
         {perguntas.map((p) => (
           <div key={p.key} className="flex items-center justify-between gap-2 min-h-[44px] text-[0.875rem]">
-            <span className="truncate">{p.label} <span className="text-muted">· {NOME_TIPO[p.tipo]}</span></span>
+            <span className="break-words">{p.label} <span className="text-muted">· {NOME_TIPO[p.tipo]}</span></span>
             <button onClick={() => setCampos((l) => l.filter((c) => c.key !== p.key))} className="min-h-[44px] px-2 text-[0.75rem] font-bold text-coral">Tirar</button>
           </div>
         ))}
@@ -159,8 +159,8 @@ export default function ModelosAvaliacao() {
             <Card key={m.id} className="!p-3.5">
               <div className="flex items-start gap-3">
                 <button onClick={() => setConstrutor({ inicial: m })} className="flex-1 min-w-0 text-left">
-                  <div className="font-bold text-[0.9375rem] truncate">{m.nome}</div>
-                  <div className="text-[0.75rem] text-muted mt-0.5 truncate">{m.campos.map((c) => c.label).join(" · ")}</div>
+                  <div className="font-bold text-[0.9375rem] break-words">{m.nome}</div>
+                  <div className="text-[0.75rem] text-muted mt-0.5 break-words">{m.campos.map((c) => c.label).join(" · ")}</div>
                 </button>
                 {confirmar === m.id ? (
                   <div className="flex flex-col items-end flex-shrink-0">

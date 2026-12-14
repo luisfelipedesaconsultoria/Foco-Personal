@@ -106,7 +106,7 @@ export default function ListaAjustes({ itens, recarregar, mostrarAluno = true })
           <Card key={cardKey} role="listitem" className="!p-3.5" style={i.status === "pendente" ? { borderColor: suave(r.cor, 45) } : undefined}>
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                {mostrarAluno && <div className="font-bold text-[0.8125rem] truncate">{i.alunoNome}</div>}
+                {mostrarAluno && <div className="font-bold text-[0.8125rem] break-words">{i.alunoNome}</div>}
                 {carga && <div className="font-num text-[0.875rem] font-extrabold mt-0.5">{carga}</div>}
               </div>
               <div className="flex flex-col items-end gap-1 flex-shrink-0">

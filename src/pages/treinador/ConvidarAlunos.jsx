@@ -242,7 +242,7 @@ export default function ConvidarAlunos() {
                 <Card key={cv.id} role="listitem" className="!p-3.5" data-testid="convite">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <div className="font-bold text-[0.9375rem] truncate">{cv.nome || "Sem nome"}</div>
+                      <div className="font-bold text-[0.9375rem] break-words">{cv.nome || "Sem nome"}</div>
                       <div className="font-num text-[0.875rem] tracking-[0.14em] text-muted mt-0.5">{cv.codigo}</div>
                     </div>
                     <Badge color={e.cor} bg={suave(e.cor, 16)}>{e.rotulo}</Badge>

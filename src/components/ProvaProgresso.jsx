@@ -168,7 +168,7 @@ export default function ProvaProgresso({ alunoId, modo = "aluno", nome, onRegist
             {c.cargas.map((x) => (
               <div key={x.nome} className="flex items-center gap-3 py-3">
                 <div className="flex-1 min-w-0">
-                  <div className="font-bold text-[0.875rem] truncate">{x.nome}</div>
+                  <div className="font-bold text-[0.875rem] break-words">{x.nome}</div>
                   <div className="text-[0.75rem] text-muted mt-0.5">
                     {virgula(x.antes.carga)} kg × {x.antes.reps} <span>→</span> {virgula(x.depois.carga)} kg × {x.depois.reps}
                   </div>

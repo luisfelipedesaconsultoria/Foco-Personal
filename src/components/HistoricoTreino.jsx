@@ -186,7 +186,7 @@ export default function HistoricoTreino({ alunoId, versao = 0, treinador = false
               <Card className="!p-3.5">
                 <div className="flex items-center gap-3">
                   <div className="flex-1 min-w-0">
-                    <div className="font-bold text-[0.8125rem] truncate">{quando(s.iniciadaEm)} · {s.titulo}</div>
+                    <div className="font-bold text-[0.8125rem] break-words">{quando(s.iniciadaEm)} · {s.titulo}</div>
                     <div className="text-[0.75rem] text-muted mt-0.5">
                       {s.seriesFeitas}/{s.seriesPrevistas} séries · {duracao(s.duracaoSeg)}{s.volumeKg ? ` · ${volume(s.volumeKg)}` : ""}{s.esforco ? ` · esforço ${s.esforco}` : ""}{s.cardio ? " · " + (s.cardio.calorias ?? 0) + " kcal medidos" : ""}
                     </div>

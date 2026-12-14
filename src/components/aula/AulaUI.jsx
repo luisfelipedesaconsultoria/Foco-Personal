@@ -5,6 +5,7 @@ import { HR_ZONES } from "../../lib/calorieCalc";
 import { MEDALHAS } from "../../lib/gamificacao";
 import { suave } from "../../lib/tema";
 import { ChipMeta } from "./MetaUI";
+import TextoAjustado from "../TextoAjustado";
 import { IconTrophy } from "../../icons";
 
 // Os cartões do aluno ao vivo e a energia da turma moraram aqui: agora estão em ./CardsAula.
@@ -35,7 +36,7 @@ export function StatTile({ icone: Icone, valor, rotulo, cor = "rgb(var(--c-marca
         {Icone && <Icone size={grande ? 16 : 13} />}
         <span className={`font-num leading-none text-ink ${grande ? "text-[2rem]" : "text-[1.375rem]"}`}>{valor}</span>
       </div>
-      <div className={`text-muted font-semibold mt-1 truncate ${grande ? "text-[0.8125rem]" : "text-[0.6875rem]"}`}>{rotulo}</div>
+      <div className={`text-muted font-semibold mt-1 break-words ${grande ? "text-[0.8125rem]" : "text-[0.6875rem]"}`}>{rotulo}</div>
     </div>
   );
 }
@@ -53,17 +54,17 @@ export function ResumoZonas({ lista, grande = false }) {
         })}
       </div>
       {/* Sempre em uma linha só: as seis etiquetas dividem a largura e encolhem junto com a tela. */}
-      <div className={`flex flex-nowrap items-center ${grande ? "gap-2 mt-3" : "gap-1 mt-2"}`}>
+      <div className={`flex flex-nowrap items-stretch ${grande ? "gap-2 mt-3" : "gap-1 mt-2"}`}>
         {HR_ZONES.map((z) => {
           const n = ativos.filter((p) => p.zona?.zone === z.zone).length;
           return (
-            <span key={z.zone} className={`flex-1 min-w-0 text-center whitespace-nowrap font-bold rounded-full ${grande ? "px-2 py-1.5" : "px-1 py-1"}`} style={{ color: z.color, background: suave(z.color, 14), opacity: n ? 1 : 0.4, fontSize: grande ? "clamp(0.8125rem, 1.5vw, 1.0625rem)" : "0.6875rem" }}>
+            <span key={z.zone} className={`flex-1 min-w-0 text-center whitespace-nowrap font-bold rounded-full flex items-center justify-center ${grande ? "px-2 py-1.5" : "px-1 py-1"}`} style={{ color: z.color, background: suave(z.color, 14), opacity: n ? 1 : 0.4, fontSize: grande ? "clamp(0.8125rem, 1.5vw, 1.0625rem)" : "0.6875rem" }}>
               Z{z.zone}·{n}
             </span>
           );
         })}
-        <span className={`flex-[2] min-w-0 text-center whitespace-nowrap truncate font-bold rounded-full bg-surface2 text-muted ${grande ? "px-2 py-1.5" : "px-1 py-1"}`} style={{ fontSize: grande ? "clamp(0.8125rem, 1.5vw, 1.0625rem)" : "0.6875rem" }}>
-          Sem sinal·{lista.length - ativos.length}
+        <span className={`flex-[2] min-w-0 text-center font-bold rounded-full bg-surface2 text-muted flex items-center justify-center ${grande ? "px-2 py-1.5" : "px-1 py-1"}`}>
+          <TextoAjustado textos={[`Sem sinal·${lista.length - ativos.length}`, `S/ sinal·${lista.length - ativos.length}`, `S/S·${lista.length - ativos.length}`]} max={grande ? 17 : 11} min={8.5} className="text-center w-full" />
         </span>
       </div>
     </div>
@@ -87,7 +88,7 @@ export function Podio({ ranking, grande = false }) {
             <>
               {n === 1 && <IconTrophy size={grande ? 34 : 24} color={MEDALHAS[1]} />}
               <Avatar initials={iniciaisDe(r.nome)} src={r.fotoUrl} size={n === 1 ? (grande ? 84 : 58) : grande ? 68 : 46} color={MEDALHAS[n]} />
-              <div className={`font-bold truncate w-full text-center mt-1.5 ${grande ? "text-[1.125rem]" : "text-[0.75rem]"}`}>{primeiroNome(r.nome)}</div>
+              <TextoAjustado textos={[primeiroNome(r.nome), iniciaisDe(r.nome)]} max={grande ? 18 : 12} min={9} className="font-bold w-full text-center mt-1.5" />
               <div className={`font-extrabold text-greenText ${grande ? "text-[1rem]" : "text-[0.6875rem]"}`}>{r.xp} XP</div>
             </>
           ) : (
@@ -112,8 +113,8 @@ export function LinhaRanking({ r, destaque = false }) {
       <MedalhaPosicao posicao={r.posicao} size={28} />
       <Avatar initials={iniciaisDe(r.nome)} src={r.fotoUrl} size={36} />
       <div className="flex-1 min-w-0">
-        <div className="font-bold text-[0.875rem] truncate">{r.nome}</div>
-        <div className="text-[0.6875rem] text-muted truncate">
+        <div className="font-bold text-[0.875rem] break-words">{r.nome}</div>
+        <div className="text-[0.6875rem] text-muted break-words">
           {r.calorias || 0} kcal · {Math.round((r.duracaoSeg || 0) / 60)} min{r.mediaBpm ? ` · ${r.mediaBpm} bpm médio` : ""}
         </div>
         {r.zonasSeg && <div className="mt-1.5"><ZonasBarra zonasSeg={r.zonasSeg} altura={5} /></div>}

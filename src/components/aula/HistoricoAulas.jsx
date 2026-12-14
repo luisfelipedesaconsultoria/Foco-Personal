@@ -57,7 +57,7 @@ export function HistoricoAulasTreinador({ versao }) {
               <Card className="!p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <div className="font-display font-bold text-[0.9375rem] truncate">{a.titulo}</div>
+                    <div className="font-display font-bold text-[0.9375rem] break-words">{a.titulo}</div>
                     <div className="text-[0.75rem] text-muted mt-0.5 capitalize">{quando(a.iniciadaEm)} · {mmss(a.duracaoSeg)}</div>
                   </div>
                   <IconChevronRight size={16} color="rgb(var(--c-muted))" />
@@ -105,7 +105,7 @@ export function HistoricoAulasAluno({ versao }) {
             <span className="w-11 h-11 rounded-2xl bg-greenDim text-greenText flex items-center justify-center flex-shrink-0"><IconHeartbeat size={20} /></span>
           )}
           <div className="flex-1 min-w-0">
-            <div className="font-bold text-[0.8125rem] truncate">{a.titulo}</div>
+            <div className="font-bold text-[0.8125rem] break-words">{a.titulo}</div>
             <div className="text-[0.75rem] text-muted mt-0.5 capitalize">{quando(a.iniciadaEm)} · {a.calorias} kcal</div>
           </div>
           <div className="text-right flex-shrink-0">

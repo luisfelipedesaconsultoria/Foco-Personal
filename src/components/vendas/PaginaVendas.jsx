@@ -80,7 +80,7 @@ export default function PaginaVendas({ pagina, slug }) {
       <header className="px-5 py-3 flex items-center justify-between gap-3 max-w-[560px] mx-auto">
         <div className="flex items-center gap-2.5 min-w-0">
           {pagina.logoUrl ? <img src={pagina.logoUrl} alt="" className="h-9 w-auto max-w-[120px] object-contain" /> : pagina.fotoUrl ? <img src={pagina.fotoUrl} alt="" className="w-9 h-9 rounded-full object-cover" /> : null}
-          <span className="truncate font-extrabold text-[0.875rem]" style={modelo === "elite" ? { fontFamily: "Georgia, serif", letterSpacing: "0.12em", textTransform: "uppercase", fontSize: "0.75rem" } : undefined}>{nome}</span>
+          <span className="break-words font-extrabold text-[0.875rem]" style={modelo === "elite" ? { fontFamily: "Georgia, serif", letterSpacing: "0.12em", textTransform: "uppercase", fontSize: "0.75rem" } : undefined}>{nome}</span>
         </div>
         <a href="#planos" onClick={irPara("planos")} className="text-[0.75rem] font-extrabold underline underline-offset-4 whitespace-nowrap" style={{ color: c.principal }}>Ver planos</a>
       </header>

@@ -35,7 +35,7 @@ export default function AprovarAluno({ aluno, decidir, abrirFicha }) {
   return (
     <Card role="listitem" className="!p-3.5" data-testid="aluno-aguardando">
       <div className="flex items-start justify-between gap-2">
-        <div className="font-bold text-[0.9375rem] truncate">{aluno.nome}</div>
+        <div className="font-bold text-[0.9375rem] break-words">{aluno.nome}</div>
         <Badge color={COR} bg={suave(COR, 18)}>Aguardando aprovação</Badge>
       </div>
       <div className="text-[0.8125rem] text-muted mt-1 leading-snug">

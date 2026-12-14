@@ -88,7 +88,7 @@ export function AcoesRapidasTreinador({ onClose }) {
               className="w-full flex items-center gap-3 min-h-[52px] rounded-2xl bg-surface2 px-3.5 text-left"
             >
               <Avatar initials={iniciais(al.nome)} src={al.fotoUrl} size={34} />
-              <span className="font-bold text-[0.9375rem] truncate">{al.nome}</span>
+              <span className="font-bold text-[0.9375rem] break-words">{al.nome}</span>
             </button>
           ))}
           {!lista.length && <div className="text-[0.8125rem] text-muted py-3">Nenhum aluno encontrado.</div>}

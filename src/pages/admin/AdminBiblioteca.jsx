@@ -79,7 +79,7 @@ function ModelosDaPlataforma() {
             <Card key={t.id} className="!p-3.5">
               <div className="flex items-start gap-3">
                 <button onClick={() => setBuilder({ inicial: t })} className="min-w-0 flex-1 text-left">
-                  <div className="font-bold text-[0.9375rem] truncate">{t.nome}</div>
+                  <div className="font-bold text-[0.9375rem] break-words">{t.nome}</div>
                   <div className="text-[0.75rem] text-muted mt-0.5">{resumoModelo(t)} · usado {t.usos || 0}×</div>
                   <div className="flex flex-wrap gap-1.5 mt-2">
                     {t.modalidade && <Badge>{MODALIDADE[t.modalidade] || t.modalidade}</Badge>}

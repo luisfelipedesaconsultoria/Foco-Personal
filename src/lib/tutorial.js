@@ -52,7 +52,7 @@ export const TUTORIAL_PERSONAL = {
         { nome: "Ficha do aluno", para: "Tudo de um aluno em abas: Resumo, Treino, Evolução, Avaliações, Cardio, Cobrança e Combinados. O botão Mensagens, no topo, abre a conversa com ele.", como: ["Mensagens: o botão no topo mostra quantas mensagens novas ele mandou. Os avisos de mensagem abrem a conversa direto.", "Editar dados: data de nascimento, FC máxima medida e a rotina de treino (dias e horários).", "Treino: atribuir o treino e ver o histórico.", "Avaliações: registrar medidas e fotos.", "Cobrança: plano e mensalidade do aluno.", "Combinados: as regras que valem para ele."] },
         { nome: "Inativar ou excluir aluno", para: "Pausar o acesso de um aluno ou apagar o cadastro de vez.", como: ["Inativar: ele perde o acesso, mas o histórico fica guardado e você pode reativar.", "Excluir (no fim da aba Resumo): apaga tudo dele, inclusive o acesso, e não dá para desfazer. Pede para digitar EXCLUIR.", "Quem ainda não entrou no app tem Excluir cadastro, sem perder nada. O e-mail fica livre para um novo cadastro."] },
         { nome: "Atendimento presencial", para: "Você faz o treino com o aluno no seu celular, marcando série, carga e feedback.", como: ["Abas: Check-in (como o aluno chegou), Treino, Cardio e Mais.", "Toque em Começar (ou Continuar) o treino do aluno para a tela cheia.", "Ao terminar, o resumo pode ser enviado ao aluno."] },
-        { nome: "Bracelete no atendimento", para: "Conecte o bracelete do aluno no seu celular para ver batimento, zona e calorias durante o treino.", como: ["Conecte antes de começar, no cartão do bracelete acima do botão de começar, ou na tela do exercício.", "Funciona no Bluefy (iPhone), no Chrome (Android) e no Chrome ou Edge no computador.", "A medição é gravada no nome do aluno, dentro do treino dele."] },
+        { nome: "Bracelete no atendimento", para: "Conecte o bracelete do aluno no seu celular para ver batimento, zona e calorias durante o treino.", como: ["Conecte antes de começar, no cartão do bracelete acima do botão de começar, ou na tela do exercício.", "Toque em Tela cheia para ver o batimento em tamanho grande, com a tela sempre acesa.", "Funciona no Bluefy (iPhone), no Chrome (Android) e no Chrome ou Edge no computador.", "A medição é gravada no nome do aluno, dentro do treino dele."] },
       ],
     },
     {
@@ -80,7 +80,7 @@ export const TUTORIAL_PERSONAL = {
         { nome: "Recados em vídeo", para: "Grave um recado e envie para um aluno ou para todos.", como: ["O recado aparece no início do aluno."], rota: "/treinador/recados" },
         { nome: "Correções de vídeo", para: "O aluno grava a técnica de um exercício; você responde.", como: ["Abra o vídeo, comente e devolva a correção."], rota: "/treinador/videos" },
         { nome: "Relatório", para: "Um resultado pronto para compartilhar (imagem).", como: ["Abra, escolha o resultado e gere a imagem para compartilhar."], rota: "/treinador/publicar-relatorio" },
-        { nome: "Aula ao vivo", para: "Treino e cardio em grupo, com o bracelete de cada aluno.", como: ["Abra a aula, os alunos entram e aparecem na tela.", "Use o telão para mostrar a turma em outra tela.", "O bracelete conecta pelo Bluefy (iPhone), Chrome (Android) ou computador."], rota: "/treinador/cardio" },
+        { nome: "Aula ao vivo", para: "Treino e cardio em grupo, com o bracelete de cada aluno.", como: ["Abra a aula, os alunos entram e aparecem na tela.", "Use o telão para mostrar a turma em outra tela. No celular, em pé ou deitado, ele cabe inteiro na tela, sem rolar: cada aluno mostra a frequência cardíaca e a meta da aula em números grandes.", "O bracelete conecta pelo Bluefy (iPhone), Chrome (Android) ou computador."], rota: "/treinador/cardio" },
       ],
     },
     {
@@ -139,7 +139,7 @@ export const TUTORIAL_ALUNO = {
       resumo: "Fazer o treino, bracelete e vídeo",
       itens: [
         { nome: "Treino de hoje", para: "Os exercícios do dia, com séries, repetições e descanso.", como: ["Toque em Começar, marque cada série e informe a carga.", "No fim, conte como foi o esforço."], rota: "/aluno/treino" },
-        { nome: "Bracelete de batimento (opcional)", para: "Veja batimento, zona e calorias durante o treino.", como: ["Conecte antes de começar ou na tela do exercício.", "Precisa abrir o app pelo Bluefy (iPhone), pelo Chrome (Android) ou pelo computador.", "Sem bracelete, o treino funciona normalmente."] },
+        { nome: "Bracelete de batimento (opcional)", para: "Veja batimento, zona e calorias durante o treino.", como: ["Conecte antes de começar ou na tela do exercício.", "No Cardio, toque em Tela cheia para ver o batimento em tamanho grande, sem rolar, com a tela sempre acesa.", "Precisa abrir o app pelo Bluefy (iPhone), pelo Chrome (Android) ou pelo computador.", "Sem bracelete, o treino funciona normalmente."] },
         { nome: "Vídeo para correção", para: "Grave a técnica de um exercício e envie para o seu personal corrigir.", como: ["Na sessão, use a opção de gravar.", "A resposta chega nos seus avisos."] },
         { nome: "Treino ao vivo", para: "Aulas em grupo do seu personal.", como: ["Quando ele abre uma aula, você entra e conecta o bracelete.", "Você aparece na tela da turma."], rota: "/aluno/cardio" },
       ],

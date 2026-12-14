@@ -57,7 +57,7 @@ export default function ListaInteressados({ interessados, marcar, soNovos = fals
       {lista.map((i) => (
         <Card key={i.id} role="listitem" className="!p-3.5" data-testid="interessado">
           <div className="flex items-start justify-between gap-2">
-            <div className="font-bold text-[0.9375rem] truncate">{i.nome}</div>
+            <div className="font-bold text-[0.9375rem] break-words">{i.nome}</div>
             {i.preCadastro && i.status !== "aluno" && i.status !== "descartado" ? (
               <Badge color="rgb(var(--c-atencao-texto))" bg={suave("rgb(var(--c-atencao-texto))", 18)}>Aguardando aprovação</Badge>
             ) : (
