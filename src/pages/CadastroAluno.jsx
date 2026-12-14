@@ -27,7 +27,7 @@ export default function CadastroAluno() {
   const [conferindo, setConferindo] = useState(false);
   const [dono, setDono] = useState(preEmail ? { personal: pre.personal || {}, individual: false, previa: null, porEmail: true } : null); // { personal, individual, previa } quando o código vale
   const [erroCodigo, setErroCodigo] = useState("");
-  const [form, setForm] = useState({ nome: "", telefone: "", email: preEmail, senha: "", site: "", dataNascimento: "" });
+  const [form, setForm] = useState({ nome: "", telefone: "", email: preEmail, senha: "", site: "", dataNascimento: "", genero: "" });
   const [verSenha, setVerSenha] = useState(false);
   const [aceito, setAceito] = useState(false);
   const [erro, setErro] = useState("");
@@ -77,7 +77,9 @@ export default function CadastroAluno() {
       email: String(campos.username?.value ?? form.email).trim(),
       senha: String(campos.password?.value ?? form.senha),
       dataNascimento: String(campos.dataNascimento?.value ?? form.dataNascimento).trim(),
+      genero: String(campos.genero?.value ?? form.genero).trim(),
     };
+    if (!dados.genero) delete dados.genero;
     setErro("");
     // Pré-cadastro achado pelo e-mail: o nome já está na ficha que o personal fez.
     if (!dono?.porEmail && !dados.nome) return setErro("Digite seu nome.");
@@ -189,6 +191,16 @@ export default function CadastroAluno() {
           </label>
           <input id="cad-nasc" name="dataNascimento" type="date" className={inputCls} value={form.dataNascimento} onChange={set("dataNascimento")} autoComplete="bday" min="1920-01-01" max={hojeISO()} />
           <div className="text-[0.6875rem] text-muted mt-1.5 leading-relaxed">Opcional. Ajuda o seu personal a calcular suas zonas de batimento e a cuidar do seu treino.</div>
+
+          <label htmlFor="cad-genero" className="block text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-4 mb-1.5">
+            Sexo
+          </label>
+          <select id="cad-genero" name="genero" className={inputCls} value={form.genero} onChange={set("genero")}>
+            <option value="">Prefiro não informar</option>
+            <option value="feminino">Feminino</option>
+            <option value="masculino">Masculino</option>
+          </select>
+          <div className="text-[0.6875rem] text-muted mt-1.5 leading-relaxed">Opcional. Entra só no cálculo das calorias gastas no cardio.</div>
 
           <label htmlFor="cad-email" className="block text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-4 mb-1.5">
             E-mail

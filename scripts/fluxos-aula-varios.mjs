@@ -25,7 +25,7 @@ const BLE_VARIOS = `(() => {
   return "ok";
 })()`;
 
-const nomeAvulso = (nome) => `(() => { const i = document.querySelector('input[aria-label="Nome"]'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(i, ${JSON.stringify(nome)}); i.dispatchEvent(new Event("input", { bubbles: true })); })()`;
+const nomeAvulso = (nome) => `(() => { const i = document.querySelector('input[aria-label="Nome"]'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(i, ${JSON.stringify(nome)}); i.dispatchEvent(new Event("input", { bubbles: true })); const d = document.querySelector('input[aria-label="Idade do participante"]'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(d, "35"); d.dispatchEvent(new Event("input", { bubbles: true })); })()`;
 
 console.log("Aula com vários braceletes e telão");
 {

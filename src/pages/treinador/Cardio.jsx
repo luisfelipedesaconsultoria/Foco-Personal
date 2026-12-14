@@ -16,6 +16,7 @@ import { AvisoDaAula, AVISO_VAZIO, avisoParaEnvio, avisoInvalido } from "../../c
 import { rotuloMeta } from "../../lib/metas";
 import { IconBluetooth, IconPeople, IconCopy, IconClose, IconPlay, IconStop, IconPlus, IconExpand, IconHeartbeat, IconBolt, IconFlame, IconCheck } from "../../icons";
 import { alunoAtivo } from "../../lib/situacaoAluno";
+import FormAvulso, { AVULSO_VAZIO, validarAvulso } from "../../components/ParticipanteAvulso";
 import { manterTelaAcesa } from "../../lib/telaAcesa";
 
 const tituloSugerido = () => {
@@ -375,8 +376,7 @@ function IncluirAlunos({ a, onClose }) {
   const [modo, setModo] = useState(hr.supported ? "aqui" : "app");
   const [escolhidos, setEscolhidos] = useState([]);
   const [busca, setBusca] = useState("");
-  const [nome, setNome] = useState("");
-  const [genero, setGenero] = useState("masculino");
+  const [avulso, setAvulso] = useState(AVULSO_VAZIO);
   const [enviando, setEnviando] = useState(false);
   const jaNaAula = new Set([
     ...a.participantes.map((p) => p.alunoId),
@@ -402,8 +402,9 @@ function IncluirAlunos({ a, onClose }) {
     }
   };
   const incluirAvulso = () => {
-    if (!nome.trim()) return;
-    hr.addSlot({ label: nome.trim(), initials: nome.trim().slice(0, 2).toUpperCase(), profile: { age: 30, weightKg: 70, gender: genero } });
+    const v = validarAvulso(avulso);
+    if (!v.ok) return;
+    hr.addSlot(v.slot);
     onClose();
   };
 
@@ -456,17 +457,9 @@ function IncluirAlunos({ a, onClose }) {
         </>
       ) : (
         <div className="space-y-2.5">
-          <Campo rotulo="Nome do participante">
-            <input className={inputCls} placeholder="Ex.: Maria (visitante)" value={nome} onChange={(e) => setNome(e.target.value)} aria-label="Nome" />
-          </Campo>
-          <Campo rotulo="Gênero">
-            <select className={inputCls} value={genero} onChange={(e) => setGenero(e.target.value)} aria-label="Gênero">
-              <option value="masculino">Masculino</option>
-              <option value="feminino">Feminino</option>
-            </select>
-          </Campo>
-          <div className="text-[0.75rem] text-muted leading-relaxed">Perfil sem cadastro aparece no ranking, mas não fica no histórico de ninguém. O bracelete conecta neste celular.{!hr.supported ? " Este aparelho não conecta braceletes pelo navegador." : ""}</div>
-          <PrimaryButton onClick={incluirAvulso} disabled={!nome.trim() || !hr.supported}>Incluir</PrimaryButton>
+          <FormAvulso valor={avulso} onChange={setAvulso} />
+          <div className="text-[0.75rem] text-muted leading-relaxed">O bracelete conecta neste celular.{!hr.supported ? " Este aparelho não conecta braceletes pelo navegador." : ""}</div>
+          <PrimaryButton onClick={incluirAvulso} disabled={!validarAvulso(avulso).ok || !hr.supported}>Incluir</PrimaryButton>
         </div>
       )}
     </Sheet>
@@ -495,8 +488,8 @@ export function AdicionarBracelete({ hr, onClose }) {
   const { data: alunos } = useAlunos();
   const [tab, setTab] = useState("aluno");
   const [alunoId, setAlunoId] = useState("");
-  const [nome, setNome] = useState("");
-  const [genero, setGenero] = useState("masculino");
+  const [avulso, setAvulso] = useState(AVULSO_VAZIO);
+  const avulsoV = validarAvulso(avulso);
   const existentes = hr.slots.map((s) => s.profile?.alunoId).filter(Boolean);
   const disponiveis = (alunos || []).filter((x) => !existentes.includes(x.id) && alunoAtivo(x));
 
@@ -506,8 +499,8 @@ export function AdicionarBracelete({ hr, onClose }) {
       if (!x) return;
       hr.addSlot({ label: x.nome, initials: x.nome.slice(0, 2).toUpperCase(), fotoUrl: x.fotoUrl, profile: { alunoId: x.id, age: x.idade, weightKg: x.pesoKg, gender: x.genero, fcMax: x.fcMax } });
     } else {
-      if (!nome.trim()) return;
-      hr.addSlot({ label: nome.trim(), initials: nome.trim().slice(0, 2).toUpperCase(), profile: { age: 30, weightKg: 70, gender: genero } });
+      if (!avulsoV.ok) return;
+      hr.addSlot(avulsoV.slot);
     }
     onClose();
   };
@@ -526,20 +519,9 @@ export function AdicionarBracelete({ hr, onClose }) {
           </select>
         </Campo>
       ) : (
-        <div className="space-y-2.5">
-          <Campo rotulo="Nome do participante">
-            <input className={inputCls} placeholder="Ex.: Maria (visitante)" value={nome} onChange={(e) => setNome(e.target.value)} aria-label="Nome" />
-          </Campo>
-          <Campo rotulo="Gênero">
-            <select className={inputCls} value={genero} onChange={(e) => setGenero(e.target.value)} aria-label="Gênero">
-              <option value="masculino">Masculino</option>
-              <option value="feminino">Feminino</option>
-            </select>
-          </Campo>
-          <div className="text-[0.75rem] text-muted leading-relaxed">Perfil sem cadastro aparece no ranking, mas não fica no histórico de ninguém.</div>
-        </div>
+        <FormAvulso valor={avulso} onChange={setAvulso} />
       )}
-      <PrimaryButton onClick={confirmar} disabled={tab === "aluno" ? !alunoId : !nome.trim()}>Adicionar</PrimaryButton>
+      <PrimaryButton onClick={confirmar} disabled={tab === "aluno" ? !alunoId : !avulsoV.ok}>Adicionar</PrimaryButton>
       <div className="text-[0.75rem] text-muted mt-2 leading-relaxed">Depois toque em Conectar e escolha o bracelete na lista do Bluetooth.</div>
     </Sheet>
   );

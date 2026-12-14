@@ -53,10 +53,16 @@ function validarCadastro(body, { porEmail = false } = {}) {
     const idade = dataNascimento ? idadeDe(dataNascimento) : null;
     if (!dataNascimento || idade === null || idade < 10 || idade > 100) return { erro: 'Data de nascimento inválida.' };
   }
-  if (porEmail) return { dados: { nome, telefone, email, senha, codigo: null, dataNascimento } };
+  // Sexo (opcional): entra na conta de calorias do cardio. Só aceita os dois valores que o cálculo conhece.
+  let genero = null;
+  if (b.genero !== undefined && b.genero !== null && b.genero !== '') {
+    if (!['masculino', 'feminino'].includes(b.genero)) return { erro: 'Sexo inválido.' };
+    genero = b.genero;
+  }
+  if (porEmail) return { dados: { nome, telefone, email, senha, codigo: null, dataNascimento, genero } };
   const codigo = normalizarCodigo(b.codigo);
   if (!formatoDoCodigo(codigo)) return { erro: 'Código inválido ou vencido. Peça um novo ao seu personal.' };
-  return { dados: { nome, telefone, email, senha, codigo, dataNascimento } };
+  return { dados: { nome, telefone, email, senha, codigo, dataNascimento, genero } };
 }
 
 // Quem é o dono do código? Devolve { treinador, convite? } ou null (código inexistente, pausado, vencido, usado ou revogado:

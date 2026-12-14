@@ -474,3 +474,31 @@ test('regras do cadastro: padrão ligado, o personal pode mudar, valor inválido
   assert.deepEqual(efetivas({ regras: r.valor }, null).cadastro, { aprovacao: false, codigoAtivo: true });
   assert.ok(validarDoPersonal({}, { cadastro: { aprovacao: 'talvez' } }).erro);
 });
+
+test('sexo no cadastro do aluno: opcional, só masculino ou feminino, e vai para a ficha', async () => {
+  assert.equal(validarCadastro(dados()).dados.genero, null);
+  assert.equal(validarCadastro(dados({ genero: 'feminino' })).dados.genero, 'feminino');
+  assert.equal(validarCadastro(dados({ genero: '' })).dados.genero, null);
+  assert.match(validarCadastro(dados({ genero: 'outro' })).erro, /Sexo inválido/);
+  const t = preparar();
+  const r = await chamar(cadastro, 'POST', {}, dados({ genero: 'feminino' }));
+  assert.equal(r.codigo, 200);
+  assert.equal(t.alunos.find((a) => a.email === 'joao@x.com').genero, 'feminino');
+  const semSexo = await chamar(cadastro, 'POST', {}, dados({ email: 'maria@x.com' }));
+  assert.equal(semSexo.codigo, 200);
+  assert.equal(t.alunos.find((a) => a.email === 'maria@x.com').genero, undefined, 'sem escolher, nada é gravado');
+  const ruim = await chamar(cadastro, 'POST', {}, dados({ email: 'z@x.com', genero: 'DROP' }));
+  assert.equal(ruim.codigo, 400);
+});
+
+test('pré-cadastro: o sexo do aluno entra só se o personal não tiver anotado o dele', async () => {
+  const t = pre();
+  const r = await chamar(cadastro, 'POST', {}, doPre({ genero: 'feminino' }));
+  assert.equal(r.codigo, 200);
+  assert.equal(t.alunos[0].genero, 'feminino', 'ficha sem sexo: entra o do aluno');
+  const t2 = pre();
+  t2.alunos[0].genero = 'masculino';
+  const r2 = await chamar(cadastro, 'POST', {}, doPre({ genero: 'feminino' }));
+  assert.equal(r2.codigo, 200);
+  assert.equal(t2.alunos[0].genero, 'masculino', 'o que o personal anotou vale mais');
+});

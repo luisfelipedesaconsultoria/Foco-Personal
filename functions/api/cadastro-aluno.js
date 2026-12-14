@@ -153,7 +153,7 @@ const handler = async (req, res) => {
       if (/Código inválido/.test(v.erro)) await anotarErro(supabase, ip);
       throw erro(400, v.erro);
     }
-    const { nome, telefone, email, senha, codigo, dataNascimento } = v.dados;
+    const { nome, telefone, email, senha, codigo, dataNascimento, genero } = v.dados;
 
     let treinador;
     let convite = null;
@@ -205,12 +205,14 @@ const handler = async (req, res) => {
       const agora = new Date().toISOString();
       // A data de nascimento do próprio aluno entra só se o personal não tiver anotado a dele.
       const dadosNasc = {};
-      if (dataNascimento) {
-        const { data: fichaNasc } = await supabase.from('alunos').select('data_nascimento').eq('id', jaAluno.id).maybeSingle();
-        if (!fichaNasc || !fichaNasc.data_nascimento) {
+      if (dataNascimento || genero) {
+        const { data: fichaNasc } = await supabase.from('alunos').select('data_nascimento, genero').eq('id', jaAluno.id).maybeSingle();
+        if (dataNascimento && (!fichaNasc || !fichaNasc.data_nascimento)) {
           dadosNasc.data_nascimento = dataNascimento;
           dadosNasc.idade = idadeDe(dataNascimento);
         }
+        // O sexo que o personal anotou vale mais do que o do aluno.
+        if (genero && (!fichaNasc || !fichaNasc.genero)) dadosNasc.genero = genero;
       }
       const { error: eFicha } = await supabase
         .from('alunos')
@@ -277,6 +279,7 @@ const handler = async (req, res) => {
         cadastro_origem: convite ? 'convite' : 'codigo',
         cadastro_consentimento_em: agora,
         ...(dataNascimento ? { data_nascimento: dataNascimento, idade: idadeDe(dataNascimento) } : {}),
+        ...(genero ? { genero } : {}),
       })
       .select('id')
       .single();
