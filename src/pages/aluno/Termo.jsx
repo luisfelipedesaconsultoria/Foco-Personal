@@ -2,7 +2,8 @@ import React, { useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 import { apiPost } from "../../lib/api";
-import { Card, PrimaryButton, Logo, Spinner, inputCls } from "../../components/ui";
+import { Card, PrimaryButton, MarcaPersonal, RodapeSistema, Spinner, inputCls } from "../../components/ui";
+import { identidadeDoPerfil } from "../../lib/identidade";
 
 // PAR-Q (questionário de prontidão para atividade física).
 const PERGUNTAS = [
@@ -58,7 +59,7 @@ export default function Termo() {
 
   return (
     <div className="min-h-screen px-[18px] py-8 page-enter max-w-[420px] mx-auto">
-      <Logo size={28} />
+      <MarcaPersonal identidade={identidadeDoPerfil(profile)} size={28} />
       <div className="font-display text-[1.5rem] font-bold mt-5">Antes de começar</div>
       <div className="text-[0.8125rem] text-muted mt-2 leading-relaxed">
         Responda este questionário rápido de saúde e leia o termo. Só seu treinador tem acesso às suas respostas.
@@ -129,6 +130,7 @@ export default function Termo() {
           Sair
         </button>
       </form>
+      <RodapeSistema className="mt-6" />
     </div>
   );
 }

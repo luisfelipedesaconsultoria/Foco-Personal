@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Titulo } from "../../components/Campo";
 import { Link, useOutletContext } from "react-router-dom";
-import { Card } from "../../components/ui";
+import { Card, RodapeSistema } from "../../components/ui";
 import IdentidadePersonal from "../../components/IdentidadePersonal";
 import { useToast } from "../../components/Toast";
 import { useApiPost } from "../../hooks/useData";
@@ -133,6 +133,7 @@ export default function Perfil() {
 
       <div className="f-secao mt-6 mb-2.5"><h2>Conta</h2></div>
       <RedefinirSenha />
+      <RodapeSistema className="mt-8 mb-2" />
     </div>
   );
 }

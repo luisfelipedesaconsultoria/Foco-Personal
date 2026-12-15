@@ -82,6 +82,60 @@ export function Logo({ size = 28, texto = true }) {
   );
 }
 
+// Selo da marca do personal: o logo (sobre um tile branco, que funciona nos dois temas), ou a foto, ou as iniciais do nome.
+// `sistema` mostra o logo do Foco Personal (admin e telas em que ainda não se sabe de quem é a conta).
+export function MarcaTile({ nome, logo, foto, sistema = false, size = 44, sobreCampo = false }) {
+  const origem = sistema ? "/logo.png" : logo || foto || null;
+  const [falhou, setFalhou] = useState(false);
+  useEffect(() => setFalhou(false), [origem]);
+  const iniciais = String(nome || "").trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join("").toUpperCase() || "F";
+  const ehLogo = sistema || (!!logo && origem === logo);
+  const comImagem = origem && !falhou;
+  return (
+    <span
+      className="flex items-center justify-center flex-shrink-0 overflow-hidden font-extrabold"
+      style={{
+        width: size,
+        height: size,
+        borderRadius: Math.round(size * 0.27),
+        fontSize: size * 0.36,
+        fontFamily: "Archivo, Figtree, sans-serif",
+        ...(comImagem && ehLogo
+          ? { background: "#fff", padding: Math.round(size * 0.09) }
+          : sobreCampo
+            ? { background: "rgb(var(--c-on-marca) / 0.16)", color: "rgb(var(--c-on-marca))" }
+            : { background: "rgb(var(--c-surface2))", color: "rgb(var(--c-marca-texto))" }),
+      }}
+      aria-hidden="true"
+    >
+      {comImagem ? <img src={origem} alt="" className={`w-full h-full ${ehLogo ? "object-contain" : "object-cover"}`} onError={() => setFalhou(true)} /> : iniciais}
+    </span>
+  );
+}
+
+// Selo + nome da marca do personal (telas de entrada do aluno).
+export function MarcaPersonal({ identidade, size = 36 }) {
+  if (!identidade) return <Logo size={size} />;
+  return (
+    <div className="flex items-center gap-2.5 min-w-0">
+      <MarcaTile nome={identidade.nome} logo={identidade.logo} foto={identidade.foto} size={size} />
+      <span className="font-display font-bold uppercase tracking-[0.08em] text-ink truncate" style={{ fontSize: Math.max(12, size * 0.4) }}>{identidade.nome}</span>
+    </div>
+  );
+}
+
+// Rodapé discreto que identifica o sistema: a marca em primeiro plano é a do personal; o Foco Personal aparece só aqui.
+export function RodapeSistema({ className = "" }) {
+  return (
+    <div className={`flex items-center justify-center gap-2 text-[0.6875rem] text-muted ${className}`} data-testid="rodape-sistema">
+      <span className="inline-flex items-center justify-center bg-white flex-shrink-0" style={{ width: 20, height: 20, borderRadius: 6, padding: 1.5 }}>
+        <img src="/logo.png" alt="" width={20} height={20} className="w-full h-full select-none" draggable={false} />
+      </span>
+      <span>Plataforma <b className="font-extrabold text-ink">Foco Personal</b></span>
+    </div>
+  );
+}
+
 export function ProgressRing({ pct = 0, size = 104, stroke = 9, color = "rgb(var(--c-marca))", track = "rgb(var(--c-surface2))", children }) {
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;

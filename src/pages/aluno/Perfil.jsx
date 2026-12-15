@@ -5,7 +5,7 @@ import { getMessaging, getToken } from "firebase/messaging";
 import { firebaseApp, FIREBASE_CONFIGURED, VAPID_KEY } from "../../lib/firebase";
 import { apiGet, apiPost } from "../../lib/api";
 import { useAuth } from "../../hooks/useAuth";
-import { Card, OutlineButton, PrimaryButton, Sheet, Spinner, inputCls, ListaLinhas, LinhaLink } from "../../components/ui";
+import { Card, OutlineButton, PrimaryButton, Sheet, Spinner, inputCls, ListaLinhas, LinhaLink, RodapeSistema } from "../../components/ui";
 import { useToast } from "../../components/Toast";
 import RedefinirSenha from "../../components/RedefinirSenha";
 import ConviteInstalar from "../../components/ConviteInstalar";
@@ -175,6 +175,7 @@ export default function Perfil() {
           </OutlineButton>
         </Sheet>
       )}
+      <RodapeSistema className="mt-8 mb-2" />
     </div>
   );
 }

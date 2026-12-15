@@ -2,7 +2,8 @@ import React, { useEffect, useState } from "react";
 import { useAuth } from "../../hooks/useAuth";
 import { apiPost } from "../../lib/api";
 import { whatsappUrl } from "../../lib/format";
-import { Logo, OutlineButton, PrimaryButton, Spinner } from "../../components/ui";
+import { MarcaPersonal, OutlineButton, PrimaryButton, Spinner } from "../../components/ui";
+import { identidadeDoPerfil } from "../../lib/identidade";
 import { IconCheck } from "../../icons";
 
 // Tela do aluno que se cadastrou sozinho e espera o personal aprovar. Não mostra nada do app: o servidor também
@@ -60,7 +61,7 @@ export default function AguardandoAprovacao({ demoAluno }) {
 
   return (
     <div className="min-h-screen px-[18px] py-8 page-enter max-w-[480px] mx-auto flex flex-col" data-testid="aguardando-aprovacao">
-      <Logo size={36} />
+      <MarcaPersonal identidade={identidadeDoPerfil(null, { aluno: a })} size={36} />
       <div className="mt-10 w-14 h-14 rounded-[12px] bg-greenDim text-greenText flex items-center justify-center">
         <IconCheck size={26} />
       </div>

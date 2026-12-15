@@ -8,7 +8,8 @@ import RedefinirSenha from "./RedefinirSenha";
 import { ESCALAS, escalaAtual, salvarEscala } from "../lib/escalaTexto";
 import { MODOS_TEMA, modoSalvo, salvarTema } from "../lib/tema";
 import { useAuth } from "../hooks/useAuth";
-import { Avatar } from "./ui";
+import { Avatar, RodapeSistema, MarcaTile } from "./ui";
+import { identidadeDoPerfil } from "../lib/identidade";
 
 const ROTULO_PAPEL = { aluno: "Aluno", treinador: "Treinador", admin: "Administração" };
 
@@ -33,7 +34,7 @@ function Sino() {
 
 // Topo dentro do campo, igual nos três papéis: o menu da conta (avatar) à esquerda, a saudação no Início e os avisos à
 // direita. O menu da conta traz o tema, o tamanho do texto, redefinir senha e sair.
-export default function TopBar({ papel, onSair }) {
+export default function TopBar({ papel, onSair, treinador, aluno }) {
   const [aberto, setAberto] = useState(false);
   const [escala, setEscala] = useState(escalaAtual);
   const [modoTema, setModoTema] = useState(modoSalvo);
@@ -46,6 +47,8 @@ export default function TopBar({ papel, onSair }) {
   const primeiro = String(nome).trim().split(/\s+/)[0] || "";
   const dia = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
   const iniciais = String(nome).trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join("").toUpperCase() || "F";
+  // Identidade mostrada no topo: a do personal (para o aluno e para o próprio personal). O admin mostra o sistema.
+  const ident = papel === "admin" ? null : identidadeDoPerfil(profile, { treinador, aluno });
 
   const escolher = (v) => {
     salvarEscala(v);
@@ -55,9 +58,7 @@ export default function TopBar({ papel, onSair }) {
   return (
     <>
       <header className="nao-imprimir flex items-center gap-3 pl-[18px] pr-[8px] pt-[calc(0.75rem+env(safe-area-inset-top))] pb-1 min-h-[64px]">
-        <button onClick={() => setAberto(true)} aria-label="Menu da conta" aria-haspopup="dialog" className="flex-shrink-0 rounded-[14px] toque">
-          <Avatar initials={iniciais} src={fotoUrl} size={44} sobreCampo />
-        </button>
+        <MarcaTile nome={ident?.nome || "Administração"} logo={ident?.logo} foto={ident?.foto} sistema={!ident} sobreCampo />
         <div className="min-w-0 flex-1">
           {inicio ? (
             <>
@@ -65,7 +66,7 @@ export default function TopBar({ papel, onSair }) {
               <div className="text-[0.75rem] opacity-70 mt-0.5 first-letter:uppercase truncate">{dia}</div>
             </>
           ) : (
-            <div className="rotulo-atleta opacity-80 truncate">{papel === "admin" ? "Administração" : "Foco Personal"}</div>
+            <div className="rotulo-atleta opacity-80 truncate" data-testid="identidade-topo">{ident?.nome || (papel === "admin" ? "Foco Personal · Administração" : "Foco Personal")}</div>
           )}
         </div>
         <div className="flex items-center flex-shrink-0">
@@ -75,6 +76,9 @@ export default function TopBar({ papel, onSair }) {
             </button>
           )}
           {(papel === "aluno" || papel === "treinador") && <Sino />}
+          <button onClick={() => setAberto(true)} aria-label="Menu da conta" aria-haspopup="dialog" className="flex-shrink-0 rounded-[12px] toque ml-1">
+            <Avatar initials={iniciais} src={fotoUrl} size={40} sobreCampo />
+          </button>
         </div>
       </header>
 
@@ -124,6 +128,7 @@ export default function TopBar({ papel, onSair }) {
             <RedefinirSenha />
             <OutlineButton onClick={onSair}>Sair da conta</OutlineButton>
           </div>
+          <RodapeSistema className="mt-6 pt-4 border-t border-line" />
         </Sheet>
       )}
     </>

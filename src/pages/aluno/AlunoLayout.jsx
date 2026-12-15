@@ -61,7 +61,7 @@ export default function AlunoLayout() {
 
   return (
     <div className="min-h-screen bg-bg pb-[calc(5.5rem+env(safe-area-inset-bottom))] max-w-[420px] mx-auto relative md:border-x md:border-line">
-      <CampoLayout topo={<TopBar papel="aluno" onSair={handleLogout} />}>
+      <CampoLayout topo={<TopBar papel="aluno" aluno={aluno} onSair={handleLogout} />}>
         {loading ? (
           <div className="min-h-[60vh] flex items-center justify-center">
             <Spinner size={24} color="rgb(var(--c-marca))" />
