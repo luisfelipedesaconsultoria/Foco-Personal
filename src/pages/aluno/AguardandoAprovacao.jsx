@@ -61,7 +61,7 @@ export default function AguardandoAprovacao({ demoAluno }) {
   return (
     <div className="min-h-screen px-[18px] py-8 page-enter max-w-[480px] mx-auto flex flex-col" data-testid="aguardando-aprovacao">
       <Logo size={36} />
-      <div className="mt-10 w-14 h-14 rounded-full bg-greenDim text-greenText flex items-center justify-center ring-8 ring-greenDim/40">
+      <div className="mt-10 w-14 h-14 rounded-[12px] bg-greenDim text-greenText flex items-center justify-center">
         <IconCheck size={26} />
       </div>
       <h1 className="font-display text-[1.75rem] font-bold leading-[1.1] mt-5">Cadastro enviado{primeiro ? `, ${primeiro}` : ""}</h1>
@@ -84,7 +84,7 @@ export default function AguardandoAprovacao({ demoAluno }) {
             href={whatsappUrl(a.treinadorWhatsapp, `Oi! Me cadastrei no seu app (${a.email || a.nome}). Pode aprovar meu acesso?`)}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-3d w-full mt-2.5 min-h-[54px] bg-surface2 border border-line text-ink font-extrabold text-[0.8125rem] uppercase tracking-[0.04em] rounded-[20px] flex items-center justify-center"
+            className="btn-3d w-full mt-2.5 min-h-[54px] bg-surface2 border border-line text-ink font-extrabold text-[0.8125rem] rounded-[14px] flex items-center justify-center"
           >
             Chamar {personal} no WhatsApp
           </a>

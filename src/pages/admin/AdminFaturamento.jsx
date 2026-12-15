@@ -1,4 +1,5 @@
 import React from "react";
+import { Titulo } from "../../components/Campo";
 import { useAdminTreinadores, useAdminStats } from "../../hooks/useData";
 import { Card, SectionLabel, EmptyState, ErrorState } from "../../components/ui";
 import { IconWallet } from "../../icons";
@@ -20,16 +21,16 @@ export default function AdminFaturamento() {
 
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
-      <h1 className="font-display text-[1.625rem] font-bold">Faturamento</h1>
+      <Titulo>Faturamento</Titulo>
       <div className="text-[0.75rem] text-muted mt-0.5">Receita recorrente da plataforma</div>
 
-      <Card featured className="mt-5">
-        <div className="text-[0.75rem] text-muted">MRR total</div>
-        <div className="font-num text-[2rem] text-greenText mt-1">{formatBRL(stats?.mrr)}</div>
-        <div className="text-[0.75rem] text-muted mt-1">
+      <div className="mt-5">
+        <div className="rotulo-atleta text-muted">MRR total</div>
+        <div className="numeral text-[3.5rem] text-greenText mt-1.5">{formatBRL(stats?.mrr)}</div>
+        <div className="text-[0.8125rem] text-muted mt-1">
           {stats?.ativos || 0} treinadores em plano ativo{stats?.emAtraso ? ` · ${stats.emAtraso} com pagamento pendente` : ""}
         </div>
-      </Card>
+      </div>
 
       <SectionLabel>Por treinador</SectionLabel>
       {error && !treinadores ? (
@@ -37,17 +38,17 @@ export default function AdminFaturamento() {
       ) : !loading && !ativos.length ? (
         <EmptyState icon={IconWallet} title="Nenhum treinador ativo ainda" description="Assim que um treinador converter do trial para o plano pago, aparece aqui." />
       ) : (
-        <div className="space-y-2">
+        <div>
           {ativos.map((t) => (
-            <Card key={t.id} className="!p-3.5 flex items-center justify-between">
+            <div key={t.id} className="f-linha justify-between">
               <div>
                 <div className="font-bold text-[0.78125rem]">{t.nome}</div>
                 <div className="text-[0.75rem] text-muted mt-0.5">
                   {t.totalAlunos} alunos · <span className={t.estado === "vencido" || t.estado === "em_atraso" ? "text-coral font-bold" : ""}>{situacao(t)}</span>
                 </div>
               </div>
-              <div className="font-num text-[0.9375rem] text-greenText">{formatBRL(t.mensalidade)}</div>
-            </Card>
+              <div className="numeral text-[1.25rem] text-greenText">{formatBRL(t.mensalidade)}</div>
+            </div>
           ))}
         </div>
       )}
@@ -55,9 +56,9 @@ export default function AdminFaturamento() {
       {!loading && emTrial.length > 0 && (
         <>
           <SectionLabel>Em trial · {emTrial.length}</SectionLabel>
-          <div className="space-y-2">
+          <div>
             {emTrial.map((t) => (
-              <Card key={t.id} className="!p-3.5 flex items-center justify-between">
+              <div key={t.id} className="f-linha justify-between">
                 <div>
                   <div className="font-bold text-[0.78125rem]">{t.nome}</div>
                   <div className="text-[0.75rem] text-muted mt-0.5">
@@ -67,7 +68,7 @@ export default function AdminFaturamento() {
                     </span>
                   </div>
                 </div>
-              </Card>
+              </div>
             ))}
           </div>
         </>

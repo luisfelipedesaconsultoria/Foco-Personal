@@ -84,7 +84,7 @@ export default function HeartRateWidget({ weightKg, age, gender, fcMax, brandCol
 
   return (
     <Card className="flex flex-col items-center text-center py-8 gap-3">
-      <div className="w-12 h-12 rounded-full bg-greenDim text-greenText flex items-center justify-center">
+      <div className="w-12 h-12 rounded-[12px] bg-greenDim text-greenText flex items-center justify-center">
         <IconHeartbeat size={22} />
       </div>
       <div>

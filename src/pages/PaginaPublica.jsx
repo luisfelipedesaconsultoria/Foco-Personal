@@ -53,7 +53,7 @@ export default function PaginaPublica() {
         {pagina.fotoUrl ? (
           <img src={pagina.fotoUrl} alt="" width={56} height={56} className="w-14 h-14 rounded-full object-cover border-2 border-line" />
         ) : (
-          <div className="w-14 h-14 rounded-full bg-greenDim text-greenText flex items-center justify-center font-display font-bold text-[1.25rem]" aria-hidden="true">{(nomeExibido || "?").slice(0, 1).toUpperCase()}</div>
+          <div className="w-14 h-14 rounded-[12px] bg-greenDim text-greenText flex items-center justify-center font-display font-bold text-[1.25rem]" aria-hidden="true">{(nomeExibido || "?").slice(0, 1).toUpperCase()}</div>
         )}
         <div className="min-w-0">
           <div className="font-display font-bold text-[1.0625rem] break-words">{nomeExibido}</div>
@@ -120,8 +120,8 @@ function FormularioInteresse({ slug, servicos, nome }) {
 
   if (enviado)
     return (
-      <section className="mt-8 rounded-[22px] border border-green bg-surface p-6 text-center" role="status" data-testid="pagina-enviado">
-        <div className="w-12 h-12 rounded-full bg-greenDim text-greenText flex items-center justify-center mx-auto"><IconCheck size={22} /></div>
+      <section className="mt-8 rounded-[14px] border border-green bg-surface p-6 text-center" role="status" data-testid="pagina-enviado">
+        <div className="w-12 h-12 rounded-[12px] bg-greenDim text-greenText flex items-center justify-center mx-auto"><IconCheck size={22} /></div>
         <div className="font-display font-bold text-[1.125rem] mt-3">Recebido!</div>
         <p className="text-[0.875rem] text-muted mt-1.5">{nome ? `${nome.split(" ")[0]} vai` : "O personal vai"} entrar em contato pelo WhatsApp que você informou.</p>
       </section>

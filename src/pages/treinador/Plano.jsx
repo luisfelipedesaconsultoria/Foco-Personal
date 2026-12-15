@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Titulo } from "../../components/Campo";
 import { Link } from "react-router-dom";
 import { useAssinatura, useApiPost } from "../../hooks/useData";
 import { Card, PrimaryButton, ErrorState, Spinner, ListaSkeleton, Badge } from "../../components/ui";
@@ -72,7 +73,7 @@ export default function Plano() {
       <Link to="/treinador/perfil" className="text-[0.8125rem] font-bold text-muted">
         ← Perfil
       </Link>
-      <h1 className="font-display text-[1.625rem] font-bold mt-3">Plano e assinatura</h1>
+      <Titulo>Plano e assinatura</Titulo>
 
       {loading ? (
         <ListaSkeleton />
@@ -122,7 +123,7 @@ export default function Plano() {
                       </div>
                       <div className="mt-3 flex items-center gap-2">
                         <div className="flex-1 min-w-0 rounded-xl border border-line bg-surface2 px-3 py-2.5 text-[0.8125rem] font-semibold break-all">{a.pix.chave}</div>
-                        <button onClick={() => copiar(a.pix.chave)} className="min-h-[44px] px-4 rounded-full bg-green text-onGreen text-[0.75rem] font-extrabold">
+                        <button onClick={() => copiar(a.pix.chave)} className="min-h-[44px] px-4 rounded-[12px] bg-green text-onGreen text-[0.75rem] font-extrabold">
                           Copiar
                         </button>
                       </div>
@@ -135,7 +136,7 @@ export default function Plano() {
                 </Card>
               )}
 
-              <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">O que está incluído</div>
+              <div className="f-secao mt-6 mb-2.5"><h2>O que está incluído</h2></div>
               <Card>
                 <ul className="space-y-2">
                   {(a.plano?.recursos || []).map((r) => (
@@ -148,7 +149,7 @@ export default function Plano() {
                 <div className="text-[0.75rem] text-muted mt-3 leading-relaxed">Sem limite de alunos. Seus alunos nunca perdem o acesso por causa da sua assinatura.</div>
               </Card>
 
-              <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">Pagamentos</div>
+              <div className="f-secao mt-6 mb-2.5"><h2>Pagamentos</h2></div>
               {a.pagamentos?.length ? (
                 <div className="space-y-2">
                   {a.pagamentos.map((p) => (

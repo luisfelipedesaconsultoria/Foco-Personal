@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Titulo, NoCampo } from "../../components/Campo";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { useAjustes, useRegistrarContato } from "../../hooks/useData";
 import { useInteressados } from "../../hooks/usePaginaPublica";
@@ -9,13 +10,11 @@ import { useToast } from "../../components/Toast";
 import { textoContato } from "../../lib/atencao";
 import ListaAjustes from "../../components/periodizacao/ListaAjustes";
 import { ReposicoesDoAluno } from "../../components/Reposicao";
-import { Card, Badge, EmptyState, SectionLabel, Spinner } from "../../components/ui";
+import { EmptyState, SectionLabel, Spinner } from "../../components/ui";
 import { whatsappUrl } from "../../lib/format";
-import { suave } from "../../lib/tema";
 import { IconChevronRight, IconCheck } from "../../icons";
 
 const COR = { pagamento: "rgb(var(--c-coral))", sumiu: "rgb(var(--c-coral))", faltas: "rgb(var(--c-coral))", queda: "rgb(var(--c-atencao-texto))", reposicao: "rgb(var(--c-roxo-texto))", sem_checkin: "rgb(var(--c-atencao-texto))", sem_contato: "rgb(var(--c-muted))", convite_parado: "rgb(var(--c-atencao-texto))", sem_treino: "rgb(var(--c-muted))" };
-const COR_CUIDADO = "rgb(var(--c-sucesso-texto))";
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 
 function Linha({ titulo, detalhe, onClick }) {
@@ -45,15 +44,15 @@ function CartaoCuidado({ item, agir }) {
     }
   };
   return (
-    <Card role="listitem" className="!p-3.5">
+    <div role="listitem" className="f-linha !block">
       <div className="flex items-start justify-between gap-2">
         <div className="font-bold text-[0.9375rem] break-words">{item.nome}</div>
-        <Badge color={COR_CUIDADO} bg={suave(COR_CUIDADO, 16)}>{item.titulo}</Badge>
+        <span className="f-selo atn">{item.titulo}</span>
       </div>
       <div className="text-[0.8125rem] text-muted mt-1.5 leading-snug">{item.detalhe}</div>
-      <div className="mt-2.5 rounded-xl bg-surface2 px-3 py-2.5 text-[0.8125rem] leading-relaxed">{item.mensagem}</div>
+      <div className="mt-2.5 border-l-[3px] border-green pl-3 py-0.5 text-[0.8125rem] leading-relaxed">{item.mensagem}</div>
       <div className="flex flex-wrap gap-2 mt-3">
-        <button disabled={ocupado} onClick={() => rodar("enviar", `Aviso enviado para ${item.nome.split(" ")[0]}.`)} aria-label={`Enviar aviso de cuidado para ${item.nome}`} className="min-h-[44px] px-4 rounded-2xl bg-green text-onGreen font-extrabold text-[0.8125rem] toque disabled:opacity-60">
+        <button disabled={ocupado} onClick={() => rodar("enviar", `Aviso enviado para ${item.nome.split(" ")[0]}.`)} aria-label={`Enviar aviso de cuidado para ${item.nome}`} className="min-h-[44px] px-4 rounded-[12px] bg-green text-onGreen font-extrabold text-[0.8125rem] toque disabled:opacity-60">
           Enviar pelo app
         </button>
         <a
@@ -62,7 +61,7 @@ function CartaoCuidado({ item, agir }) {
           rel="noopener noreferrer"
           onClick={() => rodar("whatsapp", "Contato registrado.")}
           aria-label={`Enviar pelo WhatsApp para ${item.nome}`}
-          className="min-h-[44px] px-4 rounded-2xl bg-surface2 font-bold text-[0.8125rem] toque flex items-center"
+          className="min-h-[44px] px-4 rounded-[12px] bg-surface2 font-bold text-[0.8125rem] toque flex items-center"
         >
           WhatsApp
         </a>
@@ -71,7 +70,7 @@ function CartaoCuidado({ item, agir }) {
         </button>
       </div>
       {!item.pushAtivo && <div className="text-[0.6875rem] text-muted mt-1.5">Este aluno ainda não ativou os avisos no celular: o aviso fica só no sino do app dele.</div>}
-    </Card>
+    </div>
   );
 }
 
@@ -86,6 +85,7 @@ export default function Atencao() {
   const { itensAlunos, novidades, videos, carregando, cuidados = [], agirCuidado, aguardando = [], recarregarAlunos } = atencao;
   const decidirAluno = useAprovarAluno(recarregarAlunos);
   const [reposicao, setReposicao] = useState(null);
+  const [recorte, setRecorte] = useState("todos");
   const itens = aj?.itens || [];
   const pendentes = itens.filter((i) => i.status === "pendente" || i.status === "aviso");
   const resolvidos = itens.filter((i) => i.status === "automatico" || i.status === "aprovado");
@@ -98,8 +98,10 @@ export default function Atencao() {
 
   return (
     <div className="px-[18px] pt-6 pb-8 page-enter">
-      <h1 className="font-display text-[1.625rem] font-bold leading-tight">Atenção</h1>
-      <div className="text-[0.8125rem] text-muted mt-0.5">Quem precisa de você hoje</div>
+      <Titulo>Atenção</Titulo>
+      <NoCampo>
+        <p className="frase !text-[1.25rem] order-2 mt-1 mb-1">{itensAlunos.length > 0 ? `${plural(itensAlunos.length, "aluno precisa", "alunos precisam")} de você hoje.` : "Quem precisa de você hoje."}</p>
+      </NoCampo>
 
       {carregando ? (
         <div className="flex justify-center py-12" aria-busy="true" aria-label="Carregando"><Spinner size={24} color="rgb(var(--c-marca))" /></div>
@@ -126,52 +128,53 @@ export default function Atencao() {
               <ListaInteressados interessados={interessados.data.interessados} marcar={interessados.marcar} soNovos />
             </>
           )}
-          {itensAlunos.length > 0 && (
-            <>
-              <SectionLabel>Alunos para chamar · {itensAlunos.length}</SectionLabel>
-              <div className="space-y-2.5" role="list" aria-label="Alunos para chamar">
-                {itensAlunos.map((a) => {
-                  const cor = COR[a.principal.tipo] || COR.sem_treino;
-                  return (
-                    <Card key={a.alunoId} role="listitem" className="!p-3.5" style={a.urgente ? { borderColor: suave(cor, 45) } : undefined}>
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <div className="font-bold text-[0.9375rem] break-words">{a.nome}</div>
-                          {a.modalidade && <div className="text-[0.6875rem] font-extrabold uppercase tracking-wider text-muted mt-0.5" data-testid="modalidade">{a.modalidade === "online" ? "Online" : "Presencial"}</div>}
+          {itensAlunos.length > 0 && (() => {
+            const nPres = itensAlunos.filter((x) => x.modalidade !== "online").length;
+            const nOn = itensAlunos.filter((x) => x.modalidade === "online").length;
+            const lista = itensAlunos.filter((x) => recorte === "todos" || (recorte === "online" ? x.modalidade === "online" : x.modalidade !== "online"));
+            return (
+              <>
+                <div className="f-secao mt-6"><h2>Alunos para chamar · {itensAlunos.length}</h2></div>
+                <div className="f-abas-folha mb-1" role="tablist" aria-label="Filtrar alunos para chamar">
+                  {[["todos", "Todos", itensAlunos.length], ["presencial", "Presencial", nPres], ["online", "Online", nOn]].map(([v, r, n]) => (
+                    <button key={v} role="tab" aria-selected={recorte === v} onClick={() => setRecorte(v)}>{r}<sup>{n}</sup></button>
+                  ))}
+                </div>
+                <div role="list" aria-label="Alunos para chamar">
+                  {lista.map((a) => {
+                    const tom = ["pagamento", "sumiu", "faltas"].includes(a.principal.tipo) ? "risco" : a.principal.tipo === "sem_treino" ? "info" : "atn";
+                    return (
+                      <div key={a.alunoId} role="listitem" className="f-linha !items-start">
+                        <span className="f-av">{String(a.nome).slice(0, 2).toUpperCase()}{a.modalidade && <i className={`md ${a.modalidade === "online" ? "on" : ""}`} aria-hidden="true" />}</span>
+                        <div className="g">
+                          <b>{a.nome}</b>
+                          {a.modalidade && <span className="sr-only" data-testid="modalidade">{a.modalidade === "online" ? "Online" : "Presencial"}</span>}
+                          <span className={`f-selo ${tom}`} style={{ margin: "6px 0 4px" }}>{a.rotulo}</span>
+                          {a.motivos.map((m) => (<span key={m.tipo} className="s">{m.texto}</span>))}
+                          {a.contatoDias !== undefined && <span className="s !text-[0.6875rem]">{textoContato(a.contatoDias)}</span>}
+                          <div className="flex flex-wrap gap-2 mt-3">
+                            <a href={whatsappUrl(a.telefone, a.mensagem)} target="_blank" rel="noopener noreferrer" onClick={() => registrarContato(a.alunoId, "whatsapp", a.principal.tipo).then(() => atencao.refetch()).catch(() => {})} aria-label={`Enviar aviso para ${a.nome}`} className="f-btn-sm f-btn-p toque">
+                              Enviar aviso
+                            </a>
+                            {a.motivos.some((m) => m.tipo === "reposicao") && (
+                              <button onClick={() => setReposicao(a)} className="f-btn-sm f-btn-s toque" aria-label={`Marcar reposição de ${a.nome}`}>Marcar reposição</button>
+                            )}
+                            <button onClick={() => navigate(`/treinador/alunos/${a.alunoId}`)} className="f-btn-sm f-btn-s toque" aria-label={`Ver ${a.nome}`}>Ver aluno</button>
+                          </div>
                         </div>
-                        <Badge color={cor} bg={suave(cor, 16)}>{a.rotulo}</Badge>
                       </div>
-                      <div className="mt-1.5 space-y-0.5">
-                        {a.motivos.map((m) => (
-                          <div key={m.tipo} className="text-[0.8125rem] text-muted leading-snug">{m.texto}</div>
-                        ))}
-                      </div>
-                      {a.contatoDias !== undefined && <div className="text-[0.6875rem] text-muted mt-1.5">{textoContato(a.contatoDias)}</div>}
-                      <div className="flex flex-wrap gap-2 mt-3">
-                        <a href={whatsappUrl(a.telefone, a.mensagem)} target="_blank" rel="noopener noreferrer" onClick={() => registrarContato(a.alunoId, "whatsapp", a.principal.tipo).then(() => atencao.refetch()).catch(() => {})} aria-label={`Enviar aviso para ${a.nome}`} className="min-h-[44px] px-4 rounded-2xl bg-green text-onGreen font-extrabold text-[0.8125rem] toque flex items-center">
-                          Enviar aviso
-                        </a>
-                        {a.motivos.some((m) => m.tipo === "reposicao") && (
-                          <button onClick={() => setReposicao(a)} className="min-h-[44px] px-4 rounded-2xl bg-surface2 font-bold text-[0.8125rem] toque" aria-label={`Marcar reposição de ${a.nome}`}>
-                            Marcar reposição
-                          </button>
-                        )}
-                        <button onClick={() => navigate(`/treinador/alunos/${a.alunoId}`)} className="min-h-[44px] px-4 rounded-2xl bg-surface2 font-bold text-[0.8125rem] toque" aria-label={`Ver ${a.nome}`}>
-                          Ver aluno
-                        </button>
-                      </div>
-                    </Card>
-                  );
-                })}
-              </div>
-            </>
-          )}
+                    );
+                  })}
+                </div>
+              </>
+            );
+          })()}
 
           {cuidados.length > 0 && (
             <>
               <SectionLabel>Cuidar dos alunos · {cuidados.length}</SectionLabel>
               <div className="text-[0.75rem] text-muted -mt-1 mb-2.5 leading-relaxed">Mensagens prontas para aprovar. Um toque e o aviso vai para o aluno.</div>
-              <div className="space-y-2.5" role="list" aria-label="Avisos de cuidado">
+              <div role="list" aria-label="Avisos de cuidado">
                 {cuidados.map((c) => (
                   <CartaoCuidado key={`${c.alunoId}-${c.tipo}-${c.chave}`} item={c} agir={agirCuidado} />
                 ))}
@@ -182,10 +185,10 @@ export default function Atencao() {
           {(novidades > 0 || videos > 0) && (
             <>
               <SectionLabel>Esperando sua resposta</SectionLabel>
-              <Card className="!py-1 !px-3.5 divide-y divide-line">
+              <div className="divide-y divide-line border-y border-line">
                 {videos > 0 && <Linha titulo={plural(videos, "vídeo para corrigir", "vídeos para corrigir")} detalhe="O aluno espera sua resposta" onClick={() => navigate("/treinador/videos")} />}
                 {novidades > 0 && <Linha titulo={plural(novidades, "novidade dos alunos", "novidades dos alunos")} detalhe="Check-ins, avaliações, mensagens e pagamentos informados" onClick={() => navigate("/treinador/caixa")} />}
-              </Card>
+              </div>
             </>
           )}
 
@@ -205,15 +208,15 @@ export default function Atencao() {
       )}
 
       {!carregando && resolvidos.length > 0 && (
-        <Card className="!p-3.5 mt-6 border-dashed" style={{ background: "transparent" }}>
+        <div className="mt-6 border-t border-line pt-4">
           <div className="flex items-center gap-3">
-            <span className="w-9 h-9 rounded-xl bg-greenDim text-greenText flex items-center justify-center flex-shrink-0"><IconCheck size={17} /></span>
+            <span className="w-9 h-9 rounded-[12px] bg-greenDim text-greenText flex items-center justify-center flex-shrink-0"><IconCheck size={17} /></span>
             <div className="min-w-0">
               <div className="font-bold text-[0.875rem]">O app resolveu sozinho</div>
               <div className="text-[0.75rem] text-muted mt-0.5">{plural(resolvidos.length, "ajuste de carga já liberado ao aluno", "ajustes de carga já liberados aos alunos")}</div>
             </div>
           </div>
-        </Card>
+        </div>
       )}
       {reposicao && <ReposicoesDoAluno alunoId={reposicao.alunoId} nome={reposicao.nome} onClose={() => setReposicao(null)} onMudou={recarregar} />}
     </div>

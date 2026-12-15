@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { NoCampo, Titulo } from "../../components/Campo";
 import { useLocation, useNavigate } from "react-router-dom";
 import { apiPost } from "../../lib/api";
 import { useAuth } from "../../hooks/useAuth";
@@ -108,11 +109,11 @@ export default function ComunidadeNovo() {
           <IconChevronLeft size={16} /> Alunos
         </button>
         <div className="flex items-center gap-3 mt-2">
-          <div className="w-11 h-11 rounded-full bg-greenDim text-greenText flex items-center justify-center flex-shrink-0" aria-hidden="true">
+          <div className="w-11 h-11 rounded-[12px] bg-greenDim text-greenText flex items-center justify-center flex-shrink-0" aria-hidden="true">
             <IconCheck size={22} />
           </div>
           <div className="min-w-0">
-            <h1 className="font-display text-[1.375rem] font-bold leading-tight">Aluno cadastrado</h1>
+            <Titulo>Aluno cadastrado</Titulo>
             <div className="text-[0.8125rem] text-muted break-words">{feito.nome}</div>
           </div>
         </div>
@@ -167,10 +168,10 @@ export default function ComunidadeNovo() {
 
   return (
     <div className="px-[18px] pt-6 pb-8 page-enter" data-testid="cadastrar-aluno">
-      <button onClick={() => navigate(-1)} className="min-h-[44px] -ml-1 pr-3 flex items-center gap-1 text-[0.75rem] font-bold text-muted toque">
+      <NoCampo><button onClick={() => navigate(-1)} className="min-h-[44px] -ml-1 pr-3 flex items-center gap-1 text-[0.75rem] font-bold text-onGreen opacity-80 toque">
         <IconChevronLeft size={16} /> Voltar
-      </button>
-      <h1 className="font-display text-[1.625rem] font-bold leading-tight">Cadastrar aluno</h1>
+      </button></NoCampo>
+      <Titulo>Cadastrar aluno</Titulo>
       <div className="text-[0.8125rem] text-muted mt-1 mb-5 leading-relaxed">Ao concluir, o acesso do aluno já fica pronto (e-mail e senha provisória) para você mandar pelo WhatsApp.</div>
 
       <form

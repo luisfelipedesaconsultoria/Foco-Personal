@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { IconLoader, IconClose } from "../icons";
+import { IconLoader, IconClose, IconArrowRight, IconChevronRight } from "../icons";
 import { suave } from "../lib/tema";
 
 // Trava a rolagem da página enquanto há folha aberta. Com duas folhas ao mesmo tempo (ou uma abrindo enquanto outra fecha),
@@ -35,13 +35,13 @@ export function Sheet({ title, onClose, children }) {
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="w-full max-w-[420px] bg-surface rounded-t-[32px] px-5 pt-3 pb-[calc(2rem+env(safe-area-inset-bottom))] sheet-enter max-h-[90vh] overflow-y-auto overscroll-contain"
+        className="w-full max-w-[420px] bg-surface rounded-t-[28px] px-5 pt-3 pb-[calc(2rem+env(safe-area-inset-bottom))] sheet-enter max-h-[90vh] overflow-y-auto overscroll-contain"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="w-10 h-1.5 rounded-full bg-line mx-auto mb-3" aria-hidden="true" />
         <div className="flex items-center justify-between mb-4">
           <div className="titulo-atleta text-[1.375rem]">{title}</div>
-          <button onClick={onClose} aria-label="Fechar" className="w-10 h-10 -mr-2 flex items-center justify-center text-muted rounded-full">
+          <button onClick={onClose} aria-label="Fechar" className="w-10 h-10 -mr-2 flex items-center justify-center text-muted rounded-[12px]">
             <IconClose size={18} />
           </button>
         </div>
@@ -52,7 +52,7 @@ export function Sheet({ title, onClose, children }) {
 }
 
 export const inputCls =
-  "w-full bg-surface2 border-2 border-line rounded-2xl px-4 py-3.5 text-ink text-[0.9375rem] outline-none placeholder:text-muted focus:border-green transition-colors";
+  "w-full bg-surface2 border-[1.5px] border-line rounded-[14px] px-4 py-3.5 text-ink text-[0.9375rem] outline-none placeholder:text-muted focus:border-green transition-colors";
 
 // Rótulo de campo: sempre visível acima do campo (o placeholder some quando a pessoa digita), em um estilo só.
 export const rotuloCls = "block text-[0.75rem] font-extrabold tracking-wide uppercase text-muted mb-1.5";
@@ -97,10 +97,10 @@ export function ProgressRing({ pct = 0, size = 104, stroke = 9, color = "rgb(var
           fill="none"
           stroke={color}
           strokeWidth={stroke}
-          strokeLinecap="round"
+          strokeLinecap="butt"
           strokeDasharray={c}
           strokeDashoffset={offset}
-          style={{ transition: "stroke-dashoffset 1s cubic-bezier(.16,.9,.3,1)", filter: `drop-shadow(0 0 6px ${suave(color, 55)})` }}
+          style={{ transition: "stroke-dashoffset 1s cubic-bezier(.16,.9,.3,1)" }}
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">{children}</div>
@@ -117,21 +117,26 @@ export function BarraProgresso({ pct = 0, altura = 10, cor = "rgb(var(--c-marca)
       aria-valuemin={0}
       aria-valuemax={100}
       aria-label={rotulo}
-      className="w-full rounded-full overflow-hidden bg-surface2"
+      className="w-full rounded-[4px] overflow-hidden bg-surface2"
       style={{ height: altura }}
     >
-      <div className="h-full rounded-full transition-all duration-700" style={{ width: `${Math.min(100, Math.max(0, pct))}%`, background: cor }} />
+      <div className="h-full rounded-[4px] transition-all duration-700" style={{ width: `${Math.min(100, Math.max(0, pct))}%`, background: cor }} />
     </div>
   );
 }
 
 export function SectionLabel({ children }) {
-  return <div className="rotulo-atleta text-muted mt-7 mb-2.5">{children}</div>;
+  return (
+    <div className="f-secao mt-7 mb-2.5">
+      <h2>{children}</h2>
+    </div>
+  );
 }
 
 export function Badge({ children, color = "rgb(var(--c-marca-texto))", bg = "rgb(var(--c-marca) / 0.14)" }) {
   return (
-    <span className="text-[0.75rem] font-extrabold px-2.5 py-1 rounded-full whitespace-nowrap" style={{ color, background: bg }}>
+    <span className="inline-flex items-center gap-1.5 text-[0.6875rem] font-extrabold tracking-[0.02em] px-2.5 py-1 rounded-[7px] whitespace-nowrap" style={{ color, background: bg }}>
+      <span className="foco-ponto" aria-hidden="true" />
       {children}
     </span>
   );
@@ -143,7 +148,7 @@ export function Chip({ ativo, children, className = "", ...rest }) {
     <button
       type="button"
       aria-pressed={!!ativo}
-      className={`flex-shrink-0 min-h-[40px] px-4 rounded-full border-2 text-[0.8125rem] font-bold transition-colors ${ativo ? "bg-green border-green text-onGreen" : "border-line text-muted bg-surface"} ${className}`}
+      className={`flex-shrink-0 min-h-[42px] px-4 rounded-[12px] border-[1.5px] text-[0.8125rem] font-bold transition-colors ${ativo ? "bg-green border-green text-onGreen" : "border-line text-muted bg-surface"} ${className}`}
       {...rest}
     >
       {children}
@@ -154,8 +159,8 @@ export function Chip({ ativo, children, className = "", ...rest }) {
 export function Card({ children, dark = true, featured = false, className = "", ...rest }) {
   return (
     <div
-      className={`rounded-[24px] border p-4 shadow-card ${featured ? "border-green shadow-glow" : "border-line"} ${className}`}
-      style={{ background: dark ? "rgb(var(--c-surface))" : "rgb(var(--c-surface2))" }}
+      className={`rounded-[14px] p-4 ${featured ? "border border-green/30" : ""} ${className}`}
+      style={{ background: featured ? "color-mix(in srgb, rgb(var(--c-marca)) 12%, rgb(var(--c-surface)))" : dark ? "rgb(var(--c-surface))" : "rgb(var(--c-surface2))" }}
       {...rest}
     >
       {children}
@@ -164,13 +169,14 @@ export function Card({ children, dark = true, featured = false, className = "", 
 }
 
 // Botão principal: plano, na cor da marca; encolhe um pouco ao toque.
-export function PrimaryButton({ children, className = "", ...rest }) {
+// `seta`: o texto à esquerda e uma seta à direita (ação principal de tela).
+export function PrimaryButton({ children, className = "", seta = false, ...rest }) {
   return (
     <button
-      className={`btn-3d w-full mt-2.5 min-h-[58px] bg-green text-onGreen font-extrabold text-[0.9375rem] uppercase tracking-[0.04em] rounded-[20px] disabled:opacity-50 flex items-center justify-center gap-2 ${className}`}
+      className={`btn-3d w-full mt-2.5 min-h-[54px] bg-green text-onGreen font-extrabold text-[0.9375rem] tracking-[-0.005em] rounded-[14px] disabled:opacity-50 flex items-center gap-2 ${seta ? "justify-between px-5" : "justify-center"} ${className}`}
       {...rest}
     >
-      {children}
+      {seta ? <><span className="flex items-center gap-2">{children}</span><IconArrowRight size={18} /></> : children}
     </button>
   );
 }
@@ -178,7 +184,7 @@ export function PrimaryButton({ children, className = "", ...rest }) {
 export function OutlineButton({ children, className = "", ...rest }) {
   return (
     <button
-      className={`btn-3d w-full mt-2.5 min-h-[54px] bg-surface2 border border-line text-ink font-extrabold text-[0.8125rem] uppercase tracking-[0.04em] rounded-[20px] disabled:opacity-50 flex items-center justify-center gap-2 ${className}`}
+      className={`btn-3d w-full mt-2.5 min-h-[50px] bg-surface2 text-ink font-extrabold text-[0.875rem] tracking-[-0.005em] rounded-[14px] disabled:opacity-50 flex items-center justify-center gap-2 ${className}`}
       {...rest}
     >
       {children}
@@ -188,10 +194,10 @@ export function OutlineButton({ children, className = "", ...rest }) {
 
 export function EmptyState({ icon: Icon, title, description, acao }) {
   return (
-    <div className="bg-surface border-2 border-dashed border-line rounded-[20px] p-7 text-center">
+    <div className="bg-surface rounded-[14px] p-7 text-center">
       {Icon && (
-        <div className="w-14 h-14 rounded-full bg-greenDim text-greenText flex items-center justify-center mx-auto mb-3.5 ring-8 ring-greenDim/40">
-          <Icon size={24} />
+        <div className="w-12 h-12 rounded-[12px] bg-greenDim text-greenText flex items-center justify-center mx-auto mb-3.5">
+          <Icon size={22} duo />
         </div>
       )}
       <div className="titulo-atleta text-[1.25rem] mb-1.5">{title}</div>
@@ -205,11 +211,11 @@ export function EmptyState({ icon: Icon, title, description, acao }) {
 // parecer "ainda não há nada cadastrado".
 export function ErrorState({ message, onRetry }) {
   return (
-    <div role="alert" className="bg-surface border border-coral/40 rounded-[20px] p-6 text-center mt-4">
+    <div role="alert" className="bg-surface border border-coral/40 rounded-[14px] p-6 text-center mt-4">
       <div className="font-bold text-sm mb-1.5 text-coral">Não foi possível carregar</div>
       <div className="text-[0.8125rem] text-muted leading-relaxed">{message || "Verifique sua conexão e tente de novo."}</div>
       {onRetry && (
-        <button onClick={onRetry} className="mt-4 min-h-[44px] text-[0.8125rem] font-bold text-greenText border-2 border-green rounded-full px-5">
+        <button onClick={onRetry} className="mt-4 min-h-[44px] text-[0.8125rem] font-bold text-greenText border-[1.5px] border-green rounded-[12px] px-5">
           Tentar de novo
         </button>
       )}
@@ -218,13 +224,21 @@ export function ErrorState({ message, onRetry }) {
 }
 
 // Foto de perfil quando houver (src); senão as iniciais. Se a imagem falhar, volta às iniciais.
-export function Avatar({ initials, size = 36, color = "rgb(var(--c-marca-texto))", src }) {
+// Quadrado de cantos arredondados (não círculo). `sobreCampo`: versão para o topo na cor do personal.
+export function Avatar({ initials, size = 36, color = "rgb(var(--c-marca-texto))", src, sobreCampo = false }) {
   const [falhou, setFalhou] = useState(false);
   useEffect(() => setFalhou(false), [src]);
   return (
     <div
-      className="rounded-full border-2 flex items-center justify-center font-extrabold flex-shrink-0 overflow-hidden"
-      style={{ width: size, height: size, fontSize: size * 0.36, background: suave(color, 14), borderColor: color, color }}
+      className="flex items-center justify-center font-extrabold flex-shrink-0 overflow-hidden"
+      style={{
+        width: size,
+        height: size,
+        fontSize: size * 0.36,
+        borderRadius: Math.round(size * 0.27),
+        fontFamily: "Archivo, Figtree, sans-serif",
+        ...(sobreCampo ? { background: "rgb(var(--c-on-marca) / 0.16)", color: "rgb(var(--c-on-marca))" } : { background: suave(color, 14), color }),
+      }}
     >
       {src && !falhou ? <img src={src} alt="" className="w-full h-full object-cover" onError={() => setFalhou(true)} /> : initials}
     </div>
@@ -240,16 +254,15 @@ export function FeatureTile({ icon: Icon, label, sublabel, onClick, accent = "rg
   return (
     <button
       onClick={onClick}
-      className="relative flex flex-col items-start gap-3 rounded-[24px] border border-line p-4 text-left min-h-[116px] active:scale-[0.97] transition-transform shadow-card overflow-hidden"
-      style={{ background: `linear-gradient(155deg, ${suave(accent, 20)}, rgb(var(--c-surface)) 70%)` }}
+      className="relative flex flex-col items-start gap-3 rounded-[14px] bg-surface p-4 text-left min-h-[116px] active:scale-[0.98] transition-transform overflow-hidden"
     >
       {badge != null && badge > 0 && (
-        <span className="absolute top-3 right-3 bg-green text-onGreen text-[0.75rem] font-extrabold rounded-full min-w-[22px] h-[22px] px-1.5 flex items-center justify-center">
+        <span className="absolute top-3 right-3 bg-green text-onGreen text-[0.75rem] font-extrabold rounded-[6px] min-w-[22px] h-[22px] px-1.5 flex items-center justify-center">
           {badge}
         </span>
       )}
-      <div className="w-11 h-11 rounded-2xl flex items-center justify-center" style={{ background: suave(accent, 22), color: accent }}>
-        <Icon size={22} />
+      <div className="w-11 h-11 rounded-[12px] flex items-center justify-center" style={{ background: suave(accent, 18), color: accent }}>
+        <Icon size={22} duo />
       </div>
       <div>
         <div className="font-bold text-[1rem] leading-tight">{label}</div>
@@ -270,8 +283,8 @@ export function Poster({ titulo, subtitulo, icon: Icon, accent = "rgb(var(--c-ma
   return (
     <button
       onClick={onClick}
-      className="relative text-left rounded-[22px] border border-line overflow-hidden active:scale-[0.97] transition-transform shadow-card"
-      style={{ width: largura, height: Math.round(largura * 1.32), background: `linear-gradient(165deg, ${suave(accent, 38)}, rgb(var(--c-surface)) 78%)` }}
+      className="relative text-left rounded-[14px] bg-surface overflow-hidden active:scale-[0.98] transition-transform"
+      style={{ width: largura, height: Math.round(largura * 1.32) }}
     >
       {Icon && (
         <span className="absolute -right-3 top-6 opacity-[0.18]" style={{ color: accent }} aria-hidden="true">
@@ -279,9 +292,9 @@ export function Poster({ titulo, subtitulo, icon: Icon, accent = "rgb(var(--c-ma
         </span>
       )}
       {selo && (
-        <span className="absolute top-3 left-3 text-[0.75rem] font-extrabold px-2.5 py-1 rounded-full bg-surface/85 text-ink backdrop-blur">{selo}</span>
+        <span className="absolute top-3 left-3 text-[0.6875rem] font-extrabold px-2.5 py-1 rounded-[7px] bg-surface2 text-ink">{selo}</span>
       )}
-      <span className="absolute inset-x-0 bottom-0 p-3.5 bg-gradient-to-t from-surface via-surface/80 to-transparent">
+      <span className="absolute inset-x-0 bottom-0 p-3.5">
         <span className="block font-display font-bold text-[0.9375rem] leading-tight break-words">{titulo}</span>
         {subtitulo && <span className="block text-[0.75rem] text-muted mt-1 line-clamp-1">{subtitulo}</span>}
         {children}
@@ -294,8 +307,8 @@ export function Poster({ titulo, subtitulo, icon: Icon, accent = "rgb(var(--c-ma
 export function Fileira({ titulo, acao, children }) {
   return (
     <section className="mt-6">
-      <div className="flex items-baseline justify-between mb-2.5">
-        <h2 className="titulo-atleta text-[1.25rem]">{titulo}</h2>
+      <div className="f-secao mb-2.5">
+        <h2>{titulo}</h2>
         {acao}
       </div>
       <div className="fileira">{children}</div>
@@ -308,7 +321,7 @@ export function ListaSkeleton({ linhas = 3 }) {
   return (
     <div className="space-y-2.5 mt-4" role="status" aria-label="Carregando">
       {Array.from({ length: linhas }, (_, i) => (
-        <div key={i} className="rounded-[20px] border border-line p-4 animate-pulse" style={{ background: "rgb(var(--c-surface))" }}>
+        <div key={i} className="rounded-[14px] p-4 animate-pulse" style={{ background: "rgb(var(--c-surface))" }}>
           <div className="h-3 w-1/2 rounded bg-surface2" />
           <div className="h-2.5 w-3/4 rounded bg-surface2 mt-3" />
         </div>
@@ -337,5 +350,29 @@ export function Confete({ quantidade = 46 }) {
         <span key={p.id} className="confete" style={{ left: `${p.left}%`, background: p.cor, "--dx": p.dx, "--dur": p.dur, animationDelay: p.delay }} />
       ))}
     </div>
+  );
+}
+
+// Lista em linhas: um bloco só, com filete entre os itens (em vez de um cartão por item).
+export function ListaLinhas({ children, className = "" }) {
+  return <div className={`rounded-[14px] bg-surface overflow-hidden linhas ${className}`}>{children}</div>;
+}
+
+// Linha de atalho: quadrado com o glifo, título, apoio e a seta.
+export function LinhaLink({ icon: Icon, titulo, sub, onClick, badge, ...rest }) {
+  return (
+    <button type="button" onClick={onClick} className="w-full text-left flex items-center gap-3 px-3.5 py-3 min-h-[56px] toque" {...rest}>
+      {Icon && (
+        <span className="w-10 h-10 rounded-[10px] bg-greenDim text-greenText flex items-center justify-center flex-shrink-0">
+          <Icon size={20} duo />
+        </span>
+      )}
+      <span className="flex-1 min-w-0">
+        <span className="block font-bold text-[0.9375rem] leading-snug">{titulo}</span>
+        {sub && <span className="block text-[0.75rem] text-muted mt-0.5">{sub}</span>}
+      </span>
+      {badge > 0 && <span className="min-w-[20px] h-5 px-1.5 rounded-[6px] bg-coral text-white text-[0.6875rem] font-extrabold flex items-center justify-center">{badge}</span>}
+      <IconChevronRight size={16} color="rgb(var(--c-muted))" />
+    </button>
   );
 }

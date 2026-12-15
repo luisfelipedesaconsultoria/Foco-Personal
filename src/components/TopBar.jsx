@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Sheet, Logo, OutlineButton } from "./ui";
+import { Sheet, OutlineButton } from "./ui";
 import { useAvisos } from "../hooks/useData";
 import PainelAvisos from "./PainelAvisos";
 import { IconBell, IconCalendar } from "../icons";
@@ -22,18 +22,17 @@ function Sino() {
   useEffect(() => setAberto(false), [pathname]);
   return (
     <>
-      <button onClick={() => setAberto(true)} aria-haspopup="dialog" aria-label={contagem > 0 ? `Avisos, ${contagem} novos` : "Avisos"} className="relative w-11 h-11 flex items-center justify-center text-muted rounded-full">
+      <button onClick={() => setAberto(true)} aria-haspopup="dialog" aria-label={contagem > 0 ? `Avisos, ${contagem} novos` : "Avisos"} className="relative w-11 h-11 flex items-center justify-center text-onGreen rounded-full">
         <IconBell size={20} />
-        {contagem > 0 && <span className="absolute top-1.5 right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-coral text-white text-[0.625rem] font-extrabold flex items-center justify-center">{contagem > 9 ? "9+" : contagem}</span>}
+        {contagem > 0 && <span className="absolute top-1.5 right-1 min-w-[17px] h-[17px] px-1 rounded-[5px] bg-onGreen text-green text-[0.625rem] font-extrabold flex items-center justify-center">{contagem > 9 ? "9+" : contagem}</span>}
       </button>
       {aberto && <PainelAvisos papel={avisos.papel} avisos={avisos} onClose={() => setAberto(false)} />}
     </>
   );
 }
 
-// Barra superior igual nos três papéis: marca à esquerda e menu da conta à
-// direita (tamanho do texto, redefinir senha, sair). Substitui o botão de sair
-// solto no canto, que se sobrepunha ao título das telas.
+// Topo dentro do campo, igual nos três papéis: o menu da conta (avatar) à esquerda, a saudação no Início e os avisos à
+// direita. O menu da conta traz o tema, o tamanho do texto, redefinir senha e sair.
 export default function TopBar({ papel, onSair }) {
   const [aberto, setAberto] = useState(false);
   const [escala, setEscala] = useState(escalaAtual);
@@ -42,6 +41,10 @@ export default function TopBar({ papel, onSair }) {
   const navigate = useNavigate();
   const nome = profile?.treinador?.nome || profile?.aluno?.nome || ROTULO_PAPEL[papel] || "Foco";
   const fotoUrl = profile?.treinador?.fotoUrl || profile?.aluno?.fotoUrl || profile?.admin?.fotoUrl || null;
+  const { pathname } = useLocation();
+  const inicio = pathname === "/aluno" || pathname === "/treinador" || pathname === "/admin";
+  const primeiro = String(nome).trim().split(/\s+/)[0] || "";
+  const dia = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
   const iniciais = String(nome).trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join("").toUpperCase() || "F";
 
   const escolher = (v) => {
@@ -51,21 +54,27 @@ export default function TopBar({ papel, onSair }) {
 
   return (
     <>
-      <header className="nao-imprimir sticky top-0 z-30 flex items-center justify-between gap-2 pl-[18px] pr-[10px] h-14 bg-bg/90 backdrop-blur border-b border-line">
-        <div className="flex items-center gap-2 min-w-0">
-          <Logo size={30} />
-          {papel === "admin" && <span className="text-[0.75rem] font-bold text-muted">· {ROTULO_PAPEL[papel]}</span>}
+      <header className="nao-imprimir flex items-center gap-3 pl-[18px] pr-[8px] pt-[calc(0.75rem+env(safe-area-inset-top))] pb-1 min-h-[64px]">
+        <button onClick={() => setAberto(true)} aria-label="Menu da conta" aria-haspopup="dialog" className="flex-shrink-0 rounded-[14px] toque">
+          <Avatar initials={iniciais} src={fotoUrl} size={44} sobreCampo />
+        </button>
+        <div className="min-w-0 flex-1">
+          {inicio ? (
+            <>
+              <div className="font-extrabold text-[1.0625rem] leading-tight truncate">Olá, {primeiro}</div>
+              <div className="text-[0.75rem] opacity-70 mt-0.5 first-letter:uppercase truncate">{dia}</div>
+            </>
+          ) : (
+            <div className="rotulo-atleta opacity-80 truncate">{papel === "admin" ? "Administração" : "Foco Personal"}</div>
+          )}
         </div>
         <div className="flex items-center flex-shrink-0">
           {papel === "aluno" && (
-            <button onClick={() => navigate("/aluno/agenda")} aria-label="Agenda" className="w-11 h-11 flex items-center justify-center text-muted rounded-full toque">
+            <button onClick={() => navigate("/aluno/agenda")} aria-label="Agenda" className="w-11 h-11 flex items-center justify-center text-onGreen rounded-full toque">
               <IconCalendar size={20} />
             </button>
           )}
           {(papel === "aluno" || papel === "treinador") && <Sino />}
-          <button onClick={() => setAberto(true)} aria-label="Menu da conta" aria-haspopup="dialog" className="w-11 h-11 flex items-center justify-center text-muted rounded-full">
-            <Avatar initials={iniciais} src={fotoUrl} size={34} />
-          </button>
         </div>
       </header>
 

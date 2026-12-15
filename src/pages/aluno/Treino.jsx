@@ -1,8 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
+import { Titulo, NoCampo } from "../../components/Campo";
+import { Blocos } from "../../components/Medidores";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { useTreinoAtribuido, useReiniciarTreino, useTrocarDia, useProximoDia, useSincronizarTreino, useVersaoCurta } from "../../hooks/useData";
 import { useToast } from "../../components/Toast";
-import { Card, ProgressRing, FeatureGrid, FeatureTile, Spinner, EmptyState, ErrorState, PrimaryButton, OutlineButton, SectionLabel, Sheet } from "../../components/ui";
+import { Card, Spinner, EmptyState, ErrorState, PrimaryButton, OutlineButton, SectionLabel, Sheet, ListaLinhas, LinhaLink } from "../../components/ui";
 import HistoricoTreino from "../../components/HistoricoTreino";
 import { metodoVisivel, nomeLimpo, unidadeDoExercicio, agruparBlocos } from "../../lib/metodos";
 import { youtubeId, miniatura } from "../../lib/youtube";
@@ -114,134 +116,66 @@ export default function Treino() {
   };
 
   const subtitulo = treino?.blocoNome ? `${treino.blocoNome}${treino.semanasTotais ? ` · Semana ${treino.semanaNumero}/${treino.semanasTotais}` : ""}` : "Seu plano de hoje";
+  const temTreino = !(error && !treino) && !!treino && exercicios.length > 0;
+  const grupos = agruparBlocos(exercicios);
+  const emBloco = new Set(grupos.filter((g) => g.bloco && g.itens.length > 1).flatMap((g) => g.itens.map((x) => x.id)));
+  const minutos = Math.max(10, Math.round((totalSeries * 2.5) / 5) * 5);
 
   return (
-    <div className="px-[18px] pt-6 pb-4 page-enter">
-      <h1 className="font-display text-[1.625rem] font-bold">Treino</h1>
-      <div className="text-[0.8125rem] text-muted mt-0.5">{subtitulo}</div>
-
-      <FeatureGrid>
-        <FeatureTile icon={IconHeartbeat} label="Cardio ao vivo" sublabel="Treino e aulas ao vivo" accent="#FF6B6B" onClick={() => navigate("/aluno/cardio")} />
-        <FeatureTile icon={IconDumbbell} label="Evolução" sublabel="Cargas e recordes" accent="#5FA8FF" onClick={() => navigate("/aluno/avaliacao?aba=treinos")} />
-      </FeatureGrid>
-
-      <CartaoSemana periodizacao={treino?.programa?.periodizacao} />
-
-      {treino?.programa?.descricao && <div className="mt-5 rounded-2xl bg-surface2 px-4 py-3 text-[0.8125rem] text-muted leading-relaxed">{treino.programa.descricao}</div>}
-
-      {multiDia && (
-        <>
-          <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-6 mb-2.5">Seus treinos</div>
-          <div className="space-y-2">
-            {dias.map((d, i) => {
-              const sugerido = (treino?.programa?.sugerido ?? diaAtual) === i;
-              const emAndamento = i === diaAtual && seriesFeitas > 0 && !terminou;
-              const [letra, ...resto] = String(d.nome).split(" · ");
-              return (
-                <button key={d.id || i} onClick={() => irParaDia(i)} disabled={ocupado} className="w-full text-left disabled:opacity-60">
-                  <Card className="!p-3 flex items-center gap-3" style={sugerido ? { borderColor: suave(MARCA, 55) } : undefined}>
-                    <div className="w-11 h-11 rounded-2xl flex items-center justify-center font-display font-bold text-[1rem] flex-shrink-0" style={{ background: suave(MARCA, sugerido ? 22 : 10), color: "rgb(var(--c-marca-texto))" }}>
-                      {letra.length <= 3 ? letra : i + 1}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="font-bold text-[0.875rem] leading-snug break-words">{resto.length ? resto.join(" · ") : d.nome}</div>
-                      <div className="text-[0.75rem] text-muted mt-0.5">
-                        {d.qtd ?? d.exercicios?.length ?? 0} exercícios · {emAndamento ? "em andamento" : feitoHa(d.feitoEm)}
-                      </div>
-                    </div>
-                    {sugerido && <span className="text-[0.625rem] font-extrabold tracking-wider uppercase rounded-full px-2 py-1" style={{ color: "rgb(var(--c-marca-texto))", background: suave(MARCA, 16) }}>Sugerido</span>}
-                    <span className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 bg-green">
-                      <IconPlay size={14} color="rgb(var(--c-on-marca))" filled />
-                    </span>
-                  </Card>
-                </button>
-              );
-            })}
+    <div className="px-[18px] pt-5 pb-4 page-enter">
+      <Titulo className={temTreino ? "!text-[3.25rem] !leading-[0.95] mt-2" : ""}>{temTreino ? treino.treinoHoje.title : "Treino"}</Titulo>
+      <NoCampo>
+        <div className="text-[0.8125rem] font-bold opacity-80">{temTreino && multiDia ? `Treino ${diaAtual + 1} de ${dias.length} · ` : ""}{subtitulo}</div>
+      </NoCampo>
+      {temTreino && (
+        <NoCampo>
+          <div className="order-2 mt-4">
+            <Blocos total={exercicios.length} feitos={concluidos} rotulo={`${concluidos} de ${exercicios.length} exercícios feitos (${pct}%)`} />
+            <div className="text-[0.78rem] font-bold mt-2 opacity-75">{concluidos} de {exercicios.length} exercícios · {totalSeries} séries · cerca de {minutos} min{seriesFeitas > 0 && !terminou ? ` · ${seriesFeitas} feitas` : ""}</div>
           </div>
-          <div className="text-[0.75rem] text-muted mt-2 leading-relaxed">Faça na ordem que der: o app sugere o próximo da fila, mas qualquer treino vale em qualquer dia.</div>
-        </>
+        </NoCampo>
       )}
 
       {error && !treino ? (
         <div className="mt-6">
           <ErrorState message={error} onRetry={reload} />
         </div>
-      ) : !treino || !exercicios.length ? (
+      ) : !temTreino ? (
         <div className="mt-6">
           <EmptyState icon={IconDumbbell} title="Nenhum treino atribuído" description="Fale com seu treinador pra receber o plano desta semana." />
         </div>
       ) : (
         <>
-          <div className="mt-5 rounded-[26px] border p-5 relative overflow-hidden" style={{ borderColor: suave(MARCA, 45), background: `linear-gradient(150deg, ${suave(MARCA, 18)}, rgb(var(--c-surface)) 62%)`, boxShadow: `0 18px 44px -28px ${MARCA}` }}>
-            <div className="flex items-center gap-4">
-              <div className="min-w-0 flex-1">
-                <div className="text-[0.6875rem] font-extrabold tracking-[0.14em] uppercase" style={{ color: "rgb(var(--c-marca-texto))" }}>{multiDia ? `Treino ${diaAtual + 1} de ${dias.length}` : "Treino de hoje"}</div>
-                <div className="font-display font-bold text-[1.375rem] leading-tight mt-1">{treino.treinoHoje.title}</div>
-                <div className="text-[0.8125rem] text-muted mt-1.5">
-                  {exercicios.length} exercícios · {totalSeries} séries{seriesFeitas > 0 && !terminou ? ` · ${seriesFeitas} feitas` : ""}
-                </div>
-              </div>
-              <ProgressRing pct={pct} size={76} stroke={8}>
-                <span className="font-num text-[1.0625rem]">{pct}%</span>
-              </ProgressRing>
-            </div>
-            <PrimaryButton onClick={() => { if (braceleteAluno?.treino?.aguardando && !braceleteAluno.naAula) braceleteAluno.comecarTreino(); navigate("/sessao"); }} className="!min-h-[58px] !text-[1.0625rem]">
-              <IconPlay size={16} color="rgb(var(--c-on-marca))" filled /> {terminou ? "Treinar de novo" : concluidos || seriesFeitas ? "Continuar sessão" : "Começar sessão"}
-            </PrimaryButton>
-            {!terminou && <CardioNoTreino antes />}
-            {treino.treinoHoje.curto ? (
-              <div className="mt-2.5 flex items-center justify-between gap-2 text-[0.75rem]">
-                <span className="font-extrabold" style={{ color: "rgb(var(--c-marca-texto))" }}>Versão curta de hoje (cerca de 20 min)</span>
-                <button onClick={() => executar(() => trocarDia(diaAtual), "Treino completo de volta.")} disabled={ocupado} className="min-h-[44px] px-2 font-bold text-muted underline">Voltar ao completo</button>
-              </div>
-            ) : !terminou && seriesFeitas === 0 && exercicios.length >= 4 ? (
-              <button onClick={poucoTempo} disabled={ocupado} className="mt-2.5 min-h-[44px] w-full rounded-2xl bg-surface2 text-[0.8125rem] font-bold toque disabled:opacity-60">Estou com pouco tempo hoje (versão de 20 min)</button>
-            ) : null}
-            <div className="text-[0.75rem] text-muted mt-2.5 leading-relaxed">Na sessão você vê o vídeo de cada exercício, anota carga e repetições, conta como foi e pode gravar a técnica para o treinador corrigir.</div>
-          </div>
-
-          <SectionLabel>Exercícios de hoje</SectionLabel>
-          <div className="space-y-2">
-            {exercicios.map((ex) => {
-              // Início de um bloco (bi-set, super-set, circuito...): uma faixa avisa que os próximos vão em sequência.
-              const bloco = agruparBlocos(exercicios).find((b) => b.bloco && b.itens[0].id === ex.id);
-              const id = youtubeId(ex.videoUrl);
+          <div className="f-secao mt-5"><h2>Exercícios de hoje</h2></div>
+          <div data-testid="lista-exercicios">
+            {exercicios.map((ex, k) => {
+              const bloco = grupos.find((b) => b.bloco && b.itens.length > 1 && b.itens[0].id === ex.id);
               const un = unidadeDoExercicio(ex.nome);
               const m = metodoVisivel(ex.metodo);
               const feitas = (ex.series || []).filter((s) => s.feita).length;
+              const carga = ex.series?.[0]?.carga;
+              const atual = ex.atual && !ex.concluido;
+              const reps = ex.faixa ? (ex.faixa[0] === ex.faixa[1] ? ex.faixa[0] : ex.faixa[0] + "–" + ex.faixa[1]) : ex.series?.[0]?.reps || "—";
               return (
                 <React.Fragment key={ex.id}>
                 {bloco && (
-                  <div className="flex items-center gap-2 pt-2 text-[0.6875rem] font-extrabold tracking-wider uppercase" style={{ color: "#FFB020" }}>
+                  <div className="flex items-center gap-2 pt-3 text-[0.6875rem] font-extrabold tracking-wider uppercase" style={{ color: "rgb(var(--c-atencao-texto))" }}>
                     <IconBolt size={12} /> {metodoVisivel(bloco.metodo)?.nome} · {bloco.itens.length} exercícios em sequência · {bloco.rodadas} {bloco.rodadas === 1 ? "rodada" : "rodadas"}
                   </div>
                 )}
-                <button onClick={() => navigate(`/sessao?ex=${encodeURIComponent(ex.id)}`)} className="w-full text-left">
-                  <Card className="!p-2.5 flex items-center gap-3" style={ex.atual && !ex.concluido ? { borderColor: suave(MARCA, 55) } : undefined}>
-                    <div className="relative w-[68px] h-[52px] rounded-xl overflow-hidden bg-surface2 flex-shrink-0 flex items-center justify-center">
-                      {id ? <img src={miniatura(id)} alt="" loading="lazy" className="w-full h-full object-cover" /> : <IconDumbbell size={20} color="rgb(var(--c-muted))" />}
-                      {ex.concluido && (
-                        <span className="absolute inset-0 bg-black/55 flex items-center justify-center">
-                          <IconCheck size={18} color="#fff" />
-                        </span>
-                      )}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="font-bold text-[0.8125rem] leading-snug">{nomeLimpo(ex.nome)}</div>
-                      <div className="font-num text-[0.75rem] text-muted mt-0.5">
-                        {ex.series?.length || 0}x{ex.faixa ? ex.faixa[0] === ex.faixa[1] ? ex.faixa[0] : ex.faixa[0] + "–" + ex.faixa[1] : ex.series?.[0]?.reps || "—"}
-                        {un.chave !== "reps" ? ` ${un.curto}` : ""}
-                        {ex.series?.[0]?.carga ? ` · ${ex.series[0].carga}kg` : ""}
-                        {feitas > 0 && !ex.concluido ? ` · ${feitas} feitas` : ""}
-                        {ex.parcial ? " · encerrado antes" : ""}
-                      </div>
-                      {m && (
-                        <div className="inline-flex items-center gap-1 mt-1 text-[0.6875rem] font-extrabold rounded-full px-2 py-0.5" style={{ color: "#FFB020", background: suave("#FFB020", 16) }}>
-                          <IconBolt size={10} /> {m.nome}
-                        </div>
-                      )}
-                    </div>
-                  </Card>
+                <button onClick={() => navigate(`/sessao?ex=${encodeURIComponent(ex.id)}`)} className={`f-ex toque ${atual ? "on" : ""} ${emBloco.has(ex.id) ? "bi" : ""} ${ex.concluido ? "opacity-60" : ""}`}>
+                  <span className="n">{ex.concluido ? <IconCheck size={22} color="rgb(var(--c-marca-texto))" /> : String(k + 1).padStart(2, "0")}</span>
+                  <span className="g">
+                    <b>{nomeLimpo(ex.nome)}</b>
+                    <span className="s">
+                      {ex.series?.length || 0} × {reps}{un.chave !== "reps" ? ` ${un.curto}` : ""}{m ? ` · ${m.nome}` : ""}
+                      {ex.videoUrl ? " · Vídeo" : ""}{feitas > 0 && !ex.concluido ? ` · ${feitas} feitas` : ""}{ex.parcial ? " · encerrado antes" : ""}
+                    </span>
+                  </span>
+                  <span className="carga">
+                    <span className="numeral text-[1.375rem]">{carga || "—"}{carga ? <small className="!inline ml-[3px] !text-[0.75rem]">kg</small> : null}</span>
+                    <small>{carga ? "carga do plano" : "peso do corpo"}</small>
+                  </span>
                 </button>
                 </React.Fragment>
               );
@@ -250,7 +184,7 @@ export default function Treino() {
 
           {terminou && (
             <div className="mt-4 text-center">
-              <div className="text-[0.8125rem] font-bold text-greenText">Treino concluído! 🎉</div>
+              <div className="text-[0.8125rem] font-bold text-greenText">Treino concluído!</div>
               {multiDia && (
                 <PrimaryButton onClick={() => executar(proximoDia, "Próximo treino pronto. Bom treino!")} disabled={ocupado}>
                   {ocupado ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : `Próximo: ${String(dias[(diaAtual + 1) % dias.length].nome).split(" · ")[0]}`}
@@ -261,6 +195,22 @@ export default function Treino() {
               </OutlineButton>
             </div>
           )}
+
+          <div className="f-cta">
+            <PrimaryButton seta onClick={() => { if (braceleteAluno?.treino?.aguardando && !braceleteAluno.naAula) braceleteAluno.comecarTreino(); navigate("/sessao"); }} className="!mt-0">
+              {terminou ? "Treinar de novo" : concluidos || seriesFeitas ? "Continuar sessão" : "Começar sessão"}
+            </PrimaryButton>
+          </div>
+
+          {!terminou && <CardioNoTreino antes />}
+          {treino.treinoHoje.curto ? (
+            <div className="mt-2.5 flex items-center justify-between gap-2 text-[0.75rem]">
+              <span className="font-extrabold" style={{ color: "rgb(var(--c-marca-texto))" }}>Versão curta de hoje (cerca de 20 min)</span>
+              <button onClick={() => executar(() => trocarDia(diaAtual), "Treino completo de volta.")} disabled={ocupado} className="min-h-[44px] px-2 font-bold text-muted underline">Voltar ao completo</button>
+            </div>
+          ) : !terminou && seriesFeitas === 0 && exercicios.length >= 4 ? (
+            <button onClick={poucoTempo} disabled={ocupado} className="mt-2.5 min-h-[44px] w-full rounded-[14px] bg-surface2 text-[0.8125rem] font-bold toque disabled:opacity-60">Estou com pouco tempo hoje (versão de 20 min)</button>
+          ) : null}
           {!terminou && (concluidos > 0 || seriesFeitas > 0) && (
             <button onClick={() => executar(reiniciarTreino, "Nova sessão pronta. Bom treino!")} disabled={ocupado} className="mt-3 min-h-[44px] text-[0.75rem] text-muted underline disabled:opacity-50">
               Recomeçar treino do zero
@@ -268,6 +218,39 @@ export default function Treino() {
           )}
         </>
       )}
+
+      {multiDia && (
+        <>
+          <SectionLabel>Seus treinos</SectionLabel>
+          <div>
+            {dias.map((d, i) => {
+              const sugerido = (treino?.programa?.sugerido ?? diaAtual) === i;
+              const emAndamento = i === diaAtual && seriesFeitas > 0 && !terminou;
+              const [letra, ...resto] = String(d.nome).split(" · ");
+              return (
+                <button key={d.id || i} onClick={() => irParaDia(i)} disabled={ocupado} className="f-linha w-full text-left disabled:opacity-60 toque">
+                  <span className={`f-av ${sugerido ? "!bg-green !text-onGreen" : ""}`}>{letra.length <= 3 ? letra : i + 1}</span>
+                  <span className="g">
+                    <b>{resto.length ? resto.join(" · ") : d.nome}</b>
+                    <span className="s">{d.qtd ?? d.exercicios?.length ?? 0} exercícios · {emAndamento ? "em andamento" : feitoHa(d.feitoEm)}</span>
+                  </span>
+                  {sugerido && <span className="f-selo ok">Sugerido</span>}
+                  <IconPlay size={16} filled />
+                </button>
+              );
+            })}
+          </div>
+          <div className="text-[0.75rem] text-muted mt-2 leading-relaxed">Faça na ordem que der: o app sugere o próximo da fila, mas qualquer treino vale em qualquer dia.</div>
+        </>
+      )}
+
+      <CartaoSemana periodizacao={treino?.programa?.periodizacao} />
+      {treino?.programa?.descricao && <div className="mt-5 text-[0.8125rem] text-muted leading-relaxed">{treino.programa.descricao}</div>}
+
+      <ListaLinhas className="mt-6">
+        <LinhaLink icon={IconHeartbeat} titulo="Cardio ao vivo" sub="Treino e aulas ao vivo" onClick={() => navigate("/aluno/cardio")} />
+        <LinhaLink icon={IconDumbbell} titulo="Evolução" sub="Cargas e recordes" onClick={() => navigate("/aluno/avaliacao?aba=treinos")} />
+      </ListaLinhas>
 
       <SectionLabel>Seus treinos e estatísticas</SectionLabel>
       <HistoricoTreino />

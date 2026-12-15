@@ -32,7 +32,7 @@ function FaixaInterna() {
     <Link
       to="/aluno/perfil"
       data-testid="faixa-aceite"
-      className="flex items-center justify-between gap-3 rounded-[22px] border border-line/40 bg-surface px-4 py-3.5 shadow-card"
+      className="flex items-center justify-between gap-3 rounded-[14px] border border-line/40 bg-surface px-4 py-3.5 shadow-card"
     >
       <div className="min-w-0">
         <div className="font-bold text-[0.78125rem]">{data.desatualizado ? "Os combinados mudaram" : "Confirme os combinados"}</div>
@@ -54,8 +54,8 @@ export default function CombinadosDoAluno({ aluno }) {
 function Lista({ lista, children }) {
   return (
     <>
-      <div id="combinados" className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">
-        Combinados com seu personal
+      <div id="combinados" className="f-secao mt-6 mb-2.5">
+        <h2>Combinados com seu personal</h2>
       </div>
       <Card className="space-y-3" aria-label="Combinados com seu personal">
         {lista.map((c) => (

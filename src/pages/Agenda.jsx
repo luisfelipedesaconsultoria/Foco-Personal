@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import { Titulo } from "../components/Campo";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { useAgenda, useAgendaAcoes, useAlunos, useApiPost, useFaltasAcoes } from "../hooks/useData";
 import { FormReposicao } from "../components/Reposicao";
@@ -179,7 +180,7 @@ function MarcarSheet({ dia, onClose, onSalvo }) {
             const c = CATEGORIAS[k];
             const Icone = c.icone;
             return (
-              <button key={k} onClick={() => setTipo(k)} data-testid={`marcar-${k}`} className="rounded-[18px] border border-line bg-surface p-3 text-left min-h-[104px] toque flex flex-col gap-1.5">
+              <button key={k} onClick={() => setTipo(k)} data-testid={`marcar-${k}`} className="rounded-[14px] border border-line bg-surface p-3 text-left min-h-[104px] toque flex flex-col gap-1.5">
                 <span className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: `${c.cor}26`, color: c.cor }}>
                   <Icone size={18} />
                 </span>
@@ -493,8 +494,8 @@ export default function Agenda({ papel = "treinador" }) {
 
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="font-display text-[1.625rem] font-bold leading-tight">Agenda</h1>
+      <div className="flex items-center justify-end gap-3">
+        <Titulo>Agenda</Titulo>
         {ehTreinador && (
           <PrimaryButton onClick={() => setMarcando(true)} className="!mt-0 !w-auto px-4 !min-h-[44px] !text-[0.8125rem]">
             <IconPlus size={16} color="rgb(var(--c-on-marca))" /> Marcar
@@ -505,13 +506,13 @@ export default function Agenda({ papel = "treinador" }) {
       {!ehTreinador && <Cheguei />}
 
       <div className="flex items-center justify-between mt-4">
-        <button onClick={() => irMes(-1)} aria-label="Mês anterior" className="w-11 h-11 rounded-full bg-surface2 flex items-center justify-center toque">
+        <button onClick={() => irMes(-1)} aria-label="Mês anterior" className="w-11 h-11 rounded-[12px] bg-surface2 flex items-center justify-center toque">
           <IconChevronLeft size={18} />
         </button>
         <button onClick={irHoje} className="min-h-[44px] px-3 font-display font-bold text-[1.0625rem] first-letter:uppercase toque" aria-label="Voltar para hoje">
           {nomeDoMes(mes)}
         </button>
-        <button onClick={() => irMes(1)} aria-label="Próximo mês" className="w-11 h-11 rounded-full bg-surface2 flex items-center justify-center toque">
+        <button onClick={() => irMes(1)} aria-label="Próximo mês" className="w-11 h-11 rounded-[12px] bg-surface2 flex items-center justify-center toque">
           <IconChevronRight size={18} />
         </button>
       </div>
@@ -551,7 +552,7 @@ export default function Agenda({ papel = "treinador" }) {
                 <span className={`font-num text-[0.9375rem] leading-none ${selecionado ? "" : ehHoje ? "text-greenText" : ""}`}>{Number(d.slice(8, 10))}</span>
                 <span className="flex gap-[3px] mt-1.5 h-[6px]">
                   {tipos.slice(0, 4).map((t) => (
-                    <i key={t} className="block w-[6px] h-[6px] rounded-full" style={{ background: selecionado ? "rgb(var(--c-on-marca))" : TIPOS[t]?.cor }} />
+                    <i key={t} className="block w-[6px] h-[6px] rounded-[1px]" style={{ background: selecionado ? "rgb(var(--c-on-marca))" : TIPOS[t]?.cor }} />
                   ))}
                 </span>
               </button>
@@ -569,16 +570,16 @@ export default function Agenda({ papel = "treinador" }) {
       {error && !data ? (
         <ErrorState message={error} onRetry={reload} />
       ) : loading && !data ? (
-        <div className="space-y-2" aria-busy="true">{[0, 1, 2].map((i) => <div key={i} className="h-[64px] rounded-[18px] bg-surface animate-pulse" />)}</div>
+        <div className="space-y-2" aria-busy="true">{[0, 1, 2].map((i) => <div key={i} className="h-[64px] rounded-[14px] bg-surface animate-pulse" />)}</div>
       ) : doDia.length ? (
-        <ul className="space-y-2">
+        <ul>
           {doDia.map((e) => {
             const t = aparenciaDe(e);
             const Icone = t.icone;
             return (
               <li key={e.id}>
-                <button onClick={() => abrir(e)} className={`w-full flex items-center gap-3 min-h-[64px] rounded-[18px] border border-line bg-surface px-3.5 py-2.5 text-left shadow-card toque ${e.falta && e.falta.estado !== "aberta" ? "opacity-70" : ""}`}>
-                  <span className="w-10 h-10 rounded-2xl flex items-center justify-center flex-shrink-0" style={{ background: `${t.cor}26`, color: t.cor }}>
+                <button onClick={() => abrir(e)} className={`w-full flex items-center gap-3 min-h-[64px] border-b border-line py-2.5 text-left toque ${e.falta && e.falta.estado !== "aberta" ? "opacity-70" : ""}`}>
+                  <span className="w-10 h-10 rounded-[12px] flex items-center justify-center flex-shrink-0" style={{ background: `${t.cor}26`, color: t.cor }}>
                     <Icone size={19} />
                   </span>
                   <span className="flex-1 min-w-0">
@@ -597,7 +598,7 @@ export default function Agenda({ papel = "treinador" }) {
           icon={IconCalendar}
           title="Nada neste dia"
           description={ehTreinador ? "Marque um atendimento, uma aula, uma avaliação ou um evento, ou escolha outro dia no calendário." : "Quando seu personal marcar um atendimento, ele aparece aqui."}
-          acao={ehTreinador ? <button onClick={() => setMarcando(true)} className="mt-3 min-h-[44px] px-5 rounded-full bg-green text-onGreen text-[0.8125rem] font-extrabold">Marcar na agenda</button> : null}
+          acao={ehTreinador ? <button onClick={() => setMarcando(true)} className="mt-3 min-h-[44px] px-5 rounded-[12px] bg-green text-onGreen text-[0.8125rem] font-extrabold">Marcar na agenda</button> : null}
         />
       )}
 

@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { NoCampo, Titulo } from "../../components/Campo";
 import { useNavigate } from "react-router-dom";
 import { useCaixa, useAlunos, useApiPost } from "../../hooks/useData";
 import { Card, EmptyState, ErrorState, ListaSkeleton, Sheet, PrimaryButton, inputCls } from "../../components/ui";
@@ -52,11 +53,11 @@ export default function Caixa() {
 
   return (
     <div className="px-[18px] pt-4 pb-4 page-enter">
-      <button onClick={() => navigate(-1)} className="inline-flex items-center gap-1 min-h-[44px] text-[0.8125rem] font-bold text-muted -ml-1">
+      <NoCampo><button onClick={() => navigate(-1)} className="inline-flex items-center gap-1 min-h-[44px] text-[0.8125rem] font-bold text-onGreen opacity-80 -ml-1">
         <IconChevronLeft size={14} /> Voltar
-      </button>
-      <div className="flex items-center justify-between">
-        <h1 className="font-display text-[1.625rem] font-bold">Caixa de entrada</h1>
+      </button></NoCampo>
+      <div className="flex items-center justify-end">
+        <Titulo>Caixa de entrada</Titulo>
         {data?.naoLidos > 0 && (
           <button onClick={() => post("/api/caixa?acao=lidas", {}).then(refetch)} className="min-h-[44px] text-[0.75rem] font-bold text-muted underline">
             Marcar tudo como lido
@@ -72,11 +73,11 @@ export default function Caixa() {
       ) : !itens.length ? (
         <EmptyState icon={IconBell} title="Caixa vazia" description="Check-ins, avaliações, pagamentos informados e mensagens dos alunos chegam aqui." />
       ) : (
-        <div className="space-y-2">
+        <div>
           {itens.map((n) => (
             <button key={n.id} onClick={() => abrir(n)} className="w-full text-left">
-              <Card className={`!p-3.5 flex items-center gap-3 ${n.lido ? "opacity-70" : ""}`}>
-                <span className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${n.lido ? "bg-line" : "bg-green"}`} />
+              <div className={`f-linha ${n.lido ? "opacity-70" : ""}`}>
+                <span className={`w-2.5 h-2.5 rounded-[3px] flex-shrink-0 ${n.lido ? "bg-line" : "bg-green"}`} />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[0.6875rem] font-extrabold tracking-wide uppercase text-greenText">{ROTULO[n.tipo] || "Aviso"}</span>
@@ -86,7 +87,7 @@ export default function Caixa() {
                   <div className="text-[0.8125rem] text-muted truncate">{n.corpo}</div>
                 </div>
                 <IconChevronRight size={15} color="rgb(var(--c-muted))" />
-              </Card>
+              </div>
             </button>
           ))}
         </div>

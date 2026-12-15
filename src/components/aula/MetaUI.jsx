@@ -74,7 +74,7 @@ export function MetaDestaque({ meta, medido, tamanho = "p" }) {
       data-testid="meta-destaque"
       data-etapa={av.atingida ? "batida" : String(Math.floor(av.pct / 25) * 25)}
       className={`${t.gap} rounded-2xl border px-2.5 pt-2 pb-2.5 relative overflow-hidden ${av.atingida ? "meta-batida" : ""}`}
-      style={{ borderColor: suave(cor, av.atingida ? 80 : 40), background: `linear-gradient(135deg, ${suave(cor, av.atingida ? 26 : 12)}, rgb(var(--c-surface) / 0.6))`, boxShadow: av.atingida ? `0 0 22px -6px ${cor}` : undefined }}
+      style={{ borderColor: suave(cor, av.atingida ? 80 : 40), background: `linear-gradient(135deg, ${suave(cor, av.atingida ? 26 : 12)}, rgb(var(--c-surface) / 0.6))` }}
     >
       <div className="flex items-center justify-between gap-1.5 font-extrabold uppercase tracking-wider" style={{ fontSize: t.rot, color: cor }}>
         <span className="inline-flex items-center gap-1 min-w-0 flex-1">

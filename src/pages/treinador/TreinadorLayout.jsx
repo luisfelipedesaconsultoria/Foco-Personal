@@ -6,6 +6,7 @@ import { AcoesRapidasTreinador } from "../../components/AcoesRapidas";
 import { demoTreinador } from "../../lib/demoData";
 import BottomNav from "../../components/BottomNav";
 import TopBar from "../../components/TopBar";
+import { CampoLayout } from "../../components/Campo";
 import AvisoAssinatura from "../../components/AvisoAssinatura";
 import { AulaTreinadorProvider, useAulaTreinador } from "../../context/AulaTreinador";
 import { AulaGlobaisTreinador } from "../../components/aula/AulaGlobais";
@@ -59,12 +60,12 @@ function LayoutCorpo({ treinador }) {
   };
 
   return (
-    <div className="min-h-screen bg-bg pt-[env(safe-area-inset-top)] md:flex md:max-w-[1180px] md:mx-auto">
+    <div className="min-h-screen bg-bg md:flex md:max-w-[1180px] md:mx-auto">
       <aside aria-label="Menu lateral" className="nao-imprimir hidden md:flex flex-col gap-1 w-[220px] flex-shrink-0 sticky top-0 h-screen overflow-y-auto border-r border-line px-3 py-5">
         <div className="px-2 pb-3">
           <Logo size={30} />
         </div>
-        <button onClick={() => setRapidas(true)} className="btn-3d flex items-center justify-center gap-2 min-h-[44px] mb-2 rounded-xl bg-green text-onGreen font-extrabold text-[0.875rem]">
+        <button onClick={() => setRapidas(true)} className="btn-3d flex items-center justify-center gap-2 min-h-[44px] mb-2 rounded-[12px] bg-green text-onGreen font-extrabold text-[0.875rem]">
           <IconPlus size={17} /> Ações rápidas
         </button>
         {NAV_COMPUTADOR.map(({ to, icon: Icon, label, end, tambem }) => (
@@ -81,12 +82,13 @@ function LayoutCorpo({ treinador }) {
         ))}
       </aside>
 
-      <div className="relative flex-1 min-w-0 max-w-[420px] mx-auto md:max-w-none md:mx-0 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-10 md:border-0 border-line">
-        <TopBar papel="treinador" onSair={handleLogout} />
-        {!isDemo && <AvisoAssinatura treinador={treinador} />}
-        <div className="md:max-w-[900px]">
-          <Outlet context={{ treinador, atencao }} />
-        </div>
+      <div className="relative flex-1 min-w-0 max-w-[420px] mx-auto md:max-w-none md:mx-0 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-10 md:border-0 border-line">
+        <CampoLayout topo={<TopBar papel="treinador" onSair={handleLogout} />}>
+          {!isDemo && <AvisoAssinatura treinador={treinador} />}
+          <div className="md:max-w-[900px]">
+            <Outlet context={{ treinador, atencao }} />
+          </div>
+        </CampoLayout>
       </div>
       <BottomNav items={montarNavCelular(atencao.total)} className="md:hidden" centro={{ rotulo: "Ações rápidas", onClick: () => setRapidas(true), indicador: !!aula?.ativa }} />
       {rapidas && <AcoesRapidasTreinador onClose={() => setRapidas(false)} />}

@@ -1,5 +1,4 @@
 import React from "react";
-import { Card } from "./ui";
 
 const DIA_MS = 86400000;
 const dataCurta = (t) => new Date(t).toLocaleDateString("pt-BR", { day: "numeric", month: "short" }).replace(".", "");
@@ -57,19 +56,20 @@ export default function CurvaPeso({ periodos, metaKg }) {
     else previsao = `Meta de ${texto(meta)} kg · sem previsão no ritmo atual`;
   }
   return (
-    <Card data-testid="curva-peso" className="mt-4">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <div className="rotulo-atleta text-muted">Peso</div>
-          <div className="font-num text-[2.25rem] leading-none mt-1">{texto(atual.peso)}<span className="text-[0.9375rem] text-muted font-sans font-bold"> kg</span></div>
-        </div>
-        <span className="text-[0.75rem] font-extrabold px-2.5 py-1 rounded-full bg-surface2 text-muted whitespace-nowrap">{delta > 0 ? "+" : ""}{texto(delta)} kg desde o início</span>
+    <div data-testid="curva-peso">
+      <div className="rotulo-atleta text-muted">Peso</div>
+      <div className="flex items-end gap-3 mt-1.5 flex-wrap">
+        <span className="numeral text-[4rem]">{texto(atual.peso)}<span className="text-[1.25rem] text-muted font-bold ml-1.5">kg</span></span>
+        <span className={`inline-flex items-center gap-1.5 h-7 px-2.5 mb-2 rounded-[7px] text-[0.75rem] font-extrabold whitespace-nowrap ${delta <= 0 ? "bg-greenDim text-greenText" : "bg-coral/15 text-coral"}`}>
+          <span className="foco-ponto" aria-hidden="true" /> {delta > 0 ? "▲" : "▼"} {texto(Math.abs(delta))} kg desde o início
+        </span>
       </div>
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full mt-3 overflow-visible" role="img" aria-label={`Peso de ${texto(inicio.peso)} kg para ${texto(atual.peso)} kg${previsao ? `. ${previsao}` : ""}`}>
         {meta != null && <line x1="6" x2={W - 6} y1={Y(meta)} y2={Y(meta)} stroke="rgb(var(--c-sucesso-texto))" strokeDasharray="3 5" opacity="0.8" />}
-        <path d={real} fill="none" stroke="rgb(var(--c-marca))" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+        <path d={real} fill="none" stroke="rgb(var(--c-marca))" strokeWidth="2.5" strokeLinecap="square" strokeLinejoin="miter" />
         {dias != null && dias > 0 && <path d={`M${X(atual.t).toFixed(1)} ${Y(atual.peso).toFixed(1)} L${X(tFim).toFixed(1)} ${Y(meta).toFixed(1)}`} fill="none" stroke="rgb(var(--c-marca))" strokeWidth="2" strokeDasharray="4 5" strokeLinecap="round" opacity="0.85" />}
-        <circle cx={X(atual.t)} cy={Y(atual.peso)} r="4.5" fill="rgb(var(--c-marca))" />
+        <rect x={X(atual.t) - 4.5} y={Y(atual.peso) - 4.5} width="9" height="9" fill="rgb(var(--c-marca))" />
+        <rect x={X(inicio.t) - 3.5} y={Y(inicio.peso) - 3.5} width="7" height="7" fill="rgb(var(--c-bg))" stroke="rgb(var(--c-marca))" strokeWidth="2" />
       </svg>
       <div className="flex justify-between text-[0.75rem] text-muted mt-1.5">
         <span>{dataCurta(inicio.t)}</span>
@@ -77,6 +77,6 @@ export default function CurvaPeso({ periodos, metaKg }) {
       </div>
       {previsao && <div data-testid="previsao-peso" className="text-[0.8125rem] font-extrabold mt-2" style={{ color: "rgb(var(--c-sucesso-texto))" }}>{previsao}</div>}
       {meta == null && <div className="text-[0.75rem] text-muted mt-2">Combine uma meta de peso com seu personal para ver a projeção até ela.</div>}
-    </Card>
+    </div>
   );
 }

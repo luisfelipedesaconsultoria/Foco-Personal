@@ -61,7 +61,7 @@ function TrocarPorDor({ item, onClose, onTrocado }) {
       ) : (
         <div className="space-y-2 mt-3">
           {lista.map((a) => (
-            <button key={a.nome} disabled={ocupado} onClick={() => trocar(a)} className="w-full text-left rounded-2xl bg-surface2 px-4 py-3 toque disabled:opacity-60" aria-label={`Trocar por ${a.nome}`}>
+            <button key={a.nome} disabled={ocupado} onClick={() => trocar(a)} className="w-full text-left rounded-[12px] bg-surface2 px-4 py-3 toque disabled:opacity-60" aria-label={`Trocar por ${a.nome}`}>
               <div className="font-bold text-[0.875rem]">{a.nome}</div>
               <div className="text-[0.75rem] text-muted mt-0.5">{[a.categoria, a.equipamento].filter(Boolean).join(" · ")}</div>
             </button>
@@ -103,7 +103,7 @@ export default function ListaAjustes({ itens, recarregar, mostrarAluno = true })
         const cardKey = `${i.alunoId}|${i.chave}`;
         const busy = ocupado === cardKey;
         return (
-          <Card key={cardKey} role="listitem" className="!p-3.5" style={i.status === "pendente" ? { borderColor: suave(r.cor, 45) } : undefined}>
+          <div key={cardKey} role="listitem" className="f-linha !block" style={i.status === "pendente" ? { borderLeft: `3px solid ${r.cor}`, paddingLeft: 12 } : undefined}>
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 {mostrarAluno && <div className="font-bold text-[0.8125rem] break-words">{i.alunoNome}</div>}
@@ -117,28 +117,28 @@ export default function ListaAjustes({ itens, recarregar, mostrarAluno = true })
             <div className="text-[0.8125rem] text-muted leading-relaxed mt-1.5">{i.motivo}</div>
             <div className="flex flex-wrap gap-2 mt-3">
               {i.acao === "subir" && i.status === "pendente" && (
-                <button disabled={busy} onClick={() => rodar(cardKey, () => acoes.aprovar({ alunoId: i.alunoId, exercicio: i.exercicio, carga: i.para, quando: i.quando }), `${kg(i.para)} liberado para ${i.alunoNome}.`)} className="min-h-[44px] px-4 rounded-2xl bg-green text-onGreen font-extrabold text-[0.8125rem] toque disabled:opacity-60" aria-label={`Aprovar ${i.exercicio} para ${i.alunoNome}`}>
+                <button disabled={busy} onClick={() => rodar(cardKey, () => acoes.aprovar({ alunoId: i.alunoId, exercicio: i.exercicio, carga: i.para, quando: i.quando }), `${kg(i.para)} liberado para ${i.alunoNome}.`)} className="min-h-[44px] px-4 rounded-[12px] bg-green text-onGreen font-extrabold text-[0.8125rem] toque disabled:opacity-60" aria-label={`Aprovar ${i.exercicio} para ${i.alunoNome}`}>
                   Aprovar {kg(i.para)}
                 </button>
               )}
               {i.acao === "trocar" && (
-                <button disabled={busy} onClick={() => setTrocando(i)} className="min-h-[44px] px-4 rounded-2xl bg-green text-onGreen font-extrabold text-[0.8125rem] toque disabled:opacity-60" aria-label={`Trocar ${i.exercicio} de ${i.alunoNome}`}>
+                <button disabled={busy} onClick={() => setTrocando(i)} className="min-h-[44px] px-4 rounded-[12px] bg-green text-onGreen font-extrabold text-[0.8125rem] toque disabled:opacity-60" aria-label={`Trocar ${i.exercicio} de ${i.alunoNome}`}>
                   Trocar exercício
                 </button>
               )}
               {i.acao === "fim" && (
-                <button onClick={() => navigate(`/treinador/alunos/${i.alunoId}/gerar-plano`)} className="min-h-[44px] px-4 rounded-2xl bg-green text-onGreen font-extrabold text-[0.8125rem] toque">
+                <button onClick={() => navigate(`/treinador/alunos/${i.alunoId}/gerar-plano`)} className="min-h-[44px] px-4 rounded-[12px] bg-green text-onGreen font-extrabold text-[0.8125rem] toque">
                   Renovar periodização
                 </button>
               )}
               {i.status !== "aprovado" && i.status !== "automatico" && (
-                <button disabled={busy} onClick={() => rodar(cardKey, () => acoes.dispensar({ alunoId: i.alunoId, chave: i.chave }))} className="min-h-[44px] px-4 rounded-2xl bg-surface2 font-bold text-[0.8125rem] toque disabled:opacity-60" aria-label={`Dispensar aviso de ${i.alunoNome}`}>
+                <button disabled={busy} onClick={() => rodar(cardKey, () => acoes.dispensar({ alunoId: i.alunoId, chave: i.chave }))} className="min-h-[44px] px-4 rounded-[12px] bg-surface2 font-bold text-[0.8125rem] toque disabled:opacity-60" aria-label={`Dispensar aviso de ${i.alunoNome}`}>
                   {i.acao === "retorno" || i.acao === "reduzir" ? "Entendi" : "Dispensar"}
                 </button>
               )}
               {busy && <Spinner size={16} color="rgb(var(--c-marca))" />}
             </div>
-          </Card>
+          </div>
         );
       })}
       {trocando && <TrocarPorDor item={trocando} onClose={() => setTrocando(null)} onTrocado={() => { setTrocando(null); recarregar(); }} />}

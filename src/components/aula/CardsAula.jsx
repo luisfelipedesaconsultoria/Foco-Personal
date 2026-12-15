@@ -39,11 +39,10 @@ export function CardParticipante({ p, grande = false, denso = false, acao, mostr
       data-testid="card-aluno"
       data-tamanho={tam}
       data-meta-batida={av?.atingida ? "sim" : undefined}
-      className={`relative rounded-[22px] border overflow-hidden ${pequeno || preencher ? "h-full" : ""} ${p.alerta ? "animate-pulse" : ""}`}
+      className={`relative rounded-[14px] border overflow-hidden ${pequeno || preencher ? "h-full" : ""} ${p.alerta ? "animate-pulse" : ""}`}
       style={{
         borderColor: borda,
         background: `linear-gradient(135deg, ${suave(cor, p.semSinal ? 24 : 20)}, rgb(var(--c-surface)) 68%)`,
-        boxShadow: av?.atingida ? `0 10px 30px -14px ${OURO}` : p.semSinal ? undefined : `0 10px 30px -16px ${cor}`,
       }}
     >
       <div className={`${t.pad} h-full flex flex-col`}>
@@ -137,7 +136,7 @@ export function EnergiaTurma({ pontos, presentes = 0, config, grande = false, co
   const pequeno = compacto && !grande;
   const n = Math.max(1, presentes);
   return (
-    <div data-testid="energia-turma" data-completa={m.completa ? "sim" : undefined} className="rounded-[22px] border overflow-hidden relative" style={{ borderColor: m.completa ? suave(OURO, 70) : "rgb(255 122 69 / 0.4)", background: "linear-gradient(135deg, rgb(255 122 69 / 0.20), rgb(var(--c-surface)) 70%)" }}>
+    <div data-testid="energia-turma" data-completa={m.completa ? "sim" : undefined} className="rounded-[14px] border overflow-hidden relative" style={{ borderColor: m.completa ? suave(OURO, 70) : "rgb(255 122 69 / 0.4)", background: "linear-gradient(135deg, rgb(255 122 69 / 0.20), rgb(var(--c-surface)) 70%)" }}>
       <div className={grande ? "p-5" : pequeno ? "px-3 py-2.5" : "px-3.5 py-3"}>
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 font-display font-bold min-w-0 flex-1" style={{ color: "#FF9A6C", fontSize: grande ? "clamp(1rem, 1.8vw, 1.25rem)" : pequeno ? "0.8125rem" : "0.875rem" }}>
@@ -186,7 +185,7 @@ export function CaloriasTotais({ lista, rotulo = "Calorias de todos", grande = f
   const n = lista.length;
   const pequeno = compacto && !grande;
   return (
-    <div data-testid="calorias-totais" className="rounded-[22px] border overflow-hidden" style={{ borderColor: "rgb(255 122 69 / 0.4)", background: "linear-gradient(135deg, rgb(255 122 69 / 0.14), rgb(var(--c-surface)) 70%)" }}>
+    <div data-testid="calorias-totais" className="rounded-[14px] border overflow-hidden" style={{ borderColor: "rgb(255 122 69 / 0.4)", background: "linear-gradient(135deg, rgb(255 122 69 / 0.14), rgb(var(--c-surface)) 70%)" }}>
       <div className={`flex items-center justify-between gap-3 ${grande ? "p-5" : pequeno ? "px-3 py-2.5" : "px-3.5 py-3"}`}>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5 font-display font-bold" style={{ color: "#FF9A6C" }}><IconFlame size={grande ? 22 : 15} /> <span className="flex-1 min-w-0"><TextoAjustado textos={[rotulo, "Calorias", "Kcal"]} max={grande ? 20 : pequeno ? 13 : 14} min={10} /></span></div>
@@ -209,7 +208,7 @@ export function PlacarMetas({ participantes, meta, grande = false, compacto = fa
   const todos = bateram === itens.length;
   const pequeno = compacto && !grande;
   return (
-    <div data-testid="placar-metas" data-completa={todos ? "sim" : undefined} className="rounded-[22px] border overflow-hidden" style={{ borderColor: todos ? suave(OURO, 70) : suave(OURO, 30), background: `linear-gradient(135deg, ${suave(OURO, todos ? 20 : 10)}, rgb(var(--c-surface)) 70%)` }}>
+    <div data-testid="placar-metas" data-completa={todos ? "sim" : undefined} className="rounded-[14px] border overflow-hidden" style={{ borderColor: todos ? suave(OURO, 70) : suave(OURO, 30), background: `linear-gradient(135deg, ${suave(OURO, todos ? 20 : 10)}, rgb(var(--c-surface)) 70%)` }}>
       <div className={grande ? "p-5" : pequeno ? "px-3 py-2.5" : "px-3.5 py-3"}>
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 font-display font-bold min-w-0 flex-1" style={{ color: OURO, fontSize: grande ? "clamp(1rem, 1.8vw, 1.25rem)" : pequeno ? "0.8125rem" : "0.875rem" }}>

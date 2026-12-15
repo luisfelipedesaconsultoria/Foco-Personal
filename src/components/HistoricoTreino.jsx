@@ -151,7 +151,7 @@ export default function HistoricoTreino({ alunoId, versao = 0, treinador = false
         </Card>
       )}
 
-      <div className="text-[0.75rem] font-bold uppercase tracking-wide text-muted mt-5 mb-2">Treinos por semana</div>
+      <div className="f-secao mt-5 mb-2"><h2>Treinos por semana</h2></div>
       <Card className="!p-3.5">
         <BarrasSemanas semanas={semanas} />
         <div className="flex justify-between text-[0.75rem] text-muted mt-1.5">
@@ -177,7 +177,7 @@ export default function HistoricoTreino({ alunoId, versao = 0, treinador = false
         </Card>
       )}
 
-      <div className="text-[0.75rem] font-bold uppercase tracking-wide text-muted mt-5 mb-2">Últimos treinos</div>
+      <div className="f-secao mt-5 mb-2"><h2>Últimos treinos</h2></div>
       <div className="space-y-2">
         {sessoes.map((s) => {
           const [rotulo, cor, bg] = STATUS[s.status] || STATUS.parcial;

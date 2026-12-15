@@ -27,9 +27,9 @@ let falhou = false;
 const planos = [
   ["aluno", ["/aluno/treino", "/aluno/avaliacao", "/aluno/checkin", "/aluno/pagamentos", "/aluno/mensagens", "/aluno/perfil", "/sessao", "/privacidade"]],
   ["treinador", ["/treinador/atencao", "/treinador/mais", "/treinador/combinados", "/treinador/ajustes", "/treinador/alunos", "/treinador/alunos?filtro=risco", "/treinador/alunos/novo", "/treinador/comunidade", "/treinador/notificacao", "/treinador/recados", "/treinador/treinos", "/treinador/videos", "/treinador/financeiro", "/treinador/cardio", "/treinador/perfil", "/treinador/alunos/demo-1", "/treinador/alunos/demo-1?aba=combinados", "/treinador/alunos/demo-1?aba=mensagens", "/treinador/alunos/demo-1/relatorio"]],
-  ["admin", ["/admin/treinadores", "/admin/configuracoes"]],
+  ["admin", ["/admin/treinadores", "/admin/faturamento", "/admin/biblioteca", "/admin/configuracoes", "/admin/mais"]],
 ];
-for (const [papel, rotas] of planos) {
+for (const [papel, rotas] of planos.filter(([p]) => !process.env.PAPEL || process.env.PAPEL === p)) {
   for (const tema of ["escuro", "claro"]) {
     const { saida, erros } = await sessao(`http://localhost:5199/?demo=${papel}&tema=${tema}`, roteiroMenu(rotas));
     const ruins = saida.filter((s) => s.includes("ERRO"));

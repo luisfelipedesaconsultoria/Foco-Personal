@@ -58,7 +58,7 @@ export default function EvolucaoFotos({ alunoId, modo = "aluno", aluno }) {
   };
 
   const miniatura = (av, f) => (
-    <button key={f.campo} onClick={() => setVendo({ av, foto: f })} aria-label={`Ver foto ${f.rotulo} de ${formatarDataBR(av.data)}`} className="relative flex-1 min-w-0 aspect-[3/4] rounded-xl overflow-hidden bg-surface2 border border-line">
+    <button key={f.campo} onClick={() => setVendo({ av, foto: f })} aria-label={`Ver foto ${f.rotulo} de ${formatarDataBR(av.data)}`} className="relative flex-1 min-w-0 aspect-[3/4] rounded-[12px] overflow-hidden bg-surface2">
       {f.url ? <img src={f.url} alt={f.rotulo} loading="lazy" className="w-full h-full object-cover" /> : <span className="absolute inset-0 flex items-center justify-center text-[0.6875rem] text-muted px-1 text-center">Foto salva, sem pré-visualização</span>}
       <span className="absolute bottom-0 inset-x-0 text-[0.625rem] font-bold text-white bg-black/55 py-0.5 text-center truncate">{f.rotulo}</span>
     </button>
@@ -66,19 +66,19 @@ export default function EvolucaoFotos({ alunoId, modo = "aluno", aluno }) {
 
   return (
     <section aria-label="Evolução em fotos">
-      <Card className="!p-4">
+      <div>
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <div className="flex items-center gap-2 font-bold text-[0.9375rem]">
-              <IconCamera size={16} color="rgb(var(--c-marca-texto))" /> Evolução em fotos
+            <div className="flex items-center gap-2 font-extrabold text-[1.0625rem]">
+              Fotos de acompanhamento
             </div>
             <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">
               {rodadas.length ? `${rodadas.length} ${rodadas.length === 1 ? "rodada" : "rodadas"} de fotos, a última em ${formatarDataBR(rodadas[0].data)}.` : `Frente, lado e costas para comparar o antes e o depois. Só o personal vê as fotos, que ficam privadas.`}
             </div>
           </div>
           {rodadas.length > 0 && podeRegistrar && (
-            <button onClick={registrar} disabled={ocupado} className="min-h-[40px] px-3.5 rounded-full bg-green text-onGreen font-extrabold text-[0.75rem] flex-shrink-0 disabled:opacity-50">
-              {ocupado ? <Spinner size={14} color="rgb(var(--c-on-marca))" /> : "+ Novas fotos"}
+            <button onClick={registrar} disabled={ocupado} className="min-h-[40px] font-extrabold text-[0.8125rem] text-greenText flex-shrink-0 disabled:opacity-50">
+              {ocupado ? <Spinner size={14} color="rgb(var(--c-marca))" /> : "Nova rodada"}
             </button>
           )}
         </div>
@@ -112,13 +112,13 @@ export default function EvolucaoFotos({ alunoId, modo = "aluno", aluno }) {
                   <div className="text-[0.75rem] font-bold text-muted mb-1">
                     {formatarDataBR(av.data)} · {av.origem === "aluno" ? (modo === "aluno" ? "enviadas por você" : "enviadas pelo aluno") : modo === "aluno" ? "registradas pelo seu treinador" : "registradas por você"}
                   </div>
-                  <div className="flex gap-1.5">{av.fotos.map((f) => miniatura(av, f))}</div>
+                  <div className="flex gap-2">{av.fotos.map((f) => miniatura(av, f))}</div>
                 </div>
               ))}
               {rodadas.length > 4 && <div className="text-[0.75rem] text-muted">Mais {rodadas.length - 4} {rodadas.length - 4 === 1 ? "rodada" : "rodadas"} mais antigas aparecem no comparador.</div>}
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <button onClick={() => setComparando(true)} disabled={rodadas.length < 2} className="min-h-[46px] flex-1 rounded-2xl border-2 border-green text-greenText font-extrabold text-[0.8125rem] px-3 disabled:opacity-45 disabled:border-line disabled:text-muted">
+              <button onClick={() => setComparando(true)} disabled={rodadas.length < 2} className="min-h-[46px] flex-1 rounded-[14px] border-[1.5px] border-line text-ink font-extrabold text-[0.8125rem] px-3 disabled:opacity-45 disabled:border-line disabled:text-muted">
                 Comparar antes e depois
               </button>
               {modo === "treinador" && (
@@ -130,7 +130,7 @@ export default function EvolucaoFotos({ alunoId, modo = "aluno", aluno }) {
             {rodadas.length < 2 && <div className="text-[0.75rem] text-muted mt-2 leading-relaxed">Na próxima rodada de fotos {modo === "aluno" ? "você já compara" : "você já compara com esta"}. Use a mesma posição, luz e distância.</div>}
           </>
         )}
-      </Card>
+      </div>
 
       {form && <FormAvaliacao key={form.id} modelo={form} aluno={comConsentimento(aluno)} quem={modo} onClose={() => setForm(null)} onSalvar={salvar} />}
       {comparando && <ComparadorFotos avaliacoes={rodadas} onClose={() => setComparando(false)} />}

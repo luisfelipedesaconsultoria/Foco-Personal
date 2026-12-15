@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { Titulo } from "../../components/Campo";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 import { useAdminConfig, useApiPost } from "../../hooks/useData";
@@ -39,7 +40,7 @@ export default function AdminConfiguracoes() {
 
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
-      <h1 className="font-display text-[1.625rem] font-bold">Configurações</h1>
+      <Titulo>Configurações</Titulo>
       <div className="text-[0.75rem] text-muted mt-0.5">Padrões da plataforma</div>
 
       <SectionLabel>Minha foto</SectionLabel>

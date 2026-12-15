@@ -35,7 +35,7 @@ export default function Recibo() {
       <button onClick={() => navigate(-1)} className="nao-imprimir inline-flex items-center gap-1 min-h-[44px] text-[0.8125rem] font-bold text-muted -ml-1">
         <IconChevronLeft size={14} /> Voltar
       </button>
-      <div className="rounded-[22px] border border-line bg-surface p-5 shadow-card">
+      <div className="rounded-[14px] border border-line bg-surface p-5 shadow-card">
         <div className="text-[0.75rem] uppercase tracking-wider text-muted">{recibo.marca || recibo.treinadorNome}</div>
         <h1 className="font-display text-[1.5rem] font-bold mt-1">Recibo de pagamento</h1>
         <div className="text-[0.8125rem] text-muted">Nº {recibo.numero}</div>

@@ -160,7 +160,7 @@ export default function CadastroAluno() {
         </form>
       ) : (
         <form onSubmit={enviar} noValidate className="mt-6">
-          <div className="rounded-[20px] border-2 border-green bg-greenDim p-4 flex items-center gap-3" data-testid="personal-do-codigo">
+          <div className="rounded-[14px] border-2 border-green bg-greenDim p-4 flex items-center gap-3" data-testid="personal-do-codigo">
             <Avatar initials={String(p.nome || "?").slice(0, 2).toUpperCase()} src={p.fotoUrl} size={44} />
             <div className="min-w-0 flex-1">
               <div className="text-[0.75rem] font-extrabold uppercase tracking-wide text-muted">Você vai treinar com</div>

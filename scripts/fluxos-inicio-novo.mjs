@@ -22,7 +22,7 @@ console.log("Aluno online: Início com herói do treino, anéis e semana");
     confere(!(await ev(existe("cheguei"))), "sem atendimento, não aparece o Cheguei");
     confere(await ev(existe("aneis-semana")), "anéis da semana aparecem");
     confere(await ev(existe("semana-tira")), "a semana em sete dias aparece");
-    confere((await ev(`document.querySelectorAll('[data-testid="semana-tira"] span.rounded-full').length`)) >= 7, "são sete dias");
+    confere((await ev(`document.querySelectorAll('[data-testid="semana-tira"] [data-dia]').length`)) >= 7, "são sete dias");
     await foto("aluno-online");
   });
   confere(!erros.some(ruido), "sem erros de console");
@@ -74,13 +74,13 @@ console.log("Personal: quem chegou, filtros e chat");
 }
 {
   const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/alunos&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, foto }) => {
-    await esperarTexto("Presencial (1)", 12000);
-    confere(await esperarTexto("Online (2)", 3000), "contagem de online");
-    await clicarTexto("Presencial (1)");
+    await esperarTexto("Presencial1", 12000);
+    confere(await esperarTexto("Online2", 3000), "contagem de online");
+    await clicarTexto("Presencial1");
     await dormir(400);
     const nomesP = await ev(`[...document.querySelectorAll('[data-testid="modalidade"]')].map((e) => e.innerText).join(",")`);
     confere(nomesP === "Presencial", `filtro Presencial lista só presencial (${nomesP})`);
-    await clicarTexto("Online (2)");
+    await clicarTexto("Online2");
     await dormir(400);
     const nomesO = await ev(`[...document.querySelectorAll('[data-testid="modalidade"]')].map((e) => e.innerText).join(",")`);
     confere(nomesO === "Online,Online", `filtro Online lista só online (${nomesO})`);

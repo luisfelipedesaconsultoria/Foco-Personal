@@ -36,7 +36,7 @@ console.log("Aluno: sugerir horários ao avisar que não vai");
     await dormir(2500);
     // O atendimento do dia no demo já passou: cria um para o fim da noite (em todas as instâncias do módulo de dados).
     await ev(`(async () => {
-      const urls = [...new Set(["/src/lib/demoData.js", ...performance.getEntriesByType("resource").map((r) => r.name).filter((n) => /demoData\\.js/.test(n))])];
+      const urls = [...new Set(["/src/lib/demoData.js", ...performance.getEntriesByType("resource").map((r) => r.name).filter((n) => /demoData\\.js/.test(n))].map((u) => new URL(u, location.origin).href))];
       const p = (n) => String(n).padStart(2, "0");
       const t = new Date();
       for (const u of urls) {

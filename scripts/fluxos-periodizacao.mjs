@@ -147,7 +147,7 @@ console.log("Aluno: semana do ciclo, faixa, esforço e versão curta");
     await foto("aluno-ciclo");
     await clicarTexto("Entendi");
     await dormir(300);
-    confere(await ev(`/\\dx8–12/.test(document.body.innerText)`), "a lista mostra a faixa de repetições (ex.: 4x8–12)");
+    confere(await ev(`/\\d ?[x×] ?8–12/.test(document.body.innerText)`), "a lista mostra a faixa de repetições (ex.: 4x8–12)");
     // Na sessão do dia A (com treino já começado) aparecem a faixa e o esforço da semana.
     await clicarTexto("Continuar sessão");
     await dormir(2400);

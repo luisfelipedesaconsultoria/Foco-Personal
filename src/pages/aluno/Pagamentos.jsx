@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import React, { useState } from "react";
+import { Titulo } from "../../components/Campo";
 import { usePagamentosAluno } from "../../hooks/useData";
 import { Card, Spinner, EmptyState, ErrorState, PrimaryButton, ListaSkeleton } from "../../components/ui";
 import PagarPix from "../../components/PagarPix";
@@ -23,20 +24,16 @@ export default function Pagamentos() {
 
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
-      <h1 className="font-display text-[1.625rem] font-bold mb-4">Pagamentos</h1>
+      <Titulo>Pagamentos</Titulo>
 
       <div
-        className="rounded-2xl p-[18px] relative overflow-hidden border"
-        style={
-          emAtraso
-            ? { background: "linear-gradient(135deg,rgb(var(--c-surface2)),rgb(var(--c-surface)))", borderColor: "#FF7A45", boxShadow: "0 0 28px rgba(255,122,69,0.22)" }
-            : { background: "linear-gradient(135deg,rgb(var(--c-surface2)),rgb(var(--c-surface)))", borderColor: "rgb(var(--c-marca))", boxShadow: "0 0 28px rgb(var(--c-marca) / 0.28)" }
-        }
+        className="relative pl-4 py-1"
+        style={{ borderLeft: `3px solid ${emAtraso ? "rgb(var(--c-coral))" : "rgb(var(--c-marca))"}` }}
       >
-        <div className="text-[0.75rem] font-extrabold tracking-wide" style={{ color: emAtraso ? "#FF7A45" : "rgb(var(--c-marca))" }}>
-          STATUS
+        <div className="rotulo-atleta" style={{ color: emAtraso ? "rgb(var(--c-coral))" : "rgb(var(--c-marca-texto))" }}>
+          Status
         </div>
-        <div className="font-display text-[1.25rem] font-bold mt-1">{emAtraso ? "Em atraso" : "Em dia"}</div>
+        <div className="titulo-atleta text-[2rem] mt-1">{emAtraso ? "Em atraso" : "Em dia"}</div>
         <div className="text-[0.75rem] text-muted mt-1.5">
           {emAtraso
             ? `${emAtraso.referencia} venceu em ${formatDateBR(emAtraso.data)}. Regularize pra manter acesso completo.`
@@ -54,7 +51,7 @@ export default function Pagamentos() {
           ))}
       </div>
 
-      <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">Histórico</div>
+      <div className="f-secao mt-6 mb-2.5"><h2>Histórico</h2></div>
       {loading ? (
         <ListaSkeleton />
       ) : error && !pagamentos ? (
@@ -62,9 +59,9 @@ export default function Pagamentos() {
       ) : !pagamentos?.length ? (
         <EmptyState icon={IconCard} title="Sem histórico ainda" description="Seus pagamentos aparecem aqui assim que forem registrados." />
       ) : (
-        <div className="space-y-2">
+        <div>
           {pagamentos.map((p) => (
-            <Card key={p.id} className="!p-3.5 flex items-center justify-between gap-3">
+            <div key={p.id} className="f-linha justify-between gap-3">
               <div className="min-w-0">
                 <div className="font-bold text-[0.78125rem]">{p.referencia}</div>
                 <div className="text-[0.75rem] text-muted mt-0.5">
@@ -78,12 +75,12 @@ export default function Pagamentos() {
                 </span>
                 {p.status === "pendente" && p.avisoPagamentoEm && <div className="text-[0.75rem] text-muted mt-0.5">Você avisou o pagamento</div>}
                 {p.status === "pago" && (
-                  <button onClick={() => navigate(`/aluno/recibo/${p.id}`)} className="min-h-[36px] text-[0.75rem] font-bold text-muted underline">
+                  <button onClick={() => navigate(`/aluno/recibo/${p.id}`)} className="block ml-auto min-h-[36px] text-[0.75rem] font-bold text-muted underline">
                     Recibo
                   </button>
                 )}
               </div>
-            </Card>
+            </div>
           ))}
         </div>
       )}

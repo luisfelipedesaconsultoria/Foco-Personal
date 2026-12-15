@@ -1,4 +1,5 @@
 import React, { useEffect } from "react";
+import { NoCampo, Titulo } from "../../components/Campo";
 import { useNavigate } from "react-router-dom";
 import { useAvisos, useCurtir } from "../../hooks/useData";
 import { Card, EmptyState, ErrorState, ListaSkeleton } from "../../components/ui";
@@ -37,10 +38,10 @@ export default function Avisos() {
 
   return (
     <div className="px-[18px] pt-4 pb-4 page-enter">
-      <button onClick={() => navigate(-1)} className="inline-flex items-center gap-1 min-h-[44px] text-[0.8125rem] font-bold text-muted -ml-1">
+      <NoCampo><button onClick={() => navigate(-1)} className="inline-flex items-center gap-1 min-h-[44px] text-[0.8125rem] font-bold text-onGreen opacity-80 -ml-1">
         <IconChevronLeft size={14} /> Voltar
-      </button>
-      <h1 className="font-display text-[1.625rem] font-bold mb-3">Avisos do seu personal</h1>
+      </button></NoCampo>
+      <Titulo>Avisos do seu personal</Titulo>
       {loading ? (
         <ListaSkeleton />
       ) : error && !notificacoes ? (
@@ -57,7 +58,7 @@ export default function Avisos() {
               </div>
               <div className="font-display font-bold text-[0.9375rem] mt-1.5">{n.titulo}</div>
               <div className="text-[0.78125rem] text-muted mt-1 leading-relaxed">{n.corpo}</div>
-              <button onClick={() => navigate(n.destino)} className="mt-3 min-h-[44px] px-4 rounded-full bg-green text-onGreen font-extrabold text-[0.8125rem] inline-flex items-center gap-1">
+              <button onClick={() => navigate(n.destino)} className="mt-3 min-h-[44px] px-4 rounded-[12px] bg-green text-onGreen font-extrabold text-[0.8125rem] inline-flex items-center gap-1">
                 {metaAviso(n.tipo).acao}
                 <IconChevronRight size={13} />
               </button>

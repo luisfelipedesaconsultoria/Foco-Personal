@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { NoCampo } from "../../components/Campo";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { useAlunos, useRecomendacao, useSemanasDoModelo, useCatalogoPeriodizacao, useTreinosTemplates, useTreinoAtribuido, useExercicios, useApiPost, useComplementosSugeridos } from "../../hooks/useData";
 import { Card, Chip, PrimaryButton, OutlineButton, Spinner, SectionLabel } from "../../components/ui";
@@ -338,9 +339,9 @@ export default function GerarPlano() {
 
   return (
     <div className="px-[18px] pt-6 pb-8 page-enter">
-      <button onClick={voltar} className="flex items-center gap-1 text-[0.75rem] text-muted mb-4 min-h-[44px]">
+      <NoCampo><button onClick={voltar} className="flex items-center gap-1 text-[0.75rem] text-onGreen opacity-80 mb-4 min-h-[44px]">
         <IconChevronLeft size={15} /> Voltar
-      </button>
+      </button></NoCampo>
 
       <div className="flex items-center gap-2">
         <IconBlocks size={18} color={MARCA} />

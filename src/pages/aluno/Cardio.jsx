@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { Titulo } from "../../components/Campo";
 import { useOutletContext } from "react-router-dom";
 import { useTreinoAluno } from "../../context/TreinoAluno";
 import { useResumo, useAulas } from "../../hooks/useData";
@@ -25,7 +26,7 @@ export default function Cardio() {
 
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
-      <h1 className="font-display text-[1.625rem] font-bold mb-4">Treino ao vivo</h1>
+      <Titulo>Treino ao vivo</Titulo>
 
       {gam && <NivelCard versao={t.versao} />}
 
@@ -60,7 +61,7 @@ function NivelCard({ versao }) {
     p?.podios > 0 && [IconTrophy, `${p.podios} ${p.podios === 1 ? "pódio" : "pódios"}`, "#FFD23F"],
   ].filter(Boolean);
   return (
-    <div className="rounded-[24px] border p-4 relative overflow-hidden" style={{ borderColor: suave("rgb(var(--c-marca))", 40), background: "linear-gradient(140deg, rgb(var(--c-marca) / 0.20), rgb(var(--c-surface)) 68%)" }}>
+    <div className="rounded-[14px] border p-4 relative overflow-hidden" style={{ borderColor: suave("rgb(var(--c-marca))", 40), background: "linear-gradient(140deg, rgb(var(--c-marca) / 0.20), rgb(var(--c-surface)) 68%)" }}>
       <div className="flex items-center gap-4">
         <ProgressRing pct={n.pct} size={86} stroke={8}>
           <span className="text-[0.5625rem] font-extrabold tracking-wider text-muted -mb-0.5">NÍVEL</span>
@@ -97,7 +98,7 @@ function AulaDisponivel({ t, aluno }) {
   };
   return (
     <>
-      <div className="mt-3 rounded-[24px] border p-4 relative overflow-hidden sobe" style={{ borderColor: "rgb(255 59 59 / 0.5)", background: "linear-gradient(140deg, rgb(255 59 59 / 0.18), rgb(var(--c-surface)) 66%)" }}>
+      <div className="mt-3 rounded-[14px] border p-4 relative overflow-hidden sobe" style={{ borderColor: "rgb(255 59 59 / 0.5)", background: "linear-gradient(140deg, rgb(255 59 59 / 0.18), rgb(var(--c-surface)) 66%)" }}>
         <span className="inline-flex items-center gap-2 text-[0.6875rem] font-extrabold tracking-[0.16em] text-[#FF6B6B]"><span className="ponto-ao-vivo" /> {t.aulaAtiva.comecouEm ? "AULA AO VIVO" : "SALA ABERTA"}</span>
         <div className="font-display font-bold text-[1.25rem] mt-1 leading-tight">{t.aulaAtiva.titulo}</div>
         <div className="text-[0.8125rem] text-muted mt-1 leading-relaxed">{aluno?.treinadorNome ? `${String(aluno.treinadorNome).split(" ")[0]} abriu` : "Seu personal abriu"} a aula. Entre para aparecer no ranking e ganhar XP.</div>
@@ -148,7 +149,7 @@ function IniciarTreino({ t }) {
   }
   return (
     <Card className="flex flex-col items-center text-center py-7 gap-3">
-      <div className="w-14 h-14 rounded-full bg-greenDim text-greenText flex items-center justify-center batida" style={{ animationDuration: "1.2s" }}>
+      <div className="w-14 h-14 rounded-[12px] bg-greenDim text-greenText flex items-center justify-center batida" style={{ animationDuration: "1.2s" }}>
         <IconHeartbeat size={26} />
       </div>
       <div>
@@ -186,7 +187,7 @@ function Preparo({ t }) {
   );
   return (
     <>
-      <div data-testid="preparo-treino" className="rounded-[26px] border p-5 relative overflow-hidden" style={{ borderColor: "rgb(255 176 32 / 0.55)", background: "linear-gradient(150deg, rgb(255 176 32 / 0.14), rgb(var(--c-surface)) 62%)" }}>
+      <div data-testid="preparo-treino" className="rounded-[28px] border p-5 relative overflow-hidden" style={{ borderColor: "rgb(255 176 32 / 0.55)", background: "linear-gradient(150deg, rgb(255 176 32 / 0.14), rgb(var(--c-surface)) 62%)" }}>
         <div className="flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-2 text-[0.6875rem] font-extrabold tracking-[0.16em] text-[#FFB020]">
             <span className="ponto-ao-vivo" style={{ background: "#FFB020", animation: "none" }} />
@@ -252,7 +253,7 @@ function TreinoNoAr({ t, gam }) {
 
   return (
     <>
-      <div className="rounded-[26px] border p-5 relative overflow-hidden" style={{ borderColor: suave(cor, 55), background: `linear-gradient(150deg, ${suave(cor, 20)}, rgb(var(--c-surface)) 62%)`, boxShadow: `0 18px 44px -26px ${cor}` }}>
+      <div className="rounded-[28px] border p-5 relative overflow-hidden" style={{ borderColor: suave(cor, 55), background: `linear-gradient(150deg, ${suave(cor, 20)}, rgb(var(--c-surface)) 62%)` }}>
         <div className="flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-2 text-[0.6875rem] font-extrabold tracking-[0.16em]" style={{ color: pausado ? "#FFB020" : "#FF6B6B" }}>
             <span className="ponto-ao-vivo" style={pausado ? { background: "#FFB020", animation: "none" } : undefined} />

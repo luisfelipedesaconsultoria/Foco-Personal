@@ -22,7 +22,7 @@ const ruido = (e) => !/favicon|Failed to load resource|net::ERR|googleapis|gstat
   const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno&tema=claro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
     confere(await esperarTexto("Seu personal", 12000) && (await ev(`!!document.querySelector('a[aria-label^="Falar com"]')`)), "início mostra a vitrine do personal com o botão de contato");
     confere(!(await temTexto("Continuar treino")) && !(await temTexto("Começar treino")), "o card de treino saiu do início");
-    confere(await temTexto("FOCO PERSONAL"), "marca FOCO PERSONAL na barra");
+    confere(await temTexto("Olá,"), "saudação no campo do topo");
     confere((await temTexto("Luis")) && (await temTexto("Felipe")) && (await temTexto("Seu personal")), "vitrine mostra o nome do personal");
     confere((await temTexto("Treino com método e constância")) && (await temTexto("CREF 012345")), "vitrine mostra a frase e o CREF");
     confere((await temTexto("Semana de teste de carga")) && (await temTexto("Agenda das aulas")), "destaques fixados pelo personal aparecem");
@@ -75,8 +75,8 @@ const ruido = (e) => !/favicon|Failed to load resource|net::ERR|googleapis|gstat
   console.log("Treinador");
   const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador&tema=claro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
     confere(await esperarTexto("de você", 12000), "início Hoje com a faixa de atenção");
-    confere(await temTexto("FOCO PERSONAL"), "marca FOCO PERSONAL na barra");
-    confere((await rotulosNav(ev)) === "Hoje|Atenção|Alunos|Mais", `menu do personal: ${await rotulosNav(ev)}`);
+    confere(await temTexto("Olá,"), "saudação no campo do topo");
+    confere((await rotulosNav(ev)) === "Hoje|Agenda|Alunos|Mais", `menu do personal: ${await rotulosNav(ev)}`);
     confere(await ev(`!!document.querySelector('nav[aria-label="Menu principal"] button[aria-label="Ações rápidas"]')`), "botão central (+) no meio do menu");
     confere(!(await temTexto("Ferramentas")) && !(await temTexto("Sala de cardio")), "início sem grade de ferramentas");
     const linhas = await ev(`document.querySelectorAll("main .divide-y > div").length`);

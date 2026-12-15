@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Titulo } from "../../components/Campo";
 import { Link, useOutletContext } from "react-router-dom";
 import { Card } from "../../components/ui";
 import IdentidadePersonal from "../../components/IdentidadePersonal";
@@ -62,7 +63,7 @@ export default function Perfil() {
 
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
-      <h1 className="font-display text-[1.625rem] font-bold mb-4">Perfil</h1>
+      <Titulo>Perfil</Titulo>
 
       <IdentidadePersonal treinador={treinador} />
 
@@ -76,13 +77,13 @@ export default function Perfil() {
         </Card>
       </Link>
 
-      <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">Identidade do app</div>
+      <div className="f-secao mt-6 mb-2.5"><h2>Identidade do app</h2></div>
       <IdentidadeMarca corAtual={treinador.marcaCor} onSalvo={(hex) => { treinador.marcaCor = hex; }} />
 
-      <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">Meu painel e vitrine do aluno</div>
+      <div className="f-secao mt-6 mb-2.5"><h2>Meu painel e vitrine do aluno</h2></div>
       <EditorVitrine treinador={treinador} />
 
-      <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">Regras do app dos alunos</div>
+      <div className="f-secao mt-6 mb-2.5"><h2>Regras do app dos alunos</h2></div>
       <Link to="/treinador/combinados">
         <Card className="flex items-center justify-between gap-3">
           <div>
@@ -93,7 +94,7 @@ export default function Perfil() {
         </Card>
       </Link>
 
-      <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">Lembretes automáticos</div>
+      <div className="f-secao mt-6 mb-2.5"><h2>Lembretes automáticos</h2></div>
       <Card className="flex items-center justify-between gap-4">
         <div>
           <div className="font-bold text-[0.78125rem]">Push para quem sumiu</div>
@@ -113,7 +114,7 @@ export default function Perfil() {
         </button>
       </Card>
 
-      <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">Avisos no celular</div>
+      <div className="f-secao mt-6 mb-2.5"><h2>Avisos no celular</h2></div>
       <Card className="flex items-center justify-between gap-4">
         <div>
           <div className="font-bold text-[0.78125rem]">Receber avisos de alunos</div>
@@ -130,7 +131,7 @@ export default function Perfil() {
         )}
       </Card>
 
-      <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">Conta</div>
+      <div className="f-secao mt-6 mb-2.5"><h2>Conta</h2></div>
       <RedefinirSenha />
     </div>
   );

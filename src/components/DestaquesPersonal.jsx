@@ -13,14 +13,14 @@ export default function DestaquesPersonal({ destaques, previa = false }) {
       {lista.map((d) => {
         if (d.tipo === "recado") {
           return previa ? (
-            <section key={d.id} className="rounded-[24px] bg-surface2 p-4 text-[0.8125rem] text-muted">Aqui aparece o recado em vídeo mais recente que você enviou.</section>
+            <section key={d.id} className="rounded-[14px] bg-surface2 p-4 text-[0.8125rem] text-muted">Aqui aparece o recado em vídeo mais recente que você enviou.</section>
           ) : (
             <RecadoCard key={d.id} />
           );
         }
         if (d.tipo === "aviso") {
           return (
-            <section key={d.id} className="rounded-[24px] bg-surface p-4 shadow-card flex gap-3">
+            <section key={d.id} className="rounded-[14px] bg-surface p-4 shadow-card flex gap-3">
               <span className="w-10 h-10 rounded-[14px] bg-greenDim text-greenText flex items-center justify-center flex-shrink-0">
                 <IconMegaphone size={19} />
               </span>
@@ -33,13 +33,13 @@ export default function DestaquesPersonal({ destaques, previa = false }) {
         }
         if (d.tipo === "link" && /^https:\/\//i.test(d.url || "")) {
           return (
-            <a key={d.id} href={d.url} target="_blank" rel="noopener noreferrer" className="block rounded-[24px] bg-surface p-4 shadow-card toque">
+            <a key={d.id} href={d.url} target="_blank" rel="noopener noreferrer" className="block rounded-[14px] bg-surface p-4 shadow-card toque">
               <div className="flex items-center gap-3">
                 <div className="min-w-0 flex-1">
                   <div className="font-display font-bold text-[1rem] leading-tight">{d.titulo}</div>
                   {d.texto && <p className="text-[0.84375rem] text-muted leading-relaxed mt-1">{d.texto}</p>}
                 </div>
-                <span className="inline-flex items-center gap-1 min-h-[40px] px-4 rounded-full bg-green text-onGreen text-[0.8125rem] font-extrabold flex-shrink-0">
+                <span className="inline-flex items-center gap-1 min-h-[40px] px-4 rounded-[12px] bg-green text-onGreen text-[0.8125rem] font-extrabold flex-shrink-0">
                   {d.rotulo || "Abrir"} <IconChevronRight size={13} />
                 </span>
               </div>

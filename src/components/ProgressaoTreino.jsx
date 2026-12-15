@@ -21,7 +21,7 @@ const diaSemana = (iso) => formatarDataBR(iso).slice(0, 5);
 
 function Numero({ valor, rotulo }) {
   return (
-    <div className="flex-1 min-w-0 rounded-[18px] border border-line bg-surface p-3 text-left">
+    <div className="flex-1 min-w-0 rounded-[14px] border border-line bg-surface p-3 text-left">
       <div className="font-num text-[1.375rem] leading-none truncate">{valor}</div>
       <div className="text-[0.75rem] text-muted mt-1.5 leading-tight">{rotulo}</div>
     </div>
@@ -102,7 +102,7 @@ export default function ProgressaoTreino({ alunoId }) {
         </Card>
       )}
 
-      <div className="text-[0.75rem] font-bold uppercase tracking-wide text-muted mt-5 mb-2">Volume por semana</div>
+      <div className="f-secao mt-5 mb-2"><h2>Volume por semana</h2></div>
       <Card className="!p-3.5">
         <BarrasSemanas semanas={semanas} />
         <div className="flex justify-between text-[0.75rem] text-muted mt-1.5">
@@ -111,7 +111,7 @@ export default function ProgressaoTreino({ alunoId }) {
         </div>
       </Card>
 
-      <div className="text-[0.75rem] font-bold uppercase tracking-wide text-muted mt-5 mb-2">Exercícios ({exercicios.length})</div>
+      <div className="f-secao mt-5 mb-2"><h2>Exercícios ({exercicios.length})</h2></div>
       <div className="fileira mb-3">
         {[["todos", "Todos"], ["subindo", "Subindo"], ["estavel", "Estáveis"], ["caindo", "Caindo"]].map(([v, r]) => (
           <Chip key={v} ativo={filtro === v} onClick={() => setFiltro(v)}>
@@ -151,7 +151,7 @@ export default function ProgressaoTreino({ alunoId }) {
           <div className="text-[0.75rem] text-muted mt-2 leading-relaxed">
             Primeiro registro: {kg(aberto.primeira.carga)} × {aberto.primeira.reps} em {formatarDataBR(aberto.primeira.dia)}. Recorde: {kg(aberto.recorde.carga)} × {aberto.recorde.reps} em {formatarDataBR(aberto.recorde.dia)}.
           </div>
-          <div className="text-[0.75rem] font-bold uppercase tracking-wide text-muted mt-4 mb-2">Últimos treinos</div>
+          <div className="f-secao mt-4 mb-2"><h2>Últimos treinos</h2></div>
           <ul className="divide-y divide-line">
             {aberto.sessoes
               .slice()

@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Titulo } from "../../components/Campo";
 import { useRevisoesVideo, useResolverRevisao } from "../../hooks/useData";
 import { useAuth } from "../../hooks/useAuth";
 import { apiGet } from "../../lib/api";
@@ -48,7 +49,7 @@ export default function Videos() {
 
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
-      <h1 className="font-display text-[1.625rem] font-bold">Correções</h1>
+      <Titulo>Correções</Titulo>
       <div className="text-[0.75rem] text-muted mt-0.5">Vídeos que os alunos mandaram para você corrigir a execução</div>
 
       {loading ? (

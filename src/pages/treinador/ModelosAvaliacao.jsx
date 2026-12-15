@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { Titulo } from "../../components/Campo";
 import { useSearchParams } from "react-router-dom";
 import { useModelosAvaliacao, useApiPost } from "../../hooks/useData";
 import AbasAlunos from "../../components/AbasAlunos";
@@ -138,21 +139,21 @@ export default function ModelosAvaliacao() {
       <AbasAlunos />
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="font-display text-[1.625rem] font-bold leading-tight">Avaliações</h1>
+          <Titulo>Avaliações</Titulo>
           <div className="text-[0.8125rem] text-muted mt-0.5">Monte o que você quer receber de cada aluno</div>
         </div>
-        <button onClick={() => setConstrutor({ inicial: null })} aria-label="Novo modelo de avaliação" className="btn-3d w-12 h-12 rounded-full bg-green text-onGreen flex items-center justify-center flex-shrink-0">
+        <button onClick={() => setConstrutor({ inicial: null })} aria-label="Novo modelo de avaliação" className="btn-3d w-12 h-12 rounded-[12px] bg-green text-onGreen flex items-center justify-center flex-shrink-0">
           <IconPlus size={20} />
         </button>
       </div>
 
-      <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-6 mb-2">Meus modelos</div>
+      <div className="f-secao mt-6 mb-2"><h2>Meus modelos</h2></div>
       {loading ? (
         <ListaSkeleton />
       ) : error && !data ? (
         <ErrorState message={error} onRetry={reload} />
       ) : !data?.length ? (
-        <EmptyState icon={IconTrend} title="Crie seu primeiro modelo" description="Só fotos, só peso e cintura, ou um check-in de bem-estar: você escolhe os itens e define para cada aluno, na ficha dele." acao={<button onClick={() => setConstrutor({ inicial: null })} className="mt-3 min-h-[44px] px-5 rounded-full bg-green text-onGreen text-[0.8125rem] font-extrabold">Criar modelo</button>} />
+        <EmptyState icon={IconTrend} title="Crie seu primeiro modelo" description="Só fotos, só peso e cintura, ou um check-in de bem-estar: você escolhe os itens e define para cada aluno, na ficha dele." acao={<button onClick={() => setConstrutor({ inicial: null })} className="mt-3 min-h-[44px] px-5 rounded-[12px] bg-green text-onGreen text-[0.8125rem] font-extrabold">Criar modelo</button>} />
       ) : (
         <div className="space-y-2.5">
           {data.map((m) => (
@@ -176,7 +177,7 @@ export default function ModelosAvaliacao() {
         </div>
       )}
 
-      <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-7 mb-2">Modelos prontos</div>
+      <div className="f-secao mt-7 mb-2"><h2>Modelos prontos</h2></div>
       <div className="space-y-2.5">
         {MODELOS.map((m) => (
           <Card key={m.id} className="!p-3.5">

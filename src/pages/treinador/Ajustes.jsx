@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { NoCampo, Titulo } from "../../components/Campo";
 import { useNavigate } from "react-router-dom";
 import { useAjustes, useAjustesAcoes } from "../../hooks/useData";
 import { useToast } from "../../components/Toast";
@@ -34,13 +35,10 @@ export default function Ajustes() {
 
   return (
     <div className="px-[18px] pt-6 pb-8 page-enter">
-      <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-[0.75rem] text-muted mb-4 min-h-[44px]">
+      <NoCampo><button onClick={() => navigate(-1)} className="flex items-center gap-1 text-[0.75rem] text-onGreen opacity-80 mb-4 min-h-[44px]">
         <IconChevronLeft size={15} /> Voltar
-      </button>
-      <div className="flex items-center gap-2">
-        <IconBlocks size={18} color="rgb(var(--c-marca))" />
-        <h1 className="font-display text-[1.625rem] font-bold">Ajustes da semana</h1>
-      </div>
+      </button></NoCampo>
+      <Titulo>Ajustes da semana</Titulo>
       <div className="text-[0.8125rem] text-muted mt-1 leading-relaxed">O que os alunos mostraram nos treinos e o app sugere mudar: carga, dor, volta de pausa e fim de ciclo.</div>
 
       {loading ? (
@@ -58,9 +56,9 @@ export default function Ajustes() {
               {aprovando ? <Spinner size={18} color="rgb(var(--c-on-marca))" /> : `Aprovar todos os aumentos (${aumentos.length})`}
             </PrimaryButton>
           )}
-          {precisam.length > 0 && <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-6 mb-2.5">Precisam de você · {precisam.length}</div>}
+          {precisam.length > 0 && <div className="f-secao mt-6 mb-2.5"><h2>Precisam de você · {precisam.length}</h2></div>}
           <ListaAjustes itens={precisam} recarregar={refetch} />
-          {outros.length > 0 && <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-7 mb-2.5">Já resolvidos pelo app · {outros.length}</div>}
+          {outros.length > 0 && <div className="f-secao mt-7 mb-2.5"><h2>Já resolvidos pelo app · {outros.length}</h2></div>}
           <ListaAjustes itens={outros} recarregar={refetch} />
         </>
       )}

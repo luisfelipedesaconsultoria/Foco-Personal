@@ -34,7 +34,7 @@ export default function PainelBPM({ x, rotulo = "TREINO", gam = true, nome = nul
   const batida = x.bpm && !pausado ? { animationDuration: `${Math.max(0.35, 60 / x.bpm)}s` } : undefined;
 
   return (
-    <div className="rounded-[26px] border p-5 relative overflow-hidden" style={{ borderColor: suave(cor, 55), background: `linear-gradient(150deg, ${suave(cor, 20)}, rgb(var(--c-surface)) 62%)`, boxShadow: `0 18px 44px -28px ${cor}` }}>
+    <div className="rounded-[28px] border p-5 relative overflow-hidden" style={{ borderColor: suave(cor, 55), background: `linear-gradient(150deg, ${suave(cor, 20)}, rgb(var(--c-surface)) 62%)` }}>
       <div className="flex items-center justify-between gap-2">
         <span className="inline-flex items-center gap-2 text-[0.6875rem] font-extrabold tracking-[0.16em]" style={{ color: pausado ? "#FFB020" : "#FF6B6B" }}>
           <span className="ponto-ao-vivo" style={pausado ? { background: "#FFB020", animation: "none" } : undefined} />

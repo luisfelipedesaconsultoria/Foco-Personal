@@ -101,7 +101,7 @@ export default function PlanosPagamento({ treinador }) {
         </Card>
       ))}
       {planos.length < 12 && (
-        <button onClick={novo} className="w-full min-h-[48px] rounded-[16px] border border-dashed border-line text-[0.8125rem] font-bold text-greenText">
+        <button onClick={novo} className="w-full min-h-[48px] rounded-[14px] border border-dashed border-line text-[0.8125rem] font-bold text-greenText">
           + Novo plano de pagamento
         </button>
       )}

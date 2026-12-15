@@ -3,6 +3,7 @@ import { useFaltas, useFaltasAcoes } from "../hooks/useData";
 import { useToast } from "./Toast";
 import { Card, Avatar, Chip, Sheet, PrimaryButton, OutlineButton, Spinner, ErrorState, inputCls } from "./ui";
 import { hojeLocal, somarDias, horaDe } from "../lib/agendaUi";
+import { IconArrowRight } from "../icons";
 
 const dm = (iso) => `${String(iso).slice(8, 10)}/${String(iso).slice(5, 7)}`;
 const quandoTexto = (iso) => new Date(iso).toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit" });
@@ -48,31 +49,26 @@ export function PedidosRemarcacao({ className = "" }) {
   };
   return (
     <>
-      <Card className={`!p-0 overflow-hidden ${className}`} data-testid="pedidos-remarcacao">
-        <div className="flex items-center gap-3 min-h-[56px] px-4">
-          <span className="flex-1 font-bold text-[0.9375rem]">Pedidos de remarcação</span>
-          <span className="text-[0.75rem] font-extrabold px-2.5 py-1 rounded-full" style={{ color: "rgb(var(--c-azul-texto))", background: "rgb(var(--c-azul-texto) / 0.16)" }}>{pedidos.length}</span>
-        </div>
+      <section className={className} data-testid="pedidos-remarcacao" aria-label="Pedidos de remarcação">
+        <div className="f-secao"><h2>Pedidos de remarcação</h2><span className="f-selo info">{pedidos.length}</span></div>
         {pedidos.map((f) => (
-          <div key={f.id} className="px-4 py-3 border-t border-line" data-testid="pedido-remarcacao">
-            <div className="flex items-center gap-3">
-              <Avatar initials={String(f.alunoNome || "?").slice(0, 2).toUpperCase()} size={38} />
-              <div className="min-w-0 flex-1">
-                <div className="font-bold text-[0.875rem] break-words">{f.alunoNome}</div>
-                <div className="text-[0.75rem] text-muted break-words">Não vai em {horarioTexto(f.ocorrencia)}{f.motivo ? ` · ${f.motivo}` : ""}</div>
+          <div key={f.id} className="f-linha !items-start" data-testid="pedido-remarcacao">
+            <span className="f-av">{String(f.alunoNome || "?").slice(0, 2).toUpperCase()}<i className="md on" aria-hidden="true" /></span>
+            <div className="g">
+              <b>{f.alunoNome}</b>
+              <span className="s break-words">Não vai em {horarioTexto(f.ocorrencia)}{f.motivo ? ` · ${f.motivo}` : ""}</span>
+              <div className="flex flex-wrap gap-2 mt-3">
+                {f.sugestoes.map((s, k) => (
+                  <button key={s} onClick={() => aceitar(f, s)} disabled={!!ocupado} aria-label={`Aceitar ${horarioTexto(s)}`} data-testid="aceitar-sugestao" className={`f-tecla !h-10 toque disabled:opacity-60 ${k === 0 ? "on" : ""}`}>
+                    {ocupado === f.id + s ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : horarioTexto(s)}
+                  </button>
+                ))}
               </div>
-            </div>
-            <div className="flex flex-wrap gap-2 mt-3">
-              {f.sugestoes.map((s) => (
-                <button key={s} onClick={() => aceitar(f, s)} disabled={!!ocupado} data-testid="aceitar-sugestao" className="min-h-[44px] px-4 rounded-2xl bg-green text-onGreen font-extrabold text-[0.8125rem] toque disabled:opacity-60" aria-label={`Aceitar ${horarioTexto(s)}`}>
-                  {ocupado === f.id + s ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : `Aceitar ${horarioTexto(s)}`}
-                </button>
-              ))}
-              <button onClick={() => escolherOutro(f)} disabled={!!ocupado} className="min-h-[44px] px-4 rounded-2xl bg-surface2 font-bold text-[0.8125rem] toque">Outro horário</button>
+              <button onClick={() => escolherOutro(f)} disabled={!!ocupado} className="mt-3 inline-flex items-center gap-1.5 text-[0.8125rem] font-extrabold text-greenText min-h-[40px] toque">Outro horário <IconArrowRight size={16} /></button>
             </div>
           </div>
         ))}
-      </Card>
+      </section>
       {outro && <FormReposicao falta={outro} onClose={() => setOutro(null)} onFeito={() => { setResolvidos((s) => new Set(s).add(outro.id)); setOutro(null); refetch(); }} />}
     </>
   );

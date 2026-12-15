@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { Titulo } from "../../components/Campo";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { useConvites } from "../../hooks/useConvites";
 import { useToast } from "../../components/Toast";
@@ -118,7 +119,7 @@ export default function ConvidarAlunos() {
       <button onClick={() => navigate("/treinador/mais")} className="min-h-[44px] -ml-1 pr-3 flex items-center gap-1 text-[0.8125rem] font-bold text-muted toque">
         <IconChevronLeft size={16} /> Mais
       </button>
-      <h1 className="font-display text-[1.625rem] font-bold leading-tight">Convidar alunos</h1>
+      <Titulo>Convidar alunos</Titulo>
       <div className="text-[0.8125rem] text-muted mt-1 leading-relaxed">O aluno cria a própria conta na tela de entrada do app, com o seu código. Você decide quem entra.</div>
 
       <SectionLabel>Seu código</SectionLabel>
@@ -211,7 +212,7 @@ export default function ConvidarAlunos() {
               <Chip key={d} type="button" ativo={form.dias === d} onClick={() => setForm((f) => ({ ...f, dias: d }))}>{d} dias</Chip>
             ))}
           </div>
-          <button type="submit" disabled={ocupado} className="btn-3d w-full mt-4 min-h-[50px] bg-green text-onGreen font-extrabold text-[0.875rem] uppercase tracking-[0.04em] rounded-[18px] disabled:opacity-50">
+          <button type="submit" disabled={ocupado} className="btn-3d w-full mt-4 min-h-[50px] bg-green text-onGreen font-extrabold text-[0.875rem] rounded-[14px] disabled:opacity-50">
             Criar convite
           </button>
         </form>

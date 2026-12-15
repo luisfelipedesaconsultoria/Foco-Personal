@@ -104,7 +104,7 @@ export default function Comecar() {
           <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mb-2">O plano</div>
           <div className="space-y-2.5">
             {oferta.planos.map((p) => (
-              <div key={p.id} className="w-full rounded-[20px] border-2 border-green bg-greenDim p-4">
+              <div key={p.id} className="w-full rounded-[14px] border-2 border-green bg-greenDim p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <div className="font-display font-bold text-[1.0625rem]">{p.nome}</div>
@@ -130,7 +130,7 @@ export default function Comecar() {
             ))}
           </div>
 
-          <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-6 mb-1">Crie sua conta</div>
+          <div className="f-secao mt-6 mb-1"><h2>Crie sua conta</h2></div>
 
           <label htmlFor="cad-nome" className="block text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-3 mb-1.5">
             Seu nome

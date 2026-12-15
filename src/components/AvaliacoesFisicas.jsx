@@ -368,7 +368,7 @@ function CartaoAvaliacao({ av, anterior, modo, alunoId, onComentar, onExcluir, o
       {modo === "treinador" && !av.comentarioTreinador && (
         <div className="mt-3">
           <textarea className={`${inputCls} resize-none`} rows={2} placeholder="Comentar para o aluno (ele recebe um aviso)" aria-label="Comentário para o aluno" value={comentario} onChange={(e) => setComentario(e.target.value)} maxLength={600} />
-          <button disabled={!comentario.trim() || ocupado} onClick={() => onComentar(av.id, comentario.trim())} className="mt-2 min-h-[44px] px-4 rounded-full bg-green text-onGreen font-extrabold text-[0.8125rem] disabled:opacity-50">
+          <button disabled={!comentario.trim() || ocupado} onClick={() => onComentar(av.id, comentario.trim())} className="mt-2 min-h-[44px] px-4 rounded-[12px] bg-green text-onGreen font-extrabold text-[0.8125rem] disabled:opacity-50">
             Enviar comentário
           </button>
         </div>

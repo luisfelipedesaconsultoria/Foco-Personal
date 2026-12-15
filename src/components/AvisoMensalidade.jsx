@@ -14,7 +14,7 @@ export default function AvisoMensalidade() {
   const atrasada = String(pendente.data).slice(0, 10) < hoje;
   const cor = atrasada ? "#FF7A45" : "#E8A23D";
   return (
-    <button onClick={() => navigate("/aluno/pagamentos")} className="w-full text-left rounded-[22px] p-4 min-h-[44px] toque" style={{ background: suave(cor, 14), boxShadow: `inset 0 0 0 1.5px ${suave(cor, 55)}` }}>
+    <button onClick={() => navigate("/aluno/pagamentos")} className="w-full text-left rounded-[14px] p-4 min-h-[44px] toque" style={{ background: suave(cor, 14), boxShadow: `inset 0 0 0 1.5px ${suave(cor, 55)}` }}>
       <div className="text-[0.875rem] font-bold" style={{ color: atrasada ? "rgb(var(--c-coral))" : "rgb(var(--c-atencao-texto))" }}>
         {atrasada ? "Mensalidade em atraso" : "Mensalidade a vencer"}
       </div>

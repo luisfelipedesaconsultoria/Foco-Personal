@@ -33,7 +33,7 @@ export default function AprovarAluno({ aluno, decidir, abrirFicha }) {
   };
 
   return (
-    <Card role="listitem" className="!p-3.5" data-testid="aluno-aguardando">
+    <div role="listitem" className="f-linha !block" data-testid="aluno-aguardando">
       <div className="flex items-start justify-between gap-2">
         <div className="font-bold text-[0.9375rem] break-words">{aluno.nome}</div>
         <Badge color={COR} bg={suave(COR, 18)}>Aguardando aprovação</Badge>
@@ -42,36 +42,36 @@ export default function AprovarAluno({ aluno, decidir, abrirFicha }) {
         Se cadastrou com o seu código{aluno.criadoEm ? ` · ${quando(aluno.criadoEm)}` : ""}
       </div>
 
-      <div className="text-[0.75rem] font-extrabold uppercase tracking-wide text-muted mt-3 mb-1.5">Como você vai atender</div>
+      <div className="f-secao mt-3 mb-1.5"><h2>Como você vai atender</h2></div>
       <div className="flex gap-2" role="group" aria-label={`Atendimento de ${aluno.nome}`}>
         <Chip ativo={tipo === "consultoria"} onClick={() => setTipo("consultoria")}>Consultoria</Chip>
         <Chip ativo={tipo === "presencial"} onClick={() => setTipo("presencial")}>Presencial</Chip>
       </div>
 
       {confirmarRecusa ? (
-        <div className="mt-3 rounded-xl bg-surface2 px-3 py-3">
+        <div className="mt-3 rounded-[12px] bg-surface2 px-3 py-3">
           <div className="text-[0.8125rem] leading-relaxed">Recusar o cadastro de {primeiro}? Ele não vai conseguir entrar no app.</div>
           <div className="flex gap-2 mt-2.5">
-            <button disabled={ocupado} onClick={() => rodar("recusar", `Cadastro de ${primeiro} recusado.`)} className="min-h-[44px] px-4 rounded-2xl bg-coral text-white font-extrabold text-[0.8125rem] toque disabled:opacity-60">
+            <button disabled={ocupado} onClick={() => rodar("recusar", `Cadastro de ${primeiro} recusado.`)} className="min-h-[44px] px-4 rounded-[12px] bg-coral text-white font-extrabold text-[0.8125rem] toque disabled:opacity-60">
               Sim, recusar
             </button>
-            <button disabled={ocupado} onClick={() => setConfirmarRecusa(false)} className="min-h-[44px] px-4 rounded-2xl bg-surface font-bold text-[0.8125rem] toque">
+            <button disabled={ocupado} onClick={() => setConfirmarRecusa(false)} className="min-h-[44px] px-4 rounded-[12px] bg-surface font-bold text-[0.8125rem] toque">
               Voltar
             </button>
           </div>
         </div>
       ) : (
         <div className="flex flex-wrap gap-2 mt-3">
-          <button disabled={ocupado} onClick={() => rodar("aprovar", `${primeiro} aprovado. Já pode usar o app.`)} aria-label={`Aprovar ${aluno.nome}`} className="min-h-[44px] px-5 rounded-2xl bg-green text-onGreen font-extrabold text-[0.8125rem] toque disabled:opacity-60">
+          <button disabled={ocupado} onClick={() => rodar("aprovar", `${primeiro} aprovado. Já pode usar o app.`)} aria-label={`Aprovar ${aluno.nome}`} className="min-h-[44px] px-5 rounded-[12px] bg-green text-onGreen font-extrabold text-[0.8125rem] toque disabled:opacity-60">
             Aprovar
           </button>
           {aluno.telefone && (
-            <a href={whatsappUrl(aluno.telefone, `Oi, ${primeiro}! Vi que você se cadastrou no meu app. `)} target="_blank" rel="noopener noreferrer" aria-label={`Chamar ${aluno.nome} no WhatsApp`} className="min-h-[44px] px-4 rounded-2xl bg-surface2 font-bold text-[0.8125rem] toque flex items-center">
+            <a href={whatsappUrl(aluno.telefone, `Oi, ${primeiro}! Vi que você se cadastrou no meu app. `)} target="_blank" rel="noopener noreferrer" aria-label={`Chamar ${aluno.nome} no WhatsApp`} className="min-h-[44px] px-4 rounded-[12px] bg-surface2 font-bold text-[0.8125rem] toque flex items-center">
               WhatsApp
             </a>
           )}
           {abrirFicha && (
-            <button onClick={abrirFicha} aria-label={`Ver ficha de ${aluno.nome}`} className="min-h-[44px] px-4 rounded-2xl bg-surface2 font-bold text-[0.8125rem] toque">
+            <button onClick={abrirFicha} aria-label={`Ver ficha de ${aluno.nome}`} className="min-h-[44px] px-4 rounded-[12px] bg-surface2 font-bold text-[0.8125rem] toque">
               Ver ficha
             </button>
           )}
@@ -80,6 +80,6 @@ export default function AprovarAluno({ aluno, decidir, abrirFicha }) {
           </button>
         </div>
       )}
-    </Card>
+    </div>
   );
 }

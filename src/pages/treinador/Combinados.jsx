@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Titulo } from "../../components/Campo";
 import { Link, useNavigate, useOutletContext } from "react-router-dom";
 import { useApiPost } from "../../hooks/useData";
 import { useToast } from "../../components/Toast";
@@ -113,7 +114,7 @@ export default function Combinados() {
       <button onClick={() => navigate("/treinador/mais")} className="min-h-[44px] -ml-1 pr-3 flex items-center gap-1 text-[0.8125rem] font-bold text-muted toque">
         <IconChevronLeft size={16} /> Mais
       </button>
-      <h1 className="font-display text-[1.625rem] font-bold leading-tight">Regras e combinados</h1>
+      <Titulo>Regras e combinados</Titulo>
       <button onClick={() => navigate("/treinador/convidar")} className="mt-3 w-full min-h-[48px] rounded-2xl border border-line bg-surface px-3.5 text-left text-[0.8125rem] toque">
         <b>Aluno novo se cadastra sozinho?</b> <span className="text-muted">O código e a aprovação ficam em Convidar alunos.</span>
       </button>

@@ -1,4 +1,5 @@
 import React, { useRef, useState } from "react";
+import { NoCampo, Titulo } from "../../components/Campo";
 import { useNavigate } from "react-router-dom";
 import { useRecados, useAlunos, useApiPost } from "../../hooks/useData";
 import { useAuth } from "../../hooks/useAuth";
@@ -110,15 +111,15 @@ export default function Recados() {
 
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
-      <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-[0.75rem] text-muted mb-4">
+      <NoCampo><button onClick={() => navigate(-1)} className="flex items-center gap-1 text-[0.75rem] text-onGreen opacity-80 mb-4">
         <IconChevronLeft size={15} /> Voltar
-      </button>
+      </button></NoCampo>
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="font-display text-[1.625rem] font-bold leading-tight">Recado em vídeo</h1>
+          <Titulo>Recado em vídeo</Titulo>
           <div className="text-[0.8125rem] text-muted mt-0.5">Aparece como card na tela inicial do aluno</div>
         </div>
-        <button onClick={() => setNovo(true)} aria-label="Novo recado em vídeo" className="btn-3d w-12 h-12 rounded-full bg-green text-onGreen flex items-center justify-center flex-shrink-0">
+        <button onClick={() => setNovo(true)} aria-label="Novo recado em vídeo" className="btn-3d w-12 h-12 rounded-[12px] bg-green text-onGreen flex items-center justify-center flex-shrink-0">
           <IconPlus size={20} />
         </button>
       </div>

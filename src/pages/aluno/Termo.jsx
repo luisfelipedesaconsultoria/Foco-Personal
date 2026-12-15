@@ -65,7 +65,7 @@ export default function Termo() {
       </div>
 
       <form onSubmit={enviar} noValidate>
-        <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-7 mb-2.5">Questionário de saúde (PAR-Q)</div>
+        <div className="f-secao mt-7 mb-2.5"><h2>Questionário de saúde (PAR-Q)</h2></div>
         <div className="space-y-3">
           {PERGUNTAS.map((p, i) => (
             <Card key={p.id} className="!p-3.5">
@@ -98,7 +98,7 @@ export default function Termo() {
         </label>
         <textarea id="obs-saude" className={`${inputCls} resize-none`} rows={3} maxLength={1000} value={observacoes} onChange={(e) => setObservacoes(e.target.value)} placeholder="Lesões, cirurgias, limitações…" />
 
-        <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-7 mb-2.5">Termo de consentimento</div>
+        <div className="f-secao mt-7 mb-2.5"><h2>Termo de consentimento</h2></div>
         <Card className="!p-3.5 text-[0.78125rem] leading-relaxed text-muted max-h-[220px] overflow-y-auto overscroll-contain">
           <p>
             Autorizo o uso dos meus dados pessoais e de saúde (respostas deste questionário, medidas corporais, treinos, vídeos de execução e frequência cardíaca) <strong className="text-ink">somente</strong> para meu acompanhamento pelo meu treinador, por meio deste aplicativo.

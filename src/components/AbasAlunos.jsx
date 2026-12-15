@@ -1,7 +1,8 @@
 import React from "react";
 import { NavLink } from "react-router-dom";
+import { NoCampo } from "./Campo";
 
-// Abas do menu "Alunos": a lista, os treinos (biblioteca e modelos) e os modelos de avaliação.
+// Abas do menu "Alunos": a lista, os treinos (biblioteca e modelos) e os modelos de avaliação. Ficam no campo do topo, sublinhadas.
 const ABAS = [
   ["/treinador/alunos", "Alunos"],
   ["/treinador/treinos", "Treinos"],
@@ -10,17 +11,14 @@ const ABAS = [
 
 export default function AbasAlunos() {
   return (
-    <nav aria-label="Seções de Alunos" className="fileira mb-4">
-      {ABAS.map(([to, rotulo]) => (
-        <NavLink
-          key={to}
-          to={to}
-          end
-          className={({ isActive }) => `flex-shrink-0 min-h-[40px] px-4 rounded-full border-2 text-[0.8125rem] font-bold flex items-center transition-colors ${isActive ? "bg-green border-green text-onGreen" : "border-line text-muted bg-surface"}`}
-        >
-          {rotulo}
-        </NavLink>
-      ))}
-    </nav>
+    <NoCampo>
+      <nav aria-label="Seções de Alunos" className="abas-campo -mb-1">
+        {ABAS.map(([to, rotulo]) => (
+          <NavLink key={to} to={to} end className="relative py-3 font-bold text-[0.875rem] min-h-[44px] flex items-center">
+            {rotulo}
+          </NavLink>
+        ))}
+      </nav>
+    </NoCampo>
   );
 }

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { Titulo } from "../../components/Campo";
 import { useAulaTreinador } from "../../context/AulaTreinador";
 import { useAlunos } from "../../hooks/useData";
 import { mmss } from "../../lib/aoVivo";
@@ -50,8 +51,8 @@ function SemAula({ a }) {
   };
   return (
     <>
-      <h1 className="font-display text-[1.625rem] font-bold mb-4">Monitor ao vivo</h1>
-      <form onSubmit={iniciar} className="relative rounded-[26px] border overflow-hidden p-5" style={{ borderColor: suave("rgb(var(--c-marca))", 45), background: "linear-gradient(145deg, rgb(var(--c-marca) / 0.22), rgb(var(--c-surface)) 66%)", boxShadow: "0 18px 40px -24px rgb(var(--c-marca))" }}>
+      <Titulo>Monitor ao vivo</Titulo>
+      <form onSubmit={iniciar} className="relative rounded-[28px] border overflow-hidden p-5" style={{ borderColor: suave("rgb(var(--c-marca))", 45), background: "linear-gradient(145deg, rgb(var(--c-marca) / 0.22), rgb(var(--c-surface)) 66%)" }}>
         <span className="absolute -right-6 -top-6 opacity-[0.10] text-greenText" aria-hidden="true"><IconHeartbeat size={170} /></span>
         <div className="relative">
           <div className="w-12 h-12 rounded-2xl bg-green text-onGreen flex items-center justify-center batida" style={{ animationDuration: "1.1s" }}>
@@ -106,7 +107,7 @@ function AulaAtiva({ a }) {
   return (
     <>
       {/* Cabeçalho ao vivo */}
-      <div className="relative rounded-[26px] border overflow-hidden p-5" style={{ borderColor: "rgb(255 59 59 / 0.45)", background: "linear-gradient(145deg, rgb(255 59 59 / 0.16), rgb(var(--c-surface)) 62%)", boxShadow: "0 18px 40px -26px #FF3B3B" }}>
+      <div className="relative rounded-[28px] border overflow-hidden p-5" style={{ borderColor: "rgb(255 59 59 / 0.45)", background: "linear-gradient(145deg, rgb(255 59 59 / 0.16), rgb(var(--c-surface)) 62%)" }}>
         <div className="flex items-center justify-between">
           {aula.comecouEm ? (
             <span className="inline-flex items-center gap-2 text-[0.6875rem] font-extrabold tracking-[0.16em] text-[#FF6B6B]">
@@ -127,7 +128,7 @@ function AulaAtiva({ a }) {
               <div className="text-[0.625rem] font-extrabold uppercase tracking-wider text-muted">Código da sala</div>
               <div className="font-num text-[1.75rem] leading-none text-greenText tracking-wider">{aula.roomCode}</div>
             </div>
-            <button onClick={copiar} aria-label="Copiar código da sala" className="w-11 h-11 rounded-full bg-greenDim flex items-center justify-center">
+            <button onClick={copiar} aria-label="Copiar código da sala" className="w-11 h-11 rounded-[12px] bg-greenDim flex items-center justify-center">
               <IconCopy size={18} color="rgb(var(--c-marca))" />
             </button>
           </div>
@@ -183,7 +184,7 @@ function AulaAtiva({ a }) {
       )}
       {participantes.length === 0 ? (
         <Card className="text-center !p-6 flex flex-col items-center gap-2.5">
-          <div className="w-12 h-12 rounded-full bg-greenDim text-greenText flex items-center justify-center"><IconPeople size={22} /></div>
+          <div className="w-12 h-12 rounded-[12px] bg-greenDim text-greenText flex items-center justify-center"><IconPeople size={22} /></div>
           <div className="font-bold text-[0.9375rem]">Aguardando alunos</div>
           <div className="text-[0.78125rem] text-muted leading-relaxed">Peça para entrarem pelo app (Treino, Cardio) ou conecte um bracelete aqui embaixo. Eles aparecem no ranking assim que houver leitura.</div>
         </Card>
@@ -236,7 +237,7 @@ function AulaAtiva({ a }) {
       {/* Braceletes à espera de conexão */}
       {pendentes.length > 0 && (
         <div className="space-y-2.5 mt-3">
-          <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-4">Braceletes para conectar</div>
+          <div className="f-secao mt-4"><h2>Braceletes para conectar</h2></div>
           {pendentes.map((s) => (
             <SlotPendente key={s.id} slot={s} onConnect={() => hr.connectSlot(s.id)} onRemove={() => hr.removeSlot(s.id)} />
           ))}
@@ -658,7 +659,7 @@ function Telao({ a, onSair: aoSair }) {
   const energia = <EnergiaTurma pontos={a.totais.pontos} presentes={a.totais.presentes} config={a.energiaTurma.config} grande />;
   const metas = metaDaAula && n > 0 ? <PlacarMetas participantes={a.participantes} meta={metaDaAula} grande /> : null;
   const kcal = n > 0 ? <CaloriasTotais lista={a.participantes} rotulo="Calorias da turma" grande /> : null;
-  const zonas = <div className="rounded-[22px] border border-line bg-surface p-5 flex flex-col justify-center flex-1"><ResumoZonas lista={a.participantes} grande /></div>;
+  const zonas = <div className="rounded-[14px] border border-line bg-surface p-5 flex flex-col justify-center flex-1"><ResumoZonas lista={a.participantes} grande /></div>;
 
   // Tela grande: energia à esquerda; meta da turma e zonas empilhadas à direita, sem deixar buraco na grade. Com muitos alunos, rola.
   return (

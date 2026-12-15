@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { NoCampo, Titulo } from "../../components/Campo";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { useAutomacoes, useApiPost } from "../../hooks/useData";
 import { Card, Chip, ErrorState, ListaSkeleton, inputCls, OutlineButton } from "../../components/ui";
@@ -136,10 +137,10 @@ export default function Automacoes() {
 
   return (
     <div className="px-[18px] pt-4 pb-4 page-enter">
-      <button onClick={() => navigate(-1)} className="inline-flex items-center gap-1 min-h-[44px] text-[0.8125rem] font-bold text-muted -ml-1">
+      <NoCampo><button onClick={() => navigate(-1)} className="inline-flex items-center gap-1 min-h-[44px] text-[0.8125rem] font-bold text-onGreen opacity-80 -ml-1">
         <IconChevronLeft size={14} /> Voltar
-      </button>
-      <h1 className="font-display text-[1.625rem] font-bold">Avisos e automações</h1>
+      </button></NoCampo>
+      <Titulo>Avisos e automações</Titulo>
       <div className="text-[0.8125rem] text-muted mt-0.5 leading-relaxed">Escolha quais push você e seus alunos recebem. Já vem ligado o que mais faz sentido: mexa só no que quiser.</div>
 
       {loading ? (

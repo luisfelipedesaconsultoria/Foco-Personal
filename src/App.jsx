@@ -78,6 +78,7 @@ const AdminTreinadores = lazy(() => import("./pages/admin/AdminTreinadores"));
 const AdminFaturamento = lazy(() => import("./pages/admin/AdminFaturamento"));
 const AdminBiblioteca = lazy(() => import("./pages/admin/AdminBiblioteca"));
 const AdminConfiguracoes = lazy(() => import("./pages/admin/AdminConfiguracoes"));
+const AdminMais = lazy(() => import("./pages/admin/AdminMais"));
 
 function RequireRole({ role, children }) {
   const { role: currentRole, loading, precisaDefinirSenha, profile, isDemo } = useAuth();
@@ -356,6 +357,7 @@ function AppRoutes() {
         <Route path="faturamento" element={<AdminFaturamento />} />
         <Route path="biblioteca" element={<AdminBiblioteca />} />
         <Route path="configuracoes" element={<AdminConfiguracoes />} />
+        <Route path="mais" element={<AdminMais />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

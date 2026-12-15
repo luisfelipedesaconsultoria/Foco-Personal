@@ -58,7 +58,7 @@ export default function Conquistas() {
             nomeArquivo="card-de-atleta"
             titulo="Meu card de atleta"
             rotulo="Gerar meu card de atleta"
-            className="w-full flex items-center justify-between gap-3 rounded-[24px] bg-green text-onGreen px-5 min-h-[72px] font-display font-extrabold text-[1rem] toque"
+            className="w-full flex items-center justify-between gap-3 rounded-[14px] bg-green text-onGreen px-5 min-h-[72px] font-display font-extrabold text-[1rem] toque"
           />
         )}
 
@@ -112,7 +112,7 @@ export default function Conquistas() {
             {badges.length > 0 && (
               <div className="flex flex-wrap gap-1.5 mt-3" aria-label="Conquistas">
                 {badges.map((b) => (
-                  <span key={b} className="inline-flex items-center gap-1 text-[0.75rem] font-bold px-2.5 py-1 rounded-full bg-greenDim text-greenText">
+                  <span key={b} className="inline-flex items-center gap-1 text-[0.75rem] font-bold px-2.5 py-1 rounded-[12px] bg-greenDim text-greenText">
                     <IconCheck size={11} /> {b}
                   </span>
                 ))}

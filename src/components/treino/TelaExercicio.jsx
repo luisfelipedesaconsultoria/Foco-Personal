@@ -73,7 +73,7 @@ function EspacoVideo({ url, titulo, onAbrir }) {
         <button onClick={onAbrir} aria-label={`Assistir ao vídeo: ${titulo}`} className="absolute inset-0 rounded-2xl overflow-hidden border border-line bg-black group">
           {youtubeId(url) && <img src={miniatura(youtubeId(url))} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover opacity-60" />}
           <span className="absolute inset-0 flex items-center justify-center gap-2.5 text-white font-extrabold text-[0.875rem]">
-            <span className="w-10 h-10 rounded-full bg-green flex items-center justify-center"><IconPlay size={16} color="rgb(var(--c-on-marca))" filled /></span>
+            <span className="w-10 h-10 rounded-[12px] bg-green flex items-center justify-center"><IconPlay size={16} color="rgb(var(--c-on-marca))" filled /></span>
             Ver como se faz
           </span>
         </button>
@@ -85,7 +85,7 @@ function EspacoVideo({ url, titulo, onAbrir }) {
 // Um contador grande: o número é o herói; − e + com 52 px de altura, fáceis de acertar suado.
 function Contador({ rotulo, valor, unidade, onMenos, onMais, placeholder = "0" }) {
   return (
-    <div className="flex-1 min-w-0 rounded-[18px] bg-surface2 border border-line px-2.5 pt-2 pb-2.5">
+    <div className="flex-1 min-w-0 rounded-[14px] bg-surface2 border border-line px-2.5 pt-2 pb-2.5">
       <div className="text-[0.625rem] font-extrabold tracking-[0.16em] uppercase text-muted">{rotulo}</div>
       <div className="flex items-baseline justify-center gap-1.5 h-[44px]">
         <span className="font-display leading-none text-[2.5rem]" style={num} aria-live="polite">{valor != null ? kg(valor) : placeholder}</span>
@@ -134,7 +134,7 @@ function BotaoAcao({ icone: Icone, rotulo, onClick, aviso = false, rotuloAria })
     <button onClick={onClick} aria-label={rotuloAria} className="relative flex-1 min-w-0 h-[48px] rounded-[14px] bg-surface2 border border-line flex flex-col items-center justify-center gap-0.5 text-[0.6875rem] font-bold toque">
       <Icone size={17} />
       <span className="truncate max-w-full px-1">{rotulo}</span>
-      {aviso && <span aria-hidden="true" className="absolute top-1.5 right-2.5 w-2 h-2 rounded-full bg-green" />}
+      {aviso && <span aria-hidden="true" className="absolute top-1.5 right-2.5 w-2 h-2 rounded-[12px] bg-green" />}
     </button>
   );
 }
@@ -255,7 +255,7 @@ export default function TelaExercicio({
           <BotaoAcao icone={IconInfo} onClick={() => setDetalhes(true)} rotulo="Detalhes" aviso={temDetalhe} />
           <BotaoAcao icone={IconSkip} onClick={onEncerrar} rotulo={acaoEncerrar} />
         </div>
-        <PrimaryButton onClick={onFinalizar} disabled={!podeFinalizar} className="!min-h-[60px] !text-[1.0625rem] !mt-2 !rounded-[20px] uppercase tracking-wide">
+        <PrimaryButton onClick={onFinalizar} disabled={!podeFinalizar} className="!min-h-[60px] !text-[1.0625rem] !mt-2 !rounded-[14px] uppercase tracking-wide">
           <IconCheck size={21} color="rgb(var(--c-on-marca))" /> {rotuloBotao}
         </PrimaryButton>
       </div>

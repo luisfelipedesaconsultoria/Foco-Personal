@@ -77,11 +77,11 @@ export function MetodoSheet({ chave, onClose }) {
   return (
     <Sheet title={m.nome} onClose={onClose}>
       <p className="text-[0.9375rem] leading-relaxed font-semibold">{m.resumo}</p>
-      <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-5 mb-2">Como fazer</div>
+      <div className="f-secao mt-5 mb-2"><h2>Como fazer</h2></div>
       <ol className="space-y-2">
         {m.como.map((passo, i) => (
           <li key={i} className="flex gap-3 rounded-2xl bg-surface2 px-3.5 py-3">
-            <span className="w-6 h-6 rounded-full bg-greenDim text-greenText text-[0.75rem] font-extrabold flex items-center justify-center flex-shrink-0">{i + 1}</span>
+            <span className="w-6 h-6 rounded-[12px] bg-greenDim text-greenText text-[0.75rem] font-extrabold flex items-center justify-center flex-shrink-0">{i + 1}</span>
             <span className="text-[0.875rem] leading-relaxed">{passo}</span>
           </li>
         ))}
@@ -131,7 +131,7 @@ export function FeedbackSheet({ nome, feitas, total, parcial, onSalvar, onPular,
 
       {parcial && feitas < total && (
         <>
-          <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-4 mb-2">Por que parou?</div>
+          <div className="f-secao mt-4 mb-2"><h2>Por que parou?</h2></div>
           <div className="flex flex-wrap gap-2">
             {MOTIVOS.map(([v, r]) => (
               <button key={v} onClick={() => { setMotivo(v); if (v === "dor") setDor(true); }} className={chip(motivo === v)}>
@@ -142,7 +142,7 @@ export function FeedbackSheet({ nome, feitas, total, parcial, onSalvar, onPular,
         </>
       )}
 
-      <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-4 mb-2">Como você sentiu a carga?</div>
+      <div className="f-secao mt-4 mb-2"><h2>Como você sentiu a carga?</h2></div>
       <div className="grid grid-cols-5 gap-1.5">
         {DIFICULDADES.map(([v, emoji, r]) => (
           <button key={v} onClick={() => setDificuldade(v)} aria-pressed={dificuldade === v} className={`rounded-2xl border-2 py-2 flex flex-col items-center gap-0.5 ${dificuldade === v ? "border-green bg-greenDim" : "border-line"}`}>

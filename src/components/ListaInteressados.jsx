@@ -55,7 +55,7 @@ export default function ListaInteressados({ interessados, marcar, soNovos = fals
   return (
     <div className="space-y-2.5" role="list" aria-label="Quem pediu para treinar">
       {lista.map((i) => (
-        <Card key={i.id} role="listitem" className="!p-3.5" data-testid="interessado">
+        <div key={i.id} role="listitem" className="f-linha !block" data-testid="interessado">
           <div className="flex items-start justify-between gap-2">
             <div className="font-bold text-[0.9375rem] break-words">{i.nome}</div>
             {i.preCadastro && i.status !== "aluno" && i.status !== "descartado" ? (
@@ -69,7 +69,7 @@ export default function ListaInteressados({ interessados, marcar, soNovos = fals
             {!i.preCadastro && i.servico ? `${i.servico} · ` : ""}
             {quando(i.criadoEm)}
           </div>
-          {i.mensagem && <div className="mt-2 rounded-xl bg-surface2 px-3 py-2 text-[0.8125rem] leading-relaxed">{i.preCadastro ? i.mensagem.replace("[Pré-cadastro] ", "") : i.mensagem}</div>}
+          {i.mensagem && <div className="mt-2 rounded-[12px] bg-surface2 px-3 py-2 text-[0.8125rem] leading-relaxed">{i.preCadastro ? i.mensagem.replace("[Pré-cadastro] ", "") : i.mensagem}</div>}
           {(i.status === "novo" || i.status === "contatado") && (
             <div className="flex flex-wrap gap-2 mt-3">
               <a
@@ -78,7 +78,7 @@ export default function ListaInteressados({ interessados, marcar, soNovos = fals
                 rel="noopener noreferrer"
                 onClick={() => i.status === "novo" && mudar(i, "contatado")}
                 aria-label={`Chamar ${i.nome} no WhatsApp`}
-                className="min-h-[44px] px-4 rounded-2xl bg-green text-onGreen font-extrabold text-[0.8125rem] toque flex items-center"
+                className="min-h-[44px] px-4 rounded-[12px] bg-green text-onGreen font-extrabold text-[0.8125rem] toque flex items-center"
               >
                 WhatsApp
               </a>
@@ -86,12 +86,12 @@ export default function ListaInteressados({ interessados, marcar, soNovos = fals
                 disabled={ocupado === i.id}
                 onClick={() => navigate("/treinador/alunos/novo", { state: { interessado: { id: i.id, nome: i.nome, telefone: i.telefone, email: i.email || "" } } })}
                 aria-label={`Cadastrar ${i.nome} como aluno`}
-                className="min-h-[44px] px-4 rounded-2xl bg-surface2 font-bold text-[0.8125rem] toque disabled:opacity-60"
+                className="min-h-[44px] px-4 rounded-[12px] bg-surface2 font-bold text-[0.8125rem] toque disabled:opacity-60"
               >
                 {i.preCadastro ? "Aprovar e cadastrar" : "Cadastrar como aluno"}
               </button>
               {!convites[i.id] && (
-                <button disabled={ocupado === i.id} onClick={() => convidar(i)} aria-label={`Enviar convite do app para ${i.nome}`} className="min-h-[44px] px-4 rounded-2xl bg-surface2 font-bold text-[0.8125rem] toque disabled:opacity-60">
+                <button disabled={ocupado === i.id} onClick={() => convidar(i)} aria-label={`Enviar convite do app para ${i.nome}`} className="min-h-[44px] px-4 rounded-[12px] bg-surface2 font-bold text-[0.8125rem] toque disabled:opacity-60">
                   Convidar para o app
                 </button>
               )}
@@ -101,7 +101,7 @@ export default function ListaInteressados({ interessados, marcar, soNovos = fals
             </div>
           )}
           {convites[i.id] && (
-            <div className="mt-3 rounded-xl bg-surface2 px-3.5 py-3" data-testid="convite-do-contato">
+            <div className="mt-3 rounded-[12px] bg-surface2 px-3.5 py-3" data-testid="convite-do-contato">
               <div className="text-[0.75rem] font-extrabold uppercase tracking-wide text-muted">Convite pronto · vale 7 dias</div>
               <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">{i.nome.split(" ")[0]} cria a conta pelo link e já entra, sem esperar aprovação.</div>
               <a
@@ -109,13 +109,13 @@ export default function ListaInteressados({ interessados, marcar, soNovos = fals
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => i.status === "novo" && mudar(i, "contatado")}
-                className="mt-2.5 min-h-[44px] px-4 rounded-2xl bg-green text-onGreen font-extrabold text-[0.8125rem] toque inline-flex items-center"
+                className="mt-2.5 min-h-[44px] px-4 rounded-[12px] bg-green text-onGreen font-extrabold text-[0.8125rem] toque inline-flex items-center"
               >
                 Enviar no WhatsApp
               </a>
             </div>
           )}
-        </Card>
+        </div>
       ))}
     </div>
   );

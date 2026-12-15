@@ -1,5 +1,6 @@
 import AbasAlunos from "../../components/AbasAlunos";
 import React, { useMemo, useState } from "react";
+import { Titulo } from "../../components/Campo";
 import { useTreinosTemplates, useExercicios, useDuplicarTemplate, useApiPost, useAlunos } from "../../hooks/useData";
 import { Card, Badge, ErrorState, Sheet, PrimaryButton, OutlineButton, inputCls, Chip, Poster, Fileira, ListaSkeleton, EmptyState } from "../../components/ui";
 import ProgramaBuilder from "../../components/ProgramaBuilder";
@@ -122,11 +123,11 @@ export default function Treinos() {
       <AbasAlunos />
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="font-display text-[1.625rem] font-bold leading-tight">Treinos</h1>
+          <Titulo>Treinos</Titulo>
           <div className="text-[0.8125rem] text-muted mt-0.5">Programas prontos e sua biblioteca</div>
         </div>
         {aba === "modelos" && (
-          <button onClick={() => setBuilder({ modo: "modelo", inicial: null })} aria-label="Criar modelo de treino" className="btn-3d w-12 h-12 rounded-full bg-green text-onGreen flex items-center justify-center flex-shrink-0">
+          <button onClick={() => setBuilder({ modo: "modelo", inicial: null })} aria-label="Criar modelo de treino" className="btn-3d w-12 h-12 rounded-[12px] bg-green text-onGreen flex items-center justify-center flex-shrink-0">
             <IconPlus size={20} />
           </button>
         )}
@@ -194,7 +195,7 @@ export default function Treinos() {
               {meus.length ? (
                 meus.map(poster)
               ) : (
-                <button onClick={() => setBuilder({ modo: "modelo", inicial: null })} className="w-[148px] h-[195px] rounded-[22px] border-2 border-dashed border-line flex flex-col items-center justify-center gap-2 text-muted flex-shrink-0">
+                <button onClick={() => setBuilder({ modo: "modelo", inicial: null })} className="w-[148px] h-[195px] rounded-[14px] border-2 border-dashed border-line flex flex-col items-center justify-center gap-2 text-muted flex-shrink-0">
                   <IconPlus size={26} />
                   <span className="text-[0.8125rem] font-bold px-3 text-center">Criar do zero</span>
                 </button>
@@ -245,7 +246,7 @@ export default function Treinos() {
                 <ol className="space-y-1.5">
                   {(d.exercicios || []).map((e, i) => (
                     <li key={i} className="flex items-center gap-3 rounded-2xl bg-surface2 px-3.5 py-2.5">
-                      <span className="w-6 h-6 rounded-full bg-greenDim text-greenText text-[0.75rem] font-extrabold flex items-center justify-center flex-shrink-0">{i + 1}</span>
+                      <span className="w-6 h-6 rounded-[12px] bg-greenDim text-greenText text-[0.75rem] font-extrabold flex items-center justify-center flex-shrink-0">{i + 1}</span>
                       <span className="flex-1 min-w-0 font-bold text-[0.8125rem]">
                         {nomeLimpo(e.nome)}
                         {metodoVisivel(e.metodo) && <span className="block text-[0.75rem] font-semibold text-greenText">{metodoVisivel(e.metodo).nome}</span>}

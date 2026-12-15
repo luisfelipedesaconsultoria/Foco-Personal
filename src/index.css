@@ -24,7 +24,7 @@ html[data-tema="escuro"] {
   --c-azul-texto: 95 168 255;
   --c-laranja-texto: 232 116 45;
   --c-vermelho-texto: 229 72 77;
-  --sombra-card: 0 1px 0 rgb(255 255 255 / 0.04) inset;
+  --sombra-card: none;
   --sombra-botao: none;
 }
 html[data-tema="claro"] {
@@ -47,7 +47,7 @@ html[data-tema="claro"] {
   --c-azul-texto: 52 92 140;
   --c-laranja-texto: 128 64 25;
   --c-vermelho-texto: 160 50 54;
-  --sombra-card: 0 1px 2px rgb(24 23 20 / 0.05), 0 6px 18px rgb(24 23 20 / 0.05);
+  --sombra-card: none;
   --sombra-botao: none;
 }
 
@@ -258,39 +258,22 @@ h1, h1.font-display { font-stretch: 72%; font-weight: 800; text-transform: upper
   outline-offset: 2px;
 }
 
-/* Botões flutuantes: o principal tem relevo e sobe 1 px; ao toque afunda na hora (sem transição na descida) e volta
-   rápido. O efeito vale para todo botão com fundo da marca e para os que usam .btn-3d, sem mexer tela por tela. */
-:root { --flutua-brilho: rgb(255 255 255 / 0.3); --flutua-sec-brilho: rgb(255 255 255 / 0.55); --flutua-sec-sombra: rgb(24 23 20 / 0.28); }
-html[data-tema="escuro"] { --flutua-sec-brilho: rgb(255 255 255 / 0.07); --flutua-sec-sombra: rgb(0 0 0 / 0.55); }
-/* Todo botão de ação na cor da marca fala no mesmo tom: caixa-alta, levemente espaçado (os de alternar, com aria-pressed, ficam como estão). */
-button.bg-green:not([aria-pressed]) { text-transform: uppercase; letter-spacing: 0.04em; }
+/* Botões planos: sem brilho, sem sombra colorida e sem 3D. A resposta ao toque é só um leve afundar (a descida é imediata). */
 .btn-3d,
 button.bg-green:not([aria-pressed]) {
-  transition: transform 0.09s ease-out, box-shadow 0.09s ease-out, opacity 0.12s ease;
-  will-change: transform;
-}
-button.bg-green:not([aria-pressed]):not(:disabled) {
-  box-shadow: inset 0 1px 0 var(--flutua-brilho), 0 9px 18px -9px rgb(var(--c-marca) / 0.8), 0 2px 4px rgb(0 0 0 / 0.14);
-  transform: translateY(-1px);
-}
-.btn-3d.bg-surface2:not(:disabled) {
-  box-shadow: inset 0 1px 0 var(--flutua-sec-brilho), 0 7px 14px -9px var(--flutua-sec-sombra), 0 1px 2px rgb(0 0 0 / 0.08);
-  transform: translateY(-1px);
+  transition: transform 0.09s ease-out, opacity 0.12s ease;
 }
 .btn-3d:active:not(:disabled),
 button.bg-green:not([aria-pressed]):active:not(:disabled) {
   transition: none;
-  transform: translateY(1px) scale(0.985);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 2px 4px -2px rgb(var(--c-marca) / 0.6);
+  transform: scale(0.985);
 }
-.btn-3d.bg-surface2:active:not(:disabled) { box-shadow: 0 1px 2px rgb(0 0 0 / 0.14); }
 /* Toda ação de toque ganha resposta, sem precisar de classe (a descida é instantânea). */
 button:not(:disabled):active, a[role="button"]:active, [role="button"]:active { transition: none; }
 .toque { transition: transform 0.09s ease-out; }
 .toque:active { transform: scale(0.98); transition: none; }
 @media (prefers-reduced-motion: reduce) {
   .btn-3d:active:not(:disabled), .toque:active, button.bg-green:not([aria-pressed]):active:not(:disabled) { transform: none; }
-  button.bg-green:not([aria-pressed]):not(:disabled), .btn-3d.bg-surface2:not(:disabled) { transform: none; }
 }
 
 /* Entrada em sequência: os filhos aparecem um depois do outro. */
@@ -373,3 +356,120 @@ button:not(:disabled):active, a[role="button"]:active, [role="button"]:active { 
 @media (prefers-reduced-motion: reduce) {
   .meta-batida, .celebra { animation: none !important; }
 }
+
+/* ---------- Padrão Foco v2: campo + folha ---------- */
+/* Raios: 28 (folha e herói), 14 (controles e quadros), 4 (segmentos). */
+:root { --r-folha: 28px; --r-quadro: 14px; --r-seg: 4px; }
+
+/* O topo de cada tela é um campo na cor do personal, com curvas de nível sutis; o conteúdo sobe numa folha por cima. */
+.campo { position: relative; background: rgb(var(--c-marca)); color: rgb(var(--c-on-marca)); padding-bottom: 46px; overflow: hidden; }
+.campo:has(.campo-slot:empty) { padding-bottom: 36px; }
+.campo > * { position: relative; }
+svg.contornos { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke-width: 1; stroke-linecap: round; pointer-events: none; }
+.campo > svg.contornos { opacity: 0.17; stroke: rgb(var(--c-on-marca)); }
+.campo-slot { padding: 0 18px; }
+.campo-slot:empty { display: none; }
+.folha { position: relative; margin-top: -24px; background: rgb(var(--c-bg)); border-radius: var(--r-folha) var(--r-folha) 0 0; min-height: 60vh; }
+/* Frase do dia: uma frase humana, com o dado importante em destaque. */
+.frase { font-size: 1.5625rem; line-height: 1.16; font-weight: 700; letter-spacing: -0.015em; text-wrap: balance; }
+.frase b { font-weight: 800; box-shadow: inset 0 -0.36em 0 rgb(var(--c-on-marca) / 0.16); }
+/* Título de tela dentro do campo. */
+.campo h1 { color: rgb(var(--c-on-marca)); font-size: 2.125rem; }
+/* Abas sublinhadas dentro do campo. */
+.abas-campo { display: flex; gap: 22px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+.abas-campo::-webkit-scrollbar { display: none; }
+.abas-campo button, .abas-campo a { position: relative; padding: 12px 0; font-weight: 700; font-size: 0.875rem; opacity: 0.62; min-height: 44px; }
+.abas-campo button[aria-selected="true"], .abas-campo a[aria-current="page"] { opacity: 1; }
+.abas-campo button[aria-selected="true"]::after, .abas-campo a[aria-current="page"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: currentColor; }
+
+/* Marca de foco: quadradinho sólido (selo, tira da semana). */
+.foco-ponto { display: inline-block; width: 6px; height: 6px; border-radius: 1.5px; background: currentColor; flex-shrink: 0; }
+
+/* Medidor em blocos: um bloco por unidade (treino da meta, 10 min de cardio). */
+.blocos { display: flex; gap: 3px; }
+.blocos > i { flex: 1; height: 14px; border-radius: var(--r-seg); background: rgb(var(--c-ink) / 0.1); }
+.blocos > i.on { background: rgb(var(--c-marca)); }
+.campo .blocos > i { background: rgb(var(--c-on-marca) / 0.16); }
+.campo .blocos > i.on { background: rgb(var(--c-on-marca)); }
+
+/* Numeral grande solto (sem caixa): peso, treinos, valores. */
+.numeral { font-family: "Archivo", "Figtree", system-ui, sans-serif; font-stretch: 78%; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; line-height: 1; }
+
+/* Lista em linhas: filete entre itens, sem cartão por item. */
+.linhas > * + * { border-top: 1px solid rgb(var(--c-line)); }
+.abas-campo { -webkit-mask-image: linear-gradient(90deg, #000 90%, transparent); mask-image: linear-gradient(90deg, #000 90%, transparent); padding-right: 24px; }
+
+/* Sem degradê nos cartões internos: tom chapado (os desenhos antigos tinham degradê em linha). */
+.folha [style*="linear-gradient"] { background-image: none !important; background-color: rgb(var(--c-surface)) !important; }
+
+.campo-slot { display: flex; flex-direction: column; }
+.campo-slot > h1 { order: 1; }
+.campo-slot > .abas-campo { order: 5; }
+.campo-slot > button { align-self: flex-start; }
+
+/* ===== Peças da projeção (linhas, selos, linha do tempo, números em faixa, escalas) ===== */
+.f-linha { display: flex; align-items: center; gap: 13px; padding: 14px 0; border-top: 1px solid rgb(var(--c-line)); width: 100%; text-align: left; }
+.f-linhas > .f-linha:first-child, .f-linhas > :first-child > .f-linha:first-child { border-top: 0; }
+.f-linha .g { flex: 1; min-width: 0; }
+.f-linha b { display: block; font-size: 0.9375rem; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
+.f-linha .s { display: block; font-size: 0.78rem; color: rgb(var(--c-muted)); margin-top: 2px; }
+.f-selo { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px; border-radius: 7px; font-size: 0.6875rem; font-weight: 800; letter-spacing: 0.02em; white-space: nowrap; background: rgb(var(--c-ink) / 0.08); color: rgb(var(--c-muted)); flex-shrink: 0; }
+.f-selo::before { content: ""; width: 6px; height: 6px; border-radius: 1.5px; background: currentColor; }
+.f-selo.ok { background: rgb(var(--c-sucesso-texto) / 0.16); color: rgb(var(--c-sucesso-texto)); }
+.f-selo.atn { background: rgb(var(--c-atencao-texto) / 0.16); color: rgb(var(--c-atencao-texto)); }
+.f-selo.risco { background: rgb(var(--c-coral) / 0.15); color: rgb(var(--c-coral)); }
+.f-selo.info { background: rgb(var(--c-azul-texto) / 0.15); color: rgb(var(--c-azul-texto)); }
+.f-av { position: relative; width: 44px; height: 44px; border-radius: 12px; background: rgb(var(--c-surface2)); color: rgb(var(--c-ink)); display: flex; align-items: center; justify-content: center; font: 800 0.9375rem "Archivo", "Figtree", sans-serif; flex-shrink: 0; overflow: visible; }
+.f-av img { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; }
+.f-av .md { position: absolute; right: -4px; bottom: -4px; width: 15px; height: 15px; border-radius: 4px; border: 2px solid rgb(var(--c-bg)); background: rgb(var(--c-marca)); }
+.f-av .md.on { background: rgb(var(--c-bg)); border: 2px solid rgb(var(--c-marca-texto)); }
+.f-tl .h { display: grid; grid-template-columns: 54px 1fr; gap: 10px; padding: 0 0 16px; text-align: left; width: 100%; }
+.f-tl .h .t { font: 800 1.25rem "Archivo", "Figtree", sans-serif; font-stretch: 78%; }
+.f-tl .h .b { border-left: 3px solid rgb(var(--c-line)); padding-left: 14px; min-height: 46px; }
+.f-tl .h.on .b { border-color: rgb(var(--c-marca)); }
+.f-tl .h b { display: block; font-size: 0.9375rem; }
+.f-tl .h .s { font-size: 0.78rem; color: rgb(var(--c-muted)); display: block; }
+.f-kpis { display: grid; grid-template-columns: repeat(3, 1fr); }
+.f-kpis > * { padding: 2px 12px; border-left: 1px solid rgb(var(--c-line)); text-align: left; }
+.f-kpis > :first-child { border-left: 0; padding-left: 0; }
+.f-kpis small { display: block; font-size: 0.72rem; color: rgb(var(--c-muted)); font-weight: 700; margin-top: 6px; line-height: 1.25; }
+.f-agora { border-radius: 28px; background: rgb(var(--c-surface)); padding: 18px 18px 18px 24px; position: relative; overflow: hidden; border: 1px solid rgb(var(--c-line)); }
+.f-agora::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: rgb(var(--c-marca)); }
+.f-pulso { display: inline-flex; align-items: center; gap: 8px; font-size: 0.6875rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: rgb(var(--c-marca-texto)); }
+.f-pulso::before { content: ""; width: 9px; height: 9px; border-radius: 2px; background: rgb(var(--c-marca)); box-shadow: 0 0 0 4px rgb(var(--c-marca) / 0.25); }
+.f-esc { display: flex; gap: 6px; }
+.f-esc button { flex: 1; height: 48px; border-radius: 12px; background: rgb(var(--c-surface)); display: flex; align-items: center; justify-content: center; font: 800 1.0625rem "Archivo", "Figtree", sans-serif; color: rgb(var(--c-muted)); }
+.f-esc button[aria-pressed="true"], .f-esc button[aria-checked="true"] { background: rgb(var(--c-marca)); color: rgb(var(--c-on-marca)); }
+.f-lab { font-size: 0.75rem; font-weight: 800; color: rgb(var(--c-muted)); margin-bottom: 7px; letter-spacing: 0.02em; }
+.f-tecla { display: inline-flex; align-items: center; gap: 7px; height: 42px; padding: 0 14px; border-radius: 12px; border: 1.5px solid rgb(var(--c-line)); font-weight: 700; font-size: 0.84rem; }
+.f-tecla[aria-pressed="true"], .f-tecla[aria-checked="true"], .f-tecla.on { background: rgb(var(--c-marca)); border-color: rgb(var(--c-marca)); color: rgb(var(--c-on-marca)); }
+.f-secao { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 4px; }
+.f-secao h2 { font-size: 1.0625rem; font-weight: 800; }
+.f-secao a, .f-secao button { font-size: 0.8125rem; font-weight: 800; color: rgb(var(--c-marca-texto)); }
+.f-ex { display: flex; gap: 14px; align-items: center; padding: 14px 0; border-top: 1px solid rgb(var(--c-line)); width: 100%; text-align: left; position: relative; }
+.f-ex:first-child { border-top: 0; }
+.f-ex .n { font: 800 1.625rem "Archivo", "Figtree", sans-serif; font-stretch: 78%; width: 36px; color: rgb(var(--c-ink) / 0.28); }
+.f-ex.on .n { color: rgb(var(--c-marca-texto)); }
+.f-ex.bi::before { content: ""; position: absolute; left: -18px; top: 10px; bottom: 10px; width: 3px; background: rgb(var(--c-atencao-texto)); }
+.f-ex .g { flex: 1; min-width: 0; }
+.f-ex b { display: block; font-size: 0.9375rem; line-height: 1.25; }
+.f-ex .s { font-size: 0.78rem; color: rgb(var(--c-muted)); }
+.f-ex .carga { text-align: right; }
+.f-ex .carga small { display: block; font-size: 0.6875rem; color: rgb(var(--c-muted)); font-weight: 700; margin-top: 2px; }
+.f-cta { position: sticky; bottom: 4.6rem; padding: 12px 0 8px; background: linear-gradient(transparent, rgb(var(--c-bg)) 30%); z-index: 5; }
+.f-tile { background: rgb(var(--c-surface)); border-radius: 14px; padding: 14px; text-align: left; }
+.f-tile .l { display: flex; align-items: center; gap: 7px; font-size: 0.75rem; font-weight: 700; color: rgb(var(--c-muted)); margin-bottom: 10px; }
+.f-vidro { display: flex; gap: 8px; flex-wrap: wrap; }
+.f-vidro > * { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 12px; border-radius: 10px; background: rgb(var(--c-on-marca) / 0.13); font-size: 0.78rem; font-weight: 700; }
+.campo-slot .f-busca { display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 14px; border-radius: 12px; background: rgb(var(--c-on-marca) / 0.13); font-size: 0.875rem; font-weight: 600; color: inherit; }
+.campo-slot .f-busca input { background: transparent; flex: 1; min-width: 0; outline: none; color: inherit; }
+.campo-slot .f-busca input::placeholder { color: inherit; opacity: 0.75; }
+.f-abas-folha { display: flex; gap: 22px; overflow-x: auto; white-space: nowrap; border-bottom: 1px solid rgb(var(--c-line)); scrollbar-width: none; }
+.f-abas-folha::-webkit-scrollbar { display: none; }
+.f-abas-folha button { position: relative; padding: 12px 0; font-weight: 700; font-size: 0.875rem; color: rgb(var(--c-muted)); min-height: 44px; }
+.f-abas-folha button[aria-selected="true"], .f-abas-folha button[aria-pressed="true"] { color: rgb(var(--c-ink)); }
+.f-abas-folha button[aria-selected="true"]::after, .f-abas-folha button[aria-pressed="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: rgb(var(--c-marca)); }
+.f-abas-folha sup { font-size: 0.65rem; font-weight: 800; margin-left: 4px; opacity: 0.8; }
+.f-btn-sm { height: 40px; padding: 0 14px; border-radius: 12px; font-weight: 800; font-size: 0.8125rem; display: inline-flex; align-items: center; }
+.f-btn-p { background: rgb(var(--c-marca)); color: rgb(var(--c-on-marca)); }
+.f-btn-s { background: rgb(var(--c-surface2)); color: rgb(var(--c-ink)); }

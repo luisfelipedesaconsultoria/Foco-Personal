@@ -5,6 +5,7 @@ import { useAuth } from "../../hooks/useAuth";
 import CardioNoTreino from "../../components/treino/CardioNoTreino";
 import { useToast } from "../../components/Toast";
 import { apiGet, atenderAluno, soltarAtendimento } from "../../lib/api";
+import { NoCampo, Titulo, AbasCampo } from "../../components/Campo";
 import { Card, Avatar, Chip, PrimaryButton, OutlineButton, Spinner, ErrorState, SectionLabel, Sheet, Campo, inputCls } from "../../components/ui";
 import { formatBRL } from "../../lib/format";
 import CardioIndividual from "../../components/CardioIndividual";
@@ -74,28 +75,18 @@ export default function Atendimento() {
 
   return (
     <div className="px-[18px] pt-4 pb-4 page-enter">
-      <button onClick={() => navigate(`/treinador/alunos/${alunoId}`)} className="inline-flex items-center gap-1 min-h-[44px] text-[0.8125rem] font-bold text-muted -ml-1">
-        <IconChevronLeft size={14} /> Ficha do aluno
-      </button>
+      <NoCampo>
+        <button onClick={() => navigate(`/treinador/alunos/${alunoId}`)} className="inline-flex items-center gap-1 min-h-[44px] text-[0.8125rem] font-bold text-onGreen opacity-80 -ml-1">
+          <IconChevronLeft size={14} /> Ficha do aluno
+        </button>
+        <div className="rotulo-atleta opacity-75 mt-1">Atendimento presencial</div>
+      </NoCampo>
+      <Titulo>{aluno.nome}</Titulo>
 
-      <div className="rounded-[26px] bg-green text-onGreen p-4 flex items-center gap-3.5 shadow-card">
-        <Avatar initials={String(aluno.nome).slice(0, 2).toUpperCase()} src={aluno.fotoUrl} size={56} color="rgb(var(--c-on-marca))" />
-        <div className="min-w-0 flex-1">
-          <div className="text-[0.625rem] font-extrabold tracking-[0.14em] uppercase opacity-70">Atendimento presencial</div>
-          <div className="font-display font-extrabold text-[1.25rem] leading-tight break-words">{aluno.nome}</div>
-          <div className="text-[0.75rem] font-semibold opacity-80 leading-snug">Tudo que você registrar aqui vai para o histórico do aluno.</div>
-        </div>
-      </div>
+      <NoCampo><div className="f-vidro order-2 mt-3"><span><IconCheck size={18} />Tudo que você registrar vai para o histórico do aluno</span></div></NoCampo>
+      <AbasCampo abas={ABAS} valor={aba} onChange={trocar} rotulo="Etapas do atendimento" />
 
-      <div className="fileira mt-4" role="tablist" aria-label="Etapas do atendimento">
-        {ABAS.map(([v, r]) => (
-          <Chip key={v} role="tab" aria-selected={aba === v} ativo={aba === v} onClick={() => trocar(v)}>
-            {r}
-          </Chip>
-        ))}
-      </div>
-
-      <div className="mt-3">
+      <div className="mt-1">
         {aba === "checkin" && <AbaCheckin aluno={aluno} onFeito={() => { setVersao((n) => n + 1); trocar("treino"); }} />}
         {aba === "treino" && <AbaTreino aluno={aluno} versao={versao} />}
         {aba === "cardio" && <CardioIndividual aluno={aluno} />}
@@ -115,11 +106,11 @@ export default function Atendimento() {
 // Pergunta de escolha (dieta, álcool...): toque numa opção; tocar de novo desmarca. Tudo é opcional.
 function Escolha({ pergunta, valor, onChange }) {
   return (
-    <div className="mt-3.5">
-      <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mb-2">{pergunta.rotulo}</div>
+    <div className="mt-4">
+      <div className="f-lab">{pergunta.rotulo}</div>
       <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={pergunta.rotulo}>
         {pergunta.opcoes.map(([v, r]) => (
-          <button key={v} type="button" role="radio" aria-checked={valor === v} data-testid={"checkin-" + pergunta.campo + "-" + v} onClick={() => onChange(valor === v ? null : v)} className={"min-h-[44px] px-4 rounded-2xl text-[0.8125rem] font-bold " + (valor === v ? "bg-green text-onGreen" : "bg-surface2 text-muted")}>
+          <button key={v} type="button" role="radio" aria-checked={valor === v} data-testid={"checkin-" + pergunta.campo + "-" + v} onClick={() => onChange(valor === v ? null : v)} className={"f-tecla " + (valor === v ? "on" : "")}>
             {r}
           </button>
         ))}
@@ -130,14 +121,11 @@ function Escolha({ pergunta, valor, onChange }) {
 
 function Escala({ rotulo, valor, onChange }) {
   return (
-    <div className="mt-4">
-      <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mb-2">{rotulo}</div>
-      <div className="grid grid-cols-5 gap-1.5" role="radiogroup" aria-label={rotulo}>
+    <div>
+      <div className="f-lab">{rotulo}</div>
+      <div className="f-esc" role="radiogroup" aria-label={rotulo}>
         {NIVEIS.map((n, i) => (
-          <button key={n} role="radio" aria-checked={valor === i + 1} onClick={() => onChange(valor === i + 1 ? null : i + 1)} className={`min-h-[52px] rounded-2xl text-[0.75rem] font-bold flex flex-col items-center justify-center ${valor === i + 1 ? "bg-green text-onGreen" : "bg-surface2 text-muted"}`}>
-            <span className="font-num text-[1.125rem] leading-none">{i + 1}</span>
-            {n}
-          </button>
+          <button key={n} role="radio" aria-checked={valor === i + 1} aria-label={`${i + 1} · ${n}`} onClick={() => onChange(valor === i + 1 ? null : i + 1)}>{i + 1}</button>
         ))}
       </div>
     </div>
@@ -179,20 +167,18 @@ function Briefing({ aluno }) {
   };
 
   const Linha = ({ icone: Icone, cor, titulo, detalhe, acao }) => (
-    <div className="flex items-center gap-3 py-2.5">
-      <span className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: `${cor}26`, color: cor }}>
-        <Icone size={17} />
-      </span>
-      <span className="flex-1 min-w-0">
-        <span className="block font-bold text-[0.875rem] break-words">{titulo}</span>
-        {detalhe && <span className="block text-[0.75rem] text-muted break-words">{detalhe}</span>}
+    <div className="f-linha">
+      <span className="flex-shrink-0" style={{ color: cor }}><Icone size={24} /></span>
+      <span className="g">
+        <b className="!text-[0.9375rem]">{titulo}</b>
+        {detalhe && <span className="s break-words">{detalhe}</span>}
       </span>
       {acao}
     </div>
   );
 
   return (
-    <Card className="!py-1 !px-3.5 mb-3 divide-y divide-line" aria-label="Resumo antes de atender">
+    <div className="mb-2" aria-label="Resumo antes de atender">
       <Linha
         icone={IconDumbbell}
         cor="#F2B705"
@@ -209,7 +195,7 @@ function Briefing({ aluno }) {
             titulo={`${p.referencia}${p.valor ? ` · ${formatBRL(p.valor)}` : ""}`}
             detalhe={String(p.data).slice(0, 10) < hojeIso ? `em atraso desde ${String(p.data).slice(8, 10)}/${String(p.data).slice(5, 7)}` : `vence ${String(p.data).slice(8, 10)}/${String(p.data).slice(5, 7)}`}
             acao={
-              <button onClick={() => setBaixa(p)} className="min-h-[40px] px-3 rounded-full bg-greenDim text-greenText text-[0.75rem] font-extrabold flex-shrink-0 toque">
+              <button onClick={() => setBaixa(p)} className="min-h-[40px] px-3 rounded-[12px] bg-greenDim text-greenText text-[0.75rem] font-extrabold flex-shrink-0 toque">
                 Recebi
               </button>
             }
@@ -230,7 +216,7 @@ function Briefing({ aluno }) {
           <OutlineButton onClick={() => setBaixa(null)}>Cancelar</OutlineButton>
         </Sheet>
       )}
-    </Card>
+    </div>
   );
 }
 
@@ -272,37 +258,43 @@ function AbaCheckin({ aluno, onFeito }) {
     <>
       <Briefing aluno={aluno} />
       {aberta && (
-        <Card className="!p-3.5 mb-3">
-          <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-greenText">Sessão em andamento</div>
+        <div className="f-agora !rounded-[14px] mb-3">
+          <div className="f-pulso">Sessão em andamento</div>
           <div className="font-bold text-[0.9375rem] mt-0.5">{aberta.titulo || "Treino de hoje"}</div>
           {aberta.checkin && <ResumoCheckin checkin={aberta.checkin} className="mt-1.5" />}
-        </Card>
+        </div>
       )}
-      <Card>
-        <div className="font-display font-bold text-[1.0625rem]">Como {String(aluno.nome).split(" ")[0]} chegou hoje?</div>
-        <div className="text-[0.8125rem] text-muted mt-1">Tudo é opcional: toque no que importa. Fica no histórico do treino e ajuda a decidir a carga do dia.</div>
+      <div className="flex flex-col gap-[18px] mt-3">
+        <div>
+          <div className="font-extrabold text-[1.0625rem]">Como {String(aluno.nome).split(" ")[0]} chegou hoje?</div>
+          <div className="text-[0.8125rem] text-muted mt-1">Tudo é opcional: toque no que importa. Fica no histórico do treino e ajuda a decidir a carga do dia.</div>
+        </div>
         <Escala rotulo="Energia" valor={energia} onChange={setEnergia} />
         <Escala rotulo="Sono da noite" valor={sono} onChange={setSono} />
         <Escala rotulo="Humor" valor={humor} onChange={setHumor} />
-        <div className="mt-6 pt-1 border-t border-line">
-          <div className="font-display font-bold text-[0.9375rem] mt-3">Alimentação e hábitos</div>
+        <div className="pt-1 border-t border-line">
+          <div className="font-extrabold text-[0.9375rem] mt-3">Alimentação e hábitos</div>
           {PERGUNTAS_ESCOLHA.map((p) => (
             <Escolha key={p.campo} pergunta={p} valor={habitos[p.campo] || null} onChange={(v) => setHabitos((h) => ({ ...h, [p.campo]: v }))} />
           ))}
         </div>
-        <button onClick={() => setDor((d) => !d)} role="switch" aria-checked={dor} className={`mt-4 w-full min-h-[52px] rounded-2xl px-4 flex items-center justify-between text-left ${dor ? "bg-[#FF6B6B]/15 text-[#FF6B6B]" : "bg-surface2"}`}>
-          <span className="font-bold text-[0.9375rem]">Sentindo alguma dor?</span>
-          <span className="font-extrabold text-[0.8125rem]">{dor ? "Sim" : "Não"}</span>
+        <button onClick={() => setDor((d) => !d)} role="switch" aria-checked={dor} className="flex items-center gap-3.5 text-left toque">
+          <span className="flex-1"><b className="block text-[0.9375rem]">Alguma dor ou lesão?</b><span className="block text-[0.78rem] text-muted">O treino considera o que você marcar.</span></span>
+          <span className="relative w-[50px] h-[30px] rounded-[9px] flex-shrink-0" style={{ background: dor ? "rgb(var(--c-marca))" : "rgb(var(--c-ink) / 0.14)" }}>
+            <span className="absolute top-1 w-[22px] h-[22px] rounded-[6px]" style={{ left: dor ? 24 : 4, background: dor ? "rgb(var(--c-on-marca))" : "rgb(var(--c-ink) / 0.55)" }} />
+          </span>
         </button>
         {dor && <input className={`${inputCls} mt-2`} placeholder="Onde? Ex.: ombro direito" aria-label="Local da dor" maxLength={60} value={dorLocal} onChange={(e) => setDorLocal(e.target.value)} />}
         <Campo rotulo="Observação" dica="Opcional.">
           <textarea className={`${inputCls} resize-none`} rows={2} placeholder="Algo que vale registrar" aria-label="Observação do check-in" maxLength={300} value={obs} onChange={(e) => setObs(e.target.value)} />
         </Campo>
-        <PrimaryButton onClick={registrar} disabled={salvando}>
-          {salvando ? <Spinner size={18} color="rgb(var(--c-on-marca))" /> : <><IconCheck size={18} color="rgb(var(--c-on-marca))" /> Registrar check-in</>}
-        </PrimaryButton>
-        <OutlineButton onClick={onFeito}>Pular o check-in</OutlineButton>
-      </Card>
+        <div>
+          <PrimaryButton seta onClick={registrar} disabled={salvando} className="!mt-0">
+            {salvando ? <Spinner size={18} color="rgb(var(--c-on-marca))" /> : "Registrar check-in"}
+          </PrimaryButton>
+          <OutlineButton onClick={onFeito}>Pular o check-in</OutlineButton>
+        </div>
+      </div>
     </>
   );
 }
@@ -373,7 +365,7 @@ function AbaTreino({ aluno, versao }) {
           </div>
         </>
       )}
-      <div className="rounded-[26px] border p-4" style={{ borderColor: suave("rgb(var(--c-marca))", 45), background: `linear-gradient(150deg, ${suave("rgb(var(--c-marca))", 16)}, rgb(var(--c-surface)) 62%)` }}>
+      <div className="rounded-[28px] border p-4" style={{ borderColor: suave("rgb(var(--c-marca))", 45), background: `linear-gradient(150deg, ${suave("rgb(var(--c-marca))", 16)}, rgb(var(--c-surface)) 62%)` }}>
         <div className="text-[0.6875rem] font-extrabold tracking-[0.14em] uppercase" style={{ color: "rgb(var(--c-marca-texto))" }}>Treino de hoje</div>
         <div className="font-display font-bold text-[1.375rem] leading-tight mt-1">{treino.treinoHoje.title}</div>
         <div className="text-[0.8125rem] text-muted mt-1">
@@ -429,7 +421,7 @@ function AbaTreino({ aluno, versao }) {
 
 function Atalho({ icone: Icone, rotulo, detalhe, onClick }) {
   return (
-    <button onClick={onClick} className="w-full flex items-center gap-3 min-h-[64px] rounded-[20px] bg-surface px-4 text-left shadow-card toque">
+    <button onClick={onClick} className="w-full flex items-center gap-3 min-h-[64px] rounded-[14px] bg-surface px-4 text-left shadow-card toque">
       <span className="w-10 h-10 rounded-2xl bg-greenDim text-greenText flex items-center justify-center flex-shrink-0">
         <Icone size={19} />
       </span>

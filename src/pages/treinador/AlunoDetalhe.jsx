@@ -5,7 +5,8 @@ import AprovarAluno from "../../components/AprovarAluno";
 import { useAprovarAluno } from "../../hooks/useConvites";
 import { alunoAtivo } from "../../lib/situacaoAluno";
 import { useAlunos, usePeriodos, useTreinoAtribuido, useTreinosTemplates, useExercicios, useApiPost } from "../../hooks/useData";
-import { Card, Avatar, PrimaryButton, OutlineButton, Spinner, EmptyState, ErrorState, SectionLabel, Sheet, Badge, Chip, inputCls, ListaSkeleton, Campo } from "../../components/ui";
+import { NoCampo, Titulo } from "../../components/Campo";
+import { Card, Avatar, PrimaryButton, OutlineButton, Spinner, EmptyState, ErrorState, SectionLabel, Sheet, Badge, Chip, inputCls, ListaSkeleton, Campo, ListaLinhas, LinhaLink } from "../../components/ui";
 import LinkConvite from "../../components/LinkConvite";
 import AcessoAluno from "../../components/AcessoAluno";
 import { useToast } from "../../components/Toast";
@@ -335,39 +336,26 @@ export default function AlunoDetalhe() {
 
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
-      <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-[0.75rem] text-muted mb-4">
-        <IconChevronLeft size={15} /> Voltar
-      </button>
+      <NoCampo>
+        <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-[0.8125rem] font-bold text-onGreen opacity-80 min-h-[44px] -ml-1">
+          <IconChevronLeft size={15} /> Voltar
+        </button>
+      </NoCampo>
 
-      <div className="flex items-center gap-3">
-        <Avatar initials={aluno.nome.slice(0, 2).toUpperCase()} src={aluno.fotoUrl} size={44} />
-        <div className="flex-1 min-w-0">
-          <div className="font-display text-[1.0625rem] font-bold break-words">{aluno.nome}</div>
-          <div className="text-[0.75rem] text-muted mt-0.5">
-            <span className="capitalize">{aluno.tipo}</span>
-            {aluno.idade ? " · " + aluno.idade + " anos" : ""}
-            {aluno.fcMaxEfetiva ? " · FC máx. " + aluno.fcMaxEfetiva + " bpm" : ""}
-          </div>
-          {aluno.rotina?.length > 0 && (
-            <div data-testid="rotina-do-aluno" className="text-[0.75rem] text-greenText font-bold mt-0.5 truncate">
-              {textoDaRotina(aluno.rotina)}
-            </div>
-          )}
+      <Titulo>{aluno.nome}</Titulo>
+      <NoCampo>
+        <div className="f-vidro order-2 mt-3">
+          <span>{STATUS_ROTULO[aluno.status] || aluno.status}</span>
+          <span><span className="capitalize">{aluno.tipo}</span>{aluno.idade ? " · " + aluno.idade + " anos" : ""}</span>
+          {aluno.fcMaxEfetiva ? <span>FC máx. {aluno.fcMaxEfetiva} bpm</span> : null}
+          {aluno.rotina?.length > 0 && <span data-testid="rotina-do-aluno">{textoDaRotina(aluno.rotina)}</span>}
         </div>
-        <Badge
-          color={aluno.status === "ativo" ? "rgb(var(--c-marca-texto))" : aluno.status === "inativo" ? "rgb(var(--c-muted))" : "#E8A23D"}
-          bg={aluno.status === "ativo" ? "rgb(var(--c-marca) / 0.14)" : aluno.status === "inativo" ? "rgba(138,147,138,0.16)" : "rgba(232,162,61,0.14)"}
-        >
-          {STATUS_ROTULO[aluno.status] || aluno.status}
-        </Badge>
-      </div>
+      </NoCampo>
 
       {aluno.tags?.length > 0 && (
-        <div className="flex flex-wrap gap-1.5 mt-2.5">
-          {aluno.tags.map((t) => (
-            <span key={t} className="text-[0.6875rem] font-bold px-2 py-1 rounded-full bg-surface2 text-muted">
-              {t}
-            </span>
+        <div className="flex flex-wrap gap-1.5 mb-2">
+          {aluno.tags.map((tg) => (
+            <span key={tg} className="f-selo">{tg}</span>
           ))}
         </div>
       )}
@@ -379,12 +367,10 @@ export default function AlunoDetalhe() {
       )}
 
       {alunoAtivo(aluno) && (
-        <button onClick={() => navigate(`/treinador/atendimento/${aluno.id}`)} className="mt-4 w-full min-h-[56px] rounded-[20px] bg-green text-onGreen flex items-center justify-center gap-2.5 font-display font-extrabold text-[1rem] toque">
-          <IconPlay size={18} color="rgb(var(--c-on-marca))" filled /> Atender agora (presencial)
-        </button>
+        <PrimaryButton seta onClick={() => navigate(`/treinador/atendimento/${aluno.id}`)} className="!mt-4">Atender agora (presencial)</PrimaryButton>
       )}
 
-      <button onClick={() => navigate(`/treinador/alunos/${aluno.id}/mensagens`)} data-testid="abrir-mensagens" className="mt-3 w-full min-h-[52px] rounded-[20px] border-2 border-line bg-surface flex items-center justify-center gap-2.5 font-display font-extrabold text-[0.9375rem] toque relative">
+      <button onClick={() => navigate(`/treinador/alunos/${aluno.id}/mensagens`)} data-testid="abrir-mensagens" className="mt-3 w-full min-h-[52px] rounded-[14px] border-2 border-line bg-surface flex items-center justify-center gap-2.5 font-display font-extrabold text-[0.9375rem] toque relative">
         <IconMegaphone size={18} /> Mensagens
         {aluno.mensagensNaoLidas > 0 && (
           <span data-testid="mensagens-nao-lidas" aria-label={`${aluno.mensagensNaoLidas} ${aluno.mensagensNaoLidas === 1 ? "mensagem nova" : "mensagens novas"}`} className="min-w-[24px] h-6 px-1.5 rounded-full bg-coral text-white text-[0.75rem] font-extrabold flex items-center justify-center">
@@ -408,25 +394,20 @@ export default function AlunoDetalhe() {
         </Card>
       )}
 
-      <nav aria-label="Seções do aluno" className="fileira mt-5">
+      <nav aria-label="Seções do aluno" className="f-abas-folha mt-5">
         {ABAS_ALUNO.map(([v, r]) => (
-          <Chip key={v} ativo={aba === v} onClick={() => setAba(v)}>
-            {r}
-          </Chip>
+          <button key={v} type="button" aria-pressed={aba === v} onClick={() => setAba(v)}>{r}</button>
         ))}
       </nav>
 
       {aba === "resumo" && (
         <>
-      <PrimaryButton onClick={() => navigate(`/treinador/alunos/${alunoId}/gerar-plano`)} className="mt-5">
-        <IconBlocks size={16} color="rgb(var(--c-on-marca))" /> Montar periodização
-      </PrimaryButton>
-      <OutlineButton onClick={abrirEdicao}>Editar dados do aluno</OutlineButton>
-
-      <OutlineButton onClick={handleResumo} disabled={gerandoResumo}>
-        {gerandoResumo ? <Spinner size={15} /> : <IconSend size={15} />} Enviar resumo da semana (WhatsApp)
-      </OutlineButton>
-      <OutlineButton onClick={() => navigate(`/treinador/alunos/${alunoId}/relatorio`)}>Relatório para imprimir ou salvar em PDF</OutlineButton>
+      <ListaLinhas className="mt-5">
+        <LinhaLink icon={IconBlocks} titulo="Montar periodização" sub="Programa do aluno por semanas" onClick={() => navigate(`/treinador/alunos/${alunoId}/gerar-plano`)} />
+        <LinhaLink icon={IconPlus} titulo="Editar dados do aluno" onClick={abrirEdicao} />
+        <LinhaLink icon={IconSend} titulo="Enviar resumo da semana (WhatsApp)" onClick={handleResumo} disabled={gerandoResumo} />
+        <LinhaLink icon={IconTrend} titulo="Relatório para imprimir ou salvar em PDF" onClick={() => navigate(`/treinador/alunos/${alunoId}/relatorio`)} />
+      </ListaLinhas>
 
       {aluno.notaPrivada && (
         <>
@@ -580,7 +561,7 @@ export default function AlunoDetalhe() {
         <div className="space-y-2">
           {periodosRecentes.slice(0, 4).map((p) => (
             <Card key={p.id} className="!p-3.5 flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-greenDim text-greenText flex items-center justify-center flex-shrink-0">
+              <div className="w-8 h-8 rounded-[12px] bg-greenDim text-greenText flex items-center justify-center flex-shrink-0">
                 <IconTrend size={14} />
               </div>
               <div>
@@ -815,7 +796,7 @@ export default function AlunoDetalhe() {
               onClick={handleExcluir}
               disabled={excluindo || (!(pendente || aluno.status === "aguardando") && confirmaExcluir.trim().toUpperCase() !== "EXCLUIR")}
               data-testid="confirmar-excluir"
-              className="btn-3d w-full mt-5 min-h-[54px] rounded-[20px] bg-coral text-white font-extrabold text-[0.875rem] uppercase tracking-[0.04em] disabled:opacity-50 flex items-center justify-center gap-2"
+              className="btn-3d w-full mt-5 min-h-[54px] rounded-[14px] bg-coral text-white font-extrabold text-[0.875rem] disabled:opacity-50 flex items-center justify-center gap-2"
             >
               {excluindo ? <Spinner size={16} color="#fff" /> : pendente || aluno.status === "aguardando" ? "Excluir cadastro" : "Excluir definitivamente"}
             </button>

@@ -45,7 +45,7 @@ function PlayerArquivo({ recadoId, titulo, onPlay }) {
       <button onClick={abrir} disabled={carregando} aria-label={`Assistir ao recado: ${titulo}`} className="relative w-full aspect-video rounded-2xl overflow-hidden border border-line bg-black group">
         <span className="absolute inset-0" style={{ background: "linear-gradient(135deg, rgb(var(--c-marca) / 0.55), rgb(0 0 0 / 0.9))" }} />
         <span className="absolute inset-0 flex items-center justify-center">
-          <span className="w-16 h-16 rounded-full bg-green text-onGreen flex items-center justify-center shadow-glow group-active:scale-95 transition-transform">
+          <span className="w-16 h-16 rounded-[12px] bg-green text-onGreen flex items-center justify-center group-active:scale-95 transition-transform">
             {carregando ? <Spinner size={22} color="rgb(var(--c-on-marca))" /> : <IconPlay size={26} color="rgb(var(--c-on-marca))" filled />}
           </span>
         </span>
@@ -86,12 +86,12 @@ export default function RecadoCard() {
   return (
     <section
       aria-label="Recado do seu treinador"
-      className="mt-4 rounded-[26px] border border-line p-4 shadow-card"
+      className="mt-4 rounded-[28px] border border-line p-4 shadow-card"
       style={{ background: `linear-gradient(150deg, ${suave("rgb(var(--c-marca))", 26)}, rgb(var(--c-surface)) 70%)` }}
     >
       <div className="flex items-center gap-2 mb-3">
         <span className="text-[0.75rem] font-extrabold tracking-wider uppercase px-2.5 py-1 rounded-full bg-surface/80 text-ink">Do seu treinador</span>
-        {novo && <span className="text-[0.75rem] font-extrabold px-2.5 py-1 rounded-full bg-green text-onGreen">Novo</span>}
+        {novo && <span className="text-[0.75rem] font-extrabold px-2.5 py-1 rounded-[6px] bg-green text-onGreen">Novo</span>}
         {r.pessoal && <span className="text-[0.75rem] font-bold px-2.5 py-1 rounded-full bg-surface/80 text-greenText">Para você</span>}
         <span className="text-[0.75rem] text-muted ml-auto">{quando(r.criadoEm)}</span>
       </div>

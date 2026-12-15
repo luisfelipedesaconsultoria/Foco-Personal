@@ -66,14 +66,14 @@ export default function Tutorial({ conteudo, voltar }) {
                         <ul className="mt-2 space-y-1">
                           {i.como.map((c) => (
                             <li key={c} className="flex gap-2 text-[0.8125rem] leading-relaxed">
-                              <span className="mt-[7px] w-1.5 h-1.5 rounded-full bg-green flex-shrink-0" aria-hidden="true" />
+                              <span className="mt-[7px] w-1.5 h-1.5 rounded-[12px] bg-green flex-shrink-0" aria-hidden="true" />
                               <span className="min-w-0">{c}</span>
                             </li>
                           ))}
                         </ul>
                       )}
                       {i.rota && (
-                        <button onClick={() => navigate(i.rota)} className="mt-2.5 min-h-[40px] px-4 rounded-full bg-greenDim text-greenText text-[0.8125rem] font-extrabold inline-flex items-center gap-1.5 toque">
+                        <button onClick={() => navigate(i.rota)} className="mt-2.5 min-h-[40px] px-4 rounded-[12px] bg-greenDim text-greenText text-[0.8125rem] font-extrabold inline-flex items-center gap-1.5 toque">
                           Abrir <IconChevronRight size={13} />
                         </button>
                       )}

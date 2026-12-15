@@ -2,28 +2,30 @@ import React, { useEffect } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { useChecklist, useAgenda, usePresenca, useAlunos } from "../../hooks/useData";
 import { hojeLocal, horaDe } from "../../lib/agendaUi";
-import { Card } from "../../components/ui";
+import { PrimaryButton } from "../../components/ui";
+import { NoCampo } from "../../components/Campo";
 import ProximosEventos from "../../components/ProximosEventos";
 import { PedidosRemarcacao } from "../../components/Reposicao";
 import { situacao } from "./Comunidade";
-import { IconChevronRight, IconCheck, IconCalendar, IconAlert } from "../../icons";
+import { IconChevronRight, IconCheck, IconCalendar, IconTarget, IconArrowRight } from "../../icons";
 
-// Valor sem centavos para caber no cartão pequeno do celular (o valor exato fica em Financeiro).
+// Valor sem centavos para caber no quadro pequeno do celular (o valor exato fica em Financeiro).
 const reaisInteiros = (centavos) => (Math.round((centavos || 0) / 100)).toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 
 function Numero({ valor, rotulo, destaque, onClick }) {
   const Tag = onClick ? "button" : "div";
   return (
-    <Tag onClick={onClick} className="flex-1 min-w-0 rounded-[22px] border border-line bg-surface p-3.5 shadow-card text-left">
-      <div className={`font-num text-[1.625rem] leading-none truncate ${destaque ? "text-coral" : "text-ink"}`}>{valor}</div>
-      <div className="text-[0.75rem] text-muted mt-2 leading-tight">{rotulo}</div>
+    <Tag onClick={onClick} className="toque">
+      <div className={`numeral text-[1.875rem] truncate ${destaque ? "text-coral" : "text-ink"}`}>{valor}</div>
+      <small>{rotulo}</small>
     </Tag>
   );
 }
 
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 
-// "Hoje": o dia (agenda e presença) e uma faixa só para o que precisa de você. A lista completa mora em Atenção.
+// "Hoje": a frase do dia no campo; o herói (quem chegou ou o próximo atendimento), a agenda em linhas e o que precisa de você.
+// A lista completa de assuntos mora em Atenção.
 export default function Inicio() {
   const { treinador, atencao } = useOutletContext();
   const navigate = useNavigate();
@@ -69,127 +71,128 @@ export default function Inicio() {
   const concluidos = passos.filter((p) => p.feito).length;
   const proximoPasso = passos.find((p) => !p.feito);
 
-  const hojeTexto = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
+  // Frase do dia (no campo do topo): o que o dia tem e quem está na academia, como na projeção.
+  const nAtend = atendimentosHoje.length;
+  const horas = atendimentosHoje.map((e) => horaDe(e.quando));
+  const horasTxt = horas.length > 1 ? `${horas.slice(0, -1).join(", ")} e ${horas[horas.length - 1]}` : horas[0];
+  const nPrecisam = atencao.alunos?.length ? (atencao.alunos || []).length : 0;
+  const fraseAgenda = nAtend > 0 ? <>{plural(nAtend, "atendimento", "atendimentos")} hoje.</> : <>Nenhum atendimento marcado hoje.</>;
+  const fraseQuem = quemChegou ? <> <b>{String(quemChegou.nome).split(" ").slice(0, 2).join(" ")}</b> acabou de chegar.</> : atencao.total > 0 ? <> <b>{plural(atencao.total, "assunto", "assuntos")}</b> {atencao.total === 1 ? "espera" : "esperam"} por você.</> : <> Tudo em dia.</>;
 
   return (
-    <div className="px-[18px] pt-6 pb-4 page-enter">
-      <h1 className="font-display text-[1.625rem] font-bold leading-tight">Olá, {String(treinador?.nome || "").split(" ")[0] || "treinador"}</h1>
-      <div className="text-[0.8125rem] text-muted mt-0.5 first-letter:uppercase">{hojeTexto}</div>
-
-      {carregando && (
-        <div className="mt-5" aria-busy="true" aria-label="Carregando">
-          <div className="h-[72px] rounded-[20px] bg-surface animate-pulse" />
-          <div className="h-[170px] rounded-[22px] bg-surface animate-pulse mt-4" />
-          <div className="flex gap-2.5 mt-4">
-            {[0, 1, 2].map((i) => <div key={i} className="flex-1 h-[74px] rounded-[18px] bg-surface animate-pulse" />)}
+    <div className="px-[18px] pt-5 pb-4 page-enter">
+      <NoCampo>
+        <div data-testid="frase-do-dia">
+          <p className="frase mt-1.5 mb-4">{fraseAgenda}{fraseQuem}</p>
+          <div className="f-vidro">
+            {horasTxt && <span><IconCalendar size={18} />{horasTxt}</span>}
+            <span><IconTarget size={18} />{nPrecisam > 0 ? plural(nPrecisam, "aluno para chamar", "alunos para chamar") : "Ninguém para chamar"}</span>
           </div>
         </div>
+      </NoCampo>
+
+      {carregando && (
+        <div className="mt-2" aria-busy="true" aria-label="Carregando">
+          <div className="h-[190px] rounded-[28px] bg-surface animate-pulse" />
+          <div className="h-[72px] rounded-[14px] bg-surface animate-pulse mt-4" />
+          <div className="h-[74px] rounded-[14px] bg-surface animate-pulse mt-4" />
+        </div>
       )}
 
-      {/* Uma faixa só: quantos assuntos esperam e de que tipo. O detalhe, com a mensagem pronta, fica em Atenção. */}
-      {!carregando && !ocultos.includes("fila") && (
-        <button
-          onClick={() => navigate("/treinador/atencao")}
-          aria-label="Atenção"
-          className={`mt-5 w-full flex items-center gap-3 min-h-[68px] rounded-[20px] border px-4 text-left shadow-card toque ${atencao.total > 0 ? "border-[rgb(var(--c-marca)/0.5)] bg-[rgb(var(--c-marca)/0.08)]" : "border-line bg-surface"}`}
-        >
-          <span className={`w-10 h-10 rounded-2xl flex items-center justify-center flex-shrink-0 ${atencao.total > 0 ? "bg-green text-onGreen" : "bg-greenDim text-greenText"}`}>
-            {atencao.total > 0 ? <IconAlert size={20} /> : <IconCheck size={20} />}
-          </span>
-          <span className="flex-1 min-w-0">
-            <span className="block font-bold text-[0.9375rem]">{atencao.total > 0 ? plural(atencao.total, "assunto precisa de você", "assuntos precisam de você") : "Tudo em dia"}</span>
-            <span className="block text-[0.75rem] text-muted truncate">{atencao.total > 0 ? atencao.resumo : "Nenhuma cobrança, vídeo ou aluno esperando por você"}</span>
-          </span>
-          <IconChevronRight size={16} color="rgb(var(--c-muted))" />
-        </button>
-      )}
+      <div className="flex flex-col gap-[22px]">
+        {/* Quem chegou é o herói enquanto houver alguém no local (o "Cheguei" do aluno); sem ninguém, o herói é o próximo atendimento. */}
+        {!carregando && quemChegou && (
+          <div className="f-agora" data-testid="heroi-chegou">
+            <span className="f-pulso">Na academia agora</span>
+            <div className="titulo-atleta text-[2.625rem] mt-3 mb-1.5 break-words">{quemChegou.nome}</div>
+            <div className="text-[0.84rem] text-muted mb-4">Chegou {quemChegou.quando ? `às ${horaDe(quemChegou.quando)}` : "agora"}{quemChegou.emAtendimento ? " · em atendimento" : " · aguardando atendimento"}</div>
+            <PrimaryButton seta onClick={() => navigate(`/treinador/atendimento/${quemChegou.alunoId}`)} className="!mt-0">
+              {quemChegou.emAtendimento ? "Continuar atendimento" : "Atender agora"}
+            </PrimaryButton>
+            {outrosChegaram.length > 0 && (
+              <div className="mt-3">
+                {outrosChegaram.slice(0, 3).map((o) => (
+                  <button key={o.alunoId} onClick={() => navigate(`/treinador/atendimento/${o.alunoId}`)} className="w-full min-h-[40px] flex items-center gap-2 text-left text-[0.8125rem] font-bold toque">
+                    <span className="flex-1 min-w-0 break-words">{o.nome} também chegou{o.quando ? ` · ${horaDe(o.quando)}` : ""}</span>
+                    <IconChevronRight size={14} />
+                  </button>
+                ))}
+                {outrosChegaram.length > 3 && <div className="text-[0.75rem] font-bold text-muted">e mais {outrosChegaram.length - 3}</div>}
+              </div>
+            )}
+          </div>
+        )}
 
-      {/* Quem chegou é o herói enquanto houver alguém no local (o "Cheguei" do aluno); sem ninguém, o herói é o próximo atendimento. */}
-      {!carregando && quemChegou && (
-        <div className="mt-3 rounded-[28px] bg-green text-onGreen p-5 relative overflow-hidden" data-testid="heroi-chegou">
-          <div className="rotulo-atleta opacity-80 flex items-center gap-2"><span className="ponto-ao-vivo" aria-hidden="true" /> Na academia agora</div>
-          <div className="titulo-atleta text-[2.1rem] mt-1.5 break-words">{quemChegou.nome}</div>
-          <div className="text-[0.875rem] font-bold opacity-80 mt-1">Chegou {quemChegou.quando ? `às ${horaDe(quemChegou.quando)}` : "agora"}{quemChegou.emAtendimento ? " · em atendimento" : ""}</div>
-          <button onClick={() => navigate(`/treinador/atendimento/${quemChegou.alunoId}`)} className="btn-3d mt-4 w-full min-h-[54px] rounded-[20px] flex items-center justify-center gap-2 font-extrabold text-[0.875rem] uppercase tracking-[0.04em]" style={{ background: "rgb(var(--c-on-marca))", color: "rgb(var(--c-marca-texto))" }}>
-            {quemChegou.emAtendimento ? "Continuar atendimento" : "Atender agora"} <IconChevronRight size={15} />
-          </button>
-          {outrosChegaram.length > 0 && (
-            <div className="mt-3 space-y-1">
-              {outrosChegaram.slice(0, 3).map((o) => (
-                <button key={o.alunoId} onClick={() => navigate(`/treinador/atendimento/${o.alunoId}`)} className="w-full min-h-[40px] flex items-center gap-2 text-left text-[0.8125rem] font-bold toque">
-                  <span className="flex-1 min-w-0 break-words">{o.nome} também chegou{o.quando ? ` · ${horaDe(o.quando)}` : ""}</span>
-                  <IconChevronRight size={14} />
+        {!carregando && !quemChegou && proximoAtendimento && (
+          <div className="f-agora" data-testid="heroi-proximo">
+            <span className="f-pulso">Próximo · {horaDe(proximoAtendimento.quando)}</span>
+            <div className="titulo-atleta text-[2.625rem] mt-3 mb-1.5 break-words">{proximoAtendimento.nome || proximoAtendimento.titulo}</div>
+            {proximoAtendimento.nome && proximoAtendimento.titulo && <div className="text-[0.84rem] text-muted mb-4 break-words">{proximoAtendimento.titulo}</div>}
+            <PrimaryButton seta onClick={() => navigate(proximoAtendimento.destino)} className="!mt-0">Iniciar atendimento</PrimaryButton>
+          </div>
+        )}
+
+        {!carregando && <PedidosRemarcacao />}
+
+        {!carregando && (
+          <section aria-label="Agenda de hoje">
+            <div className="f-secao"><h2>Agenda de hoje</h2><button onClick={() => navigate("/treinador/agenda")} className="min-h-[44px] -my-3 toque">Ver agenda</button></div>
+            <div className="f-tl mt-2">
+              {atendimentosHoje.length === 0 && <div className="text-[0.875rem] text-muted pb-2">Nenhum atendimento marcado.</div>}
+              {atendimentosHoje.map((e) => (
+                <button key={e.id} onClick={() => navigate(e.destino)} className={`h toque ${e === proximoAtendimento ? "on" : ""}`}>
+                  <span className="t">{horaDe(e.quando)}</span>
+                  <span className="b"><b>{e.nome || e.titulo}</b>{e.nome && e.titulo && <span className="s">{e.titulo}</span>}</span>
                 </button>
               ))}
-              {outrosChegaram.length > 3 && <div className="text-[0.75rem] font-bold opacity-80">e mais {outrosChegaram.length - 3}</div>}
             </div>
-          )}
-        </div>
-      )}
+            <button onClick={() => navigate("/treinador/alunos?presenca=1")} className="f-linha toque !border-t !border-line">
+              <IconCheck size={20} color="rgb(var(--c-marca-texto))" />
+              <span className="g"><b>Presença de hoje</b></span>
+              <span className="text-[0.75rem] text-muted">{treinaramHoje === 0 ? "ninguém ainda" : `${treinaramHoje} ${treinaramHoje === 1 ? "treinou" : "treinaram"}`}</span>
+            </button>
+          </section>
+        )}
 
-      {/* O próximo atendimento é o herói da tela quando ninguém chegou: um bloco amarelo com o botão para começar. */}
-      {!carregando && !quemChegou && proximoAtendimento && (
-        <div className="mt-3 rounded-[28px] bg-green text-onGreen p-5 relative overflow-hidden">
-          <div className="rotulo-atleta opacity-80">Próximo · {horaDe(proximoAtendimento.quando)}</div>
-          <div className="titulo-atleta text-[2.1rem] mt-1.5 break-words">{proximoAtendimento.nome || proximoAtendimento.titulo}</div>
-          {proximoAtendimento.nome && proximoAtendimento.titulo && <div className="text-[0.875rem] font-bold opacity-80 mt-1 break-words">{proximoAtendimento.titulo}</div>}
-          <button onClick={() => navigate(proximoAtendimento.destino)} className="mt-4 min-h-[48px] rounded-full px-5 inline-flex items-center gap-2 font-extrabold text-[0.8125rem] uppercase tracking-[0.04em] toque" style={{ background: "rgb(24 16 2)", color: "rgb(var(--c-marca-texto))" }}>
-            Iniciar atendimento <IconChevronRight size={15} />
+        {!carregando && !ocultos.includes("numeros") && (
+          <div className="f-kpis">
+            <Numero valor={reaisInteiros(resumo?.recebidoMes || 0)} rotulo="recebido neste mês" onClick={() => navigate("/treinador/financeiro")} />
+            <Numero valor={reaisInteiros(resumo?.atrasado || 0)} rotulo="em atraso" destaque={(resumo?.atrasado || 0) > 0} onClick={() => navigate("/treinador/financeiro")} />
+            <Numero valor={emRisco} rotulo={emRisco === 1 ? "aluno sumindo" : "alunos sumindo"} destaque={emRisco > 0} onClick={() => navigate("/treinador/alunos?filtro=risco")} />
+          </div>
+        )}
+
+        {/* Uma faixa só: quantos assuntos esperam. O detalhe, com a mensagem pronta, fica em Atenção. */}
+        {!carregando && !ocultos.includes("fila") && (
+          <button
+            onClick={() => navigate("/treinador/atencao")}
+            aria-label="Atenção"
+            className={`w-full text-left flex items-center gap-3 border-l-[3px] pl-4 pr-1 py-1 toque ${atencao.total > 0 ? "border-coral" : "border-green"}`}
+          >
+            <span className="flex-1 min-w-0">
+              <span className="block rotulo-atleta text-muted">Atenção</span>
+              <span className="block font-bold text-[0.9375rem] mt-1 leading-snug">{atencao.total > 0 ? plural(atencao.total, "assunto precisa de você", "assuntos precisam de você") : "Tudo em dia"}</span>
+              <span className="block text-[0.75rem] text-muted truncate mt-0.5">{atencao.total > 0 ? atencao.resumo : "Nenhuma cobrança, vídeo ou aluno esperando por você"}</span>
+            </span>
+            <span className="inline-flex items-center gap-1 text-[0.8125rem] font-extrabold text-greenText flex-shrink-0">Ver <IconArrowRight size={16} /></span>
           </button>
-        </div>
-      )}
+        )}
 
-      {!carregando && (
-        <Card className="!p-0 mt-3 overflow-hidden">
-          <button onClick={() => navigate("/treinador/agenda")} className="w-full flex items-center gap-3 min-h-[60px] px-4 text-left toque">
-            <span className="w-10 h-10 rounded-2xl flex items-center justify-center flex-shrink-0" style={{ background: "#7F77DD26", color: "#7F77DD" }}>
-              <IconCalendar size={20} />
+        {!carregando && <ProximosEventos papel="treinador" />}
+
+        {!carregando && proximoPasso && !ocultos.includes("passos") && (
+          <button onClick={() => navigate(proximoPasso.ir)} className="w-full flex items-center gap-3 min-h-[56px] rounded-[14px] bg-surface px-4 text-left toque">
+            <span className="w-7 h-7 rounded-[8px] border-2 border-green flex items-center justify-center flex-shrink-0">
+              <IconCheck size={13} color="rgb(var(--c-marca))" />
             </span>
             <span className="flex-1 min-w-0">
-              <span className="block font-bold text-[0.9375rem]">Agenda de hoje</span>
-              <span className="block text-[0.75rem] text-muted truncate">{atendimentosHoje.length ? plural(atendimentosHoje.length, "atendimento marcado", "atendimentos marcados") : "Nenhum atendimento marcado"}</span>
+              <span className="block text-[0.75rem] font-bold text-greenText">Comece por aqui · {concluidos} de {passos.length}</span>
+              <span className="block text-[0.9375rem] font-bold break-words">{proximoPasso.titulo}</span>
             </span>
             <IconChevronRight size={16} color="rgb(var(--c-muted))" />
           </button>
-          {atendimentosHoje.map((e) => (
-            <button key={e.id} onClick={() => navigate(e.destino)} className="w-full flex items-center gap-3 min-h-[48px] px-4 border-t border-line text-left toque">
-              <span className="font-num text-[0.8125rem] text-muted w-12">{horaDe(e.quando)}</span>
-              <span className="flex-1 min-w-0 text-[0.875rem] font-bold break-words">{e.nome || e.titulo}</span>
-              <span className="text-[0.75rem] font-extrabold text-greenText">Atender</span>
-            </button>
-          ))}
-          <button onClick={() => navigate("/treinador/alunos?presenca=1")} className="w-full flex items-center gap-3 min-h-[48px] px-4 border-t border-line text-left toque">
-            <span className="w-10 flex justify-center text-greenText"><IconCheck size={16} /></span>
-            <span className="flex-1 text-[0.875rem] font-bold">Presença de hoje</span>
-            <span className="text-[0.75rem] text-muted">{treinaramHoje === 0 ? "ninguém ainda" : `${treinaramHoje} ${treinaramHoje === 1 ? "treinou" : "treinaram"}`}</span>
-          </button>
-        </Card>
-      )}
-
-      {!carregando && <PedidosRemarcacao className="mt-3" />}
-
-      {!carregando && <ProximosEventos papel="treinador" className="mt-3" />}
-
-      {!carregando && !ocultos.includes("numeros") && (
-        <div className="flex gap-2.5 mt-3">
-          <Numero valor={reaisInteiros(resumo?.recebidoMes || 0)} rotulo="recebido neste mês" onClick={() => navigate("/treinador/financeiro")} />
-          <Numero valor={reaisInteiros(resumo?.atrasado || 0)} rotulo="em atraso" destaque={(resumo?.atrasado || 0) > 0} onClick={() => navigate("/treinador/financeiro")} />
-          <Numero valor={emRisco} rotulo={emRisco === 1 ? "aluno sumindo" : "alunos sumindo"} destaque={emRisco > 0} onClick={() => navigate("/treinador/alunos?filtro=risco")} />
-        </div>
-      )}
-
-      {!carregando && proximoPasso && !ocultos.includes("passos") && (
-        <button onClick={() => navigate(proximoPasso.ir)} className="mt-4 w-full flex items-center gap-3 min-h-[56px] rounded-[20px] border border-line bg-surface px-4 text-left shadow-card">
-          <span className="w-7 h-7 rounded-full border-2 border-green flex items-center justify-center flex-shrink-0">
-            <IconCheck size={13} color="rgb(var(--c-marca))" />
-          </span>
-          <span className="flex-1 min-w-0">
-            <span className="block text-[0.75rem] font-bold text-greenText">Comece por aqui · {concluidos} de {passos.length}</span>
-            <span className="block text-[0.9375rem] font-bold break-words">{proximoPasso.titulo}</span>
-          </span>
-          <IconChevronRight size={16} color="rgb(var(--c-muted))" />
-        </button>
-      )}
+        )}
+      </div>
     </div>
   );
 }

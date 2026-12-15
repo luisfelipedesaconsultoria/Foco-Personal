@@ -31,9 +31,9 @@ export default {
       // "min-h-screen" usa a altura dinâmica do celular (descontando a barra
       // do navegador), com 100vh de reserva para navegadores antigos.
       minHeight: { screen: ["100vh", "100dvh"] },
-      borderRadius: { "2xl": "1rem", "3xl": "1.5rem" },
+      borderRadius: { "2xl": "14px", "3xl": "14px" },
       boxShadow: {
-        glow: "0 0 28px rgb(var(--c-marca) / 0.28)",
+        glow: "none",
         card: "var(--sombra-card)",
       },
     },

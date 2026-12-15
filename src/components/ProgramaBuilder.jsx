@@ -266,7 +266,7 @@ export default function ProgramaBuilder({ modo = "modelo", inicial, exercicios, 
       </div>
 
       {/* Dias do programa */}
-      <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-5 mb-2">Treinos do programa</div>
+      <div className="f-secao mt-5 mb-2"><h2>Treinos do programa</h2></div>
       <div className="fileira !pb-1">
         {dias.map((d, i) => (
           <Chip key={d.key} ativo={i === idxDia} onClick={() => setDiaSel(i)}>
@@ -291,7 +291,7 @@ export default function ProgramaBuilder({ modo = "modelo", inicial, exercicios, 
       </div>
 
       {/* Exercícios do dia */}
-      <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-5 mb-2">Exercícios ({dia.linhas.length})</div>
+      <div className="f-secao mt-5 mb-2"><h2>Exercícios ({dia.linhas.length})</h2></div>
       {!dia.linhas.length && <div className="text-[0.8125rem] text-muted mb-2">Toque em "Adicionar exercício" para escolher do banco ou digitar o seu.</div>}
       <div className="space-y-2.5">
         {dia.linhas.map((l, i) => {
@@ -300,7 +300,7 @@ export default function ProgramaBuilder({ modo = "modelo", inicial, exercicios, 
           return (
             <div key={l.key} className="rounded-2xl border-2 border-line p-3 bg-surface">
               <div className="flex items-center gap-1.5">
-                <span className="w-6 h-6 rounded-full bg-greenDim text-greenText text-[0.75rem] font-extrabold flex items-center justify-center flex-shrink-0">{i + 1}</span>
+                <span className="w-6 h-6 rounded-[12px] bg-greenDim text-greenText text-[0.75rem] font-extrabold flex items-center justify-center flex-shrink-0">{i + 1}</span>
                 <div className="flex-1 min-w-0 font-bold text-[0.875rem] break-words">{l.nome}</div>
                 <button onClick={() => moverLinha(i, -1)} disabled={i === 0} aria-label={`Subir ${l.nome}`} className="w-9 h-9 flex items-center justify-center text-muted disabled:opacity-30">
                   <IconArrowUp size={15} />

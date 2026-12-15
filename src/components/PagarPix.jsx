@@ -77,7 +77,7 @@ export default function PagarPix({ cobranca, pix, onClose, onAvisado }) {
         )}
       </div>
 
-      <div className="text-[0.75rem] font-extrabold tracking-wide uppercase text-muted mt-4 mb-1.5">Pix copia e cola</div>
+      <div className="f-secao mt-4 mb-1.5"><h2>Pix copia e cola</h2></div>
       <div className="bg-[#0C0F0C] border border-line rounded-xl p-3 text-[0.75rem] break-all max-h-[84px] overflow-y-auto select-all">{codigo}</div>
       <OutlineButton onClick={() => copiar(codigo, "codigo")}>
         {copiado === "codigo" ? <IconCheck size={16} /> : <IconCopy size={16} />} {copiado === "codigo" ? "Copiado" : "Copiar código Pix"}

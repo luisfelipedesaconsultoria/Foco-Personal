@@ -90,7 +90,7 @@ export default function ProvaProgresso({ alunoId, modo = "aluno", nome, onRegist
         description={ehAluno ? "Registre peso e medidas (leva 2 minutos). A cada nova avaliação você vê o que mudou." : "Registre a primeira avaliação na aba Avaliações. A partir da segunda, a comparação aparece aqui."}
         acao={
           ehAluno && onRegistrar ? (
-            <button onClick={onRegistrar} className="mt-3 min-h-[44px] px-5 rounded-full bg-green text-onGreen text-[0.8125rem] font-extrabold">
+            <button onClick={onRegistrar} className="mt-3 min-h-[44px] px-5 rounded-[12px] bg-green text-onGreen text-[0.8125rem] font-extrabold">
               Registrar minha avaliação
             </button>
           ) : null
@@ -143,7 +143,7 @@ export default function ProvaProgresso({ alunoId, modo = "aluno", nome, onRegist
 
       {c.medidas.length > 0 && (
         <>
-          <div className="text-[0.6875rem] font-extrabold tracking-wider uppercase text-muted mt-5 mb-2">Medidas</div>
+          <div className="f-secao mt-5 mb-2"><h2>Medidas</h2></div>
           <div className="grid grid-cols-2 gap-2.5">
             {c.medidas.map((m) => (
               <Card key={m.chave} className="!p-3.5">
@@ -163,7 +163,7 @@ export default function ProvaProgresso({ alunoId, modo = "aluno", nome, onRegist
 
       {c.cargas.length > 0 && (
         <>
-          <div className="text-[0.6875rem] font-extrabold tracking-wider uppercase text-muted mt-5 mb-2">Cargas</div>
+          <div className="f-secao mt-5 mb-2"><h2>Cargas</h2></div>
           <Card className="!py-1 !px-3.5 divide-y divide-line">
             {c.cargas.map((x) => (
               <div key={x.nome} className="flex items-center gap-3 py-3">

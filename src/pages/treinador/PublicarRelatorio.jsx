@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { NoCampo, Titulo } from "../../components/Campo";
 import { useNavigate } from "react-router-dom";
 import { useAlunos, usePeriodos } from "../../hooks/useData";
 import { useAuth } from "../../hooks/useAuth";
@@ -43,10 +44,10 @@ export default function PublicarRelatorio() {
 
   return (
     <div className="px-[18px] pt-6 pb-6 page-enter">
-      <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-[0.75rem] font-bold text-muted mb-4">
+      <NoCampo><button onClick={() => navigate(-1)} className="flex items-center gap-1 text-[0.75rem] font-bold text-onGreen opacity-80 mb-4">
         <IconChevronLeft size={16} /> Voltar
-      </button>
-      <h1 className="font-display text-[1.625rem] font-bold mb-5">Publicar relatório</h1>
+      </button></NoCampo>
+      <Titulo>Publicar relatório</Titulo>
 
       <Field label="Aluno">
         <select className={inputCls} value={alunoId} onChange={(e) => { setAlunoId(e.target.value); setPeriodoId(""); }}>

@@ -106,7 +106,7 @@ export default function BlocoTreino({ bloco, indice, total, rodada, ativoId, onA
 
   return (
     <>
-      <div className="mt-4 rounded-[26px] border p-4 relative overflow-hidden" style={{ borderColor: suave(MARCA, 45), background: `linear-gradient(150deg, ${suave(MARCA, 16)}, rgb(var(--c-surface)) 62%)`, boxShadow: `0 18px 44px -28px ${MARCA}` }}>
+      <div className="mt-4 rounded-[28px] border p-4 relative overflow-hidden" style={{ borderColor: suave(MARCA, 45), background: `linear-gradient(150deg, ${suave(MARCA, 16)}, rgb(var(--c-surface)) 62%)` }}>
         <div className="flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-2 text-[0.6875rem] font-extrabold tracking-[0.14em] uppercase" style={{ color: "rgb(var(--c-marca-texto))" }}>
             <span className="ponto-ao-vivo" /> {m?.nome || "Bloco"} · {n} exercícios · bloco {indice} de {total}
@@ -142,7 +142,7 @@ export default function BlocoTreino({ bloco, indice, total, rodada, ativoId, onA
           const tocando = tocandoId === e.id && vid;
           const podeEscolher = !fechado && !feitoAgora;
           return (
-            <li key={e.id} className={`rounded-[20px] border-2 overflow-hidden ${ativo ? "bg-surface shadow-card" : "bg-surface2/60"} ${fechado ? "opacity-60" : ""}`} style={{ borderColor: ativo ? MARCA : "rgb(var(--c-line))" }} aria-current={ativo ? "step" : undefined}>
+            <li key={e.id} className={`rounded-[14px] border-2 overflow-hidden ${ativo ? "bg-surface shadow-card" : "bg-surface2/60"} ${fechado ? "opacity-60" : ""}`} style={{ borderColor: ativo ? MARCA : "rgb(var(--c-line))" }} aria-current={ativo ? "step" : undefined}>
               <div className="relative bg-black" style={{ aspectRatio: razao }}>
                 {tocando ? (
                   <iframe className="absolute inset-0 w-full h-full" src={embedLoop(vid)} title={`Vídeo: ${nomeLimpo(e.nome)}`} allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
@@ -150,7 +150,7 @@ export default function BlocoTreino({ bloco, indice, total, rodada, ativoId, onA
                   <button onClick={() => { setTocandoId(e.id); if (podeEscolher) onAtivar(e.id); }} aria-label={`Assistir ao vídeo: ${nomeLimpo(e.nome)}`} className="absolute inset-0 w-full h-full">
                     <img src={miniatura(vid)} alt="" loading="lazy" className="w-full h-full object-cover opacity-90" />
                     <span className="absolute inset-0 flex items-center justify-center bg-black/25">
-                      <span className="w-11 h-11 rounded-full bg-green text-onGreen flex items-center justify-center shadow-glow">
+                      <span className="w-11 h-11 rounded-[12px] bg-green text-onGreen flex items-center justify-center">
                         <IconPlay size={18} color="rgb(var(--c-on-marca))" filled />
                       </span>
                     </span>
@@ -184,7 +184,7 @@ export default function BlocoTreino({ bloco, indice, total, rodada, ativoId, onA
         })}
       </ol>
 
-      {!dentro && painel("mt-3 rounded-[22px] border-2 p-3.5 bg-surface shadow-card border-green")}
+      {!dentro && painel("mt-3 rounded-[14px] border-2 p-3.5 bg-surface shadow-card border-green")}
     </>
   );
 }

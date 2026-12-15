@@ -36,10 +36,10 @@ console.log("Personal: nome, empresa e logo no perfil (planos e Pix agora ficam 
 
 console.log("Personal: planos de pagamento e Pix no Financeiro");
 {
-  const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/financeiro&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
-    confere(await esperarTexto("Planos de pagamento", 12000), "o Financeiro tem os planos de pagamento");
-    confere(await temTexto("Recebimento por Pix"), "e o recebimento por Pix");
-    confere(await temTexto("Planos de pagamento") && (await ev(`document.querySelectorAll('[aria-label^="Nome do plano"]').length`)) === 2, "lista os 2 planos já criados");
+  const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/financeiro%23planos&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
+    confere(await esperarTexto("Novo plano de pagamento", 12000), "o Financeiro tem os planos de pagamento (aba Planos)");
+    confere((await ev(`document.querySelectorAll('nav[aria-label="Seções do financeiro"] button').length`)) === 3, "e a aba Pix ao lado");
+    confere((await ev(`document.querySelectorAll('[aria-label^="Nome do plano"]').length`)) === 2, "lista os 2 planos já criados");
     await clicarTexto("Novo plano de pagamento");
     await dormir(200);
     confere((await ev(`document.querySelectorAll('[aria-label^="Nome do plano"]').length`)) === 3, "adiciona um plano novo");

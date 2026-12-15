@@ -1,4 +1,5 @@
 import React, { useRef, useState } from "react";
+import { NoCampo } from "../../components/Campo";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { useEnviarCheckin } from "../../hooks/useData";
 import { PrimaryButton, OutlineButton } from "../../components/ui";
@@ -63,16 +64,16 @@ export default function Checkin() {
   return (
     <div className="px-[18px] pt-6 page-enter">
       <div className="h-[3px] bg-line rounded-full overflow-hidden mb-5">
-        <div className="h-full bg-green transition-all" style={{ width: `${progress}%`, boxShadow: "0 0 8px rgb(var(--c-marca) / 0.6)" }} />
+        <div className="h-full bg-green transition-all" style={{ width: `${progress}%` }} />
       </div>
       <div className="flex items-center justify-between mb-5">
         <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-[0.75rem] font-bold text-muted">
           <IconClose size={16} /> Fechar
         </button>
         {step > 0 && step < PASSO_FIM && (
-          <button onClick={() => setStep((s) => s - 1)} className="flex items-center gap-1 text-[0.75rem] font-bold text-muted mr-8">
+          <NoCampo><button onClick={() => setStep((s) => s - 1)} className="flex items-center gap-1 text-[0.75rem] font-bold text-onGreen opacity-80 mr-8">
             <IconChevronLeft size={16} /> Voltar
-          </button>
+          </button></NoCampo>
         )}
       </div>
 
@@ -86,7 +87,7 @@ export default function Checkin() {
                 key={n}
                 onClick={() => pick(STEPS[step].field, n)}
                 className={`flex-1 aspect-square rounded-2xl font-num text-[1.375rem] border-[1.5px] transition-all ${
-                  answers[STEPS[step].field] === n ? "bg-greenDim border-green text-greenText scale-105 shadow-glow" : "bg-surface border-line text-ink"
+                  answers[STEPS[step].field] === n ? "bg-greenDim border-green text-greenText scale-105" : "bg-surface border-line text-ink"
                 }`}
               >
                 {n}
@@ -139,7 +140,7 @@ export default function Checkin() {
 
       {step === PASSO_FIM && (
         <div className="page-enter flex flex-col items-center text-center pt-16">
-          <div className="w-16 h-16 rounded-full bg-greenDim text-greenText border-2 border-green flex items-center justify-center shadow-glow mb-6">
+          <div className="w-16 h-16 rounded-[12px] bg-greenDim text-greenText border-2 border-green flex items-center justify-center mb-6">
             <IconCheck size={26} />
           </div>
           <div className="font-display text-[1.25rem] font-bold">Check-in enviado</div>

@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Titulo } from "../../components/Campo";
 import { useExercicios, useTreinosTemplates, useApiPost } from "../../hooks/useData";
 import { Card, Badge, Chip, EmptyState, ErrorState, ListaSkeleton, inputCls } from "../../components/ui";
 import BibliotecaExercicios from "../../components/BibliotecaExercicios";
@@ -47,7 +48,7 @@ function ModelosDaPlataforma() {
           <IconSearch size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
           <input className={`${inputCls} !pl-11`} placeholder="Buscar modelo" aria-label="Buscar modelo" value={busca} onChange={(e) => setBusca(e.target.value)} />
         </div>
-        <button onClick={() => setBuilder({ inicial: null })} aria-label="Novo modelo da plataforma" className="btn-3d w-12 h-12 rounded-full bg-green text-onGreen flex items-center justify-center flex-shrink-0 self-center">
+        <button onClick={() => setBuilder({ inicial: null })} aria-label="Novo modelo da plataforma" className="btn-3d w-12 h-12 rounded-[12px] bg-green text-onGreen flex items-center justify-center flex-shrink-0 self-center">
           <IconPlus size={20} />
         </button>
       </div>
@@ -125,7 +126,7 @@ export default function AdminBiblioteca() {
 
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
-      <h1 className="font-display text-[1.625rem] font-bold">Biblioteca</h1>
+      <Titulo>Biblioteca</Titulo>
       <div className="text-[0.75rem] text-muted mt-0.5">Exercícios e modelos compartilhados com todos os treinadores. Os treinadores não podem apagar o que você cadastra aqui.</div>
       <div className="flex gap-2 mt-4">
         <Chip ativo={aba === "exercicios"} onClick={() => setAba("exercicios")}>Exercícios{exercicios?.length ? ` (${exercicios.length})` : ""}</Chip>

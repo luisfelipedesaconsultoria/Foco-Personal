@@ -63,7 +63,7 @@ export default function FotoPerfil({ nome, fotoUrl, tamanho = 84, onMudou }) {
           onClick={() => inputRef.current?.click()}
           disabled={enviando}
           aria-label={atual ? "Trocar foto de perfil" : "Adicionar foto de perfil"}
-          className="absolute -bottom-1 -right-1 w-9 h-9 rounded-full bg-green text-onGreen border-2 border-bg flex items-center justify-center disabled:opacity-60"
+          className="absolute -bottom-1 -right-1 w-9 h-9 rounded-[12px] bg-green text-onGreen border-2 border-bg flex items-center justify-center disabled:opacity-60"
         >
           {enviando ? <Spinner size={15} color="rgb(var(--c-on-marca))" /> : <IconCamera size={16} color="rgb(var(--c-on-marca))" />}
         </button>

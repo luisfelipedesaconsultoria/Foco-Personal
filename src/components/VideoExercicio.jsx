@@ -33,7 +33,7 @@ export default function VideoExercicio({ url, titulo = "exercício", onPlay, aut
           <button onClick={() => { setTocando(true); onPlay?.(); }} aria-label={`Assistir ao vídeo: ${titulo}`} className="absolute inset-0 w-full h-full group">
             <img src={miniatura(id)} alt="" loading="lazy" className="w-full h-full object-cover opacity-90" />
             <span className="absolute inset-0 flex items-center justify-center bg-black/25">
-              <span className="w-16 h-16 rounded-full bg-green text-onGreen flex items-center justify-center shadow-glow group-active:scale-95 transition-transform">
+              <span className="w-16 h-16 rounded-[12px] bg-green text-onGreen flex items-center justify-center group-active:scale-95 transition-transform">
                 <IconPlay size={26} color="rgb(var(--c-on-marca))" filled />
               </span>
             </span>

@@ -160,7 +160,6 @@ export function CartaoTelao({ p, w, h, meta }) {
         height: h,
         borderColor: p.alerta ? "#FF3B3B" : d.bateu ? OURO : suave(cor, p.semSinal ? 40 : 50),
         background: `linear-gradient(135deg, ${suave(cor, p.semSinal ? 24 : 20)}, rgb(var(--c-surface)) 68%)`,
-        boxShadow: d.bateu ? `0 8px 24px -14px ${OURO}` : p.semSinal ? undefined : `0 8px 24px -16px ${cor}`,
       }}
     >
       <div className="h-full flex flex-col" style={{ padding: pad, gap: 3 }}>

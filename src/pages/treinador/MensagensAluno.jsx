@@ -1,4 +1,5 @@
 import React from "react";
+import { Titulo } from "../../components/Campo";
 import { useNavigate, useParams } from "react-router-dom";
 import { useAlunos } from "../../hooks/useData";
 import { Avatar, Spinner } from "../../components/ui";
@@ -32,7 +33,7 @@ export default function MensagensAluno() {
       <div className="flex items-center gap-3 mt-1 mb-4">
         <Avatar initials={aluno.nome.slice(0, 2).toUpperCase()} src={aluno.fotoUrl} size={44} />
         <div className="min-w-0">
-          <h1 className="font-display text-[1.375rem] font-bold leading-tight break-words">Mensagens</h1>
+          <Titulo>Mensagens</Titulo>
           <div className="text-[0.8125rem] text-muted break-words">Conversa com {aluno.nome}</div>
         </div>
       </div>

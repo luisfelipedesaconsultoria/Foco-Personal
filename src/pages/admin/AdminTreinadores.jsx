@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Titulo } from "../../components/Campo";
 import { useAdminTreinadores, useInviteTreinador, useApiPost } from "../../hooks/useData";
 import { Card, Badge, PrimaryButton, OutlineButton, EmptyState, ErrorState, Sheet, Spinner, inputCls, ListaSkeleton, Campo } from "../../components/ui";
 import LinkConvite from "../../components/LinkConvite";
@@ -153,12 +154,12 @@ export default function AdminTreinadores() {
 
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
-      <div className="flex items-center justify-between">
-        <h1 className="font-display text-[1.625rem] font-bold">Treinadores</h1>
+      <div className="flex items-center justify-end">
+        <Titulo>Treinadores</Titulo>
         <button
           onClick={() => setOpen(true)}
           aria-label="Novo treinador"
-          className="w-9 h-9 rounded-full bg-green text-onGreen flex items-center justify-center flex-shrink-0 mr-8"
+          className="w-9 h-9 rounded-[12px] bg-green text-onGreen flex items-center justify-center flex-shrink-0 mr-8"
         >
           <IconPlus size={17} />
         </button>
@@ -171,18 +172,18 @@ export default function AdminTreinadores() {
       ) : !treinadores?.length ? (
         <EmptyState icon={IconPeople} title="Nenhum treinador ainda" description="Cadastre o primeiro treinador da plataforma." />
       ) : (
-        <div className="space-y-2.5 mt-5">
+        <div className="mt-3">
           {treinadores.map((t) => {
             const [cor, fundo, rotulo] = COR_ESTADO[t.estado] || COR_ESTADO.trial;
             const vencido = t.estado === "vencido" || t.estado === "trial_vencido" || t.estado === "em_atraso";
             return (
-              <Card
+              <div
                 key={t.id}
                 role="button"
                 tabIndex={0}
                 onClick={() => abrirGerenciar(t)}
                 onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && abrirGerenciar(t)}
-                className="cursor-pointer active:scale-[0.99] transition-transform"
+                className="f-linha !block cursor-pointer toque"
               >
                 <div className="flex items-center justify-between">
                   <div className="font-bold text-[0.84375rem]">{t.nome}</div>
@@ -202,7 +203,7 @@ export default function AdminTreinadores() {
                   </span>
                   <span className={vencido ? "text-coral font-bold" : ""}>{textoTrial(t)}</span>
                 </div>
-              </Card>
+              </div>
             );
           })}
         </div>
@@ -273,7 +274,7 @@ export default function AdminTreinadores() {
 
               {gerenciando.plano === "trial" ? (
                 <>
-                  <div className="text-[0.75rem] font-extrabold tracking-wide uppercase text-muted mt-4 mb-1.5">Estender trial</div>
+                  <div className="f-secao mt-4 mb-1.5"><h2>Estender trial</h2></div>
                   <div className="grid grid-cols-3 gap-2">
                     {[7, 14, 30].map((d) => (
                       <OutlineButton key={d} onClick={() => atualizar({ estenderTrialDias: d }, `Trial estendido em ${d} dias.`)} disabled={salvando} className="!mt-0">

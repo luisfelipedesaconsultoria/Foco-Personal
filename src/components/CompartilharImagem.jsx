@@ -81,7 +81,7 @@ function Previa({ tipo, dados, nomeArquivo, titulo, sensivel, onClose }) {
           Mostrar peso, medidas e valores
         </label>
       )}
-      <button onClick={enviar} disabled={!blob || gerando} className="btn-3d w-full mt-4 min-h-[54px] rounded-[18px] bg-green text-onGreen font-extrabold text-[0.9375rem] disabled:opacity-50 flex items-center justify-center gap-2">
+      <button onClick={enviar} disabled={!blob || gerando} className="btn-3d w-full mt-4 min-h-[54px] rounded-[14px] bg-green text-onGreen font-extrabold text-[0.9375rem] disabled:opacity-50 flex items-center justify-center gap-2">
         <IconSend size={16} /> Compartilhar ou salvar
       </button>
     </Sheet>

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { Titulo, NoCampo } from "../../components/Campo";
 import { useLocation, useNavigate, useOutletContext, useSearchParams } from "react-router-dom";
 import PlanosPagamento from "../../components/PlanosPagamento";
 import ConfigPix from "../../components/ConfigPix";
@@ -130,28 +131,21 @@ export default function Financeiro() {
   };
 
   return (
-    <div className="px-[18px] pt-6 pb-4 page-enter">
-      <div className="flex items-center justify-between mb-4">
-        <h1 className="font-display text-[1.625rem] font-bold">Financeiro</h1>
-        <button onClick={abrir} aria-label="Nova cobrança" className="w-11 h-11 rounded-full bg-green text-onGreen flex items-center justify-center flex-shrink-0">
-          <IconPlus size={17} />
-        </button>
-      </div>
+    <div className="px-[18px] pt-5 pb-4 page-enter">
+      <Titulo>Financeiro</Titulo>
+      <NoCampo>
+        <div className="order-2 flex justify-end -mt-[3.1rem] mb-2 relative z-10">
+          <button onClick={abrir} aria-label="Nova cobrança" className="w-[42px] h-[42px] rounded-[12px] flex items-center justify-center toque" style={{ background: "rgb(var(--c-on-marca) / 0.13)" }}>
+            <IconPlus size={22} />
+          </button>
+        </div>
+      </NoCampo>
 
       {resumo && (
-        <div className="grid grid-cols-3 gap-2.5 mb-4">
-          <div className="rounded-[20px] border border-line bg-surface p-3.5 shadow-card">
-            <div className="font-num text-[1.25rem] leading-none text-greenText">{formatBRL(resumo.recebidoMes)}</div>
-            <div className="text-[0.75rem] text-muted mt-1.5 leading-tight">Recebido neste mês</div>
-          </div>
-          <div className="rounded-[20px] border border-line bg-surface p-3.5 shadow-card">
-            <div className="font-num text-[1.25rem] leading-none">{formatBRL(resumo.aReceber)}</div>
-            <div className="text-[0.75rem] text-muted mt-1.5 leading-tight">A receber</div>
-          </div>
-          <div className="rounded-[20px] border border-line bg-surface p-3.5 shadow-card">
-            <div className={`font-num text-[1.25rem] leading-none ${resumo.atrasado > 0 ? "text-coral" : ""}`}>{formatBRL(resumo.atrasado)}</div>
-            <div className="text-[0.75rem] text-muted mt-1.5 leading-tight">{resumo.qtdAtrasadas > 0 ? `Atrasado (${resumo.qtdAtrasadas})` : "Atrasado"}</div>
-          </div>
+        <div className="f-kpis mb-5">
+          <div><div className="numeral text-[1.5rem] truncate text-greenText">{formatBRL(resumo.recebidoMes)}</div><small>Recebido neste mês</small></div>
+          <div><div className="numeral text-[1.5rem] truncate">{formatBRL(resumo.aReceber)}</div><small>A receber</small></div>
+          <div><div className={`numeral text-[1.5rem] truncate ${resumo.atrasado > 0 ? "text-coral" : ""}`}>{formatBRL(resumo.atrasado)}</div><small>{resumo.qtdAtrasadas > 0 ? `Atrasado (${resumo.qtdAtrasadas})` : "Atrasado"}</small></div>
         </div>
       )}
 
@@ -163,11 +157,9 @@ export default function Financeiro() {
 
       {resumo && resumo.mrr != null && <SaudeDoCaixa resumo={resumo} />}
 
-      <nav aria-label="Seções do financeiro" className="fileira mb-4">
+      <nav aria-label="Seções do financeiro" className="f-abas-folha mb-4" role="tablist">
         {ABAS_FINANCEIRO.map(([v, r]) => (
-          <Chip key={v} ativo={aba === v} onClick={() => setAba(v)}>
-            {r}
-          </Chip>
+          <button key={v} role="tab" aria-selected={aba === v} onClick={() => setAba(v)}>{r}</button>
         ))}
       </nav>
 
@@ -183,7 +175,7 @@ export default function Financeiro() {
             </Card>
           )}
 
-          <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mb-2.5">Pendências</div>
+          <div className="f-secao"><h2>Pendências</h2></div>
           {loading ? (
             <ListaSkeleton />
           ) : error && !data ? (
@@ -191,9 +183,9 @@ export default function Financeiro() {
           ) : !pendencias.length ? (
             <EmptyState icon={IconWallet} title="Nenhuma pendência" description="Registre a cobrança do mês no botão +. Se o vencimento passar sem pagamento, o aluno fica sem acesso ao treino até você dar baixa." />
           ) : (
-            <div className="space-y-2">
+            <div>
               {pendencias.map((p) => (
-                <Card key={p.id} className="!p-3.5 flex items-center justify-between gap-3">
+                <div key={p.id} className="f-linha !items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="font-bold text-[0.78125rem] break-words">{p.alunoNome}</div>
                     <div className="text-[0.75rem] text-muted mt-0.5">
@@ -217,7 +209,7 @@ export default function Financeiro() {
                       </a>
                     )}
                   </div>
-                </Card>
+                </div>
               ))}
             </div>
           )}
@@ -225,9 +217,9 @@ export default function Financeiro() {
           {pagos.length > 0 && (
             <>
               <SectionLabel>Pagos recentemente</SectionLabel>
-              <div className="space-y-2">
+              <div>
                 {pagos.map((p) => (
-                  <Card key={p.id} className="!p-3.5 flex items-center justify-between gap-3">
+                  <div key={p.id} className="f-linha justify-between gap-3">
                     <div className="min-w-0">
                       <div className="font-bold text-[0.78125rem] break-words">{p.alunoNome}</div>
                       <div className="text-[0.75rem] text-muted mt-0.5">
@@ -242,7 +234,7 @@ export default function Financeiro() {
                         Reabrir
                       </button>
                     </div>
-                  </Card>
+                  </div>
                 ))}
               </div>
             </>
@@ -323,19 +315,19 @@ function SaudeDoCaixa({ resumo: r }) {
   if (r.alunosAtrasados > 0) linhas.push({ rotulo: "Inadimplência", valor: `${r.inadimplenciaPct}%`, nota: `${r.alunosAtrasados} ${r.alunosAtrasados === 1 ? "aluno atrasado" : "alunos atrasados"} de ${r.alunosComMensalidade} com mensalidade`, tom: "ruim" });
   if (r.alunosSemMensalidade > 0) linhas.push({ rotulo: "Sem mensalidade definida", valor: String(r.alunosSemMensalidade), nota: "Alunos ativos que não geram cobrança", tom: "atencao" });
   return (
-    <Card className="mb-4 !p-0 overflow-hidden" data-testid="saude-caixa">
-      <div className="px-3.5 pt-3 pb-1 text-[0.75rem] font-bold tracking-wider uppercase text-muted">Saúde do caixa</div>
-      <ul className="divide-y divide-line">
+    <section className="mb-5" data-testid="saude-caixa">
+      <div className="f-secao"><h2>Saúde do caixa</h2></div>
+      <ul>
         {linhas.map((l) => (
-          <li key={l.rotulo} className="px-3.5 py-2.5 flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <div className="text-[0.8125rem] font-semibold leading-snug">{l.rotulo}</div>
-              {l.nota && <div className={`text-[0.75rem] mt-0.5 leading-snug ${l.tom === "ruim" ? "text-coral" : "text-muted"}`}>{l.nota}</div>}
+          <li key={l.rotulo} className="f-linha !items-start">
+            <div className="g">
+              <b className="!text-[0.875rem]">{l.rotulo}</b>
+              {l.nota && <span className={`s ${l.tom === "ruim" ? "!text-coral" : ""}`}>{l.nota}</span>}
             </div>
-            <div className={`font-num text-[1.0625rem] flex-shrink-0 ${l.tom === "ruim" ? "text-coral" : ""}`}>{l.valor}</div>
+            <div className={`numeral text-[1.25rem] flex-shrink-0 ${l.tom === "ruim" ? "text-coral" : ""}`}>{l.valor}</div>
           </li>
         ))}
       </ul>
-    </Card>
+    </section>
   );
 }

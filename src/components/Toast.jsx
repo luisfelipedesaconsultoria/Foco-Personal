@@ -37,7 +37,7 @@ export function ToastProvider({ children }) {
                   setToast(null);
                   toast.acao.onClick();
                 }}
-                className="flex-shrink-0 min-h-[40px] px-3 rounded-full bg-green text-onGreen font-extrabold"
+                className="flex-shrink-0 min-h-[40px] px-3 rounded-[12px] bg-green text-onGreen font-extrabold"
               >
                 {toast.acao.rotulo}
               </button>

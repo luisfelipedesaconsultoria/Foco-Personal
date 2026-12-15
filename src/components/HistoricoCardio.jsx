@@ -109,7 +109,7 @@ export default function HistoricoCardio({ alunoId, gamificacao = true }) {
       )}
       {badges.length > 0 && (
         <div className="flex flex-wrap gap-1.5 mt-3" aria-label="Conquistas de cardio">
-          {badges.map((b) => <span key={b} className="text-[0.75rem] font-bold px-2.5 py-1 rounded-full bg-greenDim text-greenText">{b}</span>)}
+          {badges.map((b) => <span key={b} className="text-[0.75rem] font-bold px-2.5 py-1 rounded-[12px] bg-greenDim text-greenText">{b}</span>)}
         </div>
       )}
       <div className="space-y-2 mt-3">

@@ -558,7 +558,7 @@ export default function Sessao({ atendimento = null }) {
   if (!exercicios.length) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center px-7 text-center max-w-[420px] mx-auto">
-        <div className="w-16 h-16 rounded-full bg-greenDim text-greenText flex items-center justify-center">
+        <div className="w-16 h-16 rounded-[12px] bg-greenDim text-greenText flex items-center justify-center">
           <IconDumbbell size={28} />
         </div>
         <div className="font-display font-bold text-[1.25rem] mt-4">Ainda não há treino para fazer</div>
@@ -577,7 +577,7 @@ export default function Sessao({ atendimento = null }) {
     if (terminou && !fezAlgo.current && !resultado) {
       return (
         <div className="min-h-screen flex flex-col items-center justify-center px-6 text-center max-w-[420px] mx-auto">
-          <div className="w-24 h-24 rounded-full bg-green text-onGreen flex items-center justify-center pop shadow-glow">
+          <div className="w-24 h-24 rounded-[12px] bg-green text-onGreen flex items-center justify-center pop">
             <IconCheck size={46} color="rgb(var(--c-on-marca))" />
           </div>
           <div className="font-display font-bold text-[1.75rem] mt-6">Treino de hoje já feito</div>
@@ -647,7 +647,7 @@ export default function Sessao({ atendimento = null }) {
 
         {!resultado ? (
           <>
-            <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-6 mb-2.5">Como foi o esforço do treino?</div>
+            <div className="f-secao mt-6 mb-2.5"><h2>Como foi o esforço do treino?</h2></div>
             <EscalaEsforco valor={esforco} onChange={setEsforco} />
             <textarea className={`${inputCls} resize-none mt-4 !py-3 !text-[0.875rem]`} rows={2} placeholder="Quer deixar um recado para o seu treinador? (opcional)" aria-label="Comentário sobre o treino" value={comentario} onChange={(e) => setComentario(e.target.value)} maxLength={500} />
             <div className="mt-auto pt-6">
@@ -824,7 +824,7 @@ export default function Sessao({ atendimento = null }) {
               const aberto = b.itens.find((e) => !encerrado(e));
               const feitoTodo = !aberto;
               return (
-                <section key={b.id} aria-label={`Bloco ${bi + 1}: ${METODOS[b.metodo]?.nome || "bloco"}`} className="rounded-[22px] border-2 p-2.5" style={{ borderColor: suave(MARCA, 55), background: suave(MARCA, 8) }}>
+                <section key={b.id} aria-label={`Bloco ${bi + 1}: ${METODOS[b.metodo]?.nome || "bloco"}`} className="rounded-[14px] border-2 p-2.5" style={{ borderColor: suave(MARCA, 55), background: suave(MARCA, 8) }}>
                   <button
                     disabled={feitoTodo}
                     onClick={() => {

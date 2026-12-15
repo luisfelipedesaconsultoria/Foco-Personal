@@ -125,7 +125,7 @@ export default function BibliotecaExercicios({ modo = "treinador", exercicios, l
           <IconSearch size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
           <input className={`${inputCls} !pl-11`} placeholder="Buscar por nome, músculo ou equipamento" aria-label="Buscar exercício" value={busca} onChange={(e) => setBusca(e.target.value)} />
         </div>
-        <button onClick={() => abrirForm(null)} aria-label="Novo exercício" className="btn-3d w-12 h-12 rounded-full bg-green text-onGreen flex items-center justify-center flex-shrink-0 self-center">
+        <button onClick={() => abrirForm(null)} aria-label="Novo exercício" className="btn-3d w-12 h-12 rounded-[12px] bg-green text-onGreen flex items-center justify-center flex-shrink-0 self-center">
           <IconPlus size={20} />
         </button>
       </div>

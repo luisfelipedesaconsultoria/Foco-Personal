@@ -47,7 +47,7 @@ export default function PainelAvisos({ papel, avisos, onClose }) {
         aria-modal="true"
         aria-label="Avisos"
         tabIndex={-1}
-        className="painel-avisos absolute left-3 right-3 mx-auto max-w-[396px] md:right-6 md:left-auto md:mr-0 md:w-[400px] rounded-[26px] bg-surface border border-line shadow-2xl outline-none flex flex-col overflow-hidden"
+        className="painel-avisos absolute left-3 right-3 mx-auto max-w-[396px] md:right-6 md:left-auto md:mr-0 md:w-[400px] rounded-[28px] bg-surface border border-line shadow-2xl outline-none flex flex-col overflow-hidden"
         style={{ top: "calc(env(safe-area-inset-top) + 58px)", maxHeight: "calc(100dvh - env(safe-area-inset-top) - 78px)" }}
       >
         <div className="flex items-center justify-between gap-2 pl-5 pr-2 pt-3">
@@ -108,7 +108,7 @@ export default function PainelAvisos({ papel, avisos, onClose }) {
                           <IconChevronRight size={12} />
                         </span>
                       </span>
-                      {!n.lido && <span aria-label="Não lido" className="w-2 h-2 rounded-full bg-green flex-shrink-0 mt-1.5" />}
+                      {!n.lido && <span aria-label="Não lido" className="w-2 h-2 rounded-[12px] bg-green flex-shrink-0 mt-1.5" />}
                     </button>
                   );
                 })}

@@ -90,7 +90,7 @@ export default function EditorVitrine({ treinador }) {
         <div className="text-[0.75rem] text-muted mt-2">Com o WhatsApp preenchido, o aluno ganha o botão "Falar com você".</div>
       </Card>
 
-      <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">Destaques do aluno · até {MAX}</div>
+      <div className="f-secao mt-6 mb-2.5"><h2>Destaques do aluno · até {MAX}</h2></div>
       <div className="space-y-2.5">
         {destaques.map((d, i) => (
           <Card key={d.id} className="!p-3.5">
@@ -136,7 +136,7 @@ export default function EditorVitrine({ treinador }) {
         {!destaques.length && <div className="text-[0.75rem] text-muted">Sem destaques, o aluno vê só o seu recado em vídeo mais recente (se houver).</div>}
       </div>
 
-      <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">Início do aluno</div>
+      <div className="f-secao mt-6 mb-2.5"><h2>Início do aluno</h2></div>
       <Card className="!py-1 !px-3.5">
         <div className="flex items-center gap-3 min-h-[56px]">
           <div className="flex-1 min-w-0">
@@ -154,7 +154,7 @@ export default function EditorVitrine({ treinador }) {
         </div>
       </Card>
 
-      <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">Meu início de personal</div>
+      <div className="f-secao mt-6 mb-2.5"><h2>Meu início de personal</h2></div>
       <Card className="!py-1 !px-3.5 divide-y divide-line/60">
         {BLOCOS.map((b) => (
           <div key={b.chave} className="flex items-center gap-3 min-h-[56px]">

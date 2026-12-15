@@ -60,7 +60,7 @@ export default function Complementos({ valor, onChange, sugestao, onUsarSugestao
           <div className="text-[0.8125rem] mt-1 leading-relaxed">{resumoComplementos({ ...sugestao, alongamento: sugestao.alongamento || null })}</div>
           {sugestao.dores?.length > 0 && <div className="text-[0.75rem] mt-1 leading-relaxed">Dor relatada pelo aluno nos treinos: {sugestao.dores.join(", ")}.</div>}
           {!igual && (
-            <button type="button" onClick={onUsarSugestao} className="mt-2 min-h-[40px] px-4 rounded-full bg-green text-onGreen text-[0.8125rem] font-extrabold">Usar a sugestão</button>
+            <button type="button" onClick={onUsarSugestao} className="mt-2 min-h-[40px] px-4 rounded-[12px] bg-green text-onGreen text-[0.8125rem] font-extrabold">Usar a sugestão</button>
           )}
           {igual && mexido !== undefined && <div className="text-[0.75rem] mt-1.5 font-bold text-greenText">Você está usando a sugestão.</div>}
         </div>

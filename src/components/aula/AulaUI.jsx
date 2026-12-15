@@ -109,7 +109,7 @@ export function Podio({ ranking, grande = false }) {
 // Linha do ranking final de uma aula. `destaque`: o campeão da aula ganha moldura dourada.
 export function LinhaRanking({ r, destaque = false }) {
   return (
-    <li className="flex items-center gap-3 rounded-2xl border px-3 py-2.5" style={destaque ? { borderColor: suave("#FFD23F", 70), background: `linear-gradient(135deg, ${suave("#FFD23F", 20)}, rgb(var(--c-surface2) / 0.7) 70%)`, boxShadow: `0 10px 28px -14px ${MEDALHAS[1]}` } : { borderColor: "rgb(var(--c-line) / 0.6)", background: "rgb(var(--c-surface2) / 0.7)" }}>
+    <li className="flex items-center gap-3 rounded-2xl border px-3 py-2.5" style={destaque ? { borderColor: suave("#FFD23F", 70), background: `linear-gradient(135deg, ${suave("#FFD23F", 20)}, rgb(var(--c-surface2) / 0.7) 70%)` } : { borderColor: "rgb(var(--c-line) / 0.6)", background: "rgb(var(--c-surface2) / 0.7)" }}>
       <MedalhaPosicao posicao={r.posicao} size={28} />
       <Avatar initials={iniciaisDe(r.nome)} src={r.fotoUrl} size={36} />
       <div className="flex-1 min-w-0">

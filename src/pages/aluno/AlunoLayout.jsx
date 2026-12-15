@@ -7,6 +7,7 @@ import { hojeISO } from "../../lib/format";
 import BottomNav from "../../components/BottomNav";
 import { AcoesRapidasAluno } from "../../components/AcoesRapidas";
 import TopBar from "../../components/TopBar";
+import { CampoLayout } from "../../components/Campo";
 import { Spinner } from "../../components/ui";
 import { AulaGlobaisAluno } from "../../components/aula/AulaGlobais";
 import { useTreinoAluno } from "../../context/TreinoAluno";
@@ -59,15 +60,16 @@ export default function AlunoLayout() {
   };
 
   return (
-    <div className="min-h-screen bg-bg pt-[env(safe-area-inset-top)] pb-[calc(6rem+env(safe-area-inset-bottom))] max-w-[420px] mx-auto relative md:border-x md:border-line">
-      <TopBar papel="aluno" onSair={handleLogout} />
-      {loading ? (
-        <div className="min-h-screen flex items-center justify-center">
-          <Spinner size={24} color="rgb(var(--c-marca))" />
-        </div>
-      ) : (
-        <Outlet context={{ aluno, isBlocked }} />
-      )}
+    <div className="min-h-screen bg-bg pb-[calc(5.5rem+env(safe-area-inset-bottom))] max-w-[420px] mx-auto relative md:border-x md:border-line">
+      <CampoLayout topo={<TopBar papel="aluno" onSair={handleLogout} />}>
+        {loading ? (
+          <div className="min-h-[60vh] flex items-center justify-center">
+            <Spinner size={24} color="rgb(var(--c-marca))" />
+          </div>
+        ) : (
+          <Outlet context={{ aluno, isBlocked }} />
+        )}
+      </CampoLayout>
       <BottomNav items={NAV_ITEMS} centro={{ rotulo: "Ações rápidas", onClick: () => setRapidas(true), indicador: !!treino?.noAr }} />
       {rapidas && <AcoesRapidasAluno aluno={aluno} onClose={() => setRapidas(false)} />}
       <AulaGlobaisAluno />

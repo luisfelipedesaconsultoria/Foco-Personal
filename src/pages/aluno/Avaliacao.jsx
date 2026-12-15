@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Titulo, AbasCampo } from "../../components/Campo";
 import { useNavigate, useOutletContext, useSearchParams } from "react-router-dom";
 import { usePeriodos } from "../../hooks/useData";
 import CurvaPeso from "../../components/CurvaPeso";
@@ -38,15 +39,9 @@ export default function Avaliacao() {
   const trocar = (v) => setParams(v === "progresso" ? {} : { aba: v }, { replace: true });
 
   return (
-    <div className="px-[18px] pt-6 pb-4 page-enter">
-      <h1 className="font-display text-[1.625rem] font-bold mb-3">Evolução</h1>
-      <div className="fileira mb-4">
-        {ABAS.map(([v, r]) => (
-          <Chip key={v} ativo={aba === v} onClick={() => trocar(v)}>
-            {r}
-          </Chip>
-        ))}
-      </div>
+    <div className="px-[18px] pt-5 pb-4 page-enter">
+      <Titulo>Evolução</Titulo>
+      <AbasCampo abas={ABAS} valor={aba} onChange={trocar} rotulo="Evolução" />
       {aba === "progresso" && <ProvaProgresso alunoId={aluno.id} modo="aluno" onRegistrar={() => trocar("avaliacoes")} />}
       {aba === "corpo" && <EvolucaoCorpo aluno={aluno} irParaAvaliacoes={() => trocar("avaliacoes")} />}
       {aba === "treinos" && (
@@ -87,7 +82,7 @@ function EvolucaoCorpo({ aluno, irParaAvaliacoes }) {
             description="Registre sua primeira avaliação (peso, altura e cintura levam 2 minutos) e acompanhe a mudança do seu corpo mês a mês. Seu treinador também pode registrar."
             acao={
               <div className="flex flex-col items-center gap-1">
-                <button onClick={irParaAvaliacoes} className="mt-3 min-h-[44px] px-5 rounded-full bg-green text-onGreen text-[0.8125rem] font-extrabold">
+                <button onClick={irParaAvaliacoes} className="mt-3 min-h-[44px] px-5 rounded-[12px] bg-green text-onGreen text-[0.8125rem] font-extrabold">
                   Registrar minha avaliação
                 </button>
                 <button onClick={() => navigate("/aluno/checkin")} className="min-h-[44px] px-5 text-[0.8125rem] font-bold text-greenText">
@@ -105,47 +100,36 @@ function EvolucaoCorpo({ aluno, irParaAvaliacoes }) {
   const curIdx = idx ?? periodos.length - 1;
   const prev = periodos[curIdx - 1];
   const first = periodos[0];
+  const comCurva = periodos.filter((p) => p.peso != null && p.createdAt && Number.isFinite(Date.parse(p.createdAt))).length >= 2;
   const pesoDelta = first?.peso != null && cur?.peso != null ? (cur.peso - first.peso).toFixed(1) : null;
 
   return (
     <div>
-      <Card className="flex items-center gap-4">
-        <ProgressRing pct={cur.engajamento || 0} size={100}>
-          <span className="font-num text-[1.625rem] text-greenText leading-none">{Math.round(cur.engajamento || 0)}</span>
-          <span className="text-[0.75rem] text-muted font-semibold">ÍNDICE</span>
-        </ProgressRing>
-        <div>
-          <div className="font-bold text-[0.875rem]">Evolução geral</div>
-          <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">
-            {pesoDelta ? `${pesoDelta > 0 ? "+" : ""}${pesoDelta}kg desde o início. ` : ""}
-            Última medição em {cur.label}.
+      {cur.peso != null && !comCurva ? (
+        <div data-testid="peso-heroi">
+          <div className="rotulo-atleta text-muted">Peso</div>
+          <div className="flex items-end gap-3 mt-1.5 flex-wrap">
+            <span className="numeral text-[4rem]">{cur.peso}<span className="text-[1.25rem] text-muted font-bold ml-1.5">kg</span></span>
+            {pesoDelta ? (
+              <span className={`inline-flex items-center gap-1.5 h-7 px-2.5 mb-2 rounded-[7px] text-[0.75rem] font-extrabold ${Number(pesoDelta) <= 0 ? "bg-greenDim text-greenText" : "bg-coral/15 text-coral"}`}>
+                <span className="foco-ponto" aria-hidden="true" /> {Number(pesoDelta) > 0 ? "▲" : "▼"} {Math.abs(pesoDelta)} kg desde {first.label?.split(" ")[0]}
+              </span>
+            ) : null}
           </div>
+          <div className="text-[0.75rem] text-muted mt-1">Última medição em {cur.label} · índice geral {Math.round(cur.engajamento || 0)}</div>
         </div>
-      </Card>
+      ) : !comCurva ? (
+        <div>
+          <div className="rotulo-atleta text-muted">Evolução geral</div>
+          <div className="numeral text-[3rem] mt-1.5">{Math.round(cur.engajamento || 0)}<span className="text-[0.9375rem] text-muted font-bold ml-1.5">índice</span></div>
+          <div className="text-[0.75rem] text-muted mt-1">Última medição em {cur.label}.</div>
+        </div>
+      ) : null}
 
       <CurvaPeso periodos={periodos} metaKg={aluno.metaPesoKg} />
 
-      <div className="mt-5">
-        <EvolucaoFotos modo="aluno" aluno={aluno} />
-      </div>
-
-      <SectionLabel>Comparar período</SectionLabel>
-      <div className="flex gap-2 flex-wrap">
-        {periodos.map((p, i) => (
-          <button
-            key={p.id}
-            onClick={() => setIdx(i)}
-            className={`text-[0.75rem] font-bold px-3.5 py-2 rounded-full border ${
-              i === curIdx ? "bg-greenDim border-green text-greenText" : "bg-surface border-line text-muted"
-            }`}
-          >
-            {p.label?.split(" ")[0]}
-          </button>
-        ))}
-      </div>
-
-      <div className="grid grid-cols-2 gap-2.5 mt-3">
-        {METRICS.map((m) => {
+      <div className="grid grid-cols-2 gap-2.5 mt-5">
+        {METRICS.filter((m) => m.key !== "engajamento" && !(m.key === "peso" && comCurva)).map((m) => {
           const val = cur[m.key];
           let deltaEl = <div className="text-[0.75rem] font-bold mt-1 text-muted">Primeiro registro</div>;
           if (prev && val != null && prev[m.key] != null) {
@@ -161,32 +145,51 @@ function EvolucaoCorpo({ aluno, irParaAvaliacoes }) {
             );
           }
           return (
-            <Card key={m.key} className="!p-3.5">
-              <div className="text-[0.75rem] font-bold uppercase tracking-wide text-muted">{m.label}</div>
-              <div className="font-num text-[1.375rem] mt-1">
+            <div key={m.key} className="f-tile">
+              <div className="l">{m.label}</div>
+              <div className="numeral text-[2.125rem]">
                 {val ?? "—"}
-                {m.unit}
+                <small className="text-[0.8125rem] text-muted font-bold ml-1">{m.unit}</small>
               </div>
               {deltaEl}
-            </Card>
+            </div>
           );
         })}
       </div>
 
+      <div className="mt-6">
+        <EvolucaoFotos modo="aluno" aluno={aluno} />
+      </div>
+
+      <SectionLabel>Comparar período</SectionLabel>
+      <div className="flex gap-2 flex-wrap">
+        {periodos.map((p, i) => (
+          <button
+            key={p.id}
+            onClick={() => setIdx(i)}
+            className={`text-[0.75rem] font-bold px-3.5 py-2 rounded-[10px] border ${
+              i === curIdx ? "bg-greenDim border-green text-greenText" : "bg-surface border-line text-muted"
+            }`}
+          >
+            {p.label?.split(" ")[0]}
+          </button>
+        ))}
+      </div>
+
       <SectionLabel>Histórico de medições</SectionLabel>
-      <div className="space-y-2">
+      <div className="linhas">
         {periodos
           .slice()
           .reverse()
           .map((p) => (
-            <Card key={p.id} className="flex justify-between items-center !p-3.5">
+            <div key={p.id} className="flex justify-between items-center py-3">
               <div>
                 <div className="font-bold text-[0.78125rem]">{p.label}</div>
                 <div className="text-[0.75rem] text-muted mt-0.5">
                   {med(p.peso, "kg")} · {med(p.cintura, "cm")} · {med(p.gordura, "%")} gordura
                 </div>
               </div>
-            </Card>
+            </div>
           ))}
       </div>
 
@@ -199,10 +202,10 @@ function EvolucaoCorpo({ aluno, irParaAvaliacoes }) {
             <button
               key={p.id}
               onClick={() => navigate(`/aluno/avaliacao/relatorio/${p.id}`)}
-              className="w-full text-left flex items-center gap-3 bg-surface border border-line rounded-2xl px-3.5 py-3"
+              className="w-full text-left flex items-center gap-3 bg-surface rounded-[14px] px-3.5 py-3"
             >
-              <div className="w-9 h-9 rounded-[11px] bg-greenDim text-greenText flex items-center justify-center flex-shrink-0">
-                <IconReport size={16} />
+              <div className="w-9 h-9 rounded-[10px] bg-greenDim text-greenText flex items-center justify-center flex-shrink-0">
+                <IconReport size={16} duo />
               </div>
               <div className="flex-1">
                 <div className="font-bold text-[0.78125rem]">Relatório — {p.label}</div>

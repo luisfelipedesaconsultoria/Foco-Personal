@@ -1,6 +1,8 @@
 import React from "react";
+import { Titulo } from "../../components/Campo";
 import { useNavigate } from "react-router-dom";
 import { useAtencao } from "../../hooks/useAtencao";
+import { ListaLinhas, LinhaLink } from "../../components/ui";
 import { IconAlert, IconBell, IconCamera, IconVideo, IconMegaphone, IconReport, IconHeartbeat, IconSettings, IconCheckin, IconDumbbell, IconWallet, IconCalendar, IconAthlete, IconCheck, IconInfo } from "../../icons";
 
 // Mais: tudo o que não precisa de você todo dia. Cada item é um toque; nada daqui disputa a atenção de Hoje e Atenção.
@@ -48,22 +50,16 @@ export default function Mais() {
   const atencao = useAtencao();
   return (
     <div className="px-[18px] pt-6 pb-8 page-enter">
-      <h1 className="font-display text-[1.625rem] font-bold leading-tight">Mais</h1>
-      <div className="text-[0.8125rem] text-muted mt-0.5">Nada aqui precisa de você todo dia.</div>
+      <Titulo>Mais</Titulo>
+      <div className="text-[0.8125rem] text-muted -mt-1 mb-1">Nada aqui precisa de você todo dia.</div>
       {GRUPOS.map((g) => (
         <React.Fragment key={g.titulo}>
-          <div className="rotulo-atleta text-muted mt-4 mb-2">{g.titulo}</div>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="f-secao mt-5 mb-1"><h2>{g.titulo}</h2></div>
+          <ListaLinhas>
             {g.itens.map(({ to, icon: Icon, nome, detalhe, atencao: ehAtencao }) => (
-              <button key={to} onClick={() => navigate(to)} title={detalhe} className="rounded-[16px] border border-line bg-surface px-2.5 min-h-[52px] flex items-center gap-2.5 text-left toque [&:last-child:nth-child(odd)]:col-span-2">
-                <span className="w-8 h-8 rounded-[10px] bg-greenDim text-greenText flex items-center justify-center flex-shrink-0">
-                  <Icon size={17} />
-                </span>
-                <span className="min-w-0 flex-1 font-bold text-[0.8125rem] leading-tight break-words">{nome}</span>
-                {ehAtencao && atencao?.total > 0 && <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-coral text-white text-[0.6875rem] font-extrabold flex items-center justify-center flex-shrink-0">{atencao.total > 9 ? "9+" : atencao.total}</span>}
-              </button>
+              <LinhaLink key={to} icon={Icon} titulo={nome} sub={detalhe} badge={ehAtencao ? atencao?.total : 0} onClick={() => navigate(to)} />
             ))}
-          </div>
+          </ListaLinhas>
         </React.Fragment>
       ))}
     </div>

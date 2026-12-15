@@ -3,14 +3,14 @@ import { Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 import BottomNav from "../../components/BottomNav";
 import TopBar from "../../components/TopBar";
-import { IconShield, IconPeople, IconWallet, IconVideo, IconSettings } from "../../icons";
+import { CampoLayout } from "../../components/Campo";
+import { IconShield, IconPeople, IconWallet, IconBlocks } from "../../icons";
 
 const NAV_ITEMS = [
   { to: "/admin", icon: IconShield, label: "Início", end: true },
   { to: "/admin/treinadores", icon: IconPeople, label: "Treinadores" },
   { to: "/admin/faturamento", icon: IconWallet, label: "Faturamento" },
-  { to: "/admin/biblioteca", icon: IconVideo, label: "Biblioteca" },
-  { to: "/admin/configuracoes", icon: IconSettings, label: "Config" },
+  { to: "/admin/mais", icon: IconBlocks, label: "Mais", tambem: ["/admin/biblioteca", "/admin/configuracoes"] },
 ];
 
 export default function AdminLayout() {
@@ -23,9 +23,10 @@ export default function AdminLayout() {
   };
 
   return (
-    <div className="min-h-screen bg-bg pt-[env(safe-area-inset-top)] pb-[calc(6rem+env(safe-area-inset-bottom))] max-w-[420px] mx-auto relative md:border-x md:border-line">
-      <TopBar papel="admin" onSair={handleLogout} />
-      <Outlet />
+    <div className="min-h-screen bg-bg pb-[calc(5.5rem+env(safe-area-inset-bottom))] max-w-[420px] mx-auto relative md:border-x md:border-line">
+      <CampoLayout topo={<TopBar papel="admin" onSair={handleLogout} />}>
+        <Outlet />
+      </CampoLayout>
       <BottomNav items={NAV_ITEMS} />
     </div>
   );

@@ -41,7 +41,7 @@ export default function CardioNoTreino({ antes = false, compacto = false }) {
     return (
       <>
         <div data-testid="cardio-no-treino" className="mt-3 rounded-2xl border border-dashed border-line px-3.5 py-2.5 flex items-center gap-3">
-          <span className="w-9 h-9 rounded-full bg-greenDim text-greenText flex items-center justify-center flex-shrink-0"><IconHeartbeat size={17} /></span>
+          <span className="w-9 h-9 rounded-[12px] bg-greenDim text-greenText flex items-center justify-center flex-shrink-0"><IconHeartbeat size={17} /></span>
           <div className="flex-1 min-w-0">
             <div className="font-bold text-[0.8125rem]">Bracelete neste treino <span className="text-muted font-semibold">(opcional)</span></div>
             <div className="text-[0.6875rem] text-muted leading-snug">{t.meta ? `Meta: ${rotuloMeta(t.meta)}. ` : ""}{x.error || "Conta as calorias e o esforço deste treino."}</div>
@@ -149,7 +149,7 @@ function FaixaBracelete({ t, x, antes }) {
       <span className="text-[0.6875rem] text-muted font-semibold -ml-1">bpm</span>
       {x.zone && x.bpm && !caiu && <span className="text-[0.6875rem] font-extrabold rounded-full px-2 py-0.5" style={{ color: cor, background: suave(cor, 18) }}>Z{x.zone.zone}</span>}
       <span className="ml-auto inline-flex items-center gap-1 text-[0.75rem] font-semibold" style={{ color: "#FF7A45" }}><IconFlame size={12} /> <b className="text-ink">{x.calories || 0}</b> <span className="text-muted">kcal</span></span>
-      {(caiu || reconectando) && <button onClick={t.retomarTreino} className="min-h-[34px] px-3 rounded-full bg-greenDim text-greenText font-extrabold text-[0.6875rem]">{reconectando ? "Reconectar" : "Reconectar"}</button>}
+      {(caiu || reconectando) && <button onClick={t.retomarTreino} className="min-h-[34px] px-3 rounded-[12px] bg-greenDim text-greenText font-extrabold text-[0.6875rem]">{reconectando ? "Reconectar" : "Reconectar"}</button>}
     </div>
   );
 }

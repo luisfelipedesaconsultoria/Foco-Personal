@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import { isSignInWithEmailLink } from "firebase/auth";
 import { PrimaryButton, OutlineButton, Logo, Spinner, inputCls } from "../components/ui";
+import { Contornos } from "../components/Campo";
 import { auth, FIREBASE_CONFIGURED } from "../lib/firebase";
 import { caminhoInterno } from "../lib/avisos";
 import { apiPost } from "../lib/api";
@@ -164,7 +165,7 @@ export default function Login() {
 
   return (
     <div className="relative overflow-hidden min-h-screen flex items-center px-7 page-enter">
-      <div aria-hidden="true" className="pointer-events-none absolute -top-32 -right-24 w-[360px] h-[360px] rounded-full opacity-40 blur-3xl" style={{ background: "rgb(var(--c-marca) / 0.35)" }} />
+      <Contornos seed={5} w={420} h={520} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", opacity: 0.16, stroke: "rgb(var(--c-marca))", pointerEvents: "none" }} />
       <div className="relative w-full max-w-[420px] mx-auto py-10">
         <Logo size={56} />
         <h1 className="font-display text-[2.125rem] font-bold leading-[1.1] mt-8">Seu treino,<br />com foco.</h1>
@@ -232,7 +233,7 @@ export default function Login() {
             <div className="text-[0.8125rem] text-muted mt-1 leading-relaxed">
               {preAchado.personal?.marca || preAchado.personal?.nome} já cadastrou você. Falta só criar a sua senha para entrar.
             </div>
-            <button type="button" onClick={concluirCadastro} data-testid="concluir-meu-cadastro" className="btn-3d w-full mt-3 min-h-[50px] bg-green text-onGreen font-extrabold text-[0.875rem] uppercase tracking-[0.04em] rounded-[18px]">
+            <button type="button" onClick={concluirCadastro} data-testid="concluir-meu-cadastro" className="btn-3d w-full mt-3 min-h-[50px] bg-green text-onGreen font-extrabold text-[0.875rem] rounded-[14px]">
               Concluir meu cadastro
             </button>
           </div>

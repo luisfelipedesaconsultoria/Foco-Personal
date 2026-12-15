@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from "react";
+import { Titulo } from "../../components/Campo";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { getMessaging, getToken } from "firebase/messaging";
 import { firebaseApp, FIREBASE_CONFIGURED, VAPID_KEY } from "../../lib/firebase";
 import { apiGet, apiPost } from "../../lib/api";
 import { useAuth } from "../../hooks/useAuth";
-import { Card, OutlineButton, PrimaryButton, Sheet, Spinner, inputCls } from "../../components/ui";
+import { Card, OutlineButton, PrimaryButton, Sheet, Spinner, inputCls, ListaLinhas, LinhaLink } from "../../components/ui";
 import { useToast } from "../../components/Toast";
 import RedefinirSenha from "../../components/RedefinirSenha";
 import ConviteInstalar from "../../components/ConviteInstalar";
@@ -102,7 +103,7 @@ export default function Perfil() {
 
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
-      <h1 className="font-display text-[1.625rem] font-bold mb-4">Conta</h1>
+      <Titulo>Conta</Titulo>
 
       <Card>
         <FotoPerfil nome={aluno.nome} fotoUrl={aluno.fotoUrl} />
@@ -111,10 +112,10 @@ export default function Perfil() {
 
       <ConviteInstalar aluno={aluno} />
 
-      <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">Notificações</div>
+      <div className="f-secao mt-6 mb-2.5"><h2>Notificações</h2></div>
       <Card className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-[11px] bg-greenDim text-greenText flex items-center justify-center">
+          <div className="w-9 h-9 rounded-[10px] bg-greenDim text-greenText flex items-center justify-center">
             {status === "Ativadas" ? <IconCheck size={16} /> : <IconBell size={16} />}
           </div>
           <div>
@@ -123,7 +124,7 @@ export default function Perfil() {
           </div>
         </div>
         {status !== "Ativadas" && (
-          <button onClick={ativarPush} disabled={busy} className="bg-green text-onGreen font-extrabold text-[0.75rem] px-3.5 py-2 rounded-full">
+          <button onClick={ativarPush} disabled={busy} className="bg-green text-onGreen font-extrabold text-[0.75rem] px-3.5 py-2 rounded-[10px]">
             Ativar
           </button>
         )}
@@ -131,52 +132,19 @@ export default function Perfil() {
 
       <CombinadosDoAluno aluno={aluno} />
 
-      <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">Fale com seu treinador</div>
-      <Card role="button" tabIndex={0} onClick={() => navigate("/aluno/mensagens")} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && navigate("/aluno/mensagens")} className="flex items-center justify-between cursor-pointer">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-[11px] bg-greenDim text-greenText flex items-center justify-center">
-            <IconMegaphone size={16} />
-          </div>
-          <div>
-            <div className="font-bold text-[0.78125rem]">Mensagens</div>
-            <div className="text-[0.75rem] text-muted">Converse direto com seu treinador</div>
-          </div>
-        </div>
-        <IconChevronRight size={16} color="rgb(var(--c-muted))" />
-      </Card>
+      <div className="f-secao mt-6 mb-2.5"><h2>Fale com seu treinador</h2></div>
+      <ListaLinhas><LinhaLink icon={IconMegaphone} titulo="Mensagens" sub="Converse direto com seu treinador" onClick={() => navigate("/aluno/mensagens")} /></ListaLinhas>
 
-      <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">Mensalidade</div>
-      <Card role="button" tabIndex={0} onClick={() => navigate("/aluno/pagamentos")} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && navigate("/aluno/pagamentos")} className="flex items-center justify-between cursor-pointer">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-[11px] bg-greenDim text-greenText flex items-center justify-center">
-            <IconCard size={16} />
-          </div>
-          <div>
-            <div className="font-bold text-[0.78125rem]">Meus pagamentos</div>
-            <div className="text-[0.75rem] text-muted">Cobranças, Pix e comprovantes</div>
-          </div>
-        </div>
-        <IconChevronRight size={16} color="rgb(var(--c-muted))" />
-      </Card>
+      <div className="f-secao mt-6 mb-2.5"><h2>Mensalidade</h2></div>
+      <ListaLinhas><LinhaLink icon={IconCard} titulo="Meus pagamentos" sub="Cobranças, Pix e comprovantes" onClick={() => navigate("/aluno/pagamentos")} /></ListaLinhas>
 
-      <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">Ajuda</div>
-      <Card role="button" tabIndex={0} data-testid="abrir-tutorial" onClick={() => navigate("/aluno/tutorial")} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && navigate("/aluno/tutorial")} className="flex items-center justify-between cursor-pointer toque">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-[11px] bg-greenDim text-greenText flex items-center justify-center">
-            <IconInfo size={16} />
-          </div>
-          <div>
-            <div className="font-bold text-[0.78125rem]">Como usar o app</div>
-            <div className="text-[0.75rem] text-muted">Para que serve cada menu e submenu</div>
-          </div>
-        </div>
-        <IconChevronRight size={16} color="rgb(var(--c-muted))" />
-      </Card>
+      <div className="f-secao mt-6 mb-2.5"><h2>Ajuda</h2></div>
+      <ListaLinhas><LinhaLink icon={IconInfo} titulo="Como usar o app" sub="Para que serve cada menu e submenu" onClick={() => navigate("/aluno/tutorial")} data-testid="abrir-tutorial" /></ListaLinhas>
 
-      <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">Conta</div>
+      <div className="f-secao mt-6 mb-2.5"><h2>Conta</h2></div>
       <RedefinirSenha />
 
-      <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">Privacidade</div>
+      <div className="f-secao mt-6 mb-2.5"><h2>Privacidade</h2></div>
       <Card className="text-[0.75rem] text-muted leading-relaxed">
         Seus dados de saúde e imagens de progresso são usados só pelo seu treinador, pra acompanhar seu programa. Você pode baixar tudo o que guardamos ou excluir sua conta quando quiser.
         <a href="/privacidade" className="block mt-2 font-bold text-greenText underline">

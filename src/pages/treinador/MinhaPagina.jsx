@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { NoCampo, Titulo } from "../../components/Campo";
 import { Link, useNavigate } from "react-router-dom";
 import { useMinhaPagina, useInteressados } from "../../hooks/usePaginaPublica";
 import { useAuth } from "../../hooks/useAuth";
@@ -91,10 +92,10 @@ export default function MinhaPagina() {
 
   return (
     <div className="px-[18px] pt-6 pb-8 page-enter">
-      <button onClick={() => navigate(-1)} className="flex items-center gap-1 min-h-[44px] text-[0.75rem] font-bold text-muted">
+      <NoCampo><button onClick={() => navigate(-1)} className="flex items-center gap-1 min-h-[44px] text-[0.75rem] font-bold text-onGreen opacity-80">
         <IconChevronLeft size={16} /> Voltar
-      </button>
-      <h1 className="font-display text-[1.625rem] font-bold leading-tight">Sua página pública</h1>
+      </button></NoCampo>
+      <Titulo>Sua página pública</Titulo>
       <div className="text-[0.8125rem] text-muted mt-0.5 leading-relaxed">Um endereço para colocar no Instagram: quem chega vê o que você oferece e pede para treinar.</div>
 
       {carregando || (!p && !erro) ? (

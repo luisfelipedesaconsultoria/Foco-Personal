@@ -1,10 +1,10 @@
 import React from "react";
 import { ICONES } from "./glifos";
 
-// Base wrapper — todo ícone do app nasce daqui: traço único, geométrico, bold.
-// Nenhum ícone deste arquivo vem de biblioteca externa (lucide/feather/heroicons) —
-// são desenhos originais, propositalmente simples e consistentes entre si.
-function Base({ size = 22, color = "currentColor", strokeWidth = 1.8, className, duo = false, children }) {
+// Glifos Foco — todo ícone do app nasce daqui: grade de 24 px, traço reto de 2 px (pontas retas, cantos vivos) e,
+// nos desenhos principais, UMA marca de foco sólida. Nenhum vem de biblioteca externa.
+// `duo`: acende a marca de foco na cor da marca do personal (item ativo do menu). Sem `duo`, a marca segue a cor do ícone.
+function Base({ size = 22, color = "currentColor", strokeWidth = 2, className, duo = false, children }) {
   return (
     <svg
       width={size}
@@ -13,36 +13,32 @@ function Base({ size = 22, color = "currentColor", strokeWidth = 1.8, className,
       fill="none"
       stroke={color}
       strokeWidth={strokeWidth}
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      strokeLinecap="square"
+      strokeLinejoin="miter"
       className={className}
+      aria-hidden="true"
+      style={duo ? { "--foco": "rgb(var(--c-marca))" } : undefined}
     >
-      {/* duo: disco suave atrás do ícone (item ativo do menu), na cor do próprio ícone */}
-      {duo && <circle cx="12" cy="12" r="11" fill="currentColor" fillOpacity="0.16" stroke="none" />}
       {children}
     </svg>
   );
 }
 
-// Glifo: ícone do conjunto novo (grade de 24 px, traço único). f = preenchimento (só aparece com `duo`), s = contorno,
-// k = detalhe interno. Os desenhos vêm de ./glifos.js (o mesmo conjunto da galeria de propostas).
-function Glifo({ nome, duo = false, ...props }) {
+function Glifo({ nome, ...props }) {
   const d = ICONES[nome];
   return (
-    <Base strokeWidth={1.7} {...props}>
-      {d.f && <g fill="currentColor" fillOpacity={duo ? 0.2 : 0} stroke="none" dangerouslySetInnerHTML={{ __html: d.f }} />}
+    <Base {...props}>
       <g dangerouslySetInnerHTML={{ __html: d.s }} />
-      {d.k && <g dangerouslySetInnerHTML={{ __html: d.k }} />}
+      {d.f && <g fill="var(--foco, currentColor)" stroke="none" dangerouslySetInnerHTML={{ __html: d.f }} />}
     </Base>
   );
 }
 
-// Início — casa.
 export function IconHome(props) {
   return <Glifo nome="inicio" {...props} />;
 }
 
-// Feed — linha do tempo com um pulso (ECG) atravessando, em vez de uma casinha genérica.
+// Feed — pulso atravessando a linha.
 export function IconFeed(props) {
   return (
     <Base {...props}>
@@ -51,37 +47,25 @@ export function IconFeed(props) {
   );
 }
 
-// Avaliação — barras crescentes com seta de tendência.
+// Evolução — barras, a última é a marca.
 export function IconTrend(props) {
   return <Glifo nome="relatorio" {...props} />;
 }
 
-// Relatório — anel com um segmento em destaque (gráfico de progresso).
 export function IconReport(props) {
-  return (
-    <Base {...props}>
-      <circle cx="12" cy="12" r="8.5" />
-      <path d="M12 3.5a8.5 8.5 0 0 1 7.2 12.9" />
-    </Base>
-  );
+  return <Glifo nome="relatorio" {...props} />;
 }
 
-// Check-in — quadrado arredondado com um tique, tipo "ping" rápido.
+// Check-in — quadrado com tique.
 export function IconCheckin(props) {
-  return (
-    <Base {...props}>
-      <rect x="4" y="4" width="16" height="16" rx="5" />
-      <path d="M8.5 12.5l2.3 2.3L16 9.5" />
-    </Base>
-  );
+  return <Glifo nome="feito" {...props} />;
 }
 
-// Cardio — coração com traço de batimento.
 export function IconHeartbeat(props) {
   return <Glifo nome="cardio" {...props} />;
 }
 
-// Bluetooth — símbolo padrão da tecnologia (pictograma universal, não é logotipo de app).
+// Bluetooth — pictograma da tecnologia.
 export function IconBluetooth(props) {
   return (
     <Base {...props}>
@@ -90,27 +74,22 @@ export function IconBluetooth(props) {
   );
 }
 
-// Pagamentos — cartão com tarja e chip.
 export function IconCard(props) {
   return <Glifo nome="financeiro" {...props} />;
 }
 
-// Perfil — atleta: cabeça + ombros angulares (silhueta em movimento).
 export function IconAthlete(props) {
   return <Glifo nome="perfil" {...props} />;
 }
 
-// Comunidade — duas pessoas (chevron sobre oval).
 export function IconPeople(props) {
   return <Glifo nome="alunos" {...props} />;
 }
 
-// Financeiro — carteira com moeda.
 export function IconWallet(props) {
   return <Glifo nome="financeiro" {...props} />;
 }
 
-// Notificação — sino.
 export function IconBell(props) {
   return <Glifo nome="aviso" {...props} />;
 }
@@ -120,18 +99,16 @@ export function IconUserPlus(props) {
   return (
     <Base {...props}>
       <circle cx="9" cy="7.5" r="3" />
-      <path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6" />
-      <path d="M18 8v6M15 11h6" />
+      <path d="M3 21v-2l2.5-4.5h7L15 19v2z" />
+      <path d="M18.5 7v7M15 10.5h7" />
     </Base>
   );
 }
 
-// Publicar — megafone angular.
 export function IconMegaphone(props) {
   return <Glifo nome="mensagem" {...props} />;
 }
 
-// Curtir — chama, marca própria no lugar do "kudos" do Strava.
 export function IconFlame(props) {
   return <Glifo nome="chama" {...props} />;
 }
@@ -139,7 +116,7 @@ export function IconFlame(props) {
 export function IconPlay(props) {
   return (
     <Base {...props}>
-      <path d="M6 4.5v15l13-7.5z" strokeLinejoin="round" fill={props.filled ? "currentColor" : "none"} />
+      <path d="M6 4.5v15l13-7.5z" fill={props.filled ? "currentColor" : "none"} />
     </Base>
   );
 }
@@ -183,7 +160,7 @@ export function IconPlus(props) {
 export function IconSend(props) {
   return (
     <Base {...props}>
-      <path d="M4 12.5c5.5-1.6 11-4 16-8-4 5-6.4 10.5-8 16-1-3.5-2.2-5.6-4.5-6.8-2.3-.8-2.7-.9-3.5-1.2z" strokeLinejoin="round" />
+      <path d="M2.5 11.5 21.5 3 17.5 21 12 14.5zM12 14.5 21.5 3" />
     </Base>
   );
 }
@@ -191,8 +168,8 @@ export function IconSend(props) {
 export function IconCopy(props) {
   return (
     <Base {...props}>
-      <rect x="8.5" y="8.5" width="12" height="12" rx="2.2" />
-      <path d="M15.5 8.5V6a1.5 1.5 0 00-1.5-1.5H5A1.5 1.5 0 003.5 6v10A1.5 1.5 0 005 17.5h2.5" />
+      <rect x="8.5" y="8.5" width="12" height="12" />
+      <path d="M15.5 8.5V4.5h-12v12h5" />
     </Base>
   );
 }
@@ -200,7 +177,7 @@ export function IconCopy(props) {
 export function IconCheck(props) {
   return (
     <Base {...props}>
-      <path d="M4.5 12.5l5 5 10-11" />
+      <path d="M4 12.5 9.5 18 20.5 6.5" />
     </Base>
   );
 }
@@ -208,14 +185,13 @@ export function IconCheck(props) {
 export function IconBattery(props) {
   return (
     <Base {...props}>
-      <rect x="2.5" y="8" width="16" height="8" rx="2" />
-      <path d="M21 10.5v3" />
-      <path d="M5 10.5v3" fill="currentColor" stroke="currentColor" strokeWidth="3.5" />
+      <rect x="2.5" y="8" width="16" height="8" />
+      <path d="M21.5 10.5v3" />
+      <rect x="5" y="10.5" width="4" height="3" fill="currentColor" stroke="none" />
     </Base>
   );
 }
 
-// Configurações — dial com marcações radiais (em vez da engrenagem clássica).
 export function IconSettings(props) {
   return <Glifo nome="ajustes" {...props} />;
 }
@@ -223,8 +199,8 @@ export function IconSettings(props) {
 export function IconLogout(props) {
   return (
     <Base {...props}>
-      <path d="M9 4H5.5A1.5 1.5 0 004 5.5v13A1.5 1.5 0 005.5 20H9" />
-      <path d="M13 12h8M18 8l3 4-3 4" />
+      <path d="M10 4H4v16h6" />
+      <path d="M12 12h9M17 7.5l4.5 4.5-4.5 4.5" />
     </Base>
   );
 }
@@ -237,46 +213,33 @@ export function IconLoader(props) {
   );
 }
 
-// Treino — barra de peso angular (haltere estilizado, não ícone de ginásio genérico).
 export function IconDumbbell(props) {
   return <Glifo nome="treino" {...props} />;
 }
 
-// Vídeo — moldura com play, pra revisão de técnica.
 export function IconVideo(props) {
   return <Glifo nome="video" {...props} />;
 }
 
-// Periodização — blocos escalonados (ciclos de treino), não um gráfico de pizza genérico.
 export function IconBlocks(props) {
   return <Glifo nome="periodizacao" {...props} />;
 }
 
-// Admin — escudo com marca central, autoridade da plataforma.
+// Plataforma (admin) — escudo com marca central.
 export function IconShield(props) {
-  return (
-    <Base {...props}>
-      <path d="M12 3l7 3v5.5c0 4.5-3 7.8-7 9.5-4-1.7-7-5-7-9.5V6z" />
-      <path d="M9 12l2.2 2.2L15.5 9.5" />
-    </Base>
-  );
+  return <Glifo nome="escudo" {...props} />;
 }
 
 export function IconCamera(props) {
-  return (
-    <Base {...props}>
-      <path d="M4 8h3l1.5-2.5h7L17 8h3v11H4z" />
-      <circle cx="12" cy="13" r="3.5" />
-    </Base>
-  );
+  return <Glifo nome="camera" {...props} />;
 }
 
 export function IconTrash(props) {
   return (
     <Base {...props}>
-      <path d="M4 7h16" />
-      <path d="M9 7V4h6v3" />
-      <path d="M6 7l1 13h10l1-13" />
+      <path d="M3.5 6.5h17" />
+      <path d="M9 6.5v-3h6v3" />
+      <path d="M5.5 6.5 6.5 21h11l1-14.5" />
     </Base>
   );
 }
@@ -288,8 +251,8 @@ export function IconSearch(props) {
 export function IconArrowUp(props) {
   return (
     <Base {...props}>
-      <path d="M12 19V5" />
-      <path d="M6 11l6-6 6 6" />
+      <path d="M12 20V4" />
+      <path d="M5.5 10.5 12 4l6.5 6.5" />
     </Base>
   );
 }
@@ -297,18 +260,16 @@ export function IconArrowUp(props) {
 export function IconArrowDown(props) {
   return (
     <Base {...props}>
-      <path d="M12 5v14" />
-      <path d="M6 13l6 6 6-6" />
+      <path d="M12 4v16" />
+      <path d="M5.5 13.5 12 20l6.5-6.5" />
     </Base>
   );
 }
 
-// Troféu — pódio e conquistas.
 export function IconTrophy(props) {
   return <Glifo nome="trofeu" {...props} />;
 }
 
-// Raio — XP.
 export function IconBolt(props) {
   return (
     <Base {...props}>
@@ -317,16 +278,14 @@ export function IconBolt(props) {
   );
 }
 
-// Quadrado cheio — parar / finalizar.
 export function IconStop(props) {
   return (
     <Base {...props}>
-      <rect x="6" y="6" width="12" height="12" rx="2.5" />
+      <rect x="6" y="6" width="12" height="12" />
     </Base>
   );
 }
 
-// Tela cheia — telão.
 export function IconExpand(props) {
   return (
     <Base {...props}>
@@ -335,43 +294,37 @@ export function IconExpand(props) {
   );
 }
 
-// Calendário — agenda com argolas e um dia marcado.
 export function IconCalendar(props) {
   return <Glifo nome="agenda" {...props} />;
 }
 
-// Atenção — triângulo de aviso.
 export function IconAlert(props) {
   return <Glifo nome="atencao" {...props} />;
 }
 
-// Lista de exercícios — três linhas com marcadores.
 export function IconList(props) {
   return (
     <Base {...props}>
-      <path d="M9 6.5h11M9 12h11M9 17.5h11" />
-      <path d="M4.2 6.5h.1M4.2 12h.1M4.2 17.5h.1" strokeWidth="2.6" />
+      <path d="M9 6.5h11.5M9 12h11.5M9 17.5h11.5" />
+      <path d="M3.5 5h3v3h-3zM3.5 10.5h3v3h-3zM3.5 16h3v3h-3z" fill="currentColor" stroke="none" />
     </Base>
   );
 }
 
-// Trocar — duas setas em sentidos opostos.
 export function IconSwap(props) {
   return <Glifo nome="trocar" {...props} />;
 }
 
-// Detalhes — círculo com "i".
 export function IconInfo(props) {
   return (
     <Base {...props}>
-      <circle cx="12" cy="12" r="8.5" />
-      <path d="M12 11v5.2" />
-      <path d="M12 7.9v.1" strokeWidth="2.4" />
+      <rect x="3.5" y="3.5" width="17" height="17" />
+      <path d="M12 11v5.5" />
+      <rect x="11" y="7" width="2" height="2" fill="currentColor" stroke="none" />
     </Base>
   );
 }
 
-// Pular — seta para frente com barra.
 export function IconSkip(props) {
   return (
     <Base {...props}>
@@ -381,27 +334,44 @@ export function IconSkip(props) {
   );
 }
 
-// Descanso — cronômetro.
 export function IconTimer(props) {
   return <Glifo nome="tempo" {...props} />;
 }
 
-// Meta — alvo.
 export function IconTarget(props) {
   return <Glifo nome="meta" {...props} />;
 }
 
-// Mais — quatro blocos.
 export function IconGrid(props) {
   return <Glifo nome="mais" {...props} />;
 }
 
-// Feito — círculo com tique.
 export function IconDone(props) {
   return <Glifo nome="feito" {...props} />;
 }
 
-// Kettlebell.
 export function IconKettlebell(props) {
   return <Glifo nome="kettlebell" {...props} />;
+}
+
+// Novos, para o redesenho (local do atendimento, peso, meta de peso).
+export function IconPin(props) {
+  return <Glifo nome="local" {...props} />;
+}
+
+export function IconScale(props) {
+  return <Glifo nome="balanca" {...props} />;
+}
+
+export function IconFlag(props) {
+  return <Glifo nome="bandeira" {...props} />;
+}
+
+// Seta de ação (texto à esquerda, seta à direita nos botões principais).
+export function IconArrowRight(props) {
+  return (
+    <Base {...props}>
+      <path d="M4 12h15M13 5.5 19.5 12 13 18.5" />
+    </Base>
+  );
 }
