@@ -15,6 +15,7 @@ import { agruparBlocos, metodoVisivel, nomeLimpo, unidadeDoExercicio } from "../
 import { suave } from "../../lib/tema";
 import { PERGUNTAS_ESCOLHA } from "../../lib/checkin";
 import ResumoCheckin from "../../components/ResumoCheckin";
+import ResumoAtendimento from "../../components/ResumoAtendimento";
 import { IconChevronLeft, IconWallet, IconDumbbell, IconHeartbeat, IconCheckin, IconPlay, IconTrend, IconCamera, IconCard, IconMegaphone, IconVideo, IconAthlete, IconBolt, IconCheck } from "../../icons";
 
 const ABAS = [
@@ -57,6 +58,7 @@ export default function Atendimento() {
   const { aluno, loading, error, reload } = useAlunoDoAtendimento(alunoId);
   const aba = ABAS.some(([v]) => v === params.get("aba")) ? params.get("aba") : "checkin";
   const [versao, setVersao] = useState(0);
+  const [resumindo, setResumindo] = useState(false);
 
   if (loading && !aluno) return <div className="min-h-[50vh] flex items-center justify-center"><Spinner size={24} color="rgb(var(--c-marca))" /></div>;
   if (error && !aluno) return <div className="px-[18px] pt-6"><ErrorState message={error} onRetry={reload} /></div>;
@@ -99,6 +101,11 @@ export default function Atendimento() {
         {aba === "cardio" && <CardioIndividual aluno={aluno} />}
         {aba === "mais" && <AbaMais aluno={aluno} />}
       </div>
+
+      <OutlineButton onClick={() => setResumindo(true)} data-testid="encerrar-resumo" className="mt-5">
+        Encerrar e enviar resumo ao aluno
+      </OutlineButton>
+      {resumindo && <ResumoAtendimento aluno={aluno} onClose={(enviou) => { setResumindo(false); if (enviou) navigate(`/treinador/alunos/${alunoId}`); }} />}
     </div>
   );
 }

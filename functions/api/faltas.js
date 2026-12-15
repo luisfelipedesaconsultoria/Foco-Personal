@@ -1,7 +1,8 @@
 // Falta e reposição (só funciona para o aluno que o personal deixou com essa regra ligada, em Combinados).
 // GET  /api/faltas[?alunoId=]                    faltas dos últimos 120 dias e as reposições em aberto.
 //        aluno: as dele · treinador: de todos os alunos (ou de um, com alunoId).
-// POST /api/faltas?acao=faltar    (aluno)      { agendaId, ocorrencia (ISO), motivo? } — "não vou poder ir".
+// POST /api/faltas?acao=faltar    (aluno)      { agendaId, ocorrencia (ISO), motivo?, sugestoes?: [ISO, ISO] } — "não vou poder ir",
+//        com até 2 horários sugeridos para remarcar (o personal aceita um com `repor`).
 // POST /api/faltas?acao=registrar (treinador)  { alunoId?, agendaId, ocorrencia, tipo?: 'avisada' | 'sem_aviso', motivo? } — o aluno faltou.
 // POST /api/faltas?acao=ajustar   (treinador)  { id, reposicao: boolean } — dá ou tira o direito à reposição desta aula.
 // POST /api/faltas?acao=repor     (treinador)  { id, inicio (ISO), duracaoMin?, forcar? } — marca a reposição na agenda.
@@ -11,7 +12,7 @@ const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, requireRole } = require('../lib/auth-server');
 const { hojeBR, somarDias, diaDe } = require('../lib/agenda');
 const { efetivas } = require('../lib/regras');
-const { ocorrenciaExiste, classificar, estadoDaFalta } = require('../lib/faltas');
+const { ocorrenciaExiste, classificar, estadoDaFalta, limparSugestoes } = require('../lib/faltas');
 const { notificarAluno, avisarTreinador } = require('../lib/notificar');
 
 const erro = (status, msg) => Object.assign(new Error(msg), { status });
@@ -41,6 +42,8 @@ function formatar(f, agenda, nomes, hoje) {
     tipo: f.tipo,
     origem: f.origem,
     motivo: f.motivo || null,
+    // Horários que o aluno sugeriu para remarcar (só os que ainda não passaram).
+    sugestoes: (Array.isArray(f.sugestoes) ? f.sugestoes : []).filter((s) => Date.parse(s) > Date.now()),
     reposicaoAte: f.reposicao_ate ? String(f.reposicao_ate).slice(0, 10) : null,
     reposicaoAgendaId: f.reposicao_agenda_id || null,
     estado: estadoDaFalta(f, hoje),
@@ -111,9 +114,11 @@ module.exports = async (req, res) => {
 
       const c = classificar(regra, quando);
       const motivo = b.motivo ? String(b.motivo).trim().slice(0, 200) : null;
+      const { sugestoes, erro: erroSugestoes } = limparSugestoes(b.sugestoes);
+      if (erroSugestoes) throw erro(400, erroSugestoes);
       const { data: nova, error } = await supabase
         .from('agenda_faltas')
-        .insert({ treinador_id: item.treinador_id, aluno_id: auth.alunoId, agenda_id: item.id, ocorrencia: quando, tipo: c.tipo, origem: 'aluno', motivo, reposicao_ate: c.reposicaoAte })
+        .insert({ treinador_id: item.treinador_id, aluno_id: auth.alunoId, agenda_id: item.id, ocorrencia: quando, tipo: c.tipo, origem: 'aluno', motivo, reposicao_ate: c.reposicaoAte, ...(sugestoes.length ? { sugestoes } : {}) })
         .select('id')
         .single();
       if (error) throw error;
@@ -122,7 +127,7 @@ module.exports = async (req, res) => {
         regra: 't_falta',
         alunoId: auth.alunoId,
         titulo: 'Aluno vai faltar',
-        corpo: `${primeiroNome(aluno.nome)} avisou que não vai em ${dataBR(dia)} às ${horaBR(quando)}${c.tipo === 'avisada' ? '' : ' (em cima da hora)'}${motivo ? `: ${motivo}` : '.'}`,
+        corpo: `${primeiroNome(aluno.nome)} avisou que não vai em ${dataBR(dia)} às ${horaBR(quando)}${c.tipo === 'avisada' ? '' : ' (em cima da hora)'}${motivo ? `: ${motivo}` : '.'}${sugestoes.length ? ` Sugere ${sugestoes.map((s) => `${dataBR(diaDe(s))} às ${horaBR(s)}`).join(' ou ')}.` : ''}`,
         tipo: 'aluno_faltou',
         caminho: '/treinador/atencao',
       }).catch(() => {});

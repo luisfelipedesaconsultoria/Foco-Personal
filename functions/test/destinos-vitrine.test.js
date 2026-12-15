@@ -158,3 +158,12 @@ test('o push e o feed levam ao mesmo destino', async () => {
   await pushTreinador(db, 't1', { titulo: 'Vídeo', corpo: 'x', caminho: '/aluno/pagamentos' });
   assert.equal(arquivos.pushes[arquivos.pushes.length - 1].data.destino, '/treinador', 'destino de outra área cai no início do personal');
 });
+
+test('vitrine: o personal desliga blocos do início do aluno e só valem os conhecidos', () => {
+  const ok = limparVitrine({ frase: 'x', aluno: { ocultos: ['aneis', 'aneis', 'respostas', 'inventado'] } });
+  assert.deepEqual(ok.vitrine.aluno.ocultos, ['aneis', 'respostas']);
+  assert.deepEqual(vitrineDoAluno(ok.vitrine).ocultos, ['aneis', 'respostas']);
+  assert.deepEqual(limparVitrine({ frase: 'x' }).vitrine.aluno.ocultos, [], 'sem escolha, tudo aparece');
+  assert.deepEqual(vitrineDoAluno(null).ocultos, []);
+  assert.deepEqual(vitrineDoAluno({ frase: 'x' }).ocultos, [], 'vitrine antiga, sem o campo, mostra tudo');
+});

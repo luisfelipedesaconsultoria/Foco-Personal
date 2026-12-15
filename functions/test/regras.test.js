@@ -439,3 +439,56 @@ test('falta: lista do aluno e do personal, estados e destaque no calendário e e
   t.agenda_faltas[0].dispensada = true;
   assert.equal((await chamar(alertas, 'GET', {})).corpo.alertas.some((a) => a.tipo === 'reposicao'), false);
 });
+
+// ---------- remarcação: o aluno sugere horários, o personal aceita um ----------
+
+test('remarcação: o aluno sugere até 2 horários ao avisar; o personal aceita um e a reposição fica marcada', async () => {
+  const t = preparar({ trein: { regras: REGRA_FALTA }, extra: { agenda: [aulaEm(3 * DIA)] } });
+  estado.usuario = aluno();
+  const quando = t.agenda[0].inicio;
+  const s1 = new Date(Date.now() + 4 * DIA).toISOString();
+  const s2 = new Date(Date.now() + 5 * DIA).toISOString();
+  const r = await chamar(faltas, 'POST', { acao: 'faltar' }, { agendaId: 'g1', ocorrencia: quando, sugestoes: [s2, s1] });
+  assert.equal(r.codigo, 200);
+  assert.deepEqual(t.agenda_faltas[0].sugestoes, [s1, s2].map((s) => new Date(s).toISOString()), 'em ordem');
+  assert.match(t.notificacoes.find((n) => n.tipo === 'aluno_faltou').corpo, /Sugere /, 'o aviso ao personal já traz os horários');
+
+  estado.usuario = treinador();
+  const lista = await chamar(faltas, 'GET', {});
+  assert.deepEqual(lista.corpo.faltas[0].sugestoes, [s1, s2].map((s) => new Date(s).toISOString()));
+
+  const aceite = await chamar(faltas, 'POST', { acao: 'repor' }, { id: t.agenda_faltas[0].id, inicio: s1 });
+  assert.equal(aceite.codigo, 200);
+  assert.equal(t.agenda.length, 2, 'a reposição entra na agenda');
+  assert.equal(t.agenda_faltas[0].reposicao_agenda_id, aceite.corpo.agendaId);
+});
+
+test('remarcação: horários sugeridos inválidos são recusados e o aluno sem sugestão continua funcionando', async () => {
+  const t = preparar({ trein: { regras: REGRA_FALTA }, extra: { agenda: [aulaEm(3 * DIA)] } });
+  estado.usuario = aluno();
+  const quando = t.agenda[0].inicio;
+  const futuro = (d) => new Date(Date.now() + d * DIA).toISOString();
+  for (const ruim of [[futuro(4), futuro(5), futuro(6)], [new Date(Date.now() - HORA).toISOString()], [futuro(90)], ['amanhã'], 'qui 18h']) {
+    const r = await chamar(faltas, 'POST', { acao: 'faltar' }, { agendaId: 'g1', ocorrencia: quando, sugestoes: ruim });
+    assert.equal(r.codigo, 400, JSON.stringify(ruim));
+  }
+  assert.equal(t.agenda_faltas.length, 0, 'nada foi gravado');
+  const ok = await chamar(faltas, 'POST', { acao: 'faltar' }, { agendaId: 'g1', ocorrencia: quando });
+  assert.equal(ok.codigo, 200);
+  assert.equal(t.agenda_faltas[0].sugestoes, undefined, 'sem sugestão, a coluna nem é tocada');
+});
+
+test('meta de peso: o personal define, o aluno recebe e valores absurdos são recusados', async () => {
+  preparar();
+  estado.usuario = treinador();
+  for (const ruim of [10, 500, 'abc']) {
+    const r = await chamar(alunosApi, 'POST', { acao: 'atualizar' }, { alunoId: 'a1', metaPesoKg: ruim });
+    assert.equal(r.codigo, 400, String(ruim));
+  }
+  const ok = await chamar(alunosApi, 'POST', { acao: 'atualizar' }, { alunoId: 'a1', metaPesoKg: '62,5' });
+  assert.equal(ok.codigo, 200);
+  assert.equal(estado.banco.tabelas.alunos[0].meta_peso_kg, 62.5);
+  const limpa = await chamar(alunosApi, 'POST', { acao: 'atualizar' }, { alunoId: 'a1', metaPesoKg: '' });
+  assert.equal(limpa.codigo, 200);
+  assert.equal(estado.banco.tabelas.alunos[0].meta_peso_kg, null);
+});

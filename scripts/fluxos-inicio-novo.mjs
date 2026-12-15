@@ -1,0 +1,108 @@
+// Início do aluno (herói, anéis, semana), Início do personal ("Na academia agora"), filtros Presencial/Online e respostas rápidas do chat.
+//   1) VITE_ENABLE_DEMO=true npx vite --port 5199 --strictPort
+//   2) node scripts/fluxos-inicio-novo.mjs [pasta-de-fotos]
+import { sessao, dormir } from "./edge.mjs";
+
+const base = "http://localhost:5199/";
+let falhas = 0;
+const confere = (ok, msg) => {
+  console.log(`${ok ? "  ok " : "  FALHOU"} ${msg}`);
+  if (!ok) falhas += 1;
+};
+const ruido = (e) => !/favicon|Failed to load resource|net::ERR|googleapis|gstatic|ytimg|youtube/i.test(e);
+const existe = (id) => `!!document.querySelector('[data-testid="${id}"]')`;
+const irPara = (rotulo) => `[...document.querySelectorAll('nav a')].find((a) => a.innerText.trim() === ${JSON.stringify(rotulo)})?.click()`;
+
+console.log("Aluno online: Início com herói do treino, anéis e semana");
+{
+  const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno&tema=escuro`, async ({ ev, esperarTexto, foto }) => {
+    await esperarTexto("Olá, Rebeca", 12000);
+    await dormir(800);
+    confere((await ev(`document.querySelector('[data-testid="heroi-aluno"]')?.dataset.modo`)) === "treino", "consultoria sem horário: o herói é o treino do dia");
+    confere(!(await ev(existe("cheguei"))), "sem atendimento, não aparece o Cheguei");
+    confere(await ev(existe("aneis-semana")), "anéis da semana aparecem");
+    confere(await ev(existe("semana-tira")), "a semana em sete dias aparece");
+    confere((await ev(`document.querySelectorAll('[data-testid="semana-tira"] span.rounded-full').length`)) >= 7, "são sete dias");
+    await foto("aluno-online");
+  });
+  confere(!erros.some(ruido), "sem erros de console");
+}
+
+console.log("Aluno presencial com atendimento hoje: herói com Cheguei; personal desliga os anéis");
+{
+  const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno&tema=escuro`, async ({ ev, esperarTexto, foto }) => {
+    await esperarTexto("Olá, Rebeca", 12000);
+    // O servidor de desenvolvimento pode ter duas instâncias do módulo (com e sem o carimbo ?t=): muda todas.
+    await ev(`(async () => {
+      const urls = [...new Set(["/src/lib/demoData.js", ...performance.getEntriesByType("resource").map((r) => r.name).filter((n) => /demoData\\.js/.test(n))])];
+      const p = (n) => String(n).padStart(2, "0");
+      const t = new Date();
+      for (const u of urls) {
+        const d = await import(u);
+        d.demoAluno.tipo = "presencial";
+        d.demoAluno.vitrine = { ...(d.demoAluno.vitrine || {}), ocultos: ["aneis"] };
+        d.demoAgendaCriada.push({ id: "demo-hoje", titulo: "Treino B", inicio: t.getFullYear() + "-" + p(t.getMonth() + 1) + "-" + p(t.getDate()) + "T23:30", alunoId: "demo-1", duracaoMin: 60, repete: "nenhuma", categoria: "atendimento", local: "Studio Centro", obs: null, paraTodos: false });
+      }
+    })()`);
+    await dormir(300);
+    await ev(irPara("Treino"));
+    await dormir(800);
+    await ev(irPara("Início"));
+    await dormir(1200);
+    confere((await ev(`document.querySelector('[data-testid="heroi-aluno"]')?.dataset.modo`)) === "atendimento", "presencial com horário hoje: o herói é o atendimento");
+    confere(await ev(existe("cheguei")), "o botão Cheguei está no herói");
+    confere(!(await ev(existe("aneis-semana"))), "anéis desligados pelo personal somem");
+    await foto("aluno-presencial");
+  });
+  confere(!erros.some(ruido), "sem erros de console");
+}
+
+console.log("Personal: quem chegou, filtros e chat");
+{
+  const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
+    await esperarTexto("Olá,", 12000);
+    await dormir(1200);
+    const heroi = await ev(`document.querySelector('[data-testid="heroi-chegou"]')?.innerText || ""`);
+    confere(/Na academia agora/i.test(heroi) && /João Pedro/i.test(heroi), "herói mostra quem chegou");
+    confere(/Atender agora/i.test(heroi), "com o botão Atender agora");
+    await foto("personal-chegou");
+    await ev(`document.querySelector('[data-testid="heroi-chegou"] button').click()`);
+    await dormir(1200);
+    confere((await ev(`location.pathname`)).includes("/treinador/atendimento/demo-2"), "o botão abre o atendimento do aluno");
+  });
+  confere(!erros.some(ruido), "sem erros de console");
+}
+{
+  const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/alunos&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, foto }) => {
+    await esperarTexto("Presencial (1)", 12000);
+    confere(await esperarTexto("Online (2)", 3000), "contagem de online");
+    await clicarTexto("Presencial (1)");
+    await dormir(400);
+    const nomesP = await ev(`[...document.querySelectorAll('[data-testid="modalidade"]')].map((e) => e.innerText).join(",")`);
+    confere(nomesP === "Presencial", `filtro Presencial lista só presencial (${nomesP})`);
+    await clicarTexto("Online (2)");
+    await dormir(400);
+    const nomesO = await ev(`[...document.querySelectorAll('[data-testid="modalidade"]')].map((e) => e.innerText).join(",")`);
+    confere(nomesO === "Online,Online", `filtro Online lista só online (${nomesO})`);
+    await foto("alunos-online");
+  });
+  confere(!erros.some(ruido), "sem erros de console");
+}
+
+console.log("Chat: respostas rápidas");
+for (const [papel, url] of [["aluno", "?demo=aluno&ir=/aluno/mensagens"], ["treinador", "?demo=treinador&ir=/treinador/alunos/demo-2/mensagens"]]) {
+  const { erros } = await sessao(`${base}${url}&tema=escuro`, async ({ ev, esperarTexto, foto }) => {
+    await dormir(2500);
+    confere(await ev(existe("respostas-rapidas")), `${papel}: respostas rápidas aparecem`);
+    await ev(`document.querySelector('[data-testid="respostas-rapidas"] button').click()`);
+    await dormir(300);
+    const campo = await ev(`document.querySelector('textarea[aria-label="Mensagem"]').value`);
+    confere(campo.length > 10, `${papel}: tocar preenche o campo (${campo.slice(0, 40)})`);
+    confere(!(await ev(existe("respostas-rapidas"))), `${papel}: com texto escrito, as respostas saem do caminho`);
+    await foto(`chat-${papel}`);
+  });
+  confere(!erros.some(ruido), `${papel}: sem erros de console`);
+}
+
+console.log(falhas ? `\n${falhas} FALHA(S)` : "\nTudo certo.");
+process.exit(falhas ? 1 : 0);

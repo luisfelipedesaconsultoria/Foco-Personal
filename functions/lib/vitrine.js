@@ -2,6 +2,8 @@
 // e quais blocos aparecem no início do próprio personal. Tudo validado aqui: o app só mostra.
 
 const BLOCOS_PAINEL = ['numeros', 'passos', 'fila'];
+// Blocos do Início do aluno que o personal pode desligar.
+const BLOCOS_ALUNO = ['aneis', 'respostas'];
 const TIPOS_DESTAQUE = ['recado', 'aviso', 'link'];
 const MAX_DESTAQUES = 5;
 
@@ -28,6 +30,7 @@ function limparVitrine(entrada) {
     whatsapp: String(entrada.whatsapp || '').replace(/\D/g, ''),
     destaques: [],
     painel: { ocultos: [] },
+    aluno: { ocultos: [] },
   };
   if (saida.whatsapp && (saida.whatsapp.length < 10 || saida.whatsapp.length > 15)) return { erro: 'WhatsApp inválido. Use DDD e número.' };
 
@@ -53,18 +56,21 @@ function limparVitrine(entrada) {
 
   const ocultos = entrada.painel && Array.isArray(entrada.painel.ocultos) ? entrada.painel.ocultos : [];
   saida.painel.ocultos = [...new Set(ocultos.filter((b) => BLOCOS_PAINEL.includes(b)))];
+  const doAluno = entrada.aluno && Array.isArray(entrada.aluno.ocultos) ? entrada.aluno.ocultos : [];
+  saida.aluno.ocultos = [...new Set(doAluno.filter((b) => BLOCOS_ALUNO.includes(b)))];
   return { vitrine: saida };
 }
 
-// O que o aluno recebe: sem painel do personal e só destaques ativos.
+// O que o aluno recebe: sem painel do personal, só destaques ativos e quais blocos do início ficam desligados.
 function vitrineDoAluno(v) {
-  if (!v || typeof v !== 'object') return { frase: '', cref: '', whatsapp: '', destaques: [] };
+  if (!v || typeof v !== 'object') return { frase: '', cref: '', whatsapp: '', destaques: [], ocultos: [] };
   return {
     frase: v.frase || '',
     cref: v.cref || '',
     whatsapp: v.whatsapp || '',
     destaques: (Array.isArray(v.destaques) ? v.destaques : []).filter((d) => d && d.ativo !== false),
+    ocultos: v.aluno && Array.isArray(v.aluno.ocultos) ? v.aluno.ocultos.filter((b) => BLOCOS_ALUNO.includes(b)) : [],
   };
 }
 
-module.exports = { limparVitrine, vitrineDoAluno, BLOCOS_PAINEL, MAX_DESTAQUES };
+module.exports = { limparVitrine, vitrineDoAluno, BLOCOS_PAINEL, BLOCOS_ALUNO, MAX_DESTAQUES };

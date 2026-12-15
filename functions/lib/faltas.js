@@ -36,4 +36,20 @@ function estadoDaFalta(f, hoje = datas().hojeBR()) {
   return String(f.reposicao_ate).slice(0, 10) < hoje ? 'vencida' : 'aberta';
 }
 
-module.exports = { ocorrenciaExiste, classificar, estadoDaFalta };
+// Horários que o aluno sugere ao avisar que não vai: até 2, no futuro (até 60 dias), sem repetir, em ordem. Devolve { sugestoes } ou { erro }.
+function limparSugestoes(entrada, agora = Date.now()) {
+  if (entrada === undefined || entrada === null) return { sugestoes: [] };
+  if (!Array.isArray(entrada)) return { erro: 'Os horários sugeridos são inválidos.' };
+  if (entrada.length > 2) return { erro: 'Sugira no máximo 2 horários.' };
+  const vistos = new Set();
+  for (const s of entrada) {
+    const t = Date.parse(s);
+    if (Number.isNaN(t)) return { erro: 'Horário sugerido inválido.' };
+    if (t <= agora) return { erro: 'Sugira horários que ainda não passaram.' };
+    if (t > agora + 60 * 24 * HORA_MS) return { erro: 'Sugira horários dos próximos 60 dias.' };
+    vistos.add(new Date(t).toISOString());
+  }
+  return { sugestoes: [...vistos].sort() };
+}
+
+module.exports = { ocorrenciaExiste, classificar, estadoDaFalta, limparSugestoes };

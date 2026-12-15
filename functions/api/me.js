@@ -145,6 +145,7 @@ module.exports = async (req, res) => {
         status: aluno.status,
         idade: idadeAtual(aluno), // da data de nascimento, quando o personal cadastrou
         pesoKg: aluno.peso_kg,
+        metaPesoKg: aluno.meta_peso_kg == null ? null : Number(aluno.meta_peso_kg),
         genero: aluno.genero,
         treinadorId: aluno.treinador_id,
         pushAtivo: !!aluno.push_token,

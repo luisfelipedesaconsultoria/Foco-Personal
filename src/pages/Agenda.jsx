@@ -2,6 +2,7 @@ import React, { useMemo, useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { useAgenda, useAgendaAcoes, useAlunos, useApiPost, useFaltasAcoes } from "../hooks/useData";
 import { FormReposicao } from "../components/Reposicao";
+import Cheguei from "../components/Cheguei";
 import { useToast } from "../components/Toast";
 import { Card, Avatar, Chip, Sheet, PrimaryButton, OutlineButton, EmptyState, ErrorState, Spinner, inputCls, Campo } from "../components/ui";
 import { TIPOS, CATEGORIAS, ORDEM_CATEGORIAS, PUBLICOS, IDEIAS_DE_EVENTO, aparenciaDe, FILTROS_AGENDA, DIAS_CURTOS, gradeDoMes, hojeLocal, nomeDoMes, primeiroDoMes, somarMeses, diaCompleto, horaDe, deIso } from "../lib/agendaUi";
@@ -9,31 +10,6 @@ import { IconChevronLeft, IconChevronRight, IconPlus, IconCalendar, IconPlay, Ic
 import { alunoAtivo } from "../lib/situacaoAluno";
 
 const iniciais = (nome) => String(nome || "").trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join("").toUpperCase() || "?";
-
-// "Cheguei": o aluno avisa que está no local. A presença de hoje fica marcada e o personal recebe o aviso (se quiser).
-function Cheguei() {
-  const post = useApiPost();
-  const toast = useToast();
-  const [feito, setFeito] = useState(false);
-  const [ocupado, setOcupado] = useState(false);
-  const chegar = async () => {
-    setOcupado(true);
-    try {
-      const r = await post("/api/presenca?acao=cheguei");
-      setFeito(true);
-      toast(r?.jaTinha ? "Você já está marcado hoje." : "Presença marcada. Seu personal foi avisado.", "ok");
-    } catch (err) {
-      toast(err.message || "Não foi possível marcar agora.");
-    } finally {
-      setOcupado(false);
-    }
-  };
-  return (
-    <button onClick={chegar} disabled={ocupado || feito} className="btn-3d mt-4 w-full min-h-[60px] rounded-[20px] bg-green text-onGreen flex items-center justify-center gap-2.5 font-display font-extrabold text-[1.0625rem] disabled:opacity-80">
-      {ocupado ? <Spinner size={20} color="rgb(var(--c-on-marca))" /> : <><IconCheck size={20} color="rgb(var(--c-on-marca))" /> {feito ? "Presença de hoje marcada" : "Cheguei para o treino"}</>}
-    </button>
-  );
-}
 
 // Chave de ligar e desligar, no mesmo estilo dos ajustes.
 function Chave({ ligado, onChange, titulo, detalhe, testid }) {
@@ -257,7 +233,24 @@ function FaltaDoAluno({ ev, regra, onClose, onMudou }) {
   const toast = useToast();
   const [motivo, setMotivo] = useState("");
   const [ocupado, setOcupado] = useState(false);
+  const [sugestoes, setSugestoes] = useState([]); // até 2 horários (ISO) que o aluno propõe para remarcar
+  const [outroDia, setOutroDia] = useState("");
+  const [outraHora, setOutraHora] = useState("");
   const futuro = Date.parse(ev.quando) > Date.now();
+  // Opções prontas: o mesmo horário nos próximos dias (só os que ainda não passaram).
+  const opcoes = [1, 2, 3, 4, 5].map((n) => {
+    const d = new Date(ev.quando);
+    d.setDate(d.getDate() + n);
+    return d.toISOString();
+  }).filter((iso) => Date.parse(iso) > Date.now()).slice(0, 4);
+  const alternar = (iso) => setSugestoes((l) => (l.includes(iso) ? l.filter((x) => x !== iso) : l.length >= 2 ? [...l.slice(1), iso] : [...l, iso]));
+  const adicionarOutro = () => {
+    const t = outroDia && outraHora ? new Date(`${outroDia}T${outraHora}:00`) : null;
+    if (!t || Number.isNaN(t.getTime()) || t.getTime() <= Date.now()) return toast("Escolha um dia e uma hora que ainda não passaram.");
+    alternar(t.toISOString());
+    setOutroDia("");
+    setOutraHora("");
+  };
   const horasAntes = (Date.parse(ev.quando) - Date.now()) / 3600000;
   const aTempo = regra && horasAntes >= regra.avisoHoras;
   const prazo = (() => {
@@ -269,8 +262,8 @@ function FaltaDoAluno({ ev, regra, onClose, onMudou }) {
   const faltar = async () => {
     setOcupado(true);
     try {
-      const r = await acoes("faltar", { agendaId: ev.agendaId, ocorrencia: ev.quando, motivo: motivo.trim() || undefined });
-      toast(r?.reposicaoAte ? "Aviso enviado. Combine a reposição com seu personal." : "Aviso enviado ao seu personal.", "ok");
+      const r = await acoes("faltar", { agendaId: ev.agendaId, ocorrencia: ev.quando, motivo: motivo.trim() || undefined, ...(sugestoes.length ? { sugestoes } : {}) });
+      toast(sugestoes.length ? "Pedido enviado. Seu personal escolhe um dos horários." : r?.reposicaoAte ? "Aviso enviado. Combine a reposição com seu personal." : "Aviso enviado ao seu personal.", "ok");
       onMudou();
     } catch (err) {
       toast(err.message || "Não foi possível avisar agora.");
@@ -293,7 +286,19 @@ function FaltaDoAluno({ ev, regra, onClose, onMudou }) {
           <Campo rotulo="Motivo" dica="Opcional.">
             <textarea className={`${inputCls} resize-none`} rows={2} maxLength={200} placeholder="Por que não vai acontecer" aria-label="Motivo" value={motivo} onChange={(e) => setMotivo(e.target.value)} />
           </Campo>
-          <PrimaryButton onClick={faltar} disabled={ocupado}>{ocupado ? <Spinner size={18} color="rgb(var(--c-on-marca))" /> : "Não vou poder ir"}</PrimaryButton>
+          <Campo rotulo="Sugerir novos horários" dica="Opcional. Escolha até 2 e seu personal aceita um deles.">
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Horários sugeridos" data-testid="sugestoes-remarcacao">
+              {[...new Set([...opcoes, ...sugestoes])].map((iso) => (
+                <Chip key={iso} ativo={sugestoes.includes(iso)} onClick={() => alternar(iso)}>{new Date(iso).toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit" }).replace(".", "")} · {horaDe(iso)}</Chip>
+              ))}
+            </div>
+            <div className="grid grid-cols-[1fr_1fr_auto] gap-2 mt-2.5">
+              <input type="date" className={inputCls} aria-label="Outro dia" value={outroDia} onChange={(e) => setOutroDia(e.target.value)} />
+              <input type="time" className={inputCls} aria-label="Outra hora" value={outraHora} onChange={(e) => setOutraHora(e.target.value)} />
+              <button type="button" onClick={adicionarOutro} className="min-h-[52px] px-4 rounded-2xl bg-surface2 font-bold text-[0.8125rem] toque">Incluir</button>
+            </div>
+          </Campo>
+          <PrimaryButton onClick={faltar} disabled={ocupado}>{ocupado ? <Spinner size={18} color="rgb(var(--c-on-marca))" /> : sugestoes.length ? "Pedir para remarcar" : "Não vou poder ir"}</PrimaryButton>
         </>
       ) : (
         <div className="text-[0.8125rem] text-muted">Para remarcar ou cancelar, fale com seu personal.</div>

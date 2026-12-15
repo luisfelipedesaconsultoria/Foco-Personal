@@ -5,7 +5,7 @@
 export const demoTreinador = { id: "demo-treinador", logoUrl: null, planosPagamento: [{ id: "mensal", nome: "Mensal", valor: 14990, meses: 1, descricao: "" }, { id: "trimestral", nome: "Trimestral", valor: 39900, meses: 3, descricao: "" }], nome: "Luis Felipe", marca: "GO ON Digital Fit", brandColor: "rgb(var(--c-marca))", vitrine: null, toleranciaAtrasoDias: 0, gamificacao: true, regras: { bloqueio: { ativo: true, toleranciaDias: 0 }, falta: { ativo: true, avisoHoras: 24, reporDias: 14, semAviso: "perde" } } };
 
 export const demoAlunos = [
-  { id: "demo-1", treinadorId: "demo-treinador", nome: "Rebeca Vaz", tipo: "consultoria", status: "ativo", idade: 29, fcMaxAuto: 188, fcMaxEfetiva: 188, rotina: [{ dia: 2, hora: null }, { dia: 4, hora: null }, { dia: 6, hora: null }], pesoKg: 68, genero: "feminino", diasSemTreinar: 0, comTreino: true, gamificacao: true, toleranciaAtrasoDias: 0, treinadorNome: "Luis Felipe" },
+  { id: "demo-1", treinadorId: "demo-treinador", nome: "Rebeca Vaz", tipo: "consultoria", status: "ativo", idade: 29, fcMaxAuto: 188, fcMaxEfetiva: 188, rotina: [{ dia: 2, hora: null }, { dia: 4, hora: null }, { dia: 6, hora: null }], pesoKg: 68, metaPesoKg: 90, genero: "feminino", diasSemTreinar: 0, comTreino: true, gamificacao: true, toleranciaAtrasoDias: 0, treinadorNome: "Luis Felipe" },
   { id: "demo-2", treinadorId: "demo-treinador", nome: "João Pedro", tipo: "presencial", status: "ativo", idade: 34, dataNascimento: "1992-04-18", fcMaxAuto: 184, fcMaxEfetiva: 184, rotina: [{ dia: 1, hora: "18:00" }, { dia: 3, hora: "18:00" }, { dia: 5, hora: "07:00" }], mensagensNaoLidas: 2, pesoKg: 82, genero: "masculino", diasSemTreinar: 9, comTreino: true },
   { id: "demo-3", treinadorId: "demo-treinador", nome: "Marina Costa", tipo: "consultoria", status: "ativo", idade: 26, pesoKg: 60, genero: "feminino", diasSemTreinar: null, comTreino: false },
 ];
@@ -58,9 +58,9 @@ demoAluno.combinados = demoCombinados;
 export const demoAceiteInicial = () => ({ exigido: true, hash: "demo", aceito: false, pendente: true, desatualizado: false, em: null, itens: demoCombinados });
 
 export const demoPeriodos = [
-  { id: "p1", label: "Junho 2026", date: "10 jun 2026", peso: 106.7, cintura: 104, gordura: 38.5, engajamento: 78, pagamentoStatus: "pago", ratings: { adesao: 3, energia: 3, satisfacao: 4 }, quote: "Comecei bem, mas a primeira semana foi difícil de adaptar a rotina.", notasTreinador: "Fase inicial de adaptação." },
-  { id: "p2", label: "Julho 2026", date: "10 jul 2026", peso: 103.2, cintura: 100, gordura: 36.8, engajamento: 92, pagamentoStatus: "pago", ratings: { adesao: 4, energia: 3, satisfacao: 5 }, quote: "Consegui manter a rotina mesmo com a semana corrida no trabalho.", notasTreinador: "Resposta positiva ao cardio intervalado." },
-  { id: "p3", label: "Agosto 2026", date: "07 ago 2026", peso: 100.4, cintura: 97, gordura: 34.9, engajamento: 88, pagamentoStatus: "pago", ratings: { adesao: 4, energia: 4, satisfacao: 5 }, quote: "Já sinto diferença na roupa. Motivada pro próximo mês.", notasTreinador: "Evolução consistente." },
+  { id: "p1", createdAt: "2026-06-10T12:00:00Z", label: "Junho 2026", date: "10 jun 2026", peso: 106.7, cintura: 104, gordura: 38.5, engajamento: 78, pagamentoStatus: "pago", ratings: { adesao: 3, energia: 3, satisfacao: 4 }, quote: "Comecei bem, mas a primeira semana foi difícil de adaptar a rotina.", notasTreinador: "Fase inicial de adaptação." },
+  { id: "p2", createdAt: "2026-07-10T12:00:00Z", label: "Julho 2026", date: "10 jul 2026", peso: 103.2, cintura: 100, gordura: 36.8, engajamento: 92, pagamentoStatus: "pago", ratings: { adesao: 4, energia: 3, satisfacao: 5 }, quote: "Consegui manter a rotina mesmo com a semana corrida no trabalho.", notasTreinador: "Resposta positiva ao cardio intervalado." },
+  { id: "p3", createdAt: "2026-08-07T12:00:00Z", label: "Agosto 2026", date: "07 ago 2026", peso: 100.4, cintura: 97, gordura: 34.9, engajamento: 88, pagamentoStatus: "pago", ratings: { adesao: 4, energia: 4, satisfacao: 5 }, quote: "Já sinto diferença na roupa. Motivada pro próximo mês.", notasTreinador: "Evolução consistente." },
 ];
 
 const haHoras = (h) => new Date(Date.now() - h * 3600 * 1000).toISOString();
@@ -114,7 +114,7 @@ const demoFaltaPrazo = (() => {
 export const demoFaltas = {
   hoje: new Date().toISOString().slice(0, 10),
   abertas: 1,
-  faltas: [{ id: "demo-f1", alunoId: "demo-1", alunoNome: "Rebeca Vaz", agendaId: "ag3", titulo: "Atendimento", ocorrencia: new Date(`${demoFaltaDia}T10:00:00`).toISOString(), tipo: "avisada", origem: "aluno", motivo: "Viagem a trabalho", reposicaoAte: demoFaltaPrazo, reposicaoAgendaId: null, estado: "aberta" }],
+  faltas: [{ id: "demo-f1", alunoId: "demo-1", alunoNome: "Rebeca Vaz", agendaId: "ag3", titulo: "Atendimento", ocorrencia: new Date(`${demoFaltaDia}T10:00:00`).toISOString(), tipo: "avisada", origem: "aluno", motivo: "Viagem a trabalho", reposicaoAte: demoFaltaPrazo, reposicaoAgendaId: null, estado: "aberta", sugestoes: [new Date(Date.now() + 2 * 86400000).toISOString(), new Date(Date.now() + 3 * 86400000).toISOString()] }],
 };
 
 export const demoPendencias = [
@@ -634,7 +634,9 @@ export function demoPresenca(dia) {
   const hoje = demoIso(new Date());
   const presentes = [];
   if (dia <= hoje && (dia === hoje || Number(dia.slice(8, 10)) % 2 === 1)) presentes.push({ alunoId: "demo-1", origem: "treino", origens: ["treino"], manual: false, quando: new Date(`${dia}T07:30:00`).toISOString() });
-  if (dia <= hoje && Number(dia.slice(8, 10)) % 4 === 0) presentes.push({ alunoId: "demo-2", origem: "atendimento", origens: ["atendimento"], manual: false, quando: new Date(`${dia}T19:00:00`).toISOString() });
+  // Hoje o João Pedro apertou "Cheguei" há poucos minutos: o Início do personal mostra "Na academia agora".
+  if (dia === hoje) presentes.push({ alunoId: "demo-2", origem: "chegada", origens: ["chegada"], manual: true, quando: new Date(Date.now() - 8 * 60000).toISOString() });
+  else if (dia <= hoje && Number(dia.slice(8, 10)) % 4 === 0) presentes.push({ alunoId: "demo-2", origem: "atendimento", origens: ["atendimento"], manual: false, quando: new Date(`${dia}T19:00:00`).toISOString() });
   for (const [id, marcado] of Object.entries(demoManuais[dia] || {})) {
     if (!marcado) continue;
     const ja = presentes.find((p) => p.alunoId === id);

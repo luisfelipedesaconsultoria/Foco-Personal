@@ -1,9 +1,10 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
-import { useChecklist, useAgenda, usePresenca } from "../../hooks/useData";
+import { useChecklist, useAgenda, usePresenca, useAlunos } from "../../hooks/useData";
 import { hojeLocal, horaDe } from "../../lib/agendaUi";
 import { Card } from "../../components/ui";
 import ProximosEventos from "../../components/ProximosEventos";
+import { PedidosRemarcacao } from "../../components/Reposicao";
 import { situacao } from "./Comunidade";
 import { IconChevronRight, IconCheck, IconCalendar, IconAlert } from "../../icons";
 
@@ -35,6 +36,19 @@ export default function Inicio() {
   const rPresenca = usePresenca(hojeIso);
   const atendimentosHoje = (rAgenda.data?.eventos || []).filter((e) => e.tipo === "agendado").slice(0, 4);
   const treinaramHoje = Object.keys(rPresenca.mapa || {}).length;
+  // Quem apertou "Cheguei" hoje, na ordem de chegada. A lista se atualiza sozinha enquanto a tela está aberta.
+  const { data: todosAlunos } = useAlunos();
+  const refazerPresenca = rPresenca.refetch;
+  useEffect(() => {
+    const t = setInterval(() => { if (document.visibilityState === "visible") refazerPresenca(); }, 30000);
+    return () => clearInterval(t);
+  }, [refazerPresenca]);
+  const nomeDoAluno = Object.fromEntries((todosAlunos || []).map((a) => [a.id, a.nome]));
+  const chegaram = (rPresenca.data?.presentes || [])
+    .filter((p) => (p.origens || []).includes("chegada") && nomeDoAluno[p.alunoId])
+    .sort((a, b) => String(a.quando || "").localeCompare(String(b.quando || "")))
+    .map((p) => ({ alunoId: p.alunoId, nome: nomeDoAluno[p.alunoId], quando: p.quando, emAtendimento: (p.origens || []).includes("atendimento") }));
+  const [quemChegou, ...outrosChegaram] = chegaram;
   const agoraMs = Date.now();
   const proximoAtendimento = atendimentosHoje.find((e) => new Date(e.quando).getTime() >= agoraMs - 30 * 60000) || null;
   // O personal escolhe em Perfil → Meu painel quais blocos aparecem aqui.
@@ -90,8 +104,31 @@ export default function Inicio() {
         </button>
       )}
 
-      {/* O próximo atendimento é o herói da tela: um bloco amarelo com o botão para começar. */}
-      {!carregando && proximoAtendimento && (
+      {/* Quem chegou é o herói enquanto houver alguém no local (o "Cheguei" do aluno); sem ninguém, o herói é o próximo atendimento. */}
+      {!carregando && quemChegou && (
+        <div className="mt-3 rounded-[28px] bg-green text-onGreen p-5 relative overflow-hidden" data-testid="heroi-chegou">
+          <div className="rotulo-atleta opacity-80 flex items-center gap-2"><span className="ponto-ao-vivo" aria-hidden="true" /> Na academia agora</div>
+          <div className="titulo-atleta text-[2.1rem] mt-1.5 break-words">{quemChegou.nome}</div>
+          <div className="text-[0.875rem] font-bold opacity-80 mt-1">Chegou {quemChegou.quando ? `às ${horaDe(quemChegou.quando)}` : "agora"}{quemChegou.emAtendimento ? " · em atendimento" : ""}</div>
+          <button onClick={() => navigate(`/treinador/atendimento/${quemChegou.alunoId}`)} className="btn-3d mt-4 w-full min-h-[54px] rounded-[20px] flex items-center justify-center gap-2 font-extrabold text-[0.875rem] uppercase tracking-[0.04em]" style={{ background: "rgb(var(--c-on-marca))", color: "rgb(var(--c-marca-texto))" }}>
+            {quemChegou.emAtendimento ? "Continuar atendimento" : "Atender agora"} <IconChevronRight size={15} />
+          </button>
+          {outrosChegaram.length > 0 && (
+            <div className="mt-3 space-y-1">
+              {outrosChegaram.slice(0, 3).map((o) => (
+                <button key={o.alunoId} onClick={() => navigate(`/treinador/atendimento/${o.alunoId}`)} className="w-full min-h-[40px] flex items-center gap-2 text-left text-[0.8125rem] font-bold toque">
+                  <span className="flex-1 min-w-0 break-words">{o.nome} também chegou{o.quando ? ` · ${horaDe(o.quando)}` : ""}</span>
+                  <IconChevronRight size={14} />
+                </button>
+              ))}
+              {outrosChegaram.length > 3 && <div className="text-[0.75rem] font-bold opacity-80">e mais {outrosChegaram.length - 3}</div>}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* O próximo atendimento é o herói da tela quando ninguém chegou: um bloco amarelo com o botão para começar. */}
+      {!carregando && !quemChegou && proximoAtendimento && (
         <div className="mt-3 rounded-[28px] bg-green text-onGreen p-5 relative overflow-hidden">
           <div className="rotulo-atleta opacity-80">Próximo · {horaDe(proximoAtendimento.quando)}</div>
           <div className="titulo-atleta text-[2.1rem] mt-1.5 break-words">{proximoAtendimento.nome || proximoAtendimento.titulo}</div>
@@ -128,6 +165,8 @@ export default function Inicio() {
           </button>
         </Card>
       )}
+
+      {!carregando && <PedidosRemarcacao className="mt-3" />}
 
       {!carregando && <ProximosEventos papel="treinador" className="mt-3" />}
 

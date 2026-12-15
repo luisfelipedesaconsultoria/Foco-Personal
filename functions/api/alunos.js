@@ -54,6 +54,16 @@ function validarEdicao(body) {
     if (body.genero && !GENEROS.includes(body.genero)) return { erro: 'Gênero inválido.' };
     campos.genero = body.genero || null;
   }
+  // Meta de peso (kg): com ela a Evolução do aluno projeta o caminho até lá. Vazio apaga a meta.
+  if (body.metaPesoKg !== undefined) {
+    if (body.metaPesoKg === null || body.metaPesoKg === '') {
+      campos.meta_peso_kg = null;
+    } else {
+      const kg = Math.round(Number(String(body.metaPesoKg).replace(',', '.')) * 10) / 10;
+      if (!Number.isFinite(kg) || kg < 20 || kg > 400) return { erro: 'A meta de peso deve ficar entre 20 e 400 kg.' };
+      campos.meta_peso_kg = kg;
+    }
+  }
   if (body.metaSemanal !== undefined) {
     const meta = Math.round(Number(body.metaSemanal));
     if (!Number.isFinite(meta) || meta < 1 || meta > 7) return { erro: 'A meta semanal deve ficar entre 1 e 7 dias.' };
@@ -332,7 +342,7 @@ module.exports = async (req, res) => {
 
     const { data, error } = await supabase
       .from('alunos')
-      .select('id, created_at, nome, email, telefone, tipo, status, idade, peso_kg, genero, modalidade, nivel, meta_semanal, push_token, foto_url, mensalidade_valor, dia_vencimento, cobranca_auto, plano_pagamento_id, intervalo_meses, avaliacao_modelo_id, avaliacao_intervalo_dias, consentimento_fotos_em, fc_max, regras, data_nascimento, combinados_aceite, tags, nota_privada, rotina')
+      .select('id, created_at, nome, email, telefone, tipo, status, idade, peso_kg, genero, modalidade, nivel, meta_semanal, push_token, foto_url, mensalidade_valor, dia_vencimento, cobranca_auto, plano_pagamento_id, intervalo_meses, avaliacao_modelo_id, avaliacao_intervalo_dias, consentimento_fotos_em, fc_max, regras, data_nascimento, combinados_aceite, tags, nota_privada, rotina, meta_peso_kg')
       .eq('treinador_id', auth.treinadorId)
       .order('nome');
     if (error) throw error;
@@ -381,6 +391,7 @@ module.exports = async (req, res) => {
         status: a.status,
         idade: idadeAtual(a),
         pesoKg: a.peso_kg,
+        metaPesoKg: a.meta_peso_kg == null ? null : Number(a.meta_peso_kg),
         genero: a.genero,
         modalidade: a.modalidade,
         nivel: a.nivel,

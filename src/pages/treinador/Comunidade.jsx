@@ -16,6 +16,8 @@ export { situacao };
 
 const FILTROS = [
   { valor: "todos", rotulo: "Todos", vale: () => true },
+  { valor: "presencial", rotulo: "Presencial", vale: (s, a) => a.tipo !== "consultoria" && s.chave !== "aguardando" },
+  { valor: "online", rotulo: "Online", vale: (s, a) => a.tipo === "consultoria" && s.chave !== "aguardando" },
   { valor: "aguardando", rotulo: "Aguardando aprovação", vale: (s) => s.chave === "aguardando" },
   { valor: "risco", rotulo: "Em risco", vale: (s) => s.chave === "risco" },
   { valor: "sem-treino", rotulo: "Sem treino", vale: (s) => s.chave === "sem-treino" },
@@ -46,13 +48,13 @@ export default function Comunidade() {
   const filtro = FILTROS.some((f) => f.valor === params.get("filtro")) ? params.get("filtro") : "todos";
 
   const linhas = useMemo(() => (alunos || []).map((a) => ({ a, s: situacao(a) })), [alunos]);
-  const contagem = useMemo(() => Object.fromEntries(FILTROS.map((f) => [f.valor, linhas.filter((l) => f.vale(l.s)).length])), [linhas]);
+  const contagem = useMemo(() => Object.fromEntries(FILTROS.map((f) => [f.valor, linhas.filter((l) => f.vale(l.s, l.a)).length])), [linhas]);
 
   const visiveis = useMemo(() => {
     const termo = semAcento(busca.trim());
     const vale = FILTROS.find((f) => f.valor === filtro).vale;
     return linhas
-      .filter((l) => vale(l.s) && (!termo || semAcento(l.a.nome).includes(termo) || semAcento(l.a.email).includes(termo) || (l.a.tags || []).some((t) => semAcento(t).includes(termo))))
+      .filter((l) => vale(l.s, l.a) && (!termo || semAcento(l.a.nome).includes(termo) || semAcento(l.a.email).includes(termo) || (l.a.tags || []).some((t) => semAcento(t).includes(termo))))
       .sort((x, y) => x.s.peso - y.s.peso || (y.a.diasSemTreinar || 0) - (x.a.diasSemTreinar || 0) || String(x.a.nome).localeCompare(String(y.a.nome), "pt-BR"));
   }, [linhas, filtro, busca]);
 
@@ -167,7 +169,10 @@ export default function Comunidade() {
                   <div className="text-[0.75rem] mt-0.5 font-semibold" style={{ color: s.cor }}>
                     {s.texto}
                   </div>
-                  <div className="text-[0.75rem] text-muted capitalize">{a.tipo}{a.pushAtivo ? " · push ativo" : ""}</div>
+                  <div className="text-[0.75rem] mt-0.5 flex items-center gap-1.5 flex-wrap">
+                    <span data-testid="modalidade" className={`font-extrabold px-2 py-0.5 rounded-full text-[0.6875rem] ${a.tipo === "consultoria" ? "bg-[rgb(var(--c-azul-texto)/0.16)] text-[rgb(var(--c-azul-texto))]" : "bg-greenDim text-greenText"}`}>{a.tipo === "consultoria" ? "Online" : "Presencial"}</span>
+                    {a.pushAtivo && <span className="text-muted">push ativo</span>}
+                  </div>
                   {a.tags?.length > 0 && (
                     <div className="flex flex-wrap gap-1 mt-1">
                       {a.tags.map((t) => (

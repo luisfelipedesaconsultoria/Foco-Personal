@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate, useOutletContext, useSearchParams } from "react-router-dom";
 import { usePeriodos } from "../../hooks/useData";
+import CurvaPeso from "../../components/CurvaPeso";
 import { Card, Chip, ProgressRing, SectionLabel, Spinner, EmptyState, ErrorState } from "../../components/ui";
 import ProgressaoTreino from "../../components/ProgressaoTreino";
 import HistoricoTreino from "../../components/HistoricoTreino";
@@ -121,6 +122,8 @@ function EvolucaoCorpo({ aluno, irParaAvaliacoes }) {
           </div>
         </div>
       </Card>
+
+      <CurvaPeso periodos={periodos} metaKg={aluno.metaPesoKg} />
 
       <div className="mt-5">
         <EvolucaoFotos modo="aluno" aluno={aluno} />

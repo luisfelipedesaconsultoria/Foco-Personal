@@ -24,6 +24,7 @@
     "created_at",
     "idade",
     "peso_kg",
+    "meta_peso_kg",
     "genero",
     "modalidade",
     "nivel",
@@ -386,6 +387,7 @@
     "reposicao_ate",
     "reposicao_agenda_id",
     "dispensada",
+    "sugestoes",
     "created_at"
   ],
   "contatos": [

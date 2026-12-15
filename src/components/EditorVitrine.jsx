@@ -39,10 +39,11 @@ export default function EditorVitrine({ treinador }) {
   const [whatsapp, setWhatsapp] = useState(inicial.whatsapp || "");
   const [destaques, setDestaques] = useState(() => (Array.isArray(inicial.destaques) ? inicial.destaques : []));
   const [ocultos, setOcultos] = useState(() => (inicial.painel && Array.isArray(inicial.painel.ocultos) ? inicial.painel.ocultos : []));
+  const [alunoOcultos, setAlunoOcultos] = useState(() => (inicial.aluno && Array.isArray(inicial.aluno.ocultos) ? inicial.aluno.ocultos : []));
   const [salvando, setSalvando] = useState(false);
   const [previa, setPrevia] = useState(false);
 
-  const rascunho = { frase, cref, whatsapp, destaques, painel: { ocultos } };
+  const rascunho = { frase, cref, whatsapp, destaques, painel: { ocultos }, aluno: { ocultos: alunoOcultos } };
   const mudar = (i, campos) => setDestaques((l) => l.map((d, j) => (j === i ? { ...d, ...campos } : d)));
   const mover = (i, delta) =>
     setDestaques((l) => {
@@ -134,6 +135,24 @@ export default function EditorVitrine({ treinador }) {
         )}
         {!destaques.length && <div className="text-[0.75rem] text-muted">Sem destaques, o aluno vê só o seu recado em vídeo mais recente (se houver).</div>}
       </div>
+
+      <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">Início do aluno</div>
+      <Card className="!py-1 !px-3.5">
+        <div className="flex items-center gap-3 min-h-[56px]">
+          <div className="flex-1 min-w-0">
+            <div className="text-[0.875rem] font-semibold">Anéis da semana</div>
+            <div className="text-[0.75rem] text-muted">Treinos e cardio contra a meta</div>
+          </div>
+          <Interruptor ligado={!alunoOcultos.includes("aneis")} onChange={(v) => setAlunoOcultos((o) => (v ? o.filter((x) => x !== "aneis") : [...o, "aneis"]))} rotulo="Anéis da semana" />
+        </div>
+        <div className="flex items-center gap-3 min-h-[56px] border-t border-line/60">
+          <div className="flex-1 min-w-0">
+            <div className="text-[0.875rem] font-semibold">Respostas rápidas no chat</div>
+            <div className="text-[0.75rem] text-muted">Frases prontas como “Cheguei atrasado”</div>
+          </div>
+          <Interruptor ligado={!alunoOcultos.includes("respostas")} onChange={(v) => setAlunoOcultos((o) => (v ? o.filter((x) => x !== "respostas") : [...o, "respostas"]))} rotulo="Respostas rápidas no chat" />
+        </div>
+      </Card>
 
       <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-6 mb-2.5">Meu início de personal</div>
       <Card className="!py-1 !px-3.5 divide-y divide-line/60">

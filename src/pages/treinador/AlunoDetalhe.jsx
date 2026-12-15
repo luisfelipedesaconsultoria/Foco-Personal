@@ -178,6 +178,7 @@ export default function AlunoDetalhe() {
       idade: aluno.dataNascimento ? "" : aluno.idade ?? "",
       metaSemanal: aluno.metaSemanal ?? 3,
       genero: aluno.genero || "",
+      metaPesoKg: aluno.metaPesoKg != null ? String(aluno.metaPesoKg).replace(".", ",") : "",
       dataNascimento: aluno.dataNascimento || "",
       fcMax: aluno.fcMax ? String(aluno.fcMax) : "",
       rotina: (aluno.rotina || []).map((r) => ({ dia: r.dia, hora: r.hora || null })),
@@ -201,6 +202,10 @@ export default function AlunoDetalhe() {
         return;
       }
     }
+    if (dados.metaPesoKg !== "" && !(Number(String(dados.metaPesoKg).replace(",", ".")) >= 20 && Number(String(dados.metaPesoKg).replace(",", ".")) <= 400)) {
+      toast("A meta de peso deve ficar entre 20 e 400 kg.");
+      return;
+    }
     if (dados.fcMax && (Number(dados.fcMax) < 120 || Number(dados.fcMax) > 230)) {
       toast("A FC máxima deve ficar entre 120 e 230 bpm.");
       return;
@@ -220,6 +225,7 @@ export default function AlunoDetalhe() {
         ...(dados.dataNascimento ? {} : { idade: idadeDigitada === "" ? null : idadeDigitada }),
         dataNascimento: dados.dataNascimento || null,
         fcMax: dados.fcMax === "" ? null : Number(dados.fcMax),
+        metaPesoKg: dados.metaPesoKg === "" ? null : Number(String(dados.metaPesoKg).replace(",", ".")),
         rotina: dados.rotina,
         tags: dados.tags.split(",").map((t) => t.trim()).filter(Boolean),
         notaPrivada: dados.notaPrivada.trim() || null,
@@ -720,6 +726,9 @@ export default function AlunoDetalhe() {
                 <input className={inputCls} placeholder="Anos" aria-label="Idade" type="number" inputMode="numeric" min="10" max="100" value={dados.idade} onChange={setD("idade")} />
               </Campo>
             )}
+            <Campo rotulo="Meta de peso (kg)" dica="Opcional. Com ela, o aluno vê na Evolução a projeção até a meta.">
+              <input className={inputCls} placeholder="Ex.: 62" aria-label="Meta de peso em kg" type="text" inputMode="decimal" value={dados.metaPesoKg} onChange={setD("metaPesoKg")} />
+            </Campo>
             <RotinaSemanal rotina={dados.rotina} presencial={dados.tipo === "presencial"} onChange={(r) => setDados((d) => ({ ...d, rotina: r }))} />
             <label className="block text-[0.75rem] font-extrabold tracking-wider uppercase text-muted" htmlFor="meta-semanal">Meta semanal de treinos</label>
             <select id="meta-semanal" className={inputCls} value={dados.metaSemanal} onChange={setD("metaSemanal")}>

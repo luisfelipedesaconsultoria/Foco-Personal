@@ -1,6 +1,6 @@
 import React from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
-import { useNotificacoes, useAvaliacoes, useResumo } from "../../hooks/useData";
+import { useNotificacoes, useAvaliacoes } from "../../hooks/useData";
 import { Card } from "../../components/ui";
 import VitrinePersonal from "../../components/VitrinePersonal";
 import DestaquesPersonal from "../../components/DestaquesPersonal";
@@ -8,6 +8,7 @@ import AvisoMensalidade from "../../components/AvisoMensalidade";
 import { FaixaAceite } from "../../components/AceiteCombinados";
 import RecadoCard from "../../components/RecadoCard";
 import ProximosEventos from "../../components/ProximosEventos";
+import { HeroiAluno, AneisSemana, SemanaTira } from "../../components/InicioAluno";
 import { IconTrend, IconChevronRight } from "../../icons";
 
 const SETE_DIAS = 7 * 24 * 60 * 60 * 1000;
@@ -38,39 +39,33 @@ function PedidoAvaliacao() {
   );
 }
 
-// Semana em pontos: um por treino da meta, preenchidos conforme o aluno treina.
-function Semana({ aluno }) {
-  const { data: resumo } = useResumo();
-  const meta = Math.min(7, Math.max(1, aluno.metaSemanal || 3));
-  const feitos = Math.min(meta, resumo?.semana?.diasTreinados || 0);
-  const texto = feitos >= meta ? "Meta da semana batida" : `${feitos} de ${meta} treinos esta semana`;
+// Saudação: o nome e o dia. O resumo da semana fica nos anéis e na tira de sete dias logo abaixo.
+function Saudacao({ aluno }) {
+  const dia = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
   return (
-    <div className="flex items-center justify-between gap-3">
-      <div className="min-w-0">
-        <div className="font-display font-bold text-[1.25rem] leading-tight break-words">Olá, {aluno.nome?.split(" ")[0]}</div>
-        <div className="text-[0.8125rem] text-muted mt-0.5">{texto}</div>
-      </div>
-      <div className="flex gap-1.5 flex-shrink-0" role="img" aria-label={texto}>
-        {Array.from({ length: meta }).map((_, i) => (
-          <span key={i} className={`h-2 rounded-full transition-all ${i < feitos ? "bg-green w-6" : "bg-surface2 w-4"}`} />
-        ))}
-      </div>
+    <div className="min-w-0">
+      <div className="font-display font-bold text-[1.25rem] leading-tight break-words">Olá, {aluno.nome?.split(" ")[0]}</div>
+      <div className="text-[0.8125rem] text-muted mt-0.5 first-letter:uppercase">{dia}</div>
     </div>
   );
 }
 
-// Início do aluno: a marca do personal, a semana e o que ele fixou. O treino de hoje mora em Treino,
-// avisos no sino, conquistas em Evolução. Sem destaques configurados, o recado em vídeo mais recente aparece sozinho.
+// Início do aluno: a marca do personal, o herói do dia (atendimento com "Cheguei" ou o treino), os anéis e a semana, e o que ele fixou.
+// O personal desliga os anéis em Meu painel. Treino completo mora em Treino, avisos no sino, conquistas em Evolução. Sem destaques configurados, o recado em vídeo mais recente aparece sozinho.
 export default function Feed() {
   const { aluno } = useOutletContext();
   const destaques = aluno.vitrine?.destaques;
   const temConfiguracao = Array.isArray(destaques) && destaques.length > 0;
+  const semAneis = (aluno.vitrine?.ocultos || []).includes("aneis");
   return (
     <div className="px-[18px] pt-3 page-enter">
       <VitrinePersonal aluno={aluno} />
       <div className="mt-5 space-y-4 escalonar">
         <FaixaAceite aluno={aluno} />
-        <Semana aluno={aluno} />
+        <Saudacao aluno={aluno} />
+        <HeroiAluno aluno={aluno} />
+        {!semAneis && <AneisSemana aluno={aluno} />}
+        <SemanaTira aluno={aluno} />
         <PedidoAvaliacao />
         <ProximosEventos papel="aluno" />
         <AvisoMensalidade />

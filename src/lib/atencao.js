@@ -52,9 +52,10 @@ function mensagemPara(item) {
 export function montarItensAlunos({ alertas = [], pendencias = [], alunos = [], hojeIso }) {
   const hoje = hojeIso || new Date().toISOString().slice(0, 10);
   const telefones = new Map((alunos || []).map((a) => [a.id, a.telefone]));
+  const modalidades = new Map((alunos || []).map((a) => [a.id, a.tipo === "consultoria" ? "online" : "presencial"]));
   const porAluno = new Map();
   const pegar = (alunoId, nome, telefone) => {
-    if (!porAluno.has(alunoId)) porAluno.set(alunoId, { alunoId, nome, telefone: telefone || telefones.get(alunoId) || null, motivos: [] });
+    if (!porAluno.has(alunoId)) porAluno.set(alunoId, { alunoId, nome, telefone: telefone || telefones.get(alunoId) || null, modalidade: modalidades.get(alunoId) || null, motivos: [] });
     return porAluno.get(alunoId);
   };
 

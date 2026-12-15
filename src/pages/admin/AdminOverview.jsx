@@ -17,15 +17,15 @@ export default function AdminOverview() {
       <h1 className="font-display text-[1.625rem] font-bold">Plataforma</h1>
       <div className="text-[0.75rem] text-muted mt-0.5">Visão geral de todos os treinadores</div>
 
-      <div className="grid grid-cols-2 gap-2.5 mt-5">
-        <Card className="!p-3.5">
-          <div className="font-num text-[1.625rem] text-greenText">{stats?.totalTreinadores ?? "—"}</div>
-          <div className="text-[0.75rem] text-muted">Treinadores</div>
-        </Card>
-        <Card className="!p-3.5">
-          <div className="font-num text-[1.625rem]">{stats ? formatBRL(stats.mrr) : "—"}</div>
-          <div className="text-[0.75rem] text-muted">MRR</div>
-        </Card>
+      <div className="rounded-[26px] bg-green text-onGreen p-5 mt-5 shadow-card" data-testid="admin-heroi">
+        <div className="text-[0.6875rem] font-extrabold tracking-[0.14em] uppercase opacity-75">MRR · receita mensal recorrente</div>
+        <div className="font-num text-[2.5rem] leading-none mt-2">{stats ? formatBRL(stats.mrr) : "—"}</div>
+        <div className="text-[0.8125rem] font-semibold opacity-85 mt-2">
+          {stats ? `${stats.pagantes ?? 0} ${stats.pagantes === 1 ? "treinador pagante" : "treinadores pagantes"} · ${stats.totalTreinadores ?? 0} no total` : "Carregando"}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-2.5 mt-2.5">
         <Card className="!p-3.5">
           <div className="font-num text-[1.625rem]">{stats?.emTrial ?? "—"}</div>
           <div className="text-[0.75rem] text-muted">Em trial</div>

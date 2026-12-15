@@ -135,7 +135,10 @@ export default function Atencao() {
                   return (
                     <Card key={a.alunoId} role="listitem" className="!p-3.5" style={a.urgente ? { borderColor: suave(cor, 45) } : undefined}>
                       <div className="flex items-start justify-between gap-2">
-                        <div className="font-bold text-[0.9375rem] break-words">{a.nome}</div>
+                        <div className="min-w-0">
+                          <div className="font-bold text-[0.9375rem] break-words">{a.nome}</div>
+                          {a.modalidade && <div className="text-[0.6875rem] font-extrabold uppercase tracking-wider text-muted mt-0.5" data-testid="modalidade">{a.modalidade === "online" ? "Online" : "Presencial"}</div>}
+                        </div>
                         <Badge color={cor} bg={suave(cor, 16)}>{a.rotulo}</Badge>
                       </div>
                       <div className="mt-1.5 space-y-0.5">
