@@ -12,7 +12,7 @@ export default function ResumoCheckin({ checkin, className = "" }) {
       {alertas.length > 0 && (
         <div className="flex flex-wrap gap-1.5 mt-1.5">
           {alertas.map((a) => (
-            <span key={a.id} className={`text-[0.6875rem] font-extrabold px-2 py-1 rounded-full ${a.grave ? "bg-[#FF6B6B]/15 text-[#FF6B6B]" : "bg-surface text-muted border border-line"}`}>
+            <span key={a.id} className={`text-[0.6875rem] font-extrabold px-2 py-1 rounded-[12px] ${a.grave ? "bg-[#FF6B6B]/15 text-[#FF6B6B]" : "bg-surface text-muted border border-line"}`}>
               {a.texto}
             </span>
           ))}

@@ -18,7 +18,7 @@ export default function VideoExercicio({ url, titulo = "exercício", onPlay, aut
       ? { width: encaixar.largura, height: encaixar.altura }
       : vertical ? { aspectRatio: "9 / 16", height: "min(46vh, 400px)", margin: "0 auto" } : undefined;
     return (
-      <div className={`relative overflow-hidden bg-black border border-line rounded-2xl ${vertical || encaixar ? "" : "w-full aspect-video"}`} style={quadro}>
+      <div className={`relative overflow-hidden bg-black border border-line rounded-[14px] ${vertical || encaixar ? "" : "w-full aspect-video"}`} style={quadro}>
         {tocando ? (
           <iframe
             key={id}
@@ -45,7 +45,7 @@ export default function VideoExercicio({ url, titulo = "exercício", onPlay, aut
 
   if (linkValido(url)) {
     return (
-      <a href={url} target="_blank" rel="noopener noreferrer" className="block w-full rounded-2xl border-2 border-line px-4 py-3.5 text-center text-[0.875rem] font-bold text-greenText">
+      <a href={url} target="_blank" rel="noopener noreferrer" className="block w-full rounded-[14px] border-2 border-line px-4 py-3.5 text-center text-[0.875rem] font-bold text-greenText">
         Abrir vídeo em outra aba
       </a>
     );

@@ -79,7 +79,7 @@ export default function PaginaVendas({ pagina, slug }) {
       {/* barra do topo */}
       <header className="px-5 py-3 flex items-center justify-between gap-3 max-w-[560px] mx-auto">
         <div className="flex items-center gap-2.5 min-w-0">
-          {pagina.logoUrl ? <img src={pagina.logoUrl} alt="" className="h-9 w-auto max-w-[120px] object-contain" /> : pagina.fotoUrl ? <img src={pagina.fotoUrl} alt="" className="w-9 h-9 rounded-full object-cover" /> : null}
+          {pagina.logoUrl ? <img src={pagina.logoUrl} alt="" className="h-9 w-auto max-w-[120px] object-contain" /> : pagina.fotoUrl ? <img src={pagina.fotoUrl} alt="" className="w-9 h-9 rounded-[12px] object-cover" /> : null}
           <span className="break-words font-extrabold text-[0.875rem]" style={modelo === "elite" ? { fontFamily: "Georgia, serif", letterSpacing: "0.12em", textTransform: "uppercase", fontSize: "0.75rem" } : undefined}>{nome}</span>
         </div>
         <a href="#planos" onClick={irPara("planos")} className="text-[0.75rem] font-extrabold underline underline-offset-4 whitespace-nowrap" style={{ color: c.principal }}>Ver planos</a>
@@ -91,7 +91,7 @@ export default function PaginaVendas({ pagina, slug }) {
           {foto && <img src={foto} alt="" className="absolute inset-0 w-full h-full object-cover" style={{ filter: "grayscale(0.15) contrast(1.05)" }} />}
           <div className="absolute inset-0" style={{ background: foto ? `linear-gradient(180deg, ${c.fundo}99 0%, ${c.fundo}cc 45%, ${c.fundo} 100%)` : `radial-gradient(90% 60% at 80% 0%, ${c.principal}33, transparent)` }} />
           <div className="relative px-5 pt-14 pb-12 max-w-[560px] mx-auto flex flex-col justify-end" style={{ minHeight: 520 }}>
-            {v.urgencia && <div className="self-start mb-4 px-3 py-1.5 rounded-full text-[0.6875rem] font-extrabold uppercase tracking-wider" style={{ background: c.destaque, color: textoSobre(c.destaque) }}>{v.urgencia}</div>}
+            {v.urgencia && <div className="self-start mb-4 px-3 py-1.5 rounded-[12px] text-[0.6875rem] font-extrabold uppercase tracking-wider" style={{ background: c.destaque, color: textoSobre(c.destaque) }}>{v.urgencia}</div>}
             <h1 style={titulo({ fontSize: "clamp(2.4rem, 11vw, 3.6rem)" })}>{v.headline}</h1>
             <p className="mt-4 text-[1.0625rem] leading-relaxed" style={{ color: c.texto, opacity: 0.88 }}>{v.subheadline}</p>
             <div className="mt-7 flex flex-col sm:flex-row gap-3">
@@ -124,8 +124,8 @@ export default function PaginaVendas({ pagina, slug }) {
 
       {modelo === "acolher" && (
         <div className="relative px-5 pt-6 pb-12 text-center overflow-hidden">
-          <div className="absolute -top-24 -right-24 w-72 h-72 rounded-full" style={{ background: `${c.principal}22` }} />
-          <div className="absolute top-40 -left-24 w-60 h-60 rounded-full" style={{ background: `${c.destaque}1f` }} />
+          <div className="absolute -top-24 -right-24 w-72 h-72 rounded-[12px]" style={{ background: `${c.principal}22` }} />
+          <div className="absolute top-40 -left-24 w-60 h-60 rounded-[12px]" style={{ background: `${c.destaque}1f` }} />
           <div className="relative max-w-[520px] mx-auto">
             {foto && <img src={foto} alt="" className="mx-auto w-44 h-52 object-cover" style={{ borderRadius: "999px 999px 28px 28px", border: `5px solid ${c.cartao}`, boxShadow: "0 18px 40px -18px rgba(60,40,20,0.45)" }} />}
             <h1 className="mt-6" style={titulo({ fontSize: "clamp(1.9rem, 8.5vw, 2.6rem)" })}>{v.headline}</h1>
@@ -134,7 +134,7 @@ export default function PaginaVendas({ pagina, slug }) {
               <Botao grande href="#planos" onClick={irPara("planos")}>{v.cta}</Botao>
               {ligacao && <Botao href={ligacao} contorno>Prefiro conversar antes</Botao>}
             </div>
-            {v.urgencia && <div className="mt-5 inline-block px-4 py-1.5 rounded-full text-[0.8125rem] font-bold" style={{ background: `${c.destaque}22`, color: c.destaque }}>{v.urgencia}</div>}
+            {v.urgencia && <div className="mt-5 inline-block px-4 py-1.5 rounded-[12px] text-[0.8125rem] font-bold" style={{ background: `${c.destaque}22`, color: c.destaque }}>{v.urgencia}</div>}
           </div>
         </div>
       )}
@@ -160,7 +160,7 @@ export default function PaginaVendas({ pagina, slug }) {
         <ul className="mt-6 space-y-3">
           {v.dores.map((d, i) => (
             <li key={i} className="flex items-start gap-3 p-3.5" style={{ background: modelo === "acolher" ? c.cartao : c.fundo, border: `1px solid ${c.linha}`, borderRadius: raio }}>
-              <span className="mt-0.5 w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 text-[0.75rem] font-extrabold" style={{ background: `${c.destaque}26`, color: c.destaque }} aria-hidden="true">✕</span>
+              <span className="mt-0.5 w-6 h-6 rounded-[12px] flex items-center justify-center flex-shrink-0 text-[0.75rem] font-extrabold" style={{ background: `${c.destaque}26`, color: c.destaque }} aria-hidden="true">✕</span>
               <span className="text-[0.9375rem] leading-snug">{d}</span>
             </li>
           ))}
@@ -205,7 +205,7 @@ export default function PaginaVendas({ pagina, slug }) {
         <ol className="mt-6 space-y-4">
           {v.passos.map((p, i) => (
             <li key={i} className="flex gap-4 items-start">
-              <span className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 font-extrabold" style={{ background: c.principal, color: sobrePrincipal, fontFamily: "inherit" }}>{i + 1}</span>
+              <span className="w-10 h-10 rounded-[12px] flex items-center justify-center flex-shrink-0 font-extrabold" style={{ background: c.principal, color: sobrePrincipal, fontFamily: "inherit" }}>{i + 1}</span>
               <div>
                 <div className="font-extrabold text-[0.9375rem]">{p.titulo}</div>
                 <div className="text-[0.8125rem] leading-relaxed mt-0.5" style={{ color: c.suave }}>{p.texto}</div>
@@ -286,7 +286,7 @@ export default function PaginaVendas({ pagina, slug }) {
       {v.garantia && (
         <Secao>
           <div className="p-6 text-center" style={{ border: `1.5px solid ${c.principal}`, borderRadius: raio, background: `${c.principal}12` }}>
-            <div className="mx-auto w-12 h-12 rounded-full flex items-center justify-center" style={{ background: c.principal, color: sobrePrincipal }} aria-hidden="true"><IconCheck size={22} /></div>
+            <div className="mx-auto w-12 h-12 rounded-[12px] flex items-center justify-center" style={{ background: c.principal, color: sobrePrincipal }} aria-hidden="true"><IconCheck size={22} /></div>
             <h2 className="mt-4" style={titulo({ fontSize: "1.4rem" })}>Garantia</h2>
             <p className="mt-2 text-[0.9375rem] leading-relaxed">{v.garantia}</p>
           </div>

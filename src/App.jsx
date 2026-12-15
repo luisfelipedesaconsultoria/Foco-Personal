@@ -380,7 +380,7 @@ class ErrorBoundary extends React.Component {
       <div className="min-h-screen flex flex-col items-center justify-center gap-4 px-7 text-center">
         <div className="font-display font-bold text-lg">{this.state.atualizou ? "O app foi atualizado" : "Algo deu errado"}</div>
         <div className="text-[0.78125rem] text-muted">{this.state.atualizou ? "Toque em recarregar para abrir a versão nova." : "Tente recarregar a página. Se continuar, avise seu treinador."}</div>
-        <button onClick={() => window.location.assign("/")} className="bg-green text-onGreen font-extrabold text-[0.8125rem] px-6 py-3 rounded-2xl">
+        <button onClick={() => window.location.assign("/")} className="bg-green text-onGreen font-extrabold text-[0.8125rem] px-6 py-3 rounded-[14px]">
           Recarregar
         </button>
       </div>

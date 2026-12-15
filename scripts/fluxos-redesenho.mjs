@@ -26,7 +26,7 @@ const ruido = (e) => !/favicon|Failed to load resource|net::ERR|googleapis|gstat
     confere((await temTexto("Luis")) && (await temTexto("Felipe")) && (await temTexto("Seu personal")), "vitrine mostra o nome do personal");
     confere((await temTexto("Treino com método e constância")) && (await temTexto("CREF 012345")), "vitrine mostra a frase e o CREF");
     confere((await temTexto("Semana de teste de carga")) && (await temTexto("Agenda das aulas")), "destaques fixados pelo personal aparecem");
-    confere(await ev(`!!document.querySelector('header img, header [class*="rounded-full"]')`), "foto ou iniciais do personal na barra");
+    confere(await ev(`!!document.querySelector('header img, header [class*="rounded-[12px]"]')`), "foto ou iniciais do personal na barra");
     confere((await rotulosNav(ev)) === "Início|Treino|Evolução|Conta", `menu do aluno: ${await rotulosNav(ev)}`);
     confere(await ev(`!!document.querySelector('button[aria-label="Ações rápidas"]')`), "botão central de ações rápidas");
     confere(!(await ev(`/\bXP\b|Nível \d|Conquistas/.test(document.body.innerText)`)), "início sem gamificação de treino");

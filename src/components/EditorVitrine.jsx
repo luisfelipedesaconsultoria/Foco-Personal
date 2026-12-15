@@ -129,7 +129,7 @@ export default function EditorVitrine({ treinador }) {
         {destaques.length < MAX && (
           <div className="flex gap-2 flex-wrap pt-1" role="group" aria-label="Adicionar destaque">
             {Object.entries(TIPOS).map(([t, m]) => (
-              <button key={t} onClick={() => adicionar(t)} className="min-h-[44px] px-4 rounded-full bg-surface2 text-[0.8125rem] font-bold toque">+ {m.rotulo}</button>
+              <button key={t} onClick={() => adicionar(t)} className="min-h-[44px] px-4 rounded-[12px] bg-surface2 text-[0.8125rem] font-bold toque">+ {m.rotulo}</button>
             ))}
           </div>
         )}

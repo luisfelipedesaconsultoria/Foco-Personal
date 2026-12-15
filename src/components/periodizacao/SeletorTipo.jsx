@@ -30,7 +30,7 @@ export default function SeletorTipo({ modelos = [], familias = [], valor, onChan
     <div>
       {permitirAuto && (
         <button type="button" role="radio" aria-checked={valor === null} onClick={() => { onChange(null); setAberta(null); }} className="w-full text-left">
-          <div className={`rounded-2xl border-2 px-4 py-3 flex items-center gap-3 ${valor === null ? "border-green bg-greenDim" : "border-line"}`}>
+          <div className={`rounded-[14px] border-2 px-4 py-3 flex items-center gap-3 ${valor === null ? "border-green bg-greenDim" : "border-line"}`}>
             <div className="min-w-0 flex-1">
               <div className="font-bold text-[0.875rem]">Deixar o app escolher</div>
               <div className="text-[0.75rem] text-muted mt-0.5 leading-snug">Pelo perfil, a modalidade e as variáveis. Ele explica o motivo.</div>
@@ -47,7 +47,7 @@ export default function SeletorTipo({ modelos = [], familias = [], valor, onChan
           return (
             <div key={g.nome || "todos"}>
               <button type="button" onClick={() => setAberta(aberto ? null : g.nome)} aria-expanded={aberto} className="w-full text-left toque">
-                <div className={`rounded-2xl border-2 px-4 min-h-[56px] py-2.5 flex items-center gap-3 ${dentro ? "border-green" : "border-line"} bg-surface2`}>
+                <div className={`rounded-[14px] border-2 px-4 min-h-[56px] py-2.5 flex items-center gap-3 ${dentro ? "border-green" : "border-line"} bg-surface2`}>
                   <div className="min-w-0 flex-1">
                     <div className="font-bold text-[0.9375rem]">{g.nome || "Tipos"}</div>
                     <div className="text-[0.75rem] text-muted truncate">{dentro ? nomeCurto(dentro) : `${g.itens.length} ${g.itens.length === 1 ? "tipo" : "tipos"}${combinam ? ` · ${combinam} combina${combinam === 1 ? "" : "m"} com o aluno` : ""}`}</div>

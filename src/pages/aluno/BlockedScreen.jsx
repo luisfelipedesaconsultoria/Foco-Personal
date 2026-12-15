@@ -7,7 +7,7 @@ export default function BlockedScreen() {
   const navigate = useNavigate();
   return (
     <div className="p-5 pt-10 flex flex-col items-center text-center gap-4 page-enter">
-      <div className="w-14 h-14 rounded-full bg-coral/15 text-coral flex items-center justify-center">
+      <div className="w-14 h-14 rounded-[12px] bg-coral/15 text-coral flex items-center justify-center">
         <IconCard size={24} />
       </div>
       <div>

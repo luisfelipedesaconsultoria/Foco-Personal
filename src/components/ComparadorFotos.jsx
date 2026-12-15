@@ -61,7 +61,7 @@ export default function ComparadorFotos({ avaliacoes, onClose }) {
         {seletor(antesId, setAntesId, "Antes")}
         {seletor(depoisId, setDepoisId, "Depois")}
         {[antes, depois].map((a, i) => (
-          <div key={i} className="aspect-[3/4] rounded-2xl bg-surface2 border border-line overflow-hidden flex items-center justify-center">
+          <div key={i} className="aspect-[3/4] rounded-[14px] bg-surface2 border border-line overflow-hidden flex items-center justify-center">
             {foto(a)?.url ? <img src={foto(a).url} alt={`${i === 0 ? "Antes" : "Depois"}: ${foto(a).rotulo}`} className="w-full h-full object-cover" /> : <span className="text-[0.75rem] text-muted px-3 text-center">{foto(a) ? "Foto salva, sem pré-visualização" : "Sem foto nesta posição"}</span>}
           </div>
         ))}

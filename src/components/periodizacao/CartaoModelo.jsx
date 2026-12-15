@@ -18,7 +18,7 @@ export default function CartaoModelo({ modelo, motivos, tituloMotivos = "Por que
   return (
     <Card featured={destaque} className="!p-4">
       <div className="flex items-start gap-3">
-        <div className="w-10 h-10 rounded-2xl flex items-center justify-center flex-shrink-0 bg-greenDim text-greenText">
+        <div className="w-10 h-10 rounded-[14px] flex items-center justify-center flex-shrink-0 bg-greenDim text-greenText">
           <IconBlocks size={18} />
         </div>
         <div className="min-w-0 flex-1">
@@ -33,7 +33,7 @@ export default function CartaoModelo({ modelo, motivos, tituloMotivos = "Por que
       <p className="text-[0.8125rem] text-muted leading-relaxed mt-3">{modelo.resumo}</p>
 
       {motivos?.length > 0 && (
-        <div className="mt-3 rounded-2xl bg-surface2 px-3.5 py-2.5">
+        <div className="mt-3 rounded-[14px] bg-surface2 px-3.5 py-2.5">
           <div className="text-[0.6875rem] font-extrabold tracking-wider uppercase text-greenText">{tituloMotivos}</div>
           {motivos.map((m, i) => (
             <div key={i} className="text-[0.8125rem] leading-relaxed mt-1">· {m}</div>
@@ -77,7 +77,7 @@ export default function CartaoModelo({ modelo, motivos, tituloMotivos = "Por que
       </details>
 
       {acaoLabel && (
-        <button onClick={onAcao} className="mt-2 min-h-[44px] w-full rounded-2xl bg-surface2 text-[0.8125rem] font-bold toque">
+        <button onClick={onAcao} className="mt-2 min-h-[44px] w-full rounded-[14px] bg-surface2 text-[0.8125rem] font-bold toque">
           {acaoLabel}
         </button>
       )}

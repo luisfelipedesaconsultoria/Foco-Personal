@@ -222,7 +222,7 @@ export default function CombinadosAluno({ aluno, onSalvo }) {
                 setSalvando(false);
               }
             }}
-            className="mt-3 min-h-[44px] px-4 rounded-2xl bg-surface2 font-bold text-[0.8125rem] toque"
+            className="mt-3 min-h-[44px] px-4 rounded-[14px] bg-surface2 font-bold text-[0.8125rem] toque"
           >
             Lembrar de confirmar
           </button>

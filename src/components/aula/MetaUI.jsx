@@ -11,7 +11,7 @@ const OURO = "#FFD23F";
 export function SeletorMeta({ valor, onChange, disabled = false, titulo = "Meta (opcional)" }) {
   const tipo = valor?.tipo || null;
   const escolher = (t) => onChange(t ? { tipo: t, alvo: TIPOS_META[t].opcoes[1] } : null);
-  const chip = (ativo) => `min-h-[40px] px-3.5 rounded-full border-2 text-[0.8125rem] font-bold transition-colors disabled:opacity-50 ${ativo ? "bg-green border-green text-onGreen" : "border-line text-muted bg-surface"}`;
+  const chip = (ativo) => `min-h-[40px] px-3.5 rounded-[12px] border-2 text-[0.8125rem] font-bold transition-colors disabled:opacity-50 ${ativo ? "bg-green border-green text-onGreen" : "border-line text-muted bg-surface"}`;
   return (
     <div role="group" aria-label="Meta do cardio" className="text-left">
       <div className="text-[0.75rem] font-bold text-muted">{titulo}</div>
@@ -73,8 +73,8 @@ export function MetaDestaque({ meta, medido, tamanho = "p" }) {
     <div
       data-testid="meta-destaque"
       data-etapa={av.atingida ? "batida" : String(Math.floor(av.pct / 25) * 25)}
-      className={`${t.gap} rounded-2xl border px-2.5 pt-2 pb-2.5 relative overflow-hidden ${av.atingida ? "meta-batida" : ""}`}
-      style={{ borderColor: suave(cor, av.atingida ? 80 : 40), background: `linear-gradient(135deg, ${suave(cor, av.atingida ? 26 : 12)}, rgb(var(--c-surface) / 0.6))` }}
+      className={`${t.gap} rounded-[14px] border px-2.5 pt-2 pb-2.5 relative overflow-hidden ${av.atingida ? "meta-batida" : ""}`}
+      style={{ borderColor: suave(cor, av.atingida ? 80 : 40), background: `${suave(cor, av.atingida ? 26 : 12)}` }}
     >
       <div className="flex items-center justify-between gap-1.5 font-extrabold uppercase tracking-wider" style={{ fontSize: t.rot, color: cor }}>
         <span className="inline-flex items-center gap-1 min-w-0 flex-1">
@@ -87,8 +87,8 @@ export function MetaDestaque({ meta, medido, tamanho = "p" }) {
         <span className="font-num leading-none tabular-nums text-ink" style={{ fontSize: t.num }}>{valorFormatado(meta, av.valor)}</span>
         <span className="flex-1 min-w-0"><TextoAjustado textos={[`/ ${meta.alvo} ${un}`, `/ ${meta.alvo}`]} max={t.alvo} min={8.5} className="text-muted font-semibold" /></span>
       </div>
-      <div className="relative mt-1.5 rounded-full overflow-hidden bg-surface2" style={{ height: t.barra }} role="progressbar" aria-valuenow={av.pct} aria-valuemin={0} aria-valuemax={100} aria-label={`Progresso da meta de ${rotuloMeta(meta)}`}>
-        <div className="h-full rounded-full transition-all duration-700 relative overflow-hidden" style={{ width: `${av.pct}%`, background: av.atingida ? "linear-gradient(90deg, #FFB020, #FFD23F)" : `linear-gradient(90deg, ${suave(cor, 70)}, ${cor})` }}>
+      <div className="relative mt-1.5 rounded-[12px] overflow-hidden bg-surface2" style={{ height: t.barra }} role="progressbar" aria-valuenow={av.pct} aria-valuemin={0} aria-valuemax={100} aria-label={`Progresso da meta de ${rotuloMeta(meta)}`}>
+        <div className="h-full rounded-full transition-all duration-700 relative overflow-hidden" style={{ width: `${av.pct}%`, background: av.atingida ? "#FFB020" : `${cor}` }}>
           {av.atingida && <div className="absolute inset-0 brilho-xp" />}
         </div>
         {[25, 50, 75].map((m) => (
@@ -111,7 +111,7 @@ export function ChipMeta({ meta }) {
   if (!meta) return null;
   const cor = meta.atingida ? OURO : "rgb(var(--c-muted))";
   return (
-    <span data-testid="chip-meta" className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.6875rem] font-extrabold" style={{ color: meta.atingida ? OURO : undefined, background: meta.atingida ? suave(OURO, 16) : "rgb(var(--c-surface2))", ...(meta.atingida ? {} : { color: cor }) }}>
+    <span data-testid="chip-meta" className="inline-flex items-center gap-1 rounded-[7px] px-2 py-0.5 text-[0.6875rem] font-extrabold" style={{ color: meta.atingida ? OURO : undefined, background: meta.atingida ? suave(OURO, 16) : "rgb(var(--c-surface2))", ...(meta.atingida ? {} : { color: cor }) }}>
       {meta.atingida ? <IconCheck size={11} /> : <IconTrophy size={11} />}
       {meta.atingida ? `Meta batida · ${rotuloMeta(meta)}` : `${meta.pct ?? 0}% da meta · ${rotuloMeta(meta)}`}
       {meta.atingida && <span className="inline-flex items-center gap-0.5"><IconBolt size={10} />{META_XP}</span>}

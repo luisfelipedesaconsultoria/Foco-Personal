@@ -15,7 +15,7 @@ export function NascimentoEFc({ nascimento, onNascimento, fcMax, onFcMax }) {
         <input className={inputCls} type="date" name="dataNascimento" aria-label="Data de nascimento" value={nascimento || ""} onChange={(e) => onNascimento(e.target.value)} min="1920-01-01" max={hojeISO()} />
       </Campo>
       {idade !== null && (
-        <div data-testid="idade-calculada" className="mt-2 rounded-2xl bg-surface2 px-4 py-3 flex items-center justify-between gap-3">
+        <div data-testid="idade-calculada" className="mt-2 rounded-[14px] bg-surface2 px-4 py-3 flex items-center justify-between gap-3">
           <div className="min-w-0">
             <div className="text-[0.6875rem] font-extrabold tracking-wide uppercase text-muted">Idade</div>
             <div className="font-num text-[1.25rem] leading-tight">{idade} anos</div>
@@ -73,7 +73,7 @@ export function RotinaSemanal({ rotina, onChange, presencial }) {
         {DIAS_DA_SEMANA.map((d) => {
           const ativo = !!doDia(d.dia);
           return (
-            <button key={d.dia} type="button" onClick={() => alternar(d.dia)} aria-pressed={ativo} aria-label={d.nome} data-testid={`rotina-dia-${d.dia}`} className={`min-h-[48px] rounded-2xl border-2 text-[0.75rem] font-extrabold toque ${ativo ? "bg-green border-green text-onGreen" : "border-line text-muted bg-surface"}`}>
+            <button key={d.dia} type="button" onClick={() => alternar(d.dia)} aria-pressed={ativo} aria-label={d.nome} data-testid={`rotina-dia-${d.dia}`} className={`min-h-[48px] rounded-[14px] border-2 text-[0.75rem] font-extrabold toque ${ativo ? "bg-green border-green text-onGreen" : "border-line text-muted bg-surface"}`}>
               {d.curto}
             </button>
           );
@@ -84,7 +84,7 @@ export function RotinaSemanal({ rotina, onChange, presencial }) {
           {ordenada.map((r) => {
             const d = DIAS_DA_SEMANA.find((x) => x.dia === r.dia);
             return (
-              <div key={r.dia} className="flex items-center gap-3 rounded-2xl bg-surface2 px-4 py-2.5">
+              <div key={r.dia} className="flex items-center gap-3 rounded-[14px] bg-surface2 px-4 py-2.5">
                 <span className="flex-1 text-[0.875rem] font-bold capitalize">{d.nome}</span>
                 <input type="time" className="min-h-[44px] rounded-xl border-2 border-line bg-surface px-3 text-[0.9375rem] text-ink outline-none focus:border-green" aria-label={`Horário de ${d.nome}`} data-testid={`rotina-hora-${r.dia}`} value={r.hora || ""} onChange={(e) => mudarHora(r.dia, e.target.value)} />
               </div>

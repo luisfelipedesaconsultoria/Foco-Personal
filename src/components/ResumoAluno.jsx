@@ -113,15 +113,15 @@ export default function ResumoAluno({ aluno: a, onClose, onMudou }) {
             <div className="font-bold text-[1rem] break-words">{a.nome}</div>
             <div className="text-[0.75rem] text-muted capitalize">{a.tipo}{a.status === "inativo" ? " · inativo" : ""}</div>
           </div>
-          <span className="text-[0.75rem] font-extrabold rounded-full px-3 py-1 flex-shrink-0" style={{ color: pendencias ? ALERTA : VERDE, background: `color-mix(in srgb, ${pendencias ? ALERTA : "rgb(var(--c-marca-texto))"} 14%, transparent)` }}>
+          <span className="text-[0.75rem] font-extrabold rounded-[7px] px-3 py-1 flex-shrink-0" style={{ color: pendencias ? ALERTA : VERDE, background: `color-mix(in srgb, ${pendencias ? ALERTA : "rgb(var(--c-marca-texto))"} 14%, transparent)` }}>
             {pendencias ? `${pendencias} ${pendencias === 1 ? "ponto" : "pontos"} de atenção` : "Tudo certo"}
           </span>
         </div>
 
-        <ul className="mt-4 rounded-2xl border border-line divide-y divide-line overflow-hidden" aria-label="Situação atual">
+        <ul className="mt-4 rounded-[14px] border border-line divide-y divide-line overflow-hidden" aria-label="Situação atual">
           {itens.map((i) => (
             <li key={i.chave} className="flex items-start gap-3 px-3.5 py-2.5" data-tom={i.tom}>
-              <span className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5" style={{ background: `color-mix(in srgb, ${COR[i.tom]} 16%, transparent)`, color: COR[i.tom] }} aria-hidden="true">
+              <span className="w-6 h-6 rounded-[12px] flex items-center justify-center flex-shrink-0 mt-0.5" style={{ background: `color-mix(in srgb, ${COR[i.tom]} 16%, transparent)`, color: COR[i.tom] }} aria-hidden="true">
                 {i.tom === "ok" ? <IconCheck size={13} /> : i.tom === "neutro" ? <span className="w-1.5 h-1.5 rounded-full" style={{ background: COR.neutro }} /> : <IconAlert size={13} />}
               </span>
               <div className="min-w-0 flex-1">
@@ -135,11 +135,11 @@ export default function ResumoAluno({ aluno: a, onClose, onMudou }) {
 
         {passo && (
           passo.ficha ? (
-            <button onClick={() => ir(`/treinador/alunos/${a.id}${passo.ficha}`)} data-testid="proximo-passo" className="mt-4 w-full min-h-[52px] rounded-2xl bg-green text-onGreen font-extrabold text-[0.875rem]">
+            <button onClick={() => ir(`/treinador/alunos/${a.id}${passo.ficha}`)} data-testid="proximo-passo" className="mt-4 w-full min-h-[52px] rounded-[14px] bg-green text-onGreen font-extrabold text-[0.875rem]">
               {passo.texto}
             </button>
           ) : zap ? (
-            <a href={zap(passo.msg)} target="_blank" rel="noopener noreferrer" data-testid="proximo-passo" className="mt-4 w-full min-h-[52px] rounded-2xl bg-green text-onGreen font-extrabold text-[0.875rem] flex items-center justify-center">
+            <a href={zap(passo.msg)} target="_blank" rel="noopener noreferrer" data-testid="proximo-passo" className="mt-4 w-full min-h-[52px] rounded-[14px] bg-green text-onGreen font-extrabold text-[0.875rem] flex items-center justify-center">
               {passo.texto}
             </a>
           ) : null
@@ -147,17 +147,17 @@ export default function ResumoAluno({ aluno: a, onClose, onMudou }) {
 
         <div className="grid grid-cols-2 gap-2.5 mt-3">
           {zap ? (
-            <a href={zap("")} target="_blank" rel="noopener noreferrer" className="min-h-[48px] rounded-2xl bg-surface2 font-bold text-[0.8125rem] flex items-center justify-center toque">WhatsApp</a>
+            <a href={zap("")} target="_blank" rel="noopener noreferrer" className="min-h-[48px] rounded-[14px] bg-surface2 font-bold text-[0.8125rem] flex items-center justify-center toque">WhatsApp</a>
           ) : (
-            <span className="min-h-[48px] rounded-2xl bg-surface2/50 text-muted font-bold text-[0.8125rem] flex items-center justify-center">Sem telefone</span>
+            <span className="min-h-[48px] rounded-[14px] bg-surface2/50 text-muted font-bold text-[0.8125rem] flex items-center justify-center">Sem telefone</span>
           )}
           {a.status !== "inativo" && a.status !== "convite_enviado" ? (
-            <button onClick={() => ir(`/treinador/atendimento/${a.id}`)} className="min-h-[48px] rounded-2xl bg-surface2 font-bold text-[0.8125rem] toque">Atender agora</button>
+            <button onClick={() => ir(`/treinador/atendimento/${a.id}`)} className="min-h-[48px] rounded-[14px] bg-surface2 font-bold text-[0.8125rem] toque">Atender agora</button>
           ) : (
-            <button onClick={() => ir(`/treinador/alunos/${a.id}`)} className="min-h-[48px] rounded-2xl bg-surface2 font-bold text-[0.8125rem] toque">Abrir ficha</button>
+            <button onClick={() => ir(`/treinador/alunos/${a.id}`)} className="min-h-[48px] rounded-[14px] bg-surface2 font-bold text-[0.8125rem] toque">Abrir ficha</button>
           )}
         </div>
-        <button onClick={() => ir(`/treinador/alunos/${a.id}`)} data-testid="abrir-ficha" className="mt-2.5 w-full min-h-[48px] rounded-2xl border border-line font-bold text-[0.8125rem] flex items-center justify-center gap-1 toque">
+        <button onClick={() => ir(`/treinador/alunos/${a.id}`)} data-testid="abrir-ficha" className="mt-2.5 w-full min-h-[48px] rounded-[14px] border border-line font-bold text-[0.8125rem] flex items-center justify-center gap-1 toque">
           Abrir ficha completa <IconChevronRight size={15} />
         </button>
       </div>

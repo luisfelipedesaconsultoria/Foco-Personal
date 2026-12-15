@@ -352,12 +352,12 @@ function AbaTreino({ aluno, versao }) {
               return (
                 <button key={d.id || i} onClick={() => mudarDia(i)} disabled={ocupado} aria-pressed={ativo} className="w-full text-left disabled:opacity-60">
                   <Card className="!p-3 flex items-center gap-3" style={ativo ? { borderColor: suave("rgb(var(--c-marca))", 60) } : undefined}>
-                    <div className="w-10 h-10 rounded-2xl flex items-center justify-center font-display font-bold flex-shrink-0" style={{ background: suave("rgb(var(--c-marca))", ativo ? 24 : 10), color: "rgb(var(--c-marca-texto))" }}>{letra.length <= 3 ? letra : i + 1}</div>
+                    <div className="w-10 h-10 rounded-[14px] flex items-center justify-center font-display font-bold flex-shrink-0" style={{ background: suave("rgb(var(--c-marca))", ativo ? 24 : 10), color: "rgb(var(--c-marca-texto))" }}>{letra.length <= 3 ? letra : i + 1}</div>
                     <div className="min-w-0 flex-1">
                       <div className="font-bold text-[0.875rem] break-words">{resto.length ? resto.join(" · ") : d.nome}</div>
                       <div className="text-[0.75rem] text-muted">{d.exercicios?.length ?? d.qtd ?? 0} exercícios{d.feitoEm ? ` · feito em ${new Date(d.feitoEm).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}` : " · ainda não feito"}</div>
                     </div>
-                    {ativo && <span className="text-[0.625rem] font-extrabold tracking-wider uppercase rounded-full px-2 py-1" style={{ color: "rgb(var(--c-marca-texto))", background: suave("rgb(var(--c-marca))", 16) }}>Escolhido</span>}
+                    {ativo && <span className="text-[0.625rem] font-extrabold tracking-wider uppercase rounded-[7px] px-2 py-1" style={{ color: "rgb(var(--c-marca-texto))", background: suave("rgb(var(--c-marca))", 16) }}>Escolhido</span>}
                   </Card>
                 </button>
               );
@@ -365,7 +365,7 @@ function AbaTreino({ aluno, versao }) {
           </div>
         </>
       )}
-      <div className="rounded-[28px] border p-4" style={{ borderColor: suave("rgb(var(--c-marca))", 45), background: `linear-gradient(150deg, ${suave("rgb(var(--c-marca))", 16)}, rgb(var(--c-surface)) 62%)` }}>
+      <div className="rounded-[28px] border p-4" style={{ borderColor: suave("rgb(var(--c-marca))", 45), background: `${suave("rgb(var(--c-marca))", 16)}` }}>
         <div className="text-[0.6875rem] font-extrabold tracking-[0.14em] uppercase" style={{ color: "rgb(var(--c-marca-texto))" }}>Treino de hoje</div>
         <div className="font-display font-bold text-[1.375rem] leading-tight mt-1">{treino.treinoHoje.title}</div>
         <div className="text-[0.8125rem] text-muted mt-1">
@@ -422,7 +422,7 @@ function AbaTreino({ aluno, versao }) {
 function Atalho({ icone: Icone, rotulo, detalhe, onClick }) {
   return (
     <button onClick={onClick} className="w-full flex items-center gap-3 min-h-[64px] rounded-[14px] bg-surface px-4 text-left shadow-card toque">
-      <span className="w-10 h-10 rounded-2xl bg-greenDim text-greenText flex items-center justify-center flex-shrink-0">
+      <span className="w-10 h-10 rounded-[14px] bg-greenDim text-greenText flex items-center justify-center flex-shrink-0">
         <Icone size={19} />
       </span>
       <span className="min-w-0">

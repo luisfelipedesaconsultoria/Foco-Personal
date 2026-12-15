@@ -373,7 +373,7 @@ export default function AlunoDetalhe() {
       <button onClick={() => navigate(`/treinador/alunos/${aluno.id}/mensagens`)} data-testid="abrir-mensagens" className="mt-3 w-full min-h-[52px] rounded-[14px] border-2 border-line bg-surface flex items-center justify-center gap-2.5 font-display font-extrabold text-[0.9375rem] toque relative">
         <IconMegaphone size={18} /> Mensagens
         {aluno.mensagensNaoLidas > 0 && (
-          <span data-testid="mensagens-nao-lidas" aria-label={`${aluno.mensagensNaoLidas} ${aluno.mensagensNaoLidas === 1 ? "mensagem nova" : "mensagens novas"}`} className="min-w-[24px] h-6 px-1.5 rounded-full bg-coral text-white text-[0.75rem] font-extrabold flex items-center justify-center">
+          <span data-testid="mensagens-nao-lidas" aria-label={`${aluno.mensagensNaoLidas} ${aluno.mensagensNaoLidas === 1 ? "mensagem nova" : "mensagens novas"}`} className="min-w-[24px] h-6 px-1.5 rounded-[12px] bg-coral text-white text-[0.75rem] font-extrabold flex items-center justify-center">
             {aluno.mensagensNaoLidas > 9 ? "9+" : aluno.mensagensNaoLidas}
           </span>
         )}

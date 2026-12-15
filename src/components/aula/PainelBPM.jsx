@@ -34,7 +34,7 @@ export default function PainelBPM({ x, rotulo = "TREINO", gam = true, nome = nul
   const batida = x.bpm && !pausado ? { animationDuration: `${Math.max(0.35, 60 / x.bpm)}s` } : undefined;
 
   return (
-    <div className="rounded-[28px] border p-5 relative overflow-hidden" style={{ borderColor: suave(cor, 55), background: `linear-gradient(150deg, ${suave(cor, 20)}, rgb(var(--c-surface)) 62%)` }}>
+    <div className="rounded-[28px] border p-5 relative overflow-hidden" style={{ borderColor: suave(cor, 55), background: `${suave(cor, 20)}` }}>
       <div className="flex items-center justify-between gap-2">
         <span className="inline-flex items-center gap-2 text-[0.6875rem] font-extrabold tracking-[0.16em]" style={{ color: pausado ? "#FFB020" : "#FF6B6B" }}>
           <span className="ponto-ao-vivo" style={pausado ? { background: "#FFB020", animation: "none" } : undefined} />
@@ -48,7 +48,7 @@ export default function PainelBPM({ x, rotulo = "TREINO", gam = true, nome = nul
             </span>
           )}
           {onTelaCheia && (
-            <button onClick={onTelaCheia} data-testid="abrir-tela-cheia" aria-label="Abrir em tela cheia" className="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-full border border-line text-[0.75rem] font-extrabold text-greenText"><IconExpand size={14} /> Tela cheia</button>
+            <button onClick={onTelaCheia} data-testid="abrir-tela-cheia" aria-label="Abrir em tela cheia" className="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-[12px] border border-line text-[0.75rem] font-extrabold text-greenText"><IconExpand size={14} /> Tela cheia</button>
           )}
         </span>
       </div>
@@ -69,7 +69,7 @@ export default function PainelBPM({ x, rotulo = "TREINO", gam = true, nome = nul
       </div>
       {x.bpm && !pausado && x.zone ? (
         <div className="text-center mt-2.5">
-          <span className="inline-block text-[0.875rem] font-extrabold rounded-full px-3.5 py-1" style={{ color: cor, background: suave(cor, 18) }}>
+          <span className="inline-block text-[0.875rem] font-extrabold rounded-[7px] px-3.5 py-1" style={{ color: cor, background: suave(cor, 18) }}>
             Zona {x.zone.zone} · {x.zone.label}
           </span>
         </div>
@@ -79,7 +79,7 @@ export default function PainelBPM({ x, rotulo = "TREINO", gam = true, nome = nul
       </div>
 
       {pausado && (
-        <div className="mt-4 rounded-2xl border border-[#FFB020]/50 bg-[#FFB020]/10 p-3 text-[0.8125rem] leading-relaxed">O bracelete desconectou. O que já foi medido está guardado: retome ou finalize para salvar.</div>
+        <div className="mt-4 rounded-[14px] border border-[#FFB020]/50 bg-[#FFB020]/10 p-3 text-[0.8125rem] leading-relaxed">O bracelete desconectou. O que já foi medido está guardado: retome ou finalize para salvar.</div>
       )}
 
       <div className="grid grid-cols-2 gap-2.5 mt-4">

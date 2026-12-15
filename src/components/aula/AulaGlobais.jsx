@@ -30,8 +30,8 @@ export function BarraAulaTreinador() {
     <button
       onClick={() => navigate("/treinador/cardio")}
       aria-label={`Aula ao vivo em andamento: ${a.aula.titulo}. Abrir o monitor`}
-      className={`${caixa(`${POSICAO_BASE} md:left-auto md:translate-x-0 md:right-6 md:bottom-6 md:w-[380px]`)} nao-imprimir text-left rounded-2xl border border-[#FF3B3B]/50 px-4 py-3 flex items-center gap-3 shadow-card backdrop-blur-xl`}
-      style={{ background: "linear-gradient(135deg, rgb(255 59 59 / 0.22), rgb(var(--c-surface) / 0.96) 70%)" }}
+      className={`${caixa(`${POSICAO_BASE} md:left-auto md:translate-x-0 md:right-6 md:bottom-6 md:w-[380px]`)} nao-imprimir text-left rounded-[14px] border border-[#FF3B3B]/50 px-4 py-3 flex items-center gap-3 shadow-card backdrop-blur-xl`}
+      style={{ background: "rgb(255 59 59 / 0.22)" }}
     >
       <span className="ponto-ao-vivo flex-shrink-0" />
       <div className="flex-1 min-w-0">
@@ -62,8 +62,8 @@ export function BarraTreinoAluno({ topo = false }) {
     <button
       onClick={() => navigate("/aluno/cardio")}
       aria-label="Treino em andamento. Abrir o monitor"
-      className={`${caixa(topo ? "top-[calc(0.5rem+env(safe-area-inset-top))]" : POSICAO_BASE)} nao-imprimir text-left rounded-2xl border px-4 py-3 flex items-center gap-3 shadow-card backdrop-blur-xl`}
-      style={{ borderColor: suave(cor, 55), background: `linear-gradient(135deg, ${suave(cor, 22)}, rgb(var(--c-surface) / 0.96) 70%)` }}
+      className={`${caixa(topo ? "top-[calc(0.5rem+env(safe-area-inset-top))]" : POSICAO_BASE)} nao-imprimir text-left rounded-[14px] border px-4 py-3 flex items-center gap-3 shadow-card backdrop-blur-xl`}
+      style={{ borderColor: suave(cor, 55), background: `${suave(cor, 22)}` }}
     >
       <span className="ponto-ao-vivo flex-shrink-0" style={pausado ? { background: "#FFB020", animation: "none" } : undefined} />
       <div className="flex-1 min-w-0">
@@ -111,10 +111,10 @@ export function DetalheResultadoAula({ dados, animado = false, energia, gamifica
       {ranking.length > 0 ? (
         animado ? <div className="mt-4"><RankingAnimado ranking={ranking} /></div> : <div className="mt-5"><Podio ranking={ranking} /></div>
       ) : (
-        <div className="mt-5 rounded-2xl bg-surface2 p-5 text-center text-[0.8125rem] text-muted leading-relaxed">Ninguém teve a frequência cardíaca registrada nesta aula.</div>
+        <div className="mt-5 rounded-[14px] bg-surface2 p-5 text-center text-[0.8125rem] text-muted leading-relaxed">Ninguém teve a frequência cardíaca registrada nesta aula.</div>
       )}
       {aula.meta && ranking.length > 0 && (
-        <div data-testid="resumo-meta" className="mt-4 rounded-2xl border p-3 text-[0.8125rem] leading-snug" style={{ borderColor: suave("#FFD23F", 40), background: suave("#FFD23F", 10) }}>
+        <div data-testid="resumo-meta" className="mt-4 rounded-[14px] border p-3 text-[0.8125rem] leading-snug" style={{ borderColor: suave("#FFD23F", 40), background: suave("#FFD23F", 10) }}>
           <b>Meta da aula: {rotuloMeta(aula.meta)}.</b> {ranking.filter((r) => r.meta?.atingida).length} de {ranking.length} {ranking.length === 1 ? "aluno bateu" : "alunos bateram"} a meta.
         </div>
       )}
@@ -173,7 +173,7 @@ export function ResultadoAulaGlobal() {
     <>
       <Sheet title="Aula finalizada" onClose={a.fecharResultado}>
         <div className="flex justify-center -mt-1 mb-2">
-          <span className="w-14 h-14 rounded-full flex items-center justify-center pop" style={{ background: suave("#FFD23F", 18), color: "#FFD23F" }}>
+          <span className="w-14 h-14 rounded-[12px] flex items-center justify-center pop" style={{ background: suave("#FFD23F", 18), color: "#FFD23F" }}>
             <IconTrophy size={28} />
           </span>
         </div>
@@ -197,7 +197,7 @@ export function ResultadoAulaGlobal() {
               nomeArquivo="resultado-da-aula"
               titulo={dados.aula.titulo}
               rotulo="Gerar card da aula"
-              className="inline-flex items-center justify-center gap-2 w-full min-h-[48px] rounded-2xl bg-greenDim text-greenText font-extrabold text-[0.875rem]"
+              className="inline-flex items-center justify-center gap-2 w-full min-h-[48px] rounded-[14px] bg-greenDim text-greenText font-extrabold text-[0.875rem]"
             />
           </div>
         )}
@@ -271,7 +271,7 @@ export function ResultadoTreinoGlobal() {
           </div>
         )}
         {gam && r.nivelDepois && (
-          <div className="mt-4 rounded-2xl border border-line bg-surface2/70 p-3.5">
+          <div className="mt-4 rounded-[14px] border border-line bg-surface2/70 p-3.5">
             {r.subiuDeNivel ? (
               <div className="font-display font-bold text-[1rem] text-greenText pop">Você subiu para o nível {r.nivelDepois.numero} · {r.nivelDepois.nome}!</div>
             ) : (
@@ -282,7 +282,7 @@ export function ResultadoTreinoGlobal() {
           </div>
         )}
         {gam && r.aula && (
-          <div className="mt-3 rounded-2xl border border-line bg-surface2/70 p-3.5 flex items-center gap-3">
+          <div className="mt-3 rounded-[14px] border border-line bg-surface2/70 p-3.5 flex items-center gap-3">
             {posicao ? <span key={posicao.posicao} data-testid="posicao-na-aula" className="pop inline-flex"><MedalhaPosicao posicao={posicao.posicao} size={40} /></span> : <IconTrophy size={22} color="rgb(var(--c-muted))" />}
             <div className="text-[0.8125rem] leading-snug">
               {posicao ? <><b>{posicao.posicao}º lugar</b> entre {posicao.participantes} {posicao.participantes === 1 ? "aluno" : "alunos"} da aula.</> : <span className="text-muted">Sua posição na aula aparece aqui quando a turma terminar de registrar.</span>}
@@ -290,7 +290,7 @@ export function ResultadoTreinoGlobal() {
           </div>
         )}
         {gam && r.aula && posicao?.podio?.length > 0 && (
-          <div data-testid="podio-da-turma" className="mt-3 rounded-2xl border border-line bg-surface2/70 p-3.5">
+          <div data-testid="podio-da-turma" className="mt-3 rounded-[14px] border border-line bg-surface2/70 p-3.5">
             <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted text-center mb-3">Pódio da turma</div>
             <Podio ranking={posicao.podio} />
           </div>
@@ -338,7 +338,7 @@ export function ResultadoTreinoGlobal() {
             nomeArquivo="meu-cardio"
             titulo={r.aula?.titulo || "Meu cardio"}
             rotulo="Gerar card do meu resultado"
-            className="inline-flex items-center justify-center gap-2 w-full min-h-[48px] rounded-2xl bg-greenDim text-greenText font-extrabold text-[0.875rem]"
+            className="inline-flex items-center justify-center gap-2 w-full min-h-[48px] rounded-[14px] bg-greenDim text-greenText font-extrabold text-[0.875rem]"
           />
           {gam && r.aula && posicao?.podio?.length > 0 && (
             <CompartilharImagem
@@ -358,7 +358,7 @@ export function ResultadoTreinoGlobal() {
               nomeArquivo="podio-da-aula"
               titulo={r.aula.titulo}
               rotulo="Gerar card do pódio"
-              className="inline-flex items-center justify-center gap-2 w-full min-h-[48px] rounded-2xl bg-surface2 text-muted font-extrabold text-[0.875rem]"
+              className="inline-flex items-center justify-center gap-2 w-full min-h-[48px] rounded-[14px] bg-surface2 text-muted font-extrabold text-[0.875rem]"
             />
           )}
         </div>

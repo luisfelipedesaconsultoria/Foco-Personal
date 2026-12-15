@@ -50,7 +50,7 @@ export default function FormAvulso({ valor, onChange }) {
           </select>
         </Campo>
       </div>
-      <div data-testid="avulso-fcmax" className="rounded-2xl bg-surface2 px-3.5 py-2.5 text-[0.8125rem] leading-snug">
+      <div data-testid="avulso-fcmax" className="rounded-[14px] bg-surface2 px-3.5 py-2.5 text-[0.8125rem] leading-snug">
         {r.fcMaxAuto ? (
           <>
             FC máxima: <b className="font-num text-[1.0625rem]">{r.fcMaxEfetiva}</b> bpm <span className="text-muted">{valor.fcMax ? "(a que você digitou)" : "(208 − 0,7 × idade)"}</span>. As zonas da aula usam esse valor.

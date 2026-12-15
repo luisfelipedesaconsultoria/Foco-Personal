@@ -36,7 +36,7 @@ function EscolherModelo({ titulo, personalizados, onEscolher, onClose, opcaoQual
   const cartao = (m, extra) => (
     <button key={m.id} onClick={() => onEscolher(m)} className="w-full text-left">
       <Card className="!p-3.5 flex items-center gap-3">
-        <div className="w-10 h-10 rounded-2xl bg-greenDim text-greenText flex items-center justify-center flex-shrink-0">
+        <div className="w-10 h-10 rounded-[14px] bg-greenDim text-greenText flex items-center justify-center flex-shrink-0">
           {m.id === VIRTUAL_FOTOS || (m.campos || []).every((c) => tipoDoCampo(c) === "foto") ? <IconCamera size={18} /> : <IconTrend size={18} />}
         </div>
         <div className="min-w-0 flex-1">
@@ -224,7 +224,7 @@ export function FormAvaliacao({ modelo, aluno, quem, onClose, onSalvar }) {
       )}
 
       {linhas.length > 0 && (
-        <div className="mt-3 rounded-2xl bg-greenDim px-4 py-3" aria-live="polite">
+        <div className="mt-3 rounded-[14px] bg-greenDim px-4 py-3" aria-live="polite">
           {linhas.map((l) => (
             <div key={l.rotulo} className="flex justify-between gap-3 text-[0.8125rem]">
               <span className="text-greenText font-bold">{l.rotulo}</span>
@@ -327,7 +327,7 @@ function CartaoAvaliacao({ av, anterior, modo, alunoId, onComentar, onExcluir, o
       )}
 
       {resumo.length > 0 && (
-        <div className="mt-3 rounded-2xl bg-greenDim px-3.5 py-2.5 space-y-1">
+        <div className="mt-3 rounded-[14px] bg-greenDim px-3.5 py-2.5 space-y-1">
           {resumo.map((l) => (
             <div key={l.rotulo} className="flex justify-between gap-3 text-[0.8125rem]">
               <span className="text-greenText font-bold">{l.rotulo}</span>
@@ -345,7 +345,7 @@ function CartaoAvaliacao({ av, anterior, modo, alunoId, onComentar, onExcluir, o
           <div className="text-[0.75rem] font-bold uppercase tracking-wide text-muted mb-1.5">Desde a avaliação anterior</div>
           <div className="flex flex-wrap gap-1.5">
             {mudou.map((m) => (
-              <span key={m.chave} className="text-[0.75rem] font-bold px-2.5 py-1 rounded-full bg-surface2" style={{ color: m.bom === null ? "rgb(var(--c-muted))" : m.bom ? "rgb(var(--c-marca-texto))" : "rgb(var(--c-coral))" }}>
+              <span key={m.chave} className="text-[0.75rem] font-bold px-2.5 py-1 rounded-[12px] bg-surface2" style={{ color: m.bom === null ? "rgb(var(--c-muted))" : m.bom ? "rgb(var(--c-marca-texto))" : "rgb(var(--c-coral))" }}>
                 {m.rotulo} {m.delta > 0 ? "+" : ""}
                 {num(m.delta)} {m.unidade}
               </span>
@@ -357,7 +357,7 @@ function CartaoAvaliacao({ av, anterior, modo, alunoId, onComentar, onExcluir, o
       {av.observacoes && <p className="text-[0.8125rem] text-muted mt-3 leading-relaxed">“{av.observacoes}”</p>}
 
       {av.comentarioTreinador ? (
-        <div className="mt-3 rounded-2xl border border-line px-3.5 py-3">
+        <div className="mt-3 rounded-[14px] border border-line px-3.5 py-3">
           <div className="text-[0.75rem] font-bold text-greenText">{modo === "aluno" ? "Seu treinador comentou" : "Seu comentário"}</div>
           <p className="text-[0.8125rem] mt-1 leading-relaxed">{av.comentarioTreinador}</p>
         </div>

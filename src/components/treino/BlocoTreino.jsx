@@ -29,7 +29,7 @@ function Sugestao({ sugestao, compacto }) {
   const s = SUGESTAO[sugestao.acao] || SUGESTAO.subir;
   return (
     <div className="mt-1">
-      <span className={`inline-block rounded-full px-2.5 py-0.5 text-[0.75rem] font-extrabold ${s.fundo} ${s.cor}`} style={s.estilo}>{s.texto(kgTxt(sugestao.cargaSugerida))}</span>
+      <span className={`inline-block rounded-[7px] px-2.5 py-0.5 text-[0.75rem] font-extrabold ${s.fundo} ${s.cor}`} style={s.estilo}>{s.texto(kgTxt(sugestao.cargaSugerida))}</span>
       {!compacto && sugestao.motivo && <div className="text-[0.75rem] text-muted mt-1 leading-snug">{sugestao.motivo}</div>}
     </div>
   );
@@ -95,7 +95,7 @@ export default function BlocoTreino({ bloco, indice, total, rodada, ativoId, onA
           {!unAtivo.sem_carga && <Contador compacto rotulo="Carga" valor={vAtivo.carga} unidade="kg" placeholder="0" onMenos={onAjustar(itemAtivo.id, "carga", -1, 2.5, 0)} onMais={onAjustar(itemAtivo.id, "carga", 1, 2.5, 0)} />}
         </div>
         {itemAtivo.obs && (
-          <div className="mt-3 rounded-2xl bg-surface2 px-3.5 py-2.5 text-[0.8125rem] leading-relaxed">
+          <div className="mt-3 rounded-[14px] bg-surface2 px-3.5 py-2.5 text-[0.8125rem] leading-relaxed">
             <span className="font-extrabold text-greenText">Recado do treinador: </span>
             {itemAtivo.obs}
           </div>
@@ -106,7 +106,7 @@ export default function BlocoTreino({ bloco, indice, total, rodada, ativoId, onA
 
   return (
     <>
-      <div className="mt-4 rounded-[28px] border p-4 relative overflow-hidden" style={{ borderColor: suave(MARCA, 45), background: `linear-gradient(150deg, ${suave(MARCA, 16)}, rgb(var(--c-surface)) 62%)` }}>
+      <div className="mt-4 rounded-[28px] border p-4 relative overflow-hidden" style={{ borderColor: suave(MARCA, 45), background: `${suave(MARCA, 16)}` }}>
         <div className="flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-2 text-[0.6875rem] font-extrabold tracking-[0.14em] uppercase" style={{ color: "rgb(var(--c-marca-texto))" }}>
             <span className="ponto-ao-vivo" /> {m?.nome || "Bloco"} · {n} exercícios · bloco {indice} de {total}
@@ -160,7 +160,7 @@ export default function BlocoTreino({ bloco, indice, total, rodada, ativoId, onA
                     <IconDumbbell size={26} />
                   </div>
                 )}
-                <span className={`absolute top-2 left-2 w-8 h-8 rounded-full flex items-center justify-center text-[0.875rem] font-extrabold pointer-events-none ${feitoAgora || fechado || ativo ? "bg-green text-onGreen" : "bg-black/60 text-white"}`}>
+                <span className={`absolute top-2 left-2 w-8 h-8 rounded-[12px] flex items-center justify-center text-[0.875rem] font-extrabold pointer-events-none ${feitoAgora || fechado || ativo ? "bg-green text-onGreen" : "bg-black/60 text-white"}`}>
                   {feitoAgora || fechado ? <IconCheck size={15} color="rgb(var(--c-on-marca))" /> : String.fromCharCode(65 + k)}
                 </span>
               </div>

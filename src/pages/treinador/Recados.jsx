@@ -124,7 +124,7 @@ export default function Recados() {
         </button>
       </div>
 
-      <div className="mt-4 rounded-2xl bg-surface2 px-4 py-3 text-[0.8125rem] text-muted leading-relaxed">
+      <div className="mt-4 rounded-[14px] bg-surface2 px-4 py-3 text-[0.8125rem] text-muted leading-relaxed">
         Use para dar boas-vindas, explicar o programa, corrigir uma técnica ou motivar. Pode ser para todos ou para um aluno só. O aluno é avisado e você vê quem já assistiu.
       </div>
 
@@ -224,13 +224,13 @@ export default function Recados() {
               <input ref={galeriaRef} type="file" accept="video/*" className="hidden" onChange={escolher} aria-label="Escolher vídeo da galeria" />
               {previa ? (
                 <>
-                  <video src={previa} controls playsInline className="w-full aspect-video rounded-2xl bg-black border border-line" />
+                  <video src={previa} controls playsInline className="w-full aspect-video rounded-[14px] bg-black border border-line" />
                   <div className="text-[0.75rem] text-muted mt-1.5">
                     {arquivo?.name} · {tamanho(arquivo?.size || 0)}
                   </div>
                 </>
               ) : (
-                <div className="rounded-2xl border-2 border-dashed border-line p-5 text-center text-[0.8125rem] text-muted leading-relaxed">Grave agora com a câmera do celular ou escolha um vídeo da galeria. Até {MAX_RECADO_MB} MB. Vídeos curtos (1 a 2 minutos) funcionam melhor.</div>
+                <div className="rounded-[14px] border-2 border-dashed border-line p-5 text-center text-[0.8125rem] text-muted leading-relaxed">Grave agora com a câmera do celular ou escolha um vídeo da galeria. Até {MAX_RECADO_MB} MB. Vídeos curtos (1 a 2 minutos) funcionam melhor.</div>
               )}
               <div className="grid grid-cols-2 gap-2">
                 <OutlineButton onClick={() => camRef.current?.click()} disabled={enviando}>
@@ -298,7 +298,7 @@ function AssistirRecado({ recado, onClose }) {
       {youtubeId(recado.youtubeUrl) ? (
         <VideoExercicio url={recado.youtubeUrl} titulo={recado.titulo} />
       ) : url ? (
-        <video src={url} controls autoPlay playsInline className="w-full aspect-video rounded-2xl bg-black border border-line" />
+        <video src={url} controls autoPlay playsInline className="w-full aspect-video rounded-[14px] bg-black border border-line" />
       ) : (
         <OutlineButton onClick={abrir} disabled={carregando}>
           {carregando ? <Spinner size={16} /> : <IconPlay size={14} filled />} Assistir ao vídeo gravado

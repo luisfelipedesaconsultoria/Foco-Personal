@@ -49,7 +49,7 @@ function FotosLadoALado({ fotos }) {
       <div className="grid grid-cols-2 gap-2.5">
         {[["Antes", fotos.antes], ["Depois", fotos.depois]].map(([rotulo, f]) => (
           <figure key={rotulo} className="m-0">
-            <div className="aspect-[3/4] rounded-2xl bg-surface2 border border-line overflow-hidden">
+            <div className="aspect-[3/4] rounded-[14px] bg-surface2 border border-line overflow-hidden">
               <img src={f.url} alt={`${rotulo}: ${fotos.rotulo}`} className="w-full h-full object-cover" />
             </div>
             <figcaption className="text-[0.75rem] text-muted mt-1.5 text-center">
@@ -192,13 +192,13 @@ export default function ProvaProgresso({ alunoId, modo = "aluno", nome, onRegist
           nomeArquivo="minha-evolucao"
           titulo="Minha evolução"
           rotulo="Compartilhar minha evolução"
-          className="mt-5 min-h-[48px] w-full rounded-2xl bg-surface2 font-extrabold text-[0.875rem] text-greenText toque inline-flex items-center justify-center gap-2"
+          className="mt-5 min-h-[48px] w-full rounded-[14px] bg-surface2 font-extrabold text-[0.875rem] text-greenText toque inline-flex items-center justify-center gap-2"
           dados={dadosDoCartao(c, profile?.aluno)}
         />
       )}
 
       {!ehAluno && (
-        <button onClick={enviarAviso} disabled={avisando} className="mt-5 min-h-[48px] w-full rounded-2xl bg-green text-onGreen font-extrabold text-[0.875rem] toque disabled:opacity-60">
+        <button onClick={enviarAviso} disabled={avisando} className="mt-5 min-h-[48px] w-full rounded-[14px] bg-green text-onGreen font-extrabold text-[0.875rem] toque disabled:opacity-60">
           Avisar {nome ? nome.split(" ")[0] : "o aluno"} que a evolução está pronta
         </button>
       )}

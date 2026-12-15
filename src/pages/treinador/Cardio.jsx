@@ -52,10 +52,10 @@ function SemAula({ a }) {
   return (
     <>
       <Titulo>Monitor ao vivo</Titulo>
-      <form onSubmit={iniciar} className="relative rounded-[28px] border overflow-hidden p-5" style={{ borderColor: suave("rgb(var(--c-marca))", 45), background: "linear-gradient(145deg, rgb(var(--c-marca) / 0.22), rgb(var(--c-surface)) 66%)" }}>
+      <form onSubmit={iniciar} className="relative rounded-[28px] border overflow-hidden p-5" style={{ borderColor: suave("rgb(var(--c-marca))", 45), background: "rgb(var(--c-marca) / 0.22)" }}>
         <span className="absolute -right-6 -top-6 opacity-[0.10] text-greenText" aria-hidden="true"><IconHeartbeat size={170} /></span>
         <div className="relative">
-          <div className="w-12 h-12 rounded-2xl bg-green text-onGreen flex items-center justify-center batida" style={{ animationDuration: "1.1s" }}>
+          <div className="w-12 h-12 rounded-[14px] bg-green text-onGreen flex items-center justify-center batida" style={{ animationDuration: "1.1s" }}>
             <IconHeartbeat size={24} />
           </div>
           <div className="font-display font-bold text-[1.375rem] mt-3 leading-tight">Vamos montar a sala?</div>
@@ -67,7 +67,7 @@ function SemAula({ a }) {
             <input className={`${inputCls} mt-1.5`} value={titulo} onChange={(e) => setTitulo(e.target.value)} maxLength={80} placeholder="Ex.: Funcional das 18h" aria-label="Nome da aula" />
           </label>
           {a.gamificacao && (
-            <div className="mt-4 rounded-2xl border border-line/70 bg-surface/70 p-3.5">
+            <div className="mt-4 rounded-[14px] border border-line/70 bg-surface/70 p-3.5">
               <SeletorMeta valor={meta} onChange={setMeta} titulo="Meta da aula (opcional)" />
               <div className="text-[0.6875rem] text-muted mt-2 leading-relaxed">Vale para todos os alunos. Cada um vê o próprio progresso e o resultado de cada um aparece no card dele depois da aula.</div>
             </div>
@@ -107,7 +107,7 @@ function AulaAtiva({ a }) {
   return (
     <>
       {/* Cabeçalho ao vivo */}
-      <div className="relative rounded-[28px] border overflow-hidden p-5" style={{ borderColor: "rgb(255 59 59 / 0.45)", background: "linear-gradient(145deg, rgb(255 59 59 / 0.16), rgb(var(--c-surface)) 62%)" }}>
+      <div className="relative rounded-[28px] border overflow-hidden p-5" style={{ borderColor: "rgb(255 59 59 / 0.45)", background: "rgb(255 59 59 / 0.16) 62%)" }}>
         <div className="flex items-center justify-between">
           {aula.comecouEm ? (
             <span className="inline-flex items-center gap-2 text-[0.6875rem] font-extrabold tracking-[0.16em] text-[#FF6B6B]">
@@ -121,9 +121,9 @@ function AulaAtiva({ a }) {
           <span className="font-num text-[2.5rem] leading-none tabular-nums" aria-label={aula.comecouEm ? "Tempo de aula" : "A aula ainda não começou"} data-testid="relogio-aula">{aula.comecouEm ? mmss(elapsedSec) : "--:--"}</span>
         </div>
         <div className="font-display font-bold text-[1.375rem] mt-1 leading-tight">{aula.titulo}</div>
-        {aula.meta && <div data-testid="meta-da-aula" className="inline-flex items-center gap-1.5 mt-1.5 rounded-full px-3 py-1 text-[0.75rem] font-extrabold" style={{ color: "#FFD23F", background: suave("#FFD23F", 16) }}>Meta da aula: {rotuloMeta(aula.meta)}</div>}
+        {aula.meta && <div data-testid="meta-da-aula" className="inline-flex items-center gap-1.5 mt-1.5 rounded-[7px] px-3 py-1 text-[0.75rem] font-extrabold" style={{ color: "#FFD23F", background: suave("#FFD23F", 16) }}>Meta da aula: {rotuloMeta(aula.meta)}</div>}
         {aula.roomCode && (
-          <div className="mt-3 flex items-center justify-between rounded-2xl bg-surface/70 border border-line/70 px-3.5 py-2.5">
+          <div className="mt-3 flex items-center justify-between rounded-[14px] bg-surface/70 border border-line/70 px-3.5 py-2.5">
             <div>
               <div className="text-[0.625rem] font-extrabold uppercase tracking-wider text-muted">Código da sala</div>
               <div className="font-num text-[1.75rem] leading-none text-greenText tracking-wider">{aula.roomCode}</div>
@@ -158,11 +158,11 @@ function AulaAtiva({ a }) {
       )}
 
       {emAlerta.length > 0 && (
-        <div role="alert" className="mt-3 rounded-2xl border border-[#FF3B3B] bg-[#FF3B3B]/10 p-3 text-[0.78125rem] font-bold text-[#FF3B3B]">
+        <div role="alert" className="mt-3 rounded-[14px] border border-[#FF3B3B] bg-[#FF3B3B]/10 p-3 text-[0.78125rem] font-bold text-[#FF3B3B]">
           {emAlerta.length === 1 ? `${emAlerta[0].nome} está` : `${emAlerta.length} alunos estão`} acima de {Math.round(LIMITE_ALERTA * 100)}% da FC máxima.
         </div>
       )}
-      {a.salaErro && <div role="alert" className="mt-3 rounded-2xl border border-coral/50 p-3 text-[0.75rem] text-coral font-semibold">{a.salaErro}</div>}
+      {a.salaErro && <div role="alert" className="mt-3 rounded-[14px] border border-coral/50 p-3 text-[0.75rem] text-coral font-semibold">{a.salaErro}</div>}
 
       {/* Ranking ao vivo */}
       <div className="flex items-center justify-between mt-6 mb-2.5">
@@ -175,7 +175,7 @@ function AulaAtiva({ a }) {
         )}
       </div>
       {!aula.comecouEm && (
-        <div data-testid="aviso-nao-comecou" className="mb-3 rounded-2xl border border-[#FFB020]/50 bg-[#FFB020]/10 p-3.5">
+        <div data-testid="aviso-nao-comecou" className="mb-3 rounded-[14px] border border-[#FFB020]/50 bg-[#FFB020]/10 p-3.5">
           <div className="text-[0.8125rem] leading-relaxed"><b>A aula ainda não começou.</b> Por isso os braceletes só mostram o batimento: pontos, calorias e tempo ficam em zero até o comando de iniciar.</div>
           <PrimaryButton onClick={() => a.comecar()} disabled={a.comecando} className="!mt-2.5 !min-h-[48px]">
             {a.comecando ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : <><IconPlay size={16} /> Iniciar aula agora</>}
@@ -223,11 +223,11 @@ function AulaAtiva({ a }) {
 
       {/* Alunos chamados que ainda não entraram */}
       {a.esperando.length > 0 && (
-        <div data-testid="alunos-chamados" className="mt-3 rounded-2xl border border-line/70 bg-surface2/60 px-3.5 py-3">
+        <div data-testid="alunos-chamados" className="mt-3 rounded-[14px] border border-line/70 bg-surface2/60 px-3.5 py-3">
           <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted">Chamados, ainda não entraram</div>
           <div className="mt-1.5 flex flex-wrap gap-1.5">
             {a.esperando.map((c) => (
-              <span key={c.alunoId} className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1 text-[0.8125rem] font-bold">{String(c.nome).split(" ")[0]}</span>
+              <span key={c.alunoId} className="inline-flex items-center gap-1.5 rounded-[7px] bg-surface px-3 py-1 text-[0.8125rem] font-bold">{String(c.nome).split(" ")[0]}</span>
             ))}
           </div>
           <button onClick={() => a.chamarAlunos(a.esperando.map((c) => ({ id: c.alunoId, nome: c.nome })))} className="mt-2 min-h-[40px] text-[0.8125rem] font-extrabold text-greenText">Chamar de novo</button>
@@ -248,7 +248,7 @@ function AulaAtiva({ a }) {
         <OutlineButton onClick={() => setAdicionando(true)} data-testid="incluir-alunos" className="!mt-0"><IconPlus size={16} /> Incluir alunos</OutlineButton>
         <OutlineButton onClick={() => setTelao(true)} className="!mt-0" disabled={!participantes.length}><IconExpand size={16} /> Telão</OutlineButton>
       </div>
-      <button onClick={() => setConfirmando(true)} className="btn-3d w-full mt-3 min-h-[54px] rounded-2xl font-extrabold text-[0.9375rem] flex items-center justify-center gap-2 text-white" style={{ background: "#E0412F", ["--sombra-botao"]: "0 4px 0 #8c2417" }}>
+      <button onClick={() => setConfirmando(true)} className="btn-3d w-full mt-3 min-h-[54px] rounded-[14px] font-extrabold text-[0.9375rem] flex items-center justify-center gap-2 text-white" style={{ background: "#E0412F", ["--sombra-botao"]: "0 4px 0 #8c2417" }}>
         <IconStop size={17} /> Finalizar e salvar a aula completa
       </button>
       <div className="text-[0.75rem] text-muted mt-2 text-center leading-relaxed">A aula continua ligada se você abrir outras telas. Só termina quando você finalizar.</div>
@@ -290,7 +290,7 @@ function AjustarEnergia({ a, onClose }) {
       {modo === "auto" ? (
         <div className="grid grid-cols-3 gap-2 mt-3" role="group" aria-label="Nível da aula">
           {Object.entries(NIVEIS_ENERGIA).map(([k, v]) => (
-            <button key={k} type="button" aria-pressed={nivel === k} onClick={() => setNivel(k)} data-testid={`energia-nivel-${k}`} className="rounded-2xl border-2 px-2 py-2.5 text-center toque" style={{ borderColor: nivel === k ? "rgb(var(--c-marca))" : "rgb(var(--c-line))", background: nivel === k ? "rgb(var(--c-marca) / 0.12)" : undefined }}>
+            <button key={k} type="button" aria-pressed={nivel === k} onClick={() => setNivel(k)} data-testid={`energia-nivel-${k}`} className="rounded-[14px] border-2 px-2 py-2.5 text-center toque" style={{ borderColor: nivel === k ? "rgb(var(--c-marca))" : "rgb(var(--c-line))", background: nivel === k ? "rgb(var(--c-marca) / 0.12)" : undefined }}>
               <div className="font-bold text-[0.875rem]">{v.rotulo}</div>
               <div className="font-num text-[1.125rem] leading-tight mt-0.5">{n * v.porAluno}</div>
               <div className="text-[0.625rem] text-muted">{v.porAluno} por aluno</div>
@@ -305,13 +305,13 @@ function AjustarEnergia({ a, onClose }) {
           </label>
           <div className="flex flex-wrap gap-1.5 mt-2">
             {[0.5, 1, 1.5, 2].map((f) => (
-              <button key={f} type="button" onClick={() => setValor(String(Math.max(ENERGIA_MIN, Math.round((n * 250 * f) / 5) * 5)))} className="min-h-[36px] px-3 rounded-full border border-line text-[0.75rem] font-bold text-muted">{Math.max(ENERGIA_MIN, Math.round((n * 250 * f) / 5) * 5)}</button>
+              <button key={f} type="button" onClick={() => setValor(String(Math.max(ENERGIA_MIN, Math.round((n * 250 * f) / 5) * 5)))} className="min-h-[36px] px-3 rounded-[12px] border border-line text-[0.75rem] font-bold text-muted">{Math.max(ENERGIA_MIN, Math.round((n * 250 * f) / 5) * 5)}</button>
             ))}
           </div>
           {!valido && <div role="alert" className="text-[0.75rem] text-coral mt-2">Digite entre {ENERGIA_MIN} e {ENERGIA_MAX} pontos.</div>}
         </div>
       )}
-      <div className="mt-4 rounded-2xl bg-surface2 px-3.5 py-3" data-testid="energia-previa">
+      <div className="mt-4 rounded-[14px] bg-surface2 px-3.5 py-3" data-testid="energia-previa">
         <div className="text-[0.6875rem] font-extrabold tracking-wider uppercase text-muted">Marcos desta aula</div>
         <ul className="mt-1.5 space-y-1">
           {marcos.map((m) => (
@@ -342,7 +342,7 @@ function Preparacao({ a, onIncluir }) {
   const lendo = participantes.filter((p) => !p.semSinal);
   const faltam = participantes.filter((p) => p.semSinal);
   return (
-    <div data-testid="preparacao" className="mt-4 rounded-2xl border border-[#FFB020]/50 bg-[#FFB020]/10 p-3.5">
+    <div data-testid="preparacao" className="mt-4 rounded-[14px] border border-[#FFB020]/50 bg-[#FFB020]/10 p-3.5">
       <div className="font-bold text-[0.875rem]">Confira antes de começar</div>
       <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">O tempo ainda não está correndo. Inclua os alunos que vão participar (ou peça para entrarem pelo app) e confira os braceletes; quando estiver tudo pronto, inicie.</div>
       <ul className="mt-2.5 space-y-1.5 text-[0.8125rem]">
@@ -440,11 +440,11 @@ function IncluirAlunos({ a, onClose }) {
                   const marcado = escolhidos.includes(x.id);
                   const chamado = a.esperando.some((c) => c.alunoId === x.id);
                   return (
-                    <button key={x.id} onClick={() => alternar(x.id)} aria-pressed={marcado} className="w-full min-h-[48px] rounded-2xl border px-3 py-2 flex items-center gap-3 text-left toque" style={{ borderColor: marcado ? "rgb(var(--c-marca))" : undefined, background: marcado ? suave("rgb(var(--c-marca))", 12) : undefined }}>
+                    <button key={x.id} onClick={() => alternar(x.id)} aria-pressed={marcado} className="w-full min-h-[48px] rounded-[14px] border px-3 py-2 flex items-center gap-3 text-left toque" style={{ borderColor: marcado ? "rgb(var(--c-marca))" : undefined, background: marcado ? suave("rgb(var(--c-marca))", 12) : undefined }}>
                       <Avatar initials={String(x.nome).slice(0, 2).toUpperCase()} src={x.fotoUrl} color="rgb(var(--c-marca))" />
                       <span className="flex-1 min-w-0 font-bold text-[0.875rem] break-words">{x.nome}</span>
                       {chamado && <span className="text-[0.625rem] font-extrabold uppercase tracking-wider text-muted">chamado</span>}
-                      <span className="w-6 h-6 rounded-full border flex items-center justify-center flex-shrink-0" style={{ borderColor: "rgb(var(--c-marca))", background: marcado ? "rgb(var(--c-marca))" : undefined }}>{marcado && <IconCheck size={14} color="rgb(var(--c-on-marca))" />}</span>
+                      <span className="w-6 h-6 rounded-[12px] border flex items-center justify-center flex-shrink-0" style={{ borderColor: "rgb(var(--c-marca))", background: marcado ? "rgb(var(--c-marca))" : undefined }}>{marcado && <IconCheck size={14} color="rgb(var(--c-on-marca))" />}</span>
                     </button>
                   );
                 })}
@@ -476,7 +476,7 @@ function SlotPendente({ slot, onConnect, onRemove }) {
           <div className="font-bold text-[0.875rem] break-words">{slot.label}</div>
           <div className={`text-[0.75rem] mt-0.5 ${slot.error ? "text-coral" : "text-muted"}`}>{slot.status === "connecting" ? "Conectando…" : slot.error || "Bracelete ainda não conectado"}</div>
         </div>
-        <button onClick={onConnect} disabled={slot.status === "connecting"} className="bg-green text-onGreen font-extrabold text-[0.75rem] px-3.5 min-h-[40px] rounded-full flex items-center gap-1.5 disabled:opacity-60">
+        <button onClick={onConnect} disabled={slot.status === "connecting"} className="bg-green text-onGreen font-extrabold text-[0.75rem] px-3.5 min-h-[40px] rounded-[12px] flex items-center gap-1.5 disabled:opacity-60">
           {slot.status === "connecting" ? <Spinner size={13} color="rgb(var(--c-on-marca))" /> : <IconBluetooth size={13} color="rgb(var(--c-on-marca))" />} Conectar
         </button>
         <button onClick={onRemove} aria-label={`Remover ${slot.label}`} className="w-10 h-10 flex items-center justify-center text-muted"><IconClose size={15} /></button>
@@ -556,7 +556,7 @@ function ConfirmarFim({ a, onClose }) {
         {avulsos > 0 && <li className="flex items-start gap-2 text-muted"><IconClose size={14} className="mt-0.5 flex-shrink-0" /> {avulsos} {avulsos === 1 ? "perfil só desta aula não entra" : "perfis só desta aula não entram"} no histórico (sem cadastro).</li>}
         {!a.participantes.length && <li className="text-muted">Ninguém mediu nada nesta aula. Ela será encerrada sem registros.</li>}
       </ul>
-      <button onClick={concluir} disabled={a.finalizando} className="btn-3d w-full mt-5 min-h-[54px] rounded-2xl font-extrabold text-[0.9375rem] flex items-center justify-center gap-2 text-white disabled:opacity-60" style={{ background: "#E0412F", ["--sombra-botao"]: "0 4px 0 #8c2417" }}>
+      <button onClick={concluir} disabled={a.finalizando} className="btn-3d w-full mt-5 min-h-[54px] rounded-[14px] font-extrabold text-[0.9375rem] flex items-center justify-center gap-2 text-white disabled:opacity-60" style={{ background: "#E0412F", ["--sombra-botao"]: "0 4px 0 #8c2417" }}>
         {a.finalizando ? <Spinner size={18} /> : <><IconStop size={16} /> Sim, finalizar e salvar tudo</>}
       </button>
       <OutlineButton onClick={onClose} disabled={a.finalizando}>Continuar a aula</OutlineButton>
@@ -629,7 +629,7 @@ function Telao({ a, onSair: aoSair }) {
   const preencher = n <= 4;
   const cards = a.participantes.map((p) => <CardParticipante key={p.id} p={p} tamanho={tamCard} preencher={preencher} meta={a.gamificacao ? a.aula?.meta : null} />);
   const aviso = !comecou && (
-    <div className="mb-3 rounded-2xl border border-[#FFB020]/50 bg-[#FFB020]/10 font-semibold px-4 py-2.5 text-[0.875rem]">
+    <div className="mb-3 rounded-[14px] border border-[#FFB020]/50 bg-[#FFB020]/10 font-semibold px-4 py-2.5 text-[0.875rem]">
       A aula ainda não começou: os braceletes só mostram o batimento. Pontos, calorias e tempo contam depois do comando de iniciar.
     </div>
   );
@@ -649,7 +649,7 @@ function Telao({ a, onSair: aoSair }) {
           <div className="font-num leading-none tabular-nums" style={{ fontSize: "clamp(3.5rem, 6vw, 5rem)" }}>{comecou ? mmss(a.elapsedSec) : "--:--"}</div>
           {a.aula.roomCode && <div className="text-muted font-semibold text-[0.8125rem]">Código <b className="text-ink tracking-widest">{a.aula.roomCode}</b></div>}
         </div>
-        <button onClick={onSair} aria-label="Sair do telão" className="rounded-full border border-line text-muted flex-shrink-0 p-3">
+        <button onClick={onSair} aria-label="Sair do telão" className="rounded-[12px] border border-line text-muted flex-shrink-0 p-3">
           <IconClose size={22} />
         </button>
       </div>

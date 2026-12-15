@@ -72,7 +72,7 @@ export default function ConviteInstalar({ aluno }) {
         <IconClose size={16} />
       </button>
       <div className="flex items-start gap-3 pr-8">
-        <div className="w-10 h-10 rounded-2xl bg-greenDim text-greenText flex items-center justify-center flex-shrink-0">
+        <div className="w-10 h-10 rounded-[14px] bg-greenDim text-greenText flex items-center justify-center flex-shrink-0">
           <IconBell size={19} />
         </div>
         <div className="min-w-0">

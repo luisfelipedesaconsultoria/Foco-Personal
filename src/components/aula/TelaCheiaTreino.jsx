@@ -80,7 +80,7 @@ export default function TelaCheiaTreino({ t, gam = true, onSair: aoSair }) {
       className="fixed inset-0 z-[80] overflow-hidden text-ink flex flex-col gap-2"
       style={{
         backgroundColor: "rgb(var(--c-bg))",
-        backgroundImage: `radial-gradient(120% 90% at 50% 0%, ${suave(cor, 22)}, transparent 62%)`,
+        backgroundColor: suave(cor, 10),
         padding: "max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left))",
       }}
       role="dialog"
@@ -94,7 +94,7 @@ export default function TelaCheiaTreino({ t, gam = true, onSair: aoSair }) {
         </span>
         <div className="flex items-center gap-2.5 flex-shrink-0">
           {x.battery != null && <span className="inline-flex items-center gap-1 text-[0.75rem] text-muted"><IconBattery size={14} /> {x.battery}%</span>}
-          <button onClick={onSair} aria-label="Sair da tela cheia" data-testid="sair-tela-cheia" className="w-8 h-8 rounded-full border border-line text-muted flex items-center justify-center"><IconClose size={16} /></button>
+          <button onClick={onSair} aria-label="Sair da tela cheia" data-testid="sair-tela-cheia" className="w-8 h-8 rounded-[12px] border border-line text-muted flex items-center justify-center"><IconClose size={16} /></button>
         </div>
       </div>
 
@@ -110,7 +110,7 @@ export default function TelaCheiaTreino({ t, gam = true, onSair: aoSair }) {
               </ProgressRing>
               <div className="h-[28px] flex items-center">
                 {x.bpm && !pausado ? (
-                  <span className="inline-block text-[0.9375rem] font-extrabold rounded-full px-3.5 py-0.5" style={{ color: cor, background: suave(cor, 18) }}>Zona {x.zone.zone} · {x.zone.label}</span>
+                  <span className="inline-block text-[0.9375rem] font-extrabold rounded-[7px] px-3.5 py-0.5" style={{ color: cor, background: suave(cor, 18) }}>Zona {x.zone.zone} · {x.zone.label}</span>
                 ) : pausado ? (
                   <span className="text-[0.75rem] font-semibold text-[#FFB020] text-center">Bracelete desconectado. Saia para reconectar.</span>
                 ) : null}

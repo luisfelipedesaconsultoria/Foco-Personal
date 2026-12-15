@@ -117,11 +117,11 @@ export default function MinhaPagina() {
             )}
             {url && publicada && !sujo && (
               <div className="flex flex-wrap gap-2 mt-3">
-                <button onClick={copiar} className="min-h-[44px] px-4 rounded-2xl bg-surface2 font-bold text-[0.8125rem] toque flex items-center gap-2">
+                <button onClick={copiar} className="min-h-[44px] px-4 rounded-[14px] bg-surface2 font-bold text-[0.8125rem] toque flex items-center gap-2">
                   {copiado ? <IconCheck size={16} /> : <IconCopy size={16} />} {copiado ? "Copiado" : "Copiar endereço"}
                 </button>
-                <a href={url} target="_blank" rel="noopener noreferrer" className="min-h-[44px] px-4 rounded-2xl bg-surface2 font-bold text-[0.8125rem] toque flex items-center">Abrir a página</a>
-                <a href={whatsappUrl("", `Conheça meu trabalho e peça seu treino: ${url}`)} target="_blank" rel="noopener noreferrer" className="min-h-[44px] px-4 rounded-2xl bg-surface2 font-bold text-[0.8125rem] toque flex items-center gap-2"><IconSend size={14} /> Compartilhar</a>
+                <a href={url} target="_blank" rel="noopener noreferrer" className="min-h-[44px] px-4 rounded-[14px] bg-surface2 font-bold text-[0.8125rem] toque flex items-center">Abrir a página</a>
+                <a href={whatsappUrl("", `Conheça meu trabalho e peça seu treino: ${url}`)} target="_blank" rel="noopener noreferrer" className="min-h-[44px] px-4 rounded-[14px] bg-surface2 font-bold text-[0.8125rem] toque flex items-center gap-2"><IconSend size={14} /> Compartilhar</a>
               </div>
             )}
           </Card>
@@ -144,13 +144,13 @@ export default function MinhaPagina() {
                 <Campo rotulo="Descrição (opcional)"><input className={inputCls} value={s.descricao || ""} onChange={(e) => mudarServico(i, "descricao", e.target.value)} maxLength={160} aria-label={`Descrição do serviço ${i + 1}`} /></Campo>
                 <div className="flex items-end gap-3">
                   <div className="flex-1"><Campo rotulo="Preço (R$)"><input className={inputCls} value={s.preco ?? ""} onChange={(e) => mudarServico(i, "preco", e.target.value)} inputMode="decimal" placeholder="Opcional" aria-label={`Preço do serviço ${i + 1}`} /></Campo></div>
-                  <button onClick={() => mudar("servicos", p.servicos.filter((_, j) => j !== i))} aria-label={`Remover serviço ${s.nome || i + 1}`} className="mb-3.5 min-h-[48px] min-w-[48px] rounded-2xl bg-surface2 flex items-center justify-center toque"><IconTrash size={16} /></button>
+                  <button onClick={() => mudar("servicos", p.servicos.filter((_, j) => j !== i))} aria-label={`Remover serviço ${s.nome || i + 1}`} className="mb-3.5 min-h-[48px] min-w-[48px] rounded-[14px] bg-surface2 flex items-center justify-center toque"><IconTrash size={16} /></button>
                 </div>
                 {p.vendas && p.vendas.ativo && <CamposPlanoVendas s={s} i={i} mudarServico={mudarServico} haDestaque={p.servicos.some((x, j) => j !== i && x.destaque)} />}
               </Card>
             ))}
             {p.servicos.length < SERVICOS_MAX && (
-              <button onClick={() => mudar("servicos", [...p.servicos, { id: `s${Date.now().toString(36)}`, nome: "", descricao: "", preco: "" }])} className="w-full min-h-[48px] rounded-2xl border-2 border-dashed border-line text-[0.875rem] font-bold text-muted flex items-center justify-center gap-2 toque">
+              <button onClick={() => mudar("servicos", [...p.servicos, { id: `s${Date.now().toString(36)}`, nome: "", descricao: "", preco: "" }])} className="w-full min-h-[48px] rounded-[14px] border-2 border-dashed border-line text-[0.875rem] font-bold text-muted flex items-center justify-center gap-2 toque">
                 <IconPlus size={16} /> Adicionar serviço
               </button>
             )}

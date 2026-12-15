@@ -9,7 +9,7 @@ const COR = { base: "rgb(var(--c-azul-texto))", progressao: "rgb(var(--c-sucesso
 function Fixada({ texto }) {
   if (!texto) return null;
   return (
-    <div className="mt-3 rounded-2xl bg-surface2 px-3.5 py-3" role="note" aria-label="Orientação do seu personal">
+    <div className="mt-3 rounded-[14px] bg-surface2 px-3.5 py-3" role="note" aria-label="Orientação do seu personal">
       <div className="flex items-center gap-1.5 text-[0.6875rem] font-extrabold tracking-wider uppercase text-greenText">
         <IconMegaphone size={14} /> Orientação do seu personal
       </div>
@@ -26,8 +26,8 @@ function Linha({ ciclo }) {
         const cor = COR[s.tipo] || COR.progressao;
         const atual = s.estado === "atual";
         return (
-          <li key={s.n} aria-current={atual ? "step" : undefined} className="flex items-start gap-3 rounded-2xl px-3 py-2.5" style={{ background: atual ? suave(cor, 16) : "transparent", border: `1.5px solid ${atual ? suave(cor, 60) : "transparent"}` }}>
-            <span className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 text-[0.6875rem] font-extrabold mt-0.5" style={{ background: s.estado === "feita" ? cor : atual ? cor : "rgb(var(--c-surface2))", color: s.estado === "proxima" ? "rgb(var(--c-muted))" : "#fff" }}>
+          <li key={s.n} aria-current={atual ? "step" : undefined} className="flex items-start gap-3 rounded-[14px] px-3 py-2.5" style={{ background: atual ? suave(cor, 16) : "transparent", border: `1.5px solid ${atual ? suave(cor, 60) : "transparent"}` }}>
+            <span className="w-6 h-6 rounded-[12px] flex items-center justify-center flex-shrink-0 text-[0.6875rem] font-extrabold mt-0.5" style={{ background: s.estado === "feita" ? cor : atual ? cor : "rgb(var(--c-surface2))", color: s.estado === "proxima" ? "rgb(var(--c-muted))" : "#fff" }}>
               {s.estado === "feita" ? <IconCheck size={13} /> : s.n}
             </span>
             <span className="min-w-0 flex-1">

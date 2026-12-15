@@ -55,7 +55,7 @@ export default function HeartRateWidget({ weightKg, age, gender, fcMax, brandCol
           <span className="text-xs text-muted mb-1.5">bpm</span>
         </div>
         {hr.zone && (
-          <span className="inline-block text-[0.75rem] font-bold px-2.5 py-1 rounded-full mb-3" style={{ color: hr.zone.color, background: `${hr.zone.color}22` }}>
+          <span className="inline-block text-[0.75rem] font-bold px-2.5 py-1 rounded-[12px] mb-3" style={{ color: hr.zone.color, background: `${hr.zone.color}22` }}>
             Zona {hr.zone.zone} · {hr.zone.label}
           </span>
         )}

@@ -12,7 +12,7 @@ const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toL
 
 function Botao({ icone: Icone, rotulo, onClick, destaque }) {
   return (
-    <button onClick={onClick} className={`min-h-[84px] rounded-2xl flex flex-col items-center justify-center gap-1.5 px-1 text-[0.8125rem] font-bold ${destaque ? "bg-greenDim text-greenText" : "bg-surface2 text-ink"}`}>
+    <button onClick={onClick} className={`min-h-[84px] rounded-[14px] flex flex-col items-center justify-center gap-1.5 px-1 text-[0.8125rem] font-bold ${destaque ? "bg-greenDim text-greenText" : "bg-surface2 text-ink"}`}>
       <Icone size={22} />
       <span className="leading-tight text-center">{rotulo}</span>
     </button>
@@ -85,7 +85,7 @@ export function AcoesRapidasTreinador({ onClose }) {
                 guardarRecente(al.id);
                 ir(a.destino(al.id));
               }}
-              className="w-full flex items-center gap-3 min-h-[52px] rounded-2xl bg-surface2 px-3.5 text-left"
+              className="w-full flex items-center gap-3 min-h-[52px] rounded-[14px] bg-surface2 px-3.5 text-left"
             >
               <Avatar initials={iniciais(al.nome)} src={al.fotoUrl} size={34} />
               <span className="font-bold text-[0.9375rem] break-words">{al.nome}</span>
@@ -103,7 +103,7 @@ export function AcoesRapidasTreinador({ onClose }) {
   return (
     <Sheet title="Ações rápidas" onClose={onClose}>
       <div className="grid grid-cols-3 gap-2.5">
-        <button onClick={() => setAcao("atender")} className="col-span-3 min-h-[68px] rounded-2xl bg-green text-onGreen flex items-center justify-center gap-2.5 px-4 font-display font-extrabold text-[1rem] toque">
+        <button onClick={() => setAcao("atender")} className="col-span-3 min-h-[68px] rounded-[14px] bg-green text-onGreen flex items-center justify-center gap-2.5 px-4 font-display font-extrabold text-[1rem] toque">
           <IconPlay size={20} color="rgb(var(--c-on-marca))" filled /> Atender aluno agora
         </button>
         <Botao icone={IconCheckin} rotulo="Avaliar" onClick={() => setAcao("avaliar")} destaque />
@@ -157,7 +157,7 @@ function FalarComPersonal({ onClose, onVoltar, nomeTreinador }) {
       </button>
       <div className="space-y-2">
         {MENSAGENS.map(([tipo, rotulo]) => (
-          <button key={tipo} onClick={() => enviar(tipo)} disabled={!!enviando} className="w-full min-h-[52px] rounded-2xl bg-surface2 px-4 text-left font-bold text-[0.9375rem] flex items-center justify-between disabled:opacity-60">
+          <button key={tipo} onClick={() => enviar(tipo)} disabled={!!enviando} className="w-full min-h-[52px] rounded-[14px] bg-surface2 px-4 text-left font-bold text-[0.9375rem] flex items-center justify-between disabled:opacity-60">
             {rotulo}
             {enviando === tipo ? <Spinner size={16} /> : <IconSend size={15} color="rgb(var(--c-muted))" />}
           </button>

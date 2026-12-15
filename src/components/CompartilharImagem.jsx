@@ -65,12 +65,12 @@ function Previa({ tipo, dados, nomeArquivo, titulo, sensivel, onClose }) {
     <Sheet title="Compartilhar imagem" onClose={onClose}>
       <div className="flex gap-2 mb-3" role="radiogroup" aria-label="Formato da imagem">
         {FORMATOS_IMAGEM.map((f) => (
-          <button key={f.id} role="radio" aria-checked={formato === f.id} onClick={() => setFormato(f.id)} className={`flex-1 min-h-[44px] rounded-full text-[0.8125rem] font-bold ${formato === f.id ? "bg-ink text-bg" : "bg-surface2 text-muted"}`}>
+          <button key={f.id} role="radio" aria-checked={formato === f.id} onClick={() => setFormato(f.id)} className={`flex-1 min-h-[44px] rounded-[12px] text-[0.8125rem] font-bold ${formato === f.id ? "bg-ink text-bg" : "bg-surface2 text-muted"}`}>
             {f.rotulo}
           </button>
         ))}
       </div>
-      <div className="rounded-2xl bg-surface2 flex items-center justify-center overflow-hidden mx-auto" style={{ aspectRatio: `${formatoAtual.largura} / ${formatoAtual.altura}`, maxHeight: "46vh" }}>
+      <div className="rounded-[14px] bg-surface2 flex items-center justify-center overflow-hidden mx-auto" style={{ aspectRatio: `${formatoAtual.largura} / ${formatoAtual.altura}`, maxHeight: "46vh" }}>
         {gerando && !url ? <Spinner size={22} /> : url ? <img src={url} alt="Prévia da imagem para compartilhar" className="w-full h-full object-contain" /> : null}
       </div>
       {erro && <div role="alert" className="text-[0.8125rem] text-coral mt-3">{erro}</div>}

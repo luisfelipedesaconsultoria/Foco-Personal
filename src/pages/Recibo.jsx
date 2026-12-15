@@ -50,9 +50,9 @@ export default function Recibo() {
         <div className="text-[0.75rem] text-muted mt-5 leading-relaxed">Emitido pelo Foco Personal. Este recibo comprova o pagamento da mensalidade acima.</div>
       </div>
       <div className="nao-imprimir mt-4 space-y-2">
-        <button onClick={() => window.print()} className="w-full min-h-[52px] rounded-2xl bg-green text-onGreen font-extrabold text-[0.9375rem]">Salvar em PDF ou imprimir</button>
+        <button onClick={() => window.print()} className="w-full min-h-[52px] rounded-[14px] bg-green text-onGreen font-extrabold text-[0.9375rem]">Salvar em PDF ou imprimir</button>
         {role === "treinador" && (
-          <a href={whatsappUrl("", texto)} target="_blank" rel="noopener noreferrer" className="w-full min-h-[52px] rounded-2xl border-2 border-green text-greenText font-extrabold text-[0.9375rem] flex items-center justify-center">
+          <a href={whatsappUrl("", texto)} target="_blank" rel="noopener noreferrer" className="w-full min-h-[52px] rounded-[14px] border-2 border-green text-greenText font-extrabold text-[0.9375rem] flex items-center justify-center">
             Enviar pelo WhatsApp
           </a>
         )}

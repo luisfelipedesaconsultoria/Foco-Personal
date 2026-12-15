@@ -65,7 +65,7 @@ export default function Relatorio() {
           <button
             key={pp.id}
             onClick={() => navigate(`/aluno/avaliacao/relatorio/${pp.id}`)}
-            className={`text-[0.75rem] font-bold px-3.5 py-2 rounded-full border ${
+            className={`text-[0.75rem] font-bold px-3.5 py-2 rounded-[12px] border ${
               pp.id === p.id ? "bg-greenDim border-green text-greenText" : "bg-surface border-line text-muted"
             }`}
           >

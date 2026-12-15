@@ -42,13 +42,13 @@ const partes = (s) => String(s).split("|").map((x) => x.trim());
 function SeletorImagem({ rotulo, url, onChange, onRemove, ocupado }) {
   return (
     <div className="flex items-center gap-3 mb-3.5">
-      <div className="w-20 h-20 rounded-2xl bg-surface2 border border-line overflow-hidden flex-shrink-0 flex items-center justify-center text-muted text-[0.6875rem] text-center">
+      <div className="w-20 h-20 rounded-[14px] bg-surface2 border border-line overflow-hidden flex-shrink-0 flex items-center justify-center text-muted text-[0.6875rem] text-center">
         {url ? <img src={url} alt="" className="w-full h-full object-cover" /> : "Sem foto"}
       </div>
       <div className="min-w-0">
         <div className="text-[0.75rem] font-extrabold tracking-wide uppercase text-muted">{rotulo}</div>
         <div className="flex gap-2 mt-1.5">
-          <label className="min-h-[44px] px-4 rounded-2xl bg-surface2 font-bold text-[0.8125rem] toque flex items-center cursor-pointer">
+          <label className="min-h-[44px] px-4 rounded-[14px] bg-surface2 font-bold text-[0.8125rem] toque flex items-center cursor-pointer">
             {ocupado ? "Enviando…" : url ? "Trocar" : "Escolher foto"}
             <input type="file" accept="image/*" className="sr-only" onChange={onChange} disabled={ocupado} />
           </label>
@@ -104,7 +104,7 @@ export default function EditorVendas({ p, mudar }) {
           {Object.entries(MODELOS).map(([id, m]) => {
             const ativo = id === modelo;
             return (
-              <button key={id} type="button" role="radio" aria-checked={ativo} onClick={() => set("modelo", id)} data-testid={`modelo-${id}`} className={`text-left rounded-2xl border-2 p-3 flex gap-3 items-center toque ${ativo ? "border-green bg-greenDim" : "border-line bg-surface"}`}>
+              <button key={id} type="button" role="radio" aria-checked={ativo} onClick={() => set("modelo", id)} data-testid={`modelo-${id}`} className={`text-left rounded-[14px] border-2 p-3 flex gap-3 items-center toque ${ativo ? "border-green bg-greenDim" : "border-line bg-surface"}`}>
                 <div className="w-14 h-20 rounded-lg flex-shrink-0 p-1.5 flex flex-col gap-1 justify-end" style={{ background: m.tema.fundo, border: `1px solid ${m.tema.linha}` }} aria-hidden="true">
                   <div className="h-1.5 rounded-full w-9" style={{ background: m.tema.texto }} />
                   <div className="h-1 rounded-full w-7" style={{ background: m.tema.suave }} />
@@ -143,7 +143,7 @@ export default function EditorVendas({ p, mudar }) {
           {v.galeria.map((u) => (
             <div key={u} className="relative w-[72px] h-[72px] rounded-xl overflow-hidden border border-line">
               <img src={u} alt="" className="w-full h-full object-cover" />
-              <button type="button" onClick={() => set("galeria", v.galeria.filter((x) => x !== u))} aria-label="Remover foto da galeria" className="absolute top-0.5 right-0.5 w-6 h-6 rounded-full bg-black/70 text-white text-[0.75rem] flex items-center justify-center">✕</button>
+              <button type="button" onClick={() => set("galeria", v.galeria.filter((x) => x !== u))} aria-label="Remover foto da galeria" className="absolute top-0.5 right-0.5 w-6 h-6 rounded-[12px] bg-black/70 text-white text-[0.75rem] flex items-center justify-center">✕</button>
             </div>
           ))}
           {v.galeria.length < 4 && (

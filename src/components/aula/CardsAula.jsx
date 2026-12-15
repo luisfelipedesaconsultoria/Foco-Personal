@@ -42,7 +42,7 @@ export function CardParticipante({ p, grande = false, denso = false, acao, mostr
       className={`relative rounded-[14px] border overflow-hidden ${pequeno || preencher ? "h-full" : ""} ${p.alerta ? "animate-pulse" : ""}`}
       style={{
         borderColor: borda,
-        background: `linear-gradient(135deg, ${suave(cor, p.semSinal ? 24 : 20)}, rgb(var(--c-surface)) 68%)`,
+        background: `${suave(cor, p.semSinal ? 24 : 20)}`,
       }}
     >
       <div className={`${t.pad} h-full flex flex-col`}>
@@ -64,7 +64,7 @@ export function CardParticipante({ p, grande = false, denso = false, acao, mostr
             )}
           </div>
           {av?.atingida && (
-            <span data-testid="selo-meta-batida" className="pop flex-shrink-0 rounded-full inline-flex items-center justify-center" style={{ width: t.medalha + 6, height: t.medalha + 6, background: OURO, color: "#1b1400" }} aria-label="Meta batida" title="Meta batida">
+            <span data-testid="selo-meta-batida" className="pop flex-shrink-0 rounded-[12px] inline-flex items-center justify-center" style={{ width: t.medalha + 6, height: t.medalha + 6, background: OURO, color: "#1b1400" }} aria-label="Meta batida" title="Meta batida">
               <IconTrophy size={t.medalha - 6} />
             </span>
           )}
@@ -93,11 +93,11 @@ export function CardParticipante({ p, grande = false, denso = false, acao, mostr
           <MetaDestaque meta={meta} medido={medido} tamanho={t.meta} />
         ) : (
           <div className="grid grid-cols-2 gap-2 mt-2.5" data-testid="numeros-sem-meta">
-            <div className="rounded-2xl px-2.5 py-1.5 min-w-0" style={{ background: suave("#FF7A45", 12) }}>
+            <div className="rounded-[14px] px-2.5 py-1.5 min-w-0" style={{ background: suave("#FF7A45", 12) }}>
               <div className="font-num leading-none tabular-nums text-ink" style={{ fontSize: t.num }}>{p.calorias || 0}</div>
               <div className="inline-flex items-center gap-1 font-bold mt-0.5" style={{ fontSize: t.rodape, color: "#FF9A6C" }}><IconFlame size={t.icone} /> kcal</div>
             </div>
-            <div className="rounded-2xl px-2.5 py-1.5 min-w-0" style={{ background: suave("#FFB020", 12) }}>
+            <div className="rounded-[14px] px-2.5 py-1.5 min-w-0" style={{ background: suave("#FFB020", 12) }}>
               <div className="font-num leading-none tabular-nums text-ink" style={{ fontSize: t.num }}>{p.pontos}</div>
               <TextoAjustado textos={["pts de esforço", "pts"]} max={t.rodape} min={9} className="font-bold mt-0.5" style={{ color: "#FFC24D" }} />
             </div>
@@ -136,13 +136,13 @@ export function EnergiaTurma({ pontos, presentes = 0, config, grande = false, co
   const pequeno = compacto && !grande;
   const n = Math.max(1, presentes);
   return (
-    <div data-testid="energia-turma" data-completa={m.completa ? "sim" : undefined} className="rounded-[14px] border overflow-hidden relative" style={{ borderColor: m.completa ? suave(OURO, 70) : "rgb(255 122 69 / 0.4)", background: "linear-gradient(135deg, rgb(255 122 69 / 0.20), rgb(var(--c-surface)) 70%)" }}>
+    <div data-testid="energia-turma" data-completa={m.completa ? "sim" : undefined} className="rounded-[14px] border overflow-hidden relative" style={{ borderColor: m.completa ? suave(OURO, 70) : "rgb(255 122 69 / 0.4)", background: "rgb(255 122 69 / 0.20)" }}>
       <div className={grande ? "p-5" : pequeno ? "px-3 py-2.5" : "px-3.5 py-3"}>
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 font-display font-bold min-w-0 flex-1" style={{ color: "#FF9A6C", fontSize: grande ? "clamp(1rem, 1.8vw, 1.25rem)" : pequeno ? "0.8125rem" : "0.875rem" }}>
             <IconFlame size={grande ? 22 : pequeno ? 14 : 16} /> <span className="flex-1 min-w-0"><TextoAjustado textos={["Energia da turma", "Energia"]} max={grande ? 20 : pequeno ? 13 : 14} min={10} /></span>
           </div>
-          <span data-testid="marco-da-turma" className={`font-extrabold rounded-full flex-shrink-0 ${grande ? "text-[0.9375rem] px-3 py-1" : "text-[0.625rem] px-2.5 py-0.5"}`} style={{ background: m.completa ? suave(OURO, 24) : "rgb(255 122 69 / 0.18)", color: m.completa ? OURO : "#FFB089" }}>
+          <span data-testid="marco-da-turma" className={`font-extrabold rounded-[12px] flex-shrink-0 ${grande ? "text-[0.9375rem] px-3 py-1" : "text-[0.625rem] px-2.5 py-0.5"}`} style={{ background: m.completa ? suave(OURO, 24) : "rgb(255 122 69 / 0.18)", color: m.completa ? OURO : "#FFB089" }}>
             {m.atual ? m.atual.nome : "Esquentando"}
           </span>
         </div>
@@ -151,7 +151,7 @@ export function EnergiaTurma({ pontos, presentes = 0, config, grande = false, co
           <span className="flex-1 min-w-0 mb-0.5"><TextoAjustado textos={[`de ${m.total} pontos de esforço`, `de ${m.total} pts`, `/ ${m.total}`]} max={grande ? 16 : 12} min={9} className="text-muted font-semibold" /></span>
         </div>
         <div className={`relative w-full rounded-full overflow-hidden bg-surface2 ${grande ? "h-3.5 mt-3" : "h-2.5 mt-2"}`} role="progressbar" aria-valuenow={Math.round(m.pctTotal)} aria-valuemin={0} aria-valuemax={100} aria-label="Progresso da energia da turma">
-          <div className="h-full rounded-full transition-all duration-700 relative overflow-hidden" style={{ width: `${m.pctTotal}%`, background: m.completa ? "linear-gradient(90deg, #FFB020, #FFD23F)" : "linear-gradient(90deg, #FF7A45, #FFD23F)" }}>
+          <div className="h-full rounded-full transition-all duration-700 relative overflow-hidden" style={{ width: `${m.pctTotal}%`, background: m.completa ? "#FFB020" : "#FF7A45" }}>
             <div className="absolute inset-0 brilho-xp" />
           </div>
           {marcos.slice(0, -1).map((x) => (
@@ -185,7 +185,7 @@ export function CaloriasTotais({ lista, rotulo = "Calorias de todos", grande = f
   const n = lista.length;
   const pequeno = compacto && !grande;
   return (
-    <div data-testid="calorias-totais" className="rounded-[14px] border overflow-hidden" style={{ borderColor: "rgb(255 122 69 / 0.4)", background: "linear-gradient(135deg, rgb(255 122 69 / 0.14), rgb(var(--c-surface)) 70%)" }}>
+    <div data-testid="calorias-totais" className="rounded-[14px] border overflow-hidden" style={{ borderColor: "rgb(255 122 69 / 0.4)", background: "rgb(255 122 69 / 0.14)" }}>
       <div className={`flex items-center justify-between gap-3 ${grande ? "p-5" : pequeno ? "px-3 py-2.5" : "px-3.5 py-3"}`}>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5 font-display font-bold" style={{ color: "#FF9A6C" }}><IconFlame size={grande ? 22 : 15} /> <span className="flex-1 min-w-0"><TextoAjustado textos={[rotulo, "Calorias", "Kcal"]} max={grande ? 20 : pequeno ? 13 : 14} min={10} /></span></div>
@@ -208,7 +208,7 @@ export function PlacarMetas({ participantes, meta, grande = false, compacto = fa
   const todos = bateram === itens.length;
   const pequeno = compacto && !grande;
   return (
-    <div data-testid="placar-metas" data-completa={todos ? "sim" : undefined} className="rounded-[14px] border overflow-hidden" style={{ borderColor: todos ? suave(OURO, 70) : suave(OURO, 30), background: `linear-gradient(135deg, ${suave(OURO, todos ? 20 : 10)}, rgb(var(--c-surface)) 70%)` }}>
+    <div data-testid="placar-metas" data-completa={todos ? "sim" : undefined} className="rounded-[14px] border overflow-hidden" style={{ borderColor: todos ? suave(OURO, 70) : suave(OURO, 30), background: `${suave(OURO, todos ? 20 : 10)}` }}>
       <div className={grande ? "p-5" : pequeno ? "px-3 py-2.5" : "px-3.5 py-3"}>
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 font-display font-bold min-w-0 flex-1" style={{ color: OURO, fontSize: grande ? "clamp(1rem, 1.8vw, 1.25rem)" : pequeno ? "0.8125rem" : "0.875rem" }}>
@@ -220,8 +220,8 @@ export function PlacarMetas({ participantes, meta, grande = false, compacto = fa
         <div className={`grid gap-1.5 ${grande ? "mt-3" : "mt-2"}`} style={{ gridTemplateColumns: `repeat(${Math.min(itens.length, grande ? 10 : 6)}, minmax(0, 1fr))` }}>
           {itens.map((i) => (
             <div key={i.id} className="min-w-0" title={`${i.nome}: ${i.av.pct}%`}>
-              <div className="rounded-full overflow-hidden bg-surface2" style={{ height: grande ? 12 : 7 }}>
-                <div className="h-full rounded-full transition-all duration-700" style={{ width: `${i.av.pct}%`, background: i.av.atingida ? "linear-gradient(90deg, #FFB020, #FFD23F)" : "rgb(var(--c-marca))" }} />
+              <div className="rounded-[12px] overflow-hidden bg-surface2" style={{ height: grande ? 12 : 7 }}>
+                <div className="h-full rounded-full transition-all duration-700" style={{ width: `${i.av.pct}%`, background: i.av.atingida ? "#FFB020" : "rgb(var(--c-marca))" }} />
               </div>
               <TextoAjustado textos={[String(i.nome).trim().split(/\s+/)[0], i.iniciais]} max={grande ? 13 : 10} min={8.5} className="text-center font-bold mt-0.5" style={{ color: i.av.atingida ? OURO : "rgb(var(--c-muted))" }} />
             </div>
@@ -241,8 +241,8 @@ export function FaixaCelebracao({ eventos }) {
   return (
     <div className="fixed z-[90] left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-[420px] top-[calc(0.75rem+env(safe-area-inset-top))] space-y-2 pointer-events-none" role="status" aria-live="polite" data-testid="celebracoes">
       {eventos.map((e) => (
-        <div key={e.id} data-testid={`celebracao-${e.tipo}`} className="celebra rounded-2xl border px-4 py-2.5 flex items-center gap-3 shadow-card backdrop-blur-xl" style={{ borderColor: suave(OURO, 70), background: `linear-gradient(135deg, ${suave(OURO, 28)}, rgb(var(--c-surface) / 0.96) 72%)` }}>
-          <span className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: OURO, color: "#1b1400" }}>{e.tipo === "turma" ? <IconFlame size={19} /> : <IconTrophy size={19} />}</span>
+        <div key={e.id} data-testid={`celebracao-${e.tipo}`} className="celebra rounded-[14px] border px-4 py-2.5 flex items-center gap-3 shadow-card backdrop-blur-xl" style={{ borderColor: suave(OURO, 70), background: `${suave(OURO, 28)}` }}>
+          <span className="w-9 h-9 rounded-[12px] flex items-center justify-center flex-shrink-0" style={{ background: OURO, color: "#1b1400" }}>{e.tipo === "turma" ? <IconFlame size={19} /> : <IconTrophy size={19} />}</span>
           <div className="min-w-0">
             <div className="font-display font-bold text-[0.9375rem] leading-tight">{e.titulo}</div>
             {e.texto && <div className="text-[0.75rem] text-muted leading-tight">{e.texto}</div>}

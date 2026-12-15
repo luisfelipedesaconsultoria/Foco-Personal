@@ -53,7 +53,7 @@ export default function AcessoAluno({ nome, email, telefone, senha, appUrl, marc
 
   return (
     <div data-testid="acesso-aluno">
-      <div className="rounded-2xl bg-surface border border-line px-3.5">
+      <div className="rounded-[14px] bg-surface border border-line px-3.5">
         <Linha rotulo="Endereço" valor={String(appUrl).replace(/^https?:\/\//, "")} onCopiar={copiar("url", appUrl)} copiado={copiado === "url"} testid="acesso-endereco" />
         <Linha rotulo="E-mail" valor={email} onCopiar={copiar("email", email)} copiado={copiado === "email"} testid="acesso-email" />
         <Linha rotulo="Senha provisória" valor={senha} grande onCopiar={copiar("senha", senha)} copiado={copiado === "senha"} testid="acesso-senha" />

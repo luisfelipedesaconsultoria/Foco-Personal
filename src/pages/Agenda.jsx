@@ -15,13 +15,13 @@ const iniciais = (nome) => String(nome || "").trim().split(/\s+/).slice(0, 2).ma
 // Chave de ligar e desligar, no mesmo estilo dos ajustes.
 function Chave({ ligado, onChange, titulo, detalhe, testid }) {
   return (
-    <button onClick={() => onChange(!ligado)} role="switch" aria-checked={ligado} data-testid={testid} className="mt-3 w-full min-h-[52px] rounded-2xl bg-surface2 px-4 flex items-center justify-between text-left">
+    <button onClick={() => onChange(!ligado)} role="switch" aria-checked={ligado} data-testid={testid} className="mt-3 w-full min-h-[52px] rounded-[14px] bg-surface2 px-4 flex items-center justify-between text-left">
       <span>
         <span className="block font-bold text-[0.9375rem]">{titulo}</span>
         <span className="block text-[0.75rem] text-muted">{detalhe}</span>
       </span>
-      <span className={`w-12 h-7 rounded-full p-0.5 flex-shrink-0 transition-colors ${ligado ? "bg-green" : "bg-line"}`}>
-        <span className={`block w-6 h-6 rounded-full bg-white transition-transform ${ligado ? "translate-x-5" : ""}`} />
+      <span className={`w-12 h-7 rounded-[12px] p-0.5 flex-shrink-0 transition-colors ${ligado ? "bg-green" : "bg-line"}`}>
+        <span className={`block w-6 h-6 rounded-[12px] bg-white transition-transform ${ligado ? "translate-x-5" : ""}`} />
       </span>
     </button>
   );
@@ -85,7 +85,7 @@ function FormMarcar({ tipo, dia, onTrocar, onSalvo }) {
   return (
     <div data-testid={`marcar-form-${tipo}`}>
       <div className="flex items-center gap-3 -mt-1 mb-3">
-        <span className="w-10 h-10 rounded-2xl flex items-center justify-center flex-shrink-0" style={{ background: `${c.cor}26`, color: c.cor }}>
+        <span className="w-10 h-10 rounded-[14px] flex items-center justify-center flex-shrink-0" style={{ background: `${c.cor}26`, color: c.cor }}>
           <Icone size={19} />
         </span>
         <span className="flex-1 min-w-0">
@@ -217,8 +217,8 @@ function DetalheEvento({ ev, ehTreinador, onClose, onMudou }) {
     <Sheet title={ev.titulo} onClose={onClose}>
       <div data-testid="detalhe-evento">
         <div className="text-[0.875rem] text-muted -mt-2 mb-3 first-letter:uppercase">{diaCompleto(ev.dia)} · {horaDe(ev.quando)}{ev.duracaoMin ? ` · ${ev.duracaoMin >= 120 ? `${ev.duracaoMin / 60} h` : `${ev.duracaoMin} min`}` : ""}</div>
-        {ev.local && <div className="rounded-2xl bg-surface2 px-4 py-3 text-[0.875rem]"><b>Local:</b> {ev.local}</div>}
-        {ev.obs && <div className="rounded-2xl bg-surface2 px-4 py-3 text-[0.875rem] leading-relaxed mt-2">{ev.obs}</div>}
+        {ev.local && <div className="rounded-[14px] bg-surface2 px-4 py-3 text-[0.875rem]"><b>Local:</b> {ev.local}</div>}
+        {ev.obs && <div className="rounded-[14px] bg-surface2 px-4 py-3 text-[0.875rem] leading-relaxed mt-2">{ev.obs}</div>}
         {ehTreinador && <div className="text-[0.75rem] text-muted mt-3">{ev.paraTodos ? "Para todos os seus alunos." : ev.nome ? `Só para ${ev.nome}.` : "Só na sua agenda."}</div>}
         {ehTreinador && (
           <OutlineButton disabled={ocupado} onClick={apagar}>Apagar evento</OutlineButton>
@@ -275,13 +275,13 @@ function FaltaDoAluno({ ev, regra, onClose, onMudou }) {
     <Sheet title={ev.titulo} onClose={onClose}>
       <div className="text-[0.875rem] text-muted -mt-2 mb-3">{diaCompleto(ev.dia)} · {horaDe(ev.quando)}{ev.duracaoMin ? ` · ${ev.duracaoMin} min` : ""}</div>
       {f ? (
-        <div className="rounded-2xl bg-surface2 px-4 py-3 text-[0.875rem] leading-relaxed">
+        <div className="rounded-[14px] bg-surface2 px-4 py-3 text-[0.875rem] leading-relaxed">
           <b>Você avisou que não vai.</b>{" "}
           {f.estado === "aberta" ? `A aula virou reposição: combine o novo horário com seu personal até ${f.reposicaoAte ? `${f.reposicaoAte.slice(8, 10)}/${f.reposicaoAte.slice(5, 7)}` : "o prazo"}.` : f.estado === "reposta" ? "A reposição já está marcada." : f.estado === "vencida" ? "O prazo da reposição terminou. Fale com seu personal." : "Esta aula é considerada dada."}
         </div>
       ) : regra?.ativo && futuro ? (
         <>
-          <div className="rounded-2xl bg-surface2 px-4 py-3 text-[0.8125rem] leading-relaxed text-muted">
+          <div className="rounded-[14px] bg-surface2 px-4 py-3 text-[0.8125rem] leading-relaxed text-muted">
             {aTempo ? `Avisando agora, a aula vira reposição e você tem até ${prazo} para repor.` : regra.semAviso === "repoe" ? `Você está avisando em cima da hora (o combinado é ${regra.avisoHoras <= 0 ? "antes do horário" : `${regra.avisoHoras} h antes`}), mas seu personal ainda deixa repor até ${prazo}.` : `Você está avisando em cima da hora (o combinado é ${regra.avisoHoras <= 0 ? "antes do horário" : `${regra.avisoHoras} h antes`}). Por isso a aula é considerada dada.`}
           </div>
           <Campo rotulo="Motivo" dica="Opcional.">
@@ -296,7 +296,7 @@ function FaltaDoAluno({ ev, regra, onClose, onMudou }) {
             <div className="grid grid-cols-[1fr_1fr_auto] gap-2 mt-2.5">
               <input type="date" className={inputCls} aria-label="Outro dia" value={outroDia} onChange={(e) => setOutroDia(e.target.value)} />
               <input type="time" className={inputCls} aria-label="Outra hora" value={outraHora} onChange={(e) => setOutraHora(e.target.value)} />
-              <button type="button" onClick={adicionarOutro} className="min-h-[52px] px-4 rounded-2xl bg-surface2 font-bold text-[0.8125rem] toque">Incluir</button>
+              <button type="button" onClick={adicionarOutro} className="min-h-[52px] px-4 rounded-[14px] bg-surface2 font-bold text-[0.8125rem] toque">Incluir</button>
             </div>
           </Campo>
           <PrimaryButton onClick={faltar} disabled={ocupado}>{ocupado ? <Spinner size={18} color="rgb(var(--c-on-marca))" /> : sugestoes.length ? "Pedir para remarcar" : "Não vou poder ir"}</PrimaryButton>
@@ -426,11 +426,11 @@ function SeletorAluno({ valor, onChange }) {
       {aberto && (
         <Sheet title="Ver a agenda de" onClose={() => setAberto(false)}>
           <div className="space-y-1.5">
-            <button onClick={() => { onChange(null); setAberto(false); }} className={`w-full min-h-[52px] rounded-2xl px-4 text-left font-bold text-[0.9375rem] ${!valor ? "bg-greenDim text-greenText" : "bg-surface2"}`}>
+            <button onClick={() => { onChange(null); setAberto(false); }} className={`w-full min-h-[52px] rounded-[14px] px-4 text-left font-bold text-[0.9375rem] ${!valor ? "bg-greenDim text-greenText" : "bg-surface2"}`}>
               Todos os alunos
             </button>
             {(alunos || []).filter(alunoAtivo).map((a) => (
-              <button key={a.id} onClick={() => { onChange(a.id); setAberto(false); }} className={`w-full flex items-center gap-3 min-h-[52px] rounded-2xl px-3.5 text-left ${valor === a.id ? "bg-greenDim text-greenText" : "bg-surface2"}`}>
+              <button key={a.id} onClick={() => { onChange(a.id); setAberto(false); }} className={`w-full flex items-center gap-3 min-h-[52px] rounded-[14px] px-3.5 text-left ${valor === a.id ? "bg-greenDim text-greenText" : "bg-surface2"}`}>
                 <Avatar initials={iniciais(a.nome)} src={a.fotoUrl} size={34} />
                 <span className="font-bold text-[0.9375rem] break-words">{a.nome}</span>
               </button>

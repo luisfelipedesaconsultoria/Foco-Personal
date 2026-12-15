@@ -16,14 +16,14 @@ export function Contador({ rotulo, valor, unidade, onMenos, onMais, placeholder 
     <div className="flex-1 min-w-0">
       <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted text-center mb-2">{rotulo}</div>
       <div className={`flex items-center ${compacto ? "gap-1.5" : "gap-2"}`}>
-        <button onClick={onMenos} aria-label={`Diminuir ${rotulo}`} className={`${botao} flex-shrink-0 rounded-2xl bg-surface2 font-bold toque`}>
+        <button onClick={onMenos} aria-label={`Diminuir ${rotulo}`} className={`${botao} flex-shrink-0 rounded-[14px] bg-surface2 font-bold toque`}>
           −
         </button>
         <div className="flex-1 min-w-0 text-center">
           <div className={`font-num leading-none ${compacto ? "text-[2rem]" : "text-[2.75rem]"}`}>{valor ?? placeholder}</div>
           <div className="text-[0.75rem] text-muted h-4">{valor != null ? unidade : ""}</div>
         </div>
-        <button onClick={onMais} aria-label={`Aumentar ${rotulo}`} className={`${botao} flex-shrink-0 rounded-2xl bg-surface2 font-bold toque`}>
+        <button onClick={onMais} aria-label={`Aumentar ${rotulo}`} className={`${botao} flex-shrink-0 rounded-[14px] bg-surface2 font-bold toque`}>
           +
         </button>
       </div>
@@ -44,7 +44,7 @@ export function SerieChips({ series, feita, atual, unidade, cargaDe }) {
             key={i}
             role="listitem"
             aria-label={`Série ${i + 1}${f ? " feita" : e ? " atual" : ""}`}
-            className={`flex-shrink-0 min-w-[64px] rounded-2xl px-3 py-2 text-center border-2 ${f ? "border-green bg-greenDim" : e ? "border-green bg-surface" : "border-line bg-surface2/60"}`}
+            className={`flex-shrink-0 min-w-[64px] rounded-[14px] px-3 py-2 text-center border-2 ${f ? "border-green bg-greenDim" : e ? "border-green bg-surface" : "border-line bg-surface2/60"}`}
           >
             <div className={`text-[0.6875rem] font-extrabold tracking-wider ${f || e ? "text-greenText" : "text-muted"}`}>{f ? <IconCheck size={11} /> : `S${i + 1}`}</div>
             <div className="font-num text-[1rem] leading-tight mt-0.5">
@@ -64,7 +64,7 @@ export function MetodoChip({ chave, onClick }) {
   const m = METODOS[chave];
   if (!m || chave === "normal") return null;
   return (
-    <button onClick={onClick} aria-label={`Método ${m.nome}. Toque para ver como fazer`} className="inline-flex items-center gap-1.5 min-h-[34px] rounded-full px-3 text-[0.8125rem] font-extrabold" style={{ color: "#FFB020", background: suave("#FFB020", 16), border: `1px solid ${suave("#FFB020", 45)}` }}>
+    <button onClick={onClick} aria-label={`Método ${m.nome}. Toque para ver como fazer`} className="inline-flex items-center gap-1.5 min-h-[34px] rounded-[12px] px-3 text-[0.8125rem] font-extrabold" style={{ color: "#FFB020", background: suave("#FFB020", 16), border: `1px solid ${suave("#FFB020", 45)}` }}>
       <IconBolt size={13} /> {m.nome}
       <span className="text-[0.6875rem] font-bold opacity-80">· como fazer</span>
     </button>
@@ -80,13 +80,13 @@ export function MetodoSheet({ chave, onClose }) {
       <div className="f-secao mt-5 mb-2"><h2>Como fazer</h2></div>
       <ol className="space-y-2">
         {m.como.map((passo, i) => (
-          <li key={i} className="flex gap-3 rounded-2xl bg-surface2 px-3.5 py-3">
+          <li key={i} className="flex gap-3 rounded-[14px] bg-surface2 px-3.5 py-3">
             <span className="w-6 h-6 rounded-[12px] bg-greenDim text-greenText text-[0.75rem] font-extrabold flex items-center justify-center flex-shrink-0">{i + 1}</span>
             <span className="text-[0.875rem] leading-relaxed">{passo}</span>
           </li>
         ))}
       </ol>
-      <div className="rounded-2xl border border-line px-3.5 py-3 mt-3 text-[0.8125rem] text-muted leading-relaxed">
+      <div className="rounded-[14px] border border-line px-3.5 py-3 mt-3 text-[0.8125rem] text-muted leading-relaxed">
         <span className="font-extrabold text-ink">Quando usar: </span>
         {m.quando}
         {m.descanso ? <span> Descanso sugerido: {m.descanso} s.</span> : null}
@@ -120,7 +120,7 @@ export function FeedbackSheet({ nome, feitas, total, parcial, onSalvar, onPular,
   const [dor, setDor] = useState(false);
   const [local, setLocal] = useState(null);
   const [comentario, setComentario] = useState("");
-  const chip = (ativo) => `min-h-[40px] px-3.5 rounded-full border-2 text-[0.8125rem] font-bold ${ativo ? "border-green bg-greenDim text-greenText" : "border-line text-muted"}`;
+  const chip = (ativo) => `min-h-[40px] px-3.5 rounded-[12px] border-2 text-[0.8125rem] font-bold ${ativo ? "border-green bg-greenDim text-greenText" : "border-line text-muted"}`;
 
   return (
     <Sheet title={parcial ? "Encerrar este exercício?" : "Como foi este exercício?"} onClose={() => !salvando && onClose()}>
@@ -145,14 +145,14 @@ export function FeedbackSheet({ nome, feitas, total, parcial, onSalvar, onPular,
       <div className="f-secao mt-4 mb-2"><h2>Como você sentiu a carga?</h2></div>
       <div className="grid grid-cols-5 gap-1.5">
         {DIFICULDADES.map(([v, emoji, r]) => (
-          <button key={v} onClick={() => setDificuldade(v)} aria-pressed={dificuldade === v} className={`rounded-2xl border-2 py-2 flex flex-col items-center gap-0.5 ${dificuldade === v ? "border-green bg-greenDim" : "border-line"}`}>
+          <button key={v} onClick={() => setDificuldade(v)} aria-pressed={dificuldade === v} className={`rounded-[14px] border-2 py-2 flex flex-col items-center gap-0.5 ${dificuldade === v ? "border-green bg-greenDim" : "border-line"}`}>
             <span className="text-[1.375rem] leading-none">{emoji}</span>
             <span className={`text-[0.625rem] font-bold ${dificuldade === v ? "text-greenText" : "text-muted"}`}>{r}</span>
           </button>
         ))}
       </div>
 
-      <button onClick={() => setDor((d) => !d)} aria-pressed={dor} className={`mt-4 w-full min-h-[48px] rounded-2xl border-2 px-4 flex items-center justify-between text-[0.9375rem] font-bold ${dor ? "border-[#FF6B6B] bg-[#FF6B6B]/10 text-[#FF6B6B]" : "border-line"}`}>
+      <button onClick={() => setDor((d) => !d)} aria-pressed={dor} className={`mt-4 w-full min-h-[48px] rounded-[14px] border-2 px-4 flex items-center justify-between text-[0.9375rem] font-bold ${dor ? "border-[#FF6B6B] bg-[#FF6B6B]/10 text-[#FF6B6B]" : "border-line"}`}>
         <span>Senti dor</span>
         <span className="text-[0.75rem]">{dor ? "Sim" : "Não"}</span>
       </button>
@@ -214,9 +214,9 @@ export function GravarTecnica({ exercicioNome, sessaoId }) {
     }
   };
 
-  const botao = "flex-1 min-h-[48px] rounded-2xl border-2 border-line px-3 text-[0.8125rem] font-bold flex items-center justify-center gap-2 disabled:opacity-50";
+  const botao = "flex-1 min-h-[48px] rounded-[14px] border-2 border-line px-3 text-[0.8125rem] font-bold flex items-center justify-center gap-2 disabled:opacity-50";
   return (
-    <div className="rounded-2xl border border-line bg-surface2/50 p-3">
+    <div className="rounded-[14px] border border-line bg-surface2/50 p-3">
       <div className="flex items-center justify-between gap-2">
         <div className="text-[0.8125rem] font-extrabold flex items-center gap-1.5">
           <IconVideo size={15} color="rgb(var(--c-marca-texto))" /> Correção de técnica
@@ -322,7 +322,7 @@ export function EscalaEsforco({ valor, onChange }) {
 
 export function Numero({ icone: Icone, valor, rotulo, cor = "rgb(var(--c-marca-texto))" }) {
   return (
-    <div className="rounded-2xl bg-surface2/80 border border-line/70 px-3 py-2.5 min-w-0">
+    <div className="rounded-[14px] bg-surface2/80 border border-line/70 px-3 py-2.5 min-w-0">
       <div className="flex items-center gap-1.5" style={{ color: cor }}>
         {Icone && <Icone size={15} />}
         <span className="font-num leading-none text-ink text-[1.75rem]">{valor}</span>

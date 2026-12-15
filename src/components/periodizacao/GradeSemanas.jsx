@@ -89,7 +89,7 @@ export default function GradeSemanas({ semanas, onChange }) {
         const ab = aberta === i;
         const resumo = s.dias?.length ? "varia por treino" : `${s.reps ? `${s.reps[0]}–${s.reps[1]} reps` : "reps livres"}${s.rir != null ? ` · ${s.rir} na reserva` : ""} · ${serieTxt(s.series || 0)}`;
         return (
-          <div key={i} role="listitem" className="rounded-2xl border border-line bg-surface overflow-hidden" style={ab ? { borderColor: "rgb(var(--c-marca) / 0.5)" } : undefined}>
+          <div key={i} role="listitem" className="rounded-[14px] border border-line bg-surface overflow-hidden" style={ab ? { borderColor: "rgb(var(--c-marca) / 0.5)" } : undefined}>
             <button type="button" onClick={() => setAberta(ab ? -1 : i)} aria-expanded={ab} aria-label={`Semana ${i + 1}: ${s.nome}`} className="w-full text-left px-3.5 py-3 flex items-center gap-3 toque">
               <span className="font-num text-[0.8125rem] font-extrabold text-muted w-8">S{i + 1}</span>
               <span className="min-w-0 flex-1">

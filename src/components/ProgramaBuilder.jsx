@@ -273,7 +273,7 @@ export default function ProgramaBuilder({ modo = "modelo", inicial, exercicios, 
             {rotuloDia(d.nome)}
           </Chip>
         ))}
-        <button onClick={adicionarDia} aria-label="Adicionar treino ao programa" className="flex-shrink-0 min-h-[40px] px-3.5 rounded-full border-2 border-dashed border-green text-greenText text-[0.8125rem] font-bold flex items-center gap-1">
+        <button onClick={adicionarDia} aria-label="Adicionar treino ao programa" className="flex-shrink-0 min-h-[40px] px-3.5 rounded-[12px] border-2 border-dashed border-green text-greenText text-[0.8125rem] font-bold flex items-center gap-1">
           <IconPlus size={14} /> Treino
         </button>
       </div>
@@ -298,7 +298,7 @@ export default function ProgramaBuilder({ modo = "modelo", inicial, exercicios, 
           const id = youtubeId(l.videoUrl);
           const expandido = aberto === l.key;
           return (
-            <div key={l.key} className="rounded-2xl border-2 border-line p-3 bg-surface">
+            <div key={l.key} className="rounded-[14px] border-2 border-line p-3 bg-surface">
               <div className="flex items-center gap-1.5">
                 <span className="w-6 h-6 rounded-[12px] bg-greenDim text-greenText text-[0.75rem] font-extrabold flex items-center justify-center flex-shrink-0">{i + 1}</span>
                 <div className="flex-1 min-w-0 font-bold text-[0.875rem] break-words">{l.nome}</div>
@@ -452,7 +452,7 @@ function BancoExercicios({ exercicios, jaNoDia, onAdicionar, onVoltar, total }) 
       )}
 
       {termo && !exato && (
-        <button onClick={() => { onAdicionar({ nome: busca.trim() }); setBusca(""); }} className="w-full mt-3 text-left rounded-2xl border-2 border-dashed border-green px-4 py-3 text-[0.875rem] font-bold text-greenText">
+        <button onClick={() => { onAdicionar({ nome: busca.trim() }); setBusca(""); }} className="w-full mt-3 text-left rounded-[14px] border-2 border-dashed border-green px-4 py-3 text-[0.875rem] font-bold text-greenText">
           + Adicionar "{busca.trim()}" como exercício novo
         </button>
       )}
@@ -461,7 +461,7 @@ function BancoExercicios({ exercicios, jaNoDia, onAdicionar, onVoltar, total }) 
         {lista.map((e) => {
           const adicionado = jaNoDia.includes(e.nome);
           return (
-            <button key={e.id} onClick={() => onAdicionar(e)} className="w-full flex items-center gap-3 rounded-2xl bg-surface2 px-3.5 py-3 text-left active:scale-[0.99] transition-transform">
+            <button key={e.id} onClick={() => onAdicionar(e)} className="w-full flex items-center gap-3 rounded-[14px] bg-surface2 px-3.5 py-3 text-left active:scale-[0.99] transition-transform">
               <div className="min-w-0 flex-1">
                 <div className="font-bold text-[0.875rem] break-words">{e.nome}</div>
                 <div className="text-[0.75rem] text-muted truncate">{e.grupoMuscular || "Sem grupo"}{e.equipamento ? ` · ${e.equipamento}` : ""}{e.meu ? " · meu" : ""}</div>

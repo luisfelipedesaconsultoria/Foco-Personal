@@ -131,13 +131,13 @@ export default function ConvidarAlunos() {
           <div className="text-[0.75rem] text-muted mt-2">{geral.ativo ? "Serve para qualquer aluno novo" : "Pausado: ninguém consegue usar agora"}</div>
         </div>
         <div className="flex flex-wrap gap-2 mt-4 justify-center">
-          <button onClick={async () => toast((await copiar(geral.codigo)) ? "Código copiado." : "Não foi possível copiar.", "ok")} className="min-h-[44px] px-4 rounded-2xl bg-surface2 font-bold text-[0.8125rem] toque">
+          <button onClick={async () => toast((await copiar(geral.codigo)) ? "Código copiado." : "Não foi possível copiar.", "ok")} className="min-h-[44px] px-4 rounded-[14px] bg-surface2 font-bold text-[0.8125rem] toque">
             Copiar código
           </button>
-          <button onClick={async () => toast((await copiar(geral.link)) ? "Link copiado." : "Não foi possível copiar.", "ok")} className="min-h-[44px] px-4 rounded-2xl bg-surface2 font-bold text-[0.8125rem] toque">
+          <button onClick={async () => toast((await copiar(geral.link)) ? "Link copiado." : "Não foi possível copiar.", "ok")} className="min-h-[44px] px-4 rounded-[14px] bg-surface2 font-bold text-[0.8125rem] toque">
             Copiar link
           </button>
-          <a href={whatsappUrl("", textoConvite("", geral.link, marca))} target="_blank" rel="noopener noreferrer" className="min-h-[44px] px-4 rounded-2xl bg-green text-onGreen font-extrabold text-[0.8125rem] toque flex items-center">
+          <a href={whatsappUrl("", textoConvite("", geral.link, marca))} target="_blank" rel="noopener noreferrer" className="min-h-[44px] px-4 rounded-[14px] bg-green text-onGreen font-extrabold text-[0.8125rem] toque flex items-center">
             Enviar no WhatsApp
           </a>
         </div>
@@ -161,11 +161,11 @@ export default function ConvidarAlunos() {
                       setTrocando(false);
                     }
                   }}
-                  className="min-h-[44px] px-4 rounded-2xl bg-coral text-white font-extrabold text-[0.8125rem] toque disabled:opacity-60"
+                  className="min-h-[44px] px-4 rounded-[14px] bg-coral text-white font-extrabold text-[0.8125rem] toque disabled:opacity-60"
                 >
                   Sim, trocar
                 </button>
-                <button onClick={() => setConfirmarTroca(false)} className="min-h-[44px] px-4 rounded-2xl bg-surface font-bold text-[0.8125rem] toque">
+                <button onClick={() => setConfirmarTroca(false)} className="min-h-[44px] px-4 rounded-[14px] bg-surface font-bold text-[0.8125rem] toque">
                   Voltar
                 </button>
               </div>
@@ -222,10 +222,10 @@ export default function ConvidarAlunos() {
             <div className="text-[0.75rem] font-extrabold uppercase tracking-wide text-muted">Convite pronto{criado.nome ? ` para ${criado.nome}` : ""}</div>
             <div className="font-num text-[1.5rem] tracking-[0.18em] text-greenText mt-1">{criado.codigo}</div>
             <div className="flex flex-wrap gap-2 mt-3">
-              <a href={whatsappUrl(criado.telefone || "", textoConvite(criado.nome || "", criado.link, marca))} target="_blank" rel="noopener noreferrer" className="min-h-[44px] px-4 rounded-2xl bg-green text-onGreen font-extrabold text-[0.8125rem] toque flex items-center">
+              <a href={whatsappUrl(criado.telefone || "", textoConvite(criado.nome || "", criado.link, marca))} target="_blank" rel="noopener noreferrer" className="min-h-[44px] px-4 rounded-[14px] bg-green text-onGreen font-extrabold text-[0.8125rem] toque flex items-center">
                 Enviar no WhatsApp
               </a>
-              <button onClick={async () => toast((await copiar(criado.link)) ? "Link copiado." : "Não foi possível copiar.", "ok")} className="min-h-[44px] px-4 rounded-2xl bg-surface font-bold text-[0.8125rem] toque">
+              <button onClick={async () => toast((await copiar(criado.link)) ? "Link copiado." : "Não foi possível copiar.", "ok")} className="min-h-[44px] px-4 rounded-[14px] bg-surface font-bold text-[0.8125rem] toque">
                 Copiar link
               </button>
             </div>
@@ -250,7 +250,7 @@ export default function ConvidarAlunos() {
                   </div>
                   {cv.estado === "aberto" && (
                     <div className="flex flex-wrap gap-2 mt-3">
-                      <a href={whatsappUrl(cv.telefone || "", textoConvite(cv.nome || "", cv.link, marca))} target="_blank" rel="noopener noreferrer" className="min-h-[44px] px-4 rounded-2xl bg-surface2 font-bold text-[0.8125rem] toque flex items-center">
+                      <a href={whatsappUrl(cv.telefone || "", textoConvite(cv.nome || "", cv.link, marca))} target="_blank" rel="noopener noreferrer" className="min-h-[44px] px-4 rounded-[14px] bg-surface2 font-bold text-[0.8125rem] toque flex items-center">
                         Enviar de novo
                       </a>
                       <button disabled={ocupado} onClick={() => guardar(() => c.revogar(cv.id), "Convite cancelado.")} aria-label={`Cancelar convite ${cv.codigo}`} className="min-h-[44px] px-3 text-[0.8125rem] font-bold text-muted underline">

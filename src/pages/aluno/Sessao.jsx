@@ -40,7 +40,7 @@ function ListaTroca({ titulo, subtitulo, itens, trocando, onEscolher }) {
       )}
       <div className="space-y-1.5">
         {itens.map(({ e, motivo }) => (
-          <button key={e.id} onClick={() => onEscolher(e)} disabled={!!trocando} className="w-full flex items-center justify-between gap-3 min-h-[52px] rounded-2xl bg-surface2 px-3.5 py-2 text-left disabled:opacity-60 toque">
+          <button key={e.id} onClick={() => onEscolher(e)} disabled={!!trocando} className="w-full flex items-center justify-between gap-3 min-h-[52px] rounded-[14px] bg-surface2 px-3.5 py-2 text-left disabled:opacity-60 toque">
             <span className="min-w-0">
               <span className="block font-bold text-[0.875rem] break-words">{nomeLimpo(e.nome)}</span>
               {motivo && <span className="block text-[0.75rem] text-muted break-words">{motivo}</span>}
@@ -602,7 +602,7 @@ export default function Sessao({ atendimento = null }) {
         {confirmacaoDescarte}
         {resultado && concluida && <Confete />}
         <div className="text-center">
-          <div className="w-20 h-20 mx-auto rounded-full flex items-center justify-center pop" style={{ background: concluida ? MARCA : suave("#FFB020", 25), boxShadow: `0 12px 36px -14px ${concluida ? MARCA : "#FFB020"}` }}>
+          <div className="w-20 h-20 mx-auto rounded-[12px] flex items-center justify-center pop" style={{ background: concluida ? MARCA : suave("#FFB020", 25), boxShadow: `0 12px 36px -14px ${concluida ? MARCA : "#FFB020"}` }}>
             {concluida ? <IconTrophy size={38} color="rgb(var(--c-on-marca))" /> : <IconStop size={30} color="#FFB020" />}
           </div>
           <h1 className="font-display font-bold text-[1.625rem] mt-4">{resultado ? (concluida ? "Treino concluído!" : "Treino salvo") : concluida ? "Treino terminado!" : "Encerrar o treino?"}</h1>
@@ -619,7 +619,7 @@ export default function Sessao({ atendimento = null }) {
         </div>
 
         {resultado && cardioFim?.sessao && (
-          <div data-testid="cardio-do-treino" className="rounded-2xl border border-line bg-surface2/60 px-3.5 py-3 mt-3">
+          <div data-testid="cardio-do-treino" className="rounded-[14px] border border-line bg-surface2/60 px-3.5 py-3 mt-3">
             <div className="flex items-center gap-2 font-extrabold text-[0.8125rem]"><IconHeartbeat size={15} color="#FF6B6B" /> Medido pelo bracelete neste treino</div>
             <div className="grid grid-cols-3 gap-2 mt-2 text-center">
               <div><div className="font-num text-[1.25rem]" style={{ color: "#FF7A45" }}>{cardioFim.sessao.calories ?? 0}</div><div className="text-[0.6875rem] text-muted">kcal</div></div>
@@ -635,11 +635,11 @@ export default function Sessao({ atendimento = null }) {
           </div>
         )}
         {resultado && cardioFim?.pendente && (
-          <div role="alert" className="rounded-2xl border border-coral/50 px-3.5 py-3 mt-3 text-[0.8125rem] leading-relaxed text-coral">O treino foi salvo, mas a medição do bracelete ainda não. Ela continua guardada: abra o menu Cardio e finalize por lá.</div>
+          <div role="alert" className="rounded-[14px] border border-coral/50 px-3.5 py-3 mt-3 text-[0.8125rem] leading-relaxed text-coral">O treino foi salvo, mas a medição do bracelete ainda não. Ela continua guardada: abra o menu Cardio e finalize por lá.</div>
         )}
 
         {r.parciais.length > 0 && (
-          <div className="rounded-2xl border border-line bg-surface2/60 px-3.5 py-3 mt-3 text-[0.8125rem] leading-relaxed">
+          <div className="rounded-[14px] border border-line bg-surface2/60 px-3.5 py-3 mt-3 text-[0.8125rem] leading-relaxed">
             <span className="font-extrabold">Encerrados antes do fim: </span>
             {r.parciais.map((e) => `${nomeLimpo(e.nome)} (${nFeitas(e)}/${e.series.length})`).join(", ")}
           </div>
@@ -803,9 +803,9 @@ export default function Sessao({ atendimento = null }) {
                             setFocoId(e.id);
                             setRoteiro(false);
                           }}
-                          className={`w-full flex items-center gap-3 rounded-2xl border-2 px-3.5 py-3 text-left ${atual ? "border-green bg-greenDim" : "border-line"} ${fechado ? "opacity-70" : ""}`}
+                          className={`w-full flex items-center gap-3 rounded-[14px] border-2 px-3.5 py-3 text-left ${atual ? "border-green bg-greenDim" : "border-line"} ${fechado ? "opacity-70" : ""}`}
                         >
-                          <span className={`w-7 h-7 rounded-full flex items-center justify-center text-[0.75rem] font-extrabold flex-shrink-0 ${fechado ? "bg-green text-onGreen" : "bg-surface2 text-muted"}`}>{fechado ? <IconCheck size={13} color="rgb(var(--c-on-marca))" /> : i + 1}</span>
+                          <span className={`w-7 h-7 rounded-[12px] flex items-center justify-center text-[0.75rem] font-extrabold flex-shrink-0 ${fechado ? "bg-green text-onGreen" : "bg-surface2 text-muted"}`}>{fechado ? <IconCheck size={13} color="rgb(var(--c-on-marca))" /> : i + 1}</span>
                           <span className="flex-1 min-w-0">
                             <span className="block font-bold text-[0.875rem] break-words">{nomeLimpo(e.nome)}</span>
                             <span className="block text-[0.75rem] text-muted">
@@ -903,7 +903,7 @@ export default function Sessao({ atendimento = null }) {
                     await recomecar(() => trocarDia(i), `Treino ${letra} aberto.`);
                     setEscolhendo(false);
                   }}
-                  className="w-full min-h-[52px] rounded-2xl border border-line bg-surface2/60 px-3.5 py-2.5 text-left flex items-center gap-3 toque disabled:opacity-60"
+                  className="w-full min-h-[52px] rounded-[14px] border border-line bg-surface2/60 px-3.5 py-2.5 text-left flex items-center gap-3 toque disabled:opacity-60"
                 >
                   <span className="w-9 h-9 rounded-xl bg-surface flex items-center justify-center font-display font-bold flex-shrink-0">{letra.length <= 3 ? letra : i + 1}</span>
                   <span className="min-w-0 flex-1">

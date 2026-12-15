@@ -61,7 +61,7 @@ function NivelCard({ versao }) {
     p?.podios > 0 && [IconTrophy, `${p.podios} ${p.podios === 1 ? "pódio" : "pódios"}`, "#FFD23F"],
   ].filter(Boolean);
   return (
-    <div className="rounded-[14px] border p-4 relative overflow-hidden" style={{ borderColor: suave("rgb(var(--c-marca))", 40), background: "linear-gradient(140deg, rgb(var(--c-marca) / 0.20), rgb(var(--c-surface)) 68%)" }}>
+    <div className="rounded-[14px] border p-4 relative overflow-hidden" style={{ borderColor: suave("rgb(var(--c-marca))", 40), background: "rgb(var(--c-marca) / 0.20)" }}>
       <div className="flex items-center gap-4">
         <ProgressRing pct={n.pct} size={86} stroke={8}>
           <span className="text-[0.5625rem] font-extrabold tracking-wider text-muted -mb-0.5">NÍVEL</span>
@@ -77,7 +77,7 @@ function NivelCard({ versao }) {
       {chips.length > 0 && (
         <div className="flex flex-wrap gap-1.5 mt-3" aria-label="Seu momento">
           {chips.map(([Icone, texto, cor]) => (
-            <span key={texto} className="inline-flex items-center gap-1 text-[0.75rem] font-bold px-2.5 py-1 rounded-full bg-surface/80 border border-line/70" style={cor ? { color: cor } : undefined}>
+            <span key={texto} className="inline-flex items-center gap-1 text-[0.75rem] font-bold px-2.5 py-1 rounded-[12px] bg-surface/80 border border-line/70" style={cor ? { color: cor } : undefined}>
               <Icone size={12} /> <span className="text-ink">{texto}</span>
             </span>
           ))}
@@ -98,11 +98,11 @@ function AulaDisponivel({ t, aluno }) {
   };
   return (
     <>
-      <div className="mt-3 rounded-[14px] border p-4 relative overflow-hidden sobe" style={{ borderColor: "rgb(255 59 59 / 0.5)", background: "linear-gradient(140deg, rgb(255 59 59 / 0.18), rgb(var(--c-surface)) 66%)" }}>
+      <div className="mt-3 rounded-[14px] border p-4 relative overflow-hidden sobe" style={{ borderColor: "rgb(255 59 59 / 0.5)", background: "rgb(255 59 59 / 0.18) 66%)" }}>
         <span className="inline-flex items-center gap-2 text-[0.6875rem] font-extrabold tracking-[0.16em] text-[#FF6B6B]"><span className="ponto-ao-vivo" /> {t.aulaAtiva.comecouEm ? "AULA AO VIVO" : "SALA ABERTA"}</span>
         <div className="font-display font-bold text-[1.25rem] mt-1 leading-tight">{t.aulaAtiva.titulo}</div>
         <div className="text-[0.8125rem] text-muted mt-1 leading-relaxed">{aluno?.treinadorNome ? `${String(aluno.treinadorNome).split(" ")[0]} abriu` : "Seu personal abriu"} a aula. Entre para aparecer no ranking e ganhar XP.</div>
-        {t.gam && t.aulaAtiva.meta && <div data-testid="meta-da-aula" className="inline-flex items-center rounded-full px-3 py-1 mt-2 text-[0.75rem] font-extrabold" style={{ color: "#FFD23F", background: suave("#FFD23F", 16) }}>Meta da aula: {rotuloMeta(t.aulaAtiva.meta)} · +25 XP se bater</div>}
+        {t.gam && t.aulaAtiva.meta && <div data-testid="meta-da-aula" className="inline-flex items-center rounded-[7px] px-3 py-1 mt-2 text-[0.75rem] font-extrabold" style={{ color: "#FFD23F", background: suave("#FFD23F", 16) }}>Meta da aula: {rotuloMeta(t.aulaAtiva.meta)} · +25 XP se bater</div>}
         <PrimaryButton onClick={() => setAbrindo(true)} className="!mt-3.5"><IconPlay size={17} /> Entrar na aula</PrimaryButton>
       </div>
       {abrindo && (
@@ -158,7 +158,7 @@ function IniciarTreino({ t }) {
       </div>
       {x.error && <div className="text-xs text-coral">{x.error}</div>}
       {t.gam && (
-        <div className="w-full rounded-2xl border border-line/70 bg-surface2/50 p-3.5">
+        <div className="w-full rounded-[14px] border border-line/70 bg-surface2/50 p-3.5">
           <SeletorMeta valor={t.meta} onChange={t.escolherMeta} titulo="Meta deste treino (opcional)" />
         </div>
       )}
@@ -187,7 +187,7 @@ function Preparo({ t }) {
   );
   return (
     <>
-      <div data-testid="preparo-treino" className="rounded-[28px] border p-5 relative overflow-hidden" style={{ borderColor: "rgb(255 176 32 / 0.55)", background: "linear-gradient(150deg, rgb(255 176 32 / 0.14), rgb(var(--c-surface)) 62%)" }}>
+      <div data-testid="preparo-treino" className="rounded-[28px] border p-5 relative overflow-hidden" style={{ borderColor: "rgb(255 176 32 / 0.55)", background: "rgb(255 176 32 / 0.14)" }}>
         <div className="flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-2 text-[0.6875rem] font-extrabold tracking-[0.16em] text-[#FFB020]">
             <span className="ponto-ao-vivo" style={{ background: "#FFB020", animation: "none" }} />
@@ -214,7 +214,7 @@ function Preparo({ t }) {
         aulaRolando ? (
           <PrimaryButton onClick={t.comecarTreino} data-testid="comecar-treino" className="!mt-3"><IconPlay size={17} /> Entrar na aula agora</PrimaryButton>
         ) : (
-          <div data-testid="aguardando-personal" className="mt-3 rounded-2xl border border-line/70 bg-surface/70 p-3.5 text-[0.8125rem] leading-relaxed flex items-center gap-2.5">
+          <div data-testid="aguardando-personal" className="mt-3 rounded-[14px] border border-line/70 bg-surface/70 p-3.5 text-[0.8125rem] leading-relaxed flex items-center gap-2.5">
             <Spinner size={16} color="rgb(var(--c-marca))" /> Aguardando {personal} iniciar a aula. Seu tempo começa junto com o dele.
           </div>
         )
@@ -253,7 +253,7 @@ function TreinoNoAr({ t, gam }) {
 
   return (
     <>
-      <div className="rounded-[28px] border p-5 relative overflow-hidden" style={{ borderColor: suave(cor, 55), background: `linear-gradient(150deg, ${suave(cor, 20)}, rgb(var(--c-surface)) 62%)` }}>
+      <div className="rounded-[28px] border p-5 relative overflow-hidden" style={{ borderColor: suave(cor, 55), background: `${suave(cor, 20)}` }}>
         <div className="flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-2 text-[0.6875rem] font-extrabold tracking-[0.16em]" style={{ color: pausado ? "#FFB020" : "#FF6B6B" }}>
             <span className="ponto-ao-vivo" style={pausado ? { background: "#FFB020", animation: "none" } : undefined} />
@@ -261,7 +261,7 @@ function TreinoNoAr({ t, gam }) {
           </span>
           <span className="inline-flex items-center gap-2.5">
             {x.battery != null && <span className="inline-flex items-center gap-1 text-[0.75rem] text-muted"><IconBattery size={14} /> {x.battery}%</span>}
-            <button onClick={() => setTelaCheia(true)} data-testid="abrir-tela-cheia" aria-label="Abrir em tela cheia" className="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-full border border-line text-[0.75rem] font-extrabold text-greenText"><IconExpand size={14} /> Tela cheia</button>
+            <button onClick={() => setTelaCheia(true)} data-testid="abrir-tela-cheia" aria-label="Abrir em tela cheia" className="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-[12px] border border-line text-[0.75rem] font-extrabold text-greenText"><IconExpand size={14} /> Tela cheia</button>
           </span>
         </div>
 
@@ -274,13 +274,13 @@ function TreinoNoAr({ t, gam }) {
         </div>
         {x.bpm && !pausado ? (
           <div className="text-center mt-2.5">
-            <span className="inline-block text-[0.875rem] font-extrabold rounded-full px-3.5 py-1" style={{ color: cor, background: suave(cor, 18) }}>Zona {x.zone.zone} · {x.zone.label}</span>
+            <span className="inline-block text-[0.875rem] font-extrabold rounded-[7px] px-3.5 py-1" style={{ color: cor, background: suave(cor, 18) }}>Zona {x.zone.zone} · {x.zone.label}</span>
           </div>
         ) : null}
         <div className="mt-4"><EscadaZonas atual={!pausado && x.bpm ? x.zone.zone : 0} /></div>
 
         {pausado && (
-          <div className="mt-4 rounded-2xl border border-[#FFB020]/50 bg-[#FFB020]/10 p-3 text-[0.8125rem] leading-relaxed">
+          <div className="mt-4 rounded-[14px] border border-[#FFB020]/50 bg-[#FFB020]/10 p-3 text-[0.8125rem] leading-relaxed">
             O bracelete desconectou. O que já foi medido está guardado: retome o treino ou finalize para salvar.
           </div>
         )}
@@ -305,7 +305,7 @@ function TreinoNoAr({ t, gam }) {
       {reconectando && (
         <OutlineButton onClick={t.retomarTreino}><IconBluetooth size={16} /> Reconectar agora</OutlineButton>
       )}
-      <button onClick={() => setConfirmando(true)} className="btn-3d w-full mt-3 min-h-[54px] rounded-2xl font-extrabold text-[0.9375rem] flex items-center justify-center gap-2 text-white" style={{ background: "#E0412F", ["--sombra-botao"]: "0 4px 0 #8c2417" }}>
+      <button onClick={() => setConfirmando(true)} className="btn-3d w-full mt-3 min-h-[54px] rounded-[14px] font-extrabold text-[0.9375rem] flex items-center justify-center gap-2 text-white" style={{ background: "#E0412F", ["--sombra-botao"]: "0 4px 0 #8c2417" }}>
         <IconStop size={17} /> {t.naAula ? "Finalizar e sair da aula" : "Finalizar treino"}
       </button>
       {t.naAula && (

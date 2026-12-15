@@ -70,7 +70,7 @@ function EspacoVideo({ url, titulo, onAbrir }) {
           <VideoExercicio url={url} titulo={titulo} autoplay encaixar={caixa} />
         </div>
       ) : (
-        <button onClick={onAbrir} aria-label={`Assistir ao vídeo: ${titulo}`} className="absolute inset-0 rounded-2xl overflow-hidden border border-line bg-black group">
+        <button onClick={onAbrir} aria-label={`Assistir ao vídeo: ${titulo}`} className="absolute inset-0 rounded-[14px] overflow-hidden border border-line bg-black group">
           {youtubeId(url) && <img src={miniatura(youtubeId(url))} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover opacity-60" />}
           <span className="absolute inset-0 flex items-center justify-center gap-2.5 text-white font-extrabold text-[0.875rem]">
             <span className="w-10 h-10 rounded-[12px] bg-green flex items-center justify-center"><IconPlay size={16} color="rgb(var(--c-on-marca))" filled /></span>
@@ -149,7 +149,7 @@ function LinhaUltimaVez({ ultima, rodada, sugestao, onToque }) {
       <span className="font-extrabold flex-shrink-0" style={{ color: "rgb(var(--c-marca-texto))" }}>Última vez</span>
       <span className="font-semibold text-muted truncate">{s?.carga != null ? `${kg(s.carga)} kg × ${s.reps ?? "—"}` : `${s?.reps ?? "—"}`}</span>
       {sugestao && (
-        <span className="ml-auto flex-shrink-0 rounded-full px-2.5 py-0.5 text-[0.75rem] font-extrabold bg-greenDim text-greenText">
+        <span className="ml-auto flex-shrink-0 rounded-[7px] px-2.5 py-0.5 text-[0.75rem] font-extrabold bg-greenDim text-greenText">
           {SUG[sugestao.acao] || SUG.subir} {kg(sugestao.cargaSugerida)} kg
         </span>
       )}
@@ -179,7 +179,7 @@ export default function TelaExercicio({
     <div data-tela-exercicio className="h-[100dvh] max-w-[420px] mx-auto px-4 pt-[calc(0.5rem+env(safe-area-inset-top))] pb-[calc(0.75rem+env(safe-area-inset-bottom))] flex flex-col overflow-hidden page-enter">
       {/* topo: sair, progresso (toque abre a lista) e tempo */}
       <div className="flex items-center gap-2 flex-shrink-0">
-        <button onClick={onFechar} aria-label="Sair ou encerrar o treino" className="w-11 h-11 -ml-2 flex items-center justify-center text-muted rounded-full flex-shrink-0">
+        <button onClick={onFechar} aria-label="Sair ou encerrar o treino" className="w-11 h-11 -ml-2 flex items-center justify-center text-muted rounded-[12px] flex-shrink-0">
           <IconClose size={22} />
         </button>
         <button onClick={onRoteiro} aria-label="Ver todos os exercícios do treino" className="flex-1 min-w-0 min-h-[44px] flex items-center gap-2.5">
@@ -273,12 +273,12 @@ export default function TelaExercicio({
             <div className="text-[0.8125rem] text-muted">{meta.join(" · ")}</div>
             {ultima && <UltimaVez ultima={ultima} rodada={serieIdx} sugestao={sugestao} />}
             {ex.obs && (
-              <div className="rounded-2xl border-2 border-line bg-surface2 px-4 py-3 text-[0.875rem] leading-relaxed">
+              <div className="rounded-[14px] border-2 border-line bg-surface2 px-4 py-3 text-[0.875rem] leading-relaxed">
                 <span className="font-extrabold text-greenText">Recado do treinador: </span>{ex.obs}
               </div>
             )}
             {ex.dica && (
-              <div className="rounded-2xl bg-surface2/70 px-4 py-3 text-[0.875rem] leading-relaxed">
+              <div className="rounded-[14px] bg-surface2/70 px-4 py-3 text-[0.875rem] leading-relaxed">
                 <div className="font-bold mb-1">Como executar</div>
                 <p className="text-muted">{ex.dica}</p>
               </div>

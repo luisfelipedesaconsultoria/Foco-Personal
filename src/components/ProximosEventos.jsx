@@ -23,7 +23,7 @@ export default function ProximosEventos({ papel = "treinador", limite = 3, class
   return (
     <Card className={`!p-0 overflow-hidden ${className}`} data-testid="proximos-eventos">
       <button onClick={ir} className="w-full flex items-center gap-3 min-h-[56px] px-4 text-left toque">
-        <span className="w-10 h-10 rounded-2xl flex items-center justify-center flex-shrink-0" style={{ background: "#C77DFF26", color: "#C77DFF" }}>
+        <span className="w-10 h-10 rounded-[14px] flex items-center justify-center flex-shrink-0" style={{ background: "#C77DFF26", color: "#C77DFF" }}>
           <IconTrophy size={20} />
         </span>
         <span className="flex-1 min-w-0">

@@ -78,7 +78,7 @@ export default function Conquistas() {
               {dias.map((d, i) => (
                 <div key={i} className="flex flex-col items-center gap-1.5">
                   <div
-                    className={`w-9 h-9 rounded-full flex items-center justify-center text-[0.75rem] font-extrabold border-2 ${
+                    className={`w-9 h-9 rounded-[12px] flex items-center justify-center text-[0.75rem] font-extrabold border-2 ${
                       d.treinou ? "bg-green border-green text-onGreen" : d.hoje ? "border-green text-greenText" : "border-line text-muted"
                     }`}
                   >

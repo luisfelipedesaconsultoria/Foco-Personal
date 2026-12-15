@@ -25,8 +25,8 @@ export default function CardioNoTreino({ antes = false, compacto = false }) {
   // explicar, o cartão fica na tela dizendo o que fazer. O treino de musculação segue normal.
   if (!x.supported) {
     return (
-      <div data-testid="cardio-no-treino" className="mt-3 rounded-2xl border border-dashed border-line px-3.5 py-2.5 flex items-start gap-3">
-        <span className="w-9 h-9 rounded-full bg-surface2 text-muted flex items-center justify-center flex-shrink-0"><IconHeartbeat size={17} /></span>
+      <div data-testid="cardio-no-treino" className="mt-3 rounded-[14px] border border-dashed border-line px-3.5 py-2.5 flex items-start gap-3">
+        <span className="w-9 h-9 rounded-[12px] bg-surface2 text-muted flex items-center justify-center flex-shrink-0"><IconHeartbeat size={17} /></span>
         <div className="flex-1 min-w-0">
           <div className="font-bold text-[0.8125rem]">Bracelete neste treino <span className="text-muted font-semibold">(opcional)</span></div>
           <div data-testid="bracelete-indisponivel" className="text-[0.6875rem] text-muted leading-snug mt-0.5">Este navegador não conecta braceletes. Abra o Foco Personal pelo Bluefy (iPhone), pelo Chrome (Android) ou pelo Chrome/Edge no computador. O treino funciona normalmente sem ele.</div>
@@ -40,14 +40,14 @@ export default function CardioNoTreino({ antes = false, compacto = false }) {
     const conectando = x.status === "connecting";
     return (
       <>
-        <div data-testid="cardio-no-treino" className="mt-3 rounded-2xl border border-dashed border-line px-3.5 py-2.5 flex items-center gap-3">
+        <div data-testid="cardio-no-treino" className="mt-3 rounded-[14px] border border-dashed border-line px-3.5 py-2.5 flex items-center gap-3">
           <span className="w-9 h-9 rounded-[12px] bg-greenDim text-greenText flex items-center justify-center flex-shrink-0"><IconHeartbeat size={17} /></span>
           <div className="flex-1 min-w-0">
             <div className="font-bold text-[0.8125rem]">Bracelete neste treino <span className="text-muted font-semibold">(opcional)</span></div>
             <div className="text-[0.6875rem] text-muted leading-snug">{t.meta ? `Meta: ${rotuloMeta(t.meta)}. ` : ""}{x.error || "Conta as calorias e o esforço deste treino."}</div>
           </div>
           {t.gam && <button onClick={() => setEscolhendoMeta(true)} className="text-[0.75rem] font-bold text-muted min-h-[40px] px-1">Meta</button>}
-          <button onClick={antes ? t.prepararTreino : t.iniciarTreino} data-testid="conectar-bracelete-treino" disabled={conectando} className="bg-green text-onGreen font-extrabold text-[0.75rem] px-3.5 min-h-[40px] rounded-full inline-flex items-center gap-1.5 disabled:opacity-60">
+          <button onClick={antes ? t.prepararTreino : t.iniciarTreino} data-testid="conectar-bracelete-treino" disabled={conectando} className="bg-green text-onGreen font-extrabold text-[0.75rem] px-3.5 min-h-[40px] rounded-[12px] inline-flex items-center gap-1.5 disabled:opacity-60">
             {conectando ? <Spinner size={13} color="rgb(var(--c-on-marca))" /> : <IconBluetooth size={13} color="rgb(var(--c-on-marca))" />} Conectar
           </button>
         </div>
@@ -65,9 +65,9 @@ export default function CardioNoTreino({ antes = false, compacto = false }) {
   if (x.aguardando) {
     const lendo = x.status === "connected" && !!x.bpm;
     return (
-      <div data-testid="cardio-no-treino" className="mt-3 rounded-2xl border px-3.5 py-3" style={{ borderColor: "rgb(255 176 32 / 0.55)", background: "linear-gradient(135deg, rgb(255 176 32 / 0.14), rgb(var(--c-surface)) 70%)" }}>
+      <div data-testid="cardio-no-treino" className="mt-3 rounded-[14px] border px-3.5 py-3" style={{ borderColor: "rgb(255 176 32 / 0.55)", background: "rgb(255 176 32 / 0.14)" }}>
         <div className="flex items-center gap-3">
-          <span className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 bg-[#FFB020]/20 text-[#FFB020]"><IconHeartbeat size={17} /></span>
+          <span className="w-9 h-9 rounded-[12px] flex items-center justify-center flex-shrink-0 bg-[#FFB020]/20 text-[#FFB020]"><IconHeartbeat size={17} /></span>
           <div className="flex-1 min-w-0">
             <div className="font-bold text-[0.8125rem]">{lendo ? `Bracelete pronto · ${x.bpm} bpm` : x.status === "connecting" ? "Conectando ao bracelete…" : "Bracelete conectado, aguardando a leitura…"}</div>
             <div className="text-[0.6875rem] text-muted leading-snug">A medição começa quando você tocar em {antes ? "Começar sessão" : "Começar"}; calorias e frequência entram no card deste treino.</div>
@@ -83,14 +83,14 @@ export default function CardioNoTreino({ antes = false, compacto = false }) {
   const caiu = x.status === "idle";
   const reconectando = x.status === "reconnecting";
   return (
-    <div data-testid="cardio-no-treino" className="mt-3 rounded-2xl border px-3.5 py-3" style={{ borderColor: suave(cor, 50), background: `linear-gradient(135deg, ${suave(cor, 18)}, rgb(var(--c-surface)) 70%)` }}>
+    <div data-testid="cardio-no-treino" className="mt-3 rounded-[14px] border px-3.5 py-3" style={{ borderColor: suave(cor, 50), background: `${suave(cor, 18)}` }}>
       <div className="flex items-center gap-3">
-        <span className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: suave(cor, 20), color: cor }}><IconHeartbeat size={17} /></span>
+        <span className="w-9 h-9 rounded-[12px] flex items-center justify-center flex-shrink-0" style={{ background: suave(cor, 20), color: cor }}><IconHeartbeat size={17} /></span>
         <div className="flex-1 min-w-0">
           <div className="flex items-baseline gap-2">
             <span className={`font-num text-[1.75rem] leading-none tabular-nums ${x.bpm && !caiu ? "batida" : ""}`} style={{ color: `color-mix(in srgb, ${cor} 70%, rgb(var(--c-ink)))`, animationDuration: x.bpm ? `${Math.max(0.35, 60 / x.bpm)}s` : undefined }}>{x.bpm && !caiu ? x.bpm : "--"}</span>
             <span className="text-[0.6875rem] text-muted font-semibold">bpm</span>
-            {x.zone && x.bpm && !caiu && <span className="text-[0.6875rem] font-extrabold rounded-full px-2 py-0.5" style={{ color: cor, background: suave(cor, 18) }}>Z{x.zone.zone}</span>}
+            {x.zone && x.bpm && !caiu && <span className="text-[0.6875rem] font-extrabold rounded-[7px] px-2 py-0.5" style={{ color: cor, background: suave(cor, 18) }}>Z{x.zone.zone}</span>}
           </div>
           <div className="flex items-center gap-3 text-[0.75rem] text-muted font-semibold mt-0.5">
             <span className="inline-flex items-center gap-1" style={{ color: "#FF7A45" }}><IconFlame size={12} /> <b className="text-ink">{x.calories || 0}</b> <span className="text-muted">kcal</span></span>
@@ -117,7 +117,7 @@ export default function CardioNoTreino({ antes = false, compacto = false }) {
 // Faixa de uma linha na própria tela do exercício (sem rolagem): o bracelete fica à vista durante o treino.
 // Sem bracelete: convite para conectar. Com bracelete: batimento, zona, calorias e tempo ao vivo; se cair, reconecta num toque.
 function FaixaBracelete({ t, x, antes }) {
-  const base = "mt-1.5 rounded-2xl border px-3 min-h-[44px] flex items-center gap-2.5 flex-shrink-0";
+  const base = "mt-1.5 rounded-[14px] border px-3 min-h-[44px] flex items-center gap-2.5 flex-shrink-0";
   // Navegador sem Bluetooth (Safari ou o app normal no iPhone): a faixa não some em silêncio, diz o que fazer.
   if (!x.supported) {
     return (
@@ -133,7 +133,7 @@ function FaixaBracelete({ t, x, antes }) {
       <div data-testid="faixa-bracelete" className={`${base} border-dashed border-line`}>
         <span className="text-greenText flex-shrink-0"><IconHeartbeat size={16} /></span>
         <div className="flex-1 min-w-0 text-[0.75rem] font-bold break-words">Bracelete <span className="text-muted font-semibold">(opcional)</span>{x.error ? <span className="text-coral font-semibold"> · {x.error}</span> : null}</div>
-        <button onClick={antes ? t.prepararTreino : t.iniciarTreino} data-testid="conectar-bracelete-faixa" disabled={conectando} className="bg-green text-onGreen font-extrabold text-[0.75rem] px-3 min-h-[34px] rounded-full inline-flex items-center gap-1.5 disabled:opacity-60">
+        <button onClick={antes ? t.prepararTreino : t.iniciarTreino} data-testid="conectar-bracelete-faixa" disabled={conectando} className="bg-green text-onGreen font-extrabold text-[0.75rem] px-3 min-h-[34px] rounded-[12px] inline-flex items-center gap-1.5 disabled:opacity-60">
           {conectando ? <Spinner size={12} color="rgb(var(--c-on-marca))" /> : <IconBluetooth size={12} color="rgb(var(--c-on-marca))" />} Conectar
         </button>
       </div>
@@ -147,7 +147,7 @@ function FaixaBracelete({ t, x, antes }) {
       <span className="flex-shrink-0" style={{ color: cor }}><IconHeartbeat size={17} /></span>
       <span className={`font-num text-[1.375rem] leading-none tabular-nums ${x.bpm && !caiu ? "batida" : ""}`} style={{ color: `color-mix(in srgb, ${cor} 70%, rgb(var(--c-ink)))`, animationDuration: x.bpm ? `${Math.max(0.35, 60 / x.bpm)}s` : undefined }}>{x.bpm || "—"}</span>
       <span className="text-[0.6875rem] text-muted font-semibold -ml-1">bpm</span>
-      {x.zone && x.bpm && !caiu && <span className="text-[0.6875rem] font-extrabold rounded-full px-2 py-0.5" style={{ color: cor, background: suave(cor, 18) }}>Z{x.zone.zone}</span>}
+      {x.zone && x.bpm && !caiu && <span className="text-[0.6875rem] font-extrabold rounded-[7px] px-2 py-0.5" style={{ color: cor, background: suave(cor, 18) }}>Z{x.zone.zone}</span>}
       <span className="ml-auto inline-flex items-center gap-1 text-[0.75rem] font-semibold" style={{ color: "#FF7A45" }}><IconFlame size={12} /> <b className="text-ink">{x.calories || 0}</b> <span className="text-muted">kcal</span></span>
       {(caiu || reconectando) && <button onClick={t.retomarTreino} className="min-h-[34px] px-3 rounded-[12px] bg-greenDim text-greenText font-extrabold text-[0.6875rem]">{reconectando ? "Reconectar" : "Reconectar"}</button>}
     </div>

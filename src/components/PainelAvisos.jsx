@@ -69,7 +69,7 @@ export default function PainelAvisos({ papel, avisos, onClose }) {
             ["todas", "Todos"],
             ["nao", naoLidos ? `Não lidos · ${naoLidos}` : "Não lidos"],
           ].map(([v, r]) => (
-            <button key={v} aria-pressed={filtro === v} onClick={() => setFiltro(v)} className={`min-h-[36px] px-3.5 rounded-full text-[0.75rem] font-bold ${filtro === v ? "bg-ink text-bg" : "bg-surface2 text-muted"}`}>
+            <button key={v} aria-pressed={filtro === v} onClick={() => setFiltro(v)} className={`min-h-[36px] px-3.5 rounded-[12px] text-[0.75rem] font-bold ${filtro === v ? "bg-ink text-bg" : "bg-surface2 text-muted"}`}>
               {r}
             </button>
           ))}
@@ -92,7 +92,7 @@ export default function PainelAvisos({ papel, avisos, onClose }) {
                   const m = metaAviso(n.tipo);
                   const Icone = m.icone;
                   return (
-                    <button key={n.id} onClick={() => abrir(n)} className={`w-full text-left flex gap-3 px-3 py-2.5 rounded-2xl items-start ${n.lido ? "" : "bg-greenDim"}`}>
+                    <button key={n.id} onClick={() => abrir(n)} className={`w-full text-left flex gap-3 px-3 py-2.5 rounded-[14px] items-start ${n.lido ? "" : "bg-greenDim"}`}>
                       <span className="w-10 h-10 rounded-[14px] bg-surface2 text-greenText flex items-center justify-center flex-shrink-0">
                         <Icone size={19} />
                       </span>

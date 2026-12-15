@@ -54,15 +54,15 @@ function DetalheSessao({ id, alunoId, onClose }) {
       ) : (
         <>
           <div className="grid grid-cols-3 gap-2 text-center">
-            <div className="rounded-2xl bg-surface2 py-3"><div className="font-num text-[1.25rem]">{s.seriesFeitas}/{s.seriesPrevistas}</div><div className="text-[0.75rem] text-muted">séries</div></div>
-            <div className="rounded-2xl bg-surface2 py-3"><div className="font-num text-[1.25rem]">{s.volumeKg ? volume(s.volumeKg) : "—"}</div><div className="text-[0.75rem] text-muted">volume</div></div>
-            <div className="rounded-2xl bg-surface2 py-3"><div className="font-num text-[1.25rem]">{duracao(s.duracaoSeg)}</div><div className="text-[0.75rem] text-muted">duração</div></div>
+            <div className="rounded-[14px] bg-surface2 py-3"><div className="font-num text-[1.25rem]">{s.seriesFeitas}/{s.seriesPrevistas}</div><div className="text-[0.75rem] text-muted">séries</div></div>
+            <div className="rounded-[14px] bg-surface2 py-3"><div className="font-num text-[1.25rem]">{s.volumeKg ? volume(s.volumeKg) : "—"}</div><div className="text-[0.75rem] text-muted">volume</div></div>
+            <div className="rounded-[14px] bg-surface2 py-3"><div className="font-num text-[1.25rem]">{duracao(s.duracaoSeg)}</div><div className="text-[0.75rem] text-muted">duração</div></div>
           </div>
           <div className="text-[0.8125rem] text-muted mt-2">
             {STATUS[s.status]?.[0] || ""}{s.esforco ? ` · esforço ${s.esforco}/10` : ""}{s.xp ? ` · +${s.xp} XP` : ""}
           </div>
           {s.cardio && (
-            <div data-testid="cardio-da-sessao" className="mt-3 rounded-2xl border border-line bg-surface2/60 px-3.5 py-3">
+            <div data-testid="cardio-da-sessao" className="mt-3 rounded-[14px] border border-line bg-surface2/60 px-3.5 py-3">
               <div className="flex items-center gap-2 font-extrabold text-[0.8125rem]"><IconHeartbeat size={15} color="#FF6B6B" /> Medido pelo bracelete neste treino</div>
               <div className="grid grid-cols-3 gap-2 mt-2 text-center">
                 <div><div className="font-num text-[1.25rem]" style={{ color: "#FF7A45" }}>{s.cardio.calorias ?? 0}</div><div className="text-[0.6875rem] text-muted">kcal</div></div>
@@ -76,17 +76,17 @@ function DetalheSessao({ id, alunoId, onClose }) {
           )}
           {s.registradaPor === "treinador" && <div className="mt-2 text-[0.75rem] font-extrabold text-greenText">Lançado pelo personal (atendimento presencial)</div>}
           {s.checkin && (
-            <div className="mt-2 rounded-2xl bg-surface2 px-3.5 py-2.5 text-[0.8125rem] leading-relaxed">
+            <div className="mt-2 rounded-[14px] bg-surface2 px-3.5 py-2.5 text-[0.8125rem] leading-relaxed">
               <div className="font-extrabold mb-0.5">Check-in de chegada</div>
               <ResumoCheckin checkin={s.checkin} />
             </div>
           )}
-          {s.comentario && <div className="mt-2 rounded-2xl bg-surface2 px-3.5 py-2.5 text-[0.8125rem] leading-relaxed">"{s.comentario}"</div>}
+          {s.comentario && <div className="mt-2 rounded-[14px] bg-surface2 px-3.5 py-2.5 text-[0.8125rem] leading-relaxed">"{s.comentario}"</div>}
           <div className="space-y-2 mt-4">
             {dados.exercicios.map((e) => {
               const bl = agruparBlocos(dados.exercicios).find((b) => b.bloco && b.itens.some((i) => i.id === e.id));
               return (
-              <div key={e.id} className="rounded-2xl border border-line px-3.5 py-3">
+              <div key={e.id} className="rounded-[14px] border border-line px-3.5 py-3">
                 <div className="flex items-start justify-between gap-2">
                   <div className="font-bold text-[0.875rem] min-w-0">{nomeLimpo(e.nome)}</div>
                   {e.parcial && <Badge color="#FFB020" bg="rgb(255 176 32 / 0.16)">Encerrado antes</Badge>}
@@ -191,7 +191,7 @@ export default function HistoricoTreino({ alunoId, versao = 0, treinador = false
                       {s.seriesFeitas}/{s.seriesPrevistas} séries · {duracao(s.duracaoSeg)}{s.volumeKg ? ` · ${volume(s.volumeKg)}` : ""}{s.esforco ? ` · esforço ${s.esforco}` : ""}{s.cardio ? " · " + (s.cardio.calorias ?? 0) + " kcal medidos" : ""}
                     </div>
                   </div>
-                  <span className="text-[0.6875rem] font-extrabold rounded-full px-2.5 py-1 flex-shrink-0 flex items-center gap-1" style={{ color: cor, background: bg }}>
+                  <span className="text-[0.6875rem] font-extrabold rounded-[7px] px-2.5 py-1 flex-shrink-0 flex items-center gap-1" style={{ color: cor, background: bg }}>
                     {s.status === "concluida" && <IconCheck size={10} />} {rotulo}
                   </span>
                   <IconChevronRight size={14} color="rgb(var(--c-muted))" />

@@ -444,7 +444,7 @@ export default function GerarPlano() {
         <div>
           <CartaoModelo modelo={modelo} motivos={modelo.chave === rec.modelo.chave ? rec.motivos : null} destaque />
           {avisos.length > 0 && (
-            <div className="mt-3 rounded-2xl px-3.5 py-2.5 text-[0.8125rem] leading-relaxed" style={{ background: "rgba(232,162,61,0.16)" }} role="status">
+            <div className="mt-3 rounded-[14px] px-3.5 py-2.5 text-[0.8125rem] leading-relaxed" style={{ background: "rgba(232,162,61,0.16)" }} role="status">
               {avisos.map((a, i) => (
                 <div key={i}>{a}</div>
               ))}

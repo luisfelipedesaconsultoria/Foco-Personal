@@ -51,7 +51,7 @@ export default function PaginaPublica() {
     <div className="min-h-screen px-[18px] py-8 max-w-[560px] mx-auto page-enter">
       <header className="flex items-center gap-3">
         {pagina.fotoUrl ? (
-          <img src={pagina.fotoUrl} alt="" width={56} height={56} className="w-14 h-14 rounded-full object-cover border-2 border-line" />
+          <img src={pagina.fotoUrl} alt="" width={56} height={56} className="w-14 h-14 rounded-[12px] object-cover border-2 border-line" />
         ) : (
           <div className="w-14 h-14 rounded-[12px] bg-greenDim text-greenText flex items-center justify-center font-display font-bold text-[1.25rem]" aria-hidden="true">{(nomeExibido || "?").slice(0, 1).toUpperCase()}</div>
         )}
@@ -75,7 +75,7 @@ export default function PaginaPublica() {
           <h2 className="font-display font-bold text-[1.0625rem]">Como posso te ajudar</h2>
           <ul className="mt-3 space-y-2.5">
             {pagina.servicos.map((s) => (
-              <li key={s.id} className="rounded-2xl border border-line bg-surface p-4" data-testid="pagina-servico">
+              <li key={s.id} className="rounded-[14px] border border-line bg-surface p-4" data-testid="pagina-servico">
                 <div className="flex items-start justify-between gap-3">
                   <div className="font-bold text-[0.9375rem]">{s.nome}</div>
                   {s.preco != null && <div className="font-display font-bold text-[0.9375rem] whitespace-nowrap">{rotuloPreco(s.preco)}</div>}

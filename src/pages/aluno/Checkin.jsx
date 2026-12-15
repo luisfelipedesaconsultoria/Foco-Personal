@@ -86,7 +86,7 @@ export default function Checkin() {
               <button
                 key={n}
                 onClick={() => pick(STEPS[step].field, n)}
-                className={`flex-1 aspect-square rounded-2xl font-num text-[1.375rem] border-[1.5px] transition-all ${
+                className={`flex-1 aspect-square rounded-[14px] font-num text-[1.375rem] border-[1.5px] transition-all ${
                   answers[STEPS[step].field] === n ? "bg-greenDim border-green text-greenText scale-105" : "bg-surface border-line text-ink"
                 }`}
               >
@@ -111,7 +111,7 @@ export default function Checkin() {
                 key={v}
                 data-testid={"checkin-alcool-" + v}
                 onClick={() => pick("alcool", v)}
-                className={"w-full min-h-[56px] rounded-2xl px-4 text-left font-bold text-[0.9375rem] border-[1.5px] transition-all " + (answers.alcool === v ? "bg-greenDim border-green text-greenText" : "bg-surface border-line text-ink")}
+                className={"w-full min-h-[56px] rounded-[14px] px-4 text-left font-bold text-[0.9375rem] border-[1.5px] transition-all " + (answers.alcool === v ? "bg-greenDim border-green text-greenText" : "bg-surface border-line text-ink")}
               >
                 {r}
               </button>

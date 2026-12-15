@@ -35,7 +35,7 @@ export function ResumoDaAula({ aula, ranking, energia, gamificacao = true }) {
         </div>
       </div>
 
-      <div className="rounded-2xl border border-line bg-surface2/60 p-3.5" data-testid="resumo-zonas-turma">
+      <div className="rounded-[14px] border border-line bg-surface2/60 p-3.5" data-testid="resumo-zonas-turma">
         <div className="flex items-center justify-between gap-2">
           <div className="text-[0.6875rem] font-extrabold tracking-wider uppercase text-muted">Tempo da turma em cada zona</div>
           {zonaDom && <span className="text-[0.6875rem] font-bold" style={{ color: zonaDom.color }}>Z{zonaDom.zone} · {zonaDom.label}</span>}
@@ -53,26 +53,26 @@ export function ResumoDaAula({ aula, ranking, energia, gamificacao = true }) {
 
       {gamificacao && (
         <div className="grid grid-cols-1 gap-2.5">
-          <div data-testid="resumo-energia" className="rounded-2xl border p-3.5" style={{ borderColor: "rgb(255 122 69 / 0.4)", background: "linear-gradient(135deg, rgb(255 122 69 / 0.16), rgb(var(--c-surface)) 70%)" }}>
+          <div data-testid="resumo-energia" className="rounded-[14px] border p-3.5" style={{ borderColor: "rgb(255 122 69 / 0.4)", background: "rgb(255 122 69 / 0.16)" }}>
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 font-display font-bold text-[0.875rem]" style={{ color: "#FF9A6C" }}><IconFlame size={16} /> Energia da turma</div>
-              <span className="text-[0.6875rem] font-extrabold rounded-full px-2.5 py-0.5" style={{ background: e.completa ? suave(OURO, 24) : "rgb(255 122 69 / 0.18)", color: e.completa ? OURO : "#FFB089" }}>{e.atual ? e.atual.nome : "Esquentando"}</span>
+              <span className="text-[0.6875rem] font-extrabold rounded-[7px] px-2.5 py-0.5" style={{ background: e.completa ? suave(OURO, 24) : "rgb(255 122 69 / 0.18)", color: e.completa ? OURO : "#FFB089" }}>{e.atual ? e.atual.nome : "Esquentando"}</span>
             </div>
             <div className="flex items-end gap-2 mt-1">
               <span className="font-num text-[1.75rem] leading-none">{r.pontos}</span>
               <span className="text-[0.75rem] text-muted font-semibold mb-0.5">de {e.total} pontos de esforço</span>
             </div>
             <div className="mt-2 h-2.5 rounded-full overflow-hidden bg-surface2">
-              <div className="h-full rounded-full" style={{ width: `${e.pctTotal}%`, background: e.completa ? "linear-gradient(90deg, #FFB020, #FFD23F)" : "linear-gradient(90deg, #FF7A45, #FFD23F)" }} />
+              <div className="h-full rounded-full" style={{ width: `${e.pctTotal}%`, background: e.completa ? "#FFB020" : "#FF7A45" }} />
             </div>
           </div>
           {r.temMeta && (
-            <div data-testid="resumo-metas-turma" className="rounded-2xl border p-3.5" style={{ borderColor: suave(OURO, 40), background: suave(OURO, 10) }}>
+            <div data-testid="resumo-metas-turma" className="rounded-[14px] border p-3.5" style={{ borderColor: suave(OURO, 40), background: suave(OURO, 10) }}>
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 font-display font-bold text-[0.875rem]" style={{ color: OURO }}>{r.bateram === r.alunos ? <IconCheck size={16} /> : <IconTrophy size={16} />} Metas batidas</div>
                 <span className="font-num text-[1.25rem]">{r.bateram}/{r.alunos}</span>
               </div>
-              <div className="mt-2 h-2.5 rounded-full overflow-hidden bg-surface2"><div className="h-full rounded-full" style={{ width: `${r.bateramPct}%`, background: "linear-gradient(90deg, #FFB020, #FFD23F)" }} /></div>
+              <div className="mt-2 h-2.5 rounded-full overflow-hidden bg-surface2"><div className="h-full rounded-full" style={{ width: `${r.bateramPct}%`, background: "#FFB020" }} /></div>
               <div className="text-[0.75rem] text-muted mt-1.5">{r.bateramPct}% da turma bateu a meta da aula.</div>
             </div>
           )}
@@ -84,7 +84,7 @@ export function ResumoDaAula({ aula, ranking, energia, gamificacao = true }) {
           <div className="text-[0.6875rem] font-extrabold tracking-wider uppercase text-muted mb-2">Destaques</div>
           <ul className="space-y-2">
             {destaques.map((d) => (
-              <li key={d.id} className="flex items-center gap-3 rounded-2xl border border-line bg-surface2/60 px-3 py-2.5">
+              <li key={d.id} className="flex items-center gap-3 rounded-[14px] border border-line bg-surface2/60 px-3 py-2.5">
                 <Avatar initials={iniciaisDe(d.aluno.nome)} src={d.aluno.fotoUrl} color={OURO} size={34} />
                 <div className="min-w-0 flex-1">
                   <div className="text-[0.6875rem] font-bold text-muted break-words">{d.titulo}</div>

@@ -38,12 +38,12 @@ export default function AvisoAssinatura({ treinador }) {
   const cor = av.urgente ? "#FF7A45" : "#E8A23D";
 
   return (
-    <div role={av.urgente ? "alert" : "status"} className="mx-[18px] mt-4 rounded-2xl border p-3.5" style={{ borderColor: `${cor}66`, background: `${cor}14` }}>
+    <div role={av.urgente ? "alert" : "status"} className="mx-[18px] mt-4 rounded-[14px] border p-3.5" style={{ borderColor: `${cor}66`, background: `${cor}14` }}>
       <div className="font-bold text-[0.78125rem]" style={{ color: cor }}>
         {av.titulo}
       </div>
       <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">{av.texto}</div>
-      <Link to="/treinador/plano" className="inline-block mt-2.5 text-[0.75rem] font-extrabold rounded-full px-4 py-2" style={{ background: cor, color: "rgb(var(--c-surface2))" }}>
+      <Link to="/treinador/plano" className="inline-block mt-2.5 text-[0.75rem] font-extrabold rounded-[12px] px-4 py-2" style={{ background: cor, color: "rgb(var(--c-surface2))" }}>
         {av.acao}
       </Link>
     </div>

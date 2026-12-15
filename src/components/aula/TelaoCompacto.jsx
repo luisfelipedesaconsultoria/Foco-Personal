@@ -40,7 +40,7 @@ export function melhorGrade(n, W, H, gap = 8, refW = 170, refH = 140) {
 function BarraZonas({ zonasSeg, altura }) {
   const total = (zonasSeg || []).reduce((x, y) => x + y, 0);
   return (
-    <div className="flex w-full rounded-full overflow-hidden bg-surface2" style={{ height: altura }} role="img" aria-label="Tempo por zona">
+    <div className="flex w-full rounded-[12px] overflow-hidden bg-surface2" style={{ height: altura }} role="img" aria-label="Tempo por zona">
       {total ? zonasSeg.map((s, i) => (s > 0 ? <div key={i} style={{ width: `${(s / total) * 100}%`, background: HR_ZONES[i].color }} /> : null)) : null}
     </div>
   );
@@ -80,8 +80,8 @@ function destaqueDoCartao(p, meta) {
 
 function BarraMeta({ av, bateu, etapa, altura }) {
   return (
-    <div className="rounded-full overflow-hidden bg-surface2" style={{ height: altura }} role="progressbar" aria-valuenow={av.pct} aria-valuemin={0} aria-valuemax={100} aria-label="Progresso da meta">
-      <div className="h-full rounded-full transition-all duration-700" style={{ width: `${av.pct}%`, background: bateu ? "linear-gradient(90deg, #FFB020, #FFD23F)" : `linear-gradient(90deg, ${suave(etapa.cor, 70)}, ${etapa.cor})` }} />
+    <div className="rounded-[12px] overflow-hidden bg-surface2" style={{ height: altura }} role="progressbar" aria-valuenow={av.pct} aria-valuemin={0} aria-valuemax={100} aria-label="Progresso da meta">
+      <div className="h-full rounded-full transition-all duration-700" style={{ width: `${av.pct}%`, background: bateu ? "#FFB020" : `${etapa.cor}` }} />
     </div>
   );
 }
@@ -100,11 +100,11 @@ function CartaoMicro({ p, w, h, meta }) {
       data-tamanho="micro"
       data-meta-batida={d.bateu ? "sim" : undefined}
       className={`relative rounded-xl border overflow-hidden flex-shrink-0 ${p.alerta ? "animate-pulse" : ""}`}
-      style={{ width: w, height: h, borderColor: p.alerta ? "#FF3B3B" : d.bateu ? OURO : suave(cor, p.semSinal ? 40 : 50), background: `linear-gradient(135deg, ${suave(cor, p.semSinal ? 24 : 20)}, rgb(var(--c-surface)) 68%)` }}
+      style={{ width: w, height: h, borderColor: p.alerta ? "#FF3B3B" : d.bateu ? OURO : suave(cor, p.semSinal ? 40 : 50), background: `${suave(cor, p.semSinal ? 24 : 20)}` }}
     >
       <div className="h-full flex flex-col" style={{ padding: 5, gap: 2 }}>
         <div className="flex items-center gap-1" style={{ height: 15 }}>
-          <span className="rounded-full flex-shrink-0" style={{ width: 7, height: 7, background: cor }} />
+          <span className="rounded-[12px] flex-shrink-0" style={{ width: 7, height: 7, background: cor }} />
           <div className="flex-1 min-w-0"><T textos={variantesDoNome(p.nome)} max={11.5} min={9.5} className="font-display font-bold" /></div>
           {d.bateu ? (
             <span data-testid="selo-meta-batida" className="pop flex-shrink-0 inline-flex" style={{ color: OURO }} aria-label="Meta batida"><IconTrophy size={13} /></span>
@@ -154,12 +154,12 @@ export function CartaoTelao({ p, w, h, meta }) {
       data-testid="card-aluno"
       data-tamanho="m"
       data-meta-batida={d.bateu ? "sim" : undefined}
-      className={`relative rounded-2xl border overflow-hidden flex-shrink-0 ${p.alerta ? "animate-pulse" : ""}`}
+      className={`relative rounded-[14px] border overflow-hidden flex-shrink-0 ${p.alerta ? "animate-pulse" : ""}`}
       style={{
         width: w,
         height: h,
         borderColor: p.alerta ? "#FF3B3B" : d.bateu ? OURO : suave(cor, p.semSinal ? 40 : 50),
-        background: `linear-gradient(135deg, ${suave(cor, p.semSinal ? 24 : 20)}, rgb(var(--c-surface)) 68%)`,
+        background: `${suave(cor, p.semSinal ? 24 : 20)}`,
       }}
     >
       <div className="h-full flex flex-col" style={{ padding: pad, gap: 3 }}>
@@ -179,7 +179,7 @@ export function CartaoTelao({ p, w, h, meta }) {
             )}
           </div>
           {d.bateu && (
-            <span data-testid="selo-meta-batida" className="pop flex-shrink-0 rounded-full inline-flex items-center justify-center" style={{ width: anel * 0.6, height: anel * 0.6, background: OURO, color: "#1b1400" }} aria-label="Meta batida">
+            <span data-testid="selo-meta-batida" className="pop flex-shrink-0 rounded-[12px] inline-flex items-center justify-center" style={{ width: anel * 0.6, height: anel * 0.6, background: OURO, color: "#1b1400" }} aria-label="Meta batida">
               <IconTrophy size={Math.round(anel * 0.38)} />
             </span>
           )}
@@ -221,7 +221,7 @@ export function CartaoTelao({ p, w, h, meta }) {
 
 // ---------- Placar: energia, calorias, meta e zonas ----------
 
-const fundoLaranja = "linear-gradient(135deg, rgb(255 122 69 / 0.18), rgb(var(--c-surface)) 70%)";
+const fundoLaranja = "rgb(255 122 69 / 0.18)";
 
 function Energia({ a, modo = "tile", k = 1 }) {
   const { pontos, presentes } = a.totais;
@@ -231,8 +231,8 @@ function Energia({ a, modo = "tile", k = 1 }) {
   const nomeMarco = m.atual ? m.atual.nome : "Esquentando";
   const prox = m.proximo ? [`Faltam ${m.proximo.pts - pontos} pts para “${m.proximo.nome}”`, `Faltam ${m.proximo.pts - pontos} pts · ${m.proximo.nome}`, `Faltam ${m.proximo.pts - pontos} pts`, `${m.proximo.pts - pontos} pts`] : ["Todos os marcos conquistados", "Marcos completos", "Completo"];
   const barra = (alt) => (
-    <div className="relative w-full rounded-full overflow-hidden bg-surface2" style={{ height: alt }} role="progressbar" aria-valuenow={Math.round(m.pctTotal)} aria-valuemin={0} aria-valuemax={100} aria-label="Progresso da energia da turma">
-      <div className="h-full rounded-full transition-all duration-700 relative overflow-hidden" style={{ width: `${m.pctTotal}%`, background: m.completa ? "linear-gradient(90deg, #FFB020, #FFD23F)" : "linear-gradient(90deg, #FF7A45, #FFD23F)" }}>
+    <div className="relative w-full rounded-[12px] overflow-hidden bg-surface2" style={{ height: alt }} role="progressbar" aria-valuenow={Math.round(m.pctTotal)} aria-valuemin={0} aria-valuemax={100} aria-label="Progresso da energia da turma">
+      <div className="h-full rounded-full transition-all duration-700 relative overflow-hidden" style={{ width: `${m.pctTotal}%`, background: m.completa ? "#FFB020" : "#FF7A45" }}>
         <div className="absolute inset-0 brilho-xp" />
       </div>
       {marcos.slice(0, -1).map((x) => (
@@ -241,7 +241,7 @@ function Energia({ a, modo = "tile", k = 1 }) {
     </div>
   );
   const marco = (fs) => (
-    <span data-testid="marco-da-turma" className="font-extrabold rounded-full flex-shrink-0 whitespace-nowrap" style={{ fontSize: fs, padding: `${fs * 0.15}px ${fs * 0.6}px`, background: m.completa ? suave(OURO, 24) : "rgb(255 122 69 / 0.18)", color: m.completa ? OURO : "#FFB089" }}>
+    <span data-testid="marco-da-turma" className="font-extrabold rounded-[12px] flex-shrink-0 whitespace-nowrap" style={{ fontSize: fs, padding: `${fs * 0.15}px ${fs * 0.6}px`, background: m.completa ? suave(OURO, 24) : "rgb(255 122 69 / 0.18)", color: m.completa ? OURO : "#FFB089" }}>
       {nomeMarco}
     </span>
   );
@@ -308,14 +308,14 @@ function MetaTurma({ a, meta, modo = "tile", k = 1 }) {
   const bateram = itens.filter((i) => i.av.atingida).length;
   const todos = bateram === itens.length && itens.length > 0;
   const borda = suave(OURO, todos ? 70 : 30);
-  const fundo = `linear-gradient(135deg, ${suave(OURO, todos ? 20 : 10)}, rgb(var(--c-surface)) 70%)`;
+  const fundo = `${suave(OURO, todos ? 20 : 10)}`;
   const un = TIPOS_META[meta.tipo].unidade;
   const rotuloCurto = meta.tipo === "intensa" ? `${meta.alvo} min intensos` : rotuloMeta(meta);
   const barras = (alt) => (
     <div className="grid gap-1 w-full" style={{ gridTemplateColumns: `repeat(${Math.max(1, Math.min(itens.length, 10))}, minmax(0, 1fr))` }}>
       {itens.map((i) => (
-        <div key={i.id} className="rounded-full overflow-hidden bg-surface2" style={{ height: alt }}>
-          <div className="h-full rounded-full transition-all duration-700" style={{ width: `${i.av.pct}%`, background: i.av.atingida ? "linear-gradient(90deg, #FFB020, #FFD23F)" : "rgb(var(--c-marca))" }} />
+        <div key={i.id} className="rounded-[12px] overflow-hidden bg-surface2" style={{ height: alt }}>
+          <div className="h-full rounded-full transition-all duration-700" style={{ width: `${i.av.pct}%`, background: i.av.atingida ? "#FFB020" : "rgb(var(--c-marca))" }} />
         </div>
       ))}
     </div>
@@ -353,7 +353,7 @@ function Zonas({ lista, k = 1 }) {
   return (
     <div className="rounded-xl border border-line bg-surface min-w-0" style={{ padding: `${5 * k}px ${8 * k}px` }}>
       <div aria-label="Alunos por zona">
-        <div className="flex w-full rounded-full overflow-hidden bg-surface2" style={{ height: Math.round(5 * k) }} role="img" aria-label="Distribuição dos alunos por zona">
+        <div className="flex w-full rounded-[12px] overflow-hidden bg-surface2" style={{ height: Math.round(5 * k) }} role="img" aria-label="Distribuição dos alunos por zona">
           {HR_ZONES.map((z) => {
             const n = ativos.filter((p) => p.zona?.zone === z.zone).length;
             return n ? <div key={z.zone} style={{ width: `${(n / total) * 100}%`, background: z.color }} className="transition-all duration-700" /> : null;
@@ -363,12 +363,12 @@ function Zonas({ lista, k = 1 }) {
           {HR_ZONES.map((z) => {
             const n = ativos.filter((p) => p.zona?.zone === z.zone).length;
             return (
-              <span key={z.zone} className="flex-1 min-w-0 text-center font-bold rounded-full" style={{ color: z.color, background: suave(z.color, 14), opacity: n ? 1 : 0.4, padding: `${2 * k}px 0` }}>
+              <span key={z.zone} className="flex-1 min-w-0 text-center font-bold rounded-[12px]" style={{ color: z.color, background: suave(z.color, 14), opacity: n ? 1 : 0.4, padding: `${2 * k}px 0` }}>
                 <T textos={[`Z${z.zone}·${n}`]} max={fs} min={8.5} className="text-center" />
               </span>
             );
           })}
-          <span className="flex-[1.6] min-w-0 text-center font-bold rounded-full bg-surface2 text-muted" style={{ padding: `${2 * k}px 0` }}>
+          <span className="flex-[1.6] min-w-0 text-center font-bold rounded-[12px] bg-surface2 text-muted" style={{ padding: `${2 * k}px 0` }}>
             <T textos={[`Sem sinal·${semSinal}`, `S/ sinal·${semSinal}`, `S/S·${semSinal}`]} max={fs} min={8.5} className="text-center" />
           </span>
         </div>
@@ -438,7 +438,7 @@ function Cabecalho({ a, comecou, onSair }) {
       </div>
       <div className="flex items-center gap-2 flex-shrink-0">
         <div className="font-num leading-none tabular-nums text-[1.875rem]">{comecou ? mmss(a.elapsedSec) : "--:--"}</div>
-        <button onClick={onSair} aria-label="Sair do telão" className="w-8 h-8 rounded-full border border-line text-muted flex items-center justify-center flex-shrink-0"><IconClose size={16} /></button>
+        <button onClick={onSair} aria-label="Sair do telão" className="w-8 h-8 rounded-[12px] border border-line text-muted flex items-center justify-center flex-shrink-0"><IconClose size={16} /></button>
       </div>
     </div>
   );

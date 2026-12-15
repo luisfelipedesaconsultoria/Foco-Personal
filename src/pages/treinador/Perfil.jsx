@@ -108,7 +108,7 @@ export default function Perfil() {
           aria-label="Lembretes automáticos"
           onClick={alternar}
           disabled={salvando}
-          className={`relative w-11 h-6 rounded-full flex-shrink-0 transition-colors disabled:opacity-50 ${lembretes ? "bg-green" : "bg-line"}`}
+          className={`relative w-11 h-6 rounded-[12px] flex-shrink-0 transition-colors disabled:opacity-50 ${lembretes ? "bg-green" : "bg-line"}`}
         >
           <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white transition-all ${lembretes ? "left-[22px]" : "left-0.5"}`} />
         </button>
@@ -123,9 +123,9 @@ export default function Perfil() {
           </div>
         </div>
         {avisos ? (
-          <span className="text-[0.75rem] font-bold text-greenText bg-greenDim px-2.5 py-1.5 rounded-full flex-shrink-0">Ativados</span>
+          <span className="text-[0.75rem] font-bold text-greenText bg-greenDim px-2.5 py-1.5 rounded-[12px] flex-shrink-0">Ativados</span>
         ) : (
-          <button onClick={ativarAvisos} disabled={ativando} className="bg-green text-onGreen font-extrabold text-[0.75rem] px-3.5 py-2 rounded-full flex-shrink-0 disabled:opacity-60">
+          <button onClick={ativarAvisos} disabled={ativando} className="bg-green text-onGreen font-extrabold text-[0.75rem] px-3.5 py-2 rounded-[12px] flex-shrink-0 disabled:opacity-60">
             {ativando ? "Ativando…" : "Ativar"}
           </button>
         )}

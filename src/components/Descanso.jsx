@@ -64,7 +64,7 @@ export default function Descanso({ inicio }) {
     <div
       role="timer"
       aria-live="off"
-      className="fixed left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-[396px] z-30 rounded-2xl border px-4 py-3 flex items-center gap-3"
+      className="fixed left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-[396px] z-30 rounded-[14px] border px-4 py-3 flex items-center gap-3"
       style={{ bottom: "calc(5.2rem + env(safe-area-inset-bottom))", background: "rgb(var(--c-surface))", borderColor: terminou ? "rgb(var(--c-marca))" : "rgb(var(--c-line))", boxShadow: terminou ? "0 0 24px rgb(var(--c-marca) / 0.35)" : "none" }}
     >
       <div className="flex-1">

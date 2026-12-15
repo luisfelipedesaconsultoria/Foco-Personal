@@ -115,7 +115,7 @@ export default function Combinados() {
         <IconChevronLeft size={16} /> Mais
       </button>
       <Titulo>Regras e combinados</Titulo>
-      <button onClick={() => navigate("/treinador/convidar")} className="mt-3 w-full min-h-[48px] rounded-2xl border border-line bg-surface px-3.5 text-left text-[0.8125rem] toque">
+      <button onClick={() => navigate("/treinador/convidar")} className="mt-3 w-full min-h-[48px] rounded-[14px] border border-line bg-surface px-3.5 text-left text-[0.8125rem] toque">
         <b>Aluno novo se cadastra sozinho?</b> <span className="text-muted">O código e a aprovação ficam em Convidar alunos.</span>
       </button>
       <div className="text-[0.8125rem] text-muted mt-3 leading-relaxed">

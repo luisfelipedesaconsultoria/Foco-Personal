@@ -38,11 +38,11 @@ function PlayerArquivo({ recadoId, titulo, onPlay }) {
   };
 
   if (url) {
-    return <video className="w-full aspect-video rounded-2xl bg-black border border-line" src={url} controls autoPlay playsInline preload="metadata" aria-label={`Vídeo: ${titulo}`} />;
+    return <video className="w-full aspect-video rounded-[14px] bg-black border border-line" src={url} controls autoPlay playsInline preload="metadata" aria-label={`Vídeo: ${titulo}`} />;
   }
   return (
     <>
-      <button onClick={abrir} disabled={carregando} aria-label={`Assistir ao recado: ${titulo}`} className="relative w-full aspect-video rounded-2xl overflow-hidden border border-line bg-black group">
+      <button onClick={abrir} disabled={carregando} aria-label={`Assistir ao recado: ${titulo}`} className="relative w-full aspect-video rounded-[14px] overflow-hidden border border-line bg-black group">
         <span className="absolute inset-0" style={{ background: "linear-gradient(135deg, rgb(var(--c-marca) / 0.55), rgb(0 0 0 / 0.9))" }} />
         <span className="absolute inset-0 flex items-center justify-center">
           <span className="w-16 h-16 rounded-[12px] bg-green text-onGreen flex items-center justify-center group-active:scale-95 transition-transform">
@@ -87,12 +87,12 @@ export default function RecadoCard() {
     <section
       aria-label="Recado do seu treinador"
       className="mt-4 rounded-[28px] border border-line p-4 shadow-card"
-      style={{ background: `linear-gradient(150deg, ${suave("rgb(var(--c-marca))", 26)}, rgb(var(--c-surface)) 70%)` }}
+      style={{ background: `${suave("rgb(var(--c-marca))", 26)}` }}
     >
       <div className="flex items-center gap-2 mb-3">
-        <span className="text-[0.75rem] font-extrabold tracking-wider uppercase px-2.5 py-1 rounded-full bg-surface/80 text-ink">Do seu treinador</span>
+        <span className="text-[0.75rem] font-extrabold tracking-wider uppercase px-2.5 py-1 rounded-[12px] bg-surface/80 text-ink">Do seu treinador</span>
         {novo && <span className="text-[0.75rem] font-extrabold px-2.5 py-1 rounded-[6px] bg-green text-onGreen">Novo</span>}
-        {r.pessoal && <span className="text-[0.75rem] font-bold px-2.5 py-1 rounded-full bg-surface/80 text-greenText">Para você</span>}
+        {r.pessoal && <span className="text-[0.75rem] font-bold px-2.5 py-1 rounded-[12px] bg-surface/80 text-greenText">Para você</span>}
         <span className="text-[0.75rem] text-muted ml-auto">{quando(r.criadoEm)}</span>
       </div>
 
@@ -112,7 +112,7 @@ export default function RecadoCard() {
           <div className="fileira">
             {lista.map((x, i) =>
               i === indice ? null : (
-                <button key={x.id} onClick={() => setIndice(i)} className="flex-shrink-0 max-w-[200px] text-left rounded-2xl border border-line bg-surface px-3.5 py-2.5 min-h-[44px]">
+                <button key={x.id} onClick={() => setIndice(i)} className="flex-shrink-0 max-w-[200px] text-left rounded-[14px] border border-line bg-surface px-3.5 py-2.5 min-h-[44px]">
                   <span className="block text-[0.8125rem] font-bold break-words">{x.titulo}</span>
                   <span className="block text-[0.75rem] text-muted">{quando(x.criadoEm)}{!x.visto && !vistosAgora[x.id] ? " · novo" : ""}</span>
                 </button>

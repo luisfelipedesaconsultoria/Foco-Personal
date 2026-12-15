@@ -55,7 +55,7 @@ export default function Complementos({ valor, onChange, sugestao, onUsarSugestao
       <div className="text-[0.8125rem] text-muted leading-relaxed">Entram em todos os treinos do programa, com vídeo. Você muda ou tira qualquer um.</div>
 
       {sugestao && (
-        <div className="mt-3 rounded-2xl px-3.5 py-3 bg-greenDim" role="status">
+        <div className="mt-3 rounded-[14px] px-3.5 py-3 bg-greenDim" role="status">
           <div className="text-[0.6875rem] font-extrabold tracking-wider uppercase text-greenText">Sugestão para este aluno</div>
           <div className="text-[0.8125rem] mt-1 leading-relaxed">{resumoComplementos({ ...sugestao, alongamento: sugestao.alongamento || null })}</div>
           {sugestao.dores?.length > 0 && <div className="text-[0.75rem] mt-1 leading-relaxed">Dor relatada pelo aluno nos treinos: {sugestao.dores.join(", ")}.</div>}

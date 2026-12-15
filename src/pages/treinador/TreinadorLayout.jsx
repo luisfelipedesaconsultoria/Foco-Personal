@@ -77,7 +77,7 @@ function LayoutCorpo({ treinador }) {
           >
             <Icon size={19} />
             {label}
-            {label === "Atenção" && atencao.total > 0 && <span className="ml-auto min-w-[20px] h-5 px-1.5 rounded-full bg-coral text-white text-[0.6875rem] font-extrabold flex items-center justify-center">{atencao.total > 9 ? "9+" : atencao.total}</span>}
+            {label === "Atenção" && atencao.total > 0 && <span className="ml-auto min-w-[20px] h-5 px-1.5 rounded-[12px] bg-coral text-white text-[0.6875rem] font-extrabold flex items-center justify-center">{atencao.total > 9 ? "9+" : atencao.total}</span>}
           </NavLink>
         ))}
       </aside>

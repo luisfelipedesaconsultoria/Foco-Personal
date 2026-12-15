@@ -102,10 +102,10 @@ export default function Caixa() {
               <div className="text-[0.75rem] font-bold uppercase tracking-wide text-muted mb-2">Responder</div>
               <textarea className={`${inputCls} resize-none`} rows={2} placeholder="Sua resposta (o aluno recebe um aviso no app)" aria-label="Resposta ao aluno" value={resposta} onChange={(e) => setResposta(e.target.value)} maxLength={500} />
               <div className="flex gap-2 mt-2">
-                <button onClick={responder} disabled={!resposta.trim() || enviando} className="flex-1 min-h-[48px] rounded-2xl bg-green text-onGreen font-extrabold text-[0.875rem] disabled:opacity-50">
+                <button onClick={responder} disabled={!resposta.trim() || enviando} className="flex-1 min-h-[48px] rounded-[14px] bg-green text-onGreen font-extrabold text-[0.875rem] disabled:opacity-50">
                   Enviar no app
                 </button>
-                <a href={whatsappUrl(aluno(aberto.alunoId)?.telefone, resposta.trim() || `Oi, ${String(aluno(aberto.alunoId)?.nome || "").split(" ")[0]}!`)} target="_blank" rel="noopener noreferrer" className="flex-1 min-h-[48px] rounded-2xl border-2 border-green text-greenText font-extrabold text-[0.875rem] flex items-center justify-center">
+                <a href={whatsappUrl(aluno(aberto.alunoId)?.telefone, resposta.trim() || `Oi, ${String(aluno(aberto.alunoId)?.nome || "").split(" ")[0]}!`)} target="_blank" rel="noopener noreferrer" className="flex-1 min-h-[48px] rounded-[14px] border-2 border-green text-greenText font-extrabold text-[0.875rem] flex items-center justify-center">
                   WhatsApp
                 </a>
               </div>

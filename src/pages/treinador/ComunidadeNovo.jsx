@@ -118,7 +118,7 @@ export default function ComunidadeNovo() {
           </div>
         </div>
         {feito.rotina?.length > 0 && (
-          <div data-testid="rotina-cadastrada" className="mt-4 rounded-2xl bg-surface2 px-4 py-3 text-[0.8125rem] leading-relaxed">
+          <div data-testid="rotina-cadastrada" className="mt-4 rounded-[14px] bg-surface2 px-4 py-3 text-[0.8125rem] leading-relaxed">
             <span className="font-bold">Rotina:</span> {textoDaRotina(feito.rotina)}
             {feito.presencial && <span className="text-muted"> · já está na sua agenda, toda semana.</span>}
           </div>

@@ -43,7 +43,7 @@ export default function IdentidadeMarca({ corAtual, onSalvo }) {
             aria-label={p.nome}
             disabled={salvando}
             onClick={() => escolher(p.hex)}
-            className={`w-12 h-12 rounded-full flex items-center justify-center border-4 transition-transform active:scale-90 ${cor === p.hex ? "border-ink" : "border-transparent"}`}
+            className={`w-12 h-12 rounded-[12px] flex items-center justify-center border-4 transition-transform active:scale-90 ${cor === p.hex ? "border-ink" : "border-transparent"}`}
             style={{ background: p.hex }}
           >
             {cor === p.hex && <IconCheck size={20} color="#04140A" />}

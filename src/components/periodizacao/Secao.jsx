@@ -6,9 +6,9 @@ import { IconChevronRight } from "../../icons";
 export default function Secao({ id, titulo, resumo, aberto, onToggle, children, feito = false }) {
   const corpo = `secao-${id}`;
   return (
-    <section className="rounded-3xl border-2 border-line bg-surface overflow-hidden mt-3" data-secao={id}>
+    <section className="rounded-[28px] border-2 border-line bg-surface overflow-hidden mt-3" data-secao={id}>
       <button type="button" onClick={onToggle} aria-expanded={aberto} aria-controls={corpo} className="w-full min-h-[64px] px-4 py-3 flex items-center gap-3 text-left toque">
-        <span className={`w-7 h-7 rounded-full flex-shrink-0 flex items-center justify-center text-[0.75rem] font-extrabold ${feito ? "bg-green text-onGreen" : "bg-surface2 text-muted"}`} aria-hidden="true">
+        <span className={`w-7 h-7 rounded-[12px] flex-shrink-0 flex items-center justify-center text-[0.75rem] font-extrabold ${feito ? "bg-green text-onGreen" : "bg-surface2 text-muted"}`} aria-hidden="true">
           {feito ? "✓" : "•"}
         </span>
         <span className="min-w-0 flex-1">

@@ -70,7 +70,7 @@ export function HistoricoAulasTreinador({ versao }) {
                 {a.top?.length > 0 && (
                   <div className="flex flex-wrap gap-1.5 mt-3">
                     {a.top.map((t) => (
-                      <span key={t.alunoId} className="inline-flex items-center gap-1.5 text-[0.75rem] font-bold rounded-full pl-1 pr-2.5 py-1" style={{ background: "rgb(var(--c-surface2))" }}>
+                      <span key={t.alunoId} className="inline-flex items-center gap-1.5 text-[0.75rem] font-bold rounded-[12px] pl-1 pr-2.5 py-1" style={{ background: "rgb(var(--c-surface2))" }}>
                         <MedalhaPosicao posicao={t.posicao} size={18} />
                         {primeiroNome(t.nome)} <span className="text-muted font-semibold">{t.xp}</span>
                       </span>
@@ -98,11 +98,11 @@ export function HistoricoAulasAluno({ versao }) {
       {aulas.map((a) => (
         <Card key={a.id} className="!p-3.5 flex items-center gap-3">
           {a.participantes >= 3 ? (
-            <span className="w-11 h-11 rounded-2xl flex flex-col items-center justify-center flex-shrink-0" style={{ background: MEDALHAS[a.posicao] ? `${MEDALHAS[a.posicao]}33` : "rgb(var(--c-surface2))" }}>
+            <span className="w-11 h-11 rounded-[14px] flex flex-col items-center justify-center flex-shrink-0" style={{ background: MEDALHAS[a.posicao] ? `${MEDALHAS[a.posicao]}33` : "rgb(var(--c-surface2))" }}>
               <span className="font-num text-[1.375rem] leading-none" style={{ color: MEDALHAS[a.posicao] || "rgb(var(--c-ink))" }}>{a.posicao}º</span>
             </span>
           ) : (
-            <span className="w-11 h-11 rounded-2xl bg-greenDim text-greenText flex items-center justify-center flex-shrink-0"><IconHeartbeat size={20} /></span>
+            <span className="w-11 h-11 rounded-[14px] bg-greenDim text-greenText flex items-center justify-center flex-shrink-0"><IconHeartbeat size={20} /></span>
           )}
           <div className="flex-1 min-w-0">
             <div className="font-bold text-[0.8125rem] break-words">{a.titulo}</div>

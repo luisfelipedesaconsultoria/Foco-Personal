@@ -91,11 +91,11 @@ export default function EvolucaoFotos({ alunoId, modo = "aluno", aluno }) {
           <div className="mt-3">
             {podeRegistrar ? (
               <div className="grid grid-cols-2 gap-2">
-                <button onClick={registrar} disabled={ocupado} className={`min-h-[48px] rounded-2xl bg-green text-onGreen font-extrabold text-[0.8125rem] px-2 disabled:opacity-50 ${modo === "aluno" ? "col-span-2" : ""}`}>
+                <button onClick={registrar} disabled={ocupado} className={`min-h-[48px] rounded-[14px] bg-green text-onGreen font-extrabold text-[0.8125rem] px-2 disabled:opacity-50 ${modo === "aluno" ? "col-span-2" : ""}`}>
                   {ocupado ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : modo === "aluno" ? "Enviar minhas fotos" : "Registrar fotos"}
                 </button>
                 {modo === "treinador" && (
-                  <button onClick={pedir} disabled={ocupado} className="min-h-[48px] rounded-2xl border-2 border-green text-greenText font-extrabold text-[0.8125rem] px-2 disabled:opacity-50">
+                  <button onClick={pedir} disabled={ocupado} className="min-h-[48px] rounded-[14px] border-2 border-green text-greenText font-extrabold text-[0.8125rem] px-2 disabled:opacity-50">
                     Pedir ao aluno
                   </button>
                 )}
@@ -122,7 +122,7 @@ export default function EvolucaoFotos({ alunoId, modo = "aluno", aluno }) {
                 Comparar antes e depois
               </button>
               {modo === "treinador" && (
-                <button onClick={pedir} disabled={ocupado} className="min-h-[46px] rounded-2xl border-2 border-line font-extrabold text-[0.8125rem] px-3 disabled:opacity-50">
+                <button onClick={pedir} disabled={ocupado} className="min-h-[46px] rounded-[14px] border-2 border-line font-extrabold text-[0.8125rem] px-3 disabled:opacity-50">
                   Pedir ao aluno
                 </button>
               )}
@@ -136,7 +136,7 @@ export default function EvolucaoFotos({ alunoId, modo = "aluno", aluno }) {
       {comparando && <ComparadorFotos avaliacoes={rodadas} onClose={() => setComparando(false)} />}
       {vendo && (
         <Sheet title={`${vendo.foto.rotulo} · ${formatarDataBR(vendo.av.data)}`} onClose={() => setVendo(null)}>
-          {vendo.foto.url ? <img src={vendo.foto.url} alt={`${vendo.foto.rotulo}, ${formatarDataBR(vendo.av.data)}`} className="w-full max-h-[68vh] object-contain rounded-2xl bg-surface2" /> : <div className="text-[0.875rem] text-muted">Esta foto está salva, mas não foi possível carregá-la agora. Tente de novo em instantes.</div>}
+          {vendo.foto.url ? <img src={vendo.foto.url} alt={`${vendo.foto.rotulo}, ${formatarDataBR(vendo.av.data)}`} className="w-full max-h-[68vh] object-contain rounded-[14px] bg-surface2" /> : <div className="text-[0.875rem] text-muted">Esta foto está salva, mas não foi possível carregá-la agora. Tente de novo em instantes.</div>}
           <div className="text-[0.75rem] text-muted mt-3">Fotos {dono} ficam privadas: só o aluno e o treinador dele veem.</div>
         </Sheet>
       )}

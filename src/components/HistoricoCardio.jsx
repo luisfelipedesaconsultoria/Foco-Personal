@@ -11,7 +11,7 @@ export function ZonasBarra({ zonasSeg, altura = 10 }) {
   const total = (zonasSeg || []).reduce((a, b) => a + b, 0);
   if (!total) return <div className="text-[0.75rem] text-muted">Sem tempo nas zonas (FC abaixo de 50% da máxima).</div>;
   return (
-    <div className="flex w-full rounded-full overflow-hidden" style={{ height: altura }} role="img" aria-label={`Tempo por zona: ${zonasSeg.map((s, i) => `Z${i + 1} ${Math.round(s / 60)} min`).join(", ")}`}>
+    <div className="flex w-full rounded-[12px] overflow-hidden" style={{ height: altura }} role="img" aria-label={`Tempo por zona: ${zonasSeg.map((s, i) => `Z${i + 1} ${Math.round(s / 60)} min`).join(", ")}`}>
       {zonasSeg.map((s, i) => (s > 0 ? <div key={i} style={{ width: `${(s / total) * 100}%`, background: HR_ZONES[i].color }} /> : null))}
     </div>
   );
@@ -41,9 +41,9 @@ export function ResumoSessao({ s, onClose, titulo = "Resumo da sessão" }) {
   return (
     <Sheet title={titulo} onClose={onClose}>
       <div className="grid grid-cols-3 gap-2 text-center">
-        <div className="rounded-2xl bg-surface2 py-3"><div className="font-num text-[1.25rem]">{s.avgBpm ?? "—"}</div><div className="text-[0.75rem] text-muted">bpm médio</div></div>
-        <div className="rounded-2xl bg-surface2 py-3"><div className="font-num text-[1.25rem]">{s.maxBpm ?? "—"}</div><div className="text-[0.75rem] text-muted">bpm máximo</div></div>
-        <div className="rounded-2xl bg-surface2 py-3"><div className="font-num text-[1.25rem]">{s.calorias ?? 0}</div><div className="text-[0.75rem] text-muted">kcal</div></div>
+        <div className="rounded-[14px] bg-surface2 py-3"><div className="font-num text-[1.25rem]">{s.avgBpm ?? "—"}</div><div className="text-[0.75rem] text-muted">bpm médio</div></div>
+        <div className="rounded-[14px] bg-surface2 py-3"><div className="font-num text-[1.25rem]">{s.maxBpm ?? "—"}</div><div className="text-[0.75rem] text-muted">bpm máximo</div></div>
+        <div className="rounded-[14px] bg-surface2 py-3"><div className="font-num text-[1.25rem]">{s.calorias ?? 0}</div><div className="text-[0.75rem] text-muted">kcal</div></div>
       </div>
       <div className="text-[0.8125rem] text-muted mt-2">{formatDuration(s.duracaoSeg)} de treino{s.esforco != null ? ` · ${s.esforco} pontos de esforço` : ""}{s.xp != null ? ` · ${s.xp} XP` : ""}{s.aulaTitulo ? ` · aula ${s.aulaTitulo}` : ""}{s.treinoSessaoId ? " · medido durante o treino de musculação" : ""}</div>
       {s.meta && <div className="mt-2"><ChipMeta meta={s.meta} /></div>}

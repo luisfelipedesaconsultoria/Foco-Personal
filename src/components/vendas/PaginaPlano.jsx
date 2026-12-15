@@ -81,7 +81,7 @@ export default function PaginaPlano() {
 
         {feito ? (
           <div className="mt-4 text-center" role="status" data-testid="plano-enviado">
-            <div className="mx-auto w-16 h-16 rounded-full flex items-center justify-center" style={{ background: c.principal, color: sobre }}><IconCheck size={30} /></div>
+            <div className="mx-auto w-16 h-16 rounded-[12px] flex items-center justify-center" style={{ background: c.principal, color: sobre }}><IconCheck size={30} /></div>
             <h1 className="mt-5 text-[1.9rem] leading-tight" style={tituloH1}>Pré-cadastro feito!</h1>
             <p className="mt-3 text-[0.9375rem] leading-relaxed" style={{ color: c.suave }}>
               {primeiro} já foi avisado de que você escolheu o plano <b style={{ color: c.texto }}>{plano.nome}</b>. Assim que o pagamento for confirmado, ele aprova o seu cadastro e você recebe o convite para entrar no aplicativo.

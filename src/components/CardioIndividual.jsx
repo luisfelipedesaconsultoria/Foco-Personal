@@ -161,7 +161,7 @@ export default function CardioIndividual({ aluno }) {
 
   return (
     <div className="space-y-3">
-      {a.ativa && <div className="rounded-2xl bg-surface2 px-3.5 py-2.5 text-[0.8125rem] text-muted leading-relaxed">Há uma aula ao vivo aberta. Os braceletes são os mesmos da aula; aqui a sessão é gravada como individual.</div>}
+      {a.ativa && <div className="rounded-[14px] bg-surface2 px-3.5 py-2.5 text-[0.8125rem] text-muted leading-relaxed">Há uma aula ao vivo aberta. Os braceletes são os mesmos da aula; aqui a sessão é gravada como individual.</div>}
 
       {/* Dois ou mais braceletes: cards lado a lado, como na aula ao vivo, para acompanhar todos sem rolar a tela. */}
       {ativos.length >= 2 && <CaloriasTotais lista={ativos.map((s) => ({ calorias: s.calories }))} rotulo="Calorias de todos" />}
@@ -198,17 +198,17 @@ export default function CardioIndividual({ aluno }) {
         <div key={s.id}>
           <PainelBPM x={xDoSlot(s)} rotulo={s.profile?.alunoId === aluno.id ? "ATENDIMENTO" : "TREINO"} nome={s.label} onTelaCheia={() => setTelaCheiaId(s.id)}>
             {gam && s.meta && <MetaDestaque tamanho="m" meta={s.meta} medido={{ calorias: s.calories, zonasSeg: s.zonasSeg }} />}
-            <button onClick={() => setConfirmar(s)} disabled={salvando === s.id} className="btn-3d w-full mt-4 min-h-[50px] rounded-2xl font-extrabold text-[0.875rem] flex items-center justify-center gap-2 text-white disabled:opacity-60" style={{ background: "#E5484D" }}>
+            <button onClick={() => setConfirmar(s)} disabled={salvando === s.id} className="btn-3d w-full mt-4 min-h-[50px] rounded-[14px] font-extrabold text-[0.875rem] flex items-center justify-center gap-2 text-white disabled:opacity-60" style={{ background: "#E5484D" }}>
               {salvando === s.id ? <Spinner size={16} color="#fff" /> : <><IconStop size={16} /> Finalizar e salvar</>}
             </button>
           </PainelBPM>
           {s.status !== "connected" && (
             <div className="mt-2 flex gap-2">
-              <button onClick={() => hr.reconectarSlot(s.id)} className="flex-1 min-h-[44px] rounded-2xl bg-greenDim text-greenText font-extrabold text-[0.8125rem] inline-flex items-center justify-center gap-1.5">
+              <button onClick={() => hr.reconectarSlot(s.id)} className="flex-1 min-h-[44px] rounded-[14px] bg-greenDim text-greenText font-extrabold text-[0.8125rem] inline-flex items-center justify-center gap-1.5">
                 <IconBluetooth size={14} /> {s.status === "reconnecting" ? "Reconectar agora" : "Reconectar o bracelete"}
               </button>
               {s.status === "idle" && (
-                <button onClick={() => hr.connectSlot(s.id)} className="min-h-[44px] px-4 rounded-2xl bg-surface2 text-muted font-bold text-[0.8125rem]">Trocar</button>
+                <button onClick={() => hr.connectSlot(s.id)} className="min-h-[44px] px-4 rounded-[14px] bg-surface2 text-muted font-bold text-[0.8125rem]">Trocar</button>
               )}
             </div>
           )}
@@ -225,11 +225,11 @@ export default function CardioIndividual({ aluno }) {
               <div data-testid={s.aguardando && s.status === "connected" ? "slot-preparacao" : undefined} className={`text-[0.75rem] mt-0.5 ${s.error ? "text-coral" : "text-muted"}`}>{s.status === "connecting" ? "Conectando…" : s.error || (s.aguardando && s.status === "connected" ? (s.bpm ? `Bracelete pronto · ${s.bpm} bpm. Toque em Começar quando for a hora.` : "Bracelete conectado, aguardando a leitura…") : "Ligue o bracelete e toque em Conectar. O tempo só conta quando você tocar em Começar.")}</div>
             </div>
             {s.aguardando && s.status === "connected" ? (
-              <button onClick={() => hr.comecarSlot(s.id)} data-testid="comecar-slot" className="bg-green text-onGreen font-extrabold text-[0.8125rem] px-4 min-h-[44px] rounded-full flex items-center gap-1.5">
+              <button onClick={() => hr.comecarSlot(s.id)} data-testid="comecar-slot" className="bg-green text-onGreen font-extrabold text-[0.8125rem] px-4 min-h-[44px] rounded-[12px] flex items-center gap-1.5">
                 <IconPlay size={13} color="rgb(var(--c-on-marca))" filled /> Começar
               </button>
             ) : (
-              <button onClick={() => conectar(s)} disabled={s.status === "connecting"} data-testid="conectar-slot" className="bg-green text-onGreen font-extrabold text-[0.8125rem] px-4 min-h-[44px] rounded-full flex items-center gap-1.5 disabled:opacity-60">
+              <button onClick={() => conectar(s)} disabled={s.status === "connecting"} data-testid="conectar-slot" className="bg-green text-onGreen font-extrabold text-[0.8125rem] px-4 min-h-[44px] rounded-[12px] flex items-center gap-1.5 disabled:opacity-60">
                 {s.status === "connecting" ? <Spinner size={14} color="rgb(var(--c-on-marca))" /> : <IconBluetooth size={14} color="rgb(var(--c-on-marca))" />} Conectar
               </button>
             )}
@@ -264,9 +264,9 @@ export default function CardioIndividual({ aluno }) {
             <div className="text-[0.8125rem] text-muted mt-0.5">{resultado.dados.titulo} · {mmss(resultado.resumo.durationSec)}</div>
             {resultado.dados.xp != null && <div className="font-num text-[3.25rem] leading-none text-greenText mt-3">+{resultado.dados.xp}<span className="font-display font-bold text-[1rem] text-muted ml-1.5">XP</span></div>}
             <div className="grid grid-cols-3 gap-2 mt-4">
-              <div className="rounded-2xl bg-surface2 py-2.5"><div className="font-num text-[1.25rem]" style={{ color: "#FF7A45" }}>{resultado.resumo.calories}</div><div className="text-[0.6875rem] text-muted">kcal</div></div>
-              <div className="rounded-2xl bg-surface2 py-2.5"><div className="font-num text-[1.25rem]">{resultado.resumo.avgBpm}</div><div className="text-[0.6875rem] text-muted">bpm médio</div></div>
-              <div className="rounded-2xl bg-surface2 py-2.5"><div className="font-num text-[1.25rem]">{resultado.resumo.maxBpm}</div><div className="text-[0.6875rem] text-muted">bpm máximo</div></div>
+              <div className="rounded-[14px] bg-surface2 py-2.5"><div className="font-num text-[1.25rem]" style={{ color: "#FF7A45" }}>{resultado.resumo.calories}</div><div className="text-[0.6875rem] text-muted">kcal</div></div>
+              <div className="rounded-[14px] bg-surface2 py-2.5"><div className="font-num text-[1.25rem]">{resultado.resumo.avgBpm}</div><div className="text-[0.6875rem] text-muted">bpm médio</div></div>
+              <div className="rounded-[14px] bg-surface2 py-2.5"><div className="font-num text-[1.25rem]">{resultado.resumo.maxBpm}</div><div className="text-[0.6875rem] text-muted">bpm máximo</div></div>
             </div>
             <MetricasDaSessao sessao={{ calories: resultado.resumo.calories, avgBpm: resultado.resumo.avgBpm, maxBpm: resultado.resumo.maxBpm, durationSec: resultado.resumo.durationSec, zonasSeg: resultado.resumo.zonasSeg, fcMax: resultado.resumo.fcMax }} />
             {resultado.resumo.zonasSeg && <div className="mt-3"><ZonasBarra zonasSeg={resultado.resumo.zonasSeg} altura={12} /></div>}
@@ -277,7 +277,7 @@ export default function CardioIndividual({ aluno }) {
             nomeArquivo="resultado-cardio"
             titulo={resultado.dados.titulo}
             rotulo="Gerar card do resultado"
-            className="inline-flex items-center justify-center gap-2 w-full min-h-[48px] mt-4 rounded-2xl bg-greenDim text-greenText font-extrabold text-[0.875rem]"
+            className="inline-flex items-center justify-center gap-2 w-full min-h-[48px] mt-4 rounded-[14px] bg-greenDim text-greenText font-extrabold text-[0.875rem]"
           />
           <PrimaryButton onClick={() => setResultado(null)}>Fechar</PrimaryButton>
         </Sheet>

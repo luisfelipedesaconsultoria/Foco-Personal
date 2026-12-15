@@ -37,7 +37,7 @@ export default function Laudo() {
         <IconChevronLeft size={14} /> Voltar
       </button>
       <header className="flex items-center gap-3">
-        <img src="/logo.png" alt="" width="40" height="40" className="rounded-full flex-shrink-0" />
+        <img src="/logo.png" alt="" width="40" height="40" className="rounded-[12px] flex-shrink-0" />
         <div>
           <div className="text-[0.75rem] uppercase tracking-wider text-muted">{marca}</div>
           <h1 className="font-display text-[1.375rem] font-bold leading-tight">Laudo de avaliação física</h1>
@@ -81,7 +81,7 @@ export default function Laudo() {
       )}
 
       {resultado.length > 0 && (
-        <div className="mt-4 rounded-2xl bg-greenDim px-4 py-3 space-y-1">
+        <div className="mt-4 rounded-[14px] bg-greenDim px-4 py-3 space-y-1">
           {resultado.map((l) => (
             <div key={l.rotulo} className="flex justify-between gap-3 text-[0.875rem]">
               <span className="text-greenText font-bold">{l.rotulo}</span>
@@ -92,7 +92,7 @@ export default function Laudo() {
       )}
       {av.observacoes && <p className="text-[0.875rem] text-muted mt-4">Observações: “{av.observacoes}”</p>}
       {av.comentarioTreinador && (
-        <div className="mt-4 border border-line rounded-2xl px-4 py-3">
+        <div className="mt-4 border border-line rounded-[14px] px-4 py-3">
           <div className="text-[0.75rem] font-bold text-greenText">Parecer do personal</div>
           <p className="text-[0.9375rem] mt-1 leading-relaxed">{av.comentarioTreinador}</p>
         </div>
@@ -100,7 +100,7 @@ export default function Laudo() {
       <div className="mt-10 pt-3 border-t border-line text-[0.8125rem] text-muted">{personal ? `${personal} · ` : ""}Personal trainer</div>
       <div className="text-[0.6875rem] text-muted mt-1">Emitido pelo Foco Personal. As estimativas (IMC, % de gordura, VO2) são referências e não substituem avaliação médica.</div>
 
-      <button onClick={() => window.print()} className="nao-imprimir mt-6 w-full min-h-[52px] rounded-2xl bg-green text-onGreen font-extrabold text-[0.9375rem]">
+      <button onClick={() => window.print()} className="nao-imprimir mt-6 w-full min-h-[52px] rounded-[14px] bg-green text-onGreen font-extrabold text-[0.9375rem]">
         Salvar em PDF ou imprimir
       </button>
     </div>

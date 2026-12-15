@@ -22,7 +22,7 @@ function Sino() {
   useEffect(() => setAberto(false), [pathname]);
   return (
     <>
-      <button onClick={() => setAberto(true)} aria-haspopup="dialog" aria-label={contagem > 0 ? `Avisos, ${contagem} novos` : "Avisos"} className="relative w-11 h-11 flex items-center justify-center text-onGreen rounded-full">
+      <button onClick={() => setAberto(true)} aria-haspopup="dialog" aria-label={contagem > 0 ? `Avisos, ${contagem} novos` : "Avisos"} className="relative w-11 h-11 flex items-center justify-center text-onGreen rounded-[12px]">
         <IconBell size={20} />
         {contagem > 0 && <span className="absolute top-1.5 right-1 min-w-[17px] h-[17px] px-1 rounded-[5px] bg-onGreen text-green text-[0.625rem] font-extrabold flex items-center justify-center">{contagem > 9 ? "9+" : contagem}</span>}
       </button>
@@ -70,7 +70,7 @@ export default function TopBar({ papel, onSair }) {
         </div>
         <div className="flex items-center flex-shrink-0">
           {papel === "aluno" && (
-            <button onClick={() => navigate("/aluno/agenda")} aria-label="Agenda" className="w-11 h-11 flex items-center justify-center text-onGreen rounded-full toque">
+            <button onClick={() => navigate("/aluno/agenda")} aria-label="Agenda" className="w-11 h-11 flex items-center justify-center text-onGreen rounded-[12px] toque">
               <IconCalendar size={20} />
             </button>
           )}

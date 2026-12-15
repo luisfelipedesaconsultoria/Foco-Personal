@@ -228,7 +228,7 @@ export default function Login() {
         </form>
 
         {preAchado && (
-          <div className="mt-4 rounded-2xl border-2 border-green bg-greenDim p-4" data-testid="pre-cadastro-achado" role="status">
+          <div className="mt-4 rounded-[14px] border-2 border-green bg-greenDim p-4" data-testid="pre-cadastro-achado" role="status">
             <div className="font-bold text-[0.9375rem]">Encontramos seu cadastro</div>
             <div className="text-[0.8125rem] text-muted mt-1 leading-relaxed">
               {preAchado.personal?.marca || preAchado.personal?.nome} já cadastrou você. Falta só criar a sua senha para entrar.
@@ -245,7 +245,7 @@ export default function Login() {
         )}
         {/* Sessão mantida, mas o perfil não carregou (falha passageira): basta tentar de novo. */}
         {firebaseUser && !role && authError && !loading && (
-          <button type="button" onClick={recarregarPerfil} className="mt-3 min-h-[44px] rounded-full border-2 border-green px-5 text-[0.8125rem] font-bold text-greenText">
+          <button type="button" onClick={recarregarPerfil} className="mt-3 min-h-[44px] rounded-[12px] border-2 border-green px-5 text-[0.8125rem] font-bold text-greenText">
             Tentar de novo
           </button>
         )}
@@ -256,7 +256,7 @@ export default function Login() {
         )}
 
         <div className="mt-7 pt-5 border-t border-line text-[0.75rem] text-muted leading-relaxed">
-          <div className="rounded-2xl border border-line p-3.5 mb-4">
+          <div className="rounded-[14px] border border-line p-3.5 mb-4">
             <div className="font-bold text-ink text-[0.8125rem]">Sou aluno e ainda não tenho conta</div>
             <div className="mt-0.5">Use o código que seu personal te mandou. Se ele já te cadastrou, não precisa de código: digite seu e-mail acima e toque em "Primeiro acesso".</div>
             <a href="/cadastro-aluno" data-testid="criar-conta-aluno" className="inline-block mt-1 font-bold text-greenText underline min-h-[32px]">
@@ -269,7 +269,7 @@ export default function Login() {
             Receber um link por e-mail
           </button>
           .
-          <div className="mt-4 rounded-2xl border border-line p-3.5">
+          <div className="mt-4 rounded-[14px] border border-line p-3.5">
             <div className="font-bold text-ink text-[0.8125rem]">É personal trainer?</div>
             <a href="/comecar" className="inline-block mt-1 font-bold text-greenText underline min-h-[32px]">
               Teste grátis por 7 dias, sem cartão

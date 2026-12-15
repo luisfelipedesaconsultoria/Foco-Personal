@@ -155,7 +155,7 @@ export default function BibliotecaExercicios({ modo = "treinador", exercicios, l
               Limpar
             </button>
           )}
-          <button onClick={() => setFiltrosAberto(true)} className="min-h-[44px] px-4 rounded-full border-2 border-line text-[0.8125rem] font-bold">
+          <button onClick={() => setFiltrosAberto(true)} className="min-h-[44px] px-4 rounded-[12px] border-2 border-line text-[0.8125rem] font-bold">
             Filtros{contarFiltros(filtros, PADRAO) ? ` (${contarFiltros(filtros, PADRAO)})` : ""}
           </button>
         </div>
@@ -171,7 +171,7 @@ export default function BibliotecaExercicios({ modo = "treinador", exercicios, l
             icon={IconDumbbell}
             title={lista.length ? "Nada com esses filtros" : "Nenhum exercício ainda"}
             description={lista.length ? "Tire algum filtro ou busque por outro nome." : "Cadastre o primeiro no botão +."}
-            acao={lista.length ? <button onClick={limpar} className="mt-3 min-h-[44px] px-5 rounded-full border-2 border-green text-[0.8125rem] font-bold text-greenText">Limpar filtros</button> : null}
+            acao={lista.length ? <button onClick={limpar} className="mt-3 min-h-[44px] px-5 rounded-[12px] border-2 border-green text-[0.8125rem] font-bold text-greenText">Limpar filtros</button> : null}
           />
         </div>
       ) : (

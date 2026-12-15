@@ -185,7 +185,7 @@ export default function Treinos() {
                     Limpar
                   </button>
                 )}
-                <button onClick={() => setFiltrosModeloAberto(true)} className="min-h-[44px] px-4 rounded-full border-2 border-line text-[0.8125rem] font-bold">
+                <button onClick={() => setFiltrosModeloAberto(true)} className="min-h-[44px] px-4 rounded-[12px] border-2 border-line text-[0.8125rem] font-bold">
                   Filtros{nFiltrosModelo ? ` (${nFiltrosModelo})` : ""}
                 </button>
               </div>
@@ -245,7 +245,7 @@ export default function Treinos() {
                 {dias.length > 1 && <div className="font-display font-bold text-[0.9375rem] mb-2">{d.nome}</div>}
                 <ol className="space-y-1.5">
                   {(d.exercicios || []).map((e, i) => (
-                    <li key={i} className="flex items-center gap-3 rounded-2xl bg-surface2 px-3.5 py-2.5">
+                    <li key={i} className="flex items-center gap-3 rounded-[14px] bg-surface2 px-3.5 py-2.5">
                       <span className="w-6 h-6 rounded-[12px] bg-greenDim text-greenText text-[0.75rem] font-extrabold flex items-center justify-center flex-shrink-0">{i + 1}</span>
                       <span className="flex-1 min-w-0 font-bold text-[0.8125rem]">
                         {nomeLimpo(e.nome)}
