@@ -9,6 +9,7 @@ import { FaixaAceite } from "../../components/AceiteCombinados";
 import RecadoCard from "../../components/RecadoCard";
 import ProximosEventos from "../../components/ProximosEventos";
 import { HeroiAluno, AneisSemana, SemanaTira, FraseDoDia, AvisoDoPersonal } from "../../components/InicioAluno";
+import { DestaqueTestes } from "../../components/treino/ResultadosTestes";
 
 const SETE_DIAS = 7 * 24 * 60 * 60 * 1000;
 
@@ -43,6 +44,7 @@ export default function Feed() {
         <HeroiAluno aluno={aluno} />
         {!semAneis && <AneisSemana aluno={aluno} />}
         <PedidoAvaliacao />
+        <DestaqueTestes />
         <ProximosEventos papel="aluno" />
         <AvisoMensalidade />
         {temConfiguracao ? <DestaquesPersonal destaques={destaques} /> : <RecadoCard />}

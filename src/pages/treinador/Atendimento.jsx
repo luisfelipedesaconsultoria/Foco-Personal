@@ -17,6 +17,7 @@ import { suave } from "../../lib/tema";
 import { PERGUNTAS_ESCOLHA } from "../../lib/checkin";
 import ResumoCheckin from "../../components/ResumoCheckin";
 import TestesDeCarga from "../../components/treino/TestesDeCarga";
+import SessaoTestesTela from "../../components/treino/SessaoTestes";
 import ResumoAtendimento from "../../components/ResumoAtendimento";
 import { IconChevronLeft, IconWallet, IconDumbbell, IconHeartbeat, IconCheckin, IconPlay, IconTrend, IconCamera, IconCard, IconMegaphone, IconVideo, IconAthlete, IconBolt, IconCheck } from "../../icons";
 
@@ -48,6 +49,16 @@ export function SessaoAtendimento() {
   const { aluno } = useAlunoDoAtendimento(alunoId);
   // O bracelete do aluno atendido vem do contexto montado acima das rotas do personal (BraceleteDoAtendimento, em App.jsx).
   return <Sessao atendimento={{ alunoId, nome: aluno?.nome || "aluno", fotoUrl: aluno?.fotoUrl || null }} />;
+}
+
+// ---------------- Testes do aluno, só com o que o personal escolheu (tela cheia) ----------------
+
+export function SessaoTestes() {
+  const { alunoId } = useParams();
+  useAtendimento(alunoId);
+  const { aluno, loading } = useAlunoDoAtendimento(alunoId);
+  if (!aluno) return <div className="min-h-[100dvh] flex items-center justify-center">{loading ? <Spinner size={24} color="rgb(var(--c-marca))" /> : <ErrorState message="Aluno não encontrado." />}</div>;
+  return <SessaoTestesTela aluno={aluno} />;
 }
 
 // ---------------- Central do atendimento presencial ----------------
@@ -302,8 +313,8 @@ function AbaCheckin({ aluno, onFeito }) {
 
 // ---------------- Treino: iniciar um treino ou registrar testes ----------------
 
-// O personal escolhe o que vai fazer agora: conduzir o treino do dia (série a série) ou só registrar testes de carga,
-// exercícios-base para comparar o aluno com ele mesmo, sem acompanhar um treino inteiro.
+// O personal escolhe o que vai fazer agora: conduzir o treino do dia (série a série) ou só registrar testes físicos
+// (força, saltos, corrida, mobilidade...), para comparar o aluno com ele mesmo, sem acompanhar um treino inteiro.
 function AbaTreino({ aluno, versao, onTestes }) {
   const [params, setParams] = useSearchParams();
   const modo = params.get("modo") === "testes" ? "testes" : "treino";
@@ -316,7 +327,7 @@ function AbaTreino({ aluno, versao, onTestes }) {
   };
   const OPCOES = [
     ["treino", "Iniciar um treino", "Conduzir o treino do dia"],
-    ["testes", "Registrar testes", "Cargas-base para comparar"],
+    ["testes", "Registrar testes", "Força, saltos, cardio..."],
   ];
   return (
     <>
@@ -328,7 +339,7 @@ function AbaTreino({ aluno, versao, onTestes }) {
           </button>
         ))}
       </div>
-      {modo === "testes" ? <TestesDeCarga aluno={aluno} onSalvo={onTestes} /> : <AbaTreinoDoDia aluno={aluno} versao={versao} />}
+      {modo === "testes" ? <TestesDeCarga aluno={aluno} /> : <AbaTreinoDoDia aluno={aluno} versao={versao} />}
     </>
   );
 }

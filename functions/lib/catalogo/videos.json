@@ -5894,5 +5894,148 @@
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
+ },
+ "Teste de Cooper: corrida de 12 minutos (metros)": {
+  "id": "Ctc0vmpXUaM",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Teste de Cooper: corrida de 12 minutos (metros)",
+  "nota": 77,
+  "fala": "desconhecido",
+  "combina": 67
+ },
+ "Corrida de 1 km: tempo (segundos)": {
+  "id": "nNTtsAJTLmY",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Corrida de 1 km: tempo (segundos)",
+  "nota": 80.8,
+  "fala": "desconhecido",
+  "combina": 75
+ },
+ "Corrida de 5 km: tempo (minutos)": {
+  "id": "Ctc0vmpXUaM",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Corrida de 5 km: tempo (minutos)",
+  "nota": 77,
+  "fala": "desconhecido",
+  "combina": 67
+ },
+ "Sprint de 20 m: tempo (segundos)": {
+  "id": "FTLTAMr9As8",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Sprint de 20 m: tempo (segundos)",
+  "nota": 77,
+  "fala": "desconhecido",
+  "combina": 67
+ },
+ "Sentar e alcançar (centímetros)": {
+  "id": "GNEfNkFuoWU",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Sentar e alcançar (centímetros)",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Bike: teste de 20 minutos (watts)": {
+  "id": "NY4_GJnrfKQ",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Bike: teste de 20 minutos (watts)",
+  "nota": 80,
+  "fala": "desconhecido",
+  "combina": 100,
+  "origem": "curadoria manual"
+ },
+ "Nado de 400 m: tempo (segundos)": {
+  "id": "DT5mUgzQqSI",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Nado de 400 m: tempo (segundos)",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Nado de 12 minutos (metros)": {
+  "id": "DT5mUgzQqSI",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Nado de 12 minutos (metros)",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Teste do degrau: pulso após 1 minuto (bpm)": {
+  "id": "FJoJTI_2cAg",
+  "vertical": false,
+  "seg": 41,
+  "pub": "há 2 meses",
+  "canal": "CHRISTINA DORNER",
+  "titulo": "Teste do degrau: pulso após 1 minuto (bpm)",
+  "nota": 94,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Caminhada de 6 minutos (metros)": {
+  "id": "5QUURD3qesY",
+  "vertical": false,
+  "origem": "banco"
+ },
+ "Dorsiflexão de tornozelo na parede (centímetros)": {
+  "id": "RBoe65cCtls",
+  "vertical": false,
+  "origem": "banco"
+ },
+ "Alcance das mãos atrás das costas (centímetros)": {
+  "id": "srXhPslnByg",
+  "vertical": false,
+  "seg": 31,
+  "pub": "há 11 anos",
+  "canal": "Trifocus Fitness Academy",
+  "titulo": "Overhead Shoulder Stretch",
+  "nota": 78.8,
+  "fala": "desconhecido",
+  "combina": 75
+ },
+ "Sentar e levantar da cadeira (30 s)": {
+  "id": "glg8jtvDLNE",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Bodyweight Box Squat",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Golpes no saco em 1 minuto": {
+  "id": "_R0Ay4mQp8U",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Heavybag work!! #boxing #heavybagworkout",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
  }
 }

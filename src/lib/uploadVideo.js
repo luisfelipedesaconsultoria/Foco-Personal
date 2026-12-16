@@ -3,6 +3,18 @@ import { auth, firebaseApp } from "./firebase";
 export const MAX_VIDEO_MB = 60;
 export const MAX_RECADO_MB = 100;
 
+// Apaga um vídeo que o próprio usuário enviou (ex.: o personal desistiu do vídeo de um teste antes de registrar).
+// Não falha alto: se não der para apagar, o arquivo só fica sem uso.
+export async function apagarVideo(caminho) {
+  try {
+    if (!caminho || !firebaseApp) return;
+    const { getStorage, ref, deleteObject } = await import("firebase/storage");
+    await deleteObject(ref(getStorage(firebaseApp), caminho));
+  } catch {
+    /* sem permissão ou já apagado */
+  }
+}
+
 // Envia o vídeo direto do celular para o Firebase Storage, na pasta do próprio
 // aluno (videos/<uid>/...), e devolve o caminho para registrar na API.
 // `onProgress` recebe um número de 0 a 100.

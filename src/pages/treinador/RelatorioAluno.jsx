@@ -4,6 +4,7 @@ import { useNavigate, useOutletContext, useParams } from "react-router-dom";
 import { useAlunos, usePeriodos } from "../../hooks/useData";
 import { Spinner, OutlineButton } from "../../components/ui";
 import { RelatorioAvaliacoesView, RelatorioSemanalView, useDadosRelatorio } from "../../components/RelatorioViews";
+import PainelTestes from "../../components/treino/ResultadosTestes";
 import { relatorioAvaliacoes, relatorioSemanal } from "../../lib/relatorios";
 import Sparkline from "../../components/Sparkline";
 import { IconChevronLeft } from "../../icons";
@@ -65,6 +66,11 @@ export default function RelatorioAluno() {
       <div className="mt-6" data-testid="relatorio-parte-avaliacoes">
         <div className="font-display text-[1.125rem] font-bold mb-2">Relatório de avaliações</div>
         <RelatorioAvaliacoesView rel={avaliacoes} aluno={aluno} plano />
+      </div>
+
+      <div className="mt-6" data-testid="relatorio-parte-testes">
+        <div className="font-display text-[1.125rem] font-bold mb-2">Testes físicos</div>
+        <PainelTestes alunoId={alunoId} modo="treinador" />
       </div>
 
       <div className="mt-5">

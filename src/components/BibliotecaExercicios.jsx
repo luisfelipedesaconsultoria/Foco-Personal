@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Badge, Card, Chip, EmptyState, ErrorState, ListaSkeleton, OutlineButton, PrimaryButton, Sheet, Spinner, inputCls, Campo } from "./ui";
 import VideoExercicio from "./VideoExercicio";
 import FiltrosSheet, { contarFiltros } from "./FiltrosSheet";
@@ -18,7 +18,9 @@ const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toL
 //  · treinador: vê "Meus exercícios" e os da plataforma; cria os dele; ao editar um da plataforma fica com a
 //    versão dele (o original não muda); nunca apaga um da plataforma.
 //  · admin: mantém os exercícios da plataforma (cria, edita e apaga).
-export default function BibliotecaExercicios({ modo = "treinador", exercicios, loading, error, onReload, onChanged }) {
+// `criarNome`: abre já o formulário de novo exercício com esse nome (vindo de outra tela, ex.: testes do atendimento);
+// `aoCriar(nome)` roda depois que o exercício novo foi salvo, para a tela de origem retomar de onde parou.
+export default function BibliotecaExercicios({ modo = "treinador", exercicios, loading, error, onReload, onChanged, criarNome, aoCriar }) {
   const souAdmin = modo === "admin";
   const post = useApiPost();
   const toast = useToast();
@@ -31,6 +33,9 @@ export default function BibliotecaExercicios({ modo = "treinador", exercicios, l
   const [form, setForm] = useState(null);
   const [salvando, setSalvando] = useState(false);
   const [confirmarExcluir, setConfirmarExcluir] = useState(false);
+  useEffect(() => {
+    if (criarNome !== undefined) setForm({ ...VAZIO, nome: criarNome });
+  }, [criarNome]);
 
   // O admin cuida só do que é da plataforma, e tudo isso ele pode editar e apagar.
   const lista = useMemo(() => (souAdmin ? (exercicios || []).filter((e) => e.compartilhado).map((e) => ({ ...e, editavel: true, meu: false })) : exercicios || []), [exercicios, souAdmin]);
@@ -88,8 +93,10 @@ export default function BibliotecaExercicios({ modo = "treinador", exercicios, l
       };
       const r = form.id ? await post(`/api/exercicios?acao=atualizar&id=${form.id}`, corpo) : await post("/api/exercicios", corpo);
       toast(r?.versao ? "Pronto: ficou salvo em Meus exercícios (o original não mudou)." : form.id ? "Exercício atualizado." : souAdmin ? "Exercício adicionado à plataforma." : "Exercício criado em Meus exercícios.", "ok");
+      const novo = !form.id;
       fechar();
       onChanged?.();
+      if (novo) aoCriar?.(nome);
     } catch (err) {
       toast(err.message || "Não foi possível salvar o exercício.");
     } finally {

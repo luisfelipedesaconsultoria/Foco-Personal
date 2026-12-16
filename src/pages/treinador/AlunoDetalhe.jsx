@@ -22,6 +22,7 @@ import PlanoCobranca from "../../components/PlanoCobranca";
 import CombinadosAluno from "../../components/CombinadosAluno";
 import AvaliacaoDoAluno from "../../components/AvaliacaoDoAluno";
 import ProvaProgresso from "../../components/ProvaProgresso";
+import PainelTestes from "../../components/treino/ResultadosTestes";
 import HistoricoCardio, { FcMaxAluno } from "../../components/HistoricoCardio";
 import { NascimentoEFc, RotinaSemanal, textoDaRotina } from "../../components/FichaSaude";
 import NotasDoCheckin from "../../components/NotasDoCheckin";
@@ -615,6 +616,12 @@ export default function AlunoDetalhe() {
           </div>
         </Recolhe>
       )}
+
+      <Recolhe titulo="Testes físicos" resumo="Força, saltos, cardio e mobilidade, comparados com o próprio aluno" data-testid="evolucao-testes" semPadding>
+        <div className="px-3.5 pb-3.5 pt-3">
+          <PainelTestes alunoId={alunoId} modo="treinador" aoRegistrar={() => navigate(`/treinador/atendimento/${alunoId}?aba=treino&modo=testes`)} />
+        </div>
+      </Recolhe>
 
       <Recolhe titulo="Treinos feitos" resumo="Ritmo, últimos treinos e dor relatada" data-testid="evolucao-treinos" semPadding>
         <div className="px-3.5 pb-3.5 pt-3">

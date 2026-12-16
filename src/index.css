@@ -91,6 +91,16 @@ body {
   }
 }
 
+/* Campo numérico grande dos testes: o número é o herói (16px ou mais no iPhone não dá zoom ao focar). */
+@media (max-width: 767px) {
+  input.entrada-grande {
+    font-size: 2.25rem !important;
+  }
+}
+input.entrada-grande {
+  font-size: 2.25rem;
+}
+
 /* Campo de data no iPhone (Safari) tem largura mínima própria e vazava para fora do cartão, mais largo que os
    outros campos. Aqui ele passa a obedecer a largura da coluna e o texto fica alinhado à esquerda como os demais. */
 input[type="date"],

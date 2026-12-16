@@ -477,7 +477,7 @@ export function unidadeDoExercicio(nome) {
 }
 
 // Nome sem o sufixo de unidade: "Esteira: corrida leve" no lugar de "... (minutos)".
-export const nomeLimpo = (nome) => String(nome || "").replace(/\s*\((minutos|segundos|metros)\)\s*$/i, "");
+export const nomeLimpo = (nome) => String(nome || "").replace(/\s*\((minutos|segundos|metros|cent[ií]metros|watts|bpm)\)\s*$/i, "");
 
 // ---- Blocos: exercícios feitos em sequência (bi-set, super-set, tri-set, circuito...) ----
 // Exercícios seguidos com o mesmo método de bloco formam um bloco: bi-set e super-set de 2 em 2, tri-set de 3 em 3,

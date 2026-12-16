@@ -1,0 +1,437 @@
+import React, { useEffect, useMemo, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { useExercicios, useRegistrarTestes, useTestesDoAluno } from "../../hooks/useData";
+import { useAuth } from "../../hooks/useAuth";
+import { uploadVideo, apagarVideo, MAX_RECADO_MB } from "../../lib/uploadVideo";
+import { ComparadorExecucao, GravarExecucao } from "./ExecucaoDoTeste";
+import { useToast } from "../Toast";
+import { Card, OutlineButton, PrimaryButton, Sheet, Spinner } from "../ui";
+import CaixaInfo from "./CaixaInfo";
+import VideoCinema from "./VideoCinema";
+import { EspacoVideo, Segmentos } from "./TelaExercicio";
+import { Variacao, serieDoTeste, mudancaDoTeste } from "./ResultadosTestes";
+import { chaveSelecao, lerSelecao } from "./TestesDeCarga";
+import { nomeLimpo } from "../../lib/metodos";
+import { ehVertical } from "../../lib/youtube";
+import { GRUPOS, comparar, descricaoMedida, dicaDeMelhora, fmt, num, passoDoValor, protocolo, resultadoDoPonto, textoResultado, textoSerie, umRM } from "../../lib/testes";
+import { IconCamera, IconCheck, IconChevronLeft, IconClose, IconExpand, IconInfo } from "../../icons";
+
+// Testes do atendimento, passo 2: SÓ os exercícios escolhidos, um de cada vez, com o vídeo, a última vez e a entrada de resultado
+// do jeito do teste (peso × reps, repetições, ou um valor em segundos, metros, centímetros...). Depois uma revisão e o registro,
+// que vai para o histórico do aluno, para a tela dele (Evolução > Testes) e para os relatórios.
+
+const numFonte = { fontStretch: "70%", fontWeight: 800, letterSpacing: "-0.01em" };
+const dia = (iso) => new Date(iso).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
+const chaveDados = (alunoId) => `foco:testes:${alunoId}:dados`;
+
+const vazio = () => ({ tent: [{ carga: "", reps: "", valor: "" }], execucao: null, comentario: "", video: null });
+const MAX_TENTATIVAS = 5;
+
+// Séries válidas de um teste, já como o servidor espera ({ carga, reps, valor? }).
+function seriesValidas(def, d) {
+  const saida = [];
+  for (const t of d.tent) {
+    if (def.medida === "carga") {
+      const carga = num(t.carga);
+      const reps = num(t.reps);
+      if (reps !== null && reps >= 1 && carga !== null && carga >= 0) saida.push({ carga, reps: Math.round(reps) });
+    } else if (def.medida === "reps") {
+      const reps = num(t.reps);
+      if (reps !== null && reps >= 1) saida.push({ carga: 0, reps: Math.round(reps) });
+    } else {
+      const valor = num(t.valor);
+      if (valor !== null && valor > 0) saida.push({ carga: 0, reps: Math.max(1, Math.round(valor)), valor });
+    }
+  }
+  return saida;
+}
+
+// Campo numérico grande (o número é o herói), com − e + do tamanho do polegar. Dá para digitar ou tocar.
+function Entrada({ rotulo, valor, onChange, unidade, passo = 1, placeholder = "0", testid }) {
+  const ajustar = (d) => {
+    const atual = num(valor);
+    const base = atual === null ? (num(placeholder) ?? 0) : atual;
+    const novo = Math.max(0, Math.round((base + d) * 100) / 100);
+    onChange(String(novo).replace(".", ","));
+  };
+  return (
+    <div className="flex-1 min-w-0 rounded-[14px] bg-surface2 border border-line px-2.5 pt-2 pb-2.5">
+      <div className="text-[0.625rem] font-extrabold tracking-[0.16em] uppercase text-muted">{rotulo}</div>
+      <div className="flex items-baseline justify-center gap-1.5 h-[46px] [@media(max-height:690px)]:h-[40px]">
+        <input inputMode="decimal" autoComplete="off" value={valor} onChange={(e) => onChange(e.target.value.replace(/[^0-9,.]/g, "").slice(0, 8))} placeholder={placeholder} aria-label={rotulo} data-testid={testid} className="entrada-grande w-full min-w-0 bg-transparent text-center font-display leading-none outline-none placeholder:text-ink/25" style={numFonte} />
+        {unidade && <span className="text-[0.8125rem] font-bold text-muted flex-shrink-0">{unidade}</span>}
+      </div>
+      <div className="flex gap-2 mt-1">
+        <button type="button" onClick={() => ajustar(-passo)} aria-label={`Diminuir ${rotulo}`} className="flex-1 h-[44px] [@media(max-height:690px)]:h-[40px] rounded-xl bg-surface border border-line text-[1.375rem] font-bold toque">−</button>
+        <button type="button" onClick={() => ajustar(passo)} aria-label={`Aumentar ${rotulo}`} className="flex-1 h-[44px] [@media(max-height:690px)]:h-[40px] rounded-xl bg-surface border border-line text-[1.375rem] font-bold toque">+</button>
+      </div>
+    </div>
+  );
+}
+
+export default function SessaoTestes({ aluno }) {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const toast = useToast();
+  const registrar = useRegistrarTestes();
+  const { isDemo } = useAuth();
+  const { data: exercicios } = useExercicios();
+  const { data: historico } = useTestesDoAluno(null);
+
+  const [nomes, setNomes] = useState(() => (Array.isArray(location.state?.nomes) && location.state.nomes.length ? location.state.nomes : lerSelecao(aluno.id)));
+  const [dados, setDados] = useState(() => {
+    try {
+      const salvo = JSON.parse(sessionStorage.getItem(chaveDados(aluno.id)) || "{}");
+      return salvo && typeof salvo === "object" ? salvo : {};
+    } catch {
+      return {};
+    }
+  });
+  const [indice, setIndice] = useState(0);
+  const [fase, setFase] = useState("testando"); // testando | revisao | feito
+  const [saindo, setSaindo] = useState(false);
+  const [info, setInfo] = useState(false);
+  const [obsAberta, setObsAberta] = useState(false);
+  const [cinema, setCinema] = useState(false);
+  const [lateral, setLateral] = useState(false);
+  const [tentativa, setTentativa] = useState(0);
+  const [observacao, setObservacao] = useState("");
+  const [salvando, setSalvando] = useState(false);
+  const [feito, setFeito] = useState(null);
+  // Vídeo da execução (gravado pelo personal): envio em segundo plano por teste, prévia local e comparação com a vez anterior.
+  const [gravando, setGravando] = useState(false);
+  const [comparando, setComparando] = useState(false);
+  const [envios, setEnvios] = useState({}); // { [teste]: { enviando, pct } }
+  const [locais, setLocais] = useState({}); // { [teste]: URL do arquivo gravado neste aparelho }
+
+  const voltarParaEscolha = () => navigate(`/treinador/atendimento/${aluno.id}?aba=treino&modo=testes`, { replace: true });
+  useEffect(() => {
+    if (!nomes.length && fase !== "feito") voltarParaEscolha();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nomes.length, fase]);
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(chaveDados(aluno.id), JSON.stringify(dados));
+      sessionStorage.setItem(chaveSelecao(aluno.id), JSON.stringify(nomes));
+    } catch {
+      /* sem armazenamento: o rascunho só vale nesta tela */
+    }
+  }, [dados, nomes, aluno.id]);
+  useEffect(() => setTentativa(0), [indice]);
+
+  const nome = nomes[Math.min(indice, Math.max(0, nomes.length - 1))];
+  const def = useMemo(() => (nome ? protocolo(nome) : null), [nome]);
+  const ex = useMemo(() => (exercicios || []).find((e) => e.nome === nome) || null, [exercicios, nome]);
+  const porNome = useMemo(() => new Map((historico?.testes || []).map((t) => [t.nome, t.pontos])), [historico]);
+  const dadosDe = (n) => dados[n] || vazio();
+  const mudar = (n, fn) => setDados((d) => ({ ...d, [n]: fn(d[n] || vazio()) }));
+
+  // Resultado atual de cada teste (a melhor tentativa) e o do último teste do aluno, para comparar.
+  const resumoDe = (n) => {
+    const d = protocolo(n);
+    const series = seriesValidas(d, dadosDe(n));
+    const atual = series.length ? resultadoDoPonto(d, { series }) : null;
+    const pontos = porNome.get(n) || [];
+    const serieAnt = serieDoTeste(d, pontos);
+    const anterior = serieAnt.length ? serieAnt[serieAnt.length - 1] : null;
+    return { def: d, series, atual, anterior, mudanca: atual != null && anterior ? comparar(d, anterior.v, atual) : null };
+  };
+
+  const enviarVideo = async (n, arquivo) => {
+    setEnvios((e) => ({ ...e, [n]: { enviando: true, pct: 0 } }));
+    try {
+      const caminho = isDemo ? `demo/${Date.now()}` : await uploadVideo(arquivo, (pct) => setEnvios((e) => ({ ...e, [n]: { enviando: true, pct } })), { pasta: "recados", maxMb: MAX_RECADO_MB });
+      const antigo = dadosDe(n).video;
+      if (antigo && !isDemo) apagarVideo(antigo);
+      setLocais((l) => ({ ...l, [n]: URL.createObjectURL(arquivo) }));
+      mudar(n, (x) => ({ ...x, video: caminho }));
+    } catch (err) {
+      toast(err.message || "Não foi possível enviar o vídeo.");
+    } finally {
+      setEnvios((e) => ({ ...e, [n]: { enviando: false, pct: 0 } }));
+    }
+  };
+  const removerVideo = (n) => {
+    const v = dadosDe(n).video;
+    if (v && !isDemo) apagarVideo(v);
+    setLocais((l) => ({ ...l, [n]: undefined }));
+    mudar(n, (x) => ({ ...x, video: null }));
+  };
+
+  if (!nome || !def) return <div className="min-h-[100dvh] flex items-center justify-center"><Spinner size={24} color="rgb(var(--c-marca))" /></div>;
+
+  const primeiro = String(aluno.nome).split(" ")[0];
+  const validos = nomes.filter((n) => resumoDe(n).atual != null);
+  const enviandoAlgum = Object.values(envios).some((e) => e?.enviando);
+
+  const salvar = async () => {
+    setSalvando(true);
+    try {
+      const corpo = {
+        exercicios: validos.map((n) => {
+          const d = protocolo(n);
+          const dd = dadosDe(n);
+          return { nome: n, unidade: d.medida === "valor" ? d.unidade : undefined, series: seriesValidas(d, dd), execucao: dd.execucao || undefined, comentario: dd.comentario.trim() || undefined, videoPath: dd.video || undefined };
+        }),
+        observacao: observacao.trim() || undefined,
+      };
+      await registrar(corpo);
+      setFeito(validos.map((n) => ({ nome: n, ...resumoDe(n) })));
+      try {
+        sessionStorage.removeItem(chaveDados(aluno.id));
+        sessionStorage.removeItem(chaveSelecao(aluno.id));
+      } catch {
+        /* nada a limpar */
+      }
+      setFase("feito");
+      toast("Testes registrados. O aluno já vê a evolução dele.", "ok");
+    } catch (err) {
+      toast(err.message || "Não foi possível registrar os testes.");
+    } finally {
+      setSalvando(false);
+    }
+  };
+
+  const sair = () => {
+    setSaindo(false);
+    voltarParaEscolha();
+  };
+  const descartar = () => {
+    try {
+      sessionStorage.removeItem(chaveDados(aluno.id));
+      sessionStorage.removeItem(chaveSelecao(aluno.id));
+    } catch {
+      /* nada a limpar */
+    }
+    navigate(`/treinador/atendimento/${aluno.id}?aba=treino`, { replace: true });
+  };
+
+  // ---------- fase: feito ----------
+  if (fase === "feito" && feito) {
+    return (
+      <div className="min-h-[100dvh] max-w-[420px] mx-auto px-[18px] pt-[calc(1.5rem+env(safe-area-inset-top))] pb-[calc(1.5rem+env(safe-area-inset-bottom))] page-enter" data-testid="testes-salvos">
+        <div className="w-14 h-14 rounded-[16px] bg-greenDim text-greenText mx-auto flex items-center justify-center"><IconCheck size={26} /></div>
+        <h1 className="font-display uppercase text-center text-[1.75rem] leading-tight mt-3" style={numFonte}>{feito.length} {feito.length === 1 ? "teste registrado" : "testes registrados"}</h1>
+        <p className="text-center text-[0.8125rem] text-muted mt-1 leading-relaxed">Tudo foi para o histórico de {primeiro}, para os relatórios e para a tela dele (Evolução &gt; Testes). Ele recebeu um aviso.</p>
+        <div className="mt-5 space-y-2">
+          {feito.map((x) => (
+            <Card key={x.nome} className="!p-3 flex items-center gap-3">
+              <div className="min-w-0 flex-1">
+                <div className="font-bold text-[0.875rem] leading-snug truncate">{nomeLimpo(x.nome)}</div>
+                <div className="text-[0.75rem] text-muted">{x.anterior ? `Antes: ${textoResultado(x.def, x.anterior.v)} (${dia(x.anterior.data)})` : "Primeira medição: ponto de partida"}</div>
+              </div>
+              <div className="text-right flex-shrink-0">
+                <div className="font-display text-[1.25rem] leading-none" style={numFonte}>{textoResultado(x.def, x.atual)}</div>
+                <div className="mt-1 flex justify-end"><Variacao mudanca={x.mudanca} /></div>
+              </div>
+            </Card>
+          ))}
+        </div>
+        <PrimaryButton onClick={() => navigate(`/treinador/alunos/${aluno.id}?aba=evolucao`)} data-testid="ver-evolucao-aluno">Ver a evolução do aluno</PrimaryButton>
+        <OutlineButton onClick={() => navigate(`/treinador/atendimento/${aluno.id}?aba=treino&modo=testes`, { replace: true })}>Registrar outros testes</OutlineButton>
+        <OutlineButton onClick={() => navigate(`/treinador/atendimento/${aluno.id}?aba=treino`, { replace: true })}>Voltar ao atendimento</OutlineButton>
+      </div>
+    );
+  }
+
+  // ---------- fase: revisão ----------
+  if (fase === "revisao") {
+    return (
+      <div className="min-h-[100dvh] max-w-[420px] mx-auto px-[18px] pt-[calc(0.75rem+env(safe-area-inset-top))] pb-[calc(1.5rem+env(safe-area-inset-bottom))] page-enter" data-testid="revisao-testes">
+        <button type="button" onClick={() => setFase("testando")} className="inline-flex items-center gap-1 min-h-[44px] text-[0.8125rem] font-bold text-muted -ml-1"><IconChevronLeft size={14} /> Voltar aos testes</button>
+        <h1 className="font-display uppercase text-[1.75rem] leading-tight" style={numFonte}>Revise e registre</h1>
+        <p className="text-[0.8125rem] text-muted mt-0.5">{validos.length} de {nomes.length} {nomes.length === 1 ? "teste com resultado" : "testes com resultado"} · {primeiro} vê tudo isso na tela dele.</p>
+        <div className="mt-4 space-y-2">
+          {nomes.map((n, i) => {
+            const r = resumoDe(n);
+            const dd = dadosDe(n);
+            return (
+              <Card key={n} className={`!p-3 ${r.atual == null ? "opacity-70" : ""}`} data-testid={`revisao-${n}`}>
+                <div className="flex items-center gap-3">
+                  <div className="min-w-0 flex-1">
+                    <div className="font-bold text-[0.875rem] leading-snug">{nomeLimpo(n)}</div>
+                    <div className="text-[0.75rem] text-muted">
+                      {r.atual == null ? "Sem resultado: não será registrado" : r.series.map((s) => textoSerie(r.def, s)).join(" · ")}
+                      {dd.execucao ? ` · execução ${dd.execucao}/5` : ""}{dd.video ? " · com vídeo" : ""}
+                    </div>
+                  </div>
+                  <div className="text-right flex-shrink-0">
+                    {r.atual != null && <div className="font-display text-[1.25rem] leading-none" style={numFonte}>{textoResultado(r.def, r.atual)}</div>}
+                    {r.mudanca && <div className="mt-1 flex justify-end"><Variacao mudanca={r.mudanca} /></div>}
+                  </div>
+                </div>
+                <div className="flex gap-2 mt-2">
+                  <button type="button" onClick={() => { setIndice(i); setFase("testando"); }} className="flex-1 min-h-[40px] rounded-xl bg-surface2 text-[0.8125rem] font-extrabold toque">Editar</button>
+                  <button type="button" onClick={() => setNomes((l) => l.filter((x) => x !== n))} className="min-h-[40px] px-4 rounded-xl bg-surface2 text-[0.8125rem] font-bold text-muted toque" aria-label={`Tirar ${nomeLimpo(n)}`}>Tirar</button>
+                </div>
+              </Card>
+            );
+          })}
+        </div>
+        <textarea className="w-full mt-3 rounded-[14px] bg-surface2 border border-line p-3 text-[0.9375rem] resize-none" rows={2} placeholder="Observação geral (opcional)" aria-label="Observação geral dos testes" maxLength={300} value={observacao} onChange={(e) => setObservacao(e.target.value)} />
+        <PrimaryButton seta onClick={salvar} disabled={salvando || enviandoAlgum || !validos.length} data-testid="salvar-testes">
+          {salvando ? <Spinner size={18} color="rgb(var(--c-on-marca))" /> : enviandoAlgum ? "Enviando vídeo…" : `Registrar ${validos.length} ${validos.length === 1 ? "teste" : "testes"}`}
+        </PrimaryButton>
+        {!validos.length && <div className="text-[0.75rem] text-muted text-center mt-2">Preencha o resultado de pelo menos um teste.</div>}
+      </div>
+    );
+  }
+
+  // ---------- fase: testando ----------
+  const d = dadosDe(nome);
+  const r = resumoDe(nome);
+  const grupo = GRUPOS.find((g) => g.id === def.grupo);
+  const pontos = porNome.get(nome) || [];
+  const serieAnt = serieDoTeste(def, pontos);
+  const ultimo = serieAnt.length ? serieAnt[serieAnt.length - 1] : null;
+  const melhorSerieAnt = ultimo ? ultimo.p.series.reduce((m, s) => (def.medida === "carga" ? (umRM(Number(s.carga), Number(s.reps)) > umRM(Number(m.carga), Number(m.reps)) ? s : m) : m), ultimo.p.series[0]) : null;
+  const textoUltimo = ultimo ? `${def.medida === "carga" && melhorSerieAnt ? textoSerie(def, melhorSerieAnt) : textoResultado(def, ultimo.v)} · ${dia(ultimo.data)}` : null;
+  const tent = d.tent[Math.min(tentativa, d.tent.length - 1)];
+  const mudaTent = (campo, v) => mudar(nome, (x) => ({ ...x, tent: x.tent.map((t, i) => (i === tentativa ? { ...t, [campo]: v } : t)) }));
+  const rotuloTent = def.medida === "carga" ? "Série" : "Tentativa";
+  const ehUltimo = indice >= nomes.length - 1;
+  const url = ex?.videoUrl || "";
+  const vertical = !!url && ehVertical(url);
+  const progressoDe = (n) => (resumoDe(n).atual != null ? 1 : 0);
+  const itens = nomes.map((n) => ({ id: n }));
+  const temResultado = r.atual != null;
+
+  const lateralNode = vertical ? (
+    <>
+      <div className="rounded-xl bg-surface2 px-3 py-2 text-left">
+        <div className="text-[0.625rem] font-extrabold tracking-[0.14em] uppercase" style={{ color: "rgb(var(--c-marca-texto))" }}>Última vez</div>
+        <div className="font-num text-[1.0625rem] leading-tight mt-0.5">{textoUltimo || "Primeira vez"}</div>
+        <div className="text-[0.6875rem] text-muted mt-0.5 leading-snug">{descricaoMedida(def)}</div>
+      </div>
+      <button type="button" onClick={() => setInfo(true)} className="rounded-xl bg-surface2 px-3 py-2 text-left">
+        <div className="text-[0.625rem] font-extrabold tracking-[0.14em] uppercase" style={{ color: "rgb(var(--c-marca-texto))" }}>Como aplicar</div>
+        <div className="text-[0.75rem] font-semibold text-muted leading-snug mt-0.5" style={{ display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: 4, overflow: "hidden" }}>{def.como}</div>
+      </button>
+      <button type="button" onClick={() => setCinema(true)} data-testid="ampliar-lateral" className="min-h-[44px] rounded-xl bg-surface2 border border-line flex items-center justify-center gap-2 text-[0.8125rem] font-bold toque flex-shrink-0">
+        <IconExpand size={15} /> Ampliar vídeo
+      </button>
+    </>
+  ) : null;
+
+  return (
+    <div data-tela-teste className="h-[100dvh] max-w-[420px] mx-auto px-4 pt-[calc(0.5rem+env(safe-area-inset-top))] pb-[calc(0.75rem+env(safe-area-inset-bottom))] flex flex-col overflow-hidden page-enter">
+      <div className="flex items-center gap-2 flex-shrink-0">
+        <button type="button" onClick={() => setSaindo(true)} aria-label="Sair dos testes" className="w-11 h-11 -ml-2 flex items-center justify-center text-muted rounded-[12px] flex-shrink-0"><IconClose size={22} /></button>
+        <div className="flex-1 min-w-0 flex items-center gap-2.5" aria-label="Progresso dos testes">
+          <Segmentos itens={itens} atualId={nome} progressoDe={progressoDe} />
+          <span className="font-num text-[0.75rem] text-muted flex-shrink-0" data-testid="contador-teste">{indice + 1}/{nomes.length}</span>
+        </div>
+      </div>
+
+      <div className="flex-shrink-0 mt-0.5">
+        <div className="text-[0.6875rem] font-extrabold tracking-[0.16em] uppercase flex items-center gap-1.5" style={{ color: "rgb(var(--c-marca-texto))" }}>
+          <span className="ponto-ao-vivo" /><span className="truncate">Teste {indice + 1} de {nomes.length}{grupo ? ` · ${grupo.curto}` : ""}</span>
+        </div>
+        <div className="text-[0.75rem] font-extrabold text-greenText mt-0.5 break-words">Atendimento · {aluno.nome}</div>
+        <h1 className="font-display uppercase leading-[1.02] mt-1 break-words" style={{ ...numFonte, fontSize: nomeLimpo(nome).length > 34 ? "1.2rem" : nomeLimpo(nome).length > 22 ? "1.45rem" : "1.7rem" }} data-testid="titulo-teste">{nomeLimpo(nome)}</h1>
+      </div>
+
+      {url ? (
+        <EspacoVideo key={nome} url={url} titulo={nomeLimpo(nome)} onAbrir={() => setCinema(true)} lateral={lateralNode} onLateral={setLateral} />
+      ) : (
+        <div className="relative flex-1 min-h-[48px] my-2.5 [@media(max-height:690px)]:my-1 rounded-[14px] border border-dashed border-line px-3.5 py-3 overflow-hidden" data-testid="sem-video">
+          <div className="text-[0.625rem] font-extrabold tracking-[0.14em] uppercase" style={{ color: "rgb(var(--c-marca-texto))" }}>Como aplicar</div>
+          <div className="text-[0.875rem] leading-snug mt-1">{def.como}</div>
+          <div className="text-[0.625rem] font-extrabold tracking-[0.14em] uppercase text-muted mt-3">O que o teste mostra</div>
+          <div className="text-[0.8125rem] leading-snug mt-0.5 text-muted">{def.o}</div>
+          <div className="text-[0.6875rem] text-muted mt-3 leading-snug">Este exercício ainda não tem vídeo na biblioteca. Dá para anexar um na biblioteca de exercícios.</div>
+        </div>
+      )}
+
+      <div className="flex-shrink-0 space-y-1.5">
+        {!(lateral && vertical) && <CaixaInfo rotulo="Última vez" testid="ultima-teste" aria={textoUltimo ? `Última vez: ${textoUltimo}` : "Primeira vez neste teste"}>{textoUltimo || `Primeira vez: serve de ponto de partida · ${descricaoMedida(def)}`}</CaixaInfo>}
+        {url && <CaixaInfo rotulo="Como aplicar" icone={IconInfo} onClick={() => setInfo(true)} testid="como-aplicar" aria="Como aplicar este teste. Toque para ler">{def.como}</CaixaInfo>}
+      </div>
+
+      {/* tentativas e entrada do resultado */}
+      <div className="flex-shrink-0 mt-2">
+        <div className="flex items-center gap-1.5 mb-1.5" role="tablist" aria-label={`${rotuloTent}s`}>
+          {d.tent.map((t, i) => (
+            <button key={i} type="button" role="tab" aria-selected={i === tentativa} onClick={() => setTentativa(i)} className={`h-9 min-w-[40px] px-2.5 rounded-[10px] border-[1.5px] text-[0.75rem] font-extrabold ${i === tentativa ? "bg-green border-green text-onGreen" : "border-line bg-surface text-muted"}`}>{i + 1}</button>
+          ))}
+          {d.tent.length < MAX_TENTATIVAS && (
+            <button type="button" onClick={() => { mudar(nome, (x) => ({ ...x, tent: [...x.tent, { ...x.tent[x.tent.length - 1] }] })); setTentativa(d.tent.length); }} className="h-9 px-2.5 rounded-[10px] border-[1.5px] border-dashed border-line text-[0.75rem] font-extrabold text-greenText" data-testid="mais-tentativa">+ {rotuloTent.toLowerCase()}</button>
+          )}
+          <span className="ml-auto text-[0.75rem] font-extrabold text-right truncate min-w-0" style={{ color: temResultado ? "rgb(var(--c-marca-texto))" : undefined }} data-testid="resultado-atual">
+            {temResultado ? <>{def.medida === "carga" ? "1RM est. " : d.tent.length > 1 ? "Melhor " : ""}{textoResultado(def, r.atual)}</> : <span className="text-muted">{dicaDeMelhora(def)}</span>}
+          </span>
+        </div>
+        {def.medida === "carga" ? (
+          <div className="flex gap-2">
+            <Entrada rotulo="Carga" unidade="kg" valor={tent.carga} onChange={(v) => mudaTent("carga", v)} passo={2.5} placeholder={String(melhorSerieAnt ? fmt(melhorSerieAnt.carga, 1) : "0").replace(".", ",")} testid="entrada-carga" />
+            <Entrada rotulo="Reps" valor={tent.reps} onChange={(v) => mudaTent("reps", v)} passo={1} placeholder="0" testid="entrada-reps" />
+          </div>
+        ) : def.medida === "reps" ? (
+          <Entrada rotulo="Repetições" unidade={def.unidade === "reps" ? "" : def.unidade} valor={tent.reps} onChange={(v) => mudaTent("reps", v)} passo={1} placeholder={ultimo ? String(Math.round(ultimo.v)) : "0"} testid="entrada-reps" />
+        ) : (
+          <Entrada rotulo="Resultado" unidade={def.unidade} valor={tent.valor} onChange={(v) => mudaTent("valor", v)} passo={passoDoValor(def)} placeholder={ultimo ? String(fmt(ultimo.v, def.casas ?? 1)) : "0"} testid="entrada-valor" />
+        )}
+      </div>
+
+      {/* execução (nota do personal) e observação */}
+      <div className="flex items-center gap-2 flex-shrink-0 mt-2">
+        <span className="text-[0.625rem] font-extrabold tracking-[0.16em] uppercase text-muted w-[62px] flex-shrink-0">Execução</span>
+        <div className="flex-1 grid grid-cols-5 gap-1.5" role="radiogroup" aria-label="Nota de execução do teste">
+          {[1, 2, 3, 4, 5].map((n) => (
+            <button key={n} type="button" role="radio" aria-checked={d.execucao === n} aria-label={`Execução ${n} de 5`} onClick={() => mudar(nome, (x) => ({ ...x, execucao: x.execucao === n ? null : n }))} className={`h-[38px] rounded-xl border-[1.5px] text-[0.875rem] font-extrabold ${d.execucao === n ? "bg-green border-green text-onGreen" : "border-line bg-surface text-muted"}`}>{n}</button>
+          ))}
+        </div>
+        <button type="button" onClick={() => setGravando(true)} aria-label={d.video ? "Execução gravada. Toque para ver ou trocar" : "Gravar a execução em vídeo"} data-testid="abrir-gravar-execucao" className={`relative w-[38px] h-[38px] rounded-xl border-[1.5px] flex items-center justify-center flex-shrink-0 ${d.video ? "border-green text-greenText bg-greenDim" : "border-line text-muted bg-surface"}`}>
+          {envios[nome]?.enviando ? <Spinner size={14} color="rgb(var(--c-marca))" /> : <IconCamera size={16} />}
+        </button>
+        <button type="button" onClick={() => setObsAberta(true)} aria-label="Observação do teste" className={`w-[38px] h-[38px] rounded-xl border-[1.5px] flex items-center justify-center flex-shrink-0 ${d.comentario ? "border-green text-greenText bg-greenDim" : "border-line text-muted bg-surface"}`}><IconInfo size={16} /></button>
+      </div>
+
+      <div className="flex gap-2 flex-shrink-0 mt-2.5">
+        <button type="button" onClick={() => setIndice((i) => Math.max(0, i - 1))} disabled={indice === 0} aria-label="Teste anterior" className="w-[56px] min-h-[54px] [@media(max-height:690px)]:min-h-[50px] rounded-[14px] bg-surface2 border border-line flex items-center justify-center disabled:opacity-35 toque"><IconChevronLeft size={20} /></button>
+        <PrimaryButton seta onClick={() => (ehUltimo ? setFase("revisao") : setIndice((i) => i + 1))} data-testid="proximo-teste" className="!mt-0 flex-1 !min-h-[54px] [@media(max-height:690px)]:!min-h-[50px]">
+          <span className="truncate min-w-0">{ehUltimo ? "Revisar e registrar" : temResultado ? "Próximo teste" : "Pular para o próximo"}</span>
+        </PrimaryButton>
+      </div>
+
+      {info && (
+        <Sheet title="Como aplicar" onClose={() => setInfo(false)}>
+          <div className="space-y-3 text-[0.875rem] leading-relaxed" data-testid="sheet-como-aplicar">
+            <p>{def.como}</p>
+            <div className="rounded-xl bg-surface2 px-3 py-2.5"><div className="text-[0.6875rem] font-extrabold tracking-wider uppercase text-muted mb-0.5">O que o teste mostra</div>{def.o}</div>
+            <p className="text-muted text-[0.8125rem]">Resultado em {descricaoMedida(def)}. {dicaDeMelhora(def)}</p>
+            {ex?.explicacao && <div><div className="text-[0.6875rem] font-extrabold tracking-wider uppercase text-muted mb-0.5">Execução do exercício</div>{ex.explicacao}</div>}
+          </div>
+        </Sheet>
+      )}
+      {obsAberta && (
+        <Sheet title="Observação do teste" onClose={() => setObsAberta(false)}>
+          <textarea className="w-full rounded-[14px] bg-surface2 border border-line p-3 text-[0.9375rem] resize-none" rows={3} maxLength={200} autoFocus placeholder="Ex.: amplitude, ritmo, compensação" aria-label="Observação do teste" value={d.comentario} onChange={(e) => mudar(nome, (x) => ({ ...x, comentario: e.target.value }))} />
+          <PrimaryButton onClick={() => setObsAberta(false)}>Pronto</PrimaryButton>
+        </Sheet>
+      )}
+      {gravando && (
+        <GravarExecucao
+          nome={nomeLimpo(nome)}
+          video={d.video}
+          envio={envios[nome]}
+          onArquivo={(f) => enviarVideo(nome, f)}
+          onRemover={() => removerVideo(nome)}
+          anterior={[...pontos].reverse().find((p) => p.temVideo) || null}
+          onComparar={() => { setGravando(false); setComparando(true); }}
+          onClose={() => setGravando(false)}
+        />
+      )}
+      {comparando && <ComparadorExecucao nome={nome} titulo={nomeLimpo(nome)} pontos={pontos} atual={locais[nome] ? { url: locais[nome] } : null} onClose={() => setComparando(false)} />}
+      {saindo && (
+        <Sheet title="Sair dos testes?" onClose={() => setSaindo(false)}>
+          <p className="text-[0.875rem] text-muted leading-relaxed">O que você lançou fica guardado neste aparelho: dá para voltar à escolha e continuar. Nada foi registrado no histórico do aluno ainda.</p>
+          <PrimaryButton onClick={() => setSaindo(false)}>Continuar testando</PrimaryButton>
+          <OutlineButton onClick={sair}>Voltar à escolha dos testes</OutlineButton>
+          <OutlineButton onClick={descartar}>Descartar tudo</OutlineButton>
+        </Sheet>
+      )}
+      {cinema && url && <VideoCinema url={url} titulo={nomeLimpo(nome)} onFechar={() => setCinema(false)} />}
+    </div>
+  );
+}

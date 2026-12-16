@@ -33,6 +33,8 @@ import {
   demoProgressao,
   demoTreinoSessoes,
   demoSessaoDetalhe,
+  demoTestes,
+  demoRegistrarTestes,
   demoCaixa,
   demoAutomacoes,
   demoModelosAvaliacao,
@@ -501,16 +503,25 @@ export function useSessaoTreino() {
   return { iniciar, finalizar, descartar };
 }
 
-// Testes de carga do atendimento presencial: { exercicios: [{ nome, series: [{ carga, reps }], execucao, comentario }], observacao }.
+// Testes físicos do atendimento presencial: { exercicios: [{ nome, unidade, series: [{ carga, reps, valor }], execucao, comentario }], observacao }.
 export function useRegistrarTestes() {
   const { isDemo } = useAuth();
   return useCallback(
     async (corpo) => {
-      if (isDemo) return { sessao: { id: "demo-testes", titulo: "Testes de carga", status: "concluida", registradaPor: "treinador" } };
+      if (isDemo) {
+        const id = demoRegistrarTestes(corpo);
+        return { sessao: { id, titulo: "Testes físicos", status: "concluida", registradaPor: "treinador" } };
+      }
       return apiPost("/api/treino-sessoes?acao=testes", corpo);
     },
     [isDemo]
   );
+}
+
+// Histórico dos testes físicos, por teste: { testes: [{ nome, pontos: [{ sessaoId, data, series, execucao, comentario }] }], sessoes }.
+// O aluno vê os dele; o personal passa o alunoId (ou, no atendimento, usa o aluno que está atendendo).
+export function useTestesDoAluno(alunoId, versao = 0) {
+  return useResource(demoTestes, async () => apiGet(`/api/treino-sessoes?testes=1${alunoId ? `&alunoId=${alunoId}` : ""}`), [alunoId, versao]);
 }
 
 // Estatísticas das sessões de treino (o treinador passa o alunoId). `versao` recarrega ao fechar uma sessão.

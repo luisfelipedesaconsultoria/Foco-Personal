@@ -6,6 +6,7 @@ import CompartilharImagem from "./CompartilharImagem";
 import { identidadeDoAluno } from "../lib/cartaoImagem";
 import { cartaoAvaliacao, cartaoAvaliacoesResumo, cartaoSemanal, horasMin, quilos, relatorioAvaliacoes, relatorioSemanal } from "../lib/relatorios";
 import { formatarDataBR } from "../lib/avaliacoes";
+import PainelTestes from "./treino/ResultadosTestes";
 
 const num = (n) => String(n).replace(".", ",");
 const COMPARTILHAR = "mt-3 inline-flex items-center gap-1.5 min-h-[44px] text-[0.8125rem] font-bold text-greenText";
@@ -248,7 +249,7 @@ export default function RelatoriosAluno({ aluno, alunoId, abaInicial = "semanal"
   return (
     <div data-testid="relatorios-aluno">
       <div className="flex gap-2 mb-3" role="tablist" aria-label="Tipo de relatório">
-        {[["semanal", "Semanal"], ["avaliacoes", "Avaliações"]].map(([id, nome]) => (
+        {[["semanal", "Semanal"], ["avaliacoes", "Avaliações"], ["testes", "Testes"]].map(([id, nome]) => (
           <button key={id} role="tab" aria-selected={aba === id} onClick={() => setAba(id)} className={`flex-1 min-h-[44px] rounded-[12px] text-[0.8125rem] font-bold ${aba === id ? "bg-ink text-bg" : "bg-surface text-muted"}`}>
             {nome}
           </button>
@@ -256,6 +257,7 @@ export default function RelatoriosAluno({ aluno, alunoId, abaInicial = "semanal"
       </div>
       {aba === "semanal" && semanal && <RelatorioSemanalView rel={semanal} aluno={aluno} compartilhar />}
       {aba === "avaliacoes" && <RelatorioAvaliacoesView rel={avaliacoes} aluno={aluno} compartilhar />}
+      {aba === "testes" && <PainelTestes alunoId={alunoId} modo={alunoId ? "treinador" : "aluno"} />}
     </div>
   );
 }

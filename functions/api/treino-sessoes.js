@@ -3,9 +3,12 @@
 //                                     resumo, 12 semanas, últimas sessões, exercícios mais pesados/parciais e alertas de dor.
 // GET  /api/treino-sessoes?id=<id>    detalhe de uma sessão: cada exercício com o feedback e as séries feitas.
 // GET  /api/treino-sessoes?aberta=1   a sessão em andamento do aluno (ou null).
+// GET  /api/treino-sessoes?testes=1   histórico dos testes do aluno, por teste: { testes: [{ nome, pontos: [{ data, series, execucao, comentario }] }], sessoes }.
+// GET  /api/treino-sessoes?acao=video-teste&sessaoId=<id>&nome=<teste>   (personal) link temporário do vídeo da execução daquele teste.
 // POST /api/treino-sessoes?acao=iniciar     (aluno) abre a sessão do treino de hoje; se já houver uma aberta, devolve ela.
-// POST /api/treino-sessoes?acao=testes      (atendimento) registra testes de carga: { exercicios: [{ nome, series: [{ carga, reps }], execucao 1-5,
-//                                     dificuldade 1-5, comentario }], observacao }. Vira uma sessão já encerrada, no mesmo banco das cargas.
+// POST /api/treino-sessoes?acao=testes      (atendimento) registra testes: { exercicios: [{ nome, unidade, series: [{ carga, reps, valor }], execucao 1-5,
+//                                     dificuldade 1-5, comentario }], observacao }. Cada exercício precisa estar na biblioteca. Vira uma sessão
+//                                     já encerrada, no mesmo banco das cargas, e o aluno é avisado.
 // POST /api/treino-sessoes?acao=descartar   (aluno) apaga a sessão aberta (ou, com { id }, o último treino registrado, até 24 h depois)
 //                                     junto com as séries e feedbacks dela, e zera o progresso do dia. Para quem finalizou sem querer.
 // POST /api/treino-sessoes?acao=finalizar   (aluno) fecha a sessão: { esforco (1 a 10), comentario }. Os totais saem das
@@ -14,8 +17,11 @@
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, assertAlunoDoTreinador, comoAluno, requireRole } = require('../lib/auth-server');
 const { exigirAcesso } = require('../lib/bloqueio');
-const { abrirSessao, registrarTestes, sessaoAberta, fecharSessao, estatisticas, detalheSessao, formatarSessao } = require('../lib/sessoes');
-const { pushTreinador, avisarTreinador } = require('../lib/notificar');
+const { abrirSessao, registrarTestes, sanitizarTestes, foraDaBiblioteca, historicoTestes, videoDoTeste, sessaoAberta, fecharSessao, estatisticas, detalheSessao, formatarSessao } = require('../lib/sessoes');
+const { pushTreinador, avisarTreinador, notificarAluno } = require('../lib/notificar');
+const { conferirVideo, linkParaAssistir } = require('../lib/video-teste');
+
+const bucketDeVideos = () => require('../lib/firebase-admin').storage().bucket(process.env.STORAGE_BUCKET || undefined);
 
 async function treinoAtual(supabase, alunoId) {
   const { data, error } = await supabase.from('treinos_atribuidos').select('*').eq('aluno_id', alunoId).order('created_at', { ascending: false }).limit(1).maybeSingle();
@@ -51,6 +57,24 @@ module.exports = async (req, res) => {
         await assertAlunoDoTreinador(supabase, auth.treinadorId, alunoId);
       }
 
+      // Vídeo da execução de um teste: só o personal (ou o atendimento dele) assiste.
+      if (req.query.acao === 'video-teste') {
+        if (auth.role !== 'treinador' && auth.registradoPor !== 'treinador') {
+          res.status(403).json({ error: 'Só o personal assiste ao vídeo da execução dos testes.' });
+          return;
+        }
+        const caminho = await videoDoTeste(supabase, alunoId, req.query.sessaoId, req.query.nome);
+        if (!caminho) {
+          res.status(404).json({ error: 'Vídeo não encontrado' });
+          return;
+        }
+        res.status(200).json({ url: await linkParaAssistir(bucketDeVideos(), caminho) });
+        return;
+      }
+      if (req.query.testes) {
+        res.status(200).json(await historicoTestes(supabase, alunoId, { comVideo: auth.role === 'treinador' || auth.registradoPor === 'treinador' }));
+        return;
+      }
       if (req.query.aberta) {
         const s = await sessaoAberta(supabase, alunoId);
         res.status(200).json({ sessao: s ? formatarSessao(s) : null });
@@ -94,7 +118,18 @@ module.exports = async (req, res) => {
         res.status(403).json({ error: 'Os testes de carga são registrados pelo personal, no atendimento.' });
         return;
       }
+      const nomes = sanitizarTestes(body.exercicios).map((e) => e.nome);
+      const faltando = await foraDaBiblioteca(supabase, auth.treinadorId, nomes);
+      if (faltando.length) {
+        res.status(400).json({ error: `Antes de testar, crie na biblioteca de exercícios: ${faltando.slice(0, 3).join(', ')}${faltando.length > 3 ? '…' : ''}.`, foraDaBiblioteca: faltando });
+        return;
+      }
+      // Vídeo da execução: confere cada arquivo (da pasta do personal, é vídeo, tamanho ok) antes de ligar ao teste.
+      for (const e of sanitizarTestes(body.exercicios)) if (e.video) await conferirVideo(bucketDeVideos(), e.video, auth.uid);
       const sessao = await registrarTestes(supabase, auth.alunoId, { exercicios: body.exercicios, observacao: body.observacao, registradaPor: 'treinador' });
+      // O aluno fica sabendo: o aviso leva direto aos testes dele em Evolução (push só se o personal deixou esse aviso ligado).
+      const qtd = sessao.exercicios_feitos || nomes.length;
+      await notificarAluno(supabase, { treinadorId: auth.treinadorId, alunoId: auth.alunoId, titulo: 'Seus testes foram registrados', corpo: `${qtd} ${qtd === 1 ? 'teste de hoje já está' : 'testes de hoje já estão'} na sua evolução. Toque para ver o que mudou.`, tipo: 'progresso', caminho: '/aluno/avaliacao?aba=testes', regra: 'avaliacao_evento' }).catch(() => {});
       res.status(200).json({ sessao: formatarSessao(sessao) });
       return;
     }

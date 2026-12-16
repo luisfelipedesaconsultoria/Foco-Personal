@@ -1,219 +1,181 @@
-import React, { useMemo, useState } from "react";
-import { useHistoricoTreino, useRegistrarTestes, useTreinoAtribuido } from "../../hooks/useData";
-import { useToast } from "../Toast";
-import { Card, OutlineButton, PrimaryButton, Spinner, inputCls } from "../ui";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { useExercicios, useTestesDoAluno } from "../../hooks/useData";
+import { Card, ListaSkeleton, PrimaryButton, inputCls } from "../ui";
 import { nomeLimpo } from "../../lib/metodos";
-import { IconCheck } from "../../icons";
+import { youtubeId, miniatura } from "../../lib/youtube";
+import { GRUPOS, TESTES, descricaoMedida, norm, protocolo, resultadoDoPonto, sugeridosPara, textoResultado } from "../../lib/testes";
+import { IconCheck, IconPlay, IconPlus, IconSearch } from "../../icons";
 
-// Testes de carga (atendimento presencial): exercícios-base para comparar o aluno com ele mesmo ao longo dos períodos.
-// O personal marca os exercícios, lança carga e repetições (já vêm preenchidas com a última vez) e dá uma nota de execução.
-// Tudo vai para o mesmo banco das cargas: aparece em "última vez", recordes e nos relatórios.
+// Testes do atendimento, passo 1: ESCOLHER. Uma lista compacta por modalidade (sugeridos para o aluno, depois cada tipo de teste),
+// com busca em toda a biblioteca. O teste só vale com um exercício da biblioteca: se não existir, o personal cria lá (a tela
+// leva até o formulário e volta). "Começar testes" abre a tela só com o que foi escolhido (SessaoTestes).
 
-// Exercícios-base sugeridos (nomes iguais aos da biblioteca, para o histórico e o vídeo continuarem ligados).
-export const TESTES_BASE = [
-  "Agachamento livre",
-  "Supino reto com barra",
-  "Levantamento terra",
-  "Remada curvada com barra",
-  "Desenvolvimento com halteres",
-  "Leg press 45°",
-  "Puxada frontal",
-  "Barra fixa",
-];
-
-const kg = (n) => String(Math.round(Number(n) * 100) / 100).replace(".", ",");
-const numero = (v) => {
-  const n = Number(String(v).replace(",", "."));
-  return Number.isFinite(n) ? n : null;
+const NOME_MODALIDADE = { musculacao: "musculação", funcional: "funcional", calistenia: "calistenia", corrida: "corrida", ciclismo: "ciclismo", natacao: "natação", lutas: "lutas", futebol: "futebol", ambos: "musculação e corrida" };
+export const chaveSelecao = (alunoId) => `foco:testes:${alunoId}:sel`;
+export const lerSelecao = (alunoId) => {
+  try {
+    const v = JSON.parse(sessionStorage.getItem(chaveSelecao(alunoId)) || "[]");
+    return Array.isArray(v) ? v.filter((n) => typeof n === "string").slice(0, 12) : [];
+  } catch {
+    return [];
+  }
 };
-const NOTAS = ["Fraca", "Regular", "Boa", "Muito boa", "Ótima"];
+const MAX_TESTES = 12;
+const dia = (iso) => new Date(iso).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
 
-// 1RM estimado (Epley) só vale para até 12 repetições.
-const umRM = (carga, reps) => (carga > 0 && reps >= 1 && reps <= 12 ? carga * (1 + reps / 30) : 0);
-
-function CartaoTeste({ nome, ultima, dados, onChange, onRemover }) {
-  const series = dados.series;
-  const mudarSerie = (i, campo, v) => onChange({ ...dados, series: series.map((s, j) => (j === i ? { ...s, [campo]: v } : s)) });
-  const repetir = () => onChange({ ...dados, series: [...series, { ...series[series.length - 1] }] });
-  const tirar = (i) => onChange({ ...dados, series: series.filter((_, j) => j !== i) });
-  const melhor = series.map((s) => umRM(numero(s.carga), numero(s.reps))).reduce((m, v) => Math.max(m, v), 0);
-  const antes = ultima && ultima.series ? ultima.series.map((s) => umRM(Number(s.carga), Number(s.reps))).reduce((m, v) => Math.max(m, v), 0) : 0;
-  const delta = melhor && antes ? Math.round(((melhor - antes) / antes) * 1000) / 10 : null;
+function Miniatura({ video, ativo }) {
+  const id = youtubeId(video);
   return (
-    <Card className="!p-3.5" data-testid={`teste-${nome}`}>
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <div className="font-bold text-[0.9375rem] break-words">{nomeLimpo(nome)}</div>
-          {ultima && ultima.series?.length ? (
-            <div className="text-[0.75rem] text-muted mt-0.5">
-              Última vez: {kg(ultima.series[0].carga ?? 0)} kg × {ultima.series[0].reps ?? "—"}
-              {ultima.melhor ? ` · melhor ${kg(ultima.melhor.carga)} kg` : ""}
-            </div>
-          ) : (
-            <div className="text-[0.75rem] text-muted mt-0.5">Primeiro registro: serve de ponto de partida.</div>
-          )}
-        </div>
-        <button type="button" onClick={onRemover} aria-label={`Tirar ${nomeLimpo(nome)}`} className="min-h-[44px] px-2 text-[0.75rem] font-bold text-muted flex-shrink-0">
-          Tirar
-        </button>
-      </div>
-
-      <div className="mt-2.5 space-y-2">
-        {series.map((s, i) => (
-          <div key={i} className="flex items-center gap-2">
-            <span className="w-6 text-[0.75rem] font-extrabold text-muted text-center">{i + 1}</span>
-            <input className={`${inputCls} !mt-0 text-center`} inputMode="decimal" placeholder="kg" aria-label={`Carga da série ${i + 1}`} value={s.carga} onChange={(e) => mudarSerie(i, "carga", e.target.value)} />
-            <span className="text-muted text-[0.8125rem]">kg ×</span>
-            <input className={`${inputCls} !mt-0 text-center`} inputMode="numeric" placeholder="reps" aria-label={`Repetições da série ${i + 1}`} value={s.reps} onChange={(e) => mudarSerie(i, "reps", e.target.value)} />
-            {series.length > 1 && (
-              <button type="button" onClick={() => tirar(i)} aria-label={`Tirar a série ${i + 1}`} className="min-w-[36px] min-h-[44px] text-muted text-[1.125rem] leading-none">
-                ×
-              </button>
-            )}
-          </div>
-        ))}
-        <button type="button" onClick={repetir} className="min-h-[44px] text-[0.8125rem] font-bold text-greenText">
-          + Repetir a série
-        </button>
-      </div>
-
-      {delta !== null && (
-        <div className={`text-[0.75rem] font-bold mb-2 ${delta > 0 ? "text-greenText" : delta < 0 ? "text-coral" : "text-muted"}`}>
-          {delta === 0 ? "Igual à última vez" : `${delta > 0 ? "+" : "−"}${String(Math.abs(delta)).replace(".", ",")}% de força estimada vs. a última vez`}
-        </div>
-      )}
-
-      <div className="f-lab">Execução</div>
-      <div className="f-esc" role="radiogroup" aria-label={`Execução de ${nomeLimpo(nome)}`}>
-        {NOTAS.map((n, i) => (
-          <button key={n} type="button" role="radio" aria-checked={dados.execucao === i + 1} aria-label={`${i + 1} · ${n}`} onClick={() => onChange({ ...dados, execucao: dados.execucao === i + 1 ? null : i + 1 })}>
-            {i + 1}
-          </button>
-        ))}
-      </div>
-      <input className={`${inputCls} mt-2.5`} placeholder="Observação (opcional): ex. amplitude, ritmo, compensação" aria-label="Observação do teste" maxLength={200} value={dados.comentario} onChange={(e) => onChange({ ...dados, comentario: e.target.value })} />
-    </Card>
+    <span className="relative w-12 h-12 rounded-[10px] overflow-hidden bg-surface2 flex-shrink-0 flex items-center justify-center border border-line" aria-hidden="true">
+      {id ? <img src={miniatura(id)} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover" /> : null}
+      <span className={`relative w-5 h-5 rounded-full flex items-center justify-center ${id ? "bg-black/55" : ""}`}>{id ? <IconPlay size={9} color="#fff" filled /> : <span className="text-muted text-[0.6875rem] font-extrabold">{ativo ? "" : "·"}</span>}</span>
+    </span>
   );
 }
 
-export default function TestesDeCarga({ aluno, onSalvo }) {
-  const toast = useToast();
-  const registrar = useRegistrarTestes();
-  const { data: historico } = useHistoricoTreino();
-  const { data: treino } = useTreinoAtribuido();
-  const [marcados, setMarcados] = useState([]); // nomes, na ordem em que foram marcados
-  const [dados, setDados] = useState({}); // nome -> { series: [{ carga, reps }], execucao, comentario }
-  const [outro, setOutro] = useState("");
-  const [observacao, setObservacao] = useState("");
-  const [salvando, setSalvando] = useState(false);
-  const [feito, setFeito] = useState(null);
-
-  const ultimas = historico?.ultimas || {};
-  const doPrograma = useMemo(() => {
-    const nomes = [];
-    for (const d of treino?.programa?.dias || []) for (const e of d.exercicios || []) if (e.nome && !nomes.includes(e.nome) && !TESTES_BASE.includes(e.nome)) nomes.push(e.nome);
-    for (const e of treino?.treinoHoje?.exercicios || []) if (e.nome && !nomes.includes(e.nome) && !TESTES_BASE.includes(e.nome)) nomes.push(e.nome);
-    return nomes.slice(0, 10);
-  }, [treino]);
-
-  const comecar = (nome) => {
-    const u = ultimas[nome];
-    const s = u?.series?.[0];
-    return { series: [{ carga: s && s.carga != null ? kg(s.carga) : "", reps: s && s.reps != null ? String(s.reps) : "" }], execucao: null, comentario: "" };
-  };
-  const alternar = (nome) => {
-    if (marcados.includes(nome)) {
-      setMarcados((m) => m.filter((n) => n !== nome));
-      return;
-    }
-    setMarcados((m) => [...m, nome]);
-    setDados((d) => (d[nome] ? d : { ...d, [nome]: comecar(nome) }));
-  };
-  const adicionarOutro = () => {
-    const nome = outro.trim().slice(0, 120);
-    if (!nome) return;
-    if (!marcados.includes(nome)) alternar(nome);
-    setOutro("");
-  };
-
-  const validos = marcados.filter((n) => (dados[n]?.series || []).some((s) => numero(s.reps) >= 1 && numero(s.carga) !== null && numero(s.carga) >= 0));
-  const salvar = async () => {
-    setSalvando(true);
-    try {
-      const exercicios = validos.map((n) => ({
-        nome: n,
-        series: dados[n].series.filter((s) => numero(s.reps) >= 1 && numero(s.carga) !== null && numero(s.carga) >= 0).map((s) => ({ carga: numero(s.carga), reps: Math.round(numero(s.reps)) })),
-        execucao: dados[n].execucao || undefined,
-        comentario: dados[n].comentario.trim() || undefined,
-      }));
-      await registrar({ exercicios, observacao: observacao.trim() || undefined });
-      setFeito(validos.length);
-      toast("Testes registrados no histórico do aluno.", "ok");
-      onSalvo && onSalvo();
-    } catch (err) {
-      toast(err.message || "Não foi possível registrar os testes.");
-    } finally {
-      setSalvando(false);
-    }
-  };
-
-  if (feito !== null) {
-    return (
-      <Card className="text-center !p-6" data-testid="testes-salvos">
-        <div className="w-12 h-12 rounded-[14px] bg-greenDim text-greenText mx-auto flex items-center justify-center">
-          <IconCheck size={22} />
-        </div>
-        <div className="font-bold text-[1.0625rem] mt-3">{feito} {feito === 1 ? "teste registrado" : "testes registrados"}</div>
-        <div className="text-[0.8125rem] text-muted mt-1 leading-relaxed">As cargas entram na progressão de {String(aluno.nome).split(" ")[0]} e aparecem nos relatórios e na evolução.</div>
-        <PrimaryButton onClick={() => { setFeito(null); setMarcados([]); setDados({}); setObservacao(""); }}>Registrar outros testes</PrimaryButton>
-      </Card>
-    );
-  }
-
-  const Chip = ({ nome }) => (
-    <button type="button" role="checkbox" aria-checked={marcados.includes(nome)} onClick={() => alternar(nome)} data-testid={`teste-escolher-${nome}`} className={`f-tecla ${marcados.includes(nome) ? "on" : ""}`}>
-      {nomeLimpo(nome)}
+function Linha({ nome, ex, marcado, ultimo, def, onToggle, faltando }) {
+  return (
+    <button
+      type="button"
+      role="checkbox"
+      aria-checked={marcado}
+      onClick={onToggle}
+      data-testid={`teste-escolher-${nome}`}
+      className={`w-full flex items-center gap-3 px-3 py-2 min-h-[64px] rounded-[14px] border-[1.5px] text-left toque ${marcado ? "border-green bg-greenDim" : "border-line bg-surface"} ${faltando ? "opacity-80" : ""}`}
+    >
+      <Miniatura video={ex?.videoUrl} ativo={marcado} />
+      <span className="min-w-0 flex-1">
+        <span className="block font-bold text-[0.9375rem] leading-snug truncate">{nomeLimpo(nome)}</span>
+        <span className="block text-[0.75rem] text-muted leading-snug truncate">
+          {faltando ? "Ainda não está na sua biblioteca · toque para criar" : `${descricaoMedida(def)}${ultimo ? ` · último ${textoResultado(def, ultimo.v)} (${dia(ultimo.data)})` : " · primeira vez"}`}
+        </span>
+      </span>
+      <span className={`w-7 h-7 rounded-[9px] flex items-center justify-center flex-shrink-0 border-2 ${marcado ? "bg-green border-green text-onGreen" : "border-line text-transparent"}`}>
+        {faltando ? <IconPlus size={14} color="rgb(var(--c-muted))" /> : <IconCheck size={15} />}
+      </span>
     </button>
   );
+}
+
+export default function TestesDeCarga({ aluno }) {
+  const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
+  const { data: exercicios, loading: carregandoEx, error: erroEx } = useExercicios();
+  const { data: historico } = useTestesDoAluno(null);
+  const sugestao = sugeridosPara(aluno?.modalidade);
+  const [aba, setAba] = useState("sugeridos");
+  const [busca, setBusca] = useState("");
+  const [marcados, setMarcados] = useState(() => lerSelecao(aluno.id));
+  const aviso = useRef(null);
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(chaveSelecao(aluno.id), JSON.stringify(marcados));
+    } catch {
+      /* sem armazenamento: a escolha só vale nesta tela */
+    }
+  }, [marcados, aluno.id]);
+
+  // Voltando da biblioteca com o exercício recém-criado: ele já entra marcado.
+  const criado = params.get("criado");
+  useEffect(() => {
+    if (!criado) return;
+    setMarcados((m) => (m.includes(criado) || m.length >= MAX_TESTES ? m : [...m, criado]));
+    const p = new URLSearchParams(params);
+    p.delete("criado");
+    setParams(p, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [criado]);
+
+  const biblioteca = useMemo(() => new Map((exercicios || []).map((e) => [e.nome, e])), [exercicios]);
+  const ultimos = useMemo(() => {
+    const m = new Map();
+    for (const t of historico?.testes || []) {
+      const def = protocolo(t.nome);
+      const p = t.pontos[t.pontos.length - 1];
+      const v = p ? resultadoDoPonto(def, p) : null;
+      if (v != null) m.set(t.nome, { v, data: p.data });
+    }
+    return m;
+  }, [historico]);
+
+  const termo = norm(busca.trim());
+  const lista = useMemo(() => {
+    if (termo) {
+      // Busca em toda a biblioteca (os testes prontos primeiro).
+      const prontos = new Set(TESTES.map((t) => t.nome));
+      return (exercicios || [])
+        .filter((e) => norm(`${e.nome} ${e.grupoMuscular || ""} ${e.categoria || ""}`).includes(termo))
+        .sort((a, b) => Number(prontos.has(b.nome)) - Number(prontos.has(a.nome)) || a.nome.localeCompare(b.nome, "pt-BR"))
+        .slice(0, 30)
+        .map((e) => e.nome);
+    }
+    if (aba === "sugeridos") return sugestao;
+    return TESTES.filter((t) => t.grupo === aba).map((t) => t.nome);
+  }, [termo, aba, exercicios, sugestao]);
+
+  const criarNaBiblioteca = (nome) => {
+    const volta = `/treinador/atendimento/${aluno.id}?aba=treino&modo=testes`;
+    navigate(`/treinador/treinos?aba=exercicios&novo=${encodeURIComponent(nome || "")}&volta=${encodeURIComponent(volta)}`);
+  };
+  const alternar = (nome) => {
+    if (!biblioteca.has(nome) && !carregandoEx) {
+      criarNaBiblioteca(nome);
+      return;
+    }
+    setMarcados((m) => (m.includes(nome) ? m.filter((n) => n !== nome) : m.length >= MAX_TESTES ? m : [...m, nome]));
+  };
+  const comecar = () => navigate(`/atendimento/${aluno.id}/testes`, { state: { nomes: marcados } });
+  const primeiro = String(aluno.nome).split(" ")[0];
+  const abas = [["sugeridos", NOME_MODALIDADE[aluno?.modalidade] ? `Para ${NOME_MODALIDADE[aluno.modalidade]}` : "Sugeridos"], ...GRUPOS.map((g) => [g.id, g.curto])];
 
   return (
     <div data-testid="testes-de-carga">
-      <div className="font-extrabold text-[1.0625rem]">Quais testes fazer hoje?</div>
-      <div className="text-[0.8125rem] text-muted mt-1 leading-relaxed">Exercícios-base para comparar {String(aluno.nome).split(" ")[0]} com ele mesmo ao longo dos meses. Toque nos que fizer; a carga da última vez já vem preenchida.</div>
+      <div className="font-extrabold text-[1.0625rem]">Quais testes fazer com {primeiro}?</div>
+      <div className="text-[0.8125rem] text-muted mt-1 leading-snug">Escolha e toque em “Começar testes”: a próxima tela mostra só o que você escolheu, com vídeo.</div>
 
-      <div className="f-lab mt-4">Exercícios-base</div>
-      <div className="flex flex-wrap gap-1.5">
-        {TESTES_BASE.map((n) => (
-          <Chip key={n} nome={n} />
-        ))}
-      </div>
-      {doPrograma.length > 0 && (
-        <>
-          <div className="f-lab mt-4">Do programa dele</div>
-          <div className="flex flex-wrap gap-1.5">
-            {doPrograma.map((n) => (
-              <Chip key={n} nome={n} />
-            ))}
-          </div>
-        </>
-      )}
-      <div className="flex gap-2 mt-3">
-        <input className={`${inputCls} !mt-0`} placeholder="Outro exercício" aria-label="Outro exercício para testar" maxLength={120} value={outro} onChange={(e) => setOutro(e.target.value)} onKeyDown={(e) => e.key === "Enter" && adicionarOutro()} />
-        <OutlineButton onClick={adicionarOutro} className="!w-auto !mt-0 px-4">Incluir</OutlineButton>
+      <div className="relative mt-3">
+        <IconSearch size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
+        <input className={`${inputCls} !mt-0 !pl-11`} placeholder="Buscar na biblioteca de exercícios" aria-label="Buscar exercício na biblioteca" value={busca} onChange={(e) => setBusca(e.target.value)} data-testid="busca-teste" />
       </div>
 
-      {marcados.length > 0 && (
-        <div className="space-y-3 mt-5">
-          {marcados.map((n) => (
-            <CartaoTeste key={n} nome={n} ultima={ultimas[n]} dados={dados[n] || comecar(n)} onChange={(v) => setDados((d) => ({ ...d, [n]: v }))} onRemover={() => alternar(n)} />
+      {!termo && (
+        <div className="fileira mt-2.5" role="tablist" aria-label="Tipos de teste">
+          {abas.map(([id, rotulo]) => (
+            <button key={id} type="button" role="tab" aria-selected={aba === id} onClick={() => setAba(id)} data-testid={`aba-teste-${id}`} className={`flex-shrink-0 min-h-[40px] px-3.5 rounded-[12px] border-[1.5px] text-[0.8125rem] font-bold whitespace-nowrap ${aba === id ? "bg-green border-green text-onGreen" : "border-line text-muted bg-surface"}`}>
+              {rotulo}
+            </button>
           ))}
-          <textarea className={`${inputCls} resize-none`} rows={2} placeholder="Observação geral (opcional)" aria-label="Observação geral dos testes" maxLength={300} value={observacao} onChange={(e) => setObservacao(e.target.value)} />
-          <PrimaryButton seta onClick={salvar} disabled={salvando || !validos.length} data-testid="salvar-testes">
-            {salvando ? <Spinner size={18} color="rgb(var(--c-on-marca))" /> : `Registrar ${validos.length || ""} ${validos.length === 1 ? "teste" : "testes"}`.replace("  ", " ")}
-          </PrimaryButton>
-          {!validos.length && <div className="text-[0.75rem] text-muted text-center">Preencha carga e repetições de pelo menos uma série.</div>}
         </div>
       )}
+
+      <div className="mt-3 space-y-2" aria-live="polite">
+        {carregandoEx && !exercicios ? (
+          <ListaSkeleton linhas={4} />
+        ) : erroEx && !exercicios ? (
+          <Card className="text-[0.8125rem] text-muted">Não foi possível abrir a biblioteca de exercícios agora. Tente de novo em instantes.</Card>
+        ) : lista.length ? (
+          lista.map((n) => <Linha key={n} nome={n} ex={biblioteca.get(n)} def={protocolo(n)} marcado={marcados.includes(n)} ultimo={ultimos.get(n)} onToggle={() => alternar(n)} faltando={!carregandoEx && !biblioteca.has(n)} />)
+        ) : (
+          <Card className="text-center !p-5">
+            <div className="font-bold text-[0.9375rem]">Nenhum exercício com “{busca.trim()}”</div>
+            <div className="text-[0.8125rem] text-muted mt-1">Todo teste usa um exercício da biblioteca. Crie esse exercício lá e volte: ele já entra marcado.</div>
+          </Card>
+        )}
+      </div>
+
+      <button type="button" onClick={() => criarNaBiblioteca(busca.trim())} data-testid="criar-na-biblioteca" className="mt-3 w-full min-h-[48px] rounded-[14px] border-[1.5px] border-dashed border-line text-[0.8125rem] font-extrabold text-greenText flex items-center justify-center gap-2 toque">
+        <IconPlus size={15} /> {busca.trim() ? `Criar “${busca.trim().slice(0, 40)}” na biblioteca` : "Não achou? Criar exercício na biblioteca"}
+      </button>
+
+      {/* O botão acompanha a rolagem, acima do menu, para não precisar descer até o fim da lista. */}
+      <div className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 mt-4 -mx-1 px-1 pb-1 pt-2 bg-gradient-to-t from-[rgb(var(--c-bg))] via-[rgb(var(--c-bg))] to-transparent">
+        <PrimaryButton seta onClick={comecar} disabled={!marcados.length} data-testid="comecar-testes" className="!mt-0 !min-h-[54px]">
+          {marcados.length ? `Começar testes (${marcados.length})` : "Escolha ao menos um teste"}
+        </PrimaryButton>
+        {marcados.length >= MAX_TESTES && <div ref={aviso} className="text-[0.75rem] text-muted text-center mt-1">Máximo de {MAX_TESTES} testes por rodada.</div>}
+      </div>
     </div>
   );
 }

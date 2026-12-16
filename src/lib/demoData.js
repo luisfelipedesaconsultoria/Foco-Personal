@@ -793,3 +793,43 @@ export const demoProgresso = {
   },
   ultima: null,
 };
+
+// ---------- Testes físicos (modo demonstração) ----------
+// Alguns testes antigos, para os gráficos já nascerem com história; os que o personal registra na demonstração entram em cima.
+const diasAtras = (n) => new Date(Date.now() - n * 86400000).toISOString();
+const ponto = (sessaoId, dias, series, execucao = null, comentario = null) => ({ sessaoId, data: diasAtras(dias), series, execucao, comentario });
+const demoTestesBase = [
+  { nome: "Agachamento livre", pontos: [ponto("dt1", 120, [{ reps: 8, carga: 60 }], 3), ponto("dt2", 60, [{ reps: 8, carga: 70 }], 4), ponto("dt3", 14, [{ reps: 8, carga: 77.5 }], 4, "Profundidade boa")] },
+  { nome: "Salto vertical com contramovimento", pontos: [ponto("dt1", 120, [{ reps: 31, carga: 0, valor: 31 }, { reps: 32, carga: 0, valor: 32.5 }]), ponto("dt2", 60, [{ reps: 34, carga: 0, valor: 34 }]), ponto("dt3", 14, [{ reps: 36, carga: 0, valor: 36.5 }, { reps: 35, carga: 0, valor: 35 }])] },
+  { nome: "Shuttle run 5-10-5", pontos: [ponto("dt1", 120, [{ reps: 6, carga: 0, valor: 6.42 }]), ponto("dt2", 60, [{ reps: 6, carga: 0, valor: 6.18 }]), ponto("dt3", 14, [{ reps: 6, carga: 0, valor: 5.95 }])] },
+  { nome: "Prancha abdominal (segundos)", pontos: [ponto("dt1", 120, [{ reps: 45, carga: 0, valor: 45 }]), ponto("dt3", 14, [{ reps: 78, carga: 0, valor: 78 }], 5)] },
+];
+const demoTestesNovos = []; // { nome, ponto }
+export function demoTestes() {
+  const mapa = new Map(demoTestesBase.map((t) => [t.nome, { nome: t.nome, pontos: [...t.pontos] }]));
+  for (const n of demoTestesNovos) {
+    if (!mapa.has(n.nome)) mapa.set(n.nome, { nome: n.nome, pontos: [] });
+    mapa.get(n.nome).pontos.push(n.ponto);
+  }
+  const sessoes = new Map();
+  for (const t of mapa.values()) for (const p of t.pontos) {
+    const s = sessoes.get(p.sessaoId) || { id: p.sessaoId, data: p.data, exercicios: [] };
+    s.exercicios.push(t.nome);
+    sessoes.set(p.sessaoId, s);
+  }
+  return { testes: [...mapa.values()], sessoes: [...sessoes.values()].sort((a, b) => String(b.data).localeCompare(String(a.data))) };
+}
+export function demoRegistrarTestes(corpo) {
+  const id = `dt-${Date.now()}`;
+  for (const e of corpo.exercicios || []) demoTestesNovos.push({ nome: e.nome, ponto: { sessaoId: id, data: new Date().toISOString(), series: (e.series || []).map((s) => ({ reps: s.reps, carga: s.carga ?? 0, ...(s.valor != null ? { valor: s.valor } : {}) })), execucao: e.execucao || null, comentario: e.comentario || null, ...(e.videoPath ? { temVideo: true } : {}) } });
+  return id;
+}
+
+// Os testes físicos usam exercícios da biblioteca: na demonstração, todos os testes prontos já estão nela (alguns com vídeo).
+import { TESTES as TESTES_PRONTOS } from "./testes";
+const CATEGORIA_DO_GRUPO = { forca: "Força", resistencia: "Força", potencia: "Potência", agilidade: "Agilidade", cardio: "Cardio", mobilidade: "Mobilidade" };
+const VIDEO_DEMO_TESTE = { "Salto vertical com contramovimento": "https://www.youtube.com/shorts/F4Q1g2z8MWM", "Shuttle run 5-10-5": "https://www.youtube.com/watch?v=pCPyqW60Wuk" };
+TESTES_PRONTOS.forEach((t, i) => {
+  if (demoExercicios.some((e) => e.nome === t.nome)) return;
+  demoExercicios.push({ id: `dx-t${i}`, nome: t.nome, categoria: CATEGORIA_DO_GRUPO[t.grupo] || "Força", grupoMuscular: "Corpo todo", equipamento: "Peso do corpo", videoUrl: VIDEO_DEMO_TESTE[t.nome] || undefined, explicacao: t.como, compartilhado: true, editavel: false, meu: false, minhaVersao: false, criadoEm: new Date(Date.now() - (i + 12) * 86400000).toISOString() });
+});

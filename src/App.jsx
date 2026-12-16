@@ -71,6 +71,7 @@ const Atencao = lazy(() => import("./pages/treinador/Atencao"));
 const Mais = lazy(() => import("./pages/treinador/Mais"));
 const TutorialTreinador = lazy(() => import("./pages/treinador/Tutorial"));
 const SessaoAtendimento = lazy(() => import("./pages/treinador/Atendimento").then((m) => ({ default: m.SessaoAtendimento })));
+const SessaoTestes = lazy(() => import("./pages/treinador/Atendimento").then((m) => ({ default: m.SessaoTestes })));
 
 const AdminLayout = lazy(() => import("./pages/admin/AdminLayout"));
 const AdminOverview = lazy(() => import("./pages/admin/AdminOverview"));
@@ -296,6 +297,16 @@ function AppRoutes() {
         element={
           <RequireRole role="treinador">
             <SessaoAtendimento />
+          </RequireRole>
+        }
+      />
+
+      {/* Testes do atendimento: só os exercícios escolhidos, um a um, com vídeo. */}
+      <Route
+        path="/atendimento/:alunoId/testes"
+        element={
+          <RequireRole role="treinador">
+            <SessaoTestes />
           </RequireRole>
         }
       />

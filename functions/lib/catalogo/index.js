@@ -10,6 +10,7 @@ const { NOVOS: NOVOS_1 } = require('./exercicios-novos');
 const { LOTE2 } = require('./exercicios-lote2');
 const { LOTE3 } = require('./exercicios-lote3');
 const { LOTE4 } = require('./exercicios-lote4');
+const { TESTES } = require('./exercicios-testes');
 const { EXISTENTES_EN } = require('./exercicios-existentes');
 const { programasMusculacao } = require('./programas-musculacao');
 const { programasEsporte } = require('./programas-esporte');
@@ -18,8 +19,8 @@ const { programasExtras } = require('./programas-extras');
 const { circuitoDeMobilidade } = require('./../circuito');
 const VIDEOS = require('./videos.json');
 
-const NOVOS = [...NOVOS_1, ...LOTE2, ...LOTE3, ...LOTE4];
-const CATALOGO_VERSAO = 8;
+const NOVOS = [...NOVOS_1, ...LOTE2, ...LOTE3, ...LOTE4, ...TESTES];
+const CATALOGO_VERSAO = 9;
 
 // Máquinas de cardio que já existiam como "Máquina": passam a ter o equipamento próprio "Ergômetro" (só o que ainda é do catálogo).
 const ERGOMETRICOS_EXISTENTES = ['Esteira: caminhada rápida (minutos)', 'Esteira: corrida leve (minutos)', 'Esteira: tiros de velocidade (minutos)', 'Esteira: caminhada inclinada (minutos)', 'Corrida intervalada na esteira (minutos)', 'Corrida em esteira inclinada (minutos)', 'Bicicleta ergométrica (minutos)', 'Remo ergométrico (minutos)', 'Elíptico (minutos)', 'Simulador de escada (minutos)', 'Ski erg (minutos)', 'Assault bike (minutos)'];

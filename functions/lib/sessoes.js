@@ -225,15 +225,22 @@ function sanitizarTestes(lista) {
     for (const s of Array.isArray(e.series) ? e.series.slice(0, 10) : []) {
       const reps = Math.round(Number(s && s.reps));
       const carga = Number(s && s.carga);
-      if (!Number.isFinite(reps) || reps < 1 || reps > 5000) continue;
+      if (!Number.isFinite(reps) || reps < 1 || reps > 100000) continue;
       if (!Number.isFinite(carga) || carga < 0 || carga > 999) continue;
-      series.push({ reps, carga: arred(carga, 2) });
+      const linha = { reps, carga: arred(carga, 2) };
+      // Teste medido em segundos, metros, centímetros, watts...: o número exato (com decimais) vai junto; reps guarda o arredondado.
+      const valor = s && s.valor !== undefined && s.valor !== null && s.valor !== '' ? Number(s.valor) : null;
+      if (valor !== null && Number.isFinite(valor) && valor > 0 && valor <= 1000000) linha.valor = arred(valor, 2);
+      series.push(linha);
     }
     if (!series.length) continue;
     const execucao = Math.round(Number(e.execucao));
     const texto = e.comentario ? String(e.comentario).trim().slice(0, 300) : '';
     const partes = [Number.isFinite(execucao) && execucao >= 1 && execucao <= 5 ? `Execução ${execucao}/5` : null, texto || null].filter(Boolean);
-    saida.push({ nome, series, dificuldade: sanitizarFeedback({ dificuldade: e.dificuldade }).dificuldade, comentario: partes.length ? partes.join(' · ').slice(0, 400) : null });
+    const unidade = e.unidade ? String(e.unidade).replace(/[^\p{L}\p{N}\/% ·.-]/gu, '').trim().slice(0, 12) : '';
+    // Vídeo da execução (gravado pelo personal): só o caminho; a API confere o arquivo antes de registrar.
+    const video = typeof e.videoPath === 'string' && /^recados\/[\w-]{1,64}\/[\w.-]{1,100}$/.test(e.videoPath) ? e.videoPath : '';
+    saida.push({ nome, ...(unidade ? { unidade } : {}), ...(video ? { video } : {}), series, dificuldade: sanitizarFeedback({ dificuldade: e.dificuldade }).dificuldade, comentario: partes.length ? partes.join(' · ').slice(0, 400) : null });
   }
   return saida;
 }
@@ -255,7 +262,7 @@ async function registrarTestes(supabase, alunoId, { exercicios, observacao, regi
     .from('treino_sessoes')
     .insert({
       aluno_id: alunoId,
-      titulo: 'Testes de carga',
+      titulo: 'Testes físicos',
       iniciada_em: agora,
       encerrada_em: agora,
       status: 'concluida',
@@ -274,7 +281,10 @@ async function registrarTestes(supabase, alunoId, { exercicios, observacao, regi
   if (error) throw error;
   try {
     const registros = [];
-    lista.forEach((e) => e.series.forEach((s, i) => registros.push({ sessao_id: sessao.id, aluno_id: alunoId, exercicio_nome: e.nome, serie_index: i, reps: s.reps, carga: s.carga })));
+    lista.forEach((e) => e.series.forEach((s, i) => {
+      const extras = { ...(s.valor !== undefined ? { valor: s.valor, ...(e.unidade ? { unidade: e.unidade } : {}) } : {}), ...(i === 0 && e.video ? { video: e.video } : {}) };
+      registros.push({ sessao_id: sessao.id, aluno_id: alunoId, exercicio_nome: e.nome, serie_index: i, reps: s.reps, carga: s.carga, ...(Object.keys(extras).length ? { extras } : {}) });
+    }));
     const r1 = await supabase.from('treino_registros').insert(registros);
     if (r1.error) throw r1.error;
     const feedbacks = lista.map((e, i) => ({
@@ -296,6 +306,64 @@ async function registrarTestes(supabase, alunoId, { exercicios, observacao, regi
     throw err;
   }
   return sessao;
+}
+
+// Nomes de exercício de teste que NÃO estão na biblioteca de quem aplica (a do personal + a da plataforma). O teste só vale com exercício
+// da biblioteca: assim ele tem vídeo, explicação e o mesmo nome em toda a evolução. Se a consulta falhar, não trava o registro.
+async function foraDaBiblioteca(supabase, treinadorId, nomes) {
+  const lista = [...new Set((nomes || []).filter(Boolean))];
+  if (!lista.length) return [];
+  try {
+    const { data, error } = await supabase.from('exercicios').select('nome').in('nome', lista).or(`treinador_id.eq.${treinadorId},compartilhado.eq.true`);
+    if (error) throw error;
+    const tem = new Set((data || []).map((e) => e.nome));
+    return lista.filter((n) => !tem.has(n));
+  } catch (err) {
+    console.warn('Conferência da biblioteca nos testes indisponível:', err.message);
+    return [];
+  }
+}
+
+// Histórico dos testes do aluno, por teste (exercício), do mais antigo ao mais novo: cada ponto é uma data com as séries
+// ({ reps, carga, valor? }), a nota de execução (1 a 5) e a observação. Os testes são as sessões marcadas com exercicio_id "teste-N".
+// `comVideo`: só o personal fica sabendo de quais testes têm vídeo da execução (o aluno não vê).
+async function historicoTestes(supabase, alunoId, { comVideo = false } = {}) {
+  const { data: fbs, error } = await supabase.from('treino_feedbacks').select('sessao_id, exercicio_id, exercicio_nome, comentario, created_at').eq('aluno_id', alunoId).like('exercicio_id', 'teste-%').order('created_at', { ascending: false }).limit(400);
+  if (error) throw error;
+  const sessaoIds = [...new Set((fbs || []).map((f) => f.sessao_id))].slice(0, 80);
+  if (!sessaoIds.length) return { testes: [], sessoes: [] };
+  const { data: regs, error: e2 } = await supabase.from('treino_registros').select('sessao_id, exercicio_nome, serie_index, reps, carga, extras').eq('aluno_id', alunoId).in('sessao_id', sessaoIds).order('serie_index');
+  if (e2) throw e2;
+  const porSessao = new Map(sessaoIds.map((id) => [id, []]));
+  const mapa = new Map();
+  const sessoes = new Map();
+  for (const f of (fbs || []).filter((x) => porSessao.has(x.sessao_id)).reverse()) {
+    const series = (regs || []).filter((r) => r.sessao_id === f.sessao_id && r.exercicio_nome === f.exercicio_nome).map((r) => ({ reps: r.reps, carga: numero(r.carga), ...(r.extras && r.extras.valor != null ? { valor: Number(r.extras.valor), unidade: r.extras.unidade || null } : {}) }));
+    if (!series.length) continue;
+    const texto = String(f.comentario || '');
+    const m = texto.match(/Execução (\d)\/5/);
+    const obs = texto.replace(/Execução \d\/5( · )?/, '').trim();
+    const ponto = { sessaoId: f.sessao_id, data: f.created_at, series, execucao: m ? Number(m[1]) : null, comentario: obs || null };
+    if (comVideo && (regs || []).some((r) => r.sessao_id === f.sessao_id && r.exercicio_nome === f.exercicio_nome && r.extras && r.extras.video)) ponto.temVideo = true;
+    if (!mapa.has(f.exercicio_nome)) mapa.set(f.exercicio_nome, []);
+    mapa.get(f.exercicio_nome).push(ponto);
+    const s = sessoes.get(f.sessao_id) || { id: f.sessao_id, data: f.created_at, exercicios: [] };
+    s.exercicios.push(f.exercicio_nome);
+    sessoes.set(f.sessao_id, s);
+  }
+  return {
+    testes: [...mapa.entries()].map(([nome, pontos]) => ({ nome, pontos })),
+    sessoes: [...sessoes.values()].sort((a, b) => String(b.data).localeCompare(String(a.data))),
+  };
+}
+
+// Caminho do vídeo da execução de um teste (sessão + exercício) de um aluno, ou null.
+async function videoDoTeste(supabase, alunoId, sessaoId, nome) {
+  if (typeof sessaoId !== 'string' || !/^[\w-]{1,64}$/.test(sessaoId) || !nome) return null;
+  const { data, error } = await supabase.from('treino_registros').select('extras').eq('aluno_id', alunoId).eq('sessao_id', sessaoId).eq('exercicio_nome', String(nome).slice(0, 120)).order('serie_index');
+  if (error) throw error;
+  const r = (data || []).find((x) => x.extras && x.extras.video);
+  return r ? r.extras.video : null;
 }
 
 // ---------------- cardio ligado ao treino ----------------
@@ -468,4 +536,4 @@ async function detalheSessao(supabase, sessao) {
   };
 }
 
-module.exports = { sanitizarTestes, registrarTestes, xpDaSessao, formatarSessao, sanitizarCheckin, ESCOLHAS_CHECKIN, sanitizarFeedback, sessaoAberta, abrirSessao, fecharSessao, gravarFeedback, estatisticas, detalheSessao, cardiosDasSessoes, SESSAO_MAX_HORAS, MOTIVOS };
+module.exports = { videoDoTeste, sanitizarTestes, registrarTestes, foraDaBiblioteca, historicoTestes, xpDaSessao, formatarSessao, sanitizarCheckin, ESCOLHAS_CHECKIN, sanitizarFeedback, sessaoAberta, abrirSessao, fecharSessao, gravarFeedback, estatisticas, detalheSessao, cardiosDasSessoes, SESSAO_MAX_HORAS, MOTIVOS };

@@ -19,7 +19,7 @@ const num = { fontStretch: "70%", fontWeight: 800, letterSpacing: "-0.01em" };
 const kg = (n) => String(Math.round(Number(n) * 100) / 100).replace(".", ",");
 
 // Barra de progresso do treino: um segmento por exercício (cheio = feito, meio = em andamento). Com muitos exercícios vira uma barra só.
-function Segmentos({ itens, atualId, progressoDe }) {
+export function Segmentos({ itens, atualId, progressoDe }) {
   if (itens.length > 14) {
     const pct = (itens.reduce((t, i) => t + progressoDe(i), 0) / itens.length) * 100;
     return (
@@ -47,7 +47,7 @@ function Segmentos({ itens, atualId, progressoDe }) {
 // Vídeo na vertical (9:16): "palco dividido". O quadro fica à esquerda, na altura máxima, e à direita (onde antes sobrava
 // espaço vazio) entram as informações do exercício (`lateral`). O toque no quadro abre o modo cinema, em tela cheia.
 const FRACAO_VIDEO_VERTICAL = 0.55; // o quadro vertical ocupa até 55% da largura; o resto é do painel ao lado
-function EspacoVideo({ url, titulo, onAbrir, lateral, onLateral }) {
+export function EspacoVideo({ url, titulo, onAbrir, lateral, onLateral }) {
   const ref = useRef(null);
   const [cabe, setCabe] = useState(true);
   const [caixa, setCaixa] = useState(null);

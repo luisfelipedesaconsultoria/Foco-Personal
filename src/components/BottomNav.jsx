@@ -2,6 +2,48 @@ import React, { useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { IconPlus } from "../icons";
 
+// Campo de texto (ou lista) em foco: no celular o teclado está aberto.
+const ehCampo = (el) => !!el && (el.isContentEditable || (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && !["checkbox", "radio", "button", "submit", "range", "file", "color"].includes(el.type)));
+const celular = () => typeof window !== "undefined" && window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+
+// No iPhone, depois que o teclado fecha o navegador às vezes deixa a janela visível deslocada: o menu fixo ficava "boiando" no
+// meio da tela. Enquanto um campo está em foco o menu se esconde (o teclado cobre o fim da tela de qualquer jeito) e, ao sair do
+// campo, a janela é reassentada, para o menu voltar para o pé da tela.
+function useMenuSobTeclado() {
+  const [teclado, setTeclado] = useState(false);
+  useEffect(() => {
+    if (!celular()) return undefined;
+    let t;
+    const reassentar = () => {
+      const vv = window.visualViewport;
+      if (!vv || vv.offsetTop > 0 || vv.pageTop !== window.scrollY) window.scrollTo(window.scrollX, window.scrollY);
+    };
+    const entrou = (e) => {
+      clearTimeout(t);
+      if (ehCampo(e.target)) setTeclado(true);
+    };
+    const saiu = () => {
+      clearTimeout(t);
+      t = setTimeout(() => {
+        if (ehCampo(document.activeElement)) return;
+        setTeclado(false);
+        reassentar();
+      }, 160);
+    };
+    document.addEventListener("focusin", entrou);
+    document.addEventListener("focusout", saiu);
+    const vv = window.visualViewport;
+    if (vv) vv.addEventListener("resize", saiu);
+    return () => {
+      clearTimeout(t);
+      document.removeEventListener("focusin", entrou);
+      document.removeEventListener("focusout", saiu);
+      if (vv) vv.removeEventListener("resize", saiu);
+    };
+  }, []);
+  return teclado;
+}
+
 // Menu inferior: o item ativo ganha a cor da marca e um traço no topo (sem bloco de fundo) e cada alvo de toque tem
 // pelo menos 56 px de altura.
 // `centro` ({ rotulo, onClick }) põe o botão de ações rápidas no meio da barra, com 2 itens de cada lado.
@@ -13,6 +55,7 @@ export default function BottomNav({ items, className = "", centro }) {
   // `tambem`: outras telas que pertencem a este menu (ex.: Treinos fica dentro de Alunos).
   // Resposta imediata ao toque: o item já fica marcado antes de a tela nova abrir (a troca de tela pode levar um instante).
   const [tocado, setTocado] = useState(null);
+  const teclado = useMenuSobTeclado();
   useEffect(() => setTocado(null), [pathname]);
   const renderItem = ({ to, icon: Icon, label, end, badge, tambem }) => (
     <NavLink
@@ -39,7 +82,8 @@ export default function BottomNav({ items, className = "", centro }) {
   return (
     <nav
       aria-label="Menu principal"
-      className={`nao-imprimir fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[420px] bg-surface border-t border-line z-40 flex items-center px-1.5 pb-[env(safe-area-inset-bottom)] ${className}`}
+      data-teclado={teclado ? "1" : undefined}
+      className={`nao-imprimir fixed bottom-0 inset-x-0 mx-auto w-full max-w-[420px] bg-surface border-t border-line z-40 items-center px-1.5 pb-[env(safe-area-inset-bottom)] ${teclado ? "hidden" : "flex"} ${className}`}
     >
       {esquerda.map(renderItem)}
       {centro && (

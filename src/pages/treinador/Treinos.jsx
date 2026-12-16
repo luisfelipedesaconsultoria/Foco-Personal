@@ -1,5 +1,6 @@
 import AbasAlunos from "../../components/AbasAlunos";
 import React, { useMemo, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Titulo } from "../../components/Campo";
 import { useTreinosTemplates, useExercicios, useDuplicarTemplate, useApiPost, useAlunos } from "../../hooks/useData";
 import { Card, Badge, ErrorState, Sheet, PrimaryButton, OutlineButton, inputCls, Chip, Poster, Fileira, ListaSkeleton, EmptyState } from "../../components/ui";
@@ -29,7 +30,13 @@ const ORDEM_NIVEL = { iniciante: 0, intermediario: 1, avancado: 2 };
 const OBJETIVO = { hipertrofia: "Hipertrofia", forca: "Força", emagrecimento: "Emagrecimento", condicionamento: "Condicionamento", saude: "Saúde e bem-estar", futebol: "Futebol", corrida: "Corrida de rua" };
 
 export default function Treinos() {
-  const [aba, setAba] = useState("modelos");
+  const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
+  const [aba, setAba] = useState(params.get("aba") === "exercicios" ? "exercicios" : "modelos");
+  // Vindo dos testes do atendimento: abre o formulário do exercício que faltava e, ao salvar, volta para lá (só caminhos internos).
+  const criarNome = aba === "exercicios" && params.has("novo") ? (params.get("novo") || "").slice(0, 120) : undefined;
+  const volta = params.get("volta") || "";
+  const voltaSegura = /^\/(treinador|atendimento)\//.test(volta) && !volta.includes("//") && !volta.includes("..") ? volta : null;
   const { data: templates, loading: loadingT, error: errorT, refetch, reload: reloadT } = useTreinosTemplates();
   const { data: exercicios, loading: loadingE, error: errorE, refetch: refetchE, reload: reloadE } = useExercicios();
   const { data: alunos } = useAlunos();
@@ -192,7 +199,10 @@ export default function Treinos() {
           </>
         )
       ) : (
-        <BibliotecaExercicios modo="treinador" exercicios={exercicios} loading={loadingE} error={errorE} onReload={reloadE} onChanged={refetchE} />
+        <BibliotecaExercicios modo="treinador" exercicios={exercicios} loading={loadingE} error={errorE} onReload={reloadE} onChanged={refetchE} criarNome={criarNome} aoCriar={(nome) => {
+          if (voltaSegura) navigate(`${voltaSegura}${voltaSegura.includes("?") ? "&" : "?"}criado=${encodeURIComponent(nome)}`, { replace: true });
+          else if (params.get("novo")) setParams({ aba: "exercicios" }, { replace: true });
+        }} />
       )}
 
       {/* Visualização do modelo */}
