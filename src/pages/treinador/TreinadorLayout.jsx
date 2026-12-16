@@ -17,12 +17,12 @@ import { IconHome, IconPeople, IconGrid, IconAlert, IconPlus, IconCalendar } fro
 
 // No celular: quatro superfícies e o botão de ações rápidas (+) no meio.
 //   Hoje (o dia e quem precisa de você: o selo mostra os assuntos de Atenção) · Agenda · + · Alunos (situação de cada um) · Mais
-// Tudo o que não pede o personal todo dia fica em Mais (inclusive a lista de Atenção completa).
-const TAMBEM_MAIS = ["/treinador/retencao", "/treinador/tutorial", "/treinador/comunicar", "/treinador/notificacao", "/treinador/recados", "/treinador/publicar-relatorio", "/treinador/automacoes", "/treinador/combinados", "/treinador/pagina", "/treinador/treinos", "/treinador/modelos", "/treinador/cardio", "/treinador/perfil", "/treinador/financeiro", "/treinador/recibo"];
+// Tudo o que não pede o personal todo dia fica em Mais. Treinos e Avaliações são abas de Alunos; a aula ao vivo marca Hoje.
+const TAMBEM_MAIS = ["/treinador/retencao", "/treinador/tutorial", "/treinador/comunicar", "/treinador/notificacao", "/treinador/recados", "/treinador/publicar-relatorio", "/treinador/automacoes", "/treinador/combinados", "/treinador/pagina", "/treinador/perfil", "/treinador/financeiro", "/treinador/recibo"];
 const montarNavCelular = (badgeAtencao) => [
-  { to: "/treinador", icon: IconHome, label: "Hoje", end: true, badge: badgeAtencao, tambem: ["/treinador/atencao", "/treinador/ajustes", "/treinador/caixa", "/treinador/videos"] },
+  { to: "/treinador", icon: IconHome, label: "Hoje", end: true, badge: badgeAtencao, tambem: ["/treinador/atencao", "/treinador/ajustes", "/treinador/caixa", "/treinador/videos", "/treinador/cardio"] },
   { to: "/treinador/agenda", icon: IconCalendar, label: "Agenda" },
-  { to: "/treinador/alunos", icon: IconPeople, label: "Alunos", tambem: ["/treinador/atendimento"] },
+  { to: "/treinador/alunos", icon: IconPeople, label: "Alunos", tambem: ["/treinador/atendimento", "/treinador/treinos", "/treinador/modelos"] },
   { to: "/treinador/mais", icon: IconGrid, label: "Mais", tambem: TAMBEM_MAIS },
 ];
 
@@ -31,7 +31,7 @@ const NAV_COMPUTADOR = [
   { to: "/treinador", icon: IconHome, label: "Hoje", end: true, tambem: ["/treinador/recibo"] },
   { to: "/treinador/atencao", icon: IconAlert, label: "Atenção", tambem: ["/treinador/ajustes", "/treinador/caixa", "/treinador/videos"] },
   { to: "/treinador/agenda", icon: IconCalendar, label: "Agenda" },
-  { to: "/treinador/alunos", icon: IconPeople, label: "Alunos", tambem: ["/treinador/atendimento"] },
+  { to: "/treinador/alunos", icon: IconPeople, label: "Alunos", tambem: ["/treinador/atendimento", "/treinador/treinos", "/treinador/modelos"] },
   { to: "/treinador/mais", icon: IconGrid, label: "Mais", tambem: TAMBEM_MAIS },
 ];
 

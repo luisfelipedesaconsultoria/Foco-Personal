@@ -187,9 +187,9 @@ const contagem = (ev) => ev(`(document.body.innerText.match(/(\\d+) exerc[ií]ci
     await dormir(900);
     confere(await temTexto("Pedido enviado ao aluno"), "pedido de avaliação enviado");
     // Perfil: avisos no celular.
-    await ir(ev, "/treinador/perfil", 2200);
-    await abrirRecolhidos("avisos");
-    confere(await temTexto("Receber avisos de alunos"), "perfil: ativar avisos do treinador");
+    await ir(ev, "/treinador/automacoes", 2200);
+    await abrirRecolhidos("Chegam para você");
+    confere(await temTexto("Receber neste aparelho"), "automações: ativar avisos do treinador");
   });
   confere(!erros.some((e) => !/favicon|Failed to load resource|net::ERR|googleapis|gstatic|ytimg/i.test(e)), "sem erros de console");
 }

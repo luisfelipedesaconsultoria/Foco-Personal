@@ -33,10 +33,8 @@ console.log("Personal: retenção e avisos de cuidado novos");
 console.log("Personal: Retenção aparece em Mais e as regras novas aparecem em Regras e combinados");
 {
   const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/mais&tema=escuro`, async ({ ev, esperarTexto, temTexto, clicarTexto }) => {
-    await esperarTexto("Seus alunos", 12000);
-    await clicarTexto("Seus alunos");
-    await dormir(500);
-    confere(await temTexto("Retenção"), "Mais > Seus alunos tem Retenção");
+    await esperarTexto("Seu negócio", 12000);
+    confere(await temTexto("Retenção"), "Mais > Seu negócio tem Retenção");
     await ev(`history.pushState({}, "", "/treinador/combinados"); window.dispatchEvent(new PopStateEvent("popstate"))`);
     await dormir(1200);
     await clicarTexto("Avisos de cuidado");

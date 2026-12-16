@@ -4,7 +4,6 @@ import { Sheet, OutlineButton } from "./ui";
 import { useAvisos } from "../hooks/useData";
 import PainelAvisos from "./PainelAvisos";
 import { IconBell, IconCalendar } from "../icons";
-import RedefinirSenha from "./RedefinirSenha";
 import { ESCALAS, escalaAtual, salvarEscala } from "../lib/escalaTexto";
 import { MODOS_TEMA, modoSalvo, salvarTema } from "../lib/tema";
 import { useAuth } from "../hooks/useAuth";
@@ -129,7 +128,6 @@ export default function TopBar({ papel, onSair, treinador, aluno }) {
             </div>
           )}
           <div className="mt-5">
-            <RedefinirSenha />
             <OutlineButton onClick={onSair}>Sair da conta</OutlineButton>
           </div>
           <RodapeSistema className="mt-6 pt-4 border-t border-line" />

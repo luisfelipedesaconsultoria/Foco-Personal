@@ -5,6 +5,8 @@ import { useAutomacoes, useApiPost } from "../../hooks/useData";
 import { Card, Chip, ErrorState, ListaSkeleton, inputCls, OutlineButton, Recolhe } from "../../components/ui";
 import { useToast } from "../../components/Toast";
 import BotaoVoltar from "../../components/BotaoVoltar";
+import { ativarPush } from "../../lib/push";
+import { useAuth } from "../../hooks/useAuth";
 
 // Quais textos pertencem a cada automação (a de pagamento tem três momentos). Os avisos de evento têm texto fixo.
 const TEXTOS_DA_REGRA = {
@@ -61,6 +63,23 @@ export default function Automacoes() {
   const [antecedencia, setAntecedencia] = useState(null);
   const [sumiu, setSumiu] = useState(null);
   const [salvando, setSalvando] = useState(false);
+  const { isDemo } = useAuth();
+  const [avisosAparelho, setAvisosAparelho] = useState(!!treinador?.pushAtivo);
+  const [ativando, setAtivando] = useState(false);
+
+  // O aviso é do aparelho: ativar aqui tira dele a conta que usava antes (aluno ou outra).
+  const ativarAvisos = async () => {
+    setAtivando(true);
+    try {
+      if (!isDemo) await ativarPush();
+      setAvisosAparelho(true);
+      toast("Avisos ativados neste aparelho.", "ok");
+    } catch (err) {
+      toast(err.message || "Não foi possível ativar os avisos.");
+    } finally {
+      setAtivando(false);
+    }
+  };
 
   const ligado = (r) => (r.id in ajustes ? ajustes[r.id] : r.ativo);
 
@@ -188,6 +207,23 @@ export default function Automacoes() {
                     )}
                   </Card>
                 ))}
+                {g.id === "voce" && (
+                  <Card className="!p-4 !bg-surface2" data-testid="avisos-aparelho">
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="min-w-0">
+                        <div className="font-bold text-[0.9375rem]">Receber neste aparelho</div>
+                        <div className="text-[0.8125rem] text-muted mt-1 leading-relaxed">Os push só chegam depois de ativados. Cada aparelho recebe os avisos de uma conta só: a última que ativou.</div>
+                      </div>
+                      {avisosAparelho ? (
+                        <span className="text-[0.75rem] font-bold text-greenText bg-greenDim px-2.5 py-1.5 rounded-[12px] flex-shrink-0">Ativados</span>
+                      ) : (
+                        <button onClick={ativarAvisos} disabled={ativando} className="bg-green text-onGreen font-extrabold text-[0.75rem] px-3.5 min-h-[44px] rounded-[12px] flex-shrink-0 disabled:opacity-60">
+                          {ativando ? "Ativando…" : "Ativar"}
+                        </button>
+                      )}
+                    </div>
+                  </Card>
+                )}
                 {g.id === "auto" && (
                   <Card className="!p-4 !bg-surface2">
                     <div className="flex items-start justify-between gap-4">

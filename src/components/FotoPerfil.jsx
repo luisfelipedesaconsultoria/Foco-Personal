@@ -7,7 +7,7 @@ import { IconCamera } from "../icons";
 
 // Foto de perfil de qualquer papel: toque para escolher da galeria ou tirar uma
 // foto na hora. No modo demonstração a foto só aparece nesta tela (não é salva).
-export default function FotoPerfil({ nome, fotoUrl, tamanho = 84, onMudou }) {
+export default function FotoPerfil({ nome, fotoUrl, tamanho = 84, onMudou, detalhe }) {
   const { isDemo, refreshProfile } = useAuth();
   const toast = useToast();
   const inputRef = useRef(null);
@@ -71,6 +71,7 @@ export default function FotoPerfil({ nome, fotoUrl, tamanho = 84, onMudou }) {
       </div>
       <div className="min-w-0">
         <div className="font-bold text-[0.9375rem] break-words">{nome}</div>
+        {detalhe && <div className="text-[0.75rem] text-muted capitalize">{detalhe}</div>}
         <div className="flex items-center gap-3 mt-1">
           <button onClick={() => inputRef.current?.click()} disabled={enviando} className="min-h-[36px] text-[0.8125rem] font-bold text-greenText">
             {atual ? "Trocar foto" : "Adicionar foto"}

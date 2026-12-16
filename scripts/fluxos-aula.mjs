@@ -86,7 +86,7 @@ console.log("Treinador");
 console.log("Aluno");
 {
   const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno/cardio&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
-    confere(await esperarTexto("Treino ao vivo", 12000), "tela do aluno abre");
+    confere(await esperarTexto("Aula ao vivo", 12000), "tela do aluno abre");
     confere((await temTexto("Nível")) && (await temTexto("XP")), "nível e XP");
     confere((await temTexto("AULA AO VIVO")) && (await temTexto("Entrar na aula")), "aula aberta pelo personal aparece");
     confere(await temTexto("Suas aulas"), "histórico de aulas do aluno");

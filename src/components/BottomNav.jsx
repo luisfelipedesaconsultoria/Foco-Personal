@@ -89,7 +89,7 @@ export default function BottomNav({ items, className = "", centro }) {
       {centro && (
         <button onClick={centro.onClick} aria-label={centro.rotulo || "Ações rápidas"} aria-haspopup="dialog" className="btn-3d relative mx-1.5 w-[52px] h-[46px] rounded-[14px] bg-green text-onGreen flex items-center justify-center flex-shrink-0">
           <IconPlus size={24} strokeWidth={2.4} />
-          {centro.indicador && <span className="ponto-ao-vivo absolute -top-1 -right-1 ring-2 ring-surface" aria-label="Treino ao vivo em andamento" />}
+          {centro.indicador && <span className="ponto-ao-vivo absolute -top-1 -right-1 ring-2 ring-surface" aria-label="Aula ao vivo no ar" />}
         </button>
       )}
       {direita.map(renderItem)}

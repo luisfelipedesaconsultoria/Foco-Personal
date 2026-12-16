@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import { useAceiteCombinados } from "../hooks/useData";
 import { useToast } from "./Toast";
-import { Card, PrimaryButton, Spinner } from "./ui";
+import { PrimaryButton, Spinner, Recolhe } from "./ui";
 import { IconCheck, IconChevronRight } from "../icons";
 
 // Só entra em cena se o personal ligou a confirmação para este aluno (o servidor manda `aceiteCombinados.exigido`).
@@ -51,13 +51,11 @@ export default function CombinadosDoAluno({ aluno }) {
   return usaAceite(aluno, isDemo) ? <ComAceite lista={lista} /> : <Lista lista={lista} />;
 }
 
-function Lista({ lista, children }) {
+// Os combinados ficam fechados numa linha só (a tela Conta é curta); abrem sozinhos quando falta o aluno confirmar.
+function Lista({ lista, children, resumo, pendente, aberto, onToggle }) {
   return (
-    <>
-      <div id="combinados" className="f-secao mt-6 mb-2.5">
-        <h2>Combinados com seu personal</h2>
-      </div>
-      <Card className="space-y-3" aria-label="Combinados com seu personal">
+    <Recolhe id="combinados" titulo="Combinados com seu personal" resumo={resumo || `${lista.length} ${lista.length === 1 ? "combinado" : "combinados"}`} contagem={pendente ? 1 : 0} aberto={aberto} onToggle={onToggle} data-testid="conta-combinados" className="!mt-3">
+      <div className="space-y-3" aria-label="Combinados com seu personal">
         {lista.map((c) => (
           <div key={c.id}>
             <div className="font-bold text-[0.78125rem]">{c.titulo}</div>
@@ -65,8 +63,8 @@ function Lista({ lista, children }) {
           </div>
         ))}
         {children}
-      </Card>
-    </>
+      </div>
+    </Recolhe>
   );
 }
 
@@ -74,11 +72,15 @@ function ComAceite({ lista }) {
   const toast = useToast();
   const { data, aceitar } = useAceiteCombinados();
   const [enviando, setEnviando] = useState(false);
+  const [manual, setManual] = useState(null); // o aluno abriu ou fechou à mão; sem isso, abre só quando há o que confirmar
+  const pendente = !!data?.exigido && !(data.aceito && !data.pendente);
+  const aberto = manual ?? pendente;
 
   const confirmar = async () => {
     setEnviando(true);
     try {
       await aceitar(data.hash);
+      setManual(true);
       toast("Combinados confirmados.", "ok");
     } catch (err) {
       toast(err.message || "Não foi possível confirmar agora. Tente de novo.");
@@ -91,7 +93,7 @@ function ComAceite({ lista }) {
   const itens = data?.itens?.length ? data.itens : lista;
 
   return (
-    <Lista lista={itens}>
+    <Lista lista={itens} pendente={pendente} aberto={aberto} onToggle={() => setManual(!aberto)} resumo={!data?.exigido ? undefined : pendente ? "Falta você confirmar os combinados" : `Confirmado${data.em ? ` em ${dataCurta(data.em)}` : ""}`}>
       {data?.exigido && (
         <div className="pt-3 border-t border-line" data-testid="bloco-aceite">
           {data.aceito && !data.pendente ? (

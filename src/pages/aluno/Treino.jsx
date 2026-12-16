@@ -4,13 +4,12 @@ import { Blocos } from "../../components/Medidores";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { useTreinoAtribuido, useReiniciarTreino, useTrocarDia, useProximoDia, useSincronizarTreino, useVersaoCurta } from "../../hooks/useData";
 import { useToast } from "../../components/Toast";
-import { Spinner, EmptyState, ErrorState, PrimaryButton, OutlineButton, Sheet, Recolhe } from "../../components/ui";
-import HistoricoTreino from "../../components/HistoricoTreino";
+import { Spinner, EmptyState, ErrorState, PrimaryButton, OutlineButton, Sheet, ListaLinhas, LinhaLink } from "../../components/ui";
 import { metodoVisivel, nomeLimpo, unidadeDoExercicio, agruparBlocos } from "../../lib/metodos";
 import { youtubeId, miniatura } from "../../lib/youtube";
 import { suave } from "../../lib/tema";
 import CartaoSemana from "../../components/periodizacao/CartaoSemana";
-import { IconDumbbell, IconHeartbeat, IconPlay, IconCheck, IconBolt } from "../../icons";
+import { IconDumbbell, IconTrend, IconPlay, IconCheck, IconBolt } from "../../icons";
 import BlockedScreen from "./BlockedScreen";
 import CardioNoTreino from "../../components/treino/CardioNoTreino";
 import { useTreinoAluno } from "../../context/TreinoAluno";
@@ -40,6 +39,7 @@ export default function Treino() {
   const toast = useToast();
   const [ocupado, setOcupado] = useState(false);
   const [trocarPara, setTrocarPara] = useState(null); // dia que o aluno quer fazer, esperando confirmação
+  const [opcoes, setOpcoes] = useState(false); // folha "Mais opções": o que é raro fica atrás de um toque
   const avancou = useRef(false);
 
   // O treino de hoje ficou velho: o de ontem já foi feito (começa o próximo da fila) ou virou a semana da periodização.
@@ -113,6 +113,15 @@ export default function Treino() {
     } finally {
       setOcupado(false);
     }
+  };
+
+  // O que não é o caminho principal (versão curta, recomeçar, repetir) fica numa folha só, em vez de links soltos na tela.
+  const emAndamento = !terminou && (concluidos > 0 || seriesFeitas > 0);
+  const ofereceCurto = !terminou && seriesFeitas === 0 && exercicios.length >= 4 && !treino?.treinoHoje?.curto;
+  const temOpcoes = ofereceCurto || emAndamento || terminou;
+  const escolher = (acao, mensagem) => {
+    setOpcoes(false);
+    executar(acao, mensagem);
   };
 
   const subtitulo = treino?.blocoNome ? `${treino.blocoNome}${treino.semanasTotais ? ` · Semana ${treino.semanaNumero}/${treino.semanasTotais}` : ""}` : "Seu plano de hoje";
@@ -221,9 +230,6 @@ export default function Treino() {
                   {ocupado ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : `Próximo: ${String(dias[(diaAtual + 1) % dias.length].nome).split(" · ")[0]}`}
                 </PrimaryButton>
               )}
-              <OutlineButton onClick={() => executar(reiniciarTreino, "Nova sessão pronta. Bom treino!")} disabled={ocupado}>
-                {multiDia ? "Repetir este treino" : "Iniciar nova sessão"}
-              </OutlineButton>
             </div>
           )}
 
@@ -239,27 +245,38 @@ export default function Treino() {
               <span className="font-extrabold" style={{ color: "rgb(var(--c-marca-texto))" }}>Versão curta de hoje (cerca de 20 min)</span>
               <button onClick={() => executar(() => trocarDia(diaAtual), "Treino completo de volta.")} disabled={ocupado} className="min-h-[44px] px-2 font-bold text-muted underline">Voltar ao completo</button>
             </div>
-          ) : !terminou && seriesFeitas === 0 && exercicios.length >= 4 ? (
-            <button onClick={poucoTempo} disabled={ocupado} className="min-h-[44px] w-full text-[0.8125rem] font-bold text-muted underline toque disabled:opacity-60">Estou com pouco tempo hoje (versão de 20 min)</button>
           ) : null}
-          {!terminou && (concluidos > 0 || seriesFeitas > 0) && (
-            <button onClick={() => executar(reiniciarTreino, "Nova sessão pronta. Bom treino!")} disabled={ocupado} className="min-h-[44px] w-full text-[0.75rem] text-muted underline disabled:opacity-50">
-              Recomeçar treino do zero
-            </button>
+          {temOpcoes && (
+            <button onClick={() => setOpcoes(true)} data-testid="treino-mais-opcoes" className="min-h-[44px] w-full text-[0.8125rem] font-bold text-muted underline toque">Mais opções do treino</button>
           )}
         </>
       )}
 
-      <div className="grid grid-cols-2 gap-2 mt-5">
-        <button onClick={() => navigate("/aluno/cardio")} className="min-h-[56px] rounded-[14px] bg-surface px-3.5 flex items-center gap-2.5 text-left font-extrabold text-[0.875rem] toque"><IconHeartbeat size={18} /> Cardio ao vivo</button>
-        <button onClick={() => navigate("/aluno/avaliacao?aba=treinos")} className="min-h-[56px] rounded-[14px] bg-surface px-3.5 flex items-center gap-2.5 text-left font-extrabold text-[0.875rem] toque"><IconDumbbell size={18} /> Evolução</button>
-      </div>
+      <ListaLinhas className="mt-4">
+        <LinhaLink icon={IconTrend} titulo="Histórico e cargas" sub="Últimos treinos, ritmo da semana e progressão" onClick={() => navigate("/aluno/avaliacao?aba=treinos")} data-testid="treino-historico" />
+      </ListaLinhas>
 
-      <Recolhe titulo="Seus treinos e estatísticas" resumo="Últimos treinos, ritmo da semana e cargas" className="!mt-2.5" semPadding data-testid="treino-historico">
-        <div className="px-3.5 pb-3.5 pt-3">
-          <HistoricoTreino />
-        </div>
-      </Recolhe>
+      {opcoes && (
+        <Sheet title="Mais opções do treino" onClose={() => setOpcoes(false)}>
+          {ofereceCurto && (
+            <>
+              <OutlineButton onClick={() => { setOpcoes(false); poucoTempo(); }} disabled={ocupado}>Estou com pouco tempo hoje (versão de 20 min)</OutlineButton>
+              <div className="text-[0.75rem] text-muted mt-1 mb-3 leading-snug">Os exercícios principais, com menos séries. Dá para voltar ao completo depois.</div>
+            </>
+          )}
+          {emAndamento && (
+            <>
+              <OutlineButton onClick={() => escolher(reiniciarTreino, "Nova sessão pronta. Bom treino!")} disabled={ocupado}>Recomeçar o treino do zero</OutlineButton>
+              <div className="text-[0.75rem] text-muted mt-1 mb-3 leading-snug">Zera as séries de hoje e começa de novo.</div>
+            </>
+          )}
+          {terminou && (
+            <OutlineButton onClick={() => escolher(reiniciarTreino, "Nova sessão pronta. Bom treino!")} disabled={ocupado}>
+              {multiDia ? "Repetir este treino" : "Iniciar nova sessão"}
+            </OutlineButton>
+          )}
+        </Sheet>
+      )}
 
       {trocarPara != null && (
         <Sheet title="Trocar de treino?" onClose={() => setTrocarPara(null)}>

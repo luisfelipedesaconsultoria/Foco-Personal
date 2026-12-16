@@ -131,7 +131,7 @@ const MENSAGENS = [
 ];
 
 // Mensagens prontas do aluno para o personal (caem na caixa de entrada dele, com aviso no celular).
-function FalarComPersonal({ onClose, onVoltar, nomeTreinador }) {
+function FalarComPersonal({ onClose, onVoltar, onConversa, nomeTreinador }) {
   const post = useApiPost();
   const toast = useToast();
   const [enviando, setEnviando] = useState(null);
@@ -152,6 +152,8 @@ function FalarComPersonal({ onClose, onVoltar, nomeTreinador }) {
   return (
     <Sheet title="Falar com meu personal" onClose={onClose}>
       <BotaoVoltar onClick={onVoltar}>Voltar</BotaoVoltar>
+      <OutlineButton onClick={onConversa} className="!mt-0 mb-3" data-testid="abrir-conversa">Abrir a conversa{nomeTreinador ? ` com ${String(nomeTreinador).split(" ")[0]}` : ""}</OutlineButton>
+      <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mb-2">Ou mande um aviso pronto</div>
       <div className="space-y-2">
         {MENSAGENS.map(([tipo, rotulo]) => (
           <button key={tipo} onClick={() => enviar(tipo)} disabled={!!enviando} className="w-full min-h-[52px] rounded-[14px] bg-surface2 px-4 text-left font-bold text-[0.9375rem] flex items-center justify-between disabled:opacity-60">
@@ -164,7 +166,7 @@ function FalarComPersonal({ onClose, onVoltar, nomeTreinador }) {
       <PrimaryButton onClick={() => enviar("outro")} disabled={!!enviando || !texto.trim()}>
         Enviar recado
       </PrimaryButton>
-      <div className="text-[0.75rem] text-muted mt-2 leading-relaxed">Não é um chat: seu personal recebe o aviso e responde por aqui ou no WhatsApp.</div>
+      <div className="text-[0.75rem] text-muted mt-2 leading-relaxed">O aviso pronto chega na hora para o seu personal, que responde pela conversa ou no WhatsApp.</div>
     </Sheet>
   );
 }
@@ -190,7 +192,7 @@ export function AcoesRapidasAluno({ onClose, aluno }) {
     navigate(rota);
   };
 
-  if (falando) return <FalarComPersonal onClose={onClose} onVoltar={() => setFalando(false)} nomeTreinador={aluno?.treinadorNome} />;
+  if (falando) return <FalarComPersonal onClose={onClose} onVoltar={() => setFalando(false)} onConversa={() => ir("/aluno/mensagens")} nomeTreinador={aluno?.treinadorNome} />;
 
   return (
     <Sheet title="Ações rápidas" onClose={onClose}>
@@ -204,7 +206,7 @@ export function AcoesRapidasAluno({ onClose, aluno }) {
         <Botao icone={IconCamera} rotulo="Enviar fotos" onClick={() => ir("/aluno/avaliacao")} />
         <Botao icone={IconVideo} rotulo="Vídeo para correção" onClick={() => ir("/sessao")} />
         <Botao icone={IconSend} rotulo="Falar com meu personal" onClick={() => setFalando(true)} />
-        {!ehIOS() && <Botao icone={IconHeartbeat} rotulo="Treino ao vivo" onClick={() => ir("/aluno/cardio")} />}
+        {!ehIOS() && <Botao icone={IconHeartbeat} rotulo="Aula ao vivo" onClick={() => ir("/aluno/cardio")} />}
       </div>
       <div className="text-[0.75rem] text-muted mt-4 leading-relaxed">Para enviar um vídeo de correção, comece o treino: cada exercício tem o botão Gravar agora.</div>
     </Sheet>

@@ -72,7 +72,7 @@ console.log("Aluno: treino, desfazer depois de salvar");
 console.log("Aluno: cardio, finalizar sem registrar");
 {
   const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno/cardio&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
-    await esperarTexto("Treino ao vivo", 12000);
+    await esperarTexto("Aula ao vivo", 12000);
     await clicarTexto("Entrar na aula");
     await dormir(500);
     await ev(`document.querySelector('input[type=checkbox]').click()`);

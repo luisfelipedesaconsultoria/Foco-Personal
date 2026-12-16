@@ -18,9 +18,19 @@ console.log("Aluno: tela de treino");
   const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno/treino&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
     confere(await esperarTexto("Começar sessão", 12000) || (await temTexto("Continuar sessão")), "tela Treino abre com o botão da sessão");
     confere((await temTexto("Exercícios de hoje")) && (await temTexto("Drop set")), "lista mostra o método do exercício");
-    confere(await temTexto("Seus treinos e estatísticas"), "estatísticas na tela de treino");
-    confere((await temTexto("treinos em 30 dias")) && (await temTexto("Últimos treinos")), "resumo e histórico das sessões");
+    confere(!(await temTexto("Seus treinos e estatísticas")) && (await temTexto("Histórico e cargas")), "o histórico saiu da tela de treino: fica uma linha que leva à Evolução");
+    confere(!(await ev(`!![...document.querySelectorAll('button')].find((b) => b.innerText.includes('Cardio ao vivo'))`)) && !(await ev(`!![...document.querySelectorAll('button')].find((b) => b.innerText.trim() === 'Evolução')`)), "sem os botões repetidos de Cardio e Evolução");
+    confere(await temTexto("Mais opções do treino"), "as opções raras ficam atrás de um toque");
     await foto("treino-lista");
+    await clicarTexto("Mais opções do treino");
+    await dormir(400);
+    confere(await temTexto("Recomeçar o treino do zero"), "Mais opções oferece recomeçar");
+    await ev(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))`);
+    await dormir(300);
+    await clicarTexto("Histórico e cargas", { seletor: "button" });
+    await dormir(1200);
+    confere((await ev(`location.pathname + location.search`)) === "/aluno/avaliacao?aba=treinos", "Histórico e cargas abre Evolução → Treinos");
+    confere((await temTexto("treinos em 30 dias")) && (await temTexto("Últimos treinos")), "resumo e histórico das sessões");
     // Detalhe de uma sessão do histórico
     // (a lista "Seus treinos" também tem um "Pernas e ombros": o do histórico é o que não traz a contagem de exercícios)
     await ev(`[...document.querySelectorAll('button')].find((b) => b.innerText.includes('Pernas e ombros') && !b.innerText.includes('exercícios')).click()`);
@@ -30,6 +40,8 @@ console.log("Aluno: tela de treino");
     await foto("treino-detalhe-sessao");
     await ev(`document.querySelector('[aria-label="Fechar"]').click()`);
     await dormir(300);
+    await ev(`history.pushState({}, "", "/aluno/treino"); window.dispatchEvent(new PopStateEvent("popstate"))`);
+    await dormir(1500);
 
     // Sessão
     await clicarTexto(await temTexto("Continuar sessão") ? "Continuar sessão" : "Começar sessão");

@@ -26,7 +26,7 @@ export default function Cardio() {
 
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
-      <Titulo>Treino ao vivo</Titulo>
+      <Titulo>Aula ao vivo</Titulo>
 
       {gam && <NivelCard versao={t.versao} />}
 

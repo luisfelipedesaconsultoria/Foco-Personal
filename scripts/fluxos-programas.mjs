@@ -77,10 +77,12 @@ const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
       r.videoLabel = await temTexto("Vídeo");
       await foto("10-aluno-treino");
       await ev(`[...document.querySelectorAll('button')].find((b) => b.innerText.split('\\n')[0].trim() === 'B' && b.innerText.includes('exercícios')).click()`);
+      await dormir(800);
+      if (await temTexto("Trocar e começar")) await clicarTexto("Trocar e começar"); // há série feita no treino de hoje: pede confirmação
       await dormir(2500);
       await ev(`history.pushState({}, "", "/aluno/treino"); window.dispatchEvent(new PopStateEvent("popstate"))`);
       await dormir(1500);
-      r.trocouDia = await temTexto("B · Costas e bíceps");
+      r.trocouDia = await ev(`[...document.querySelectorAll('h1')].some((h) => h.innerText.toLowerCase().includes('b · costas e bíceps'))`);
       await foto("11-aluno-dia-b");
       await ev(`[...document.querySelectorAll('button')].find((b) => b.innerText.split('\\n')[0].trim() === 'A' && b.innerText.includes('exercícios')).click()`);
       await dormir(2500);

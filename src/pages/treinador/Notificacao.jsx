@@ -21,7 +21,7 @@ const DESTINOS = [
   ["/aluno/avaliacao?aba=avaliacoes", "Avaliações"],
   ["/aluno/avaliacao", "Evolução"],
   ["/aluno/pagamentos", "Pagamentos"],
-  ["/aluno/cardio", "Cardio ao vivo"],
+  ["/aluno/cardio", "Aula ao vivo"],
 ];
 
 const AUDIENCES = ["Todos os alunos", "Somente presencial", "Somente consultoria online", "especifico"];

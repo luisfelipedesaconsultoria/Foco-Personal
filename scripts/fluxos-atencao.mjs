@@ -38,17 +38,16 @@ console.log("Personal: Hoje, Atenção e Mais");
     await ev(`document.querySelector('nav[aria-label="Menu principal"] a[href="/treinador/mais"]').click()`);
     await dormir(1000);
     confere((await caminho(ev)) === "/treinador/mais", "Mais abre");
-    // Os grupos abrem um de cada vez (um aberto fecha o outro).
-    for (const t of ["Avisos e automações", "Perfil e plano"]) confere(await temTexto(t), `Mais: ${t}`);
-    await abrirRecolhidos("Seus alunos");
-    for (const t of ["Agenda", "Financeiro", "Comunicar"]) confere(await temTexto(t), `Mais: ${t}`);
-    await abrirRecolhidos("Seu material");
-    for (const t of ["Biblioteca de treinos", "Modelos de avaliação", "Aula ao vivo"]) confere(await temTexto(t), `Mais: ${t}`);
+    // Quatro blocos sempre à vista, sem recolher; o que já tem casa própria não se repete.
+    for (const t of ["Seu negócio", "Falar com os alunos", "Como o app funciona", "Sua conta", "Financeiro", "Retenção", "Convidar alunos", "Sua página pública", "Comunicar", "Regras e combinados", "Avisos e automações", "Perfil e plano", "Tutorial"]) confere(await temTexto(t), `Mais: ${t}`);
+    const linhas = await ev(`document.querySelectorAll('[data-testid^="mais-"] button').length`);
+    confere(linhas === 9, `Mais tem 9 entradas (tem ${linhas})`);
+    confere(!(await temTexto("Biblioteca de treinos")) && !(await temTexto("Modelos de avaliação")) && !(await temTexto("Aula ao vivo")), "Mais não repete Treinos, Avaliações nem Aula ao vivo");
     await foto("mais-nova");
-    await clicarTexto("Biblioteca de treinos", { seletor: "button" });
+    // Treinos é aba de Alunos: a barra de baixo marca Alunos, não Mais.
+    await ev(`history.pushState({}, "", "/treinador/treinos"); window.dispatchEvent(new PopStateEvent("popstate"))`);
     await dormir(1200);
-    confere((await caminho(ev)) === "/treinador/treinos", "a biblioteca abre a partir de Mais");
-    confere(/Mais/.test(await ev(`document.querySelector('nav[aria-label="Menu principal"] [data-ativo="1"]')?.innerText || ''`)), "Mais fica marcado enquanto está na biblioteca");
+    confere(/Alunos/.test(await ev(`document.querySelector('nav[aria-label="Menu principal"] [data-ativo="1"]')?.innerText || ''`)), "Alunos fica marcado enquanto está em Treinos");
   });
   if (erros.some(ruido)) console.log(erros.filter(ruido).slice(0, 4));
   confere(!erros.some(ruido), "sem erros de console");

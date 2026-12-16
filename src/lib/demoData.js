@@ -386,7 +386,7 @@ export const demoSessaoDetalhe = (id) => ({
 
 export const demoMensagens = [
   { id: "m1", remetente: "aluno", texto: "Oi! Posso treinar amanhã de manhã em vez de à tarde?", enviadoEm: new Date(Date.now() - 20 * 3600 * 1000).toISOString(), lida: true },
-  { id: "m2", remetente: "treinador", texto: "Pode sim! Te espero às 7h.", enviadoEm: new Date(Date.now() - 19 * 3600 * 1000).toISOString(), lida: true },
+  { id: "m2", remetente: "treinador", texto: "Pode sim! Te espero às 7h.", enviadoEm: new Date(Date.now() - 19 * 3600 * 1000).toISOString(), lida: false },
   { id: "m3", remetente: "aluno", texto: "Combinado, obrigado!", enviadoEm: new Date(Date.now() - 18 * 3600 * 1000).toISOString(), lida: false },
 ];
 

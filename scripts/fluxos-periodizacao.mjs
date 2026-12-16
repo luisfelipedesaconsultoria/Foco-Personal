@@ -162,6 +162,8 @@ console.log("Aluno: semana do ciclo, faixa, esforço e versão curta");
     await dormir(2400);
     await ev(`history.pushState({}, "", "/aluno/treino"); window.dispatchEvent(new PopStateEvent("popstate"))`);
     await dormir(1500);
+    await clicarTexto("Mais opções do treino");
+    await dormir(400);
     confere(await temTexto("Estou com pouco tempo hoje"), "oferece a versão curta antes de começar");
     await clicarTexto("Estou com pouco tempo hoje");
     await dormir(1200);

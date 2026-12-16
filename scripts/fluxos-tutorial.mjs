@@ -88,7 +88,7 @@ console.log("Aluno: Conta → Como usar o app");
     await dormir(1000);
     confere((await ev(`location.pathname`)).startsWith("/aluno"), "Abrir leva à tela do aluno");
     const aluno = await ev(`(async () => { const m = await import('/src/lib/tutorial.js'); return [...new Set(m.TUTORIAL_ALUNO.grupos.flatMap((g) => g.itens.map((i) => i.rota)).filter(Boolean))]; })()`);
-    const validas = ["/aluno", "/aluno/treino", "/aluno/avaliacao", "/aluno/perfil", "/aluno/agenda", "/aluno/avisos", "/aluno/checkin", "/aluno/pagamentos", "/aluno/cardio", "/aluno/avaliacao?aba=avaliacoes", "/aluno/avaliacao?aba=corpo", "/aluno/avaliacao?aba=treinos", "/aluno/avaliacao?aba=conquistas"];
+    const validas = ["/aluno", "/aluno/treino", "/aluno/avaliacao", "/aluno/perfil", "/aluno/agenda", "/aluno/avisos", "/aluno/checkin", "/aluno/pagamentos", "/aluno/mensagens", "/aluno/cardio", "/aluno/avaliacao?aba=avaliacoes", "/aluno/avaliacao?aba=corpo", "/aluno/avaliacao?aba=treinos", "/aluno/avaliacao?aba=conquistas"];
     confere(aluno.every((r) => validas.includes(r)), "todas as telas do tutorial do aluno existem");
   });
   confere(erros.filter(ruido).length === 0, `sem erros de console${erros.filter(ruido).length ? ": " + erros.filter(ruido)[0] : ""}`);
