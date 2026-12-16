@@ -9,7 +9,7 @@ const ALUNO = {
   progresso: '/aluno/avaliacao?aba=progresso',
   combinados: '/aluno/perfil',
   chat_treinador: '/aluno/mensagens',
-  relatorio: '/aluno/avaliacao',
+  relatorio: '/aluno/avaliacao?aba=relatorios',
   lembrete_auto: '/aluno/treino',
   treino: '/aluno/treino',
   aula: '/aluno/cardio',

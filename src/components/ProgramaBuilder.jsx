@@ -4,7 +4,7 @@ import { useToast } from "./Toast";
 import { useApiPost } from "../hooks/useData";
 import { diasDoModelo, enriquecerLinha } from "../lib/montarTreino";
 import { youtubeId, miniatura, normalizarLink, linkValido } from "../lib/youtube";
-import { METODOS, METODOS_BLOCO } from "../lib/metodos";
+import { GRUPOS_METODO, METODOS, METODOS_BLOCO } from "../lib/metodos";
 import { IconClose, IconPlus, IconPlay, IconSearch, IconArrowUp, IconArrowDown, IconTrash, IconCopy, IconCheck } from "../icons";
 import { alunoAtivo } from "../lib/situacaoAluno";
 
@@ -339,10 +339,15 @@ export default function ProgramaBuilder({ modo = "modelo", inicial, exercicios, 
               {expandido && (
                 <div className="mt-1.5 space-y-2">
                   <select className={`${inputCls} !py-2.5 !text-[0.8125rem]`} aria-label={`Método de ${l.nome}`} value={l.metodo || "normal"} onChange={(e) => mudarLinha(l.key, { metodo: e.target.value === "normal" ? "" : e.target.value })}>
-                    {Object.entries(METODOS).map(([chave, m]) => (
-                      <option key={chave} value={chave}>
-                        {m.nome}
-                      </option>
+                    <option value="normal">{METODOS.normal.nome}</option>
+                    {GRUPOS_METODO.map(([id, titulo, chaves]) => (
+                      <optgroup key={id} label={titulo}>
+                        {chaves.map((chave) => (
+                          <option key={chave} value={chave}>
+                            {METODOS[chave].nome}
+                          </option>
+                        ))}
+                      </optgroup>
                     ))}
                   </select>
                   {l.metodo && METODOS[l.metodo] && <div className="text-[0.75rem] text-muted leading-relaxed">{METODOS[l.metodo].resumo} O aluno vê a explicação completa na hora do treino.</div>}

@@ -34,6 +34,7 @@ const textoLivre = (v, max) => {
 
 // Exercícios medidos em tempo ou distância não entram na prescrição de repetições.
 const { emTempoOuDistancia } = require('./unidades');
+const { semMetodosIntensos } = require('./metodos-auto');
 
 // ---------- semanas de cada modelo ----------
 
@@ -798,7 +799,8 @@ function aplicarPrescricao(treino, periodizacao, estado, diaIndex = 0) {
       const origem = base[k] || ultima;
       return { reps: f ? f[0] : origem.reps, carga: origem.carga ?? null, feita: false };
     });
-    return { ...e, series, faixa: f || undefined, rir: ef.rir != null ? ef.rir : undefined };
+    const comMetodo = semana.tipo === 'leve' ? semMetodosIntensos(e) : e;
+    return { ...comMetodo, series, faixa: f || undefined, rir: ef.rir != null ? ef.rir : undefined };
   });
   return {
     ...treino,
@@ -923,7 +925,19 @@ function recomendarModelo({ objetivo, nivel, dias, idade, pausa, restricoes, tip
 const semAcento = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 // Ordena os treinos da biblioteca pelo perfil: objetivo, nível, número de dias, local e restrições.
-function rankearTreinos(templates, { objetivo, nivel, dias, local, restricoes = [], modalidade = 'musculacao' } = {}) {
+// Focos opcionais do personal ao escolher o modelo: palavras do nome do treino que combinam com cada um.
+const FOCOS_TREINO = {
+  feminino: { rotulo: 'Feminino', palavras: ['feminino'] },
+  gluteo: { rotulo: 'Glúteos', palavras: ['gluteos em foco', 'gluteos em casa', 'gluteos e pernas', 'feminino'] },
+  abdomen: { rotulo: 'Abdômen e core', palavras: ['abdomen e core', 'core e lombar'] },
+  peito: { rotulo: 'Peitoral', palavras: ['peitoral em foco', 'phul', 'phat'] },
+  costas: { rotulo: 'Costas', palavras: ['costas em foco', 'costas e postura', 'phul', 'phat'] },
+  implementos: { rotulo: 'Funcional com implementos', palavras: ['implementos', 'kettlebell', 'suspensao'] },
+  hyrox: { rotulo: 'Hyrox', palavras: ['hyrox'] },
+  endurance: { rotulo: 'Endurance', palavras: ['endurance', 'base aerobica'] },
+};
+
+function rankearTreinos(templates, { objetivo, nivel, dias, local, restricoes = [], modalidade = 'musculacao', foco = null, genero = null } = {}) {
   const freq = inteiro(dias) || 3;
   const pesos = (restricoes || []).map(semAcento);
   const out = [];
@@ -947,6 +961,9 @@ function rankearTreinos(templates, { objetivo, nivel, dias, local, restricoes = 
     if (pesos.includes('joelho') && nome.includes('joelho')) { pontos += 4; porque.push('protege os joelhos'); }
     if (pesos.includes('lombar') && (nome.includes('lombar') || nome.includes('postura'))) { pontos += 4; porque.push('cuida da lombar'); }
     if (pesos.includes('ombro') && nome.includes('ombro')) { pontos += 3; porque.push('cuida dos ombros'); }
+    const f = foco && Object.prototype.hasOwnProperty.call(FOCOS_TREINO, foco) ? FOCOS_TREINO[foco] : null;
+    if (f && f.palavras.some((p) => nome.includes(p))) { pontos += 7; porque.push(`foco: ${f.rotulo.toLowerCase()}`); }
+    if (genero === 'feminino' && nome.includes('feminino')) { pontos += 2; porque.push('pensado para o público feminino'); }
     out.push({ id: t.id, nome: t.nome, pontos, porque, dias: nDias, nivel: t.nivel || null, objetivo: t.objetivo || null });
   }
   return out.sort((a, b) => b.pontos - a.pontos).slice(0, 6);
@@ -968,6 +985,6 @@ function versaoCurta(treino) {
 
 module.exports = {
   MODELOS, lista, gerarSemanas, sanitizarPeriodizacao, sanitizarSemana, calcularSemana, aplicarPrescricao, resumoParaAluno,
-  sugerirCargas, recomendarModelo, rankearTreinos, versaoCurta, emTempoOuDistancia, ROTULO_TIPO, MAX_SEMANAS, MIN_SEMANAS,
+  sugerirCargas, recomendarModelo, rankearTreinos, FOCOS_TREINO, versaoCurta, emTempoOuDistancia, ROTULO_TIPO, MAX_SEMANAS, MIN_SEMANAS,
   gerarCiclo, aplicarVariaveis, lerVariaveis, resumoCiclo, faseDoAluno, porqueSugerido, publico, FAMILIAS, FOCOS_REPS, INTERVALOS_LEVE,
 };

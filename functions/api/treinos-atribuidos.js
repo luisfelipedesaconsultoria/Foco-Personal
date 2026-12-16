@@ -27,6 +27,7 @@ const { registrarEvento } = require('../lib/eventos');
 const { abrirSessao, sessaoAberta, fecharSessao, gravarFeedback } = require('../lib/sessoes');
 const P = require('../lib/periodizacao');
 const { aplicarComplementos, bibliotecaDoTreinador } = require('../lib/complementos');
+const { aplicarMetodos } = require('../lib/metodos-auto');
 const { efetivas } = require('../lib/regras');
 const { circuitoDeMobilidade } = require('../lib/circuito');
 const { ultimaSessaoPorExercicio, feedbacksRecentes, treinoIntacto, sessoesDoPrograma, estadoDaSemana, treinoDoDiaComSemana, filaDoPrograma } = require('../lib/treino-fila');
@@ -498,6 +499,8 @@ module.exports = async (req, res) => {
       }
       // Mobilidade, alongamento e cardio escolhidos pelo personal entram em cada dia (e saem se ele desmarcar).
       if (body.complementos !== undefined) dias = sanitizarDias(aplicarComplementos(dias, body.complementos, await bibliotecaDoTreinador(supabase, auth.treinadorId)));
+      // Métodos avançados (dropset, super-set, rest-pause...): só entram se o personal escolheu; { metodos: [], intensidade } vazio tira os que o sistema pôs.
+      if (body.metodos !== undefined) dias = sanitizarDias(aplicarMetodos(dias, body.metodos));
       dias = await mobilidadeEmCircuito(supabase, dias);
       const programa = { descricao: body.descricao ? String(body.descricao).slice(0, 300) : null, dias };
       const periodizacaoDoCorpo = (existente) => (body.periodizacao === undefined ? existente || null : P.sanitizarPeriodizacao(body.periodizacao, existente));

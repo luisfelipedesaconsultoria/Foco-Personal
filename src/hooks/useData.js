@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "./useAuth";
+import { sugerirMetodosDemo } from "../lib/metodosSugestao";
 import { apiGet, apiPost } from "../lib/api";
 import { hojeISO } from "../lib/format";
 import { destinoDe } from "../lib/avisos";
@@ -307,6 +308,15 @@ export function useResumo() {
   );
 }
 
+// O mesmo resumo da semana, de um aluno qualquer (o treinador passa o alunoId; o aluno, nada).
+export function useResumoDe(alunoId) {
+  return useResource(
+    { semana: { diasTreinados: 2, datasTreinadas: [hojeISO(-1), hojeISO(-2)], series: 18, volumeKg: 5400, cardioSessoes: 1, cardioKcal: 320, cardioMinutos: 35, diasSemanaAnterior: 3, volumeAnteriorKg: 5100 }, semanasSeguidas: 3, totalSessoes: 14, totalSessoes120d: 14, cardioXp: 297, peso: { atual: 78.4, anterior: 79.1 } },
+    async () => apiGet(`/api/resumo${alunoId ? `?alunoId=${alunoId}` : ""}`),
+    [alunoId]
+  );
+}
+
 // Primeiros passos do treinador (calculado no servidor).
 export function useChecklist() {
   return useResource(
@@ -489,6 +499,18 @@ export function useSessaoTreino() {
     [isDemo]
   );
   return { iniciar, finalizar, descartar };
+}
+
+// Testes de carga do atendimento presencial: { exercicios: [{ nome, series: [{ carga, reps }], execucao, comentario }], observacao }.
+export function useRegistrarTestes() {
+  const { isDemo } = useAuth();
+  return useCallback(
+    async (corpo) => {
+      if (isDemo) return { sessao: { id: "demo-testes", titulo: "Testes de carga", status: "concluida", registradaPor: "treinador" } };
+      return apiPost("/api/treino-sessoes?acao=testes", corpo);
+    },
+    [isDemo]
+  );
 }
 
 // Estatísticas das sessões de treino (o treinador passa o alunoId). `versao` recarrega ao fechar uma sessão.
@@ -805,6 +827,23 @@ export function useComplementosSugeridos() {
     async (params) => {
       if (isDemo) return demoComplementos({ ...params, restricoes: Array.isArray(params?.restricoes) ? params.restricoes.join(",") : params?.restricoes });
       const qs = new URLSearchParams({ acao: "complementos" });
+      for (const [k, v] of Object.entries(params || {})) {
+        if (v === undefined || v === null || v === "" || v === false) continue;
+        qs.set(k, Array.isArray(v) ? v.join(",") : v === true ? "1" : String(v));
+      }
+      return apiGet(`/api/periodizacoes?${qs.toString()}`);
+    },
+    [isDemo]
+  );
+}
+
+// Sugestão de métodos avançados (dropset, super-set, rest-pause...) para o perfil do aluno.
+export function useMetodosSugeridos() {
+  const { isDemo } = useAuth();
+  return useCallback(
+    async (params) => {
+      if (isDemo) return sugerirMetodosDemo(params || {});
+      const qs = new URLSearchParams({ acao: "metodos" });
       for (const [k, v] of Object.entries(params || {})) {
         if (v === undefined || v === null || v === "" || v === false) continue;
         qs.set(k, Array.isArray(v) ? v.join(",") : v === true ? "1" : String(v));

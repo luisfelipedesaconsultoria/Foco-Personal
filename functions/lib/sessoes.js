@@ -213,6 +213,91 @@ async function gravarFeedback(supabase, { sessao, alunoId, exercicio, parcial, f
   return linha;
 }
 
+// ---------------- testes de carga (atendimento presencial) ----------------
+
+// Normaliza o que o app manda: até 12 exercícios, cada um com até 10 séries { carga, reps }. Exercício sem série válida sai.
+function sanitizarTestes(lista) {
+  const saida = [];
+  for (const e of Array.isArray(lista) ? lista.slice(0, 12) : []) {
+    const nome = String((e && e.nome) || '').trim().slice(0, 120);
+    if (!nome) continue;
+    const series = [];
+    for (const s of Array.isArray(e.series) ? e.series.slice(0, 10) : []) {
+      const reps = Math.round(Number(s && s.reps));
+      const carga = Number(s && s.carga);
+      if (!Number.isFinite(reps) || reps < 1 || reps > 5000) continue;
+      if (!Number.isFinite(carga) || carga < 0 || carga > 999) continue;
+      series.push({ reps, carga: arred(carga, 2) });
+    }
+    if (!series.length) continue;
+    const execucao = Math.round(Number(e.execucao));
+    const texto = e.comentario ? String(e.comentario).trim().slice(0, 300) : '';
+    const partes = [Number.isFinite(execucao) && execucao >= 1 && execucao <= 5 ? `Execução ${execucao}/5` : null, texto || null].filter(Boolean);
+    saida.push({ nome, series, dificuldade: sanitizarFeedback({ dificuldade: e.dificuldade }).dificuldade, comentario: partes.length ? partes.join(' · ').slice(0, 400) : null });
+  }
+  return saida;
+}
+
+// Registra uma rodada de testes (exercícios-base para comparar ao longo do tempo) como uma sessão já encerrada:
+// as séries entram em treino_registros, o mesmo banco da progressão de carga, então aparecem em "última vez", recordes e relatórios.
+// Não mexe no treino do aluno nem em uma sessão que esteja aberta.
+async function registrarTestes(supabase, alunoId, { exercicios, observacao, registradaPor } = {}) {
+  const lista = sanitizarTestes(exercicios);
+  if (!lista.length) {
+    const err = new Error('Registre pelo menos uma série de um exercício.');
+    err.status = 400;
+    throw err;
+  }
+  const series = lista.reduce((t, e) => t + e.series.length, 0);
+  const volume = lista.reduce((t, e) => t + e.series.reduce((v, s) => v + s.reps * s.carga, 0), 0);
+  const agora = new Date().toISOString();
+  const { data: sessao, error } = await supabase
+    .from('treino_sessoes')
+    .insert({
+      aluno_id: alunoId,
+      titulo: 'Testes de carga',
+      iniciada_em: agora,
+      encerrada_em: agora,
+      status: 'concluida',
+      series_feitas: series,
+      series_previstas: series,
+      exercicios_feitos: lista.length,
+      exercicios_previstos: lista.length,
+      volume_kg: arred(volume, 1),
+      duracao_seg: 0,
+      comentario: observacao ? String(observacao).trim().slice(0, 500) || null : null,
+      xp: 0,
+      registrada_por: registradaPor === 'treinador' ? 'treinador' : 'aluno',
+    })
+    .select()
+    .single();
+  if (error) throw error;
+  try {
+    const registros = [];
+    lista.forEach((e) => e.series.forEach((s, i) => registros.push({ sessao_id: sessao.id, aluno_id: alunoId, exercicio_nome: e.nome, serie_index: i, reps: s.reps, carga: s.carga })));
+    const r1 = await supabase.from('treino_registros').insert(registros);
+    if (r1.error) throw r1.error;
+    const feedbacks = lista.map((e, i) => ({
+      sessao_id: sessao.id,
+      aluno_id: alunoId,
+      exercicio_id: `teste-${i + 1}`,
+      exercicio_nome: e.nome,
+      series_feitas: e.series.length,
+      series_previstas: e.series.length,
+      parcial: false,
+      dificuldade: e.dificuldade,
+      comentario: e.comentario,
+      volume_kg: arred(e.series.reduce((v, s) => v + s.reps * s.carga, 0), 1),
+    }));
+    const r2 = await supabase.from('treino_feedbacks').insert(feedbacks);
+    if (r2.error) throw r2.error;
+  } catch (err) {
+    await supabase.from('treino_sessoes').delete().eq('id', sessao.id); // não deixa uma sessão vazia para trás
+    throw err;
+  }
+  return sessao;
+}
+
 // ---------------- cardio ligado ao treino ----------------
 
 // Os dados do bracelete que o aluno mediu durante o treino (foco_hr_sessions.treino_sessao_id), por sessão de treino.
@@ -383,4 +468,4 @@ async function detalheSessao(supabase, sessao) {
   };
 }
 
-module.exports = { xpDaSessao, formatarSessao, sanitizarCheckin, ESCOLHAS_CHECKIN, sanitizarFeedback, sessaoAberta, abrirSessao, fecharSessao, gravarFeedback, estatisticas, detalheSessao, cardiosDasSessoes, SESSAO_MAX_HORAS, MOTIVOS };
+module.exports = { sanitizarTestes, registrarTestes, xpDaSessao, formatarSessao, sanitizarCheckin, ESCOLHAS_CHECKIN, sanitizarFeedback, sessaoAberta, abrirSessao, fecharSessao, gravarFeedback, estatisticas, detalheSessao, cardiosDasSessoes, SESSAO_MAX_HORAS, MOTIVOS };

@@ -682,7 +682,7 @@ export default function Sessao({ atendimento = null }) {
                         return t + (f ? (Number(f.reps) || 0) * (Number(f.carga) || 0) : 0);
                       }, 0),
                     })),
-                    identidade: atendimento ? { treinador: profile?.treinador?.nome || null, marca: profile?.treinador?.marca || null, fotoUrl: profile?.treinador?.fotoUrl || null, logoUrl: profile?.treinador?.logoUrl || null } : identidadeDoAluno(profile?.aluno),
+                    identidade: atendimento ? { treinador: profile?.treinador?.nome || null, marca: profile?.treinador?.marca || null, fotoUrl: profile?.treinador?.fotoUrl || null, logoUrl: profile?.treinador?.logoUrl || null, aluno: { nome: atendimento.nome, fotoUrl: atendimento.fotoUrl || null } } : identidadeDoAluno(profile?.aluno),
                   }}
                 />
               </div>

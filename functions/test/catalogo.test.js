@@ -8,15 +8,15 @@ const { metodoValido } = require('../lib/metodos');
 const VIDEOS = require('../lib/catalogo/videos.json');
 const unidade = (n) => (/\((minutos|segundos|metros)\)/.test(n) ? 'u' : 'reps');
 
-test('12 programas de musculação para cada nível e objetivo, mais 12 de futebol e 12 de corrida', () => {
+test('16 programas de musculação para cada nível e objetivo (12 + 4 por foco), mais 18 de futebol e 18 de corrida (6 por nível)', () => {
   const ps = programas();
   const conta = (f) => ps.filter(f).length;
   for (const obj of ['hipertrofia', 'forca', 'emagrecimento', 'condicionamento', 'saude']) {
-    for (const nivel of ['iniciante', 'intermediario', 'avancado']) assert.equal(conta((p) => p.objetivo === obj && p.nivel === nivel), 12, `${obj} ${nivel}`);
+    for (const nivel of ['iniciante', 'intermediario', 'avancado']) assert.equal(conta((p) => p.objetivo === obj && p.nivel === nivel), 16, `${obj} ${nivel}`);
   }
   for (const esporte of ['futebol', 'corrida']) {
-    assert.equal(conta((p) => p.objetivo === esporte), 12);
-    for (const nivel of ['iniciante', 'intermediario', 'avancado']) assert.equal(conta((p) => p.objetivo === esporte && p.nivel === nivel), 4, `${esporte} ${nivel}`);
+    assert.equal(conta((p) => p.objetivo === esporte), 18);
+    for (const nivel of ['iniciante', 'intermediario', 'avancado']) assert.equal(conta((p) => p.objetivo === esporte && p.nivel === nivel), 6, `${esporte} ${nivel}`);
   }
   assert.equal(new Set(ps.map((p) => p.nome)).size, ps.length, 'nomes únicos');
   assert.equal(new Set(ps.map((p) => p.chave)).size, ps.length, 'chaves únicas');
@@ -105,9 +105,37 @@ test('toda modalidade do assistente de periodização tem programas prontos, 4 p
   const ps = programas();
   for (const m of CHAVES) assert.ok(ps.some((p) => p.modalidade === m), `modalidade ${m} sem programa pronto`);
   for (const m of ['calistenia', 'ciclismo', 'natacao', 'lutas']) {
-    assert.equal(ps.filter((p) => p.modalidade === m).length, 12, m);
-    for (const nivel of ['iniciante', 'intermediario', 'avancado']) assert.equal(ps.filter((p) => p.modalidade === m && p.nivel === nivel).length, 4, `${m} ${nivel}`);
+    assert.equal(ps.filter((p) => p.modalidade === m).length, 18, m);
+    for (const nivel of ['iniciante', 'intermediario', 'avancado']) assert.equal(ps.filter((p) => p.modalidade === m && p.nivel === nivel).length, 6, `${m} ${nivel}`);
   }
+});
+
+test('cada modalidade, nível e objetivo cresceu pelo menos 30% sobre a base anterior (12 por objetivo e nível, 4 por nível nas modalidades, 2 em musculação e corrida)', () => {
+  const ps = programas();
+  const n = (f) => ps.filter(f).length;
+  for (const obj of ['hipertrofia', 'forca', 'emagrecimento', 'condicionamento', 'saude']) {
+    for (const nivel of ['iniciante', 'intermediario', 'avancado']) assert.ok(n((p) => p.objetivo === obj && p.nivel === nivel) >= 12 * 1.3, `${obj} ${nivel}`);
+  }
+  for (const m of ['futebol', 'corrida', 'calistenia', 'ciclismo', 'natacao', 'lutas']) {
+    for (const nivel of ['iniciante', 'intermediario', 'avancado']) assert.ok(n((p) => p.modalidade === m && p.nivel === nivel) >= 4 * 1.3, `${m} ${nivel}`);
+  }
+  for (const nivel of ['iniciante', 'intermediario', 'avancado']) assert.ok(n((p) => p.modalidade === 'ambos' && p.nivel === nivel) >= 2 * 1.3, `ambos ${nivel}`);
+  assert.ok(todosExercicios().length >= 446 + 100, 'biblioteca ganhou mais de 100 exercícios');
+});
+
+test('há modelos por gênero e foco muscular, com implementos, Hyrox e endurance, ligados ao gerador de periodização', () => {
+  const ps = programas();
+  const tem = (re, extra = () => true) => ps.filter((p) => re.test(p.nome) && extra(p));
+  for (const [nome, re] of [['feminino', /Feminino/], ['glúteos', /Glúteos em foco|Glúteos em casa/], ['abdômen', /Abdômen e core/], ['peito', /Peitoral em foco/], ['costas', /Costas em foco/], ['PHUL', /PHUL/], ['PHAT', /PHAT/], ['implementos', /implementos/], ['Hyrox', /Hyrox/], ['endurance', /Endurance/], ['suspensão', /Suspensão e elástico/]]) {
+    assert.ok(tem(re).length >= 2, `modelos de ${nome}`);
+  }
+  // Hyrox e endurance entram como funcional; os de foco muscular, como musculação.
+  assert.ok(tem(/Hyrox/).every((p) => p.modalidade === 'funcional'));
+  assert.ok(tem(/Peitoral em foco|Costas em foco|Glúteos em foco/).every((p) => p.modalidade === 'musculacao'));
+  // Dias pesados do PHUL têm menos repetições que os de volume.
+  const phul = ps.find((p) => /PHUL/.test(p.nome) && p.nivel === 'intermediario');
+  const reps = (d) => d.exercicios.map((e) => e.series[0].reps);
+  assert.ok(Math.max(...reps(phul.dias[0]).slice(0, 2)) < Math.max(...reps(phul.dias[2]).slice(0, 2)));
 });
 
 test('exercícios de mobilidade, alongamento e cardio existem em quantidade para montar os complementos', () => {

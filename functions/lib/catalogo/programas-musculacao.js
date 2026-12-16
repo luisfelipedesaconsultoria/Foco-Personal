@@ -76,6 +76,43 @@ const POOLS = {
   EQUIL: L(['Equilíbrio unipodal (segundos)', 'Subida no banco (step-up)', 'Stiff unilateral com halter', 'Afundo reverso com halteres', 'Bird dog', 'Agachamento isométrico na parede']),
   JOELHO: L(['Agachamento isométrico na parede', 'Ponte de glúteos', 'Clamshell com elástico (concha)', 'Caminhada lateral com mini band', 'Subida no banco (step-up)', 'Cadeira extensora', 'Mesa flexora', 'Panturrilha em pé']),
   OMBRO_SAUDE: L(['Face pull', 'Crucifixo inverso', 'Remada baixa na polia', 'Rotação torácica (livro aberto)', 'Mobilidade de ombro com bastão', 'Elevação lateral', 'Remada na máquina']),
+
+  // Foco muscular, gênero e implementos (modelos por foco: feminino, glúteos, abdômen, peito, costas, PHUL/PHAT, Hyrox, endurance)
+  PEITO_FOCO: L(['Supino inclinado na máquina', 'Supino reto com halteres', 'Flexão de braço', 'Supino convergente (chest press articulado)'], ['Supino reto com barra', 'Supino inclinado com halteres', 'Supino reto com pausa', 'Supino declinado com halteres', 'Mergulho nas paralelas'], ['Supino reto com pausa', 'Supino inclinado com barra', 'Supino declinado com halteres', 'Supino com pegada neutra e halteres', 'Supino com halteres e pegada fechada (squeeze press)']),
+  PEITO_ISO_FOCO: L(['Peck deck (voador)', 'Crucifixo na máquina articulada', 'Crossover na polia'], ['Crucifixo inclinado com halteres', 'Crossover baixo-alto na polia', 'Crossover no banco inclinado na polia'], ['Crucifixo inclinado com halteres', 'Crossover alto-baixo na polia', 'Crossover no banco inclinado na polia', 'Pullover com halter']),
+  COSTAS_FOCO_V: L(['Puxada frontal', 'Puxada articulada (máquina)', 'Barra fixa assistida (máquina)'], ['Puxada com pegada neutra estreita', 'Barra fixa', 'Puxada supinada', 'Puxada com triângulo'], ['Barra fixa com peso', 'Barra fixa pegada aberta', 'Puxada com pegada neutra estreita', 'Barra fixa pegada neutra']),
+  COSTAS_FOCO_H: L(['Remada baixa na polia', 'Remada na máquina', 'Remada baixa articulada'], ['Remada unilateral na polia em pé', 'Remada Pendlay', 'Remada T (barra T)', 'Remada apoiada no peito com halteres'], ['Remada Pendlay', 'Remada Meadows (landmine)', 'Remada T (barra T)', 'Remada com barra pegada supinada']),
+  COSTAS_DET: L(['Pulldown com braços retos', 'Face pull'], ['Pulldown com corda', 'Face pull com elástico', 'Crucifixo inverso na polia'], ['Pulldown com corda', 'Crucifixo inverso na polia', 'Face pull']),
+  OMBRO_PH: L(['Desenvolvimento com halteres', 'Desenvolvimento na máquina'], ['Desenvolvimento com halteres', 'Desenvolvimento Arnold', 'Desenvolvimento no smith'], ['Desenvolvimento militar com barra', 'Push press', 'Landmine press']),
+  OMBRO_LAT2: L(['Elevação lateral', 'Elevação lateral na máquina'], ['Elevação lateral na polia atrás do corpo', 'Elevação lateral inclinada com halter', 'Elevação lateral'], ['Elevação lateral deitado de lado', 'Elevação lateral na polia atrás do corpo', 'Elevação lateral inclinada com halter']),
+  BICEPS_V: L(['Rosca direta com barra W', 'Rosca com elástico', 'Rosca alternada com halteres'], ['Rosca Bayesian na polia', 'Rosca Zottman', 'Rosca inclinada com halteres', 'Rosca direta com barra W'], ['Rosca Bayesian na polia', 'Rosca spider', 'Rosca martelo na corda', 'Rosca Zottman']),
+  TRICEPS_V: L(['Extensão de tríceps com elástico', 'Tríceps corda na polia', 'Supino fechado com halteres'], ['Extensão de tríceps acima da cabeça na polia', 'Tríceps na polia com pegada supinada', 'Extensão de tríceps unilateral com halter'], ['Extensão de tríceps acima da cabeça na polia', 'JM press', 'Tríceps na polia com pegada supinada', 'Mergulho nas paralelas com pausa']),
+  QUAD_V: L(['Leg press com pés baixos', 'Agachamento goblet', 'Agachamento com halteres'], ['Agachamento com pausa de três segundos', 'Hack machine', 'Agachamento com calcanhares elevados', 'Leg press com pés baixos'], ['Agachamento Zercher', 'Agachamento com pausa de três segundos', 'Agachamento frontal com barra', 'Agachamento pêndulo (pendulum squat)']),
+  UNI_V: L(['Passada caminhando com halteres', 'Subida lateral no banco (lateral step-up)', 'Afundo reverso com halteres'], ['Afundo com pé da frente elevado', 'Passada caminhando com halteres', 'Agachamento búlgaro'], ['Afundo com pé da frente elevado', 'Agachamento búlgaro', 'Cossack squat']),
+  POST_V: L(['Flexora com bola suíça', 'Stiff com halteres', 'Mesa flexora'], ['Flexora com deslizador (slider leg curl)', 'Levantamento terra romeno', 'Stiff unilateral com halter'], ['Levantamento terra com déficit', 'Levantamento terra com pausa', 'Nórdica (Nordic hamstring)', 'Levantamento terra romeno unilateral com kettlebell']),
+  GLU_FEM_COMP: L(['Hip thrust na máquina', 'Elevação pélvica', 'Ponte de sapo (frog pump)'], ['Hip thrust com barra', 'Hip thrust com pausa', 'Hip thrust com mini band', 'Agachamento sumô'], ['Hip thrust com pausa', 'Hip thrust unilateral com halter', 'Levantamento terra sumô', 'Passada longa focada em glúteos']),
+  GLU_FEM_ISO: L(['Glúteo na máquina (kickback)', 'Coice na polia em pé com tornozeleira', 'Cadeira abdutora', 'Hidrante (fire hydrant) com elástico'], ['Pull-through na polia', 'Coice na polia em pé com tornozeleira', 'Abdução de quadril na polia em pé', 'Cadeira abdutora'], ['Pull-through na polia', 'Abdução de quadril na polia em pé', 'Hiperextensão reversa (reverse hyper)', 'Coice na polia em pé com tornozeleira']),
+  GLU_CASA2: L(['Ponte de glúteos', 'Ponte de sapo (frog pump)', 'Hidrante (fire hydrant) com elástico', 'Clamshell com elástico (concha)', 'Elevação de quadril com pé no banco', 'Caminhada lateral com mini band', 'Ponte de glúteos com marcha']),
+  ABD_FOCO: L(['Abdominal supra', 'Abdominal bicicleta', 'Elevação de pernas deitado', 'Abdominal reverso com elevação de quadril'], ['Abdominal reverso com elevação de quadril', 'Abdominal na polia (crunch com corda)', 'Abdominal oblíquo (crunch lateral)', 'Elevação de pernas deitado', 'Abdominal na máquina'], ['Elevação de pernas no apoio (cadeira romana)', 'Abdominal canivete (V-up)', 'Roda abdominal', 'Abdominal na polia (crunch com corda)', 'Limpador de para-brisa (windshield wipers)']),
+  CORE_FOCO: L(['Dead bug', 'Bird dog', 'Prancha lateral (segundos)', 'Pallof press ajoelhado'], ['Pallof press', 'Prancha com arrasto de anilha', 'Dead bug com elástico', 'Prancha lateral com elevação de perna (segundos)', 'Prancha RKC (segundos)'], ['Pallof press', 'Prancha RKC (segundos)', 'Hollow hold (segundos)', 'Lenhador na polia (wood chop)', 'L-sit (segundos)']),
+  IMPL_PERNAS: L(['Agachamento com sandbag', 'Agachamento goblet', 'Afundo com sandbag no ombro', 'Subida no banco (step-up)'], ['Afundo com sandbag no ombro', 'Agachamento com sandbag', 'Kettlebell swing com uma mão', 'Agachamento búlgaro'], ['Afundo com sandbag no ombro', 'Agachamento Zercher', 'Kettlebell swing com uma mão', 'Agachamento landmine (landmine squat)']),
+  IMPL_POT: L(['Kettlebell swing', 'Arremesso de medicine ball no chão (slam ball)', 'Passe de medicine ball na parede', 'Arremesso de kettlebell (swing americano)'], ['Kettlebell clean', 'Sandbag clean', 'Slam ball com rotação', 'Kettlebell swing com uma mão'], ['Kettlebell snatch', 'Sandbag ao ombro (shouldering)', 'Kettlebell clean and press', 'Virada de pneu (tire flip)', 'Power clean']),
+  IMPL_FORCA: L(['Desenvolvimento com kettlebell', 'Remada com kettlebell em prancha', 'Carregada com kettlebells em rack (metros)', 'Thruster com halteres'], ['Thruster com sandbag', 'Thruster com kettlebell', 'Remada com kettlebell em prancha', 'Carregada de sandbag no ombro (metros)'], ['Thruster com sandbag', 'Thruster com kettlebell', 'Carregada de sandbag no ombro (metros)', 'Marreta no pneu (sledgehammer)']),
+  IMPL_CORE: L(['Dead bug', 'Pallof press com elástico', 'Prancha com arrasto (segundos)', 'Caminhada com peso em uma mão (suitcase carry)'], ['Kettlebell windmill', 'Rotação com medicine ball na parede', 'Arremesso lateral de medicine ball', 'Caminhada com peso em uma mão (suitcase carry)'], ['Kettlebell windmill', 'Turkish get-up', 'Arremesso lateral de medicine ball', 'Carregada com barra em rack (metros)']),
+  IMPL_CARD: L(['Battle rope (cordas navais)', 'Burpee', 'Corda de pular (minutos)', 'Polichinelo'], ['Batida de corda naval (battle rope slam)', 'Remada com corda naval alternada (minutos)', 'Ski erg (minutos)', 'Burpee com flexão'], ['Assault bike (minutos)', 'Ski erg (minutos)', 'Batida de corda naval (battle rope slam)', 'Pular corda com salto duplo (minutos)']),
+  TRX_PUSH: L(['Flexão no TRX', 'Flexão inclinada (mãos elevadas)', 'Flexão com elástico nas costas', 'Flexão escapular (scapular push-up)']),
+  TRX_PULL: L(['Remada no TRX', 'Remada invertida', 'Remada com elástico', 'Elevação em Y no TRX', 'Face pull com elástico']),
+  TRX_LEG: L(['Agachamento no TRX', 'Avanço com TRX', 'Flexão de pernas no TRX (hamstring curl)', 'Agachamento búlgaro', 'Ponte de glúteos unilateral']),
+  TRX_CORE: L(['Prancha com arrasto (segundos)', 'Dead bug com elástico', 'Pallof press com elástico', 'Mountain climber', 'Prancha na bola suíça (segundos)']),
+  // Hyrox: corridas de 1 km entre estações de esforço (ergômetros, trenó, burpee, remo, carregadas, avanços e wall ball)
+  HX_RUN: L(['Corrida de 1 km em ritmo de prova (metros)', 'Corrida comprometida: tiros após estação (minutos)']),
+  HX_ERG: L(['Ski erg em distância (metros)', 'Remo ergométrico em distância (metros)']),
+  HX_SLED: L(['Empurrar trenó (metros)', 'Puxar trenó pesado com corda (metros)', 'Puxar trenó de costas (metros)']),
+  HX_STAT: L(['Burpee com salto à frente (metros)', 'Avanço com sandbag (metros)', 'Agachamento com arremesso de bola (wall ball)', 'Caminhada do fazendeiro (metros)']),
+  // Endurance: base aeróbica, ritmo e treino longo
+  END_Z2: L(['Trote regenerativo (minutos)', 'Remo em zona 2 (minutos)', 'Pedal de base em zona 2 (minutos)', 'Elíptico (minutos)', 'Caminhada com mochila (rucking, minutos)', 'Natação: nado contínuo (minutos)']),
+  END_RITMO: L(['Tempo run: corrida em ritmo moderado (minutos)', 'Corrida progressiva (minutos)', 'Fartlek (minutos)', 'Intervalos no limiar no pedal (minutos)']),
+  END_LONGO: L(['Corrida longa (minutos)', 'Pedal longo de resistência (minutos)', 'Caminhada com mochila (rucking, minutos)', 'Remo em zona 2 (minutos)']),
 };
 
 // Tipo do exercício no treino: C principal, S secundário, I isolado, A abdômen e core, F funcional, M mobilidade, K cardio.
@@ -88,6 +125,10 @@ const TIPO = {
   ABS: 'A', CORE: 'A', LOMBAR: 'A', ABS_MAQ: 'A',
   F_PERNAS: 'F', F_EMPURRAR: 'F', F_PUXAR: 'F', F_CORE: 'F', F_CARDIO: 'F', F_CARRY: 'F', F_POT: 'F', KB: 'F', CALIS: 'F',
   CARDIO_LISS: 'K', CARDIO_HIIT: 'K', MOB: 'M', EQUIL: 'S', JOELHO: 'S',
+  PEITO_FOCO: 'C', PEITO_ISO_FOCO: 'I', COSTAS_FOCO_V: 'C', COSTAS_FOCO_H: 'S', COSTAS_DET: 'I', OMBRO_PH: 'C', OMBRO_LAT2: 'I', BICEPS_V: 'I', TRICEPS_V: 'I',
+  QUAD_V: 'C', UNI_V: 'S', POST_V: 'S', GLU_FEM_COMP: 'C', GLU_FEM_ISO: 'I', GLU_CASA2: 'S', ABD_FOCO: 'A', CORE_FOCO: 'A',
+  IMPL_PERNAS: 'F', IMPL_POT: 'F', IMPL_FORCA: 'F', IMPL_CORE: 'A', IMPL_CARD: 'F', TRX_PUSH: 'F', TRX_PULL: 'F', TRX_LEG: 'F', TRX_CORE: 'A',
+  HX_RUN: 'K', HX_ERG: 'K', HX_SLED: 'F', HX_STAT: 'F', END_Z2: 'Z', END_RITMO: 'K', END_LONGO: 'L',
 };
 
 // ---------- estruturas ----------
@@ -306,6 +347,87 @@ const ESTR = {
     ['Quinta · Pernas', 'MOB MOB MOB MOB'],
     ['Sexta · Corpo todo', 'MOB MOB MOB MOB'],
   ] },
+  // ---------- Modelos por foco (gênero, músculo, implementos, Hyrox, endurance) ----------
+  FEMFB3: { nome: 'Feminino: corpo todo com ênfase em glúteos (3x)', modal: 'musculacao', texto: 'Três treinos de corpo inteiro com mais volume para glúteos e pernas e superiores em volume moderado.', dias: [
+    ['A · Glúteos, costas e abdômen', 'GLU_FEM_COMP QUAD_V COSTAS_FOCO_V PEITO_ISO OMBRO_LAT2 ABD_FOCO'],
+    ['B · Posteriores, ombros e core', 'POST_V GLU_FEM_ISO COSTAS_FOCO_H OMBRO_PH TRICEPS_V CORE_FOCO'],
+    ['C · Glúteos, unilaterais e braços', 'GLU_FEM_COMP UNI_V GLU_FEM_ISO COSTAS_FOCO_V BICEPS_V ABD_FOCO'],
+  ] },
+  FEMINF4: { nome: 'Feminino: glúteos e pernas em 3 dias, superiores em 1 (4x)', modal: 'musculacao', texto: 'Três treinos de glúteos e pernas e um de superiores, para quem quer evoluir pernas e glúteos mais rápido.', dias: [
+    ['A · Glúteos e posteriores', 'GLU_FEM_COMP POST_V GLU_FEM_ISO POST_ISO PANT'],
+    ['B · Superiores', 'COSTAS_FOCO_V PEITO_COMP OMBRO_LAT2 COSTAS_FOCO_H BICEPS_V TRICEPS_V'],
+    ['C · Quadríceps e glúteos', 'QUAD_V UNI_V GLU_FEM_COMP QUAD_ISO PANT ABD_FOCO'],
+    ['D · Glúteos e core', 'GLU_FEM_COMP GLU_FEM_ISO UNI_V GLU_FEM_ISO CORE_FOCO'],
+  ] },
+  GLUTEO5: { nome: 'Glúteos em foco (5x)', modal: 'musculacao', texto: 'Quatro treinos com destaque para glúteos (pesado e volume) e um de superiores, com frequência de duas a três vezes por semana.', dias: [
+    ['A · Glúteos pesado', 'GLU_FEM_COMP GLU_FEM_COMP POST_V GLU_FEM_ISO'],
+    ['B · Superiores', 'COSTAS_FOCO_V OMBRO_PH PEITO_COMP COSTAS_FOCO_H BICEPS_V TRICEPS_V'],
+    ['C · Quadríceps e unilaterais', 'QUAD_V UNI_V UNI_V QUAD_ISO PANT'],
+    ['D · Glúteos volume', 'GLU_FEM_COMP GLU_FEM_ISO GLU_FEM_ISO GLU_FEM_ISO CORE_FOCO'],
+    ['E · Posteriores e core', 'POST_V POST_ISO GLU_FEM_COMP ABD_FOCO CORE_FOCO'],
+  ] },
+  GLUCASA3: { nome: 'Glúteos em casa com elástico (3x)', modal: 'musculacao', texto: 'Treino de glúteos e pernas em casa, com mini band, o peso do corpo e pouco espaço.', dias: [
+    ['A · Glúteos em casa', 'GLU_CASA2 GLU_CASA2 GLU_CASA2 PERNA_CASA CORE'],
+    ['B · Glúteos e posteriores', 'GLU_CASA2 POST_CASA GLU_CASA2 GLU_CASA2 ABS'],
+    ['C · Pernas e glúteos', 'PERNA_CASA GLU_CASA2 GLU_CASA2 PERNA_CASA CORE'],
+  ] },
+  ABDCORE3: { nome: 'Abdômen e core em foco (3x)', modal: 'musculacao', texto: 'Core forte e abdômen definido, junto com pernas, costas e glúteos. Não existe queima de gordura só na barriga.', dias: [
+    ['A · Core e pernas', 'QUAD_COMP ABD_FOCO CORE_FOCO POST_COMP ABD_FOCO'],
+    ['B · Core e superiores', 'COSTAS_HORIZ PEITO_COMP CORE_FOCO ABD_FOCO CORE_FOCO'],
+    ['C · Core e glúteos', 'GLU_COMP ABD_FOCO CORE_FOCO LOMBAR ABD_FOCO'],
+  ] },
+  PEITO4: { nome: 'Peitoral em foco (4x)', modal: 'musculacao', texto: 'Dois treinos de peito por semana (pesado e volume), com costas, ombros e pernas para equilibrar.', dias: [
+    ['A · Peito pesado e tríceps', 'PEITO_FOCO PEITO_FOCO PEITO_ISO_FOCO TRICEPS_V'],
+    ['B · Costas e bíceps', 'COSTAS_FOCO_V COSTAS_FOCO_H COSTAS_DET BICEPS_V'],
+    ['C · Pernas e ombros', 'QUAD_COMP POST_COMP OMBRO_PH OMBRO_LAT2 ABS'],
+    ['D · Peito volume e ombros', 'PEITO_FOCO PEITO_ISO_FOCO PEITO_ISO_FOCO OMBRO_LAT2 TRICEPS_V'],
+  ] },
+  COSTAS4: { nome: 'Costas em foco (4x)', modal: 'musculacao', texto: 'Dois treinos de costas por semana: um de largura (puxadas) e um de espessura (remadas).', dias: [
+    ['A · Costas largura e bíceps', 'COSTAS_FOCO_V COSTAS_FOCO_V COSTAS_DET BICEPS_V'],
+    ['B · Peito, ombros e tríceps', 'PEITO_COMP OMBRO_PH OMBRO_LAT2 PEITO_ISO_FOCO TRICEPS_V'],
+    ['C · Costas espessura e lombar', 'COSTAS_FOCO_H COSTAS_FOCO_H COSTAS_FOCO_V COSTAS_DET LOMBAR'],
+    ['D · Pernas e core', 'QUAD_COMP POST_V UNI_V PANT ABD_FOCO'],
+  ] },
+  PHUL4: { nome: 'Potência e hipertrofia: superior e inferior (PHUL, 4x)', modal: 'musculacao', texto: 'Dois dias pesados (poucas repetições) e dois de volume, superiores e inferiores: cada músculo duas vezes por semana.', dias: [
+    ['A · Superior pesado', 'PEITO_FOCO COSTAS_FOCO_H OMBRO_PH COSTAS_FOCO_V BICEPS_V TRICEPS_V', 'pesado'],
+    ['B · Inferior pesado', 'QUAD_V POST_V QUAD_ISO POST_ISO PANT', 'pesado'],
+    ['C · Superior volume', 'PEITO_ISO_FOCO COSTAS_FOCO_V OMBRO_LAT2 PEITO_COMP BICEPS_V TRICEPS_V', 'volume'],
+    ['D · Inferior volume', 'QUAD_COMP UNI_V GLU_COMP POST_ISO PANT ABD_FOCO', 'volume'],
+  ] },
+  PHAT5: { nome: 'Potência e hipertrofia (PHAT, 5x)', modal: 'musculacao', texto: 'Dois dias pesados e três de volume: força nos básicos e volume alto para ombros, costas, pernas e braços.', dias: [
+    ['A · Superior pesado', 'PEITO_FOCO COSTAS_FOCO_H OMBRO_PH COSTAS_FOCO_V BICEPS_V TRICEPS_V', 'pesado'],
+    ['B · Inferior pesado', 'QUAD_V POST_V QUAD_ISO PANT', 'pesado'],
+    ['C · Costas e ombros volume', 'COSTAS_FOCO_V COSTAS_FOCO_H OMBRO_LAT2 OMBRO_LAT2 COSTAS_DET', 'volume'],
+    ['D · Inferior volume', 'QUAD_COMP UNI_V POST_ISO GLU_FEM_ISO PANT', 'volume'],
+    ['E · Peito e braços volume', 'PEITO_FOCO PEITO_ISO_FOCO BICEPS_V TRICEPS_V BICEPS_V TRICEPS_V', 'volume'],
+  ] },
+  FBFREQ4: { nome: 'Corpo todo em alta frequência (4x)', modal: 'musculacao', texto: 'Quatro treinos curtos de corpo inteiro: cada músculo trabalha mais de duas vezes por semana com pouco volume por treino.', dias: [
+    ['A · Corpo todo', 'QUAD_COMP PEITO_COMP COSTAS_HORIZ OMBRO_LAT CORE'],
+    ['B · Corpo todo', 'POST_COMP COSTAS_VERT OMBRO_COMP BICEPS ABS'],
+    ['C · Corpo todo', 'GLU_COMP PEITO_ISO COSTAS_HORIZ TRICEPS CORE'],
+    ['D · Corpo todo', 'PERNA_UNI COSTAS_VERT PEITO_COMP OMBRO_LAT ABS'],
+  ] },
+  IMPL3: { nome: 'Funcional com implementos (3x)', modal: 'funcional', circuito: true, texto: 'Kettlebell, sandbag, medicine ball e corda naval: força, potência e condicionamento com o corpo todo.', dias: [
+    ['A · Pernas e potência', 'IMPL_PERNAS IMPL_POT IMPL_FORCA IMPL_CORE IMPL_CARD'],
+    ['B · Empurrar, puxar e core', 'IMPL_FORCA IMPL_POT IMPL_PERNAS IMPL_CORE IMPL_CARD'],
+    ['C · Corpo todo', 'IMPL_POT IMPL_PERNAS IMPL_FORCA IMPL_CARD IMPL_CORE'],
+  ] },
+  TRX3: { nome: 'Suspensão e elástico (3x)', modal: 'funcional', texto: 'Treino com TRX, elástico e o peso do corpo: leve nas articulações e fácil de levar para qualquer lugar.', dias: [
+    ['A · Pernas e core', 'TRX_LEG TRX_PUSH TRX_PULL TRX_CORE'],
+    ['B · Puxar e empurrar', 'TRX_PULL TRX_LEG TRX_PUSH TRX_CORE'],
+    ['C · Corpo todo', 'TRX_LEG TRX_PULL TRX_PUSH TRX_CORE TRX_LEG'],
+  ] },
+  HYROX4: { nome: 'Preparação para Hyrox (4x)', modal: 'funcional', circuito: true, hyrox: true, max: [5, 6, 8], texto: 'Corridas de 1 km entre estações: ergômetros, trenó, burpee, carregadas, avanços e wall ball, como na prova.', dias: [
+    ['A · Corrida e ergômetros', 'HX_RUN HX_ERG HX_RUN HX_ERG HX_RUN'],
+    ['B · Força de base', 'QUAD_COMP POST_COMP COSTAS_HORIZ PERNA_UNI CORE_FOCO'],
+    ['C · Estações', 'HX_SLED HX_STAT HX_SLED HX_STAT HX_STAT'],
+    ['D · Simulado', 'HX_RUN HX_ERG HX_RUN HX_SLED HX_RUN HX_STAT HX_RUN HX_STAT'],
+  ] },
+  ENDUR3: { nome: 'Endurance: base aeróbica e força (3x)', modal: 'funcional', endurance: true, texto: 'Cardio contínuo em zona confortável, um dia de ritmo com força e um treino longo, para provas e esportes de resistência.', dias: [
+    ['A · Zona 2 e mobilidade', 'END_Z2 END_Z2 MOB MOB'],
+    ['B · Ritmo e força', 'END_RITMO QUAD_COMP POST_COMP COSTAS_HORIZ CORE'],
+    ['C · Treino longo', 'END_LONGO END_Z2 MOB'],
+  ] },
 };
 
 // ---------- objetivos ----------
@@ -392,6 +514,16 @@ const LISTAS = {
   },
 };
 
+// Modelos por foco (gênero, músculo, implementos, Hyrox e endurance): 4 a mais em cada objetivo e nível, de 12 para 16.
+const EXTRAS = {
+  hipertrofia: { iniciante: ['FEMFB3', 'GLUCASA3', 'ABDCORE3', 'FBFREQ4'], intermediario: ['PEITO4', 'COSTAS4', 'FEMINF4', 'PHUL4'], avancado: ['PHAT5', 'GLUTEO5', 'PEITO4', 'COSTAS4'] },
+  forca: { iniciante: ['FEMFB3', 'FBFREQ4', 'ABDCORE3', 'IMPL3'], intermediario: ['PHUL4', 'PEITO4', 'FEMINF4', 'IMPL3'], avancado: ['PHUL4', 'PHAT5', 'COSTAS4', 'IMPL3'] },
+  emagrecimento: { iniciante: ['FEMFB3', 'GLUCASA3', 'IMPL3', 'TRX3'], intermediario: ['FEMINF4', 'HYROX4', 'IMPL3', 'ABDCORE3'], avancado: ['HYROX4', 'ENDUR3', 'IMPL3', 'FEMINF4'] },
+  condicionamento: { iniciante: ['IMPL3', 'TRX3', 'ENDUR3', 'ABDCORE3'], intermediario: ['HYROX4', 'IMPL3', 'ENDUR3', 'TRX3'], avancado: ['HYROX4', 'IMPL3', 'ENDUR3', 'TRX3'] },
+  saude: { iniciante: ['FEMFB3', 'ABDCORE3', 'TRX3', 'GLUCASA3'], intermediario: ['FEMFB3', 'ABDCORE3', 'TRX3', 'GLUCASA3'], avancado: ['FEMFB3', 'ABDCORE3', 'TRX3', 'GLUCASA3'] },
+};
+for (const obj of Object.keys(EXTRAS)) for (const nivel of NIVEIS) LISTAS[obj][nivel].push(...EXTRAS[obj][nivel]);
+
 // Quantos exercícios por dia, por nível (a lista de cada dia é cortada nesse tamanho).
 const MAX_POR_DIA = [5, 6, 7];
 
@@ -415,13 +547,24 @@ function seriesDe(nome, tipo, esq, nivelIdx, obj, estr) {
   if (emSegundos(nome)) reps = base;
   else if (/\(minutos\)/.test(nome)) {
     n = 1;
-    reps = tipo === 'K' ? ([20, 25, 30][nivelIdx] + (obj === 'emagrecimento' ? 5 : 0)) : [1, 2, 3][nivelIdx];
+    if (estr.hyrox && tipo === 'K') reps = [8, 10, 12][nivelIdx];
+    else reps = tipo === 'L' ? [40, 60, 90][nivelIdx] : tipo === 'Z' ? [25, 35, 45][nivelIdx] : tipo === 'K' ? ([20, 25, 30][nivelIdx] + (obj === 'emagrecimento' ? 5 : 0)) : [1, 2, 3][nivelIdx];
     if (estr.hiit && tipo === 'K') {
       n = [4, 5, 6][nivelIdx];
       reps = 2;
     }
-  } else if (/\(metros\)/.test(nome)) reps = [20, 30, 40][nivelIdx];
-  else if (tipo === 'K') {
+  } else if (/\(metros\)/.test(nome)) {
+    reps = [20, 30, 40][nivelIdx];
+    if (estr.hyrox) {
+      // Distâncias de treino de Hyrox: a prova tem 1 km de corrida, 1 km de ski e remo, trenós de 50 m, 100 m de burpee, 200 m de carga e avanços.
+      n = [2, 3, 4][nivelIdx];
+      if (/Corrida de 1 km/.test(nome)) reps = [400, 600, 800][nivelIdx];
+      else if (/Ski erg|Remo erg/.test(nome)) reps = [250, 400, 500][nivelIdx];
+      else if (/trenó/.test(nome)) reps = [20, 25, 30][nivelIdx];
+      else if (/fazendeiro/.test(nome)) reps = [40, 60, 80][nivelIdx];
+    }
+  }
+  else if (tipo === 'K' || tipo === 'L' || tipo === 'Z') {
     n = 1;
     reps = 20;
   } else if (tipo === 'M') {
@@ -442,7 +585,7 @@ function metodoDe(nome, tipo, i, total, ctx) {
   if (estr.hiit && (tipo === 'F' || tipo === 'K')) return obj === 'condicionamento' && estr.nome.startsWith('Tabata') ? 'tabata' : 'intervalado';
   if (estr.nome.startsWith('AMRAP')) return i < total / 2 ? 'amrap' : 'emom';
   if (estr.circuito) return 'circuito';
-  if (tipo === 'K') return 'continuo';
+  if (tipo === 'K' || tipo === 'L' || tipo === 'Z') return 'continuo';
   if (obj === 'saude' && nivelIdx === 0 && (tipo === 'C' || tipo === 'S') && i < 2) return 'tempo';
   if (obj === 'forca' && tipo === 'C' && i === 0 && nivelIdx === 2) return 'cluster';
   if (obj === 'forca' && nivelIdx > 0 && /explosivo/.test(estr.nome)) return 'explosivo';
@@ -453,11 +596,12 @@ function metodoDe(nome, tipo, i, total, ctx) {
   return undefined;
 }
 
-function montarDia(obj, nivelIdx, estr, diaIdx, [nomeDia, slotsTexto], v) {
+function montarDia(obj, nivelIdx, estr, diaIdx, [nomeDia, slotsTexto, modo], v) {
   const ob = OBJETIVOS[obj];
   const esq = ob.esq[nivelIdx];
   const usados = new Set();
-  const slots = slotsTexto.split(' ').slice(0, estr.dias.length > 4 || estr.nome.startsWith('Mobilidade') ? 99 : MAX_POR_DIA[nivelIdx]);
+  const limite = estr.max ? estr.max[nivelIdx] : estr.dias.length > 4 || estr.nome.startsWith('Mobilidade') ? 99 : MAX_POR_DIA[nivelIdx];
+  const slots = slotsTexto.split(' ').slice(0, limite);
   const exercicios = [];
   slots.forEach((slot, i) => {
     const tipo = TIPO[slot];
@@ -472,10 +616,20 @@ function montarDia(obj, nivelIdx, estr, diaIdx, [nomeDia, slotsTexto], v) {
     nome: nomeDia,
     exercicios: exercicios.map(({ nome, tipo }, i) => {
       const metodo = metodoDe(nome, tipo, i, total, ctx);
+      let series = seriesDe(nome, tipo, esq, nivelIdx, obj, estr);
+      let descanso = esq.descanso[tipo] || (metodo === 'circuito' ? 45 : undefined);
+      // Dias pesados (poucas repetições, descanso maior) e dias de volume (mais repetições nos acessórios), como no PHUL e no PHAT.
+      if (modo === 'pesado' && (tipo === 'C' || tipo === 'S') && !emSegundos(nome)) {
+        const r = Math.max(3, Math.round(series[0].reps * 0.55));
+        series = series.map(() => ({ reps: r, carga: null, feita: false }));
+        descanso = (descanso || 90) + 30;
+      } else if (modo === 'volume' && (tipo === 'S' || tipo === 'I') && !emSegundos(nome)) {
+        series = series.map((s) => ({ ...s, reps: s.reps + 2 }));
+      }
       return {
         nome,
-        series: seriesDe(nome, tipo, esq, nivelIdx, obj, estr),
-        descanso: esq.descanso[tipo] || undefined,
+        series,
+        descanso,
         ...(metodo ? { metodo } : {}),
       };
     }),

@@ -4,7 +4,7 @@ import { useToast } from "../Toast";
 import { useAuth } from "../../hooks/useAuth";
 import { useEnviarVideo } from "../../hooks/useData";
 import { uploadVideo, MAX_VIDEO_MB } from "../../lib/uploadVideo";
-import { METODOS } from "../../lib/metodos";
+import { BASE_CIENTIFICA, METODOS } from "../../lib/metodos";
 import { suave } from "../../lib/tema";
 import { IconCamera, IconVideo, IconCheck, IconBolt } from "../../icons";
 
@@ -91,6 +91,12 @@ export function MetodoSheet({ chave, onClose }) {
         {m.quando}
         {m.descanso ? <span> Descanso sugerido: {m.descanso} s.</span> : null}
       </div>
+      {BASE_CIENTIFICA[chave] && (
+        <div className="rounded-[14px] bg-surface2 px-3.5 py-3 mt-2 text-[0.8125rem] text-muted leading-relaxed">
+          <span className="font-extrabold text-ink">O que a pesquisa diz: </span>
+          {BASE_CIENTIFICA[chave]}
+        </div>
+      )}
       <PrimaryButton onClick={onClose}>Entendi, voltar ao treino</PrimaryButton>
     </Sheet>
   );

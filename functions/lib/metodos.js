@@ -4,6 +4,7 @@
 const CHAVES_METODO = [
   'normal', 'dropset', 'restpause', 'biset', 'superset', 'triset', 'piramide', 'piramideinv', 'cluster', 'preexaustao', 'picocontracao',
   'negativa', 'tempo', 'unilateral', 'falha', 'parciais', 'isometria', 'explosivo', 'circuito', 'emom', 'amrap', 'tabata', 'intervalado', 'continuo', 'tiro',
+  'giantset', 'myoreps', 'dropmecanico', 'umemeia', 'parcialalongado', 'pausada', 'gvt', 'fst7',
 ];
 
 const metodoValido = (v) => (typeof v === 'string' && CHAVES_METODO.includes(v) ? v : null);

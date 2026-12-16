@@ -3,8 +3,9 @@ import { Sheet, PrimaryButton } from "../ui";
 import VideoExercicio from "../VideoExercicio";
 import { MetodoChip, GravarTecnica } from "./TreinoUI";
 import { UltimaVez } from "./BlocoTreino";
-import { METODOS, nomeLimpo } from "../../lib/metodos";
+import { METODOS, guiaDoMetodo, nomeLimpo } from "../../lib/metodos";
 import { ehVertical, youtubeId, miniatura } from "../../lib/youtube";
+import { suave } from "../../lib/tema";
 import { IconClose, IconCheck, IconPlay, IconHeartbeat, IconList, IconSwap, IconInfo, IconSkip } from "../../icons";
 
 // Tela do exercício (aluno, treino em andamento), no estilo "Atleta": números enormes, um botão grande no polegar e
@@ -173,6 +174,7 @@ export default function TelaExercicio({
     ex.rir != null ? (ex.rir === 0 ? "Até a falha" : `Deixe ${ex.rir} na reserva`) : null,
   ].filter(Boolean);
   const tamanhoTitulo = titulo.length > 34 ? "1.2rem" : titulo.length > 22 ? "1.45rem" : "1.7rem";
+  const guia = metodo ? guiaDoMetodo(ex.metodo, { carga: valores.carga, reps: valores.reps, ultimaSerie: serieIdx >= series.length - 1 }) : null;
   const temDetalhe = !!(ex.dica || ex.obs || ultima || metodo || cardio);
 
   return (
@@ -225,6 +227,16 @@ export default function TelaExercicio({
           ))}
           {metodo && !abas && <MetodoChip chave={ex.metodo} onClick={() => onMetodo(ex.metodo)} />}
         </div>
+        {metodo && !abas && guia && (
+          <div className="mt-1.5 rounded-xl px-3 py-1.5 text-[0.8125rem] leading-snug font-semibold" style={{ background: suave("#FFB020", 12), color: "rgb(var(--c-ink))" }} data-testid="guia-metodo">
+            {guia}
+          </div>
+        )}
+        {!metodo && ex.metodoPausado && METODOS[ex.metodoPausado] && (
+          <div className="mt-1.5 rounded-xl px-3 py-1.5 text-[0.75rem] leading-snug text-muted bg-surface2" data-testid="metodo-pausado">
+            Semana leve: sem {METODOS[ex.metodoPausado].nome.toLowerCase()} desta vez. Série normal.
+          </div>
+        )}
       </div>
 
       {faixaCardio}

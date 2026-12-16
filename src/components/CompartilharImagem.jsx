@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Sheet, Spinner } from "./ui";
 import { useToast } from "./Toast";
-import { gerarImagem, entregarImagem, FORMATOS_IMAGEM } from "../lib/cartaoImagem";
+import { gerarImagem, entregarImagem, temaDoApp, FORMATOS_IMAGEM } from "../lib/cartaoImagem";
 import { IconSend } from "../icons";
 
 // Botão "Compartilhar imagem": abre uma prévia do PNG, deixa escolher o formato (feed, story, quadrado) e,
@@ -22,6 +22,7 @@ function Previa({ tipo, dados, nomeArquivo, titulo, sensivel, onClose }) {
   const toast = useToast();
   const [formato, setFormato] = useState("feed");
   const [mostrar, setMostrar] = useState(true);
+  const [tema, setTema] = useState(temaDoApp);
   const [url, setUrl] = useState(null);
   const [blob, setBlob] = useState(null);
   const [gerando, setGerando] = useState(true);
@@ -33,7 +34,7 @@ function Previa({ tipo, dados, nomeArquivo, titulo, sensivel, onClose }) {
     const id = ++contador.current;
     setGerando(true);
     setErro("");
-    gerarImagem(tipo, dados, { formato, ocultar: sensivel && !mostrar })
+    gerarImagem(tipo, dados, { formato, tema, ocultar: sensivel && !mostrar })
       .then(({ blob: b, fotosOmitidas: omitidas }) => {
         if (id !== contador.current) return;
         setBlob(b);
@@ -46,7 +47,7 @@ function Previa({ tipo, dados, nomeArquivo, titulo, sensivel, onClose }) {
       .catch(() => id === contador.current && setErro("Não foi possível criar a imagem agora."))
       .finally(() => id === contador.current && setGerando(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [formato, mostrar, tipo]);
+  }, [formato, mostrar, tema, tipo]);
   useEffect(() => () => url && URL.revokeObjectURL(url), [url]);
 
   const enviar = async () => {
@@ -67,6 +68,13 @@ function Previa({ tipo, dados, nomeArquivo, titulo, sensivel, onClose }) {
         {FORMATOS_IMAGEM.map((f) => (
           <button key={f.id} role="radio" aria-checked={formato === f.id} onClick={() => setFormato(f.id)} className={`flex-1 min-h-[44px] rounded-[12px] text-[0.8125rem] font-bold ${formato === f.id ? "bg-ink text-bg" : "bg-surface2 text-muted"}`}>
             {f.rotulo}
+          </button>
+        ))}
+      </div>
+      <div className="flex gap-2 mb-3" role="radiogroup" aria-label="Visual da imagem">
+        {[["escuro", "Fundo escuro"], ["claro", "Fundo claro"]].map(([id, nome]) => (
+          <button key={id} role="radio" aria-checked={tema === id} onClick={() => setTema(id)} className={`flex-1 min-h-[44px] rounded-[12px] text-[0.8125rem] font-bold ${tema === id ? "bg-ink text-bg" : "bg-surface2 text-muted"}`}>
+            {nome}
           </button>
         ))}
       </div>

@@ -79,7 +79,6 @@ export default function TelaCheiaTreino({ t, gam = true, onSair: aoSair }) {
       data-testid="tela-cheia-treino"
       className="fixed inset-0 z-[80] overflow-hidden text-ink flex flex-col gap-2"
       style={{
-        backgroundColor: "rgb(var(--c-bg))",
         backgroundColor: suave(cor, 10),
         padding: "max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left))",
       }}

@@ -9,15 +9,17 @@
 const { NOVOS: NOVOS_1 } = require('./exercicios-novos');
 const { LOTE2 } = require('./exercicios-lote2');
 const { LOTE3 } = require('./exercicios-lote3');
+const { LOTE4 } = require('./exercicios-lote4');
 const { EXISTENTES_EN } = require('./exercicios-existentes');
 const { programasMusculacao } = require('./programas-musculacao');
 const { programasEsporte } = require('./programas-esporte');
 const { programasModalidades } = require('./programas-modalidades');
+const { programasExtras } = require('./programas-extras');
 const { circuitoDeMobilidade } = require('./../circuito');
 const VIDEOS = require('./videos.json');
 
-const NOVOS = [...NOVOS_1, ...LOTE2, ...LOTE3];
-const CATALOGO_VERSAO = 7;
+const NOVOS = [...NOVOS_1, ...LOTE2, ...LOTE3, ...LOTE4];
+const CATALOGO_VERSAO = 8;
 
 // Máquinas de cardio que já existiam como "Máquina": passam a ter o equipamento próprio "Ergômetro" (só o que ainda é do catálogo).
 const ERGOMETRICOS_EXISTENTES = ['Esteira: caminhada rápida (minutos)', 'Esteira: corrida leve (minutos)', 'Esteira: tiros de velocidade (minutos)', 'Esteira: caminhada inclinada (minutos)', 'Corrida intervalada na esteira (minutos)', 'Corrida em esteira inclinada (minutos)', 'Bicicleta ergométrica (minutos)', 'Remo ergométrico (minutos)', 'Elíptico (minutos)', 'Simulador de escada (minutos)', 'Ski erg (minutos)', 'Assault bike (minutos)'];
@@ -38,7 +40,7 @@ const categoriaDe = (nome) => CATEGORIA.get(nome) || '';
 // Programas já prontos para gravar em treinos_templates (dias com id e exercícios do primeiro dia).
 // Mobilidade e alongamento seguidos entram em circuito.
 function programas() {
-  return [...programasMusculacao(), ...programasEsporte(), ...programasModalidades()].map((p) => {
+  return [...programasMusculacao(), ...programasEsporte(), ...programasModalidades(), ...programasExtras()].map((p) => {
     const dias = p.dias.map((d, i) => ({ id: `d${i}`, nome: d.nome, exercicios: circuitoDeMobilidade(d.exercicios, categoriaDe) }));
     return { ...p, dias, exercicios: dias[0].exercicios };
   });

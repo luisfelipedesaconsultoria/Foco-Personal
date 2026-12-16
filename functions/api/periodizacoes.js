@@ -9,6 +9,7 @@ const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, requireRole } = require('../lib/auth-server');
 const P = require('../lib/periodizacao');
 const { sugerirComplementos, doresRecentes } = require('../lib/complementos');
+const { sugerirMetodos } = require('../lib/metodos-auto');
 const { MODALIDADES, CHAVES: CHAVES_MODALIDADE } = require('../lib/modalidades');
 const { assertAlunoDoTreinador } = require('../lib/auth-server');
 
@@ -41,6 +42,21 @@ module.exports = async (req, res) => {
       }
       const ciclo = P.gerarCiclo(q.modelo, q.semanas, variaveisDe(q));
       res.status(200).json({ semanas: ciclo.semanas, avisos: ciclo.avisos });
+      return;
+    }
+
+    // Sugestão de métodos avançados (dropset, super-set, rest-pause...) pelo perfil: o personal decide se entram.
+    if (q.acao === 'metodos') {
+      const restricoes = String(q.restricoes || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean).slice(0, 7);
+      res.status(200).json(sugerirMetodos({
+        objetivo: OBJETIVOS.includes(q.objetivo) ? q.objetivo : null,
+        nivel: ['iniciante', 'intermediario', 'avancado'].includes(q.nivel) ? q.nivel : null,
+        modalidade: CHAVES_MODALIDADE.includes(q.modalidade) ? q.modalidade : null,
+        dias: parseInt(q.dias, 10) || null,
+        idade: parseInt(q.idade, 10) || null,
+        restricoes,
+        pausa: q.pausa === '1' || q.pausa === 'true',
+      }));
       return;
     }
 
@@ -80,7 +96,7 @@ module.exports = async (req, res) => {
       if (error) throw error;
       const treinos = P.rankearTreinos(
         (data || []).map((t) => ({ ...t, dias: Array.isArray(t.dias) ? t.dias : [] })),
-        { objetivo, nivel, dias, local, restricoes, modalidade }
+        { objetivo, nivel, dias, local, restricoes, modalidade, foco: Object.prototype.hasOwnProperty.call(P.FOCOS_TREINO, q.foco) ? q.foco : null, genero: q.genero === 'feminino' || q.genero === 'masculino' ? q.genero : null }
       );
       const ciclo = P.gerarCiclo(rec.modelo, q.semanas, variaveisDe(q));
       res.status(200).json({

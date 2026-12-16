@@ -35,6 +35,10 @@ function sanitizarLinha(e) {
     obs: e.obs ? String(e.obs).trim().slice(0, 400) || undefined : undefined,
     descanso: descanso || undefined,
     metodo: metodoValido(e.metodo) && e.metodo !== 'normal' ? e.metodo : undefined,
+    // Método colocado pelo sistema ao montar a periodização (marcado para ser refeito sem duplicar).
+    metodoAuto: e.metodoAuto === true && metodoValido(e.metodo) && e.metodo !== 'normal' ? true : undefined,
+    // Método que o sistema tirou da semana leve (o aluno vê o aviso).
+    metodoPausado: metodoValido(e.metodoPausado) && e.metodoPausado !== 'normal' ? e.metodoPausado : undefined,
     // Linhas que o sistema acrescentou (mobilidade, alongamento, cardio): ficam marcadas para serem refeitas sem duplicar.
     tipoComplemento: ['mobilidade', 'alongamento', 'cardio'].includes(e.tipoComplemento) ? e.tipoComplemento : undefined,
     fase: e.fase === 'pre' || e.fase === 'pos' ? e.fase : undefined,

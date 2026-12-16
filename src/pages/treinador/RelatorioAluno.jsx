@@ -1,32 +1,30 @@
-import React, { useEffect, useState } from "react";
+import React, { useMemo } from "react";
 import { NoCampo } from "../../components/Campo";
 import { useNavigate, useOutletContext, useParams } from "react-router-dom";
 import { useAlunos, usePeriodos } from "../../hooks/useData";
-import { useAuth } from "../../hooks/useAuth";
-import { apiGet } from "../../lib/api";
 import { Spinner, OutlineButton } from "../../components/ui";
+import { RelatorioAvaliacoesView, RelatorioSemanalView, useDadosRelatorio } from "../../components/RelatorioViews";
+import { relatorioAvaliacoes, relatorioSemanal } from "../../lib/relatorios";
 import Sparkline from "../../components/Sparkline";
 import { IconChevronLeft } from "../../icons";
 
 const celula = (v, un = "") => (v == null || v === "" ? "—" : `${v}${un}`);
 
-// Relatório do aluno pensado para impressão: o treinador usa "Imprimir" e
-// escolhe "Salvar como PDF". Fundo branco e sem menus no papel (ver index.css).
+// Relatório do aluno pensado para impressão: o treinador usa "Imprimir" e escolhe "Salvar como PDF".
+// Fundo branco e sem menus no papel (ver index.css). Duas partes, cada uma com a sua função, sempre em cima do que foi
+// registrado: o SEMANAL (frequência, treinos, volume, cargas, cardio) e o de AVALIAÇÕES (medidas, o que mudou, fotos,
+// comentário do personal). No fim, o histórico por período, que já existia.
 export default function RelatorioAluno() {
   const { alunoId } = useParams();
   const navigate = useNavigate();
   const { treinador } = useOutletContext();
-  const { isDemo } = useAuth();
   const { data: alunos, loading } = useAlunos();
   const { data: periodos } = usePeriodos(alunoId);
-  const [resumo, setResumo] = useState(null);
-
-  useEffect(() => {
-    if (isDemo) return;
-    apiGet(`/api/resumo?alunoId=${alunoId}`).then(setResumo).catch(() => setResumo(null));
-  }, [alunoId, isDemo]);
-
+  const dados = useDadosRelatorio(alunoId);
   const aluno = (alunos || []).find((a) => a.id === alunoId);
+  const semanal = useMemo(() => (aluno && (dados.resumo || dados.sessoes) ? relatorioSemanal({ aluno, resumo: dados.resumo, sessoes: dados.sessoes, progressao: dados.progressao }) : null), [aluno, dados.resumo, dados.sessoes, dados.progressao]);
+  const avaliacoes = useMemo(() => relatorioAvaliacoes({ avaliacoes: dados.avaliacoes }), [dados.avaliacoes]);
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -37,7 +35,6 @@ export default function RelatorioAluno() {
   if (!aluno) return <div className="px-[18px] pt-6 text-sm text-muted">Aluno não encontrado.</div>;
 
   const lista = periodos || [];
-  const s = resumo?.semana;
 
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter relatorio-print">
@@ -58,24 +55,20 @@ export default function RelatorioAluno() {
         </div>
       </div>
 
-      {s && (
-        <div className="mt-4">
-          <div className="text-[0.75rem] font-bold uppercase tracking-wider text-muted mb-2">Semana atual</div>
-          <ul className="text-[0.8125rem] leading-relaxed list-disc pl-5">
-            <li>Dias com treino: {s.diasTreinados}</li>
-            <li>Séries feitas: {s.series}</li>
-            {s.cardioSessoes > 0 && (
-              <li>
-                Cardio: {s.cardioSessoes} sessão(ões), {s.cardioMinutos} min, {s.cardioKcal} kcal
-              </li>
-            )}
-            <li>Semanas seguidas treinando: {resumo.semanasSeguidas}</li>
-          </ul>
-        </div>
-      )}
+      {dados.carregando && <div className="mt-6 flex justify-center nao-imprimir"><Spinner size={20} color="rgb(var(--c-marca))" /></div>}
+
+      <div className="mt-5" data-testid="relatorio-parte-semanal">
+        <div className="font-display text-[1.125rem] font-bold mb-2">Relatório semanal</div>
+        {semanal && <RelatorioSemanalView rel={semanal} aluno={aluno} plano />}
+      </div>
+
+      <div className="mt-6" data-testid="relatorio-parte-avaliacoes">
+        <div className="font-display text-[1.125rem] font-bold mb-2">Relatório de avaliações</div>
+        <RelatorioAvaliacoesView rel={avaliacoes} aluno={aluno} plano />
+      </div>
 
       <div className="mt-5">
-        <div className="text-[0.75rem] font-bold uppercase tracking-wider text-muted mb-2">Evolução</div>
+        <div className="font-display text-[1.125rem] font-bold mb-2">Histórico por período</div>
         <div className="space-y-2">
           <Sparkline rotulo="Peso" unidade=" kg" valores={lista.map((p) => p.peso)} />
           <Sparkline rotulo="Cintura" unidade=" cm" valores={lista.map((p) => p.cintura)} />
@@ -84,9 +77,9 @@ export default function RelatorioAluno() {
       </div>
 
       <div className="mt-5">
-        <div className="text-[0.75rem] font-bold uppercase tracking-wider text-muted mb-2">Avaliações</div>
+        <div className="text-[0.75rem] font-bold uppercase tracking-wider text-muted mb-2">Períodos fechados</div>
         {!lista.length ? (
-          <div className="text-[0.8125rem] text-muted">Nenhuma avaliação registrada.</div>
+          <div className="text-[0.8125rem] text-muted">Nenhum período fechado.</div>
         ) : (
           <table className="w-full text-[0.78125rem] border-collapse">
             <thead>

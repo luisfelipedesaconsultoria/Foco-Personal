@@ -120,6 +120,17 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Abdominal reverso com elevação de quadril": {
+  "id": "esYVzdEfs04",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Reverse Crunch",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Abdominal supra": {
   "id": "Dbr2J9375oo",
   "vertical": true,
@@ -140,6 +151,17 @@
   "titulo": "Gym80 Hip Abduction Machine (gluteus medius, gluteus minimus, tensor fasciae latae)",
   "nota": 126.1,
   "fala": "nao",
+  "combina": 100
+ },
+ "Abdução de quadril na polia em pé": {
+  "id": "5hRiH0T0eh8",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Hip Abduction - Standing Cable",
+  "nota": 92,
+  "fala": "desconhecido",
   "combina": 100
  },
  "Acelerações progressivas: strides (metros)": {
@@ -175,6 +197,17 @@
   "fala": "nao",
   "combina": 100
  },
+ "Afundo com pé da frente elevado": {
+  "id": "OxTpulCYlkg",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Front foot elevated reverse lunge",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Afundo com rotação de tronco": {
   "id": "7ibOiTzXqVE",
   "vertical": true,
@@ -193,6 +226,17 @@
   "pub": "",
   "canal": "",
   "titulo": "Alternating Jumping Lunges",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Afundo com sandbag no ombro": {
+  "id": "n2IL-b946bU",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Sandbag-Shouldered Deficit Reverse Lunge",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
@@ -274,6 +318,17 @@
   "fala": "nao",
   "combina": 100
  },
+ "Agachamento com calcanhares elevados": {
+  "id": "M2WFgYumN_Q",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Heels Elevated Goblet Squat",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Agachamento com halteres": {
   "id": "yLil1Z-_-MM",
   "vertical": true,
@@ -315,6 +370,17 @@
   "canal": "",
   "titulo": "jump day 🦘 once a week I train power, not just strength. jump squats, 3 x 6, landing soft and quiet",
   "nota": 87,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Agachamento com salto e halteres": {
+  "id": "64jv6L8s78w",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Dumbbell Squat Jump",
+  "nota": 92,
   "fala": "desconhecido",
   "combina": 100
  },
@@ -377,6 +443,17 @@
   "id": "y_2YgLqa-EM",
   "vertical": false,
   "origem": "banco"
+ },
+ "Agachamento landmine (landmine squat)": {
+  "id": "0NvUAPi_rMY",
+  "vertical": false,
+  "seg": 14,
+  "pub": "há 1 ano",
+  "canal": "Raniel Curto",
+  "titulo": "Agachamento Sumô LandMine",
+  "nota": 110,
+  "fala": "desconhecido",
+  "combina": 100
  },
  "Agachamento livre": {
   "id": "4Ntle88WdKU",
@@ -472,6 +549,17 @@
   "pub": "",
   "canal": "",
   "titulo": "The PERFECT Dumbbell Sumo Squat",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Agachamento Zercher": {
+  "id": "p-riqNgkWik",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Zercher Squat Everyday Day 62: 140kg",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
@@ -842,6 +930,17 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Arremesso lateral de medicine ball": {
+  "id": "MilgWMme3Q4",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Coaching Breakdown: Rotational Medicine Ball Throw",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Assault bike (minutos)": {
   "id": "wF1N48xFcdQ",
   "vertical": true,
@@ -850,6 +949,28 @@
   "canal": "",
   "titulo": "Assault bike (air bike)",
   "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Avanço com sandbag (metros)": {
+  "id": "WOJGZQQ6jB4",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "The biggest sandbag lunge myth in HYROX",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Avanço com TRX": {
+  "id": "5v7qTWz_JNo",
+  "vertical": false,
+  "seg": 54,
+  "pub": "há 5 anos",
+  "canal": "MOXI3",
+  "titulo": "TRX SUSPENDED SIDE LUNGE",
+  "nota": 95.6,
   "fala": "desconhecido",
   "combina": 100
  },
@@ -941,6 +1062,17 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Barra fixa com peso": {
+  "id": "c11yAY7r3io",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Get strong w/ Weighted Pull-ups",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Barra fixa em L (L-sit pull-up)": {
   "id": "jVH8BiaXPWs",
   "vertical": true,
@@ -1003,6 +1135,17 @@
   "pub": "",
   "canal": "",
   "titulo": "Chin ups #howtoexercise #chinups #upperbodyworkout",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Batida de corda naval (battle rope slam)": {
+  "id": "ma30LI4wp-A",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Battle Ropes Power Slams",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
@@ -1106,6 +1249,17 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Burpee com salto à frente (metros)": {
+  "id": "pFRX31Zt8uo",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Burpee Broad Jumps",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Cachorro olhando para baixo": {
   "id": "BTZr42819C0",
   "vertical": false,
@@ -1169,6 +1323,17 @@
   "id": "5QUURD3qesY",
   "vertical": false,
   "origem": "banco"
+ },
+ "Caminhada com mochila (rucking, minutos)": {
+  "id": "WfJ9s2rAUfk",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "The 4 Components of Every Rucking Workout #shorts",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
  },
  "Caminhada com peso em uma mão (suitcase carry)": {
   "id": "iTjwbts8Djw",
@@ -1243,6 +1408,28 @@
   "canal": "",
   "titulo": "A More Powerful Nordic Walking Technique",
   "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Carregada com barra em rack (metros)": {
+  "id": "ZFb0s9uuYig",
+  "vertical": false,
+  "seg": 19,
+  "pub": "há 1 ano",
+  "canal": "Train With Cuz",
+  "titulo": "Barbell Front Rack Carry",
+  "nota": 110,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Carregada com kettlebells em rack (metros)": {
+  "id": "tzJNDRUyNrY",
+  "vertical": false,
+  "seg": 7,
+  "pub": "há 2 anos",
+  "canal": "CrossFit Invictus",
+  "titulo": "Double Kettlebell Front Rack Carry | CrossFit Invictus",
+  "nota": 110,
   "fala": "desconhecido",
   "combina": 100
  },
@@ -1350,6 +1537,17 @@
   "fala": "nao",
   "combina": 100
  },
+ "Coice na polia em pé com tornozeleira": {
+  "id": "qc_n6h2zg5I",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Standing Cable Kickback for Glutes at Home | AIDOPAI #Shorts",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Combinação jab-direto-gancho de sombra (minutos)": {
   "id": "nyHp3w9tgtQ",
   "vertical": true,
@@ -1377,6 +1575,17 @@
   "vertical": false,
   "origem": "banco"
  },
+ "Corrida comprometida: tiros após estação (minutos)": {
+  "id": "pFWtN7n06tU",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Compromised Running Workout - hyrox style #shorts 🥵",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Corrida contínua moderada (minutos)": {
   "id": "Ctc0vmpXUaM",
   "vertical": true,
@@ -1387,6 +1596,17 @@
   "nota": 77,
   "fala": "desconhecido",
   "combina": 67
+ },
+ "Corrida de 1 km em ritmo de prova (metros)": {
+  "id": "nNTtsAJTLmY",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "What pace for Hyrox ? #running #hyrox",
+  "nota": 80.8,
+  "fala": "desconhecido",
+  "combina": 75
  },
  "Corrida de recuperação (minutos)": {
   "id": "9-x8zL8OwDY",
@@ -1487,6 +1707,17 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Corrida progressiva (minutos)": {
+  "id": "flYWtzZiBog",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Running Start Progression ! #shorts",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Cossack squat": {
   "id": "DAUb0U2RwPY",
   "vertical": true,
@@ -1531,6 +1762,17 @@
   "fala": "nao",
   "combina": 100
  },
+ "Crossover no banco inclinado na polia": {
+  "id": "bBDmrjpWCgw",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Incline cable fly tot falen 🔥 #shorts",
+  "nota": 57,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Crucifixo com halteres": {
   "id": "IT6hwB3Buvg",
   "vertical": true,
@@ -1540,6 +1782,17 @@
   "titulo": "The Perfect ✅ Bent-Over Dumbbell Fly Technique for Bigger Shoulders! #shorts",
   "nota": 131.9,
   "fala": "nao",
+  "combina": 100
+ },
+ "Crucifixo inclinado com halteres": {
+  "id": "2q9D23AvjG4",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Dumbbell Incline Chest Fly",
+  "nota": 92,
+  "fala": "desconhecido",
   "combina": 100
  },
  "Crucifixo inverso": {
@@ -1560,6 +1813,17 @@
   "pub": "",
   "canal": "",
   "titulo": "Setting up for Rear Delt Machine  Flyes in 10 Seconds ✅",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Crucifixo inverso na polia": {
+  "id": "YHumWdGGm-I",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Cable Reverse Flyes: Know The Difference ⚠️ #back",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
@@ -1597,6 +1861,17 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Dead bug com elástico": {
+  "id": "IrcKZ3hf0nQ",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Mini Band Deadbug",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Desenvolvimento Arnold": {
   "id": "AjB-UXErljM",
   "vertical": true,
@@ -1626,6 +1901,17 @@
   "pub": "",
   "canal": "",
   "titulo": "Upper Body Kettlebell Workout: Renegade Row & Overhead Press #Shorts",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Desenvolvimento com kettlebell de cabeça para baixo (bottoms-up)": {
+  "id": "kgo5leE9IoY",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Kettlebell bottoms up press | bottoms up kettlebell press",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
@@ -1718,6 +2004,17 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Elevação de pernas deitado": {
+  "id": "2wUpI98Ix-k",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Lying Leg Raises",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Elevação de pernas na barra (toes to bar)": {
   "id": "A1K7Sv2Fxq8",
   "vertical": true,
@@ -1773,6 +2070,17 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Elevação em Y no TRX": {
+  "id": "ng0Fhfj5J8o",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Rounded Shoulders? TRX Y Raise + Reverse Fly 💪 #shorts",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Elevação em Y, T e W no banco": {
   "id": "0jM14FcbZZI",
   "vertical": true,
@@ -1806,6 +2114,17 @@
   "fala": "nao",
   "combina": 100
  },
+ "Elevação lateral deitado de lado": {
+  "id": "N1in00isxhI",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Side Lying Lateral Raises | Exercise Demo",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Elevação lateral inclinada com halter": {
   "id": "dyCz4YlrmY8",
   "vertical": true,
@@ -1836,6 +2155,17 @@
   "canal": "",
   "titulo": "Cable Lateral Raise Setup in 10 Seconds !✅",
   "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Elevação lateral na polia atrás do corpo": {
+  "id": "PhrozfQW0O8",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Behind-The-Back Cable Lateral Raise: form, feel and EMG sensors #shorts",
+  "nota": 87,
   "fala": "desconhecido",
   "combina": 100
  },
@@ -2000,6 +2330,39 @@
   "vertical": false,
   "origem": "banco"
  },
+ "Extensão de tríceps acima da cabeça na polia": {
+  "id": "L1xTXHREc_c",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Cable Overhead Tricep Extensions - NOTE: ☝️✍️ #tricpes #tricepsworkout #fitness",
+  "nota": 87,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Extensão de tríceps com elástico": {
+  "id": "PA31-nHjCb4",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Banded Tricep Pushdown at Home – No Cable Needed #shorts",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Extensão de tríceps unilateral com halter": {
+  "id": "NTNMTSAhVuc",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Single Arm Overhead Tricep Extension",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Face pull": {
   "id": "tDptyvofR10",
   "vertical": true,
@@ -2007,6 +2370,17 @@
   "pub": "",
   "canal": "",
   "titulo": "Face Pull for Stronger Shoulders 💪",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Face pull com elástico": {
+  "id": "1s-0WtJMsu8",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Banded Face-pull",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
@@ -2029,6 +2403,39 @@
   "pub": "",
   "canal": "",
   "titulo": "perfect archer pushups use this video #pushups",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Flexão com elástico nas costas": {
+  "id": "RYV6D14cI0s",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Resistance Band Push Up",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Flexão com mãos em anilhas (déficit)": {
+  "id": "Rc2Y1RzbxqA",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "DEFICIT PUSH UPS",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Flexão com mãos na bola suíça": {
+  "id": "9bTlRKMHp38",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Chest Builder | Push-Up (On Stability Ball)",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
@@ -2084,6 +2491,17 @@
   "pub": "",
   "canal": "",
   "titulo": "Negative Handstand Pushups facing the wall",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Flexão de pernas no TRX (hamstring curl)": {
+  "id": "_dr2To8J5XQ",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "TRX Hamstring Curl",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
@@ -2176,6 +2594,28 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Flexora com bola suíça": {
+  "id": "TM8z-FSw3O4",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Stability Ball Hamstring Curls",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Flexora com deslizador (slider leg curl)": {
+  "id": "0zCjuSI1IQI",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Hamstring slider curl",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Front lever com joelhos dobrados (segundos)": {
   "id": "JHcAPnQBKvk",
   "vertical": true,
@@ -2253,6 +2693,28 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Hack reverso": {
+  "id": "yXXNu4vGK7g",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Reverse Hack Squats for Glutes 🍑 #shorts",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Hidrante (fire hydrant) com elástico": {
+  "id": "VtgLTY_051M",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Banded Fire Hydrant Exercise",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Hidroginástica (minutos)": {
   "id": "hRnb_Lw0GwE",
   "vertical": true,
@@ -2275,6 +2737,28 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Hip thrust com mini band": {
+  "id": "UhzEM4wcslE",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Hip Thrusts at Home with a Band #Shorts",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Hip thrust com pausa": {
+  "id": "aI2MWrqkuNY",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Paused Hip Thrusts",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Hip thrust na máquina": {
   "id": "sxOrVuCvWq4",
   "vertical": true,
@@ -2293,6 +2777,28 @@
   "pub": "",
   "canal": "",
   "titulo": "DB Weighted Single Leg (SL) Hip Thrust",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Hip thrust unilateral com halter": {
+  "id": "kzc1LZbBtkI",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "DUMBBELL SINGLE LEG HIP THRUSTS",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Hiperextensão com anilha": {
+  "id": "hw1GuPeWIhE",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Weighted Back Extension #shorts",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
@@ -2352,6 +2858,17 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "JM press": {
+  "id": "1v_WtGNauOQ",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "JM Press (tricep exercise)",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Joelhadas no saco (minutos)": {
   "id": "VEEFu-yrsUw",
   "vertical": true,
@@ -2379,6 +2896,50 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Kettlebell clean": {
+  "id": "2aCRXEv0bg8",
+  "vertical": true,
+  "seg": 30,
+  "pub": "",
+  "canal": "",
+  "titulo": "Conserte seu Kettlebell Clean em 30 segundos",
+  "nota": 100,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Kettlebell clean and press": {
+  "id": "tCgwaQEY5bI",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Double Kettlebell Clean and Press Form | Kettlebell Combo",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Kettlebell halo": {
+  "id": "ibzoiYkFzXM",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Kettlebell Halo Workout #Shorts",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Kettlebell snatch": {
+  "id": "AHtr-W53KtI",
+  "vertical": false,
+  "seg": 16,
+  "pub": "há 8 anos",
+  "canal": "Marcus Filly",
+  "titulo": "Kettlebell Snatch",
+  "nota": 90,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Kettlebell swing": {
   "id": "x1BHX0UKCdA",
   "vertical": true,
@@ -2386,6 +2947,28 @@
   "pub": "",
   "canal": "",
   "titulo": "Kettlebell Swings Workout #Shorts",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Kettlebell swing com uma mão": {
+  "id": "N9iGxOKl38A",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Single Arm Kettlebell Swing",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Kettlebell windmill": {
+  "id": "k1g44y2PsPY",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Kettlebell Windmill",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
@@ -2423,6 +3006,17 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Landmine press com rotação": {
+  "id": "ONDeomDVlbE",
+  "vertical": false,
+  "seg": 38,
+  "pub": "há 3 anos",
+  "canal": "IMPACT Health & Performance",
+  "titulo": "Landmine Rotational Press",
+  "nota": 109.6,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Leg press 45°": {
   "id": "8LiyuuP1dQg",
   "vertical": true,
@@ -2432,6 +3026,17 @@
   "titulo": "Safe use of the LEG PRESS ✔️ #shorts",
   "nota": 134.3,
   "fala": "nao",
+  "combina": 100
+ },
+ "Leg press com pés baixos": {
+  "id": "6usrjDKxZpw",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Legpress 45° pés baixos",
+  "nota": 92,
+  "fala": "desconhecido",
   "combina": 100
  },
  "Leg press horizontal": {
@@ -2489,6 +3094,28 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Levantamento terra com déficit": {
+  "id": "RAONXG2T_pk",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Deficit Snatch Grip Deadlift #shorts",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Levantamento terra com pausa": {
+  "id": "3wGdcrCGRko",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Paused Deadlift #shorts",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Levantamento terra com trap bar": {
   "id": "tsIQqdJfoV0",
   "vertical": true,
@@ -2509,6 +3136,17 @@
   "titulo": "The PERFECT Dumbbell Romanian Deadlift",
   "nota": 140,
   "fala": "nao",
+  "combina": 100
+ },
+ "Levantamento terra romeno unilateral com kettlebell": {
+  "id": "wacHvU9ISqQ",
+  "vertical": false,
+  "seg": 18,
+  "pub": "há 6 anos",
+  "canal": "Girls Gone Strong | Women's Health & Fitness",
+  "titulo": "Single-Leg Kettlebell Romanian Deadlift",
+  "nota": 97.6,
+  "fala": "desconhecido",
   "combina": 100
  },
  "Levantamento terra sumô": {
@@ -2556,6 +3194,17 @@
   "pub": "",
   "canal": "",
   "titulo": "Marching In Place Low-Impact Cardio Exercise",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Marreta no pneu (sledgehammer)": {
+  "id": "Y1jyIkOgqC8",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Sledgehammer Tire Slam Form Check | ShōnenFit #Shorts",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
@@ -2912,6 +3561,17 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Nórdica assistida com elástico": {
+  "id": "paVZ-Vrm6Z4",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Band Assisted Nordic Hamstring Curl",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Pallof press": {
   "id": "J2QfOZVBoAc",
   "vertical": true,
@@ -2919,6 +3579,17 @@
   "pub": "",
   "canal": "",
   "titulo": "Cable Pallof Press",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Pallof press ajoelhado": {
+  "id": "FarjKy3eda8",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Half Kneeling Pallof Press",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
@@ -2983,6 +3654,17 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Panturrilha sentado com halter": {
+  "id": "ar8nav0jGoE",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Dumbbell Seated Calf Raise",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Panturrilha unilateral com halter": {
   "id": "RHJIiWflo_s",
   "vertical": true,
@@ -2990,6 +3672,17 @@
   "pub": "",
   "canal": "",
   "titulo": "Single Leg Calf Raise Isometric",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Panturrilha unilateral no degrau": {
+  "id": "ePpMiDZFbdU",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Single Leg Calf Raise off Step",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
@@ -3016,6 +3709,17 @@
   "fala": "nao",
   "combina": 100
  },
+ "Passada caminhando com halteres": {
+  "id": "6B5pXXAd9OU",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Dumbbell Walking Lunges",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Passada do aranha (spiderman) com rotação": {
   "id": "rdu9qTA76Tw",
   "vertical": false,
@@ -3024,6 +3728,17 @@
   "canal": "Theory of Motion Exercise Library",
   "titulo": "Spiderman Lunge With Rotation",
   "nota": 110,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Passada longa focada em glúteos": {
+  "id": "3PIjhyzF3DI",
+  "vertical": false,
+  "seg": 36,
+  "pub": "há 4 anos",
+  "canal": "Die Tryin Company",
+  "titulo": "Deficit Rear Lunges (Glute Focused)",
+  "nota": 105.6,
   "fala": "desconhecido",
   "combina": 100
  },
@@ -3046,6 +3761,17 @@
   "canal": "Rob Morgan ",
   "titulo": "Resistance Band Pass Through | Dislocation | Shoulder Mobility",
   "nota": 100,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Passe de medicine ball na parede": {
+  "id": "IeOeonCFarM",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Standing Medicine Ball Chest Pass",
+  "nota": 92,
   "fala": "desconhecido",
   "combina": 100
  },
@@ -3148,6 +3874,17 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Pinça com anilhas (segundos)": {
+  "id": "gpY-bitZgks",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Plate Pinch Grip Hold",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Pogo jump (saltitos curtos)": {
   "id": "L_khHgMz9uU",
   "vertical": true,
@@ -3219,6 +3956,17 @@
   "vertical": false,
   "origem": "banco"
  },
+ "Ponte de sapo (frog pump)": {
+  "id": "9AiFlRf_BJE",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Banded Frog Pump #howtoexercise #theraband #exercisedemo",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Ponte e rolamento (bridge and roll)": {
   "id": "ipsBV3cckfE",
   "vertical": true,
@@ -3245,6 +3993,17 @@
   "id": "2MJGg-dUKh0",
   "vertical": false,
   "origem": "banco"
+ },
+ "Power clean": {
+  "id": "f9fJW0DA42s",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Power clean. Slow motion technic of power clean",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
  },
  "Prancha abdominal (segundos)": {
   "id": "F-C0CzNK22s",
@@ -3278,6 +4037,17 @@
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
+ },
+ "Prancha com arrasto de anilha": {
+  "id": "KJfA3-hFrIg",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "PLANK PLATE DRAG",
+  "nota": 77,
+  "fala": "desconhecido",
+  "combina": 67
  },
  "Prancha com elevação de perna (segundos)": {
   "id": "SYfo1o0bkbM",
@@ -3383,6 +4153,17 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Prancha RKC (segundos)": {
+  "id": "9uX34tkHUto",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "RKC Plank",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Pular corda com salto duplo (minutos)": {
   "id": "kl2Bc-kBFL8",
   "vertical": true,
@@ -3390,6 +4171,17 @@
   "pub": "",
   "canal": "",
   "titulo": "Jump rope double under slow motion",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Pull-through na polia": {
+  "id": "SbquVKT_2jg",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Cable pull through",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
@@ -3405,6 +4197,17 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Pulldown com corda": {
+  "id": "K9Tgn6sO3J0",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Straight Arm Pulldown- Rope",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Pullover com halter": {
   "id": "JdzaVp3zEAM",
   "vertical": true,
@@ -3412,6 +4215,17 @@
   "pub": "",
   "canal": "",
   "titulo": "💪 Dumbbell Pullover: Chest or Back? Know the Difference!",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Push press": {
+  "id": "sp7fGjB8GGo",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "225x5 Behind the Neck Push Press",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
@@ -3437,6 +4251,17 @@
   "nota": 83,
   "fala": "desconhecido",
   "combina": 80
+ },
+ "Puxada com pegada neutra estreita": {
+  "id": "Sw6cEsKh5oo",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Neutral grip lat pulldown",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
  },
  "Puxada com triângulo": {
   "id": "3jidJ0aykhI",
@@ -3493,6 +4318,17 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Puxar trenó pesado com corda (metros)": {
+  "id": "yiCbQ92en1Q",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "3 SLED PULL TECHNIQUES YOU NEED TO KNOW BEFORE YOUR NEXT HYROX",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Remada alta articulada (high row)": {
   "id": "P0uUnrki8ds",
   "vertical": true,
@@ -3500,6 +4336,17 @@
   "pub": "",
   "canal": "",
   "titulo": "High Row Machine",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Remada alta com barra W": {
+  "id": "qZujPqXu4eA",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "EZ Bar Upright Rows",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
@@ -3570,6 +4417,17 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Remada com elástico": {
+  "id": "bBpK36TAQww",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Resistance Band Seated Row",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Remada com kettlebell em prancha": {
   "id": "iInCDMN1LLY",
   "vertical": true,
@@ -3625,6 +4483,17 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Remada Meadows (landmine)": {
+  "id": "A7p07xhEsIY",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Meadow's Rows! #shorts",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Remada na máquina": {
   "id": "Sq7rWvJtzDY",
   "vertical": true,
@@ -3643,6 +4512,17 @@
   "pub": "",
   "canal": "",
   "titulo": "TRX Row",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Remada Pendlay": {
+  "id": "tYxEGi7ir4I",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Pendlay Row",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
@@ -3680,6 +4560,28 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Remada unilateral na polia em pé": {
+  "id": "3XcwcRAuV24",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Standing single arm cable row | health, fitness, weight loss #shorts",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Remo em zona 2 (minutos)": {
+  "id": "iZq-WR3nNZI",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Kalif Does An Hour of Zone 2 Rowing! 🚣",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Remo ergométrico (minutos)": {
   "id": "BcatLlbHc-Y",
   "vertical": true,
@@ -3691,6 +4593,17 @@
   "fala": "desconhecido",
   "combina": 100,
   "origem": "curadoria manual"
+ },
+ "Remo ergométrico em distância (metros)": {
+  "id": "ff0P_rP_Dkc",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "REMO ERGOMÉTRICO (ROW) #fitness #crossfit #academia",
+  "nota": 77,
+  "fala": "desconhecido",
+  "combina": 67
  },
  "Roda abdominal": {
   "id": "vF5u9MLbZWA",
@@ -3796,6 +4709,28 @@
   "fala": "nao",
   "combina": 100
  },
+ "Rosca Bayesian na polia": {
+  "id": "OUHO70aqMdQ",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Bayesian Cable Curl",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Rosca com elástico": {
+  "id": "20xtfGZ37nw",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Resistance Band Bicep Curl",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Rosca concentrada": {
   "id": "zz6WQlSBjHk",
   "vertical": true,
@@ -3829,6 +4764,17 @@
   "fala": "auto",
   "combina": 100
  },
+ "Rosca direta com barra W": {
+  "id": "eyRcz4tuVD0",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "EZ Bar Curl Biceps Exercise #Shorts",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Rosca inclinada com halteres": {
   "id": "u7zMxVcxG-g",
   "vertical": true,
@@ -3860,6 +4806,17 @@
   "titulo": "Hammer Curls: Know The Difference ⚠️ #armsworkout",
   "nota": 140,
   "fala": "nao",
+  "combina": 100
+ },
+ "Rosca martelo na corda": {
+  "id": "Eyp1e1kMJxQ",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Mastering the Cable Rope Hammer Curl #shorts",
+  "nota": 92,
+  "fala": "desconhecido",
   "combina": 100
  },
  "Rosca na polia": {
@@ -3902,6 +4859,17 @@
   "pub": "",
   "canal": "",
   "titulo": "Spider Curls Setup in 10 Seconds ✅",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Rosca Zottman": {
+  "id": "5Go_uOTnFl0",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Zottman Curl",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
@@ -3984,6 +4952,17 @@
   "pub": "",
   "canal": "",
   "titulo": "russian twist #shorts  #youtubeshorts #gym 🥳🥳🥳",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Russian twist com anilha": {
+  "id": "uIGn2y3yBGI",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Russian Twists (weighted)",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
@@ -4088,6 +5067,28 @@
   "pub": "",
   "canal": "",
   "titulo": "Countermovement Vertical Jump",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Sandbag ao ombro (shouldering)": {
+  "id": "bmRz96NcTQU",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Sandbag Shouldering",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Sandbag clean": {
+  "id": "CcL89huN6C0",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Sandbag Clean",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
@@ -4202,6 +5203,17 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Ski erg em distância (metros)": {
+  "id": "SZ3sdXXdiug",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "SkiErg technique for HYROX: 5 fixes for station 1",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Skipping A: passada alta (metros)": {
   "id": "Rg1ofK8U2O4",
   "vertical": true,
@@ -4220,6 +5232,17 @@
   "pub": "",
   "canal": "",
   "titulo": "Running drills A-Skip + B-Skip. improve form and speed. #running",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Slam ball com rotação": {
+  "id": "87eaWXNE2_s",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Rotational Med Ball Slams",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
@@ -4306,10 +5329,43 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Subida lateral no banco (lateral step-up)": {
+  "id": "Vr7G2yzb9f4",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Lateral Step-up",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Subida no banco (step-up)": {
   "id": "9LBlAgBjDKM",
   "vertical": false,
   "origem": "banco"
+ },
+ "Subida no degrau com salto (step-up explosivo)": {
+  "id": "J_S-0VxKMJg",
+  "vertical": false,
+  "seg": 5,
+  "pub": "há 5 anos",
+  "canal": "Jr Vieira - Treinamento e Nutrição",
+  "titulo": "SALTO DEGRAU - EXECUÇÃO CORRETA",
+  "nota": 86.6,
+  "fala": "desconhecido",
+  "combina": 67
+ },
+ "Subidas repetidas (minutos)": {
+  "id": "_w-tKqCEPwQ",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Hill Repeats: 6 x 60 Seconds #Shorts",
+  "nota": 77,
+  "fala": "desconhecido",
+  "combina": 67
  },
  "Subir escadas (minutos)": {
   "id": "Si2066z6lZk",
@@ -4329,6 +5385,17 @@
   "pub": "",
   "canal": "",
   "titulo": "Superman exercise - Fit Family Physical Therapy",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Supino com halteres e pegada fechada (squeeze press)": {
+  "id": "-PnzibKFETA",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Dumbbell Squeeze Press",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
@@ -4366,6 +5433,17 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Supino declinado com halteres": {
+  "id": "r26vnGg0fK8",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Decline dumbbell bench press (chest workout)#chestworkout #gym #shorts",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Supino fechado": {
   "id": "xXd7sddHGa0",
   "vertical": true,
@@ -4373,6 +5451,17 @@
   "pub": "",
   "canal": "",
   "titulo": "Como executar o supino com pegada fechada perfeito",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Supino fechado com halteres": {
+  "id": "EvjftwN-nSY",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Supino com halteres com pegada fechada",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
@@ -4421,6 +5510,17 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Supino no chão com halteres (floor press)": {
+  "id": "TeBU_oyyIJ8",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Supino com halteres no chão",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Supino no smith": {
   "id": "Yks_y4FxvBc",
   "vertical": true,
@@ -4454,6 +5554,28 @@
   "fala": "nao",
   "combina": 100
  },
+ "Supino reto com pausa": {
+  "id": "YHtd4XKsd7I",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Pause Bench Press Demo #shorts",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Tempo run: corrida em ritmo moderado (minutos)": {
+  "id": "XYI78x7su0Q",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Tempo Run Workout: 20 Minutes #Shorts",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Tesoura (flutter kick) (segundos)": {
   "id": "Cz6iXfmgtiw",
   "vertical": true,
@@ -4476,6 +5598,17 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Thruster com barra": {
+  "id": "-1mhboEF2vQ",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Barbell Thrusters Workout #Shorts",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Thruster com halteres": {
   "id": "qnOikHllwWc",
   "vertical": true,
@@ -4483,6 +5616,28 @@
   "pub": "",
   "canal": "",
   "titulo": "Thruster com halteres",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Thruster com kettlebell": {
+  "id": "D-tfd-ouMGw",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Kettlebell Thruster, 2 Handed #kettlebell #functionaltraining",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Thruster com sandbag": {
+  "id": "E6_KMuR87p0",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Sandbag Thruster Technique",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
@@ -4674,6 +5829,17 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Tríceps na polia com pegada supinada": {
+  "id": "f9tQYfBP-aA",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Reverse Grip Tricep pushdown",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Tríceps testa": {
   "id": "iuYB_fLp26Q",
   "vertical": true,
@@ -4692,6 +5858,17 @@
   "pub": "",
   "canal": "",
   "titulo": "Single-Arm Cable Triceps Pushdown | No Attachment",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Trote regenerativo (minutos)": {
+  "id": "9-x8zL8OwDY",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Easy Recovery Runs After Hard Training",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100

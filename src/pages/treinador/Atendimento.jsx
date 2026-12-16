@@ -16,6 +16,7 @@ import { agruparBlocos, metodoVisivel, nomeLimpo, unidadeDoExercicio } from "../
 import { suave } from "../../lib/tema";
 import { PERGUNTAS_ESCOLHA } from "../../lib/checkin";
 import ResumoCheckin from "../../components/ResumoCheckin";
+import TestesDeCarga from "../../components/treino/TestesDeCarga";
 import ResumoAtendimento from "../../components/ResumoAtendimento";
 import { IconChevronLeft, IconWallet, IconDumbbell, IconHeartbeat, IconCheckin, IconPlay, IconTrend, IconCamera, IconCard, IconMegaphone, IconVideo, IconAthlete, IconBolt, IconCheck } from "../../icons";
 
@@ -46,7 +47,7 @@ export function SessaoAtendimento() {
   useAtendimento(alunoId);
   const { aluno } = useAlunoDoAtendimento(alunoId);
   // O bracelete do aluno atendido vem do contexto montado acima das rotas do personal (BraceleteDoAtendimento, em App.jsx).
-  return <Sessao atendimento={{ alunoId, nome: aluno?.nome || "aluno" }} />;
+  return <Sessao atendimento={{ alunoId, nome: aluno?.nome || "aluno", fotoUrl: aluno?.fotoUrl || null }} />;
 }
 
 // ---------------- Central do atendimento presencial ----------------
@@ -88,7 +89,7 @@ export default function Atendimento() {
 
       <div className="mt-1">
         {aba === "checkin" && <AbaCheckin aluno={aluno} onFeito={() => { setVersao((n) => n + 1); trocar("treino"); }} />}
-        {aba === "treino" && <AbaTreino aluno={aluno} versao={versao} />}
+        {aba === "treino" && <AbaTreino aluno={aluno} versao={versao} onTestes={() => setVersao((n) => n + 1)} />}
         {aba === "cardio" && <CardioIndividual aluno={aluno} />}
         {aba === "mais" && <AbaMais aluno={aluno} />}
       </div>
@@ -299,9 +300,42 @@ function AbaCheckin({ aluno, onFeito }) {
   );
 }
 
+// ---------------- Treino: iniciar um treino ou registrar testes ----------------
+
+// O personal escolhe o que vai fazer agora: conduzir o treino do dia (série a série) ou só registrar testes de carga,
+// exercícios-base para comparar o aluno com ele mesmo, sem acompanhar um treino inteiro.
+function AbaTreino({ aluno, versao, onTestes }) {
+  const [params, setParams] = useSearchParams();
+  const modo = params.get("modo") === "testes" ? "testes" : "treino";
+  const trocar = (m) => {
+    const p = new URLSearchParams(params);
+    p.set("aba", "treino");
+    if (m === "testes") p.set("modo", "testes");
+    else p.delete("modo");
+    setParams(p, { replace: true });
+  };
+  const OPCOES = [
+    ["treino", "Iniciar um treino", "Conduzir o treino do dia"],
+    ["testes", "Registrar testes", "Cargas-base para comparar"],
+  ];
+  return (
+    <>
+      <div className="grid grid-cols-2 gap-2 mb-4" role="radiogroup" aria-label="O que fazer agora" data-testid="escolha-treino-testes">
+        {OPCOES.map(([id, titulo, sub]) => (
+          <button key={id} type="button" role="radio" aria-checked={modo === id} onClick={() => trocar(id)} data-testid={`modo-${id}`} className="text-left rounded-[14px] px-3.5 py-3 min-h-[64px] border-2 toque" style={modo === id ? { borderColor: "rgb(var(--c-marca))", background: suave("rgb(var(--c-marca))", 14) } : { borderColor: "rgb(var(--c-line))", background: "rgb(var(--c-surface))" }}>
+            <span className="block font-extrabold text-[0.9375rem] leading-tight">{titulo}</span>
+            <span className="block text-[0.75rem] text-muted mt-0.5 leading-snug">{sub}</span>
+          </button>
+        ))}
+      </div>
+      {modo === "testes" ? <TestesDeCarga aluno={aluno} onSalvo={onTestes} /> : <AbaTreinoDoDia aluno={aluno} versao={versao} />}
+    </>
+  );
+}
+
 // ---------------- Treino do dia ----------------
 
-function AbaTreino({ aluno, versao }) {
+function AbaTreinoDoDia({ aluno, versao }) {
   const navigate = useNavigate();
   const toast = useToast();
   const { data: treino, loading, error, reload, refetch } = useTreinoAtribuido();

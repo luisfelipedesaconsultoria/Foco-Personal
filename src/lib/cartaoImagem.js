@@ -1,22 +1,24 @@
-// Gerador de imagens para compartilhar (Instagram, WhatsApp, stories): card de atleta no estilo dos cards de
-// jogo, treino no estilo dos apps de corrida, recorde, semana, antes e depois, avaliação e relatório.
-// Tudo é desenhado no próprio aparelho, na cor da marca do personal, com o nome e a foto dele no rodapé.
-// Nada sai do aparelho além do que a pessoa escolher compartilhar.
+// Gerador de imagens para compartilhar (Instagram, WhatsApp, stories), no Padrão Foco v2:
+// um CAMPO na cor do personal (curvas de nível sutis, título grande em caixa-alta condensada) e, por cima, a FOLHA com o
+// conteúdo em quadros de cantos arredondados, sem sombras nem degradês. No pé, a assinatura do personal.
+// Tudo é desenhado no próprio aparelho, na cor da marca do personal. Nada sai do aparelho além do que a pessoa escolher compartilhar.
 //
-// Dados de cada tipo (todos aceitam `identidade` { treinador, marca, fotoUrl } e `fotos` [urls]):
+// Dados de cada tipo (todos aceitam `identidade` { treinador, marca, fotoUrl, logoUrl, aluno: { nome, fotoUrl } } e `fotos` [urls]):
 //   atleta      { nome, ovr, tier, tag, nivelNumero, nivelNome, xp, stats: [{ sigla, valor }] }   fotos[0] = foto do aluno
-//   treino      { titulo, series, previstas, volume, duracao, xp, exercicios: [{ nome, volume }] }
+//   treino      { titulo, series, previstas, volume, duracao, xp, exercicios: [{ nome, volume }], bracelete? }
 //   semana      { titulo, semanasSeguidas, diasSemana, meta, totalSessoes, dias: [{ rotulo, treinou, hoje }] }
 //   recorde     { exercicio, valor, unidade, detalhe, delta }
 //   comparativo { titulo, antes: { data }, depois: { data }, posicao, variacoes: [{ rotulo, valor }] }   fotos = [antes, depois]
 //   avaliacao   { titulo, subtitulo, destaque: { rotulo, valor }, linhas: [{ rotulo, valor, delta, bom }] }
-//   relatorio   { titulo, grande, legenda, barras: [{ valor, rotulo, destaque }], linhas: [texto] }
+//   relatorio   { titulo, subtitulo?, grande, legenda, barras: [{ valor, rotulo, destaque }], linhas: [texto],
+//                 numeros?: [{ valor, rotulo }], blocos?: [{ titulo, itens: [{ rotulo, valor, bom? }] }] }
 //   cardio      { titulo, nome, posicao?, participantes?, xp?, calorias, avgBpm, maxBpm, duracaoSeg, zonasSeg, meta?, gamificacao }   fotos[0] = foto do aluno
 //   aula        { titulo, quando, duracaoSeg, calorias, xp, gamificacao, meta?, semTotais?, ranking: [{ nome, posicao, xp, calorias, mediaBpm, duracaoSeg, metaAtingida }] }   fotos = foto de cada item do ranking
-//   treino      também aceita `bracelete` { avgBpm, maxBpm, calorias, duracaoSeg, zonasSeg } (o resultado do treino com bracelete)
 //   agenda      { dia, alunos: [{ nome }] }   fotos = foto de cada aluno, na mesma ordem; identidade = o personal
 
 import { HR_ZONES } from "./calorieCalc";
+import { caminho } from "./relevo";
+import { calcularMarca, marcaEmUso } from "./tema";
 
 export const FORMATOS_IMAGEM = [
   { id: "feed", rotulo: "Feed", largura: 1080, altura: 1350 },
@@ -25,75 +27,117 @@ export const FORMATOS_IMAGEM = [
 ];
 
 const FAM = '"Archivo", "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif';
-const M = 84; // margem lateral
+const M = 72; // margem lateral
+const RAIO = 40; // cantos dos quadros (o 14 do app, na escala da imagem)
+const RAIO_FOLHA = 72;
 
-// ---------- cor ----------
-function corDaMarca() {
-  const bruto = getComputedStyle(document.documentElement).getPropertyValue("--c-marca").trim();
-  const [r, g, b] = bruto.split(/\s+/).map(Number);
-  return [r, g, b].every(Number.isFinite) ? [r, g, b] : [242, 183, 5];
+// ---------- cores ----------
+const css = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+
+const TEMAS = {
+  escuro: { bg: [15, 15, 14], quadro: [26, 26, 24], quadro2: [37, 37, 34], linha: [52, 51, 47], tinta: [245, 243, 238], mudo: [157, 153, 143], ok: "#31E17A", ruim: "#FF7A45" },
+  claro: { bg: [246, 243, 236], quadro: [255, 255, 255], quadro2: [238, 234, 225], linha: [222, 217, 206], tinta: [24, 23, 20], mudo: [108, 103, 93], ok: "#1F8A5B", ruim: "#C94210" },
+};
+
+// O tema da imagem: o que a pessoa escolher na prévia; sem escolha, o do app agora.
+export function temaDoApp() {
+  return document.documentElement.getAttribute("data-tema") === "claro" ? "claro" : "escuro";
 }
-const lum = ([r, g, b]) => 0.299 * r + 0.587 * g + 0.114 * b;
-const sobre = (c) => (lum(c) > 140 ? "#14100A" : "#FFFFFF");
-const rgba = ([r, g, b], a = 1) => `rgba(${r},${g},${b},${a})`;
-const mistura = (c, alvo, t) => c.map((v, i) => Math.round(v + (alvo[i] - v) * t));
+function paleta(nome) {
+  const claro = nome === "claro";
+  const T = TEMAS[claro ? "claro" : "escuro"];
+  const m = calcularMarca(marcaEmUso(), claro);
+  return {
+    claro,
+    bg: css(T.bg),
+    quadro: css(T.quadro),
+    quadro2: css(T.quadro2),
+    linha: css(T.linha),
+    tinta: css(T.tinta),
+    mudo: css(T.mudo),
+    ok: T.ok,
+    ruim: T.ruim,
+    marca: css(m.marca),
+    marcaRgb: m.marca,
+    sobre: css(m.sobre),
+    sobreRgb: m.sobre,
+    destaque: css(m.texto), // a cor da marca para números e textos sobre a folha
+  };
+}
 
 // ---------- imagens ----------
-function carregarImagem(src) {
+function viaImg(src, anonimo = false) {
   return new Promise((resolve) => {
-    if (!src) return resolve(null);
     const img = new Image();
-    img.crossOrigin = "anonymous";
+    if (anonimo) img.crossOrigin = "anonymous";
     img.onload = () => resolve(img);
     img.onerror = () => resolve(null);
     img.src = src;
   });
 }
+// Foto de outro endereço (Storage): baixa como dado para dentro da página (pedido CORS sempre novo) e desenha de lá.
+// Importante: se o aplicativo já mostrou essa mesma foto numa tag <img> comum, o navegador guarda a resposta SEM o
+// cabeçalho de CORS, e um pedido com crossOrigin pegaria essa cópia e seria bloqueado. O fetch com cache "reload"
+// ignora essa cópia, e a foto entra no card.
+async function carregarImagem(src, falhas) {
+  if (!src) return null;
+  const local = /^(data:|blob:|\/(?!\/))/.test(src);
+  if (local) {
+    const img = await viaImg(src);
+    if (!img) falhas.push(src);
+    return img;
+  }
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 15000);
+  try {
+    const r = await fetch(src, { mode: "cors", cache: "reload", credentials: "omit", signal: ctrl.signal });
+    if (!r.ok) throw new Error(String(r.status));
+    const url = URL.createObjectURL(await r.blob());
+    const img = await viaImg(url);
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    if (img) return img;
+    throw new Error("imagem inválida");
+  } catch {
+    // Segunda chance: a tag <img> com um endereço que o navegador ainda não guardou.
+    const img = await viaImg(`${src}${src.includes("?") ? "&" : "?"}_cors=${Date.now()}`, true);
+    if (!img) falhas.push(src);
+    return img;
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 // ---------- texto ----------
+function fonte(ctx, px, peso, cond) {
+  ctx.font = `${peso} ${px}px ${FAM}`;
+  if ("fontStretch" in ctx) ctx.fontStretch = cond ? "condensed" : "normal";
+}
+function medir(ctx, s, px, peso = 800, cond = false) {
+  fonte(ctx, px, peso, cond);
+  return ctx.measureText(String(s)).width;
+}
 function cortar(ctx, texto, largura) {
   let t = String(texto ?? "");
   if (ctx.measureText(t).width <= largura) return t;
   while (t.length > 1 && ctx.measureText(`${t}…`).width > largura) t = t.slice(0, -1);
   return `${t}…`;
 }
-function txt(ctx, s, x, y, { px = 40, peso = 700, cor = "#FFF", al = "left", max = 0, exp = false, esp = 0, brilho = null } = {}) {
-  ctx.font = `${peso} ${px}px ${FAM}`;
-  if ("fontStretch" in ctx) ctx.fontStretch = exp ? "expanded" : "normal";
+function txt(ctx, s, x, y, { px = 40, peso = 700, cor = "#FFF", al = "left", max = 0, cond = false, esp = 0 } = {}) {
+  fonte(ctx, px, peso, cond);
   if ("letterSpacing" in ctx) ctx.letterSpacing = esp ? `${esp}px` : "0px";
   ctx.fillStyle = cor;
   ctx.textAlign = al;
-  if (brilho) {
-    ctx.shadowColor = brilho;
-    ctx.shadowBlur = 36;
-  }
   ctx.fillText(max ? cortar(ctx, s, max) : String(s ?? ""), x, y);
-  ctx.shadowBlur = 0;
-  ctx.shadowColor = "transparent";
   if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
 }
-// Texto inclinado para frente (a pegada de "velocidade" dos números grandes).
-function italico(ctx, x, y, desenhar, fator = 0.2) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.transform(1, 0, -fator, 1, 0, 0);
-  desenhar();
-  ctx.restore();
-}
-function medir(ctx, s, px, peso = 800, exp = true) {
-  ctx.font = `${peso} ${px}px ${FAM}`;
-  if ("fontStretch" in ctx) ctx.fontStretch = exp ? "expanded" : "normal";
-  return ctx.measureText(String(s)).width;
-}
 // Reduz o corpo do texto até caber na largura.
-function pxQueCabe(ctx, s, pxMax, largura, peso = 800, exp = true) {
+function pxQueCabe(ctx, s, pxMax, largura, peso = 800, cond = true) {
   let px = pxMax;
-  while (px > 24 && medir(ctx, s, px, peso, exp) > largura) px -= 4;
+  while (px > 24 && medir(ctx, s, px, peso, cond) > largura) px -= 4;
   return px;
 }
-function linhasDe(ctx, texto, largura, px, peso, exp, max) {
-  ctx.font = `${peso} ${px}px ${FAM}`;
-  if ("fontStretch" in ctx) ctx.fontStretch = exp ? "expanded" : "normal";
+function linhasDe(ctx, texto, largura, px, peso, cond, max) {
+  fonte(ctx, px, peso, cond);
   const palavras = String(texto || "").split(/\s+/).filter(Boolean);
   const linhas = [];
   let atual = "";
@@ -111,6 +155,14 @@ function linhasDe(ctx, texto, largura, px, peso, exp, max) {
   }
   return linhas;
 }
+const numeroBR = (v) => Number(v || 0).toLocaleString("pt-BR");
+const tempoCurto = (seg) => {
+  const t = Math.max(0, Math.round(seg || 0));
+  const h = Math.floor(t / 3600);
+  const mm = Math.floor((t % 3600) / 60);
+  const ss = t % 60;
+  return h ? `${h}h${String(mm).padStart(2, "0")}` : `${String(mm).padStart(2, "0")}:${String(ss).padStart(2, "0")}`;
+};
 
 // ---------- formas ----------
 function rr(ctx, x, y, w, h, r) {
@@ -118,70 +170,39 @@ function rr(ctx, x, y, w, h, r) {
   if (ctx.roundRect) ctx.roundRect(x, y, w, h, r);
   else ctx.rect(x, y, w, h);
 }
-function estrela(ctx, cx, cy, r, pontas = 5, interno = 0.45) {
-  ctx.beginPath();
-  for (let i = 0; i < pontas * 2; i++) {
-    const ang = (Math.PI / pontas) * i - Math.PI / 2;
-    const raio = i % 2 === 0 ? r : r * interno;
-    ctx.lineTo(cx + Math.cos(ang) * raio, cy + Math.sin(ang) * raio);
-  }
-  ctx.closePath();
-}
-function chama(ctx, cx, cy, s, claro, escuro) {
-  const corpo = (k, sx, sy) => {
-    ctx.beginPath();
-    ctx.moveTo(cx + sx, cy - s * k);
-    ctx.bezierCurveTo(cx + sx + s * 0.1 * k, cy - s * 0.55 * k, cx + s * 0.78 * k, cy - s * 0.2 * k, cx + s * 0.66 * k, cy + s * 0.3 * k);
-    ctx.bezierCurveTo(cx + s * 0.6 * k, cy + s * 0.78 * k, cx + s * 0.22 * k, cy + s * k, cx + sx * 0, cy + s * k);
-    ctx.bezierCurveTo(cx - s * 0.22 * k, cy + s * k, cx - s * 0.6 * k, cy + s * 0.78 * k, cx - s * 0.66 * k, cy + s * 0.3 * k);
-    ctx.bezierCurveTo(cx - s * 0.74 * k, cy - s * 0.05 * k, cx - s * 0.34 * k, cy - s * 0.3 * k, cx - s * 0.3 * k, cy - s * 0.62 * k);
-    ctx.bezierCurveTo(cx - s * 0.1 * k, cy - s * 0.5 * k, cx - s * 0.05 * k, cy - s * 0.8 * k, cx + sx, cy - s * k);
-    ctx.closePath();
-  };
-  const g = ctx.createLinearGradient(0, cy - s, 0, cy + s);
-  g.addColorStop(0, claro);
-  g.addColorStop(1, escuro);
-  corpo(1, 0);
-  ctx.fillStyle = g;
-  ctx.shadowColor = claro;
-  ctx.shadowBlur = 80;
+function quadro(ctx, P, x, y, w, h, { fundo, raio = RAIO, borda = true } = {}) {
+  ctx.fillStyle = fundo || P.quadro;
+  rr(ctx, x, y, w, h, raio);
   ctx.fill();
-  ctx.shadowBlur = 0;
-  ctx.shadowColor = "transparent";
-}
-function silhueta(ctx, cx, base, tam, cor) {
-  ctx.fillStyle = cor;
-  ctx.beginPath();
-  ctx.arc(cx, base - tam * 0.62, tam * 0.2, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.ellipse(cx, base + tam * 0.05, tam * 0.42, tam * 0.4, 0, Math.PI, 0);
-  ctx.fill();
-}
-function foto(ctx, img, x, y, w, h, tema) {
-  if (img) {
-    const e = Math.max(w / img.width, h / img.height);
-    const sw = w / e;
-    const sh = h / e;
-    ctx.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h);
-  } else {
-    ctx.fillStyle = tema.painel;
-    ctx.fillRect(x, y, w, h);
-    silhueta(ctx, x + w / 2, y + h * 0.86, Math.min(w, h) * 0.78, tema.silhueta);
+  if (borda) {
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = P.linha;
+    rr(ctx, x + 1, y + 1, w - 2, h - 2, raio);
+    ctx.stroke();
   }
 }
-function pilula(ctx, texto, x, y, { fundo = "rgba(0,0,0,0.6)", cor = "#FFF", px = 28, h = 54, al = "left" } = {}) {
-  ctx.font = `800 ${px}px ${FAM}`;
-  if ("fontStretch" in ctx) ctx.fontStretch = "normal";
-  if ("letterSpacing" in ctx) ctx.letterSpacing = "2px";
-  const w = ctx.measureText(String(texto)).width + 52;
+function barra(ctx, P, x, y, w, h, pct, cor) {
+  ctx.fillStyle = P.quadro2;
+  rr(ctx, x, y, w, h, h / 2);
+  ctx.fill();
+  const v = Math.max(0, Math.min(100, Number(pct) || 0));
+  if (v > 0) {
+    ctx.fillStyle = cor || P.marca;
+    rr(ctx, x, y, Math.max(h, (w * v) / 100), h, h / 2);
+    ctx.fill();
+  }
+}
+function chip(ctx, texto, x, y, { fundo = "rgba(0,0,0,0.2)", cor = "#FFF", px = 26, h = 58, al = "left", esp = 3 } = {}) {
+  fonte(ctx, px, 800, false);
+  if ("letterSpacing" in ctx) ctx.letterSpacing = `${esp}px`;
+  const w = ctx.measureText(String(texto)).width + 48;
   const x0 = al === "center" ? x - w / 2 : al === "right" ? x - w : x;
   ctx.fillStyle = fundo;
-  rr(ctx, x0, y, w, h, h / 2);
+  rr(ctx, x0, y, w, h, 18);
   ctx.fill();
   ctx.textAlign = "left";
   ctx.fillStyle = cor;
-  ctx.fillText(String(texto), x0 + 26, y + h / 2 + px * 0.35);
+  ctx.fillText(String(texto), x0 + 24, y + h / 2 + px * 0.35);
   if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
   return w;
 }
@@ -200,217 +221,269 @@ function triangulo(ctx, cx, cy, r, cima, cor) {
   ctx.closePath();
   ctx.fill();
 }
-
-// ---------- fundos ----------
-function listras(ctx, L, A, alfa = 0.045, cor = "#FFFFFF") {
-  ctx.save();
-  ctx.globalAlpha = alfa;
+function estrela(ctx, cx, cy, r, cor) {
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const ang = (Math.PI / 5) * i - Math.PI / 2;
+    const raio = i % 2 === 0 ? r : r * 0.45;
+    ctx.lineTo(cx + Math.cos(ang) * raio, cy + Math.sin(ang) * raio);
+  }
+  ctx.closePath();
   ctx.fillStyle = cor;
-  for (let i = -A; i < L + A; i += 96) {
-    ctx.beginPath();
-    ctx.moveTo(i, 0);
-    ctx.lineTo(i + 38, 0);
-    ctx.lineTo(i + 38 - A * 0.62, A);
-    ctx.lineTo(i - A * 0.62, A);
-    ctx.closePath();
-    ctx.fill();
-  }
-  ctx.restore();
-}
-function vinheta(ctx, L, A, forca = 0.6) {
-  const g = ctx.createRadialGradient(L / 2, A * 0.45, Math.min(L, A) * 0.35, L / 2, A * 0.5, Math.max(L, A) * 0.78);
-  g.addColorStop(0, "rgba(0,0,0,0)");
-  g.addColorStop(1, `rgba(0,0,0,${forca})`);
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, L, A);
-}
-function fundoNoite(ctx, L, A, m, { cx = 0.5, cy = 0.3, brilho = 0.42 } = {}) {
-  ctx.fillStyle = "#0A0A09";
-  ctx.fillRect(0, 0, L, A);
-  const g = ctx.createRadialGradient(L * cx, A * cy, 10, L * cx, A * cy, L * 1.05);
-  g.addColorStop(0, rgba(m, brilho));
-  g.addColorStop(0.5, rgba(m, brilho * 0.22));
-  g.addColorStop(1, rgba(m, 0));
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, L, A);
-  listras(ctx, L, A, 0.04);
-  vinheta(ctx, L, A, 0.55);
-}
-function fundoMarca(ctx, L, A, m) {
-  const g = ctx.createLinearGradient(0, 0, L, A);
-  g.addColorStop(0, rgba(mistura(m, [255, 255, 255], 0.16)));
-  g.addColorStop(0.55, rgba(m));
-  g.addColorStop(1, rgba(mistura(m, [0, 0, 0], 0.4)));
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, L, A);
-  listras(ctx, L, A, 0.07, "#000000");
-  vinheta(ctx, L, A, 0.35);
-}
-
-// ---------- peças comuns ----------
-// A marca do personal é o destaque de todo cartão: logo (inteira, sobre um ladrilho branco), foto (círculo) ou a inicial.
-function ladrilhoLogo(ctx, img, x, y, s) {
-  ctx.fillStyle = "#FFFFFF";
-  rr(ctx, x, y, s, s, s * 0.26);
   ctx.fill();
-  const pad = s * 0.1;
-  const e = Math.min((s - pad * 2) / img.width, (s - pad * 2) / img.height);
-  ctx.drawImage(img, x + (s - img.width * e) / 2, y + (s - img.height * e) / 2, img.width * e, img.height * e);
 }
-function circuloFoto(ctx, img, cx, cy, r, t) {
+function cobrir(ctx, img, x, y, w, h) {
+  const e = Math.max(w / img.width, h / img.height);
+  const sw = w / e;
+  const sh = h / e;
+  ctx.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h);
+}
+// Foto do aluno em círculo (ou a inicial dele) com um anel fino.
+function avatar(ctx, P, img, nome, cx, cy, r, anel) {
   ctx.save();
   ctx.beginPath();
   ctx.arc(cx, cy, r, 0, Math.PI * 2);
   ctx.clip();
-  const e = Math.max((r * 2) / img.width, (r * 2) / img.height);
-  ctx.drawImage(img, cx - (img.width * e) / 2, cy - (img.height * e) / 2, img.width * e, img.height * e);
-  ctx.restore();
-  ctx.lineWidth = Math.max(3, r * 0.07);
-  ctx.strokeStyle = t.destaque;
-  ctx.beginPath();
-  ctx.arc(cx, cy, r + 3, 0, Math.PI * 2);
-  ctx.stroke();
-}
-function circuloInicial(ctx, nome, cx, cy, r, t, m) {
-  ctx.fillStyle = rgba(m);
-  ctx.beginPath();
-  ctx.arc(cx, cy, r, 0, Math.PI * 2);
-  ctx.fill();
-  txt(ctx, String(nome || "F").trim().slice(0, 1).toUpperCase(), cx, cy + r * 0.36, { px: r * 1.05, peso: 900, cor: sobre(m), al: "center" });
-  ctx.lineWidth = Math.max(3, r * 0.07);
-  ctx.strokeStyle = t.destaque;
-  ctx.beginPath();
-  ctx.arc(cx, cy, r + 3, 0, Math.PI * 2);
-  ctx.stroke();
-}
-// Desenha a marca do personal dentro de um quadrado/círculo de lado 2r, com o centro em (cx, cy): logo, senão foto, senão inicial.
-function marcaVisual(ctx, img, id, cx, cy, r, t, m) {
-  if (img.marcaLogo) ladrilhoLogo(ctx, img.marcaLogo, cx - r, cy - r, r * 2);
-  else if (img.avatar) circuloFoto(ctx, img.avatar, cx, cy, r, t);
-  else circuloInicial(ctx, id.marca || id.treinador, cx, cy, r, t, m);
-}
-const temPersonal = (id) => !!(id && (id.treinador || id.marca));
-
-// Topo: a marca do personal à esquerda (logo ou foto, nome e empresa), o tipo da imagem à direita.
-// Sem dados do personal, mostra a marca do app.
-function topo(ctx, L, cap, t, img, id, m) {
-  const w = pilula(ctx, cap, L - M, 68, { fundo: t.destaque, cor: t.sobreDestaque, px: 24, h: 60, al: "right" });
-  if (!temPersonal(id)) {
-    if (img.logo) {
-      ctx.fillStyle = "#FFFFFF";
-      rr(ctx, M, 66, 64, 64, 18);
-      ctx.fill();
-      ctx.drawImage(img.logo, M + 5, 71, 54, 54);
-    }
-    txt(ctx, "FOCO PERSONAL", M + 84, 108, { px: 26, peso: 800, cor: t.texto, esp: 5 });
-    return;
-  }
-  const r = 38;
-  marcaVisual(ctx, img, id, M + r, 98, r, t, m);
-  const tx = M + r * 2 + 22;
-  const lim = L - M - w - 28 - tx;
-  const principal = id.marca || id.treinador;
-  txt(ctx, String(principal).toUpperCase(), tx, 94, { px: 32, peso: 900, cor: t.texto, esp: 2, max: lim });
-  txt(ctx, id.marca && id.treinador ? id.treinador : "Seu personal", tx, 128, { px: 24, peso: 600, cor: t.mudo, max: lim });
-}
-function tituloItalico(ctx, texto, x, y, largura, t, { px = 84, linhas = 2 } = {}) {
-  const tam = Math.min(px, pxQueCabe(ctx, String(texto).toUpperCase(), px, largura * 0.95));
-  const ls = linhasDe(ctx, String(texto).toUpperCase(), largura * 0.95, tam, 900, true, linhas);
-  ls.forEach((l, i) => italico(ctx, x, y + i * tam * 1.02, () => txt(ctx, l, 0, 0, { px: tam, peso: 900, cor: t.texto, exp: true })));
-  return y + (ls.length - 1) * tam * 1.02;
-}
-// Rodapé: a assinatura do personal em destaque (foto e/ou logo, "treine com", nome e empresa) e o crédito do app, pequeno.
-function rodape(ctx, L, A, id, t, img, m) {
-  const py = A - 200;
-  const ph = 146;
-  const cy = py + ph / 2;
-  ctx.fillStyle = t.painel;
-  rr(ctx, M, py, L - 2 * M, ph, 36);
-  ctx.fill();
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = t.linha;
-  rr(ctx, M, py, L - 2 * M, ph, 36);
-  ctx.stroke();
-
-  const personal = temPersonal(id);
-  const r = 54;
-  let ex = M + 26 + r; // centro da marca à esquerda
-  // Com foto E logo, a foto fica à esquerda e a logo à direita; com uma só, ela fica à esquerda.
-  const duas = personal && img.avatar && img.marcaLogo;
-  if (personal) {
-    if (duas) circuloFoto(ctx, img.avatar, ex, cy, r, t);
-    else marcaVisual(ctx, img, id, ex, cy, r, t, m);
-  } else {
-    // Sem dados do personal: a marca do app.
-    ctx.fillStyle = "#FFFFFF";
-    ctx.beginPath();
-    ctx.arc(ex, cy, r, 0, Math.PI * 2);
-    ctx.fill();
-    if (img.logo) ctx.drawImage(img.logo, ex - r * 0.86, cy - r * 0.86, r * 1.72, r * 1.72);
-  }
-  const dir = duas ? 96 + 26 : 26;
-  if (duas) ladrilhoLogo(ctx, img.marcaLogo, L - M - 26 - 96, cy - 48, 96);
-  const tx = ex + r + 30;
-  const lim = L - M - dir - tx;
-  const nome = id.treinador || id.marca || "Foco Personal";
-  txt(ctx, personal ? "TREINE COM" : "TREINO ACOMPANHADO", tx, cy - 34, { px: 22, peso: 800, cor: t.destaque, esp: 5 });
-  txt(ctx, nome, tx, cy + 14, { px: 48, peso: 900, cor: t.texto, max: lim });
-  txt(ctx, id.treinador && id.marca ? id.marca : personal ? "Personal trainer" : "Seu treino, com foco", tx, cy + 52, { px: 28, peso: 600, cor: t.mudo, max: lim });
-  if (personal) txt(ctx, "Feito com Foco Personal", L / 2, A - 22, { px: 22, peso: 600, cor: t.mudo, al: "center", esp: 1 });
-}
-
-function temaDe(nome, m) {
-  if (nome === "marca") {
-    const s = sobre(m);
-    return { texto: s, mudo: s === "#FFFFFF" ? "rgba(255,255,255,0.78)" : "rgba(20,16,10,0.7)", linha: "rgba(0,0,0,0.3)", destaque: s, sobreDestaque: rgba(m), painel: "rgba(0,0,0,0.18)", silhueta: "rgba(0,0,0,0.3)", suave: "rgba(0,0,0,0.16)" };
-  }
-  return { texto: "#F7F5EF", mudo: "rgba(247,245,239,0.62)", linha: "rgba(247,245,239,0.28)", destaque: rgba(m), sobreDestaque: sobre(m), painel: "rgba(255,255,255,0.07)", silhueta: "rgba(255,255,255,0.16)", suave: "rgba(255,255,255,0.08)" };
-}
-
-// ---------- peças dos cartões de resultado com bracelete ----------
-const MEDALHA = { 1: "#F4BC12", 2: "#C9D0D8", 3: "#C98A4B" };
-const tempoCurto = (seg) => {
-  const t = Math.max(0, Math.round(seg || 0));
-  const h = Math.floor(t / 3600);
-  const mm = Math.floor((t % 3600) / 60);
-  const ss = t % 60;
-  return h ? `${h}h${String(mm).padStart(2, "0")}` : `${String(mm).padStart(2, "0")}:${String(ss).padStart(2, "0")}`;
-};
-// Foto do aluno em círculo (ou a inicial) com um anel da cor pedida.
-function avatarRedondo(ctx, imgFoto, nome, cx, cy, r, t, anel) {
-  ctx.save();
-  ctx.beginPath();
-  ctx.arc(cx, cy, r, 0, Math.PI * 2);
-  ctx.clip();
-  if (imgFoto) foto(ctx, imgFoto, cx - r, cy - r, r * 2, r * 2, t);
+  if (img) cobrir(ctx, img, cx - r, cy - r, r * 2, r * 2);
   else {
-    ctx.fillStyle = t.painel;
+    ctx.fillStyle = P.quadro2;
     ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
-    txt(ctx, String(nome || "A").trim().slice(0, 1).toUpperCase(), cx, cy + r * 0.36, { px: r * 1.05, peso: 900, cor: t.texto, al: "center", exp: true });
+    txt(ctx, String(nome || "A").trim().slice(0, 1).toUpperCase(), cx, cy + r * 0.34, { px: r * 1.05, peso: 800, cor: P.mudo, al: "center", cond: true });
   }
   ctx.restore();
-  ctx.lineWidth = Math.max(3, r * 0.08);
-  ctx.strokeStyle = anel;
+  ctx.lineWidth = Math.max(3, r * 0.06);
+  ctx.strokeStyle = anel || P.linha;
   ctx.beginPath();
-  ctx.arc(cx, cy, r + 3, 0, Math.PI * 2);
+  ctx.arc(cx, cy, r + ctx.lineWidth / 2, 0, Math.PI * 2);
   ctx.stroke();
 }
-// Tempo em cada zona: barra colorida proporcional e, abaixo, a legenda das cinco zonas.
-function barraDeZonas(ctx, x, y, w, t, zonasSeg, { legenda = true, alt = 22 } = {}) {
+// Foto do aluno em quadrado arredondado (ou a inicial).
+function fotoQuadrada(ctx, P, img, nome, x, y, s, raio = 56) {
+  ctx.save();
+  rr(ctx, x, y, s, s, raio);
+  ctx.clip();
+  if (img) cobrir(ctx, img, x, y, s, s);
+  else {
+    ctx.fillStyle = P.quadro2;
+    ctx.fillRect(x, y, s, s);
+    txt(ctx, String(nome || "A").trim().slice(0, 1).toUpperCase(), x + s / 2, y + s * 0.67, { px: s * 0.55, peso: 800, cor: P.mudo, al: "center", cond: true });
+  }
+  ctx.restore();
+}
+
+// ---------- relevo do campo ----------
+const RELEVO = new Map();
+function desenharRelevo(ctx, L, h, cor) {
+  const chave = "cartao";
+  if (!RELEVO.has(chave)) RELEVO.set(chave, new Path2D(caminho(5, 420, 300)));
+  const esc = Math.max(L / 420, h / 300);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, L, h);
+  ctx.clip();
+  ctx.translate((L - 420 * esc) / 2, (h - 300 * esc) / 2);
+  ctx.scale(esc, esc);
+  ctx.lineWidth = 1;
+  ctx.lineCap = "round";
+  ctx.strokeStyle = cor;
+  ctx.stroke(RELEVO.get(chave));
+  ctx.restore();
+}
+
+// ---------- a marca do personal ----------
+const temPersonal = (id) => !!(id && (id.treinador || id.marca));
+// Logo (inteira, num ladrilho branco), senão a foto (círculo), senão a inicial. `fundoIni` é a cor da bolinha da inicial.
+function marcaVisual(ctx, img, id, cx, cy, r, { fundoIni, corIni, anel }) {
+  if (img.marcaLogo) {
+    ctx.fillStyle = "#FFFFFF";
+    rr(ctx, cx - r, cy - r, r * 2, r * 2, r * 0.5);
+    ctx.fill();
+    const pad = r * 0.2;
+    const e = Math.min((r * 2 - pad * 2) / img.marcaLogo.width, (r * 2 - pad * 2) / img.marcaLogo.height);
+    ctx.drawImage(img.marcaLogo, cx - (img.marcaLogo.width * e) / 2, cy - (img.marcaLogo.height * e) / 2, img.marcaLogo.width * e, img.marcaLogo.height * e);
+  } else if (img.avatar) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.clip();
+    cobrir(ctx, img.avatar, cx - r, cy - r, r * 2, r * 2);
+    ctx.restore();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = anel;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r + 1.5, 0, Math.PI * 2);
+    ctx.stroke();
+  } else {
+    ctx.fillStyle = fundoIni;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+    txt(ctx, String(id.marca || id.treinador || "F").trim().slice(0, 1).toUpperCase(), cx, cy + r * 0.34, { px: r * 1.05, peso: 800, cor: corIni, al: "center", cond: true });
+  }
+}
+function logoApp(ctx, img, cx, cy, r) {
+  ctx.fillStyle = "#FFFFFF";
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fill();
+  if (img.logo) ctx.drawImage(img.logo, cx - r * 0.86, cy - r * 0.86, r * 1.72, r * 1.72);
+}
+
+// ---------- moldura: campo, folha e assinatura ----------
+const ALT_ASSINATURA = 148;
+const MARGEM_BASE = 40;
+
+function moldura(ctx, L, A, cartao, d, P, img) {
+  const id = d.identidade || {};
+  // fundo da imagem inteira = a folha
+  ctx.fillStyle = P.bg;
+  ctx.fillRect(0, 0, L, A);
+
+  // título (grande, condensado, em caixa-alta) e a linha de apoio
+  const titulo = String(cartao.titulo ? cartao.titulo(d) : cartao.cap).toUpperCase();
+  const sub = cartao.sub ? cartao.sub(d) : "";
+  const larg = L - 2 * M;
+  const compacto = A < 1200;
+  const pxMax = A >= 1800 ? 136 : A >= 1300 ? 100 : 92;
+  // quadrado: o título cabe numa linha (reduz até 64); nos outros, até duas linhas
+  const maxLinhas = compacto ? 1 : 2;
+  let px = pxMax;
+  let ls = [];
+  for (; px >= (compacto ? 64 : 52); px -= 4) {
+    ls = linhasDe(ctx, titulo, larg, px, 800, true, 9);
+    if (ls.length <= maxLinhas) break;
+  }
+  if (ls.length > 2 || (compacto && ls.length > 2)) ls = linhasDe(ctx, titulo, larg, px, 800, true, 2);
+
+  const yTopo = compacto ? 56 : 72;
+  const rTile = compacto ? 40 : 46;
+  const yTitulo0 = yTopo + rTile * 2 + (compacto ? 36 : 48) + px * 0.82;
+  const yUltima = yTitulo0 + (ls.length - 1) * px * 1.02;
+  const subPx = compacto ? 30 : 33;
+  const yCampoFim = yUltima + (sub ? 22 + subPx + 6 : 0) + (compacto ? 60 : 72);
+
+  // campo
+  ctx.fillStyle = P.marca;
+  ctx.fillRect(0, 0, L, yCampoFim);
+  desenharRelevo(ctx, L, yCampoFim, css(P.sobreRgb, 0.17));
+  // folha
+  const yFolha = yCampoFim - 36;
+  ctx.fillStyle = P.bg;
+  rr(ctx, 0, yFolha, L, A - yFolha + RAIO_FOLHA, [RAIO_FOLHA, RAIO_FOLHA, 0, 0]);
+  ctx.fill();
+
+  // linha do topo: marca do personal à esquerda, tipo do card à direita
+  const chipW = chip(ctx, cartao.cap.toUpperCase(), L - M, yTopo + rTile - 29, { fundo: css(P.sobreRgb, 0.14), cor: P.sobre, px: 24, h: 58, al: "right" });
+  const principal = temPersonal(id) ? id.marca || id.treinador : "Foco Personal";
+  const secundaria = temPersonal(id) ? (id.marca && id.treinador ? id.treinador : "Seu personal") : "Treino acompanhado";
+  const cx = M + rTile;
+  const cy = yTopo + rTile;
+  if (temPersonal(id)) marcaVisual(ctx, img, id, cx, cy, rTile, { fundoIni: css(P.sobreRgb, 0.16), corIni: P.sobre, anel: css(P.sobreRgb, 0.4) });
+  else logoApp(ctx, img, cx, cy, rTile);
+  const tx = M + rTile * 2 + 24;
+  const lim = L - M - chipW - 24 - tx;
+  txt(ctx, principal.toUpperCase(), tx, cy - 4, { px: 32, peso: 800, cor: P.sobre, esp: 2, max: lim });
+  txt(ctx, secundaria, tx, cy + 34, { px: 26, peso: 600, cor: css(P.sobreRgb, 0.75), max: lim });
+
+  // título
+  ls.forEach((l, i) => txt(ctx, l, M, yTitulo0 + i * px * 1.02, { px, peso: 800, cor: P.sobre, cond: true }));
+  if (sub) txt(ctx, sub, M, yUltima + 24 + subPx, { px: subPx, peso: 600, cor: css(P.sobreRgb, 0.8), max: larg });
+
+  // assinatura do personal
+  assinatura(ctx, L, A, id, P, img);
+
+  return { y: yFolha + 56, base: A - MARGEM_BASE - ALT_ASSINATURA - 32 };
+}
+
+function assinatura(ctx, L, A, id, P, img) {
+  const x = M;
+  const w = L - 2 * M;
+  const y = A - MARGEM_BASE - ALT_ASSINATURA;
+  quadro(ctx, P, x, y, w, ALT_ASSINATURA, { raio: 44 });
+  const cy = y + ALT_ASSINATURA / 2;
+  const r = 46;
+  const personal = temPersonal(id);
+  const duas = personal && img.avatar && img.marcaLogo;
+  const ex = x + 26 + r;
+  if (personal) {
+    if (duas) marcaVisual(ctx, { avatar: img.avatar }, id, ex, cy, r, { fundoIni: P.marca, corIni: P.sobre, anel: P.linha });
+    else marcaVisual(ctx, img, id, ex, cy, r, { fundoIni: P.marca, corIni: P.sobre, anel: P.linha });
+  } else logoApp(ctx, img, ex, cy, r);
+  const dirW = 150;
+  if (duas) {
+    ctx.fillStyle = "#FFFFFF";
+    rr(ctx, x + w - 26 - 84, cy - 42, 84, 84, 24);
+    ctx.fill();
+    const e = Math.min(64 / img.marcaLogo.width, 64 / img.marcaLogo.height);
+    ctx.drawImage(img.marcaLogo, x + w - 26 - 42 - (img.marcaLogo.width * e) / 2, cy - (img.marcaLogo.height * e) / 2, img.marcaLogo.width * e, img.marcaLogo.height * e);
+  } else if (personal && img.logo) {
+    // o crédito do app, discreto, no canto direito
+    ctx.fillStyle = "#FFFFFF";
+    rr(ctx, x + w - 26 - 64, cy - 32, 64, 64, 18);
+    ctx.fill();
+    ctx.drawImage(img.logo, x + w - 26 - 64 + 5, cy - 32 + 5, 54, 54);
+  }
+  const tx = ex + r + 28;
+  const lim = x + w - (personal ? dirW : 26) - tx;
+  const nome = id.treinador || id.marca || "Foco Personal";
+  txt(ctx, personal ? "TREINE COM" : "TREINO ACOMPANHADO", tx, cy - 30, { px: 21, peso: 800, cor: P.destaque, esp: 4 });
+  txt(ctx, nome, tx, cy + 16, { px: 44, peso: 800, cor: P.tinta, max: lim });
+  txt(ctx, id.treinador && id.marca ? id.marca : personal ? "Personal trainer · Foco Personal" : "Seu treino, com foco", tx, cy + 52, { px: 25, peso: 600, cor: P.mudo, max: lim });
+}
+
+// ---------- peças de conteúdo ----------
+function rotulo(ctx, P, texto, x, y, extra = {}) {
+  txt(ctx, String(texto).toUpperCase(), x, y, { px: 24, peso: 800, cor: P.mudo, esp: 4, ...extra });
+}
+function numero(ctx, valor, x, y, px, cor, al = "left", max = 0) {
+  const p = max ? pxQueCabe(ctx, String(valor), px, max, 800, true) : px;
+  txt(ctx, valor, x, y, { px: p, peso: 800, cor, al, cond: true });
+  return p;
+}
+// Quem treinou: foto, nome e uma linha de apoio.
+function linhaAluno(c, sub, { compacta = false } = {}) {
+  const { ctx, P, img, d } = c;
+  const al = (d.identidade || {}).aluno;
+  if (!al || !al.nome) return;
+  const r = compacta || c.base - c.y < 560 ? 40 : 54;
+  avatar(ctx, P, img.aluno, al.nome, c.x + r, c.y + r, r, P.linha);
+  if (r < 50) {
+    txt(ctx, sub ? `${al.nome} · ${sub}` : al.nome, c.x + r * 2 + 24, c.y + r + 12, { px: 36, peso: 800, cor: P.tinta, max: c.w - r * 2 - 24 });
+  } else {
+    txt(ctx, al.nome, c.x + r * 2 + 28, c.y + r - 2, { px: 44, peso: 800, cor: P.tinta, max: c.w - r * 2 - 28 });
+    if (sub) txt(ctx, sub, c.x + r * 2 + 28, c.y + r + 38, { px: 28, peso: 600, cor: P.mudo, max: c.w - r * 2 - 28 });
+  }
+  c.y += r * 2 + (r < 50 ? 26 : 34);
+}
+// Uma fileira de quadros com número e legenda.
+function grade(c, itens, { alt = 150, px = 70 } = {}) {
+  const { ctx, P } = c;
+  const gap = 20;
+  const w = (c.w - gap * (itens.length - 1)) / itens.length;
+  itens.forEach(([v, rot, cor], i) => {
+    const x = c.x + i * (w + gap);
+    quadro(ctx, P, x, c.y, w, alt);
+    numero(ctx, String(v), x + 26, c.y + alt * 0.6, px, cor || P.tinta, "left", w - 52);
+    txt(ctx, rot, x + 26, c.y + alt * 0.86, { px: 26, peso: 600, cor: P.mudo, max: w - 40 });
+  });
+  c.y += alt + gap;
+}
+// Tempo em cada zona de frequência cardíaca: barra proporcional e, abaixo, a legenda das cinco zonas.
+function barraDeZonas(ctx, P, x, y, w, zonasSeg, { legenda = true, alt = 24 } = {}) {
   const z = (zonasSeg || [0, 0, 0, 0, 0]).map((v) => Math.max(0, Number(v) || 0));
   const total = z.reduce((a, b) => a + b, 0);
   ctx.save();
   rr(ctx, x, y, w, alt, alt / 2);
   ctx.clip();
-  ctx.fillStyle = t.suave;
+  ctx.fillStyle = P.quadro2;
   ctx.fillRect(x, y, w, alt);
   if (total > 0) {
-    let cx = x;
+    let px = x;
     z.forEach((v, i) => {
       const lw = (v / total) * w;
       ctx.fillStyle = HR_ZONES[i].color;
-      ctx.fillRect(cx, y, lw, alt);
-      cx += lw;
+      ctx.fillRect(px, y, lw, alt);
+      px += lw;
     });
   }
   ctx.restore();
@@ -418,400 +491,292 @@ function barraDeZonas(ctx, x, y, w, t, zonasSeg, { legenda = true, alt = 22 } = 
   const col = w / 5;
   z.forEach((v, i) => {
     const cx = x + col * i + col / 2;
-    txt(ctx, `Z${i + 1}`, cx, y + alt + 38, { px: 26, peso: 900, cor: HR_ZONES[i].color, al: "center", exp: true });
-    txt(ctx, tempoCurto(v), cx, y + alt + 72, { px: 26, peso: 700, cor: t.mudo, al: "center" });
+    txt(ctx, `Z${i + 1}`, cx, y + alt + 38, { px: 26, peso: 800, cor: HR_ZONES[i].color, al: "center", cond: true });
+    txt(ctx, tempoCurto(v), cx, y + alt + 70, { px: 25, peso: 600, cor: P.mudo, al: "center" });
   });
   return alt + 84;
 }
 
 // ---------- os cartões ----------
+const MEDALHA = { 1: "#F4BC12", 2: "#C9D0D8", 3: "#C98A4B" };
 const TIERS = {
-  bronze: { grad: ["#F1C29A", "#C07A3D", "#7A441F"], texto: "#2B1708", brilho: "#E8A96B", nome: "BRONZE" },
-  prata: { grad: ["#FBFCFD", "#C3CAD2", "#7C8590"], texto: "#1B2026", brilho: "#DCE3EA", nome: "PRATA" },
-  ouro: { grad: ["#FFF0A6", "#F4BC12", "#A87100"], texto: "#2A1A00", brilho: "#FFD84D", nome: "OURO" },
-  lenda: { grad: ["#34302A", "#141210", "#050505"], texto: "#F2B705", brilho: "#F2B705", nome: "LENDA" },
+  bronze: { cor: "#C07A3D", texto: "#2B1708", nome: "BRONZE" },
+  prata: { cor: "#C3CAD2", texto: "#1B2026", nome: "PRATA" },
+  ouro: { cor: "#F4BC12", texto: "#2A1A00", nome: "OURO" },
+  lenda: { cor: "#2B2824", texto: "#F2B705", nome: "LENDA" },
 };
+const NOMES_STATS = { CON: "Consistência", FOR: "Força", RES: "Resistência", INT: "Intensidade", DIS: "Disciplina", EVO: "Evolução" };
 
 const CARTOES = {
-  // ---- Card de atleta (estilo dos cards de jogo) ----
+  // ---- Card de atleta ----
   atleta: {
     cap: "Meu desempenho",
-    fundo: "noite",
-    // Sem moldura de "carta": foto do aluno, nível e os seis indicadores direto sobre o fundo.
-    desenhar(ctx, L, A, d, o, m, t, img) {
+    titulo: (d) => d.nome || "Atleta",
+    sub: (d) => `Nível ${d.nivelNumero} · ${d.nivelNome || ""}`,
+    corpo(c) {
+      const { ctx, L, d, P, img } = c;
       const tier = TIERS[d.tier] || TIERS.ouro;
-      const cor = tier.brilho;
-      const topoY = 190;
-      const baseY = A - 222;
-      const avail = baseY - topoY;
-      // O formato quadrado é baixo: a foto encolhe para os seis indicadores caberem sem tocar na assinatura.
-      const r = Math.max(56, Math.min(140, (avail - 6 * 60 - 192) / 2.7));
-      const cx = L / 2;
-      const cy = topoY + 14 + r;
-
-      // brilho atrás da foto, na cor do nível
-      const halo = ctx.createRadialGradient(cx, cy, r * 0.4, cx, cy, r * 3.2);
-      halo.addColorStop(0, cor + "44");
-      halo.addColorStop(1, cor + "00");
-      ctx.fillStyle = halo;
-      ctx.fillRect(0, topoY - 60, L, r * 6.4);
-
-      // foto (ou inicial) em círculo com anel
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.clip();
-      if (img.fotos[0]) {
-        foto(ctx, img.fotos[0], cx - r, cy - r, r * 2, r * 2, t);
-      } else {
-        ctx.fillStyle = t.painel;
-        ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
-        txt(ctx, String(d.nome || "A").trim().slice(0, 1).toUpperCase(), cx, cy + r * 0.36, { px: r * 1.05, peso: 900, cor, al: "center", exp: true });
-      }
-      ctx.restore();
-      ctx.lineWidth = 8;
-      ctx.strokeStyle = cor;
-      ctx.beginPath();
-      ctx.arc(cx, cy, r + 6, 0, Math.PI * 2);
-      ctx.stroke();
-
-      // nome
-      const nome = String(d.nome || "ATLETA").toUpperCase();
-      const pxNome = pxQueCabe(ctx, nome, Math.min(88, r * 0.7), L - 2 * M, 900, true);
-      const yNome = cy + r + 22 + pxNome;
-      txt(ctx, nome, cx, yNome, { px: pxNome, peso: 900, cor: t.texto, al: "center", exp: true });
-
-      // nível e XP
-      const yPil = yNome + 26;
-      pilula(ctx, `NÍVEL ${d.nivelNumero} · ${String(d.nivelNome || "").toUpperCase()}`, cx, yPil, { fundo: cor, cor: "#17140C", px: 28, h: 56, al: "center" });
-      txt(ctx, `${Number(d.xp || 0).toLocaleString("pt-BR")} XP  ·  desempenho geral ${d.ovr}`, cx, yPil + 56 + 40, { px: 28, peso: 700, cor: t.mudo, al: "center", max: L - 2 * M });
-
-      // seis indicadores em barras
-      const NOMES = { CON: "Consistência", FOR: "Força", RES: "Resistência", INT: "Intensidade", DIS: "Disciplina", EVO: "Evolução" };
+      const livre = c.base - c.y;
+      const compacto = livre < 640;
+      const pxOvr = compacto ? 84 : 150;
+      const S = compacto ? 190 : Math.min(300, Math.max(250, livre - 6 * 66 - 30));
+      fotoQuadrada(ctx, P, img.fotos[0], d.nome, c.x, c.y, S);
+      const tx = c.x + S + 36;
+      rotulo(ctx, P, "Desempenho geral", tx, c.y + 32);
+      const yOvr = c.y + 32 + pxOvr * 0.95;
+      numero(ctx, String(d.ovr ?? 0), tx, yOvr, pxOvr, P.destaque, "left", L - M - tx);
+      const wChip = chip(ctx, tier.nome, tx, Math.min(yOvr + 24, c.y + S - 58), { fundo: tier.cor, cor: tier.texto, px: 26, h: 58 });
+      txt(ctx, `${numeroBR(d.xp)} XP`, tx + wChip + 22, Math.min(yOvr + 24, c.y + S - 58) + 40, { px: 30, peso: 700, cor: P.mudo, max: L - M - tx - wChip - 22 });
+      c.y += S + 32;
       const stats = (d.stats || []).slice(0, 6);
-      const y0 = yPil + 56 + 40 + 34;
-      const rh = Math.max(46, Math.min(84, (baseY - y0) / Math.max(1, stats.length)));
-      const barX = M + 300;
-      const barW = L - M - 110 - barX;
+      const colunas = compacto ? 2 : 1;
+      const linhas = Math.ceil(stats.length / colunas);
+      const rh = Math.max(54, Math.min(86, (c.base - c.y) / Math.max(1, linhas)));
+      const wc = (c.w - (colunas - 1) * 40) / colunas;
       stats.forEach((s, i) => {
-        const yy = y0 + i * rh + rh * 0.66;
-        txt(ctx, NOMES[s.sigla] || s.sigla, M, yy, { px: Math.min(34, rh * 0.5), peso: 700, cor: t.texto, max: 290 });
-        ctx.fillStyle = t.painel;
-        rr(ctx, barX, yy - 20, barW, 18, 9);
-        ctx.fill();
-        const g = ctx.createLinearGradient(barX, 0, barX + barW, 0);
-        g.addColorStop(0, cor + "AA");
-        g.addColorStop(1, cor);
-        ctx.fillStyle = g;
-        rr(ctx, barX, yy - 20, Math.max(18, (barW * Math.max(0, Math.min(100, s.valor))) / 100), 18, 9);
-        ctx.fill();
-        txt(ctx, s.valor, L - M, yy, { px: Math.min(38, rh * 0.55), peso: 900, cor, al: "right", exp: true });
+        const col = colunas === 2 ? i % 2 : 0;
+        const lin = colunas === 2 ? Math.floor(i / 2) : i;
+        const x = c.x + col * (wc + 40);
+        const yy = c.y + lin * rh;
+        txt(ctx, NOMES_STATS[s.sigla] || s.sigla, x, yy + rh * 0.5, { px: Math.min(colunas === 2 ? 28 : 32, rh * 0.5), peso: 700, cor: P.tinta, max: wc * 0.48 });
+        const bx = x + wc * (colunas === 2 ? 0.52 : 0.46);
+        const bw = wc * (colunas === 2 ? 0.3 : 0.4);
+        barra(ctx, P, bx, yy + rh * 0.5 - 12, bw, 16, s.valor, P.marca);
+        numero(ctx, String(s.valor), x + wc, yy + rh * 0.62, Math.min(46, rh * 0.6), P.destaque, "right");
       });
     },
   },
 
-  // ---- Treino concluído (estilo dos apps de corrida) ----
+  // ---- Treino concluído ----
   treino: {
     cap: "Treino concluído",
-    fundo: "noite",
-    desenhar(ctx, L, A, d, o, m, t) {
-      const esc = Math.max(0.8, Math.min(1.25, A / 1350));
-      let y = tituloItalico(ctx, d.titulo || "Treino de hoje", M, 270, L - 2 * M, t, { px: 82, linhas: 2 });
-      y += 70 * esc;
-      // volume: o número grande
+    titulo: (d) => d.titulo || "Treino de hoje",
+    sub: () => "Feito. Um treino a mais na conta.",
+    corpo(c) {
+      const { ctx, d, P } = c;
+      linhaAluno(c, d.duracao ? `treinou ${d.duracao}` : "");
+      const livre = c.base - c.y;
+      const br = d.bracelete && (d.bracelete.avgBpm || d.bracelete.calorias || d.bracelete.duracaoSeg) ? d.bracelete : null;
+      const lista = (d.exercicios || []).map((e) => (typeof e === "string" ? { nome: e, volume: 0 } : e));
+      // orçamento de altura: o essencial (número principal e trio) sempre entra; o resto, conforme couber
+      const altTrio = livre < 520 ? 120 : 140;
+      let usado = 150 + 20 + altTrio + 20;
+      const com = { br: false, zonas: false, legenda: false, parciais: 0 };
+      if (br && livre - usado >= 44 + 110 + 20) {
+        com.br = true;
+        usado += 44 + 110 + 20;
+        if (livre - usado >= 56) {
+          com.zonas = true;
+          usado += 56;
+          if (livre - usado >= 70) {
+            com.legenda = true;
+            usado += 70;
+          }
+        }
+      }
+      if (lista.length >= 2 && livre - usado >= 48 + 2 * 76) {
+        com.parciais = Math.min(lista.length, 6, Math.floor((livre - usado - 48) / 76));
+        usado += 48 + com.parciais * 76;
+      }
+      const hh = Math.min(290, 150 + Math.max(0, livre - usado));
       const vol = d.volume ? Math.round(d.volume).toLocaleString("pt-BR") : String(d.series ?? "—");
-      const pxVol = pxQueCabe(ctx, vol, (d.bracelete ? 180 : 250) * esc, L - 2 * M, 900, true);
-      italico(ctx, M, y + pxVol * 0.8, () => txt(ctx, vol, 0, 0, { px: pxVol, peso: 900, cor: t.destaque, exp: true, brilho: rgba(m, 0.5) }));
-      y += pxVol * 0.8 + 56;
-      txt(ctx, d.volume ? "QUILOS LEVANTADOS" : "SÉRIES FEITAS", M, y, { px: 38, peso: 800, cor: t.mudo, esp: 6 });
-      y += 52;
-      // três números
-      const trio = [
+      quadro(ctx, P, c.x, c.y, c.w, hh);
+      rotulo(ctx, P, d.volume ? "Quilos levantados" : "Séries feitas", c.x + 36, c.y + 56);
+      numero(ctx, vol, c.x + 36, c.y + hh - 34, hh - 100, P.destaque, "left", c.w - 72);
+      c.y += hh + 20;
+      grade(c, [
         [d.series ?? "—", d.previstas ? `séries de ${d.previstas}` : "séries"],
         [d.duracao || "—", "de treino"],
         [d.xp != null ? `+${d.xp}` : "—", "XP"],
-      ];
-      const w3 = (L - 2 * M - 40) / 3;
-      trio.forEach(([v, r], i) => {
-        const x = M + i * (w3 + 20);
-        ctx.fillStyle = t.suave;
-        rr(ctx, x, y, w3, 150 * esc, 28);
-        ctx.fill();
-        txt(ctx, v, x + 28, y + 80 * esc, { px: pxQueCabe(ctx, String(v), 62, w3 - 56, 900, true), peso: 900, cor: t.texto, exp: true });
-        txt(ctx, r, x + 28, y + 122 * esc, { px: 28, peso: 600, cor: t.mudo, max: w3 - 40 });
-      });
-      y += 150 * esc + 50;
-      // com o bracelete: o resultado do cardio feito junto com o treino
-      const br = d.bracelete;
-      if (br && (br.avgBpm || br.calorias || br.duracaoSeg)) {
-        txt(ctx, "COM BRACELETE", M, y, { px: 26, peso: 800, cor: t.mudo, esp: 6 });
-        y += 22;
-        const trio2 = [[br.avgBpm ?? "—", "bpm médio"], [br.maxBpm ?? "—", "bpm máximo"], [br.calorias ?? "—", "kcal"]];
-        trio2.forEach(([v, r], i) => {
-          const x = M + i * (w3 + 20);
-          ctx.fillStyle = t.suave;
-          rr(ctx, x, y, w3, 118 * esc, 26);
-          ctx.fill();
-          txt(ctx, v, x + 26, y + 66 * esc, { px: pxQueCabe(ctx, String(v), 54, w3 - 52, 900, true), peso: 900, cor: t.texto, exp: true });
-          txt(ctx, r, x + 26, y + 100 * esc, { px: 26, peso: 600, cor: t.mudo, max: w3 - 40 });
-        });
-        y += 118 * esc + 26;
-        y += barraDeZonas(ctx, M, y, L - 2 * M, t, br.zonasSeg, { legenda: A - 230 - y > 190, alt: 20 }) + 36;
+      ], { alt: altTrio, px: 62 });
+      if (com.br) {
+        rotulo(ctx, P, "Com bracelete", c.x, c.y + 20);
+        c.y += 44;
+        grade(c, [[br.avgBpm ?? "—", "bpm médio"], [br.maxBpm ?? "—", "bpm máximo"], [br.calorias ?? "—", "kcal"]], { alt: 110, px: 56 });
+        if (com.zonas) c.y += barraDeZonas(ctx, P, c.x, c.y + 4, c.w, br.zonasSeg, { legenda: com.legenda, alt: 20 }) + 32;
       }
-      // parciais por exercício, como as parciais de um treino de corrida
-      const lista = (d.exercicios || []).map((e) => (typeof e === "string" ? { nome: e, volume: 0 } : e)).slice(0, Math.max(0, (A >= 1700 ? 6 : A >= 1300 ? 4 : 0) - (br ? (A >= 1700 ? 1 : 3) : 0)));
-      if (lista.length && A - 230 - y > 150) {
-        txt(ctx, "PARCIAIS", M, y, { px: 26, peso: 800, cor: t.mudo, esp: 6 });
-        y += 24;
-        const maior = Math.max(...lista.map((e) => e.volume || 0), 1);
-        const alt = Math.min(92, (A - 230 - y - 20) / lista.length);
-        lista.forEach((e, i) => {
-          const yy = y + i * alt;
-          txt(ctx, `${i + 1}`, M, yy + alt * 0.62, { px: 32, peso: 900, cor: t.destaque, exp: true });
-          txt(ctx, e.nome, M + 52, yy + alt * 0.52, { px: 31, peso: 700, cor: t.texto, max: L - 2 * M - 320 });
-          const largura = L - 2 * M - 52;
-          const bw = e.volume ? Math.max(40, (e.volume / maior) * (largura - 230)) : largura - 230;
-          const grad = ctx.createLinearGradient(M + 52, 0, M + 52 + bw, 0);
-          grad.addColorStop(0, rgba(m, 0.95));
-          grad.addColorStop(1, rgba(m, 0.45));
-          ctx.fillStyle = grad;
-          rr(ctx, M + 52, yy + alt * 0.66, bw, 14, 7);
-          ctx.fill();
-          if (e.volume) txt(ctx, `${Math.round(e.volume).toLocaleString("pt-BR")} kg`, L - M, yy + alt * 0.6, { px: 32, peso: 800, cor: t.texto, al: "right" });
+      if (com.parciais) {
+        rotulo(ctx, P, "Parciais por exercício", c.x, c.y + 20);
+        c.y += 48;
+        const mostrar = lista.slice(0, com.parciais);
+        const maior = Math.max(...mostrar.map((e) => e.volume || 0), 1);
+        const alt = 76;
+        mostrar.forEach((e, i) => {
+          const yy = c.y + i * alt;
+          txt(ctx, `${i + 1}`, c.x, yy + alt * 0.5, { px: 32, peso: 800, cor: P.destaque, cond: true });
+          txt(ctx, e.nome, c.x + 48, yy + alt * 0.4, { px: 30, peso: 700, cor: P.tinta, max: c.w - 330 });
+          const bw = e.volume ? Math.max(40, (e.volume / maior) * (c.w - 48 - 220)) : c.w - 48 - 220;
+          barra(ctx, P, c.x + 48, yy + alt * 0.58, bw, 12, 100, P.marca);
+          if (e.volume) txt(ctx, `${numeroBR(Math.round(e.volume))} kg`, c.x + c.w, yy + alt * 0.5, { px: 30, peso: 800, cor: P.tinta, al: "right" });
         });
       }
     },
   },
 
-  // ---- Semana (sequência) ----
+  // ---- Semana ----
   semana: {
     cap: "Minha semana",
-    fundo: "noite",
-    desenhar(ctx, L, A, d, o, m, t) {
-      const esc = Math.max(0.8, Math.min(1.2, A / 1350));
-      const destaque = d.semanasSeguidas > 0 ? d.semanasSeguidas : d.diasSemana;
-      const cy = A * 0.335;
-      const claro = rgba(mistura(m, [255, 255, 255], 0.35));
-      const escuro = rgba(mistura(m, [0, 0, 0], 0.18));
-      chama(ctx, L / 2, cy, 205 * esc, claro, escuro);
-      // marca da chama em volta
-      const numero = String(destaque);
-      const pxN = pxQueCabe(ctx, numero, 280 * esc, 270, 900, true);
-      italico(ctx, L / 2 + (pxN * 0.04), cy + pxN * 0.42, () => txt(ctx, numero, 0, 0, { px: pxN, peso: 900, cor: sobre(m), al: "center", exp: true }), 0.14);
-      const legenda = d.semanasSeguidas > 0 ? (d.semanasSeguidas === 1 ? "SEMANA SEGUIDA" : "SEMANAS SEGUIDAS") : destaque === 1 ? "DIA DE TREINO" : "DIAS DE TREINO";
-      const yl = cy + 205 * esc + 112;
-      txt(ctx, legenda, L / 2, yl, { px: 58, peso: 900, cor: t.texto, al: "center", exp: true, esp: 3 });
-      txt(ctx, d.titulo || "", L / 2, yl + 62, { px: 36, peso: 600, cor: t.mudo, al: "center", max: L - 2 * M });
-      // sete dias
+    titulo: (d) => (d.semanasSeguidas > 0 ? `${d.semanasSeguidas} ${d.semanasSeguidas === 1 ? "semana seguida" : "semanas seguidas"}` : `${d.diasSemana} ${d.diasSemana === 1 ? "dia" : "dias"} de treino`),
+    sub: (d) => d.titulo || "",
+    corpo(c) {
+      const { ctx, d, P } = c;
+      linhaAluno(c, "");
       const dias = d.dias && d.dias.length === 7 ? d.dias : [];
       if (dias.length) {
-        const gap = (L - 2 * M) / 7;
-        const yd = yl + 150;
+        rotulo(ctx, P, "Esta semana", c.x, c.y + 22);
+        c.y += 44;
+        const gap = 14;
+        const w = (c.w - gap * 6) / 7;
+        const h = Math.min(190, Math.max(130, (c.base - c.y) * 0.3));
         dias.forEach((dia, i) => {
-          const cx = M + gap * i + gap / 2;
-          ctx.beginPath();
-          ctx.arc(cx, yd, 40, 0, Math.PI * 2);
+          const x = c.x + i * (w + gap);
+          ctx.fillStyle = dia.treinou ? P.marca : P.quadro;
+          rr(ctx, x, c.y, w, h, 30);
+          ctx.fill();
+          if (!dia.treinou) {
+            ctx.lineWidth = dia.hoje ? 4 : 2;
+            ctx.strokeStyle = dia.hoje ? P.destaque : P.linha;
+            rr(ctx, x + 1, c.y + 1, w - 2, h - 2, 30);
+            ctx.stroke();
+          }
+          txt(ctx, dia.rotulo, x + w / 2, c.y + 50, { px: 30, peso: 800, cor: dia.treinou ? P.sobre : dia.hoje ? P.destaque : P.mudo, al: "center" });
           if (dia.treinou) {
-            ctx.fillStyle = rgba(m);
-            ctx.fill();
-            ctx.strokeStyle = sobre(m);
+            ctx.strokeStyle = P.sobre;
             ctx.lineWidth = 9;
             ctx.lineCap = "round";
             ctx.lineJoin = "round";
+            const cy = c.y + h * 0.68;
             ctx.beginPath();
-            ctx.moveTo(cx - 15, yd + 1);
-            ctx.lineTo(cx - 4, yd + 13);
-            ctx.lineTo(cx + 17, yd - 12);
+            ctx.moveTo(x + w / 2 - 16, cy);
+            ctx.lineTo(x + w / 2 - 4, cy + 13);
+            ctx.lineTo(x + w / 2 + 18, cy - 14);
             ctx.stroke();
-          } else {
-            ctx.fillStyle = t.suave;
-            ctx.fill();
-            if (dia.hoje) {
-              ctx.lineWidth = 5;
-              ctx.strokeStyle = rgba(m);
-              ctx.stroke();
-            }
           }
-          txt(ctx, dia.rotulo, cx, yd + 86, { px: 30, peso: 800, cor: dia.hoje ? rgba(m) : t.mudo, al: "center" });
         });
+        c.y += h + 36;
       }
-      txt(ctx, `${d.diasSemana} de ${d.meta} treinos na semana  ·  ${d.totalSessoes} no total`, L / 2, A - 245, { px: 36, peso: 600, cor: t.mudo, al: "center", max: L - 2 * M });
+      const pct = d.meta ? Math.min(100, Math.round((d.diasSemana / d.meta) * 100)) : 0;
+      const hq = 170;
+      quadro(ctx, P, c.x, c.y, c.w, hq);
+      rotulo(ctx, P, "Meta da semana", c.x + 36, c.y + 54);
+      numero(ctx, `${d.diasSemana}/${d.meta}`, c.x + 36, c.y + 128, 84, P.destaque);
+      txt(ctx, d.diasSemana >= d.meta ? "Meta batida" : `Faltam ${Math.max(0, d.meta - d.diasSemana)}`, c.x + c.w - 36, c.y + 60, { px: 28, peso: 700, cor: P.mudo, al: "right" });
+      barra(ctx, P, c.x + c.w * 0.42, c.y + 100, c.w * 0.58 - 36, 22, pct, P.marca);
+      c.y += hq + 20;
+      if (c.base - c.y > 150) grade(c, [[d.totalSessoes ?? 0, "treinos no total"], [d.semanasSeguidas ?? 0, d.semanasSeguidas === 1 ? "semana seguida" : "semanas seguidas"]], { alt: 140, px: 64 });
     },
   },
 
   // ---- Recorde pessoal ----
   recorde: {
     cap: "Novo recorde",
-    fundo: "noite",
-    desenhar(ctx, L, A, d, o, m, t) {
-      const esc = Math.max(0.8, Math.min(1.2, A / 1350));
-      const compacto = A < 1200;
-      const cy = A * (compacto ? 0.24 : 0.265);
-      // raios saindo da medalha
-      ctx.save();
-      ctx.translate(L / 2, cy);
-      for (let i = 0; i < 28; i++) {
-        ctx.rotate((Math.PI * 2) / 28);
-        const g = ctx.createLinearGradient(0, 0, 0, -L);
-        g.addColorStop(0, rgba(m, 0.28));
-        g.addColorStop(1, rgba(m, 0));
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.moveTo(-10, 0);
-        ctx.lineTo(10, 0);
-        ctx.lineTo(60, -L);
-        ctx.lineTo(-60, -L);
-        ctx.closePath();
-        if (i % 2 === 0) ctx.fill();
-      }
-      ctx.restore();
-      // medalha
-      const R = compacto ? 80 : 118 * esc;
-      const mg = ctx.createRadialGradient(L / 2 - R * 0.3, cy - R * 0.3, R * 0.1, L / 2, cy, R);
-      mg.addColorStop(0, "#FFF3B0");
-      mg.addColorStop(0.5, "#F4BC12");
-      mg.addColorStop(1, "#9A6500");
-      ctx.shadowColor = rgba(m, 0.7);
-      ctx.shadowBlur = 90;
+    titulo: (d) => d.exercicio || "Recorde",
+    sub: () => "Recorde pessoal batido",
+    corpo(c) {
+      const { ctx, d, P } = c;
+      linhaAluno(c, "");
+      const livre = c.base - c.y;
+      const hh = Math.min(520, Math.max(300, livre - (d.delta ? 120 : 20)));
+      quadro(ctx, P, c.x, c.y, c.w, hh);
+      // medalha chapada: um círculo na cor da marca com a estrela
+      const r = 62;
+      ctx.fillStyle = P.marca;
       ctx.beginPath();
-      ctx.arc(L / 2, cy, R, 0, Math.PI * 2);
-      ctx.fillStyle = mg;
+      ctx.arc(c.x + 36 + r, c.y + 36 + r, r, 0, Math.PI * 2);
       ctx.fill();
-      ctx.shadowBlur = 0;
-      ctx.lineWidth = 12;
-      ctx.strokeStyle = "rgba(255,255,255,0.55)";
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(L / 2, cy, R * 0.74, 0, Math.PI * 2);
-      ctx.lineWidth = 5;
-      ctx.strokeStyle = "rgba(60,36,0,0.55)";
-      ctx.stroke();
-      estrela(ctx, L / 2, cy + R * 0.02, R * 0.5);
-      ctx.fillStyle = "#4A2E00";
-      ctx.fill();
-      // texto
-      let y = cy + R + (compacto ? 70 : 92 * esc);
-      txt(ctx, "RECORDE PESSOAL", L / 2, y, { px: 40, peso: 900, cor: rgba(m), al: "center", esp: 8, exp: true });
-      y += compacto ? 62 : 74;
-      txt(ctx, d.exercicio, L / 2, y, { px: pxQueCabe(ctx, d.exercicio, 62, L - 2 * M, 800, false), peso: 800, cor: t.texto, al: "center", max: L - 2 * M });
-      if (d.detalhe) {
-        y += compacto ? 46 : 54;
-        txt(ctx, d.detalhe, L / 2, y, { px: 36, peso: 600, cor: t.mudo, al: "center", max: L - 2 * M });
-      }
+      estrela(ctx, c.x + 36 + r, c.y + 36 + r + 2, r * 0.56, P.sobre);
+      rotulo(ctx, P, "Nova marca", c.x + 36 + r * 2 + 28, c.y + 36 + r - 6);
+      if (d.detalhe) txt(ctx, d.detalhe, c.x + 36 + r * 2 + 28, c.y + 36 + r + 38, { px: 32, peso: 600, cor: P.tinta, max: c.w - (36 + r * 2 + 28) - 36 });
       const val = String(d.valor);
-      const pxV = pxQueCabe(ctx, val, compacto ? 170 : 250 * esc, L - 2 * M - 220, 900, true);
-      y += pxV * 0.9 + (compacto ? 30 : 34);
-      const wV = medir(ctx, val, pxV, 900, true);
-      const ouro = ctx.createLinearGradient(0, y - pxV, 0, y);
-      ouro.addColorStop(0, "#FFF3B0");
-      ouro.addColorStop(0.55, "#F4BC12");
-      ouro.addColorStop(1, "#B27800");
-      italico(ctx, (L - wV - 120) / 2, y, () => txt(ctx, val, 0, 0, { px: pxV, peso: 900, cor: ouro, exp: true, brilho: rgba(m, 0.55) }));
-      txt(ctx, d.unidade || "", (L + wV - 120) / 2 + 30, y, { px: 76, peso: 900, cor: t.texto, exp: true });
-      y += compacto ? 70 : 84;
-      if (d.delta) pilula(ctx, `▲ ${d.delta}`, L / 2, y, { fundo: rgba(m), cor: sobre(m), px: 34, h: 66, al: "center" });
+      const unidade = d.unidade || "";
+      const wUn = unidade ? medir(ctx, unidade, 70, 800, true) + 24 : 0;
+      const px = pxQueCabe(ctx, val, Math.min(300, hh - 36 - r * 2 - 60), c.w - 72 - wUn, 800, true);
+      const yv = c.y + hh - 44;
+      numero(ctx, val, c.x + 36, yv, px, P.destaque);
+      if (unidade) txt(ctx, unidade, c.x + 36 + medir(ctx, val, px, 800, true) + 24, yv, { px: Math.min(70, px * 0.4), peso: 800, cor: P.tinta, cond: true });
+      c.y += hh + 24;
+      if (d.delta) chip(ctx, `▲ ${d.delta}`, c.x, c.y, { fundo: P.marca, cor: P.sobre, px: 32, h: 68, esp: 1 });
     },
   },
 
   // ---- Antes e depois ----
   comparativo: {
     cap: "Transformação",
-    fundo: "noite",
-    desenhar(ctx, L, A, d, o, m, t, img) {
-      const esc = Math.max(0.8, Math.min(1.25, A / 1350));
-      let y = tituloItalico(ctx, d.titulo || "Minha evolução", M, 262, L - 2 * M, t, { px: 86, linhas: 1 });
-      y += 40;
+    titulo: (d) => d.titulo || "Minha evolução",
+    sub: (d) => d.posicao || "",
+    corpo(c) {
+      const { ctx, d, o, P, img } = c;
       const temVar = d.variacoes && d.variacoes.length && !o.ocultar;
-      const altMax = A - 250 - y - (temVar ? 250 * esc : 100);
-      const h = Math.min(altMax, 880 * esc);
-      const x0 = M;
-      const w = L - 2 * M;
-      const meio = x0 + w / 2;
-      const incl = 60;
-      const lado = (i, poly) => {
+      const alt = Math.min(c.base - c.y - (temVar ? 170 : 0), 900);
+      const gap = 20;
+      const w = (c.w - gap) / 2;
+      [0, 1].forEach((i) => {
+        const x = c.x + i * (w + gap);
         ctx.save();
-        ctx.beginPath();
-        poly.forEach(([px, py], k) => (k ? ctx.lineTo(px, py) : ctx.moveTo(px, py)));
-        ctx.closePath();
+        rr(ctx, x, c.y, w, alt, 44);
         ctx.clip();
-        const x = i === 0 ? x0 : meio - incl;
-        foto(ctx, img.fotos[i], x, y, w / 2 + incl, h, t);
+        if (img.fotos[i]) cobrir(ctx, img.fotos[i], x, c.y, w, alt);
+        else {
+          ctx.fillStyle = P.quadro2;
+          ctx.fillRect(x, c.y, w, alt);
+          txt(ctx, "Sem foto", x + w / 2, c.y + alt / 2, { px: 30, peso: 600, cor: P.mudo, al: "center" });
+        }
         ctx.restore();
-      };
-      lado(0, [[x0, y], [meio + incl, y], [meio - incl, y + h], [x0, y + h]]);
-      lado(1, [[meio + incl + 16, y], [x0 + w, y], [x0 + w, y + h], [meio - incl + 16, y + h]]);
-      // linha divisória
-      ctx.fillStyle = rgba(m);
-      ctx.beginPath();
-      ctx.moveTo(meio + incl, y);
-      ctx.lineTo(meio + incl + 16, y);
-      ctx.lineTo(meio - incl + 16, y + h);
-      ctx.lineTo(meio - incl, y + h);
-      ctx.closePath();
-      ctx.fill();
-      // etiquetas
-      pilula(ctx, `ANTES  ${d.antes?.data || ""}`.trim(), x0 + 22, y + h - 82, { fundo: "rgba(0,0,0,0.72)", px: 26, h: 56 });
-      pilula(ctx, `DEPOIS  ${d.depois?.data || ""}`.trim(), x0 + w - 22, y + h - 82, { fundo: rgba(m), cor: sobre(m), px: 26, h: 56, al: "right" });
-      y += h + 30;
-      if (d.posicao) txt(ctx, `Posição: ${d.posicao}`, M, y + 36, { px: 30, peso: 600, cor: t.mudo });
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = P.linha;
+        rr(ctx, x + 1, c.y + 1, w - 2, alt - 2, 44);
+        ctx.stroke();
+        const rot = i === 0 ? "ANTES" : "DEPOIS";
+        const data = (i === 0 ? d.antes : d.depois)?.data || "";
+        chip(ctx, `${rot}${data ? `  ${data}` : ""}`, x + 20, c.y + alt - 78, { fundo: i === 0 ? "rgba(20,18,14,0.78)" : css(P.marcaRgb), cor: i === 0 ? "#FFFFFF" : P.sobre, px: 24, h: 54, esp: 2 });
+      });
+      c.y += alt + 28;
       if (temVar) {
-        y += 70;
-        const n = Math.min(3, d.variacoes.length);
-        d.variacoes.slice(0, n).forEach((v, i) => {
-          const x = M + i * (w / n);
-          const val = String(v.valor);
-          const px = pxQueCabe(ctx, val, 92, w / n - 30, 900, true);
-          italico(ctx, x, y + 90, () => txt(ctx, val, 0, 0, { px, peso: 900, cor: t.destaque, exp: true }));
-          txt(ctx, String(v.rotulo).toUpperCase(), x, y + 138, { px: 28, peso: 800, cor: t.mudo, esp: 4 });
-        });
+        grade(c, d.variacoes.slice(0, 3).map((v) => [v.valor, String(v.rotulo)]), { alt: 130, px: 58 });
       }
     },
   },
 
-  // ---- Avaliação (placar do jogador) ----
+  // ---- Avaliação ----
   avaliacao: {
     cap: "Avaliação física",
-    fundo: "noite",
-    desenhar(ctx, L, A, d, o, m, t) {
-      const esc = Math.max(0.8, Math.min(1.25, A / 1350));
-      let y = tituloItalico(ctx, d.titulo || "Avaliação", M, 262, L - 2 * M, t, { px: 80, linhas: 2 });
-      if (d.subtitulo) txt(ctx, d.subtitulo, M, y + 56, { px: 36, peso: 600, cor: t.mudo });
-      y += 130;
+    titulo: (d) => d.titulo || "Avaliação",
+    sub: (d) => d.subtitulo || "",
+    corpo(c) {
+      const { ctx, d, o, P } = c;
+      linhaAluno(c, "", { compacta: true });
       if (d.destaque) {
-        const val = String(d.destaque.valor);
-        const px = pxQueCabe(ctx, val, 230 * esc, L - 2 * M, 900, true);
-        italico(ctx, M, y + px * 0.8, () => txt(ctx, val, 0, 0, { px, peso: 900, cor: t.destaque, exp: true, brilho: rgba(m, 0.5) }));
-        y += px * 0.8 + 56;
-        txt(ctx, String(d.destaque.rotulo).toUpperCase(), M, y, { px: 36, peso: 800, cor: t.mudo, esp: 5, max: L - 2 * M });
-        y += 56;
+        const hh = Math.min(230, Math.max(150, (c.base - c.y) * 0.24));
+        quadro(ctx, P, c.x, c.y, c.w, hh);
+        rotulo(ctx, P, d.destaque.rotulo, c.x + 36, c.y + 54, { max: c.w - 72 });
+        numero(ctx, String(d.destaque.valor), c.x + 36, c.y + hh - 32, hh - 96, P.destaque, "left", c.w - 72);
+        c.y += hh + 22;
       }
       if (o.ocultar) {
         const melhoraram = (d.linhas || []).filter((l) => l.bom === true).length;
-        ctx.fillStyle = t.suave;
-        rr(ctx, M, y, L - 2 * M, 220, 36);
-        ctx.fill();
-        txt(ctx, melhoraram ? `${melhoraram} ${melhoraram === 1 ? "INDICADOR MELHOROU" : "INDICADORES MELHORARAM"}` : "AVALIAÇÃO FEITA", M + 40, y + 100, { px: 46, peso: 900, cor: t.texto, exp: true, max: L - 2 * M - 80 });
-        txt(ctx, "desde a avaliação anterior", M + 40, y + 160, { px: 34, peso: 500, cor: t.mudo });
+        quadro(ctx, P, c.x, c.y, c.w, 200);
+        txt(ctx, melhoraram ? `${melhoraram} ${melhoraram === 1 ? "indicador melhorou" : "indicadores melhoraram"}` : "Avaliação feita", c.x + 36, c.y + 92, { px: 52, peso: 800, cor: P.tinta, cond: true, max: c.w - 72 });
+        txt(ctx, "desde a avaliação anterior", c.x + 36, c.y + 146, { px: 30, peso: 500, cor: P.mudo });
         return;
       }
-      const linhas = (d.linhas || []).slice(0, Math.max(3, Math.floor((A - 250 - y - 10) / 92)));
+      const linhas = (d.linhas || []).slice(0, Math.max(3, Math.floor((c.base - c.y - 8) / 74)));
+      const rh = Math.min(92, (c.base - c.y - 8) / Math.max(1, linhas.length));
+      quadro(ctx, P, c.x, c.y, c.w, rh * linhas.length + 8, { raio: 36 });
       linhas.forEach((l, i) => {
-        const yy = y + i * 92;
-        if (i % 2 === 0) {
-          ctx.fillStyle = t.suave;
-          rr(ctx, M - 16, yy, L - 2 * M + 32, 82, 22);
-          ctx.fill();
+        const yy = c.y + 4 + i * rh;
+        if (i > 0) {
+          ctx.fillStyle = P.linha;
+          ctx.fillRect(c.x + 32, yy, c.w - 64, 2);
         }
-        txt(ctx, l.rotulo, M + 10, yy + 56, { px: 38, peso: 600, cor: t.mudo, max: (L - 2 * M) * 0.45 });
-        let xd = L - M - 10;
-        txt(ctx, l.valor, xd, yy + 56, { px: 44, peso: 900, cor: t.texto, al: "right", max: (L - 2 * M) * 0.36 });
+        txt(ctx, l.rotulo, c.x + 36, yy + rh * 0.62, { px: 32, peso: 600, cor: P.mudo, max: c.w * 0.42 });
+        let xd = c.x + c.w - 36;
+        txt(ctx, l.valor, xd, yy + rh * 0.64, { px: 40, peso: 800, cor: P.tinta, al: "right", max: c.w * 0.3 });
         if (l.delta) {
-          const cor = l.bom === false ? "#FF5C5C" : l.bom === true ? "#4BE38A" : "rgba(255,255,255,0.55)";
-          const txtD = `${String(Math.abs(l.delta)).replace(".", ",")}`;
-          const wV = medir(ctx, l.valor, 44, 900, false);
-          xd = L - M - 10 - Math.min(wV, (L - 2 * M) * 0.36) - 34;
-          txt(ctx, txtD, xd, yy + 56, { px: 36, peso: 800, cor, al: "right" });
-          triangulo(ctx, xd - medir(ctx, txtD, 36, 800, false) - 24, yy + 41, 12, l.delta > 0, cor);
+          const cor = l.bom === false ? P.ruim : l.bom === true ? P.ok : P.mudo;
+          const td = String(Math.abs(l.delta)).replace(".", ",");
+          xd -= Math.min(medir(ctx, l.valor, 40, 800, false), c.w * 0.3) + 34;
+          txt(ctx, td, xd, yy + rh * 0.62, { px: 32, peso: 800, cor, al: "right" });
+          triangulo(ctx, xd - medir(ctx, td, 32, 800, false) - 22, yy + rh * 0.5, 11, l.delta > 0, cor);
         }
       });
     },
@@ -819,345 +784,274 @@ const CARTOES = {
 
   // ---- Relatório do período ----
   relatorio: {
-    cap: "Meu relatório",
-    fundo: "marca",
-    desenhar(ctx, L, A, d, o, m, t) {
-      const esc = Math.max(0.8, Math.min(1.25, A / 1350));
-      let y = tituloItalico(ctx, d.titulo || "Relatório", M, 262, L - 2 * M, t, { px: 80, linhas: 1 });
-      y += 70;
-      const val = String(d.grande);
-      const px = pxQueCabe(ctx, val, 320 * esc, L - 2 * M, 900, true);
-      italico(ctx, M, y + px * 0.8, () => txt(ctx, val, 0, 0, { px, peso: 900, cor: t.texto, exp: true }));
-      y += px * 0.8 + 60;
-      txt(ctx, String(d.legenda || "").toUpperCase(), M, y, { px: 44, peso: 900, cor: t.texto, exp: true, max: L - 2 * M });
-      y += 70;
-      if (d.barras && d.barras.length) {
-        const altMax = Math.max(120, Math.min(330 * esc, A - 250 - y - 330));
+    cap: "Relatório",
+    titulo: (d) => d.titulo || "Relatório",
+    sub: (d) => d.subtitulo || "",
+    corpo(c) {
+      const { ctx, d, o, P } = c;
+      linhaAluno(c, "", { compacta: true });
+      const livre = () => c.base - c.y;
+      const hh = Math.min(300, Math.max(190, livre() * 0.28));
+      quadro(ctx, P, c.x, c.y, c.w, hh);
+      rotulo(ctx, P, d.legenda || "", c.x + 36, c.y + 58, { max: c.w - 72 });
+      numero(ctx, String(d.grande ?? "—"), c.x + 36, c.y + hh - 36, hh - 100, P.destaque, "left", c.w - 72);
+      c.y += hh + 20;
+      if (d.numeros && d.numeros.length && !o.ocultar) {
+        grade(c, d.numeros.slice(0, 3).map((n) => [n.valor, n.rotulo]), { alt: livre() > 560 ? 140 : 120, px: 58 });
+      }
+      if (d.barras && d.barras.length && livre() > 300) {
+        const altMax = Math.max(100, Math.min(260, livre() - 170 - (d.linhas && d.linhas.length ? 90 : 0)));
+        quadro(ctx, P, c.x, c.y, c.w, altMax + 90);
         const n = d.barras.length;
-        const bw = (L - 2 * M - (n - 1) * 22) / n;
+        const gap = 18;
+        const bw = (c.w - 72 - (n - 1) * gap) / n;
         const maior = Math.max(...d.barras.map((b) => b.valor), 1);
         d.barras.forEach((b, i) => {
-          const hb = Math.max(18, (b.valor / maior) * altMax);
-          ctx.fillStyle = b.destaque ? t.texto : "rgba(0,0,0,0.22)";
-          rr(ctx, M + i * (bw + 22), y + altMax - hb, bw, hb, 20);
+          const hb = Math.max(14, (b.valor / maior) * altMax);
+          ctx.fillStyle = b.destaque ? P.marca : P.quadro2;
+          rr(ctx, c.x + 36 + i * (bw + gap), c.y + 28 + altMax - hb, bw, hb, 16);
           ctx.fill();
-          txt(ctx, b.rotulo, M + i * (bw + 22) + bw / 2, y + altMax + 48, { px: 30, peso: 800, cor: t.texto, al: "center", max: bw + 10 });
+          txt(ctx, b.rotulo, c.x + 36 + i * (bw + gap) + bw / 2, c.y + 28 + altMax + 40, { px: 26, peso: 700, cor: b.destaque ? P.tinta : P.mudo, al: "center", max: bw + 10 });
         });
-        y += altMax + 120;
+        c.y += altMax + 90 + 20;
       }
-      (d.linhas || []).slice(0, 3).forEach((l, i) => txt(ctx, l, M, y + i * 58, { px: 40, peso: 800, cor: t.texto, max: L - 2 * M }));
+      const blocos = (d.blocos || []).filter((b) => b.itens && b.itens.length);
+      if (blocos.length && !o.ocultar) {
+        for (const b of blocos) {
+          const espaco = livre() - 70;
+          const rh = 62;
+          const itens = b.itens.slice(0, Math.floor(espaco / rh));
+          if (!itens.length) break;
+          rotulo(ctx, P, b.titulo, c.x, c.y + 24);
+          c.y += 40;
+          itens.forEach((it) => {
+            txt(ctx, it.rotulo, c.x, c.y + 40, { px: 30, peso: 600, cor: P.mudo, max: c.w * 0.55 });
+            txt(ctx, it.valor, c.x + c.w, c.y + 40, { px: 32, peso: 800, cor: it.bom === false ? P.ruim : it.bom === true ? P.ok : P.tinta, al: "right", max: c.w * 0.4 });
+            c.y += rh;
+          });
+          c.y += 14;
+        }
+      }
+      const linhas = (d.linhas || []).slice(0, 3);
+      linhas.forEach((l) => {
+        if (livre() < 56) return;
+        txt(ctx, `• ${l}`, c.x, c.y + 40, { px: 32, peso: 700, cor: P.tinta, max: c.w });
+        c.y += 56;
+      });
     },
   },
-  // ---- Agenda presencial: quem treinou no dia, com a foto de cada aluno ----
-  // dados: { dia: "AAAA-MM-DD", alunos: [{ nome }] }, fotos alinhadas aos alunos; identidade = o personal (foto ou logo dele).
+
   // ---- Resultado do cardio com bracelete (um aluno) ----
   cardio: {
     cap: "Cardio com bracelete",
-    fundo: "noite",
-    desenhar(ctx, L, A, d, o, m, t, img) {
-      const esc = Math.max(0.78, Math.min(1.3, A / 1350));
+    titulo: (d) => d.titulo || "Cardio",
+    sub: (d) => d.quando || "",
+    corpo(c) {
+      const { ctx, d, P, img } = c;
       const gam = d.gamificacao !== false;
-      let y = tituloItalico(ctx, d.titulo || "Cardio", M, 262, L - 2 * M, t, { px: Math.round(72 * Math.min(esc, 1.05)), linhas: A < 1200 ? 1 : 2 });
-      y += 44 * esc;
-
+      const al = (d.identidade || {}).aluno;
       // o aluno: foto, nome e a posição na aula (quando houve aula)
-      const r = Math.round(74 * esc);
-      const ouro = d.posicao ? MEDALHA[d.posicao] || t.destaque : t.destaque;
-      avatarRedondo(ctx, img.fotos[0], d.nome, M + r, y + r, r, t, ouro);
-      const tx = M + r * 2 + 30;
-      txt(ctx, String(d.nome || "Aluno"), tx, y + r - 6, { px: 54 * Math.min(esc, 1.05), peso: 900, cor: t.texto, max: L - tx - M });
+      const r = 60;
+      const ouro = d.posicao ? MEDALHA[d.posicao] || P.marca : P.linha;
+      avatar(ctx, P, img.fotos[0] || (al ? img.aluno : null), d.nome || al?.nome, c.x + r, c.y + r, r, ouro);
+      const tx = c.x + r * 2 + 28;
+      txt(ctx, String(d.nome || al?.nome || "Aluno"), tx, c.y + r - 2, { px: 50, peso: 800, cor: P.tinta, max: c.w - r * 2 - 28 });
       const sub = gam && d.posicao ? `${d.posicao}º lugar${d.participantes ? ` entre ${d.participantes}` : ""}` : d.quando || "Treino individual";
-      txt(ctx, sub, tx, y + r + 38 * esc, { px: 32 * Math.min(esc, 1.05), peso: 800, cor: d.posicao && gam ? ouro : t.mudo, max: L - tx - M });
-      y += r * 2 + 50 * esc;
-
-      // o destaque: XP (gamificação ligada) ou as calorias
-      const grande = gam && d.xp != null ? [`+${d.xp}`, "XP GANHO"] : [String(d.calorias ?? 0), "KCAL GASTAS"];
-      const pxG = pxQueCabe(ctx, grande[0], 190 * esc, L - 2 * M, 900, true);
-      italico(ctx, M, y + pxG * 0.8, () => txt(ctx, grande[0], 0, 0, { px: pxG, peso: 900, cor: t.destaque, exp: true, brilho: rgba(m, 0.5) }));
-      y += pxG * 0.8 + 50 * esc;
-      txt(ctx, grande[1], M, y, { px: 36, peso: 800, cor: t.mudo, esp: 6 });
-      y += 44 * esc;
-
-      const trio = [
-        [d.calorias ?? 0, "kcal"],
-        [d.avgBpm ?? "—", "bpm médio"],
-        [d.maxBpm ?? "—", "bpm máximo"],
-      ];
-      const w3 = (L - 2 * M - 40) / 3;
-      trio.forEach(([v, rot], i) => {
-        const x = M + i * (w3 + 20);
-        ctx.fillStyle = t.suave;
-        rr(ctx, x, y, w3, 140 * esc, 28);
-        ctx.fill();
-        txt(ctx, v, x + 28, y + 78 * esc, { px: pxQueCabe(ctx, String(v), 62, w3 - 56, 900, true), peso: 900, cor: t.texto, exp: true });
-        txt(ctx, rot, x + 28, y + 118 * esc, { px: 28, peso: 600, cor: t.mudo, max: w3 - 40 });
-      });
-      y += 140 * esc + 40 * esc;
-
-      txt(ctx, `TEMPO NAS ZONAS · ${tempoCurto(d.duracaoSeg)}`, M, y, { px: 26, peso: 800, cor: t.mudo, esp: 5 });
-      y += 22;
-      y += barraDeZonas(ctx, M, y, L - 2 * M, t, d.zonasSeg, { legenda: A - y > 330 });
-      if (d.meta && y + 18 + 62 < A - 218) {
-        y += 18;
-        pilula(ctx, d.meta, M, y, { fundo: t.suave, cor: t.texto, px: 28, h: 62 });
-      }
+      txt(ctx, sub, tx, c.y + r + 40, { px: 30, peso: 700, cor: d.posicao && gam ? ouro : P.mudo, max: c.w - r * 2 - 28 });
+      c.y += r * 2 + 34;
+      const grande = gam && d.xp != null ? [`+${d.xp}`, "XP ganho"] : [String(d.calorias ?? 0), "kcal gastas"];
+      const hh = Math.min(260, Math.max(170, (c.base - c.y) * 0.34));
+      quadro(ctx, P, c.x, c.y, c.w, hh);
+      rotulo(ctx, P, grande[1], c.x + 36, c.y + 58);
+      numero(ctx, grande[0], c.x + 36, c.y + hh - 36, hh - 100, P.destaque, "left", c.w - 72);
+      c.y += hh + 20;
+      grade(c, [[d.calorias ?? 0, "kcal"], [d.avgBpm ?? "—", "bpm médio"], [d.maxBpm ?? "—", "bpm máximo"]], { alt: 130, px: 60 });
+      rotulo(ctx, P, `Tempo nas zonas · ${tempoCurto(d.duracaoSeg)}`, c.x, c.y + 24);
+      c.y += 46;
+      c.y += barraDeZonas(ctx, P, c.x, c.y, c.w, d.zonasSeg, { legenda: c.base - c.y > 150 }) + 12;
+      if (d.meta && c.y + 62 < c.base + 20) chip(ctx, d.meta, c.x, c.y, { fundo: P.quadro2, cor: P.tinta, px: 26, h: 58, esp: 0 });
     },
   },
 
   // ---- Resultado da aula ao vivo: todos os participantes ----
   aula: {
     cap: "Aula ao vivo",
-    fundo: "noite",
-    desenhar(ctx, L, A, d, o, m, t, img) {
-      const esc = Math.max(0.78, Math.min(1.3, A / 1350));
+    titulo: (d) => d.titulo || "Aula ao vivo",
+    sub: (d) => d.quando || "",
+    corpo(c) {
+      const { ctx, d, P, img } = c;
       const gam = d.gamificacao !== false;
       const lista = (d.ranking || []).map((p, i) => ({ ...p, foto: img.fotos[i] || null }));
-      let y = tituloItalico(ctx, d.titulo || "Aula ao vivo", M, 262, L - 2 * M, t, { px: Math.round(76 * Math.min(esc, 1.05)), linhas: A < 1200 ? 1 : 2 });
-      if (d.quando) {
-        y += 44 * esc;
-        txt(ctx, d.quando, M, y, { px: 30, peso: 700, cor: t.mudo, max: L - 2 * M });
+      if (!d.semTotais) {
+        grade(c, [
+          [lista.length, lista.length === 1 ? "aluno" : "alunos"],
+          [d.calorias ?? 0, "kcal da turma"],
+          gam ? [d.xp ?? 0, "XP gerado"] : [tempoCurto(d.duracaoSeg), "de aula"],
+        ], { alt: 124, px: 58 });
       }
-      y += 34 * esc;
-
-      // totais da turma (o pódio compartilhado pelo aluno não os mostra)
-      const trio = d.semTotais ? [] : [
-        [lista.length, lista.length === 1 ? "aluno" : "alunos"],
-        [d.calorias ?? 0, "kcal da turma"],
-        gam ? [d.xp ?? 0, "XP gerado"] : [tempoCurto(d.duracaoSeg), "de aula"],
-      ];
-      const w3 = (L - 2 * M - 40) / 3;
-      trio.forEach(([v, rot], i) => {
-        const x = M + i * (w3 + 20);
-        ctx.fillStyle = t.suave;
-        rr(ctx, x, y, w3, 132 * esc, 28);
-        ctx.fill();
-        txt(ctx, v, x + 26, y + 72 * esc, { px: pxQueCabe(ctx, String(v), 60, w3 - 52, 900, true), peso: 900, cor: t.texto, exp: true });
-        txt(ctx, rot, x + 26, y + 110 * esc, { px: 26, peso: 600, cor: t.mudo, max: w3 - 36 });
-      });
-      if (trio.length) y += 132 * esc + 36 * esc;
       if (d.meta) {
-        pilula(ctx, d.meta, M, y, { fundo: t.suave, cor: t.texto, px: 26, h: 56 });
-        y += 56 + 26 * esc;
+        chip(ctx, d.meta, c.x, c.y, { fundo: P.quadro2, cor: P.tinta, px: 26, h: 54, esp: 0 });
+        c.y += 54 + 22;
       }
-
-      const base = A - 226; // acima da assinatura do personal
       if (!lista.length) {
-        txt(ctx, "Ninguém teve a frequência registrada nesta aula.", L / 2, y + 120, { px: 34, peso: 700, cor: t.mudo, al: "center", max: L - 2 * M });
+        txt(ctx, "Ninguém teve a frequência registrada nesta aula.", c.x + c.w / 2, c.y + 100, { px: 32, peso: 600, cor: P.mudo, al: "center", max: c.w });
         return;
       }
-
-      // pódio: os três primeiros, o primeiro maior e no centro
       const top = gam ? lista.slice(0, 3) : [];
       const resto = gam ? lista.slice(3) : lista;
       if (top.length) {
-        const rBase = Math.round(Math.min(104, Math.max(64, (base - y) * (resto.length ? 0.2 : 0.3))) );
+        const rBase = Math.round(Math.min(c.A >= 1800 ? 150 : 100, Math.max(60, (c.base - c.y) * (resto.length ? 0.19 : 0.28))));
         const ordem = top.length === 3 ? [top[1], top[0], top[2]] : top.length === 2 ? [top[1], top[0]] : [top[0]];
-        const col = (L - 2 * M) / Math.max(ordem.length, 3);
-        const cy0 = y + rBase * 1.25 + 16;
+        const col = c.w / Math.max(ordem.length, 3);
+        const cy0 = c.y + rBase * 1.2 + 8;
         ordem.forEach((p, i) => {
-          const centro = top.length === 1 ? L / 2 : M + col * (i + (3 - ordem.length) / 2) + col / 2;
+          const centro = top.length === 1 ? c.x + c.w / 2 : c.x + col * (i + (3 - ordem.length) / 2) + col / 2;
           const primeiro = p.posicao === 1;
-          const r = primeiro ? rBase * 1.18 : rBase * 0.9;
-          const cy = primeiro ? cy0 - rBase * 0.12 : cy0 + rBase * 0.12;
-          avatarRedondo(ctx, p.foto, p.nome, centro, cy, r, t, MEDALHA[p.posicao] || t.destaque);
-          // medalha numerada
-          ctx.fillStyle = MEDALHA[p.posicao] || t.destaque;
+          const r = primeiro ? rBase * 1.15 : rBase * 0.9;
+          const cy = primeiro ? cy0 - rBase * 0.1 : cy0 + rBase * 0.12;
+          avatar(ctx, P, p.foto, p.nome, centro, cy, r, MEDALHA[p.posicao] || P.marca);
+          ctx.fillStyle = MEDALHA[p.posicao] || P.marca;
           ctx.beginPath();
-          ctx.arc(centro + r * 0.78, cy + r * 0.78, 26, 0, Math.PI * 2);
+          ctx.arc(centro + r * 0.78, cy + r * 0.78, 25, 0, Math.PI * 2);
           ctx.fill();
-          txt(ctx, String(p.posicao), centro + r * 0.78, cy + r * 0.78 + 11, { px: 32, peso: 900, cor: "#1B1405", al: "center", exp: true });
-          txt(ctx, String(p.nome || "Aluno").split(/\s+/)[0].toUpperCase(), centro, cy + r + 44, { px: 30, peso: 900, cor: t.texto, al: "center", max: col - 12, esp: 1 });
-          txt(ctx, `${p.xp} XP`, centro, cy + r + 82, { px: 30, peso: 800, cor: primeiro ? "#F4BC12" : t.destaque, al: "center", exp: true });
+          txt(ctx, String(p.posicao), centro + r * 0.78, cy + r * 0.78 + 10, { px: 30, peso: 800, cor: "#1B1405", al: "center", cond: true });
+          txt(ctx, String(p.nome || "Aluno").split(/\s+/)[0], centro, cy + r + 42, { px: 30, peso: 800, cor: P.tinta, al: "center", max: col - 12 });
+          txt(ctx, `${p.xp} XP`, centro, cy + r + 78, { px: 28, peso: 800, cor: P.destaque, al: "center" });
         });
-        y = cy0 + rBase * 1.18 + 96;
+        c.y = cy0 + rBase * 1.15 + 96;
       }
-
-      // os demais participantes, em duas colunas (foto pequena, nome, XP ou kcal)
       if (resto.length) {
-        const linhasMax = Math.max(1, Math.floor((base - y) / (74 * esc)));
+        const altL = 72;
+        const linhasMax = Math.max(1, Math.floor((c.base - c.y) / altL));
         const cabem = Math.min(resto.length, linhasMax * 2);
-        const sobra = resto.length - cabem;
-        const mostrados = sobra > 0 ? resto.slice(0, cabem - 1) : resto.slice(0, cabem);
+        const mostrados = resto.length > cabem ? resto.slice(0, cabem - 1) : resto.slice(0, cabem);
         const extra = resto.length - mostrados.length;
-        const altL = 74 * esc;
-        const wC = (L - 2 * M - 24) / 2;
         const itens = extra > 0 ? [...mostrados, { extra }] : mostrados;
+        const wC = (c.w - 20) / 2;
         const porColuna = Math.ceil(itens.length / 2);
         itens.forEach((p, i) => {
-          const c = Math.floor(i / porColuna);
-          const l = i % porColuna;
-          const x = M + c * (wC + 24);
-          const yy = y + l * altL;
-          ctx.fillStyle = t.suave;
-          rr(ctx, x, yy, wC, altL - 10, 20);
-          ctx.fill();
+          const col = Math.floor(i / porColuna);
+          const lin = i % porColuna;
+          const x = c.x + col * (wC + 20);
+          const yy = c.y + lin * altL;
+          quadro(ctx, P, x, yy, wC, altL - 10, { raio: 24 });
+          const meio = yy + (altL - 10) / 2;
           if (p.extra) {
-            txt(ctx, `+${p.extra} ${p.extra === 1 ? "aluno" : "alunos"}`, x + wC / 2, yy + (altL - 10) / 2 + 11, { px: 30, peso: 800, cor: t.mudo, al: "center" });
+            txt(ctx, `+${p.extra} ${p.extra === 1 ? "aluno" : "alunos"}`, x + wC / 2, meio + 10, { px: 28, peso: 700, cor: P.mudo, al: "center" });
             return;
           }
-          const rr0 = (altL - 10) * 0.36;
-          if (gam) txt(ctx, `${p.posicao}`, x + 20, yy + (altL - 10) / 2 + 11, { px: 28, peso: 900, cor: t.destaque, exp: true });
-          avatarRedondo(ctx, p.foto, p.nome, x + (gam ? 84 : 52), yy + (altL - 10) / 2, rr0, t, "rgba(255,255,255,0.25)");
-          const nx = x + (gam ? 84 : 52) + rr0 + 16;
-          txt(ctx, String(p.nome || "Aluno").split(/\s+/)[0], nx, yy + (altL - 10) / 2 + 10, { px: 28, peso: 800, cor: t.texto, max: wC - (nx - x) - 130 });
-          txt(ctx, gam ? `${p.xp} XP` : `${p.calorias || 0} kcal`, x + wC - 18, yy + (altL - 10) / 2 + 10, { px: 28, peso: 800, cor: t.destaque, al: "right", exp: true });
+          const ra = (altL - 10) * 0.34;
+          if (gam) txt(ctx, `${p.posicao}`, x + 22, meio + 10, { px: 28, peso: 800, cor: P.destaque, cond: true });
+          avatar(ctx, P, p.foto, p.nome, x + (gam ? 84 : 48), meio, ra, P.linha);
+          const nx = x + (gam ? 84 : 48) + ra + 14;
+          txt(ctx, String(p.nome || "Aluno").split(/\s+/)[0], nx, meio + 10, { px: 27, peso: 700, cor: P.tinta, max: wC - (nx - x) - 120 });
+          txt(ctx, gam ? `${p.xp} XP` : `${p.calorias || 0} kcal`, x + wC - 18, meio + 10, { px: 26, peso: 800, cor: P.destaque, al: "right" });
         });
       }
     },
   },
 
+  // ---- Agenda presencial: quem treinou no dia, com a foto de cada aluno ----
   agenda: {
     cap: "Agenda do dia",
-    fundo: "noite",
-    semTopo: true,
-    semRodape: true,
-    desenhar(ctx, L, A, d, o, m, t, { fotos, logo, avatar, marcaLogo }) {
-      const esc = Math.max(0.85, Math.min(1.25, A / 1350));
-      const id = d.identidade || {};
-      const data = new Date(`${d.dia}T12:00:00`);
-      const semana = data.toLocaleDateString("pt-BR", { weekday: "long" }).toUpperCase();
-      const longa = data.toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" }).toUpperCase();
-
-      // Cabeçalho: a marca do personal (foto ou logo) à frente.
-      const r = 66;
-      const cx = M + r;
-      const cy = 64 + r;
-      if (temPersonal(id)) {
-        marcaVisual(ctx, { avatar, marcaLogo }, id, cx, cy, r, t, m);
-      } else {
-        ctx.fillStyle = "#FFFFFF";
-        ctx.beginPath();
-        ctx.arc(cx, cy, r, 0, Math.PI * 2);
-        ctx.fill();
-        if (logo) ctx.drawImage(logo, cx - r * 0.86, cy - r * 0.86, r * 1.72, r * 1.72);
-      }
-      const tx = M + r * 2 + 30;
-      txt(ctx, id.treinador || id.marca || "Foco Personal", tx, cy - 4, { px: 46, peso: 900, cor: t.texto, max: L - tx - M - 250 });
-      txt(ctx, id.treinador && id.marca ? id.marca : "Agenda presencial", tx, cy + 42, { px: 30, peso: 600, cor: t.mudo, max: L - tx - M - 250 });
-      pilula(ctx, "AGENDA DO DIA", L - M, 70, { fundo: t.destaque, cor: t.sobreDestaque, px: 24, h: 60, al: "right" });
-
-      // Dia da semana grande e a data completa.
-      let y = 300 * esc;
-      const px = pxQueCabe(ctx, semana, 150 * esc, L - 2 * M);
-      italico(ctx, M, y, () => txt(ctx, semana, 0, 0, { px, peso: 900, cor: t.texto, exp: true, brilho: rgba(m, 0.4) }));
-      y += 62 * esc;
-      txt(ctx, longa, M, y, { px: 40 * esc, peso: 800, cor: t.destaque, exp: true, esp: 2, max: L - 2 * M });
-      y += 32 * esc;
-
+    titulo: (d) => new Date(`${d.dia}T12:00:00`).toLocaleDateString("pt-BR", { weekday: "long" }),
+    sub: (d) => new Date(`${d.dia}T12:00:00`).toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" }),
+    corpo(c) {
+      const { ctx, d, P, img } = c;
       const alunos = (d.alunos || []).slice(0, 24);
       const extra = (d.alunos || []).length - alunos.length;
       const n = alunos.length + (extra > 0 ? 1 : 0);
       const qtd = (d.alunos || []).length;
-      pilula(ctx, `${qtd} ${qtd === 1 ? "ALUNO TREINOU" : "ALUNOS TREINARAM"}`, M, y, { fundo: t.suave, cor: t.texto, px: 30, h: 64 });
-      y += 64 + 48 * esc;
-
-      // Grade de fotos: escolhe as colunas que dão a maior miniatura dentro do espaço livre.
-      const base = A - 190;
-      const largura = L - 2 * M;
-      const altura = base - y;
-      const gap = 26;
-      const rotulo = 46;
+      chip(ctx, `${qtd} ${qtd === 1 ? "aluno treinou" : "alunos treinaram"}`.toUpperCase(), c.x, c.y, { fundo: P.marca, cor: P.sobre, px: 26, h: 60, esp: 2 });
+      c.y += 60 + 34;
+      const largura = c.w;
+      const altura = c.base - c.y;
+      const gap = 24;
+      const rot = 44;
       let melhor = { tam: 0, cols: 1 };
       for (let cols = 1; cols <= 6; cols += 1) {
         const linhas = Math.ceil(Math.max(n, 1) / cols);
-        const tam = Math.min((largura - (cols - 1) * gap) / cols, (altura - linhas * rotulo - (linhas - 1) * gap) / linhas, 440);
+        const tam = Math.min((largura - (cols - 1) * gap) / cols, (altura - linhas * rot - (linhas - 1) * gap) / linhas, 420);
         if (tam > melhor.tam) melhor = { tam, cols };
       }
       const { tam, cols } = melhor;
       const linhas = Math.ceil(Math.max(n, 1) / cols);
-      const alto = linhas * (tam + rotulo) + (linhas - 1) * gap;
-      const y0 = y + Math.max(0, (altura - alto) / 2);
+      const alto = linhas * (tam + rot) + (linhas - 1) * gap;
+      const y0 = c.y + Math.max(0, (altura - alto) / 2);
       for (let i = 0; i < n; i += 1) {
         const lin = Math.floor(i / cols);
         const naLinha = Math.min(cols, n - lin * cols);
         const col = i % cols;
-        const x0 = M + (largura - (naLinha * tam + (naLinha - 1) * gap)) / 2 + col * (tam + gap);
-        const yy = y0 + lin * (tam + rotulo + gap);
+        const x0 = c.x + (largura - (naLinha * tam + (naLinha - 1) * gap)) / 2 + col * (tam + gap);
+        const yy = y0 + lin * (tam + rot + gap);
         const mais = i >= alunos.length;
-        ctx.save();
-        rr(ctx, x0, yy, tam, tam, tam * 0.24);
-        ctx.clip();
         if (mais) {
-          ctx.fillStyle = t.suave;
-          ctx.fillRect(x0, yy, tam, tam);
-          txt(ctx, `+${extra + 1}`, x0 + tam / 2, yy + tam / 2 + tam * 0.14, { px: tam * 0.4, peso: 900, cor: t.texto, al: "center", exp: true });
-        } else {
-          foto(ctx, fotos[i], x0, yy, tam, tam, t);
+          quadro(ctx, P, x0, yy, tam, tam, { raio: tam * 0.24 });
+          txt(ctx, `+${extra + 1}`, x0 + tam / 2, yy + tam / 2 + tam * 0.12, { px: tam * 0.38, peso: 800, cor: P.tinta, al: "center", cond: true });
+        } else fotoQuadrada(ctx, P, img.fotos[i], alunos[i].nome, x0, yy, tam, tam * 0.24);
+        if (!mais) {
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = P.linha;
+          rr(ctx, x0, yy, tam, tam, tam * 0.24);
+          ctx.stroke();
         }
-        ctx.restore();
-        ctx.lineWidth = 4;
-        ctx.strokeStyle = mais ? t.linha : rgba(m, 0.9);
-        rr(ctx, x0, yy, tam, tam, tam * 0.24);
-        ctx.stroke();
-        const primeiro = mais ? "E MAIS" : String((alunos[i].nome || "Aluno").split(/\s+/)[0]).toUpperCase();
-        txt(ctx, primeiro, x0 + tam / 2, yy + tam + 36, { px: Math.max(24, Math.min(36, tam * 0.15)), peso: 800, cor: t.texto, al: "center", max: tam + gap - 6, esp: 1 });
-      }
-
-      // Rodapé: marca do app, discreta.
-      const yf = A - 120;
-      ctx.fillStyle = t.linha;
-      ctx.fillRect(M, yf - 40, L - 2 * M, 3);
-      txt(ctx, "Treino presencial · feito no Foco Personal", M, yf + 14, { px: 30, peso: 600, cor: t.mudo, max: L - 2 * M - 100 });
-      if (logo) {
-        ctx.fillStyle = "#FFFFFF";
-        rr(ctx, L - M - 62, yf - 26, 62, 62, 18);
-        ctx.fill();
-        ctx.drawImage(logo, L - M - 57, yf - 21, 52, 52);
+        const primeiro = mais ? "e mais" : String((alunos[i].nome || "Aluno").split(/\s+/)[0]);
+        txt(ctx, primeiro, x0 + tam / 2, yy + tam + 34, { px: Math.max(24, Math.min(34, tam * 0.15)), peso: 700, cor: P.tinta, al: "center", max: tam + gap - 6 });
       }
     },
   },
 };
 
-async function desenhar(tipo, dados, { formato = "feed", ocultar = false, semFotos = false } = {}) {
+async function desenhar(tipo, dados, { formato = "feed", ocultar = false, semFotos = false, tema } = {}) {
   const f = FORMATOS_IMAGEM.find((x) => x.id === formato) || FORMATOS_IMAGEM[0];
   const L = f.largura;
   const A = f.altura;
   const cartao = CARTOES[tipo];
   if (!cartao) throw new Error("Tipo de imagem desconhecido");
   try {
-    await Promise.all([document.fonts.load(`900 40px ${FAM}`), document.fonts.load(`700 40px ${FAM}`), document.fonts.load(`500 40px ${FAM}`)]);
+    await Promise.all([document.fonts.load(`800 40px ${FAM}`), document.fonts.load(`600 40px ${FAM}`), document.fonts.load(`700 40px ${FAM}`)]);
   } catch {
     /* sem a fonte da marca o desenho usa a do sistema */
   }
-  const m = corDaMarca();
-  const t = temaDe(cartao.fundo, m);
+  const P = paleta(tema || temaDoApp());
   const canvas = document.createElement("canvas");
   canvas.width = L;
   canvas.height = A;
   const ctx = canvas.getContext("2d");
 
   const id = dados.identidade || {};
-  const [logo, avatar, marcaLogo, fotos] = await Promise.all([
-    carregarImagem("/logo.png"),
-    semFotos ? null : carregarImagem(id.fotoUrl),
-    semFotos ? null : carregarImagem(id.logoUrl),
-    Promise.all((dados.fotos || []).map((u) => (semFotos ? null : carregarImagem(u)))),
+  const falhas = [];
+  const [logo, avatarPersonal, marcaLogo, alunoFoto, fotos] = await Promise.all([
+    carregarImagem("/logo.png", []),
+    semFotos ? null : carregarImagem(id.fotoUrl, falhas),
+    semFotos ? null : carregarImagem(id.logoUrl, falhas),
+    semFotos ? null : carregarImagem(id.aluno?.fotoUrl, falhas),
+    Promise.all((dados.fotos || []).map((u) => (semFotos ? null : carregarImagem(u, falhas)))),
   ]);
+  const img = { fotos, logo, avatar: avatarPersonal, marcaLogo, aluno: alunoFoto };
 
-  if (cartao.fundo === "marca") fundoMarca(ctx, L, A, m);
-  else fundoNoite(ctx, L, A, m);
-  const img = { fotos, logo, avatar, marcaLogo };
-  if (!cartao.semTopo) topo(ctx, L, cartao.cap.toUpperCase(), t, img, id, m);
-  cartao.desenhar(ctx, L, A, dados, { ocultar }, m, t, img);
-  if (!cartao.semRodape) rodape(ctx, L, A, id, t, img, m);
+  const { y, base } = moldura(ctx, L, A, cartao, dados, P, img);
+  cartao.corpo({ ctx, L, A, d: dados, o: { ocultar }, P, img, x: M, w: L - 2 * M, y, base });
 
-  return new Promise((resolve, reject) => {
+  const blob = await new Promise((resolve, reject) => {
     try {
-      canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("Imagem não gerada"))), "image/png");
+      canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Imagem não gerada"))), "image/png");
     } catch (err) {
       reject(err);
     }
   });
+  return { blob, fotosOmitidas: falhas.length > 0 };
 }
 
-// Gera o PNG. Se o navegador bloquear as fotos (servidor sem CORS), refaz sem elas e avisa em `fotosOmitidas`.
+// Gera o PNG. Se alguma foto não puder entrar (bloqueio do navegador ou do servidor), o card sai igual e `fotosOmitidas` avisa.
 export async function gerarImagem(tipo, dados, opcoes = {}) {
   try {
-    return { blob: await desenhar(tipo, dados, opcoes), fotosOmitidas: false };
+    return await desenhar(tipo, dados, opcoes);
   } catch (err) {
-    const temFoto = (dados.fotos && dados.fotos.some(Boolean)) || (dados.identidade && (dados.identidade.fotoUrl || dados.identidade.logoUrl));
+    const temFoto = (dados.fotos && dados.fotos.some(Boolean)) || (dados.identidade && (dados.identidade.fotoUrl || dados.identidade.logoUrl || dados.identidade.aluno?.fotoUrl));
     if (opcoes.semFotos || !temFoto) throw err;
-    return { blob: await desenhar(tipo, dados, { ...opcoes, semFotos: true }), fotosOmitidas: true };
+    const r = await desenhar(tipo, dados, { ...opcoes, semFotos: true });
+    return { ...r, fotosOmitidas: true };
   }
 }
 
@@ -1183,8 +1077,14 @@ export async function entregarImagem(blob, nomeArquivo, titulo) {
   return "baixado";
 }
 
-// Quem aparece no rodapé: o personal do aluno.
-export const identidadeDoAluno = (aluno) => ({ treinador: aluno?.treinadorNome || null, marca: aluno?.marca || null, fotoUrl: aluno?.treinadorFotoUrl || null, logoUrl: aluno?.treinadorLogoUrl || null });
+// Quem aparece no rodapé: o personal do aluno. A foto e o nome do próprio aluno também vão no card.
+export const identidadeDoAluno = (aluno) => ({
+  treinador: aluno?.treinadorNome || null,
+  marca: aluno?.marca || null,
+  fotoUrl: aluno?.treinadorFotoUrl || null,
+  logoUrl: aluno?.treinadorLogoUrl || null,
+  aluno: aluno?.nome ? { nome: aluno.nome, fotoUrl: aluno.fotoUrl || null } : null,
+});
 
 // O mesmo para quem é o próprio personal (ele gera cartões com a marca dele).
 export const identidadeDoPersonal = (t) => ({ treinador: t?.nome || null, marca: t?.marca || null, fotoUrl: t?.fotoUrl || null, logoUrl: t?.logoUrl || null });

@@ -9,6 +9,7 @@ import HistoricoTreino from "../../components/HistoricoTreino";
 import EvolucaoFotos from "../../components/EvolucaoFotos";
 import AvaliacoesFisicas from "../../components/AvaliacoesFisicas";
 import Conquistas from "../../components/Conquistas";
+import RelatoriosAluno from "../../components/RelatorioViews";
 import ProvaProgresso from "../../components/ProvaProgresso";
 import { IconTrend, IconReport } from "../../icons";
 
@@ -29,6 +30,7 @@ const ABAS = [
   ["corpo", "Corpo"],
   ["treinos", "Treinos"],
   ["avaliacoes", "Avaliações"],
+  ["relatorios", "Relatórios"],
   ["conquistas", "Conquistas"],
 ];
 
@@ -52,6 +54,7 @@ export default function Avaliacao() {
         </>
       )}
       {aba === "avaliacoes" && <AvaliacoesFisicas modo="aluno" aluno={aluno} />}
+      {aba === "relatorios" && <RelatoriosAluno aluno={aluno} abaInicial={params.get("tipo") === "avaliacoes" ? "avaliacoes" : "semanal"} />}
       {aba === "conquistas" && <Conquistas />}
     </div>
   );

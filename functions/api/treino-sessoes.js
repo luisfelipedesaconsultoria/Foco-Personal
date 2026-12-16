@@ -4,6 +4,8 @@
 // GET  /api/treino-sessoes?id=<id>    detalhe de uma sessão: cada exercício com o feedback e as séries feitas.
 // GET  /api/treino-sessoes?aberta=1   a sessão em andamento do aluno (ou null).
 // POST /api/treino-sessoes?acao=iniciar     (aluno) abre a sessão do treino de hoje; se já houver uma aberta, devolve ela.
+// POST /api/treino-sessoes?acao=testes      (atendimento) registra testes de carga: { exercicios: [{ nome, series: [{ carga, reps }], execucao 1-5,
+//                                     dificuldade 1-5, comentario }], observacao }. Vira uma sessão já encerrada, no mesmo banco das cargas.
 // POST /api/treino-sessoes?acao=descartar   (aluno) apaga a sessão aberta (ou, com { id }, o último treino registrado, até 24 h depois)
 //                                     junto com as séries e feedbacks dela, e zera o progresso do dia. Para quem finalizou sem querer.
 // POST /api/treino-sessoes?acao=finalizar   (aluno) fecha a sessão: { esforco (1 a 10), comentario }. Os totais saem das
@@ -12,7 +14,7 @@
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, assertAlunoDoTreinador, comoAluno, requireRole } = require('../lib/auth-server');
 const { exigirAcesso } = require('../lib/bloqueio');
-const { abrirSessao, sessaoAberta, fecharSessao, estatisticas, detalheSessao, formatarSessao } = require('../lib/sessoes');
+const { abrirSessao, registrarTestes, sessaoAberta, fecharSessao, estatisticas, detalheSessao, formatarSessao } = require('../lib/sessoes');
 const { pushTreinador, avisarTreinador } = require('../lib/notificar');
 
 async function treinoAtual(supabase, alunoId) {
@@ -83,6 +85,17 @@ module.exports = async (req, res) => {
       }
       const { sessao, nova } = await abrirSessao(supabase, auth.alunoId, treino, { registradaPor: auth.registradoPor, checkin: body.checkin });
       res.status(200).json({ sessao: formatarSessao(sessao), nova });
+      return;
+    }
+
+    if (acao === 'testes') {
+      // Só o personal lança testes, em nome do aluno que está atendendo (X-Aluno-Id).
+      if (auth.registradoPor !== 'treinador') {
+        res.status(403).json({ error: 'Os testes de carga são registrados pelo personal, no atendimento.' });
+        return;
+      }
+      const sessao = await registrarTestes(supabase, auth.alunoId, { exercicios: body.exercicios, observacao: body.observacao, registradaPor: 'treinador' });
+      res.status(200).json({ sessao: formatarSessao(sessao) });
       return;
     }
 

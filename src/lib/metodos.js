@@ -171,6 +171,62 @@ export const METODOS = {
     quando: "Constrói a base aeróbica e ensina o corpo a correr mais tempo.",
     descanso: 0,
   },
+  giantset: {
+    nome: "Série gigante",
+    resumo: "Quatro ou mais exercícios para o mesmo músculo, sem descanso entre eles.",
+    como: ["Faça uma série de cada exercício da sequência, um logo depois do outro.", "Troque de aparelho rápido e mantenha a técnica mesmo cansado.", "Descanse só no fim da volta completa e repita pelo número de rodadas."],
+    quando: "Para esgotar um músculo em pouco tempo, em quem já domina os movimentos.",
+    descanso: 120,
+  },
+  myoreps: {
+    nome: "Myo-reps",
+    resumo: "Uma série de ativação e várias mini-séries curtas, com pausas de poucos segundos.",
+    como: ["Faça uma série de ativação de 12 a 20 repetições, parando perto da falha.", "Descanse de 10 a 15 segundos (cerca de 5 respirações profundas).", "Faça mini-séries de 3 a 5 repetições com a mesma carga, repetindo a pausa, até a repetição cair ou chegar a 4 a 5 mini-séries."],
+    quando: "Isolamentos (rosca, elevação lateral, extensora) para juntar muito volume útil em poucos minutos.",
+    descanso: 120,
+  },
+  dropmecanico: {
+    nome: "Drop set mecânico",
+    resumo: "Em vez de tirar peso, troque para uma variação mais fácil do mesmo exercício.",
+    como: ["Faça a variação mais difícil até quase não conseguir (por exemplo, rosca com pegada aberta).", "Sem descansar, passe para a variação mais forte, com a mesma carga (rosca fechada ou martelo).", "Termine quando a técnica começar a quebrar."],
+    quando: "Quando trocar anilhas atrapalha o ritmo, ou em exercícios de barra e halteres.",
+    descanso: 90,
+  },
+  umemeia: {
+    nome: "Uma repetição e meia",
+    resumo: "Cada repetição é uma completa mais uma meia-repetição na parte mais difícil.",
+    como: ["Desça até o ponto mais alongado do movimento.", "Suba só até a metade e desça de novo.", "Agora suba completo. Isso conta como uma repetição."],
+    quando: "Para treinar a parte mais difícil do movimento com mais tempo sob tensão, em agachamento, supino e remada.",
+    descanso: 90,
+  },
+  parcialalongado: {
+    nome: "Parciais no alongamento",
+    resumo: "Depois de falhar, continue com repetições curtas só na parte alongada do movimento.",
+    como: ["Faça a série completa até não conseguir mais uma repetição inteira.", "Sem largar o peso, continue com meias-repetições só na parte em que o músculo está mais alongado.", "Pare quando não conseguir mais mexer o peso com controle."],
+    quando: "Última série de isolamentos e de máquinas, para músculos que crescem com o alongamento (peito, coxa, bíceps, panturrilha).",
+    descanso: 90,
+  },
+  pausada: {
+    nome: "Repetição com pausa",
+    resumo: "Pare 1 a 2 segundos na parte mais difícil de cada repetição, sem apoiar o peso.",
+    como: ["Desça com controle até a posição mais baixa.", "Segure de 1 a 2 segundos sem relaxar nem rebater.", "Suba com força. Use uma carga um pouco menor do que a de uma série normal."],
+    quando: "Ensina a técnica, tira o impulso e fortalece o ponto fraco do supino, do agachamento e da remada.",
+    descanso: 90,
+  },
+  gvt: {
+    nome: "Volume alemão (10 × 10)",
+    resumo: "Dez séries de dez repetições com carga moderada e descanso curto.",
+    como: ["Escolha uma carga que permita fazer 10 repetições nas primeiras séries, cerca de 60% do máximo.", "Faça 10 séries de 10 repetições com descansos de 60 a 90 segundos.", "Só aumente a carga quando as dez séries saírem limpas. Use em um ou dois exercícios do treino."],
+    quando: "Fase curta de volume alto para quem já treina há bastante tempo e quer crescer; não é para iniciantes.",
+    descanso: 75,
+  },
+  fst7: {
+    nome: "FST-7",
+    resumo: "Sete séries de 8 a 12 repetições com 30 a 45 segundos de descanso, no último exercício do músculo.",
+    como: ["Faça os exercícios normais do músculo primeiro.", "No último exercício (de preferência polia ou máquina), faça 7 séries de 8 a 12 repetições.", "Descanse só de 30 a 45 segundos e busque sentir o músculo cheio."],
+    quando: "Final do treino de músculos grandes, em quem já tem boa base. Método popular entre fisiculturistas, com pouca pesquisa por trás.",
+    descanso: 40,
+  },
   tiro: {
     nome: "Tiros (sprints)",
     resumo: "Corridas curtas em velocidade máxima com descanso completo.",
@@ -181,6 +237,87 @@ export const METODOS = {
 };
 
 export const CHAVES_METODO = Object.keys(METODOS);
+
+// Roteiro curto do método na tela do exercício, já com os números da série (carga e repetições atuais).
+// Devolve uma frase pronta, ou null quando o método não pede nada além da explicação.
+const kgCurto = (n) => String(Math.round(Number(n) * 2) / 2).replace(".", ",");
+export function guiaDoMetodo(chave, { carga, reps, ultimaSerie = false } = {}) {
+  const c = Number(carga) > 0 ? Number(carga) : null;
+  const so = ultimaSerie ? "" : "Na última série: ";
+  switch (chave) {
+    case "dropset":
+      return c ? `${so}${kgCurto(c)} kg até quase a falha, depois ${kgCurto(c * 0.75)} kg e ${kgCurto(c * 0.56)} kg, sem descanso.` : `${so}ao chegar perto da falha, tire 20 a 30% da carga e continue, sem descanso.`;
+    case "dropmecanico":
+      return `${so}ao falhar, passe direto para a variação mais fácil do exercício, com a mesma carga.`;
+    case "restpause":
+      return c ? `${kgCurto(c)} kg até quase a falha, 15 s de pausa e mais repetições com a mesma carga (duas vezes).` : "Até quase a falha, 15 s de pausa e mais repetições com a mesma carga (duas vezes).";
+    case "myoreps":
+      return "Série de ativação de 12 a 20 repetições, depois mini-séries de 3 a 5 com 15 s de pausa, até a repetição cair.";
+    case "cluster":
+      return "Divida a série em blocos de 2 a 3 repetições, com 15 s de pausa entre eles (ex.: 3 + 3 + 3).";
+    case "parcialalongado":
+      return `${so}ao falhar, continue com meias-repetições só na parte alongada do movimento.`;
+    case "parciais":
+      return "7 repetições na metade de baixo, 7 na de cima e 7 completas, sem descanso.";
+    case "umemeia":
+      return "Desça, suba só até a metade, desça de novo e então suba completo: isso é 1 repetição.";
+    case "pausada":
+      return "Pare 1 a 2 segundos na parte mais difícil, sem apoiar o peso, e suba com força.";
+    case "negativa":
+      return "Suba de forma controlada e desça em 3 a 4 segundos.";
+    case "tempo":
+      return "3 s na descida, 1 s parado embaixo e subida firme em 1 a 2 s.";
+    case "falha":
+      return `${so}repita até não conseguir mais uma boa repetição, sem trapacear.`;
+    case "picocontracao":
+      return "No ponto de maior contração, segure 1 a 2 segundos apertando o músculo.";
+    case "gvt":
+      return "10 séries de 10 repetições, com descanso de 60 a 90 s. Só suba a carga quando as dez saírem limpas.";
+    case "fst7":
+      return "7 séries de 8 a 12 repetições, com 30 a 45 s de descanso.";
+    case "unilateral":
+      return "Faça todas as repetições de um lado e depois do outro, começando pelo mais fraco.";
+    default:
+      return null;
+  }
+}
+
+// Em que grupo cada método aparece na lista de escolha e para quem serve (o personal vê a mesma organização na prescrição).
+export const GRUPOS_METODO = [
+  ["intensidade", "Intensidade (mais esforço na série)", ["dropset", "dropmecanico", "restpause", "myoreps", "cluster", "falha", "parcialalongado", "parciais", "umemeia", "pausada", "negativa", "picocontracao", "isometria", "explosivo"]],
+  ["bloco", "Em sequência (vários exercícios seguidos)", ["biset", "superset", "triset", "giantset", "preexaustao", "circuito"]],
+  ["estrutura", "Estrutura de séries e repetições", ["piramide", "piramideinv", "gvt", "fst7", "tempo", "unilateral"]],
+  ["condicionamento", "Condicionamento e cardio", ["emom", "amrap", "tabata", "intervalado", "continuo", "tiro"]],
+];
+
+// Base científica de cada método de musculação, em uma frase: o que a pesquisa mostra, sem exagero.
+export const BASE_CIENTIFICA = {
+  dropset: "Estudos de Fink e colegas (2018) mostram ganho de massa parecido com o de séries normais, em menos tempo.",
+  dropmecanico: "Mesma lógica do drop set: continuar a série em uma variação mais fácil prolonga o esforço sem trocar anilhas.",
+  restpause: "Prestes e colegas (2019) observaram ganho de força e massa semelhantes ao tradicional, com menos tempo de treino.",
+  myoreps: "Método de Borge Fagerli, ainda pouco estudado; a lógica é juntar as repetições mais eficazes com pouca fadiga.",
+  cluster: "Estudos de Tufano e colegas (2017) mostram que pausas curtas dentro da série mantêm a velocidade e a carga mais altas.",
+  falha: "Revisões (Vieira, 2021) mostram que ir até a falha não é obrigatório para crescer, mas pode ajudar em isolamentos.",
+  parcialalongado: "Estudos de Pedrosa (2022) e Kassiano (2023) mostram que treinar no alongamento rende tanto ou mais massa que a amplitude curta.",
+  parciais: "Repetições parciais aumentam o tempo sob tensão; funcionam melhor como complemento do movimento completo.",
+  umemeia: "Variação do treino em amplitude longa: mais tempo na parte difícil do movimento.",
+  pausada: "A pausa remove o impulso elástico e melhora a técnica e a força no ponto fraco (usada em powerlifting).",
+  negativa: "A fase de descida controlada gera bom estímulo e boa adaptação do tendão (Roig, 2009).",
+  biset: "Treinar dois exercícios seguidos poupa tempo e eleva o gasto de energia sem perder o ganho de massa.",
+  superset: "Pares de músculos opostos rendem o mesmo volume em menos tempo, sem perder desempenho (Robbins, 2010; Paz, 2017).",
+  triset: "Aumenta a intensidade e o tempo sob tensão; o ganho vem do volume total, e a fadiga é maior.",
+  giantset: "Muita fadiga local em pouco tempo; é uma forma de juntar volume e exige boa técnica.",
+  preexaustao: "A evidência é fraca: o músculo-alvo se ativa mais, mas a carga do exercício principal cai.",
+  piramide: "Boa para aquecer e subir a carga com segurança; o ganho depende do volume total, não do formato.",
+  piramideinv: "Rende mais carga nas primeiras séries, com a força em dia; o ganho vem do volume total.",
+  gvt: "Método de volume muito alto; funciona por mais volume, mas pede boa recuperação e não é para iniciantes.",
+  fst7: "Popular entre fisiculturistas, com pouca pesquisa; funciona como volume extra de bombeamento.",
+  tempo: "Controlar a cadência melhora a técnica e a qualidade de cada repetição, útil para quem está começando.",
+  unilateral: "Ajuda a perceber e corrigir diferenças de força entre os lados (Bishop, 2018).",
+  isometria: "Fortalece em ângulos específicos e é segura para articulações sensíveis.",
+  explosivo: "Treinar com intenção de velocidade melhora potência e força (Behm e Sale, 1993).",
+  picocontracao: "Aumenta o foco e o controle do músculo; o ganho extra de massa é pequeno.",
+};
 export const metodoDe = (chave) => (chave && METODOS[chave]) || null;
 // "Série tradicional" não precisa de destaque na tela.
 export const metodoVisivel = (chave) => (chave && chave !== "normal" ? METODOS[chave] || null : null);
@@ -207,7 +344,7 @@ export const nomeLimpo = (nome) => String(nome || "").replace(/\s*\((minutos|seg
 // Exercícios seguidos com o mesmo método de bloco formam um bloco: bi-set e super-set de 2 em 2, tri-set de 3 em 3,
 // circuito, EMOM, AMRAP e tabata com todos os seguidos. Um exercício sozinho com esse método vira exercício comum.
 // O aluno vê o bloco inteiro de uma vez e faz uma rodada de cada vez (rodadas = séries).
-export const METODOS_BLOCO = { biset: 2, superset: 2, triset: 3, circuito: Infinity, emom: Infinity, amrap: Infinity, tabata: Infinity };
+export const METODOS_BLOCO = { biset: 2, superset: 2, triset: 3, giantset: 6, circuito: Infinity, emom: Infinity, amrap: Infinity, tabata: Infinity };
 
 export function agruparBlocos(exercicios = []) {
   const blocos = [];

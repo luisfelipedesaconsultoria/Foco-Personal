@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { NoCampo } from "../../components/Campo";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
-import { useAlunos, useRecomendacao, useSemanasDoModelo, useCatalogoPeriodizacao, useTreinosTemplates, useTreinoAtribuido, useExercicios, useApiPost, useComplementosSugeridos } from "../../hooks/useData";
+import { useAlunos, useRecomendacao, useSemanasDoModelo, useCatalogoPeriodizacao, useTreinosTemplates, useTreinoAtribuido, useExercicios, useApiPost, useComplementosSugeridos, useMetodosSugeridos } from "../../hooks/useData";
 import { Card, Chip, PrimaryButton, OutlineButton, Spinner, SectionLabel } from "../../components/ui";
 import { useToast } from "../../components/Toast";
 import CartaoModelo from "../../components/periodizacao/CartaoModelo";
@@ -12,6 +12,7 @@ import RecadoAluno from "../../components/periodizacao/RecadoAluno";
 import Secao from "../../components/periodizacao/Secao";
 import Complementos, { COMPLEMENTOS_VAZIO, resumoComplementos, complementosDosDias } from "../../components/periodizacao/Complementos";
 import NomesDoPrograma from "../../components/periodizacao/NomesDoPrograma";
+import MetodosAvancados, { METODOS_VAZIO, resumoMetodos, metodosDosDias } from "../../components/periodizacao/MetodosAvancados";
 import ProgramaBuilder from "../../components/ProgramaBuilder";
 import { suave } from "../../lib/tema";
 import { IconChevronLeft, IconBlocks, IconCheck } from "../../icons";
@@ -20,6 +21,8 @@ const MARCA = "rgb(var(--c-marca))";
 const OBJETIVOS = [["hipertrofia", "Ganhar massa"], ["forca", "Ficar mais forte"], ["emagrecimento", "Emagrecer"], ["condicionamento", "Condicionamento"], ["saude", "Saúde e longevidade"]];
 const NIVEIS = [["iniciante", "Iniciante"], ["intermediario", "Intermediário"], ["avancado", "Avançado"]];
 const LOCAIS = [["academia", "Academia completa"], ["maquinas", "Só máquinas"], ["casa", "Em casa"]];
+// Foco opcional do modelo: o app sobe na lista os treinos prontos com esse foco (feminino, glúteos, abdômen, peito, costas, implementos, Hyrox, endurance).
+const FOCOS = [["feminino", "Feminino"], ["gluteo", "Glúteos"], ["abdomen", "Abdômen e core"], ["peito", "Peitoral"], ["costas", "Costas"], ["implementos", "Funcional com implementos"], ["hyrox", "Hyrox"], ["endurance", "Endurance"]];
 const RESTRICOES = [["joelho", "Joelho"], ["lombar", "Lombar"], ["ombro", "Ombro"], ["quadril", "Quadril"], ["pescoco", "Pescoço"], ["punho", "Punho ou cotovelo"], ["tornozelo", "Tornozelo"]];
 // O que o personal escolheu por último (mobilidade, alongamento, cardio) vira o ponto de partida do próximo aluno.
 const CHAVE_PADRAO_COMPLEMENTOS = "foco:complementos:padrao";
@@ -108,6 +111,10 @@ export default function GerarPlano() {
   const sugerirComplementos = useComplementosSugeridos();
   const [modalidade, setModalidade] = useState("musculacao");
   const [aberta, setAberta] = useState("modalidade");
+  const sugerirMetodos = useMetodosSugeridos();
+  const [metodosCfg, setMetodosCfg] = useState(METODOS_VAZIO);
+  const [metodosMexido, setMetodosMexido] = useState(false);
+  const [sugMetodos, setSugMetodos] = useState(null);
   const [complementos, setComplementos] = useState(lerPadraoComplementos);
   const [compMexido, setCompMexido] = useState(false);
   const [sug, setSug] = useState(null);
@@ -147,6 +154,27 @@ export default function GerarPlano() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chaveSugestao]);
 
+  // Sugestão de métodos avançados pelo perfil. Enquanto o personal não mexeu, a escolha acompanha a sugestão.
+  const chaveMetodos = JSON.stringify([aluno?.id, perfil.objetivo, perfil.nivel, perfil.dias, perfil.restricoes, perfil.pausa, modalidade, aluno?.idade]);
+  useEffect(() => {
+    if (!aluno) return undefined;
+    let vivo = true;
+    const t = setTimeout(() => {
+      sugerirMetodos({ objetivo: perfil.objetivo, nivel: perfil.nivel, dias: perfil.dias, idade: aluno.idade || undefined, restricoes: perfil.restricoes, pausa: perfil.pausa, modalidade })
+        .then((r) => {
+          if (!vivo) return;
+          setSugMetodos(r);
+          setMetodosCfg((atual) => (metodosMexido || editar ? atual : { incluir: !!r.incluir, metodos: r.metodos || [], intensidade: r.intensidade || "moderada" }));
+        })
+        .catch(() => vivo && setSugMetodos(null));
+    }, 250);
+    return () => {
+      vivo = false;
+      clearTimeout(t);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chaveMetodos]);
+
   // Modo editar: abre nos ajustes da periodização que o aluno já tem.
   useEffect(() => {
     if (!editar || iniciou.current || carregandoTreino || !perAtual?.semanas) return;
@@ -162,6 +190,7 @@ export default function GerarPlano() {
     if (perAtual.variaveis) setVariaveis({ ...VARIAVEIS_PADRAO, ...perAtual.variaveis, reps: perAtual.variaveis.reps || "", leve: perAtual.variaveis.leve === 0 ? "nenhuma" : perAtual.variaveis.leve ? String(perAtual.variaveis.leve) : "" });
     setTreinoSel("atual");
     setComplementos(complementosDosDias(atual?.programa?.dias) || COMPLEMENTOS_VAZIO);
+    setMetodosCfg(metodosDosDias(atual?.programa?.dias) || METODOS_VAZIO);
     setPasso(4);
   }, [editar, carregandoTreino, perAtual, atual, modelos]);
 
@@ -170,6 +199,11 @@ export default function GerarPlano() {
     setCompMexido(true);
     setComplementos(c);
   };
+  const mudarMetodos = (c) => {
+    setMetodosMexido(true);
+    setMetodosCfg(c);
+  };
+  const usarSugestaoMetodos = () => mudarMetodos({ incluir: !!sugMetodos?.incluir, metodos: sugMetodos?.metodos || [], intensidade: sugMetodos?.intensidade || "moderada" });
   const usarSugestao = () => mudarComplementos({ mobilidade: !!sug?.mobilidade, alongamento: sug?.alongamento || null, cardio: sug?.cardio || null, cardioMin: sug?.cardioMin || 10 });
   const alternar = (lista, v) => (lista.includes(v) ? lista.filter((x) => x !== v) : [...lista, v]);
   const textoPorque = (m, motivos) => (m ? [m.paraAluno || m.resumo, ...(motivos || []).filter((x) => !/^Atenção|^Você escolheu/.test(x)).slice(0, 2)].join(" ").slice(0, 600) : "");
@@ -185,7 +219,7 @@ export default function GerarPlano() {
   const verSugestao = async () => {
     setBuscando(true);
     try {
-      const r = await recomendar({ ...perfil, modalidade, idade: aluno?.idade || undefined, tipo: tipo || undefined, ...body(variaveis) });
+      const r = await recomendar({ ...perfil, modalidade, idade: aluno?.idade || undefined, genero: aluno?.genero || undefined, tipo: tipo || undefined, ...body(variaveis) });
       setRec(r);
       setModelo(r.modelo);
       setSemanas(r.semanas);
@@ -237,6 +271,9 @@ export default function GerarPlano() {
   // Em um programa que o aluno já tem, mobilidade/alongamento/cardio só mudam se o personal mexeu neles.
   const corpoComplementos = usandoAtual ? (compMexido ? { complementos: cfgComplementos } : {}) : cfgComplementos ? { complementos: cfgComplementos } : {};
 
+  // Métodos avançados: só vão se o personal ligou (ou, em programa que já existe, mexeu). Desligar tira os que o sistema pôs.
+  const corpoMetodos = usandoAtual && !metodosMexido ? {} : { metodos: metodosCfg.incluir ? { metodos: metodosCfg.metodos, intensidade: metodosCfg.intensidade } : { metodos: [], intensidade: "leve" } };
+
   const atribuir = async () => {
     if (!periodizacao || (!tpl && !usandoAtual)) {
       toast("Escolha o treino que combina com a periodização.");
@@ -245,10 +282,10 @@ export default function GerarPlano() {
     setSalvando(true);
     try {
       if (usandoAtual) {
-        await post("/api/treinos-atribuidos?acao=atualizar-programa", { alunoId, blocoNome: nomeFinal, descricao: atual.programa.descricao, semanasTotais: semanas.length, dias: diasComNomes, periodizacao, ...corpoComplementos });
+        await post("/api/treinos-atribuidos?acao=atualizar-programa", { alunoId, blocoNome: nomeFinal, descricao: atual.programa.descricao, semanasTotais: semanas.length, dias: diasComNomes, periodizacao, ...corpoComplementos, ...corpoMetodos });
         toast("Periodização atualizada. O aluno já vê a semana nova.", "ok");
       } else {
-        await post("/api/treinos-atribuidos", { alunoId, blocoNome: nomeFinal, descricao: tpl.descricao, semanasTotais: semanas.length, dias: diasComNomes, templateId: tpl.id, periodizacao, ...corpoComplementos });
+        await post("/api/treinos-atribuidos", { alunoId, blocoNome: nomeFinal, descricao: tpl.descricao, semanasTotais: semanas.length, dias: diasComNomes, templateId: tpl.id, periodizacao, ...corpoComplementos, ...corpoMetodos });
         if (cfgComplementos) {
           try {
             localStorage.setItem(CHAVE_PADRAO_COMPLEMENTOS, JSON.stringify({ mobilidade: complementos.mobilidade, alongamento: complementos.alongamento, cardio: complementos.cardio, cardioMin: complementos.cardioMin }));
@@ -304,6 +341,9 @@ export default function GerarPlano() {
       </Secao>
       <Secao id="complementos-fim" titulo="Mobilidade, alongamento e cardio" resumo={resumoComplementos(temComplemento(complementos) ? complementos : null)} aberto={abertaFim === "complementos"} onToggle={() => alternarFim("complementos")} feito={temComplemento(complementos)}>
         <Complementos valor={complementos} onChange={mudarComplementos} sugestao={sug} onUsarSugestao={usarSugestao} mexido={compMexido} />
+      </Secao>
+      <Secao id="metodos-fim" titulo="Métodos avançados" resumo={resumoMetodos(metodosCfg)} aberto={abertaFim === "metodos"} onToggle={() => alternarFim("metodos")} feito={metodosCfg.incluir && metodosCfg.metodos.length > 0}>
+        <MetodosAvancados valor={metodosCfg} onChange={mudarMetodos} sugestao={sugMetodos} onUsarSugestao={usarSugestaoMetodos} />
       </Secao>
     </>
   );
@@ -411,6 +451,11 @@ export default function GerarPlano() {
                 <Chip key={v} ativo={perfil.local === v} onClick={() => mudarPerfil({ local: v })}>{r}</Chip>
               ))}
             </Grupo>
+            <Grupo titulo="Foco do treino (opcional)">
+              {FOCOS.map(([v, r]) => (
+                <Chip key={v} ativo={perfil.foco === v} onClick={() => mudarPerfil({ foco: perfil.foco === v ? undefined : v })} data-testid={`foco-${v}`}>{r}</Chip>
+              ))}
+            </Grupo>
             <Grupo titulo="Cuidados (opcional)">
               {RESTRICOES.map(([v, r]) => (
                 <Chip key={v} ativo={perfil.restricoes.includes(v)} onClick={() => mudarPerfil({ restricoes: alternar(perfil.restricoes, v) })}>{r}</Chip>
@@ -427,6 +472,10 @@ export default function GerarPlano() {
 
           <Secao id="complementos" titulo="Mobilidade, alongamento e cardio" resumo={resumoComplementos(temComplemento(complementos) ? complementos : null)} aberto={aberta === "complementos"} onToggle={() => alternarSecao("complementos")} feito={temComplemento(complementos)}>
             <Complementos valor={complementos} onChange={mudarComplementos} sugestao={sug} onUsarSugestao={usarSugestao} mexido={compMexido} />
+          </Secao>
+
+          <Secao id="metodos" titulo="Métodos avançados" resumo={resumoMetodos(metodosCfg)} aberto={aberta === "metodos"} onToggle={() => alternarSecao("metodos")} feito={metodosCfg.incluir && metodosCfg.metodos.length > 0}>
+            <MetodosAvancados valor={metodosCfg} onChange={mudarMetodos} sugestao={sugMetodos} onUsarSugestao={usarSugestaoMetodos} />
           </Secao>
 
           <Secao id="variaveis" titulo="Variáveis" resumo={resumoVar || "Padrão do tipo"} aberto={aberta === "variaveis"} onToggle={() => alternarSecao("variaveis")} feito={!!resumoVar}>
