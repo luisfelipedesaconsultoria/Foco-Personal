@@ -18,6 +18,7 @@ import { ChipMeta } from "../../components/aula/MetaUI";
 import { hojeISO } from "../../lib/format";
 import CompartilharImagem from "../../components/CompartilharImagem";
 import { identidadeDoAluno } from "../../lib/cartaoImagem";
+import { marcarAluno } from "../../lib/mesa";
 import { suave } from "../../lib/tema";
 import { IconClose, IconCheck, IconDumbbell, IconBolt, IconFlame, IconHeartbeat, IconTrophy, IconStop, IconChevronRight } from "../../icons";
 import BlockedScreen from "./BlockedScreen";
@@ -98,7 +99,7 @@ function TrocarExercicio({ ex, hoje = [], comoAluno = false, onClose, onTrocado 
 }
 
 // `atendimento` ({ alunoId, nome }): o personal está atendendo o aluno presencialmente e lança o treino no próprio celular.
-export default function Sessao({ atendimento = null }) {
+export default function Sessao({ atendimento = null, faixaMesa = null }) {
   const navigate = useNavigate();
   const casa = atendimento ? `/treinador/atendimento/${atendimento.alunoId}` : "/aluno";
   // O menu onde se escolhe o treino do dia: a aba Treino do atendimento, ou a tela Treino do aluno.
@@ -230,7 +231,11 @@ export default function Sessao({ atendimento = null }) {
     if (!exercicios.length || sessao) return;
     let vivo = true;
     iniciar()
-      .then((r) => vivo && r?.sessao && setSessao({ id: r.sessao.id, iniciadaEm: r.sessao.iniciadaEm }))
+      .then((r) => {
+        // Atendimento com vários alunos: o botão dele no topo passa a mostrar "treinando".
+        if (atendimento && r?.sessao) marcarAluno(atendimento.alunoId, "treinando");
+        if (vivo && r?.sessao) setSessao({ id: r.sessao.id, iniciadaEm: r.sessao.iniciadaEm });
+      })
       .catch(() => {});
     return () => {
       vivo = false;
@@ -461,6 +466,7 @@ export default function Sessao({ atendimento = null }) {
     try {
       await aguardarFila();
       const r = await finalizar({ esforco, comentario: comentario.trim() || undefined, local: resumoLocal() });
+      if (atendimento) marcarAluno(atendimento.alunoId, "ok");
       // Com o bracelete ligado, a medição passa a fazer parte deste treino (calorias, zonas e XP do cardio).
       if (aoVivo?.noAr && !aoVivo.naAula && r?.sessao?.id) { // dentro de uma aula, o bracelete é da aula: ela continua
         const c = await aoVivo.finalizarTreino({ treinoSessaoId: r.sessao.id, semResultado: true });
@@ -526,6 +532,7 @@ export default function Sessao({ atendimento = null }) {
     try {
       await aguardarFila();
       await descartar(id);
+      if (atendimento) marcarAluno(atendimento.alunoId, "novo");
       // O bracelete ligado nesse treino também sai: nada dele fica registrado.
       const braceleteDoTreino = aoVivo?.noAr && !aoVivo.naAula;
       if (braceleteDoTreino) await aoVivo.finalizarTreino({ descartar: true });
@@ -768,6 +775,7 @@ export default function Sessao({ atendimento = null }) {
         atualId={ex.id}
         tempo={mmss(decorrido)}
         atendimento={atendimento?.nome}
+        faixaMesa={faixaMesa}
         kicker={emBloco && ativoBloco ? `${METODOS[blocoAtual.metodo]?.nome || "Bloco"} · rodada ${Math.min(rodadaBloco + 1, blocoAtual.rodadas)} de ${blocoAtual.rodadas}` : `Exercício ${idxEx + 1} de ${exercicios.length}`}
         rotuloRodada={emBloco ? "Exercícios do bloco, na ordem" : undefined}
         titulo={nomeLimpo(ativoItem.nome)}

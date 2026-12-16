@@ -201,7 +201,7 @@ function PainelLateral({ ultima, rodada, sugestao, obs, dica, onDetalhes, onAmpl
 }
 
 export default function TelaExercicio({
-  ex, indice, total, itens, progressoDe, atualId, tempo, atendimento, kicker, titulo,
+  ex, indice, total, itens, progressoDe, atualId, tempo, atendimento, faixaMesa, kicker, titulo,
   serieIdx, series, serieFeita, cargaDe, un, valores, ajustar, ultima, sugestao,
   podeFinalizar, rotuloBotao, onFinalizar, onFechar, onRoteiro,
   abas, onAba, onTrocar, acaoEncerrar, onEncerrar, onMetodo, gravarTecnica, sessaoId, cardio, faixaCardio, bpm, kcal, rotuloRodada, captura,
@@ -225,6 +225,8 @@ export default function TelaExercicio({
 
   return (
     <div data-tela-exercicio className="h-[100dvh] max-w-[420px] mx-auto px-4 pt-[calc(0.5rem+env(safe-area-inset-top))] pb-[calc(0.75rem+env(safe-area-inset-bottom))] flex flex-col overflow-hidden page-enter">
+      {/* atendimento com vários alunos: os botões dos alunos, no alto */}
+      {faixaMesa}
       {/* topo: sair, progresso (toque abre a lista) e tempo */}
       <div className="flex items-center gap-2 flex-shrink-0">
         <button onClick={onFechar} aria-label="Sair ou encerrar o treino" className="w-11 h-11 -ml-2 flex items-center justify-center text-muted rounded-[12px] flex-shrink-0">

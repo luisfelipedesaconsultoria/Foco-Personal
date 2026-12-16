@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useAlunos, useTreinoAtribuido, useHistoricoTreino, useTrocarDia, useSessaoTreino, useTreinoSessoes, useFinanceiro, useApiPost } from "../../hooks/useData";
 import { useAuth } from "../../hooks/useAuth";
@@ -19,6 +19,8 @@ import ResumoCheckin from "../../components/ResumoCheckin";
 import TestesDeCarga from "../../components/treino/TestesDeCarga";
 import SessaoTestesTela from "../../components/treino/SessaoTestes";
 import ResumoAtendimento from "../../components/ResumoAtendimento";
+import FaixaMesa from "../../components/atendimento/FaixaMesa";
+import { marcarAluno, mesaAtual, statusAtual, temRascunhoDeTestes, tirarDaMesa } from "../../lib/mesa";
 import { IconChevronLeft, IconWallet, IconDumbbell, IconHeartbeat, IconCheckin, IconPlay, IconTrend, IconCamera, IconCard, IconMegaphone, IconVideo, IconAthlete, IconBolt, IconCheck } from "../../icons";
 
 const ABAS = [
@@ -36,35 +38,57 @@ function useAtendimento(alunoId) {
   useEffect(() => () => soltarAtendimento(geracao), [geracao]);
 }
 
+// A última lista de alunos fica guardada: trocar de aluno na mesa abre o outro na hora, sem girar de novo a tela.
+let alunosEmCache = null;
 function useAlunoDoAtendimento(alunoId) {
-  const { data: alunos, loading, error, reload } = useAlunos();
-  return { aluno: (alunos || []).find((a) => a.id === alunoId) || null, loading, error, reload };
+  const { data, loading, error, reload } = useAlunos();
+  if (data) alunosEmCache = data;
+  const lista = data || alunosEmCache || [];
+  return { aluno: lista.find((a) => a.id === alunoId) || null, loading: loading && !lista.length, error, reload };
 }
+
+// Para onde a troca de aluno leva dentro de uma tela cheia (treino ou testes): o treino aberto ou os testes em andamento do outro
+// aluno, se houver; senão a central dele. Na central, a troca leva sempre à central do outro aluno.
+const centralDe = (id, aba = "treino") => `/treinador/atendimento/${id}?aba=${aba}`;
+const destinoDaTelaCheia = (id) => (statusAtual()[id] === "treinando" ? `/atendimento/${id}/treino` : temRascunhoDeTestes(id) ? `/atendimento/${id}/testes` : centralDe(id));
 
 // ---------------- Treino do aluno, lançado pelo personal (tela cheia) ----------------
 
+// Cada aluno da mesa é uma tela própria (key): trocar de aluno remonta tudo e nada de um vaza para o outro.
 export function SessaoAtendimento() {
   const { alunoId } = useParams();
+  return <SessaoAtendimentoDoAluno key={alunoId} alunoId={alunoId} />;
+}
+
+function SessaoAtendimentoDoAluno({ alunoId }) {
   useAtendimento(alunoId);
   const { aluno } = useAlunoDoAtendimento(alunoId);
   // O bracelete do aluno atendido vem do contexto montado acima das rotas do personal (BraceleteDoAtendimento, em App.jsx).
-  return <Sessao atendimento={{ alunoId, nome: aluno?.nome || "aluno", fotoUrl: aluno?.fotoUrl || null }} />;
+  return <Sessao atendimento={{ alunoId, nome: aluno?.nome || "aluno", fotoUrl: aluno?.fotoUrl || null }} faixaMesa={<FaixaMesa alunoId={alunoId} destino={destinoDaTelaCheia} compacta className="mb-1.5" />} />;
 }
 
 // ---------------- Testes do aluno, só com o que o personal escolheu (tela cheia) ----------------
 
 export function SessaoTestes() {
   const { alunoId } = useParams();
+  return <SessaoTestesDoAluno key={alunoId} alunoId={alunoId} />;
+}
+
+function SessaoTestesDoAluno({ alunoId }) {
   useAtendimento(alunoId);
   const { aluno, loading } = useAlunoDoAtendimento(alunoId);
   if (!aluno) return <div className="min-h-[100dvh] flex items-center justify-center">{loading ? <Spinner size={24} color="rgb(var(--c-marca))" /> : <ErrorState message="Aluno não encontrado." />}</div>;
-  return <SessaoTestesTela aluno={aluno} />;
+  return <SessaoTestesTela aluno={aluno} faixaMesa={<FaixaMesa alunoId={alunoId} destino={destinoDaTelaCheia} compacta />} />;
 }
 
 // ---------------- Central do atendimento presencial ----------------
 
 export default function Atendimento() {
   const { alunoId } = useParams();
+  return <AtendimentoDoAluno key={alunoId} alunoId={alunoId} />;
+}
+
+function AtendimentoDoAluno({ alunoId }) {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   useAtendimento(alunoId);
@@ -95,7 +119,8 @@ export default function Atendimento() {
       </NoCampo>
       <Titulo>{aluno.nome}</Titulo>
 
-      <NoCampo><div className="f-vidro order-2 mt-3"><span><IconCheck size={18} />Tudo que você registrar vai para o histórico do aluno</span></div></NoCampo>
+      <NoCampo><FaixaMesa alunoId={alunoId} sobreCampo destino={(id) => centralDe(id, aba)} /></NoCampo>
+      <NoCampo><div className="f-vidro order-2 mt-3"><span><IconCheck size={18} />Tudo vai para o histórico {aluno.genero === "feminino" ? "da" : aluno.genero === "masculino" ? "do" : "de"} {String(aluno.nome).split(" ")[0]}</span></div></NoCampo>
       <AbasCampo abas={ABAS} valor={aba} onChange={trocar} rotulo="Etapas do atendimento" />
 
       <div className="mt-1">
@@ -108,7 +133,14 @@ export default function Atendimento() {
       <OutlineButton onClick={() => setResumindo(true)} data-testid="encerrar-resumo" className="mt-5">
         Encerrar e enviar resumo ao aluno
       </OutlineButton>
-      {resumindo && <ResumoAtendimento aluno={aluno} onClose={(enviou) => { setResumindo(false); if (enviou) navigate(`/treinador/alunos/${alunoId}`); }} />}
+      {resumindo && <ResumoAtendimento aluno={aluno} onClose={(enviou) => {
+        setResumindo(false);
+        if (!enviou) return;
+        // Atendimento encerrado: o aluno sai da mesa e abre o próximo; sem mais ninguém, volta para a ficha dele.
+        tirarDaMesa(alunoId);
+        const resto = mesaAtual();
+        navigate(resto.length ? centralDe(resto[0]) : `/treinador/alunos/${alunoId}`, { replace: true });
+      }} />}
     </div>
   );
 }
@@ -236,13 +268,39 @@ function AbaCheckin({ aluno, onFeito }) {
   const toast = useToast();
   const { iniciar } = useSessaoTreino();
   const { isDemo } = useAuth();
-  const [energia, setEnergia] = useState(null);
-  const [sono, setSono] = useState(null);
-  const [humor, setHumor] = useState(null);
-  const [habitos, setHabitos] = useState({}); // dieta, refeicao, alcool, agua
-  const [dor, setDor] = useState(false);
-  const [dorLocal, setDorLocal] = useState("");
-  const [obs, setObs] = useState("");
+  // O que o personal já marcou de cada aluno fica guardado: ao voltar para ele (mesa de alunos), nada se perde.
+  const chaveRascunho = `foco:checkin:${aluno.id}`;
+  const rascunho = useMemo(() => {
+    try {
+      return JSON.parse(sessionStorage.getItem(chaveRascunho) || "{}") || {};
+    } catch {
+      return {};
+    }
+  }, [chaveRascunho]);
+  const [energia, setEnergia] = useState(rascunho.energia ?? null);
+  const [sono, setSono] = useState(rascunho.sono ?? null);
+  const [humor, setHumor] = useState(rascunho.humor ?? null);
+  const [habitos, setHabitos] = useState(rascunho.habitos || {}); // dieta, refeicao, alcool, agua
+  const [dor, setDor] = useState(!!rascunho.dor);
+  const [dorLocal, setDorLocal] = useState(rascunho.dorLocal || "");
+  const [obs, setObs] = useState(rascunho.obs || "");
+  const salvouRascunho = useRef(true);
+  useEffect(() => {
+    if (!salvouRascunho.current) return;
+    try {
+      sessionStorage.setItem(chaveRascunho, JSON.stringify({ energia, sono, humor, habitos, dor, dorLocal, obs }));
+    } catch {
+      /* sem armazenamento: o rascunho só vale com a tela aberta */
+    }
+  }, [chaveRascunho, energia, sono, humor, habitos, dor, dorLocal, obs]);
+  const limparRascunho = () => {
+    salvouRascunho.current = false;
+    try {
+      sessionStorage.removeItem(chaveRascunho);
+    } catch {
+      /* nada a limpar */
+    }
+  };
   const [salvando, setSalvando] = useState(false);
   const [aberta, setAberta] = useState(null);
 
@@ -257,6 +315,8 @@ function AbaCheckin({ aluno, onFeito }) {
       const checkin = { energia, sono, humor, ...habitos, dor, dorLocal: dor ? dorLocal.trim() : undefined, obs: obs.trim() || undefined };
       const r = await iniciar(checkin);
       setAberta(r.sessao);
+      marcarAluno(aluno.id, "ok");
+      limparRascunho();
       toast(r.nova ? "Check-in registrado e treino aberto." : "Check-in registrado na sessão em andamento.", "ok");
       onFeito();
     } catch (err) {
@@ -304,7 +364,7 @@ function AbaCheckin({ aluno, onFeito }) {
           <PrimaryButton seta onClick={registrar} disabled={salvando} className="!mt-0">
             {salvando ? <Spinner size={18} color="rgb(var(--c-on-marca))" /> : "Registrar check-in"}
           </PrimaryButton>
-          <OutlineButton onClick={onFeito}>Pular o check-in</OutlineButton>
+          <OutlineButton onClick={() => { limparRascunho(); onFeito(); }}>Pular o check-in</OutlineButton>
         </div>
       </div>
     </>

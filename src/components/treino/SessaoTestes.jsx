@@ -4,6 +4,10 @@ import { useExercicios, useRegistrarTestes, useTestesDoAluno } from "../../hooks
 import { useAuth } from "../../hooks/useAuth";
 import { uploadVideo, apagarVideo, MAX_RECADO_MB } from "../../lib/uploadVideo";
 import { ComparadorExecucao, GravarExecucao } from "./ExecucaoDoTeste";
+import GuiaDoTeste, { decorrido } from "./GuiaDoTeste";
+import { guiaDoTeste, mmss } from "../../lib/guiaTestes";
+import { marcarAluno } from "../../lib/mesa";
+import { useMesaVisivel } from "../atendimento/FaixaMesa";
 import { useToast } from "../Toast";
 import { Card, OutlineButton, PrimaryButton, Sheet, Spinner } from "../ui";
 import CaixaInfo from "./CaixaInfo";
@@ -14,7 +18,7 @@ import { chaveSelecao, lerSelecao } from "./TestesDeCarga";
 import { nomeLimpo } from "../../lib/metodos";
 import { ehVertical } from "../../lib/youtube";
 import { GRUPOS, comparar, descricaoMedida, dicaDeMelhora, fmt, num, passoDoValor, protocolo, resultadoDoPonto, textoResultado, textoSerie, umRM } from "../../lib/testes";
-import { IconCamera, IconCheck, IconChevronLeft, IconClose, IconExpand, IconInfo } from "../../icons";
+import { IconCamera, IconCheck, IconChevronLeft, IconClose, IconExpand, IconInfo, IconTimer } from "../../icons";
 
 // Testes do atendimento, passo 2: SÓ os exercícios escolhidos, um de cada vez, com o vídeo, a última vez e a entrada de resultado
 // do jeito do teste (peso × reps, repetições, ou um valor em segundos, metros, centímetros...). Depois uma revisão e o registro,
@@ -69,7 +73,8 @@ function Entrada({ rotulo, valor, onChange, unidade, passo = 1, placeholder = "0
   );
 }
 
-export default function SessaoTestes({ aluno }) {
+export default function SessaoTestes({ aluno, faixaMesa = null }) {
+  const comFaixa = useMesaVisivel(aluno.id);
   const navigate = useNavigate();
   const location = useLocation();
   const toast = useToast();
@@ -103,6 +108,11 @@ export default function SessaoTestes({ aluno }) {
   const [comparando, setComparando] = useState(false);
   const [envios, setEnvios] = useState({}); // { [teste]: { enviando, pct } }
   const [locais, setLocais] = useState({}); // { [teste]: URL do arquivo gravado neste aparelho }
+  // Guia de aplicação (Preparar · Aplicar · Registrar), passos marcados por teste e o relógio do teste que estiver rodando.
+  const [guiaAba, setGuiaAba] = useState("preparar");
+  const [passosFeitos, setPassosFeitos] = useState({}); // { [teste]: [índices] }
+  const [cron, setCron] = useState(null); // { nome, base (ms), inicio (ms | null) }
+  const [, tick] = useState(0);
 
   const voltarParaEscolha = () => navigate(`/treinador/atendimento/${aluno.id}?aba=treino&modo=testes`, { replace: true });
   useEffect(() => {
@@ -118,6 +128,26 @@ export default function SessaoTestes({ aluno }) {
     }
   }, [dados, nomes, aluno.id]);
   useEffect(() => setTentativa(0), [indice]);
+  // Relógio do teste: atualiza a cada instante enquanto roda e, nos testes com tempo fixo, encerra sozinho (com vibração).
+  const correndo = !!cron?.inicio;
+  useEffect(() => {
+    if (!correndo) return undefined;
+    const t = setInterval(() => {
+      tick((n) => n + 1);
+      setCron((c) => {
+        if (!c?.inicio) return c;
+        const alvo = guiaDoTeste(protocolo(c.nome)).tempo;
+        if (alvo?.tipo === "regressiva" && decorrido(c) >= alvo.segundos) {
+          try { navigator.vibrate?.([400, 150, 400, 150, 600]); } catch { /* sem vibração neste aparelho */ }
+          return { nome: c.nome, base: alvo.segundos * 1000, inicio: null };
+        }
+        return c;
+      });
+    }, 250);
+    let trava = null;
+    try { navigator.wakeLock?.request("screen").then((l) => { trava = l; }).catch(() => {}); } catch { /* sem trava de tela */ }
+    return () => { clearInterval(t); try { trava?.release?.(); } catch { /* nada a soltar */ } };
+  }, [correndo]);
 
   const nome = nomes[Math.min(indice, Math.max(0, nomes.length - 1))];
   const def = useMemo(() => (nome ? protocolo(nome) : null), [nome]);
@@ -136,6 +166,18 @@ export default function SessaoTestes({ aluno }) {
     const anterior = serieAnt.length ? serieAnt[serieAnt.length - 1] : null;
     return { def: d, series, atual, anterior, mudanca: atual != null && anterior ? comparar(d, anterior.v, atual) : null };
   };
+
+  const iniciarRelogio = () => setCron((c) => ({ nome, base: c?.nome === nome ? c.base : 0, inicio: Date.now() }));
+  const pararRelogio = () => setCron((c) => (c ? { nome: c.nome, base: (c.base || 0) + (c.inicio ? Date.now() - c.inicio : 0), inicio: null } : c));
+  const zerarRelogio = () => setCron(null);
+  const usarTempo = () => {
+    const seg = decorrido(cron);
+    if (!(seg > 0) || def.medida !== "valor") return;
+    const v = def.unidade === "min" ? Math.round((seg / 60) * 100) / 100 : Math.round(seg * 100) / 100;
+    mudar(nome, (x) => ({ ...x, tent: x.tent.map((t, i) => (i === Math.min(tentativa, x.tent.length - 1) ? { ...t, valor: String(v).replace(".", ",") } : t)) }));
+    setInfo(false);
+  };
+  const marcarPasso = (i) => setPassosFeitos((p) => { const l = p[nome] || []; return { ...p, [nome]: l.includes(i) ? l.filter((x) => x !== i) : [...l, i] }; });
 
   const enviarVideo = async (n, arquivo) => {
     setEnvios((e) => ({ ...e, [n]: { enviando: true, pct: 0 } }));
@@ -176,6 +218,7 @@ export default function SessaoTestes({ aluno }) {
         observacao: observacao.trim() || undefined,
       };
       await registrar(corpo);
+      marcarAluno(aluno.id, "ok");
       setFeito(validos.map((n) => ({ nome: n, ...resumoDe(n) })));
       try {
         sessionStorage.removeItem(chaveDados(aluno.id));
@@ -303,8 +346,8 @@ export default function SessaoTestes({ aluno }) {
         <div className="font-num text-[1.0625rem] leading-tight mt-0.5">{textoUltimo || "Primeira vez"}</div>
         <div className="text-[0.6875rem] text-muted mt-0.5 leading-snug">{descricaoMedida(def)}</div>
       </div>
-      <button type="button" onClick={() => setInfo(true)} className="rounded-xl bg-surface2 px-3 py-2 text-left">
-        <div className="text-[0.625rem] font-extrabold tracking-[0.14em] uppercase" style={{ color: "rgb(var(--c-marca-texto))" }}>Como aplicar</div>
+      <button type="button" onClick={() => { setGuiaAba("preparar"); setInfo(true); }} className="rounded-xl bg-surface2 px-3 py-2 text-left">
+        <div className="text-[0.625rem] font-extrabold tracking-[0.14em] uppercase" style={{ color: "rgb(var(--c-marca-texto))" }}>Guia do teste</div>
         <div className="text-[0.75rem] font-semibold text-muted leading-snug mt-0.5" style={{ display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: 4, overflow: "hidden" }}>{def.como}</div>
       </button>
       <button type="button" onClick={() => setCinema(true)} data-testid="ampliar-lateral" className="min-h-[44px] rounded-xl bg-surface2 border border-line flex items-center justify-center gap-2 text-[0.8125rem] font-bold toque flex-shrink-0">
@@ -313,15 +356,32 @@ export default function SessaoTestes({ aluno }) {
     </>
   ) : null;
 
+  // Progresso dos testes (segmentos, relógio do teste e contador): na primeira linha ao lado do X, ou na segunda quando há mesa de alunos.
+  const progresso = (
+    <div className="flex-1 min-w-0 flex items-center gap-2.5" aria-label="Progresso dos testes">
+          <Segmentos itens={itens} atualId={nome} progressoDe={progressoDe} />
+          {cron && (() => {
+            const alvo = guiaDoTeste(protocolo(cron.nome)).tempo;
+            const seg = decorrido(cron);
+            const mostra = alvo?.tipo === "regressiva" ? Math.max(0, alvo.segundos - seg) : seg;
+            return (
+              <button type="button" onClick={() => { const i = nomes.indexOf(cron.nome); if (i >= 0) setIndice(i); setGuiaAba("aplicar"); setInfo(true); }} aria-label={`Relógio do teste ${nomeLimpo(cron.nome)}: ${mmss(mostra)}`} data-testid="relogio-mini" className="flex-shrink-0 inline-flex items-center gap-1 h-8 px-2.5 rounded-[10px] bg-greenDim text-greenText font-num text-[0.8125rem] font-extrabold">
+                <IconTimer size={13} /> {mmss(mostra)}
+              </button>
+            );
+          })()}
+          <span className="font-num text-[0.75rem] text-muted flex-shrink-0" data-testid="contador-teste">{indice + 1}/{nomes.length}</span>
+    </div>
+  );
+
   return (
     <div data-tela-teste className="h-[100dvh] max-w-[420px] mx-auto px-4 pt-[calc(0.5rem+env(safe-area-inset-top))] pb-[calc(0.75rem+env(safe-area-inset-bottom))] flex flex-col overflow-hidden page-enter">
       <div className="flex items-center gap-2 flex-shrink-0">
         <button type="button" onClick={() => setSaindo(true)} aria-label="Sair dos testes" className="w-11 h-11 -ml-2 flex items-center justify-center text-muted rounded-[12px] flex-shrink-0"><IconClose size={22} /></button>
-        <div className="flex-1 min-w-0 flex items-center gap-2.5" aria-label="Progresso dos testes">
-          <Segmentos itens={itens} atualId={nome} progressoDe={progressoDe} />
-          <span className="font-num text-[0.75rem] text-muted flex-shrink-0" data-testid="contador-teste">{indice + 1}/{nomes.length}</span>
-        </div>
+        {/* Com vários alunos na mesa, os botões deles dividem a primeira linha com o X; o progresso desce para a segunda. */}
+        {comFaixa ? <div className="flex-1 min-w-0 pr-1">{faixaMesa}</div> : progresso}
       </div>
+      {comFaixa && <div className="flex items-center flex-shrink-0 -mt-1 mb-1">{progresso}</div>}
 
       <div className="flex-shrink-0 mt-0.5">
         <div className="text-[0.6875rem] font-extrabold tracking-[0.16em] uppercase flex items-center gap-1.5" style={{ color: "rgb(var(--c-marca-texto))" }}>
@@ -340,12 +400,13 @@ export default function SessaoTestes({ aluno }) {
           <div className="text-[0.625rem] font-extrabold tracking-[0.14em] uppercase text-muted mt-3">O que o teste mostra</div>
           <div className="text-[0.8125rem] leading-snug mt-0.5 text-muted">{def.o}</div>
           <div className="text-[0.6875rem] text-muted mt-3 leading-snug">Este exercício ainda não tem vídeo na biblioteca. Dá para anexar um na biblioteca de exercícios.</div>
+          <button type="button" onClick={() => { setGuiaAba("preparar"); setInfo(true); }} data-testid="abrir-guia" className="mt-3 min-h-[44px] w-full rounded-xl bg-surface2 border border-line text-[0.8125rem] font-extrabold toque">Abrir o guia completo do teste</button>
         </div>
       )}
 
       <div className="flex-shrink-0 space-y-1.5">
         {!(lateral && vertical) && <CaixaInfo rotulo="Última vez" testid="ultima-teste" aria={textoUltimo ? `Última vez: ${textoUltimo}` : "Primeira vez neste teste"}>{textoUltimo || `Primeira vez: serve de ponto de partida · ${descricaoMedida(def)}`}</CaixaInfo>}
-        {url && <CaixaInfo rotulo="Como aplicar" icone={IconInfo} onClick={() => setInfo(true)} testid="como-aplicar" aria="Como aplicar este teste. Toque para ler">{def.como}</CaixaInfo>}
+        {url && <CaixaInfo rotulo="Guia" icone={IconInfo} onClick={() => { setGuiaAba("preparar"); setInfo(true); }} testid="como-aplicar" aria="Abrir o guia de aplicação deste teste">{def.como}</CaixaInfo>}
       </div>
 
       {/* tentativas e entrada do resultado */}
@@ -356,6 +417,9 @@ export default function SessaoTestes({ aluno }) {
           ))}
           {d.tent.length < MAX_TENTATIVAS && (
             <button type="button" onClick={() => { mudar(nome, (x) => ({ ...x, tent: [...x.tent, { ...x.tent[x.tent.length - 1] }] })); setTentativa(d.tent.length); }} className="h-9 px-2.5 rounded-[10px] border-[1.5px] border-dashed border-line text-[0.75rem] font-extrabold text-greenText" data-testid="mais-tentativa">+ {rotuloTent.toLowerCase()}</button>
+          )}
+          {guiaDoTeste(def).tempo && (
+            <button type="button" onClick={() => { setGuiaAba("aplicar"); setInfo(true); }} aria-label="Abrir o relógio do teste" data-testid="abrir-relogio" className="h-9 w-9 rounded-[10px] border-[1.5px] border-line bg-surface text-greenText flex items-center justify-center flex-shrink-0"><IconTimer size={15} /></button>
           )}
           <span className="ml-auto text-[0.75rem] font-extrabold text-right truncate min-w-0" style={{ color: temResultado ? "rgb(var(--c-marca-texto))" : undefined }} data-testid="resultado-atual">
             {temResultado ? <>{def.medida === "carga" ? "1RM est. " : d.tent.length > 1 ? "Melhor " : ""}{textoResultado(def, r.atual)}</> : <span className="text-muted">{dicaDeMelhora(def)}</span>}
@@ -395,14 +459,21 @@ export default function SessaoTestes({ aluno }) {
       </div>
 
       {info && (
-        <Sheet title="Como aplicar" onClose={() => setInfo(false)}>
-          <div className="space-y-3 text-[0.875rem] leading-relaxed" data-testid="sheet-como-aplicar">
-            <p>{def.como}</p>
-            <div className="rounded-xl bg-surface2 px-3 py-2.5"><div className="text-[0.6875rem] font-extrabold tracking-wider uppercase text-muted mb-0.5">O que o teste mostra</div>{def.o}</div>
-            <p className="text-muted text-[0.8125rem]">Resultado em {descricaoMedida(def)}. {dicaDeMelhora(def)}</p>
-            {ex?.explicacao && <div><div className="text-[0.6875rem] font-extrabold tracking-wider uppercase text-muted mb-0.5">Execução do exercício</div>{ex.explicacao}</div>}
-          </div>
-        </Sheet>
+        <GuiaDoTeste
+          def={def}
+          titulo={nomeLimpo(nome)}
+          explicacaoBiblioteca={ex?.explicacao}
+          aba={guiaAba}
+          onAba={setGuiaAba}
+          feitos={passosFeitos[nome] || []}
+          onPasso={marcarPasso}
+          cron={cron && cron.nome === nome ? cron : null}
+          onIniciar={iniciarRelogio}
+          onParar={pararRelogio}
+          onZerar={zerarRelogio}
+          onUsar={usarTempo}
+          onClose={() => setInfo(false)}
+        />
       )}
       {obsAberta && (
         <Sheet title="Observação do teste" onClose={() => setObsAberta(false)}>

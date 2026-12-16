@@ -5,10 +5,12 @@ import { atenderAluno, soltarAtendimento, alunoEmAtendimento as alunoAtendido } 
 // cabeçalho X-Aluno-Id e o servidor trata treino, sessão e séries como do aluno (só vale para aluno do personal).
 export { atenderAluno, soltarAtendimento };
 
-async function authHeader() {
+// O aluno do atendimento é fixado NO MOMENTO da chamada (antes de esperar o token): com vários alunos na mesa, trocar de aluno
+// enquanto um pedido ainda monta o cabeçalho não pode mandar o registro de um para o outro.
+async function authHeader(alunoId) {
   if (!auth?.currentUser) return {};
   const token = await auth.currentUser.getIdToken();
-  return { Authorization: `Bearer ${token}`, ...(alunoAtendido() ? { "X-Aluno-Id": alunoAtendido() } : {}) };
+  return { Authorization: `Bearer ${token}`, ...(alunoId ? { "X-Aluno-Id": alunoId } : {}) };
 }
 
 async function handle(res) {
@@ -44,12 +46,14 @@ async function pedir(path, opcoes, limiteMs) {
 // /api/admin/treinadores na mesma tela) compartilham uma única requisição.
 const emAndamento = new Map();
 
-export function apiGet(path) {
-  const chave = `${alunoAtendido() || ""}|${path}`;
+// `opcoes.alunoId`: lê em nome de OUTRO aluno da mesa (sem trocar o atendimento da tela), por exemplo o estado de cada botão.
+export function apiGet(path, opcoes) {
+  const alunoId = opcoes?.alunoId || alunoAtendido();
+  const chave = `${alunoId || ""}|${path}`;
   if (emAndamento.has(chave)) return emAndamento.get(chave);
   const promise = (async () => {
     // Sempre do servidor: nada de resposta guardada (o treino do dia muda a cada toque do aluno ou do personal).
-    const res = await pedir(path, { headers: await authHeader(), cache: "no-store" }, LIMITE_LEITURA_MS);
+    const res = await pedir(path, { headers: await authHeader(alunoId), cache: "no-store" }, LIMITE_LEITURA_MS);
     return handle(res);
   })().finally(() => emAndamento.delete(chave));
   emAndamento.set(chave, promise);
@@ -57,13 +61,14 @@ export function apiGet(path) {
 }
 
 export async function apiPost(path, body) {
+  const alunoId = alunoAtendido();
   // Uma gravação invalida as leituras em andamento: um GET disparado antes dela traria o dado velho.
   emAndamento.clear();
   const res = await pedir(
     path,
     {
       method: "POST",
-      headers: { "Content-Type": "application/json", ...(await authHeader()) },
+      headers: { "Content-Type": "application/json", ...(await authHeader(alunoId)) },
       body: JSON.stringify(body || {}),
     },
     LIMITE_GRAVACAO_MS
