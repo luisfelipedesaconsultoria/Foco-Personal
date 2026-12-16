@@ -27,7 +27,6 @@ export function gradeDoMes(iso) {
   });
 }
 export const nomeDoMes = (iso) => deIso(iso).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
-export const diaSemanaLongo = (iso) => deIso(iso).toLocaleDateString("pt-BR", { weekday: "long" });
 export const diaCompleto = (iso) => deIso(iso).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
 export const horaDe = (quando) => new Date(quando).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
 export const DIAS_CURTOS = ["D", "S", "T", "Q", "Q", "S", "S"];
@@ -57,6 +56,15 @@ export const CATEGORIAS = {
   evento: { rotulo: "Evento", detalhe: "Corrida, workshop, confraternização...", cor: "#C77DFF", icone: IconTrophy, publicos: ["todos", "aluno"], duracoes: [60, 90, 120, 180], semanal: false, local: true },
   outro: { rotulo: "Compromisso", detalhe: "Qualquer outra coisa, do zero", cor: "#8A8F98", icone: IconBolt, publicos: ["ninguem", "aluno", "todos"], duracoes: [30, 45, 60, 90], semanal: true, local: true },
 };
+// Vagas de um evento: "3 de 10 vagas" (e a espera, se houver). Sem limite de vagas, não mostra nada.
+export const textoVagas = (e) => (e.vagas ? `${e.confirmados || 0} de ${e.vagas} vagas${e.naEspera ? ` · ${e.naEspera} na espera` : ""}` : null);
+// O que o aluno pode fazer em um evento com vagas, segundo a situação dele: entrar, entrar na espera ou sair. Evento que já passou não oferece nada.
+export function acaoDeVagas(e, agora = Date.now()) {
+  if (!e.vagas || Date.parse(e.quando) <= agora) return null;
+  if (e.minha?.situacao === "confirmada") return { tipo: "sair", rotulo: "Sair da lista", texto: "Você está confirmado neste evento." };
+  if (e.minha?.situacao === "espera") return { tipo: "sair", rotulo: "Sair da lista de espera", texto: `Você está na lista de espera (posição ${e.minha.posicao || 1}). Se abrir uma vaga, você é confirmado e recebe um aviso.` };
+  return (e.confirmados || 0) >= e.vagas ? { tipo: "entrar", rotulo: "Entrar na lista de espera", texto: "A turma está cheia. Entre na lista de espera: se alguém desistir, você é o próximo." } : { tipo: "entrar", rotulo: "Quero participar", texto: "Garanta a sua vaga." };
+}
 export const ORDEM_CATEGORIAS = ["atendimento", "aula", "aula_grupo", "avaliacao", "evento", "outro"];
 export const PUBLICOS = { aluno: "Um aluno", todos: "Todos os alunos", ninguem: "Só eu" };
 export const IDEIAS_DE_EVENTO = ["Corrida em grupo", "Aula aberta", "Workshop", "Confraternização", "Treino ao ar livre", "Desafio do mês"];

@@ -6,9 +6,10 @@ import { FormReposicao } from "../components/Reposicao";
 import Cheguei from "../components/Cheguei";
 import { useToast } from "../components/Toast";
 import { Card, Avatar, Chip, Sheet, PrimaryButton, OutlineButton, EmptyState, ErrorState, Spinner, inputCls, Campo } from "../components/ui";
-import { TIPOS, CATEGORIAS, ORDEM_CATEGORIAS, PUBLICOS, IDEIAS_DE_EVENTO, aparenciaDe, FILTROS_AGENDA, DIAS_CURTOS, gradeDoMes, hojeLocal, nomeDoMes, primeiroDoMes, somarMeses, diaCompleto, horaDe, deIso } from "../lib/agendaUi";
+import { TIPOS, CATEGORIAS, ORDEM_CATEGORIAS, PUBLICOS, IDEIAS_DE_EVENTO, aparenciaDe, textoVagas, FILTROS_AGENDA, DIAS_CURTOS, gradeDoMes, hojeLocal, nomeDoMes, primeiroDoMes, somarMeses, diaCompleto, horaDe, deIso } from "../lib/agendaUi";
 import { IconChevronLeft, IconChevronRight, IconPlus, IconCalendar, IconPlay, IconCheck, IconCheckin } from "../icons";
 import { alunoAtivo } from "../lib/situacaoAluno";
+import VagasDoEvento from "../components/VagasDoEvento";
 
 const iniciais = (nome) => String(nome || "").trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join("").toUpperCase() || "?";
 
@@ -44,6 +45,7 @@ function FormMarcar({ tipo, dia, onTrocar, onSalvo }) {
   const [local, setLocal] = useState("");
   const [semanal, setSemanal] = useState(false);
   const [obs, setObs] = useState("");
+  const [vagas, setVagas] = useState("");
   const [avisar, setAvisar] = useState(true);
   const [salvando, setSalvando] = useState(false);
   const ativos = (alunos || []).filter(alunoAtivo);
@@ -68,6 +70,7 @@ function FormMarcar({ tipo, dia, onTrocar, onSalvo }) {
         inicioLocal: `${data}T${hora}`,
         alunoId: avisaAluno ? alunoId : undefined,
         paraTodos: avisaTodos,
+        vagas: tipo === "evento" && avisaTodos && vagas ? Number(vagas) : undefined,
         local: local.trim() || undefined,
         duracaoMin: duracao,
         repete: c.semanal && semanal ? "semanal" : "nenhuma",
@@ -151,6 +154,12 @@ function FormMarcar({ tipo, dia, onTrocar, onSalvo }) {
         </>
       )}
 
+      {tipo === "evento" && avisaTodos && (
+        <Campo rotulo="Limite de vagas" dica="Opcional. Com limite, o aluno se inscreve pelo app e entra na lista de espera quando lotar.">
+          <input className={inputCls} inputMode="numeric" value={vagas} maxLength={3} placeholder="Sem limite" aria-label="Limite de vagas" data-testid="marcar-vagas" onChange={(e) => setVagas(e.target.value.replace(/\D/g, ""))} />
+        </Campo>
+      )}
+
       {c.semanal && <Chave ligado={semanal} onChange={setSemanal} titulo="Repetir toda semana" detalhe="Mesmo dia e hora, sem precisar marcar de novo" testid="marcar-semanal" />}
 
       <Campo rotulo={tipo === "evento" ? "Descrição" : "Observação"} dica="Opcional.">
@@ -219,6 +228,7 @@ function DetalheEvento({ ev, ehTreinador, onClose, onMudou }) {
         <div className="text-[0.875rem] text-muted -mt-2 mb-3 first-letter:uppercase">{diaCompleto(ev.dia)} · {horaDe(ev.quando)}{ev.duracaoMin ? ` · ${ev.duracaoMin >= 120 ? `${ev.duracaoMin / 60} h` : `${ev.duracaoMin} min`}` : ""}</div>
         {ev.local && <div className="rounded-[14px] bg-surface2 px-4 py-3 text-[0.875rem]"><b>Local:</b> {ev.local}</div>}
         {ev.obs && <div className="rounded-[14px] bg-surface2 px-4 py-3 text-[0.875rem] leading-relaxed mt-2">{ev.obs}</div>}
+        <VagasDoEvento ev={ev} ehTreinador={ehTreinador} onMudou={onMudou} />
         {ehTreinador && <div className="text-[0.75rem] text-muted mt-3">{ev.paraTodos ? "Para todos os seus alunos." : ev.nome ? `Só para ${ev.nome}.` : "Só na sua agenda."}</div>}
         {ehTreinador && (
           <OutlineButton disabled={ocupado} onClick={apagar}>Apagar evento</OutlineButton>
@@ -584,7 +594,7 @@ export default function Agenda({ papel = "treinador" }) {
                   </span>
                   <span className="flex-1 min-w-0">
                     <span className="block font-bold text-[0.9375rem] break-words">{ehTreinador && e.nome ? `${e.nome} · ` : ""}{e.titulo}</span>
-                    <span className="block text-[0.75rem] text-muted truncate">{[t.rotulo, e.detalhe].filter(Boolean).join(" · ")}</span>
+                    <span className="block text-[0.75rem] text-muted truncate">{[t.rotulo, e.detalhe, textoVagas(e)].filter(Boolean).join(" · ")}</span>
                   </span>
                   {!t.semHora && <span className="font-num text-[0.8125rem] text-muted flex-shrink-0">{horaDe(e.quando)}</span>}
                   <IconChevronRight size={15} color="rgb(var(--c-muted))" />
@@ -603,7 +613,7 @@ export default function Agenda({ papel = "treinador" }) {
       )}
 
       {marcando && <MarcarSheet dia={dia} onClose={() => setMarcando(false)} onSalvo={() => { setMarcando(false); refetch(); }} />}
-      {acaoEv?.tipo === "evento" && <DetalheEvento ev={acaoEv} ehTreinador={ehTreinador} onClose={() => setAcaoEv(null)} onMudou={() => { setAcaoEv(null); refetch(); }} />}
+      {acaoEv?.tipo === "evento" && <DetalheEvento ev={(data?.eventos || []).find((x) => x.id === acaoEv.id) || acaoEv} ehTreinador={ehTreinador} onClose={() => setAcaoEv(null)} onMudou={(fecha = true) => { if (fecha) setAcaoEv(null); refetch(true); }} />}
       {acaoEv && acaoEv.tipo !== "evento" && ehTreinador && <AcoesAtendimento ev={acaoEv} onClose={() => setAcaoEv(null)} onMudou={() => { setAcaoEv(null); refetch(); }} />}
       {acaoEv && acaoEv.tipo !== "evento" && !ehTreinador && <FaltaDoAluno ev={acaoEv} regra={alunoLogado?.regras?.falta} onClose={() => setAcaoEv(null)} onMudou={() => { setAcaoEv(null); refetch(); }} />}
     </div>

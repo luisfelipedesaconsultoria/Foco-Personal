@@ -75,6 +75,7 @@ export default function Combinados() {
   const [guarda, setGuarda] = useState({ ...PADRAO_REGRAS.guarda, ...(base.guarda || {}) });
   const [aulaRegra, setAulaRegra] = useState({ ...PADRAO_REGRAS.aula, ...(base.aula || {}) });
   const [treinoRegra, setTreinoRegra] = useState({ ...PADRAO_REGRAS.treino, ...(base.treino || {}) });
+  const [agendaRegra, setAgendaRegra] = useState({ ...PADRAO_REGRAS.agenda, ...(base.agenda || {}) });
   const [salvando, setSalvando] = useState(false);
   if (!treinador) return null;
 
@@ -108,6 +109,8 @@ export default function Combinados() {
     salvar({ regras: { cuidado: campos } }, () => { const novo = { ...cuidado, ...campos }; setCuidado(novo); guardar({ cuidado: novo }); }, mensagem);
   const mudarPodio = (podioAoAluno) =>
     salvar({ regras: { aula: { podioAoAluno } } }, () => { setAulaRegra({ podioAoAluno }); guardar({ aula: { podioAoAluno } }); }, podioAoAluno ? "No fim da aula, o aluno vê o pódio da turma." : "No fim da aula, o aluno vê só a própria posição.");
+  const mudarFila = (filaDeEspera) =>
+    salvar({ regras: { agenda: { filaDeEspera } } }, () => { setAgendaRegra({ filaDeEspera }); guardar({ agenda: { filaDeEspera } }); }, filaDeEspera ? "Evento lotado: o aluno entra na lista de espera." : "Evento lotado: o aluno recebe \"turma cheia\".");
   const mudarTrocaExercicio = (trocaExercicio) =>
     salvar({ regras: { treino: { trocaExercicio } } }, () => { setTreinoRegra({ trocaExercicio }); guardar({ treino: { trocaExercicio } }); }, trocaExercicio ? "O aluno pode trocar o exercício do dia por outro do mesmo músculo." : "Só você troca o exercício do aluno.");
   const mudarGuarda = (videosDias) =>
@@ -198,7 +201,7 @@ export default function Combinados() {
         </div>
       </Recolhe>
 
-      <Recolhe titulo="Treino e aula ao vivo" resumo="Troca de exercício e pódio da turma" data-testid="combinados-treino">
+      <Recolhe titulo="Treino, aula e eventos" resumo="Troca de exercício, pódio da turma e lista de espera" data-testid="combinados-treino">
         <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted">Treino</div>
         <div className="mt-1">
           <LinhaLiga nome="Aluno troca o exercício do dia" texto="Na sessão, o aluno pode trocar um exercício por outro do mesmo músculo, só naquele dia (o programa não muda). Desligado, só você troca." ligado={!!treinoRegra.trocaExercicio} desabilitado={salvando} onChange={() => mudarTrocaExercicio(!treinoRegra.trocaExercicio)} />
@@ -206,6 +209,10 @@ export default function Combinados() {
         <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-4">Aula ao vivo</div>
         <div className="mt-1">
           <LinhaLiga nome="Pódio da turma para o aluno" texto="No fim da aula, o aluno vê os três primeiros (primeiro nome, foto e XP), além da própria posição. Desligado, ele vê só a posição dele. Você sempre vê o ranking completo." ligado={!!aulaRegra.podioAoAluno} desabilitado={salvando} onChange={() => mudarPodio(!aulaRegra.podioAoAluno)} />
+        </div>
+        <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-4">Eventos</div>
+        <div className="mt-1">
+          <LinhaLiga nome="Lista de espera nos eventos" texto="Em um evento com vagas, quem chega depois de lotar entra na lista de espera e é confirmado quando alguém desiste. Desligado, o aluno recebe “turma cheia”. As vagas você define ao marcar o evento." ligado={!!agendaRegra.filaDeEspera} desabilitado={salvando} onChange={() => mudarFila(!agendaRegra.filaDeEspera)} />
         </div>
       </Recolhe>
 

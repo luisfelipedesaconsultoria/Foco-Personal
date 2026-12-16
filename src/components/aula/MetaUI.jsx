@@ -35,24 +35,6 @@ export function SeletorMeta({ valor, onChange, disabled = false, titulo = "Meta 
   );
 }
 
-// Barra de progresso da meta durante a aula ou o treino. `medido` = { calorias, zonasSeg }.
-export function MetaProgresso({ meta, medido, compacto = false }) {
-  const av = avaliarMeta(meta, medido);
-  if (!av) return null;
-  const cor = av.atingida ? OURO : "rgb(var(--c-marca))";
-  return (
-    <div className={compacto ? "mt-2" : "mt-3"} data-testid="meta-progresso">
-      <div className={`flex items-center justify-between gap-2 font-bold ${compacto ? "text-[0.6875rem]" : "text-[0.8125rem]"}`}>
-        <span className="inline-flex items-center gap-1" style={{ color: av.atingida ? OURO : undefined }}>
-          {av.atingida ? <IconCheck size={compacto ? 11 : 13} /> : <IconTrophy size={compacto ? 11 : 13} />} Meta: {rotuloMeta(meta)}
-        </span>
-        <span className="tabular-nums" style={{ color: av.atingida ? OURO : undefined }}>{av.atingida ? `batida · +${META_XP} XP` : `${av.pct}%`}</span>
-      </div>
-      <div className="mt-1"><BarraProgresso pct={av.pct} altura={compacto ? 5 : 8} cor={cor} rotulo={`Progresso da meta de ${rotuloMeta(meta)}`} /></div>
-    </div>
-  );
-}
-
 // A meta em destaque nos cartões do aluno ao vivo: o número medido grande ("603") com o alvo ao lado ("/ 400 kcal"),
 // uma barra com marcas em 25, 50 e 75%, e a etapa em que o aluno está (Esquentando, Quase lá...). Ao bater, o bloco vira
 // ouro, mostra o bônus de XP e, se passar do alvo, quanto ele superou. `tamanho`: "p" (cartão estreito), "m" ou "g" (telão).

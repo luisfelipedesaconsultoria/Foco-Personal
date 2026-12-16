@@ -47,11 +47,15 @@ export function GraficoTeste({ def, serie, altura = 96, mini = false }) {
   const max = Math.max(...valores);
   const faixa = max - min || 1;
   const x = (i) => pad + (i * (largura - pad * 2)) / (serie.length - 1);
-  const y = (v) => alt - pad - ((v - min) / faixa) * (alt - pad - topo);
+  // Série toda igual: a linha fica no meio (e não colada embaixo).
+  const y = (v) => (max === min ? (topo + alt - pad) / 2 : alt - pad - ((v - min) / faixa) * (alt - pad - topo));
   const linha = serie.map((s, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(s.v).toFixed(1)}`).join(" ");
   const area = `${linha} L${x(serie.length - 1).toFixed(1)} ${alt - pad / 2} L${x(0).toFixed(1)} ${alt - pad / 2} Z`;
   const menorMelhor = def.medida === "valor" && def.melhor === "menor";
-  const melhorou = menorMelhor ? valores[valores.length - 1] <= valores[0] : valores[valores.length - 1] >= valores[0];
+  // A cor segue a mesma regra da seta ao lado (último teste contra o anterior): um só sinal por cartão.
+  const anterior = valores[valores.length - 2];
+  const ultimoValor = valores[valores.length - 1];
+  const melhorou = menorMelhor ? ultimoValor <= anterior : ultimoValor >= anterior;
   const cor = melhorou ? "rgb(var(--c-marca))" : "#FF6B6B";
   const ult = serie.length - 1;
   return (

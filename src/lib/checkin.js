@@ -1,8 +1,6 @@
 // Check-in de chegada (atendimento presencial): como o aluno chegou para treinar. Espelha functions/lib/sessoes.js.
 // Escalas de 1 a 5 (energia, sono, humor), dor com o local e perguntas de escolha sobre dieta, refeição, álcool e água.
 
-export const ROTULOS_ESCALA = ["Péssimo", "Ruim", "Normal", "Bom", "Ótimo"];
-
 // Perguntas de escolha: `campo` é o que o servidor grava; `opcoes` são [valor, rótulo].
 export const PERGUNTAS_ESCOLHA = [
   { campo: "dieta", rotulo: "Seguiu a dieta?", opcoes: [["sim", "Sim"], ["parte", "Em parte"], ["nao", "Não"], ["sem", "Sem dieta"]] },

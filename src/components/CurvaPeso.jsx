@@ -47,6 +47,8 @@ export default function CurvaPeso({ periodos, metaKg }) {
   const Y = (v) => H - 6 - ((v - (mn - folga)) / (mx - mn + 2 * folga)) * (H - 12);
   const real = pontos.map((p, i) => `${i ? "L" : "M"}${X(p.t).toFixed(1)} ${Y(p.peso).toFixed(1)}`).join(" ");
   const delta = Math.round((atual.peso - inicio.peso) * 10) / 10;
+  // Com meta combinada, a cor diz se o aluno está mais perto dela (quem quer ganhar peso não fica "vermelho" por engordar); sem meta, perder é verde.
+  const maisPerto = meta != null ? Math.abs(atual.peso - meta) <= Math.abs(inicio.peso - meta) : delta <= 0;
   const texto = (n) => String(n).replace(".", ",");
   let previsao = null;
   if (meta != null) {
@@ -60,7 +62,7 @@ export default function CurvaPeso({ periodos, metaKg }) {
       <div className="rotulo-atleta text-muted">Peso</div>
       <div className="flex items-end gap-3 mt-1.5 flex-wrap">
         <span className="numeral text-[4rem]">{texto(atual.peso)}<span className="text-[1.25rem] text-muted font-bold ml-1.5">kg</span></span>
-        <span className={`inline-flex items-center gap-1.5 h-7 px-2.5 mb-2 rounded-[7px] text-[0.75rem] font-extrabold whitespace-nowrap ${delta <= 0 ? "bg-greenDim text-greenText" : "bg-coral/15 text-coral"}`}>
+        <span className={`inline-flex items-center gap-1.5 h-7 px-2.5 mb-2 rounded-[7px] text-[0.75rem] font-extrabold whitespace-nowrap ${maisPerto ? "bg-greenDim text-greenText" : "bg-coral/15 text-coral"}`}>
           <span className="foco-ponto" aria-hidden="true" /> {delta > 0 ? "▲" : "▼"} {texto(Math.abs(delta))} kg desde o início
         </span>
       </div>

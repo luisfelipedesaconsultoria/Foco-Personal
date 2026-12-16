@@ -8,8 +8,6 @@ const EVIDENCIA = {
   limitada: { rotulo: "Evidência limitada", cor: "rgb(var(--c-muted))", fundo: "rgba(124,135,148,0.18)" },
 };
 
-export const rotuloEvidencia = (nivel) => EVIDENCIA[nivel]?.rotulo || "Evidência";
-
 // Explica a periodização para o personal: o que é, por que foi indicada, para quem serve, quando evitar e o quanto a
 // ciência sustenta. O aluno nunca vê isso, só o resultado semana a semana.
 export default function CartaoModelo({ modelo, motivos, tituloMotivos = "Por que esta", destaque = false, aberto = false, acaoLabel, onAcao }) {

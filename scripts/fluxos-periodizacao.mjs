@@ -151,7 +151,7 @@ console.log("Aluno: semana do ciclo, faixa, esforço e versão curta");
     // Na sessão do dia A (com treino já começado) aparecem a faixa e o esforço da semana.
     await clicarTexto("Continuar sessão");
     await dormir(2400);
-    confere(await temTexto("Deixe 2 na reserva"), "na sessão aparece o esforço da semana (2 na reserva)");
+    confere(await temTexto("2 na reserva"), "na sessão aparece o esforço da semana (2 na reserva)");
     confere(await temTexto("8–12"), "e a faixa de repetições do exercício");
     await ev(`history.pushState({}, "", "/aluno/treino"); window.dispatchEvent(new PopStateEvent("popstate"))`);
     await dormir(1500);

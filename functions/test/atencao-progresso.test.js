@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const { criarBanco, estado, chamar, arquivos } = require('./_ambiente');
 const { efetivas, validarDoPersonal, validarDoAluno, situacaoAceite, combinados } = require('../lib/regras');
 const { montarProgresso } = require('../lib/progresso');
-const { fazAniversarioHoje } = require('../lib/cuidados');
+const { fazAniversarioHoje, sugestoes } = require('../lib/cuidados');
 const alertas = require('../api/alertas');
 const cuidados = require('../api/cuidados');
 const contatos = require('../api/contatos');
@@ -36,7 +36,7 @@ function preparar({ trein = {}, alunoExtra = {}, extra = {} } = {}) {
       { id: 'x1', treinador_id: 't2', nome: 'De outro personal', status: 'ativo', regras: {}, created_at: ha(60) },
     ],
     pagamentos: [], notificacoes: [], eventos: [], treinos_atribuidos: [], treino_sessoes: [], treino_registros: [], agenda: [], agenda_faltas: [], automacao_envios: [],
-    anamneses: [], contatos: [], avaliacoes: [], periodos: [], foco_hr_sessions: [],
+    anamneses: [], contatos: [], avaliacoes: [], periodos: [], foco_hr_sessions: [], treino_feedbacks: [],
     ...extra,
   });
   return estado.banco.tabelas;
@@ -49,7 +49,7 @@ const tipos = (lista) => lista.map((a) => a.tipo);
 test('regras: sinais, avisos de cuidado e aceite têm padrão, escolha do personal e exceção por aluno', () => {
   const padrao = efetivas({ regras: {} }, { regras: {} });
   assert.deepEqual(padrao.atencao, { faltas: true, queda: true, checkin: true, faltasQtd: 2, checkinDias: 14, contato: false, contatoDias: 7 });
-  assert.deepEqual(padrao.cuidado, { aniversario: true, retorno: true, parabens: true });
+  assert.deepEqual(padrao.cuidado, { aniversario: true, retorno: true, parabens: true, mensal: true, reteste: true });
   assert.deepEqual(padrao.aceite, { ativo: false });
 
   const p = validarDoPersonal({}, { atencao: { faltasQtd: 3, queda: false }, aceite: { ativo: true } });
@@ -560,4 +560,58 @@ test('combinados: o treinador pede ao aluno que confirme (aviso e contato regist
   t.alunos[0].regras = { bloqueio: { ativo: false } };
   const vazio = await chamar(combinadosApi, 'POST', { acao: 'pedir' }, { alunoId: 'a1' });
   assert.equal(vazio.codigo, 400);
+});
+
+
+test('cuidado: reaplicar os testes só quando o último teste tem 8 semanas ou mais', async () => {
+  const t = preparar({
+    extra: {
+      treino_feedbacks: [
+        { id: 'f1', aluno_id: 'a1', exercicio_id: 'teste-1', exercicio_nome: 'Agachamento livre', created_at: ha(60) },
+        { id: 'f2', aluno_id: 'a1', exercicio_id: 'teste-2', exercicio_nome: 'Supino reto', created_at: ha(60) },
+        { id: 'f3', aluno_id: 'a2', exercicio_id: 'teste-1', exercicio_nome: 'Agachamento livre', created_at: ha(20) },
+        { id: 'f4', aluno_id: 'a2', exercicio_id: 'ex-9', exercicio_nome: 'Remada', created_at: ha(90) },
+      ],
+    },
+  });
+  estado.usuario = treinador();
+  const lista = (await chamar(cuidados, 'GET', {})).corpo.itens.filter((i) => i.tipo === 'reteste');
+  assert.equal(lista.length, 1, 'só a1 (a2 testou há 20 dias; feedback comum não conta)');
+  assert.equal(lista[0].alunoId, 'a1');
+  assert.match(lista[0].detalhe, /8 semanas/);
+  assert.match(lista[0].mensagem, /Rebeca/);
+  assert.equal(lista[0].titulo, 'Hora de reaplicar os testes');
+
+  // desligar para todos esconde; enviar uma vez some e não repete
+  t.treinadores[0].regras = { cuidado: { reteste: false } };
+  assert.equal((await chamar(cuidados, 'GET', {})).corpo.itens.filter((i) => i.tipo === 'reteste').length, 0);
+  t.treinadores[0].regras = {};
+  const env = await chamar(cuidados, 'POST', { acao: 'enviar' }, { alunoId: 'a1', tipo: 'reteste', chave: lista[0].chave });
+  assert.equal(env.codigo, 200, JSON.stringify(env.corpo));
+  assert.equal(arquivos.pushes.at(-1).data?.caminho ?? '/aluno/avaliacao?aba=testes', '/aluno/avaliacao?aba=testes');
+  assert.equal((await chamar(cuidados, 'GET', {})).corpo.itens.filter((i) => i.tipo === 'reteste').length, 0);
+});
+
+test('cuidado: resumo do mês só nos primeiros dias e só para quem treinou no mês que passou', async () => {
+  const t = preparar({
+    extra: {
+      treino_sessoes: [
+        { id: 's1', aluno_id: 'a1', iniciada_em: '2026-11-03T12:00:00Z', series_feitas: 8 },
+        { id: 's2', aluno_id: 'a1', iniciada_em: '2026-11-10T12:00:00Z', series_feitas: 9 },
+        { id: 's3', aluno_id: 'a1', iniciada_em: '2026-11-10T20:00:00Z', series_feitas: 3 }, // mesmo dia: conta uma vez
+        { id: 's4', aluno_id: 'a1', iniciada_em: '2026-12-01T12:00:00Z', series_feitas: 7 }, // do mês novo: não entra
+        { id: 's5', aluno_id: 'a2', iniciada_em: '2026-11-05T12:00:00Z', series_feitas: 0 }, // sem série feita: não conta
+      ],
+    },
+  });
+  const alunos = t.alunos.filter((a) => a.treinador_id === 't1' && a.status === 'ativo');
+  const rodar = async (quando) => sugestoes(estado.banco.cliente ?? require('../lib/supabase-admin').getSupabaseAdmin(), { treinador: t.treinadores[0], alunos, agora: Date.parse(quando) });
+  const inicio = (await rodar('2026-12-03T15:00:00Z')).filter((i) => i.tipo === 'mensal');
+  assert.equal(inicio.length, 1);
+  assert.equal(inicio[0].alunoId, 'a1');
+  assert.equal(inicio[0].chave, '2026-11');
+  assert.match(inicio[0].detalhe, /2 treinos em novembro/);
+  assert.match(inicio[0].mensagem, /resumo de novembro: 2 treinos feitos/);
+  const meio = (await rodar('2026-12-16T15:00:00Z')).filter((i) => i.tipo === 'mensal');
+  assert.equal(meio.length, 0, 'depois do dia 7 o resumo do mês passado não aparece mais');
 });

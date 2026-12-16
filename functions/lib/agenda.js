@@ -159,8 +159,8 @@ async function eventosDoPeriodo(supabase, { papel, treinadorId, alunoId = null, 
       ? supabase.from('presencas').select('id, aluno_id, dia, created_at, origem').eq('treinador_id', treinadorId).gte('dia', de).lt('dia', diaFim)
       : supabase.from('presencas').select('id, aluno_id, dia, created_at, origem').eq('aluno_id', alunoId).gte('dia', de).lt('dia', diaFim),
     papel === 'treinador' && !alunoId
-      ? supabase.from('agenda').select('id, aluno_id, titulo, inicio, duracao_min, repete, ate, status, obs, tipo, local, para_todos').eq('treinador_id', treinadorId).neq('status', 'cancelado')
-      : supabase.from('agenda').select('id, aluno_id, titulo, inicio, duracao_min, repete, ate, status, obs, tipo, local, para_todos').eq('aluno_id', alunoId).neq('status', 'cancelado'),
+      ? supabase.from('agenda').select('id, aluno_id, titulo, inicio, duracao_min, repete, ate, status, obs, tipo, local, para_todos, vagas').eq('treinador_id', treinadorId).neq('status', 'cancelado')
+      : supabase.from('agenda').select('id, aluno_id, titulo, inicio, duracao_min, repete, ate, status, obs, tipo, local, para_todos, vagas').eq('aluno_id', alunoId).neq('status', 'cancelado'),
     papel === 'treinador' && !alunoId ? supabase.from('aulas').select('id, titulo, iniciada_em, encerrada_em').eq('treinador_id', treinadorId).gte('iniciada_em', ini).lt('iniciada_em', fim) : Promise.resolve({ data: [] }),
     papel === 'treinador'
       ? supabase.from('recados_video').select('id, aluno_id, titulo, created_at').eq('treinador_id', treinadorId).gte('created_at', ini).lt('created_at', fim)
@@ -172,7 +172,7 @@ async function eventosDoPeriodo(supabase, { papel, treinadorId, alunoId = null, 
     // O que vale para todos os alunos do personal (eventos, aulas em grupo): entra na agenda de cada aluno, e na de um aluno só visto pelo personal.
     papel === 'treinador' && !alunoId
       ? Promise.resolve({ data: [] })
-      : supabase.from('agenda').select('id, aluno_id, titulo, inicio, duracao_min, repete, ate, status, obs, tipo, local, para_todos').eq('treinador_id', treinadorDe).eq('para_todos', true).neq('status', 'cancelado'),
+      : supabase.from('agenda').select('id, aluno_id, titulo, inicio, duracao_min, repete, ate, status, obs, tipo, local, para_todos, vagas').eq('treinador_id', treinadorDe).eq('para_todos', true).neq('status', 'cancelado'),
   ]);
   for (const r of [manuais, agendaR, aulasR, recadosR, faltasR, paraTodosR]) if (r.error) throw r.error;
   const faltaDe = new Map((faltasR.data || []).map((f) => [`${f.agenda_id}@${new Date(f.ocorrencia).toISOString()}`, f]));
@@ -221,7 +221,7 @@ async function eventosDoPeriodo(supabase, { papel, treinadorId, alunoId = null, 
     const marca = f ? (f.tipo === 'avisada' ? 'desmarcou' : 'faltou') : null;
     const detalhe = [marca === 'desmarcou' ? 'aluno desmarcou' : marca === 'faltou' ? 'faltou' : null, estadoFalta === 'aberta' ? `repor até ${String(f.reposicao_ate).slice(8, 10)}/${String(f.reposicao_ate).slice(5, 7)}` : estadoFalta === 'reposta' ? 'já reposta' : null, it.repete === 'semanal' ? 'toda semana' : null, it.obs].filter(Boolean).join(' · ');
     const categoria = it.tipo || 'atendimento';
-    juntar(categoria === 'evento' ? 'evento' : 'agendado', `${it.id}@${o.quando}`, o.quando, it.aluno_id && quem[it.aluno_id] ? it.aluno_id : null, it.titulo, [detalhe, it.local].filter(Boolean).join(' · ') || null, { agendaId: it.id, duracaoMin: it.duracao_min, repete: it.repete, status: it.status, categoria, local: it.local || null, obs: it.obs || null, paraTodos: !!it.para_todos, ...(f ? { falta: { id: f.id, marca, estado: estadoFalta, reposicaoAte: f.reposicao_ate ? String(f.reposicao_ate).slice(0, 10) : null } } : {}) });
+    juntar(categoria === 'evento' ? 'evento' : 'agendado', `${it.id}@${o.quando}`, o.quando, it.aluno_id && quem[it.aluno_id] ? it.aluno_id : null, it.titulo, [detalhe, it.local].filter(Boolean).join(' · ') || null, { agendaId: it.id, duracaoMin: it.duracao_min, repete: it.repete, status: it.status, categoria, local: it.local || null, obs: it.obs || null, paraTodos: !!it.para_todos, vagas: it.vagas || null, ...(f ? { falta: { id: f.id, marca, estado: estadoFalta, reposicaoAte: f.reposicao_ate ? String(f.reposicao_ate).slice(0, 10) : null } } : {}) });
   }
 
   eventos.sort((a, b) => (a.quando < b.quando ? -1 : a.quando > b.quando ? 1 : 0));
@@ -241,7 +241,7 @@ const TIPOS_AGENDA = {
 // Só os eventos que vêm pela frente (tela de início do personal e do aluno): bem mais leve que o calendário completo.
 // papel 'treinador': todos os eventos dele · 'aluno': os do próprio aluno e os feitos para todos.
 async function proximosEventos(supabase, { papel, treinadorId, alunoId = null, de, ate }) {
-  const colunas = 'id, aluno_id, titulo, inicio, duracao_min, repete, ate, status, obs, tipo, local, para_todos';
+  const colunas = 'id, aluno_id, titulo, inicio, duracao_min, repete, ate, status, obs, tipo, local, para_todos, vagas';
   let itens = [];
   let quem = {};
   if (papel === 'treinador') {
@@ -285,6 +285,7 @@ async function proximosEventos(supabase, { papel, treinadorId, alunoId = null, d
       repete: it.repete,
       categoria: 'evento',
       paraTodos: !!it.para_todos,
+      vagas: it.vagas || null,
       destino,
     }))
     .sort((a, b) => (a.quando < b.quando ? -1 : a.quando > b.quando ? 1 : 0));

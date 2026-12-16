@@ -236,8 +236,6 @@ export const METODOS = {
   },
 };
 
-export const CHAVES_METODO = Object.keys(METODOS);
-
 // Roteiro do método na tela do exercício, em UMA linha (até ~42 caracteres), já com os números da série.
 // O passo a passo completo fica na explicação do método (toque na caixa). Devolve null quando não há roteiro.
 const kgCurto = (n) => String(Math.round(Number(n) * 2) / 2).replace(".", ",");
@@ -457,7 +455,6 @@ export const BASE_CIENTIFICA = {
   explosivo: "Treinar com intenção de velocidade melhora potência e força (Behm e Sale, 1993).",
   picocontracao: "Aumenta o foco e o controle do músculo; o ganho extra de massa é pequeno.",
 };
-export const metodoDe = (chave) => (chave && METODOS[chave]) || null;
 // "Série tradicional" não precisa de destaque na tela.
 export const metodoVisivel = (chave) => (chave && chave !== "normal" ? METODOS[chave] || null : null);
 

@@ -63,6 +63,12 @@ function criarBanco(tabelas) {
       gte(c, v) { conferirColuna(nome, c, 'filtro gte'); filtros.push((r) => String(r[c]) >= String(v)); return b; },
       lt(c, v) { conferirColuna(nome, c, 'filtro lt'); filtros.push((r) => String(r[c]) < String(v)); return b; },
       in(c, vs) { conferirColuna(nome, c, 'filtro in'); filtros.push((r) => (Array.isArray(vs) ? vs : []).includes(r[c])); return b; },
+      like(c, padrao) {
+        conferirColuna(nome, c, 'filtro like');
+        const re = new RegExp(`^${String(padrao).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/%/g, '.*').replace(/_/g, '.')}$`);
+        filtros.push((r) => re.test(String(r[c] ?? '')));
+        return b;
+      },
       not(c, op, v) {
         conferirColuna(nome, c, 'filtro not');
         const lista = op === 'in' ? String(v).replace(/^\(|\)$/g, '').split(',') : [String(v)];

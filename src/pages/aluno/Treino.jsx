@@ -4,7 +4,7 @@ import { Blocos } from "../../components/Medidores";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { useTreinoAtribuido, useReiniciarTreino, useTrocarDia, useProximoDia, useSincronizarTreino, useVersaoCurta } from "../../hooks/useData";
 import { useToast } from "../../components/Toast";
-import { Card, Spinner, EmptyState, ErrorState, PrimaryButton, OutlineButton, SectionLabel, Sheet, ListaLinhas, LinhaLink, Recolhe } from "../../components/ui";
+import { Spinner, EmptyState, ErrorState, PrimaryButton, OutlineButton, Sheet, Recolhe } from "../../components/ui";
 import HistoricoTreino from "../../components/HistoricoTreino";
 import { metodoVisivel, nomeLimpo, unidadeDoExercicio, agruparBlocos } from "../../lib/metodos";
 import { youtubeId, miniatura } from "../../lib/youtube";
@@ -136,6 +136,37 @@ export default function Treino() {
         </NoCampo>
       )}
 
+
+      {(multiDia || treino?.programa?.periodizacao?.resumo) && (
+        <div className="mt-4 rounded-[14px] bg-surface overflow-hidden" data-testid="plano-do-aluno">
+          {multiDia && (
+            <div className="px-4 pt-3 pb-1">
+              <div className="f-secao !mb-0"><h2 className="!text-[0.9375rem]">Seus treinos</h2></div>
+              {dias.map((d, i) => {
+                const sugerido = (treino?.programa?.sugerido ?? diaAtual) === i;
+                const emAndamento = i === diaAtual && seriesFeitas > 0 && !terminou;
+                const [letra, ...resto] = String(d.nome).split(" · ");
+                return (
+                  <button key={d.id || i} onClick={() => irParaDia(i)} disabled={ocupado} className="f-linha !py-2 !gap-3 w-full text-left disabled:opacity-60 toque">
+                    <span className={`f-av !w-9 !h-9 !text-[0.9375rem] ${sugerido ? "!bg-green !text-onGreen" : ""}`}>{letra.length <= 3 ? letra : i + 1}</span>
+                    <span className="g">
+                      <b className="!text-[0.875rem]">{resto.length ? resto.join(" · ") : d.nome}</b>
+                      <span className="s">{d.qtd ?? d.exercicios?.length ?? 0} exercícios · {emAndamento ? "em andamento" : feitoHa(d.feitoEm)}</span>
+                    </span>
+                    {sugerido && <span className="f-selo ok">Sugerido</span>}
+                    <IconPlay size={15} filled />
+                  </button>
+                );
+              })}
+            </div>
+          )}
+          <div className={multiDia ? "border-t border-line" : ""}>
+            <CartaoSemana periodizacao={treino?.programa?.periodizacao} descricao={treino?.programa?.descricao} compacto />
+          </div>
+        </div>
+      )}
+      {treino?.programa?.descricao && !treino?.programa?.periodizacao?.resumo && <div className="mt-2 text-[0.75rem] text-muted leading-snug line-clamp-2">{treino.programa.descricao}</div>}
+
       {error && !treino ? (
         <div className="mt-6">
           <ErrorState message={error} onRetry={reload} />
@@ -146,7 +177,7 @@ export default function Treino() {
         </div>
       ) : (
         <>
-          <div className="f-secao mt-5"><h2>Exercícios de hoje</h2></div>
+          <div className="f-secao mt-4"><h2>Exercícios de hoje</h2></div>
           <div data-testid="lista-exercicios">
             {exercicios.map((ex, k) => {
               const bloco = grupos.find((b) => b.bloco && b.itens.length > 1 && b.itens[0].id === ex.id);
@@ -209,50 +240,22 @@ export default function Treino() {
               <button onClick={() => executar(() => trocarDia(diaAtual), "Treino completo de volta.")} disabled={ocupado} className="min-h-[44px] px-2 font-bold text-muted underline">Voltar ao completo</button>
             </div>
           ) : !terminou && seriesFeitas === 0 && exercicios.length >= 4 ? (
-            <button onClick={poucoTempo} disabled={ocupado} className="mt-2.5 min-h-[44px] w-full rounded-[14px] bg-surface2 text-[0.8125rem] font-bold toque disabled:opacity-60">Estou com pouco tempo hoje (versão de 20 min)</button>
+            <button onClick={poucoTempo} disabled={ocupado} className="min-h-[44px] w-full text-[0.8125rem] font-bold text-muted underline toque disabled:opacity-60">Estou com pouco tempo hoje (versão de 20 min)</button>
           ) : null}
           {!terminou && (concluidos > 0 || seriesFeitas > 0) && (
-            <button onClick={() => executar(reiniciarTreino, "Nova sessão pronta. Bom treino!")} disabled={ocupado} className="mt-3 min-h-[44px] text-[0.75rem] text-muted underline disabled:opacity-50">
+            <button onClick={() => executar(reiniciarTreino, "Nova sessão pronta. Bom treino!")} disabled={ocupado} className="min-h-[44px] w-full text-[0.75rem] text-muted underline disabled:opacity-50">
               Recomeçar treino do zero
             </button>
           )}
         </>
       )}
 
-      {multiDia && (
-        <>
-          <SectionLabel>Seus treinos</SectionLabel>
-          <div>
-            {dias.map((d, i) => {
-              const sugerido = (treino?.programa?.sugerido ?? diaAtual) === i;
-              const emAndamento = i === diaAtual && seriesFeitas > 0 && !terminou;
-              const [letra, ...resto] = String(d.nome).split(" · ");
-              return (
-                <button key={d.id || i} onClick={() => irParaDia(i)} disabled={ocupado} className="f-linha w-full text-left disabled:opacity-60 toque">
-                  <span className={`f-av ${sugerido ? "!bg-green !text-onGreen" : ""}`}>{letra.length <= 3 ? letra : i + 1}</span>
-                  <span className="g">
-                    <b>{resto.length ? resto.join(" · ") : d.nome}</b>
-                    <span className="s">{d.qtd ?? d.exercicios?.length ?? 0} exercícios · {emAndamento ? "em andamento" : feitoHa(d.feitoEm)}</span>
-                  </span>
-                  {sugerido && <span className="f-selo ok">Sugerido</span>}
-                  <IconPlay size={16} filled />
-                </button>
-              );
-            })}
-          </div>
-          <div className="text-[0.75rem] text-muted mt-2 leading-relaxed">Faça na ordem que der: o app sugere o próximo da fila, mas qualquer treino vale em qualquer dia.</div>
-        </>
-      )}
+      <div className="grid grid-cols-2 gap-2 mt-5">
+        <button onClick={() => navigate("/aluno/cardio")} className="min-h-[56px] rounded-[14px] bg-surface px-3.5 flex items-center gap-2.5 text-left font-extrabold text-[0.875rem] toque"><IconHeartbeat size={18} /> Cardio ao vivo</button>
+        <button onClick={() => navigate("/aluno/avaliacao?aba=treinos")} className="min-h-[56px] rounded-[14px] bg-surface px-3.5 flex items-center gap-2.5 text-left font-extrabold text-[0.875rem] toque"><IconDumbbell size={18} /> Evolução</button>
+      </div>
 
-      <CartaoSemana periodizacao={treino?.programa?.periodizacao} />
-      {treino?.programa?.descricao && <div className="mt-5 text-[0.8125rem] text-muted leading-relaxed">{treino.programa.descricao}</div>}
-
-      <ListaLinhas className="mt-6">
-        <LinhaLink icon={IconHeartbeat} titulo="Cardio ao vivo" sub="Treino e aulas ao vivo" onClick={() => navigate("/aluno/cardio")} />
-        <LinhaLink icon={IconDumbbell} titulo="Evolução" sub="Cargas e recordes" onClick={() => navigate("/aluno/avaliacao?aba=treinos")} />
-      </ListaLinhas>
-
-      <Recolhe titulo="Seus treinos e estatísticas" resumo="Últimos treinos, ritmo da semana e cargas" className="!mt-6" semPadding data-testid="treino-historico">
+      <Recolhe titulo="Seus treinos e estatísticas" resumo="Últimos treinos, ritmo da semana e cargas" className="!mt-2.5" semPadding data-testid="treino-historico">
         <div className="px-3.5 pb-3.5 pt-3">
           <HistoricoTreino />
         </div>

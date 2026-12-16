@@ -117,7 +117,7 @@ function EvolucaoCorpo({ aluno, irParaAvaliacoes }) {
           <div className="flex items-end gap-3 mt-1.5 flex-wrap">
             <span className="numeral text-[4rem]">{cur.peso}<span className="text-[1.25rem] text-muted font-bold ml-1.5">kg</span></span>
             {pesoDelta ? (
-              <span className={`inline-flex items-center gap-1.5 h-7 px-2.5 mb-2 rounded-[7px] text-[0.75rem] font-extrabold ${Number(pesoDelta) <= 0 ? "bg-greenDim text-greenText" : "bg-coral/15 text-coral"}`}>
+              <span className={`inline-flex items-center gap-1.5 h-7 px-2.5 mb-2 rounded-[7px] text-[0.75rem] font-extrabold ${(aluno.metaPesoKg != null ? Math.abs(cur.peso - Number(aluno.metaPesoKg)) <= Math.abs(first.peso - Number(aluno.metaPesoKg)) : Number(pesoDelta) <= 0) ? "bg-greenDim text-greenText" : "bg-coral/15 text-coral"}`}>
                 <span className="foco-ponto" aria-hidden="true" /> {Number(pesoDelta) > 0 ? "▲" : "▼"} {Math.abs(pesoDelta)} kg desde {first.label?.split(" ")[0]}
               </span>
             ) : null}

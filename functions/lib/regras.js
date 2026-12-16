@@ -5,7 +5,7 @@
 //
 // Formato guardado:
 //   { aula: { podioAoAluno }, treino: { trocaExercicio }, bloqueio: { ativo, toleranciaDias* }, falta: { ativo, avisoHoras, reporDias, semAviso },
-//     atencao: { faltas, queda, checkin, faltasQtd, checkinDias }, cuidado: { aniversario, retorno, parabens },
+//     agenda: { filaDeEspera }, atencao: { faltas, queda, checkin, faltasQtd, checkinDias }, cuidado: { aniversario, retorno, parabens, mensal, reteste },
 //     aceite: { ativo }, gamificacao*, automacoes*: { [id]: boolean } }          (* só no aluno; no personal a gamificação é a coluna própria)
 
 const { REGRAS } = require('./automacoes');
@@ -26,7 +26,7 @@ const AUTOMACOES_DO_ALUNO = REGRAS.filter((r) => r.grupo !== 'voce').map((r) => 
 
 // Grupos simples (liga/desliga ou uma escolha entre opções), iguais para o padrão do personal e a exceção do aluno.
 //  - atencao: quais sinais colocam o aluno na lista Atenção e a partir de quando.
-//  - cuidado: quais sugestões de aviso de cuidado aparecem (aniversário, volta depois de um tempo parado, parabéns).
+//  - cuidado: quais sugestões de aviso de cuidado aparecem (aniversário, volta depois de um tempo parado, parabéns, resumo do mês, reaplicar os testes).
 //  - aceite: pedir que o aluno confirme os combinados no app.
 //  - guarda: por quantos dias os vídeos enviados para correção ficam guardados antes de serem apagados.
 const FALTAS_QTD = [2, 3, 4];
@@ -47,6 +47,8 @@ const GRUPOS = {
     aniversario: { bool: true, padrao: true, erro: 'Aniversário: informe ligado ou desligado.' },
     retorno: { bool: true, padrao: true, erro: 'Volta depois de um tempo parado: informe ligado ou desligado.' },
     parabens: { bool: true, padrao: true, erro: 'Parabéns pela evolução: informe ligado ou desligado.' },
+    mensal: { bool: true, padrao: true, erro: 'Resumo do mês: informe ligado ou desligado.' },
+    reteste: { bool: true, padrao: true, erro: 'Hora de reaplicar os testes: informe ligado ou desligado.' },
   },
   aceite: {
     ativo: { bool: true, padrao: false, erro: 'Aceite dos combinados: informe ligado ou desligado.' },
@@ -62,6 +64,10 @@ const GRUPOS = {
   cadastro: {
     aprovacao: { bool: true, padrao: true, erro: 'Aprovação de aluno novo: informe ligado ou desligado.' },
     codigoAtivo: { bool: true, padrao: true, erro: 'Código de cadastro: informe ligado ou desligado.' },
+  },
+  // Evento com vagas: quem chega com a turma cheia entra na lista de espera (e é promovido quando alguém desiste). Desligada, o aluno recebe "turma cheia".
+  agenda: {
+    filaDeEspera: { bool: true, padrao: true, erro: 'Lista de espera dos eventos: informe ligado ou desligado.' },
   },
   // Fim da aula ao vivo: o aluno vê o pódio da turma (primeiro nome, foto e XP dos três primeiros) além da própria posição.
   aula: {

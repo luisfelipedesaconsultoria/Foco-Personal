@@ -39,10 +39,11 @@ export const PADRAO_REGRAS = {
   bloqueio: { ativo: true, toleranciaDias: 0 },
   falta: { ativo: false, avisoHoras: 12, reporDias: 14, semAviso: "perde" },
   atencao: { faltas: true, queda: true, checkin: true, faltasQtd: 2, checkinDias: 14, contato: false, contatoDias: 7 },
-  cuidado: { aniversario: true, retorno: true, parabens: true },
+  cuidado: { aniversario: true, retorno: true, parabens: true, mensal: true, reteste: true },
   aceite: { ativo: false },
   guarda: { videosDias: 90 },
   aula: { podioAoAluno: false },
+  agenda: { filaDeEspera: true },
   treino: { trocaExercicio: false },
   cadastro: { aprovacao: true, codigoAtivo: true },
 };
@@ -60,6 +61,8 @@ export const AVISOS_DE_CUIDADO = [
   { id: "aniversario", nome: "Aniversário", texto: "No dia do aniversário (precisa da data de nascimento na ficha)." },
   { id: "retorno", nome: "Voltou a treinar", texto: "Quando o aluno treina de novo depois de 10 dias ou mais parado." },
   { id: "parabens", nome: "Parabéns pela evolução", texto: "Quando a avaliação nova mostra melhora nas medidas ou nas cargas." },
+  { id: "mensal", nome: "Resumo do mês", texto: "Nos primeiros dias do mês: quantos treinos o aluno fez no mês que passou." },
+  { id: "reteste", nome: "Hora de reaplicar os testes", texto: "Quando o último teste físico do aluno tem 8 semanas ou mais." },
 ];
 
 export const resumoSinais = (a) => {

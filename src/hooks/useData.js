@@ -42,6 +42,9 @@ import {
   demoPresenca,
   demoManuais,
   demoAgendaCriada,
+  demoVagasAplicar,
+  demoVagasEditar,
+  demoInscritos,
   demoProximosEventos,
   demoMensagens,
 } from "../lib/demoData";
@@ -442,17 +445,6 @@ export function useHistoricoTreino() {
   }, []);
 }
 
-export function useAtribuirTreino() {
-  const { isDemo } = useAuth();
-  return useCallback(
-    async (payload) => {
-      if (isDemo) return { success: true };
-      return apiPost("/api/treinos-atribuidos", payload);
-    },
-    [isDemo]
-  );
-}
-
 export function useMarcarSerie() {
   const { isDemo } = useAuth();
   return useCallback(
@@ -609,28 +601,6 @@ export function useResolverRevisao() {
   );
 }
 
-export function useCriarPeriodizacao() {
-  const { isDemo } = useAuth();
-  return useCallback(
-    async (payload) => {
-      if (isDemo) return { success: true, id: "demo-proposta" };
-      return apiPost("/api/propostas-periodizacao", payload);
-    },
-    [isDemo]
-  );
-}
-
-export function useAprovarPeriodizacao() {
-  const { isDemo } = useAuth();
-  return useCallback(
-    async (id) => {
-      if (isDemo) return { success: true };
-      return apiPost("/api/propostas-periodizacao?acao=aprovar", { id });
-    },
-    [isDemo]
-  );
-}
-
 // Ação genérica de escrita: no modo demonstração não chama a API.
 // Uso: const post = useApiPost(); await post("/api/...", corpo);
 export function useApiPost() {
@@ -654,14 +624,21 @@ export function useProximosEventos(papel = "treinador") {
   return useResource(() => demoProximosEventos(papel), async () => apiGet("/api/agenda?eventos=1"), [papel]);
 }
 
+// Quem está inscrito (e quem espera) em um evento com vagas. Só o personal.
+export function useInscritosEvento(agendaId, ocorrencia) {
+  return useResource(() => demoInscritos(agendaId, ocorrencia), async () => apiGet(`/api/agenda?inscritos=1&agendaId=${encodeURIComponent(agendaId)}&ocorrencia=${encodeURIComponent(ocorrencia)}`), [agendaId, ocorrencia]);
+}
+
 // Atendimentos agendados: criar, atualizar (status, horário...) e excluir.
 export function useAgendaAcoes() {
   const { isDemo } = useAuth();
   return useCallback(
     async (acao, corpo) => {
       if (isDemo) {
-        if (acao === "criar") demoAgendaCriada.push({ id: `demo-${Date.now()}`, titulo: corpo.titulo, inicio: String(corpo.inicioLocal || corpo.inicio).slice(0, 16), alunoId: corpo.alunoId || null, duracaoMin: corpo.duracaoMin || 60, repete: corpo.repete || "nenhuma", categoria: corpo.tipo || "atendimento", local: corpo.local || null, obs: corpo.obs || null, paraTodos: corpo.paraTodos === true || (corpo.paraTodos === undefined && !corpo.alunoId && (corpo.tipo === "evento" || corpo.tipo === "aula_grupo")) });
+        if (acao === "criar") demoAgendaCriada.push({ id: `demo-${Date.now()}`, titulo: corpo.titulo, inicio: String(corpo.inicioLocal || corpo.inicio).slice(0, 16), alunoId: corpo.alunoId || null, duracaoMin: corpo.duracaoMin || 60, repete: corpo.repete || "nenhuma", categoria: corpo.tipo || "atendimento", vagas: corpo.vagas || null, local: corpo.local || null, obs: corpo.obs || null, paraTodos: corpo.paraTodos === true || (corpo.paraTodos === undefined && !corpo.alunoId && (corpo.tipo === "evento" || corpo.tipo === "aula_grupo")) });
         if (acao === "excluir") { const i = demoAgendaCriada.findIndex((c) => c.id === corpo.id); if (i >= 0) demoAgendaCriada.splice(i, 1); }
+        if (acao === "atualizar" && corpo.vagas !== undefined) demoVagasEditar(corpo.id, corpo.vagas);
+        if (acao === "inscrever" || acao === "desistir" || acao === "remover") return demoVagasAplicar(acao, corpo);
         return { success: true };
       }
       return apiPost(`/api/agenda?acao=${acao}`, corpo);

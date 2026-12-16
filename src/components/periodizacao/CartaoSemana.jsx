@@ -46,14 +46,48 @@ function Linha({ ciclo }) {
 
 // O que o aluno vê da periodização: o ciclo, onde ele está, por que o personal prescreveu assim e a orientação fixada.
 // Sem teoria pesada; quem quiser ver o ciclo inteiro abre o cartão.
-export default function CartaoSemana({ periodizacao }) {
+export default function CartaoSemana({ periodizacao, compacto = false, descricao = "" }) {
   const [info, setInfo] = useState(false);
   const r = periodizacao?.resumo;
   if (!periodizacao || !r) return null;
   const cor = COR[r.tipo] || COR.progressao;
   const porque = periodizacao.porque || periodizacao.explicacao;
+  const ciclo = periodizacao.ciclo?.length ? periodizacao.ciclo : Array.from({ length: r.total }, (_, i) => ({ n: i + 1, estado: i + 1 < r.semana ? "feita" : i + 1 === r.semana ? "atual" : "futura" }));
+  const rotuloSemana = `Semana ${r.semana} de ${r.total}: ${r.nome}. Toque para entender`;
+  const aviso = (
+    <>
+      {r.fim && <div className="text-[0.8125rem] mt-2 font-bold" style={{ color: cor }}>Você terminou o ciclo! Seu personal vai montar o próximo.</div>}
+      {r.atrasado && !r.fim && <div className="text-[0.8125rem] text-muted mt-2">Seu ciclo está esperando você. Volte quando puder: a semana só avança com treino feito.</div>}
+    </>
+  );
   return (
     <>
+      {compacto ? (
+        <button onClick={() => setInfo(true)} className="block w-full text-left px-4 py-3 toque" aria-label={rotuloSemana}>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[0.6875rem] font-extrabold tracking-[0.14em] uppercase" style={{ color: cor }}>
+              Semana {Math.min(r.semana, r.total)} de {r.total} · {r.rotuloTipo}
+            </span>
+            <span className="text-[0.75rem] font-bold text-muted">Ver o ciclo</span>
+          </div>
+          <div className="flex gap-1 mt-2" aria-hidden="true">
+            {ciclo.map((c) => (
+              <span key={c.n} className="h-1.5 flex-1 rounded-full" style={{ background: c.estado === "futura" ? "rgb(var(--c-surface2))" : cor, opacity: c.estado === "feita" ? 0.55 : 1 }} />
+            ))}
+          </div>
+          <div className="text-[0.875rem] leading-snug mt-2">
+            <b className="font-display">{r.nome}</b>
+            {r.meta ? <span className="text-muted"> · {r.meta}</span> : null}
+          </div>
+          {aviso}
+          {periodizacao.orientacao && (
+            <div className="mt-2 rounded-[10px] bg-surface2 px-3 py-2 text-[0.8125rem] leading-snug" role="note" aria-label="Orientação do seu personal">
+              <b className="block text-greenText text-[0.6875rem] uppercase tracking-wider">Orientação do seu personal</b>
+              <span className="block">{periodizacao.orientacao}</span>
+            </div>
+          )}
+        </button>
+      ) : (
       <button onClick={() => setInfo(true)} className="mt-5 w-full text-left" aria-label={`Semana ${r.semana} de ${r.total}: ${r.nome}. Toque para entender`}>
         <Card className="!p-4" style={{ borderColor: suave(cor, 45) }}>
           <div className="flex items-center justify-between gap-2">
@@ -70,15 +104,20 @@ export default function CartaoSemana({ periodizacao }) {
           <Fixada texto={periodizacao.orientacao} />
         </Card>
       </button>
+      )}
       {info && (
         <Sheet title="Seu ciclo de treino" onClose={() => setInfo(false)}>
           <div className="text-[0.875rem] leading-relaxed space-y-4">
-            {periodizacao.fase && (
+            {(periodizacao.fase || r.nota || descricao) && (
               <div>
                 <div className="text-[0.6875rem] font-extrabold tracking-wider uppercase text-muted">Onde você está</div>
-                <p className="mt-1">
-                  <b>{periodizacao.fase.titulo}.</b> {periodizacao.fase.texto}
-                </p>
+                {periodizacao.fase && (
+                  <p className="mt-1">
+                    <b>{periodizacao.fase.titulo}.</b> {periodizacao.fase.texto}
+                  </p>
+                )}
+                {r.nota && <p className="mt-1 text-muted">{r.nota}</p>}
+                {descricao && <p className="mt-1 text-muted">{descricao}</p>}
               </div>
             )}
             {porque && (

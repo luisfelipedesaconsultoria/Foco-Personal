@@ -59,6 +59,7 @@ const Comunicar = lazy(() => import("./pages/treinador/Comunicar"));
 const Caixa = lazy(() => import("./pages/treinador/Caixa"));
 const Automacoes = lazy(() => import("./pages/treinador/Automacoes"));
 const Combinados = lazy(() => import("./pages/treinador/Combinados"));
+const Retencao = lazy(() => import("./pages/treinador/Retencao"));
 const ConvidarAlunos = lazy(() => import("./pages/treinador/ConvidarAlunos"));
 const Plano = lazy(() => import("./pages/treinador/Plano"));
 const ModelosAvaliacao = lazy(() => import("./pages/treinador/ModelosAvaliacao"));
@@ -347,6 +348,7 @@ function AppRoutes() {
         <Route path="caixa" element={<Caixa />} />
         <Route path="automacoes" element={<Automacoes />} />
         <Route path="combinados" element={<Combinados />} />
+        <Route path="retencao" element={<Retencao />} />
         <Route path="convidar" element={<ConvidarAlunos />} />
         <Route path="plano" element={<Plano />} />
         <Route path="modelos" element={<ModelosAvaliacao />} />

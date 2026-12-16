@@ -92,6 +92,8 @@ export const demoAlertas = [
 export const demoCuidados = [
   { alunoId: "demo-1", nome: "Rebeca Vaz", telefone: "11977770000", pushAtivo: true, tipo: "aniversario", titulo: "Aniversário hoje", detalhe: "Faz aniversário hoje", chave: "2026", mensagem: "Parabéns, Rebeca! 🎉 Feliz aniversário! Que seja um ano de muita saúde, energia e evolução. Conte comigo!" },
   { alunoId: "demo-2", nome: "João Pedro", telefone: "11999990000", pushAtivo: false, tipo: "retorno", titulo: "Voltou a treinar", detalhe: "Treinou de novo depois de 12 dias parado", chave: "2026-12-07", mensagem: "Que bom te ver de volta, João! Fiquei feliz com o seu treino. Vamos retomar com calma e no seu ritmo, combinado?" },
+  { alunoId: "demo-1", nome: "Rebeca Vaz", telefone: "11977770000", pushAtivo: true, tipo: "mensal", titulo: "Resumo do mês", detalhe: "9 treinos em novembro", chave: "2026-11", mensagem: "Rebeca, seu resumo de novembro: 9 treinos feitos. Vamos juntos para um mês ainda melhor?" },
+  { alunoId: "demo-2", nome: "João Pedro", telefone: "11999990000", pushAtivo: false, tipo: "reteste", titulo: "Hora de reaplicar os testes", detalhe: "Último teste há 9 semanas", chave: "2026-10-14", mensagem: "João, já faz 9 semanas desde os seus últimos testes. Vamos repetir para ver o quanto você evoluiu? Me diga qual dia fica bom." },
 ];
 
 // Uma aula que a Rebeca desmarcou com antecedência: ainda dá direito a reposição.
@@ -131,8 +133,6 @@ export const demoHRSessions = {
 };
 
 // --- Unificação com o GO-ON: admin da plataforma + prescrição de treino ---
-
-export const demoAdmin = { email: "admin@demo.com" };
 
 export const demoTreinadoresAdmin = [
   { id: "t1", nome: "Luis Felipe", marca: "GO ON Digital Fit", email: "luis@goon.com", plano: "ativo", estado: "ativo", trialTerminaEm: null, planoAte: "2027-01-02T12:00:00Z", mensalidade: 2990, totalAlunos: 42, alunosAtivos: 38, createdAt: "2026-02-10T00:00:00Z" },
@@ -252,6 +252,7 @@ export function demoTreinoAtual() {
         nome: "Ondulatória diária (pesado, médio e leve)",
         ajuste: "automatico",
         total: 8,
+        semanaAtual: 3,
         explicacao: "Cada treino da semana tem uma intensidade diferente: um pesado, um médio e um leve.",
         porque: "Você já treina com regularidade e consegue 3 treinos por semana. Variar a intensidade em cada treino ajuda a evoluir sem estagnar.",
         orientacao: "Nos treinos pesados, descanse 2 a 3 minutos entre as séries. Se sentir o ombro, avise antes de continuar.",
@@ -579,6 +580,56 @@ const demoIso = (d) => `${d.getFullYear()}-${demoPad(d.getMonth() + 1)}-${demoPa
 export const demoManuais = {}; // dia -> { alunoId: true } presença marcada à mão pelo personal
 export const demoAgendaCriada = []; // atendimentos criados na demonstração
 
+// Vagas e lista de espera dos eventos (demonstração): por evento e dia, em ordem de chegada. A Corrida em grupo já nasce com 3 vagas ocupadas e 1 na espera.
+const demoInscricoes = { "ev1": [["demo-2", "João Pedro", "confirmada"], ["demo-3", "Marina Costa", "confirmada"], ["demo-x1", "Paulo Reis", "confirmada"], ["demo-x2", "Lia Souza", "espera"]] };
+const listaVaga = (agendaId, ocorrencia) => {
+  const dia = agendaId + "@" + demoIso(new Date(ocorrencia));
+  if (!demoInscricoes[dia]) demoInscricoes[dia] = (demoInscricoes[agendaId] || []).map((x) => [...x]);
+  return demoInscricoes[dia];
+};
+const refazerVagas = (lista, vagas) => { lista.forEach((x, i) => { x[2] = i < vagas ? "confirmada" : "espera"; }); };
+const demoVagasEv1 = { valor: 3 };
+const demoVagasDoEvento = (agendaId) => (demoAgendaCriada.find((c) => c.id === agendaId)?.vagas) || (agendaId === "ev1" ? demoVagasEv1.valor : null);
+export function demoVagasAplicar(acao, corpo) {
+  const lista = listaVaga(corpo.agendaId, corpo.ocorrencia);
+  const vagas = demoVagasDoEvento(corpo.agendaId) || 1;
+  if (acao === "inscrever") {
+    if (lista.some((x) => x[0] === "demo-1")) throw new Error("Você já está nesta lista.");
+    lista.push(["demo-1", "Rebeca Vaz", "espera"]);
+    refazerVagas(lista, vagas);
+    return { success: true, situacao: lista.find((x) => x[0] === "demo-1")[2] };
+  }
+  const alvo = acao === "remover" ? corpo.alunoId : "demo-1";
+  const i = lista.findIndex((x) => x[0] === alvo);
+  if (i >= 0) lista.splice(i, 1);
+  refazerVagas(lista, vagas);
+  return { success: true };
+}
+export function demoVagasEditar(agendaId, vagas) {
+  if (agendaId === "ev1") demoVagasEv1.valor = vagas;
+  else { const c = demoAgendaCriada.find((x) => x.id === agendaId); if (c) c.vagas = vagas; }
+  Object.keys(demoInscricoes).filter((k) => k === agendaId || k.startsWith(agendaId + "@")).forEach((k) => refazerVagas(demoInscricoes[k], vagas || 999));
+}
+export function demoInscritos(agendaId, ocorrencia) {
+  return { inscritos: listaVaga(agendaId, ocorrencia).map(([alunoId, nome, situacao]) => ({ alunoId, nome, situacao })) };
+}
+// Anexa vagas, confirmados e espera aos eventos que têm limite (o aluno também recebe a própria situação).
+function demoAnexarVagas(eventos, papel) {
+  for (const e of eventos) {
+    const vagas = e.agendaId ? demoVagasDoEvento(e.agendaId) : null;
+    if (!vagas) continue;
+    const lista = listaVaga(e.agendaId, e.quando);
+    e.vagas = vagas;
+    e.confirmados = lista.filter((x) => x[2] === "confirmada").length;
+    e.naEspera = lista.filter((x) => x[2] === "espera").length;
+    if (papel === "aluno") {
+      const meu = lista.find((x) => x[0] === "demo-1");
+      e.minha = meu ? { situacao: meu[2], posicao: meu[2] === "espera" ? lista.filter((x) => x[2] === "espera").findIndex((x) => x[0] === "demo-1") + 1 : null } : null;
+    }
+  }
+  return eventos;
+}
+
 export function demoAgenda(de, ate, alunoId = null, papel = "treinador") {
   const hoje = demoIso(new Date());
   const eventos = [];
@@ -618,7 +669,7 @@ export function demoAgenda(de, ate, alunoId = null, papel = "treinador") {
     if (dia >= de && dia <= ate) juntar(categoria === "evento" ? "evento" : "agendado", c.id, dia, c.inicio.slice(11, 16), c.alunoId, c.titulo, [c.repete === "semanal" ? "toda semana" : null, c.local].filter(Boolean).join(" · ") || null, { agendaId: c.id, duracaoMin: c.duracaoMin, repete: c.repete, status: "agendado", categoria, local: c.local || null, obs: c.obs || null, paraTodos: !!c.paraTodos });
   }
   const filtrado = eventos.filter((e) => (papel === "aluno" ? e.alunoId === "demo-1" || e.paraTodos : !alunoId || e.alunoId === alunoId || e.paraTodos));
-  return { de, ate, hoje, eventos: filtrado.sort((x, y) => (x.quando < y.quando ? -1 : 1)) };
+  return { de, ate, hoje, eventos: demoAnexarVagas(filtrado.sort((x, y) => (x.quando < y.quando ? -1 : 1)), papel) };
 }
 
 // Os eventos dos próximos 60 dias (início do personal e do aluno).

@@ -12,8 +12,8 @@ const { sugestoes, TIPOS } = require('../lib/cuidados');
 
 const erro = (status, msg) => Object.assign(new Error(msg), { status });
 
-const TITULO_AO_ALUNO = { aniversario: 'Feliz aniversário!', retorno: 'Bom te ver de volta!', parabens: 'Parabéns pela evolução!' };
-const CAMINHO = { aniversario: '/aluno', retorno: '/aluno/treino', parabens: '/aluno/avaliacao?aba=progresso' };
+const TITULO_AO_ALUNO = { aniversario: 'Feliz aniversário!', retorno: 'Bom te ver de volta!', parabens: 'Parabéns pela evolução!', mensal: 'Seu resumo do mês', reteste: 'Hora de reavaliar' };
+const CAMINHO = { aniversario: '/aluno', retorno: '/aluno/treino', parabens: '/aluno/avaliacao?aba=progresso', mensal: '/aluno/avaliacao?aba=treinos', reteste: '/aluno/avaliacao?aba=testes' };
 
 async function carregar(supabase, treinadorId) {
   const { data: treinador } = await supabase.from('treinadores').select('id, regras, automacoes, tolerancia_atraso_dias, gamificacao').eq('id', treinadorId).maybeSingle();

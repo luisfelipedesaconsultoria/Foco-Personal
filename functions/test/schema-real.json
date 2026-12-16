@@ -365,7 +365,8 @@
     "tipo",
     "local",
     "para_todos",
-    "origem"
+    "origem",
+    "vagas"
   ],
   "presencas": [
     "id",
@@ -440,5 +441,14 @@
     "texto",
     "enviado_em",
     "lida_em"
+  ],
+  "agenda_inscricoes": [
+    "id",
+    "treinador_id",
+    "agenda_id",
+    "aluno_id",
+    "ocorrencia",
+    "situacao",
+    "criada_em"
   ]
 }

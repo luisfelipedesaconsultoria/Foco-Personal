@@ -7,11 +7,17 @@
 //        paraTodos: aparece para todos os alunos do personal (só sem aluno específico). avisar (padrão sim): manda aviso ao aluno / aos alunos.
 // POST /api/agenda?acao=atualizar    (treinador) { id, ...campos } · status: agendado | feito | cancelado
 // POST /api/agenda?acao=excluir      (treinador) { id }
+// Vagas e lista de espera (só eventos para todos): criar/atualizar aceitam { vagas } (1 a 500, null tira o limite).
+// GET  /api/agenda?inscritos=1&agendaId=&ocorrencia=   (treinador) quem está confirmado e quem espera, em ordem de chegada.
+// POST /api/agenda?acao=inscrever    (aluno) { agendaId, ocorrencia }  → { situacao: 'confirmada' | 'espera' }
+// POST /api/agenda?acao=desistir     (aluno) { agendaId, ocorrencia }  libera a vaga e promove o primeiro da espera
+// POST /api/agenda?acao=remover      (treinador) { agendaId, ocorrencia, alunoId }
 
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, assertAlunoDoTreinador, requireRole } = require('../lib/auth-server');
 const { eventosDoPeriodo, proximosEventos, dataValida, hojeBR, diaDe, somarDias, diasEntre, TIPOS_AGENDA } = require('../lib/agenda');
 const { notificarAluno, notificarVarios } = require('../lib/notificar');
+const { inscrever, sair, ajustarVagas, inscritosDaOcorrencia, anexarVagas } = require('../lib/vagas');
 
 const erro = (status, msg) => Object.assign(new Error(msg), { status });
 const UUID = /^[A-Za-z0-9_-]{1,60}$/; // formato do id; quem não é do personal cai no 404 da conferência de dono
@@ -45,6 +51,10 @@ function lerCampos(b, { parcial = false } = {}) {
   if (b.local !== undefined) {
     const l = b.local === null ? null : String(b.local).trim().slice(0, 80);
     c.local = l || null;
+  }
+  if (b.vagas !== undefined) {
+    if (b.vagas !== null && (!Number.isInteger(b.vagas) || b.vagas < 1 || b.vagas > 500)) throw erro(400, 'As vagas vão de 1 a 500.');
+    c.vagas = b.vagas;
   }
   if (b.obs !== undefined) {
     const o = b.obs === null ? null : String(b.obs).trim().slice(0, 300);
@@ -95,7 +105,15 @@ module.exports = async (req, res) => {
         const fim = dataValida(req.query.ate) ? req.query.ate : somarDias(ini, 60);
         if (fim < ini || diasEntre(ini, fim) > 186) throw erro(400, 'Período inválido.');
         const eventos = await proximosEventos(supabase, { papel: auth.role, treinadorId: auth.treinadorId, alunoId: auth.role === 'aluno' ? auth.alunoId : null, de: ini, ate: fim });
+        await anexarVagas(supabase, eventos, { alunoId: auth.role === 'aluno' ? auth.alunoId : null });
         res.status(200).json({ de: ini, ate: fim, hoje, eventos });
+        return;
+      }
+      if (req.query.inscritos) {
+        requireRole(auth, 'treinador');
+        if (!UUID.test(String(req.query.agendaId || ''))) throw erro(400, 'Evento inválido.');
+        const inscritos = await inscritosDaOcorrencia(supabase, { treinadorId: auth.treinadorId, agendaId: req.query.agendaId, ocorrencia: req.query.ocorrencia });
+        res.status(200).json({ inscritos });
         return;
       }
       const de = req.query.de || `${hoje.slice(0, 8)}01`;
@@ -109,13 +127,42 @@ module.exports = async (req, res) => {
         alunoId = req.query.alunoId;
       }
       const eventos = await eventosDoPeriodo(supabase, { papel: auth.role, treinadorId: auth.treinadorId, alunoId, de, ate });
+      await anexarVagas(supabase, eventos, { alunoId: auth.role === 'aluno' ? auth.alunoId : null });
       res.status(200).json({ de, ate, hoje, eventos });
       return;
     }
 
-    requireRole(auth, 'treinador');
     const acao = req.query.acao;
     const b = req.body || {};
+
+    // O aluno entra e sai da lista de um evento com vagas.
+    if (auth.role === 'aluno') {
+      if (acao !== 'inscrever' && acao !== 'desistir') throw erro(403, 'Acesso negado.');
+      if (!UUID.test(String(b.agendaId || ''))) throw erro(400, 'Evento inválido.');
+      const { data: aluno, error: eAluno } = await supabase.from('alunos').select('id, treinador_id, status, regras').eq('id', auth.alunoId).maybeSingle();
+      if (eAluno) throw eAluno;
+      if (!aluno) throw erro(404, 'Aluno não encontrado.');
+      if (acao === 'desistir') {
+        const r = await sair(supabase, { treinadorId: aluno.treinador_id, agendaId: b.agendaId, ocorrencia: b.ocorrencia, alunoId: aluno.id });
+        res.status(200).json({ success: true, ...r });
+        return;
+      }
+      const { data: treinador, error: eTreinador } = await supabase.from('treinadores').select('id, regras').eq('id', aluno.treinador_id).maybeSingle();
+      if (eTreinador) throw eTreinador;
+      const r = await inscrever(supabase, { aluno, treinador, agendaId: b.agendaId, ocorrencia: b.ocorrencia });
+      res.status(200).json({ success: true, ...r });
+      return;
+    }
+
+    requireRole(auth, 'treinador');
+
+    if (acao === 'remover') {
+      if (!UUID.test(String(b.agendaId || '')) || !UUID.test(String(b.alunoId || ''))) throw erro(400, 'Inscrição inválida.');
+      await assertAlunoDoTreinador(supabase, auth.treinadorId, b.alunoId);
+      const r = await sair(supabase, { treinadorId: auth.treinadorId, agendaId: b.agendaId, ocorrencia: b.ocorrencia, alunoId: b.alunoId });
+      res.status(200).json({ success: true, ...r });
+      return;
+    }
 
     if (acao === 'criar') {
       const campos = lerCampos(b);
@@ -135,6 +182,7 @@ module.exports = async (req, res) => {
       if (quer && campos.aluno_id) throw erro(400, 'Para todos os alunos, não escolha um aluno específico.');
       if (quer && !regra.paraTodos) throw erro(400, `${regra.rotulo} é sempre de um aluno.`);
       campos.para_todos = quer;
+      if (campos.vagas && !(tipo === 'evento' && quer)) throw erro(400, 'Só evento para todos os alunos tem vagas.');
       const { data, error } = await supabase.from('agenda').insert({ ...campos, treinador_id: auth.treinadorId }).select('id').single();
       if (error) throw error;
       let avisados = 0;
@@ -162,7 +210,7 @@ module.exports = async (req, res) => {
 
     if (acao === 'atualizar' || acao === 'excluir') {
       if (!UUID.test(String(b.id || ''))) throw erro(400, 'Atendimento inválido.');
-      const { data: item } = await supabase.from('agenda').select('id').eq('id', b.id).eq('treinador_id', auth.treinadorId).maybeSingle();
+      const { data: item } = await supabase.from('agenda').select('id, titulo, local, tipo, para_todos, vagas').eq('id', b.id).eq('treinador_id', auth.treinadorId).maybeSingle();
       if (!item) throw erro(404, 'Atendimento não encontrado.');
       if (acao === 'excluir') {
         const { error } = await supabase.from('agenda').delete().eq('id', b.id).eq('treinador_id', auth.treinadorId);
@@ -172,8 +220,11 @@ module.exports = async (req, res) => {
       }
       const campos = lerCampos(b, { parcial: true });
       if (!Object.keys(campos).length) throw erro(400, 'Nada para atualizar.');
+      if (campos.vagas && !(item.tipo === 'evento' && item.para_todos)) throw erro(400, 'Só evento para todos os alunos tem vagas.');
       const { error } = await supabase.from('agenda').update(campos).eq('id', b.id).eq('treinador_id', auth.treinadorId);
       if (error) throw error;
+      // Mudou o número de vagas: quem esperava é promovido (ou volta para a espera), sem apagar ninguém.
+      if (campos.vagas !== undefined && campos.vagas) await ajustarVagas(supabase, { treinadorId: auth.treinadorId, item: { ...item, ...campos, id: item.id }, vagas: campos.vagas });
       res.status(200).json({ success: true });
       return;
     }

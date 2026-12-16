@@ -38,15 +38,6 @@ export function IconHome(props) {
   return <Glifo nome="inicio" {...props} />;
 }
 
-// Feed — pulso atravessando a linha.
-export function IconFeed(props) {
-  return (
-    <Base {...props}>
-      <path d="M2 12h4l2 6 3-14 2.5 10 1.5-4h7" />
-    </Base>
-  );
-}
-
 // Evolução — barras, a última é a marca.
 export function IconTrend(props) {
   return <Glifo nome="relatorio" {...props} />;
@@ -196,15 +187,6 @@ export function IconSettings(props) {
   return <Glifo nome="ajustes" {...props} />;
 }
 
-export function IconLogout(props) {
-  return (
-    <Base {...props}>
-      <path d="M10 4H4v16h6" />
-      <path d="M12 12h9M17 7.5l4.5 4.5-4.5 4.5" />
-    </Base>
-  );
-}
-
 export function IconLoader(props) {
   return (
     <Base {...props} className={`spin ${props.className || ""}`}>
@@ -346,25 +328,9 @@ export function IconGrid(props) {
   return <Glifo nome="mais" {...props} />;
 }
 
-export function IconDone(props) {
-  return <Glifo nome="feito" {...props} />;
-}
-
-export function IconKettlebell(props) {
-  return <Glifo nome="kettlebell" {...props} />;
-}
-
 // Novos, para o redesenho (local do atendimento, peso, meta de peso).
 export function IconPin(props) {
   return <Glifo nome="local" {...props} />;
-}
-
-export function IconScale(props) {
-  return <Glifo nome="balanca" {...props} />;
-}
-
-export function IconFlag(props) {
-  return <Glifo nome="bandeira" {...props} />;
 }
 
 // Seta de ação (texto à esquerda, seta à direita nos botões principais).

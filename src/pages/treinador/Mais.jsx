@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useAtencao } from "../../hooks/useAtencao";
 import { useCaixa, useRevisoesVideo } from "../../hooks/useData";
 import { ListaLinhas, LinhaLink, Recolhe } from "../../components/ui";
-import { IconAlert, IconBell, IconCamera, IconVideo, IconMegaphone, IconReport, IconHeartbeat, IconSettings, IconCheckin, IconDumbbell, IconWallet, IconCalendar, IconAthlete, IconCheck, IconInfo } from "../../icons";
+import { IconAlert, IconBell, IconCamera, IconVideo, IconMegaphone, IconReport, IconHeartbeat, IconSettings, IconCheckin, IconDumbbell, IconWallet, IconCalendar, IconAthlete, IconCheck, IconInfo, IconTarget } from "../../icons";
 
 // Mais: tudo o que não precisa de você todo dia. Cada item é um toque; nada daqui disputa a atenção de Hoje e Atenção.
 const GRUPOS = [
@@ -14,6 +14,7 @@ const GRUPOS = [
     resumo: "Atenção, convites, regras, agenda, financeiro e comunicação",
     itens: [
       { to: "/treinador/atencao", icon: IconAlert, nome: "Atenção", detalhe: "Quem precisa de você hoje", atencao: true },
+      { to: "/treinador/retencao", icon: IconTarget, nome: "Retenção", detalhe: "Quem está treinando e quem está esfriando" },
       { to: "/treinador/convidar", icon: IconAthlete, nome: "Convidar alunos", detalhe: "Seu código e convites para o aluno se cadastrar sozinho" },
       { to: "/treinador/combinados", icon: IconCheck, nome: "Regras e combinados", detalhe: "Atraso, faltas e reposição: o que vale para cada aluno" },
       { to: "/treinador/pagina", icon: IconMegaphone, nome: "Sua página pública", detalhe: "Endereço para o Instagram e pedidos de quem quer treinar" },

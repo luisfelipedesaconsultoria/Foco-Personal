@@ -86,8 +86,6 @@ export function marcoDaTurma(pontos, marcos = MARCOS_TURMA) {
 
 // Medalhas do pódio (cores do ouro, prata e bronze).
 export const MEDALHAS = { 1: "#FFD23F", 2: "#C9D1D9", 3: "#D8935A" };
-export const ordinal = (n) => `${n}º`;
-
 // Nível n começa em 120·(n-1)² XP: os primeiros níveis vêm rápido e depois ficam mais difíceis.
 export function nivelDoXP(xp) {
   const n = 1 + Math.floor(Math.sqrt(Math.max(0, xp) / 120));

@@ -24,7 +24,9 @@ export default function ResumoPeriodizacao({ alunoId, treino }) {
       </Card>
     );
   }
-  const semana = per.semanas?.[Math.min((per.semanaAtual || 1) - 1, per.semanas.length - 1)];
+  // O servidor manda `semanaAtual` para o personal e `resumo.semana` para o aluno; sem nenhum dos dois, começa na semana 1 (nunca "NaN").
+  const atual = Math.max(1, Math.min(Number(per.semanaAtual ?? per.resumo?.semana) || 1, per.total || 1));
+  const semana = per.semanas?.[Math.min(atual - 1, (per.semanas?.length || 1) - 1)];
   return (
     <>
       <Card className="!p-3.5 mt-3">
@@ -32,7 +34,7 @@ export default function ResumoPeriodizacao({ alunoId, treino }) {
           <div className="min-w-0">
             <div className="font-bold text-[0.8125rem] break-words">{per.nome}</div>
             <div className="text-[0.75rem] text-muted mt-0.5">
-              Semana {Math.min(per.semanaAtual, per.total)} de {per.total}
+              Semana {atual} de {per.total}
               {semana ? ` · ${semana.nome}` : ""}
             </div>
           </div>
@@ -42,7 +44,7 @@ export default function ResumoPeriodizacao({ alunoId, treino }) {
           </div>
         </div>
         <div className="mt-3">
-          <BarraProgresso pct={(Math.min(per.semanaAtual, per.total) / per.total) * 100} altura={8} rotulo="Progresso do ciclo" />
+          <BarraProgresso pct={(atual / (per.total || 1)) * 100} altura={8} rotulo="Progresso do ciclo" />
         </div>
         {per.orientacao && (
           <div className="mt-3 rounded-[14px] bg-surface2 px-3.5 py-2.5 text-[0.8125rem] leading-relaxed">

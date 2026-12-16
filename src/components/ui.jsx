@@ -303,35 +303,6 @@ export function Spinner({ size = 20, color = "currentColor" }) {
   return <IconLoader size={size} color={color} />;
 }
 
-// Atalho de função (Treinos, Financeiro...): cartão com degradê na cor da função.
-export function FeatureTile({ icon: Icon, label, sublabel, onClick, accent = "rgb(var(--c-marca))", badge }) {
-  return (
-    <button
-      onClick={onClick}
-      className="relative flex flex-col items-start gap-3 rounded-[14px] bg-surface p-4 text-left min-h-[116px] active:scale-[0.98] transition-transform overflow-hidden"
-    >
-      {badge != null && badge > 0 && (
-        <span className="absolute top-3 right-3 bg-green text-onGreen text-[0.75rem] font-extrabold rounded-[6px] min-w-[22px] h-[22px] px-1.5 flex items-center justify-center">
-          {badge}
-        </span>
-      )}
-      <div className="w-11 h-11 rounded-[12px] flex items-center justify-center" style={{ background: suave(accent, 18), color: accent }}>
-        <Icon size={22} duo />
-      </div>
-      <div>
-        <div className="font-bold text-[1rem] leading-tight">{label}</div>
-        {sublabel && <div className="text-[0.75rem] text-muted mt-0.5">{sublabel}</div>}
-      </div>
-    </button>
-  );
-}
-
-// `amplo`: em tela grande (computador) usa mais colunas. Só o painel do treinador liga isso; o app do
-// aluno fica sempre numa coluna de celular.
-export function FeatureGrid({ children, cols = 2, className = "", amplo = false }) {
-  return <div className={`grid gap-3 ${cols === 3 ? "grid-cols-3" : "grid-cols-2"} ${amplo ? "md:grid-cols-4" : ""} ${className}`}>{children}</div>;
-}
-
 // Cartão vertical estilo catálogo: degradê, ícone grande de fundo, título embaixo.
 export function Poster({ titulo, subtitulo, icon: Icon, accent = "rgb(var(--c-marca))", selo, onClick, largura = 148, children }) {
   return (

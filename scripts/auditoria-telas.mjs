@@ -47,8 +47,21 @@ const MEDIR = `(() => {
     const grande = fs >= 18 || (fs >= 14 && Number(s.fontWeight) >= 700);
     if (razao < (grande ? 3 : 4.5) && !e.closest('[disabled], [aria-disabled=true]')) baixos.push(n.textContent.trim().slice(0, 28) + ' ' + razao.toFixed(1));
   }
+  // Gráficos: valores inválidos nos desenhos (NaN/Infinity em atributos de SVG ou em larguras/alturas em %), texto "NaN"/"undefined"
+  // na tela e gráficos desenhados sem nada dentro.
+  const ruimNum = /NaN|Infinity|undefined/;
+  const graficos = [...document.querySelectorAll('svg[role=img], [role=img]')].filter(visivel);
+  const graficosRuins = [];
+  for (const g of graficos) {
+    const rot = (g.getAttribute('aria-label') || '').slice(0, 50);
+    const attrs = [...g.querySelectorAll('*')].flatMap((el) => [...el.attributes].map((a) => a.value)).concat([...g.querySelectorAll('[style]')].map((el) => el.getAttribute('style')));
+    if (ruimNum.test(rot) || attrs.some((v) => ruimNum.test(v))) graficosRuins.push('inválido: ' + rot);
+    else if (g.tagName.toLowerCase() === 'svg' && !g.querySelector('path, polyline, line, rect, circle')) graficosRuins.push('vazio: ' + rot);
+  }
+  const textoRuim = (document.body.innerText.match(/.{0,20}(NaN|undefined|Infinity|\\[object).{0,20}/g) || []).slice(0, 4);
   return {
     caminho: location.pathname + location.search,
+    nGraficos: graficos.length, graficosRuins, textoRuim,
     erro: document.body.innerText.includes('Algo deu errado'),
     overflowX: document.documentElement.scrollWidth > vw + 1,
     altura: document.documentElement.scrollHeight,
