@@ -410,7 +410,7 @@ export default function AlunoDetalhe() {
       <button onClick={() => navigate(`/treinador/alunos/${aluno.id}/mensagens`)} data-testid="abrir-mensagens" className="mt-3 w-full min-h-[52px] rounded-[14px] border-2 border-line bg-surface flex items-center justify-center gap-2.5 font-display font-extrabold text-[0.9375rem] toque relative">
         <IconMegaphone size={18} /> Mensagens
         {aluno.mensagensNaoLidas > 0 && (
-          <span data-testid="mensagens-nao-lidas" aria-label={`${aluno.mensagensNaoLidas} ${aluno.mensagensNaoLidas === 1 ? "mensagem nova" : "mensagens novas"}`} className="min-w-[24px] h-6 px-1.5 rounded-[12px] bg-coral text-white text-[0.75rem] font-extrabold flex items-center justify-center">
+          <span data-testid="mensagens-nao-lidas" aria-label={`${aluno.mensagensNaoLidas} ${aluno.mensagensNaoLidas === 1 ? "mensagem nova" : "mensagens novas"}`} className="min-w-[24px] h-6 px-1.5 rounded-[12px] bg-coral text-bg text-[0.75rem] font-extrabold flex items-center justify-center">
             {aluno.mensagensNaoLidas > 9 ? "9+" : aluno.mensagensNaoLidas}
           </span>
         )}
@@ -492,7 +492,7 @@ export default function AlunoDetalhe() {
             </div>
           </div>
         ) : (
-          <button onClick={() => setConfirmarInativar(true)} className="mt-8 text-[0.75rem] font-bold text-muted underline">
+          <button onClick={() => setConfirmarInativar(true)} className="mt-6 min-h-[44px] text-[0.75rem] font-bold text-muted underline">
             Inativar aluno
           </button>
         ))}
@@ -833,7 +833,7 @@ export default function AlunoDetalhe() {
               onClick={handleExcluir}
               disabled={excluindo || (!(pendente || aluno.status === "aguardando") && confirmaExcluir.trim().toUpperCase() !== "EXCLUIR")}
               data-testid="confirmar-excluir"
-              className="btn-3d w-full mt-5 min-h-[54px] rounded-[14px] bg-coral text-white font-extrabold text-[0.875rem] disabled:opacity-50 flex items-center justify-center gap-2"
+              className="btn-3d w-full mt-5 min-h-[54px] rounded-[14px] bg-coral text-bg font-extrabold text-[0.875rem] disabled:opacity-50 flex items-center justify-center gap-2"
             >
               {excluindo ? <Spinner size={16} color="#fff" /> : pendente || aluno.status === "aguardando" ? "Excluir cadastro" : "Excluir definitivamente"}
             </button>

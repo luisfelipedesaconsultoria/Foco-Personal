@@ -41,9 +41,9 @@ console.log("Personal: Hoje, Atenção e Mais");
     // Os grupos abrem um de cada vez (um aberto fecha o outro).
     for (const t of ["Avisos e automações", "Perfil e plano"]) confere(await temTexto(t), `Mais: ${t}`);
     await abrirRecolhidos("Seus alunos");
-    for (const t of ["Agenda", "Financeiro", "Caixa de entrada"]) confere(await temTexto(t), `Mais: ${t}`);
+    for (const t of ["Agenda", "Financeiro", "Comunicar"]) confere(await temTexto(t), `Mais: ${t}`);
     await abrirRecolhidos("Seu material");
-    for (const t of ["Biblioteca de treinos", "Modelos de avaliação", "Recados em vídeo", "Aula ao vivo"]) confere(await temTexto(t), `Mais: ${t}`);
+    for (const t of ["Biblioteca de treinos", "Modelos de avaliação", "Aula ao vivo"]) confere(await temTexto(t), `Mais: ${t}`);
     await foto("mais-nova");
     await clicarTexto("Biblioteca de treinos", { seletor: "button" });
     await dormir(1200);

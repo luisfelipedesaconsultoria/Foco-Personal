@@ -63,7 +63,7 @@ export default function BottomNav({ items, className = "", centro }) {
       to={to}
       end={end}
       onPointerDown={() => setTocado(to)}
-      className={({ isActive }) => `relative flex-1 min-w-0 flex flex-col items-center justify-center gap-1 min-h-[56px] pt-1 text-[0.65625rem] font-extrabold select-none [touch-action:manipulation] active:opacity-70 ${(tocado ? tocado === to : isActive || (tambem || []).some((p) => pathname.startsWith(p))) ? "text-ink" : "text-muted"}`}
+      className={({ isActive }) => `relative flex-1 min-w-0 flex flex-col items-center justify-center gap-1 min-h-[56px] pt-1 text-[0.6875rem] font-extrabold select-none [touch-action:manipulation] active:opacity-70 ${(tocado ? tocado === to : isActive || (tambem || []).some((p) => pathname.startsWith(p))) ? "text-ink" : "text-muted"}`}
     >
       {({ isActive: ativoPadrao }) => {
         const isActive = tocado ? tocado === to : ativoPadrao || (tambem || []).some((p) => pathname.startsWith(p));
@@ -71,7 +71,7 @@ export default function BottomNav({ items, className = "", centro }) {
         <>
           <span className="relative flex items-center justify-center h-7">
             <Icon size={24} duo={isActive} />
-            {badge > 0 && <span className="absolute -top-0.5 -right-2.5 min-w-[17px] h-[17px] px-1 rounded-[5px] bg-coral text-white text-[0.625rem] font-extrabold flex items-center justify-center">{badge > 9 ? "9+" : badge}</span>}
+            {badge > 0 && <span className="absolute -top-0.5 -right-2.5 min-w-[17px] h-[17px] px-1 rounded-[5px] bg-coral text-[0.6875rem] font-extrabold flex items-center justify-center" style={{ color: "rgb(var(--c-bg))" }}>{badge > 9 ? "9+" : badge}</span>}
           </span>
           <span className="leading-none truncate max-w-full" data-ativo={isActive ? "1" : undefined}>{label}</span>
         </>

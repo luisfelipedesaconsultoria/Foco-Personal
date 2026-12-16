@@ -7,6 +7,7 @@ import { ComparadorExecucao, GravarExecucao } from "./ExecucaoDoTeste";
 import GuiaDoTeste, { decorrido } from "./GuiaDoTeste";
 import { guiaDoTeste, mmss } from "../../lib/guiaTestes";
 import { marcarAluno } from "../../lib/mesa";
+import BotaoVoltar from "../BotaoVoltar";
 import { useMesaVisivel } from "../atendimento/FaixaMesa";
 import { useToast } from "../Toast";
 import { Card, OutlineButton, PrimaryButton, Sheet, Spinner } from "../ui";
@@ -281,7 +282,7 @@ export default function SessaoTestes({ aluno, faixaMesa = null }) {
   if (fase === "revisao") {
     return (
       <div className="min-h-[100dvh] max-w-[420px] mx-auto px-[18px] pt-[calc(0.75rem+env(safe-area-inset-top))] pb-[calc(1.5rem+env(safe-area-inset-bottom))] page-enter" data-testid="revisao-testes">
-        <button type="button" onClick={() => setFase("testando")} className="inline-flex items-center gap-1 min-h-[44px] text-[0.8125rem] font-bold text-muted -ml-1"><IconChevronLeft size={14} /> Voltar aos testes</button>
+        <BotaoVoltar onClick={() => setFase("testando")}>Voltar aos testes</BotaoVoltar>
         <h1 className="font-display uppercase text-[1.75rem] leading-tight" style={numFonte}>Revise e registre</h1>
         <p className="text-[0.8125rem] text-muted mt-0.5">{validos.length} de {nomes.length} {nomes.length === 1 ? "teste com resultado" : "testes com resultado"} · {primeiro} vê tudo isso na tela dele.</p>
         <div className="mt-4 space-y-2">

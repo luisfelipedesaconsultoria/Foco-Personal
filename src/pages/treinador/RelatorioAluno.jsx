@@ -7,7 +7,7 @@ import { RelatorioAvaliacoesView, RelatorioSemanalView, useDadosRelatorio } from
 import PainelTestes from "../../components/treino/ResultadosTestes";
 import { relatorioAvaliacoes, relatorioSemanal } from "../../lib/relatorios";
 import Sparkline from "../../components/Sparkline";
-import { IconChevronLeft } from "../../icons";
+import BotaoVoltar from "../../components/BotaoVoltar";
 
 const celula = (v, un = "") => (v == null || v === "" ? "—" : `${v}${un}`);
 
@@ -40,9 +40,7 @@ export default function RelatorioAluno() {
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter relatorio-print">
       <div className="nao-imprimir flex items-center justify-between mb-4">
-        <NoCampo><button onClick={() => navigate(-1)} className="flex items-center gap-1 text-[0.8125rem] text-onGreen opacity-80 py-2">
-          <IconChevronLeft size={15} /> Voltar
-        </button></NoCampo>
+        <NoCampo><BotaoVoltar onClick={() => navigate(-1)} sobreCampo>Voltar</BotaoVoltar></NoCampo>
       </div>
 
       <div className="border-b border-line pb-3">

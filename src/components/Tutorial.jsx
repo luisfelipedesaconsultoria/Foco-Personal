@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Card, EmptyState, inputCls } from "./ui";
-import { IconChevronLeft, IconChevronRight, IconSearch, IconInfo } from "../icons";
+import { IconChevronRight, IconSearch, IconInfo } from "../icons";
+import BotaoVoltar from "./BotaoVoltar";
 
 const sem = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
@@ -31,9 +32,7 @@ export default function Tutorial({ conteudo, voltar }) {
   return (
     <div className="px-[18px] pt-4 pb-8 page-enter" data-testid="tutorial">
       {voltar && (
-        <button onClick={() => navigate(voltar.to)} className="inline-flex items-center gap-1 min-h-[44px] text-[0.8125rem] font-bold text-muted -ml-1">
-          <IconChevronLeft size={14} /> {voltar.rotulo}
-        </button>
+        <BotaoVoltar onClick={() => navigate(voltar.to)}>{voltar.rotulo}</BotaoVoltar>
       )}
       <h1 className="font-display text-[1.625rem] font-bold leading-tight">{conteudo.titulo}</h1>
       <div className="text-[0.8125rem] text-muted mt-1 leading-relaxed">{conteudo.intro}</div>

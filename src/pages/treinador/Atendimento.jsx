@@ -21,7 +21,8 @@ import SessaoTestesTela from "../../components/treino/SessaoTestes";
 import ResumoAtendimento from "../../components/ResumoAtendimento";
 import FaixaMesa from "../../components/atendimento/FaixaMesa";
 import { marcarAluno, mesaAtual, statusAtual, temRascunhoDeTestes, tirarDaMesa } from "../../lib/mesa";
-import { IconChevronLeft, IconWallet, IconDumbbell, IconHeartbeat, IconCheckin, IconPlay, IconTrend, IconCamera, IconCard, IconMegaphone, IconVideo, IconAthlete, IconBolt, IconCheck } from "../../icons";
+import { IconWallet, IconDumbbell, IconHeartbeat, IconCheckin, IconPlay, IconTrend, IconCamera, IconCard, IconMegaphone, IconVideo, IconAthlete, IconBolt, IconCheck } from "../../icons";
+import BotaoVoltar from "../../components/BotaoVoltar";
 
 const ABAS = [
   ["checkin", "Check-in"],
@@ -112,9 +113,7 @@ function AtendimentoDoAluno({ alunoId }) {
   return (
     <div className="px-[18px] pt-4 pb-4 page-enter">
       <NoCampo>
-        <button onClick={() => navigate(`/treinador/alunos/${alunoId}`)} className="inline-flex items-center gap-1 min-h-[44px] text-[0.8125rem] font-bold text-onGreen opacity-80 -ml-1">
-          <IconChevronLeft size={14} /> Ficha do aluno
-        </button>
+        <BotaoVoltar onClick={() => navigate(`/treinador/alunos/${alunoId}`)} sobreCampo>Ficha do aluno</BotaoVoltar>
         <div className="rotulo-atleta opacity-75 mt-1">Atendimento presencial</div>
       </NoCampo>
       <Titulo>{aluno.nome}</Titulo>

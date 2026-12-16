@@ -58,7 +58,7 @@ export const TUTORIAL_PERSONAL = {
     {
       id: "mais-alunos",
       titulo: "Mais: seus alunos",
-      resumo: "Atenção, convites, regras, página, agenda, financeiro, caixa e avisos",
+      resumo: "Atenção, convites, regras, página, agenda, financeiro e comunicação",
       itens: [
         { nome: "Atenção", para: "A fila de quem precisa de você hoje.", como: ["Cobrança em atraso, vídeo para corrigir, aluno sumindo, cadastro para aprovar.", "Cada item tem a mensagem pronta e o atalho para resolver."], rota: "/treinador/atencao" },
         { nome: "Convidar alunos", para: "Seu código e convites para o aluno se cadastrar sozinho.", como: ["Copie o código, envie por WhatsApp ou mostre o QR.", "Você pode pausar o código e escolher se aprova cada aluno antes de ele entrar.", "Convites individuais são de uso único e têm validade."], rota: "/treinador/convidar" },
@@ -66,21 +66,30 @@ export const TUTORIAL_PERSONAL = {
         { nome: "Sua página pública", para: "Um endereço para colocar no Instagram, onde quem quer treinar pede contato.", como: ["Edite a vitrine (foto, texto, destaques).", "Os pedidos chegam como interessados, e você pode convidar para o app."], rota: "/treinador/pagina" },
         { nome: "Agenda", para: "O atalho para o calendário.", como: ["Veja o item Agenda neste tutorial para os detalhes."], rota: "/treinador/agenda" },
         { nome: "Financeiro", para: "Cobranças, Pix e recibos.", como: ["Cadastre sua chave Pix e registre cobranças.", "Defina o plano de cobrança do aluno (valor e dia do vencimento) e deixe a cobrança sair sozinha, se quiser."], rota: "/treinador/financeiro" },
-        { nome: "Caixa de entrada", para: "Check-ins, avaliações e mensagens dos alunos num só lugar.", como: ["Abra o item e responda ou resolva."], rota: "/treinador/caixa" },
-        { nome: "Avisar alunos", para: "Envia um aviso para um aluno ou para todos.", como: ["Escolha quem recebe, escreva e envie.", "O aluno recebe a notificação e o aviso fica guardado no app dele."], rota: "/treinador/comunicar" },
+        { nome: "Comunicar", para: "Tudo que fala com o aluno, ou que o aluno manda, num só lugar.", como: ["Caixa de entrada, correções de execução, avisos, recados em vídeo, relatório e automações: veja o grupo Mais: Comunicar."], rota: "/treinador/comunicar" },
       ],
     },
     {
       id: "mais-material",
       titulo: "Mais: seu material",
-      resumo: "Treinos, avaliações, vídeos, relatório e aula ao vivo",
+      resumo: "Treinos, avaliações e aula ao vivo",
       itens: [
         { nome: "Biblioteca de treinos", para: "Seus modelos de treino e periodizações.", como: ["Monte um modelo uma vez e atribua a quantos alunos quiser."], rota: "/treinador/treinos" },
         { nome: "Modelos de avaliação", para: "Define o que medir numa avaliação: medidas, fotos e cardio.", como: ["Crie um modelo e use quando for avaliar o aluno."], rota: "/treinador/modelos" },
-        { nome: "Recados em vídeo", para: "Grave um recado e envie para um aluno ou para todos.", como: ["O recado aparece no início do aluno."], rota: "/treinador/recados" },
-        { nome: "Correções de vídeo", para: "O aluno grava a técnica de um exercício; você responde.", como: ["Abra o vídeo, comente e devolva a correção."], rota: "/treinador/videos" },
-        { nome: "Relatório", para: "Um resultado pronto para compartilhar (imagem).", como: ["Abra, escolha o resultado e gere a imagem para compartilhar."], rota: "/treinador/publicar-relatorio" },
         { nome: "Aula ao vivo", para: "Treino e cardio em grupo, com o bracelete de cada aluno.", como: ["Abra a aula, os alunos entram e aparecem na tela.", "Use o telão para mostrar a turma em outra tela. No celular, em pé ou deitado, ele cabe inteiro na tela, sem rolar: cada aluno mostra a frequência cardíaca e a meta da aula em números grandes.", "O bracelete conecta pelo Bluefy (iPhone), Chrome (Android) ou computador."], rota: "/treinador/cardio" },
+      ],
+    },
+    {
+      id: "comunicar",
+      titulo: "Mais: Comunicar",
+      resumo: "Tudo que fala com o aluno, ou que o aluno manda, num só lugar",
+      itens: [
+        { nome: "Caixa de entrada", para: "Check-ins, avaliações e mensagens dos alunos num só lugar.", como: ["Abra o item e responda ou resolva."], rota: "/treinador/caixa" },
+        { nome: "Correções de execução", para: "O aluno grava a técnica de um exercício; você responde.", como: ["Abra o vídeo, comente e devolva a correção."], rota: "/treinador/videos" },
+        { nome: "Avisar alunos", para: "Envia um aviso para um aluno ou para todos.", como: ["Escolha quem recebe, escreva e envie.", "O aluno recebe a notificação e o aviso fica guardado no app dele."], rota: "/treinador/notificacao" },
+        { nome: "Recado em vídeo", para: "Grave um recado e envie para um aluno ou para todos.", como: ["O recado aparece no início do aluno."], rota: "/treinador/recados" },
+        { nome: "Relatório do período", para: "Um resultado pronto para compartilhar (imagem).", como: ["Abra, escolha o resultado e gere a imagem para compartilhar."], rota: "/treinador/publicar-relatorio" },
+        { nome: "Avisos e automações", para: "Lembretes, check-ins e resumos que já saem sozinhos, com o padrão ligado.", como: ["Desligue ou ajuste cada aviso.", "Você também pode abrir uma exceção só para um aluno."], rota: "/treinador/automacoes" },
       ],
     },
     {

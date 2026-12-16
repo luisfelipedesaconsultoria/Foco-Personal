@@ -5,7 +5,7 @@ import { useAlunos } from "../../hooks/useData";
 import { useAuth } from "../../hooks/useAuth";
 import { apiPost } from "../../lib/api";
 import { Card, PrimaryButton, OutlineButton } from "../../components/ui";
-import { IconChevronLeft } from "../../icons";
+import BotaoVoltar from "../../components/BotaoVoltar";
 
 const TEMPLATES = {
   motiv: { title: "Segunda de partida", body: "Sua semana começa agora. Mantenha a rotina.", destino: "/aluno/treino" },
@@ -95,9 +95,7 @@ export default function Notificacao() {
 
   return (
     <div className="px-[18px] pt-6 pb-6 page-enter relative">
-      <NoCampo><button onClick={() => navigate(-1)} className="flex items-center gap-1 text-[0.75rem] font-bold text-onGreen opacity-80 mb-4">
-        <IconChevronLeft size={16} /> Voltar
-      </button></NoCampo>
+      <NoCampo><BotaoVoltar onClick={() => navigate(-1)} sobreCampo>Voltar</BotaoVoltar></NoCampo>
       <Titulo>Avisar alunos</Titulo>
 
       <Field label="Destinatários">

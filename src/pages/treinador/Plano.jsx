@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Titulo } from "../../components/Campo";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import BotaoVoltar from "../../components/BotaoVoltar";
 import { useAssinatura, useApiPost } from "../../hooks/useData";
 import { Card, PrimaryButton, ErrorState, Spinner, ListaSkeleton, Badge } from "../../components/ui";
 import { useToast } from "../../components/Toast";
@@ -43,6 +44,7 @@ export default function Plano() {
   const { data: a, loading, error, reload } = useAssinatura();
   const post = useApiPost();
   const toast = useToast();
+  const navigate = useNavigate();
   const [enviando, setEnviando] = useState(false);
   const [pedido, setPedido] = useState(false);
 
@@ -70,9 +72,7 @@ export default function Plano() {
 
   return (
     <div className="px-[18px] pt-6 pb-6 page-enter">
-      <Link to="/treinador/perfil" className="text-[0.8125rem] font-bold text-muted">
-        ← Perfil
-      </Link>
+      <BotaoVoltar onClick={() => navigate("/treinador/perfil")}>Perfil</BotaoVoltar>
       <Titulo>Plano e assinatura</Titulo>
 
       {loading ? (

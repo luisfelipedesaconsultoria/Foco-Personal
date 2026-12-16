@@ -226,7 +226,7 @@ export function DestaqueTestes() {
     <section aria-label="Seus testes" data-testid="destaque-testes">
       <div className="f-secao mb-2.5">
         <h2>Seus testes</h2>
-        <button type="button" onClick={() => navigate("/aluno/avaliacao?aba=testes")} className="inline-flex items-center gap-1">Ver todos <IconArrowRight size={14} /></button>
+        <button type="button" onClick={() => navigate("/aluno/avaliacao?aba=testes")} className="inline-flex items-center gap-1 min-h-[44px] pl-3">Ver todos <IconArrowRight size={14} /></button>
       </div>
       <Card className="!p-0 overflow-hidden">
         {itens.map((x, i) => {

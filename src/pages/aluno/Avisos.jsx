@@ -5,7 +5,8 @@ import { useAvisos, useCurtir } from "../../hooks/useData";
 import { Card, EmptyState, ErrorState, ListaSkeleton } from "../../components/ui";
 import { useToast } from "../../components/Toast";
 import { metaAviso } from "../../lib/avisos";
-import { IconBell, IconFlame, IconChevronLeft, IconChevronRight } from "../../icons";
+import { IconBell, IconFlame, IconChevronRight } from "../../icons";
+import BotaoVoltar from "../../components/BotaoVoltar";
 
 function timeAgo(iso) {
   const diff = Date.now() - new Date(iso).getTime();
@@ -38,9 +39,7 @@ export default function Avisos() {
 
   return (
     <div className="px-[18px] pt-4 pb-4 page-enter">
-      <NoCampo><button onClick={() => navigate(-1)} className="inline-flex items-center gap-1 min-h-[44px] text-[0.8125rem] font-bold text-onGreen opacity-80 -ml-1">
-        <IconChevronLeft size={14} /> Voltar
-      </button></NoCampo>
+      <NoCampo><BotaoVoltar onClick={() => navigate(-1)} sobreCampo>Voltar</BotaoVoltar></NoCampo>
       <Titulo>Avisos do seu personal</Titulo>
       {loading ? (
         <ListaSkeleton />

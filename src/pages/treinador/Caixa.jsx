@@ -6,7 +6,8 @@ import { Card, EmptyState, ErrorState, ListaSkeleton, Sheet, PrimaryButton, inpu
 import { useToast } from "../../components/Toast";
 import { whatsappUrl } from "../../lib/format";
 import { destinoDe, metaAviso } from "../../lib/avisos";
-import { IconBell, IconChevronLeft, IconChevronRight } from "../../icons";
+import { IconBell, IconChevronRight } from "../../icons";
+import BotaoVoltar from "../../components/BotaoVoltar";
 
 const ROTULO = { dor_relatada: "Dor no treino", checkin_recebido: "Check-in", pagamento_recebido: "Pagamento", avaliacao_recebida: "Avaliação", mensagem_aluno: "Mensagem", chat_aluno: "Mensagem", video_correcao: "Vídeo" };
 const quando = (iso) => {
@@ -53,9 +54,7 @@ export default function Caixa() {
 
   return (
     <div className="px-[18px] pt-4 pb-4 page-enter">
-      <NoCampo><button onClick={() => navigate(-1)} className="inline-flex items-center gap-1 min-h-[44px] text-[0.8125rem] font-bold text-onGreen opacity-80 -ml-1">
-        <IconChevronLeft size={14} /> Voltar
-      </button></NoCampo>
+      <NoCampo><BotaoVoltar onClick={() => navigate(-1)} sobreCampo>Voltar</BotaoVoltar></NoCampo>
       <div className="flex items-center justify-end">
         <Titulo>Caixa de entrada</Titulo>
         {data?.naoLidos > 0 && (

@@ -15,7 +15,7 @@ function Linha({ icone: Icone, titulo, detalhe, badge, onClick }) {
         <span className="block font-bold text-[0.9375rem]">{titulo}</span>
         <span className="block text-[0.75rem] text-muted mt-0.5">{detalhe}</span>
       </span>
-      {badge > 0 && <span className="min-w-[22px] h-[22px] px-1.5 rounded-[6px] bg-coral text-white text-[0.75rem] font-extrabold flex items-center justify-center">{badge}</span>}
+      {badge > 0 && <span className="min-w-[22px] h-[22px] px-1.5 rounded-[6px] bg-coral text-bg text-[0.75rem] font-extrabold flex items-center justify-center">{badge}</span>}
       <IconChevronRight size={16} color="rgb(var(--c-muted))" />
     </button>
   );

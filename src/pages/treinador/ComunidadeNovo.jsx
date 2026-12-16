@@ -8,7 +8,8 @@ import LinkConvite from "../../components/LinkConvite";
 import AcessoAluno from "../../components/AcessoAluno";
 import { NascimentoEFc, RotinaSemanal, textoDaRotina } from "../../components/FichaSaude";
 import { idadeDe } from "../../lib/idade";
-import { IconChevronLeft, IconCheck } from "../../icons";
+import { IconCheck } from "../../icons";
+import BotaoVoltar from "../../components/BotaoVoltar";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const VAZIO = { nome: "", email: "", telefone: "", tipo: "Consultoria online", genero: "", dataNascimento: "", rotina: [] };
@@ -105,9 +106,7 @@ export default function ComunidadeNovo() {
   if (feito) {
     return (
       <div className="px-[18px] pt-6 pb-8 page-enter" data-testid="aluno-cadastrado">
-        <button onClick={() => navigate("/treinador/alunos")} className="min-h-[44px] -ml-1 pr-3 flex items-center gap-1 text-[0.75rem] font-bold text-muted toque">
-          <IconChevronLeft size={16} /> Alunos
-        </button>
+        <BotaoVoltar onClick={() => navigate("/treinador/alunos")}>Alunos</BotaoVoltar>
         <div className="flex items-center gap-3 mt-2">
           <div className="w-11 h-11 rounded-[12px] bg-greenDim text-greenText flex items-center justify-center flex-shrink-0" aria-hidden="true">
             <IconCheck size={22} />
@@ -168,9 +167,7 @@ export default function ComunidadeNovo() {
 
   return (
     <div className="px-[18px] pt-6 pb-8 page-enter" data-testid="cadastrar-aluno">
-      <NoCampo><button onClick={() => navigate(-1)} className="min-h-[44px] -ml-1 pr-3 flex items-center gap-1 text-[0.75rem] font-bold text-onGreen opacity-80 toque">
-        <IconChevronLeft size={16} /> Voltar
-      </button></NoCampo>
+      <NoCampo><BotaoVoltar onClick={() => navigate(-1)} sobreCampo>Voltar</BotaoVoltar></NoCampo>
       <Titulo>Cadastrar aluno</Titulo>
       <div className="text-[0.8125rem] text-muted mt-1 mb-5 leading-relaxed">Ao concluir, o acesso do aluno já fica pronto (e-mail e senha provisória) para você mandar pelo WhatsApp.</div>
 

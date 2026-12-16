@@ -5,7 +5,8 @@ import { useAlunos, usePeriodos } from "../../hooks/useData";
 import { useAuth } from "../../hooks/useAuth";
 import { apiPost } from "../../lib/api";
 import { Card, PrimaryButton } from "../../components/ui";
-import { IconChevronLeft, IconMegaphone } from "../../icons";
+import { IconMegaphone } from "../../icons";
+import BotaoVoltar from "../../components/BotaoVoltar";
 
 // Cada relatório tem a sua função: o semanal mostra como foi a semana de treino; o de avaliações compara as medidas.
 const TIPOS = {
@@ -52,9 +53,7 @@ export default function PublicarRelatorio() {
 
   return (
     <div className="px-[18px] pt-6 pb-6 page-enter">
-      <NoCampo><button onClick={() => navigate(-1)} className="flex items-center gap-1 text-[0.75rem] font-bold text-onGreen opacity-80 mb-4">
-        <IconChevronLeft size={16} /> Voltar
-      </button></NoCampo>
+      <NoCampo><BotaoVoltar onClick={() => navigate(-1)} sobreCampo>Voltar</BotaoVoltar></NoCampo>
       <Titulo>Publicar relatório</Titulo>
 
       <Field label="Aluno">

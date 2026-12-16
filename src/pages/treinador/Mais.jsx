@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Titulo } from "../../components/Campo";
 import { useNavigate } from "react-router-dom";
 import { useAtencao } from "../../hooks/useAtencao";
+import { useCaixa, useRevisoesVideo } from "../../hooks/useData";
 import { ListaLinhas, LinhaLink, Recolhe } from "../../components/ui";
 import { IconAlert, IconBell, IconCamera, IconVideo, IconMegaphone, IconReport, IconHeartbeat, IconSettings, IconCheckin, IconDumbbell, IconWallet, IconCalendar, IconAthlete, IconCheck, IconInfo } from "../../icons";
 
@@ -10,7 +11,7 @@ const GRUPOS = [
   {
     chave: "alunos",
     titulo: "Seus alunos",
-    resumo: "Atenção, convites, regras, agenda, financeiro e avisos",
+    resumo: "Atenção, convites, regras, agenda, financeiro e comunicação",
     itens: [
       { to: "/treinador/atencao", icon: IconAlert, nome: "Atenção", detalhe: "Quem precisa de você hoje", atencao: true },
       { to: "/treinador/convidar", icon: IconAthlete, nome: "Convidar alunos", detalhe: "Seu código e convites para o aluno se cadastrar sozinho" },
@@ -18,20 +19,16 @@ const GRUPOS = [
       { to: "/treinador/pagina", icon: IconMegaphone, nome: "Sua página pública", detalhe: "Endereço para o Instagram e pedidos de quem quer treinar" },
       { to: "/treinador/agenda", icon: IconCalendar, nome: "Agenda", detalhe: "Atendimentos, presença e horários" },
       { to: "/treinador/financeiro", icon: IconWallet, nome: "Financeiro", detalhe: "Cobranças, Pix e recibos" },
-      { to: "/treinador/caixa", icon: IconBell, nome: "Caixa de entrada", detalhe: "Check-ins, avaliações e mensagens" },
-      { to: "/treinador/comunicar", icon: IconMegaphone, nome: "Avisar alunos", detalhe: "Aviso para um aluno ou para todos" },
+      { to: "/treinador/comunicar", icon: IconMegaphone, nome: "Comunicar", detalhe: "Caixa de entrada, avisos, recados em vídeo, correções e relatório", comunicar: true },
     ],
   },
   {
     chave: "material",
     titulo: "Seu material",
-    resumo: "Treinos, avaliações, vídeos, relatório e aula ao vivo",
+    resumo: "Treinos, avaliações e aula ao vivo",
     itens: [
       { to: "/treinador/treinos", icon: IconDumbbell, nome: "Biblioteca de treinos", detalhe: "Modelos e periodizações" },
       { to: "/treinador/modelos", icon: IconCheckin, nome: "Modelos de avaliação", detalhe: "Medidas, fotos e cardio" },
-      { to: "/treinador/recados", icon: IconCamera, nome: "Recados em vídeo", detalhe: "Gravar e enviar" },
-      { to: "/treinador/videos", icon: IconVideo, nome: "Correções de vídeo", detalhe: "Responder a técnica do aluno" },
-      { to: "/treinador/publicar-relatorio", icon: IconReport, nome: "Relatório", detalhe: "Resultado para compartilhar" },
       { to: "/treinador/cardio", icon: IconHeartbeat, nome: "Aula ao vivo", detalhe: "Treino e cardio em grupo" },
     ],
   },
@@ -47,6 +44,10 @@ const ATALHOS = [
 export default function Mais() {
   const navigate = useNavigate();
   const atencao = useAtencao();
+  // O que espera resposta dentro de Comunicar (caixa de entrada e vídeos para corrigir) aparece no cartão da própria Mais.
+  const { data: caixa } = useCaixa();
+  const { data: revisoes } = useRevisoesVideo();
+  const naComunicacao = (caixa?.naoLidos || 0) + (revisoes || []).filter((r) => r.status === "pendente").length;
   // Um bloco aberto por vez: a tela nunca passa de uma lista curta. Com gente esperando, "Seus alunos" já abre.
   const [aberto, setAberto] = useState(null);
   return (
@@ -58,15 +59,15 @@ export default function Mais() {
           key={g.chave}
           titulo={g.titulo}
           resumo={g.resumo}
-          contagem={g.chave === "alunos" ? atencao?.total : 0}
+          contagem={g.chave === "alunos" ? (atencao?.total || 0) + naComunicacao : 0}
           aberto={aberto === g.chave}
           onToggle={() => setAberto((a) => (a === g.chave ? null : g.chave))}
           semPadding
           data-testid={`mais-${g.chave}`}
         >
           <ListaLinhas className="!rounded-none">
-            {g.itens.map(({ to, icon: Icon, nome, detalhe, atencao: ehAtencao }) => (
-              <LinhaLink key={to} icon={Icon} titulo={nome} sub={detalhe} badge={ehAtencao ? atencao?.total : 0} onClick={() => navigate(to)} />
+            {g.itens.map(({ to, icon: Icon, nome, detalhe, atencao: ehAtencao, comunicar }) => (
+              <LinhaLink key={to} icon={Icon} titulo={nome} sub={detalhe} badge={ehAtencao ? atencao?.total : comunicar ? naComunicacao : 0} onClick={() => navigate(to)} />
             ))}
           </ListaLinhas>
         </Recolhe>

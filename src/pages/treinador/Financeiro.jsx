@@ -169,7 +169,7 @@ export default function Financeiro() {
             <Card className="mb-4 !p-3.5">
               <div className="text-[0.75rem] font-bold">Cadastre sua chave Pix</div>
               <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">Sem ela o aluno não vê QR code nem copia e cola para pagar.</div>
-              <button onClick={() => setAba("pix")} className="mt-2 text-[0.75rem] font-bold text-greenText">
+              <button onClick={() => setAba("pix")} className="mt-1 min-h-[44px] text-[0.75rem] font-bold text-greenText">
                 Cadastrar na aba Pix
               </button>
             </Card>

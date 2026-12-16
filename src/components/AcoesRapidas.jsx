@@ -4,8 +4,9 @@ import { Avatar, Sheet, inputCls, PrimaryButton, OutlineButton, Spinner } from "
 import { useAlunos, useApiPost } from "../hooks/useData";
 import { useToast } from "./Toast";
 import { ehIOS } from "../lib/pwa";
-import { IconCheckin, IconCard, IconCalendar, IconWallet, IconCheck, IconDumbbell, IconMegaphone, IconCamera, IconHeartbeat, IconUserPlus, IconSearch, IconVideo, IconTrend, IconSend, IconPlay, IconChevronLeft, IconBlocks } from "../icons";
+import { IconCheckin, IconCard, IconCalendar, IconWallet, IconCheck, IconDumbbell, IconMegaphone, IconCamera, IconHeartbeat, IconUserPlus, IconSearch, IconVideo, IconTrend, IconSend, IconPlay, IconBlocks } from "../icons";
 import { alunoAtivo } from "../lib/situacaoAluno";
+import BotaoVoltar from "./BotaoVoltar";
 
 const iniciais = (nome) => String(nome || "").trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join("").toUpperCase() || "?";
 const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -69,9 +70,7 @@ export function AcoesRapidasTreinador({ onClose }) {
     const a = ACOES[acao];
     return (
       <Sheet title={`${a.rotulo}: para quem?`} onClose={onClose}>
-        <button onClick={() => { setAcao(null); setBusca(""); }} className="inline-flex items-center gap-1 min-h-[44px] -mt-2 text-[0.8125rem] font-bold text-muted">
-          <IconChevronLeft size={14} /> Voltar
-        </button>
+        <BotaoVoltar onClick={() => { setAcao(null); setBusca(""); }}>Voltar</BotaoVoltar>
         <div className="relative">
           <IconSearch size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
           <input className={`${inputCls} !pl-11`} placeholder="Buscar aluno" aria-label="Buscar aluno" value={busca} onChange={(e) => setBusca(e.target.value)} autoFocus />
@@ -152,9 +151,7 @@ function FalarComPersonal({ onClose, onVoltar, nomeTreinador }) {
 
   return (
     <Sheet title="Falar com meu personal" onClose={onClose}>
-      <button onClick={onVoltar} className="inline-flex items-center gap-1 min-h-[44px] -mt-2 text-[0.8125rem] font-bold text-muted">
-        <IconChevronLeft size={14} /> Voltar
-      </button>
+      <BotaoVoltar onClick={onVoltar}>Voltar</BotaoVoltar>
       <div className="space-y-2">
         {MENSAGENS.map(([tipo, rotulo]) => (
           <button key={tipo} onClick={() => enviar(tipo)} disabled={!!enviando} className="w-full min-h-[52px] rounded-[14px] bg-surface2 px-4 text-left font-bold text-[0.9375rem] flex items-center justify-between disabled:opacity-60">

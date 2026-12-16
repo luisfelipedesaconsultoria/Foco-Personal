@@ -163,7 +163,7 @@ export default function Perfil() {
             Digite EXCLUIR para confirmar
           </label>
           <input id="confirma-exclusao" className={inputCls} value={confirmacao} onChange={(e) => setConfirmacao(e.target.value)} autoCapitalize="characters" autoComplete="off" />
-          <PrimaryButton onClick={excluirConta} disabled={confirmacao.trim() !== "EXCLUIR" || apagando} className="!bg-coral">
+          <PrimaryButton onClick={excluirConta} disabled={confirmacao.trim() !== "EXCLUIR" || apagando} className="!bg-coral !text-bg">
             {apagando ? <Spinner size={16} /> : "Excluir definitivamente"}
           </PrimaryButton>
           <OutlineButton onClick={() => setExcluindo(false)} disabled={apagando}>

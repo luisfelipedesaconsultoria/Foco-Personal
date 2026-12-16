@@ -4,7 +4,7 @@ import { useNavigate, useOutletContext } from "react-router-dom";
 import { useAutomacoes, useApiPost } from "../../hooks/useData";
 import { Card, Chip, ErrorState, ListaSkeleton, inputCls, OutlineButton, Recolhe } from "../../components/ui";
 import { useToast } from "../../components/Toast";
-import { IconChevronLeft } from "../../icons";
+import BotaoVoltar from "../../components/BotaoVoltar";
 
 // Quais textos pertencem a cada automação (a de pagamento tem três momentos). Os avisos de evento têm texto fixo.
 const TEXTOS_DA_REGRA = {
@@ -137,9 +137,7 @@ export default function Automacoes() {
 
   return (
     <div className="px-[18px] pt-4 pb-4 page-enter">
-      <NoCampo><button onClick={() => navigate(-1)} className="inline-flex items-center gap-1 min-h-[44px] text-[0.8125rem] font-bold text-onGreen opacity-80 -ml-1">
-        <IconChevronLeft size={14} /> Voltar
-      </button></NoCampo>
+      <NoCampo><BotaoVoltar onClick={() => navigate(-1)} sobreCampo>Voltar</BotaoVoltar></NoCampo>
       <Titulo>Avisos e automações</Titulo>
       <div className="text-[0.8125rem] text-muted mt-0.5 leading-relaxed">Escolha quais push você e seus alunos recebem. Já vem ligado o que mais faz sentido: mexa só no que quiser.</div>
 

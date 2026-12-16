@@ -1,7 +1,7 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { Logo } from "../components/ui";
-import { IconChevronLeft } from "../icons";
+import BotaoVoltar from "../components/BotaoVoltar";
 
 // Política de privacidade pública (LGPD). Texto de partida em linguagem simples: precisa de revisão
 // jurídica e do e-mail oficial de contato antes do lançamento (ver AVALIACAO_EXECUTIVA.md).
@@ -67,9 +67,7 @@ export default function Privacidade() {
   const navigate = useNavigate();
   return (
     <div className="min-h-screen px-[18px] py-6 max-w-[640px] mx-auto page-enter">
-      <button onClick={() => (window.history.length > 1 ? navigate(-1) : navigate("/"))} className="flex items-center gap-1 min-h-[44px] text-[0.8125rem] font-bold text-muted">
-        <IconChevronLeft size={16} /> Voltar
-      </button>
+      <BotaoVoltar onClick={() => (window.history.length > 1 ? navigate(-1) : navigate("/"))}>Voltar</BotaoVoltar>
       <div className="mt-2">
         <Logo size={30} />
       </div>

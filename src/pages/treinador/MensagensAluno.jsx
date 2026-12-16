@@ -4,7 +4,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useAlunos } from "../../hooks/useData";
 import { Avatar, Spinner } from "../../components/ui";
 import Chat from "../../components/Chat";
-import { IconChevronLeft } from "../../icons";
+import BotaoVoltar from "../../components/BotaoVoltar";
 
 // Conversa do personal com um aluno, em tela própria. É para cá que o botão "Mensagens" do perfil do aluno e os avisos
 // de mensagem nova levam. Abrir a conversa marca as mensagens do aluno como lidas.
@@ -27,9 +27,7 @@ export default function MensagensAluno() {
 
   return (
     <div className="px-[18px] pt-4 pb-4 page-enter" data-testid="mensagens-aluno">
-      <button onClick={() => navigate(`/treinador/alunos/${alunoId}`, { replace: true })} className="inline-flex items-center gap-1 min-h-[44px] text-[0.8125rem] font-bold text-muted -ml-1">
-        <IconChevronLeft size={14} /> Perfil de {aluno.nome.split(" ")[0]}
-      </button>
+      <BotaoVoltar onClick={() => navigate(`/treinador/alunos/${alunoId}`, { replace: true })}>Perfil de {aluno.nome.split(" ")[0]}</BotaoVoltar>
       <div className="flex items-center gap-3 mt-1 mb-4">
         <Avatar initials={aluno.nome.slice(0, 2).toUpperCase()} src={aluno.fotoUrl} size={44} />
         <div className="min-w-0">

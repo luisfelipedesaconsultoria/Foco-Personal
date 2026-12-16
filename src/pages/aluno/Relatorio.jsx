@@ -5,7 +5,7 @@ import { usePeriodos } from "../../hooks/useData";
 import { Card, SectionLabel, Spinner } from "../../components/ui";
 import CompartilharImagem from "../../components/CompartilharImagem";
 import { identidadeDoAluno } from "../../lib/cartaoImagem";
-import { IconChevronLeft } from "../../icons";
+import BotaoVoltar from "../../components/BotaoVoltar";
 
 export default function Relatorio() {
   const { aluno } = useOutletContext();
@@ -27,9 +27,7 @@ export default function Relatorio() {
   if (!p) {
     return (
       <div className="px-[18px] pt-6">
-        <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-[0.75rem] font-bold text-muted mb-4">
-          <IconChevronLeft size={16} /> Voltar
-        </button>
+        <BotaoVoltar onClick={() => navigate(-1)}>Voltar</BotaoVoltar>
         <div className="text-sm text-muted">Relatório não encontrado.</div>
       </div>
     );
@@ -40,9 +38,7 @@ export default function Relatorio() {
 
   return (
     <div className="px-[18px] pt-6 pb-6 page-enter">
-      <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-[0.75rem] font-bold text-muted mb-4">
-        <IconChevronLeft size={16} /> Voltar
-      </button>
+      <BotaoVoltar onClick={() => navigate(-1)}>Voltar</BotaoVoltar>
       <div className="font-display text-[1.25rem] font-bold">Relatório — {p.label}</div>
       <CompartilharImagem
         tipo="relatorio"

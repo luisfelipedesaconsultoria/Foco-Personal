@@ -5,7 +5,8 @@ import { useAjustes, useAjustesAcoes } from "../../hooks/useData";
 import { useToast } from "../../components/Toast";
 import ListaAjustes from "../../components/periodizacao/ListaAjustes";
 import { PrimaryButton, Spinner, EmptyState, ErrorState } from "../../components/ui";
-import { IconChevronLeft, IconBlocks } from "../../icons";
+import { IconBlocks } from "../../icons";
+import BotaoVoltar from "../../components/BotaoVoltar";
 
 // Ajustes da semana: o que o aluno mostrou nos treinos (feedbacks, dor, pausa) e o app sugere mudar. Um lugar só,
 // com aprovação em lote, em vez de abrir aluno por aluno.
@@ -35,9 +36,7 @@ export default function Ajustes() {
 
   return (
     <div className="px-[18px] pt-6 pb-8 page-enter">
-      <NoCampo><button onClick={() => navigate(-1)} className="flex items-center gap-1 text-[0.75rem] text-onGreen opacity-80 mb-4 min-h-[44px]">
-        <IconChevronLeft size={15} /> Voltar
-      </button></NoCampo>
+      <NoCampo><BotaoVoltar onClick={() => navigate(-1)} sobreCampo>Voltar</BotaoVoltar></NoCampo>
       <Titulo>Ajustes da semana</Titulo>
       <div className="text-[0.8125rem] text-muted mt-1 leading-relaxed">O que os alunos mostraram nos treinos e o app sugere mudar: carga, dor, volta de pausa e fim de ciclo.</div>
 

@@ -96,7 +96,7 @@ export default function AguardandoAprovacao({ demoAluno }) {
             <div className="text-[0.8125rem] leading-relaxed">Apagar sua conta e os dados que você informou? Isso não dá para desfazer. Para voltar, será preciso se cadastrar de novo.</div>
             {erroApagar && <div role="alert" className="text-[0.8125rem] text-coral mt-2">{erroApagar}</div>}
             <div className="flex gap-2 mt-3">
-              <button onClick={apagar} disabled={apagando} className="min-h-[44px] px-4 rounded-[14px] bg-coral text-white font-extrabold text-[0.8125rem] toque disabled:opacity-60">
+              <button onClick={apagar} disabled={apagando} className="min-h-[44px] px-4 rounded-[14px] bg-coral text-bg font-extrabold text-[0.8125rem] toque disabled:opacity-60">
                 {apagando ? "Apagando..." : "Sim, apagar"}
               </button>
               <button onClick={() => setConfirmarApagar(false)} disabled={apagando} className="min-h-[44px] px-4 rounded-[14px] bg-surface font-bold text-[0.8125rem] toque">

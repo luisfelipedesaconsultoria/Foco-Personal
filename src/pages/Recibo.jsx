@@ -4,7 +4,7 @@ import { apiGet } from "../lib/api";
 import { useAuth } from "../hooks/useAuth";
 import { Spinner, ErrorState } from "../components/ui";
 import { formatBRL, formatDateBR, whatsappUrl } from "../lib/format";
-import { IconChevronLeft } from "../icons";
+import BotaoVoltar from "../components/BotaoVoltar";
 
 // Recibo de mensalidade paga: o personal gera e manda ao aluno; o aluno também abre os dele.
 // "Salvar em PDF" usa a impressão do navegador (a tela fica só com o recibo).
@@ -32,9 +32,7 @@ export default function Recibo() {
 
   return (
     <div className="px-[18px] pt-4 pb-6 page-enter">
-      <button onClick={() => navigate(-1)} className="nao-imprimir inline-flex items-center gap-1 min-h-[44px] text-[0.8125rem] font-bold text-muted -ml-1">
-        <IconChevronLeft size={14} /> Voltar
-      </button>
+      <BotaoVoltar onClick={() => navigate(-1)} className="nao-imprimir">Voltar</BotaoVoltar>
       <div className="rounded-[14px] border border-line bg-surface p-5 shadow-card">
         <div className="text-[0.75rem] uppercase tracking-wider text-muted">{recibo.marca || recibo.treinadorNome}</div>
         <h1 className="font-display text-[1.5rem] font-bold mt-1">Recibo de pagamento</h1>

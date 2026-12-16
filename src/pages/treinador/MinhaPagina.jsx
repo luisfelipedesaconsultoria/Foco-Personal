@@ -10,7 +10,8 @@ import ListaInteressados from "../../components/ListaInteressados";
 import EditorVendas, { CamposPlanoVendas } from "../../components/vendas/EditorVendas";
 import { PAGINA_VAZIA, SERVICOS_MAX, slugDe, urlDaPagina } from "../../lib/paginaPublica";
 import { whatsappUrl } from "../../lib/format";
-import { IconChevronLeft, IconCopy, IconCheck, IconPlus, IconTrash, IconSend } from "../../icons";
+import { IconCopy, IconCheck, IconPlus, IconTrash, IconSend } from "../../icons";
+import BotaoVoltar from "../../components/BotaoVoltar";
 
 function Campo({ rotulo, dica, children }) {
   return (
@@ -92,9 +93,7 @@ export default function MinhaPagina() {
 
   return (
     <div className="px-[18px] pt-6 pb-8 page-enter">
-      <NoCampo><button onClick={() => navigate(-1)} className="flex items-center gap-1 min-h-[44px] text-[0.75rem] font-bold text-onGreen opacity-80">
-        <IconChevronLeft size={16} /> Voltar
-      </button></NoCampo>
+      <NoCampo><BotaoVoltar onClick={() => navigate(-1)} sobreCampo>Voltar</BotaoVoltar></NoCampo>
       <Titulo>Sua página pública</Titulo>
       <div className="text-[0.8125rem] text-muted mt-0.5 leading-relaxed">Um endereço para colocar no Instagram: quem chega vê o que você oferece e pede para treinar.</div>
 
@@ -174,7 +173,7 @@ export default function MinhaPagina() {
             <div className="text-[0.8125rem] text-muted">Ninguém ainda. Quando alguém preencher o formulário da sua página, aparece aqui e na Atenção.</div>
           )}
           </Recolhe>
-          <div className="mt-6 text-[0.75rem] text-muted"><Link to="/privacidade" className="underline">Política de privacidade</Link></div>
+          <div className="mt-6 text-[0.75rem] text-muted"><Link to="/privacidade" className="underline inline-flex items-center min-h-[44px]">Política de privacidade</Link></div>
         </>
       )}
     </div>

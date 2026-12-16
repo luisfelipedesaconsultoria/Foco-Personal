@@ -444,7 +444,7 @@ export function Recolhe({ titulo, resumo, contagem, icon: Icon, aberto, onToggle
           <span className="block font-extrabold text-[0.9375rem] leading-snug">{titulo}</span>
           {resumo && <span className="block text-[0.75rem] text-muted mt-0.5 line-clamp-1">{resumo}</span>}
         </span>
-        {contagem > 0 && <span className="min-w-[20px] h-5 px-1.5 rounded-[6px] bg-coral text-white text-[0.6875rem] font-extrabold flex items-center justify-center">{contagem}</span>}
+        {contagem > 0 && <span className="min-w-[20px] h-5 px-1.5 rounded-[6px] bg-coral text-bg text-[0.6875rem] font-extrabold flex items-center justify-center">{contagem}</span>}
         <span className="flex-shrink-0 flex" style={{ transform: abre ? "rotate(90deg)" : "none", transition: "transform .2s" }}>
           <IconChevronRight size={16} color="rgb(var(--c-muted))" />
         </span>
@@ -476,7 +476,7 @@ export function LinhaLink({ icon: Icon, titulo, sub, onClick, badge, ...rest }) 
         <span className="block font-bold text-[0.9375rem] leading-snug">{titulo}</span>
         {sub && <span className="block text-[0.75rem] text-muted mt-0.5">{sub}</span>}
       </span>
-      {badge > 0 && <span className="min-w-[20px] h-5 px-1.5 rounded-[6px] bg-coral text-white text-[0.6875rem] font-extrabold flex items-center justify-center">{badge}</span>}
+      {badge > 0 && <span className="min-w-[20px] h-5 px-1.5 rounded-[6px] bg-coral text-bg text-[0.6875rem] font-extrabold flex items-center justify-center">{badge}</span>}
       <IconChevronRight size={16} color="rgb(var(--c-muted))" />
     </button>
   );

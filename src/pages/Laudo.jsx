@@ -4,7 +4,7 @@ import { useAvaliacoes, useAlunos } from "../hooks/useData";
 import { useAuth } from "../hooks/useAuth";
 import { Spinner, ErrorState } from "../components/ui";
 import { camposDaAvaliacao, tipoDoCampo, linhasResultado, formatarDataBR } from "../lib/avaliacoes";
-import { IconChevronLeft } from "../icons";
+import BotaoVoltar from "../components/BotaoVoltar";
 
 const num = (n) => String(n).replace(".", ",");
 const mostrar = (c, v) => (tipoDoCampo(c) === "escala" ? `${v} de 5` : tipoDoCampo(c) === "sim_nao" ? (v ? "Sim" : "Não") : tipoDoCampo(c) === "texto" ? v : `${num(v)} ${c.unit || ""}`.trim());
@@ -33,9 +33,7 @@ export default function Laudo() {
 
   return (
     <div className="px-[18px] pt-4 pb-8 page-enter">
-      <button onClick={() => navigate(-1)} className="nao-imprimir inline-flex items-center gap-1 min-h-[44px] text-[0.8125rem] font-bold text-muted -ml-1">
-        <IconChevronLeft size={14} /> Voltar
-      </button>
+      <BotaoVoltar onClick={() => navigate(-1)} className="nao-imprimir">Voltar</BotaoVoltar>
       <header className="flex items-center gap-3">
         <img src="/logo.png" alt="" width="40" height="40" className="rounded-[12px] flex-shrink-0" />
         <div>

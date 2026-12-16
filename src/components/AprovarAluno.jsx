@@ -52,7 +52,7 @@ export default function AprovarAluno({ aluno, decidir, abrirFicha }) {
         <div className="mt-3 rounded-[12px] bg-surface2 px-3 py-3">
           <div className="text-[0.8125rem] leading-relaxed">Recusar o cadastro de {primeiro}? Ele não vai conseguir entrar no app.</div>
           <div className="flex gap-2 mt-2.5">
-            <button disabled={ocupado} onClick={() => rodar("recusar", `Cadastro de ${primeiro} recusado.`)} className="min-h-[44px] px-4 rounded-[12px] bg-coral text-white font-extrabold text-[0.8125rem] toque disabled:opacity-60">
+            <button disabled={ocupado} onClick={() => rodar("recusar", `Cadastro de ${primeiro} recusado.`)} className="min-h-[44px] px-4 rounded-[12px] bg-coral text-bg font-extrabold text-[0.8125rem] toque disabled:opacity-60">
               Sim, recusar
             </button>
             <button disabled={ocupado} onClick={() => setConfirmarRecusa(false)} className="min-h-[44px] px-4 rounded-[12px] bg-surface font-bold text-[0.8125rem] toque">

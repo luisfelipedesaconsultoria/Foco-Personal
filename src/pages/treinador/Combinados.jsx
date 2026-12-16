@@ -5,8 +5,9 @@ import { useApiPost } from "../../hooks/useData";
 import { useToast } from "../../components/Toast";
 import { Card, Chip, Recolhe } from "../../components/ui";
 import Interruptor from "../../components/Interruptor";
-import { IconChevronLeft, IconChevronRight } from "../../icons";
+import { IconChevronRight } from "../../icons";
 import { TOLERANCIAS, AVISO_HORAS, REPOR_DIAS, FALTAS_QTD, CHECKIN_DIAS, GUARDA_DIAS, SINAIS_ATENCAO, AVISOS_DE_CUIDADO, PADRAO_REGRAS, rotuloTolerancia, rotuloAviso, rotuloPrazo, resumoBloqueio, resumoFalta, resumoSinais } from "../../lib/regras";
+import BotaoVoltar from "../../components/BotaoVoltar";
 
 // Cartão com o interruptor da regra. As opções (prazos, tolerâncias) só aparecem ao tocar em "Ajustar".
 function Bloco({ titulo, resumo, ligado, onChange, rotulo, desabilitado, children }) {
@@ -121,9 +122,7 @@ export default function Combinados() {
 
   return (
     <div className="px-[18px] pt-5 pb-8 page-enter">
-      <button onClick={() => navigate("/treinador/mais")} className="min-h-[44px] -ml-1 pr-3 flex items-center gap-1 text-[0.8125rem] font-bold text-muted toque">
-        <IconChevronLeft size={16} /> Mais
-      </button>
+      <BotaoVoltar onClick={() => navigate("/treinador/mais")}>Mais</BotaoVoltar>
       <Titulo>Regras e combinados</Titulo>
       <button onClick={() => navigate("/treinador/convidar")} className="mt-3 w-full min-h-[48px] rounded-[14px] border border-line bg-surface px-3.5 text-left text-[0.8125rem] toque">
         <b>Aluno novo se cadastra sozinho?</b> <span className="text-muted">O código e a aprovação ficam em Convidar alunos.</span>

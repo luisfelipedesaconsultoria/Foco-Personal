@@ -144,7 +144,7 @@ function FaixaBracelete({ t, x, antes }) {
       <div data-testid="faixa-bracelete" className={`${base} border-dashed border-line`}>
         <span className="text-greenText flex-shrink-0"><IconHeartbeat size={16} /></span>
         <div className="flex-1 min-w-0 text-[0.75rem] font-bold break-words">Bracelete <span className="text-muted font-semibold">(opcional)</span>{x.error ? <span className="text-coral font-semibold"> · {x.error}</span> : null}</div>
-        <button onClick={antes ? t.prepararTreino : t.iniciarTreino} data-testid="conectar-bracelete-faixa" disabled={conectando} className="bg-green text-onGreen font-extrabold text-[0.75rem] px-3 min-h-[34px] rounded-[12px] inline-flex items-center gap-1.5 disabled:opacity-60">
+        <button onClick={antes ? t.prepararTreino : t.iniciarTreino} data-testid="conectar-bracelete-faixa" disabled={conectando} className="bg-green text-onGreen font-extrabold text-[0.75rem] px-3 min-h-[40px] rounded-[12px] inline-flex items-center gap-1.5 disabled:opacity-60">
           {conectando ? <Spinner size={12} color="rgb(var(--c-on-marca))" /> : <IconBluetooth size={12} color="rgb(var(--c-on-marca))" />} Conectar
         </button>
       </div>

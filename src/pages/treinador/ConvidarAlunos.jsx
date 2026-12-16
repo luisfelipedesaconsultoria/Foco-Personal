@@ -7,7 +7,7 @@ import { Badge, Card, Chip, ErrorState, SectionLabel, Spinner, inputCls, rotuloC
 import Interruptor from "../../components/Interruptor";
 import { whatsappUrl } from "../../lib/format";
 import { suave } from "../../lib/tema";
-import { IconChevronLeft } from "../../icons";
+import BotaoVoltar from "../../components/BotaoVoltar";
 
 const VALIDADES = [3, 7, 15, 30];
 const ESTADO = {
@@ -116,9 +116,7 @@ export default function ConvidarAlunos() {
 
   return (
     <div className="px-[18px] pt-5 pb-8 page-enter" data-testid="convidar-alunos">
-      <button onClick={() => navigate("/treinador/mais")} className="min-h-[44px] -ml-1 pr-3 flex items-center gap-1 text-[0.8125rem] font-bold text-muted toque">
-        <IconChevronLeft size={16} /> Mais
-      </button>
+      <BotaoVoltar onClick={() => navigate("/treinador/mais")}>Mais</BotaoVoltar>
       <Titulo>Convidar alunos</Titulo>
       <div className="text-[0.8125rem] text-muted mt-1 leading-relaxed">O aluno cria a própria conta na tela de entrada do app, com o seu código. Você decide quem entra.</div>
 
@@ -161,7 +159,7 @@ export default function ConvidarAlunos() {
                       setTrocando(false);
                     }
                   }}
-                  className="min-h-[44px] px-4 rounded-[14px] bg-coral text-white font-extrabold text-[0.8125rem] toque disabled:opacity-60"
+                  className="min-h-[44px] px-4 rounded-[14px] bg-coral text-bg font-extrabold text-[0.8125rem] toque disabled:opacity-60"
                 >
                   Sim, trocar
                 </button>

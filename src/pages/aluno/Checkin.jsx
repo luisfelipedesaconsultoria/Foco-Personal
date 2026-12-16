@@ -4,8 +4,9 @@ import { useNavigate, useOutletContext } from "react-router-dom";
 import { useEnviarCheckin } from "../../hooks/useData";
 import { PrimaryButton, OutlineButton } from "../../components/ui";
 import { useToast } from "../../components/Toast";
-import { IconClose, IconCheck, IconChevronLeft } from "../../icons";
+import { IconClose, IconCheck } from "../../icons";
 import BlockedScreen from "./BlockedScreen";
+import BotaoVoltar from "../../components/BotaoVoltar";
 
 // Perguntas de nota (1 a 5), uma por tela; depois a de bebida alcoólica (escolha) e o campo livre.
 const STEPS = [
@@ -67,13 +68,11 @@ export default function Checkin() {
         <div className="h-full bg-green transition-all" style={{ width: `${progress}%` }} />
       </div>
       <div className="flex items-center justify-between mb-5">
-        <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-[0.75rem] font-bold text-muted">
+        <button onClick={() => navigate(-1)} className="flex items-center gap-1 min-h-[44px] pr-3 text-[0.75rem] font-bold text-muted">
           <IconClose size={16} /> Fechar
         </button>
         {step > 0 && step < PASSO_FIM && (
-          <NoCampo><button onClick={() => setStep((s) => s - 1)} className="flex items-center gap-1 text-[0.75rem] font-bold text-onGreen opacity-80 mr-8">
-            <IconChevronLeft size={16} /> Voltar
-          </button></NoCampo>
+          <NoCampo><BotaoVoltar onClick={() => setStep((s) => s - 1)} sobreCampo>Voltar</BotaoVoltar></NoCampo>
         )}
       </div>
 

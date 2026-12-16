@@ -9,8 +9,9 @@ import VideoExercicio from "../../components/VideoExercicio";
 import { uploadVideo, MAX_RECADO_MB } from "../../lib/uploadVideo";
 import { apiGet } from "../../lib/api";
 import { youtubeId, miniatura, normalizarLink } from "../../lib/youtube";
-import { IconChevronLeft, IconPlus, IconVideo, IconCamera, IconTrash, IconPlay } from "../../icons";
+import { IconPlus, IconVideo, IconCamera, IconTrash, IconPlay } from "../../icons";
 import { alunoAtivo } from "../../lib/situacaoAluno";
+import BotaoVoltar from "../../components/BotaoVoltar";
 
 const tamanho = (bytes) => (bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.round(bytes / 1024)} KB`);
 const dataBR = (iso) => new Date(iso).toLocaleDateString("pt-BR");
@@ -111,9 +112,7 @@ export default function Recados() {
 
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
-      <NoCampo><button onClick={() => navigate(-1)} className="flex items-center gap-1 text-[0.75rem] text-onGreen opacity-80 mb-4">
-        <IconChevronLeft size={15} /> Voltar
-      </button></NoCampo>
+      <NoCampo><BotaoVoltar onClick={() => navigate(-1)} sobreCampo>Voltar</BotaoVoltar></NoCampo>
       <div className="flex items-center justify-between">
         <div>
           <Titulo>Recado em vídeo</Titulo>

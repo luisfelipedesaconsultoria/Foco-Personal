@@ -15,7 +15,8 @@ import NomesDoPrograma from "../../components/periodizacao/NomesDoPrograma";
 import MetodosAvancados, { METODOS_VAZIO, resumoMetodos, metodosDosDias } from "../../components/periodizacao/MetodosAvancados";
 import ProgramaBuilder from "../../components/ProgramaBuilder";
 import { suave } from "../../lib/tema";
-import { IconChevronLeft, IconBlocks, IconCheck } from "../../icons";
+import { IconBlocks, IconCheck } from "../../icons";
+import BotaoVoltar from "../../components/BotaoVoltar";
 
 const MARCA = "rgb(var(--c-marca))";
 const OBJETIVOS = [["hipertrofia", "Ganhar massa"], ["forca", "Ficar mais forte"], ["emagrecimento", "Emagrecer"], ["condicionamento", "Condicionamento"], ["saude", "Saúde e longevidade"]];
@@ -379,9 +380,7 @@ export default function GerarPlano() {
 
   return (
     <div className="px-[18px] pt-6 pb-8 page-enter">
-      <NoCampo><button onClick={voltar} className="flex items-center gap-1 text-[0.75rem] text-onGreen opacity-80 mb-4 min-h-[44px]">
-        <IconChevronLeft size={15} /> Voltar
-      </button></NoCampo>
+      <NoCampo><BotaoVoltar onClick={voltar} sobreCampo>Voltar</BotaoVoltar></NoCampo>
 
       <div className="flex items-center gap-2">
         <IconBlocks size={18} color={MARCA} />
