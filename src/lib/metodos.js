@@ -238,45 +238,46 @@ export const METODOS = {
 
 export const CHAVES_METODO = Object.keys(METODOS);
 
-// Roteiro curto do método na tela do exercício, já com os números da série (carga e repetições atuais).
-// Devolve uma frase pronta, ou null quando o método não pede nada além da explicação.
+// Roteiro do método na tela do exercício, em UMA linha (até ~42 caracteres), já com os números da série.
+// O passo a passo completo fica na explicação do método (toque na caixa). Devolve null quando não há roteiro.
 const kgCurto = (n) => String(Math.round(Number(n) * 2) / 2).replace(".", ",");
 export function guiaDoMetodo(chave, { carga, reps, ultimaSerie = false } = {}) {
   const c = Number(carga) > 0 ? Number(carga) : null;
-  const so = ultimaSerie ? "" : "Na última série: ";
+  // "Na última: " só aparece nas séries anteriores; na última, o texto começa direto no que fazer.
+  const f = (texto) => (ultimaSerie ? texto.charAt(0).toUpperCase() + texto.slice(1) : `Na última: ${texto}`);
   switch (chave) {
     case "dropset":
-      return c ? `${so}${kgCurto(c)} kg até quase a falha, depois ${kgCurto(c * 0.75)} kg e ${kgCurto(c * 0.56)} kg, sem descanso.` : `${so}ao chegar perto da falha, tire 20 a 30% da carga e continue, sem descanso.`;
+      return c ? (ultimaSerie ? `${kgCurto(c)} → ${kgCurto(c * 0.75)} → ${kgCurto(c * 0.56)} kg, sem pausa` : `Na última: ${kgCurto(c)} → ${kgCurto(c * 0.75)} → ${kgCurto(c * 0.56)} kg`) : f("perto da falha, tire 20–30% da carga");
     case "dropmecanico":
-      return `${so}ao falhar, passe direto para a variação mais fácil do exercício, com a mesma carga.`;
+      return ultimaSerie ? "Ao falhar, passe à variação mais fácil" : "Na última: ao falhar, variação mais fácil";
     case "restpause":
-      return c ? `${kgCurto(c)} kg até quase a falha, 15 s de pausa e mais repetições com a mesma carga (duas vezes).` : "Até quase a falha, 15 s de pausa e mais repetições com a mesma carga (duas vezes).";
+      return "Quase à falha, pausa 15 s, mais reps (2×)";
     case "myoreps":
-      return "Série de ativação de 12 a 20 repetições, depois mini-séries de 3 a 5 com 15 s de pausa, até a repetição cair.";
+      return "Ativação 12–20, depois mini-séries de 3–5";
     case "cluster":
-      return "Divida a série em blocos de 2 a 3 repetições, com 15 s de pausa entre eles (ex.: 3 + 3 + 3).";
+      return "Blocos de 2–3 reps, 15 s entre eles";
     case "parcialalongado":
-      return `${so}ao falhar, continue com meias-repetições só na parte alongada do movimento.`;
+      return f("ao falhar, meias-reps alongadas");
     case "parciais":
-      return "7 repetições na metade de baixo, 7 na de cima e 7 completas, sem descanso.";
+      return "7 na metade baixa, 7 na alta, 7 completas";
     case "umemeia":
-      return "Desça, suba só até a metade, desça de novo e então suba completo: isso é 1 repetição.";
+      return "Desça, suba à metade, desça e suba = 1 rep";
     case "pausada":
-      return "Pare 1 a 2 segundos na parte mais difícil, sem apoiar o peso, e suba com força.";
+      return "Pare 1–2 s no ponto difícil e suba forte";
     case "negativa":
-      return "Suba de forma controlada e desça em 3 a 4 segundos.";
+      return "Suba controlado e desça em 3–4 segundos";
     case "tempo":
-      return "3 s na descida, 1 s parado embaixo e subida firme em 1 a 2 s.";
+      return "Desça 3 s, pare 1 s embaixo, suba em 1–2 s";
     case "falha":
-      return `${so}repita até não conseguir mais uma boa repetição, sem trapacear.`;
+      return f("até a falha, sem trapacear");
     case "picocontracao":
-      return "No ponto de maior contração, segure 1 a 2 segundos apertando o músculo.";
+      return "No pico, segure 1–2 s apertando o músculo";
     case "gvt":
-      return "10 séries de 10 repetições, com descanso de 60 a 90 s. Só suba a carga quando as dez saírem limpas.";
+      return "10 séries de 10, descanso de 60–90 s";
     case "fst7":
-      return "7 séries de 8 a 12 repetições, com 30 a 45 s de descanso.";
+      return "7 séries de 8–12 reps, descanso de 30–45 s";
     case "unilateral":
-      return "Faça todas as repetições de um lado e depois do outro, começando pelo mais fraco.";
+      return "Um lado inteiro, depois o outro";
     default:
       return null;
   }

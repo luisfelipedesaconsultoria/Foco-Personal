@@ -1,13 +1,14 @@
 import React, { useLayoutEffect, useRef, useState } from "react";
 import { Sheet, PrimaryButton } from "../ui";
 import VideoExercicio from "../VideoExercicio";
-import { MetodoChip, GravarTecnica } from "./TreinoUI";
+import VideoCinema from "./VideoCinema";
+import CaixaInfo from "./CaixaInfo";
+import { GravarTecnica } from "./TreinoUI";
 import CapturaMetodo from "./CapturaMetodo";
 import { UltimaVez } from "./BlocoTreino";
 import { METODOS, guiaDoMetodo, nomeLimpo } from "../../lib/metodos";
 import { ehVertical, youtubeId, miniatura } from "../../lib/youtube";
-import { suave } from "../../lib/tema";
-import { IconClose, IconCheck, IconPlay, IconHeartbeat, IconList, IconSwap, IconInfo, IconSkip } from "../../icons";
+import { IconClose, IconCheck, IconPlay, IconHeartbeat, IconList, IconSwap, IconInfo, IconSkip, IconBolt, IconExpand } from "../../icons";
 
 // Tela do exercício (aluno, treino em andamento), no estilo "Atleta": números enormes, um botão grande no polegar e
 // NENHUMA rolagem. A tela tem a altura do celular; o vídeo é a única peça flexível (ocupa o que sobra, e some para um
@@ -41,11 +42,16 @@ function Segmentos({ itens, atualId, progressoDe }) {
   );
 }
 
-// O vídeo ocupa o espaço que sobrou. Se sobrar pouco, não aparece (e a tela mostra o botão "Vídeo").
-function EspacoVideo({ url, titulo, onAbrir }) {
+// O vídeo ocupa o espaço que sobrou. Se sobrar pouco, não aparece (e a tela mostra o botão "Ver como se faz").
+// Vídeo na horizontal (16:9): largura toda, com os controles do YouTube.
+// Vídeo na vertical (9:16): "palco dividido". O quadro fica à esquerda, na altura máxima, e à direita (onde antes sobrava
+// espaço vazio) entram as informações do exercício (`lateral`). O toque no quadro abre o modo cinema, em tela cheia.
+const FRACAO_VIDEO_VERTICAL = 0.55; // o quadro vertical ocupa até 55% da largura; o resto é do painel ao lado
+function EspacoVideo({ url, titulo, onAbrir, lateral, onLateral }) {
   const ref = useRef(null);
   const [cabe, setCabe] = useState(true);
   const [caixa, setCaixa] = useState(null);
+  const [dividido, setDividido] = useState(false);
   const vertical = ehVertical(url);
   const minimo = vertical ? 150 : 92;
   useLayoutEffect(() => {
@@ -56,20 +62,27 @@ function EspacoVideo({ url, titulo, onAbrir }) {
       setCabe(ok);
       // O maior quadro com a proporção do vídeo (16:9 ou 9:16) que cabe no espaço.
       const razao = vertical ? 9 / 16 : 16 / 9;
-      const largura = Math.min(el.clientWidth, el.clientHeight * razao);
-      setCaixa({ largura: Math.floor(largura), altura: Math.floor(largura / razao) });
+      const teto = vertical && lateral ? el.clientWidth * FRACAO_VIDEO_VERTICAL : el.clientWidth;
+      const largura = Math.floor(Math.min(teto, el.clientHeight * razao));
+      setCaixa({ largura, altura: Math.floor(largura / razao) });
+      setDividido(vertical && ok && !!lateral);
     };
     medir();
     const ro = new ResizeObserver(medir);
     ro.observe(el);
     return () => ro.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [minimo]);
+  }, [minimo, !!lateral]);
+  useLayoutEffect(() => {
+    onLateral?.(dividido && !!lateral);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dividido, !!lateral]);
   return (
-    <div ref={ref} className="relative flex-1 min-h-[48px] my-2.5">
+    <div ref={ref} className="relative flex-1 min-h-[48px] my-2.5 [@media(max-height:690px)]:my-1" data-testid={vertical ? "palco-vertical" : "palco-horizontal"}>
       {cabe && caixa ? (
-        <div className="absolute inset-0 flex items-center justify-center">
-          <VideoExercicio url={url} titulo={titulo} autoplay encaixar={caixa} />
+        <div className={`absolute inset-0 flex items-center ${dividido && lateral ? "gap-3" : "justify-center"}`}>
+          <VideoExercicio url={url} titulo={titulo} autoplay encaixar={caixa} onAmpliar={vertical ? onAbrir : undefined} />
+          {dividido && lateral && <div className="flex-1 min-w-0 h-full flex flex-col justify-center gap-2 overflow-hidden" data-testid="palco-lateral">{lateral}</div>}
         </div>
       ) : (
         <button onClick={onAbrir} aria-label={`Assistir ao vídeo: ${titulo}`} className="absolute inset-0 rounded-[14px] overflow-hidden border border-line bg-black group">
@@ -89,13 +102,13 @@ function Contador({ rotulo, valor, unidade, onMenos, onMais, placeholder = "0" }
   return (
     <div className="flex-1 min-w-0 rounded-[14px] bg-surface2 border border-line px-2.5 pt-2 pb-2.5">
       <div className="text-[0.625rem] font-extrabold tracking-[0.16em] uppercase text-muted">{rotulo}</div>
-      <div className="flex items-baseline justify-center gap-1.5 h-[44px]">
+      <div className="flex items-baseline justify-center gap-1.5 h-[44px] [@media(max-height:690px)]:h-[38px]">
         <span className="font-display leading-none text-[2.5rem]" style={num} aria-live="polite">{valor != null ? kg(valor) : placeholder}</span>
         {unidade && <span className="text-[0.8125rem] font-bold text-muted">{unidade}</span>}
       </div>
       <div className="flex gap-2 mt-1">
-        <button onClick={onMenos} aria-label={`Diminuir ${rotulo}`} className="flex-1 h-[44px] rounded-xl bg-surface border border-line text-[1.375rem] font-bold toque">−</button>
-        <button onClick={onMais} aria-label={`Aumentar ${rotulo}`} className="flex-1 h-[44px] rounded-xl bg-surface border border-line text-[1.375rem] font-bold toque">+</button>
+        <button onClick={onMenos} aria-label={`Diminuir ${rotulo}`} className="flex-1 h-[44px] [@media(max-height:690px)]:h-[40px] rounded-xl bg-surface border border-line text-[1.375rem] font-bold toque">−</button>
+        <button onClick={onMais} aria-label={`Aumentar ${rotulo}`} className="flex-1 h-[44px] [@media(max-height:690px)]:h-[40px] rounded-xl bg-surface border border-line text-[1.375rem] font-bold toque">+</button>
       </div>
     </div>
   );
@@ -134,7 +147,7 @@ function Series({ series, feita, atual, unidade, cargaDe }) {
 // Botão de ação secundária: ícone e nome, com 48 px de altura, sempre visível (nada de texto solto).
 function BotaoAcao({ icone: Icone, rotulo, onClick, aviso = false, rotuloAria }) {
   return (
-    <button onClick={onClick} aria-label={rotuloAria} className="relative flex-1 min-w-0 h-[48px] rounded-[14px] bg-surface2 border border-line flex flex-col items-center justify-center gap-0.5 text-[0.6875rem] font-bold toque">
+    <button onClick={onClick} aria-label={rotuloAria} className="relative flex-1 min-w-0 h-[48px] [@media(max-height:690px)]:h-[42px] rounded-[14px] bg-surface2 border border-line flex flex-col items-center justify-center gap-0.5 text-[0.6875rem] font-bold toque">
       <Icone size={17} />
       <span className="truncate max-w-full px-1">{rotulo}</span>
       {aviso && <span aria-hidden="true" className="absolute top-1.5 right-2.5 w-2 h-2 rounded-[12px] bg-green" />}
@@ -160,6 +173,33 @@ function LinhaUltimaVez({ ultima, rodada, sugestao, onToque }) {
   );
 }
 
+// Painel ao lado do vídeo vertical: última vez e sugestão, recado (ou como executar) e o botão de ampliar.
+// Só entra quando há espaço ao lado do quadro; sem ele, essas informações ficam no lugar de sempre, abaixo do vídeo.
+function PainelLateral({ ultima, rodada, sugestao, obs, dica, onDetalhes, onAmpliar }) {
+  const s = ultima?.series?.length ? ultima.series[rodada] || ultima.series[ultima.series.length - 1] : null;
+  const texto = obs ? ["Recado", obs] : dica ? ["Como fazer", dica] : null;
+  return (
+    <>
+      {s && (
+        <button onClick={onDetalhes} aria-label="Última vez neste exercício. Toque para ver o histórico" className="rounded-xl bg-surface2 px-3 py-2 text-left">
+          <div className="text-[0.625rem] font-extrabold tracking-[0.14em] uppercase" style={{ color: "rgb(var(--c-marca-texto))" }}>Última vez</div>
+          <div className="font-num text-[1.0625rem] leading-tight mt-0.5">{s.carga != null ? `${kg(s.carga)} kg × ${s.reps ?? "—"}` : `${s.reps ?? "—"}`}</div>
+          {sugestao && <div className="mt-1 inline-block rounded-[7px] px-2 py-0.5 text-[0.6875rem] font-extrabold bg-greenDim text-greenText">{SUG[sugestao.acao] || SUG.subir} {kg(sugestao.cargaSugerida)} kg</div>}
+        </button>
+      )}
+      {texto && (
+        <button onClick={onDetalhes} aria-label={`${texto[0]}. Toque para ler`} className="rounded-xl bg-surface2 px-3 py-2 text-left">
+          <div className="text-[0.625rem] font-extrabold tracking-[0.14em] uppercase" style={{ color: "rgb(var(--c-marca-texto))" }}>{texto[0]}</div>
+          <div className="text-[0.75rem] font-semibold text-muted leading-snug mt-0.5" style={{ display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: s ? 3 : 5, overflow: "hidden" }}>{texto[1]}</div>
+        </button>
+      )}
+      <button onClick={onAmpliar} data-testid="ampliar-lateral" className="min-h-[44px] rounded-xl bg-surface2 border border-line flex items-center justify-center gap-2 text-[0.8125rem] font-bold toque flex-shrink-0">
+        <IconExpand size={15} /> Ampliar vídeo
+      </button>
+    </>
+  );
+}
+
 export default function TelaExercicio({
   ex, indice, total, itens, progressoDe, atualId, tempo, atendimento, kicker, titulo,
   serieIdx, series, serieFeita, cargaDe, un, valores, ajustar, ultima, sugestao,
@@ -168,16 +208,20 @@ export default function TelaExercicio({
 }) {
   const [detalhes, setDetalhes] = useState(false);
   const [videoAberto, setVideoAberto] = useState(false);
+  const [lateral, setLateral] = useState(false);
   const metodo = ex.metodo && ex.metodo !== "normal" && METODOS[ex.metodo];
   const faixa = ex.faixa ? (ex.faixa[0] === ex.faixa[1] ? `${ex.faixa[0]}` : `${ex.faixa[0]}–${ex.faixa[1]}`) : null;
   const meta = [
     faixa ? `Meta ${faixa} ${un.curto}` : null,
     `Descanso ${ex.descanso || 90} s`,
-    ex.rir != null ? (ex.rir === 0 ? "Até a falha" : `Deixe ${ex.rir} na reserva`) : null,
+    ex.rir != null ? (ex.rir === 0 ? "Até a falha" : `${ex.rir} na reserva`) : null,
   ].filter(Boolean);
   const tamanhoTitulo = titulo.length > 34 ? "1.2rem" : titulo.length > 22 ? "1.45rem" : "1.7rem";
   const guia = metodo ? guiaDoMetodo(ex.metodo, { carga: valores.carga, reps: valores.reps, ultimaSerie: serieIdx >= series.length - 1 }) : null;
   const temDetalhe = !!(ex.dica || ex.obs || ultima || metodo || cardio);
+  const painelLateral = ex.videoUrl && ehVertical(ex.videoUrl)
+    ? <PainelLateral ultima={ultima} rodada={serieIdx} sugestao={sugestao} obs={ex.obs} dica={ex.dica} onDetalhes={() => setDetalhes(true)} onAmpliar={() => setVideoAberto(true)} />
+    : null;
 
   return (
     <div data-tela-exercicio className="h-[100dvh] max-w-[420px] mx-auto px-4 pt-[calc(0.5rem+env(safe-area-inset-top))] pb-[calc(0.75rem+env(safe-area-inset-bottom))] flex flex-col overflow-hidden page-enter">
@@ -203,6 +247,7 @@ export default function TelaExercicio({
         {atendimento && <div className="text-[0.75rem] font-extrabold text-greenText mt-0.5 break-words">Atendimento · {atendimento}</div>}
         {/* Bloco (bi-set, circuito, super-série): todos os exercícios ficam à vista, para organizar os aparelhos. O ativo fica em destaque. */}
         <h1 className={abas ? "sr-only" : "font-display uppercase leading-[1.02] mt-1 break-words"} style={abas ? undefined : { ...num, fontSize: tamanhoTitulo }}>{titulo}</h1>
+        {abas && titulo.length > 22 && <div className="font-display uppercase leading-tight mt-1.5 text-[1.05rem] truncate" style={num} aria-hidden="true">{titulo}</div>}
         {abas && (
           <div className={`grid gap-1.5 mt-1.5 ${abas.length === 2 || abas.length === 4 ? "grid-cols-2" : "grid-cols-3"}`} role="tablist" aria-label={rotuloRodada}>
             {abas.map((a) => (
@@ -213,37 +258,36 @@ export default function TelaExercicio({
                 disabled={!a.escolhivel}
                 onClick={() => onAba(a.id)}
                 aria-label={`${a.letra}: ${a.nome}`}
-                className={`min-w-0 min-h-[40px] rounded-xl border-2 px-1.5 py-1 flex items-center gap-1.5 text-left ${a.ativo ? "bg-green text-onGreen border-green" : a.feito ? "border-green/50 bg-greenDim text-greenText" : "border-line bg-surface text-ink"}`}
+                className={`min-w-0 h-[44px] rounded-xl border-2 px-1.5 flex items-center gap-1.5 text-left ${a.ativo ? "bg-green text-onGreen border-green" : a.feito ? "border-green/50 bg-greenDim text-greenText" : "border-line bg-surface text-ink"}`}
               >
                 <span className={`w-5 h-5 rounded-md flex-shrink-0 flex items-center justify-center text-[0.6875rem] font-extrabold ${a.ativo ? "bg-black/15" : a.feito ? "bg-green/25" : "bg-surface2 text-muted"}`}>
                   {a.feito ? <IconCheck size={11} /> : a.letra}
                 </span>
-                <span className="min-w-0 flex-1 text-[0.75rem] font-bold leading-tight break-words">{a.nome}</span>
+                <span className="min-w-0 flex-1 text-[0.6875rem] font-bold leading-[1.15]" style={{ display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: 2, overflow: "hidden" }}>{a.nome}</span>
               </button>
             ))}
           </div>
         )}
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1.5 text-[0.8125rem] font-semibold text-muted">
+        <div className="flex items-center gap-x-2 mt-1.5 text-[0.8125rem] font-semibold text-muted whitespace-nowrap overflow-hidden">
           {meta.map((m, i) => (
             <span key={m} className="inline-flex items-center gap-2">{i > 0 && <span aria-hidden="true" className="w-1 h-1 rounded-full bg-line" />}{m}</span>
           ))}
-          {metodo && !abas && <MetodoChip chave={ex.metodo} onClick={() => onMetodo(ex.metodo)} />}
         </div>
-        {metodo && !abas && guia && (
-          <div className="mt-1.5 rounded-xl px-3 py-1.5 text-[0.8125rem] leading-snug font-semibold" style={{ background: suave("#FFB020", 12), color: "rgb(var(--c-ink))" }} data-testid="guia-metodo">
-            {guia}
-          </div>
+        {metodo && !abas && (
+          <CaixaInfo tom="metodo" icone={IconBolt} rotulo={metodo.nome} onClick={() => onMetodo(ex.metodo)} aria={`Método ${metodo.nome}. Toque para ver como fazer`} testid="guia-metodo" className="mt-1.5">
+            {guia || "Toque para ver como fazer"}
+          </CaixaInfo>
         )}
         {!metodo && ex.metodoPausado && METODOS[ex.metodoPausado] && (
-          <div className="mt-1.5 rounded-xl px-3 py-1.5 text-[0.75rem] leading-snug text-muted bg-surface2" data-testid="metodo-pausado">
-            Semana leve: sem {METODOS[ex.metodoPausado].nome.toLowerCase()} desta vez. Série normal.
-          </div>
+          <CaixaInfo rotulo="Semana leve" testid="metodo-pausado" className="mt-1.5">
+            sem {METODOS[ex.metodoPausado].nome.toLowerCase()} desta vez
+          </CaixaInfo>
         )}
       </div>
 
       {faixaCardio}
 
-      {ex.videoUrl ? <EspacoVideo url={ex.videoUrl} titulo={ex.nome} onAbrir={() => setVideoAberto(true)} /> : (
+      {ex.videoUrl ? <EspacoVideo url={ex.videoUrl} titulo={ex.nome} onAbrir={() => setVideoAberto(true)} lateral={painelLateral} onLateral={setLateral} /> : (
         <div className="flex-1 min-h-[6px] flex flex-col items-center justify-center" aria-hidden="true">
           <span className="text-[0.6875rem] font-extrabold tracking-[0.2em] uppercase text-muted">Série</span>
           <span className="font-display leading-none text-[4.5rem] text-green" style={num}>{Math.min(serieIdx + 1, series.length)}<span className="text-muted">/{series.length}</span></span>
@@ -251,12 +295,9 @@ export default function TelaExercicio({
       )}
 
       <div className="flex-shrink-0">
-        <LinhaUltimaVez ultima={ultima} rodada={serieIdx} sugestao={sugestao} onToque={() => setDetalhes(true)} />
-        {ex.obs && (
-          <button onClick={() => setDetalhes(true)} className="w-full mb-2 rounded-xl bg-surface2 px-3 min-h-[36px] flex items-center gap-2 text-left text-[0.75rem]" aria-label="Recado do treinador. Toque para ler">
-            <span className="font-extrabold text-greenText flex-shrink-0">Recado</span>
-            <span className="truncate text-muted font-semibold">{ex.obs}</span>
-          </button>
+        {!lateral && <LinhaUltimaVez ultima={ultima} rodada={serieIdx} sugestao={sugestao} onToque={() => setDetalhes(true)} />}
+        {ex.obs && !lateral && (
+          <CaixaInfo rotulo="Recado" onClick={() => setDetalhes(true)} aria="Recado do treinador. Toque para ler" className="mb-2">{ex.obs}</CaixaInfo>
         )}
         <Series series={series} feita={serieFeita} atual={serieIdx} unidade={un.curto} cargaDe={cargaDe} />
         <div className="flex gap-2.5 mt-2">
@@ -270,16 +311,12 @@ export default function TelaExercicio({
           <BotaoAcao icone={IconInfo} onClick={() => setDetalhes(true)} rotulo="Detalhes" aviso={temDetalhe} />
           <BotaoAcao icone={IconSkip} onClick={onEncerrar} rotulo={acaoEncerrar} />
         </div>
-        <PrimaryButton onClick={onFinalizar} disabled={!podeFinalizar} className="!min-h-[60px] !text-[1.0625rem] !mt-2 !rounded-[14px] uppercase tracking-wide">
-          <IconCheck size={21} color="rgb(var(--c-on-marca))" /> {rotuloBotao}
+        <PrimaryButton onClick={onFinalizar} disabled={!podeFinalizar} className="!min-h-[60px] [@media(max-height:690px)]:!min-h-[52px] !text-[1.0625rem] !mt-2 !rounded-[14px] uppercase tracking-wide">
+          <IconCheck size={21} color="rgb(var(--c-on-marca))" className="flex-shrink-0" /> <span className="truncate min-w-0">{rotuloBotao}</span>
         </PrimaryButton>
       </div>
 
-      {videoAberto && (
-        <Sheet title={`Vídeo: ${nomeLimpo(ex.nome)}`} onClose={() => setVideoAberto(false)}>
-          <VideoExercicio url={ex.videoUrl} titulo={ex.nome} autoplay />
-        </Sheet>
-      )}
+      {videoAberto && <VideoCinema url={ex.videoUrl} titulo={nomeLimpo(ex.nome)} onFechar={() => setVideoAberto(false)} />}
 
       {detalhes && (
         <Sheet title="Detalhes do exercício" onClose={() => setDetalhes(false)}>
@@ -288,17 +325,17 @@ export default function TelaExercicio({
             <div className="text-[0.8125rem] text-muted">{meta.join(" · ")}</div>
             {ultima && <UltimaVez ultima={ultima} rodada={serieIdx} sugestao={sugestao} />}
             {ex.obs && (
-              <div className="rounded-[14px] border-2 border-line bg-surface2 px-4 py-3 text-[0.875rem] leading-relaxed">
+              <div className="rounded-xl bg-surface2 px-3 py-2 text-[0.8125rem] leading-snug">
                 <span className="font-extrabold text-greenText">Recado do treinador: </span>{ex.obs}
               </div>
             )}
             {ex.dica && (
-              <div className="rounded-[14px] bg-surface2/70 px-4 py-3 text-[0.875rem] leading-relaxed">
-                <div className="font-bold mb-1">Como executar</div>
+              <div className="rounded-xl bg-surface2 px-3 py-2 text-[0.8125rem] leading-snug">
+                <div className="font-extrabold text-greenText mb-0.5">Como executar</div>
                 <p className="text-muted">{ex.dica}</p>
               </div>
             )}
-            {metodo && <MetodoChip chave={ex.metodo} onClick={() => { setDetalhes(false); onMetodo(ex.metodo); }} />}
+            {metodo && <CaixaInfo tom="metodo" icone={IconBolt} rotulo={metodo.nome} onClick={() => { setDetalhes(false); onMetodo(ex.metodo); }}>como fazer</CaixaInfo>}
             {cardio}
             {gravarTecnica && <GravarTecnica exercicioNome={ex.nome} sessaoId={sessaoId} />}
           </div>

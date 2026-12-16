@@ -185,7 +185,7 @@ export const demoExercicios = [
 const demoDiasPrograma = [
   { id: "d0", nome: "A · Peito e tríceps", exercicios: [
     { nome: "Supino reto com barra", metodo: "restpause", videoUrl: "https://www.youtube.com/watch?v=pCPyqW60Wuk", dica: "Escápulas juntas e firmes no banco. Desça a barra até o meio do peito.", series: [{ reps: 10, carga: 60 }, { reps: 10, carga: 60 }, { reps: 8, carga: 65 }] },
-    { nome: "Supino inclinado com halteres", metodo: "dropset", obs: "Desça em 3 segundos.", videoUrl: "https://www.youtube.com/watch?v=F4Q1g2z8MWM", dica: "Banco a 30°. Foque na parte de cima do peito e não deixe os ombros subirem.", series: [{ reps: 12, carga: 22 }, { reps: 12, carga: 22 }, { reps: 10, carga: 24 }] },
+    { nome: "Supino inclinado com halteres", metodo: "dropset", obs: "Desça em 3 segundos.", videoUrl: "https://www.youtube.com/shorts/F4Q1g2z8MWM", dica: "Banco a 30°. Foque na parte de cima do peito e não deixe os ombros subirem.", series: [{ reps: 12, carga: 22 }, { reps: 12, carga: 22 }, { reps: 10, carga: 24 }] },
     { nome: "Tríceps corda na polia", descanso: 60, metodo: "superset", series: [{ reps: 15, carga: 20 }, { reps: 15, carga: 20 }] },
     { nome: "Prancha abdominal (segundos)", metodo: "isometria", descanso: 45, series: [{ reps: 30, carga: null }, { reps: 30, carga: null }, { reps: 30, carga: null }] },
   ] },

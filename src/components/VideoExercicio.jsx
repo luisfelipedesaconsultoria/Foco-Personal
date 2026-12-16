@@ -1,16 +1,19 @@
 import React, { useState } from "react";
-import { youtubeId, miniatura, embedUrl, embedLoop, linkValido, ehVertical } from "../lib/youtube";
-import { IconPlay } from "../icons";
+import { youtubeId, miniatura, embedUrl, embedLoop, embedPalco, linkValido, ehVertical } from "../lib/youtube";
+import { IconPlay, IconExpand } from "../icons";
 
 // Vídeo de execução de um exercício.
 // - Padrão: mostra a miniatura e só carrega o player quando a pessoa toca (a página fica leve).
 // - `autoplay`: a demonstração já aparece rodando, sem som e em repetição (tela de treino).
 // Vídeos na vertical (Shorts) ganham um quadro de celular, limitado em altura para caber na tela.
+// - `onAmpliar` (só vídeo vertical): o quadro repete sem som e sem os controles do YouTube (num quadro pequeno eles ficam
+//   cortados); o toque em qualquer ponto chama onAmpliar, que abre o modo cinema (VideoCinema) com controles do app.
 // Link de outro site: botão que abre em outra aba.
-export default function VideoExercicio({ url, titulo = "exercício", onPlay, autoplay = false, encaixar = false }) {
+export default function VideoExercicio({ url, titulo = "exercício", onPlay, autoplay = false, encaixar = false, onAmpliar }) {
   const [tocando, setTocando] = useState(autoplay);
   const id = youtubeId(url);
   const vertical = ehVertical(url);
+  const palco = !!onAmpliar && vertical;
 
   if (id) {
     // `encaixar` ({ largura, altura }): o quadro já vem do tamanho exato que cabe no espaço reservado pelo pai (a tela do exercício não rola).
@@ -23,7 +26,7 @@ export default function VideoExercicio({ url, titulo = "exercício", onPlay, aut
           <iframe
             key={id}
             className="absolute inset-0 w-full h-full"
-            src={autoplay ? embedLoop(id) : embedUrl(id)}
+            src={palco ? embedPalco(id) : autoplay ? embedLoop(id) : embedUrl(id)}
             title={`Vídeo: ${titulo}`}
             allow="accelerometer; autoplay; encrypted-media; picture-in-picture"
             allowFullScreen
@@ -37,6 +40,11 @@ export default function VideoExercicio({ url, titulo = "exercício", onPlay, aut
                 <IconPlay size={26} color="rgb(var(--c-on-marca))" filled />
               </span>
             </span>
+          </button>
+        )}
+        {palco && tocando && (
+          <button onClick={onAmpliar} aria-label={`Ampliar o vídeo: ${titulo}`} data-testid="ampliar-video" className="absolute inset-0 w-full h-full flex items-start justify-end p-2">
+            <span className="inline-flex items-center justify-center w-9 h-9 rounded-[12px] bg-black/65 text-white"><IconExpand size={16} color="#fff" /></span>
           </button>
         )}
       </div>

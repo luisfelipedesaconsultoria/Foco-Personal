@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useTreinoAluno } from "../../context/TreinoAluno";
 import { SeletorMeta, MetaDestaque } from "../aula/MetaUI";
 import { Sheet, PrimaryButton, Spinner } from "../ui";
+import CaixaInfo from "./CaixaInfo";
 import { rotuloMeta } from "../../lib/metas";
 import { mmss } from "../../lib/aoVivo";
 import { suave } from "../../lib/tema";
@@ -29,7 +30,7 @@ export default function CardioNoTreino({ antes = false, compacto = false }) {
         <span className="w-9 h-9 rounded-[12px] bg-surface2 text-muted flex items-center justify-center flex-shrink-0"><IconHeartbeat size={17} /></span>
         <div className="flex-1 min-w-0">
           <div className="font-bold text-[0.8125rem]">Bracelete neste treino <span className="text-muted font-semibold">(opcional)</span></div>
-          <div data-testid="bracelete-indisponivel" className="text-[0.6875rem] text-muted leading-snug mt-0.5">Este navegador não conecta braceletes. Abra o Foco Personal pelo Bluefy (iPhone), pelo Chrome (Android) ou pelo Chrome/Edge no computador. O treino funciona normalmente sem ele.</div>
+          <div data-testid="bracelete-indisponivel" className="text-[0.6875rem] text-muted leading-snug mt-0.5">Não conecta neste navegador. Use o Bluefy (iPhone) ou o Chrome. O treino segue normal sem ele.</div>
         </div>
       </div>
     );
@@ -117,14 +118,24 @@ export default function CardioNoTreino({ antes = false, compacto = false }) {
 // Faixa de uma linha na própria tela do exercício (sem rolagem): o bracelete fica à vista durante o treino.
 // Sem bracelete: convite para conectar. Com bracelete: batimento, zona, calorias e tempo ao vivo; se cair, reconecta num toque.
 function FaixaBracelete({ t, x, antes }) {
+  const [ajuda, setAjuda] = useState(false);
   const base = "mt-1.5 rounded-[14px] border px-3 min-h-[44px] flex items-center gap-2.5 flex-shrink-0";
   // Navegador sem Bluetooth (Safari ou o app normal no iPhone): a faixa não some em silêncio, diz o que fazer.
   if (!x.supported) {
     return (
-      <div data-testid="faixa-bracelete-indisponivel" className={`${base} border-dashed border-line`}>
-        <span className="text-muted flex-shrink-0"><IconHeartbeat size={16} /></span>
-        <div className="flex-1 min-w-0 text-[0.6875rem] text-muted font-semibold leading-tight">Bracelete: este navegador não conecta. Abra pelo Bluefy (iPhone), Chrome (Android) ou Chrome/Edge no computador.</div>
-      </div>
+      <>
+        <CaixaInfo tom="tracejado" icone={IconHeartbeat} rotulo="Bracelete" onClick={() => setAjuda(true)} testid="faixa-bracelete-indisponivel" aria="Bracelete indisponível neste navegador. Toque para ver como conectar" className="mt-1.5 !min-h-[40px] flex-shrink-0">
+          indisponível neste navegador
+        </CaixaInfo>
+        {ajuda && (
+          <Sheet title="Bracelete neste navegador" onClose={() => setAjuda(false)}>
+            <div className="text-[0.875rem] leading-snug text-muted">
+              Este navegador não conecta braceletes. Abra o Foco Personal pelo <b className="text-ink">Bluefy</b> (iPhone), pelo <b className="text-ink">Chrome</b> (Android) ou pelo Chrome/Edge no computador. O treino funciona normalmente sem ele.
+            </div>
+            <PrimaryButton onClick={() => setAjuda(false)}>Entendi</PrimaryButton>
+          </Sheet>
+        )}
+      </>
     );
   }
   if (!t.noAr) {
