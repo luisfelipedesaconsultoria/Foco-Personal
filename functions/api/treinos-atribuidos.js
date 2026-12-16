@@ -28,6 +28,7 @@ const { abrirSessao, sessaoAberta, fecharSessao, gravarFeedback } = require('../
 const P = require('../lib/periodizacao');
 const { aplicarComplementos, bibliotecaDoTreinador } = require('../lib/complementos');
 const { aplicarMetodos } = require('../lib/metodos-auto');
+const { sanitizarExtras } = require('../lib/metodos');
 const { efetivas } = require('../lib/regras');
 const { circuitoDeMobilidade } = require('../lib/circuito');
 const { ultimaSessaoPorExercicio, feedbacksRecentes, treinoIntacto, sessoesDoPrograma, estadoDaSemana, treinoDoDiaComSemana, filaDoPrograma } = require('../lib/treino-fila');
@@ -436,10 +437,12 @@ module.exports = async (req, res) => {
             res.status(400).json({ error: 'Repetições e carga devem ser números válidos.' });
             return;
           }
+          // O que o método prescrito pediu além de repetições e carga (drops, mini-séries, se foi à falha...). Só campos conhecidos.
+          const extras = sanitizarExtras((req.body || {}).extras);
           const series = exercicios[idx].series || [];
           const serie = series[serieIndex];
           if (serie && !serie.feita) {
-            series[serieIndex] = { ...serie, reps: repsFeitas ?? serie.reps, carga: cargaFeita ?? serie.carga, feita: true };
+            series[serieIndex] = { ...serie, reps: repsFeitas ?? serie.reps, carga: cargaFeita ?? serie.carga, feita: true, ...(extras ? { extras } : {}) };
             // A série fica ligada à sessão de treino aberta (aberta agora, se for a primeira).
             let sessaoId = null;
             try {
@@ -448,14 +451,17 @@ module.exports = async (req, res) => {
               console.error('Falha ao abrir a sessão de treino:', err.message);
             }
             // Histórico para "última vez" e evolução de carga (best-effort).
-            await supabase.from('treino_registros').insert({
+            const registro = {
               sessao_id: sessaoId,
               aluno_id: auth.alunoId,
               exercicio_nome: String(exercicios[idx].nome || '').slice(0, 120),
               serie_index: serieIndex,
               reps: series[serieIndex].reps ?? null,
               carga: series[serieIndex].carga ?? null,
-            });
+            };
+            // Se a coluna extras ainda não existir no banco, a série entra sem ela (o histórico principal nunca se perde).
+            const gravado = await supabase.from('treino_registros').insert(extras ? { ...registro, extras } : registro);
+            if (gravado.error && extras) await supabase.from('treino_registros').insert(registro);
             await registrarEvento(supabase, 'primeiro_treino', { treinadorId: auth.treinadorId, alunoId: auth.alunoId, unico: true });
           }
           exercicios[idx].series = series;

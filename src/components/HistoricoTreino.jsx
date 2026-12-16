@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { useTreinoSessoes, useDetalheSessao } from "../hooks/useData";
 import { Card, Sheet, ListaSkeleton, EmptyState, ErrorState, Badge, Recolhe } from "./ui";
 import { Numero } from "./treino/TreinoUI";
-import { nomeLimpo, METODOS, agruparBlocos } from "../lib/metodos";
+import { nomeLimpo, METODOS, agruparBlocos, resumoDosExtras } from "../lib/metodos";
 import { suave } from "../lib/tema";
 import { ChipMeta } from "./aula/MetaUI";
 import { ZonasBarra } from "./HistoricoCardio";
@@ -94,6 +94,11 @@ function DetalheSessao({ id, alunoId, onClose }) {
                 <div className="text-[0.8125rem] text-muted mt-1">
                   {e.series.map((x) => `${x.reps ?? "—"}${x.carga != null ? `×${x.carga}kg` : ""}`).join(" · ") || "Nenhuma série"}
                 </div>
+                {e.series.some((x) => x.extras) && (
+                  <div className="text-[0.75rem] mt-1 space-y-0.5" data-testid="extras-do-metodo">
+                    {e.series.map((x, i) => (x.extras ? <div key={i}><span className="font-extrabold">Série {i + 1}:</span> <span className="text-muted">{resumoDosExtras(x.extras).join(" · ")}</span></div> : null))}
+                  </div>
+                )}
                 <div className="flex flex-wrap gap-x-3 gap-y-1 text-[0.75rem] text-muted mt-1.5">
                   {e.metodo && METODOS[e.metodo] && <span>Método: {METODOS[e.metodo].nome}</span>}
                   {bl && <span className="font-bold">Bloco: {bl.itens.map((i) => nomeLimpo(i.nome)).join(" + ")}</span>}

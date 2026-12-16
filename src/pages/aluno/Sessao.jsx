@@ -7,7 +7,7 @@ import { BarraProgresso, PrimaryButton, OutlineButton, Spinner, Confete, Sheet, 
 import VideoExercicio from "../../components/VideoExercicio";
 import { descansoPadrao } from "../../components/Descanso";
 import { Contador, SerieChips, MetodoChip, MetodoSheet, FeedbackSheet, GravarTecnica, TelaDescanso, EscalaEsforco, Numero } from "../../components/treino/TreinoUI";
-import { unidadeDoExercicio, nomeLimpo, metodoVisivel, agruparBlocos, METODOS } from "../../lib/metodos";
+import { unidadeDoExercicio, nomeLimpo, metodoVisivel, agruparBlocos, METODOS, capturaDoMetodo, extrasIniciais, extrasParaEnviar, volumeDosExtras } from "../../lib/metodos";
 import { demoAluno } from "../../lib/demoData";
 import { sugerirSubstitutos } from "../../lib/substitutos";
 import BlocoTreino, { UltimaVez } from "../../components/treino/BlocoTreino";
@@ -140,6 +140,7 @@ export default function Sessao({ atendimento = null }) {
   const [fechados, setFechados] = useState({}); // exId -> { parcial }
   const [focoId, setFocoId] = useState(params.get("ex") || null);
   const [valores, setValores] = useState({});
+  const [extras, setExtras] = useState({}); // o que o método da série pede além de reps e carga (drops, mini-séries...)
   const [descanso, setDescanso] = useState(null);
   const [feedback, setFeedback] = useState(null); // { ex, parcial }
   const [salvandoFb, setSalvandoFb] = useState(false);
@@ -173,7 +174,7 @@ export default function Sessao({ atendimento = null }) {
   }, [treino, atendimento]);
 
   const exercicios = useMemo(() => treino?.treinoHoje?.exercicios || [], [treino]);
-  const serieFeita = (ex, i) => locais[`${ex.id}:${i}`] || (ex.series?.[i]?.feita ? { reps: ex.series[i].reps, carga: ex.series[i].carga } : null);
+  const serieFeita = (ex, i) => locais[`${ex.id}:${i}`] || (ex.series?.[i]?.feita ? { reps: ex.series[i].reps, carga: ex.series[i].carga, extras: ex.series[i].extras } : null);
   const nFeitas = (ex) => (ex.series || []).filter((_, i) => serieFeita(ex, i)).length;
   const encerrado = (ex) => !!(ex.concluido || fechados[ex.id] || ((ex.series || []).length > 0 && nFeitas(ex) === ex.series.length));
   const parcialDe = (ex) => !!(ex.parcial || fechados[ex.id]?.parcial);
@@ -221,6 +222,8 @@ export default function Sessao({ atendimento = null }) {
   const rodadaBloco = emBloco && abertosDoBloco.length ? Math.min(...abertosDoBloco.map((i) => nFeitas(i))) : 0;
   const daRodada = emBloco ? abertosDoBloco.filter((i) => nFeitas(i) === rodadaBloco) : [];
   const ativoBloco = emBloco ? daRodada.find((i) => i.id === focoId) || daRodada[0] || null : null;
+  // Registro próprio do método prescrito (drop set: carga e repetições do drop; rest-pause: repetições depois da pausa...). Em bloco não se aplica.
+  const captura = ex && serie && !emBloco ? capturaDoMetodo(ex.metodo, { carga: valores.carga, reps: valores.reps, serieIdx: idxSerie, nSeries: ex.series.length }) : null;
 
   // Abre a sessão de treino (se já houver uma aberta, continua nela: o cronômetro não zera ao recarregar).
   useEffect(() => {
@@ -244,10 +247,38 @@ export default function Sessao({ atendimento = null }) {
   // Valor inicial de cada série: o que o treino prescreve, senão a carga da última vez.
   const chave = ex ? `${ex.id}:${idxSerie}` : "";
   useEffect(() => {
-    if (!ex || !serie) return setValores({});
-    setValores({ reps: serie.reps ?? (un.chave === "reps" ? 10 : un.chave === "min" ? 10 : 30), carga: un.sem_carga ? null : cargaInicial(ex, idxSerie) });
+    if (!ex || !serie) {
+      setExtras({});
+      return setValores({});
+    }
+    const inicial = { reps: serie.reps ?? (un.chave === "reps" ? 10 : un.chave === "min" ? 10 : 30), carga: un.sem_carga ? null : cargaInicial(ex, idxSerie) };
+    const cap = capturaDoMetodo(ex.metodo, { carga: inicial.carga, reps: inicial.reps, serieIdx: idxSerie, nSeries: ex.series.length });
+    const iniciais = extrasIniciais(cap);
+    setExtras(iniciais);
+    // Cluster e 21s: as repetições da série são a soma dos blocos.
+    const soma = cap?.somaReps ? cap.somaReps.reduce((t, id) => t + (Number(iniciais[id]) || 0), 0) : 0;
+    setValores(soma > 0 ? { ...inicial, reps: soma } : inicial);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chave]);
+
+  // Um campo do registro do método mudou. Nos métodos de soma (cluster, 21s), o total de repetições acompanha.
+  const mudarExtra = (id, v) => {
+    const novo = { ...extras, [id]: v };
+    setExtras(novo);
+    if (captura?.somaReps?.includes(id)) {
+      const soma = captura.somaReps.reduce((t, k) => t + (Number(novo[k]) || 0), 0);
+      if (soma > 0) setValores((x) => ({ ...x, reps: soma }));
+    }
+  };
+  const abrirLinhaExtra = (i) => {
+    const novo = { ...extras };
+    for (const c of captura?.linhas?.[i]?.campos || []) if (c.padrao != null) novo[c.id] = c.padrao;
+    setExtras(novo);
+    if (captura?.somaReps) {
+      const soma = captura.somaReps.reduce((t, k) => t + (Number(novo[k]) || 0), 0);
+      if (soma > 0) setValores((x) => ({ ...x, reps: soma }));
+    }
+  };
 
   const ajustar = (campo, delta, passo, min) => () =>
     setValores((v) => {
@@ -293,14 +324,14 @@ export default function Sessao({ atendimento = null }) {
   const salvarSerie = (alvo, indice, dados, depois) => {
     const chave = `${alvo.id}:${indice}`;
     pendentes.current.add(chave);
-    setLocais((l) => ({ ...l, [chave]: { reps: dados.reps, carga: dados.carga } }));
+    setLocais((l) => ({ ...l, [chave]: { reps: dados.reps, carga: dados.carga, extras: dados.extras || undefined } }));
     fezAlgo.current = true;
     fila.current = fila.current.then(async () => {
       if (!pendentes.current.has(chave)) return; // já desfeita por falha anterior do mesmo exercício
       let erro = null;
       for (let t = 0; t < 2; t += 1) {
         try {
-          await marcarSerie({ exercicioId: alvo.id, serieIndex: indice, reps: dados.reps, carga: dados.carga });
+          await marcarSerie({ exercicioId: alvo.id, serieIndex: indice, reps: dados.reps, carga: dados.carga, ...(dados.extras ? { extras: dados.extras } : {}) });
           erro = null;
           break;
         } catch (err) {
@@ -339,7 +370,7 @@ export default function Sessao({ atendimento = null }) {
 
   const serieFeitaAgora = () => {
     if (!ex || !serie || toqueRepetido()) return;
-    salvarSerie(ex, idxSerie, { reps: valores.reps, carga: valores.carga }, refetch);
+    salvarSerie(ex, idxSerie, { reps: valores.reps, carga: valores.carga, extras: extrasParaEnviar(captura, extras) }, refetch);
     vibrar(30);
     if (nFeitas(ex) + 1 >= ex.series.length) {
       setFeedback({ ex, parcial: false }); // última série: pede o feedback do exercício
@@ -419,7 +450,7 @@ export default function Sessao({ atendimento = null }) {
 
   const resumoLocal = () => {
     const todas = exercicios.flatMap((e) => (e.series || []).map((_, i) => serieFeita(e, i)).filter(Boolean).map((s) => ({ ...s, un: unidadeDoExercicio(e.nome) })));
-    const volume = todas.reduce((t, s) => (s.un.chave === "reps" || s.un.chave === "m" ? t + (s.reps || 0) * (s.carga || 0) : t), 0);
+    const volume = todas.reduce((t, s) => (s.un.chave === "reps" || s.un.chave === "m" ? t + (s.reps || 0) * (s.carga || 0) + volumeDosExtras(s.extras, s.carga) : t), 0);
     const exerciciosFeitos = exercicios.filter((e) => nFeitas(e) > 0).length;
     const parciais = exercicios.filter((e) => encerrado(e) && (parcialDe(e) || nFeitas(e) < e.series.length));
     return { series: todas.length, previstas: totalSeries, volume: Math.round(volume), exercicios: exerciciosFeitos, exerciciosPrevistos: exercicios.length, parciais, completo: exercicios.length > 0 && parciais.length === 0 && abertos.length === 0 && exerciciosFeitos === exercicios.length, duracaoSeg: decorrido };
@@ -679,7 +710,7 @@ export default function Sessao({ atendimento = null }) {
                       nome: nomeLimpo(e.nome),
                       volume: (e.series || []).reduce((t, _, i) => {
                         const f = serieFeita(e, i);
-                        return t + (f ? (Number(f.reps) || 0) * (Number(f.carga) || 0) : 0);
+                        return t + (f ? (Number(f.reps) || 0) * (Number(f.carga) || 0) + volumeDosExtras(f.extras, f.carga) : 0);
                       }, 0),
                     })),
                     identidade: atendimento ? { treinador: profile?.treinador?.nome || null, marca: profile?.treinador?.marca || null, fotoUrl: profile?.treinador?.fotoUrl || null, logoUrl: profile?.treinador?.logoUrl || null, aluno: { nome: atendimento.nome, fotoUrl: atendimento.fotoUrl || null } } : identidadeDoAluno(profile?.aluno),
@@ -747,6 +778,7 @@ export default function Sessao({ atendimento = null }) {
         un={unItem}
         valores={valoresItem}
         ajustar={ajustarItem}
+        captura={captura ? { dados: captura, extras, onMudar: mudarExtra, onAbrir: abrirLinhaExtra } : null}
         ultima={historico?.ultimas?.[ativoItem.nome]}
         sugestao={historico?.sugestoes?.[ativoItem.nome]}
         podeFinalizar={emBloco && ativoBloco ? true : !!serie}

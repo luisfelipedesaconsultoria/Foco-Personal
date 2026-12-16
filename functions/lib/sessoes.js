@@ -2,7 +2,7 @@
 // exercício (inclusive o encerrado pela metade) ficam gravados para as estatísticas e para o treinador.
 // Os totais da sessão são calculados das séries gravadas na hora de fechar, nunca dos números do app.
 
-const { metodoValido } = require('./metodos');
+const { metodoValido, volumeDosExtras } = require('./metodos');
 const { metaGravada } = require('./metas');
 
 const SESSAO_MAX_HORAS = 8; // sessão esquecida aberta fecha sozinha
@@ -145,7 +145,7 @@ async function abrirSessao(supabase, alunoId, treino, extras = {}) {
 // Fecha a sessão calculando os totais das séries e dos feedbacks gravados. Sem nada feito, apaga a sessão.
 async function fecharSessao(supabase, sessao, { treinoHoje, esforco, comentario, auto = false } = {}) {
   const [{ data: regs, error: e1 }, { data: fbs, error: e2 }] = await Promise.all([
-    supabase.from('treino_registros').select('reps, carga').eq('sessao_id', sessao.id),
+    supabase.from('treino_registros').select('reps, carga, extras').eq('sessao_id', sessao.id),
     supabase.from('treino_feedbacks').select('*').eq('sessao_id', sessao.id),
   ]);
   if (e1) throw e1;
@@ -155,7 +155,7 @@ async function fecharSessao(supabase, sessao, { treinoHoje, esforco, comentario,
     await supabase.from('treino_sessoes').delete().eq('id', sessao.id);
     return null;
   }
-  const volume = (regs || []).reduce((t, r) => t + numero(r.reps) * numero(r.carga), 0);
+  const volume = (regs || []).reduce((t, r) => t + numero(r.reps) * numero(r.carga) + volumeDosExtras(r.extras, r.carga), 0);
   const prev = treinoHoje ? previstosDoTreino(treinoHoje) : { exercicios: sessao.exercicios_previstos, series: sessao.series_previstas };
   // Exercício feito = ao menos uma série gravada nele; completo = todas as séries previstas.
   const feitos = (fbs || []).filter((f) => f.series_feitas > 0).length;
@@ -184,7 +184,7 @@ async function fecharSessao(supabase, sessao, { treinoHoje, esforco, comentario,
 // Grava (ou atualiza) o feedback de um exercício na sessão aberta.
 async function gravarFeedback(supabase, { sessao, alunoId, exercicio, parcial, feedback }) {
   const nome = String(exercicio.nome || '').slice(0, 120);
-  const { data: regs, error } = await supabase.from('treino_registros').select('reps, carga, exercicio_nome').eq('sessao_id', sessao.id).eq('exercicio_nome', nome);
+  const { data: regs, error } = await supabase.from('treino_registros').select('reps, carga, extras, exercicio_nome').eq('sessao_id', sessao.id).eq('exercicio_nome', nome);
   if (error) throw error;
   const feitas = (exercicio.series || []).filter((s) => s.feita).length;
   const f = sanitizarFeedback(feedback);
@@ -197,7 +197,7 @@ async function gravarFeedback(supabase, { sessao, alunoId, exercicio, parcial, f
     series_feitas: Math.max(feitas, (regs || []).length),
     series_previstas: (exercicio.series || []).length,
     parcial: !!parcial && feitas < (exercicio.series || []).length,
-    volume_kg: arred((regs || []).reduce((t, r) => t + numero(r.reps) * numero(r.carga), 0), 1),
+    volume_kg: arred((regs || []).reduce((t, r) => t + numero(r.reps) * numero(r.carga) + volumeDosExtras(r.extras, r.carga), 0), 1),
     ...f,
   };
   // Um feedback por exercício: reenviar atualiza o que já existe.
@@ -440,7 +440,7 @@ async function estatisticas(supabase, alunoId) {
 async function detalheSessao(supabase, sessao) {
   const [{ data: fbs, error: e1 }, { data: regs, error: e2 }, { data: videos, error: e3 }] = await Promise.all([
     supabase.from('treino_feedbacks').select('*').eq('sessao_id', sessao.id).order('created_at'),
-    supabase.from('treino_registros').select('exercicio_nome, serie_index, reps, carga').eq('sessao_id', sessao.id).order('created_at'),
+    supabase.from('treino_registros').select('exercicio_nome, serie_index, reps, carga, extras').eq('sessao_id', sessao.id).order('created_at'),
     supabase.from('revisoes_video').select('exercicio_nome, status').eq('sessao_id', sessao.id),
   ]);
   if (e1) throw e1;
@@ -462,7 +462,7 @@ async function detalheSessao(supabase, sessao) {
       seriesFeitas: f.series_feitas,
       seriesPrevistas: f.series_previstas,
       volumeKg: arred(numero(f.volume_kg)),
-      series: (regs || []).filter((r) => r.exercicio_nome === f.exercicio_nome).map((r) => ({ reps: r.reps, carga: r.carga })),
+      series: (regs || []).filter((r) => r.exercicio_nome === f.exercicio_nome).map((r) => ({ reps: r.reps, carga: r.carga, ...(r.extras ? { extras: r.extras } : {}) })),
       videos: (videos || []).filter((v) => v.exercicio_nome === f.exercicio_nome).length,
     })),
   };

@@ -282,6 +282,144 @@ export function guiaDoMetodo(chave, { carga, reps, ultimaSerie = false } = {}) {
   }
 }
 
+// ---------- O que a tela pede em cada método ----------
+// Além de repetições e carga, cada método de intensidade tem o seu próprio registro, para o histórico mostrar o que o aluno fez
+// de verdade: drop set pede a carga e as repetições de cada drop; rest-pause, as repetições depois de cada pausa; cluster,
+// os blocos; e assim por diante. Os campos (ids) são os mesmos que o servidor aceita (functions/lib/metodos.js, CAMPOS_EXTRA).
+//   aplicaEm: "ultima" = só na última série do exercício (como o texto-guia já avisa); "todas" = em toda série.
+//   linha.opcional: aparece fechada, com um botão "+ ..." para abrir.   somaReps: as repetições da série viram a soma dos campos.
+const arred05 = (n) => Math.round(Number(n) * 2) / 2;
+const campoKg = (id, padrao) => ({ id, tipo: "kg", padrao: padrao > 0 ? padrao : null });
+const campoReps = (id, padrao) => ({ id, tipo: "reps", padrao: Math.max(1, Math.round(padrao)) });
+const campoSim = (id) => ({ id, tipo: "sim", padrao: true });
+const metade = (n, f) => Math.max(1, Math.round((Number(n) || 8) * f));
+
+export const CAPTURA = {
+  dropset: { aplicaEm: "ultima",
+    anota: "A carga e as repetições de cada drop, além da série principal.",
+    linhas: ({ carga }) => [
+      { rotulo: "Drop 1", campos: [campoKg("drop1_carga", arred05((carga || 0) * 0.75)), campoReps("drop1_reps", 8)] },
+      { rotulo: "Drop 2", opcional: true, adicionar: "Mais um drop", campos: [campoKg("drop2_carga", arred05((carga || 0) * 0.56)), campoReps("drop2_reps", 6)] },
+    ],
+  },
+  dropmecanico: { aplicaEm: "ultima",
+    anota: "As repetições na variação mais fácil, depois da série principal.",
+    linhas: () => [{ rotulo: "Variação mais fácil", campos: [campoReps("mec_reps", 6)] }],
+  },
+  restpause: { aplicaEm: "todas",
+    anota: "As repetições que saíram depois de cada pausa, com a mesma carga.",
+    linhas: ({ reps }) => [
+      { rotulo: "Depois de 15 s", campos: [campoReps("mini1_reps", metade(reps, 0.4))] },
+      { rotulo: "Mais 15 s", opcional: true, adicionar: "Mais uma pausa", campos: [campoReps("mini2_reps", metade(reps, 0.25))] },
+    ],
+  },
+  myoreps: { aplicaEm: "todas",
+    anota: "As repetições de cada mini-série. A série principal é a de ativação.",
+    linhas: () => [
+      { rotulo: "Mini-série 1", campos: [campoReps("mini1_reps", 4)] },
+      { rotulo: "Mini-série 2", opcional: true, adicionar: "Mais uma mini-série", campos: [campoReps("mini2_reps", 3)] },
+      { rotulo: "Mini-série 3", opcional: true, adicionar: "Mais uma mini-série", campos: [campoReps("mini3_reps", 3)] },
+      { rotulo: "Mini-série 4", opcional: true, adicionar: "Mais uma mini-série", campos: [campoReps("mini4_reps", 3)] },
+    ],
+  },
+  cluster: { aplicaEm: "todas",
+    somaReps: ["bloco1_reps", "bloco2_reps", "bloco3_reps", "bloco4_reps"],
+    anota: "As repetições de cada bloco. O total da série é a soma dos blocos.",
+    linhas: ({ reps }) => [
+      { rotulo: "Bloco 1", campos: [campoReps("bloco1_reps", metade(reps, 1 / 3))] },
+      { rotulo: "Bloco 2", campos: [campoReps("bloco2_reps", metade(reps, 1 / 3))] },
+      { rotulo: "Bloco 3", campos: [campoReps("bloco3_reps", metade(reps, 1 / 3))] },
+      { rotulo: "Bloco 4", opcional: true, adicionar: "Mais um bloco", campos: [campoReps("bloco4_reps", 2)] },
+    ],
+  },
+  parciais: { aplicaEm: "todas",
+    somaReps: ["fase_baixo", "fase_cima", "fase_completas"],
+    anota: "As repetições de cada fase do 21s. O total da série é a soma das três.",
+    linhas: () => [
+      { rotulo: "Metade de baixo", campos: [campoReps("fase_baixo", 7)] },
+      { rotulo: "Metade de cima", campos: [campoReps("fase_cima", 7)] },
+      { rotulo: "Completas", campos: [campoReps("fase_completas", 7)] },
+    ],
+  },
+  parcialalongado: { aplicaEm: "ultima",
+    anota: "As meias-repetições no alongamento, depois de falhar.",
+    linhas: () => [{ rotulo: "Parciais no alongamento", campos: [campoReps("parciais_reps", 5)] }],
+  },
+  falha: { aplicaEm: "ultima",
+    anota: "Se você chegou mesmo à falha nesta série.",
+    linhas: () => [{ rotulo: "Cheguei à falha?", campos: [campoSim("falha")] }],
+  },
+  unilateral: { aplicaEm: "todas",
+    anota: "A carga e as repetições do outro lado. A série principal é o lado mais fraco.",
+    titulo: "Principal: lado mais fraco",
+    linhas: ({ carga, reps }) => [{ rotulo: "Outro lado", campos: [campoKg("lado2_carga", carga), campoReps("lado2_reps", reps || 10)] }],
+  },
+  pausada: { aplicaEm: "todas", anota: "Se segurou a pausa em todas as repetições.", linhas: () => [{ rotulo: "Pausa em todas?", campos: [campoSim("cumpriu")] }] },
+  negativa: { aplicaEm: "todas", anota: "Se desceu em 3 a 4 segundos em todas as repetições.", linhas: () => [{ rotulo: "Descida lenta em todas?", campos: [campoSim("cumpriu")] }] },
+  tempo: { aplicaEm: "todas", anota: "Se manteve a cadência pedida.", linhas: () => [{ rotulo: "Cadência mantida?", campos: [campoSim("cumpriu")] }] },
+  picocontracao: { aplicaEm: "todas", anota: "Se segurou a contração em todas as repetições.", linhas: () => [{ rotulo: "Segurou no pico?", campos: [campoSim("cumpriu")] }] },
+  umemeia: { aplicaEm: "todas", anota: "Se fez as repetições e meia certinhas.", linhas: () => [{ rotulo: "Repetição e meia certa?", campos: [campoSim("cumpriu")] }] },
+  explosivo: { aplicaEm: "todas", anota: "Se a velocidade se manteve na série toda.", linhas: () => [{ rotulo: "Velocidade mantida?", campos: [campoSim("cumpriu")] }] },
+  gvt: { aplicaEm: "todas", anota: "Se a série saiu limpa, com todas as repetições boas.", linhas: () => [{ rotulo: "Série limpa?", campos: [campoSim("cumpriu")] }] },
+};
+
+// Linhas de captura do método para a série da vez (ou null quando o método não pede nada nesta série).
+export function capturaDoMetodo(chave, { carga, reps, serieIdx = 0, nSeries = 1 } = {}) {
+  const spec = chave ? CAPTURA[chave] : null;
+  if (!spec) return null;
+  if (spec.aplicaEm === "ultima" && serieIdx < nSeries - 1) return null;
+  const c = Number(carga) > 0 ? Number(carga) : null;
+  return { chave, titulo: spec.titulo || null, somaReps: spec.somaReps || null, linhas: spec.linhas({ carga: c, reps: Number(reps) > 0 ? Number(reps) : null }) };
+}
+
+// Valores iniciais dos campos que aparecem abertos (os das linhas opcionais ficam vazios até o aluno abrir a linha).
+export function extrasIniciais(captura) {
+  const extras = {};
+  for (const l of captura?.linhas || []) if (!l.opcional) for (const c of l.campos) if (c.padrao != null) extras[c.id] = c.padrao;
+  return extras;
+}
+
+// Só o que vale guardar: os campos da captura desta série, sem vazios.
+export function extrasParaEnviar(captura, extras) {
+  const ids = new Set((captura?.linhas || []).flatMap((l) => l.campos.map((c) => c.id)));
+  const saida = {};
+  for (const [id, v] of Object.entries(extras || {})) if (ids.has(id) && v != null && v !== "") saida[id] = v;
+  return Object.keys(saida).length ? saida : null;
+}
+
+// Volume que o método acrescenta (drops, mini-séries, variação fácil, outro lado). Cluster e 21s já entram na repetição total.
+export function volumeDosExtras(extras, carga) {
+  if (!extras) return 0;
+  const c = Number(carga) || 0;
+  const n = (v) => Number(v) || 0;
+  let t = 0;
+  for (const i of [1, 2]) t += n(extras[`drop${i}_carga`]) * n(extras[`drop${i}_reps`]);
+  for (const i of [1, 2, 3, 4]) t += n(extras[`mini${i}_reps`]) * c;
+  t += n(extras.mec_reps) * c;
+  t += n(extras.lado2_reps) * (extras.lado2_carga != null ? n(extras.lado2_carga) : c);
+  return t;
+}
+
+// Frases curtas para o histórico ("drop 45 kg × 8", "mini-séries 4 + 3"...).
+export function resumoDosExtras(extras) {
+  if (!extras) return [];
+  const kg = (v) => String(Math.round(Number(v) * 100) / 100).replace(".", ",");
+  const saida = [];
+  for (const i of [1, 2]) if (extras[`drop${i}_reps`] != null) saida.push(`drop ${extras[`drop${i}_carga`] != null ? `${kg(extras[`drop${i}_carga`])} kg × ` : ""}${extras[`drop${i}_reps`]}`);
+  const lista = (prefixo, ate) => [1, 2, 3, 4].slice(0, ate).map((i) => extras[`${prefixo}${i}_reps`]).filter((v) => v != null);
+  const minis = lista("mini", 4);
+  if (minis.length) saida.push(`mini-séries ${minis.join(" + ")}`);
+  const blocos = lista("bloco", 4);
+  if (blocos.length) saida.push(`blocos ${blocos.join(" + ")}`);
+  if (extras.fase_baixo != null) saida.push(`21s ${extras.fase_baixo} + ${extras.fase_cima ?? 0} + ${extras.fase_completas ?? 0}`);
+  if (extras.mec_reps != null) saida.push(`variação fácil × ${extras.mec_reps}`);
+  if (extras.parciais_reps != null) saida.push(`parciais × ${extras.parciais_reps}`);
+  if (extras.lado2_reps != null) saida.push(`outro lado ${extras.lado2_carga != null ? `${kg(extras.lado2_carga)} kg × ` : ""}${extras.lado2_reps}`);
+  if (extras.falha != null) saida.push(extras.falha ? "foi à falha" : "não foi à falha");
+  if (extras.cumpriu != null) saida.push(extras.cumpriu ? "método cumprido" : "método não cumprido");
+  return saida;
+}
+
 // Em que grupo cada método aparece na lista de escolha e para quem serve (o personal vê a mesma organização na prescrição).
 export const GRUPOS_METODO = [
   ["intensidade", "Intensidade (mais esforço na série)", ["dropset", "dropmecanico", "restpause", "myoreps", "cluster", "falha", "parcialalongado", "parciais", "umemeia", "pausada", "negativa", "picocontracao", "isometria", "explosivo"]],

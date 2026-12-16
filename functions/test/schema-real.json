@@ -279,7 +279,8 @@
     "reps",
     "carga",
     "created_at",
-    "sessao_id"
+    "sessao_id",
+    "extras"
   ],
   "treinos_atribuidos": [
     "id",

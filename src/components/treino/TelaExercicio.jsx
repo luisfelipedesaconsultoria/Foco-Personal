@@ -2,6 +2,7 @@ import React, { useLayoutEffect, useRef, useState } from "react";
 import { Sheet, PrimaryButton } from "../ui";
 import VideoExercicio from "../VideoExercicio";
 import { MetodoChip, GravarTecnica } from "./TreinoUI";
+import CapturaMetodo from "./CapturaMetodo";
 import { UltimaVez } from "./BlocoTreino";
 import { METODOS, guiaDoMetodo, nomeLimpo } from "../../lib/metodos";
 import { ehVertical, youtubeId, miniatura } from "../../lib/youtube";
@@ -120,6 +121,7 @@ function Series({ series, feita, atual, unidade, cargaDe }) {
             </span>
             <span className="font-num text-[0.8125rem] leading-tight mt-0.5 truncate max-w-full">
               {f?.reps ?? s.reps ?? "—"}
+              {f?.extras ? <span className="text-greenText" aria-label="com registro do método">+</span> : null}
               {carga ? <span className="text-muted font-bold"> ×{kg(carga)}</span> : <span className="text-muted text-[0.625rem] font-bold"> {unidade}</span>}
             </span>
           </div>
@@ -162,7 +164,7 @@ export default function TelaExercicio({
   ex, indice, total, itens, progressoDe, atualId, tempo, atendimento, kicker, titulo,
   serieIdx, series, serieFeita, cargaDe, un, valores, ajustar, ultima, sugestao,
   podeFinalizar, rotuloBotao, onFinalizar, onFechar, onRoteiro,
-  abas, onAba, onTrocar, acaoEncerrar, onEncerrar, onMetodo, gravarTecnica, sessaoId, cardio, faixaCardio, bpm, kcal, rotuloRodada,
+  abas, onAba, onTrocar, acaoEncerrar, onEncerrar, onMetodo, gravarTecnica, sessaoId, cardio, faixaCardio, bpm, kcal, rotuloRodada, captura,
 }) {
   const [detalhes, setDetalhes] = useState(false);
   const [videoAberto, setVideoAberto] = useState(false);
@@ -261,6 +263,7 @@ export default function TelaExercicio({
           <Contador rotulo={ROTULO[un.chave]} valor={valores.reps} unidade={un.curto} onMenos={ajustar("reps", -1, un.passo, 1)} onMais={ajustar("reps", 1, un.passo, 1)} />
           {!un.sem_carga && <Contador rotulo="Carga" valor={valores.carga} unidade="kg" onMenos={ajustar("carga", -1, 2.5, 0)} onMais={ajustar("carga", 1, 2.5, 0)} />}
         </div>
+        {captura && <CapturaMetodo captura={captura.dados} extras={captura.extras} onMudar={captura.onMudar} onAbrir={captura.onAbrir} />}
         <div className="flex gap-2 mt-2" role="group" aria-label="Ações do exercício">
           <BotaoAcao icone={IconList} onClick={onRoteiro} rotulo="Exercícios" rotuloAria="Ver todos os exercícios do treino e escolher outro" />
           {onTrocar && <BotaoAcao icone={IconSwap} onClick={onTrocar} rotulo="Trocar" />}
