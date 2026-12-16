@@ -159,7 +159,9 @@ console.log("Treinador");
 
     await ir(ev, "/treinador/treinos");
     confere(await esperarTexto("Programas e treinos", 8000), "tela de modelos abre");
-    confere(await temTexto("Todos os objetivos"), "filtro por objetivo");
+    await clicarTexto("Filtros", { seletor: "button" });
+    await dormir(500);
+    confere(await temTexto("Objetivo do programa"), "filtro por objetivo");
   });
   confere(!erros.some(ruido), "sem erros de console");
   if (erros.some(ruido)) console.log(erros.filter(ruido).slice(0, 4));

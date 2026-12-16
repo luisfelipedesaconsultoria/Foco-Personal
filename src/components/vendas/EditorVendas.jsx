@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Card, SectionLabel, inputCls } from "../ui";
+import { Recolhe, inputCls } from "../ui";
 import Interruptor from "../Interruptor";
 import { useToast } from "../Toast";
 import { useAuth } from "../../hooks/useAuth";
@@ -89,8 +89,7 @@ export default function EditorVendas({ p, mudar }) {
 
   return (
     <>
-      <SectionLabel>Página de vendas</SectionLabel>
-      <Card data-testid="editor-vendas">
+      <Recolhe titulo="Página de vendas" resumo={v.ativo ? "Ligada: o visitante vê a página de vendas" : "Desligada: o visitante vê a página simples"} data-testid="editor-vendas">
         <div className="flex items-start justify-between gap-4 pb-3">
           <div className="min-w-0">
             <div className="font-bold text-[0.875rem]">Usar página de vendas</div>
@@ -154,10 +153,9 @@ export default function EditorVendas({ p, mudar }) {
           )}
         </div>
         <div className="text-[0.75rem] text-muted mb-1 leading-relaxed">A logo e a foto de perfil vêm do seu perfil. Sem foto de capa, a página usa a foto do perfil.</div>
-      </Card>
+      </Recolhe>
 
-      <SectionLabel>Textos que vendem</SectionLabel>
-      <Card>
+      <Recolhe titulo="Textos que vendem" resumo="Título, história, dores e benefícios" data-testid="vendas-textos">
         <Campo rotulo="Título principal" dica="A promessa. Fale do resultado que a pessoa quer, não do que você faz.">
           <textarea className={`${inputCls} min-h-[84px]`} value={v.headline} placeholder={padrao.headline} maxLength={110} onChange={(e) => set("headline", e.target.value)} aria-label="Título principal" />
         </Campo>
@@ -165,10 +163,9 @@ export default function EditorVendas({ p, mudar }) {
         <Campo rotulo="Sua história" dica="Conte por que você faz isso e o que muda na vida de quem treina com você. Histórias reais convertem mais que listas de qualidades."><textarea className={`${inputCls} min-h-[150px]`} value={v.historia} placeholder={padrao.historia} maxLength={1100} onChange={(e) => set("historia", e.target.value)} aria-label="Sua história" /></Campo>
         <ListaEmLinhas rotulo="Dores do seu aluno (uma por linha)" dica="O que ele sente antes de te contratar. Ele precisa se reconhecer." valor={v.dores} aoMudar={(x) => set("dores", x.map((d) => d.slice(0, 100)).slice(0, 5))} paraTexto={(d) => d} deTexto={(l) => l.trim()} placeholder={padrao.dores.join("\n")} linhas={4} />
         <ListaEmLinhas rotulo="O que ele recebe (Título | explicação)" valor={v.beneficios} aoMudar={(x) => set("beneficios", x.slice(0, 6))} paraTexto={(b) => `${b.titulo} | ${b.texto}`} deTexto={(l) => { const [t, ...r] = partes(l); return t ? { titulo: t, texto: r.join(" | ") } : null; }} placeholder={padrao.beneficios.slice(0, 3).map((b) => `${b.titulo} | ${b.texto}`).join("\n")} linhas={4} />
-      </Card>
+      </Recolhe>
 
-      <SectionLabel>Prova e confiança</SectionLabel>
-      <Card>
+      <Recolhe titulo="Prova e confiança" resumo="Números, depoimentos, garantia e perguntas frequentes" data-testid="vendas-prova">
         <div className="text-[0.75rem] text-muted mb-3.5 leading-relaxed">Só aparece o que você preencher: nada é inventado. Use números e depoimentos reais, com autorização de quem falou.</div>
         <ListaEmLinhas rotulo="Números (valor | descrição)" dica="Ex.: 120 | alunos atendidos" valor={v.resultados} aoMudar={(x) => set("resultados", x.slice(0, 4))} paraTexto={(r) => `${r.numero} | ${r.rotulo}`} deTexto={(l) => { const [n, ...r] = partes(l); return n && r.length ? { numero: n.slice(0, 10), rotulo: r.join(" | ").slice(0, 40) } : null; }} placeholder={"120 | alunos atendidos\n8 anos | de experiência"} linhas={3} />
         <ListaEmLinhas rotulo="Depoimentos (Nome | resultado | texto)" dica="Ex.: Carla | -9 kg em 4 meses | Nunca consegui manter treino até começar aqui." valor={v.depoimentos} aoMudar={(x) => set("depoimentos", x.slice(0, 4))} paraTexto={(d) => `${d.nome} | ${d.resultado} | ${d.texto}`} deTexto={(l) => { const [n, r, ...t] = partes(l); return n && r !== undefined && t.length ? { nome: n.slice(0, 40), resultado: r.slice(0, 40), texto: t.join(" | ").slice(0, 260) } : null; }} placeholder="" linhas={4} />
@@ -177,10 +174,9 @@ export default function EditorVendas({ p, mudar }) {
         <Campo rotulo="Bônus (opcional)"><input className={inputCls} value={v.bonus} maxLength={120} onChange={(e) => set("bonus", e.target.value)} placeholder="Ex.: Guia de alimentação grátis para quem entrar esta semana" aria-label="Bônus" /></Campo>
         <Campo rotulo="Texto do botão"><input className={inputCls} value={v.ctaTexto} maxLength={30} onChange={(e) => set("ctaTexto", e.target.value)} placeholder={padrao.cta} aria-label="Texto do botão" /></Campo>
         <ListaEmLinhas rotulo="Perguntas frequentes (Pergunta | resposta)" dica="Deixe vazio para usar as perguntas de partida." valor={v.faq} aoMudar={(x) => set("faq", x.slice(0, 6))} paraTexto={(f) => `${f.p} | ${f.r}`} deTexto={(l) => { const [q, ...r] = partes(l); return q && r.length ? { p: q.slice(0, 100), r: r.join(" | ").slice(0, 300) } : null; }} placeholder="" linhas={3} />
-      </Card>
+      </Recolhe>
 
-      <SectionLabel>Depois do pré-cadastro</SectionLabel>
-      <Card>
+      <Recolhe titulo="Depois do pré-cadastro" resumo={v.mostrarPix ? "Mostra a chave Pix ao visitante" : "Só espera o seu contato"} data-testid="vendas-depois">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <div className="font-bold text-[0.875rem]">Mostrar minha chave Pix ao visitante</div>
@@ -188,7 +184,7 @@ export default function EditorVendas({ p, mudar }) {
           </div>
           <Interruptor ligado={v.mostrarPix} onChange={() => set("mostrarPix", !v.mostrarPix)} rotulo="Mostrar chave Pix" />
         </div>
-      </Card>
+      </Recolhe>
     </>
   );
 }

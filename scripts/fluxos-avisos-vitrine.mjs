@@ -14,7 +14,7 @@ const caminho = (ev) => ev(`location.pathname + location.search`);
 
 console.log("Aluno: início com a vitrine e sino em painel");
 {
-  const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
+  const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno&tema=escuro`, async ({ abrirRecolhidos, ev, clicarTexto, esperarTexto, temTexto, foto }) => {
     confere(await esperarTexto("Seu personal", 12000) && (await ev(`!!document.querySelector('a[aria-label^="Falar com"]')`)), "vitrine do personal com botão de contato");
     confere(!(await temTexto("Começar treino")) && !(await temTexto("Continuar treino")), "sem card de treino no início");
     confere((await temTexto("Semana de teste de carga")) && (await temTexto("Agenda das aulas")), "destaques fixados aparecem");
@@ -45,7 +45,7 @@ console.log("Aluno: início com a vitrine e sino em painel");
 
 console.log("Aluno: imagem para compartilhar");
 {
-  const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno/avaliacao%3Faba%3Dconquistas&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
+  const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno/avaliacao%3Faba%3Dconquistas&tema=escuro`, async ({ abrirRecolhidos, ev, clicarTexto, esperarTexto, temTexto, foto }) => {
     await esperarTexto("Evolução", 12000);
     const achou = await clicarTexto("Compartilhar minha semana");
     let previa = false;
@@ -62,7 +62,7 @@ console.log("Aluno: imagem para compartilhar");
 
 console.log("Treinador: sino, painel configurável e editor da vitrine");
 {
-  const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
+  const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador&tema=escuro`, async ({ abrirRecolhidos, ev, clicarTexto, esperarTexto, temTexto, foto }) => {
     confere(await esperarTexto("de você", 12000), "início do personal com a faixa de atenção");
     await ev(`document.querySelector('button[aria-label^="Avisos"]').click()`);
     await dormir(600);
@@ -73,6 +73,7 @@ console.log("Treinador: sino, painel configurável e editor da vitrine");
 
     await ev(`history.pushState({}, "", "/treinador/perfil"); window.dispatchEvent(new PopStateEvent("popstate"))`);
     await dormir(1600);
+    await abrirRecolhidos("vitrine");
     confere(await temTexto("Meu painel e vitrine do aluno"), "editor do painel no perfil");
     await clicarTexto("+ Aviso fixado");
     await dormir(300);

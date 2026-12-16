@@ -15,7 +15,7 @@ const rotulosNav = (ev) => ev(`[...document.querySelectorAll('nav[aria-label="Me
 
 console.log("Personal: Hoje, Atenção e Mais");
 {
-  const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
+  const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador&tema=escuro`, async ({ abrirRecolhidos, ev, clicarTexto, esperarTexto, temTexto, foto }) => {
     await esperarTexto("de você", 12000);
     confere((await rotulosNav(ev)) === "Hoje|Agenda|Alunos|Mais", `menu: ${await rotulosNav(ev)}`);
     confere(await ev(`!!document.querySelector('nav[aria-label="Menu principal"] button[aria-label="Ações rápidas"]')`), "botão central (+) continua no meio");
@@ -38,7 +38,12 @@ console.log("Personal: Hoje, Atenção e Mais");
     await ev(`document.querySelector('nav[aria-label="Menu principal"] a[href="/treinador/mais"]').click()`);
     await dormir(1000);
     confere((await caminho(ev)) === "/treinador/mais", "Mais abre");
-    for (const t of ["Avisos e automações", "Agenda", "Financeiro", "Caixa de entrada", "Biblioteca de treinos", "Modelos de avaliação", "Recados em vídeo", "Aula ao vivo", "Perfil e plano"]) confere(await temTexto(t), `Mais: ${t}`);
+    // Os grupos abrem um de cada vez (um aberto fecha o outro).
+    for (const t of ["Avisos e automações", "Perfil e plano"]) confere(await temTexto(t), `Mais: ${t}`);
+    await abrirRecolhidos("Seus alunos");
+    for (const t of ["Agenda", "Financeiro", "Caixa de entrada"]) confere(await temTexto(t), `Mais: ${t}`);
+    await abrirRecolhidos("Seu material");
+    for (const t of ["Biblioteca de treinos", "Modelos de avaliação", "Recados em vídeo", "Aula ao vivo"]) confere(await temTexto(t), `Mais: ${t}`);
     await foto("mais-nova");
     await clicarTexto("Biblioteca de treinos", { seletor: "button" });
     await dormir(1200);

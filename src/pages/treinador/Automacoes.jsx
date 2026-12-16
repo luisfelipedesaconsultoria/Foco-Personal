@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { NoCampo, Titulo } from "../../components/Campo";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { useAutomacoes, useApiPost } from "../../hooks/useData";
-import { Card, Chip, ErrorState, ListaSkeleton, inputCls, OutlineButton } from "../../components/ui";
+import { Card, Chip, ErrorState, ListaSkeleton, inputCls, OutlineButton, Recolhe } from "../../components/ui";
 import { useToast } from "../../components/Toast";
 import { IconChevronLeft } from "../../icons";
 
@@ -148,14 +148,12 @@ export default function Automacoes() {
       ) : error && !data ? (
         <ErrorState message={error} onRetry={reload} />
       ) : (
-        <div className="mt-4 space-y-6">
+        <div className="mt-2">
           {GRUPOS.map((g) => (
-            <section key={g.id} aria-label={g.titulo}>
-              <div className="font-display font-bold text-[1.0625rem]">{g.titulo}</div>
-              <div className="text-[0.75rem] text-muted mt-0.5 mb-2.5 leading-relaxed">{g.detalhe}</div>
+            <Recolhe key={g.id} titulo={g.titulo} resumo={g.detalhe} aria-label={g.titulo} data-testid={`automacoes-${g.id}`}>
               <div className="space-y-2.5">
                 {data.regras.filter((r) => r.grupo === g.id).map((r) => (
-                  <Card key={r.id} className="!p-4">
+                  <Card key={r.id} className="!p-4 !bg-surface2">
                     <div className="flex items-start justify-between gap-4">
                       <div className="min-w-0">
                         <div className="font-bold text-[0.9375rem]">{r.nome}</div>
@@ -193,7 +191,7 @@ export default function Automacoes() {
                   </Card>
                 ))}
                 {g.id === "auto" && (
-                  <Card className="!p-4">
+                  <Card className="!p-4 !bg-surface2">
                     <div className="flex items-start justify-between gap-4">
                       <div>
                         <div className="font-bold text-[0.9375rem]">Quem sumiu</div>
@@ -204,9 +202,9 @@ export default function Automacoes() {
                   </Card>
                 )}
               </div>
-            </section>
+            </Recolhe>
           ))}
-          <div>
+          <div className="mt-3">
             <OutlineButton onClick={padrao} disabled={salvando}>Voltar tudo ao padrão recomendado</OutlineButton>
             <OutlineButton onClick={() => navigate("/treinador/financeiro")}>Ir para o Financeiro</OutlineButton>
           </div>

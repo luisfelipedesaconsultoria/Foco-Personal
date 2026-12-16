@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useTreinoSessoes, useDetalheSessao } from "../hooks/useData";
-import { Card, Sheet, ListaSkeleton, EmptyState, ErrorState, Badge } from "./ui";
+import { Card, Sheet, ListaSkeleton, EmptyState, ErrorState, Badge, Recolhe } from "./ui";
 import { Numero } from "./treino/TreinoUI";
 import { nomeLimpo, METODOS, agruparBlocos } from "../lib/metodos";
 import { suave } from "../lib/tema";
@@ -118,6 +118,7 @@ function DetalheSessao({ id, alunoId, onClose }) {
 export default function HistoricoTreino({ alunoId, versao = 0, treinador = false }) {
   const { data, loading, error, reload } = useTreinoSessoes(alunoId, versao);
   const [aberta, setAberta] = useState(null);
+  const [todas, setTodas] = useState(false);
   if (loading) return <ListaSkeleton />;
   if (error && !data) return <ErrorState message={error} onRetry={reload} />;
   if (!data || !data.sessoes?.length) {
@@ -151,17 +152,15 @@ export default function HistoricoTreino({ alunoId, versao = 0, treinador = false
         </Card>
       )}
 
-      <div className="f-secao mt-5 mb-2"><h2>Treinos por semana</h2></div>
-      <Card className="!p-3.5">
-        <BarrasSemanas semanas={semanas} />
-        <div className="flex justify-between text-[0.75rem] text-muted mt-1.5">
-          <span>{quando(semanas[0].inicio)}</span>
-          <span>{resumo.sequenciaDias > 1 ? `${resumo.sequenciaDias} dias seguidos` : "semana atual"}</span>
-        </div>
-      </Card>
+      <Recolhe titulo="Treinos por semana" resumo={resumo.sequenciaDias > 1 ? `${resumo.sequenciaDias} dias seguidos` : "Ritmo das últimas semanas e exercícios mais pesados"} className="!mt-5" data-testid="historico-semanas">
+      <BarrasSemanas semanas={semanas} />
+      <div className="flex justify-between text-[0.75rem] text-muted mt-1.5">
+        <span>{quando(semanas[0].inicio)}</span>
+        <span>{resumo.sequenciaDias > 1 ? `${resumo.sequenciaDias} dias seguidos` : "semana atual"}</span>
+      </div>
 
       {(maisPesados?.length > 0 || maisParciais?.length > 0) && (
-        <Card className="mt-3 !p-3.5">
+        <div className="mt-4 pt-3 border-t border-line">
           {maisPesados?.length > 0 && (
             <>
               <div className="font-bold text-[0.8125rem]">Exercícios que {treinador ? "ele sente" : "você sente"} mais pesados</div>
@@ -174,12 +173,13 @@ export default function HistoricoTreino({ alunoId, versao = 0, treinador = false
               <div className="text-[0.8125rem] text-muted mt-1">{maisParciais.map((e) => `${nomeLimpo(e.nome)} (${e.parciais}x)`).join(" · ")}</div>
             </>
           )}
-        </Card>
+        </div>
       )}
+      </Recolhe>
 
       <div className="f-secao mt-5 mb-2"><h2>Últimos treinos</h2></div>
       <div className="space-y-2">
-        {sessoes.map((s) => {
+        {(todas ? sessoes : sessoes.slice(0, 3)).map((s) => {
           const [rotulo, cor, bg] = STATUS[s.status] || STATUS.parcial;
           return (
             <button key={s.id} onClick={() => setAberta(s.id)} className="w-full text-left">
@@ -201,6 +201,11 @@ export default function HistoricoTreino({ alunoId, versao = 0, treinador = false
           );
         })}
       </div>
+      {sessoes.length > 3 && (
+        <button type="button" onClick={() => setTodas((v) => !v)} aria-expanded={todas} data-testid="historico-ver-todos" className="mt-2 w-full min-h-[48px] rounded-[14px] bg-surface text-[0.8125rem] font-extrabold toque">
+          {todas ? "Mostrar só os 3 mais recentes" : `Ver todos os ${sessoes.length} treinos`}
+        </button>
+      )}
       {aberta && <DetalheSessao id={aberta} alunoId={alunoId} onClose={() => setAberta(null)} />}
     </div>
   );

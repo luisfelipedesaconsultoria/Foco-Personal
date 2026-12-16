@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Titulo } from "../../components/Campo";
 import { Link, useOutletContext } from "react-router-dom";
-import { Card, RodapeSistema } from "../../components/ui";
+import { Card, RodapeSistema, Recolhe } from "../../components/ui";
 import IdentidadePersonal from "../../components/IdentidadePersonal";
 import { useToast } from "../../components/Toast";
 import { useApiPost } from "../../hooks/useData";
@@ -65,8 +65,6 @@ export default function Perfil() {
     <div className="px-[18px] pt-6 pb-4 page-enter">
       <Titulo>Perfil</Titulo>
 
-      <IdentidadePersonal treinador={treinador} />
-
       <Link to="/treinador/plano" className="block mt-4">
         <Card className="flex items-center justify-between gap-3">
           <div>
@@ -77,14 +75,19 @@ export default function Perfil() {
         </Card>
       </Link>
 
-      <div className="f-secao mt-6 mb-2.5"><h2>Identidade do app</h2></div>
-      <IdentidadeMarca corAtual={treinador.marcaCor} onSalvo={(hex) => { treinador.marcaCor = hex; }} />
+      <Recolhe titulo="Seus dados e marca" resumo="Foto, nome, logo e contato que o aluno vê" data-testid="perfil-dados" semPadding>
+        <div className="p-2"><IdentidadePersonal treinador={treinador} /></div>
+      </Recolhe>
 
-      <div className="f-secao mt-6 mb-2.5"><h2>Meu painel e vitrine do aluno</h2></div>
-      <EditorVitrine treinador={treinador} />
+      <Recolhe titulo="Identidade do app" resumo="A cor do app dos seus alunos" data-testid="perfil-cor" semPadding>
+        <div className="p-2"><IdentidadeMarca corAtual={treinador.marcaCor} onSalvo={(hex) => { treinador.marcaCor = hex; }} /></div>
+      </Recolhe>
 
-      <div className="f-secao mt-6 mb-2.5"><h2>Regras do app dos alunos</h2></div>
-      <Link to="/treinador/combinados">
+      <Recolhe titulo="Meu painel e vitrine do aluno" resumo="Destaques e o que aparece no início" data-testid="perfil-vitrine" semPadding>
+        <div className="p-2"><EditorVitrine treinador={treinador} /></div>
+      </Recolhe>
+
+      <Link to="/treinador/combinados" className="block mt-3">
         <Card className="flex items-center justify-between gap-3">
           <div>
             <div className="font-bold text-[0.78125rem]">Regras e combinados</div>
@@ -94,8 +97,9 @@ export default function Perfil() {
         </Card>
       </Link>
 
-      <div className="f-secao mt-6 mb-2.5"><h2>Lembretes automáticos</h2></div>
-      <Card className="flex items-center justify-between gap-4">
+      <Recolhe titulo="Lembretes e avisos" resumo={`Quem sumiu: ${lembretes ? "ligado" : "desligado"} · Avisos neste aparelho: ${avisos ? "ativados" : "desativados"}`} data-testid="perfil-avisos">
+      <div className="space-y-2.5">
+      <Card className="flex items-center justify-between gap-4 !bg-surface2">
         <div>
           <div className="font-bold text-[0.78125rem]">Push para quem sumiu</div>
           <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">
@@ -114,8 +118,7 @@ export default function Perfil() {
         </button>
       </Card>
 
-      <div className="f-secao mt-6 mb-2.5"><h2>Avisos no celular</h2></div>
-      <Card className="flex items-center justify-between gap-4">
+      <Card className="flex items-center justify-between gap-4 !bg-surface2">
         <div>
           <div className="font-bold text-[0.78125rem]">Receber avisos de alunos</div>
           <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">
@@ -131,8 +134,12 @@ export default function Perfil() {
         )}
       </Card>
 
-      <div className="f-secao mt-6 mb-2.5"><h2>Conta</h2></div>
-      <RedefinirSenha />
+      </div>
+      </Recolhe>
+
+      <Recolhe titulo="Conta" resumo="Redefinir senha" data-testid="perfil-conta">
+        <RedefinirSenha />
+      </Recolhe>
       <RodapeSistema className="mt-8 mb-2" />
     </div>
   );

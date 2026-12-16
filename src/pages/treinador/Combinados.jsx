@@ -3,12 +3,14 @@ import { Titulo } from "../../components/Campo";
 import { Link, useNavigate, useOutletContext } from "react-router-dom";
 import { useApiPost } from "../../hooks/useData";
 import { useToast } from "../../components/Toast";
-import { Card, Chip } from "../../components/ui";
+import { Card, Chip, Recolhe } from "../../components/ui";
 import Interruptor from "../../components/Interruptor";
 import { IconChevronLeft, IconChevronRight } from "../../icons";
 import { TOLERANCIAS, AVISO_HORAS, REPOR_DIAS, FALTAS_QTD, CHECKIN_DIAS, GUARDA_DIAS, SINAIS_ATENCAO, AVISOS_DE_CUIDADO, PADRAO_REGRAS, rotuloTolerancia, rotuloAviso, rotuloPrazo, resumoBloqueio, resumoFalta, resumoSinais } from "../../lib/regras";
 
+// Cartão com o interruptor da regra. As opções (prazos, tolerâncias) só aparecem ao tocar em "Ajustar".
 function Bloco({ titulo, resumo, ligado, onChange, rotulo, desabilitado, children }) {
+  const [ajustando, setAjustando] = useState(false);
   return (
     <Card className="mt-3">
       <div className="flex items-start justify-between gap-4">
@@ -18,7 +20,15 @@ function Bloco({ titulo, resumo, ligado, onChange, rotulo, desabilitado, childre
         </div>
         <Interruptor ligado={ligado} onChange={onChange} rotulo={rotulo} desabilitado={desabilitado} />
       </div>
-      {ligado && children}
+      {ligado && children && (
+        <>
+          <button type="button" onClick={() => setAjustando((v) => !v)} aria-expanded={ajustando} className="mt-2 min-h-[44px] text-[0.8125rem] font-extrabold text-greenText flex items-center gap-1.5">
+            {ajustando ? "Fechar ajustes" : "Ajustar prazos e opções"}
+            <span className="flex" style={{ transform: ajustando ? "rotate(90deg)" : "none", transition: "transform .2s" }}><IconChevronRight size={14} /></span>
+          </button>
+          {ajustando && <div className="page-enter">{children}</div>}
+        </>
+      )}
     </Card>
   );
 }
@@ -149,9 +159,8 @@ export default function Combinados() {
         <div className="text-[0.75rem] text-muted mt-3 leading-relaxed">O aluno avisa pelo app, a aula vira reposição com prazo e você marca o novo horário. Em qualquer caso, você pode dar ou tirar a reposição de uma aula.</div>
       </Bloco>
 
-      <Card className="mt-3">
-        <div className="font-bold text-[0.9375rem]">Quem aparece em Atenção</div>
-        <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">{resumoSinais(atencao)}. Alunos que sumiram, convites parados, mensalidades e reposições aparecem sempre.</div>
+      <Recolhe titulo="Quem aparece em Atenção" resumo={resumoSinais(atencao)} data-testid="combinados-atencao">
+        <div className="text-[0.75rem] text-muted leading-relaxed">Alunos que sumiram, convites parados, mensalidades e reposições aparecem sempre.</div>
         <div className="mt-2">
           {SINAIS_ATENCAO.map((sinal) => (
             <LinhaLiga key={sinal.id} nome={sinal.nome} texto={sinal.texto} ligado={!!atencao[sinal.id]} desabilitado={salvando} onChange={() => mudarAtencao({ [sinal.id]: !atencao[sinal.id] }, atencao[sinal.id] ? `${sinal.nome}: desligado.` : `${sinal.nome}: ligado.`)}>
@@ -179,45 +188,40 @@ export default function Combinados() {
             </LinhaLiga>
           ))}
         </div>
-      </Card>
+      </Recolhe>
 
-      <Card className="mt-3">
-        <div className="font-bold text-[0.9375rem]">Avisos de cuidado</div>
-        <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">Mensagens prontas que aparecem em Atenção para você aprovar e enviar em um toque. Nada sai sem você tocar.</div>
+      <Recolhe titulo="Avisos de cuidado" resumo="Mensagens prontas em Atenção; nada sai sem você tocar" data-testid="combinados-cuidado">
+        <div className="text-[0.75rem] text-muted leading-relaxed">Mensagens prontas que aparecem em Atenção para você aprovar e enviar em um toque. Nada sai sem você tocar.</div>
         <div className="mt-2">
           {AVISOS_DE_CUIDADO.map((c) => (
             <LinhaLiga key={c.id} nome={c.nome} texto={c.texto} ligado={!!cuidado[c.id]} desabilitado={salvando} onChange={() => mudarCuidado({ [c.id]: !cuidado[c.id] }, cuidado[c.id] ? `${c.nome}: desligado.` : `${c.nome}: ligado.`)} />
           ))}
         </div>
-      </Card>
+      </Recolhe>
 
-      <Card className="mt-3">
-        <div className="font-bold text-[0.9375rem]">Treino</div>
-        <div className="mt-2">
+      <Recolhe titulo="Treino e aula ao vivo" resumo="Troca de exercício e pódio da turma" data-testid="combinados-treino">
+        <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted">Treino</div>
+        <div className="mt-1">
           <LinhaLiga nome="Aluno troca o exercício do dia" texto="Na sessão, o aluno pode trocar um exercício por outro do mesmo músculo, só naquele dia (o programa não muda). Desligado, só você troca." ligado={!!treinoRegra.trocaExercicio} desabilitado={salvando} onChange={() => mudarTrocaExercicio(!treinoRegra.trocaExercicio)} />
         </div>
-      </Card>
-
-      <Card className="mt-3">
-        <div className="font-bold text-[0.9375rem]">Aula ao vivo</div>
-        <div className="mt-2">
+        <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-4">Aula ao vivo</div>
+        <div className="mt-1">
           <LinhaLiga nome="Pódio da turma para o aluno" texto="No fim da aula, o aluno vê os três primeiros (primeiro nome, foto e XP), além da própria posição. Desligado, ele vê só a posição dele. Você sempre vê o ranking completo." ligado={!!aulaRegra.podioAoAluno} desabilitado={salvando} onChange={() => mudarPodio(!aulaRegra.podioAoAluno)} />
         </div>
-      </Card>
+      </Recolhe>
 
       <Bloco titulo="Confirmar os combinados" resumo={aceite.ativo ? "O aluno lê as regras que valem para ele e toca em “Li e concordo”" : "Desligado: o aluno só lê os combinados, sem confirmar"} ligado={!!aceite.ativo} onChange={() => mudarAceite(!aceite.ativo)} rotulo="Pedir que o aluno confirme os combinados" desabilitado={salvando}>
         <div className="text-[0.75rem] text-muted mt-3 leading-relaxed">Fica registrado quando ele confirmou e o texto que leu. Se você mudar uma regra, o app pede de novo. Na ficha do aluno você vê quem já confirmou e pode lembrar quem não confirmou.</div>
       </Bloco>
 
-      <Card className="mt-3">
-        <div className="font-bold text-[0.9375rem]">Guarda dos vídeos de correção</div>
-        <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">Os vídeos que os alunos enviam para você corrigir são apagados depois deste prazo. A correção e o seu comentário continuam. Vale para todos os seus alunos.</div>
+      <Recolhe titulo="Guarda dos vídeos de correção" resumo={`Guardados por ${guarda.videosDias} dias`} data-testid="combinados-guarda">
+        <div className="text-[0.75rem] text-muted leading-relaxed">Os vídeos que os alunos enviam para você corrigir são apagados depois deste prazo. A correção e o seu comentário continuam. Vale para todos os seus alunos.</div>
         <Opcoes rotulo="Guardar o vídeo por">
           {GUARDA_DIAS.map((d) => (
             <Chip key={d} ativo={guarda.videosDias === d} disabled={salvando} onClick={() => mudarGuarda(d)}>{d} dias</Chip>
           ))}
         </Opcoes>
-      </Card>
+      </Recolhe>
 
       <Bloco titulo="Níveis, XP e conquistas" resumo={gamificacao ? "Mostra nível e medalhas no início do aluno" : "Desligado: só a semana e a sequência aparecem"} ligado={gamificacao} onChange={alternarGamificacao} rotulo="Níveis, XP e conquistas" desabilitado={salvando} />
 

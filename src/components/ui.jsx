@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import { IconLoader, IconClose, IconArrowRight, IconChevronRight } from "../icons";
 import { suave } from "../lib/tema";
 
@@ -358,7 +358,24 @@ export function Poster({ titulo, subtitulo, icon: Icon, accent = "rgb(var(--c-ma
 }
 
 // Título de seção + fileira que rola de lado.
-export function Fileira({ titulo, acao, children }) {
+// Com `recolhivel`, o título vira um botão: a fileira só aparece ao toque (`forcarAberto` abre à força, p.ex. numa busca).
+export function Fileira({ titulo, acao, children, recolhivel = false, defaultAberto = false, forcarAberto = false }) {
+  const [abre, setAbre] = useState(defaultAberto);
+  if (recolhivel) {
+    const aberta = abre || forcarAberto;
+    return (
+      <section className="mt-3">
+        <div className="f-secao !mb-0 min-h-[48px] !items-center">
+          <button type="button" onClick={() => setAbre((v) => !v)} aria-expanded={aberta} className="flex-1 min-w-0 flex items-center gap-2 text-left min-h-[48px] toque !text-ink">
+            <h2 className="truncate">{titulo}</h2>
+            <span className="flex-shrink-0 flex" style={{ transform: aberta ? "rotate(90deg)" : "none", transition: "transform .2s" }}><IconChevronRight size={15} color="rgb(var(--c-muted))" /></span>
+          </button>
+          {acao}
+        </div>
+        {aberta && <div className="fileira mt-1 page-enter">{children}</div>}
+      </section>
+    );
+  }
   return (
     <section className="mt-6">
       <div className="f-secao mb-2.5">
@@ -404,6 +421,40 @@ export function Confete({ quantidade = 46 }) {
         <span key={p.id} className="confete" style={{ left: `${p.left}%`, background: p.cor, "--dx": p.dx, "--dur": p.dur, animationDelay: p.delay }} />
       ))}
     </div>
+  );
+}
+
+// Bloco recolhível: uma linha com o título (e o resumo do que há dentro); só abre ao toque. Serve para telas com muita
+// informação que o personal/aluno só consulta às vezes. Controlado (aberto + onToggle) ou solto (defaultAberto).
+export function Recolhe({ titulo, resumo, contagem, icon: Icon, aberto, onToggle, defaultAberto = false, semMargem = false, semPadding = false, className = "", children, ...rest }) {
+  const [interno, setInterno] = useState(defaultAberto);
+  const controlado = typeof aberto === "boolean";
+  const abre = controlado ? aberto : interno;
+  const corpo = useId();
+  const alternar = () => (controlado ? onToggle?.() : setInterno((v) => !v));
+  return (
+    <section className={`rounded-[14px] bg-surface overflow-hidden ${semMargem ? "" : "mt-3"} ${className}`} {...rest}>
+      <button type="button" onClick={alternar} aria-expanded={abre} aria-controls={corpo} className="w-full min-h-[56px] px-3.5 py-3 flex items-center gap-3 text-left toque">
+        {Icon && (
+          <span className="w-10 h-10 rounded-[10px] bg-greenDim text-greenText flex items-center justify-center flex-shrink-0">
+            <Icon size={20} duo />
+          </span>
+        )}
+        <span className="flex-1 min-w-0">
+          <span className="block font-extrabold text-[0.9375rem] leading-snug">{titulo}</span>
+          {resumo && <span className="block text-[0.75rem] text-muted mt-0.5 line-clamp-1">{resumo}</span>}
+        </span>
+        {contagem > 0 && <span className="min-w-[20px] h-5 px-1.5 rounded-[6px] bg-coral text-white text-[0.6875rem] font-extrabold flex items-center justify-center">{contagem}</span>}
+        <span className="flex-shrink-0 flex" style={{ transform: abre ? "rotate(90deg)" : "none", transition: "transform .2s" }}>
+          <IconChevronRight size={16} color="rgb(var(--c-muted))" />
+        </span>
+      </button>
+      {abre && (
+        <div id={corpo} className={`border-t border-line page-enter ${semPadding ? "" : "px-3.5 pb-3.5 pt-3"}`}>
+          {children}
+        </div>
+      )}
+    </section>
   );
 }
 

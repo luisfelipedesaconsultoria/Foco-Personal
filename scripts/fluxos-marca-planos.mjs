@@ -18,7 +18,9 @@ const preencher = (ev, aria, valor) =>
 
 console.log("Personal: nome, empresa e logo no perfil (planos e Pix agora ficam no Financeiro)");
 {
-  const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/perfil&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
+  const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/perfil&tema=escuro`, async ({ ev, clicarTexto, abrirRecolhidos, esperarTexto, temTexto, foto }) => {
+    await esperarTexto("Seus dados e marca", 12000);
+    await abrirRecolhidos("Seus dados");
     confere(await esperarTexto("Logo da sua marca", 12000), "o perfil tem a logo da marca");
     confere(await ev(`document.querySelector('[aria-label="Seu nome"]')?.value === 'Luis Felipe'`), "o nome do personal aparece num campo editável");
     confere(await ev(`document.querySelector('[aria-label="Nome da empresa ou marca"]')?.value === 'GO ON Digital Fit'`), "a empresa também");

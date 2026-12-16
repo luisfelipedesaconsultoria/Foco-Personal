@@ -85,6 +85,8 @@ export default function Atencao() {
   const { itensAlunos, novidades, videos, carregando, cuidados = [], agirCuidado, aguardando = [], recarregarAlunos } = atencao;
   const decidirAluno = useAprovarAluno(recarregarAlunos);
   const [reposicao, setReposicao] = useState(null);
+  const [verTodosAlunos, setVerTodosAlunos] = useState(false);
+  const [verTodosCuidados, setVerTodosCuidados] = useState(false);
   const [recorte, setRecorte] = useState("todos");
   const itens = aj?.itens || [];
   const pendentes = itens.filter((i) => i.status === "pendente" || i.status === "aviso");
@@ -141,7 +143,7 @@ export default function Atencao() {
                   ))}
                 </div>
                 <div role="list" aria-label="Alunos para chamar">
-                  {lista.map((a) => {
+                  {(verTodosAlunos ? lista : lista.slice(0, 4)).map((a) => {
                     const tom = ["pagamento", "sumiu", "faltas"].includes(a.principal.tipo) ? "risco" : a.principal.tipo === "sem_treino" ? "info" : "atn";
                     return (
                       <div key={a.alunoId} role="listitem" className="f-linha !items-start">
@@ -166,6 +168,11 @@ export default function Atencao() {
                     );
                   })}
                 </div>
+                {lista.length > 4 && (
+                  <button type="button" onClick={() => setVerTodosAlunos((v) => !v)} aria-expanded={verTodosAlunos} data-testid="atencao-ver-todos" className="mt-2 w-full min-h-[48px] rounded-[14px] bg-surface text-[0.8125rem] font-extrabold toque">
+                    {verTodosAlunos ? "Mostrar só os 4 primeiros" : `Ver os outros ${lista.length - 4}`}
+                  </button>
+                )}
               </>
             );
           })()}
@@ -175,10 +182,15 @@ export default function Atencao() {
               <SectionLabel>Cuidar dos alunos · {cuidados.length}</SectionLabel>
               <div className="text-[0.75rem] text-muted -mt-1 mb-2.5 leading-relaxed">Mensagens prontas para aprovar. Um toque e o aviso vai para o aluno.</div>
               <div role="list" aria-label="Avisos de cuidado">
-                {cuidados.map((c) => (
+                {(verTodosCuidados ? cuidados : cuidados.slice(0, 3)).map((c) => (
                   <CartaoCuidado key={`${c.alunoId}-${c.tipo}-${c.chave}`} item={c} agir={agirCuidado} />
                 ))}
               </div>
+              {cuidados.length > 3 && (
+                <button type="button" onClick={() => setVerTodosCuidados((v) => !v)} aria-expanded={verTodosCuidados} className="mt-2 w-full min-h-[48px] rounded-[14px] bg-surface text-[0.8125rem] font-extrabold toque">
+                  {verTodosCuidados ? "Mostrar só os 3 primeiros" : `Ver os outros ${cuidados.length - 3}`}
+                </button>
+              )}
             </>
           )}
 

@@ -4,7 +4,7 @@ import { Blocos } from "../../components/Medidores";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { useTreinoAtribuido, useReiniciarTreino, useTrocarDia, useProximoDia, useSincronizarTreino, useVersaoCurta } from "../../hooks/useData";
 import { useToast } from "../../components/Toast";
-import { Card, Spinner, EmptyState, ErrorState, PrimaryButton, OutlineButton, SectionLabel, Sheet, ListaLinhas, LinhaLink } from "../../components/ui";
+import { Card, Spinner, EmptyState, ErrorState, PrimaryButton, OutlineButton, SectionLabel, Sheet, ListaLinhas, LinhaLink, Recolhe } from "../../components/ui";
 import HistoricoTreino from "../../components/HistoricoTreino";
 import { metodoVisivel, nomeLimpo, unidadeDoExercicio, agruparBlocos } from "../../lib/metodos";
 import { youtubeId, miniatura } from "../../lib/youtube";
@@ -123,9 +123,9 @@ export default function Treino() {
 
   return (
     <div className="px-[18px] pt-5 pb-4 page-enter">
-      <Titulo className={temTreino ? "!text-[3.25rem] !leading-[0.95] mt-2" : ""}>{temTreino ? treino.treinoHoje.title : "Treino"}</Titulo>
+      <Titulo grande={temTreino} className={temTreino ? "!text-[2.5rem] !leading-[0.95]" : ""}>{temTreino ? treino.treinoHoje.title : "Treino"}</Titulo>
       <NoCampo>
-        <div className="text-[0.8125rem] font-bold opacity-80">{temTreino && multiDia ? `Treino ${diaAtual + 1} de ${dias.length} · ` : ""}{subtitulo}</div>
+        <div className="text-[0.8125rem] font-bold opacity-80 truncate" data-testid="treino-subtitulo">{temTreino && multiDia ? `Treino ${diaAtual + 1} de ${dias.length} · ` : ""}{subtitulo}</div>
       </NoCampo>
       {temTreino && (
         <NoCampo>
@@ -252,8 +252,11 @@ export default function Treino() {
         <LinhaLink icon={IconDumbbell} titulo="Evolução" sub="Cargas e recordes" onClick={() => navigate("/aluno/avaliacao?aba=treinos")} />
       </ListaLinhas>
 
-      <SectionLabel>Seus treinos e estatísticas</SectionLabel>
-      <HistoricoTreino />
+      <Recolhe titulo="Seus treinos e estatísticas" resumo="Últimos treinos, ritmo da semana e cargas" className="!mt-6" semPadding data-testid="treino-historico">
+        <div className="px-3.5 pb-3.5 pt-3">
+          <HistoricoTreino />
+        </div>
+      </Recolhe>
 
       {trocarPara != null && (
         <Sheet title="Trocar de treino?" onClose={() => setTrocarPara(null)}>

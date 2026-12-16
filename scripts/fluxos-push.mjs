@@ -14,9 +14,10 @@ const marcado = (ev, rotulo) => ev(`document.querySelector('button[role=switch][
 
 console.log("Personal: escolher os push");
 {
-  const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/automacoes&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
+  const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/automacoes&tema=escuro`, async ({ ev, clicarTexto, abrirRecolhidos, esperarTexto, temTexto, foto }) => {
     confere(await esperarTexto("Avisos e automações", 12000), "tela abre com o novo nome");
     await dormir(700);
+    await abrirRecolhidos();
     confere((await temTexto("Chegam para você")) && (await temTexto("Avisos na hora para o aluno")) && (await temTexto("O app manda sozinho para o aluno")), "três grupos de avisos");
     confere((await marcado(ev, "Aluno chegou")) === "true" && (await marcado(ev, "Dor relatada no treino")) === "true" && (await marcado(ev, "Atendimento marcado")) === "true", "o que mais faz sentido já vem ligado");
     confere((await marcado(ev, "Aluno terminou um treino")) === "false" && (await temTexto("Vem desligado por padrão")), "o aviso a cada treino vem desligado e diz isso");

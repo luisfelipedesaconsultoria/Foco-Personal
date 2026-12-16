@@ -6,7 +6,7 @@ import { useAprovarAluno } from "../../hooks/useConvites";
 import { alunoAtivo } from "../../lib/situacaoAluno";
 import { useAlunos, usePeriodos, useTreinoAtribuido, useTreinosTemplates, useExercicios, useApiPost } from "../../hooks/useData";
 import { NoCampo, Titulo } from "../../components/Campo";
-import { Card, Avatar, PrimaryButton, OutlineButton, Spinner, EmptyState, ErrorState, SectionLabel, Sheet, Badge, Chip, inputCls, ListaSkeleton, Campo, ListaLinhas, LinhaLink } from "../../components/ui";
+import { Card, Avatar, PrimaryButton, OutlineButton, Spinner, EmptyState, ErrorState, SectionLabel, Sheet, Badge, Chip, inputCls, ListaSkeleton, Campo, ListaLinhas, LinhaLink, Recolhe } from "../../components/ui";
 import LinkConvite from "../../components/LinkConvite";
 import AcessoAluno from "../../components/AcessoAluno";
 import { useToast } from "../../components/Toast";
@@ -36,6 +36,43 @@ const MEDIDAS_VAZIAS = { label: "", peso: "", cintura: "", gordura: "", engajame
 const STATUS_ROTULO = { ativo: "Ativo", convite_enviado: "Convite enviado", inativo: "Inativo", aguardando: "Aguardando aprovação" };
 
 const fmt = (v, un = "") => (v == null || v === "" ? "—" : `${v}${un}`);
+
+const normBusca = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
+// Modelos para atribuir: recolhido (a lista pode ter dezenas), com busca e só os primeiros à vista.
+function AtribuirTemplate({ templates, onEscolher, abrirDeInicio = false }) {
+  const [busca, setBusca] = useState("");
+  const [todos, setTodos] = useState(false);
+  const termo = normBusca(busca.trim());
+  const achados = termo ? templates.filter((t) => normBusca(t.nome).includes(termo)) : templates;
+  const visiveis = todos || termo ? achados : achados.slice(0, 5);
+  return (
+    <Recolhe titulo="Atribuir um modelo de treino" resumo={`${templates.length} modelo${templates.length === 1 ? "" : "s"} para personalizar e enviar`} defaultAberto={abrirDeInicio} id="sec-treino-modelos" data-testid="atribuir-template" className="!mt-5">
+      {templates.length > 5 && (
+        <input className={`${inputCls} mb-3`} placeholder="Buscar modelo" aria-label="Buscar modelo de treino" value={busca} onChange={(e) => setBusca(e.target.value)} />
+      )}
+      <div className="space-y-2">
+        {visiveis.map((t) => (
+          <div key={t.id} className="rounded-[14px] bg-surface2 !p-3.5 p-3.5 flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <div className="font-bold text-[0.78125rem]">{t.nome}</div>
+              <div className="text-[0.75rem] text-muted mt-0.5">{resumoModelo(t)}</div>
+            </div>
+            <button onClick={() => onEscolher(t)} className="min-h-[44px] px-2 text-[0.8125rem] font-bold text-greenText flex-shrink-0">
+              Personalizar e atribuir
+            </button>
+          </div>
+        ))}
+        {!achados.length && <div className="text-[0.8125rem] text-muted">Nenhum modelo com esse nome.</div>}
+      </div>
+      {!termo && achados.length > 5 && (
+        <button type="button" onClick={() => setTodos((v) => !v)} className="mt-3 w-full min-h-[44px] rounded-[12px] bg-surface2 text-[0.8125rem] font-extrabold toque">
+          {todos ? "Mostrar menos" : `Ver todos os ${achados.length} modelos`}
+        </button>
+      )}
+    </Recolhe>
+  );
+}
 
 export default function AlunoDetalhe() {
   const { alunoId } = useParams();
@@ -336,19 +373,18 @@ export default function AlunoDetalhe() {
 
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
-      <NoCampo>
-        <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-[0.8125rem] font-bold text-onGreen opacity-80 min-h-[44px] -ml-1">
-          <IconChevronLeft size={15} /> Voltar
-        </button>
-      </NoCampo>
-
       <Titulo>{aluno.nome}</Titulo>
       <NoCampo>
-        <div className="f-vidro order-2 mt-3">
-          <span>{STATUS_ROTULO[aluno.status] || aluno.status}</span>
-          <span><span className="capitalize">{aluno.tipo}</span>{aluno.idade ? " · " + aluno.idade + " anos" : ""}</span>
-          {aluno.fcMaxEfetiva ? <span>FC máx. {aluno.fcMaxEfetiva} bpm</span> : null}
-          {aluno.rotina?.length > 0 && <span data-testid="rotina-do-aluno">{textoDaRotina(aluno.rotina)}</span>}
+        <div className="flex items-center gap-2 -ml-2.5 mt-1">
+          <button onClick={() => navigate(-1)} aria-label="Voltar" className="w-11 h-11 flex-shrink-0 flex items-center justify-center text-onGreen rounded-[12px] toque">
+            <IconChevronLeft size={18} />
+          </button>
+          <div className="f-vidro f-compacto flex-1 min-w-0">
+            <span>{STATUS_ROTULO[aluno.status] || aluno.status}</span>
+            <span><span className="capitalize">{aluno.tipo}</span>{aluno.idade ? " · " + aluno.idade + " anos" : ""}</span>
+            {aluno.fcMaxEfetiva ? <span>FC máx. {aluno.fcMaxEfetiva} bpm</span> : null}
+            {aluno.rotina?.length > 0 && <span data-testid="rotina-do-aluno">{textoDaRotina(aluno.rotina)}</span>}
+          </div>
         </div>
       </NoCampo>
 
@@ -418,8 +454,7 @@ export default function AlunoDetalhe() {
         </>
       )}
 
-      <SectionLabel>Anamnese e termo</SectionLabel>
-      <Card className="!p-3.5">
+      <Recolhe titulo="Anamnese e termo" resumo={isDemo ? "Indisponível na demonstração" : !anamnese ? "Carregando…" : !anamnese.respondida ? "Ainda não respondida" : anamnese.alerta ? "Atenção: alerta no PAR-Q" : "PAR-Q sem alertas"} className="!mt-5" data-testid="resumo-anamnese">
         {isDemo ? (
           <div className="text-[0.75rem] text-muted">Indisponível no modo demonstração.</div>
         ) : !anamnese ? (
@@ -438,7 +473,7 @@ export default function AlunoDetalhe() {
             {anamnese.observacoes && <div className="text-[0.75rem] mt-2 leading-relaxed">Observações do aluno: "{anamnese.observacoes}"</div>}
           </div>
         )}
-      </Card>
+      </Recolhe>
 
       {aluno.status !== "convite_enviado" && aluno.status !== "aguardando" &&
         (aluno.status === "inativo" || confirmarInativar ? (
@@ -509,30 +544,18 @@ export default function AlunoDetalhe() {
       {!loadingTreino && treino && <ResumoPeriodizacao alunoId={alunoId} treino={treino} />}
 
       <div id="sec-treino" />
-      <SectionLabel>Atribuir template</SectionLabel>
       {!templates?.length ? (
-        <div className="text-[0.75rem] text-muted">
-          Nenhum template cadastrado ainda.{" "}
-          <button onClick={() => navigate("/treinador/treinos")} className="text-greenText font-bold">
-            Criar em Treinos
-          </button>
-        </div>
+        <>
+          <SectionLabel>Atribuir template</SectionLabel>
+          <div className="text-[0.75rem] text-muted">
+            Nenhum template cadastrado ainda.{" "}
+            <button onClick={() => navigate("/treinador/treinos")} className="text-greenText font-bold">
+              Criar em Treinos
+            </button>
+          </div>
+        </>
       ) : (
-        <div className="space-y-2">
-          {templates.map((t) => (
-            <Card key={t.id} className="!p-3.5 flex items-center justify-between">
-              <div>
-                <div className="font-bold text-[0.78125rem]">{t.nome}</div>
-                <div className="text-[0.75rem] text-muted mt-0.5">
-                  {resumoModelo(t)}
-                </div>
-              </div>
-              <button onClick={() => setBuilder({ modo: "atribuir", inicial: t, templateId: t.id })} className="min-h-[44px] px-2 text-[0.8125rem] font-bold text-greenText flex-shrink-0">
-                Personalizar e atribuir
-              </button>
-            </Card>
-          ))}
-        </div>
+        <AtribuirTemplate templates={templates} abrirDeInicio={acaoRapida === "treino"} onEscolher={(t) => setBuilder({ modo: "atribuir", inicial: t, templateId: t.id })} />
       )}
 
         </>
@@ -542,22 +565,18 @@ export default function AlunoDetalhe() {
         <>
       <SectionLabel>Progresso</SectionLabel>
       <ProvaProgresso alunoId={alunoId} modo="treinador" nome={aluno.nome} />
-      <SectionLabel>Corpo: peso e medidas</SectionLabel>
-      <Card className="!p-3.5 space-y-3">
+      <Recolhe titulo="Corpo: peso e medidas" resumo={periodosRecentes.length ? `${periodosRecentes.length} registro${periodosRecentes.length === 1 ? "" : "s"} · último: ${periodosRecentes[0].label}` : "Nenhum registro ainda"} data-testid="evolucao-corpo">
+      <div className="space-y-3">
         <Sparkline rotulo="Peso" unidade=" kg" valores={(periodos || []).map((p) => p.peso)} melhorQuando="baixo" />
         <Sparkline rotulo="Cintura" unidade=" cm" valores={(periodos || []).map((p) => p.cintura)} melhorQuando="baixo" />
         <Sparkline rotulo="Gordura" unidade="%" valores={(periodos || []).map((p) => p.gordura)} melhorQuando="baixo" />
-      </Card>
+      </div>
       <OutlineButton onClick={abrirMedidas}>
         <IconPlus size={16} /> Registrar peso e medidas
       </OutlineButton>
-      <div className="mt-6">
-        <EvolucaoFotos alunoId={alunoId} modo="treinador" aluno={aluno} />
-      </div>
-
       {periodosRecentes.length > 0 && (
         <>
-        <SectionLabel>Medidas registradas</SectionLabel>
+        <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-5 mb-2">Medidas registradas</div>
         <div className="space-y-2">
           {periodosRecentes.slice(0, 4).map((p) => (
             <Card key={p.id} className="!p-3.5 flex items-center gap-3">
@@ -575,11 +594,16 @@ export default function AlunoDetalhe() {
         </div>
         </>
       )}
+      </Recolhe>
 
+      <Recolhe titulo="Fotos de evolução" resumo="Antes e depois" data-testid="evolucao-fotos" semPadding>
+        <div className="px-3.5 pb-3.5 pt-3">
+          <EvolucaoFotos alunoId={alunoId} modo="treinador" aluno={aluno} />
+        </div>
+      </Recolhe>
 
       {checkinsDoAluno.length > 0 && (
-        <>
-          <SectionLabel>Check-ins do aluno</SectionLabel>
+        <Recolhe titulo="Check-ins do aluno" resumo={`${checkinsDoAluno.length} mais recente${checkinsDoAluno.length === 1 ? "" : "s"}`}>
           <div className="space-y-2" data-testid="checkins-do-aluno">
             {checkinsDoAluno.map((p) => (
               <Card key={p.id} className="!p-3.5">
@@ -589,14 +613,20 @@ export default function AlunoDetalhe() {
               </Card>
             ))}
           </div>
-        </>
+        </Recolhe>
       )}
 
-      <SectionLabel>Treinos feitos</SectionLabel>
-      <HistoricoTreino alunoId={alunoId} treinador />
+      <Recolhe titulo="Treinos feitos" resumo="Ritmo, últimos treinos e dor relatada" data-testid="evolucao-treinos" semPadding>
+        <div className="px-3.5 pb-3.5 pt-3">
+          <HistoricoTreino alunoId={alunoId} treinador />
+        </div>
+      </Recolhe>
 
-      <SectionLabel>Progressão de carga</SectionLabel>
-      <ProgressaoTreino alunoId={alunoId} />
+      <Recolhe titulo="Progressão de carga" resumo="Evolução das cargas por exercício" data-testid="evolucao-progressao" semPadding>
+        <div className="px-3.5 pb-3.5 pt-3">
+          <ProgressaoTreino alunoId={alunoId} />
+        </div>
+      </Recolhe>
 
         </>
       )}

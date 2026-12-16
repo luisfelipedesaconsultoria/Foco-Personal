@@ -11,7 +11,7 @@ import { diasDoModelo, resumoModelo } from "../../lib/montarTreino";
 import { metodoVisivel, nomeLimpo, unidadeDoExercicio } from "../../lib/metodos";
 import { IconDumbbell, IconHeartbeat, IconFlame, IconPlus, IconSearch } from "../../icons";
 
-const PADRAO_MODELOS = { nivel: "todos", duracao: "todas", origem: "todos", ordem: "az" };
+const PADRAO_MODELOS = { modalidade: "todos", objetivo: "todos", nivel: "todos", duracao: "todas", origem: "todos", ordem: "az" };
 const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 // Cor e ícone de cada modalidade nos cartões da biblioteca.
@@ -42,18 +42,18 @@ export default function Treinos() {
   const [ocupado, setOcupado] = useState(false);
   const [confirmarExcluir, setConfirmarExcluir] = useState(false);
 
-  const [filtroMod, setFiltroMod] = useState("todos");
   const [buscaModelo, setBuscaModelo] = useState("");
-  const [filtroObj, setFiltroObj] = useState("todos");
 
   const [filtrosModelo, setFiltrosModelo] = useState(PADRAO_MODELOS);
   const [filtrosModeloAberto, setFiltrosModeloAberto] = useState(false);
 
+  const objetivosPresentes = Object.keys(OBJETIVO).filter((k) => (templates || []).some((t) => t.objetivo === k));
+  const modalidadesPresentes = useMemo(() => Array.from(new Set((templates || []).map((t) => t.modalidade).filter(Boolean))), [templates]);
   const termoModelo = norm(buscaModelo.trim());
   const doFiltro = (templates || [])
     .filter((t) => {
-      if (filtroMod !== "todos" && t.modalidade !== filtroMod) return false;
-      if (filtroObj !== "todos" && t.objetivo !== filtroObj) return false;
+      if (filtrosModelo.modalidade !== "todos" && t.modalidade !== filtrosModelo.modalidade) return false;
+      if (filtrosModelo.objetivo !== "todos" && t.objetivo !== filtrosModelo.objetivo) return false;
       if (filtrosModelo.nivel !== "todos" && t.nivel !== filtrosModelo.nivel) return false;
       const nDias = diasDoModelo(t).length;
       if (filtrosModelo.duracao === "1" && nDias !== 1) return false;
@@ -67,16 +67,17 @@ export default function Treinos() {
     .sort((a, b) => (filtrosModelo.ordem === "usos" ? (b.usos || 0) - (a.usos || 0) || a.nome.localeCompare(b.nome, "pt-BR") : a.nome.localeCompare(b.nome, "pt-BR")));
   const nFiltrosModelo = contarFiltros(filtrosModelo, PADRAO_MODELOS);
   const gruposFiltroModelo = [
+    ...(modalidadesPresentes.length > 1 ? [{ chave: "modalidade", titulo: "Modalidade", opcoes: [["todos", "Todas"], ...modalidadesPresentes.map((m) => [m, visual(m).rotulo])] }] : []),
+    ...(objetivosPresentes.length > 0 ? [{ chave: "objetivo", titulo: "Objetivo do programa", opcoes: [["todos", "Todos"], ...objetivosPresentes.map((k) => [k, OBJETIVO[k]])] }] : []),
     { chave: "nivel", titulo: "Nível", opcoes: [["todos", "Todos"], ["iniciante", "Iniciante"], ["intermediario", "Intermediário"], ["avancado", "Avançado"]] },
     { chave: "duracao", titulo: "Dias por semana", opcoes: [["todas", "Todos"], ["1", "1 dia"], ["2-3", "2 a 3 dias"], ["4+", "4 ou mais"]] },
     { chave: "origem", titulo: "Origem", opcoes: [["todos", "Todos"], ["meus", "Meus modelos"], ["prontos", "Prontos da plataforma"]] },
     { chave: "ordem", titulo: "Ordenar por", opcoes: [["az", "A a Z"], ["usos", "Mais usados"]] },
   ];
+  const filtrando = !!termoModelo || nFiltrosModelo > 0;
   const meus = doFiltro.filter((t) => !t.compartilhado);
   const programasProntos = doFiltro.filter((t) => t.compartilhado && diasDoModelo(t).length > 1).sort((a, b) => (ORDEM_NIVEL[a.nivel] ?? 3) - (ORDEM_NIVEL[b.nivel] ?? 3) || a.nome.localeCompare(b.nome, "pt-BR"));
-  const objetivosPresentes = Object.keys(OBJETIVO).filter((k) => (templates || []).some((t) => t.objetivo === k));
   const avulsosProntos = doFiltro.filter((t) => t.compartilhado && diasDoModelo(t).length <= 1);
-  const modalidadesPresentes = useMemo(() => Array.from(new Set((templates || []).map((t) => t.modalidade).filter(Boolean))), [templates]);
 
   const fechar = () => {
     setAberto(null);
@@ -121,25 +122,19 @@ export default function Treinos() {
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
       <AbasAlunos />
-      <div className="flex items-center justify-between">
-        <div>
-          <Titulo>Treinos</Titulo>
-          <div className="text-[0.8125rem] text-muted mt-0.5">Programas prontos e sua biblioteca</div>
-        </div>
-        {aba === "modelos" && (
-          <button onClick={() => setBuilder({ modo: "modelo", inicial: null })} aria-label="Criar modelo de treino" className="btn-3d w-12 h-12 rounded-[12px] bg-green text-onGreen flex items-center justify-center flex-shrink-0">
-            <IconPlus size={20} />
-          </button>
-        )}
-      </div>
-
-      <div className="flex gap-2 mt-5">
+      <Titulo>Treinos</Titulo>
+      <div className="flex items-center gap-2">
         <Chip ativo={aba === "modelos"} onClick={() => setAba("modelos")}>
           Programas e treinos
         </Chip>
         <Chip ativo={aba === "exercicios"} onClick={() => setAba("exercicios")}>
           Exercícios{exercicios?.length ? ` (${exercicios.length})` : ""}
         </Chip>
+        {aba === "modelos" && (
+          <button onClick={() => setBuilder({ modo: "modelo", inicial: null })} aria-label="Criar modelo de treino" className="btn-3d ml-auto w-11 h-11 rounded-[12px] bg-green text-onGreen flex items-center justify-center flex-shrink-0">
+            <IconPlus size={20} />
+          </button>
+        )}
       </div>
 
       {aba === "modelos" ? (
@@ -149,49 +144,27 @@ export default function Treinos() {
           <ErrorState message={errorT} onRetry={reloadT} />
         ) : (
           <>
-            <div className="relative mt-4">
-              <IconSearch size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
-              <input className={`${inputCls} !pl-11`} placeholder="Buscar programa ou treino" aria-label="Buscar programa ou treino" value={buscaModelo} onChange={(e) => setBuscaModelo(e.target.value)} />
-            </div>
-            <div className="fileira mt-3">
-              <Chip ativo={filtroMod === "todos"} onClick={() => setFiltroMod("todos")}>
-                Todos
-              </Chip>
-              {modalidadesPresentes.map((m) => (
-                <Chip key={m} ativo={filtroMod === m} onClick={() => setFiltroMod(m)}>
-                  {visual(m).rotulo}
-                </Chip>
-              ))}
-            </div>
-            {objetivosPresentes.length > 0 && (
-              <div className="fileira mt-2" aria-label="Objetivo do programa">
-                <Chip ativo={filtroObj === "todos"} onClick={() => setFiltroObj("todos")}>
-                  Todos os objetivos
-                </Chip>
-                {objetivosPresentes.map((k) => (
-                  <Chip key={k} ativo={filtroObj === k} onClick={() => setFiltroObj(k)}>
-                    {OBJETIVO[k]}
-                  </Chip>
-                ))}
+            <div className="flex items-center gap-2 mt-3">
+              <div className="relative flex-1 min-w-0">
+                <IconSearch size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
+                <input className={`${inputCls} !pl-11`} placeholder="Buscar programa ou treino" aria-label="Buscar programa ou treino" value={buscaModelo} onChange={(e) => setBuscaModelo(e.target.value)} />
               </div>
-            )}
-            <div className="flex items-center justify-between mt-2">
+              <button onClick={() => setFiltrosModeloAberto(true)} className="min-h-[48px] px-4 rounded-[12px] border-2 border-line text-[0.8125rem] font-bold flex-shrink-0">
+                Filtros{nFiltrosModelo ? ` (${nFiltrosModelo})` : ""}
+              </button>
+            </div>
+            <div className="flex items-center justify-between mt-1.5 min-h-[32px]">
               <div className="text-[0.8125rem] text-muted" aria-live="polite">
                 {doFiltro.length} {doFiltro.length === 1 ? "modelo" : "modelos"}
               </div>
-              <div className="flex items-center gap-1">
-                {(nFiltrosModelo > 0 || filtroMod !== "todos" || filtroObj !== "todos" || buscaModelo) && (
-                  <button onClick={() => { setFiltrosModelo(PADRAO_MODELOS); setFiltroMod("todos"); setFiltroObj("todos"); setBuscaModelo(""); }} className="min-h-[44px] px-2 text-[0.8125rem] font-bold text-muted underline">
-                    Limpar
-                  </button>
-                )}
-                <button onClick={() => setFiltrosModeloAberto(true)} className="min-h-[44px] px-4 rounded-[12px] border-2 border-line text-[0.8125rem] font-bold">
-                  Filtros{nFiltrosModelo ? ` (${nFiltrosModelo})` : ""}
+              {(nFiltrosModelo > 0 || buscaModelo) && (
+                <button onClick={() => { setFiltrosModelo(PADRAO_MODELOS); setBuscaModelo(""); }} className="min-h-[32px] px-2 text-[0.8125rem] font-bold text-muted underline">
+                  Limpar
                 </button>
-              </div>
+              )}
             </div>
 
-            <Fileira titulo="Meus treinos e programas">
+            <Fileira titulo="Meus treinos e programas" recolhivel defaultAberto>
               {meus.length ? (
                 meus.map(poster)
               ) : (
@@ -204,13 +177,13 @@ export default function Treinos() {
             {Object.keys(OBJETIVO).map((k) => {
               const grupo = programasProntos.filter((t) => t.objetivo === k);
               return grupo.length ? (
-                <Fileira key={k} titulo={`${OBJETIVO[k]} (${grupo.length})`}>
+                <Fileira key={k} titulo={`${OBJETIVO[k]} (${grupo.length})`} recolhivel forcarAberto={filtrando}>
                   {grupo.map(poster)}
                 </Fileira>
               ) : null;
             })}
-            {programasProntos.filter((t) => !OBJETIVO[t.objetivo]).length > 0 && <Fileira titulo="Programas prontos (vários dias)">{programasProntos.filter((t) => !OBJETIVO[t.objetivo]).map(poster)}</Fileira>}
-            {avulsosProntos.length > 0 && <Fileira titulo="Treinos prontos">{avulsosProntos.map(poster)}</Fileira>}
+            {programasProntos.filter((t) => !OBJETIVO[t.objetivo]).length > 0 && <Fileira titulo="Programas prontos (vários dias)" recolhivel forcarAberto={filtrando}>{programasProntos.filter((t) => !OBJETIVO[t.objetivo]).map(poster)}</Fileira>}
+            {avulsosProntos.length > 0 && <Fileira titulo="Treinos prontos" recolhivel forcarAberto={filtrando}>{avulsosProntos.map(poster)}</Fileira>}
             {!doFiltro.length && (
               <div className="mt-4">
                 <EmptyState icon={IconDumbbell} title={templates?.length ? "Nada com esse filtro" : "Nenhum modelo ainda"} description={templates?.length ? "Tente outra busca ou outra modalidade." : "Crie seu primeiro modelo de treino."} />

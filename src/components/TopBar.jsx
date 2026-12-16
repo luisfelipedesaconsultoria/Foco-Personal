@@ -10,6 +10,7 @@ import { MODOS_TEMA, modoSalvo, salvarTema } from "../lib/tema";
 import { useAuth } from "../hooks/useAuth";
 import { Avatar, RodapeSistema, MarcaTile } from "./ui";
 import { identidadeDoPerfil } from "../lib/identidade";
+import { ehInicio, useRegistroTitulo } from "./Campo";
 
 const ROTULO_PAPEL = { aluno: "Aluno", treinador: "Treinador", admin: "Administração" };
 
@@ -43,7 +44,8 @@ export default function TopBar({ papel, onSair, treinador, aluno }) {
   const nome = profile?.treinador?.nome || profile?.aluno?.nome || ROTULO_PAPEL[papel] || "Foco";
   const fotoUrl = profile?.treinador?.fotoUrl || profile?.aluno?.fotoUrl || profile?.admin?.fotoUrl || null;
   const { pathname } = useLocation();
-  const inicio = pathname === "/aluno" || pathname === "/treinador" || pathname === "/admin";
+  const inicio = ehInicio(pathname);
+  const registrarTitulo = useRegistroTitulo();
   const primeiro = String(nome).trim().split(/\s+/)[0] || "";
   const dia = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
   const iniciais = String(nome).trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join("").toUpperCase() || "F";
@@ -68,6 +70,8 @@ export default function TopBar({ papel, onSair, treinador, aluno }) {
           ) : (
             <div className="rotulo-atleta opacity-80 truncate" data-testid="identidade-topo">{ident?.nome || (papel === "admin" ? "Foco Personal · Administração" : "Foco Personal")}</div>
           )}
+          {/* Fica sempre montado: é onde o título da tela entra (portal) e não pode sumir antes da tela sair. */}
+          <div ref={registrarTitulo} className="topo-titulo" />
         </div>
         <div className="flex items-center flex-shrink-0">
           {papel === "aluno" && (

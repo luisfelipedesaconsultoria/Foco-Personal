@@ -5,7 +5,7 @@ import { getMessaging, getToken } from "firebase/messaging";
 import { firebaseApp, FIREBASE_CONFIGURED, VAPID_KEY } from "../../lib/firebase";
 import { apiGet, apiPost } from "../../lib/api";
 import { useAuth } from "../../hooks/useAuth";
-import { Card, OutlineButton, PrimaryButton, Sheet, Spinner, inputCls, ListaLinhas, LinhaLink, RodapeSistema } from "../../components/ui";
+import { Card, OutlineButton, PrimaryButton, Sheet, Spinner, inputCls, ListaLinhas, LinhaLink, RodapeSistema, Recolhe } from "../../components/ui";
 import { useToast } from "../../components/Toast";
 import RedefinirSenha from "../../components/RedefinirSenha";
 import ConviteInstalar from "../../components/ConviteInstalar";
@@ -112,8 +112,7 @@ export default function Perfil() {
 
       <ConviteInstalar aluno={aluno} />
 
-      <div className="f-secao mt-6 mb-2.5"><h2>Notificações</h2></div>
-      <Card className="flex items-center justify-between">
+      <Card className="flex items-center justify-between mt-3">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-[10px] bg-greenDim text-greenText flex items-center justify-center">
             {status === "Ativadas" ? <IconCheck size={16} /> : <IconBell size={16} />}
@@ -132,20 +131,16 @@ export default function Perfil() {
 
       <CombinadosDoAluno aluno={aluno} />
 
-      <div className="f-secao mt-6 mb-2.5"><h2>Fale com seu treinador</h2></div>
-      <ListaLinhas><LinhaLink icon={IconMegaphone} titulo="Mensagens" sub="Converse direto com seu treinador" onClick={() => navigate("/aluno/mensagens")} /></ListaLinhas>
+      <ListaLinhas className="mt-3">
+        <LinhaLink icon={IconMegaphone} titulo="Mensagens" sub="Converse direto com seu treinador" onClick={() => navigate("/aluno/mensagens")} />
+        <LinhaLink icon={IconCard} titulo="Meus pagamentos" sub="Cobranças, Pix e comprovantes" onClick={() => navigate("/aluno/pagamentos")} />
+        <LinhaLink icon={IconInfo} titulo="Como usar o app" sub="Para que serve cada menu e submenu" onClick={() => navigate("/aluno/tutorial")} data-testid="abrir-tutorial" />
+      </ListaLinhas>
 
-      <div className="f-secao mt-6 mb-2.5"><h2>Mensalidade</h2></div>
-      <ListaLinhas><LinhaLink icon={IconCard} titulo="Meus pagamentos" sub="Cobranças, Pix e comprovantes" onClick={() => navigate("/aluno/pagamentos")} /></ListaLinhas>
-
-      <div className="f-secao mt-6 mb-2.5"><h2>Ajuda</h2></div>
-      <ListaLinhas><LinhaLink icon={IconInfo} titulo="Como usar o app" sub="Para que serve cada menu e submenu" onClick={() => navigate("/aluno/tutorial")} data-testid="abrir-tutorial" /></ListaLinhas>
-
-      <div className="f-secao mt-6 mb-2.5"><h2>Conta</h2></div>
+      <Recolhe titulo="Senha, privacidade e seus dados" resumo="Redefinir senha, baixar ou excluir seus dados" className="!mt-3" data-testid="conta-privacidade">
       <RedefinirSenha />
 
-      <div className="f-secao mt-6 mb-2.5"><h2>Privacidade</h2></div>
-      <Card className="text-[0.75rem] text-muted leading-relaxed">
+      <Card className="text-[0.75rem] text-muted leading-relaxed !bg-surface2 mt-3">
         Seus dados de saúde e imagens de progresso são usados só pelo seu treinador, pra acompanhar seu programa. Você pode baixar tudo o que guardamos ou excluir sua conta quando quiser.
         <a href="/privacidade" className="block mt-2 font-bold text-greenText underline">
           Ler a política de privacidade
@@ -157,6 +152,7 @@ export default function Perfil() {
       <button onClick={() => setExcluindo(true)} className="mt-3 w-full min-h-[44px] text-[0.8125rem] font-bold text-coral">
         Excluir minha conta e meus dados
       </button>
+      </Recolhe>
 
       {excluindo && (
         <Sheet title="Excluir minha conta" onClose={() => (apagando ? null : setExcluindo(false))}>

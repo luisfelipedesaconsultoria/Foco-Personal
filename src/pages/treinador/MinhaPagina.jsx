@@ -4,7 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useMinhaPagina, useInteressados } from "../../hooks/usePaginaPublica";
 import { useAuth } from "../../hooks/useAuth";
 import { useToast } from "../../components/Toast";
-import { Card, PrimaryButton, SectionLabel, Spinner, inputCls } from "../../components/ui";
+import { Card, PrimaryButton, SectionLabel, Spinner, inputCls, Recolhe } from "../../components/ui";
 import Interruptor from "../../components/Interruptor";
 import ListaInteressados from "../../components/ListaInteressados";
 import EditorVendas, { CamposPlanoVendas } from "../../components/vendas/EditorVendas";
@@ -126,17 +126,16 @@ export default function MinhaPagina() {
             )}
           </Card>
 
-          <SectionLabel>O que aparece</SectionLabel>
-          <Card>
+          <Recolhe titulo="O que aparece" resumo="Título, apresentação, CREF e WhatsApp" className="!mt-5" data-testid="pagina-aparece">
             <Campo rotulo="Título"><input className={inputCls} value={p.titulo} onChange={(e) => mudar("titulo", e.target.value)} placeholder="Ex.: Treino com a Ana" maxLength={70} /></Campo>
             <Campo rotulo="Apresentação"><textarea className={`${inputCls} min-h-[110px]`} value={p.apresentacao} onChange={(e) => mudar("apresentacao", e.target.value)} placeholder="Quem você atende, como trabalha, resultados." maxLength={600} /></Campo>
             <div className="grid grid-cols-2 gap-3">
               <Campo rotulo="CREF"><input className={inputCls} value={p.cref} onChange={(e) => mudar("cref", e.target.value)} maxLength={40} /></Campo>
               <Campo rotulo="WhatsApp"><input className={inputCls} value={p.whatsapp} onChange={(e) => mudar("whatsapp", e.target.value)} inputMode="tel" placeholder="(00) 00000-0000" /></Campo>
             </div>
-          </Card>
+          </Recolhe>
 
-          <SectionLabel>Serviços</SectionLabel>
+          <Recolhe titulo="Serviços" resumo={p.servicos.length ? `${p.servicos.length} serviço${p.servicos.length === 1 ? "" : "s"} · ${p.servicos.map((s) => s.nome).filter(Boolean).join(", ") || "sem nome"}` : "Nenhum serviço ainda"} data-testid="pagina-servicos">
           <div className="space-y-2.5">
             {p.servicos.map((s, i) => (
               <Card key={s.id || i} className="!p-3.5" data-testid="servico-editor">
@@ -155,25 +154,26 @@ export default function MinhaPagina() {
               </button>
             )}
           </div>
+          </Recolhe>
 
           <EditorVendas p={p} mudar={mudar} />
 
-          <SectionLabel>Você decide</SectionLabel>
-          <Card>
+          <Recolhe titulo="Você decide" resumo="Preços, botão do WhatsApp e formulário" data-testid="pagina-decide">
             <Linha nome="Mostrar os preços" texto="Desligado, o visitante vê só o nome do serviço e combina o valor com você." ligado={p.mostrarPrecos} onChange={() => mudar("mostrarPrecos", !p.mostrarPrecos)} />
             <Linha nome="Botão do WhatsApp" texto={p.whatsapp ? "Quem visita chama você direto." : "Informe o WhatsApp acima para usar."} ligado={p.botaoWhatsapp && !!p.whatsapp} desabilitado={!p.whatsapp} onChange={() => mudar("botaoWhatsapp", !p.botaoWhatsapp)} />
             <Linha nome={'Formulário "Quero treinar"'} texto="O visitante deixa nome e WhatsApp e você recebe um aviso na Atenção." ligado={p.formulario} onChange={() => mudar("formulario", !p.formulario)} />
-          </Card>
           <div className="text-[0.75rem] text-muted mt-2 leading-relaxed">Os contatos ficam guardados por 90 dias e só você os vê. O visitante precisa aceitar que você fale com ele.</div>
+          </Recolhe>
 
           <PrimaryButton onClick={gravar} disabled={salvando || !sujo}>{salvando ? "Salvando…" : sujo ? "Salvar página" : "Tudo salvo"}</PrimaryButton>
 
-          <SectionLabel>Quem pediu para treinar{novos ? ` · ${novos} novo${novos > 1 ? "s" : ""}` : ""}</SectionLabel>
+          <Recolhe titulo="Quem pediu para treinar" resumo={lista.data?.interessados?.length ? `${lista.data.interessados.length} pedido${lista.data.interessados.length === 1 ? "" : "s"}` : "Ninguém ainda"} contagem={novos} defaultAberto={novos > 0} data-testid="pagina-pedidos">
           {lista.data && lista.data.interessados.length ? (
             <ListaInteressados interessados={lista.data.interessados} marcar={lista.marcar} />
           ) : (
             <div className="text-[0.8125rem] text-muted">Ninguém ainda. Quando alguém preencher o formulário da sua página, aparece aqui e na Atenção.</div>
           )}
+          </Recolhe>
           <div className="mt-6 text-[0.75rem] text-muted"><Link to="/privacidade" className="underline">Política de privacidade</Link></div>
         </>
       )}

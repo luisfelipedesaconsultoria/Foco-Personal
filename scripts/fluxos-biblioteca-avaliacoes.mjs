@@ -18,7 +18,7 @@ const contagem = (ev) => ev(`(document.body.innerText.match(/(\\d+) exerc[ií]ci
 // ---------- Aluno ----------
 {
   console.log("Aluno");
-  const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno/avaliacao&tema=claro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
+  const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno/avaliacao&tema=claro`, async ({ abrirRecolhidos, ev, clicarTexto, esperarTexto, temTexto, foto }) => {
     confere(await esperarTexto("Evolução"), "tela Evolução abre");
     for (const aba of ["Progresso", "Corpo", "Treinos", "Avaliações"]) confere(await temTexto(aba), `aba ${aba}`);
 
@@ -79,7 +79,7 @@ const contagem = (ev) => ev(`(document.body.innerText.match(/(\\d+) exerc[ií]ci
 // Aviso do push chegando no aparelho com outra conta (aluno logado, aviso do treinador).
 {
   console.log("Aviso de conta errada");
-  await sessao(`${base}?demo=aluno&ir=/aluno&tema=claro`, async ({ ev, esperarTexto, temTexto }) => {
+  await sessao(`${base}?demo=aluno&ir=/aluno&tema=claro`, async ({ abrirRecolhidos, ev, esperarTexto, temTexto }) => {
     await esperarTexto("Olá");
     // No modo demonstração não há login real: o aviso exige perfil carregado, então só confere que a página não quebra com ?para=
     await ev(`history.pushState({}, "", "/aluno?para=treinador"); window.dispatchEvent(new PopStateEvent("popstate"))`);
@@ -91,7 +91,7 @@ const contagem = (ev) => ev(`(document.body.innerText.match(/(\\d+) exerc[ií]ci
 // ---------- Treinador ----------
 {
   console.log("Treinador");
-  const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador&tema=claro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
+  const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador&tema=claro`, async ({ abrirRecolhidos, ev, clicarTexto, esperarTexto, temTexto, foto }) => {
     await esperarTexto("Olá");
     confere(await temTexto("novidades"), "novidades dos alunos na faixa de atenção do início");
 
@@ -166,6 +166,7 @@ const contagem = (ev) => ev(`(document.body.innerText.match(/(\\d+) exerc[ií]ci
     await ir(ev, "/treinador/alunos/demo-1", 3000);
     await clicarTexto("Evolução", { seletor: "nav button[aria-pressed]" });
     await dormir(700);
+    await abrirRecolhidos();
     confere(await temTexto("Progressão de treino") || (await temTexto("dias de treino registrados")), "ficha do aluno: progressão");
     confere(await temTexto("Recordes nas últimas 2 semanas"), "ficha do aluno: recordes");
     await foto("ficha-aluno-progresso");
@@ -187,6 +188,7 @@ const contagem = (ev) => ev(`(document.body.innerText.match(/(\\d+) exerc[ií]ci
     confere(await temTexto("Pedido enviado ao aluno"), "pedido de avaliação enviado");
     // Perfil: avisos no celular.
     await ir(ev, "/treinador/perfil", 2200);
+    await abrirRecolhidos("avisos");
     confere(await temTexto("Receber avisos de alunos"), "perfil: ativar avisos do treinador");
   });
   confere(!erros.some((e) => !/favicon|Failed to load resource|net::ERR|googleapis|gstatic|ytimg/i.test(e)), "sem erros de console");
@@ -195,7 +197,7 @@ const contagem = (ev) => ev(`(document.body.innerText.match(/(\\d+) exerc[ií]ci
 // ---------- Admin ----------
 {
   console.log("Admin");
-  const { erros } = await sessao(`${base}?demo=admin&ir=/admin/biblioteca&tema=claro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
+  const { erros } = await sessao(`${base}?demo=admin&ir=/admin/biblioteca&tema=claro`, async ({ abrirRecolhidos, ev, clicarTexto, esperarTexto, temTexto, foto }) => {
     confere(await esperarTexto("Biblioteca"), "biblioteca do admin abre");
     confere(await esperarTexto("Supino reto com barra"), "lista os exercícios");
     confere(await temTexto("Filtros"), "admin tem filtros");

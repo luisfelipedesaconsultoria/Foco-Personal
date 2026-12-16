@@ -25,12 +25,13 @@ console.log("Treinador: lista de alunos sem atalhos duplicados");
 
 console.log("Treinador: ficha do aluno");
 {
-  const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/alunos/demo-1&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
+  const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/alunos/demo-1&tema=escuro`, async ({ abrirRecolhidos, ev, clicarTexto, esperarTexto, temTexto, foto }) => {
     await esperarTexto("Rebeca", 12000);
     confere(!(await temTexto("Histórico de avaliações")) && !(await temTexto("Registrar medidas")), "Resumo não repete medidas e histórico (ficam em Evolução)");
 
     await clicarTexto("Evolução", { seletor: "[aria-pressed]" });
     await dormir(1500);
+    await abrirRecolhidos();
     confere(await temTexto("Corpo: peso e medidas"), "Evolução tem o corpo (peso, cintura, gordura)");
     confere(await temTexto("Registrar peso e medidas"), "registrar medidas fica na Evolução");
     confere(await temTexto("Fotos de acompanhamento"), "Evolução tem a linha do tempo de fotos");
@@ -71,7 +72,7 @@ console.log("Treinador: ficha do aluno");
 
 console.log("Aluno");
 {
-  const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno/avaliacao%3Faba%3Dcorpo&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
+  const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno/avaliacao%3Faba%3Dcorpo&tema=escuro`, async ({ abrirRecolhidos, ev, clicarTexto, esperarTexto, temTexto, foto }) => {
     confere(await esperarTexto("Fotos de acompanhamento", 12000), "aba Corpo mostra as fotos");
     confere((await ev(`document.querySelectorAll('img[alt="Frente"]').length`)) >= 2, "o aluno vê as fotos que enviou e as do treinador");
     confere((await temTexto("Comparar antes e depois")) && (await temTexto("Nova rodada")), "comparar e enviar novas fotos");

@@ -18,7 +18,7 @@ const itens = (ev) => ev(`document.querySelectorAll('[data-testid="tutorial-item
 console.log("Personal: Mais → Tutorial");
 {
   const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/mais&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
-    confere(await esperarTexto("Ajuda", 12000), "Mais tem o grupo Ajuda");
+    confere(await esperarTexto("Tutorial", 12000), "Mais tem o atalho Tutorial");
     await foto("mais-ajuda");
     await clicarTexto("Tutorial");
     await dormir(800);

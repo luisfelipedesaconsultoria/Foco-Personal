@@ -18,7 +18,7 @@ const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
     `${base}?demo=treinador&ir=/treinador/treinos&tema=escuro`,
     async ({ ev, clicarTexto, temTexto, esperarTexto, foto }) => {
       const r = {};
-      r.biblioteca = await esperarTexto("Programas prontos");
+      r.biblioteca = await esperarTexto("Programas e treinos");
       await foto("01-biblioteca");
       r.abriuModelo = await clicarTexto("ABC · Hipertrofia", { seletor: "button" });
       await dormir(700);
@@ -44,7 +44,7 @@ const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
       r.banco = await temTexto("no treino");
       await clicarTexto("Hip thrust com barra", { seletor: "button" });
       await foto("05-banco");
-      await clicarTexto("Pronto", { seletor: "button" });
+      await clicarTexto("Pronto", { seletor: "[role=dialog] button" });
       await dormir(400);
       r.adicionou = await temTexto("Hip thrust com barra");
       // escolhe aluno e atribui

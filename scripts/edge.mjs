@@ -76,16 +76,44 @@ export async function sessao(url, roteiro, { largura = 390, altura = 900, escala
     await dormir(7000);
 
     const ev = async (js) => (await cmd("Runtime.evaluate", { expression: js, awaitPromise: true, returnByValue: true })).result?.result?.value;
-    const clicarTexto = async (texto, { seletor = "button, a, [role=button]", ultimo = false } = {}) =>
+    // Blocos que só abrem ao toque (componente Recolhe, Fileira recolhível, "Ajustar..."): botões com aria-expanded="false".
+    const SEL_RECOLHIDO = 'button[aria-expanded="false"]:not([aria-haspopup])';
+    const clicarDireto = async (texto, seletor, ultimo) =>
       ev(`(() => { const t = ${JSON.stringify(texto)}.toLowerCase(); const els = [...document.querySelectorAll(${JSON.stringify(seletor)})].filter(e => (e.innerText || e.getAttribute('aria-label') || '').toLowerCase().includes(t)); const e = ${ultimo ? "els[els.length-1]" : "els[0]"}; if (!e) return false; e.click(); return true; })()`);
-    const temTexto = async (texto) => ev(`document.body.innerText.toLowerCase().includes(${JSON.stringify(texto.toLowerCase())})`);
+    const temDireto = async (texto) => ev(`document.body.innerText.toLowerCase().includes(${JSON.stringify(texto.toLowerCase())})`);
+    // Abre os blocos recolhidos que contêm o texto (ou todos, sem argumento), uma rodada.
+    const abrirRecolhidos = async (texto = "") => {
+      for (let i = 0; i < 4; i++) {
+        const n = await ev(`(() => { const t = ${JSON.stringify(texto)}.toLowerCase(); const bs = [...document.querySelectorAll('${SEL_RECOLHIDO}')].filter((b) => !t || b.innerText.toLowerCase().includes(t)); bs.forEach((b) => b.click()); return bs.length; })()`);
+        await dormir(300);
+        if (!n) break;
+      }
+    };
+    // Um bloco por vez até o teste achar o que procura (alguns grupos abrem um de cada vez e fecham o anterior).
+    const abrirAteAchar = async (achou) => {
+      for (let rodada = 0; rodada < 2; rodada++) {
+        const n = await ev(`document.querySelectorAll('${SEL_RECOLHIDO}').length`);
+        if (!n) return false;
+        for (let i = 0; i < n; i++) {
+          const clicou = await ev(`(() => { const b = document.querySelector('${SEL_RECOLHIDO}'); if (!b) return false; b.click(); return true; })()`);
+          if (!clicou) break;
+          await dormir(250);
+          if (await achou()) return true;
+        }
+      }
+      return false;
+    };
+    const clicarTexto = async (texto, { seletor = "button, a, [role=button]", ultimo = false } = {}) =>
+      (await clicarDireto(texto, seletor, ultimo)) || abrirAteAchar(() => clicarDireto(texto, seletor, ultimo));
+    // Procura o texto também dentro dos blocos recolhidos: o teste não precisa saber o que está aberto ou fechado.
+    const temTexto = async (texto) => (await temDireto(texto)) || abrirAteAchar(() => temDireto(texto));
     const esperarTexto = async (texto, ms = 6000) => {
       const fim = Date.now() + ms;
       while (Date.now() < fim) {
-        if (await temTexto(texto)) return true;
+        if (await temDireto(texto)) return true;
         await dormir(250);
       }
-      return false;
+      return abrirAteAchar(() => temDireto(texto));
     };
     const foto = async (nome) => {
       if (!pastaFotos) return;
@@ -94,7 +122,7 @@ export async function sessao(url, roteiro, { largura = 390, altura = 900, escala
       writeFileSync(join(pastaFotos, `${nome}.png`), Buffer.from(r.result.data, "base64"));
     };
     const violacoesCsp = async () => (await ev("window.__csp || []")) || [];
-    const saida = await roteiro({ ev, clicarTexto, temTexto, esperarTexto, foto, cmd, violacoesCsp });
+    const saida = await roteiro({ ev, clicarTexto, abrirRecolhidos, temTexto, esperarTexto, foto, cmd, violacoesCsp });
     return { saida, erros };
   } finally {
     try {

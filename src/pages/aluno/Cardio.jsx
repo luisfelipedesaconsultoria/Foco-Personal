@@ -9,7 +9,7 @@ import { StatTile, COR_SEM_LEITURA } from "../../components/aula/AulaUI";
 import { SeletorMeta, MetaDestaque } from "../../components/aula/MetaUI";
 import TelaCheiaTreino from "../../components/aula/TelaCheiaTreino";
 import { rotuloMeta } from "../../lib/metas";
-import { Card, SectionLabel, Sheet, BarraProgresso, ProgressRing, PrimaryButton, OutlineButton, Spinner } from "../../components/ui";
+import { Card, SectionLabel, Sheet, BarraProgresso, ProgressRing, PrimaryButton, OutlineButton, Spinner, Recolhe } from "../../components/ui";
 import { calcularXP, nivelDoXP } from "../../lib/gamificacao";
 import { HR_ZONES } from "../../lib/calorieCalc";
 import { mmss } from "../../lib/aoVivo";
@@ -34,11 +34,13 @@ export default function Cardio() {
 
       <div className="mt-3">{t.noAr ? (t.treino.aguardando ? <Preparo t={t} /> : <TreinoNoAr t={t} gam={gam} />) : <IniciarTreino t={t} />}</div>
 
-      <SectionLabel>Suas aulas</SectionLabel>
-      <HistoricoAulasAluno versao={t.versao} />
+      <Recolhe titulo="Suas aulas" resumo="Aulas ao vivo que você já fez" className="!mt-5" semPadding data-testid="cardio-aulas">
+        <div className="px-3.5 pb-3.5 pt-3"><HistoricoAulasAluno versao={t.versao} /></div>
+      </Recolhe>
 
-      <SectionLabel>Sua semana e últimas sessões</SectionLabel>
-      <HistoricoCardio key={t.versao} gamificacao={gam} />
+      <Recolhe titulo="Sua semana e últimas sessões" resumo="Minutos nas zonas e histórico do cardio" semPadding data-testid="cardio-historico">
+        <div className="px-3.5 pb-3.5 pt-3"><HistoricoCardio key={t.versao} gamificacao={gam} /></div>
+      </Recolhe>
     </div>
   );
 }
