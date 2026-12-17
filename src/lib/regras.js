@@ -10,6 +10,7 @@ export const CHECKIN_DIAS = [7, 14, 21, 30];
 export const CICLO_ADERENCIA = [50, 60, 70, 80];
 export const GUARDA_DIAS = [30, 60, 90, 180];
 export const ESPERA_DIAS = [0, 2, 3, 5, 7];
+export const INTERESSADO_DIAS = [0, 3, 5, 7, 14];
 export const VENCENDO_DIAS = [3, 5, 7, 10];
 export const CARGA_HISTORICO = [1, 2, 3];
 export const CARGA_TETO = [0, 10, 15, 20];
@@ -43,7 +44,7 @@ export function resumoFalta(f) {
 export const PADRAO_REGRAS = {
   bloqueio: { ativo: true, toleranciaDias: 0 },
   falta: { ativo: false, avisoHoras: 12, reporDias: 14, semAviso: "perde" },
-  atencao: { faltas: true, queda: true, checkin: true, faltasQtd: 2, checkinDias: 14, contato: false, contatoDias: 7, saude: false, ciclo: true, cicloAderencia: 70, espera: 3 },
+  atencao: { faltas: true, queda: true, checkin: true, faltasQtd: 2, checkinDias: 14, contato: false, contatoDias: 7, saude: false, ciclo: true, cicloAderencia: 70, espera: 3, interessado: 5 },
   cuidado: { aniversario: true, retorno: true, parabens: true, mensal: true, reteste: true },
   aceite: { ativo: false },
   guarda: { videosDias: 90 },

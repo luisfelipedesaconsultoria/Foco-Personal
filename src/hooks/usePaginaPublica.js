@@ -7,7 +7,8 @@ import { PAGINA_VAZIA, slugDe } from "../lib/paginaPublica";
 const demo = {
   pagina: { ...PAGINA_VAZIA, ativa: true, slug: "demo-personal", titulo: "Treino com o Personal Demo", apresentacao: "Musculação, corrida e emagrecimento com acompanhamento de perto.", whatsapp: "11999990000", servicos: [{ id: "s1", nome: "Consultoria online", descricao: "Treino no app e ajustes toda semana.", preco: 199.9 }] },
   interessados: [
-    { id: "i1", nome: "Paula Mendes", telefone: "11988887777", email: null, servico: "Consultoria online", mensagem: "Quero voltar a treinar.", status: "novo", criadoEm: new Date().toISOString(), contatadoEm: null },
+    { id: "i1", nome: "Paula Mendes", telefone: "11988887777", email: null, servico: "Consultoria online", mensagem: "Quero voltar a treinar.", status: "novo", criadoEm: new Date().toISOString(), contatadoEm: null, chamadoDias: null, retomar: false },
+    { id: "i2", nome: "Carlos Dias", telefone: "11977776666", email: null, servico: "Presencial", mensagem: "Queria saber os horários.", status: "contatado", criadoEm: new Date(Date.now() - 9 * 86400000).toISOString(), contatadoEm: new Date(Date.now() - 6 * 86400000).toISOString(), chamadoDias: 6, retomar: true },
   ],
 };
 
@@ -66,7 +67,7 @@ export function useInteressados() {
     async (id, status) => {
       if (isDemo) {
         const i = demo.interessados.find((x) => x.id === id);
-        if (i) i.status = status;
+        if (i) Object.assign(i, { status, retomar: false, ...(status === "contatado" ? { contatadoEm: new Date().toISOString(), chamadoDias: 0 } : {}) });
       } else {
         await apiPost("/api/pagina-publica?acao=interessado", { id, status });
       }

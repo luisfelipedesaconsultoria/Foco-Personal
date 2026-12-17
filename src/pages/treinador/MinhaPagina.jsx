@@ -7,6 +7,7 @@ import { useToast } from "../../components/Toast";
 import { Card, PrimaryButton, SectionLabel, Spinner, inputCls, Recolhe } from "../../components/ui";
 import Interruptor from "../../components/Interruptor";
 import ListaInteressados from "../../components/ListaInteressados";
+import { pedeAcao } from "../../lib/paginaPublica";
 import EditorVendas, { CamposPlanoVendas } from "../../components/vendas/EditorVendas";
 import { PAGINA_VAZIA, SERVICOS_MAX, slugDe, urlDaPagina } from "../../lib/paginaPublica";
 import { whatsappUrl } from "../../lib/format";
@@ -89,7 +90,7 @@ export default function MinhaPagina() {
     }
   };
 
-  const novos = lista.data ? lista.data.interessados.filter((i) => i.status === "novo").length : 0;
+  const novos = lista.data ? lista.data.interessados.filter(pedeAcao).length : 0;
 
   return (
     <div className="px-[18px] pt-6 pb-8 page-enter">

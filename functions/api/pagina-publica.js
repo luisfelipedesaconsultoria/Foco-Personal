@@ -14,6 +14,7 @@ const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, requireRole } = require('../lib/auth-server');
 const { avisarTreinador } = require('../lib/notificar');
 const { limparPagina, paginaPublica, limparInteresse } = require('../lib/pagina');
+const { efetivas } = require('../lib/regras');
 
 const HORA_MS = 3600 * 1000;
 const POR_IP_HORA = 3;
@@ -102,8 +103,21 @@ module.exports = async (req, res) => {
         .order('created_at', { ascending: false })
         .limit(60);
       if (error) throw error;
-      const lista = (data || []).map((i) => ({ id: i.id, nome: i.nome, telefone: i.telefone, email: i.email || null, servico: i.servico || null, mensagem: i.mensagem || null, status: i.status, preCadastro: String(i.mensagem || "").startsWith('[Pré-cadastro]'), criadoEm: i.created_at, contatadoEm: i.contatado_em || null }));
-      res.status(200).json({ interessados: lista, novos: lista.filter((i) => i.status === 'novo').length });
+      // Chamado e sem desfecho há mais que o prazo do personal (regra atencao.interessado): volta para a Atenção como "retomar".
+      const { data: trein } = await supabase.from('treinadores').select('regras').eq('id', auth.treinadorId).maybeSingle();
+      const lembrarDias = efetivas(trein || {}, null).atencao.interessado;
+      const agora = Date.now();
+      const lista = (data || []).map((i) => {
+        const chamadoEm = i.contatado_em ? Date.parse(i.contatado_em) : NaN;
+        const parado = i.status === 'contatado' && !Number.isNaN(chamadoEm);
+        return {
+          id: i.id, nome: i.nome, telefone: i.telefone, email: i.email || null, servico: i.servico || null, mensagem: i.mensagem || null, status: i.status,
+          preCadastro: String(i.mensagem || "").startsWith('[Pré-cadastro]'), criadoEm: i.created_at, contatadoEm: i.contatado_em || null,
+          chamadoDias: parado ? Math.floor((agora - chamadoEm) / 86400000) : null,
+          retomar: parado && lembrarDias > 0 && agora - chamadoEm >= lembrarDias * 86400000,
+        };
+      });
+      res.status(200).json({ interessados: lista, novos: lista.filter((i) => i.status === 'novo').length, retomar: lista.filter((i) => i.retomar).length });
       return;
     }
 

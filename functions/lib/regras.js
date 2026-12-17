@@ -33,6 +33,7 @@ const FALTAS_QTD = [2, 3, 4];
 const CHECKIN_DIAS = [7, 14, 21, 30];
 const CICLO_ADERENCIA = [50, 60, 70, 80];
 const ESPERA_DIAS = [0, 2, 3, 5, 7]; // 0 = não separar quem já foi chamado
+const INTERESSADO_DIAS = [0, 3, 5, 7, 14]; // 0 = não lembrar do interessado que não respondeu
 const VENCENDO_DIAS = [3, 5, 7, 10]; // janela da cobrança "vencendo"
 const CARGA_HISTORICO = [1, 2, 3];
 const CARGA_TETO = [0, 10, 15, 20]; // 0 = sem teto
@@ -54,6 +55,8 @@ const GRUPOS = {
     cicloAderencia: { opcoes: CICLO_ADERENCIA, padrao: 70, erro: 'Aderência mínima para progredir inválida.' },
     // Depois de chamar o aluno por faltas, sumiço, queda, check-in ou falta de contato, ele sai da frente por alguns dias ("aguardando retorno") e volta se não responder.
     espera: { opcoes: ESPERA_DIAS, padrao: 3, erro: 'Dias de espera depois de chamar o aluno inválidos.' },
+    // Quem pediu para treinar pela página e foi chamado, mas não virou aluno nem foi descartado: volta para a Atenção depois de alguns dias, para você retomar ou encerrar.
+    interessado: { opcoes: INTERESSADO_DIAS, padrao: 5, erro: 'Prazo para retomar o interessado inválido.' },
   },
   cuidado: {
     aniversario: { bool: true, padrao: true, erro: 'Aniversário: informe ligado ou desligado.' },

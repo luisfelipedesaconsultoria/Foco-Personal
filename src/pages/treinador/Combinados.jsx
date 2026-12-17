@@ -6,7 +6,7 @@ import { useToast } from "../../components/Toast";
 import { Card, Chip, Recolhe } from "../../components/ui";
 import Interruptor from "../../components/Interruptor";
 import { IconChevronRight } from "../../icons";
-import { TOLERANCIAS, AVISO_HORAS, REPOR_DIAS, FALTAS_QTD, CHECKIN_DIAS, CICLO_ADERENCIA, ESPERA_DIAS, VENCENDO_DIAS, CARGA_HISTORICO, CARGA_TETO, GUARDA_DIAS, SINAIS_ATENCAO, AVISOS_DE_CUIDADO, PADRAO_REGRAS, rotuloTolerancia, rotuloAviso, rotuloPrazo, resumoBloqueio, resumoFalta, resumoSinais } from "../../lib/regras";
+import { TOLERANCIAS, AVISO_HORAS, REPOR_DIAS, FALTAS_QTD, CHECKIN_DIAS, CICLO_ADERENCIA, ESPERA_DIAS, INTERESSADO_DIAS, VENCENDO_DIAS, CARGA_HISTORICO, CARGA_TETO, GUARDA_DIAS, SINAIS_ATENCAO, AVISOS_DE_CUIDADO, PADRAO_REGRAS, rotuloTolerancia, rotuloAviso, rotuloPrazo, resumoBloqueio, resumoFalta, resumoSinais } from "../../lib/regras";
 import BotaoVoltar from "../../components/BotaoVoltar";
 
 // Cartão com o interruptor da regra. As opções (prazos, tolerâncias) só aparecem ao tocar em "Ajustar".
@@ -220,6 +220,11 @@ export default function Combinados() {
         <Opcoes rotulo="Depois de chamar o aluno, esperar a resposta por">
           {ESPERA_DIAS.map((d) => (
             <Chip key={d} ativo={atencao.espera === d} disabled={salvando} onClick={() => mudarAtencao({ espera: d }, d === 0 ? "Quem você chama continua na lista até o sinal passar." : `Quem você chama espera ${d} dias em \"Já chamados\" e volta para a frente se não responder.`)}>{d === 0 ? "Não separar" : `${d} dias`}</Chip>
+          ))}
+        </Opcoes>
+        <Opcoes rotulo="Interessado que você chamou e não respondeu: lembrar depois de">
+          {INTERESSADO_DIAS.map((d) => (
+            <Chip key={d} ativo={atencao.interessado === d} disabled={salvando} onClick={() => mudarAtencao({ interessado: d }, d === 0 ? "Quem pediu para treinar e foi chamado não volta para a Atenção." : `Quem você chamou e não virou aluno volta para a Atenção depois de ${d} dias.`)}>{d === 0 ? "Não lembrar" : `${d} dias`}</Chip>
           ))}
         </Opcoes>
       </Recolhe>

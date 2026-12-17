@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Badge, Card } from "./ui";
 import { useToast } from "./Toast";
 import { whatsappUrl } from "../lib/format";
-import { mensagemPara } from "../lib/paginaPublica";
+import { mensagemPara, pedeAcao } from "../lib/paginaPublica";
 import { suave } from "../lib/tema";
 import { useCriarConvite } from "../hooks/useConvites";
 
@@ -16,14 +16,14 @@ function quando(iso) {
   return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) + " " + d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
 }
 
-// Quem pediu para treinar pela página pública. `soNovos`: só os que ainda esperam resposta (usado na Atenção).
-export default function ListaInteressados({ interessados, marcar, soNovos = false }) {
+// Quem pediu para treinar pela página pública. `soPendentes`: só os que esperam uma ação sua, novos ou chamados há tempo sem desfecho (usado na Atenção).
+export default function ListaInteressados({ interessados, marcar, soPendentes = false }) {
   const toast = useToast();
   const navigate = useNavigate();
   const [ocupado, setOcupado] = useState(null);
   const [convites, setConvites] = useState({}); // contato -> convite individual já criado
   const criarConvite = useCriarConvite();
-  const lista = soNovos ? interessados.filter((i) => i.status === "novo") : interessados;
+  const lista = soPendentes ? interessados.filter(pedeAcao) : interessados;
 
   const mudar = async (i, status, aviso) => {
     setOcupado(i.id);
@@ -60,6 +60,8 @@ export default function ListaInteressados({ interessados, marcar, soNovos = fals
             <div className="font-bold text-[0.9375rem] break-words">{i.nome}</div>
             {i.preCadastro && i.status !== "aluno" && i.status !== "descartado" ? (
               <Badge color="rgb(var(--c-atencao-texto))" bg={suave("rgb(var(--c-atencao-texto))", 18)}>Aguardando aprovação</Badge>
+            ) : i.retomar ? (
+              <Badge color="rgb(var(--c-atencao-texto))" bg={suave("rgb(var(--c-atencao-texto))", 18)}>Sem resposta</Badge>
             ) : (
               <Badge color={COR[i.status]} bg={suave(COR[i.status], 16)}>{ROTULO[i.status] || i.status}</Badge>
             )}
@@ -69,6 +71,7 @@ export default function ListaInteressados({ interessados, marcar, soNovos = fals
             {!i.preCadastro && i.servico ? `${i.servico} · ` : ""}
             {quando(i.criadoEm)}
           </div>
+          {i.retomar && <div data-testid="interessado-retomar" className="text-[0.8125rem] font-bold mt-1" style={{ color: "rgb(var(--c-atencao-texto))" }}>Você o chamou há {i.chamadoDias} dias e ele ainda não virou aluno. Retome ou encerre.</div>}
           {i.mensagem && <div className="mt-2 rounded-[12px] bg-surface2 px-3 py-2 text-[0.8125rem] leading-relaxed">{i.preCadastro ? i.mensagem.replace("[Pré-cadastro] ", "") : i.mensagem}</div>}
           {(i.status === "novo" || i.status === "contatado") && (
             <div className="flex flex-wrap gap-2 mt-3">
@@ -76,7 +79,7 @@ export default function ListaInteressados({ interessados, marcar, soNovos = fals
                 href={whatsappUrl(i.telefone, mensagemPara(i.nome))}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={() => i.status === "novo" && mudar(i, "contatado")}
+                onClick={() => pedeAcao(i) && mudar(i, "contatado")}
                 aria-label={`Chamar ${i.nome} no WhatsApp`}
                 className="min-h-[44px] px-4 rounded-[12px] bg-green text-onGreen font-extrabold text-[0.8125rem] toque flex items-center"
               >
@@ -108,7 +111,7 @@ export default function ListaInteressados({ interessados, marcar, soNovos = fals
                 href={whatsappUrl(i.telefone, `Oi, ${i.nome.split(" ")[0]}! Para entrar no meu app de treino, crie sua conta por este link: ${convites[i.id].link}`)}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={() => i.status === "novo" && mudar(i, "contatado")}
+                onClick={() => pedeAcao(i) && mudar(i, "contatado")}
                 className="mt-2.5 min-h-[44px] px-4 rounded-[12px] bg-green text-onGreen font-extrabold text-[0.8125rem] toque inline-flex items-center"
               >
                 Enviar no WhatsApp

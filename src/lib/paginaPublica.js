@@ -31,4 +31,7 @@ export const PAGINA_VAZIA = {
   vendas: null,
 };
 
+// Quem pediu para treinar e espera uma ação sua: ainda não foi chamado, ou foi chamado e passou do prazo sem desfecho.
+export const pedeAcao = (i) => i.status === "novo" || !!i.retomar;
+
 export const mensagemPara = (nome) => `Oi${nome ? `, ${String(nome).split(" ")[0]}` : ""}! Vi seu contato pela minha página e vamos conversar sobre o seu treino. Qual é o seu objetivo?`;
