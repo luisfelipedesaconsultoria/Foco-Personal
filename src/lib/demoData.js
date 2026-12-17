@@ -8,6 +8,7 @@ export const demoAlunos = [
   { id: "demo-1", treinadorId: "demo-treinador", nome: "Rebeca Vaz", tipo: "consultoria", status: "ativo", idade: 29, fcMaxAuto: 188, fcMaxEfetiva: 188, rotina: [{ dia: 2, hora: null }, { dia: 4, hora: null }, { dia: 6, hora: null }], pesoKg: 68, metaPesoKg: 90, genero: "feminino", diasSemTreinar: 0, comTreino: true, gamificacao: true, toleranciaAtrasoDias: 0, treinadorNome: "Luis Felipe" },
   { id: "demo-2", treinadorId: "demo-treinador", nome: "João Pedro", tipo: "presencial", status: "ativo", idade: 34, dataNascimento: "1992-04-18", fcMaxAuto: 184, fcMaxEfetiva: 184, rotina: [{ dia: 1, hora: "18:00" }, { dia: 3, hora: "18:00" }, { dia: 5, hora: "07:00" }], mensagensNaoLidas: 2, pesoKg: 82, genero: "masculino", diasSemTreinar: 9, comTreino: true },
   { id: "demo-3", treinadorId: "demo-treinador", nome: "Marina Costa", tipo: "consultoria", status: "ativo", idade: 26, pesoKg: 60, genero: "feminino", diasSemTreinar: null, comTreino: false },
+  { id: "demo-4", treinadorId: "demo-treinador", nome: "Paulo Rocha", tipo: "presencial", status: "ativo", idade: 41, pesoKg: 82, genero: "masculino", diasSemTreinar: 3, comTreino: true },
 ];
 
 demoAlunos[0].tags = ["vip", "manhã"];
@@ -21,6 +22,7 @@ demoAlunos[1].diaVencimento = 12;
 demoAlunos[0].resumo = { pagamento: { estado: "em_dia" }, avaliacao: { feita: true, ultimaEm: "2026-11-20", dias: 20, intervaloDias: 30, vencida: false } };
 demoAlunos[1].resumo = { pagamento: { estado: "atrasado", atrasoDias: 5, pendentes: 1, avisou: false }, avaliacao: { feita: false, ultimaEm: null, dias: null, intervaloDias: 30, vencida: true } };
 demoAlunos[2].resumo = { pagamento: { estado: "sem_mensalidade" }, avaliacao: { feita: false, ultimaEm: null, dias: null, intervaloDias: null, vencida: false } };
+demoAlunos[3].resumo = { pagamento: { estado: "sem_mensalidade" }, avaliacao: { feita: false, ultimaEm: null, dias: null, intervaloDias: null, vencida: false } };
 export const demoVitrine = {
   frase: "Treino com método e constância",
   cref: "CREF 012345-G/SP",
@@ -86,8 +88,18 @@ export const demoAlertas = [
   { alunoId: "demo-1", nome: "Rebeca Vaz", telefone: "11977770000", tipo: "ciclo", dias: 0, aderencia: 58, feitas: 14, previstas: 24, semanas: 6, decisao: "reconstruir", contatoDias: 4 },
   { alunoId: "demo-2", nome: "João Pedro", telefone: "11999990000", tipo: "sem_checkin", dias: 18, contatoDias: 9 },
   { alunoId: "demo-3", nome: "Marina Costa", telefone: "11988880000", tipo: "sem_treino", dias: null, contatoDias: null },
+  { alunoId: "demo-4", nome: "Paulo Rocha", telefone: "11966660000", tipo: "queda", dias: 14, antes: 6, agora: 2, contatoDias: 6 },
   { alunoId: "demo-1", nome: "Rebeca Vaz", telefone: "11977770000", tipo: "reposicao", dias: 11, creditos: 1, contatoDias: 2 },
 ];
+
+// Ciclo fechado na demonstração: quem o personal chama (Enviar aviso) passa a "aguardando retorno" e a lista mostra a diferença na hora.
+const demoChamados = new Set();
+const ENGAJAMENTO_DEMO = ["sumiu", "faltas", "queda", "sem_checkin", "sem_contato"];
+export const demoRegistrarContato = (alunoId, motivo) => ENGAJAMENTO_DEMO.includes(motivo) && demoChamados.add(alunoId);
+export const demoRetornos = [{ alunoId: "demo-1", nome: "Rebeca Vaz", chamadoDias: 3, voltouDias: 1 }];
+export function demoAlertasAgora() {
+  return demoAlertas.map((a) => (demoChamados.has(a.alunoId) && ENGAJAMENTO_DEMO.includes(a.tipo) ? { ...a, aguardando: true, chamadoDias: 0 } : a));
+}
 
 // Sugestões de aviso de cuidado (modo demonstração).
 export const demoCuidados = [

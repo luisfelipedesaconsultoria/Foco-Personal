@@ -48,7 +48,7 @@ const tipos = (lista) => lista.map((a) => a.tipo);
 // ---------- regras ----------
 test('regras: sinais, avisos de cuidado e aceite têm padrão, escolha do personal e exceção por aluno', () => {
   const padrao = efetivas({ regras: {} }, { regras: {} });
-  assert.deepEqual(padrao.atencao, { faltas: true, queda: true, checkin: true, faltasQtd: 2, checkinDias: 14, contato: false, contatoDias: 7, saude: false, ciclo: true, cicloAderencia: 70 });
+  assert.deepEqual(padrao.atencao, { faltas: true, queda: true, checkin: true, faltasQtd: 2, checkinDias: 14, contato: false, contatoDias: 7, saude: false, ciclo: true, cicloAderencia: 70, espera: 3 });
   assert.deepEqual(padrao.cuidado, { aniversario: true, retorno: true, parabens: true, mensal: true, reteste: true });
   assert.deepEqual(padrao.aceite, { ativo: false });
 

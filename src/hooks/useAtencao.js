@@ -20,14 +20,18 @@ export function useAtencao() {
   const ajustes = (rAjustes.data?.pendentes || 0) + (rAjustes.data?.avisos || 0);
   const hojeIso = hojeLocal();
 
-  const itensAlunos = useMemo(
-    () => montarItensAlunos({ alertas: rAlertas.data || [], pendencias: rFin.data?.pendencias || [], alunos: rAlunos.data || [], hojeIso }),
+  const todosItens = useMemo(
+    () => montarItensAlunos({ alertas: rAlertas.data?.alertas || [], pendencias: rFin.data?.pendencias || [], alunos: rAlunos.data || [], hojeIso }),
     [rAlertas.data, rFin.data, rAlunos.data, hojeIso]
   );
+  // Ciclo fechado: quem o personal já chamou espera a resposta fora da fila do que precisa dele agora.
+  const itensAlunos = useMemo(() => todosItens.filter((i) => !i.aguardando), [todosItens]);
+  const chamados = useMemo(() => todosItens.filter((i) => i.aguardando), [todosItens]);
+  const retornos = rAlertas.data?.retornos || [];
   const cuidados = rCuidados.data || [];
   // Quem se cadastrou sozinho com o código e espera o personal aprovar.
   const aguardando = (rAlunos.data || []).filter((a) => a.status === "aguardando");
-  const base = { itensAlunos, novidades, videos, ajustes, cuidados: cuidados.length, aguardando: aguardando.length };
+  const base = { itensAlunos, novidades, videos, ajustes, cuidados: cuidados.length, aguardando: aguardando.length, chamados: chamados.length };
 
   const refetch = () => {
     rAlunos.refetch();
@@ -42,6 +46,8 @@ export function useAtencao() {
   return {
     carregando,
     itensAlunos,
+    chamados,
+    retornos,
     novidades,
     videos,
     ajustes,

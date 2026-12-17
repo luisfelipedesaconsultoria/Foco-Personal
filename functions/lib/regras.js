@@ -5,7 +5,7 @@
 //
 // Formato guardado:
 //   { aula: { podioAoAluno }, treino: { trocaExercicio }, bloqueio: { ativo, toleranciaDias* }, falta: { ativo, avisoHoras, reporDias, semAviso },
-//     agenda: { filaDeEspera }, testes: { classificacao }, atencao: { faltas, queda, checkin, faltasQtd, checkinDias, contato, contatoDias, saude, ciclo, cicloAderencia }, saude: { travar }, carga: { historicoMinimo, tetoSalto }, cuidado: { aniversario, retorno, parabens, mensal, reteste },
+//     agenda: { filaDeEspera }, testes: { classificacao }, atencao: { faltas, queda, checkin, faltasQtd, checkinDias, contato, contatoDias, saude, ciclo, cicloAderencia, espera }, saude: { travar }, carga: { historicoMinimo, tetoSalto }, cuidado: { aniversario, retorno, parabens, mensal, reteste },
 //     aceite: { ativo }, gamificacao*, automacoes*: { [id]: boolean } }          (* só no aluno; no personal a gamificação é a coluna própria)
 
 const { REGRAS } = require('./automacoes');
@@ -32,6 +32,7 @@ const AUTOMACOES_DO_ALUNO = REGRAS.filter((r) => r.grupo !== 'voce').map((r) => 
 const FALTAS_QTD = [2, 3, 4];
 const CHECKIN_DIAS = [7, 14, 21, 30];
 const CICLO_ADERENCIA = [50, 60, 70, 80];
+const ESPERA_DIAS = [0, 2, 3, 5, 7]; // 0 = não separar quem já foi chamado
 const CARGA_HISTORICO = [1, 2, 3];
 const CARGA_TETO = [0, 10, 15, 20]; // 0 = sem teto
 const GUARDA_DIAS = [30, 60, 90, 180];
@@ -50,6 +51,8 @@ const GRUPOS = {
     // Ciclo da periodização que terminou: o app calcula a aderência e já sugere se o próximo ciclo progride ou recomeça mais leve.
     ciclo: { bool: true, padrao: true, erro: 'Sinal de ciclo terminado: informe ligado ou desligado.' },
     cicloAderencia: { opcoes: CICLO_ADERENCIA, padrao: 70, erro: 'Aderência mínima para progredir inválida.' },
+    // Depois de chamar o aluno por faltas, sumiço, queda, check-in ou falta de contato, ele sai da frente por alguns dias ("aguardando retorno") e volta se não responder.
+    espera: { opcoes: ESPERA_DIAS, padrao: 3, erro: 'Dias de espera depois de chamar o aluno inválidos.' },
   },
   cuidado: {
     aniversario: { bool: true, padrao: true, erro: 'Aniversário: informe ligado ou desligado.' },

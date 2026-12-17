@@ -7,10 +7,10 @@ import ListaInteressados from "../../components/ListaInteressados";
 import AprovarAluno from "../../components/AprovarAluno";
 import { useAprovarAluno } from "../../hooks/useConvites";
 import { useToast } from "../../components/Toast";
-import { textoContato } from "../../lib/atencao";
+import { textoContato, textoSemRetorno, textoRetorno } from "../../lib/atencao";
 import ListaAjustes from "../../components/periodizacao/ListaAjustes";
 import { ReposicoesDoAluno } from "../../components/Reposicao";
-import { EmptyState, SectionLabel, Spinner } from "../../components/ui";
+import { EmptyState, Recolhe, SectionLabel, Spinner } from "../../components/ui";
 import { whatsappUrl } from "../../lib/format";
 import { IconChevronRight, IconCheck } from "../../icons";
 
@@ -82,7 +82,7 @@ export default function Atencao() {
   const { data: aj, refetch: refetchAjustes } = useAjustes();
   const interessados = useInteressados();
   const novosContatos = interessados.data ? interessados.data.interessados.filter((i) => i.status === "novo") : [];
-  const { itensAlunos, novidades, videos, carregando, cuidados = [], agirCuidado, aguardando = [], recarregarAlunos } = atencao;
+  const { itensAlunos, novidades, videos, carregando, cuidados = [], agirCuidado, aguardando = [], recarregarAlunos, chamados = [], retornos = [] } = atencao;
   const decidirAluno = useAprovarAluno(recarregarAlunos);
   const [reposicao, setReposicao] = useState(null);
   const [verTodosAlunos, setVerTodosAlunos] = useState(false);
@@ -91,7 +91,7 @@ export default function Atencao() {
   const itens = aj?.itens || [];
   const pendentes = itens.filter((i) => i.status === "pendente" || i.status === "aviso");
   const resolvidos = itens.filter((i) => i.status === "automatico" || i.status === "aprovado");
-  const vazio = !carregando && !itensAlunos.length && !novidades && !videos && !pendentes.length && !cuidados.length && !novosContatos.length && !aguardando.length;
+  const vazio = !carregando && !itensAlunos.length && !novidades && !videos && !pendentes.length && !cuidados.length && !novosContatos.length && !aguardando.length && !chamados.length && !retornos.length;
 
   const recarregar = async () => {
     await refetchAjustes();
@@ -153,7 +153,11 @@ export default function Atencao() {
                           {a.modalidade && <span className="sr-only" data-testid="modalidade">{a.modalidade === "online" ? "Online" : "Presencial"}</span>}
                           <span className={`f-selo ${tom}`} style={{ margin: "6px 0 4px" }}>{a.rotulo}</span>
                           {a.motivos.map((m) => (<span key={m.tipo} className="s">{m.texto}</span>))}
-                          {a.contatoDias !== undefined && <span className="s !text-[0.6875rem]">{textoContato(a.contatoDias)}</span>}
+                          {a.chamadoDias !== undefined ? (
+                            <span className="s !text-[0.6875rem]" data-testid="sem-retorno">{textoSemRetorno(a.chamadoDias)}</span>
+                          ) : (
+                            a.contatoDias !== undefined && <span className="s !text-[0.6875rem]">{textoContato(a.contatoDias)}</span>
+                          )}
                           <div className="flex flex-wrap gap-2 mt-3">
                             <a href={whatsappUrl(a.telefone, a.mensagem)} target="_blank" rel="noopener noreferrer" onClick={() => registrarContato(a.alunoId, "whatsapp", a.principal.tipo).then(() => atencao.refetch()).catch(() => {})} aria-label={`Enviar aviso para ${a.nome}`} className="f-btn-sm f-btn-p toque">
                               Enviar aviso
@@ -179,6 +183,37 @@ export default function Atencao() {
               </>
             );
           })()}
+
+          {chamados.length > 0 && (
+            <Recolhe titulo={`Já chamados · ${chamados.length}`} resumo="Esperando a resposta. Voltam para a frente se o aluno não responder" data-testid="atencao-chamados">
+              <div role="list" aria-label="Alunos já chamados">
+                {chamados.map((a) => (
+                  <div key={a.alunoId} role="listitem" className="f-linha !items-start">
+                    <span className="f-av">{String(a.nome).slice(0, 2).toUpperCase()}</span>
+                    <div className="g">
+                      <b>{a.nome}</b>
+                      {a.motivos.map((m) => (<span key={m.tipo} className="s">{m.texto}</span>))}
+                      <span className="s !text-[0.6875rem]">{a.chamadoDias === 0 ? "Chamado hoje" : `Chamado há ${plural(a.chamadoDias, "dia", "dias")}`}</span>
+                      <div className="mt-3">
+                        <button onClick={() => navigate(`/treinador/alunos/${a.alunoId}`)} className="f-btn-sm f-btn-s toque" aria-label={`Ver ${a.nome}`}>Ver aluno</button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </Recolhe>
+          )}
+
+          {retornos.length > 0 && (
+            <>
+              <SectionLabel>Voltaram depois do seu contato · {retornos.length}</SectionLabel>
+              <div className="divide-y divide-line border-y border-line" role="list" aria-label="Alunos que voltaram" data-testid="atencao-retornos">
+                {retornos.map((r) => (
+                  <Linha key={r.alunoId} titulo={r.nome} detalhe={textoRetorno(r)} onClick={() => navigate(`/treinador/alunos/${r.alunoId}`)} />
+                ))}
+              </div>
+            </>
+          )}
 
           {cuidados.length > 0 && (
             <>

@@ -10,7 +10,9 @@ import {
   demoNotificacoes,
   demoPagamentos,
   demoPendencias,
-  demoAlertas,
+  demoAlertasAgora,
+  demoRetornos,
+  demoRegistrarContato,
   demoFaltas,
   demoCuidados,
   demoProgresso,
@@ -101,8 +103,12 @@ export function useAlunos() {
   return r;
 }
 
+// { alertas, retornos }: o que pede o personal e quem voltou depois do contato (ciclo fechado da lista Atenção).
 export function useAlertas() {
-  return useResource(demoAlertas, async () => (await apiGet("/api/alertas")).alertas, []);
+  return useResource(() => ({ alertas: demoAlertasAgora(), retornos: demoRetornos }), async () => {
+    const r = await apiGet("/api/alertas");
+    return { alertas: r.alertas || [], retornos: r.retornos || [] };
+  }, []);
 }
 
 export function usePeriodos(alunoId) {
@@ -726,7 +732,10 @@ export function useRegistrarContato() {
   const { isDemo } = useAuth();
   return useCallback(
     async (alunoId, canal = "whatsapp", motivo) => {
-      if (isDemo) return { success: true };
+      if (isDemo) {
+        demoRegistrarContato(alunoId, motivo);
+        return { success: true };
+      }
       return apiPost("/api/contatos", { alunoId, canal, motivo });
     },
     [isDemo]

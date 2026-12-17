@@ -17,6 +17,10 @@ function diasDesde(dataIso, hojeIso) {
   return Math.max(0, Math.round((b - a) / DIA_MS));
 }
 
+// Quando o personal já chamou e o prazo de espera passou: o pedido volta para a frente dizendo isso.
+export const textoSemRetorno = (dias) => `Você o chamou ${dias === 0 ? "hoje" : `há ${dias === 1 ? "1 dia" : `${dias} dias`}`} e ele ainda não voltou`;
+export const textoRetorno = (r) => `Chamado há ${r.chamadoDias === 0 ? "menos de 1 dia" : r.chamadoDias === 1 ? "1 dia" : `${r.chamadoDias} dias`} · voltou ${r.voltouDias === 0 ? "hoje" : r.voltouDias === 1 ? "ontem" : `há ${r.voltouDias} dias`}`;
+
 export const textoContato = (dias) => (dias === null || dias === undefined ? "Sem contato registrado nos últimos 60 dias" : dias === 0 ? "Último contato: hoje" : `Último contato há ${dias === 1 ? "1 dia" : `${dias} dias`}`);
 
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
@@ -65,7 +69,7 @@ export function montarItensAlunos({ alertas = [], pendencias = [], alunos = [], 
 
   for (const a of alertas || []) {
     const item = pegar(a.alunoId, a.nome, a.telefone);
-    item.motivos.push({ tipo: a.tipo, dias: a.dias || 0, ...(a.creditos ? { creditos: a.creditos } : {}), ...(a.qtd ? { qtd: a.qtd } : {}), ...(a.antes !== undefined ? { antes: a.antes, agora: a.agora } : {}), ...(a.tipo === "ciclo" ? { aderencia: a.aderencia, feitas: a.feitas, previstas: a.previstas, semanas: a.semanas, decisao: a.decisao } : {}) });
+    item.motivos.push({ tipo: a.tipo, dias: a.dias || 0, ...(a.creditos ? { creditos: a.creditos } : {}), ...(a.qtd ? { qtd: a.qtd } : {}), ...(a.antes !== undefined ? { antes: a.antes, agora: a.agora } : {}), ...(a.aguardando ? { aguardando: true } : {}), ...(a.chamadoDias !== undefined ? { chamadoDias: a.chamadoDias } : {}), ...(a.tipo === "ciclo" ? { aderencia: a.aderencia, feitas: a.feitas, previstas: a.previstas, semanas: a.semanas, decisao: a.decisao } : {}) });
     if (a.contatoDias !== undefined) item.contatoDias = a.contatoDias;
   }
   // Cobrança vencida: uma linha por aluno, pela mais antiga.
@@ -88,6 +92,10 @@ export function montarItensAlunos({ alertas = [], pendencias = [], alunos = [], 
     item.principal = item.motivos[0];
     item.rotulo = ROTULO[item.principal.tipo];
     item.urgente = item.motivos.some((m) => URGENTES.includes(m.tipo));
+    // Já chamado: todos os motivos esperam a resposta do aluno (o servidor decide pelo prazo que o personal escolheu).
+    item.aguardando = item.motivos.every((m) => m.aguardando);
+    const chamados = item.motivos.filter((m) => m.chamadoDias !== undefined).map((m) => m.chamadoDias);
+    if (chamados.length) item.chamadoDias = Math.min(...chamados);
     item.mensagem = mensagemPara(item);
     itens.push(item);
   }
@@ -96,7 +104,7 @@ export function montarItensAlunos({ alertas = [], pendencias = [], alunos = [], 
 }
 
 // Resumo em uma linha, para a faixa de "Hoje": "2 alunos para chamar · 1 vídeo para corrigir".
-export function resumoAtencao({ itensAlunos = [], novidades = 0, videos = 0, ajustes = 0, cuidados = 0, aguardando = 0 }) {
+export function resumoAtencao({ itensAlunos = [], novidades = 0, videos = 0, ajustes = 0, cuidados = 0, aguardando = 0, chamados = 0 }) {
   const partes = [];
   if (aguardando) partes.push(plural(aguardando, "aluno esperando aprovação", "alunos esperando aprovação"));
   if (itensAlunos.length) partes.push(plural(itensAlunos.length, "aluno para chamar", "alunos para chamar"));
@@ -104,6 +112,7 @@ export function resumoAtencao({ itensAlunos = [], novidades = 0, videos = 0, aju
   if (ajustes) partes.push(plural(ajustes, "ajuste de treino", "ajustes de treino"));
   if (novidades) partes.push(plural(novidades, "novidade", "novidades"));
   if (cuidados) partes.push(plural(cuidados, "aviso de cuidado", "avisos de cuidado"));
+  if (chamados) partes.push(plural(chamados, "aluno aguardando retorno", "alunos aguardando retorno"));
   return partes.join(" · ");
 }
 
