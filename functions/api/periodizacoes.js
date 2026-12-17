@@ -9,6 +9,7 @@ const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, requireRole } = require('../lib/auth-server');
 const P = require('../lib/periodizacao');
 const { sugerirComplementos, doresRecentes } = require('../lib/complementos');
+const { cicloDoAluno } = require('../lib/ciclo');
 const { sugerirMetodos } = require('../lib/metodos-auto');
 const { MODALIDADES, CHAVES: CHAVES_MODALIDADE } = require('../lib/modalidades');
 const { assertAlunoDoTreinador } = require('../lib/auth-server');
@@ -57,6 +58,16 @@ module.exports = async (req, res) => {
         restricoes,
         pausa: q.pausa === '1' || q.pausa === 'true',
       }));
+      return;
+    }
+
+    // Como foi o ciclo atual do aluno: aderência e se o próximo progride ou recomeça mais leve (renovação na montagem).
+    if (q.acao === 'ciclo') {
+      if (!q.alunoId) {
+        res.status(400).json({ error: 'alunoId é obrigatório' });
+        return;
+      }
+      res.status(200).json(await cicloDoAluno(supabase, { alunoId: q.alunoId, treinadorId: auth.treinadorId }));
       return;
     }
 

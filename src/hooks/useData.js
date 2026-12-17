@@ -50,6 +50,7 @@ import {
   demoMensagens,
   demoSaude,
   demoSaudeSalvar,
+  demoCiclo,
 } from "../lib/demoData";
 import { previa, modeloPorId as modeloPorIdDemo } from "../lib/avaliacoes";
 import { treinoComMobilidadeEmCircuito } from "../lib/metodos";
@@ -528,6 +529,11 @@ export function useReferenciasTestes(alunoId, itens) {
     async () => ((itens || []).length ? apiGet(`/api/treino-sessoes?referencias=1${alunoId ? `&alunoId=${alunoId}` : ""}&itens=${encodeURIComponent(chave)}`) : { oculto: false, itens: [] }),
     [alunoId, chave]
   );
+}
+
+// Como foi o ciclo atual do aluno: aderência e se o próximo ciclo progride ou recomeça mais leve (renovação na montagem).
+export function useCicloDoAluno(alunoId) {
+  return useResource(() => demoCiclo(alunoId), async () => (alunoId ? apiGet(`/api/periodizacoes?acao=ciclo&alunoId=${alunoId}`) : null), [alunoId]);
 }
 
 // Ficha de saúde do aluno (só o personal dele): cuidados por região, liberação médica e situação do PAR-Q.

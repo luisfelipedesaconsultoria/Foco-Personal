@@ -3,6 +3,7 @@
 //   queda        frequência das últimas 2 semanas caiu pela metade (ou mais) em relação às 2 anteriores
 //   sem_checkin  aluno que deveria responder o check-in da semana e não responde há N dias
 //   sem_contato  nenhum aviso, mensagem ou conversa registrada há N dias (opcional, vem desligado)
+//   ciclo        o ciclo da periodização terminou: aderência e se o próximo progride ou recomeça mais leve (lib/ciclo.js; ligado por padrão)
 //   saude        PAR-Q com alerta e nenhuma liberação médica registrada na ficha de saúde (opcional, vem desligado)
 // Cada sinal é uma escolha do personal (padrão dele e exceção por aluno): ver `atencao` em lib/regras.js.
 // Também calcula o último contato com cada aluno, que aparece no cartão da lista.
@@ -12,6 +13,7 @@ const { efetivas, automacaoDoAluno } = require('./regras');
 const { configuracao } = require('./automacoes');
 const { hojeBR, diaDe, somarDias } = require('./agenda');
 const { lerGuardada } = require('./saude');
+const { ciclosEncerrados } = require('./ciclo');
 
 const DIA_MS = 24 * 60 * 60 * 1000;
 const JANELA_FALTAS_DIAS = 21;
@@ -120,6 +122,14 @@ async function sinaisDoRadar(supabase, { treinador, alunos, agora = Date.now() }
     const ref = contato.get(a.id) || Date.parse(a.created_at) || agora;
     const dias = Math.floor((agora - ref) / DIA_MS);
     if (dias >= regra.contatoDias) alertas.push({ ...base(a), tipo: 'sem_contato', dias });
+  }
+
+  // Ciclo terminou: a periodização acabou e falta decidir o próximo. A aderência mínima para progredir é escolha do personal.
+  const comCiclo = ativos.filter((a) => ef.get(a.id).atencao.ciclo);
+  if (comCiclo.length) {
+    const encerrados = await ciclosEncerrados(supabase, { alunos: comCiclo.map((a) => ({ id: a.id, minimo: ef.get(a.id).atencao.cicloAderencia })), agora });
+    const porId = new Map(comCiclo.map((a) => [a.id, a]));
+    for (const c of encerrados) alertas.push({ ...base(porId.get(c.alunoId)), tipo: 'ciclo', dias: c.semanasDepois, aderencia: c.aderencia, feitas: c.feitas, previstas: c.previstas, semanas: c.semanasTotais, decisao: c.decisao });
   }
 
   // Saúde pendente: o aluno respondeu "sim" em alguma pergunta do PAR-Q e o personal ainda não registrou a liberação médica.

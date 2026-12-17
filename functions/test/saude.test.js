@@ -6,29 +6,7 @@ const { lerGuardada, aplicar, sugerirRegioes, situacao, fichaDoAluno, salvarFich
 const { efetivas, validarDoPersonal } = require('../lib/regras');
 const { sinaisDoRadar } = require('../lib/radar');
 
-// Banco de mentira: cada tabela é uma lista de linhas; filtra por eq/in e guarda o que foi gravado em update.
-function banco(tabelas) {
-  const gravados = [];
-  const from = (nome) => {
-    const filtros = [];
-    let alteracao = null;
-    const q = {
-      select: () => q,
-      update: (v) => { alteracao = v; return q; },
-      eq: (c, v) => { filtros.push((l) => l[c] === v); return q; },
-      in: (c, vs) => { filtros.push((l) => vs.includes(l[c])); return q; },
-      gte: () => q, not: () => q, order: () => q, range: () => q, limit: () => q,
-      maybeSingle: async () => ({ data: (tabelas[nome] || []).filter((l) => filtros.every((f) => f(l)))[0] || null, error: null }),
-      then: (ok, erro) => {
-        const linhas = (tabelas[nome] || []).filter((l) => filtros.every((f) => f(l)));
-        if (alteracao) { for (const l of linhas) Object.assign(l, alteracao); gravados.push({ tabela: nome, valor: alteracao }); }
-        return Promise.resolve({ data: alteracao ? null : linhas, error: null }).then(ok, erro);
-      },
-    };
-    return q;
-  };
-  return { from, gravados };
-}
+const { banco } = require('./_banco');
 
 const ALUNO = { id: 'a1', treinador_id: 't1', nome: 'Ana Souza', status: 'ativo', regras: {}, saude: null, created_at: '2026-01-01T00:00:00Z' };
 const TREINADOR = { id: 't1', regras: {}, automacoes: {} };

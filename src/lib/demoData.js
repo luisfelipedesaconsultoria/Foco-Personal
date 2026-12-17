@@ -83,6 +83,7 @@ export const demoPagamentos = [
 export const demoAlertas = [
   { alunoId: "demo-2", nome: "João Pedro", telefone: "11999990000", tipo: "sumiu", dias: 9, contatoDias: 9 },
   { alunoId: "demo-2", nome: "João Pedro", telefone: "11999990000", tipo: "faltas", dias: 21, qtd: 2, contatoDias: 9 },
+  { alunoId: "demo-1", nome: "Rebeca Vaz", telefone: "11977770000", tipo: "ciclo", dias: 0, aderencia: 58, feitas: 14, previstas: 24, semanas: 6, decisao: "reconstruir", contatoDias: 4 },
   { alunoId: "demo-2", nome: "João Pedro", telefone: "11999990000", tipo: "sem_checkin", dias: 18, contatoDias: 9 },
   { alunoId: "demo-3", nome: "Marina Costa", telefone: "11988880000", tipo: "sem_treino", dias: null, contatoDias: null },
   { alunoId: "demo-1", nome: "Rebeca Vaz", telefone: "11977770000", tipo: "reposicao", dias: 11, creditos: 1, contatoDias: 2 },
@@ -880,6 +881,14 @@ const saudeDemo = {
   "demo-3": { regioes: [], liberacao: null, dispensadas: [], parq: "sem_resposta" },
 };
 const ROTULOS_REGIAO = { joelho: "joelho", lombar: "lombar", ombro: "ombro", quadril: "quadril", pescoco: "pescoço", punho: "punho ou cotovelo", tornozelo: "tornozelo" };
+// Como foi o ciclo na demonstração (mesmos números do alerta da Rebeca; o servidor faz a conta de verdade).
+export function demoCiclo(alunoId, minimo = 70) {
+  if (alunoId !== "demo-1") return { temPeriodizacao: false };
+  const base = { semanasTotais: 6, semanasCorridas: 6, semanasDepois: 0, feitas: 14, previstas: 24, aderencia: 58, minimo };
+  const decisao = base.aderencia >= minimo ? "progredir" : "reconstruir";
+  const comeco = `Aderência de ${base.aderencia}% (${base.feitas} de ${base.previstas} sessões)`;
+  return { temPeriodizacao: true, nome: "Ondulatória diária (pesado, médio e leve)", ...base, decisao, retorno: false, encerrado: true, texto: decisao === "progredir" ? `${comeco}, acima do mínimo de ${minimo}%. O próximo ciclo pode progredir.` : `${comeco}, abaixo do mínimo de ${minimo}%. Sugiro recomeçar mais leve para reconstruir a constância antes de subir a carga.` };
+}
 export function demoSaude(alunoId) {
   const f = saudeDemo[alunoId] || { regioes: [], liberacao: null, dispensadas: [], parq: "sem_resposta" };
   const sugerir = alunoId === "demo-1" && !f.regioes.includes("ombro") && !f.dispensadas.includes("ombro");

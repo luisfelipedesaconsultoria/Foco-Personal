@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { NoCampo } from "../../components/Campo";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
-import { useAlunos, useRecomendacao, useSemanasDoModelo, useCatalogoPeriodizacao, useTreinosTemplates, useTreinoAtribuido, useExercicios, useApiPost, useComplementosSugeridos, useMetodosSugeridos, useSaude } from "../../hooks/useData";
+import { useAlunos, useRecomendacao, useSemanasDoModelo, useCatalogoPeriodizacao, useTreinosTemplates, useTreinoAtribuido, useExercicios, useApiPost, useComplementosSugeridos, useMetodosSugeridos, useSaude, useCicloDoAluno } from "../../hooks/useData";
 import { Card, Chip, PrimaryButton, OutlineButton, Spinner, SectionLabel } from "../../components/ui";
 import { useToast } from "../../components/Toast";
 import CartaoModelo from "../../components/periodizacao/CartaoModelo";
@@ -18,6 +18,7 @@ import { suave } from "../../lib/tema";
 import { IconBlocks, IconCheck } from "../../icons";
 import BotaoVoltar from "../../components/BotaoVoltar";
 import AvisoSaude from "../../components/AvisoSaude";
+import CicloDoAluno from "../../components/CicloDoAluno";
 import { REGIOES_CUIDADO as RESTRICOES } from "../../lib/saude";
 
 const MARCA = "rgb(var(--c-marca))";
@@ -91,6 +92,8 @@ export default function GerarPlano() {
   const editar = params.get("editar") === "1";
   // A ficha de saúde do aluno é a fonte dos cuidados: o plano já nasce com o que está registrado e o que o personal marca aqui volta para a ficha.
   const saude = useSaude(alunoId);
+  // Como foi o ciclo anterior: aderência e se o próximo progride ou recomeça mais leve (a decisão é do personal).
+  const ciclo = useCicloDoAluno(alunoId);
 
   const [passo, setPasso] = useState(1);
   const [modo, setModo] = useState("auto");
@@ -405,6 +408,8 @@ export default function GerarPlano() {
       </div>
 
       <AvisoSaude saude={saude.data} alunoId={alunoId} nome={aluno.nome} travado={!!saude.data?.travado} className="mb-4" />
+
+      {!editar && <CicloDoAluno ciclo={ciclo.data} leve={perfil.pausa} onLeve={() => mudarPerfil({ pausa: !perfil.pausa })} className="mb-4" />}
 
       <Passos atual={passo} />
 

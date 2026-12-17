@@ -6,7 +6,7 @@ import { useToast } from "../../components/Toast";
 import { Card, Chip, Recolhe } from "../../components/ui";
 import Interruptor from "../../components/Interruptor";
 import { IconChevronRight } from "../../icons";
-import { TOLERANCIAS, AVISO_HORAS, REPOR_DIAS, FALTAS_QTD, CHECKIN_DIAS, GUARDA_DIAS, SINAIS_ATENCAO, AVISOS_DE_CUIDADO, PADRAO_REGRAS, rotuloTolerancia, rotuloAviso, rotuloPrazo, resumoBloqueio, resumoFalta, resumoSinais } from "../../lib/regras";
+import { TOLERANCIAS, AVISO_HORAS, REPOR_DIAS, FALTAS_QTD, CHECKIN_DIAS, CICLO_ADERENCIA, GUARDA_DIAS, SINAIS_ATENCAO, AVISOS_DE_CUIDADO, PADRAO_REGRAS, rotuloTolerancia, rotuloAviso, rotuloPrazo, resumoBloqueio, resumoFalta, resumoSinais } from "../../lib/regras";
 import BotaoVoltar from "../../components/BotaoVoltar";
 
 // Cartão com o interruptor da regra. As opções (prazos, tolerâncias) só aparecem ao tocar em "Ajustar".
@@ -183,6 +183,13 @@ export default function Combinados() {
                 <Opcoes rotulo="Depois de quantos dias sem responder">
                   {CHECKIN_DIAS.map((d) => (
                     <Chip key={d} ativo={atencao.checkinDias === d} disabled={salvando} onClick={() => mudarAtencao({ checkinDias: d }, `Aparece depois de ${d} dias sem check-in.`)}>{d} dias</Chip>
+                  ))}
+                </Opcoes>
+              )}
+              {sinal.id === "ciclo" && (
+                <Opcoes rotulo="Aderência mínima para o próximo ciclo progredir">
+                  {CICLO_ADERENCIA.map((n) => (
+                    <Chip key={n} ativo={atencao.cicloAderencia === n} disabled={salvando} onClick={() => mudarAtencao({ cicloAderencia: n }, `Com ${n}% ou mais de aderência o próximo ciclo progride; abaixo disso recomeça mais leve.`)}>{n}%</Chip>
                   ))}
                 </Opcoes>
               )}

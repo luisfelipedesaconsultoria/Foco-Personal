@@ -7,6 +7,7 @@ export const REPOR_DIAS = [7, 14, 30, 60];
 
 export const FALTAS_QTD = [2, 3, 4];
 export const CHECKIN_DIAS = [7, 14, 21, 30];
+export const CICLO_ADERENCIA = [50, 60, 70, 80];
 export const GUARDA_DIAS = [30, 60, 90, 180];
 
 export const rotuloTolerancia = (d) => (d === 0 ? "Sem tolerância" : `${d} dias`);
@@ -38,7 +39,7 @@ export function resumoFalta(f) {
 export const PADRAO_REGRAS = {
   bloqueio: { ativo: true, toleranciaDias: 0 },
   falta: { ativo: false, avisoHoras: 12, reporDias: 14, semAviso: "perde" },
-  atencao: { faltas: true, queda: true, checkin: true, faltasQtd: 2, checkinDias: 14, contato: false, contatoDias: 7, saude: false },
+  atencao: { faltas: true, queda: true, checkin: true, faltasQtd: 2, checkinDias: 14, contato: false, contatoDias: 7, saude: false, ciclo: true, cicloAderencia: 70 },
   cuidado: { aniversario: true, retorno: true, parabens: true, mensal: true, reteste: true },
   aceite: { ativo: false },
   guarda: { videosDias: 90 },
@@ -56,6 +57,7 @@ export const SINAIS_ATENCAO = [
   { id: "queda", nome: "Queda de frequência", texto: "Treina bem menos nas últimas 2 semanas do que nas 2 anteriores." },
   { id: "checkin", nome: "Check-in parado", texto: "Deixou de responder o check-in da semana." },
   { id: "contato", nome: "Sem contato", texto: "Nenhum aviso, mensagem ou conversa registrada há alguns dias." },
+  { id: "ciclo", nome: "Ciclo terminou", texto: "O ciclo da periodização acabou: o app mostra a aderência e sugere se o próximo ciclo progride ou recomeça mais leve." },
   { id: "saude", nome: "Saúde pendente", texto: "O questionário de saúde (PAR-Q) tem alerta e a liberação médica ainda não foi registrada na ficha do aluno." },
 ];
 
