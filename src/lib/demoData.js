@@ -44,6 +44,7 @@ const demoEfetivas = {
   cuidado: { aniversario: true, retorno: true, parabens: true },
   aceite: { ativo: true },
   guarda: { videosDias: 90 },
+  cardio: { extra: true },
   gamificacao: true,
   automacoes: {},
   personalizado: { bloqueio: false, falta: false, gamificacao: false, automacoes: [], atencao: false, cuidado: false, aceite: false, guarda: false },
@@ -54,7 +55,7 @@ const demoCombinados = [
 ];
 for (const a of demoAlunos) a.regras = { proprias: {}, efetivas: demoEfetivas, combinados: demoCombinados, aceite: { exigido: true, aceito: false, pendente: true, desatualizado: false, em: null } };
 demoAlunos[0].dataNascimento = "1996-08-14";
-demoAluno.regras = { bloqueio: demoEfetivas.bloqueio, falta: demoEfetivas.falta, treino: { trocaExercicio: true } };
+demoAluno.regras = { bloqueio: demoEfetivas.bloqueio, falta: demoEfetivas.falta, treino: { trocaExercicio: true }, cardio: { extra: true } };
 demoAluno.combinados = demoCombinados;
 // Aceite dos combinados no modo demonstração: o personal pediu e o aluno ainda não confirmou.
 export const demoAceiteInicial = () => ({ exigido: true, hash: "demo", aceito: false, pendente: true, desatualizado: false, em: null, itens: demoCombinados });
@@ -132,8 +133,13 @@ export const demoFaltas = {
   faltas: [{ id: "demo-f1", alunoId: "demo-1", alunoNome: "Rebeca Vaz", agendaId: "ag3", titulo: "Atendimento", ocorrencia: new Date(`${demoFaltaDia}T10:00:00`).toISOString(), tipo: "avisada", origem: "aluno", motivo: "Viagem a trabalho", reposicaoAte: demoFaltaPrazo, reposicaoAgendaId: null, estado: "aberta", sugestoes: [new Date(Date.now() + 2 * 86400000).toISOString(), new Date(Date.now() + 3 * 86400000).toISOString()] }],
 };
 
+// Cobranças em aberto, com as datas contadas a partir de hoje e a decisão que o servidor calcula (grupo, quando o treino pausa, cobrado há N dias).
+const diaRel = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
 export const demoPendencias = [
-  { id: "pd1", alunoId: "demo-2", alunoNome: "João Pedro", referencia: "Mensalidade — agosto", data: "2026-08-12" },
+  { id: "pd1", alunoId: "demo-2", alunoNome: "João Pedro", referencia: "Mensalidade — dezembro", data: diaRel(-5), valor: 15000, grupo: "atrasada", atrasoDias: 5, venceEmDias: 0, acesso: { ativo: true, pausado: true, pausaEm: diaRel(-4) }, cobradoHa: 2 },
+  { id: "pd2", alunoId: "demo-3", alunoNome: "Marina Costa", referencia: "Mensalidade — dezembro", data: diaRel(-1), valor: 18000, grupo: "atrasada", atrasoDias: 1, venceEmDias: 0, acesso: { ativo: true, pausado: false, pausaEm: diaRel(0) }, cobradoHa: null },
+  { id: "pd3", alunoId: "demo-1", alunoNome: "Rebeca Vaz", referencia: "Mensalidade — dezembro", data: diaRel(3), valor: 18000, avisoPagamentoEm: new Date().toISOString(), grupo: "vencendo", atrasoDias: 0, venceEmDias: 3, acesso: { ativo: true, pausado: false, pausaEm: diaRel(4) }, cobradoHa: null },
+  { id: "pd4", alunoId: "demo-1", alunoNome: "Rebeca Vaz", referencia: "Mensalidade — janeiro", data: diaRel(22), valor: 16000, grupo: "adiante", atrasoDias: 0, venceEmDias: 22, acesso: { ativo: true, pausado: false, pausaEm: diaRel(23) }, cobradoHa: null },
 ];
 
 export const demoHRSessions = {
@@ -440,6 +446,7 @@ export const demoAutomacoes = {
     { grupo: "voce", id: "t_checkin", nome: "Check-in mensal respondido", descricao: "O aluno respondeu o questionário do mês.", ativo: true, padrao: true },
     { grupo: "voce", id: "t_avaliacao", nome: "Avaliação feita pelo aluno", descricao: "O aluno registrou uma avaliação ou fotos sozinho.", ativo: true, padrao: true },
     { grupo: "voce", id: "t_resumo_dia", nome: "Resumo da manhã", descricao: "Todo dia às 7h: os atendimentos marcados e as cobranças que vencem hoje.", ativo: true, padrao: true },
+    { grupo: "voce", id: "t_cardio_extra", nome: "Aluno fez cardio por conta", descricao: "O aluno treinou cardio com o bracelete fora da aula (10 minutos ou mais): tempo, zona e se bateu a meta. Só chega se o cardio extra estiver liberado para ele.", ativo: true },
     { grupo: "voce", id: "t_treinou", nome: "Aluno terminou um treino", descricao: "Um aviso a cada treino concluído pelo aluno. Costuma ser muito aviso: por isso vem desligado.", ativo: false, padrao: false },
     { grupo: "evento", id: "agenda_marcou", nome: "Atendimento marcado", descricao: "Quando você marca um atendimento com um aluno, ele é avisado na hora.", ativo: true, padrao: true },
     { grupo: "evento", id: "treino_novo", nome: "Treino novo ou ajustado", descricao: "Quando você monta ou muda o programa, o aluno recebe o aviso.", ativo: true, padrao: true },

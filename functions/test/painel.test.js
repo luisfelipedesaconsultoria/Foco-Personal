@@ -49,7 +49,9 @@ test('painel financeiro: recebido no mês, a receber e atrasado só do treinador
   // saúde do caixa: só do treinador; o aluno atrasado (a1) conta uma vez
   assert.equal(r.corpo.resumo.alunosAtrasados, 1);
   assert.equal(r.corpo.resumo.recebidoMesAnterior, 0);
-  assert.deepEqual(r.corpo.resumo.aguardandoBaixa, { valor: 0, qtd: 0 });
+  // cada pendência chega com o grupo em que o personal vai decidir
+  const grupo = (id) => r.corpo.pendencias.find((x) => x.id === id).grupo;
+  assert.deepEqual({ p3: grupo('p3'), p4: grupo('p4') }, { p3: 'atrasada', p4: 'adiante' });
 });
 
 test('tolerância de atraso e gamificação: valida limites e grava', async () => {

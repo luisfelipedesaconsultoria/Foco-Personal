@@ -79,7 +79,7 @@ console.log("Personal: meta no cardio individual do aluno atendido");
 console.log("Aluno: meta antes do play, meta da aula e resultado");
 {
   const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno/cardio&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
-    confere(await esperarTexto("Treino com bracelete", 12000), "tela do cardio do aluno");
+    confere(await esperarTexto("Cardio extra com bracelete", 12000), "tela do cardio do aluno");
     confere(await ev(`document.querySelector('[data-testid="meta-da-aula"]')?.innerText.includes('250 kcal')`), "a aula aberta mostra a meta da aula");
     confere(await temTexto("Meta deste treino (opcional)"), "o aluno escolhe a meta antes de começar");
     await clicarTexto("Calorias", { seletor: "button", ultimo: true });

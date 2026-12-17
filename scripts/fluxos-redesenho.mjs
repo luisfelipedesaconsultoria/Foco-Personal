@@ -52,7 +52,7 @@ const ruido = (e) => !/favicon|Failed to load resource|net::ERR|googleapis|gstat
     await ir(ev, "/aluno/cardio");
     confere(await temTexto("Minutos ativos na semana"), "cardio: meta da semana em minutos ativos");
     confere(await temTexto("Z1") || (await temTexto("bpm")), "cardio: sessões com zonas");
-    await clicarTexto("Individual");
+    await clicarTexto("Cardio extra");
     await dormir(600);
     confere(await temTexto("Tempo em cada zona"), "resumo da sessão com zonas");
     await foto("redesenho-cardio-resumo");
@@ -95,7 +95,7 @@ const ruido = (e) => !/favicon|Failed to load resource|net::ERR|googleapis|gstat
     await esc(ev);
 
     await ir(ev, "/treinador/comunicar");
-    for (const a of ["Caixa de entrada", "Correções de execução", "Avisar alunos", "Recado em vídeo", "Relatório do período", "Automações"]) confere(await temTexto(a), `Comunicar: ${a}`);
+    for (const a of ["Caixa de entrada", "Correções de execução", "Avisar alunos", "Recado em vídeo", "Relatório do período"]) confere(await temTexto(a), `Comunicar: ${a}`);
     await foto("redesenho-comunicar");
     await ir(ev, "/treinador/caixa");
     confere(await temTexto("Avaliação nova") || (await temTexto("avisou que pagou")), "caixa de entrada lista o que os alunos fizeram");
@@ -147,7 +147,7 @@ const ruido = (e) => !/favicon|Failed to load resource|net::ERR|googleapis|gstat
     confere(await temTexto("Laudo de avaliação física") && (await temTexto("Salvar em PDF")), "laudo da avaliação");
     await foto("redesenho-laudo");
     await ir(ev, "/treinador/perfil");
-    confere(await temTexto("Receber avisos de alunos"), "perfil e configurações seguem acessíveis");
+    confere(await temTexto("Perfil"), "perfil e configurações seguem acessíveis");
   });
   confere(!erros.some(ruido), "sem erros de console");
 }

@@ -4,6 +4,18 @@
 //   Minutos ativos: Z2 e Z3 contam 1, Z4 e Z5 contam 2 (meta padrão: 150 por semana, referência da OMS).
 
 const META_SEMANAL_MIN = 150;
+// Cardio que vale como "dia ativo" (dias seguidos) e que avisa o personal: a partir de 10 minutos medidos.
+const CARDIO_MIN_SEG = 600;
+
+// Dias (AAAA-MM-DD, pelo diaFn) em que o aluno fez cardio de verdade. `linhas`: foco_hr_sessions com created_at e duracao_seg.
+function diasComCardio(linhas, diaFn) {
+  const dias = new Set();
+  for (const c of linhas || []) if ((c.duracao_seg || 0) >= CARDIO_MIN_SEG) dias.add(diaFn(c.created_at));
+  return dias;
+}
+
+// Cardio extra = feito por conta do aluno: fora de aula e fora de um treino de musculação.
+const ehCardioExtra = (s) => !s.aula_id && !s.treino_sessao_id;
 
 // zonasSeg: [z1, z2, z3, z4, z5] em segundos.
 function limparZonas(brutas) {
@@ -22,4 +34,4 @@ function limparSerie(bruta) {
   return s.every((n) => Number.isFinite(n) && n >= 30 && n <= 250) ? s : null;
 }
 
-module.exports = { META_SEMANAL_MIN, limparZonas, limparSerie, esforco, minutosAtivos };
+module.exports = { CARDIO_MIN_SEG, diasComCardio, ehCardioExtra, META_SEMANAL_MIN, limparZonas, limparSerie, esforco, minutosAtivos };

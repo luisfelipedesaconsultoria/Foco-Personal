@@ -130,11 +130,11 @@ export function AneisSemana({ aluno }) {
           <span className="text-[0.6875rem] text-muted mt-0.5">de {meta}</span>
           <span className="rotulo-atleta text-muted text-[0.5625rem] mt-1">treinos</span>
         </ArcoSegmentado>
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-1.5 text-[0.75rem] font-bold text-muted"><IconHeartbeat size={15} /> Cardio</div>
+        <button onClick={() => navigate("/aluno/cardio")} data-testid="semana-cardio" aria-label={`Cardio: ${minutos} de ${metaMin} minutos. Toque para treinar cardio`} className="flex-1 min-w-0 text-left toque min-h-[44px]">
+          <div className="flex items-center gap-1.5 text-[0.75rem] font-bold text-muted"><IconHeartbeat size={15} /> Cardio <span className="text-greenText font-extrabold ml-auto">{aluno?.regras?.cardio?.extra === false ? "Aula ao vivo" : "Treinar"} ›</span></div>
           <div className="mt-1"><span className="numeral text-[1.75rem]">{minutos}</span> <span className="text-[0.75rem] text-muted font-bold">de {metaMin} min</span></div>
           <Blocos total={blocos} feitos={Math.min(blocos, Math.floor(minutos / 10))} className="mt-2" rotulo={`Cardio: ${minutos} de ${metaMin} minutos`} />
-        </div>
+        </button>
       </div>
     </section>
   );

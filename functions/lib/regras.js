@@ -5,7 +5,7 @@
 //
 // Formato guardado:
 //   { aula: { podioAoAluno }, treino: { trocaExercicio }, bloqueio: { ativo, toleranciaDias* }, falta: { ativo, avisoHoras, reporDias, semAviso },
-//     agenda: { filaDeEspera }, testes: { classificacao }, atencao: { faltas, queda, checkin, faltasQtd, checkinDias, contato, contatoDias, saude, ciclo, cicloAderencia, espera }, saude: { travar }, carga: { historicoMinimo, tetoSalto }, cuidado: { aniversario, retorno, parabens, mensal, reteste },
+//     agenda: { filaDeEspera }, testes: { classificacao }, cardio: { extra }, cobranca: { vencendoDias }, atencao: { faltas, queda, checkin, faltasQtd, checkinDias, contato, contatoDias, saude, ciclo, cicloAderencia, espera }, saude: { travar }, carga: { historicoMinimo, tetoSalto }, cuidado: { aniversario, retorno, parabens, mensal, reteste },
 //     aceite: { ativo }, gamificacao*, automacoes*: { [id]: boolean } }          (* só no aluno; no personal a gamificação é a coluna própria)
 
 const { REGRAS } = require('./automacoes');
@@ -33,6 +33,7 @@ const FALTAS_QTD = [2, 3, 4];
 const CHECKIN_DIAS = [7, 14, 21, 30];
 const CICLO_ADERENCIA = [50, 60, 70, 80];
 const ESPERA_DIAS = [0, 2, 3, 5, 7]; // 0 = não separar quem já foi chamado
+const VENCENDO_DIAS = [3, 5, 7, 10]; // janela da cobrança "vencendo"
 const CARGA_HISTORICO = [1, 2, 3];
 const CARGA_TETO = [0, 10, 15, 20]; // 0 = sem teto
 const GUARDA_DIAS = [30, 60, 90, 180];
@@ -94,6 +95,15 @@ const GRUPOS = {
   // Testes físicos: o aluno vê onde o resultado dele cai nas tabelas oficiais de referência (só nos testes que têm tabela publicada).
   testes: {
     classificacao: { bool: true, padrao: true, erro: 'Classificação dos testes para o aluno: informe ligado ou desligado.' },
+  },
+  // Cobrança: quantos dias antes do vencimento uma cobrança passa a aparecer como "vencendo" no Financeiro.
+  cobranca: {
+    vencendoDias: { opcoes: VENCENDO_DIAS, padrao: 7, erro: 'Janela da cobrança vencendo inválida.' },
+  },
+  // Cardio extra: o aluno treina cardio por conta própria (menu Cardio, com bracelete). Conta nos dias seguidos e o personal é avisado
+  // (aviso escolhido em Avisos e automações). Desligado, o menu some para o aluno e o servidor não grava cardio avulso dele.
+  cardio: {
+    extra: { bool: true, padrao: true, erro: 'Cardio extra do aluno: informe ligado ou desligado.' },
   },
   // Fim da aula ao vivo: o aluno vê o pódio da turma (primeiro nome, foto e XP dos três primeiros) além da própria posição.
   aula: {

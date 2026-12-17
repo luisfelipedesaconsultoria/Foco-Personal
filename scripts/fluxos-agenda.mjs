@@ -119,7 +119,7 @@ console.log("Personal: resumo antes de atender e baixa na hora");
     confere(await esperarTexto("Atendimento presencial", 12000), "central abre");
     await dormir(900);
     confere((await temTexto("Último treino")) && (await temTexto("Dor relatada")), "resumo mostra o último treino e a dor relatada");
-    confere((await temTexto("Mensalidade — agosto")) && (await temTexto("Recebi")), "resumo mostra a cobrança em aberto com o botão Recebi");
+    confere((await temTexto("Mensalidade — dezembro")) && (await temTexto("Recebi")), "resumo mostra a cobrança em aberto com o botão Recebi");
     await foto("atendimento-resumo");
     await clicarTexto("Recebi");
     await dormir(500);

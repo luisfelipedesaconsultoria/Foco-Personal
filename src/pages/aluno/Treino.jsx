@@ -9,7 +9,7 @@ import { metodoVisivel, nomeLimpo, unidadeDoExercicio, agruparBlocos } from "../
 import { youtubeId, miniatura } from "../../lib/youtube";
 import { suave } from "../../lib/tema";
 import CartaoSemana from "../../components/periodizacao/CartaoSemana";
-import { IconDumbbell, IconTrend, IconPlay, IconCheck, IconBolt } from "../../icons";
+import { IconDumbbell, IconTrend, IconPlay, IconCheck, IconBolt, IconHeartbeat } from "../../icons";
 import BlockedScreen from "./BlockedScreen";
 import CardioNoTreino from "../../components/treino/CardioNoTreino";
 import { useTreinoAluno } from "../../context/TreinoAluno";
@@ -27,7 +27,7 @@ function feitoHa(iso) {
 }
 
 export default function Treino() {
-  const { isBlocked } = useOutletContext();
+  const { isBlocked, aluno } = useOutletContext();
   const navigate = useNavigate();
   const { data: treino, loading, error, reload, refetch } = useTreinoAtribuido();
   const reiniciarTreino = useReiniciarTreino();
@@ -253,6 +253,7 @@ export default function Treino() {
       )}
 
       <ListaLinhas className="mt-4">
+        <LinhaLink icon={IconHeartbeat} titulo="Cardio" sub={aluno?.regras?.cardio?.extra === false ? "Aula ao vivo e bracelete dentro do treino" : "Treino extra com bracelete e aula ao vivo"} onClick={() => navigate("/aluno/cardio")} data-testid="treino-cardio" />
         <LinhaLink icon={IconTrend} titulo="Histórico e cargas" sub="Últimos treinos, ritmo da semana e progressão" onClick={() => navigate("/aluno/avaliacao?aba=treinos")} data-testid="treino-historico" />
       </ListaLinhas>
 

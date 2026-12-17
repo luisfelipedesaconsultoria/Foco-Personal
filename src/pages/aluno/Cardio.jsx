@@ -26,13 +26,13 @@ export default function Cardio() {
 
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
-      <Titulo>Aula ao vivo</Titulo>
+      <Titulo>Cardio</Titulo>
 
       {gam && <NivelCard versao={t.versao} />}
 
       {t.aulaAtiva && !t.naAula && <AulaDisponivel t={t} aluno={aluno} />}
 
-      <div className="mt-3">{t.noAr ? (t.treino.aguardando ? <Preparo t={t} /> : <TreinoNoAr t={t} gam={gam} />) : <IniciarTreino t={t} />}</div>
+      <div className="mt-3">{t.noAr ? (t.treino.aguardando ? <Preparo t={t} /> : <TreinoNoAr t={t} gam={gam} />) : <IniciarTreino t={t} liberado={aluno?.regras?.cardio?.extra !== false} />}</div>
 
       <Recolhe titulo="Suas aulas" resumo="Aulas ao vivo que você já fez" className="!mt-5" semPadding data-testid="cardio-aulas">
         <div className="px-3.5 pb-3.5 pt-3"><HistoricoAulasAluno versao={t.versao} /></div>
@@ -129,8 +129,16 @@ function AulaDisponivel({ t, aluno }) {
 
 // ---------------- Treino ----------------
 
-function IniciarTreino({ t }) {
+function IniciarTreino({ t, liberado }) {
   const x = t.treino;
+  if (!liberado) {
+    return (
+      <Card data-testid="cardio-extra-desligado" className="text-center py-7">
+        <div className="font-bold text-[0.9375rem] mb-1">Cardio por conta não liberado</div>
+        <div className="text-[0.8125rem] text-muted leading-relaxed">Seu personal deixou o cardio para a aula ao vivo e para dentro do treino. Quando ele abrir uma aula, ela aparece aqui.</div>
+      </Card>
+    );
+  }
   if (!x.supported) {
     return (
       <Card className="text-center py-8">
@@ -155,7 +163,7 @@ function IniciarTreino({ t }) {
         <IconHeartbeat size={26} />
       </div>
       <div>
-        <div className="font-display font-bold text-[1.0625rem] mb-1">Treino com bracelete</div>
+        <div className="font-display font-bold text-[1.0625rem] mb-1">Cardio extra com bracelete</div>
         <div className="text-[0.8125rem] text-muted leading-relaxed">Funciona com qualquer bracelete BLE (COOSPO, Polar, Garmin…). Primeiro você conecta e confere o sinal; o tempo só começa quando você tocar em Começar. Cada minuto nas zonas vira ponto de esforço e XP.</div>
       </div>
       {x.error && <div className="text-xs text-coral">{x.error}</div>}

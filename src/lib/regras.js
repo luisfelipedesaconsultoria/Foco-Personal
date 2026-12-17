@@ -10,6 +10,7 @@ export const CHECKIN_DIAS = [7, 14, 21, 30];
 export const CICLO_ADERENCIA = [50, 60, 70, 80];
 export const GUARDA_DIAS = [30, 60, 90, 180];
 export const ESPERA_DIAS = [0, 2, 3, 5, 7];
+export const VENCENDO_DIAS = [3, 5, 7, 10];
 export const CARGA_HISTORICO = [1, 2, 3];
 export const CARGA_TETO = [0, 10, 15, 20];
 
@@ -47,6 +48,8 @@ export const PADRAO_REGRAS = {
   aceite: { ativo: false },
   guarda: { videosDias: 90 },
   aula: { podioAoAluno: false },
+  cardio: { extra: true },
+  cobranca: { vencendoDias: 7 },
   agenda: { filaDeEspera: true },
   treino: { trocaExercicio: false },
   saude: { travar: false },

@@ -59,7 +59,7 @@ console.log("Aluno: Falar com meu personal abre a conversa; a aula ao vivo tem u
     await esperarTexto("Início", 12000);
     await ev(`document.querySelector('button[aria-label="Ações rápidas"]').click()`);
     await dormir(600);
-    confere(await temTexto("Aula ao vivo") && !(await temTexto("Treino ao vivo")), "ação rápida se chama Aula ao vivo");
+    confere(await temTexto("Cardio e aula") && !(await temTexto("Treino ao vivo")), "ação rápida se chama Cardio e aula");
     await clicarTexto("Falar com meu personal");
     await dormir(500);
     confere(await ev(`!!document.querySelector('[data-testid="abrir-conversa"]')`), "Falar com meu personal oferece abrir a conversa");
@@ -69,7 +69,7 @@ console.log("Aluno: Falar com meu personal abre a conversa; a aula ao vivo tem u
     confere((await caminho(ev)) === "/aluno/mensagens", "abre a conversa");
     await ev(`history.pushState({}, "", "/aluno/cardio"); window.dispatchEvent(new PopStateEvent("popstate"))`);
     await dormir(1000);
-    confere(await temTexto("Aula ao vivo"), "a tela do aluno também se chama Aula ao vivo");
+    confere(await temTexto("Cardio"), "a tela do aluno se chama Cardio");
   });
   if (erros.some(ruido)) console.log(erros.filter(ruido).slice(0, 4));
   confere(!erros.some(ruido), "sem erros de console");

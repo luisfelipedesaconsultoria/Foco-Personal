@@ -4,6 +4,7 @@
 
 const { metodoValido, volumeDosExtras } = require('./metodos');
 const { metaGravada } = require('./metas');
+const { diasComCardio } = require('./cardio');
 
 const SESSAO_MAX_HORAS = 8; // sessão esquecida aberta fecha sozinha
 const HORA_MS = 60 * 60 * 1000;
@@ -450,8 +451,11 @@ async function estatisticas(supabase, alunoId) {
     semanas.push({ inicio: ini, sessoes: x ? x.sessoes : 0, series: x ? x.series : 0, volumeKg: x ? Math.round(x.volumeKg) : 0, duracaoSeg: x ? x.duracaoSeg : 0 });
   }
 
-  // Dias seguidos com treino (a sequência vale até ontem: quem ainda não treinou hoje não perde).
+  // Dias seguidos com treino ou cardio de 10 minutos ou mais (a sequência vale até ontem: quem ainda não treinou hoje não perde).
   const dias = new Set(sessoes.map((s) => diaBR(s.iniciada_em)));
+  const { data: cardiosDias, error: e3 } = await supabase.from('foco_hr_sessions').select('created_at, duracao_seg').eq('aluno_id', alunoId).gte('created_at', desde).limit(500);
+  if (e3) throw e3;
+  for (const d of diasComCardio(cardiosDias, diaBR)) dias.add(d);
   let sequencia = 0;
   let cursor = diaBR(Date.now());
   if (!dias.has(cursor)) cursor = somarDias(cursor, -1);

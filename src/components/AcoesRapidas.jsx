@@ -206,7 +206,7 @@ export function AcoesRapidasAluno({ onClose, aluno }) {
         <Botao icone={IconCamera} rotulo="Enviar fotos" onClick={() => ir("/aluno/avaliacao")} />
         <Botao icone={IconVideo} rotulo="Vídeo para correção" onClick={() => ir("/sessao")} />
         <Botao icone={IconSend} rotulo="Falar com meu personal" onClick={() => setFalando(true)} />
-        {!ehIOS() && <Botao icone={IconHeartbeat} rotulo="Aula ao vivo" onClick={() => ir("/aluno/cardio")} />}
+        {!ehIOS() && <Botao icone={IconHeartbeat} rotulo="Cardio e aula" onClick={() => ir("/aluno/cardio")} />}
       </div>
       <div className="text-[0.75rem] text-muted mt-4 leading-relaxed">Para enviar um vídeo de correção, comece o treino: cada exercício tem o botão Gravar agora.</div>
     </Sheet>

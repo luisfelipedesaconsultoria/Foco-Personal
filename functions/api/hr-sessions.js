@@ -1,19 +1,25 @@
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, assertAlunoDoTreinador } = require('../lib/auth-server');
 const { exigirAcesso } = require('../lib/bloqueio');
-const { META_SEMANAL_MIN, limparZonas, limparSerie, esforco, minutosAtivos } = require('../lib/cardio');
+const { META_SEMANAL_MIN, CARDIO_MIN_SEG, limparZonas, limparSerie, esforco, minutosAtivos } = require('../lib/cardio');
+const { avisarTreinador } = require('../lib/notificar');
 const { xpDaSessao, xpDaLinha, aulaValidaParaSessao, aulaDescartada, perfilCardio, MEDIDO_XP, MEDIDO_MIN_SEG } = require('../lib/aulas');
 const { lerMeta, metaGravada, avaliarMeta, META_XP } = require('../lib/metas');
 const { efetivas } = require('../lib/regras');
 const { inicioDaSemana } = require('../lib/tempo');
 
-// A gamificação (XP, metas, níveis) é uma escolha do personal por aluno: sem ela, a meta nem é avaliada.
-async function gamificacaoLigada(supabase, alunoId, treinadorId) {
+// As escolhas do personal que valem para este aluno (exceção dele, senão o padrão do personal).
+async function regrasDoAluno(supabase, alunoId, treinadorId) {
   const [{ data: aluno }, { data: treinador }] = await Promise.all([
     supabase.from('alunos').select('regras').eq('id', alunoId).maybeSingle(),
     supabase.from('treinadores').select('regras, tolerancia_atraso_dias, gamificacao').eq('id', treinadorId).maybeSingle(),
   ]);
-  return efetivas(treinador, aluno || { regras: {} }).gamificacao !== false;
+  return efetivas(treinador, aluno || { regras: {} });
+}
+
+// A gamificação (XP, metas, níveis) é uma escolha do personal por aluno: sem ela, a meta nem é avaliada.
+async function gamificacaoLigada(supabase, alunoId, treinadorId) {
+  return (await regrasDoAluno(supabase, alunoId, treinadorId)).gamificacao !== false;
 }
 
 const ID_SEGURO = /^[A-Za-z0-9_-]{1,64}$/;
@@ -150,6 +156,12 @@ module.exports = async (req, res) => {
         const { data: treino, error: erroTreino } = await supabase.from('treino_sessoes').select('id').eq('id', body.treinoSessaoId).eq('aluno_id', alunoId).maybeSingle();
         if (!erroTreino && treino) treinoSessaoId = treino.id;
       }
+      // Cardio extra (fora de aula e fora de um treino de musculação): o personal decide se o aluno pode treinar assim por conta.
+      const extra = isAluno && !aula && !treinoSessaoId;
+      if (extra && !(await regrasDoAluno(supabase, alunoId, auth.treinadorId)).cardio.extra) {
+        res.status(403).json({ error: 'Seu personal não liberou o cardio por conta. Fale com ele ou entre na aula ao vivo.' });
+        return;
+      }
       const medido = !!treinoSessaoId && (campos.duracao_seg || 0) >= MEDIDO_MIN_SEG && campos.avg_bpm != null;
       const pontos = zonasSeg ? esforco(zonasSeg) : null;
       const xp = xpDaSessao({ zonasSeg, esforcoPts: pontos, duracaoSeg: campos.duracao_seg, naAula: !!aula, metaAtingida: !!(avaliada && avaliada.atingida), treinoMedido: medido });
@@ -183,6 +195,13 @@ module.exports = async (req, res) => {
       // A sessão do próprio aluno chegou: tira a provisória que o painel gravou no fim da aula.
       if (isAluno && aula && body.deviceName !== PROVISORIA) {
         await supabase.from('foco_hr_sessions').delete().eq('aula_id', aula.id).eq('aluno_id', alunoId).eq('device_name', PROVISORIA);
+      }
+      // O personal fica sabendo do cardio extra (feed + push, se ele deixou o aviso ligado): é o retorno do esforço que o aluno fez por conta.
+      if (extra && (campos.duracao_seg || 0) >= CARDIO_MIN_SEG) {
+        const { data: quem } = await supabase.from('alunos').select('nome').eq('id', alunoId).maybeSingle();
+        const min = Math.round(campos.duracao_seg / 60);
+        const partes = [`${min} min`, campos.calorias != null ? `${campos.calorias} kcal` : null, campos.avg_bpm != null ? `média ${campos.avg_bpm} bpm` : null, avaliada ? (avaliada.atingida ? 'meta batida' : 'meta não batida') : null].filter(Boolean);
+        await avisarTreinador(supabase, auth.treinadorId, { regra: 't_cardio_extra', alunoId, titulo: 'Cardio extra', corpo: `${(quem && quem.nome) || 'Aluno'} treinou por conta: ${partes.join(' · ')}.`, tipo: 'cardio_extra', caminho: `/treinador/alunos/${alunoId}?aba=cardio` });
       }
       res.status(200).json({
         success: true,

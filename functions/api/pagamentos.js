@@ -8,6 +8,8 @@
 // GET  /api/pagamentos?acao=exportar&de=AAAA-MM-DD&ate=AAAA-MM-DD — treinador: todas as cobranças do período
 //      (vencimento), para planilha do contador. GET ?acao=recibo&id=<id> — recibo de uma cobrança paga
 //      (treinador: de aluno dele; aluno: a dele).
+// POST /api/pagamentos?acao=prorrogar — treinador dá mais prazo a uma cobrança pendente ({ id, dias }): empurra o vencimento
+//      (e o dia em que o app pausaria o treino do aluno) e avisa o aluno.
 // POST /api/pagamentos?acao=avisar — aluno avisa o treinador que já pagou uma
 //      cobrança pendente ({ id }). O treinador confirma a baixa.
 
@@ -17,6 +19,9 @@ const { pushTreinador, notificarAluno } = require('../lib/notificar');
 const { registrarEvento } = require('../lib/eventos');
 const { situacaoBloqueio } = require('../lib/bloqueio');
 const { hojeBR, limitesDoMes } = require('../lib/tempo');
+const { somarDias } = require('../lib/agenda');
+const { ultimasCobrancas, situacaoDaCobranca, PRORROGAR_MAX_DIAS } = require('../lib/cobranca');
+const { efetivas } = require('../lib/regras');
 const { lerPaginas } = require('../lib/atividade');
 
 const DATA_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -109,6 +114,33 @@ module.exports = async (req, res) => {
         return;
       }
 
+      if (req.query.acao === 'prorrogar') {
+        const dias = Number(body.dias);
+        if (!body.id || !Number.isInteger(dias) || dias < 1 || dias > PRORROGAR_MAX_DIAS) {
+          res.status(400).json({ error: `Informe a cobrança e quantos dias de prazo (de 1 a ${PRORROGAR_MAX_DIAS}).` });
+          return;
+        }
+        const { data: alvo, error: alvoError } = await supabase
+          .from('pagamentos')
+          .select('id, aluno_id, referencia, data, status, alunos!inner(treinador_id)')
+          .eq('id', String(body.id))
+          .eq('alunos.treinador_id', auth.treinadorId)
+          .maybeSingle();
+        if (alvoError) throw alvoError;
+        if (!alvo || alvo.status !== 'pendente') {
+          res.status(404).json({ error: 'Cobrança pendente não encontrada' });
+          return;
+        }
+        // Atrasada: conta a partir de hoje (senão o prazo novo já nasceria vencido); a vencer: soma ao vencimento atual.
+        const base = String(alvo.data).slice(0, 10) > hojeBR() ? String(alvo.data).slice(0, 10) : hojeBR();
+        const novaData = somarDias(base, dias);
+        const { error } = await supabase.from('pagamentos').update({ data: novaData }).eq('id', alvo.id);
+        if (error) throw error;
+        await notificarAluno(supabase, { treinadorId: auth.treinadorId, alunoId: alvo.aluno_id, titulo: 'Mais prazo para a mensalidade', corpo: `Seu personal deu mais prazo: ${alvo.referencia || 'sua mensalidade'} agora vence em ${novaData.split('-').reverse().join('/')}.`, tipo: 'cobranca' });
+        res.status(200).json({ success: true, data: novaData });
+        return;
+      }
+
       const referencia = String(body.referencia || '').trim();
       if (!body.alunoId || !referencia || referencia.length > 60) {
         res.status(400).json({ error: 'Informe o aluno e a referência da cobrança (ex.: Dezembro/2026).' });
@@ -194,7 +226,7 @@ module.exports = async (req, res) => {
 
     if (auth.role === 'treinador') {
       // O filtro vai pelo vínculo com o aluno: funciona para qualquer quantidade de alunos.
-      const doTreinador = () => supabase.from('pagamentos').select('*, alunos!inner(nome, treinador_id)').eq('alunos.treinador_id', auth.treinadorId);
+      const doTreinador = () => supabase.from('pagamentos').select('*, alunos!inner(nome, treinador_id, regras)').eq('alunos.treinador_id', auth.treinadorId);
       const [p, g] = await Promise.all([
         doTreinador().eq('status', 'pendente').order('data'),
         doTreinador().eq('status', 'pago').order('data', { ascending: false }).limit(15),
@@ -218,17 +250,20 @@ module.exports = async (req, res) => {
       const inicioAnterior = new Date(Date.UTC(anoAtual, mesAtual - 2, 1)).toISOString().slice(0, 10);
       const anterior = await doTreinador().eq('status', 'pago').gte('data', inicioAnterior).lt('data', inicioMes);
       if (anterior.error) throw anterior.error;
-      const em7 = new Date(Date.parse(`${hojeIso}T00:00:00Z`) + 7 * 86400000).toISOString().slice(0, 10);
-      const proximos7 = pendentes.filter((x) => { const d = String(x.data).slice(0, 10); return d >= hojeIso && d <= em7; });
-      const aguardando = pendentes.filter((x) => x.aviso_pagamento_em);
+      // Cada pendência já vem com a decisão pronta: grupo (atrasada, vencendo, adiante), quando o app pausa o aluno e há quantos dias foi cobrado.
+      const agoraMs = Date.now();
+      const [{ data: trein }, cobradas] = await Promise.all([
+        supabase.from('treinadores').select('regras, tolerancia_atraso_dias, gamificacao').eq('id', auth.treinadorId).maybeSingle(),
+        ultimasCobrancas(supabase, auth.treinadorId, agoraMs),
+      ]);
+      const comDecisao = (x) => ({ ...mapear(x), ...situacaoDaCobranca(x, { hoje: hojeIso, treinador: trein || {}, aluno: x.alunos, cobradas, agora: agoraMs }) });
       const { data: ativos } = await supabase.from('alunos').select('id, mensalidade_valor, status').eq('treinador_id', auth.treinadorId).eq('status', 'ativo');
       const comMensalidade = (ativos || []).filter((a) => a.mensalidade_valor != null && a.mensalidade_valor > 0);
       const mrr = comMensalidade.reduce((t, a) => t + a.mensalidade_valor, 0);
       const alunosAtrasados = new Set(atrasadas.map((x) => x.aluno_id)).size;
       const resumo = {
         recebidoMesAnterior: soma(anterior.data || []),
-        proximos7: { valor: soma(proximos7), qtd: proximos7.length },
-        aguardandoBaixa: { valor: soma(aguardando), qtd: aguardando.length },
+        vencendoDias: efetivas(trein || {}, null).cobranca.vencendoDias,
         mrr,
         ticketMedio: comMensalidade.length ? Math.round(mrr / comMensalidade.length) : 0,
         alunosComMensalidade: comMensalidade.length,
@@ -241,7 +276,7 @@ module.exports = async (req, res) => {
         atrasado: soma(atrasadas),
         qtdAtrasadas: atrasadas.length,
       };
-      res.status(200).json({ pendencias: pendentes.map(mapear), pagos: pagos.map(mapear), resumo });
+      res.status(200).json({ pendencias: pendentes.map(comDecisao), pagos: pagos.map(mapear), resumo });
       return;
     }
 

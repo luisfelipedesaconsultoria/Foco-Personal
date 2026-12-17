@@ -6,7 +6,7 @@ import { useToast } from "../../components/Toast";
 import { Card, Chip, Recolhe } from "../../components/ui";
 import Interruptor from "../../components/Interruptor";
 import { IconChevronRight } from "../../icons";
-import { TOLERANCIAS, AVISO_HORAS, REPOR_DIAS, FALTAS_QTD, CHECKIN_DIAS, CICLO_ADERENCIA, ESPERA_DIAS, CARGA_HISTORICO, CARGA_TETO, GUARDA_DIAS, SINAIS_ATENCAO, AVISOS_DE_CUIDADO, PADRAO_REGRAS, rotuloTolerancia, rotuloAviso, rotuloPrazo, resumoBloqueio, resumoFalta, resumoSinais } from "../../lib/regras";
+import { TOLERANCIAS, AVISO_HORAS, REPOR_DIAS, FALTAS_QTD, CHECKIN_DIAS, CICLO_ADERENCIA, ESPERA_DIAS, VENCENDO_DIAS, CARGA_HISTORICO, CARGA_TETO, GUARDA_DIAS, SINAIS_ATENCAO, AVISOS_DE_CUIDADO, PADRAO_REGRAS, rotuloTolerancia, rotuloAviso, rotuloPrazo, resumoBloqueio, resumoFalta, resumoSinais } from "../../lib/regras";
 import BotaoVoltar from "../../components/BotaoVoltar";
 
 // Cartão com o interruptor da regra. As opções (prazos, tolerâncias) só aparecem ao tocar em "Ajustar".
@@ -74,6 +74,8 @@ export default function Combinados() {
   const [aceite, setAceite] = useState({ ...PADRAO_REGRAS.aceite, ...(base.aceite || {}) });
   const [guarda, setGuarda] = useState({ ...PADRAO_REGRAS.guarda, ...(base.guarda || {}) });
   const [aulaRegra, setAulaRegra] = useState({ ...PADRAO_REGRAS.aula, ...(base.aula || {}) });
+  const [cardioRegra, setCardioRegra] = useState({ ...PADRAO_REGRAS.cardio, ...(base.cardio || {}) });
+  const [cobrancaRegra, setCobrancaRegra] = useState({ ...PADRAO_REGRAS.cobranca, ...(base.cobranca || {}) });
   const [treinoRegra, setTreinoRegra] = useState({ ...PADRAO_REGRAS.treino, ...(base.treino || {}) });
   const [saudeRegra, setSaudeRegra] = useState({ ...PADRAO_REGRAS.saude, ...(base.saude || {}) });
   const [cargaRegra, setCargaRegra] = useState({ ...PADRAO_REGRAS.carga, ...(base.carga || {}) });
@@ -112,6 +114,10 @@ export default function Combinados() {
     salvar({ regras: { cuidado: campos } }, () => { const novo = { ...cuidado, ...campos }; setCuidado(novo); guardar({ cuidado: novo }); }, mensagem);
   const mudarPodio = (podioAoAluno) =>
     salvar({ regras: { aula: { podioAoAluno } } }, () => { setAulaRegra({ podioAoAluno }); guardar({ aula: { podioAoAluno } }); }, podioAoAluno ? "No fim da aula, o aluno vê o pódio da turma." : "No fim da aula, o aluno vê só a própria posição.");
+  const mudarVencendo = (vencendoDias) =>
+    salvar({ regras: { cobranca: { vencendoDias } } }, () => { setCobrancaRegra({ vencendoDias }); guardar({ cobranca: { vencendoDias } }); }, `No Financeiro, a cobrança que vence em até ${vencendoDias} dias aparece como vencendo.`);
+  const mudarCardioExtra = (extra) =>
+    salvar({ regras: { cardio: { extra } } }, () => { setCardioRegra({ extra }); guardar({ cardio: { extra } }); }, extra ? "O aluno pode treinar cardio por conta." : "O aluno só treina cardio na aula ou dentro do treino.");
   const mudarFila = (filaDeEspera) =>
     salvar({ regras: { agenda: { filaDeEspera } } }, () => { setAgendaRegra({ filaDeEspera }); guardar({ agenda: { filaDeEspera } }); }, filaDeEspera ? "Evento lotado: o aluno entra na lista de espera." : "Evento lotado: o aluno recebe \"turma cheia\".");
   const mudarTrocaExercicio = (trocaExercicio) =>
@@ -147,6 +153,11 @@ export default function Combinados() {
         <Opcoes rotulo="Tolerância depois do vencimento">
           {TOLERANCIAS.map((d) => (
             <Chip key={d} ativo={bloqueio.toleranciaDias === d} disabled={salvando} onClick={() => escolherTolerancia(d)}>{rotuloTolerancia(d)}</Chip>
+          ))}
+        </Opcoes>
+        <Opcoes rotulo="No Financeiro, mostrar como vencendo quando faltar">
+          {VENCENDO_DIAS.map((d) => (
+            <Chip key={d} ativo={cobrancaRegra.vencendoDias === d} disabled={salvando} onClick={() => mudarVencendo(d)}>{d} dias</Chip>
           ))}
         </Opcoes>
         <div className="text-[0.75rem] text-muted mt-3 leading-relaxed">O aluno vê um aviso e, passada a tolerância, o treino fica pausado até você dar baixa. A trava vale no app e no servidor.</div>
@@ -222,7 +233,7 @@ export default function Combinados() {
         </div>
       </Recolhe>
 
-      <Recolhe titulo="Treino, aula e eventos" resumo="Troca de exercício, aumento de carga, saúde, faixas dos testes, pódio da turma e lista de espera" data-testid="combinados-treino">
+      <Recolhe titulo="Treino, aula e eventos" resumo="Troca de exercício, aumento de carga, saúde, faixas dos testes, cardio extra, pódio da turma e lista de espera" data-testid="combinados-treino">
         <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted">Treino</div>
         <div className="mt-1">
           <LinhaLiga nome="Aluno troca o exercício do dia" texto="Na sessão, o aluno pode trocar um exercício por outro do mesmo músculo, só naquele dia (o programa não muda). Desligado, só você troca." ligado={!!treinoRegra.trocaExercicio} desabilitado={salvando} onChange={() => mudarTrocaExercicio(!treinoRegra.trocaExercicio)} />
@@ -247,7 +258,10 @@ export default function Combinados() {
         <div className="mt-1">
           <LinhaLiga nome="Aluno vê a faixa da tabela oficial" texto="Nos testes que têm tabela publicada (Cooper, flexão, sentar e levantar), o aluno vê em que faixa do grupo dele o resultado caiu, com a fonte. Teste sem tabela oficial só compara o aluno com ele mesmo. Desligado, a faixa fica só com você." ligado={!!testesRegra.classificacao} desabilitado={salvando} onChange={() => mudarClassificacao(!testesRegra.classificacao)} />
         </div>
-        <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-4">Aula ao vivo</div>
+        <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-4">Cardio e aula ao vivo</div>
+        <div className="mt-1">
+          <LinhaLiga nome="Cardio extra do aluno" texto="O aluno treina cardio por conta no menu Cardio, com o bracelete. Conta nos dias seguidos dele e você recebe o resultado (tempo, zona, meta) se deixar o aviso ligado em Avisos e automações. Desligado, o menu some para o aluno." ligado={!!cardioRegra.extra} desabilitado={salvando} onChange={() => mudarCardioExtra(!cardioRegra.extra)} />
+        </div>
         <div className="mt-1">
           <LinhaLiga nome="Pódio da turma para o aluno" texto="No fim da aula, o aluno vê os três primeiros (primeiro nome, foto e XP), além da própria posição. Desligado, ele vê só a posição dele. Você sempre vê o ranking completo." ligado={!!aulaRegra.podioAoAluno} desabilitado={salvando} onChange={() => mudarPodio(!aulaRegra.podioAoAluno)} />
         </div>

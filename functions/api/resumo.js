@@ -7,6 +7,7 @@ const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, assertAlunoDoTreinador, requireRole } = require('../lib/auth-server');
 const { xpDaLinha } = require('../lib/aulas');
 const { lerPaginas } = require('../lib/atividade');
+const { diasComCardio } = require('../lib/cardio');
 
 const TZ = 'America/Sao_Paulo';
 const DIA_MS = 24 * 60 * 60 * 1000;
@@ -86,11 +87,14 @@ module.exports = async (req, res) => {
       }
     }
 
-    // Sequência: semanas seguidas com pelo menos 1 treino. A semana atual só
+    // Sequência: semanas seguidas com pelo menos 1 treino ou 1 cardio de 10 minutos. A semana atual só
     // quebra a sequência quando acabar sem treino (ainda dá tempo de treinar).
+    const ativas = {};
+    for (const [sem, dias] of Object.entries(diasPorSemana)) ativas[sem] = dias.size;
+    for (const dia of diasComCardio(cardio.data, diaBR)) { const sem = inicioSemana(dia); ativas[sem] = (ativas[sem] || 0) + 1; }
     let semanasSeguidas = 0;
-    let cursor = diasPorSemana[semanaAtual]?.size ? semanaAtual : semanaAnterior;
-    while (diasPorSemana[cursor]?.size) {
+    let cursor = ativas[semanaAtual] ? semanaAtual : semanaAnterior;
+    while (ativas[cursor]) {
       semanasSeguidas += 1;
       cursor = somarDias(cursor, -7);
     }

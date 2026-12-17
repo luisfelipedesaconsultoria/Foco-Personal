@@ -121,7 +121,7 @@ export default function HistoricoCardio({ alunoId, gamificacao = true }) {
               <Card className="!p-3.5">
                 <div className="flex items-center justify-between">
                   <div>
-                    <div className="font-bold text-[0.78125rem]">{quando(s.createdAt)} · {s.aulaTitulo || (s.modo === "turma" ? "Aula em grupo" : "Individual")}</div>
+                    <div className="font-bold text-[0.78125rem]">{quando(s.createdAt)} · {s.aulaTitulo || (s.modo === "turma" ? "Aula em grupo" : s.treinoSessaoId ? "No treino" : "Cardio extra")}</div>
                     <div className="text-[0.75rem] text-muted mt-0.5">
                       {s.calorias ?? 0} kcal · {formatDuration(s.duracaoSeg)}{s.esforco != null ? ` · ${s.esforco} pts` : ""}
                       {gamificacao && s.xp != null ? <span className="text-greenText font-bold"> · +{s.xp} XP</span> : null}

@@ -3,10 +3,12 @@ import { Titulo, NoCampo } from "../../components/Campo";
 import { useLocation, useNavigate, useOutletContext, useSearchParams } from "react-router-dom";
 import PlanosPagamento from "../../components/PlanosPagamento";
 import ConfigPix from "../../components/ConfigPix";
-import { useFinanceiro, useAlunos, useApiPost } from "../../hooks/useData";
-import { Card, Spinner, EmptyState, ErrorState, Sheet, PrimaryButton, OutlineButton, SectionLabel, inputCls, ListaSkeleton, Campo, Chip } from "../../components/ui";
+import { useFinanceiro, useAlunos, useApiPost, useRegistrarContato } from "../../hooks/useData";
+import { Card, Spinner, EmptyState, ErrorState, Sheet, PrimaryButton, OutlineButton, SectionLabel, inputCls, ListaSkeleton, Campo, Chip, Recolhe } from "../../components/ui";
+import DecisaoCobranca from "../../components/DecisaoCobranca";
+import { agruparCobrancas, resumoDaLinha } from "../../lib/cobranca";
 import { useToast } from "../../components/Toast";
-import { formatBRL, formatDateBR, hojeISO, whatsappUrl, reaisParaCentavos, centavosParaCampo } from "../../lib/format";
+import { formatBRL, formatDateBR, hojeISO, reaisParaCentavos, centavosParaCampo } from "../../lib/format";
 import { apiGet } from "../../lib/api";
 import { montarCSV, baixarArquivo, reaisCSV } from "../../lib/csv";
 import { useAuth } from "../../hooks/useAuth";
@@ -24,6 +26,7 @@ export default function Financeiro() {
   const { data, loading, error, refetch, reload } = useFinanceiro();
   const { data: alunos } = useAlunos();
   const post = useApiPost();
+  const registrarContato = useRegistrarContato();
   const toast = useToast();
   const navigate = useNavigate();
   const { treinador } = useOutletContext();
@@ -40,6 +43,7 @@ export default function Financeiro() {
   const [form, setForm] = useState({ alunoId: "", referencia: "", data: "", valor: "" });
   const [salvando, setSalvando] = useState(false);
   const [marcando, setMarcando] = useState(null);
+  const [decidindo, setDecidindo] = useState(null); // a cobrança aberta na folha de decisão
   const { isDemo } = useAuth();
   const [exportando, setExportando] = useState(null); // null | { de, ate }
   const [gerando, setGerando] = useState(false);
@@ -65,7 +69,6 @@ export default function Financeiro() {
 
   const resumo = data?.resumo;
   const pendencias = data?.pendencias || [];
-  const hoje = hojeISO();
   const telefoneDe = (alunoId) => (alunos || []).find((a) => a.id === alunoId)?.telefone;
   const pagos = data?.pagos || [];
   const alunosAtivos = (alunos || []).filter(alunoAtivo);
@@ -122,6 +125,7 @@ export default function Financeiro() {
     try {
       await post("/api/pagamentos?acao=marcar", { id, status });
       toast(status === "pago" ? "Pagamento confirmado. O acesso do aluno foi liberado." : "Cobrança reaberta.", "ok");
+      setDecidindo(null);
       refetch();
     } catch (err) {
       toast(err.message || "Não foi possível atualizar a cobrança.");
@@ -129,6 +133,38 @@ export default function Financeiro() {
       setMarcando(null);
     }
   };
+
+  const prorrogar = async (p, dias) => {
+    setMarcando(p.id);
+    try {
+      await post("/api/pagamentos?acao=prorrogar", { id: p.id, dias });
+      toast(`Prazo de ${dias} dias dado. O aluno foi avisado.`, "ok");
+      setDecidindo(null);
+      refetch();
+    } catch (err) {
+      toast(err.message || "Não foi possível dar mais prazo.");
+    } finally {
+      setMarcando(null);
+    }
+  };
+
+  // Cobrar pelo WhatsApp registra o contato: a lista mostra "cobrado há N dias" e a Atenção sabe que o aluno foi chamado.
+  const cobrar = (p) => {
+    registrarContato(p.alunoId, "whatsapp", "pagamento").then(() => refetch()).catch(() => {});
+  };
+
+  const grupos = agruparCobrancas(pendencias, resumo?.vencendoDias || 7);
+  const linhas = (itens) => itens.map((p) => (
+    <div key={p.id} className="f-linha !items-start justify-between gap-3">
+      <div className="min-w-0">
+        <div className="font-bold text-[0.78125rem] break-words">{p.alunoNome}</div>
+        <div className="text-[0.75rem] text-muted mt-0.5">{p.referencia}{p.valor ? ` · ${formatBRL(p.valor)}` : ""}</div>
+        <div className={`text-[0.75rem] font-bold mt-0.5 ${p.grupo === "atrasada" ? "text-coral" : "text-muted"}`}>{resumoDaLinha(p)}</div>
+        {p.avisoPagamentoEm && <div className="text-[0.75rem] font-bold text-greenText mt-0.5">Aluno avisou que pagou. Confira no Pix.</div>}
+      </div>
+      <button onClick={() => setDecidindo(p)} data-testid={`decidir-${p.id}`} aria-label={`Decidir a cobrança de ${p.alunoNome}`} className="min-h-[44px] px-3 -mr-3 text-[0.8125rem] font-extrabold text-greenText flex-shrink-0 toque">Decidir ›</button>
+    </div>
+  ));
 
   return (
     <div className="px-[18px] pt-5 pb-4 page-enter">
@@ -183,35 +219,21 @@ export default function Financeiro() {
           ) : !pendencias.length ? (
             <EmptyState icon={IconWallet} title="Nenhuma pendência" description="Registre a cobrança do mês no botão +. Se o vencimento passar sem pagamento, o aluno fica sem acesso ao treino até você dar baixa." />
           ) : (
-            <div>
-              {pendencias.map((p) => (
-                <div key={p.id} className="f-linha !items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <div className="font-bold text-[0.78125rem] break-words">{p.alunoNome}</div>
-                    <div className="text-[0.75rem] text-muted mt-0.5">
-                      {p.referencia} · vence {formatDateBR(p.data)}{p.valor ? ` · ${formatBRL(p.valor)}` : ""}
-                    </div>
-                    {p.avisoPagamentoEm && <div className="text-[0.75rem] font-bold text-greenText mt-0.5">Aluno avisou que pagou. Confira no Pix.</div>}
-                    {String(p.data).slice(0, 10) < hoje && !p.avisoPagamentoEm && <div className="text-[0.75rem] font-bold text-coral mt-0.5">Em atraso</div>}
+            grupos.map((g) =>
+              g.id === "adiante" ? (
+                <Recolhe key={g.id} titulo={g.titulo} resumo={`${g.itens.length} ${g.itens.length === 1 ? "cobrança" : "cobranças"} · ${formatBRL(g.total)}`} semPadding data-testid="cobranca-adiante">
+                  <div className="px-3.5 pb-1.5">{linhas(g.itens)}</div>
+                </Recolhe>
+              ) : (
+                <section key={g.id} data-testid={`cobranca-${g.id}`} aria-label={g.titulo} className="mt-3">
+                  <div className="flex items-baseline justify-between text-[0.75rem] font-extrabold tracking-wider uppercase text-muted">
+                    <span>{g.titulo} ({g.itens.length})</span>
+                    <span className={g.id === "atrasada" ? "text-coral" : ""}>{formatBRL(g.total)}</span>
                   </div>
-                  <div className="flex flex-col items-end gap-1 flex-shrink-0">
-                    <button onClick={() => marcar(p.id, "pago")} disabled={marcando === p.id} className="min-h-[36px] text-[0.75rem] font-bold text-greenText disabled:opacity-50">
-                      {marcando === p.id ? "..." : "Marcar pago"}
-                    </button>
-                    {telefoneDe(p.alunoId) && String(p.data).slice(0, 10) < hoje && (
-                      <a
-                        href={whatsappUrl(telefoneDe(p.alunoId), `Oi, ${String(p.alunoNome || "").split(" ")[0]}! Passando para lembrar da mensalidade de ${p.referencia}, que venceu em ${formatDateBR(p.data)}. Qualquer dúvida é só me chamar.`)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="min-h-[36px] flex items-center text-[0.75rem] font-bold text-muted underline"
-                      >
-                        Cobrar no WhatsApp
-                      </a>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
+                  {linhas(g.itens)}
+                </section>
+              )
+            )
           )}
 
           {pagos.length > 0 && (
@@ -249,6 +271,18 @@ export default function Financeiro() {
       {aba === "planos" && <PlanosPagamento treinador={treinador} />}
 
       {aba === "pix" && <ConfigPix pixAtual={treinador.pix} onSalvo={(novo) => { treinador.pix = novo; setVersaoPix((v) => v + 1); }} />}
+
+      {decidindo && (
+        <DecisaoCobranca
+          pendencia={decidindo}
+          telefone={telefoneDe(decidindo.alunoId)}
+          ocupado={marcando === decidindo.id}
+          onPago={() => marcar(decidindo.id, "pago")}
+          onCobrar={() => cobrar(decidindo)}
+          onPrazo={(dias) => prorrogar(decidindo, dias)}
+          onClose={() => setDecidindo(null)}
+        />
+      )}
 
       {exportando && (
         <Sheet title="Exportar cobranças" onClose={() => setExportando(null)}>
@@ -309,15 +343,12 @@ function SaudeDoCaixa({ resumo: r }) {
   const linhas = [
     { rotulo: "Receita recorrente (mensalidades ativas)", valor: formatBRL(r.mrr), nota: r.alunosComMensalidade ? `${r.alunosComMensalidade} alunos · ticket médio ${formatBRL(r.ticketMedio)}` : "Defina a mensalidade na ficha de cada aluno" },
     { rotulo: "Mês passado", valor: formatBRL(r.recebidoMesAnterior), nota: dif == null ? null : `Este mês está ${dif >= 0 ? "+" : ""}${dif}% em relação ao anterior`, tom: dif != null && dif < 0 ? "ruim" : null },
-    { rotulo: "Vence nos próximos 7 dias", valor: formatBRL(r.proximos7.valor), nota: r.proximos7.qtd ? `${r.proximos7.qtd} ${r.proximos7.qtd === 1 ? "cobrança" : "cobranças"}` : "Nada vencendo" },
   ];
-  if (r.aguardandoBaixa.qtd > 0) linhas.push({ rotulo: "Aluno avisou que pagou, falta sua baixa", valor: formatBRL(r.aguardandoBaixa.valor), nota: `Confira o Pix e dê baixa (${r.aguardandoBaixa.qtd})`, tom: "atencao" });
   if (r.alunosAtrasados > 0) linhas.push({ rotulo: "Inadimplência", valor: `${r.inadimplenciaPct}%`, nota: `${r.alunosAtrasados} ${r.alunosAtrasados === 1 ? "aluno atrasado" : "alunos atrasados"} de ${r.alunosComMensalidade} com mensalidade`, tom: "ruim" });
   if (r.alunosSemMensalidade > 0) linhas.push({ rotulo: "Sem mensalidade definida", valor: String(r.alunosSemMensalidade), nota: "Alunos ativos que não geram cobrança", tom: "atencao" });
   return (
-    <section className="mb-5" data-testid="saude-caixa">
-      <div className="f-secao"><h2>Saúde do caixa</h2></div>
-      <ul>
+    <Recolhe titulo="Saúde do caixa" resumo={`Recorrente ${formatBRL(r.mrr)}${r.alunosAtrasados > 0 ? ` · inadimplência ${r.inadimplenciaPct}%` : ""}`} semPadding className="mb-4" data-testid="saude-caixa">
+      <ul className="px-3.5 pb-1.5">
         {linhas.map((l) => (
           <li key={l.rotulo} className="f-linha !items-start">
             <div className="g">
@@ -328,6 +359,6 @@ function SaudeDoCaixa({ resumo: r }) {
           </li>
         ))}
       </ul>
-    </section>
+    </Recolhe>
   );
 }
