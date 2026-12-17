@@ -219,7 +219,7 @@ export default function CardioIndividual({ aluno }) {
       {pendentes.map((s) => (
         <Card key={s.id} className="!p-3.5">
           <div className="flex items-center gap-3">
-            <Avatar initials={s.initials} src={s.fotoUrl} color="rgb(var(--c-marca))" />
+            <Avatar initials={s.initials} src={s.fotoUrl} />
             <div className="flex-1 min-w-0">
               <div className="font-bold text-[0.9375rem] break-words">{s.label}</div>
               <div data-testid={s.aguardando && s.status === "connected" ? "slot-preparacao" : undefined} className={`text-[0.75rem] mt-0.5 ${s.error ? "text-coral" : "text-muted"}`}>{s.status === "connecting" ? "Conectando…" : s.error || (s.aguardando && s.status === "connected" ? (s.bpm ? `Bracelete pronto · ${s.bpm} bpm. Toque em Começar quando for a hora.` : "Bracelete conectado, aguardando a leitura…") : "Ligue o bracelete e toque em Conectar. O tempo só conta quando você tocar em Começar.")}</div>

@@ -18,7 +18,7 @@ for (const [largura, altura, nome] of tamanhos) {
     await dormir(200);
     await clicarTexto("Registrar check-in");
     await dormir(1200);
-    await clicarTexto("o treino do aluno");
+    await clicarTexto("Continuar treino");
     await dormir(2500);
     // A tela do exercício tem altura fixa e corta o excesso: o que importa é o conteúdo não passar da altura do próprio quadro.
     const m = JSON.parse(await ev(`(() => { const r = document.querySelector('[data-tela-exercicio]') || document.body; const ult = [...r.children].map((c) => c.getBoundingClientRect().bottom); return JSON.stringify({ doc: Math.max(r.scrollHeight, Math.round(Math.max(...ult))), vp: window.innerHeight, rolavel: r.scrollHeight > r.clientHeight + 1 || Math.max(...ult) > window.innerHeight + 1 }); })()`));

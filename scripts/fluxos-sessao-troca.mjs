@@ -19,7 +19,7 @@ console.log("Personal: sessão do aluno, carga e troca de exercício");
     await dormir(200);
     await clicarTexto("Registrar check-in");
     await dormir(1200);
-    await clicarTexto("o treino do aluno");
+    await clicarTexto("Continuar treino");
     await dormir(2000);
     const corpo = async () => (await ev(`document.body.innerText`)).replace(/\n+/g, " | ");
 

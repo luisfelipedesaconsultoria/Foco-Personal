@@ -45,7 +45,7 @@ console.log("Mesa: central do atendimento");
     confere((await ev(`document.querySelectorAll('[data-testid^="mesa-aluno-"]').length`)) === 3, "três botões de aluno no topo");
     confere(await centrada(ev), "com 3 alunos os botões continuam centralizados");
     confere(await ev(`(() => { const f = document.querySelector('[data-testid="faixa-mesa"]'); return f.scrollWidth <= f.clientWidth + 1; })()`), "3 alunos cabem sem rolar de lado");
-    confere(await temTexto("Tudo vai para o histórico da Rebeca"), "a frase mostra de quem é o registro (Rebeca)");
+    confere((await pressionado(ev, "demo-1")) === "true", "o botão da Rebeca fica ativo (é dela o registro)");
     await foto("mesa-3-rebeca");
 
     // troca com um toque
@@ -54,7 +54,6 @@ console.log("Mesa: central do atendimento");
     confere((await rota(ev)).startsWith("/treinador/atendimento/demo-2"), "um toque troca para o João (rota do João)");
     confere((await pressionado(ev, "demo-2")) === "true" && (await pressionado(ev, "demo-1")) === "false", "o botão do João fica ativo");
     confere(await temTexto("João Pedro"), "o título muda para João Pedro");
-    confere(await temTexto("Tudo vai para o histórico do João"), "a frase muda para o João");
     confere((await rota(ev)).includes("aba=treino"), "a aba em uso se mantém ao trocar");
     await foto("mesa-3-joao");
 

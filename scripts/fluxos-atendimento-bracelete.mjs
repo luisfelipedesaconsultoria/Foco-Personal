@@ -35,7 +35,7 @@ console.log("Atendimento: bracelete do aluno na tela do treino");
 console.log("Atendimento: conectar o bracelete antes de começar o treino");
 {
   const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/atendimento/demo-1%3Faba%3Dtreino&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
-    confere(await esperarTexto("o treino do aluno", 12000), "a central mostra o treino de hoje com o botão de começar");
+    confere(await esperarTexto("Continuar treino", 12000), "a central mostra o treino de hoje com o botão de começar");
     confere(await ev(`!!document.querySelector('[data-testid="conectar-bracelete-treino"]')`), "e a opção de conectar o bracelete do aluno, antes de começar");
     await foto("atendimento-central-antes");
     await ev(`document.querySelector('[data-testid="conectar-bracelete-treino"]').click()`);
@@ -43,7 +43,7 @@ console.log("Atendimento: conectar o bracelete antes de começar o treino");
     confere(await temTexto("Bracelete pronto"), "conecta em preparação e mostra o batimento");
     confere(await temTexto("A medição começa quando você tocar em Começar sessão"), "avisa que só mede depois de começar (a frase vale também aqui)");
     await foto("atendimento-central-pronto");
-    await clicarTexto("o treino do aluno");
+    await clicarTexto("Continuar treino");
     await dormir(3500);
     confere((await ev(`location.pathname`)).startsWith("/atendimento/demo-1/treino"), "abre o treino em tela cheia");
     const faixa = await ev(`document.querySelector('[data-testid="faixa-bracelete"]')?.innerText || ''`);

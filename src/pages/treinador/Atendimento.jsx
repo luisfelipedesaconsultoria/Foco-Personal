@@ -6,14 +6,14 @@ import CardioNoTreino from "../../components/treino/CardioNoTreino";
 import { useToast } from "../../components/Toast";
 import { apiGet, atenderAluno, soltarAtendimento } from "../../lib/api";
 import { NoCampo, Titulo, AbasCampo } from "../../components/Campo";
-import { Card, Avatar, Chip, PrimaryButton, OutlineButton, Spinner, ErrorState, SectionLabel, Sheet, Campo, inputCls } from "../../components/ui";
+import { Card, PrimaryButton, OutlineButton, Spinner, ErrorState, Sheet, Campo, Recolhe, inputCls } from "../../components/ui";
+import ResumoPeriodizacao from "../../components/periodizacao/ResumoPeriodizacao";
 import { formatBRL } from "../../lib/format";
 import CardioIndividual from "../../components/CardioIndividual";
 import HistoricoTreino from "../../components/HistoricoTreino";
 import Sessao from "../aluno/Sessao";
 import { UltimaVez } from "../../components/treino/BlocoTreino";
 import { agruparBlocos, metodoVisivel, nomeLimpo, unidadeDoExercicio } from "../../lib/metodos";
-import { suave } from "../../lib/tema";
 import { PERGUNTAS_ESCOLHA } from "../../lib/checkin";
 import ResumoCheckin from "../../components/ResumoCheckin";
 import TestesDeCarga from "../../components/treino/TestesDeCarga";
@@ -21,12 +21,13 @@ import SessaoTestesTela from "../../components/treino/SessaoTestes";
 import ResumoAtendimento from "../../components/ResumoAtendimento";
 import FaixaMesa from "../../components/atendimento/FaixaMesa";
 import { marcarAluno, mesaAtual, statusAtual, temRascunhoDeTestes, tirarDaMesa } from "../../lib/mesa";
-import { IconWallet, IconDumbbell, IconHeartbeat, IconCheckin, IconPlay, IconTrend, IconCamera, IconCard, IconMegaphone, IconVideo, IconAthlete, IconBolt, IconCheck } from "../../icons";
+import { IconWallet, IconDumbbell, IconHeartbeat, IconCheckin, IconPlay, IconTrend, IconCamera, IconCard, IconMegaphone, IconVideo, IconAthlete, IconBolt } from "../../icons";
 import BotaoVoltar from "../../components/BotaoVoltar";
 
 const ABAS = [
   ["checkin", "Check-in"],
   ["treino", "Treino"],
+  ["testes", "Testes"],
   ["cardio", "Cardio"],
   ["mais", "Mais"],
 ];
@@ -94,7 +95,9 @@ function AtendimentoDoAluno({ alunoId }) {
   const [params, setParams] = useSearchParams();
   useAtendimento(alunoId);
   const { aluno, loading, error, reload } = useAlunoDoAtendimento(alunoId);
-  const aba = ABAS.some(([v]) => v === params.get("aba")) ? params.get("aba") : "checkin";
+  // "Testes" é a aba Treino no modo testes (os endereços antigos, ?aba=treino&modo=testes, seguem valendo).
+  const abaPedida = params.get("aba");
+  const aba = abaPedida === "testes" || (abaPedida === "treino" && params.get("modo") === "testes") ? "testes" : ABAS.some(([v]) => v === abaPedida) ? abaPedida : "checkin";
   const [versao, setVersao] = useState(0);
   const [resumindo, setResumindo] = useState(false);
 
@@ -108,23 +111,24 @@ function AtendimentoDoAluno({ alunoId }) {
     );
   }
 
-  const trocar = (v) => setParams({ aba: v }, { replace: true });
+  const trocar = (v) => setParams(v === "testes" ? { aba: "treino", modo: "testes" } : { aba: v }, { replace: true });
 
   return (
     <div className="px-[18px] pt-4 pb-4 page-enter">
-      <NoCampo>
-        <BotaoVoltar onClick={() => navigate(`/treinador/alunos/${alunoId}`)} sobreCampo>Ficha do aluno</BotaoVoltar>
-        <div className="rotulo-atleta opacity-75 mt-1">Atendimento presencial</div>
-      </NoCampo>
       <Titulo>{aluno.nome}</Titulo>
-
-      <NoCampo><FaixaMesa alunoId={alunoId} sobreCampo destino={(id) => centralDe(id, aba)} /></NoCampo>
-      <NoCampo><div className="f-vidro order-2 mt-3"><span><IconCheck size={18} />Tudo vai para o histórico {aluno.genero === "feminino" ? "da" : aluno.genero === "masculino" ? "do" : "de"} {String(aluno.nome).split(" ")[0]}</span></div></NoCampo>
+      <NoCampo>
+        <h2 className="sr-only">Atendimento presencial</h2>
+        <div className="flex items-center gap-1 mt-1">
+          <BotaoVoltar soIcone sobreCampo onClick={() => navigate(`/treinador/alunos/${alunoId}`)}>Voltar para a ficha do aluno</BotaoVoltar>
+          <FaixaMesa alunoId={alunoId} sobreCampo preencher className="flex-1 min-w-0" destino={(id) => centralDe(id, aba)} />
+        </div>
+      </NoCampo>
       <AbasCampo abas={ABAS} valor={aba} onChange={trocar} rotulo="Etapas do atendimento" />
 
       <div className="mt-1">
         {aba === "checkin" && <AbaCheckin aluno={aluno} onFeito={() => { setVersao((n) => n + 1); trocar("treino"); }} />}
-        {aba === "treino" && <AbaTreino aluno={aluno} versao={versao} onTestes={() => setVersao((n) => n + 1)} />}
+        {aba === "treino" && <AbaTreinoDoDia aluno={aluno} versao={versao} />}
+        {aba === "testes" && <TestesDeCarga aluno={aluno} />}
         {aba === "cardio" && <CardioIndividual aluno={aluno} />}
         {aba === "mais" && <AbaMais aluno={aluno} />}
       </div>
@@ -370,39 +374,6 @@ function AbaCheckin({ aluno, onFeito }) {
   );
 }
 
-// ---------------- Treino: iniciar um treino ou registrar testes ----------------
-
-// O personal escolhe o que vai fazer agora: conduzir o treino do dia (série a série) ou só registrar testes físicos
-// (força, saltos, corrida, mobilidade...), para comparar o aluno com ele mesmo, sem acompanhar um treino inteiro.
-function AbaTreino({ aluno, versao, onTestes }) {
-  const [params, setParams] = useSearchParams();
-  const modo = params.get("modo") === "testes" ? "testes" : "treino";
-  const trocar = (m) => {
-    const p = new URLSearchParams(params);
-    p.set("aba", "treino");
-    if (m === "testes") p.set("modo", "testes");
-    else p.delete("modo");
-    setParams(p, { replace: true });
-  };
-  const OPCOES = [
-    ["treino", "Iniciar um treino", "Conduzir o treino do dia"],
-    ["testes", "Registrar testes", "Força, saltos, cardio..."],
-  ];
-  return (
-    <>
-      <div className="grid grid-cols-2 gap-2 mb-4" role="radiogroup" aria-label="O que fazer agora" data-testid="escolha-treino-testes">
-        {OPCOES.map(([id, titulo, sub]) => (
-          <button key={id} type="button" role="radio" aria-checked={modo === id} onClick={() => trocar(id)} data-testid={`modo-${id}`} className="text-left rounded-[14px] px-3.5 py-3 min-h-[64px] border-2 toque" style={modo === id ? { borderColor: "rgb(var(--c-marca))", background: suave("rgb(var(--c-marca))", 14) } : { borderColor: "rgb(var(--c-line))", background: "rgb(var(--c-surface))" }}>
-            <span className="block font-extrabold text-[0.9375rem] leading-tight">{titulo}</span>
-            <span className="block text-[0.75rem] text-muted mt-0.5 leading-snug">{sub}</span>
-          </button>
-        ))}
-      </div>
-      {modo === "testes" ? <TestesDeCarga aluno={aluno} /> : <AbaTreinoDoDia aluno={aluno} versao={versao} />}
-    </>
-  );
-}
-
 // ---------------- Treino do dia ----------------
 
 function AbaTreinoDoDia({ aluno, versao }) {
@@ -444,79 +415,75 @@ function AbaTreinoDoDia({ aluno, versao }) {
     }
   };
 
+  const periodizacao = treino.programa?.periodizacao;
+  const linhas = dias.length > 1 ? dias : [{ nome: treino.treinoHoje.title }];
+  const feitoEm = (d) => (d.feitoEm ? `feito em ${new Date(d.feitoEm).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}` : "ainda não feito");
+
   return (
     <>
-      {dias.length > 1 && (
-        <>
-          <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mb-2">Qual treino o aluno vai fazer?</div>
-          <div className="space-y-2 mb-4" data-testid="escolher-treino-aluno">
-            {dias.map((d, i) => {
-              const [letra, ...resto] = String(d.nome).split(" · ");
-              const ativo = i === diaAtual;
-              return (
-                <button key={d.id || i} onClick={() => mudarDia(i)} disabled={ocupado} aria-pressed={ativo} className="w-full text-left disabled:opacity-60">
-                  <Card className="!p-3 flex items-center gap-3" style={ativo ? { borderColor: suave("rgb(var(--c-marca))", 60) } : undefined}>
-                    <div className="w-10 h-10 rounded-[14px] flex items-center justify-center font-display font-bold flex-shrink-0" style={{ background: suave("rgb(var(--c-marca))", ativo ? 24 : 10), color: "rgb(var(--c-marca-texto))" }}>{letra.length <= 3 ? letra : i + 1}</div>
-                    <div className="min-w-0 flex-1">
-                      <div className="font-bold text-[0.875rem] break-words">{resto.length ? resto.join(" · ") : d.nome}</div>
-                      <div className="text-[0.75rem] text-muted">{d.exercicios?.length ?? d.qtd ?? 0} exercícios{d.feitoEm ? ` · feito em ${new Date(d.feitoEm).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}` : " · ainda não feito"}</div>
-                    </div>
-                    {ativo && <span className="text-[0.625rem] font-extrabold tracking-wider uppercase rounded-[7px] px-2 py-1" style={{ color: "rgb(var(--c-marca-texto))", background: suave("rgb(var(--c-marca))", 16) }}>Escolhido</span>}
-                  </Card>
-                </button>
-              );
-            })}
-          </div>
-        </>
-      )}
-      <div className="rounded-[28px] border p-4" style={{ borderColor: suave("rgb(var(--c-marca))", 45), background: `${suave("rgb(var(--c-marca))", 16)}` }}>
-        <div className="text-[0.6875rem] font-extrabold tracking-[0.14em] uppercase" style={{ color: "rgb(var(--c-marca-texto))" }}>Treino de hoje</div>
-        <div className="font-display font-bold text-[1.375rem] leading-tight mt-1">{treino.treinoHoje.title}</div>
-        <div className="text-[0.8125rem] text-muted mt-1">
-          {exercicios.length} exercícios · {total} séries{feitas > 0 ? ` · ${feitas} feitas` : ""}
+      <ResumoPeriodizacao alunoId={aluno.id} treino={treino} compacto />
+      <div className={`rounded-[14px] bg-surface overflow-hidden ${periodizacao ? "mt-3" : ""}`} data-testid="plano-do-aluno">
+        <div className="px-4 pt-3 pb-1" data-testid="escolher-treino-aluno">
+          <div className="f-secao !mb-0"><h2 className="!text-[0.9375rem]">Treino de hoje</h2></div>
+          {linhas.map((d, i) => {
+            const [letra, ...resto] = String(d.nome).split(" · ");
+            const ativo = linhas.length === 1 || i === diaAtual;
+            return (
+              <button key={d.id || i} onClick={() => mudarDia(i)} disabled={ocupado || linhas.length === 1} aria-pressed={ativo} className="f-linha !py-2 !gap-3 w-full text-left disabled:opacity-100 toque">
+                <span className={`f-av !w-9 !h-9 !text-[0.9375rem] ${ativo ? "!bg-green !text-onGreen" : ""}`}>{letra.length <= 3 ? letra : i + 1}</span>
+                <span className="g">
+                  <b className="!text-[0.875rem]">{resto.length ? resto.join(" · ") : d.nome}</b>
+                  <span className="s">{ativo ? `${exercicios.length} exercícios · ${total} séries${feitas > 0 ? ` · ${feitas} feitas` : ""}` : `${d.exercicios?.length ?? d.qtd ?? 0} exercícios · ${feitoEm(d)}`}</span>
+                </span>
+                {ativo && linhas.length > 1 && <span className="f-selo ok">Escolhido</span>}
+              </button>
+            );
+          })}
         </div>
-        <PrimaryButton onClick={() => navigate(`/atendimento/${aluno.id}/treino`)} className="!min-h-[58px] !text-[1.0625rem]">
-          <IconPlay size={16} color="rgb(var(--c-on-marca))" filled /> {feitas > 0 ? "Continuar o treino do aluno" : "Começar o treino do aluno"}
-        </PrimaryButton>
-        <CardioNoTreino antes />
-        <div className="text-[0.75rem] text-muted mt-2.5 leading-relaxed">Você marca as séries, a carga e o feedback na palma da mão. Bi-set, super-set e circuito aparecem em blocos.</div>
       </div>
 
-      <SectionLabel>Exercícios e última carga</SectionLabel>
-      <div className="space-y-2">
-        {blocos.map((b) => (
-          <div key={b.id}>
-            {b.bloco && (
-              <div className="flex items-center gap-2 pt-1 pb-1.5 text-[0.6875rem] font-extrabold tracking-wider uppercase" style={{ color: "#FFB020" }}>
-                <IconBolt size={12} /> {metodoVisivel(b.metodo)?.nome} · {b.itens.length} exercícios · {b.rodadas} rodadas
-              </div>
-            )}
-            {b.itens.map((e) => {
-              const un = unidadeDoExercicio(e.nome);
-              return (
-                <Card key={e.id} className="!p-3 mb-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="font-bold text-[0.9375rem] min-w-0 break-words">{nomeLimpo(e.nome)}</div>
-                    <div className="font-num text-[0.8125rem] text-muted flex-shrink-0">
-                      {e.series?.length || 0}x{e.series?.[0]?.reps || "—"}
-                      {un.chave !== "reps" ? ` ${un.curto}` : ""}
-                      {e.series?.[0]?.carga ? ` · ${e.series[0].carga}kg` : ""}
+      <PrimaryButton onClick={() => navigate(`/atendimento/${aluno.id}/treino`)} className="!min-h-[56px] !text-[1.0625rem]">
+        <IconPlay size={16} color="rgb(var(--c-on-marca))" filled /> {feitas > 0 ? "Continuar treino" : "Começar treino"}
+      </PrimaryButton>
+      <CardioNoTreino antes />
+
+      <Recolhe titulo="Exercícios e última carga" resumo={`${exercicios.length} exercícios · ${total} séries`} data-testid="exercicios-do-dia" semPadding>
+        <div className="px-3.5 py-1">
+          {blocos.map((b) => (
+            <div key={b.id}>
+              {b.bloco && (
+                <div className="flex items-center gap-2 pt-2 pb-1 text-[0.6875rem] font-extrabold tracking-wider uppercase" style={{ color: "#FFB020" }}>
+                  <IconBolt size={12} /> {metodoVisivel(b.metodo)?.nome} · {b.itens.length} exercícios · {b.rodadas} rodadas
+                </div>
+              )}
+              {b.itens.map((e) => {
+                const un = unidadeDoExercicio(e.nome);
+                return (
+                  <div key={e.id} className="py-2.5 border-b border-line last:border-b-0">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="font-bold text-[0.9375rem] min-w-0 break-words">{nomeLimpo(e.nome)}</div>
+                      <div className="font-num text-[0.8125rem] text-muted flex-shrink-0">
+                        {e.series?.length || 0}x{e.series?.[0]?.reps || "—"}
+                        {un.chave !== "reps" ? ` ${un.curto}` : ""}
+                        {e.series?.[0]?.carga ? ` · ${e.series[0].carga}kg` : ""}
+                      </div>
                     </div>
+                    {historico?.ultimas?.[e.nome] && (
+                      <div className="mt-1.5">
+                        <UltimaVez ultima={historico.ultimas[e.nome]} rodada={0} sugestao={historico.sugestoes?.[e.nome]} compacto />
+                      </div>
+                    )}
                   </div>
-                  {historico?.ultimas?.[e.nome] && (
-                    <div className="mt-2">
-                      <UltimaVez ultima={historico.ultimas[e.nome]} rodada={0} sugestao={historico.sugestoes?.[e.nome]} compacto />
-                    </div>
-                  )}
-                </Card>
-              );
-            })}
-          </div>
-        ))}
-      </div>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+      </Recolhe>
 
-      <SectionLabel>Histórico de treinos do aluno</SectionLabel>
-      <HistoricoTreino key={versao} alunoId={aluno.id} versao={versao} treinador />
+      <Recolhe titulo="Histórico do aluno" resumo="Treinos já feitos e cargas" data-testid="historico-do-aluno">
+        <HistoricoTreino key={versao} alunoId={aluno.id} versao={versao} treinador />
+      </Recolhe>
     </>
   );
 }

@@ -14,13 +14,14 @@ import { IconCheck, IconSearch } from "../../icons";
 //   destino    (id) => caminho da tela daquele aluno (cada tela diz para onde a troca vai)
 //   compacta   versão baixa, das telas cheias (testes e treino)
 //   sobreCampo a faixa está sobre o campo colorido da central
+//   preencher  os botões dividem a largura toda da linha (central do atendimento, ao lado da seta de voltar)
 // A faixa só aparece com 2 ou mais alunos nas telas cheias: as telas usam isto para reorganizar o topo.
 export function useMesaVisivel(alunoId) {
   const { ids } = useMesa();
   return (ids.includes(alunoId) ? ids.length : ids.length + 1) >= 2;
 }
 
-export default function FaixaMesa({ alunoId, destino, compacta = false, sobreCampo = false, className = "" }) {
+export default function FaixaMesa({ alunoId, destino, compacta = false, sobreCampo = false, preencher = false, className = "" }) {
   const navigate = useNavigate();
   const { ids, estados } = useMesa();
   const { data: alunos } = useAlunos();
@@ -56,7 +57,7 @@ export default function FaixaMesa({ alunoId, destino, compacta = false, sobreCam
 
   return (
     <>
-      <div ref={raiz} className={`mesa ${compacta ? "mesa-compacta" : ""} ${sobreCampo ? "mesa-no-campo" : ""} ${className}`} role="group" aria-label="Alunos em atendimento" data-testid="faixa-mesa">
+      <div ref={raiz} className={`mesa ${compacta ? "mesa-compacta" : ""} ${preencher ? "mesa-cheia" : ""} ${sobreCampo ? "mesa-no-campo" : ""} ${className}`} role="group" aria-label="Alunos em atendimento" data-testid="faixa-mesa">
         {dados.map((a) => {
           const ativo = a.id === alunoId;
           const estado = estados[a.id] || "novo";

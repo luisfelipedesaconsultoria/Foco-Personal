@@ -133,7 +133,6 @@ export default function TestesDeCarga({ aluno }) {
   return (
     <div data-testid="testes-de-carga">
       <div className="font-extrabold text-[1.0625rem]">Quais testes fazer com {primeiro}?</div>
-      <div className="text-[0.8125rem] text-muted mt-1 leading-snug">Escolha e toque em “Começar testes”: a próxima tela mostra só o que você escolheu, com vídeo.</div>
 
       <div className="relative mt-3">
         <IconSearch size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
