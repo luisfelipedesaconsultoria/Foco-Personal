@@ -853,6 +853,8 @@ const demoTestesBase = [
   { nome: "Agachamento livre", pontos: [ponto("dt1", 120, [{ reps: 8, carga: 60 }], 3), ponto("dt2", 60, [{ reps: 8, carga: 70 }], 4), ponto("dt3", 14, [{ reps: 8, carga: 77.5 }], 4, "Profundidade boa")] },
   { nome: "Salto vertical com contramovimento", pontos: [ponto("dt1", 120, [{ reps: 31, carga: 0, valor: 31 }, { reps: 32, carga: 0, valor: 32.5 }]), ponto("dt2", 60, [{ reps: 34, carga: 0, valor: 34 }]), ponto("dt3", 14, [{ reps: 36, carga: 0, valor: 36.5 }, { reps: 35, carga: 0, valor: 35 }])] },
   { nome: "Shuttle run 5-10-5", pontos: [ponto("dt1", 120, [{ reps: 6, carga: 0, valor: 6.42 }]), ponto("dt2", 60, [{ reps: 6, carga: 0, valor: 6.18 }]), ponto("dt3", 14, [{ reps: 6, carga: 0, valor: 5.95 }])] },
+  { nome: "Teste de Cooper: corrida de 12 minutos (metros)", pontos: [ponto("dt1", 120, [{ reps: 1, carga: 0, valor: 2050 }]), ponto("dt3", 14, [{ reps: 1, carga: 0, valor: 2240 }])] },
+  { nome: "Flexão de braço", pontos: [ponto("dt1", 120, [{ reps: 15, carga: 0 }]), ponto("dt3", 14, [{ reps: 21, carga: 0 }])] },
   { nome: "Prancha abdominal (segundos)", pontos: [ponto("dt1", 120, [{ reps: 45, carga: 0, valor: 45 }]), ponto("dt3", 14, [{ reps: 78, carga: 0, valor: 78 }], 5)] },
 ];
 const demoTestesNovos = []; // { nome, ponto }
@@ -869,6 +871,23 @@ export function demoTestes() {
     sessoes.set(p.sessaoId, s);
   }
   return { testes: [...mapa.values()], sessoes: [...sessoes.values()].sort((a, b) => String(b.data).localeCompare(String(a.data))) };
+}
+// Referências na demonstração: o aluno de exemplo é um homem de 34 anos, então valem as faixas dele (iguais às do servidor).
+const DEMO_FAIXAS = {
+  "Teste de Cooper: corrida de 12 minutos (metros)": { fonte: "Teste de Cooper de 12 minutos", citacao: "Cooper KH. A means of assessing maximal oxygen uptake. JAMA 1968;203:201-204 (faixas por idade e sexo, como publicadas para o teste).", unidade: "m", grupo: "homens de 30 a 39 anos", faixas: [["Fraco", "menos de 1.500 m", 0], ["Abaixo da média", "1.500 a 1.899 m", 1500], ["Média", "1.900 a 2.299 m", 1900], ["Acima da média", "2.300 a 2.700 m", 2300], ["Excelente", "mais de 2.700 m", 2701]] },
+  "Flexão de braço": { fonte: "CSEP-PATH / ACSM", citacao: "Canadian Society for Exercise Physiology (CSEP-PATH), a partir de Payne et al. Can J Appl Physiol 2000;25:430-442, reproduzida nas diretrizes do ACSM. Flexão padrão para homens.", unidade: "reps", grupo: "homens de 30 a 39 anos", faixas: [["Precisa melhorar", "menos de 12 reps", 0], ["Razoável", "12 a 16 reps", 12], ["Bom", "17 a 21 reps", 17], ["Muito bom", "22 a 29 reps", 22], ["Excelente", "30 reps ou mais", 30]] },
+};
+export function demoReferenciasTestes(itens) {
+  return {
+    oculto: false,
+    liberadoAoAluno: true,
+    itens: itens.map((i) => {
+      const t = DEMO_FAIXAS[i.nome];
+      if (!t) return { nome: i.nome, referencia: false };
+      const nivel = t.faixas.reduce((n, f, k) => (Number(i.valor) >= f[2] ? k : n), 0);
+      return { nome: i.nome, referencia: true, aplicavel: true, fonte: t.fonte, citacao: t.citacao, tipo: "faixa", nivel, rotulo: t.faixas[nivel][0], faixaTexto: t.faixas[nivel][1], grupo: t.grupo, faixas: t.faixas.map((f, k) => ({ rotulo: f[0], texto: f[1], atual: k === nivel })) };
+    }),
+  };
 }
 export function demoRegistrarTestes(corpo) {
   const id = `dt-${Date.now()}`;

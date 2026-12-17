@@ -75,6 +75,7 @@ export default function Combinados() {
   const [guarda, setGuarda] = useState({ ...PADRAO_REGRAS.guarda, ...(base.guarda || {}) });
   const [aulaRegra, setAulaRegra] = useState({ ...PADRAO_REGRAS.aula, ...(base.aula || {}) });
   const [treinoRegra, setTreinoRegra] = useState({ ...PADRAO_REGRAS.treino, ...(base.treino || {}) });
+  const [testesRegra, setTestesRegra] = useState({ ...PADRAO_REGRAS.testes, ...(base.testes || {}) });
   const [agendaRegra, setAgendaRegra] = useState({ ...PADRAO_REGRAS.agenda, ...(base.agenda || {}) });
   const [salvando, setSalvando] = useState(false);
   if (!treinador) return null;
@@ -113,6 +114,8 @@ export default function Combinados() {
     salvar({ regras: { agenda: { filaDeEspera } } }, () => { setAgendaRegra({ filaDeEspera }); guardar({ agenda: { filaDeEspera } }); }, filaDeEspera ? "Evento lotado: o aluno entra na lista de espera." : "Evento lotado: o aluno recebe \"turma cheia\".");
   const mudarTrocaExercicio = (trocaExercicio) =>
     salvar({ regras: { treino: { trocaExercicio } } }, () => { setTreinoRegra({ trocaExercicio }); guardar({ treino: { trocaExercicio } }); }, trocaExercicio ? "O aluno pode trocar o exercício do dia por outro do mesmo músculo." : "Só você troca o exercício do aluno.");
+  const mudarClassificacao = (classificacao) =>
+    salvar({ regras: { testes: { classificacao } } }, () => { setTestesRegra({ classificacao }); guardar({ testes: { classificacao } }); }, classificacao ? "O aluno vê onde cada teste cai na tabela oficial." : "O aluno vê só a evolução dele. As faixas ficam com você.");
   const mudarGuarda = (videosDias) =>
     salvar({ regras: { guarda: { videosDias } } }, () => { setGuarda({ videosDias }); guardar({ guarda: { videosDias } }); }, `Vídeos de correção guardados por ${videosDias} dias.`);
   const mudarAceite = (ativo) =>
@@ -201,10 +204,14 @@ export default function Combinados() {
         </div>
       </Recolhe>
 
-      <Recolhe titulo="Treino, aula e eventos" resumo="Troca de exercício, pódio da turma e lista de espera" data-testid="combinados-treino">
+      <Recolhe titulo="Treino, aula e eventos" resumo="Troca de exercício, faixas dos testes, pódio da turma e lista de espera" data-testid="combinados-treino">
         <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted">Treino</div>
         <div className="mt-1">
           <LinhaLiga nome="Aluno troca o exercício do dia" texto="Na sessão, o aluno pode trocar um exercício por outro do mesmo músculo, só naquele dia (o programa não muda). Desligado, só você troca." ligado={!!treinoRegra.trocaExercicio} desabilitado={salvando} onChange={() => mudarTrocaExercicio(!treinoRegra.trocaExercicio)} />
+        </div>
+        <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-4">Testes físicos</div>
+        <div className="mt-1">
+          <LinhaLiga nome="Aluno vê a faixa da tabela oficial" texto="Nos testes que têm tabela publicada (Cooper, flexão, sentar e levantar), o aluno vê em que faixa do grupo dele o resultado caiu, com a fonte. Teste sem tabela oficial só compara o aluno com ele mesmo. Desligado, a faixa fica só com você." ligado={!!testesRegra.classificacao} desabilitado={salvando} onChange={() => mudarClassificacao(!testesRegra.classificacao)} />
         </div>
         <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-4">Aula ao vivo</div>
         <div className="mt-1">

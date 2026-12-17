@@ -4,6 +4,8 @@
 // GET  /api/treino-sessoes?id=<id>    detalhe de uma sessão: cada exercício com o feedback e as séries feitas.
 // GET  /api/treino-sessoes?aberta=1   a sessão em andamento do aluno (ou null).
 // GET  /api/treino-sessoes?testes=1   histórico dos testes do aluno, por teste: { testes: [{ nome, pontos: [{ data, series, execucao, comentario }] }], sessoes }.
+// GET  /api/treino-sessoes?referencias=1&itens=[{nome,valor}]   onde cada resultado cai na tabela oficial de referência (por idade e sexo do aluno);
+//                                     teste sem tabela oficial volta como { referencia: false }. O aluno só recebe se o personal deixou ligada a regra testes.classificacao.
 // GET  /api/treino-sessoes?acao=video-teste&sessaoId=<id>&nome=<teste>   (personal) link temporário do vídeo da execução daquele teste.
 // POST /api/treino-sessoes?acao=iniciar     (aluno) abre a sessão do treino de hoje; se já houver uma aberta, devolve ela.
 // POST /api/treino-sessoes?acao=testes      (atendimento) registra testes: { exercicios: [{ nome, unidade, series: [{ carga, reps, valor }], execucao 1-5,
@@ -20,6 +22,7 @@ const { exigirAcesso } = require('../lib/bloqueio');
 const { abrirSessao, registrarTestes, sanitizarTestes, foraDaBiblioteca, historicoTestes, videoDoTeste, sessaoAberta, fecharSessao, estatisticas, detalheSessao, formatarSessao } = require('../lib/sessoes');
 const { pushTreinador, avisarTreinador, notificarAluno } = require('../lib/notificar');
 const { conferirVideo, linkParaAssistir } = require('../lib/video-teste');
+const { referenciasDoAluno } = require('../lib/referencias-testes');
 
 const bucketDeVideos = () => require('../lib/firebase-admin').storage().bucket(process.env.STORAGE_BUCKET || undefined);
 
@@ -69,6 +72,17 @@ module.exports = async (req, res) => {
           return;
         }
         res.status(200).json({ url: await linkParaAssistir(bucketDeVideos(), caminho) });
+        return;
+      }
+      if (req.query.referencias) {
+        let itens = [];
+        try {
+          itens = JSON.parse(String(req.query.itens || '[]'));
+        } catch {
+          res.status(400).json({ error: 'Itens inválidos.' });
+          return;
+        }
+        res.status(200).json(await referenciasDoAluno(supabase, { alunoId, treinadorId: auth.treinadorId, comoPersonal: auth.role === 'treinador' || auth.registradoPor === 'treinador', itens }));
         return;
       }
       if (req.query.testes) {

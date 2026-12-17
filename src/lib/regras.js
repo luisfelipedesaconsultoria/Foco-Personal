@@ -45,6 +45,7 @@ export const PADRAO_REGRAS = {
   aula: { podioAoAluno: false },
   agenda: { filaDeEspera: true },
   treino: { trocaExercicio: false },
+  testes: { classificacao: true },
   cadastro: { aprovacao: true, codigoAtivo: true },
 };
 

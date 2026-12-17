@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useTestesDoAluno } from "../../hooks/useData";
+import { useReferenciasTestes, useTestesDoAluno } from "../../hooks/useData";
+import ReferenciaTeste, { SemReferencia } from "./ReferenciaTeste";
 import { Card, EmptyState, ErrorState, ListaSkeleton, OutlineButton, PrimaryButton } from "../ui";
 import { nomeLimpo } from "../../lib/metodos";
 import { GRUPOS, comparar, dicaDeMelhora, fmt, leituras, protocolo, resultadoDoPonto, textoResultado } from "../../lib/testes";
@@ -77,7 +78,7 @@ export function GraficoTeste({ def, serie, altura = 96, mini = false }) {
 }
 
 // Um teste: resultado atual em destaque, quanto mudou, o gráfico e "o que significa" (para entender sem ser da área).
-export function CartaoResultado({ nome, pontos, inicialAberto = false, alunoId, modo = "aluno" }) {
+export function CartaoResultado({ nome, pontos, inicialAberto = false, alunoId, modo = "aluno", referencia = null }) {
   const def = protocolo(nome);
   const serie = useMemo(() => serieDoTeste(def, pontos), [def, pontos]);
   const [aberto, setAberto] = useState(inicialAberto);
@@ -116,6 +117,12 @@ export function CartaoResultado({ nome, pontos, inicialAberto = false, alunoId, 
         <div className="mt-2.5 text-[0.8125rem] text-muted leading-relaxed">Primeira medição: ela é o ponto de partida. No próximo teste você vê aqui o quanto evoluiu.</div>
       )}
 
+      {referencia && referencia.referencia && (
+        <div className="mt-2.5 border-t border-line pt-2.5">
+          <ReferenciaTeste r={referencia} modo={modo} />
+        </div>
+      )}
+
       {gravadas.length > 0 && (
         <button type="button" onClick={() => setComparando(true)} data-testid={`execucoes-${nome}`} className="mt-2.5 min-h-[44px] w-full rounded-xl bg-surface2 px-3 flex items-center gap-2 text-[0.8125rem] font-extrabold text-left toque">
           <IconVideo size={15} color="rgb(var(--c-marca-texto))" />
@@ -132,6 +139,7 @@ export function CartaoResultado({ nome, pontos, inicialAberto = false, alunoId, 
       {aberto && (
         <div className="text-[0.8125rem] leading-relaxed border-t border-line pt-2" data-testid="explicacao-teste">
           <p>{def.o}</p>
+          {referencia && !referencia.referencia && <div className="mt-1.5"><SemReferencia modo={modo} /></div>}
           <p className="text-muted mt-1.5">{dicaDeMelhora(def)} Seu melhor até agora: <b className="text-ink">{textoResultado(def, melhor)}</b>.{mudanca.texto ? ` ${mudanca.texto}.` : ""}</p>
           {extras.map((l) => (
             <p key={l.rotulo} className="mt-1.5"><span className="text-muted">{l.rotulo}:</span> <b>{l.texto}</b></p>
@@ -144,7 +152,7 @@ export function CartaoResultado({ nome, pontos, inicialAberto = false, alunoId, 
 }
 
 // Visão geral para quem não é da área: quantos melhoraram, em palavras simples.
-function ResumoGeral({ lista, modo }) {
+function ResumoGeral({ lista, modo, comFaixas = false }) {
   const itens = lista.map((t) => ({ def: protocolo(t.nome), serie: serieDoTeste(protocolo(t.nome), t.pontos) })).filter((x) => x.serie.length);
   const comparaveis = itens.filter((x) => x.serie.length > 1).map((x) => mudancaDoTeste(x.def, x.serie));
   const melhoraram = comparaveis.filter((m) => m.melhorou === true).length;
@@ -155,11 +163,16 @@ function ResumoGeral({ lista, modo }) {
       <div className="font-display text-[1.375rem] leading-tight mt-1" style={{ fontStretch: "70%", fontWeight: 800 }}>
         {comparaveis.length ? <>{melhoraram} de {comparaveis.length} {comparaveis.length === 1 ? "teste melhorou" : "testes melhoraram"}</> : <>{itens.length} {itens.length === 1 ? "teste medido" : "testes medidos"}</>}
       </div>
-      <p className="text-[0.8125rem] text-muted leading-relaxed mt-1">
+      <p className="text-[0.8125rem] text-ink leading-relaxed mt-1">
         {comparaveis.length ? "Comparado com o teste anterior de cada um. " : "Na próxima rodada você já vê a evolução. "}
         Cada teste compara {modo === "aluno" ? "você" : "o aluno"} com {modo === "aluno" ? "você mesmo" : "ele mesmo"}: seta verde é melhora, vermelha é queda (vale também para tempo, em que descer é melhorar).
         {ultimaData ? ` Último teste em ${dia(ultimaData, true)}.` : ""}
       </p>
+      {comFaixas && (
+        <p className="text-[0.75rem] text-ink leading-snug mt-1.5" data-testid="nota-referencias">
+          Onde existe tabela oficial de referência (Cooper, flexão, sentar e levantar), a faixa aparece no teste, com a fonte. Nos demais testes não existe tabela oficial: a comparação é só {modo === "aluno" ? "com você" : "com o próprio aluno"}.
+        </p>
+      )}
     </Card>
   );
 }
@@ -168,6 +181,16 @@ function ResumoGeral({ lista, modo }) {
 export default function PainelTestes({ alunoId, modo = "aluno", versao = 0, aoRegistrar }) {
   const { data, loading, error, reload } = useTestesDoAluno(alunoId, versao);
   const lista = data?.testes || [];
+  // O último resultado de cada teste vai para o servidor, que diz onde ele cai na tabela oficial (ou que não há tabela).
+  const itens = useMemo(
+    () => lista.map((t) => {
+      const serie = serieDoTeste(protocolo(t.nome), t.pontos);
+      return serie.length ? { nome: t.nome, valor: serie[serie.length - 1].v } : null;
+    }).filter(Boolean),
+    [lista]
+  );
+  const refs = useReferenciasTestes(alunoId, itens);
+  const referenciaDe = (nome) => (refs.data && !refs.data.oculto ? refs.data.itens.find((i) => i.nome === nome) || null : null);
   const grupos = useMemo(() => {
     const ordem = [...GRUPOS.map((g) => g.id), "outros"];
     const por = new Map();
@@ -196,13 +219,13 @@ export default function PainelTestes({ alunoId, modo = "aluno", versao = 0, aoRe
   }
   return (
     <div className="space-y-4" data-testid="painel-testes">
-      <ResumoGeral lista={lista} modo={modo} />
+      <ResumoGeral lista={lista} modo={modo} comFaixas={!!refs.data && !refs.data.oculto} />
       {grupos.map((g) => (
         <section key={g.id} aria-label={g.nome}>
           <div className="f-secao mb-2"><h2>{g.nome}</h2></div>
           <div className="space-y-3">
             {g.testes.map((t) => (
-              <CartaoResultado key={t.nome} nome={t.nome} pontos={t.pontos} alunoId={alunoId} modo={modo} />
+              <CartaoResultado key={t.nome} nome={t.nome} pontos={t.pontos} alunoId={alunoId} modo={modo} referencia={referenciaDe(t.nome)} />
             ))}
           </div>
         </section>

@@ -34,6 +34,7 @@ import {
   demoTreinoSessoes,
   demoSessaoDetalhe,
   demoTestes,
+  demoReferenciasTestes,
   demoRegistrarTestes,
   demoCaixa,
   demoAutomacoes,
@@ -514,6 +515,17 @@ export function useRegistrarTestes() {
 // O aluno vê os dele; o personal passa o alunoId (ou, no atendimento, usa o aluno que está atendendo).
 export function useTestesDoAluno(alunoId, versao = 0) {
   return useResource(demoTestes, async () => apiGet(`/api/treino-sessoes?testes=1${alunoId ? `&alunoId=${alunoId}` : ""}`), [alunoId, versao]);
+}
+
+// Onde cada resultado cai na tabela oficial de referência (por idade e sexo do aluno). `itens`: [{ nome, valor }].
+// Teste sem tabela volta como { referencia: false }; o aluno só recebe se o personal deixou a regra ligada ({ oculto: true }).
+export function useReferenciasTestes(alunoId, itens) {
+  const chave = JSON.stringify(itens || []);
+  return useResource(
+    () => demoReferenciasTestes(itens || []),
+    async () => ((itens || []).length ? apiGet(`/api/treino-sessoes?referencias=1${alunoId ? `&alunoId=${alunoId}` : ""}&itens=${encodeURIComponent(chave)}`) : { oculto: false, itens: [] }),
+    [alunoId, chave]
+  );
 }
 
 // Estatísticas das sessões de treino (o treinador passa o alunoId). `versao` recarrega ao fechar uma sessão.

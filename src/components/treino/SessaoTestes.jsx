@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { useExercicios, useRegistrarTestes, useTestesDoAluno } from "../../hooks/useData";
+import { useExercicios, useReferenciasTestes, useRegistrarTestes, useTestesDoAluno } from "../../hooks/useData";
+import ReferenciaTeste from "./ReferenciaTeste";
 import { useAuth } from "../../hooks/useAuth";
 import { uploadVideo, apagarVideo, MAX_RECADO_MB } from "../../lib/uploadVideo";
 import { ComparadorExecucao, GravarExecucao } from "./ExecucaoDoTeste";
@@ -104,6 +105,9 @@ export default function SessaoTestes({ aluno, faixaMesa = null }) {
   const [observacao, setObservacao] = useState("");
   const [salvando, setSalvando] = useState(false);
   const [feito, setFeito] = useState(null);
+  // Na tela final: onde cada resultado cai na tabela oficial (só nos testes que têm tabela).
+  const itensFeito = useMemo(() => (feito || []).map((x) => ({ nome: x.nome, valor: x.atual })), [feito]);
+  const refsFeito = useReferenciasTestes(aluno.id, itensFeito);
   // Vídeo da execução (gravado pelo personal): envio em segundo plano por teste, prévia local e comparação com a vez anterior.
   const [gravando, setGravando] = useState(false);
   const [comparando, setComparando] = useState(false);
@@ -252,25 +256,44 @@ export default function SessaoTestes({ aluno, faixaMesa = null }) {
 
   // ---------- fase: feito ----------
   if (fase === "feito" && feito) {
+    const comparaveis = feito.filter((x) => x.mudanca && x.mudanca.melhorou !== null);
+    const comparados = comparaveis.length;
+    const melhoraram = comparaveis.filter((x) => x.mudanca.melhorou === true).length;
     return (
       <div className="min-h-[100dvh] max-w-[420px] mx-auto px-[18px] pt-[calc(1.5rem+env(safe-area-inset-top))] pb-[calc(1.5rem+env(safe-area-inset-bottom))] page-enter" data-testid="testes-salvos">
         <div className="w-14 h-14 rounded-[16px] bg-greenDim text-greenText mx-auto flex items-center justify-center"><IconCheck size={26} /></div>
-        <h1 className="font-display uppercase text-center text-[1.75rem] leading-tight mt-3" style={numFonte}>{feito.length} {feito.length === 1 ? "teste registrado" : "testes registrados"}</h1>
-        <p className="text-center text-[0.8125rem] text-muted mt-1 leading-relaxed">Tudo foi para o histórico de {primeiro}, para os relatórios e para a tela dele (Evolução &gt; Testes). Ele recebeu um aviso.</p>
+        <h1 className="font-display uppercase text-center text-[1.75rem] leading-tight mt-3" style={numFonte}>Resultado de {primeiro}</h1>
+        <p className="text-center text-[0.8125rem] text-muted mt-1 leading-relaxed" data-testid="resumo-final">
+          {feito.length} {feito.length === 1 ? "teste registrado" : "testes registrados"}
+          {comparados > 0 ? ` · ${melhoraram} de ${comparados} ${comparados === 1 ? "melhorou" : "melhoraram"}` : " · ponto de partida para as próximas medições"}. {primeiro} recebeu um aviso e vê tudo em Evolução &gt; Testes.
+        </p>
         <div className="mt-5 space-y-2">
-          {feito.map((x) => (
-            <Card key={x.nome} className="!p-3 flex items-center gap-3">
-              <div className="min-w-0 flex-1">
-                <div className="font-bold text-[0.875rem] leading-snug truncate">{nomeLimpo(x.nome)}</div>
-                <div className="text-[0.75rem] text-muted">{x.anterior ? `Antes: ${textoResultado(x.def, x.anterior.v)} (${dia(x.anterior.data)})` : "Primeira medição: ponto de partida"}</div>
-              </div>
-              <div className="text-right flex-shrink-0">
-                <div className="font-display text-[1.25rem] leading-none" style={numFonte}>{textoResultado(x.def, x.atual)}</div>
-                <div className="mt-1 flex justify-end"><Variacao mudanca={x.mudanca} /></div>
-              </div>
-            </Card>
-          ))}
+          {feito.map((x) => {
+            const ref = refsFeito.data && !refsFeito.data.oculto ? refsFeito.data.itens.find((i) => i.nome === x.nome) : null;
+            return (
+              <Card key={x.nome} className="!p-3" data-testid={`final-${x.nome}`}>
+                <div className="flex items-center gap-3">
+                  <div className="min-w-0 flex-1">
+                    <div className="font-bold text-[0.875rem] leading-snug">{nomeLimpo(x.nome)}</div>
+                    <div className="text-[0.75rem] text-muted">{x.anterior ? `Antes: ${textoResultado(x.def, x.anterior.v)} (${dia(x.anterior.data)})` : "Primeira medição: ponto de partida"}</div>
+                  </div>
+                  <div className="text-right flex-shrink-0">
+                    <div className="font-display text-[1.25rem] leading-none" style={numFonte}>{textoResultado(x.def, x.atual)}</div>
+                    <div className="mt-1 flex justify-end"><Variacao mudanca={x.mudanca} /></div>
+                  </div>
+                </div>
+                {ref && (
+                  <div className="mt-2 border-t border-line pt-2">
+                    <ReferenciaTeste r={ref} modo="treinador" compacto />
+                  </div>
+                )}
+              </Card>
+            );
+          })}
         </div>
+        {refsFeito.data && !refsFeito.data.oculto && refsFeito.data.liberadoAoAluno === false && refsFeito.data.itens.some((i) => i.aplicavel) && (
+          <p className="text-[0.75rem] text-muted mt-3 leading-snug text-center">As faixas ficam só com você: {primeiro} não as vê (Combinados &gt; Testes).</p>
+        )}
         <PrimaryButton onClick={() => navigate(`/treinador/alunos/${aluno.id}?aba=evolucao`)} data-testid="ver-evolucao-aluno">Ver a evolução do aluno</PrimaryButton>
         <OutlineButton onClick={() => navigate(`/treinador/atendimento/${aluno.id}?aba=treino&modo=testes`, { replace: true })}>Registrar outros testes</OutlineButton>
         <OutlineButton onClick={() => navigate(`/treinador/atendimento/${aluno.id}?aba=treino`, { replace: true })}>Voltar ao atendimento</OutlineButton>

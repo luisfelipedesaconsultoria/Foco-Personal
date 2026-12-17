@@ -5,7 +5,7 @@
 //
 // Formato guardado:
 //   { aula: { podioAoAluno }, treino: { trocaExercicio }, bloqueio: { ativo, toleranciaDias* }, falta: { ativo, avisoHoras, reporDias, semAviso },
-//     agenda: { filaDeEspera }, atencao: { faltas, queda, checkin, faltasQtd, checkinDias }, cuidado: { aniversario, retorno, parabens, mensal, reteste },
+//     agenda: { filaDeEspera }, testes: { classificacao }, atencao: { faltas, queda, checkin, faltasQtd, checkinDias }, cuidado: { aniversario, retorno, parabens, mensal, reteste },
 //     aceite: { ativo }, gamificacao*, automacoes*: { [id]: boolean } }          (* só no aluno; no personal a gamificação é a coluna própria)
 
 const { REGRAS } = require('./automacoes');
@@ -68,6 +68,10 @@ const GRUPOS = {
   // Evento com vagas: quem chega com a turma cheia entra na lista de espera (e é promovido quando alguém desiste). Desligada, o aluno recebe "turma cheia".
   agenda: {
     filaDeEspera: { bool: true, padrao: true, erro: 'Lista de espera dos eventos: informe ligado ou desligado.' },
+  },
+  // Testes físicos: o aluno vê onde o resultado dele cai nas tabelas oficiais de referência (só nos testes que têm tabela publicada).
+  testes: {
+    classificacao: { bool: true, padrao: true, erro: 'Classificação dos testes para o aluno: informe ligado ou desligado.' },
   },
   // Fim da aula ao vivo: o aluno vê o pódio da turma (primeiro nome, foto e XP dos três primeiros) além da própria posição.
   aula: {
