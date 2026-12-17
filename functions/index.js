@@ -82,6 +82,7 @@ app.all('/api/agenda', require('./api/agenda'));
 app.all('/api/presenca', require('./api/presenca'));
 app.all('/api/faltas', require('./api/faltas'));
 app.all('/api/cuidados', require('./api/cuidados'));
+app.all('/api/saude', require('./api/saude'));
 app.all('/api/contatos', require('./api/contatos'));
 app.all('/api/combinados', require('./api/combinados'));
 app.all('/api/progresso', require('./api/progresso'));

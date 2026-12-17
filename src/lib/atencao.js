@@ -4,8 +4,8 @@
 const DIA_MS = 24 * 60 * 60 * 1000;
 
 // Mais urgente primeiro: dinheiro e quem sumiu pedem conversa; convite parado e aluno sem treino são rotina.
-const PESO = { pagamento: 0, sumiu: 1, faltas: 2, queda: 3, reposicao: 4, sem_checkin: 5, sem_contato: 6, convite_parado: 7, sem_treino: 8 };
-const ROTULO = { pagamento: "Pagamento", sumiu: "Sumiu", faltas: "Faltas", queda: "Treina menos", reposicao: "Reposição", sem_checkin: "Check-in", sem_contato: "Sem contato", convite_parado: "Convite", sem_treino: "Sem treino" };
+const PESO = { pagamento: 0, sumiu: 1, faltas: 2, queda: 3, reposicao: 4, sem_checkin: 5, saude: 6, sem_contato: 7, convite_parado: 8, sem_treino: 9 };
+const ROTULO = { pagamento: "Pagamento", sumiu: "Sumiu", faltas: "Faltas", queda: "Treina menos", reposicao: "Reposição", sem_checkin: "Check-in", saude: "Saúde", sem_contato: "Sem contato", convite_parado: "Convite", sem_treino: "Sem treino" };
 const URGENTES = ["pagamento", "sumiu", "faltas"];
 
 const primeiroNome = (nome) => String(nome || "").split(" ")[0];
@@ -27,6 +27,7 @@ function textoMotivo(m) {
   if (m.tipo === "faltas") return `${m.qtd} faltas nas últimas 3 semanas`;
   if (m.tipo === "queda") return `Treinou ${plural(m.agora, "dia", "dias")} nas últimas 2 semanas, contra ${m.antes} nas 2 anteriores`;
   if (m.tipo === "sem_checkin") return `Sem responder o check-in há ${plural(m.dias, "dia", "dias")}`;
+  if (m.tipo === "saude") return "PAR-Q com alerta e sem liberação médica registrada";
   if (m.tipo === "sem_contato") return `Sem nenhum contato há ${plural(m.dias, "dia", "dias")}`;
   if (m.tipo === "reposicao") return `${plural(m.creditos || 1, "reposição", "reposições")} para marcar · ${m.dias <= 0 ? "vence hoje" : `vence em ${plural(m.dias, "dia", "dias")}`}`;
   if (m.tipo === "convite_parado") return `Convite sem acesso há ${plural(m.dias, "dia", "dias")}`;
@@ -41,6 +42,7 @@ function mensagemPara(item) {
   if (tipo === "faltas") return `Oi, ${nome}! Vi que você faltou algumas vezes nas últimas semanas. Aconteceu alguma coisa? Podemos ajustar os horários pra ficar mais fácil pra você.`;
   if (tipo === "queda") return `Oi, ${nome}! Percebi que a sua frequência caiu um pouco nas últimas semanas. Está tudo bem? Se a rotina apertou, a gente adapta o treino.`;
   if (tipo === "sem_checkin") return `Oi, ${nome}! Faz um tempo que não recebo o seu check-in da semana. Leva 3 toques e me ajuda a cuidar do seu treino. Como você está?`;
+  if (tipo === "saude") return `Oi, ${nome}! Para cuidar bem do seu treino, preciso saber se você já tem liberação do seu médico para treinar. Pode me mandar o atestado ou o que ele disse?`;
   if (tipo === "sem_contato") return `Oi, ${nome}! Faz alguns dias que a gente não conversa. Como estão os treinos e o resto da rotina? Qualquer coisa, me chama.`;
   if (tipo === "reposicao") return `Oi, ${nome}! Você tem aula para repor. Qual dia e horário ficam bons pra você nos próximos dias?`;
   if (tipo === "convite_parado") return `Oi, ${nome}! Você conseguiu entrar no app do Foco Personal? Se o link não funcionou, me avisa que eu te mando outro.`;

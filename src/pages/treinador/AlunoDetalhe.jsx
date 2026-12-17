@@ -4,7 +4,9 @@ import { useAuth } from "../../hooks/useAuth";
 import AprovarAluno from "../../components/AprovarAluno";
 import { useAprovarAluno } from "../../hooks/useConvites";
 import { alunoAtivo } from "../../lib/situacaoAluno";
-import { useAlunos, usePeriodos, useTreinoAtribuido, useTreinosTemplates, useExercicios, useApiPost } from "../../hooks/useData";
+import { useAlunos, usePeriodos, useTreinoAtribuido, useTreinosTemplates, useExercicios, useApiPost, useSaude } from "../../hooks/useData";
+import SaudeDoAluno from "../../components/SaudeDoAluno";
+import { resumoSaude } from "../../lib/saude";
 import { NoCampo, Titulo } from "../../components/Campo";
 import { Card, Avatar, PrimaryButton, OutlineButton, Spinner, EmptyState, ErrorState, SectionLabel, Sheet, Badge, Chip, inputCls, ListaSkeleton, Campo, ListaLinhas, LinhaLink, Recolhe } from "../../components/ui";
 import LinkConvite from "../../components/LinkConvite";
@@ -90,6 +92,7 @@ export default function AlunoDetalhe() {
   const [builder, setBuilder] = useState(null); // { modo, inicial, templateId }
   const [gerandoResumo, setGerandoResumo] = useState(false);
   const [anamnese, setAnamnese] = useState(null);
+  const saude = useSaude(alunoId);
 
   // Situação da anamnese/termo do aluno (só o treinador dele consulta).
   React.useEffect(() => {
@@ -119,6 +122,7 @@ export default function AlunoDetalhe() {
 
   // Vindo das ações rápidas (?acao=avaliar|treino): rola até a seção certa.
   const [params] = useSearchParams();
+  const [saudeAberta, setSaudeAberta] = useState(params.get("saude") === "1"); // o aviso de saúde leva direto à ficha
   const acaoRapida = params.get("acao");
   const abaPedida = params.get("aba");
   const [aba, setAba] = useState(() => (ABAS_ALUNO.some(([v]) => v === abaPedida) ? abaPedida : acaoRapida === "avaliar" ? "avaliacoes" : acaoRapida === "treino" ? "treino" : "resumo"));
@@ -446,6 +450,10 @@ export default function AlunoDetalhe() {
         <LinhaLink icon={IconTrend} titulo="Relatório para imprimir ou salvar em PDF" onClick={() => navigate(`/treinador/alunos/${alunoId}/relatorio`)} />
       </ListaLinhas>
 
+      <Recolhe titulo="Saúde e cuidados" resumo={resumoSaude(saude.data)} contagem={saude.data?.exigeLiberacao ? 1 : 0} aberto={saudeAberta} onToggle={() => setSaudeAberta((v) => !v)} data-testid="resumo-saude">
+        {saude.data ? <SaudeDoAluno saude={saude.data} anamnese={anamnese} salvar={saude.salvar} /> : <div className="text-[0.75rem] text-muted">{saude.error || "Carregando…"}</div>}
+      </Recolhe>
+
       {aluno.notaPrivada && (
         <>
           <SectionLabel>Sua nota privada</SectionLabel>
@@ -454,27 +462,6 @@ export default function AlunoDetalhe() {
           </Card>
         </>
       )}
-
-      <Recolhe titulo="Anamnese e termo" resumo={isDemo ? "Indisponível na demonstração" : !anamnese ? "Carregando…" : !anamnese.respondida ? "Ainda não respondida" : anamnese.alerta ? "Atenção: alerta no PAR-Q" : "PAR-Q sem alertas"} className="!mt-5" data-testid="resumo-anamnese">
-        {isDemo ? (
-          <div className="text-[0.75rem] text-muted">Indisponível no modo demonstração.</div>
-        ) : !anamnese ? (
-          <div className="text-[0.75rem] text-muted">Carregando…</div>
-        ) : !anamnese.respondida ? (
-          <div className="text-[0.75rem] text-muted leading-relaxed">O aluno ainda não respondeu o questionário de saúde nem aceitou o termo. Ele só entra no app depois disso.</div>
-        ) : (
-          <div>
-            <div className="text-[0.78125rem] font-bold" style={{ color: anamnese.alerta ? "#FF7A45" : "rgb(var(--c-marca))" }}>
-              {anamnese.alerta ? "Atenção: respondeu SIM em alguma pergunta do PAR-Q" : "PAR-Q sem alertas"}
-            </div>
-            <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">
-              Termo aceito em {new Date(anamnese.respondidoEm).toLocaleDateString("pt-BR")}.
-              {anamnese.alerta ? " Considere pedir liberação médica antes de intensificar o treino." : ""}
-            </div>
-            {anamnese.observacoes && <div className="text-[0.75rem] mt-2 leading-relaxed">Observações do aluno: "{anamnese.observacoes}"</div>}
-          </div>
-        )}
-      </Recolhe>
 
       {aluno.status !== "convite_enviado" && aluno.status !== "aguardando" &&
         (aluno.status === "inativo" || confirmarInativar ? (

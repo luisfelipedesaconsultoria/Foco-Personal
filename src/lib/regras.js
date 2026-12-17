@@ -38,13 +38,14 @@ export function resumoFalta(f) {
 export const PADRAO_REGRAS = {
   bloqueio: { ativo: true, toleranciaDias: 0 },
   falta: { ativo: false, avisoHoras: 12, reporDias: 14, semAviso: "perde" },
-  atencao: { faltas: true, queda: true, checkin: true, faltasQtd: 2, checkinDias: 14, contato: false, contatoDias: 7 },
+  atencao: { faltas: true, queda: true, checkin: true, faltasQtd: 2, checkinDias: 14, contato: false, contatoDias: 7, saude: false },
   cuidado: { aniversario: true, retorno: true, parabens: true, mensal: true, reteste: true },
   aceite: { ativo: false },
   guarda: { videosDias: 90 },
   aula: { podioAoAluno: false },
   agenda: { filaDeEspera: true },
   treino: { trocaExercicio: false },
+  saude: { travar: false },
   testes: { classificacao: true },
   cadastro: { aprovacao: true, codigoAtivo: true },
 };
@@ -55,6 +56,7 @@ export const SINAIS_ATENCAO = [
   { id: "queda", nome: "Queda de frequência", texto: "Treina bem menos nas últimas 2 semanas do que nas 2 anteriores." },
   { id: "checkin", nome: "Check-in parado", texto: "Deixou de responder o check-in da semana." },
   { id: "contato", nome: "Sem contato", texto: "Nenhum aviso, mensagem ou conversa registrada há alguns dias." },
+  { id: "saude", nome: "Saúde pendente", texto: "O questionário de saúde (PAR-Q) tem alerta e a liberação médica ainda não foi registrada na ficha do aluno." },
 ];
 
 // Sugestões de aviso de cuidado que o personal aprova e envia em um toque.

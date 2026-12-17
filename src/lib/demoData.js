@@ -872,6 +872,35 @@ export function demoTestes() {
   }
   return { testes: [...mapa.values()], sessoes: [...sessoes.values()].sort((a, b) => String(b.data).localeCompare(String(a.data))) };
 }
+// Ficha de saúde na demonstração (fica na memória, como no servidor). Rebeca tem PAR-Q com alerta e cuidado no joelho;
+// a dor no ombro, relatada nos treinos, aparece como sugestão para incluir na ficha.
+const saudeDemo = {
+  "demo-1": { regioes: ["joelho"], liberacao: null, dispensadas: [], parq: "alerta" },
+  "demo-2": { regioes: [], liberacao: null, dispensadas: [], parq: "sem_alerta" },
+  "demo-3": { regioes: [], liberacao: null, dispensadas: [], parq: "sem_resposta" },
+};
+const ROTULOS_REGIAO = { joelho: "joelho", lombar: "lombar", ombro: "ombro", quadril: "quadril", pescoco: "pescoço", punho: "punho ou cotovelo", tornozelo: "tornozelo" };
+export function demoSaude(alunoId) {
+  const f = saudeDemo[alunoId] || { regioes: [], liberacao: null, dispensadas: [], parq: "sem_resposta" };
+  const sugerir = alunoId === "demo-1" && !f.regioes.includes("ombro") && !f.dispensadas.includes("ombro");
+  return {
+    regioes: [...f.regioes],
+    liberacao: f.liberacao,
+    parq: f.parq,
+    exigeLiberacao: f.parq === "alerta" && !f.liberacao,
+    travado: false,
+    sugestoes: sugerir ? [{ regiao: "ombro", rotulo: ROTULOS_REGIAO.ombro, vezes: 3 }] : [],
+  };
+}
+export function demoSaudeSalvar(alunoId, corpo) {
+  const f = (saudeDemo[alunoId] = saudeDemo[alunoId] || { regioes: [], liberacao: null, dispensadas: [], parq: "sem_resposta" });
+  if (corpo.regioes) {
+    f.regioes = [...new Set(corpo.regioes)];
+    f.dispensadas = f.dispensadas.filter((r) => !f.regioes.includes(r));
+  }
+  if (corpo.liberacao) f.liberacao = corpo.liberacao.registrada ? f.liberacao || { em: new Date().toISOString().slice(0, 10) } : null;
+  if (corpo.dispensar && !f.dispensadas.includes(corpo.dispensar)) f.dispensadas.push(corpo.dispensar);
+}
 // Referências na demonstração: o aluno de exemplo é um homem de 34 anos, então valem as faixas dele (iguais às do servidor).
 const DEMO_FAIXAS = {
   "Teste de Cooper: corrida de 12 minutos (metros)": { fonte: "Teste de Cooper de 12 minutos", citacao: "Cooper KH. A means of assessing maximal oxygen uptake. JAMA 1968;203:201-204 (faixas por idade e sexo, como publicadas para o teste).", unidade: "m", grupo: "homens de 30 a 39 anos", faixas: [["Fraco", "menos de 1.500 m", 0], ["Abaixo da média", "1.500 a 1.899 m", 1500], ["Média", "1.900 a 2.299 m", 1900], ["Acima da média", "2.300 a 2.700 m", 2300], ["Excelente", "mais de 2.700 m", 2701]] },

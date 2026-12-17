@@ -26,6 +26,7 @@ const { sanitizarDias, treinoDoDia, semanaAtual, linkSeguro } = require('../lib/
 const { registrarEvento } = require('../lib/eventos');
 const { abrirSessao, sessaoAberta, fecharSessao, gravarFeedback } = require('../lib/sessoes');
 const P = require('../lib/periodizacao');
+const { exigirLiberacao } = require('../lib/saude');
 const { aplicarComplementos, bibliotecaDoTreinador } = require('../lib/complementos');
 const { aplicarMetodos } = require('../lib/metodos-auto');
 const { sanitizarExtras } = require('../lib/metodos');
@@ -494,6 +495,8 @@ module.exports = async (req, res) => {
         return;
       }
       await assertAlunoDoTreinador(supabase, auth.treinadorId, alunoId);
+      // Periodizar com alerta no PAR-Q e sem liberação médica registrada só vale se o personal deixou a regra de saúde desligada.
+      if (body.periodizacao) await exigirLiberacao(supabase, { alunoId, treinadorId: auth.treinadorId });
 
       // O corpo traz os dias do programa. Um treino só (formato antigo, treinoHoje)
       // vira um programa de um dia.

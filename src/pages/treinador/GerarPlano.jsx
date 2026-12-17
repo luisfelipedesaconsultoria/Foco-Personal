@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { NoCampo } from "../../components/Campo";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
-import { useAlunos, useRecomendacao, useSemanasDoModelo, useCatalogoPeriodizacao, useTreinosTemplates, useTreinoAtribuido, useExercicios, useApiPost, useComplementosSugeridos, useMetodosSugeridos } from "../../hooks/useData";
+import { useAlunos, useRecomendacao, useSemanasDoModelo, useCatalogoPeriodizacao, useTreinosTemplates, useTreinoAtribuido, useExercicios, useApiPost, useComplementosSugeridos, useMetodosSugeridos, useSaude } from "../../hooks/useData";
 import { Card, Chip, PrimaryButton, OutlineButton, Spinner, SectionLabel } from "../../components/ui";
 import { useToast } from "../../components/Toast";
 import CartaoModelo from "../../components/periodizacao/CartaoModelo";
@@ -17,6 +17,8 @@ import ProgramaBuilder from "../../components/ProgramaBuilder";
 import { suave } from "../../lib/tema";
 import { IconBlocks, IconCheck } from "../../icons";
 import BotaoVoltar from "../../components/BotaoVoltar";
+import AvisoSaude from "../../components/AvisoSaude";
+import { REGIOES_CUIDADO as RESTRICOES } from "../../lib/saude";
 
 const MARCA = "rgb(var(--c-marca))";
 const OBJETIVOS = [["hipertrofia", "Ganhar massa"], ["forca", "Ficar mais forte"], ["emagrecimento", "Emagrecer"], ["condicionamento", "Condicionamento"], ["saude", "Saúde e longevidade"]];
@@ -24,7 +26,6 @@ const NIVEIS = [["iniciante", "Iniciante"], ["intermediario", "Intermediário"],
 const LOCAIS = [["academia", "Academia completa"], ["maquinas", "Só máquinas"], ["casa", "Em casa"]];
 // Foco opcional do modelo: o app sobe na lista os treinos prontos com esse foco (feminino, glúteos, abdômen, peito, costas, implementos, Hyrox, endurance).
 const FOCOS = [["feminino", "Feminino"], ["gluteo", "Glúteos"], ["abdomen", "Abdômen e core"], ["peito", "Peitoral"], ["costas", "Costas"], ["implementos", "Funcional com implementos"], ["hyrox", "Hyrox"], ["endurance", "Endurance"]];
-const RESTRICOES = [["joelho", "Joelho"], ["lombar", "Lombar"], ["ombro", "Ombro"], ["quadril", "Quadril"], ["pescoco", "Pescoço"], ["punho", "Punho ou cotovelo"], ["tornozelo", "Tornozelo"]];
 // O que o personal escolheu por último (mobilidade, alongamento, cardio) vira o ponto de partida do próximo aluno.
 const CHAVE_PADRAO_COMPLEMENTOS = "foco:complementos:padrao";
 const lerPadraoComplementos = () => {
@@ -88,6 +89,8 @@ export default function GerarPlano() {
   const aluno = (alunos || []).find((a) => a.id === alunoId);
   const perAtual = atual?.programa?.periodizacao || null;
   const editar = params.get("editar") === "1";
+  // A ficha de saúde do aluno é a fonte dos cuidados: o plano já nasce com o que está registrado e o que o personal marca aqui volta para a ficha.
+  const saude = useSaude(alunoId);
 
   const [passo, setPasso] = useState(1);
   const [modo, setModo] = useState("auto");
@@ -196,6 +199,17 @@ export default function GerarPlano() {
   }, [editar, carregandoTreino, perAtual, atual, modelos]);
 
   const mudarPerfil = (patch) => setPerfil((p) => ({ ...p, ...patch }));
+  const cuidadosDaFicha = useRef(false);
+  useEffect(() => {
+    if (cuidadosDaFicha.current || !saude.data) return;
+    cuidadosDaFicha.current = true;
+    if (saude.data.regioes.length) setPerfil((p) => ({ ...p, restricoes: saude.data.regioes }));
+  }, [saude.data]);
+  const alternarCuidado = (v) => {
+    const lista = alternar(perfil.restricoes, v);
+    mudarPerfil({ restricoes: lista });
+    saude.salvar({ regioes: lista }).catch((err) => toast(err.message || "Não consegui guardar o cuidado na ficha do aluno."));
+  };
   const mudarComplementos = (c) => {
     setCompMexido(true);
     setComplementos(c);
@@ -390,6 +404,8 @@ export default function GerarPlano() {
         Escolha o jeito de montar, filtre o que importa e receba a sugestão de periodização e treinos. Você muda o que quiser antes de atribuir.
       </div>
 
+      <AvisoSaude saude={saude.data} alunoId={alunoId} nome={aluno.nome} travado={!!saude.data?.travado} className="mb-4" />
+
       <Passos atual={passo} />
 
       {passo === 1 && (
@@ -455,9 +471,9 @@ export default function GerarPlano() {
                 <Chip key={v} ativo={perfil.foco === v} onClick={() => mudarPerfil({ foco: perfil.foco === v ? undefined : v })} data-testid={`foco-${v}`}>{r}</Chip>
               ))}
             </Grupo>
-            <Grupo titulo="Cuidados (opcional)">
+            <Grupo titulo="Cuidados (ficam salvos na ficha do aluno)">
               {RESTRICOES.map(([v, r]) => (
-                <Chip key={v} ativo={perfil.restricoes.includes(v)} onClick={() => mudarPerfil({ restricoes: alternar(perfil.restricoes, v) })}>{r}</Chip>
+                <Chip key={v} ativo={perfil.restricoes.includes(v)} onClick={() => alternarCuidado(v)}>{r}</Chip>
               ))}
               <Chip ativo={perfil.pausa} onClick={() => mudarPerfil({ pausa: !perfil.pausa })}>Parado há mais de 2 semanas</Chip>
             </Grupo>
@@ -531,7 +547,7 @@ export default function GerarPlano() {
           <SectionLabel>O que o aluno vai ler</SectionLabel>
           <RecadoAluno porque={porque} orientacao={orientacao} onPorque={(v) => { setPorque(v); setPorqueMexido(true); }} onOrientacao={setOrientacao} />
 
-          <PrimaryButton onClick={atribuir} disabled={salvando || (!tpl && !usandoAtual)} className="mt-6">
+          <PrimaryButton onClick={atribuir} disabled={salvando || saude.data?.travado || (!tpl && !usandoAtual)} className="mt-6">
             {salvando ? <Spinner size={18} color="rgb(var(--c-on-marca))" /> : "Atribuir agora"}
           </PrimaryButton>
           <OutlineButton onClick={() => setPasso(4)}>Ajustar as semanas antes</OutlineButton>
@@ -580,7 +596,7 @@ export default function GerarPlano() {
             </>
           )}
 
-          <PrimaryButton onClick={atribuir} disabled={salvando || (!tpl && !usandoAtual)} className="mt-6">
+          <PrimaryButton onClick={atribuir} disabled={salvando || saude.data?.travado || (!tpl && !usandoAtual)} className="mt-6">
             {salvando ? <Spinner size={18} color="rgb(var(--c-on-marca))" /> : editar ? "Salvar periodização" : "Atribuir ao aluno"}
           </PrimaryButton>
           {(tpl || usandoAtual) && <OutlineButton onClick={() => setBuilder(true)}>Personalizar os treinos antes</OutlineButton>}

@@ -3,6 +3,7 @@
 //   queda        frequência das últimas 2 semanas caiu pela metade (ou mais) em relação às 2 anteriores
 //   sem_checkin  aluno que deveria responder o check-in da semana e não responde há N dias
 //   sem_contato  nenhum aviso, mensagem ou conversa registrada há N dias (opcional, vem desligado)
+//   saude        PAR-Q com alerta e nenhuma liberação médica registrada na ficha de saúde (opcional, vem desligado)
 // Cada sinal é uma escolha do personal (padrão dele e exceção por aluno): ver `atencao` em lib/regras.js.
 // Também calcula o último contato com cada aluno, que aparece no cartão da lista.
 
@@ -10,6 +11,7 @@ const { emLotes, lerPaginas } = require('./atividade');
 const { efetivas, automacaoDoAluno } = require('./regras');
 const { configuracao } = require('./automacoes');
 const { hojeBR, diaDe, somarDias } = require('./agenda');
+const { lerGuardada } = require('./saude');
 
 const DIA_MS = 24 * 60 * 60 * 1000;
 const JANELA_FALTAS_DIAS = 21;
@@ -118,6 +120,19 @@ async function sinaisDoRadar(supabase, { treinador, alunos, agora = Date.now() }
     const ref = contato.get(a.id) || Date.parse(a.created_at) || agora;
     const dias = Math.floor((agora - ref) / DIA_MS);
     if (dias >= regra.contatoDias) alertas.push({ ...base(a), tipo: 'sem_contato', dias });
+  }
+
+  // Saúde pendente: o aluno respondeu "sim" em alguma pergunta do PAR-Q e o personal ainda não registrou a liberação médica.
+  const cobraSaude = ativos.filter((a) => ef.get(a.id).atencao.saude);
+  if (cobraSaude.length) {
+    const ids = cobraSaude.map((a) => a.id);
+    const [comAlerta, fichas] = await Promise.all([
+      emLotes(ids, (lote) => supabase.from('anamneses').select('aluno_id').eq('termo_aceito', true).eq('alerta', true).in('aluno_id', lote)),
+      emLotes(ids, (lote) => supabase.from('alunos').select('id, saude').in('id', lote)),
+    ]);
+    const comParq = new Set(comAlerta.map((x) => x.aluno_id));
+    const liberados = new Set(fichas.filter((f) => lerGuardada(f.saude).liberacao).map((f) => f.id));
+    for (const a of cobraSaude) if (comParq.has(a.id) && !liberados.has(a.id)) alertas.push({ ...base(a), tipo: 'saude', dias: null });
   }
 
   return { alertas, contato };

@@ -48,6 +48,8 @@ import {
   demoInscritos,
   demoProximosEventos,
   demoMensagens,
+  demoSaude,
+  demoSaudeSalvar,
 } from "../lib/demoData";
 import { previa, modeloPorId as modeloPorIdDemo } from "../lib/avaliacoes";
 import { treinoComMobilidadeEmCircuito } from "../lib/metodos";
@@ -526,6 +528,23 @@ export function useReferenciasTestes(alunoId, itens) {
     async () => ((itens || []).length ? apiGet(`/api/treino-sessoes?referencias=1${alunoId ? `&alunoId=${alunoId}` : ""}&itens=${encodeURIComponent(chave)}`) : { oculto: false, itens: [] }),
     [alunoId, chave]
   );
+}
+
+// Ficha de saúde do aluno (só o personal dele): cuidados por região, liberação médica e situação do PAR-Q.
+// `salvar` aceita { regioes?, liberacao?: { registrada, nota? }, dispensar? } e recarrega a ficha.
+export function useSaude(alunoId) {
+  const { isDemo } = useAuth();
+  const r = useResource(() => demoSaude(alunoId), async () => (alunoId ? apiGet(`/api/saude?alunoId=${alunoId}`) : null), [alunoId]);
+  const { refetch } = r;
+  const salvar = useCallback(
+    async (corpo) => {
+      if (isDemo) demoSaudeSalvar(alunoId, corpo);
+      else await apiPost("/api/saude", { alunoId, ...corpo });
+      await refetch();
+    },
+    [isDemo, alunoId, refetch]
+  );
+  return { ...r, salvar };
 }
 
 // Estatísticas das sessões de treino (o treinador passa o alunoId). `versao` recarrega ao fechar uma sessão.

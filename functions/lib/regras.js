@@ -5,7 +5,7 @@
 //
 // Formato guardado:
 //   { aula: { podioAoAluno }, treino: { trocaExercicio }, bloqueio: { ativo, toleranciaDias* }, falta: { ativo, avisoHoras, reporDias, semAviso },
-//     agenda: { filaDeEspera }, testes: { classificacao }, atencao: { faltas, queda, checkin, faltasQtd, checkinDias }, cuidado: { aniversario, retorno, parabens, mensal, reteste },
+//     agenda: { filaDeEspera }, testes: { classificacao }, atencao: { faltas, queda, checkin, faltasQtd, checkinDias, contato, contatoDias, saude }, saude: { travar }, cuidado: { aniversario, retorno, parabens, mensal, reteste },
 //     aceite: { ativo }, gamificacao*, automacoes*: { [id]: boolean } }          (* só no aluno; no personal a gamificação é a coluna própria)
 
 const { REGRAS } = require('./automacoes');
@@ -42,6 +42,8 @@ const GRUPOS = {
     // Aluno sem nenhum contato (aviso do app, check-in, mensagem ou conversa registrada) há alguns dias. Vem desligado: é opcional.
     contato: { bool: true, padrao: false, erro: 'Sinal de falta de contato: informe ligado ou desligado.' },
     contatoDias: { opcoes: CHECKIN_DIAS, padrao: 7, erro: 'Prazo sem contato inválido.' },
+    // Aluno com alerta no questionário de saúde (PAR-Q) e sem liberação médica registrada. Vem desligado: é opcional.
+    saude: { bool: true, padrao: false, erro: 'Sinal de saúde pendente: informe ligado ou desligado.' },
   },
   cuidado: {
     aniversario: { bool: true, padrao: true, erro: 'Aniversário: informe ligado ou desligado.' },
@@ -68,6 +70,11 @@ const GRUPOS = {
   // Evento com vagas: quem chega com a turma cheia entra na lista de espera (e é promovido quando alguém desiste). Desligada, o aluno recebe "turma cheia".
   agenda: {
     filaDeEspera: { bool: true, padrao: true, erro: 'Lista de espera dos eventos: informe ligado ou desligado.' },
+  },
+  // Saúde: com alerta no PAR-Q e sem liberação médica registrada na ficha do aluno, o personal só monta periodização depois de registrar a liberação.
+  // Desligado, o app apenas avisa.
+  saude: {
+    travar: { bool: true, padrao: false, erro: 'Exigir liberação médica para periodizar: informe ligado ou desligado.' },
   },
   // Testes físicos: o aluno vê onde o resultado dele cai nas tabelas oficiais de referência (só nos testes que têm tabela publicada).
   testes: {

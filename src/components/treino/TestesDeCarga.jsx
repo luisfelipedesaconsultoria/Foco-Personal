@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { useExercicios, useTestesDoAluno } from "../../hooks/useData";
+import { useExercicios, useSaude, useTestesDoAluno } from "../../hooks/useData";
+import AvisoSaude from "../AvisoSaude";
 import { Card, ListaSkeleton, PrimaryButton, inputCls } from "../ui";
 import { nomeLimpo } from "../../lib/metodos";
 import { youtubeId, miniatura } from "../../lib/youtube";
@@ -128,11 +129,13 @@ export default function TestesDeCarga({ aluno }) {
   };
   const comecar = () => navigate(`/atendimento/${aluno.id}/testes`, { state: { nomes: marcados } });
   const primeiro = String(aluno.nome).split(" ")[0];
+  const saude = useSaude(aluno.id);
   const abas = [["sugeridos", NOME_MODALIDADE[aluno?.modalidade] ? `Para ${NOME_MODALIDADE[aluno.modalidade]}` : "Sugeridos"], ...GRUPOS.map((g) => [g.id, g.curto])];
 
   return (
     <div data-testid="testes-de-carga">
       <div className="font-extrabold text-[1.0625rem]">Quais testes fazer com {primeiro}?</div>
+      <AvisoSaude saude={saude.data} alunoId={aluno.id} nome={aluno.nome} className="mt-3" />
 
       <div className="relative mt-3">
         <IconSearch size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
