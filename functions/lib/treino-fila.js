@@ -5,6 +5,7 @@ const { sessaoAberta } = require('./sessoes');
 const { treinoDoDia } = require('./programa');
 const { hojeBR, diaDe } = require('./agenda');
 const periodizacao = require('./periodizacao');
+const { efetivas } = require('./regras');
 
 // Última sessão registrada de cada exercício: { [nome]: { quando, series: [{serie, reps, carga}], melhor } }.
 // `ignorarSessao`: a sessão que está aberta agora não conta (senão, no meio do treino, "última vez" mostraria
@@ -24,11 +25,15 @@ async function ultimaSessaoPorExercicio(supabase, alunoId, ignorarSessao = null)
   const JANELA_MS = 4 * 60 * 60 * 1000;
   const resultado = {};
   const maisNovo = {};
+  const ultimoRegistro = {}; // para contar quantos treinos distintos o exercício já teve (mesma janela de 4 horas)
   for (const r of data || []) {
     const quando = new Date(r.created_at).getTime();
     const atual = resultado[r.exercicio_nome];
+    const anterior = ultimoRegistro[r.exercicio_nome];
+    ultimoRegistro[r.exercicio_nome] = quando;
+    if (atual && anterior - quando > JANELA_MS) atual.sessoes += 1;
     if (!atual) {
-      resultado[r.exercicio_nome] = { quando: r.created_at, series: [{ serie: r.serie_index, reps: r.reps, carga: r.carga }] };
+      resultado[r.exercicio_nome] = { quando: r.created_at, sessoes: 1, series: [{ serie: r.serie_index, reps: r.reps, carga: r.carga }] };
       maisNovo[r.exercicio_nome] = quando;
     } else if (maisNovo[r.exercicio_nome] - quando <= JANELA_MS) {
       atual.series.push({ serie: r.serie_index, reps: r.reps, carga: r.carga });
@@ -44,6 +49,15 @@ async function ultimaSessaoPorExercicio(supabase, alunoId, ignorarSessao = null)
     }
   }
   return resultado;
+}
+
+// Travas do aumento de carga que valem para um aluno: o que ele tem de exceção, senão o padrão do personal (lib/regras.js).
+async function travasDeCarga(supabase, treinadorId, alunoId) {
+  const [{ data: treinador }, { data: aluno }] = await Promise.all([
+    supabase.from('treinadores').select('regras').eq('id', treinadorId).maybeSingle(),
+    supabase.from('alunos').select('regras').eq('id', alunoId).maybeSingle(),
+  ]);
+  return efetivas(treinador || {}, aluno || {}).carga;
 }
 
 // Feedbacks dos últimos 60 dias por exercício, do mais novo para o mais antigo (só os 3 últimos de cada).
@@ -151,4 +165,4 @@ async function filaDoPrograma(supabase, alunoId, t) {
   return { feitoEm, sugerido, avancarPara, semanaVelha, sincronizar: avancarPara != null || semanaVelha, estado, atual };
 }
 
-module.exports = { ultimaSessaoPorExercicio, feedbacksRecentes, treinoTodoFeito, treinoIntacto, sessoesDoPrograma, estadoDaSemana, treinoDoDiaComSemana, filaDoPrograma };
+module.exports = { travasDeCarga, ultimaSessaoPorExercicio, feedbacksRecentes, treinoTodoFeito, treinoIntacto, sessoesDoPrograma, estadoDaSemana, treinoDoDiaComSemana, filaDoPrograma };

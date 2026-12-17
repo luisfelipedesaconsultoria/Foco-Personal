@@ -837,7 +837,10 @@ function resumoParaAluno(periodizacao, estado, diaIndex = 0) {
 // ultimas: { [nome]: { series: [{ serie, reps, carga }], melhor: { carga } } }
 // feedbacks: { [nome]: [mais novo, ...] } com { dificuldade 1-5, dor, dor_local, parcial, sessao_id }
 // Devolve { [nome]: { cargaAtual, cargaSugerida, acao: 'subir'|'manter'|'reduzir'|'trocar', motivo, sessaoId } }
-function sugerirCargas({ exercicios, ultimas, feedbacks = {}, leve = false }) {
+// travas (escolha do personal, lib/regras.js): { historicoMinimo, tetoSalto } limitam só o aumento; reduzir, manter e trocar nunca são travados.
+function sugerirCargas({ exercicios, ultimas, feedbacks = {}, leve = false, travas = {} }) {
+  const historicoMinimo = travas.historicoMinimo || 1;
+  const tetoSalto = travas.tetoSalto || 0;
   const saida = {};
   for (const ex of exercicios || []) {
     const ultima = ultimas && ultimas[ex.nome];
@@ -869,8 +872,20 @@ function sugerirCargas({ exercicios, ultimas, feedbacks = {}, leve = false }) {
     } else if (completou && leve) {
       saida[ex.nome] = { ...base, cargaSugerida: atual, acao: 'manter', motivo: 'Semana leve: mantenha a carga.' };
     } else if (completou && !(f1 && f1.dificuldade === 4)) {
-      const sobe = arred5(Math.max(atual + 1, atual * (f1 && f1.dificuldade <= 2 ? 1.075 : 1.05)));
-      saida[ex.nome] = { ...base, cargaSugerida: sobe, acao: 'subir', motivo: `Você fechou todas as séries${ex.faixa ? ' no topo da faixa' : ''}${f1 && f1.dificuldade <= 2 ? ' e achou fácil' : ''}: dá para subir.` };
+      let sobe = arred5(Math.max(atual + 1, atual * (f1 && f1.dificuldade <= 2 ? 1.075 : 1.05)));
+      const motivoSobe = `Você fechou todas as séries${ex.faixa ? ' no topo da faixa' : ''}${f1 && f1.dificuldade <= 2 ? ' e achou fácil' : ''}: dá para subir.`;
+      const faltam = historicoMinimo - (ultima.sessoes == null ? historicoMinimo : ultima.sessoes);
+      // Teto: o salto não passa de tetoSalto% da carga atual (de 0,5 em 0,5 kg, para baixo).
+      const limite = tetoSalto ? Math.floor((atual * (1 + tetoSalto / 100)) * 2) / 2 : null;
+      if (faltam > 0) {
+        saida[ex.nome] = { ...base, cargaSugerida: atual, acao: 'manter', motivo: `${faltam === 1 ? 'Falta 1 treino' : `Faltam ${faltam} treinos`} com este exercício para o app sugerir aumento: repita a carga.` };
+      } else if (limite !== null && limite <= atual) {
+        saida[ex.nome] = { ...base, cargaSugerida: atual, acao: 'manter', motivo: `O menor aumento passaria do teto de ${tetoSalto}% que você definiu: repita a carga.` };
+      } else if (limite !== null && sobe > limite) {
+        saida[ex.nome] = { ...base, cargaSugerida: limite, acao: 'subir', motivo: `${motivoSobe} Aumento limitado ao teto de ${tetoSalto}%.` };
+      } else {
+        saida[ex.nome] = { ...base, cargaSugerida: sobe, acao: 'subir', motivo: motivoSobe };
+      }
     }
   }
   return saida;

@@ -32,7 +32,7 @@ const { aplicarMetodos } = require('../lib/metodos-auto');
 const { sanitizarExtras } = require('../lib/metodos');
 const { efetivas } = require('../lib/regras');
 const { circuitoDeMobilidade } = require('../lib/circuito');
-const { ultimaSessaoPorExercicio, feedbacksRecentes, treinoIntacto, sessoesDoPrograma, estadoDaSemana, treinoDoDiaComSemana, filaDoPrograma } = require('../lib/treino-fila');
+const { travasDeCarga, ultimaSessaoPorExercicio, feedbacksRecentes, treinoIntacto, sessoesDoPrograma, estadoDaSemana, treinoDoDiaComSemana, filaDoPrograma } = require('../lib/treino-fila');
 
 // Vídeos que a primeira versão da biblioteca usava (longos, com explicação): quem tem a biblioteca
 // atualizada passa a ver o vídeo curto novo, mesmo em treinos atribuídos antes da troca.
@@ -248,7 +248,7 @@ module.exports = async (req, res) => {
         const feedbacks = await feedbacksRecentes(supabase, alunoId, aberta && aberta.id);
         const per = treinoAtual && treinoAtual.programa && treinoAtual.programa.periodizacao;
         const semana = per && fila && fila.estado ? per.semanas[Math.min(fila.estado.indice, per.semanas.length - 1)] : null;
-        const sugestoes = P.sugerirCargas({ exercicios: treinoAtual && treinoAtual.treino_hoje && treinoAtual.treino_hoje.exercicios, ultimas, feedbacks, leve: !!(semana && (semana.tipo === 'leve' || fila.estado.retorno)) });
+        const sugestoes = P.sugerirCargas({ exercicios: treinoAtual && treinoAtual.treino_hoje && treinoAtual.treino_hoje.exercicios, ultimas, feedbacks, leve: !!(semana && (semana.tipo === 'leve' || fila.estado.retorno)), travas: await travasDeCarga(supabase, treinadorId, alunoId) });
         // Modo "aprovar": aumento de carga só aparece para o aluno depois que o personal aprovar. Manter, reduzir e trocar
         // são conservadores e aparecem sempre.
         if (per && per.ajuste === 'aprovar') {

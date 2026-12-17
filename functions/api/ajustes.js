@@ -1,6 +1,6 @@
 // Ajustes da semana: o que o treinador precisa olhar nos treinos dos alunos, num lugar só.
 //   - carga: sugestão de subir, manter, reduzir ou trocar, calculada dos feedbacks do aluno (dificuldade, dor, parou antes);
-//   - ciclo: periodização acabou, aluno voltou de uma pausa ou está atrasado.
+//   - ritmo: aluno voltou de uma pausa ou está atrasado. O fim do ciclo não fica aqui: é o sinal "Ciclo terminou" da lista Atenção (lib/ciclo.js).
 // GET  /api/ajustes                          — todos os itens (?resumo=1 devolve só as contagens)
 // GET  /api/ajustes?acao=alternativas&nome=  — exercícios equivalentes (mesmo grupo muscular) para trocar por dor
 // POST /api/ajustes?acao=aprovar             — { alunoId, exercicio, carga, quando }: libera a carga para o aluno
@@ -13,7 +13,7 @@ const { verifyRequestAuth, requireRole, assertAlunoDoTreinador } = require('../l
 const { notificarAluno } = require('../lib/notificar');
 const { linkSeguro } = require('../lib/programa');
 const P = require('../lib/periodizacao');
-const { ultimaSessaoPorExercicio, feedbacksRecentes, filaDoPrograma, treinoDoDiaComSemana, treinoIntacto } = require('../lib/treino-fila');
+const { travasDeCarga, ultimaSessaoPorExercicio, feedbacksRecentes, filaDoPrograma, treinoDoDiaComSemana, treinoIntacto } = require('../lib/treino-fila');
 
 const GUARDAR_MAX = 80;
 
@@ -32,7 +32,7 @@ async function treinoAtual(supabase, alunoId) {
 const chaveDoItem = (nome, quando) => `${nome}|${quando || ''}`;
 
 // Itens de um aluno. `per` pode não existir: aí só aparecem os avisos de carga (sempre automáticos para o aluno).
-async function itensDoAluno(supabase, aluno, t) {
+async function itensDoAluno(supabase, aluno, t, treinadorId) {
   const programa = t.programa;
   if (!programa || !Array.isArray(programa.dias) || !programa.dias.length) return [];
   const per = programa.periodizacao || null;
@@ -43,9 +43,6 @@ async function itensDoAluno(supabase, aluno, t) {
 
   if (per && estado) {
     const dispensado = (k) => per.dispensados && per.dispensados[k];
-    if (estado.fim && !dispensado(`ciclo|fim|${per.inicio}`)) {
-      itens.push({ ...base, tipo: 'ciclo', acao: 'fim', chave: `ciclo|fim|${per.inicio}`, motivo: `O ciclo de ${estado.total} semanas terminou. Hora de renovar a periodização.`, status: 'pendente' });
-    }
     if (estado.retorno) {
       itens.push({ ...base, tipo: 'ciclo', acao: 'retorno', chave: `ciclo|retorno|${estado.diasParado}`, motivo: `Voltando de uma pausa (${estado.diasParado} dias sem treinar): o app já deixou o treino mais leve.`, status: 'aviso' });
     } else if (estado.atrasado && !dispensado(`ciclo|atrasado|${Math.floor(estado.diasParado / 7)}`)) {
@@ -65,7 +62,7 @@ async function itensDoAluno(supabase, aluno, t) {
     }
   });
   const semana = per && estado ? per.semanas[Math.min(estado.indice, per.semanas.length - 1)] : null;
-  const sug = P.sugerirCargas({ exercicios, ultimas, feedbacks: fbs, leve: !!(semana && (semana.tipo === 'leve' || estado.retorno)) });
+  const sug = P.sugerirCargas({ exercicios, ultimas, feedbacks: fbs, leve: !!(semana && (semana.tipo === 'leve' || estado.retorno)), travas: await travasDeCarga(supabase, treinadorId, aluno.id) });
   for (const nome of Object.keys(sug)) {
     const s = sug[nome];
     if (s.acao === 'manter') continue;
@@ -93,7 +90,7 @@ async function todosOsItens(supabase, treinadorId, soAluno = null) {
       ativos.slice(i, i + 6).map(async (a) => {
         try {
           const t = await treinoAtual(supabase, a.id);
-          return t ? await itensDoAluno(supabase, a, t) : [];
+          return t ? await itensDoAluno(supabase, a, t, treinadorId) : [];
         } catch (err) {
           console.error('Falha ao analisar o aluno para os ajustes:', err.message);
           return [];
@@ -103,7 +100,7 @@ async function todosOsItens(supabase, treinadorId, soAluno = null) {
     itens.push(...lote.flat());
   }
   const peso = { pendente: 0, aviso: 1, aprovado: 2, automatico: 3 };
-  const ordemAcao = { trocar: 0, fim: 1, atrasado: 2, reduzir: 3, subir: 4, retorno: 5 };
+  const ordemAcao = { trocar: 0, atrasado: 1, reduzir: 2, subir: 3, retorno: 4 };
   return itens.sort((a, b) => (peso[a.status] - peso[b.status]) || ((ordemAcao[a.acao] ?? 9) - (ordemAcao[b.acao] ?? 9)) || a.alunoNome.localeCompare(b.alunoNome));
 }
 

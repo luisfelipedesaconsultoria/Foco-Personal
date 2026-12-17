@@ -6,7 +6,7 @@ import { useToast } from "../../components/Toast";
 import { Card, Chip, Recolhe } from "../../components/ui";
 import Interruptor from "../../components/Interruptor";
 import { IconChevronRight } from "../../icons";
-import { TOLERANCIAS, AVISO_HORAS, REPOR_DIAS, FALTAS_QTD, CHECKIN_DIAS, CICLO_ADERENCIA, GUARDA_DIAS, SINAIS_ATENCAO, AVISOS_DE_CUIDADO, PADRAO_REGRAS, rotuloTolerancia, rotuloAviso, rotuloPrazo, resumoBloqueio, resumoFalta, resumoSinais } from "../../lib/regras";
+import { TOLERANCIAS, AVISO_HORAS, REPOR_DIAS, FALTAS_QTD, CHECKIN_DIAS, CICLO_ADERENCIA, CARGA_HISTORICO, CARGA_TETO, GUARDA_DIAS, SINAIS_ATENCAO, AVISOS_DE_CUIDADO, PADRAO_REGRAS, rotuloTolerancia, rotuloAviso, rotuloPrazo, resumoBloqueio, resumoFalta, resumoSinais } from "../../lib/regras";
 import BotaoVoltar from "../../components/BotaoVoltar";
 
 // Cartão com o interruptor da regra. As opções (prazos, tolerâncias) só aparecem ao tocar em "Ajustar".
@@ -76,6 +76,7 @@ export default function Combinados() {
   const [aulaRegra, setAulaRegra] = useState({ ...PADRAO_REGRAS.aula, ...(base.aula || {}) });
   const [treinoRegra, setTreinoRegra] = useState({ ...PADRAO_REGRAS.treino, ...(base.treino || {}) });
   const [saudeRegra, setSaudeRegra] = useState({ ...PADRAO_REGRAS.saude, ...(base.saude || {}) });
+  const [cargaRegra, setCargaRegra] = useState({ ...PADRAO_REGRAS.carga, ...(base.carga || {}) });
   const [testesRegra, setTestesRegra] = useState({ ...PADRAO_REGRAS.testes, ...(base.testes || {}) });
   const [agendaRegra, setAgendaRegra] = useState({ ...PADRAO_REGRAS.agenda, ...(base.agenda || {}) });
   const [salvando, setSalvando] = useState(false);
@@ -117,6 +118,8 @@ export default function Combinados() {
     salvar({ regras: { treino: { trocaExercicio } } }, () => { setTreinoRegra({ trocaExercicio }); guardar({ treino: { trocaExercicio } }); }, trocaExercicio ? "O aluno pode trocar o exercício do dia por outro do mesmo músculo." : "Só você troca o exercício do aluno.");
   const mudarTravaSaude = (travar) =>
     salvar({ regras: { saude: { travar } } }, () => { setSaudeRegra({ travar }); guardar({ saude: { travar } }); }, travar ? "Com alerta no PAR-Q, só periodiza depois de registrar a liberação médica." : "A periodização não depende mais da liberação médica; o app só avisa.");
+  const mudarCarga = (campos, mensagem) =>
+    salvar({ regras: { carga: campos } }, () => { const novo = { ...cargaRegra, ...campos }; setCargaRegra(novo); guardar({ carga: novo }); }, mensagem);
   const mudarClassificacao = (classificacao) =>
     salvar({ regras: { testes: { classificacao } } }, () => { setTestesRegra({ classificacao }); guardar({ testes: { classificacao } }); }, classificacao ? "O aluno vê onde cada teste cai na tabela oficial." : "O aluno vê só a evolução dele. As faixas ficam com você.");
   const mudarGuarda = (videosDias) =>
@@ -214,11 +217,23 @@ export default function Combinados() {
         </div>
       </Recolhe>
 
-      <Recolhe titulo="Treino, aula e eventos" resumo="Troca de exercício, saúde, faixas dos testes, pódio da turma e lista de espera" data-testid="combinados-treino">
+      <Recolhe titulo="Treino, aula e eventos" resumo="Troca de exercício, aumento de carga, saúde, faixas dos testes, pódio da turma e lista de espera" data-testid="combinados-treino">
         <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted">Treino</div>
         <div className="mt-1">
           <LinhaLiga nome="Aluno troca o exercício do dia" texto="Na sessão, o aluno pode trocar um exercício por outro do mesmo músculo, só naquele dia (o programa não muda). Desligado, só você troca." ligado={!!treinoRegra.trocaExercicio} desabilitado={salvando} onChange={() => mudarTrocaExercicio(!treinoRegra.trocaExercicio)} />
         </div>
+        <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-4">Aumento de carga</div>
+        <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">Vale para a sugestão que o aluno vê no treino e para os Ajustes da semana. Reduzir e trocar por dor nunca são travados.</div>
+        <Opcoes rotulo="Treinos com o exercício antes de sugerir aumento">
+          {CARGA_HISTORICO.map((n) => (
+            <Chip key={n} ativo={cargaRegra.historicoMinimo === n} disabled={salvando} onClick={() => mudarCarga({ historicoMinimo: n }, n === 1 ? "O app pode sugerir aumento já depois do primeiro treino." : `O app só sugere aumento depois de ${n} treinos com o exercício.`)}>{n === 1 ? "1 treino" : `${n} treinos`}</Chip>
+          ))}
+        </Opcoes>
+        <Opcoes rotulo="Teto do aumento de uma vez">
+          {CARGA_TETO.map((n) => (
+            <Chip key={n} ativo={cargaRegra.tetoSalto === n} disabled={salvando} onClick={() => mudarCarga({ tetoSalto: n }, n === 0 ? "Sem teto: o app sugere o aumento que calcular." : `O aumento sugerido nunca passa de ${n}% da carga atual.`)}>{n === 0 ? "Sem teto" : `${n}%`}</Chip>
+          ))}
+        </Opcoes>
         <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-4">Saúde do aluno</div>
         <div className="mt-1">
           <LinhaLiga nome="Exigir liberação médica para periodizar" texto="Se o questionário de saúde (PAR-Q) do aluno tem alerta, você só monta a periodização depois de registrar a liberação médica na ficha dele. Desligado, o app só avisa." ligado={!!saudeRegra.travar} desabilitado={salvando} onChange={() => mudarTravaSaude(!saudeRegra.travar)} />

@@ -38,7 +38,7 @@ export default function Ajustes() {
     <div className="px-[18px] pt-6 pb-8 page-enter">
       <NoCampo><BotaoVoltar onClick={() => navigate(-1)} sobreCampo>Voltar</BotaoVoltar></NoCampo>
       <Titulo>Ajustes da semana</Titulo>
-      <div className="text-[0.8125rem] text-muted mt-1 leading-relaxed">O que os alunos mostraram nos treinos e o app sugere mudar: carga, dor, volta de pausa e fim de ciclo.</div>
+      <div className="text-[0.8125rem] text-muted mt-1 leading-relaxed">O que os alunos mostraram nos treinos e o app sugere mudar: carga, dor, treino parado e volta de pausa.</div>
 
       {loading ? (
         <div className="flex justify-center py-12"><Spinner size={24} color="rgb(var(--c-marca))" /></div>

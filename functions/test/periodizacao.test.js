@@ -506,7 +506,7 @@ test('dor vira pedido de troca; alternativas vêm do mesmo grupo muscular; troca
   assert.equal(t.notificacoes.length >= 1, true, 'o aluno é avisado');
 });
 
-test('painel: ciclo terminado, pausa e atraso aparecem como itens do aluno', async () => {
+test('painel: treino parado aparece como item do aluno; o fim do ciclo é o sinal da lista Atenção, não um ajuste', async () => {
   const t = preparar();
   estado.usuario = treinador();
   await chamar(atribuidos, 'POST', {}, corpo({ periodizacao: { modelo: 'retorno', sessoesPorSemana: 2, semanas: P.gerarSemanas('retorno', 3) } }));
@@ -515,13 +515,31 @@ test('painel: ciclo terminado, pausa e atraso aparecem como itens do aluno', asy
   linha.programa.periodizacao.inicio = iso(Date.now() - 24 * DIA);
   for (const d of [24, 23, 17, 16, 10, 9]) t.treino_sessoes.push({ id: `s${d}`, aluno_id: 'a1', treino_id: linha.id, dia_index: d % 2, iniciada_em: iso(Date.now() - d * DIA), encerrada_em: iso(Date.now() - d * DIA + 3600 * 1000), status: 'concluida' });
   let r = await chamar(ajustes, 'GET');
-  assert.ok(r.corpo.itens.find((i) => i.acao === 'fim' && i.status === 'pendente'), 'ciclo concluído pede renovação');
-  assert.ok(r.corpo.itens.find((i) => i.acao === 'atrasado'), 'mais de uma semana sem treinar');
-  // Dispensar o aviso de ciclo.
-  const fim = r.corpo.itens.find((i) => i.acao === 'fim');
-  await chamar(ajustes, 'POST', { acao: 'dispensar' }, { alunoId: 'a1', chave: fim.chave });
+  assert.equal(r.corpo.itens.find((i) => i.acao === 'fim'), undefined, 'ciclo concluído não duplica o sinal "Ciclo terminou" da Atenção');
+  const atrasado = r.corpo.itens.find((i) => i.acao === 'atrasado');
+  assert.ok(atrasado, 'mais de uma semana sem treinar');
+  // Dispensar o aviso de treino parado.
+  await chamar(ajustes, 'POST', { acao: 'dispensar' }, { alunoId: 'a1', chave: atrasado.chave });
   r = await chamar(ajustes, 'GET');
-  assert.equal(r.corpo.itens.find((i) => i.acao === 'fim'), undefined);
+  assert.equal(r.corpo.itens.find((i) => i.acao === 'atrasado'), undefined);
+});
+
+test('painel: as travas de aumento de carga do personal valem nos Ajustes e no que o aluno vê', async () => {
+  const t = preparar();
+  t.treinadores = [{ id: 't1', regras: { carga: { historicoMinimo: 2 } } }];
+  estado.usuario = treinador();
+  await chamar(atribuidos, 'POST', {}, corpo());
+  registrarTreino(t, { reps: 12 });
+  let r = await chamar(ajustes, 'GET');
+  assert.equal(r.corpo.itens.find((i) => i.acao === 'subir'), undefined, 'com 2 treinos exigidos e só 1 feito, não sugere aumento');
+  estado.usuario = aluno();
+  r = await chamar(atribuidos, 'GET', { acao: 'historico' });
+  assert.equal(r.corpo.sugestoes['Supino reto com barra'].acao, 'manter');
+  assert.match(r.corpo.sugestoes['Supino reto com barra'].motivo, /Falta 1 treino/);
+  t.treinadores[0].regras = { carga: { historicoMinimo: 1 } };
+  estado.usuario = treinador();
+  r = await chamar(ajustes, 'GET');
+  assert.ok(r.corpo.itens.find((i) => i.acao === 'subir'), 'com 1 treino exigido, o aumento aparece');
 });
 
 // ---------- remodelagem: leque de tipos, variáveis, recado do personal e ciclo do aluno ----------

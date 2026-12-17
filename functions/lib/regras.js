@@ -5,7 +5,7 @@
 //
 // Formato guardado:
 //   { aula: { podioAoAluno }, treino: { trocaExercicio }, bloqueio: { ativo, toleranciaDias* }, falta: { ativo, avisoHoras, reporDias, semAviso },
-//     agenda: { filaDeEspera }, testes: { classificacao }, atencao: { faltas, queda, checkin, faltasQtd, checkinDias, contato, contatoDias, saude, ciclo, cicloAderencia }, saude: { travar }, cuidado: { aniversario, retorno, parabens, mensal, reteste },
+//     agenda: { filaDeEspera }, testes: { classificacao }, atencao: { faltas, queda, checkin, faltasQtd, checkinDias, contato, contatoDias, saude, ciclo, cicloAderencia }, saude: { travar }, carga: { historicoMinimo, tetoSalto }, cuidado: { aniversario, retorno, parabens, mensal, reteste },
 //     aceite: { ativo }, gamificacao*, automacoes*: { [id]: boolean } }          (* só no aluno; no personal a gamificação é a coluna própria)
 
 const { REGRAS } = require('./automacoes');
@@ -32,6 +32,8 @@ const AUTOMACOES_DO_ALUNO = REGRAS.filter((r) => r.grupo !== 'voce').map((r) => 
 const FALTAS_QTD = [2, 3, 4];
 const CHECKIN_DIAS = [7, 14, 21, 30];
 const CICLO_ADERENCIA = [50, 60, 70, 80];
+const CARGA_HISTORICO = [1, 2, 3];
+const CARGA_TETO = [0, 10, 15, 20]; // 0 = sem teto
 const GUARDA_DIAS = [30, 60, 90, 180];
 const GRUPOS = {
   atencao: {
@@ -74,6 +76,12 @@ const GRUPOS = {
   // Evento com vagas: quem chega com a turma cheia entra na lista de espera (e é promovido quando alguém desiste). Desligada, o aluno recebe "turma cheia".
   agenda: {
     filaDeEspera: { bool: true, padrao: true, erro: 'Lista de espera dos eventos: informe ligado ou desligado.' },
+  },
+  // Aumento de carga sugerido pelo app: quantos treinos com o exercício antes de sugerir subir (1 = como sempre foi) e o teto
+  // do salto em % da carga atual (0 = sem teto). Servem aos dois lugares onde a sugestão aparece: o aluno no treino e os Ajustes do personal.
+  carga: {
+    historicoMinimo: { opcoes: CARGA_HISTORICO, padrao: 1, erro: 'Treinos antes de sugerir aumento de carga inválido.' },
+    tetoSalto: { opcoes: CARGA_TETO, padrao: 0, erro: 'Teto do aumento de carga inválido.' },
   },
   // Saúde: com alerta no PAR-Q e sem liberação médica registrada na ficha do aluno, o personal só monta periodização depois de registrar a liberação.
   // Desligado, o app apenas avisa.

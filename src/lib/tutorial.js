@@ -86,7 +86,7 @@ export const TUTORIAL_PERSONAL = {
       titulo: "Mais: como o app funciona",
       resumo: "As regras e os avisos automáticos",
       itens: [
-        { nome: "Regras e combinados", para: "O que vale para cada aluno: atraso, faltas e reposição.", como: ["Cada regra pode ser ligada ou desligada para todos ou só para um aluno.", "O aluno lê e aceita os combinados no app."], rota: "/treinador/combinados" },
+        { nome: "Regras e combinados", para: "O que vale para cada aluno: atraso, faltas e reposição.", como: ["Cada regra pode ser ligada ou desligada para todos ou só para um aluno.", "O aluno lê e aceita os combinados no app.", "Aumento de carga: escolha quantos treinos o exercício precisa ter antes de o app sugerir subir e um teto para o salto. Vale para o que o aluno vê no treino e para os Ajustes da semana; reduzir e trocar por dor nunca são travados."], rota: "/treinador/combinados" },
         { nome: "Avisos e automações", para: "Lembretes, check-ins e resumos que já saem sozinhos, com o padrão ligado.", como: ["Desligue ou ajuste cada aviso.", "Você também pode abrir uma exceção só para um aluno.", "Para receber os push no celular, toque em Ativar em Receber neste aparelho."], rota: "/treinador/automacoes" },
       ],
     },

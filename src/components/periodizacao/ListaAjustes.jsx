@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { useAjustesAcoes } from "../../hooks/useData";
 import { useToast } from "../Toast";
 import { Card, Badge, Sheet, Spinner, OutlineButton } from "../ui";
@@ -11,7 +10,6 @@ const ROTULO = {
   subir: { texto: "Subir carga", cor: "rgb(var(--c-sucesso-texto))" },
   reduzir: { texto: "Reduzir carga", cor: "rgb(var(--c-atencao-texto))" },
   trocar: { texto: "Dor: trocar exercício", cor: "rgb(var(--c-vermelho-texto))" },
-  fim: { texto: "Ciclo terminou", cor: "rgb(var(--c-azul-texto))" },
   atrasado: { texto: "Treino parado", cor: "rgb(var(--c-atencao-texto))" },
   retorno: { texto: "Voltando de pausa", cor: "rgb(var(--c-muted))" },
 };
@@ -73,11 +71,10 @@ function TrocarPorDor({ item, onClose, onTrocado }) {
   );
 }
 
-// Lista de ajustes dos treinos: aumentos de carga para aprovar, dor, retorno de pausa e ciclo terminado.
+// Lista de ajustes dos treinos: aumentos de carga para aprovar, dor, treino parado e retorno de pausa.
 export default function ListaAjustes({ itens, recarregar, mostrarAluno = true }) {
   const acoes = useAjustesAcoes();
   const toast = useToast();
-  const navigate = useNavigate();
   const [ocupado, setOcupado] = useState(null);
   const [trocando, setTrocando] = useState(null);
 
@@ -124,11 +121,6 @@ export default function ListaAjustes({ itens, recarregar, mostrarAluno = true })
               {i.acao === "trocar" && (
                 <button disabled={busy} onClick={() => setTrocando(i)} className="min-h-[44px] px-4 rounded-[12px] bg-green text-onGreen font-extrabold text-[0.8125rem] toque disabled:opacity-60" aria-label={`Trocar ${i.exercicio} de ${i.alunoNome}`}>
                   Trocar exercício
-                </button>
-              )}
-              {i.acao === "fim" && (
-                <button onClick={() => navigate(`/treinador/alunos/${i.alunoId}/gerar-plano`)} className="min-h-[44px] px-4 rounded-[12px] bg-green text-onGreen font-extrabold text-[0.8125rem] toque">
-                  Renovar periodização
                 </button>
               )}
               {i.status !== "aprovado" && i.status !== "automatico" && (

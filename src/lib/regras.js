@@ -9,6 +9,8 @@ export const FALTAS_QTD = [2, 3, 4];
 export const CHECKIN_DIAS = [7, 14, 21, 30];
 export const CICLO_ADERENCIA = [50, 60, 70, 80];
 export const GUARDA_DIAS = [30, 60, 90, 180];
+export const CARGA_HISTORICO = [1, 2, 3];
+export const CARGA_TETO = [0, 10, 15, 20];
 
 export const rotuloTolerancia = (d) => (d === 0 ? "Sem tolerância" : `${d} dias`);
 export const rotuloAviso = (h) => (h === 0 ? "Até o horário" : h % 24 === 0 ? `${h / 24} ${h === 24 ? "dia" : "dias"} antes` : `${h} h antes`);
@@ -47,6 +49,7 @@ export const PADRAO_REGRAS = {
   agenda: { filaDeEspera: true },
   treino: { trocaExercicio: false },
   saude: { travar: false },
+  carga: { historicoMinimo: 1, tetoSalto: 0 },
   testes: { classificacao: true },
   cadastro: { aprovacao: true, codigoAtivo: true },
 };
