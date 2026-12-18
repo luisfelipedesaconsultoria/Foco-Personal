@@ -146,6 +146,19 @@ export const GUIA_MARKETING = {
           rota: "/treinador/atencao",
         },
         {
+          nome: "O diagnóstico de treino como primeira entrega",
+          para: "Depois do cadastro, o aluno responde um perfil de treino e a sua periodização sai sugerida. A primeira entrega chega em horas, não em dias.",
+          como: [
+            "Deixe ligada, em Convidar alunos, a regra Pedir o perfil de treino ao aluno novo: o formulário abre logo depois do termo de saúde.",
+            "Quando ele responder, você recebe um aviso. Tocar nele abre a periodização já sugerida: você confere o que o sistema assumiu onde ele deixou em branco, ajusta e atribui.",
+            "Quem pediu para treinar e ainda não respondeu aparece em Atenção com o botão Pedir diagnóstico: um toque e ele recebe o aviso.",
+            "Conte isso na venda: \"você responde 2 minutos e eu monto o seu treino pelas suas respostas, dores e rotina\". Mostra método e cuidado antes do primeiro treino.",
+          ],
+          ganho: "O aluno sente que o treino foi feito para ele logo no começo, e você gasta minutos, não horas, para prescrever.",
+          mensagem: "Oi, [nome]! Para eu montar o seu treino do jeito certo, responda o perfil de treino no app (2 minutos): objetivo, rotina e qualquer dor. Assim que você enviar, eu preparo a sua periodização.",
+          rota: "/treinador/convidar",
+        },
+        {
           nome: "A primeira conversa (5 perguntas)",
           para: "Uma conversa curta, com perguntas certas, vale mais do que uma tabela de preços.",
           como: [

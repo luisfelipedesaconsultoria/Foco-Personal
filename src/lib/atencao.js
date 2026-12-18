@@ -39,6 +39,8 @@ function textoMotivo(m) {
   if (m.tipo === "sem_contato") return `Sem nenhum contato há ${plural(m.dias, "dia", "dias")}`;
   if (m.tipo === "reposicao") return `${plural(m.creditos || 1, "reposição", "reposições")} para marcar · ${m.dias <= 0 ? "vence hoje" : `vence em ${plural(m.dias, "dia", "dias")}`}`;
   if (m.tipo === "convite_parado") return `Convite sem acesso há ${plural(m.dias, "dia", "dias")}`;
+  if (m.diagnostico === true) return "Sem treino atribuído · já respondeu o diagnóstico: a periodização sai pronta";
+  if (m.diagnostico === false) return "Sem treino atribuído · ainda não respondeu o diagnóstico";
   return "Sem treino atribuído";
 }
 
@@ -56,7 +58,8 @@ function mensagemPara(item) {
   if (tipo === "sem_contato") return `Oi, ${nome}! Faz alguns dias que a gente não conversa. Como estão os treinos e o resto da rotina? Qualquer coisa, me chama.`;
   if (tipo === "reposicao") return `Oi, ${nome}! Você tem aula para repor. Qual dia e horário ficam bons pra você nos próximos dias?`;
   if (tipo === "convite_parado") return `Oi, ${nome}! Você conseguiu entrar no app do Foco Personal? Se o link não funcionou, me avisa que eu te mando outro.`;
-  return `Oi, ${nome}! Vou montar seu treino essa semana. Tem algum objetivo ou limitação que eu deva saber?`;
+  if (item.principal.diagnostico === true) return `Oi, ${nome}! Recebi as suas respostas e já estou montando o seu treino. Em breve ele aparece no app.`;
+  return `Oi, ${nome}! Vou montar seu treino essa semana. Responda o seu perfil de treino no app (leva 2 minutos): objetivo, rotina e dores que eu preciso saber.`;
 }
 
 // alertas: /api/alertas · pendencias: cobranças pendentes de /api/pagamentos · alunos: para achar o telefone.
@@ -73,7 +76,7 @@ export function montarItensAlunos({ alertas = [], pendencias = [], alunos = [], 
 
   for (const a of alertas || []) {
     const item = pegar(a.alunoId, a.nome, a.telefone);
-    item.motivos.push({ tipo: a.tipo, dias: a.dias || 0, ...(a.creditos ? { creditos: a.creditos } : {}), ...(a.qtd ? { qtd: a.qtd } : {}), ...(a.antes !== undefined ? { antes: a.antes, agora: a.agora } : {}), ...(a.aguardando ? { aguardando: true } : {}), ...(a.chamadoDias !== undefined ? { chamadoDias: a.chamadoDias } : {}), ...(a.leituras ? { leituras: a.leituras } : {}), ...(a.tipo === "ciclo" ? { aderencia: a.aderencia, feitas: a.feitas, previstas: a.previstas, semanas: a.semanas, decisao: a.decisao } : {}) });
+    item.motivos.push({ tipo: a.tipo, dias: a.dias || 0, ...(a.creditos ? { creditos: a.creditos } : {}), ...(a.diagnostico !== undefined ? { diagnostico: a.diagnostico } : {}), ...(a.qtd ? { qtd: a.qtd } : {}), ...(a.antes !== undefined ? { antes: a.antes, agora: a.agora } : {}), ...(a.aguardando ? { aguardando: true } : {}), ...(a.chamadoDias !== undefined ? { chamadoDias: a.chamadoDias } : {}), ...(a.leituras ? { leituras: a.leituras } : {}), ...(a.tipo === "ciclo" ? { aderencia: a.aderencia, feitas: a.feitas, previstas: a.previstas, semanas: a.semanas, decisao: a.decisao } : {}) });
     if (a.contatoDias !== undefined) item.contatoDias = a.contatoDias;
   }
   // Cobrança vencida: uma linha por aluno, pela mais antiga.

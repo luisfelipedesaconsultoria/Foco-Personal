@@ -112,7 +112,7 @@ export default function ConvidarAlunos() {
       </div>
     );
   }
-  const { geral, aprovacao, convites } = c.data;
+  const { geral, aprovacao, diagnostico, convites } = c.data;
 
   return (
     <div className="px-[18px] pt-5 pb-8 page-enter" data-testid="convidar-alunos">
@@ -193,6 +193,15 @@ export default function ConvidarAlunos() {
             </div>
           </div>
           <Interruptor ligado={aprovacao} rotulo="Aprovar cada aluno antes de entrar" desabilitado={ocupado} onChange={() => guardar(() => c.mudarRegra({ aprovacao: !aprovacao }), aprovacao ? "Alunos novos entram direto." : "Você aprova cada aluno novo.")} />
+        </div>
+        <div className="py-3 flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <div className="font-bold text-[0.875rem]">Pedir o perfil de treino ao aluno novo</div>
+            <div className="text-[0.75rem] text-muted mt-0.5 leading-relaxed">
+              {diagnostico ? "Depois do termo de saúde, o aluno responde objetivo, rotina e dores. A periodização sai sugerida para você ajustar." : "O aluno entra direto no app. Você ainda pode pedir o perfil de treino quando quiser, aluno a aluno."}
+            </div>
+          </div>
+          <Interruptor ligado={diagnostico} rotulo="Pedir o perfil de treino ao aluno novo" desabilitado={ocupado} onChange={() => guardar(() => c.mudarRegra({ diagnostico: !diagnostico }), diagnostico ? "O perfil de treino não é mais pedido no cadastro." : "Aluno novo responde o perfil de treino.")} />
         </div>
       </Card>
       <div className="text-[0.75rem] text-muted mt-2 leading-relaxed">O convite individual abaixo já entra sem aprovação: foi você quem escolheu a pessoa.</div>

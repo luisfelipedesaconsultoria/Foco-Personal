@@ -10,7 +10,7 @@ import RedefinirSenha from "../../components/RedefinirSenha";
 import NesteAparelho from "../../components/NesteAparelho";
 import FotoPerfil from "../../components/FotoPerfil";
 import CombinadosDoAluno from "../../components/AceiteCombinados";
-import { IconBolt, IconCard, IconInfo, IconMegaphone } from "../../icons";
+import { IconBolt, IconCard, IconInfo, IconMegaphone, IconTarget } from "../../icons";
 
 export default function Perfil() {
   const { aluno } = useOutletContext();
@@ -79,6 +79,7 @@ export default function Perfil() {
       <div className="f-secao mt-5 mb-2"><h2>Com seu personal</h2></div>
       <ListaLinhas>
         <LinhaLink icon={IconMegaphone} titulo="Mensagens" sub="Converse direto com seu treinador" badge={naoLidas} onClick={() => navigate("/aluno/mensagens")} data-testid="abrir-mensagens" />
+        <LinhaLink icon={IconTarget} titulo="Meu perfil de treino" sub="Objetivo, rotina e cuidados que seu personal usa no seu treino" onClick={() => navigate("/aluno/diagnostico")} data-testid="abrir-diagnostico" />
         {dicas?.dicas?.length > 0 && <LinhaLink icon={IconBolt} titulo="Dicas do seu personal" sub="Para o seu nível e o seu objetivo" onClick={() => navigate("/aluno/dicas")} data-testid="abrir-dicas" />}
         <LinhaLink icon={IconCard} titulo="Meus pagamentos" sub="Cobranças, Pix e comprovantes" onClick={() => navigate("/aluno/pagamentos")} />
       </ListaLinhas>

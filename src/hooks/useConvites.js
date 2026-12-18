@@ -6,11 +6,12 @@ import { useAuth } from "./useAuth";
 const demo = {
   geral: { codigo: "K7M4QX2", ativo: true },
   aprovacao: true,
+  diagnostico: true,
   convites: [],
 };
 
 const linkDe = (codigo) => `${typeof window !== "undefined" ? window.location.origin : ""}/cadastro-aluno?codigo=${codigo}`;
-const copiaDemo = () => ({ geral: { ...demo.geral, link: linkDe(demo.geral.codigo) }, aprovacao: demo.aprovacao, convites: demo.convites.map((c) => ({ ...c })) });
+const copiaDemo = () => ({ geral: { ...demo.geral, link: linkDe(demo.geral.codigo) }, aprovacao: demo.aprovacao, diagnostico: demo.diagnostico, convites: demo.convites.map((c) => ({ ...c })) });
 
 export function useConvites() {
   const { isDemo } = useAuth();
@@ -80,12 +81,13 @@ export function useConvites() {
     [isDemo, recarregar]
   );
 
-  // As duas escolhas do personal: o código geral aceita cadastros? Cada aluno novo espera a aprovação?
+  // As escolhas do personal: o código geral aceita cadastros? Cada aluno novo espera a aprovação? Ele responde o diagnóstico de treino?
   const mudarRegra = useCallback(
     async (campos) => {
       if (isDemo) {
         if (campos.aprovacao !== undefined) demo.aprovacao = campos.aprovacao;
         if (campos.codigoAtivo !== undefined) demo.geral.ativo = campos.codigoAtivo;
+        if (campos.diagnostico !== undefined) demo.diagnostico = campos.diagnostico;
       } else {
         await apiPost("/api/config-treinador", { regras: { cadastro: campos } });
       }

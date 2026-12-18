@@ -1,6 +1,6 @@
 import React from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
-import { useNotificacoes, useAvaliacoes } from "../../hooks/useData";
+import { useNotificacoes, useAvaliacoes, useDiagnosticoAluno } from "../../hooks/useData";
 import { NoCampo } from "../../components/Campo";
 import VitrinePersonal from "../../components/VitrinePersonal";
 import DestaquesPersonal from "../../components/DestaquesPersonal";
@@ -27,6 +27,17 @@ function PedidoAvaliacao() {
   );
 }
 
+// O personal pede (ou o cadastro pede) o perfil de treino e o aluno ainda não respondeu: um toque leva ao formulário.
+function PedidoDiagnostico() {
+  const navigate = useNavigate();
+  const { data } = useDiagnosticoAluno();
+  const { data: avisos } = useNotificacoes();
+  if (!data || data.respondido) return null;
+  const pedidoRecente = (avisos || []).some((n) => n.tipo === "diagnostico" && Date.now() - new Date(n.enviadoEm).getTime() < SETE_DIAS * 4);
+  if (!data.pedir && !pedidoRecente) return null;
+  return <AvisoDoPersonal titulo="Conte sobre o seu treino" texto="Dois minutos para seu personal montar um treino sob medida." acao="Responder" onClick={() => navigate("/aluno/diagnostico")} data-testid="pedido-diagnostico" />;
+}
+
 // Início do aluno: a frase do dia no campo do topo; a semana em sete dias, o herói (atendimento com "Cheguei" ou o treino),
 // "Sua semana" (treinos e cardio) e o que o personal fixou; o contato do personal fecha a tela.
 // O personal desliga os medidores em Meu painel. Treino completo mora em Treino, avisos no sino, conquistas em Evolução. Sem destaques configurados, o recado em vídeo mais recente aparece sozinho.
@@ -43,6 +54,7 @@ export default function Feed() {
         <SemanaTira aluno={aluno} />
         <HeroiAluno aluno={aluno} />
         {!semAneis && <AneisSemana aluno={aluno} />}
+        <PedidoDiagnostico />
         <PedidoAvaliacao />
         <DestaqueTestes />
         <ProximosEventos papel="aluno" />

@@ -89,7 +89,7 @@ export const demoAlertas = [
   { alunoId: "demo-1", nome: "Rebeca Vaz", telefone: "11977770000", tipo: "ciclo", dias: 0, aderencia: 58, feitas: 14, previstas: 24, semanas: 6, decisao: "reconstruir", contatoDias: 4 },
   { alunoId: "demo-2", nome: "João Pedro", telefone: "11999990000", tipo: "sem_checkin", dias: 18, contatoDias: 9 },
   { alunoId: "demo-2", nome: "João Pedro", telefone: "11999990000", tipo: "checkin_diario", dias: 7, leituras: [{ id: "sono_baixo", metrica: "sono", nivel: "atencao", valor: 2, dias: 4 }], contatoDias: 9 },
-  { alunoId: "demo-3", nome: "Marina Costa", telefone: "11988880000", tipo: "sem_treino", dias: null, contatoDias: null },
+  { alunoId: "demo-3", nome: "Marina Costa", telefone: "11988880000", tipo: "sem_treino", dias: null, diagnostico: false, contatoDias: null },
   { alunoId: "demo-4", nome: "Paulo Rocha", telefone: "11966660000", tipo: "queda", dias: 14, antes: 6, agora: 2, contatoDias: 6 },
   { alunoId: "demo-1", nome: "Rebeca Vaz", telefone: "11977770000", tipo: "reposicao", dias: 11, creditos: 1, contatoDias: 2 },
 ];
@@ -444,6 +444,7 @@ export const demoAutomacoes = {
     { grupo: "voce", id: "t_pagamento_informado", nome: "Aluno avisou que pagou", descricao: "Para você conferir e dar baixa.", ativo: true, padrao: true },
     { grupo: "voce", id: "t_mensagem", nome: "Mensagem do aluno", descricao: '"Vou faltar", "estou com dor", dúvidas e recados do aluno.', ativo: true, padrao: true },
     { grupo: "voce", id: "t_video", nome: "Vídeo para corrigir", descricao: "O aluno enviou um vídeo de técnica e espera sua resposta.", ativo: true, padrao: true },
+    { grupo: "voce", id: "t_diagnostico", nome: "Aluno respondeu o diagnóstico", descricao: "O aluno contou sobre objetivo, rotina e cuidados. Um toque no aviso abre a periodização já sugerida a partir das respostas.", ativo: true, padrao: true },
     { grupo: "voce", id: "t_checkin", nome: "Check-in mensal respondido", descricao: "O aluno respondeu o questionário do mês.", ativo: true, padrao: true },
     { grupo: "voce", id: "t_avaliacao", nome: "Avaliação feita pelo aluno", descricao: "O aluno registrou uma avaliação ou fotos sozinho.", ativo: true, padrao: true },
     { grupo: "voce", id: "t_resumo_dia", nome: "Resumo da manhã", descricao: "Todo dia às 7h: os atendimentos marcados e as cobranças que vencem hoje.", ativo: true, padrao: true },
@@ -1065,4 +1066,53 @@ export function demoDicasAluno() {
       .map((d) => ({ id: d.id, titulo: d.titulo, corpo: d.corpo, categoria: d.categoria, enviadaEm: avisos[d.id] || null }))
       .sort((a, b) => (b.enviadaEm || "").localeCompare(a.enviadaEm || "")),
   };
+}
+
+// ---- Diagnóstico do aluno (demonstração) ----
+// O aluno de exemplo (Rebeca) ainda não respondeu; ao salvar, o estado muda e o personal vê a leitura pronta. Os alunos 1 e 4 já têm leitura
+// (a 4, parcial, com lacunas); a Marina (sem treino) mostra o aluno que ainda não respondeu. O servidor faz a conta de verdade (lib/diagnostico.js).
+let demoDiagnosticoEstado = { respondido: false, respostas: {}, respondidoEm: null };
+const di = (id, origem, valor, uso = "sugestao", lacuna = null) => ({ id, origem, valor, uso, ...(lacuna ? { lacuna } : {}) });
+const demoLacunas = {
+  objetivo: { aviso: "O aluno não informou o objetivo.", alternativa: "Usei saúde e longevidade (esforço confortável e constância). Troque se combinarem outro objetivo." },
+  nivel: { aviso: "O aluno não contou a experiência com treino.", alternativa: "Comecei como iniciante (o mais seguro). Dá para subir o nível depois das primeiras semanas, pela carga que ele atingir." },
+  dias: { aviso: "O aluno não disse quantos dias por semana consegue treinar.", alternativa: "Usei 3 treinos por semana, que funciona para quase todo mundo. Ajuste se a rotina dele permitir mais." },
+  minutos: { aviso: "O aluno não disse quanto tempo tem por treino.", alternativa: "Considerei 60 minutos. Se ele tiver menos, escolha um treino mais curto." },
+  cuidados: { aviso: "O aluno não respondeu se sente dor ou tem lesão.", alternativa: "Considerei sem restrições. Pergunte antes de atribuir: dor em ombro, joelho ou lombar muda os exercícios." },
+  condicoes: { aviso: "O aluno não respondeu sobre pressão, diabetes, coração e outras condições.", alternativa: "Considerei que não há. Confirme com ele (e veja o PAR-Q) antes de intensificar." },
+};
+const demoLeituras = {
+  "demo-1": {
+    respondido: true, respondidoEm: "2026-12-16T13:10:00Z",
+    perfil: { objetivo: "emagrecimento", nivel: "iniciante", pausa: false, dias: 3, minutos: 45, local: "academia", modalidade: "musculacao", restricoes: ["joelho"], conservador: false, esforco: "padrao", leve: "", foco: "gluteo", semanas: 12, idade: 29, genero: "feminino" },
+    itens: [di("objetivo", "ficha", "emagrecimento"), di("nivel", "ficha", "iniciante"), di("situacao", "aluno", "treinando"), di("dias", "aluno", 3), di("minutos", "aluno", 45), di("local", "aluno", "academia"), di("modalidade", "aluno", "musculacao"), di("cuidados", "aluno", ["joelho"]), di("condicoes", "aluno", ["nenhum"]), di("recuperacao", "aluno", { sono: "6a7", estresse: "medio" }), di("foco", "aluno", "gluteo"), di("meta", "aluno", { texto: "Casamento", data: "2027-03-12" }), di("evitar", "aluno", "burpee", "conferir")],
+    avisos: [{ tipo: "info", texto: "Há uma meta com data (Casamento): montei o ciclo com 12 semanas para chegar a ela." }, { tipo: "atencao", texto: 'O aluno pediu para evitar: "burpee". Confira os exercícios do treino antes de atribuir.' }],
+  },
+  "demo-4": {
+    respondido: true, respondidoEm: "2026-12-15T09:40:00Z",
+    perfil: { objetivo: "forca", nivel: "intermediario", pausa: false, dias: 4, minutos: 60, local: "maquinas", modalidade: "musculacao", restricoes: [], conservador: false, esforco: "padrao", leve: "", idade: 41, genero: "masculino" },
+    itens: [di("objetivo", "ficha", "forca"), di("nivel", "ficha", "intermediario"), di("situacao", "assumido", "treinando", "sugestao", { aviso: "O aluno não disse se está treinando ou parado.", alternativa: 'Considerei que ele está treinando. Se voltou de uma pausa, ligue "Voltando de uma pausa" na sugestão.' }), di("dias", "aluno", 4), di("minutos", "assumido", 60, "sugestao", demoLacunas.minutos), di("local", "aluno", "maquinas"), di("modalidade", "ficha", "musculacao"), di("cuidados", "assumido", [], "sugestao", demoLacunas.cuidados), di("condicoes", "assumido", [], "sugestao", demoLacunas.condicoes), di("recuperacao", "assumido", null, "sugestao", { aviso: "O aluno não contou sobre sono e estresse.", alternativa: 'Mantive o esforço padrão do tipo de periodização. Ajuste em "Variáveis" se ele dorme pouco.' })],
+    avisos: [{ tipo: "atencao", texto: "O aluno ainda não respondeu o questionário de saúde (PAR-Q)." }, { tipo: "info", texto: "O aluno deixou algumas perguntas em branco: veja abaixo o que o sistema assumiu em cada uma." }],
+  },
+};
+export function demoDiagnosticoDoAluno(alunoId) {
+  if (demoLeituras[alunoId]) return { ...demoLeituras[alunoId], respostas: {} };
+  const a = demoAlunos.find((x) => x.id === alunoId) || {};
+  const doFicha = (id, valor) => di(id, "ficha", valor);
+  return {
+    respondido: false, respondidoEm: null, respostas: {},
+    perfil: { objetivo: a.objetivo || "saude", nivel: a.nivel || "iniciante", pausa: false, dias: 3, minutos: 60, local: "academia", modalidade: "musculacao", restricoes: [], conservador: false, esforco: "padrao", leve: "", idade: a.idade || null, genero: a.genero || null },
+    itens: [
+      a.objetivo ? doFicha("objetivo", a.objetivo) : di("objetivo", "assumido", "saude", "sugestao", demoLacunas.objetivo),
+      a.nivel ? doFicha("nivel", a.nivel) : di("nivel", "assumido", "iniciante", "sugestao", demoLacunas.nivel),
+      di("dias", "assumido", 3, "sugestao", demoLacunas.dias), di("minutos", "assumido", 60, "sugestao", demoLacunas.minutos),
+      di("cuidados", "assumido", [], "sugestao", demoLacunas.cuidados), di("condicoes", "assumido", [], "sugestao", demoLacunas.condicoes),
+    ],
+    avisos: [{ tipo: "atencao", texto: "O aluno ainda não respondeu o diagnóstico: a sugestão usa as alternativas abaixo. Peça agora e refaça em um toque quando ele responder." }, { tipo: "atencao", texto: "O aluno ainda não respondeu o questionário de saúde (PAR-Q)." }],
+  };
+}
+export const demoDiagnosticoAluno = () => ({ ...demoDiagnosticoEstado, pedir: true });
+export function demoDiagnosticoSalvar(respostas) {
+  demoDiagnosticoEstado = { respondido: true, respostas: { ...respostas }, respondidoEm: new Date().toISOString() };
+  return { success: true };
 }

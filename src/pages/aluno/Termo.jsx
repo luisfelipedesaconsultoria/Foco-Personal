@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
-import { apiPost } from "../../lib/api";
+import { apiGet, apiPost } from "../../lib/api";
 import { Card, PrimaryButton, MarcaPersonal, RodapeSistema, Spinner, inputCls } from "../../components/ui";
 import { identidadeDoPerfil } from "../../lib/identidade";
 
@@ -50,7 +50,9 @@ export default function Termo() {
     try {
       await apiPost("/api/anamnese", { respostas, observacoes, aceite: true, assinatura });
       await refreshProfile();
-      navigate("/aluno", { replace: true });
+      // Termo aceito: se o personal pede o diagnóstico de treino, o aluno segue direto para ele.
+      const diagnostico = await apiGet("/api/diagnostico").catch(() => null);
+      navigate(diagnostico && diagnostico.pedir && !diagnostico.respondido ? "/aluno/diagnostico?primeira=1" : "/aluno", { replace: true });
     } catch (err) {
       setErro(err.message || "Não foi possível salvar. Tente de novo.");
       setSalvando(false);

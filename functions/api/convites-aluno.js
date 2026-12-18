@@ -60,6 +60,7 @@ module.exports = async (req, res) => {
       res.status(200).json({
         geral: { codigo, ativo: regra.codigoAtivo, link: linkDoCadastro(codigo) },
         aprovacao: regra.aprovacao,
+        diagnostico: regra.diagnostico,
         convites: (convites || []).map(paraApp),
       });
       return;

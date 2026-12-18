@@ -15,7 +15,7 @@ const { registrarEvento } = require('../lib/eventos');
 const { apagarAluno } = require('../lib/excluir-aluno');
 
 // Tabelas com dados do aluno (todas têm a coluna aluno_id).
-const TABELAS = ['anamneses', 'periodos', 'avaliacoes', 'treinos_atribuidos', 'treino_registros', 'pagamentos', 'notificacoes', 'revisoes_video', 'recados_vistos', 'foco_hr_sessions', 'notificacao_curtidas', 'propostas_periodizacao'];
+const TABELAS = ['anamneses', 'periodos', 'avaliacoes', 'treinos_atribuidos', 'treino_registros', 'pagamentos', 'notificacoes', 'revisoes_video', 'recados_vistos', 'foco_hr_sessions', 'notificacao_curtidas', 'propostas_periodizacao', 'diagnosticos_aluno', 'checkins_diarios'];
 // Campos internos que não fazem sentido para o titular.
 const OCULTOS = ['push_token', 'firebase_uid'];
 

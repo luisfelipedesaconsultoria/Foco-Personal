@@ -1,4 +1,4 @@
-import { IconBolt, IconBell, IconTrend, IconWallet, IconCheckin, IconFlame, IconMegaphone, IconReport, IconHeartbeat, IconVideo, IconSettings, IconDumbbell, IconCalendar } from "../icons";
+import { IconTarget, IconBolt, IconBell, IconTrend, IconWallet, IconCheckin, IconFlame, IconMegaphone, IconReport, IconHeartbeat, IconVideo, IconSettings, IconDumbbell, IconCalendar } from "../icons";
 
 // Como cada tipo de aviso aparece no sino: ícone, rótulo do assunto e o que a pessoa vai fazer ao tocar.
 // O destino vem do servidor (campo `destino`); `destinoPadrao` só cobre avisos antigos e o modo demonstração.
@@ -13,6 +13,8 @@ export const META_AVISO = {
   aula: { rotulo: "Aula ao vivo", icone: IconHeartbeat, acao: "Entrar na aula" },
   aviso: { rotulo: "Aviso", icone: IconMegaphone, acao: "Abrir" },
   dica: { rotulo: "Dica do personal", icone: IconBolt, acao: "Ler a dica" },
+  diagnostico: { rotulo: "Perfil de treino", icone: IconTarget, acao: "Responder" },
+  diagnostico_respondido: { rotulo: "Diagnóstico", icone: IconTarget, acao: "Montar o treino" },
   cuidado: { rotulo: "Seu personal", icone: IconMegaphone, acao: "Abrir" },
   progresso: { rotulo: "Evolução", icone: IconTrend, acao: "Ver evolução" },
   combinados: { rotulo: "Combinados", icone: IconReport, acao: "Ler e confirmar" },
@@ -44,6 +46,7 @@ const ALUNO = {
   treino: "/aluno/treino",
   aula: "/aluno/cardio",
   dica: "/aluno/dicas",
+  diagnostico: "/aluno/diagnostico",
 };
 
 export function destinoPadrao(papel, tipo, alunoId) {
@@ -55,6 +58,8 @@ export function destinoPadrao(papel, tipo, alunoId) {
       return alunoId ? `/treinador/alunos/${alunoId}` : "/treinador/caixa";
     case "aluno_chegou":
       return alunoId ? `/treinador/atendimento/${alunoId}` : "/treinador/agenda";
+    case "diagnostico_respondido":
+      return alunoId ? `/treinador/alunos/${alunoId}/gerar-plano?auto=1` : "/treinador";
     case "aluno_treinou":
       return alunoId ? `/treinador/alunos/${alunoId}` : "/treinador";
     case "mensagem_aluno":

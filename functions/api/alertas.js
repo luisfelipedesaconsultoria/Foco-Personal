@@ -99,6 +99,14 @@ module.exports = async (req, res) => {
     marcarEspera(alertas, { chamados, treinador: treinador || { id: auth.treinadorId }, alunos, agora });
     const retornos = retornosDe({ chamados, ultima, alertas, alunos, agora });
 
+    // Aluno sem treino: diz se ele já respondeu o diagnóstico (aí a periodização sai em um toque) ou se ainda falta pedir.
+    const semTreino = alertas.filter((al) => al.tipo === 'sem_treino').map((al) => al.alunoId);
+    if (semTreino.length) {
+      const { data: respondidos } = await supabase.from('diagnosticos_aluno').select('aluno_id').in('aluno_id', semTreino);
+      const jaResponderam = new Set((respondidos || []).map((d) => d.aluno_id));
+      for (const al of alertas) if (al.tipo === 'sem_treino') al.diagnostico = jaResponderam.has(al.alunoId);
+    }
+
     // Quem sumiu há mais tempo primeiro.
     const peso = { sumiu: 0, faltas: 1, queda: 2, reposicao: 3, sem_checkin: 4, sem_contato: 5, convite_parado: 6, sem_treino: 7 };
     // (reposição: a que vence primeiro vem antes; os demais: há mais tempo parado primeiro)

@@ -1,0 +1,93 @@
+import { OBJETIVOS } from "./perfilAluno.js";
+import { REGIOES_CUIDADO, rotuloRegiao } from "./saude.js";
+
+// Diagnóstico do aluno (as mesmas opções de functions/lib/diagnostico.js; um teste confere que não se separam).
+// Cada pergunta diz o tipo da resposta e em que passo do formulário aparece. Tudo é opcional: o que o aluno deixar em branco
+// vira aviso ao personal na hora de prescrever, com a alternativa que o sistema usou.
+export const MODALIDADES = [["musculacao", "Musculação"], ["funcional", "Funcional"], ["calistenia", "Calistenia"], ["corrida", "Corrida"], ["ambos", "Musculação e corrida"], ["ciclismo", "Ciclismo"], ["natacao", "Natação"], ["lutas", "Lutas"], ["futebol", "Futebol"]];
+export const EXPERIENCIAS = [["nunca", "Nunca treinei"], ["ate6m", "Menos de 6 meses"], ["6m_2a", "De 6 meses a 2 anos"], ["mais2a", "Mais de 2 anos"]];
+export const SITUACOES = [["treinando", "Estou treinando"], ["parou_1_3m", "Parei há 1 a 3 meses"], ["parou_3m_mais", "Parei há mais de 3 meses"]];
+export const MINUTOS = [[30, "30 min"], [45, "45 min"], [60, "1 hora"], [90, "1h30"]];
+export const LOCAIS = [["academia", "Academia completa"], ["maquinas", "Academia simples (só máquinas)"], ["casa", "Em casa"]];
+export const EQUIPAMENTOS = [["halteres", "Halteres"], ["elasticos", "Elásticos"], ["barra", "Barra fixa"], ["banco", "Banco"], ["nenhum", "Nada, só o peso do corpo"]];
+export const CONDICOES = [["hipertensao", "Pressão alta"], ["diabetes", "Diabetes"], ["cardiopatia", "Problema de coração"], ["asma", "Asma"], ["osteoporose", "Osteoporose"], ["gestante", "Gestação"], ["cirurgia", "Cirurgia recente"], ["hernia", "Hérnia de disco"], ["nenhum", "Nenhuma dessas"]];
+export const SONOS = [["menos6", "Menos de 6 h"], ["6a7", "6 a 7 h"], ["7a8", "7 a 8 h"], ["mais8", "Mais de 8 h"]];
+export const ESTRESSES = [["baixo", "Baixo"], ["medio", "Médio"], ["alto", "Alto"]];
+export const FOCOS = [["gluteo", "Glúteos"], ["abdomen", "Abdômen e core"], ["peito", "Peitoral"], ["costas", "Costas"], ["nenhum", "Sem preferência"]];
+export const CUIDADOS = [...REGIOES_CUIDADO, ["nenhum", "Não sinto nada"]];
+
+// Os passos do formulário e as perguntas de cada um. tipo: um (uma escolha) · varios (várias) · texto · data.
+export const PASSOS = [
+  { id: "objetivo", titulo: "Seu objetivo", dica: "Para o treino ter a sua cara.", perguntas: [
+    { id: "objetivo", titulo: "Qual é o seu principal objetivo?", tipo: "um", opcoes: OBJETIVOS },
+    { id: "modalidade", titulo: "O que você quer treinar?", tipo: "um", opcoes: MODALIDADES },
+    { id: "foco", titulo: "Quer dar mais atenção a alguma parte do corpo?", tipo: "um", opcoes: FOCOS },
+    { id: "metaTexto", titulo: "Tem um evento ou meta com data? (opcional)", tipo: "texto", max: 120, marcador: "Ex.: casamento, corrida de 10 km" },
+    { id: "metaData", titulo: "Para quando?", tipo: "data" },
+  ] },
+  { id: "rotina", titulo: "Sua rotina de treino", dica: "Para montar a semana que cabe na sua vida.", perguntas: [
+    { id: "experiencia", titulo: "Há quanto tempo você treina?", tipo: "um", opcoes: EXPERIENCIAS },
+    { id: "situacao", titulo: "Como está o seu treino hoje?", tipo: "um", opcoes: SITUACOES },
+    { id: "dias", titulo: "Quantos dias por semana você consegue treinar?", tipo: "um", opcoes: [1, 2, 3, 4, 5, 6].map((n) => [n, String(n)]) },
+    { id: "minutos", titulo: "Quanto tempo você tem por treino?", tipo: "um", opcoes: MINUTOS },
+    { id: "local", titulo: "Onde você vai treinar?", tipo: "um", opcoes: LOCAIS },
+    { id: "equipamentos", titulo: "Que equipamentos você tem em casa?", tipo: "varios", opcoes: EQUIPAMENTOS, quando: (r) => r.local === "casa" },
+  ] },
+  { id: "saude", titulo: "Sua saúde", dica: "Só o seu personal vê estas respostas.", perguntas: [
+    { id: "cuidados", titulo: "Sente dor ou tem lesão em algum lugar?", tipo: "varios", opcoes: CUIDADOS },
+    { id: "dorTexto", titulo: "Quer explicar? (opcional)", tipo: "texto", max: 200, marcador: "Ex.: dor no joelho direito ao agachar", quando: (r) => (r.cuidados || []).some((c) => c !== "nenhum") },
+    { id: "condicoes", titulo: "Tem alguma destas condições?", tipo: "varios", opcoes: CONDICOES },
+  ] },
+  { id: "recuperacao", titulo: "Sua recuperação", dica: "Sono e estresse mudam o quanto o corpo aguenta.", perguntas: [
+    { id: "sono", titulo: "Quanto você dorme, em média?", tipo: "um", opcoes: SONOS },
+    { id: "estresse", titulo: "Como está o seu nível de estresse?", tipo: "um", opcoes: ESTRESSES },
+  ] },
+  { id: "fechar", titulo: "Para fechar", dica: "Pode pular se não tiver nada a dizer.", perguntas: [
+    { id: "evitar", titulo: "Algum exercício que você não gosta ou não pode fazer?", tipo: "texto", max: 200, marcador: "Ex.: não gosto de burpee" },
+    { id: "observacoes", titulo: "Algo mais que seu personal deva saber?", tipo: "texto", max: 500, marcador: "Escreva aqui" },
+  ] },
+];
+
+const todasAsPerguntas = PASSOS.flatMap((p) => p.perguntas);
+export const PERGUNTAS = todasAsPerguntas;
+export const opcoesDe = (id) => (todasAsPerguntas.find((p) => p.id === id) || {}).opcoes || [];
+const rotulo = (lista, v) => (lista.find(([x]) => x === v) || [v, String(v)])[1];
+
+// Quantas perguntas já foram respondidas (conta só as que aparecem para a pessoa).
+export function progresso(respostas) {
+  const visiveis = todasAsPerguntas.filter((p) => p.tipo !== "data" && (!p.quando || p.quando(respostas)));
+  const feitas = visiveis.filter((p) => {
+    const v = respostas[p.id];
+    return Array.isArray(v) ? v.length > 0 : v !== undefined && v !== null && v !== "";
+  });
+  return { feitas: feitas.length, total: visiveis.length };
+}
+
+// Como cada assunto do diagnóstico aparece para o personal (rótulo curto + o texto da resposta).
+export const ASSUNTOS = {
+  objetivo: "Objetivo", nivel: "Nível", situacao: "Situação", dias: "Dias por semana", minutos: "Tempo por treino", local: "Local", equipamentos: "Equipamentos em casa",
+  modalidade: "Modalidade", cuidados: "Cuidados", dorTexto: "Dor ou lesão", condicoes: "Condições de saúde", recuperacao: "Sono e estresse", foco: "Foco", meta: "Meta com data",
+  evitar: "Exercícios a evitar", observacoes: "Observações",
+};
+const NIVEIS_TEXTO = { iniciante: "Iniciante", intermediario: "Intermediário", avancado: "Avançado" };
+const dataBR = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString("pt-BR");
+
+export function textoDoItem(item) {
+  const v = item.valor;
+  switch (item.id) {
+    case "objetivo": return rotulo(OBJETIVOS, v);
+    case "nivel": return NIVEIS_TEXTO[v] || v;
+    case "situacao": return rotulo(SITUACOES, v);
+    case "dias": return `${v} ${v === 1 ? "dia" : "dias"} por semana`;
+    case "minutos": return rotulo(MINUTOS, v);
+    case "local": return rotulo(LOCAIS, v);
+    case "modalidade": return rotulo(MODALIDADES, v);
+    case "foco": return v ? rotulo(FOCOS, v) : "Sem preferência";
+    case "equipamentos": return (v || []).map((e) => rotulo(EQUIPAMENTOS, e)).join(", ");
+    case "cuidados": return !v || !v.length || v[0] === "nenhum" ? "Nenhum" : v.map(rotuloRegiao).join(", ");
+    case "condicoes": return !v || !v.length || v[0] === "nenhum" ? "Nenhuma" : v.map((c) => rotulo(CONDICOES, c)).join(", ");
+    case "recuperacao": return [v && v.sono ? `dorme ${rotulo(SONOS, v.sono).toLowerCase()}` : null, v && v.estresse ? `estresse ${rotulo(ESTRESSES, v.estresse).toLowerCase()}` : null].filter(Boolean).join(" · ") || "Não informado";
+    case "meta": return [v && v.texto, v && v.data ? `até ${dataBR(v.data)}` : null].filter(Boolean).join(" · ");
+    default: return String(v ?? "");
+  }
+}

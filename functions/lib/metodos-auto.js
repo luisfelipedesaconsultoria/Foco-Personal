@@ -68,14 +68,14 @@ const MOTIVO = {
   falha: 'Ir até a falha só na última série de um isolamento.',
 };
 
-function sugerirMetodos({ objetivo, nivel, modalidade, dias, idade, restricoes = [], pausa = false } = {}) {
+function sugerirMetodos({ objetivo, nivel, modalidade, dias, idade, restricoes = [], pausa = false, conservador = false } = {}) {
   const modo = modalidade || 'musculacao';
   const base = { incluir: false, intensidade: 'leve', metodos: [], motivos: {}, aviso: null, porque: '' };
   if (!['musculacao', 'ambos', 'calistenia'].includes(modo)) {
     return { ...base, aviso: 'Nesta modalidade o treino já traz o seu próprio formato (circuito, intervalos). Se quiser, você pode escolher os métodos mesmo assim.', porque: 'Modalidade de condicionamento: sem métodos de musculação.' };
   }
   const nv = ['iniciante', 'intermediario', 'avancado'].includes(nivel) ? nivel : 'iniciante';
-  const cuidados = (restricoes || []).length > 0 || !!pausa || (Number(idade) || 0) >= 60;
+  const cuidados = (restricoes || []).length > 0 || !!pausa || !!conservador || (Number(idade) || 0) >= 60;
   let metodos;
   let intensidade;
   if (modo === 'calistenia') {

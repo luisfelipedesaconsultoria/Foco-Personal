@@ -14,6 +14,7 @@ const ALUNO = {
   treino: '/aluno/treino',
   aula: '/aluno/cardio',
   dica: '/aluno/dicas',
+  diagnostico: '/aluno/diagnostico',
 };
 
 function destinoPadrao(papel, tipo, alunoId) {
@@ -27,6 +28,8 @@ function destinoPadrao(papel, tipo, alunoId) {
       return '/treinador/atencao';
     case 'aluno_cadastrou':
       return alunoId ? `/treinador/alunos/${alunoId}` : '/treinador/atencao';
+    case 'diagnostico_respondido':
+      return alunoId ? `/treinador/alunos/${alunoId}/gerar-plano?auto=1` : '/treinador/atencao';
     case 'aluno_chegou':
       return alunoId ? `/treinador/atendimento/${alunoId}` : '/treinador/agenda';
     case 'cardio_extra':

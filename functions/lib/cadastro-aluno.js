@@ -82,13 +82,14 @@ async function resolverCodigo(supabase, codigo) {
   return { treinador: t, convite: c };
 }
 
-// As duas chaves do personal (grupo "cadastro" em Combinados), com o padrão do app quando ele nunca mexeu.
+// As chaves do personal (grupo "cadastro" em Combinados), com o padrão do app quando ele nunca mexeu.
 function regraDoCadastro(treinador) {
   const g = treinador && treinador.regras && typeof treinador.regras === 'object' ? treinador.regras.cadastro : null;
   const x = g && typeof g === 'object' ? g : {};
   return {
     aprovacao: typeof x.aprovacao === 'boolean' ? x.aprovacao : true,
     codigoAtivo: typeof x.codigoAtivo === 'boolean' ? x.codigoAtivo : true,
+    diagnostico: typeof x.diagnostico === 'boolean' ? x.diagnostico : true,
   };
 }
 

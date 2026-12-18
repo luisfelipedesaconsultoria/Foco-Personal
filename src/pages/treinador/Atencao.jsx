@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Titulo, NoCampo } from "../../components/Campo";
 import { useNavigate, useOutletContext } from "react-router-dom";
-import { useAjustes, useRegistrarContato } from "../../hooks/useData";
+import { useAjustes, useRegistrarContato, useApiPost } from "../../hooks/useData";
 import ListaInteressados from "../../components/ListaInteressados";
 import AprovarAluno from "../../components/AprovarAluno";
 import { useAprovarAluno } from "../../hooks/useConvites";
@@ -78,6 +78,8 @@ export default function Atencao() {
   const { atencao } = useOutletContext();
   const navigate = useNavigate();
   const registrarContato = useRegistrarContato();
+  const post = useApiPost();
+  const toast = useToast();
   const { data: aj, refetch: refetchAjustes } = useAjustes();
   const { interessados: novosContatos = [], todosInteressados = [], marcarInteressado, itensAlunos, novidades, videos, carregando, cuidados = [], agirCuidado, aguardando = [], recarregarAlunos, chamados = [], retornos = [] } = atencao;
   const decidirAluno = useAprovarAluno(recarregarAlunos);
@@ -89,6 +91,12 @@ export default function Atencao() {
   const pendentes = itens.filter((i) => i.status === "pendente" || i.status === "aviso");
   const resolvidos = itens.filter((i) => i.status === "automatico" || i.status === "aprovado");
   const vazio = !carregando && !itensAlunos.length && !novidades && !videos && !pendentes.length && !cuidados.length && !novosContatos.length && !aguardando.length && !chamados.length && !retornos.length;
+
+  // Aluno sem treino que ainda não respondeu: um toque e ele recebe o aviso para responder o diagnóstico.
+  const pedirDiagnostico = (a) =>
+    post("/api/diagnostico", { acao: "pedir", alunoId: a.alunoId })
+      .then(() => toast(`Pedido enviado a ${String(a.nome).split(" ")[0]}.`, "ok"))
+      .catch((err) => toast(err.message || "Não foi possível pedir agora."));
 
   const recarregar = async () => {
     await refetchAjustes();
@@ -165,6 +173,11 @@ export default function Atencao() {
                             {a.motivos.some((m) => m.tipo === "ciclo") && (
                               <button onClick={() => navigate(`/treinador/alunos/${a.alunoId}/gerar-plano`)} className="f-btn-sm f-btn-s toque" aria-label={`Renovar o ciclo de ${a.nome}`} data-testid="renovar-ciclo">Renovar ciclo</button>
                             )}
+                            {a.motivos.some((m) => m.tipo === "sem_treino") && (a.principal.diagnostico ? (
+                              <button onClick={() => navigate(`/treinador/alunos/${a.alunoId}/gerar-plano?auto=1`)} className="f-btn-sm f-btn-s toque" aria-label={`Montar o treino de ${a.nome} com o diagnóstico`} data-testid="montar-com-diagnostico">Montar com o diagnóstico</button>
+                            ) : (
+                              <button onClick={() => pedirDiagnostico(a)} className="f-btn-sm f-btn-s toque" aria-label={`Pedir o diagnóstico a ${a.nome}`} data-testid="pedir-diagnostico">Pedir diagnóstico</button>
+                            ))}
                             <button onClick={() => navigate(`/treinador/alunos/${a.alunoId}`)} className="f-btn-sm f-btn-s toque" aria-label={`Ver ${a.nome}`}>Ver aluno</button>
                           </div>
                         </div>

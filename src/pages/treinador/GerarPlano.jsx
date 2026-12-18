@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { NoCampo } from "../../components/Campo";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
-import { useAlunos, useRecomendacao, useSemanasDoModelo, useCatalogoPeriodizacao, useTreinosTemplates, useTreinoAtribuido, useExercicios, useApiPost, useComplementosSugeridos, useMetodosSugeridos, useSaude, useCicloDoAluno } from "../../hooks/useData";
+import { useAlunos, useRecomendacao, useSemanasDoModelo, useCatalogoPeriodizacao, useTreinosTemplates, useTreinoAtribuido, useExercicios, useApiPost, useComplementosSugeridos, useMetodosSugeridos, useSaude, useCicloDoAluno, useDiagnosticoDoAluno } from "../../hooks/useData";
 import { Card, Chip, PrimaryButton, OutlineButton, Spinner, SectionLabel } from "../../components/ui";
 import { useToast } from "../../components/Toast";
 import CartaoModelo from "../../components/periodizacao/CartaoModelo";
@@ -18,7 +18,9 @@ import { suave } from "../../lib/tema";
 import { IconBlocks, IconCheck } from "../../icons";
 import BotaoVoltar from "../../components/BotaoVoltar";
 import AvisoSaude from "../../components/AvisoSaude";
+import BarraDePassos from "../../components/BarraDePassos";
 import CicloDoAluno from "../../components/CicloDoAluno";
+import DiagnosticoDoAluno from "../../components/DiagnosticoDoAluno";
 import { REGIOES_CUIDADO as RESTRICOES } from "../../lib/saude";
 import { NIVEIS, OBJETIVOS } from "../../lib/perfilAluno";
 
@@ -39,19 +41,6 @@ const lerPadraoComplementos = () => {
 const temComplemento = (c) => !!c && (c.mobilidade || c.alongamento || c.cardio);
 const nomeDe = (lista, chave) => (lista.find(([v]) => v === chave) || [])[1] || "";
 const PASSOS = ["Modo", "Filtros", "Sugestão", "Ajustes"];
-
-function Passos({ atual }) {
-  return (
-    <div className="flex items-center gap-2 mb-5" aria-label={`Passo ${atual} de ${PASSOS.length}`}>
-      {PASSOS.map((p, i) => (
-        <div key={p} className="flex-1">
-          <div className="h-1.5 rounded-full" style={{ background: i + 1 <= atual ? MARCA : "rgb(var(--c-line))" }} />
-          <div className={`text-[0.6875rem] font-extrabold tracking-wider uppercase mt-1.5 ${i + 1 === atual ? "text-greenText" : "text-muted"}`}>{p}</div>
-        </div>
-      ))}
-    </div>
-  );
-}
 
 const Grupo = ({ titulo, children }) => (
   <div className="mt-5">
@@ -93,6 +82,9 @@ export default function GerarPlano() {
   const saude = useSaude(alunoId);
   // Como foi o ciclo anterior: aderência e se o próximo progride ou recomeça mais leve (a decisão é do personal).
   const ciclo = useCicloDoAluno(alunoId);
+  // O diagnóstico que o aluno respondeu (ou as alternativas do sistema onde ficou em branco). Com ?auto=1 a sugestão já sai montada com ele.
+  const diag = useDiagnosticoDoAluno(alunoId);
+  const auto = params.get("auto") === "1";
 
   const [passo, setPasso] = useState(1);
   const [modo, setModo] = useState("auto");
@@ -128,6 +120,10 @@ export default function GerarPlano() {
   const [nomesDias, setNomesDias] = useState([]);
   const [abertaFim, setAbertaFim] = useState(null);
   const [todosTreinos, setTodosTreinos] = useState(false);
+  // O que o diagnóstico acrescenta ao perfil: tempo por treino, cuidado com o esforço e semanas até a meta do aluno.
+  const [extras, setExtras] = useState({ minutos: null, conservador: false, semanas: null });
+  const [abertaDiag, setAbertaDiag] = useState(null);
+  const autoFeito = useRef(false);
 
   const modelos = catalogo?.modelos || [];
   const familias = catalogo?.familias || [];
@@ -149,12 +145,12 @@ export default function GerarPlano() {
   }, [aluno?.modalidade, modalidades.length]);
 
   // Sugestão de mobilidade, alongamento e cardio para este aluno: muda com o perfil, a modalidade e os cuidados.
-  const chaveSugestao = JSON.stringify([aluno?.id, perfil.objetivo, perfil.nivel, perfil.restricoes, perfil.pausa, modalidade, aluno?.idade]);
+  const chaveSugestao = JSON.stringify([aluno?.id, perfil.objetivo, perfil.nivel, perfil.restricoes, perfil.pausa, modalidade, aluno?.idade, extras.conservador]);
   useEffect(() => {
     if (!aluno) return undefined;
     let vivo = true;
     const t = setTimeout(() => {
-      sugerirComplementos({ alunoId: aluno.id, objetivo: perfil.objetivo, nivel: perfil.nivel, idade: aluno.idade || undefined, restricoes: perfil.restricoes, pausa: perfil.pausa, modalidade })
+      sugerirComplementos({ alunoId: aluno.id, objetivo: perfil.objetivo, nivel: perfil.nivel, idade: aluno.idade || undefined, restricoes: perfil.restricoes, pausa: perfil.pausa, modalidade, conservador: extras.conservador })
         .then((r) => vivo && setSug(r))
         .catch(() => vivo && setSug(null));
     }, 250);
@@ -166,12 +162,12 @@ export default function GerarPlano() {
   }, [chaveSugestao]);
 
   // Sugestão de métodos avançados pelo perfil. Enquanto o personal não mexeu, a escolha acompanha a sugestão.
-  const chaveMetodos = JSON.stringify([aluno?.id, perfil.objetivo, perfil.nivel, perfil.dias, perfil.restricoes, perfil.pausa, modalidade, aluno?.idade]);
+  const chaveMetodos = JSON.stringify([aluno?.id, perfil.objetivo, perfil.nivel, perfil.dias, perfil.restricoes, perfil.pausa, modalidade, aluno?.idade, extras.conservador]);
   useEffect(() => {
     if (!aluno) return undefined;
     let vivo = true;
     const t = setTimeout(() => {
-      sugerirMetodos({ objetivo: perfil.objetivo, nivel: perfil.nivel, dias: perfil.dias, idade: aluno.idade || undefined, restricoes: perfil.restricoes, pausa: perfil.pausa, modalidade })
+      sugerirMetodos({ objetivo: perfil.objetivo, nivel: perfil.nivel, dias: perfil.dias, idade: aluno.idade || undefined, restricoes: perfil.restricoes, pausa: perfil.pausa, modalidade, conservador: extras.conservador })
         .then((r) => {
           if (!vivo) return;
           setSugMetodos(r);
@@ -238,15 +234,18 @@ export default function GerarPlano() {
     setPasso(2);
   };
 
-  const verSugestao = async () => {
+  // Sem argumento usa o que está na tela; o diagnóstico passa o perfil dele para a sugestão sair de uma vez.
+  const verSugestao = async (de = {}) => {
+    const p = de.perfil || perfil;
+    const x = de.extras || extras;
     setBuscando(true);
     try {
-      const r = await recomendar({ ...perfil, modalidade, idade: aluno?.idade || undefined, genero: aluno?.genero || undefined, tipo: tipo || undefined, ...body(variaveis) });
+      const r = await recomendar({ ...p, modalidade: de.modalidade || modalidade, idade: aluno?.idade || undefined, genero: aluno?.genero || undefined, tipo: tipo || undefined, ...body(de.variaveis || variaveis), ...(x.minutos ? { minutos: x.minutos } : {}), ...(x.conservador ? { conservador: true } : {}), ...(x.semanas ? { semanas: x.semanas } : {}) });
       setRec(r);
       setModelo(r.modelo);
       setSemanas(r.semanas);
       setAvisos(r.avisos || []);
-      setSessoes(perfil.dias);
+      setSessoes(p.dias);
       if (!porqueMexido) setPorque(r.porque || textoPorque(r.modelo, r.motivos));
       setTreinoSel(r.treinos?.[0]?.id || (atual?.programa?.dias?.length ? "atual" : null));
       setPasso(3);
@@ -256,6 +255,33 @@ export default function GerarPlano() {
       setBuscando(false);
     }
   };
+
+  // Perfil do diagnóstico direto na sugestão: objetivo, nível, dias, local, cuidados, pausa, foco, modalidade, esforço, semana leve, tempo e meta.
+  const montarComDiagnostico = async () => {
+    const pf = diag.data?.perfil;
+    if (!pf) return;
+    const novoPerfil = { objetivo: pf.objetivo, nivel: pf.nivel, dias: Math.min(6, Math.max(2, pf.dias)), local: pf.local, restricoes: pf.restricoes, pausa: pf.pausa, foco: pf.foco };
+    const novaModalidade = modalidades.some((m) => m.chave === pf.modalidade) ? pf.modalidade : "musculacao";
+    const novasVariaveis = { ...VARIAVEIS_PADRAO, esforco: pf.esforco, leve: pf.leve || "" };
+    const novosExtras = { minutos: pf.minutos, conservador: pf.conservador, semanas: pf.semanas || null };
+    cuidadosDaFicha.current = true;
+    setPerfil(novoPerfil);
+    setModalidade(novaModalidade);
+    setVariaveis(novasVariaveis);
+    setExtras(novosExtras);
+    setModo("auto");
+    setTipo(null);
+    await verSugestao({ perfil: novoPerfil, modalidade: novaModalidade, variaveis: novasVariaveis, extras: novosExtras });
+  };
+
+  // Chegou pelo aviso "aluno respondeu o diagnóstico" (ou por "Montar com o diagnóstico"): a sugestão já abre pronta no passo 3.
+  useEffect(() => {
+    if (!auto || editar || autoFeito.current) return;
+    if (!aluno || !diag.data || !saude.data || !catalogo || carregandoTreino) return;
+    autoFeito.current = true;
+    montarComDiagnostico();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [auto, editar, aluno, diag.data, saude.data, catalogo, carregandoTreino]);
 
   const trocarModelo = async (m, n, vars = variaveis) => {
     setBuscando(true);
@@ -353,6 +379,8 @@ export default function GerarPlano() {
     );
   }
 
+  // O painel do diagnóstico abre sozinho na sugestão quando há algo que o personal precisa conferir.
+  const diagAberto = abertaDiag ?? (passo === 3 && (diag.data?.avisos || []).some((a) => a.tipo === "atencao"));
   const alternarSecao = (id) => setAberta((x) => (x === id ? null : id));
   const alternarFim = (id) => setAbertaFim((x) => (x === id ? null : id));
   const blocoFinal = (
@@ -413,12 +441,26 @@ export default function GerarPlano() {
 
       <AvisoSaude saude={saude.data} alunoId={alunoId} nome={aluno.nome} travado={!!saude.data?.travado} className="mb-4" />
 
+      {!editar && diag.data && (
+        <div className="mb-4">
+          <DiagnosticoDoAluno diag={diag} semAlertaParq={!!saude.data?.exigeLiberacao} aberto={diagAberto} onToggle={() => setAbertaDiag(!diagAberto)} />
+        </div>
+      )}
+
       {!editar && <CicloDoAluno ciclo={ciclo.data} leve={perfil.pausa} onLeve={() => mudarPerfil({ pausa: !perfil.pausa })} className="mb-4" />}
 
-      <Passos atual={passo} />
+      <BarraDePassos passos={PASSOS} atual={passo} />
 
       {passo === 1 && (
         <div className="space-y-3" role="radiogroup" aria-label="Como montar">
+          {!editar && diag.data && (
+            <button role="radio" aria-checked={false} onClick={montarComDiagnostico} disabled={buscando} className="w-full text-left" aria-label="Montar com o diagnóstico do aluno" data-testid="montar-com-diagnostico">
+              <Card className="!p-4" style={{ borderColor: suave(MARCA, 60) }}>
+                <div className="font-display font-bold text-[1rem]">{buscando ? "Montando…" : "Montar com o diagnóstico"}</div>
+                <div className="text-[0.8125rem] text-muted mt-1 leading-relaxed">{diag.data.respondido ? "Usa tudo que o aluno respondeu: já sai a periodização e os treinos, e você só ajusta." : "O aluno ainda não respondeu: o sistema usa alternativas seguras e avisa o que assumiu."}</div>
+              </Card>
+            </button>
+          )}
           {[
             ["auto", "Automática", "Você informa o nível, o objetivo e as variáveis. O app sugere o tipo de periodização e os treinos, explicando o motivo."],
             ["manual", "Manual", "Você escolhe o tipo de periodização e as variáveis. O app monta as semanas e sugere os treinos que combinam."],
@@ -507,7 +549,7 @@ export default function GerarPlano() {
             <Variaveis valor={variaveis} onChange={setVariaveis} />
           </Secao>
 
-          <PrimaryButton onClick={verSugestao} disabled={buscando || (modo === "manual" && !tipo)} className="mt-6">
+          <PrimaryButton onClick={() => verSugestao()} disabled={buscando || (modo === "manual" && !tipo)} className="mt-6">
             {buscando ? <Spinner size={18} color="rgb(var(--c-on-marca))" /> : modo === "auto" ? "Ver a sugestão" : "Montar com este tipo"}
           </PrimaryButton>
         </div>

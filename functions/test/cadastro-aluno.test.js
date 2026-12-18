@@ -467,10 +467,10 @@ test('aluno e visitante não mexem nos códigos do personal', async () => {
 });
 
 test('regras do cadastro: padrão ligado, o personal pode mudar, valor inválido é recusado', () => {
-  assert.deepEqual(efetivas({}, null).cadastro, { aprovacao: true, codigoAtivo: true });
+  assert.deepEqual(efetivas({}, null).cadastro, { aprovacao: true, codigoAtivo: true, diagnostico: true });
   const r = validarDoPersonal({}, { cadastro: { aprovacao: false } });
   assert.equal(r.valor.cadastro.aprovacao, false);
-  assert.deepEqual(efetivas({ regras: r.valor }, null).cadastro, { aprovacao: false, codigoAtivo: true });
+  assert.deepEqual(efetivas({ regras: r.valor }, null).cadastro, { aprovacao: false, codigoAtivo: true, diagnostico: true });
   assert.ok(validarDoPersonal({}, { cadastro: { aprovacao: 'talvez' } }).erro);
 });
 

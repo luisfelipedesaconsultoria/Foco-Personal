@@ -897,7 +897,7 @@ const NIVEIS = ['iniciante', 'intermediario', 'avancado'];
 const nivelValido = (n) => (NIVEIS.includes(n) ? n : 'iniciante');
 
 // Escolhe a periodização pelo perfil. Devolve a recomendada, as alternativas e o porquê.
-function recomendarModelo({ objetivo, nivel, dias, idade, pausa, restricoes, tipo, modalidade } = {}) {
+function recomendarModelo({ objetivo, nivel, dias, idade, pausa, restricoes, tipo, modalidade, conservador = false } = {}) {
   const nv = nivelValido(nivel);
   const freq = limitar(inteiro(dias) || 3, 1, 7);
   const motivos = [];
@@ -912,7 +912,7 @@ function recomendarModelo({ objetivo, nivel, dias, idade, pausa, restricoes, tip
   } else if (pausa) {
     escolha = 'retorno';
     motivos.push('Ficou um tempo sem treinar: recomeçar mais leve evita dor e lesão.');
-  } else if (objetivo === 'saude' || (idade && idade >= 60) || (restricoes && restricoes.length && nv === 'iniciante')) {
+  } else if (objetivo === 'saude' || (idade && idade >= 60) || ((conservador || (restricoes && restricoes.length)) && nv === 'iniciante')) {
     escolha = 'saude_longevidade';
     motivos.push(idade && idade >= 60 ? 'Acima dos 60 anos o foco é força funcional com segurança.' : objetivo === 'saude' ? 'Objetivo de saúde: esforço confortável e constância.' : 'Há restrições: esforço conservador.');
   } else if (objetivo === 'emagrecimento' || objetivo === 'condicionamento') {
@@ -952,7 +952,16 @@ const FOCOS_TREINO = {
   endurance: { rotulo: 'Endurance', palavras: ['endurance', 'base aerobica'] },
 };
 
-function rankearTreinos(templates, { objetivo, nivel, dias, local, restricoes = [], modalidade = 'musculacao', foco = null, genero = null } = {}) {
+// Quanto dura um treino da biblioteca, em média: cerca de 8 minutos por exercício (séries e descanso), sem contar mobilidade e alongamento.
+const MIN_POR_EXERCICIO = 8;
+function minutosEstimados(t) {
+  const dias = (t.dias || []).filter((d) => Array.isArray(d && d.exercicios));
+  if (!dias.length) return null;
+  const qtd = dias.map((d) => d.exercicios.filter((e) => !e.tipoComplemento).length);
+  return Math.round((qtd.reduce((a, b) => a + b, 0) / qtd.length) * MIN_POR_EXERCICIO);
+}
+
+function rankearTreinos(templates, { objetivo, nivel, dias, local, restricoes = [], modalidade = 'musculacao', foco = null, genero = null, minutos = null } = {}) {
   const freq = inteiro(dias) || 3;
   const pesos = (restricoes || []).map(semAcento);
   const out = [];
@@ -979,6 +988,11 @@ function rankearTreinos(templates, { objetivo, nivel, dias, local, restricoes = 
     const f = foco && Object.prototype.hasOwnProperty.call(FOCOS_TREINO, foco) ? FOCOS_TREINO[foco] : null;
     if (f && f.palavras.some((p) => nome.includes(p))) { pontos += 7; porque.push(`foco: ${f.rotulo.toLowerCase()}`); }
     if (genero === 'feminino' && nome.includes('feminino')) { pontos += 2; porque.push('pensado para o público feminino'); }
+    // Tempo que o aluno tem por treino: o que cabe sobe, o que estoura desce.
+    const duracao = minutos ? minutosEstimados(t) : null;
+    if (duracao) {
+      if (duracao <= minutos) { pontos += 2; porque.push(`cabe em ${minutos} min`); } else if (duracao > minutos * 1.25) { pontos -= 3; porque.push(`pode passar de ${minutos} min`); }
+    }
     out.push({ id: t.id, nome: t.nome, pontos, porque, dias: nDias, nivel: t.nivel || null, objetivo: t.objetivo || null });
   }
   return out.sort((a, b) => b.pontos - a.pontos).slice(0, 6);

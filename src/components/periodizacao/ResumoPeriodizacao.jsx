@@ -1,9 +1,27 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import { useAjustes } from "../../hooks/useData";
+import { useAjustes, useDiagnosticoDoAluno } from "../../hooks/useData";
 import { Card, Badge, BarraProgresso, OutlineButton, PrimaryButton, SectionLabel, Recolhe } from "../ui";
 import ListaAjustes from "./ListaAjustes";
 import { IconBlocks } from "../../icons";
+
+// Aluno com treino e sem periodização: se ele já respondeu o diagnóstico, a periodização sai pronta em um toque.
+function SemPeriodizacao({ alunoId }) {
+  const navigate = useNavigate();
+  const { data } = useDiagnosticoDoAluno(alunoId);
+  const respondido = !!data?.respondido;
+  return (
+    <Card className="!p-3.5 mt-3">
+      <div className="flex items-center gap-2 font-bold text-[0.8125rem]">
+        <IconBlocks size={16} color="rgb(var(--c-marca))" /> Sem periodização
+      </div>
+      <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">
+        {respondido ? "O aluno já respondeu o diagnóstico: a periodização e os treinos saem sugeridos e você só ajusta." : "O treino fica igual toda semana. Com uma periodização, séries, repetições e cargas evoluem sozinhas, de acordo com o desempenho do aluno."}
+      </div>
+      <PrimaryButton onClick={() => navigate(`/treinador/alunos/${alunoId}/gerar-plano${respondido ? "?auto=1" : ""}`)} className="!min-h-[48px]" data-testid={respondido ? "montar-com-diagnostico" : undefined}>{respondido ? "Montar com o diagnóstico" : "Montar periodização"}</PrimaryButton>
+    </Card>
+  );
+}
 
 // Para o personal: em que semana do ciclo o aluno está, o que mudou e os ajustes que esperam por ele.
 //   compacto  versão do atendimento: uma linha de situação + Ajustar, sem cartão de "montar" quando não há ciclo
@@ -15,17 +33,7 @@ export default function ResumoPeriodizacao({ alunoId, treino, compacto = false }
 
   if (!treino) return null;
   if (!per && compacto) return null;
-  if (!per) {
-    return (
-      <Card className="!p-3.5 mt-3">
-        <div className="flex items-center gap-2 font-bold text-[0.8125rem]">
-          <IconBlocks size={16} color="rgb(var(--c-marca))" /> Sem periodização
-        </div>
-        <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">O treino fica igual toda semana. Com uma periodização, séries, repetições e cargas evoluem sozinhas, de acordo com o desempenho do aluno.</div>
-        <PrimaryButton onClick={() => navigate(`/treinador/alunos/${alunoId}/gerar-plano`)} className="!min-h-[48px]">Montar periodização</PrimaryButton>
-      </Card>
-    );
-  }
+  if (!per) return <SemPeriodizacao alunoId={alunoId} />;
   // O servidor manda `semanaAtual` para o personal e `resumo.semana` para o aluno; sem nenhum dos dois, começa na semana 1 (nunca "NaN").
   const atual = Math.max(1, Math.min(Number(per.semanaAtual ?? per.resumo?.semana) || 1, per.total || 1));
   const semana = per.semanas?.[Math.min(atual - 1, (per.semanas?.length || 1) - 1)];

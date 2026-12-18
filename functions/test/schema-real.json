@@ -479,5 +479,11 @@
     "ativa",
     "created_at",
     "atualizado_em"
+  ],
+  "diagnosticos_aluno": [
+    "aluno_id",
+    "respostas",
+    "respondido_em",
+    "atualizado_em"
   ]
 }

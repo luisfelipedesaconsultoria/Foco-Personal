@@ -56,7 +56,7 @@ export const PADRAO_REGRAS = {
   saude: { travar: false },
   carga: { historicoMinimo: 1, tetoSalto: 0 },
   testes: { classificacao: true },
-  cadastro: { aprovacao: true, codigoAtivo: true },
+  cadastro: { aprovacao: true, codigoAtivo: true, diagnostico: true },
 };
 
 // Sinais da lista Atenção que o personal liga ou desliga (e, por aluno, abre exceção).

@@ -81,6 +81,8 @@ const GRUPOS = {
   cadastro: {
     aprovacao: { bool: true, padrao: true, erro: 'Aprovação de aluno novo: informe ligado ou desligado.' },
     codigoAtivo: { bool: true, padrao: true, erro: 'Código de cadastro: informe ligado ou desligado.' },
+    // Depois do termo de saúde, o aluno novo responde o diagnóstico de treino (objetivo, experiência, tempo, local, cuidados). Desligado, ele não é pedido no cadastro.
+    diagnostico: { bool: true, padrao: true, erro: 'Pedir o diagnóstico ao aluno novo: informe ligado ou desligado.' },
   },
   // Evento com vagas: quem chega com a turma cheia entra na lista de espera (e é promovido quando alguém desiste). Desligada, o aluno recebe "turma cheia".
   agenda: {

@@ -101,6 +101,7 @@ app.all('/api/mensagem-aluno', require('./api/mensagem-aluno'));
 app.all('/api/mensagens', require('./api/mensagens'));
 app.all('/api/automacoes', require('./api/automacoes'));
 app.all('/api/dicas', require('./api/dicas'));
+app.all('/api/diagnostico', require('./api/diagnostico'));
 app.all('/api/modelos-avaliacao', require('./api/modelos-avaliacao'));
 app.all('/api/checkin', require('./api/checkin'));
 app.all('/api/checkin-diario', require('./api/checkin-diario'));

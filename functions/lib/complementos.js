@@ -66,7 +66,7 @@ const MODALIDADES_DE_CAMPO = ESPORTIVAS;
 // perfil: { objetivo, nivel, idade, restricoes: ['joelho'], pausa, modalidade, dores: ['dor no ombro'] }
 // Devolve o padrão sugerido e o porquê de cada item (para o personal aceitar ou mudar).
 function sugerirComplementos(perfil = {}) {
-  const { objetivo, nivel, idade, pausa, modalidade } = perfil;
+  const { objetivo, nivel, idade, pausa, modalidade, conservador } = perfil;
   const regioes = new Set();
   for (const r of perfil.restricoes || []) for (const x of regioesDoTexto(r)) regioes.add(x);
   const doTreino = new Set();
@@ -84,7 +84,7 @@ function sugerirComplementos(perfil = {}) {
   else motivos.mobilidade = 'Prepara as articulações antes da carga e melhora a amplitude dos movimentos.';
 
   let alongamento = null;
-  if (lista.length || pausa || (idade && idade >= 50) || objetivo === 'saude' || MODALIDADES_DE_CAMPO.includes(modalidade)) {
+  if (lista.length || pausa || conservador || (idade && idade >= 50) || objetivo === 'saude' || MODALIDADES_DE_CAMPO.includes(modalidade)) {
     alongamento = 'depois';
     motivos.alongamento = lista.length ? `Alongar ${rotulos.join(' e ')} ao final ajuda a recuperar e a manter a amplitude.` : MODALIDADES_DE_CAMPO.includes(modalidade) ? 'Esporte de impacto: alongar ao final ajuda a recuperar.' : 'Ao final do treino ajuda a recuperar e a manter a flexibilidade.';
   }

@@ -43,6 +43,9 @@ import {
   demoDicasPersonal,
   demoDicasAcao,
   demoDicasAluno,
+  demoDiagnosticoDoAluno,
+  demoDiagnosticoAluno,
+  demoDiagnosticoSalvar,
   demoModelosAvaliacao,
   demoAgenda,
   demoPresenca,
@@ -284,6 +287,28 @@ export function useAcaoDicas() {
     },
     [isDemo]
   );
+}
+
+// Diagnóstico do aluno (questionário de treino que alimenta a prescrição automática). O aluno lê e grava o próprio (`useSalvarDiagnostico`);
+// o personal lê o diagnóstico de um aluno já traduzido em perfil, avisos e alternativas (`useDiagnosticoDoAluno`) e pode pedir que o aluno responda.
+export function useDiagnosticoAluno() {
+  return useResource(demoDiagnosticoAluno, async () => apiGet("/api/diagnostico"), []);
+}
+export function useSalvarDiagnostico() {
+  const { isDemo } = useAuth();
+  return useCallback(
+    async (respostas) => {
+      if (isDemo) return demoDiagnosticoSalvar(respostas);
+      return apiPost("/api/diagnostico", { respostas });
+    },
+    [isDemo]
+  );
+}
+export function useDiagnosticoDoAluno(alunoId) {
+  const { isDemo } = useAuth();
+  const r = useResource(() => demoDiagnosticoDoAluno(alunoId), async () => (alunoId ? apiGet(`/api/diagnostico?alunoId=${alunoId}`) : null), [alunoId]);
+  const pedir = useCallback(async () => (isDemo ? { success: true, enviado: true } : apiPost("/api/diagnostico", { acao: "pedir", alunoId })), [isDemo, alunoId]);
+  return { ...r, pedir };
 }
 
 // Assinatura do treinador (plano fixo): situação, valor, histórico de pagamentos e Pix da plataforma.
