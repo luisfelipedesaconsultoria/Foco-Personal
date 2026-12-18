@@ -15,6 +15,7 @@ import { useToast } from "../../components/Toast";
 import Sparkline from "../../components/Sparkline";
 import { apiGet } from "../../lib/api";
 import ProgramaBuilder from "../../components/ProgramaBuilder";
+import IndicadosParaAluno from "../../components/IndicadosParaAluno";
 import ResumoPeriodizacao from "../../components/periodizacao/ResumoPeriodizacao";
 import ProgressaoTreino from "../../components/ProgressaoTreino";
 import HistoricoTreino from "../../components/HistoricoTreino";
@@ -45,14 +46,17 @@ const fmt = (v, un = "") => (v == null || v === "" ? "—" : `${v}${un}`);
 const normBusca = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 // Modelos para atribuir: recolhido (a lista pode ter dezenas), com busca e só os primeiros à vista.
-function AtribuirTemplate({ templates, onEscolher, abrirDeInicio = false }) {
+function AtribuirTemplate({ templates, onEscolher, abrirDeInicio = false, alunoId, nome }) {
   const [busca, setBusca] = useState("");
   const [todos, setTodos] = useState(false);
+  const [indicados, setIndicados] = useState([]);
   const termo = normBusca(busca.trim());
-  const achados = termo ? templates.filter((t) => normBusca(t.nome).includes(termo)) : templates;
+  // Os indicados ficam no topo; a lista de baixo não os repete (a não ser que o personal esteja buscando).
+  const achados = termo ? templates.filter((t) => normBusca(t.nome).includes(termo)) : templates.filter((t) => !indicados.includes(t.id));
   const visiveis = todos || termo ? achados : achados.slice(0, 5);
   return (
     <Recolhe titulo="Atribuir um modelo de treino" resumo={`${templates.length} modelo${templates.length === 1 ? "" : "s"} para personalizar e enviar`} defaultAberto={abrirDeInicio} id="sec-treino-modelos" data-testid="atribuir-template" className="!mt-5">
+      {!termo && <IndicadosParaAluno alunoId={alunoId} nome={nome} templates={templates} onEscolher={onEscolher} onIndicados={setIndicados} />}
       {templates.length > 5 && (
         <input className={`${inputCls} mb-3`} placeholder="Buscar modelo" aria-label="Buscar modelo de treino" value={busca} onChange={(e) => setBusca(e.target.value)} />
       )}
@@ -547,7 +551,7 @@ export default function AlunoDetalhe() {
           </div>
         </>
       ) : (
-        <AtribuirTemplate templates={templates} abrirDeInicio={acaoRapida === "treino"} onEscolher={(t) => setBuilder({ modo: "atribuir", inicial: t, templateId: t.id })} />
+        <AtribuirTemplate templates={templates} alunoId={alunoId} nome={aluno?.nome} abrirDeInicio={acaoRapida === "treino"} onEscolher={(t) => setBuilder({ modo: "atribuir", inicial: t, templateId: t.id })} />
       )}
 
         </>

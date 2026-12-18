@@ -18,7 +18,8 @@ export default function Sparkline({ valores, rotulo, unidade = "", melhorQuando 
   const pontos = v.map((n, i) => `${(i * passo).toFixed(1)},${(altura - 4 - ((n - min) / faixa) * (altura - 8)).toFixed(1)}`).join(" ");
   const delta = v[v.length - 1] - v[0];
   const melhorou = melhorQuando === "baixo" ? delta < 0 : delta > 0;
-  const cor = delta === 0 ? "rgb(var(--c-muted))" : melhorou ? "rgb(var(--c-marca))" : "#FF7A45";
+  const cor = delta === 0 ? "rgb(var(--c-muted))" : melhorou ? "rgb(var(--c-marca))" : "rgb(var(--c-coral))";
+  const corTexto = delta === 0 ? "rgb(var(--c-muted))" : melhorou ? "rgb(var(--c-marca-texto))" : "rgb(var(--c-coral))"; // texto precisa de mais contraste que o traço
   const [ux, uy] = pontos.split(" ").pop().split(",");
 
   return (
@@ -32,7 +33,7 @@ export default function Sparkline({ valores, rotulo, unidade = "", melhorQuando 
         <div className="font-bold text-[0.8125rem]">
           {v[v.length - 1]}
           {unidade}{" "}
-          <span style={{ color: cor }} className="text-[0.75rem]">
+          <span style={{ color: corTexto }} className="text-[0.75rem]">
             {delta > 0 ? "+" : ""}
             {Math.round(delta * 10) / 10}
             {unidade}

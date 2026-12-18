@@ -36,7 +36,7 @@ export default function ProximosEventos({ papel = "treinador", limite = 3, class
         <button key={e.id} onClick={ir} data-testid="proximo-evento" className="w-full flex items-center gap-3 min-h-[56px] px-4 border-t border-line text-left toque">
           <span className="w-10 flex flex-col items-center flex-shrink-0 leading-none">
             <span className="font-num text-[1.125rem]">{Number(e.dia.slice(8, 10))}</span>
-            <span className="text-[0.625rem] font-extrabold uppercase text-muted mt-1">{deIso(e.dia).toLocaleDateString("pt-BR", { month: "short" }).replace(".", "")}</span>
+            <span className="text-[0.6875rem] font-extrabold uppercase text-muted mt-1">{deIso(e.dia).toLocaleDateString("pt-BR", { month: "short" }).replace(".", "")}</span>
           </span>
           <span className="flex-1 min-w-0">
             <span className="block font-bold text-[0.875rem] break-words">{e.titulo}</span>

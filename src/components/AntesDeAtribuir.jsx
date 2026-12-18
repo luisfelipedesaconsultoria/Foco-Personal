@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Recolhe } from "./ui";
 import AvisoSaude from "./AvisoSaude";
 import AdaptarTreino from "./periodizacao/AdaptarTreino";
+import ExtrasDoSistema from "./ExtrasDoSistema";
 import { useSaude, useDiagnosticoDoAluno, useTreinoAtribuido } from "../hooks/useData";
 import { avisosDeEncaixe } from "../lib/encaixe";
 import { suave } from "../lib/tema";
@@ -12,7 +13,8 @@ import { IconCalendar } from "../icons";
 // se o programa combina com o que o aluno contou e as trocas pelos cuidados. Tudo é aviso: o personal decide.
 //   programa  { modalidade, nivel, dias, exercicios } do que está no editor · diasBase  treinos como estão ({ exercicios: [{ nome }] })
 //   trocas / onTrocas  as trocas aplicadas (mesmo formato do AdaptarTreino)
-export default function AntesDeAtribuir({ alunoId, nome, programa, diasBase, trocas, onTrocas }) {
+//   extras  { complementos, onComplementos, metodos, onMetodos, onContexto } · mobilidade, alongamento, cardio e métodos (null: não oferece)
+export default function AntesDeAtribuir({ alunoId, nome, programa, diasBase, trocas, onTrocas, extras }) {
   const { data: saude } = useSaude(alunoId);
   const { data: diag } = useDiagnosticoDoAluno(alunoId);
   const { data: atual } = useTreinoAtribuido(alunoId);
@@ -45,6 +47,7 @@ export default function AntesDeAtribuir({ alunoId, nome, programa, diasBase, tro
         </ul>
       )}
       <AdaptarTreino alunoId={alunoId} dias={diasBase} trocas={trocas} onTrocas={onTrocas} />
+      {extras && <ExtrasDoSistema alunoId={alunoId} perfil={diag?.perfil} {...extras} />}
       <Link to={`/treinador/alunos/${alunoId}/gerar-plano`} className="mt-3 flex items-center gap-2 min-h-[44px] text-[0.8125rem] font-bold text-greenText" data-testid="ir-periodizacao">
         <IconCalendar size={16} /> Prefere periodizar? Monte o ciclo completo com o assistente
       </Link>

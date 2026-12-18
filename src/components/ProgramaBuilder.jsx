@@ -3,6 +3,9 @@ import { Sheet, PrimaryButton, OutlineButton, Spinner, Chip, Badge, Recolhe, inp
 import CampoNumero from "./CampoNumero";
 import SeletorMetodo from "./SeletorMetodo";
 import AntesDeAtribuir from "./AntesDeAtribuir";
+import { temComplemento } from "./ExtrasDoSistema";
+import { COMPLEMENTOS_VAZIO } from "./periodizacao/Complementos";
+import { METODOS_VAZIO } from "./periodizacao/MetodosAvancados";
 import { useToast } from "./Toast";
 import { useApiPost } from "../hooks/useData";
 import { diasDoModelo, enriquecerLinha } from "../lib/montarTreino";
@@ -98,6 +101,11 @@ export default function ProgramaBuilder({ modo = "modelo", inicial, exercicios, 
   const [alunoSel, setAlunoSel] = useState(alunoId || "");
   const [guardar, setGuardar] = useState(false);
   const [trocas, setTrocas] = useState({}); // trocas pelos cuidados do aluno: { "treino|posição": { de, por } }
+  // Mobilidade, alongamento, cardio e métodos do sistema: só em programa solto (quem vem do assistente de periodização já os decidiu).
+  const [compExtra, setCompExtra] = useState(COMPLEMENTOS_VAZIO);
+  const [metExtra, setMetExtra] = useState(METODOS_VAZIO);
+  const [contextoExtra, setContextoExtra] = useState({ regioes: [], local: "academia" });
+  const oferecerExtras = modo === "atribuir" && !periodizacao && complementos === undefined;
   const [salvando, setSalvando] = useState(false);
 
   const dia = dias[Math.min(diaSel, dias.length - 1)];
@@ -177,7 +185,7 @@ export default function ProgramaBuilder({ modo = "modelo", inicial, exercicios, 
         toast(inicial?.id ? "Modelo atualizado." : "Modelo criado.", "ok");
       } else {
         // `periodizacao` (vinda do assistente de periodização) vai junto com os treinos; sem ela, a que o aluno já tem é mantida.
-        const corpo = { alunoId: alunoSel, blocoNome: comum.nome, descricao: comum.descricao, semanasTotais: periodizacao?.semanas?.length || (semanasNum > 0 ? semanasNum : null), dias: diasApi, ...(periodizacao ? { periodizacao } : {}), ...(complementos !== undefined ? { complementos } : {}) };
+        const corpo = { alunoId: alunoSel, blocoNome: comum.nome, descricao: comum.descricao, semanasTotais: periodizacao?.semanas?.length || (semanasNum > 0 ? semanasNum : null), dias: diasApi, ...(periodizacao ? { periodizacao } : {}), ...(complementos !== undefined ? { complementos } : {}), ...(oferecerExtras && temComplemento(compExtra) ? { complementos: { ...compExtra, ...contextoExtra } } : {}), ...(oferecerExtras && metExtra.incluir ? { metodos: { metodos: metExtra.metodos, intensidade: metExtra.intensidade } } : {}) };
         if (modo === "editar-atribuido") {
           await post("/api/treinos-atribuidos?acao=atualizar-programa", corpo);
           toast("Treino do aluno atualizado.", "ok");
@@ -367,7 +375,7 @@ export default function ProgramaBuilder({ modo = "modelo", inicial, exercicios, 
       </OutlineButton>
 
       {modo === "atribuir" && alunoSel && (
-        <AntesDeAtribuir alunoId={alunoSel} nome={(alunos || []).find((a) => a.id === alunoSel)?.nome} programa={resumoPrograma} diasBase={diasBase} trocas={trocas} onTrocas={setTrocas} />
+        <AntesDeAtribuir alunoId={alunoSel} nome={(alunos || []).find((a) => a.id === alunoSel)?.nome} programa={resumoPrograma} diasBase={diasBase} trocas={trocas} onTrocas={setTrocas} extras={oferecerExtras ? { complementos: compExtra, onComplementos: setCompExtra, metodos: metExtra, onMetodos: setMetExtra, onContexto: setContextoExtra } : null} />
       )}
 
       {modo === "atribuir" && (

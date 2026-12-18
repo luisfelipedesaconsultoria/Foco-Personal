@@ -199,7 +199,8 @@ export const GUIA_MARKETING = {
           nome: "O primeiro treino em minutos",
           para: "Quem recebe o treino no mesmo dia sente profissionalismo e se engaja.",
           como: [
-            "Atribua um modelo seu em um toque, ou use Montar periodização, na ficha do aluno: o assistente sugere o tipo pelo nível, objetivo e dias disponíveis e você ajusta.",
+            "Na ficha do aluno, abra Atribuir um modelo de treino: os 3 modelos que mais combinam com ele já vêm no topo, com o porquê. Ou use Montar periodização: o assistente sugere o tipo pelo nível, objetivo e dias disponíveis e você ajusta.",
+            "Antes de enviar, o app confere por você: saúde (PAR-Q), o treino que ele já faz, se o nível e os dias combinam e as trocas por joelho, lombar ou ombro. Mobilidade, alongamento, cardio e métodos avançados entram com um toque.",
             "Escreva o recado da primeira semana: três linhas dizendo o que fazer e por que.",
             "Peça o primeiro check-in de hoje: leva 15 segundos e já cria o hábito de se comunicar com você.",
           ],

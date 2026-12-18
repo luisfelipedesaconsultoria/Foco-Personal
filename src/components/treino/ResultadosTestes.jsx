@@ -26,8 +26,8 @@ export function mudancaDoTeste(def, serie) {
 
 export function Variacao({ mudanca, className = "" }) {
   if (!mudanca || mudanca.melhorou === null && mudanca.pct === null) return null;
-  const cor = mudanca.melhorou === true ? "rgb(var(--c-marca-texto))" : mudanca.melhorou === false ? "#FF6B6B" : "rgb(var(--c-muted))";
-  const fundo = mudanca.melhorou === true ? "rgb(var(--c-marca) / 0.16)" : mudanca.melhorou === false ? "rgb(255 107 107 / 0.14)" : "rgb(var(--c-ink) / 0.08)";
+  const cor = mudanca.melhorou === true ? "rgb(var(--c-marca-texto))" : mudanca.melhorou === false ? "rgb(var(--c-coral))" : "rgb(var(--c-muted))";
+  const fundo = mudanca.melhorou === true ? "rgb(var(--c-marca) / 0.16)" : mudanca.melhorou === false ? "rgb(var(--c-coral) / 0.14)" : "rgb(var(--c-ink) / 0.08)";
   const seta = mudanca.melhorou === true ? "↑" : mudanca.melhorou === false ? "↓" : "=";
   return (
     <span className={`inline-flex items-center gap-1 h-6 px-2 rounded-[8px] text-[0.6875rem] font-extrabold whitespace-nowrap ${className}`} style={{ color: cor, background: fundo }} aria-label={mudanca.texto || undefined}>

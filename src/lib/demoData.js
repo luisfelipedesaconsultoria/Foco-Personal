@@ -816,7 +816,22 @@ export function demoAplicarVariaveis(semanas, v = {}) {
 }
 
 // A recomendação do servidor, simplificada: hipertrofia/intermediário/3 dias cai na ondulatória diária; o tipo escolhido manda.
-export function demoRecomendar({ semanas, tipo, volume, esforco, reps, leve } = {}) {
+// Na demonstração os modelos são ordenados só por objetivo, nível e modalidade (o servidor considera bem mais coisas).
+function demoRankearTreinos({ objetivo, nivel, modalidade } = {}) {
+  return demoTreinosTemplates
+    .map((t) => {
+      const porque = [];
+      let pontos = 0;
+      if (t.objetivo === objetivo) { pontos += 4; porque.push("objetivo igual"); }
+      if (t.nivel === nivel) { pontos += 3; porque.push("mesmo nível"); }
+      if (modalidade && t.modalidade === modalidade) { pontos += 6; porque.push("mesma modalidade"); } else if (modalidade) pontos -= 8;
+      return { id: t.id, nome: t.nome, pontos, porque };
+    })
+    .sort((a, b) => b.pontos - a.pontos)
+    .slice(0, 6);
+}
+
+export function demoRecomendar({ semanas, tipo, volume, esforco, reps, leve, objetivo, nivel, modalidade } = {}) {
   const escolhido = tipo && DEMO_MODELOS.find((m) => m.chave === tipo);
   const modelo = escolhido || DEMO_MODELOS.find((m) => m.chave === "ondulatoria_diaria");
   const n = Number(semanas) || modelo.semanasPadrao;
@@ -830,7 +845,7 @@ export function demoRecomendar({ semanas, tipo, volume, esforco, reps, leve } = 
     semanas: ciclo.semanas,
     avisos: ciclo.avisos,
     porque: [modelo.paraAluno || modelo.resumo, ...motivos.filter((m) => !/^Você escolheu/.test(m))].join(" ").slice(0, 600),
-    treinos: demoTreinosTemplates.slice(0, 2).map((t, i) => ({ id: t.id, nome: t.nome, pontos: 12 - i * 4, porque: i === 0 ? ["objetivo igual", "mesmo nível", "3 treinos por semana"] : ["3 treinos por semana"], dias: t.dias.length, nivel: t.nivel, objetivo: t.objetivo })),
+    treinos: demoRankearTreinos({ objetivo, nivel, modalidade }).map((r) => { const t = demoTreinosTemplates.find((x) => x.id === r.id); return { ...r, dias: t.dias.length, nivel: t.nivel, objetivo: t.objetivo }; }),
   };
 }
 

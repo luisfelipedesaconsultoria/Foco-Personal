@@ -39,9 +39,11 @@ const POOLS = {
   OST_EQUIL: L(['Equilíbrio em um pé com apoio (segundos)', 'Caminhada calcanhar-ponta em linha reta (metros)', 'Equilíbrio unipodal (segundos)']),
   OST_COL: L(['Superman (extensão lombar no solo)', 'Bird dog', 'Elevação de braços sentado com halter leve', 'Panturrilha em pé no chão']),
   // Hérnia de disco e lombar sensível: estabilidade sem flexão sob carga
+  // Osteoporose: nada de flexão ou torção de coluna; mobilidade de ombro, escápulas e tornozelo e alongamentos de pé ou deitado.
+  OST_MOB: L(['Mobilidade de ombro com bastão', 'Mobilidade de tornozelo', 'Alongamento de peitoral na parede', 'Mobilidade de escápulas em quatro apoios', 'Alongamento de panturrilha na parede (segundos)']),
   HER_CORE: L(['Dead bug', 'Bird dog', 'Prancha lateral (segundos)', 'Ativação do transverso do abdômen']),
   HER_GLU: L(['Ponte de glúteos', 'Abdução de quadril deitado de lado', 'Extensão de quadril em quatro apoios', 'Clamshell com elástico (concha)']),
-  HER_MOB: L(['Gato-camelo', 'Báscula de pelve deitado', 'Rotação torácica (livro aberto)', 'Postura da criança']),
+  HER_MOB: L(['Gato-camelo', 'Báscula de pelve deitado', 'Respiração diafragmática (minutos)', 'Postura da criança']),
   // Punho e cotovelo: pegada neutra, máquinas e polias; sem apoio das mãos no chão
   PUN_PEITO: L(['Supino na máquina', 'Peck deck (voador)', 'Supino com pegada neutra e halteres', 'Crossover na polia']),
   PUN_COSTAS: L(['Puxada com pegada neutra estreita', 'Remada baixa articulada', 'Puxada articulada (máquina)', 'Remada na máquina']),
@@ -65,7 +67,7 @@ const TIPO = {
   EL_PEITO: 'C', EL_COSTAS: 'C', EL_OMBRO: 'S', EL_PERNA: 'C', EL_POST: 'S', EL_GLU: 'S', EL_BRACO: 'I', EL_CORE: 'A', EL_PANT: 'I',
   PC_EMP: 'C', PC_PUX: 'C', PC_PERNA: 'C', PC_POST: 'S', PC_CORE: 'A',
   GEST_PERNA: 'C', GEST_GLU: 'S', GEST_PUX: 'C', GEST_EMP: 'S', GEST_CORE: 'A', GEST_MOB: 'M',
-  OST_PERNA: 'C', OST_SUP: 'C', OST_EQUIL: 'S', OST_COL: 'A',
+  OST_PERNA: 'C', OST_SUP: 'C', OST_EQUIL: 'S', OST_COL: 'A', OST_MOB: 'M',
   HER_CORE: 'A', HER_GLU: 'S', HER_MOB: 'M',
   PUN_PEITO: 'C', PUN_COSTAS: 'C', PUN_BRACO: 'I', PUN_MOB: 'M',
   TOR_PERNA: 'C', TOR_PANT: 'I', TOR_CARDIO: 'K', CARDIO_LEVE: 'K', TOR_MOB: 'M',
@@ -191,9 +193,9 @@ const ESTR = {
     ['B · Corpo todo', 'GEST_GLU GEST_EMP GEST_CORE GEST_MOB'],
   ], v: 2 },
   OSTEO3: { nome: 'Osteoporose: força, impacto controlado e equilíbrio (3x)', modal: 'musculacao', texto: 'Cargas que aumentam aos poucos para estimular o osso, equilíbrio para evitar quedas e coluna protegida. Libere com o médico antes.', dias: [
-    ['A · Pernas e equilíbrio', 'OST_PERNA OST_EQUIL OST_COL MOB'],
-    ['B · Costas e ombros', 'OST_SUP OST_SUP OST_COL MOB'],
-    ['C · Corpo todo e equilíbrio', 'OST_PERNA OST_SUP OST_EQUIL OST_COL MOB'],
+    ['A · Pernas e equilíbrio', 'OST_PERNA OST_EQUIL OST_COL OST_MOB'],
+    ['B · Costas e ombros', 'OST_SUP OST_SUP OST_COL OST_MOB'],
+    ['C · Corpo todo e equilíbrio', 'OST_PERNA OST_SUP OST_EQUIL OST_COL OST_MOB'],
   ] },
   HERNIA3: { nome: 'Hérnia de disco e lombar sensível: estabilidade (3x)', modal: 'musculacao', texto: 'Estabilidade da coluna sem flexão sob carga: core, glúteos e mobilidade suave. Pare se houver dor irradiada e fale com seu treinador.', dias: [
     ['A · Core e glúteos', 'HER_CORE HER_GLU HER_CORE HER_MOB'],

@@ -64,7 +64,7 @@ export function HistoricoAulasTreinador({ versao }) {
                 </div>
                 <div className="flex items-center gap-4 mt-2.5 text-[0.75rem] text-muted font-semibold">
                   <span className="inline-flex items-center gap-1"><IconPeople size={13} /> {a.participantes}</span>
-                  <span className="inline-flex items-center gap-1" style={{ color: "#FF7A45" }}><IconFlame size={13} /> <b className="text-ink">{a.calorias}</b> kcal</span>
+                  <span className="inline-flex items-center gap-1" style={{ color: "rgb(var(--c-laranja-texto))" }}><IconFlame size={13} /> <b className="text-ink">{a.calorias}</b> kcal</span>
                   <span><b className="text-greenText">{a.xp}</b> XP</span>
                 </div>
                 {a.top?.length > 0 && (

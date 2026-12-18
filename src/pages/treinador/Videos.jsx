@@ -9,7 +9,7 @@ import { suave } from "../../lib/tema";
 import { IconVideo, IconCheck, IconClose, IconPlay } from "../../icons";
 
 const STATUS_LABEL = { pendente: "Pendente", aprovado: "Aprovado", repetir: "Pedir repetição" };
-const STATUS_COLOR = { pendente: "#E8A23D", aprovado: "rgb(var(--c-marca))", repetir: "#FF6B6B" };
+const STATUS_COLOR = { pendente: "rgb(var(--c-atencao-texto))", aprovado: "rgb(var(--c-marca-texto))", repetir: "rgb(var(--c-coral))" };
 
 export default function Videos() {
   const { data: revisoes, loading, error, refetch, reload } = useRevisoesVideo();

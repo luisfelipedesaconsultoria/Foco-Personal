@@ -60,6 +60,21 @@ test('os programas de cuidado não usam os exercícios que o assistente de cuida
   }
 });
 
+test('programas de condição de saúde não têm movimento que a condição proíbe (flexão ou torção de coluna, salto, abdominal, carga axial pesada)', () => {
+  const PROIBIDO = {
+    osteoporose: /cachorro|abdominal|rotacao|russian|salto|pliometr|burpee|corrida|gato-camelo|crianca|terra|stiff|good morning/,
+    gestante: /abdominal|salto|pliometr|burpee|hollow|dead bug|russian|barra fixa|corrida|hiit|deitado de costas/,
+    'hernia de disco': /abdominal|terra|stiff|good morning|salto|pliometr|burpee|rotacao|russian|agachamento livre|agachamento com barra|hollow/,
+    'pressao alta e diabetes': /salto|pliometr|burpee|hiit|sprint|tiro|isometria maxima|valsalva/,
+    'maturidade ativa': /salto|pliometr|burpee|hiit|sprint|russian|corrida/,
+  };
+  for (const [cond, re] of Object.entries(PROIBIDO)) {
+    const ps = doNome(new RegExp(cond));
+    assert.ok(ps.length >= 2, `programas de ${cond}`);
+    for (const p of ps) for (const d of p.dias) for (const e of d.exercicios) assert.doesNotMatch(semAcento(e.nome), re, `${p.nome}: ${e.nome}`);
+  }
+});
+
 test('o ranqueador escolhe o treino da situação do aluno e esconde os de situação específica dos demais', () => {
   const base = { objetivo: 'saude', nivel: 'iniciante', dias: 3, local: 'academia', modalidade: 'musculacao' };
   const topo = (extra) => rankearTreinos(MODELOS, { ...base, ...extra }).map((t) => semAcento(t.nome));

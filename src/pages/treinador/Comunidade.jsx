@@ -181,7 +181,7 @@ export default function Comunidade() {
                       <span className={`w-10 h-10 rounded-[12px] border-2 flex items-center justify-center transition-colors ${p ? "bg-green border-green" : "border-line bg-surface"}`}>
                         {p && <IconCheck size={18} color="rgb(var(--c-on-marca))" />}
                       </span>
-                      <span className="text-[0.625rem] font-bold text-muted leading-none h-3">{p ? ORIGEM_CURTA[p.origem] : ""}</span>
+                      <span className="text-[0.6875rem] font-bold text-muted leading-none h-3">{p ? ORIGEM_CURTA[p.origem] : ""}</span>
                     </button>
                   )}
                 </div>

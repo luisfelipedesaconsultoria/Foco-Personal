@@ -106,7 +106,7 @@ export function CardParticipante({ p, grande = false, denso = false, acao, mostr
 
         <div className="flex items-center justify-between gap-2 mt-2.5 font-semibold" style={{ fontSize: t.rodape }}>
           {meta && meta.tipo !== "pontos" && (
-            <span className="inline-flex items-center gap-1 whitespace-nowrap" style={{ color: "#FF7A45" }}>
+            <span className="inline-flex items-center gap-1 whitespace-nowrap" style={{ color: "rgb(var(--c-laranja-texto))" }}>
               <IconFlame size={t.icone} /> <b className="text-ink">{p.pontos}</b> <span className="text-muted">pts</span>
             </span>
           )}

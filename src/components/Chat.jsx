@@ -109,7 +109,7 @@ export default function Chat({ alunoId, meuPapel, respostasRapidas = true }) {
                 {novoDia && <div className="text-center text-[0.6875rem] font-extrabold tracking-[0.12em] uppercase text-muted">{rotuloDia(m.enviadoEm)}</div>}
                 <div className={`max-w-[80%] px-3.5 py-[11px] text-[0.9rem] leading-[1.35] ${meu ? "ml-auto bg-green text-onGreen font-semibold rounded-[16px_16px_4px_16px]" : "bg-surface2 rounded-[16px_16px_16px_4px]"}`}>
                   <div className="whitespace-pre-wrap break-words">{m.texto}</div>
-                  <small className="block text-[0.6875rem] font-bold opacity-60 mt-1">{hora(m.enviadoEm)}</small>
+                  <small className="block text-[0.6875rem] font-bold opacity-75 mt-1">{hora(m.enviadoEm)}</small>
                 </div>
               </React.Fragment>
             );

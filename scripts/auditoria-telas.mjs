@@ -25,12 +25,14 @@ const MEDIR = `(() => {
   const rotuloDe = (e) => ((e.innerText || e.getAttribute('aria-label') || e.getAttribute('placeholder') || e.tagName).trim().replace(/\\s+/g, ' ')).slice(0, 40);
   const alvos = [...document.querySelectorAll('button, a[href], [role=button], [role=tab], [role=radio], [role=switch], select, textarea, input:not([type=hidden])')].filter(visivel);
   const rolavelLateral = (e) => { for (let p = e.parentElement; p; p = p.parentElement) { const s = getComputedStyle(p); if (/(auto|scroll)/.test(s.overflowX) && p.scrollWidth > p.clientWidth) return true; } return false; };
-  const pequenos = alvos.filter((e) => { const r = e.getBoundingClientRect(); return Math.min(r.width, r.height) < 36 && !(e.tagName === 'INPUT' && /checkbox|radio/.test(e.type)); }).map((e) => rotuloDe(e) + ' (' + Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height) + ')');
+  const pequenos = alvos.filter((e) => { const r = e.getBoundingClientRect(); return Math.min(r.width, r.height) < 36 && !(e.tagName === 'INPUT' && /checkbox|radio/.test(e.type)) && e.getAttribute('role') !== 'switch'; /* Interruptor amplia a área de toque com ::before (44 px) */ }).map((e) => rotuloDe(e) + ' (' + Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height) + ')');
   const semNome = alvos.filter((e) => !(e.innerText || '').trim() && !e.getAttribute('aria-label') && !e.getAttribute('title') && !e.getAttribute('aria-labelledby') && !(e.labels && e.labels.length) && !e.getAttribute('placeholder') && !e.querySelector('img[alt]:not([alt=""])') && !e.querySelector('[aria-label]')).map((e) => e.tagName + '.' + String(e.className).slice(0, 40));
   const foraDaTela = alvos.filter((e) => { const r = e.getBoundingClientRect(); return (r.right > vw + 1 || r.left < -1) && !rolavelLateral(e); }).map(rotuloDe);
   // contraste do texto contra o fundo sólido mais próximo
   const lum = (c) => { const [r, g, b] = c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
-  const rgba = (s) => { const m = s.match(/[\\d.]+/g); return m ? m.map(Number) : [0, 0, 0, 0]; };
+  // Cores em sintaxe moderna (color(srgb ...), oklab, color-mix) o navegador converte para rgb(a) por um canvas; sem isso a leitura dava fundo preto e falsos alertas de contraste.
+  const cv = document.createElement('canvas'); cv.width = cv.height = 1; const cx = cv.getContext('2d', { willReadFrequently: true });
+  const rgba = (s) => { if (!/^rgba?\\(/.test(s)) { cx.clearRect(0, 0, 1, 1); cx.fillStyle = '#000'; cx.fillStyle = s; cx.fillRect(0, 0, 1, 1); const d = cx.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; } const m = s.match(/[\\d.]+/g); return m ? m.map(Number) : [0, 0, 0, 0]; };
   const fundoDe = (e) => { let acc = [0, 0, 0]; let camadas = []; for (let p = e; p; p = p.parentElement) { const c = rgba(getComputedStyle(p).backgroundColor); if (c[3] === undefined) c[3] = 1; if (c[3] > 0) camadas.push(c); if (c[3] >= 0.99) break; } camadas.reverse(); let base = [255, 255, 255]; for (const c of camadas) base = base.map((v, i) => v * (1 - c[3]) + c[i] * c[3]); return base; };
   const baixos = [];
   const texto = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);

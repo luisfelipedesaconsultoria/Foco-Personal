@@ -21,7 +21,7 @@ export function MedalhaPosicao({ posicao, size = 24, className = "" }) {
   return (
     <span
       className={`inline-flex items-center justify-center rounded-[12px] font-num leading-none flex-shrink-0 ${cor ? "" : "bg-surface2 text-muted border border-line"} ${className}`}
-      style={{ width: size, height: size, fontSize: size * 0.58, ...(cor ? { background: cor, color: "#1b1400", boxShadow: `0 0 0 2px rgb(var(--c-surface)), 0 2px 8px ${suave(cor, 60)}` } : {}) }}
+      style={{ width: size, height: size, fontSize: Math.max(11, size * 0.58), ...(cor ? { background: cor, color: "#1b1400", boxShadow: `0 0 0 2px rgb(var(--c-surface)), 0 2px 8px ${suave(cor, 60)}` } : {}) }}
       aria-label={`${posicao}º lugar`}
     >
       {posicao}

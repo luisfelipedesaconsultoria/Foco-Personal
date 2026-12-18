@@ -18,12 +18,12 @@ html[data-tema="escuro"] {
   --c-marca-profunda: 122 84 0;
   --c-on-marca: 24 16 2;
   --c-coral: 255 122 69;
-  --c-atencao-texto: 201 138 31;
+  --c-atencao-texto: 224 162 56;
   --c-sucesso-texto: 47 163 122;
   --c-roxo-texto: 127 119 221;
   --c-azul-texto: 95 168 255;
   --c-laranja-texto: 232 116 45;
-  --c-vermelho-texto: 229 72 77;
+  --c-vermelho-texto: 242 96 100;
   --sombra-card: none;
   --sombra-botao: none;
 }
@@ -41,12 +41,12 @@ html[data-tema="claro"] {
   --c-marca-profunda: 122 84 0;
   --c-on-marca: 24 16 2;
   --c-coral: 176 48 8;
-  --c-atencao-texto: 140 85 10;
+  --c-atencao-texto: 122 72 4;
   --c-sucesso-texto: 26 90 67;
   --c-roxo-texto: 70 65 122;
   --c-azul-texto: 52 92 140;
   --c-laranja-texto: 128 64 25;
-  --c-vermelho-texto: 160 50 54;
+  --c-vermelho-texto: 150 42 46;
   --sombra-card: none;
   --sombra-botao: none;
 }
@@ -482,10 +482,10 @@ svg.contornos { position: absolute; inset: 0; width: 100%; height: 100%; fill: n
 .campo-slot .f-busca input::placeholder { color: inherit; opacity: 0.75; }
 .f-abas-folha { display: flex; gap: 22px; overflow-x: auto; white-space: nowrap; border-bottom: 1px solid rgb(var(--c-line)); scrollbar-width: none; }
 .f-abas-folha::-webkit-scrollbar { display: none; }
-.f-abas-folha button { position: relative; padding: 12px 0; font-weight: 700; font-size: 0.875rem; color: rgb(var(--c-muted)); min-height: 44px; }
+.f-abas-folha button { position: relative; padding: 12px 0; font-weight: 700; font-size: 0.875rem; color: rgb(var(--c-muted)); min-height: 44px; min-width: 44px; text-align: center; }
 .f-abas-folha button[aria-selected="true"], .f-abas-folha button[aria-pressed="true"] { color: rgb(var(--c-ink)); }
 .f-abas-folha button[aria-selected="true"]::after, .f-abas-folha button[aria-pressed="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: rgb(var(--c-marca)); }
-.f-abas-folha sup { font-size: 0.65rem; font-weight: 800; margin-left: 4px; opacity: 0.8; }
+.f-abas-folha sup { font-size: 0.6875rem; font-weight: 800; margin-left: 4px; }
 .f-btn-sm { height: 40px; padding: 0 14px; border-radius: 12px; font-weight: 800; font-size: 0.8125rem; display: inline-flex; align-items: center; }
 .f-btn-p { background: rgb(var(--c-marca)); color: rgb(var(--c-on-marca)); }
 .f-btn-s { background: rgb(var(--c-surface2)); color: rgb(var(--c-ink)); }
