@@ -44,7 +44,7 @@ export function resumoFalta(f) {
 export const PADRAO_REGRAS = {
   bloqueio: { ativo: true, toleranciaDias: 0 },
   falta: { ativo: false, avisoHoras: 12, reporDias: 14, semAviso: "perde" },
-  atencao: { faltas: true, queda: true, checkin: true, faltasQtd: 2, checkinDias: 14, contato: false, contatoDias: 7, saude: false, ciclo: true, cicloAderencia: 70, espera: 3, interessado: 5 },
+  atencao: { faltas: true, queda: true, checkin: true, faltasQtd: 2, checkinDias: 14, contato: false, contatoDias: 7, saude: false, ciclo: true, cicloAderencia: 70, checkinDiario: true, espera: 3, interessado: 5 },
   cuidado: { aniversario: true, retorno: true, parabens: true, mensal: true, reteste: true },
   aceite: { ativo: false },
   guarda: { videosDias: 90 },
@@ -66,6 +66,7 @@ export const SINAIS_ATENCAO = [
   { id: "checkin", nome: "Check-in parado", texto: "Deixou de responder o check-in da semana." },
   { id: "contato", nome: "Sem contato", texto: "Nenhum aviso, mensagem ou conversa registrada há alguns dias." },
   { id: "ciclo", nome: "Ciclo terminou", texto: "O ciclo da periodização acabou: o app mostra a aderência e sugere se o próximo ciclo progride ou recomeça mais leve." },
+  { id: "checkinDiario", nome: "Check-in diário em alerta", texto: "Sono ou energia baixos, queda em relação à semana anterior ou dor repetida nos check-ins dos últimos 7 dias." },
   { id: "saude", nome: "Saúde pendente", texto: "O questionário de saúde (PAR-Q) tem alerta e a liberação médica ainda não foi registrada na ficha do aluno." },
 ];
 

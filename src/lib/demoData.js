@@ -88,6 +88,7 @@ export const demoAlertas = [
   { alunoId: "demo-2", nome: "João Pedro", telefone: "11999990000", tipo: "faltas", dias: 21, qtd: 2, contatoDias: 9 },
   { alunoId: "demo-1", nome: "Rebeca Vaz", telefone: "11977770000", tipo: "ciclo", dias: 0, aderencia: 58, feitas: 14, previstas: 24, semanas: 6, decisao: "reconstruir", contatoDias: 4 },
   { alunoId: "demo-2", nome: "João Pedro", telefone: "11999990000", tipo: "sem_checkin", dias: 18, contatoDias: 9 },
+  { alunoId: "demo-2", nome: "João Pedro", telefone: "11999990000", tipo: "checkin_diario", dias: 7, leituras: [{ id: "sono_baixo", metrica: "sono", nivel: "atencao", valor: 2, dias: 4 }], contatoDias: 9 },
   { alunoId: "demo-3", nome: "Marina Costa", telefone: "11988880000", tipo: "sem_treino", dias: null, contatoDias: null },
   { alunoId: "demo-4", nome: "Paulo Rocha", telefone: "11966660000", tipo: "queda", dias: 14, antes: 6, agora: 2, contatoDias: 6 },
   { alunoId: "demo-1", nome: "Rebeca Vaz", telefone: "11977770000", tipo: "reposicao", dias: 11, creditos: 1, contatoDias: 2 },
@@ -960,3 +961,45 @@ TESTES_PRONTOS.forEach((t, i) => {
   if (demoExercicios.some((e) => e.nome === t.nome)) return;
   demoExercicios.push({ id: `dx-t${i}`, nome: t.nome, categoria: CATEGORIA_DO_GRUPO[t.grupo] || "Força", grupoMuscular: "Corpo todo", equipamento: "Peso do corpo", videoUrl: VIDEO_DEMO_TESTE[t.nome] || undefined, explicacao: t.como, compartilhado: true, editavel: false, meu: false, minhaVersao: false, criadoEm: new Date(Date.now() - (i + 12) * 86400000).toISOString() });
 });
+
+// Check-in diário de exemplo (modo demonstração): duas semanas para o gráfico "Rotina", com dor repetida e humor que melhorou.
+// [dias atrás, energia, sono, humor, dor?]. O cálculo de verdade é do servidor (functions/lib/checkin-diario.js); aqui são números fixos.
+const demoCheckinsLinhas = [
+  [9, 3, 4, 3], [8, 4, 4, 3], [7, 3, 4, 3], [5, 3, 3, 3], [4, 3, 4, 3, "joelho"], [3, 4, 3, 4], [2, 3, 4, 4], [1, 4, 3, 4, "joelho"], [0, 5, 4, 5],
+].map(([atras, energia, sono, humor, dorLocal]) => ({ data: demoIso(new Date(Date.now() - atras * 86400000)), energia, sono, humor, dor: !!dorLocal, dorLocal: dorLocal || null, habitos: null, origem: atras === 1 ? "treinador" : "aluno" }));
+const demoMedia = (linhas, campo) => {
+  const v = linhas.map((l) => l[campo]).filter(Boolean);
+  return v.length ? Math.round((v.reduce((t, x) => t + x, 0) / v.length) * 10) / 10 : null;
+};
+const demoMedias = (linhas) => ({ energia: demoMedia(linhas, "energia"), sono: demoMedia(linhas, "sono"), humor: demoMedia(linhas, "humor") });
+export function demoCheckinDiario() {
+  const hoje = demoIso(new Date());
+  const dow = (new Date().getDay() + 6) % 7;
+  const segunda = demoIso(new Date(Date.now() - dow * 86400000));
+  const de7 = demoIso(new Date(Date.now() - 6 * 86400000));
+  const de14 = demoIso(new Date(Date.now() - 13 * 86400000));
+  const sete = demoCheckinsLinhas.filter((l) => l.data >= de7);
+  const dor = sete.filter((l) => l.dor);
+  return {
+    dias: demoCheckinsLinhas,
+    hoje: demoCheckinsLinhas.some((l) => l.data === hoje),
+    semana: demoMedias(demoCheckinsLinhas.filter((l) => l.data >= segunda)),
+    medias: demoMedias(sete),
+    anteriores: demoMedias(demoCheckinsLinhas.filter((l) => l.data >= de14 && l.data < de7)),
+    leituras: [
+      ...(dor.length >= 2 ? [{ id: "dor_repetida", metrica: "dor", nivel: "atencao", dias: dor.length, locais: ["joelho"] }] : []),
+      { id: "humor_melhora", metrica: "humor", nivel: "bom", valor: demoMedia(sete, "humor"), anterior: 3, dias: sete.length },
+    ],
+  };
+}
+// Check-in rápido na demonstração: troca (ou cria) o de hoje, como o servidor faz.
+export function demoSalvarCheckinDiario(c) {
+  const hoje = demoIso(new Date());
+  const i = demoCheckinsLinhas.findIndex((l) => l.data === hoje);
+  const atual = i >= 0 ? demoCheckinsLinhas[i] : {};
+  const dor = c.dor === true;
+  const novo = { data: hoje, energia: c.energia || atual.energia || null, sono: c.sono || atual.sono || null, humor: c.humor || atual.humor || null, dor, dorLocal: dor ? c.dorLocal || null : null, habitos: null, origem: "aluno" };
+  if (i >= 0) demoCheckinsLinhas[i] = novo;
+  else demoCheckinsLinhas.push(novo);
+  return { success: true, ...demoCheckinDiario() };
+}

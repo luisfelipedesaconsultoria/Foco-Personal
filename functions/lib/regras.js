@@ -5,7 +5,7 @@
 //
 // Formato guardado:
 //   { aula: { podioAoAluno }, treino: { trocaExercicio }, bloqueio: { ativo, toleranciaDias* }, falta: { ativo, avisoHoras, reporDias, semAviso },
-//     agenda: { filaDeEspera }, testes: { classificacao }, cardio: { extra }, cobranca: { vencendoDias }, atencao: { faltas, queda, checkin, faltasQtd, checkinDias, contato, contatoDias, saude, ciclo, cicloAderencia, espera }, saude: { travar }, carga: { historicoMinimo, tetoSalto }, cuidado: { aniversario, retorno, parabens, mensal, reteste },
+//     agenda: { filaDeEspera }, testes: { classificacao }, cardio: { extra }, cobranca: { vencendoDias }, atencao: { faltas, queda, checkin, faltasQtd, checkinDias, contato, contatoDias, saude, ciclo, cicloAderencia, checkinDiario, espera }, saude: { travar }, carga: { historicoMinimo, tetoSalto }, cuidado: { aniversario, retorno, parabens, mensal, reteste },
 //     aceite: { ativo }, gamificacao*, automacoes*: { [id]: boolean } }          (* só no aluno; no personal a gamificação é a coluna própria)
 
 const { REGRAS } = require('./automacoes');
@@ -53,6 +53,8 @@ const GRUPOS = {
     // Ciclo da periodização que terminou: o app calcula a aderência e já sugere se o próximo ciclo progride ou recomeça mais leve.
     ciclo: { bool: true, padrao: true, erro: 'Sinal de ciclo terminado: informe ligado ou desligado.' },
     cicloAderencia: { opcoes: CICLO_ADERENCIA, padrao: 70, erro: 'Aderência mínima para progredir inválida.' },
+    // Check-in diário (energia, sono, humor e dor) dos últimos 7 dias com sinal de alerta: sono ou energia baixos, queda em relação à semana anterior ou dor repetida.
+    checkinDiario: { bool: true, padrao: true, erro: 'Sinal de check-in diário: informe ligado ou desligado.' },
     // Depois de chamar o aluno por faltas, sumiço, queda, check-in ou falta de contato, ele sai da frente por alguns dias ("aguardando retorno") e volta se não responder.
     espera: { opcoes: ESPERA_DIAS, padrao: 3, erro: 'Dias de espera depois de chamar o aluno inválidos.' },
     // Quem pediu para treinar pela página e foi chamado, mas não virou aluno nem foi descartado: volta para a Atenção depois de alguns dias, para você retomar ou encerrar.

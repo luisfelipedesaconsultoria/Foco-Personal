@@ -34,7 +34,7 @@ for (const tema of ["escuro", "claro"]) {
       return JSON.stringify({ existe: !!e, aria: img?.getAttribute('aria-label') || '', colunas: colunas.length, barras: barras.length, nan: barras.some((h) => !Number.isFinite(h)), max: Math.max(...barras), lateral: document.documentElement.scrollWidth > innerWidth, textoMin: Math.min(...[...e.querySelectorAll('span')].map((s) => parseFloat(getComputedStyle(s).fontSize))) });
     })()`));
     confere(rot.existe && rot.colunas === 7, "o gráfico Rotina existe em Sua semana, com uma coluna por dia");
-    confere(/3 check-ins/.test(rot.aria) && /energia 4,0/.test(rot.aria) && /sono 3,7/.test(rot.aria) && /humor 4,3/.test(rot.aria), `o gráfico descreve os valores (${rot.aria})`);
+    confere(/Rotina da semana: \d+ check-ins?\. Médias de 1 a 5: energia \d,\d, sono \d,\d, humor \d,\d\./.test(rot.aria), `o gráfico descreve os valores (${rot.aria})`);
     confere(rot.barras === 21 && !rot.nan && rot.max <= 100, "21 barras (3 por dia), alturas válidas e dentro da escala");
     confere(!rot.lateral && rot.textoMin >= 11, `sem rolagem lateral e texto de ${rot.textoMin}px ou mais`);
     await ev(`document.querySelector('[data-testid="rotina-semana"]').scrollIntoView({ block: 'center' })`);

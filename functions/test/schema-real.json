@@ -451,5 +451,20 @@
     "ocorrencia",
     "situacao",
     "criada_em"
+  ],
+  "checkins_diarios": [
+    "id",
+    "aluno_id",
+    "dia",
+    "energia",
+    "sono",
+    "humor",
+    "dor",
+    "dor_local",
+    "obs",
+    "habitos",
+    "origem",
+    "created_at",
+    "atualizado_em"
   ]
 }

@@ -28,6 +28,7 @@ import PainelTestes from "../../components/treino/ResultadosTestes";
 import HistoricoCardio, { FcMaxAluno } from "../../components/HistoricoCardio";
 import { NascimentoEFc, RotinaSemanal, textoDaRotina } from "../../components/FichaSaude";
 import NotasDoCheckin from "../../components/NotasDoCheckin";
+import CheckinDoAluno from "../../components/CheckinDoAluno";
 import { idadeDe } from "../../lib/idade";
 import { resumoModelo } from "../../lib/montarTreino";
 import { whatsappUrl } from "../../lib/format";
@@ -443,6 +444,7 @@ export default function AlunoDetalhe() {
 
       {aba === "resumo" && (
         <>
+      <CheckinDoAluno alunoId={alunoId} nome={aluno.nome} />
       <ListaLinhas className="mt-5">
         <LinhaLink icon={IconBlocks} titulo="Montar periodização" sub="Programa do aluno por semanas" onClick={() => navigate(`/treinador/alunos/${alunoId}/gerar-plano`)} />
         <LinhaLink icon={IconPlus} titulo="Editar dados do aluno" onClick={abrirEdicao} />

@@ -56,7 +56,7 @@ import {
 } from "../lib/demoData";
 import { previa, modeloPorId as modeloPorIdDemo } from "../lib/avaliacoes";
 import { treinoComMobilidadeEmCircuito } from "../lib/metodos";
-import { DEMO_CATALOGO, demoComplementos, demoRecomendar, demoSemanasDoModelo, demoAjustes, demoAjustesAplicar, demoAlternativas, demoVersaoCurta } from "../lib/demoData";
+import { demoCheckinDiario, demoSalvarCheckinDiario, DEMO_CATALOGO, demoComplementos, demoRecomendar, demoSemanasDoModelo, demoAjustes, demoAjustesAplicar, demoAlternativas, demoVersaoCurta } from "../lib/demoData";
 
 function useResource(demoValue, fetcher, deps) {
   const { isDemo } = useAuth();
@@ -314,20 +314,10 @@ export function usePagamentosAluno() {
   );
 }
 
-// Exemplo (modo demonstração) dos check-ins de chegada da semana, para o gráfico "Rotina" do Início do aluno.
-const DEMO_CHECKINS = {
-  dias: [
-    { data: hojeISO(-2), energia: 3, sono: 4, humor: 4, dor: false, agua: "ok", dieta: "parte" },
-    { data: hojeISO(-1), energia: 4, sono: 3, humor: 4, dor: true, agua: "boa", dieta: "sim" },
-    { data: hojeISO(0), energia: 5, sono: 4, humor: 5, dor: false, agua: "boa", dieta: "sim" },
-  ],
-  medias: { energia: 4, sono: 3.7, humor: 4.3 },
-};
-
 // Números da semana do aluno logado (dias treinados, sequência, cardio, peso).
 export function useResumo() {
   return useResource(
-    { semana: { diasTreinados: 2, datasTreinadas: [hojeISO(-1), hojeISO(-2)], series: 18, volumeKg: 5400, cardioSessoes: 1, cardioKcal: 320, cardioMinutos: 35, checkins: DEMO_CHECKINS, diasSemanaAnterior: 3, volumeAnteriorKg: 5100 }, semanasSeguidas: 3, totalSessoes: 14, totalSessoes120d: 14, cardioXp: 297, peso: { atual: 78.4, anterior: 79.1 } },
+    { semana: { diasTreinados: 2, datasTreinadas: [hojeISO(-1), hojeISO(-2)], series: 18, volumeKg: 5400, cardioSessoes: 1, cardioKcal: 320, cardioMinutos: 35, checkins: demoCheckinDiario(), diasSemanaAnterior: 3, volumeAnteriorKg: 5100 }, semanasSeguidas: 3, totalSessoes: 14, totalSessoes120d: 14, cardioXp: 297, peso: { atual: 78.4, anterior: 79.1 } },
     async () => apiGet("/api/resumo"),
     []
   );
@@ -375,6 +365,23 @@ export function useCurtir() {
     async (notificacaoId) => {
       if (isDemo) return { curtido: true };
       return apiPost("/api/notificacoes/curtir", { notificacaoId });
+    },
+    [isDemo]
+  );
+}
+
+// Check-in diário (energia, sono, humor, dor): o do aluno logado ou, com o alunoId, o de um aluno do personal.
+export function useCheckinDiario(alunoId) {
+  return useResource(demoCheckinDiario, async () => apiGet(`/api/checkin-diario${alunoId ? `?alunoId=${alunoId}` : ""}`), [alunoId]);
+}
+
+// Check-in rápido do aluno (hoje). Devolve o check-in diário atualizado, no mesmo formato de useCheckinDiario.
+export function useSalvarCheckinDiario() {
+  const { isDemo } = useAuth();
+  return useCallback(
+    async (corpo) => {
+      if (isDemo) return demoSalvarCheckinDiario(corpo);
+      return apiPost("/api/checkin-diario", corpo);
     },
     [isDemo]
   );

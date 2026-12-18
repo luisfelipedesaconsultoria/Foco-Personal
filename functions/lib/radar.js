@@ -5,6 +5,7 @@
 //   sem_contato  nenhum aviso, mensagem ou conversa registrada há N dias (opcional, vem desligado)
 //   ciclo        o ciclo da periodização terminou: aderência e se o próximo progride ou recomeça mais leve (lib/ciclo.js; ligado por padrão)
 //   saude        PAR-Q com alerta e nenhuma liberação médica registrada na ficha de saúde (opcional, vem desligado)
+//   checkin_diario  o check-in do dia (energia, sono, humor, dor) dos últimos 7 dias com sinal de alerta (lib/checkin-diario.js; ligado por padrão)
 // Cada sinal é uma escolha do personal (padrão dele e exceção por aluno): ver `atencao` em lib/regras.js.
 // Também calcula o último contato com cada aluno, que aparece no cartão da lista.
 
@@ -14,6 +15,7 @@ const { configuracao } = require('./automacoes');
 const { hojeBR, diaDe, somarDias } = require('./agenda');
 const { lerGuardada } = require('./saude');
 const { ciclosEncerrados } = require('./ciclo');
+const { checkinsDeVarios, leiturasDosCheckins } = require('./checkin-diario');
 
 const DIA_MS = 24 * 60 * 60 * 1000;
 const JANELA_FALTAS_DIAS = 21;
@@ -130,6 +132,16 @@ async function sinaisDoRadar(supabase, { treinador, alunos, agora = Date.now() }
     const encerrados = await ciclosEncerrados(supabase, { alunos: comCiclo.map((a) => ({ id: a.id, minimo: ef.get(a.id).atencao.cicloAderencia })), agora });
     const porId = new Map(comCiclo.map((a) => [a.id, a]));
     for (const c of encerrados) alertas.push({ ...base(porId.get(c.alunoId)), tipo: 'ciclo', dias: c.semanasDepois, aderencia: c.aderencia, feitas: c.feitas, previstas: c.previstas, semanas: c.semanasTotais, decisao: c.decisao });
+  }
+
+  // Check-in diário: só os últimos 7 dias, e só o que pede atenção (a melhora aparece na ficha, não na lista).
+  const comCheckin = ativos.filter((a) => ef.get(a.id).atencao.checkinDiario);
+  if (comCheckin.length) {
+    const porAluno = await checkinsDeVarios(supabase, comCheckin.map((a) => a.id), { dias: 14, agora });
+    for (const a of comCheckin) {
+      const leituras = leiturasDosCheckins(porAluno.get(a.id) || [], hoje).filter((l) => l.nivel === 'atencao');
+      if (leituras.length) alertas.push({ ...base(a), tipo: 'checkin_diario', dias: 7, leituras });
+    }
   }
 
   // Saúde pendente: o aluno respondeu "sim" em alguma pergunta do PAR-Q e o personal ainda não registrou a liberação médica.

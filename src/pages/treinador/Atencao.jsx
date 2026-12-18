@@ -13,7 +13,7 @@ import { EmptyState, Recolhe, SectionLabel, Spinner } from "../../components/ui"
 import { whatsappUrl } from "../../lib/format";
 import { IconChevronRight, IconCheck } from "../../icons";
 
-const COR = { pagamento: "rgb(var(--c-coral))", sumiu: "rgb(var(--c-coral))", faltas: "rgb(var(--c-coral))", queda: "rgb(var(--c-atencao-texto))", reposicao: "rgb(var(--c-roxo-texto))", sem_checkin: "rgb(var(--c-atencao-texto))", saude: "rgb(var(--c-atencao-texto))", ciclo: "rgb(var(--c-atencao-texto))", sem_contato: "rgb(var(--c-muted))", convite_parado: "rgb(var(--c-atencao-texto))", sem_treino: "rgb(var(--c-muted))" };
+const COR = { pagamento: "rgb(var(--c-coral))", sumiu: "rgb(var(--c-coral))", faltas: "rgb(var(--c-coral))", queda: "rgb(var(--c-atencao-texto))", reposicao: "rgb(var(--c-roxo-texto))", sem_checkin: "rgb(var(--c-atencao-texto))", saude: "rgb(var(--c-atencao-texto))", ciclo: "rgb(var(--c-atencao-texto))", checkin_diario: "rgb(var(--c-atencao-texto))", sem_contato: "rgb(var(--c-muted))", convite_parado: "rgb(var(--c-atencao-texto))", sem_treino: "rgb(var(--c-muted))" };
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 
 function Linha({ titulo, detalhe, onClick }) {

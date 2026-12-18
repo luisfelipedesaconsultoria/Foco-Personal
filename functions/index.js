@@ -102,6 +102,7 @@ app.all('/api/mensagens', require('./api/mensagens'));
 app.all('/api/automacoes', require('./api/automacoes'));
 app.all('/api/modelos-avaliacao', require('./api/modelos-avaliacao'));
 app.all('/api/checkin', require('./api/checkin'));
+app.all('/api/checkin-diario', require('./api/checkin-diario'));
 app.all('/api/pagamentos', require('./api/pagamentos'));
 app.all('/api/pagina-publica', require('./api/pagina-publica'));
 app.all('/api/hr-sessions', require('./api/hr-sessions'));

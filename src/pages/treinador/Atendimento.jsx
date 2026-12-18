@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { useAlunos, useTreinoAtribuido, useHistoricoTreino, useTrocarDia, useSessaoTreino, useTreinoSessoes, useFinanceiro, useApiPost } from "../../hooks/useData";
+import { useAlunos, useTreinoAtribuido, useHistoricoTreino, useTrocarDia, useSessaoTreino, useTreinoSessoes, useFinanceiro, useApiPost, useCheckinDiario } from "../../hooks/useData";
 import { useAuth } from "../../hooks/useAuth";
 import CardioNoTreino from "../../components/treino/CardioNoTreino";
 import { useToast } from "../../components/Toast";
@@ -15,6 +15,9 @@ import Sessao from "../aluno/Sessao";
 import { UltimaVez } from "../../components/treino/BlocoTreino";
 import { agruparBlocos, metodoVisivel, nomeLimpo, unidadeDoExercicio } from "../../lib/metodos";
 import { PERGUNTAS_ESCOLHA } from "../../lib/checkin";
+import { comparadoComAMedia, formatarNota, textoDaLeitura } from "../../lib/checkinDiario";
+import EscalaNota from "../../components/EscalaNota";
+import CampoDor from "../../components/CampoDor";
 import ResumoCheckin from "../../components/ResumoCheckin";
 import TestesDeCarga from "../../components/treino/TestesDeCarga";
 import SessaoTestesTela from "../../components/treino/SessaoTestes";
@@ -31,7 +34,6 @@ const ABAS = [
   ["cardio", "Cardio"],
   ["mais", "Mais"],
 ];
-const NIVEIS = ["Péssimo", "Ruim", "Normal", "Bom", "Ótimo"];
 
 // Liga o atendimento (cabeçalho X-Aluno-Id) ANTES de os filhos pedirem os dados, e desliga ao sair.
 function useAtendimento(alunoId) {
@@ -166,19 +168,6 @@ function Escolha({ pergunta, valor, onChange }) {
   );
 }
 
-function Escala({ rotulo, valor, onChange }) {
-  return (
-    <div>
-      <div className="f-lab">{rotulo}</div>
-      <div className="f-esc" role="radiogroup" aria-label={rotulo}>
-        {NIVEIS.map((n, i) => (
-          <button key={n} role="radio" aria-checked={valor === i + 1} aria-label={`${i + 1} · ${n}`} onClick={() => onChange(valor === i + 1 ? null : i + 1)}>{i + 1}</button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 const diasDesde = (iso) => Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 86400000));
 const haQuanto = (iso) => {
   const d = diasDesde(iso);
@@ -306,6 +295,8 @@ function AbaCheckin({ aluno, onFeito }) {
   };
   const [salvando, setSalvando] = useState(false);
   const [aberta, setAberta] = useState(null);
+  const { data: diario } = useCheckinDiario(aluno.id);
+  const abaixoDaMedia = comparadoComAMedia({ energia, sono, humor }, diario?.medias);
 
   useEffect(() => {
     if (isDemo) return;
@@ -344,22 +335,27 @@ function AbaCheckin({ aluno, onFeito }) {
           <div className="font-extrabold text-[1.0625rem]">Como {String(aluno.nome).split(" ")[0]} chegou hoje?</div>
           <div className="text-[0.8125rem] text-muted mt-1">Tudo é opcional: toque no que importa. Fica no histórico do treino e ajuda a decidir a carga do dia.</div>
         </div>
-        <Escala rotulo="Energia" valor={energia} onChange={setEnergia} />
-        <Escala rotulo="Sono da noite" valor={sono} onChange={setSono} />
-        <Escala rotulo="Humor" valor={humor} onChange={setHumor} />
+        {diario?.dias?.length > 0 && (
+          <div data-testid="checkin-diario-no-atendimento" className="rounded-[14px] bg-surface border border-line px-3.5 py-2.5 text-[0.8125rem] leading-snug">
+            <b>Últimos 7 dias dele:</b> energia {formatarNota(diario.medias.energia)} · sono {formatarNota(diario.medias.sono)} · humor {formatarNota(diario.medias.humor)}
+            {diario.leituras.filter((l) => l.nivel === "atencao").slice(0, 2).map((l) => (
+              <div key={l.id} className="text-coral font-semibold mt-1">{textoDaLeitura(l, "personal")}</div>
+            ))}
+          </div>
+        )}
+        <EscalaNota rotulo="Energia" valor={energia} onChange={setEnergia} />
+        <EscalaNota rotulo="Sono da noite" valor={sono} onChange={setSono} />
+        <EscalaNota rotulo="Humor" valor={humor} onChange={setHumor} />
+        {abaixoDaMedia.length > 0 && (
+          <div data-testid="checkin-abaixo-da-media" className="text-[0.8125rem] font-semibold text-coral">Hoje: {abaixoDaMedia.join("; ")}. Pense na carga do dia.</div>
+        )}
         <div className="pt-1 border-t border-line">
           <div className="font-extrabold text-[0.9375rem] mt-3">Alimentação e hábitos</div>
           {PERGUNTAS_ESCOLHA.map((p) => (
             <Escolha key={p.campo} pergunta={p} valor={habitos[p.campo] || null} onChange={(v) => setHabitos((h) => ({ ...h, [p.campo]: v }))} />
           ))}
         </div>
-        <button onClick={() => setDor((d) => !d)} role="switch" aria-checked={dor} className="flex items-center gap-3.5 text-left toque">
-          <span className="flex-1"><b className="block text-[0.9375rem]">Alguma dor ou lesão?</b><span className="block text-[0.78rem] text-muted">O treino considera o que você marcar.</span></span>
-          <span className="relative w-[50px] h-[30px] rounded-[9px] flex-shrink-0" style={{ background: dor ? "rgb(var(--c-marca))" : "rgb(var(--c-ink) / 0.14)" }}>
-            <span className="absolute top-1 w-[22px] h-[22px] rounded-[6px]" style={{ left: dor ? 24 : 4, background: dor ? "rgb(var(--c-on-marca))" : "rgb(var(--c-ink) / 0.55)" }} />
-          </span>
-        </button>
-        {dor && <input className={`${inputCls} mt-2`} placeholder="Onde? Ex.: ombro direito" aria-label="Local da dor" maxLength={60} value={dorLocal} onChange={(e) => setDorLocal(e.target.value)} />}
+        <CampoDor dor={dor} onDor={setDor} local={dorLocal} onLocal={setDorLocal} />
         <Campo rotulo="Observação" dica="Opcional.">
           <textarea className={`${inputCls} resize-none`} rows={2} placeholder="Algo que vale registrar" aria-label="Observação do check-in" maxLength={300} value={obs} onChange={(e) => setObs(e.target.value)} />
         </Campo>

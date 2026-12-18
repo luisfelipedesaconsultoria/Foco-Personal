@@ -7,7 +7,8 @@
 // GET  /api/treino-sessoes?referencias=1&itens=[{nome,valor}]   onde cada resultado cai na tabela oficial de referência (por idade e sexo do aluno);
 //                                     teste sem tabela oficial volta como { referencia: false }. O aluno só recebe se o personal deixou ligada a regra testes.classificacao.
 // GET  /api/treino-sessoes?acao=video-teste&sessaoId=<id>&nome=<teste>   (personal) link temporário do vídeo da execução daquele teste.
-// POST /api/treino-sessoes?acao=iniciar     (aluno) abre a sessão do treino de hoje; se já houver uma aberta, devolve ela.
+// POST /api/treino-sessoes?acao=iniciar     (aluno) abre a sessão do treino de hoje; se já houver uma aberta, devolve ela. Com { checkin } (chegada no
+//                                     atendimento), o check-in também entra no check-in diário do aluno (api/checkin-diario.js).
 // POST /api/treino-sessoes?acao=testes      (atendimento) registra testes: { exercicios: [{ nome, unidade, series: [{ carga, reps, valor }], execucao 1-5,
 //                                     dificuldade 1-5, comentario, incompletas: [{ carga, reps, valor }] }], observacao, previstos }. Cada exercício precisa estar na
 //                                     biblioteca. Vira uma sessão já encerrada, no mesmo banco das cargas, e o aluno é avisado. Dá para encerrar antes de
@@ -25,6 +26,7 @@ const { abrirSessao, registrarTestes, sanitizarTestes, foraDaBiblioteca, histori
 const { pushTreinador, avisarTreinador, notificarAluno } = require('../lib/notificar');
 const { conferirVideo, linkParaAssistir } = require('../lib/video-teste');
 const { referenciasDoAluno } = require('../lib/referencias-testes');
+const { salvarCheckinDiario } = require('../lib/checkin-diario');
 
 const bucketDeVideos = () => require('../lib/firebase-admin').storage().bucket(process.env.STORAGE_BUCKET || undefined);
 
@@ -124,6 +126,8 @@ module.exports = async (req, res) => {
         return;
       }
       const { sessao, nova } = await abrirSessao(supabase, auth.alunoId, treino, { registradaPor: auth.registradoPor, checkin: body.checkin });
+      // O check-in de chegada também vira o check-in diário do aluno (aparece no Início dele e na ficha do personal). Se falhar, o treino abre do mesmo jeito.
+      if (body.checkin) await salvarCheckinDiario(supabase, auth.alunoId, body.checkin, { origem: auth.registradoPor === 'treinador' ? 'treinador' : 'aluno' }).catch((e) => console.error('checkin-diario:', e.message));
       res.status(200).json({ sessao: formatarSessao(sessao), nova });
       return;
     }

@@ -1,15 +1,16 @@
-import React from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAgenda, useResumo, useHRSessions, useTreinoAtribuido } from "../hooks/useData";
-import { hojeLocal, horaDe, somarDias } from "../lib/agendaUi";
+import { hojeLocal, horaDe } from "../lib/agendaUi";
 import { PrimaryButton } from "./ui";
 import Cheguei from "./Cheguei";
 import { Contornos } from "./Campo";
 import { ArcoSegmentado, Blocos } from "./Medidores";
 import RotinaSemana from "./RotinaSemana";
+import CheckinRapido from "./CheckinRapido";
+import { diasDaSemana } from "../lib/checkinDiario";
 import { IconDumbbell, IconPin, IconTimer, IconHeartbeat, IconArrowRight } from "../icons";
 
-const DIAS = ["S", "T", "Q", "Q", "S", "S", "D"];
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 
 // O atendimento de hoje (presencial) ou, sem ele, o treino do dia: o que importa agora, usado pela frase do campo e pelo herói.
@@ -22,13 +23,6 @@ function useAgora(aluno) {
   const proximo = presencial ? (agenda?.eventos || []).filter((e) => e.tipo === "agendado" && Date.parse(e.quando) >= agora - 60 * 60000).sort((a, b) => Date.parse(a.quando) - Date.parse(b.quando))[0] : null;
   const exercicios = treino?.treinoHoje?.exercicios || [];
   return { proximo, treino: treino && exercicios.length ? treino : null, exercicios, agora };
-}
-
-// Os sete dias da semana (segunda a domingo) que contém hoje, como datas AAAA-MM-DD.
-function diasDaSemana(hoje) {
-  const dow = (new Date(`${hoje}T12:00:00`).getDay() + 6) % 7; // segunda = 0
-  const segunda = somarDias(hoje, -dow);
-  return Array.from({ length: 7 }, (_, i) => somarDias(segunda, i));
 }
 
 // Quantos treinos já foram feitos na semana e qual é a meta.
@@ -121,7 +115,7 @@ export function HeroiAluno({ aluno }) {
 }
 
 // "Sua semana": treinos feitos contra a meta (arco com um segmento por treino), minutos de cardio (um bloco a cada 10 minutos)
-// e a rotina da semana (o check-in de chegada: energia, sono e humor). O personal pode desligar (Meu painel).
+// e a rotina da semana (o check-in diário: energia, sono e humor, feito aqui mesmo ou pelo personal na chegada). O personal pode desligar (Meu painel).
 export function AneisSemana({ aluno }) {
   const navigate = useNavigate();
   const { data: cardio } = useHRSessions();
@@ -130,7 +124,9 @@ export function AneisSemana({ aluno }) {
   const metaMin = cardio?.semana?.meta || 150;
   const blocos = Math.min(20, Math.max(1, Math.round(metaMin / 10)));
   const hoje = hojeLocal();
-  const diasRotina = diasDaSemana(hoje).map((data, i) => ({ data, rotulo: DIAS[i], hoje: data === hoje }));
+  const [salvo, setSalvo] = useState(null); // check-in diário devolvido pelo servidor depois do check-in rápido
+  const [fazendo, setFazendo] = useState(false);
+  const checkins = salvo || resumo?.semana?.checkins;
   return (
     <section data-testid="aneis-semana" aria-label="Sua semana">
       <div className="flex items-baseline justify-between mb-3">
@@ -149,7 +145,16 @@ export function AneisSemana({ aluno }) {
           <Blocos total={blocos} feitos={Math.min(blocos, Math.floor(minutos / 10))} className="mt-2" rotulo={`Cardio: ${minutos} de ${metaMin} minutos`} />
         </button>
       </div>
-      <RotinaSemana dias={diasRotina} checkins={resumo?.semana?.checkins} />
+      <RotinaSemana
+        dias={diasDaSemana(hoje)}
+        registros={checkins?.dias}
+        medias={checkins?.semana}
+        leituras={(checkins?.leituras || []).slice(0, 2)}
+        vazio="Sem check-in esta semana. Toque em Check-in de hoje: energia, sono e humor em 15 segundos, e seu personal acompanha."
+        onFazer={() => setFazendo(true)}
+        feitoHoje={!!checkins?.hoje}
+      />
+      {fazendo && <CheckinRapido inicial={(checkins?.dias || []).find((d) => d.data === hoje)} onClose={() => setFazendo(false)} onSalvo={setSalvo} />}
     </section>
   );
 }
@@ -163,13 +168,13 @@ export function SemanaTira({ aluno }) {
   const texto = feitos >= meta ? "Meta da semana batida" : `${feitos} de ${meta} treinos esta semana`;
   return (
     <div data-testid="semana-tira" role="img" aria-label={texto} className="flex gap-1.5">
-      {dias.map((d, i) => {
+      {dias.map(({ data: d, rotulo }) => {
         const feito = treinadas.has(d);
         const ehHoje = d === hoje;
         const futuro = d > hoje;
         return (
           <div key={d} data-dia={d} className={`flex-1 h-[70px] rounded-[12px] flex flex-col items-center justify-center gap-1 ${ehHoje ? "bg-green text-onGreen" : "bg-surface"} ${futuro ? "opacity-60" : ""}`}>
-            <span className={`text-[0.625rem] font-extrabold tracking-[0.06em] ${ehHoje ? "opacity-70" : "text-muted"}`}>{DIAS[i]}</span>
+            <span className={`text-[0.625rem] font-extrabold tracking-[0.06em] ${ehHoje ? "opacity-70" : "text-muted"}`}>{rotulo}</span>
             <span className="numeral text-[1.125rem]">{Number(d.slice(8, 10))}</span>
             <span className={`foco-ponto ${feito ? (ehHoje ? "" : "text-green") : "opacity-25"}`} aria-hidden="true" />
           </div>
