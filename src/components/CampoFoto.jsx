@@ -45,7 +45,8 @@ export default function CampoFoto({ rotulo, valor, onChange }) {
         )}
         {valor?.previa && !enviando && <span className="absolute bottom-2 right-2 text-[0.75rem] font-bold bg-black/60 text-white px-2.5 py-1 rounded-[12px]">Trocar</span>}
       </button>
-      <input ref={entrada} type="file" accept="image/*" capture="environment" className="hidden" onChange={escolher} aria-hidden="true" tabIndex={-1} />
+      {/* Sem "capture": o celular pergunta se é câmera ou galeria. Com "capture" ele abre só a câmera. */}
+      <input ref={entrada} type="file" accept="image/*" className="hidden" onChange={escolher} aria-hidden="true" tabIndex={-1} />
       {erro && <div role="alert" className="text-[0.75rem] text-coral font-bold mt-1">{erro}</div>}
     </div>
   );
