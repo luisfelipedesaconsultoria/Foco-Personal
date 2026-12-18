@@ -7,7 +7,9 @@ import { Card, Chip, EmptyState, ErrorState, ListaSkeleton, OutlineButton, Prima
 import { useToast } from "../../components/Toast";
 import { useDicasPersonal, useAcaoDicas, useApiPost } from "../../hooks/useData";
 import { NIVEIS, OBJETIVOS } from "../../lib/perfilAluno";
-import { CATEGORIAS, DIAS_SEMANA, publicoDaDica, alunosDaDica, rotuloCategoria } from "../../lib/dicas";
+import FiltroAssunto from "../../components/FiltroAssunto";
+import MaisItens from "../../components/MaisItens";
+import { CATEGORIAS, DIAS_SEMANA, PASSO_LISTA, filtrarPorAssunto, publicoDaDica, alunosDaDica, rotuloCategoria } from "../../lib/dicas";
 import { IconBolt } from "../../icons";
 
 // Marca ou desmarca um valor de uma lista (nível e objetivo da dica). Lista vazia = vale para todos.
@@ -77,23 +79,32 @@ function EditorDica({ dica, onClose, onSalvar, onPausar, onApagar }) {
 
 // Folha com as sugestões prontas: cada toque em Adicionar passa a dica para a sua lista (e dá para editar).
 function Sugestoes({ modelos, onAdicionar, onClose }) {
+  const [assunto, setAssunto] = useState("");
+  const [qtd, setQtd] = useState(PASSO_LISTA);
+  const lista = filtrarPorAssunto(modelos, assunto);
+  const faltam = lista.filter((m) => !m.adicionada);
   return (
     <Sheet title="Sugestões prontas" onClose={onClose}>
-      <div className="text-[0.8125rem] text-muted mb-3 leading-relaxed">Textos gerais e seguros. Depois de adicionar, edite à vontade.</div>
-      <ul className="divide-y divide-line" data-testid="lista-sugestoes">
-        {modelos.map((m) => (
+      <div className="text-[0.8125rem] text-muted mb-3 leading-relaxed">Textos gerais e seguros, de treino, alimentação, rotina, comportamento e mais. Depois de adicionar, edite à vontade. Não há limite de dicas.</div>
+      <FiltroAssunto dicas={modelos} valor={assunto} onChange={(v) => { setAssunto(v); setQtd(PASSO_LISTA); }} rotulo="Filtrar sugestões por assunto" />
+      <OutlineButton className="!mt-2" disabled={!faltam.length} onClick={() => onAdicionar(faltam.map((m) => m.chave))} data-testid="adicionar-todas">
+        {faltam.length ? `Adicionar ${assunto ? "todas deste assunto" : "todas"} (${faltam.length})` : "Tudo já adicionado"}
+      </OutlineButton>
+      <ul className="divide-y divide-line mt-2" data-testid="lista-sugestoes">
+        {lista.slice(0, qtd).map((m) => (
           <li key={m.chave} className="py-3 flex items-start gap-3">
             <div className="min-w-0 flex-1">
               <div className="font-bold text-[0.9375rem] leading-tight">{m.titulo}</div>
               <div className="text-[0.6875rem] font-bold text-muted mt-0.5">{rotuloCategoria(m.categoria)} · {publicoDaDica(m)}</div>
               <div className="text-[0.8125rem] text-muted mt-1 leading-relaxed">{m.corpo}</div>
             </div>
-            <button onClick={() => onAdicionar(m)} disabled={m.adicionada} aria-label={m.adicionada ? `${m.titulo}: já adicionada` : `Adicionar ${m.titulo}`} className={`min-h-[44px] px-3.5 rounded-[12px] text-[0.8125rem] font-extrabold flex-shrink-0 ${m.adicionada ? "text-muted" : "bg-greenDim text-greenText"}`}>
+            <button onClick={() => onAdicionar([m.chave])} disabled={m.adicionada} aria-label={m.adicionada ? `${m.titulo}: já adicionada` : `Adicionar ${m.titulo}`} className={`min-h-[44px] px-3.5 rounded-[12px] text-[0.8125rem] font-extrabold flex-shrink-0 ${m.adicionada ? "text-muted" : "bg-greenDim text-greenText"}`}>
               {m.adicionada ? "Adicionada" : "Adicionar"}
             </button>
           </li>
         ))}
       </ul>
+      <MaisItens restantes={lista.length - qtd} passo={PASSO_LISTA} onMais={() => setQtd((q) => q + PASSO_LISTA)} />
     </Sheet>
   );
 }
@@ -110,6 +121,8 @@ export default function DicasAlunos() {
   const [diasLocal, setDiasLocal] = useState(null);
   const [editando, setEditando] = useState(null);
   const [sugestoes, setSugestoes] = useState(false);
+  const [assunto, setAssunto] = useState("");
+  const [qtd, setQtd] = useState(PASSO_LISTA);
 
   const ligado = ligadoLocal ?? data?.ligado;
   const dias = diasLocal ?? data?.dias ?? [];
@@ -165,6 +178,7 @@ export default function DicasAlunos() {
   };
 
   const semPerfil = data ? Math.max(data.semNivel, data.semObjetivo) : 0;
+  const visiveis = data ? filtrarPorAssunto(data.dicas, assunto) : [];
 
   return (
     <div className="px-[18px] pt-4 pb-4 page-enter" data-testid="dicas-alunos">
@@ -209,9 +223,11 @@ export default function DicasAlunos() {
           </div>
 
           <div className="f-secao mt-5 mb-2"><h2>Suas dicas · {data.dicas.length}</h2></div>
+          <FiltroAssunto dicas={data.dicas} valor={assunto} onChange={(v) => { setAssunto(v); setQtd(PASSO_LISTA); }} />
           {data.dicas.length ? (
-            <Card className="!py-1 divide-y divide-line" data-testid="lista-dicas">
-              {data.dicas.map((d) => (
+            <>
+            <Card className="!py-1 divide-y divide-line mt-2" data-testid="lista-dicas">
+              {visiveis.slice(0, qtd).map((d) => (
                 <button key={d.id} onClick={() => setEditando(d)} className={`w-full min-h-[64px] py-3 text-left flex items-center gap-3 toque ${d.ativa ? "" : "opacity-60"}`} aria-label={`Editar a dica ${d.titulo}`}>
                   <span className="min-w-0 flex-1">
                     <span className="block font-bold text-[0.9375rem] leading-tight">{d.titulo}</span>
@@ -221,6 +237,8 @@ export default function DicasAlunos() {
                 </button>
               ))}
             </Card>
+            <MaisItens restantes={visiveis.length - qtd} passo={PASSO_LISTA} onMais={() => setQtd((q) => q + PASSO_LISTA)} />
+            </>
           ) : (
             <EmptyState icon={IconBolt} title="Nenhuma dica ainda" description="Comece pelas sugestões prontas ou escreva a sua. Quando ligar o envio, cada aluno recebe a dica certa nos dias que você marcar." />
           )}
@@ -228,7 +246,7 @@ export default function DicasAlunos() {
       )}
 
       {editando && <EditorDica dica={editando} onClose={() => setEditando(null)} onSalvar={salvarDica} onPausar={pausar} onApagar={apagar} />}
-      {sugestoes && data && <Sugestoes modelos={data.modelos} onClose={() => setSugestoes(false)} onAdicionar={(m) => guardar("modelos", { modelos: [m.chave] }, "Dica adicionada à sua lista.")} />}
+      {sugestoes && data && <Sugestoes modelos={data.modelos} onClose={() => setSugestoes(false)} onAdicionar={(chaves) => guardar("modelos", { modelos: chaves }, chaves.length > 1 ? `${chaves.length} dicas adicionadas à sua lista.` : "Dica adicionada à sua lista.")} />}
     </div>
   );
 }

@@ -1,10 +1,12 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { NoCampo, Titulo } from "../../components/Campo";
 import BotaoVoltar from "../../components/BotaoVoltar";
 import { Card, EmptyState, ErrorState, ListaSkeleton } from "../../components/ui";
+import FiltroAssunto from "../../components/FiltroAssunto";
+import MaisItens from "../../components/MaisItens";
 import { useDicasAluno } from "../../hooks/useData";
-import { rotuloCategoria, quandoRecebeu } from "../../lib/dicas";
+import { PASSO_LISTA, filtrarPorAssunto, rotuloCategoria, quandoRecebeu } from "../../lib/dicas";
 import { IconBolt } from "../../icons";
 
 const hojeIso = () => {
@@ -21,7 +23,10 @@ export default function Dicas() {
   const alvoRef = useRef(null);
   const dicas = data?.dicas || [];
   // A dica do aviso vai para o topo da lista, destacada.
-  const ordenadas = alvo ? [...dicas].sort((a, b) => (b.id === alvo) - (a.id === alvo)) : dicas;
+  const [assunto, setAssunto] = useState("");
+  const [qtd, setQtd] = useState(PASSO_LISTA);
+  const filtradas = filtrarPorAssunto(dicas, assunto);
+  const ordenadas = alvo ? [...filtradas].sort((a, b) => (b.id === alvo) - (a.id === alvo)) : filtradas;
   const hoje = hojeIso();
 
   useEffect(() => {
@@ -41,8 +46,10 @@ export default function Dicas() {
       ) : !dicas.length ? (
         <div className="mt-4"><EmptyState icon={IconBolt} title="Ainda não há dicas" description="Quando seu personal publicar dicas para o seu momento, elas aparecem aqui." /></div>
       ) : (
-        <div className="space-y-3 mt-4">
-          {ordenadas.map((d) => {
+        <>
+        <div className="mt-4"><FiltroAssunto dicas={dicas} valor={assunto} onChange={(v) => { setAssunto(v); setQtd(PASSO_LISTA); }} rotulo="Filtrar dicas por assunto" /></div>
+        <div className="space-y-3 mt-3">
+          {ordenadas.slice(0, qtd).map((d) => {
             const destaque = d.id === alvo;
             return (
               <div key={d.id} ref={destaque ? alvoRef : undefined} data-testid={destaque ? "dica-destaque" : "dica"}>
@@ -58,6 +65,8 @@ export default function Dicas() {
             );
           })}
         </div>
+        <MaisItens restantes={ordenadas.length - qtd} passo={PASSO_LISTA} onMais={() => setQtd((q) => q + PASSO_LISTA)} />
+        </>
       )}
     </div>
   );

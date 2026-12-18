@@ -7,7 +7,7 @@ const { notificarAluno } = require('../lib/notificar');
 const { trialVencido } = require('../lib/auth-server');
 const { configuracao } = require('../lib/automacoes');
 const { automacaoDoAluno } = require('../lib/regras');
-const { emLotes } = require('../lib/atividade');
+const { emLotes, lerPaginas } = require('../lib/atividade');
 const { proximaDica, resumoCurto } = require('../lib/dicas');
 
 const fmtDia = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' });
@@ -25,8 +25,8 @@ async function rodarDicas({ supabase = getSupabaseAdmin(), agora = Date.now() } 
     if (trialVencido(t)) continue;
     const cfg = configuracao(t.automacoes);
     if (!cfg.dicasDias.includes(dow)) continue;
-    const { data: dicas } = await supabase.from('dicas_personal').select('id, titulo, corpo, niveis, objetivos, ativa, created_at').eq('treinador_id', t.id).eq('ativa', true);
-    if (!dicas || !dicas.length) continue;
+    const dicas = await lerPaginas(() => supabase.from('dicas_personal').select('id, titulo, corpo, niveis, objetivos, ativa, created_at').eq('treinador_id', t.id).eq('ativa', true));
+    if (!dicas.length) continue;
     const { data: todos } = await supabase.from('alunos').select('id, status, nivel, objetivo, regras').eq('treinador_id', t.id);
     const alunos = (todos || []).filter((a) => a.status === 'ativo' && automacaoDoAluno(a, 'dicas', cfg.ativo.dicas));
     if (!alunos.length) continue;

@@ -208,3 +208,45 @@ test('disparo: dica pausada ou sem nenhuma que combine não envia', async () => 
   assert.equal((await em('2026-12-14')).dicas, 0);
   assert.equal(t.notificacoes.length, 0);
 });
+
+test('biblioteca de sugestões: grande, sem chave repetida, todas válidas e em todos os assuntos', () => {
+  const chaves = new Set(MODELOS.map((m) => m.chave));
+  assert.equal(chaves.size, MODELOS.length, 'chaves únicas');
+  assert.ok(MODELOS.length >= 100, `tem ${MODELOS.length} sugestões`);
+  for (const m of MODELOS) assert.ok(!validarDica(m).erro, `${m.chave}: ${validarDica(m).erro}`);
+  const assuntos = new Set(MODELOS.map((m) => m.categoria));
+  for (const a of ['treino', 'alimentacao', 'rotina', 'comportamento', 'recuperacao', 'motivacao', 'saude', 'cardio']) assert.ok(assuntos.has(a), `falta o assunto ${a}`);
+});
+
+test('não há limite de dicas: dá para adicionar toda a biblioteca e criar mais, e a lista passa de mil', async () => {
+  const t = preparar();
+  estado.usuario = treinador();
+  const todas = await chamar(dicasApi, 'POST', {}, { acao: 'modelos', modelos: MODELOS.map((m) => m.chave) });
+  assert.equal(todas.codigo, 200);
+  assert.equal(t.dicas_personal.length, MODELOS.length);
+  assert.equal((await chamar(dicasApi, 'POST', {}, { acao: 'criar', titulo: 'Mais uma', corpo: 'Texto.', categoria: 'rotina' })).codigo, 200);
+  assert.equal((await chamar(dicasApi, 'POST', {}, { acao: 'criar', titulo: 'Assunto novo', corpo: 'Texto.', categoria: 'comportamento' })).codigo, 200);
+  for (let i = 0; i < 1100; i += 1) t.dicas_personal.push({ ...dica(`m${i}`), titulo: `Massa ${i}`, created_at: '2026-11-01T00:00:00Z' });
+  const lista = await chamar(dicasApi, 'GET', {});
+  assert.equal(lista.corpo.dicas.length, MODELOS.length + 2 + 1100, 'a lista não para nas mil primeiras');
+  estado.usuario = aluno();
+  const lido = await chamar(dicasApi, 'GET', {});
+  assert.ok(lido.corpo.dicas.length > 1000, 'o aluno também lê todas as que combinam com ele');
+});
+
+test('com muitas dicas o ciclo só recomeça depois de passar por todas', () => {
+  const todas = Array.from({ length: 150 }, (_, i) => dica(String(i + 1).padStart(3, '0'), { created_at: `2026-01-01T00:00:${String(i % 60).padStart(2, '0')}Z` }));
+  const al = { nivel: 'iniciante', objetivo: 'saude' };
+  const envios = [];
+  const vistas = new Set();
+  for (let d = 0; d < 150; d += 1) {
+    const dia = new Date(Date.UTC(2026, 0, 1 + d)).toISOString().slice(0, 10);
+    const p = proximaDica(todas, al, envios, dia);
+    assert.ok(p && !vistas.has(p.id), `dia ${d + 1}: ${p && p.id} já tinha sido enviada`);
+    vistas.add(p.id);
+    envios.push({ chave: `${dia}|${p.id}` });
+  }
+  assert.equal(vistas.size, 150);
+  const volta = proximaDica(todas, al, envios, '2026-12-31');
+  assert.ok(volta, 'depois da última, recomeça');
+});

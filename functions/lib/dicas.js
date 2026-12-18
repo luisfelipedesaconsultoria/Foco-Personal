@@ -7,10 +7,12 @@
 //   - O aviso abre "Dicas do seu personal" (/aluno/dicas), onde o aluno lê todas as dicas que combinam com ele.
 // Ligar o envio e escolher os dias é do personal (regra `dicas` em lib/automacoes.js; exceção por aluno em lib/regras.js).
 
+const { MODELOS_EXTRA } = require('./dicasModelos');
+
 const NIVEIS = ['iniciante', 'intermediario', 'avancado'];
 const OBJETIVOS = ['saude', 'hipertrofia', 'emagrecimento', 'forca', 'condicionamento'];
-const CATEGORIAS = ['treino', 'alimentacao', 'recuperacao', 'motivacao', 'saude'];
-const MAX_DICAS = 60;
+const CATEGORIAS = ['treino', 'alimentacao', 'recuperacao', 'motivacao', 'saude', 'rotina', 'comportamento', 'cardio'];
+// Não há limite de quantidade de dicas por personal: quanto mais dicas, mais demora o ciclo a recomeçar.
 
 const texto = (v, max) => String(v == null ? '' : v).replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, max);
 
@@ -95,7 +97,7 @@ function resumoCurto(corpo, max = 140) {
 }
 
 // Sugestões prontas: o personal toca em Adicionar e a dica passa a ser dele (pode editar). Textos gerais, sem prescrição individual.
-const MODELOS = [
+const MODELOS_BASE = [
   { chave: 'agua', categoria: 'recuperacao', niveis: [], objetivos: [], titulo: 'Água ao longo do dia', corpo: 'Não espere sentir sede para beber água: comece o dia com um copo e leve uma garrafa para o treino. Xixi clarinho é um bom sinal de que você está bem hidratado(a).' },
   { chave: 'sono', categoria: 'recuperacao', niveis: [], objetivos: [], titulo: 'O sono faz parte do treino', corpo: 'É dormindo que o corpo repara o músculo e recarrega a energia do dia seguinte. Tente dormir e acordar em horários parecidos e deixe o celular longe da cama 30 minutos antes.' },
   { chave: 'checkin', categoria: 'motivacao', niveis: [], objetivos: [], titulo: 'Seu check-in me ajuda a ajustar o treino', corpo: 'Leva 15 segundos: energia, sono, humor e dor. Com ele eu sei quando aliviar ou apertar o seu treino. Toque em Check-in de hoje no seu Início.' },
@@ -127,4 +129,6 @@ const MODELOS = [
   { chave: 'saude-rotina', categoria: 'saude', niveis: [], objetivos: ['saude'], titulo: 'Saúde se constrói com rotina', corpo: 'Treinar duas a três vezes por semana, dormir bem e comer com variedade já mudam disposição, humor e saúde. O foco é continuar, não ser perfeito.' },
 ];
 
-module.exports = { NIVEIS, OBJETIVOS, CATEGORIAS, MAX_DICAS, MODELOS, validarDica, chegaAoAluno, ultimosEnvios, proximaDica, dicasDoAluno, alcance, resumoCurto };
+const MODELOS = [...MODELOS_BASE, ...MODELOS_EXTRA];
+
+module.exports = { NIVEIS, OBJETIVOS, CATEGORIAS, MODELOS, validarDica, chegaAoAluno, ultimosEnvios, proximaDica, dicasDoAluno, alcance, resumoCurto };

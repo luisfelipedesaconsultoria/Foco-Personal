@@ -9,7 +9,8 @@
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, requireRole } = require('../lib/auth-server');
 const { configuracao } = require('../lib/automacoes');
-const { MODELOS, MAX_DICAS, validarDica, dicasDoAluno, alcance } = require('../lib/dicas');
+const { MODELOS, validarDica, dicasDoAluno, alcance } = require('../lib/dicas');
+const { lerPaginas } = require('../lib/atividade');
 
 const COLUNAS = 'id, titulo, corpo, categoria, niveis, objetivos, ativa, created_at';
 
@@ -34,16 +35,15 @@ module.exports = async (req, res) => {
         return;
       }
       const { data: aluno } = await supabase.from('alunos').select('id, nivel, objetivo').eq('id', auth.alunoId).maybeSingle();
-      const { data: dicas } = await supabase.from('dicas_personal').select(COLUNAS).eq('treinador_id', auth.treinadorId).eq('ativa', true);
+      const dicas = await lerPaginas(() => supabase.from('dicas_personal').select(COLUNAS).eq('treinador_id', auth.treinadorId).eq('ativa', true));
       const { data: envios } = await supabase.from('automacao_envios').select('chave').eq('aluno_id', auth.alunoId).eq('regra', 'dica');
       res.status(200).json({ dicas: dicasDoAluno(dicas || [], aluno || {}, envios || []) });
       return;
     }
 
     const treinadorId = auth.treinadorId;
-    const { data: existentes, error: erroLista } = await supabase.from('dicas_personal').select(COLUNAS).eq('treinador_id', treinadorId).order('created_at', { ascending: false });
-    if (erroLista) throw erroLista;
-    const lista = existentes || [];
+    // Sem limite de quantidade: lê em páginas para não parar nas mil primeiras linhas.
+    const lista = await lerPaginas(() => supabase.from('dicas_personal').select(COLUNAS).eq('treinador_id', treinadorId).order('created_at', { ascending: false }));
 
     if (req.method === 'POST') {
       const body = req.body || {};
@@ -58,10 +58,6 @@ module.exports = async (req, res) => {
           return;
         }
         const novos = escolhidos.filter((m) => !lista.some((d) => d.titulo === m.titulo));
-        if (lista.length + novos.length > MAX_DICAS) {
-          res.status(400).json({ error: `Você pode ter até ${MAX_DICAS} dicas.` });
-          return;
-        }
         if (novos.length) {
           const { error } = await supabase.from('dicas_personal').insert(novos.map((m) => ({ treinador_id: treinadorId, titulo: m.titulo, corpo: m.corpo, categoria: m.categoria, niveis: m.niveis, objetivos: m.objetivos })));
           if (error) throw error;
@@ -70,10 +66,6 @@ module.exports = async (req, res) => {
         const { valor, erro } = validarDica(body);
         if (erro) {
           res.status(400).json({ error: erro });
-          return;
-        }
-        if (lista.length >= MAX_DICAS) {
-          res.status(400).json({ error: `Você pode ter até ${MAX_DICAS} dicas. Apague ou pause alguma.` });
           return;
         }
         const { error } = await supabase.from('dicas_personal').insert({ treinador_id: treinadorId, ...valor });
@@ -101,7 +93,7 @@ module.exports = async (req, res) => {
       }
     }
 
-    const { data: atuais } = req.method === 'GET' ? { data: lista } : await supabase.from('dicas_personal').select(COLUNAS).eq('treinador_id', treinadorId).order('created_at', { ascending: false });
+    const atuais = req.method === 'GET' ? lista : await lerPaginas(() => supabase.from('dicas_personal').select(COLUNAS).eq('treinador_id', treinadorId).order('created_at', { ascending: false }));
     const { data: t } = await supabase.from('treinadores').select('automacoes').eq('id', treinadorId).maybeSingle();
     const { data: todos } = await supabase.from('alunos').select('id, status, nivel, objetivo').eq('treinador_id', treinadorId);
     const alunos = (todos || []).filter((a) => a.status === 'ativo');

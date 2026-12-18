@@ -363,12 +363,12 @@ export const GUIA_MARKETING = {
           nome: "Dicas do personal: presença que não depende de você",
           para: "Você escreve (ou escolhe entre as sugestões prontas) dicas curtas e o app as entrega nos dias que você marcar, para cada aluno conforme o nível e o objetivo dele.",
           como: [
-            "Em Mais > Comunicar > Dicas para alunos, adicione sugestões ou escreva as suas, escolha para quem vão (iniciantes, quem quer emagrecer, avançados…) e os dias da semana.",
-            "O aluno recebe uma dica por dia marcado, toca no aviso e abre Conta > Dicas do seu personal, onde lê todas as que combinam com ele.",
+            "Em Mais > Comunicar > Dicas para alunos, toque em Adicionar todas nas sugestões prontas (mais de 100, de treino, alimentação, rotina, comportamento, recuperação, motivação, saúde e cardio) ou escreva as suas, escolha para quem vão (iniciantes, quem quer emagrecer, avançados…) e os dias da semana.",
+            "O aluno recebe uma dica por dia marcado, toca no aviso e abre Conta > Dicas do seu personal, onde lê todas as que combinam com ele. Não há limite: ele só vê uma dica repetida depois de passar por todas.",
             "Preencha o nível e o objetivo na ficha de cada aluno: é isso que faz a dica certa chegar à pessoa certa.",
-            "Use as dicas para reforçar o que você ensina: técnica, sono, alimentação geral, motivação e o uso do app.",
+            "Use as dicas para reforçar o que você ensina: técnica, rotina, comportamento, sono, alimentação geral, motivação e o uso do app.",
           ],
-          ganho: "Mantém você presente na rotina do aluno três vezes por semana sem gastar tempo de conversa.",
+          ganho: "Mantém você presente na rotina do aluno três vezes por semana sem gastar tempo de conversa, e com uma biblioteca grande ele não recebe a mesma dica por meses.",
           rota: "/treinador/dicas",
         },
         {

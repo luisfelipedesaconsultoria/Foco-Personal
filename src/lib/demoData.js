@@ -1035,6 +1035,9 @@ const demoModelosDicas = [
   { chave: "checkin", categoria: "motivacao", niveis: [], objetivos: [], titulo: "Seu check-in me ajuda a ajustar o treino", corpo: "Leva 15 segundos: energia, sono, humor e dor. Com ele eu sei quando aliviar ou apertar o seu treino." },
   { chave: "ini-constancia", categoria: "motivacao", niveis: ["iniciante"], objetivos: [], titulo: "Constância vale mais que intensidade", corpo: "Três treinos simples por semana, todas as semanas, vencem um mês heroico seguido de pausa." },
   { chave: "emag-balanca", categoria: "motivacao", niveis: [], objetivos: ["emagrecimento"], titulo: "A balança não conta tudo", corpo: "O peso oscila com água, sal e sono. Olhe também as medidas, as fotos e as cargas na aba Evolução do app." },
+  { chave: "rot-horario", categoria: "rotina", niveis: [], objetivos: [], titulo: "Escolha um horário fixo", corpo: "Treinar no mesmo horário cria hábito. Escolha o momento do dia em que você tem mais chance de cumprir e proteja esse compromisso como uma reunião." },
+  { chave: "cmp-dois-min", categoria: "comportamento", niveis: [], objetivos: [], titulo: "A regra dos dois minutos", corpo: "Sem vontade? Comprometa-se com só dois minutos: calce o tênis e comece o aquecimento. Quase sempre você continua." },
+  { chave: "car-conversa", categoria: "cardio", niveis: [], objetivos: [], titulo: "O teste da conversa", corpo: "No cardio leve, você deve conseguir falar frases curtas sem ficar sem ar. Se não consegue, diminua um pouco o ritmo." },
   { chave: "forca-video", categoria: "treino", niveis: [], objetivos: ["forca"], titulo: "Grave a sua série mais pesada", corpo: "Um vídeo curto mostra detalhes que você não sente na hora. Envie pelo app: eu corrijo e você sobe a carga com segurança." },
 ];
 const demoChegaAoAluno = (d, a) => (!d.niveis.length || d.niveis.includes(a.nivel)) && (!d.objetivos.length || d.objetivos.includes(a.objetivo));

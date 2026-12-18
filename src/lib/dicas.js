@@ -1,7 +1,12 @@
 import { NIVEIS, OBJETIVOS, rotuloDe } from "./perfilAluno";
 
 // Dicas do personal: rótulos e textos curtos para as telas. A regra de quem recebe o quê mora no servidor (functions/lib/dicas.js).
-export const CATEGORIAS = [["treino", "Treino"], ["alimentacao", "Alimentação"], ["recuperacao", "Recuperação"], ["motivacao", "Motivação"], ["saude", "Saúde"]];
+export const CATEGORIAS = [["treino", "Treino"], ["alimentacao", "Alimentação"], ["rotina", "Rotina"], ["comportamento", "Comportamento"], ["recuperacao", "Recuperação"], ["motivacao", "Motivação"], ["saude", "Saúde"], ["cardio", "Cardio"]];
+// Quantas dicas as listas mostram de cada vez (não há limite de quantidade, então a lista mostra aos poucos).
+export const PASSO_LISTA = 10;
+
+// Só as dicas do assunto escolhido ("" = todas). Se o assunto escolhido não existe mais na lista, mostra todas.
+export const filtrarPorAssunto = (dicas, assunto) => (assunto && dicas.some((d) => d.categoria === assunto) ? dicas.filter((d) => d.categoria === assunto) : dicas);
 // Segunda a domingo; o número é o dia da semana do servidor (0 = domingo).
 export const DIAS_SEMANA = [[1, "Seg", "segunda"], [2, "Ter", "terça"], [3, "Qua", "quarta"], [4, "Qui", "quinta"], [5, "Sex", "sexta"], [6, "Sáb", "sábado"], [0, "Dom", "domingo"]];
 

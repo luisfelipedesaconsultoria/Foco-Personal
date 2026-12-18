@@ -14,6 +14,8 @@ const ruido = (e) => !/favicon|Failed to load resource|net::ERR|googleapis|gstat
 const clicar = (testid) => `document.querySelector('[data-testid="${testid}"]').click()`;
 const preencher = (ev, seletor, valor) =>
   ev(`(() => { const el = document.querySelector(${JSON.stringify(seletor)}); const proto = el.tagName === 'TEXTAREA' ? HTMLTextAreaElement : HTMLInputElement; Object.getOwnPropertyDescriptor(proto.prototype, 'value').set.call(el, ${JSON.stringify(valor)}); el.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+const escolher = (ev, seletor, valor) =>
+  ev(`(() => { const el = document.querySelector(${JSON.stringify(seletor)}); Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(el, ${JSON.stringify(valor)}); el.dispatchEvent(new Event('change', { bubbles: true })); })()`);
 const botao = (rotulo) => `[...document.querySelectorAll('button')].find((b) => b.innerText.trim() === ${JSON.stringify(rotulo)})`;
 const medidas = (raiz) => `JSON.stringify({ lateral: document.documentElement.scrollWidth > innerWidth + 1, telas: +(document.documentElement.scrollHeight / innerHeight).toFixed(2), pequenos: [...document.querySelectorAll(${JSON.stringify(raiz)} + ' button:not([aria-label=Fechar]):not([role=switch])')].filter((b) => { const r = b.getBoundingClientRect(); return r.height > 0 && (r.height < 43.5 || r.width < 43.5); }).map((b) => (b.getAttribute('aria-label') || b.innerText || '').slice(0, 30)) })`;
 
@@ -84,6 +86,33 @@ for (const tema of ["escuro", "claro"]) {
     await ev(`document.querySelector('[aria-label="Fechar"]').click()`);
     await dormir(400);
     confere(await temTexto("Suas dicas · 6"), "adicionar uma sugestão entra na lista");
+
+    // biblioteca grande: filtrar por assunto, adicionar todas de um assunto e todas de uma vez; a lista mostra aos poucos
+    await ev(clicar("abrir-sugestoes"));
+    await dormir(500);
+    await escolher(ev, 'select[aria-label="Filtrar sugestões por assunto"]', "rotina");
+    await dormir(300);
+    confere(await temTexto("Adicionar todas deste assunto (1)"), "filtrar por Rotina mostra a sugestão do assunto e o botão de adicionar todas dele");
+    await ev(clicar("adicionar-todas"));
+    await dormir(700);
+    confere(await temTexto("Tudo já adicionado"), "depois de adicionar, o assunto fica completo");
+    await escolher(ev, 'select[aria-label="Filtrar sugestões por assunto"]', "");
+    await dormir(300);
+    confere(await temTexto("Adicionar todas (6)"), "sem filtro, o botão soma o que ainda falta");
+    await ev(clicar("adicionar-todas"));
+    await dormir(800);
+    await ev(`document.querySelector('[aria-label="Fechar"]').click()`);
+    await dormir(500);
+    confere(await temTexto("Suas dicas · 13"), "adicionar todas leva a lista a 13 dicas (sem limite)");
+    const antes = await ev(`document.querySelectorAll('[data-testid="lista-dicas"] > button').length`);
+    confere(antes === 10 && (await temTexto("Ver mais 3")), `a lista mostra 10 e oferece "Ver mais 3" (mostra ${antes})`);
+    await ev(clicar("ver-mais"));
+    await dormir(300);
+    confere((await ev(`document.querySelectorAll('[data-testid="lista-dicas"] > button').length`)) === 13, "Ver mais mostra as 13");
+    await escolher(ev, 'select[aria-label="Filtrar dicas por assunto"]', "comportamento");
+    await dormir(300);
+    confere((await ev(`document.querySelectorAll('[data-testid="lista-dicas"] > button').length`)) === 1, "filtrar por Comportamento mostra só a dica do assunto");
+    await foto(`dicas-filtro-${tema}`);
   }, { altura: 844 });
   confere(!erros.some(ruido), `(${tema}) sem erros de console`);
 }
