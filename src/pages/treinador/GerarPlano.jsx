@@ -21,6 +21,7 @@ import AvisoSaude from "../../components/AvisoSaude";
 import BarraDePassos from "../../components/BarraDePassos";
 import CicloDoAluno from "../../components/CicloDoAluno";
 import DiagnosticoDoAluno from "../../components/DiagnosticoDoAluno";
+import AdaptarTreino, { chaveTroca } from "../../components/periodizacao/AdaptarTreino";
 import { REGIOES_CUIDADO as RESTRICOES } from "../../lib/saude";
 import { NIVEIS, OBJETIVOS } from "../../lib/perfilAluno";
 
@@ -118,6 +119,8 @@ export default function GerarPlano() {
   const [sug, setSug] = useState(null);
   const [nomePrograma, setNomePrograma] = useState("");
   const [nomesDias, setNomesDias] = useState([]);
+  // Trocas de exercício aceitas em "Adaptar aos cuidados": { "dia|indice": { de, por } }. Valem só para o treino escolhido.
+  const [trocas, setTrocas] = useState({});
   const [abertaFim, setAbertaFim] = useState(null);
   const [todosTreinos, setTodosTreinos] = useState(false);
   // O que o diagnóstico acrescenta ao perfil: tempo por treino, cuidado com o esforço e semanas até a meta do aluno.
@@ -246,7 +249,8 @@ export default function GerarPlano() {
       setSemanas(r.semanas);
       setAvisos(r.avisos || []);
       setSessoes(p.dias);
-      if (!porqueMexido) setPorque(r.porque || textoPorque(r.modelo, r.motivos));
+      // Com o diagnóstico, o porquê já abre escrito com o que o aluno respondeu (o personal revisa e muda o que quiser).
+      if (!porqueMexido) setPorque(de.recado ? `${de.recado} ${r.porque || textoPorque(r.modelo, r.motivos)}`.slice(0, 600) : r.porque || textoPorque(r.modelo, r.motivos));
       setTreinoSel(r.treinos?.[0]?.id || (atual?.programa?.dias?.length ? "atual" : null));
       setPasso(3);
     } catch (err) {
@@ -271,7 +275,7 @@ export default function GerarPlano() {
     setExtras(novosExtras);
     setModo("auto");
     setTipo(null);
-    await verSugestao({ perfil: novoPerfil, modalidade: novaModalidade, variaveis: novasVariaveis, extras: novosExtras });
+    await verSugestao({ perfil: novoPerfil, modalidade: novaModalidade, variaveis: novasVariaveis, extras: novosExtras, recado: diag.data.recado });
   };
 
   // Chegou pelo aviso "aluno respondeu o diagnóstico" (ou por "Montar com o diagnóstico"): a sugestão já abre pronta no passo 3.
@@ -309,12 +313,20 @@ export default function GerarPlano() {
   useEffect(() => {
     setNomePrograma(usandoAtual ? atual?.blocoNome || "" : tpl?.nome || "");
     setNomesDias(diasBase.map((d) => ({ nome: d.nome || "", original: d.nome || "" })));
+    setTrocas({});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [treinoSel, tpl?.id, usandoAtual, atual?.blocoNome]);
 
   const regioes = useMemo(() => [...new Set([...(perfil.restricoes || []), ...(sug?.regioes || [])])], [perfil.restricoes, sug]);
   const cfgComplementos = temComplemento(complementos) ? { ...complementos, regioes, local: perfil.local } : null;
-  const diasComNomes = diasBase.map((d, i) => ({ ...d, nome: (nomesDias[i]?.nome || "").trim() || d.nome }));
+  const diasComNomes = diasBase.map((d, i) => ({
+    ...d,
+    nome: (nomesDias[i]?.nome || "").trim() || d.nome,
+    exercicios: (d.exercicios || []).map((e, j) => {
+      const t = trocas[chaveTroca(i, j)];
+      return t ? { ...e, nome: t.por.nome, videoUrl: t.por.videoUrl || undefined, exercicioId: undefined, trocadoDe: e.trocadoDe || e.nome } : e;
+    }),
+  }));
   const nomeFinal = (nomePrograma || "").trim() || (usandoAtual ? atual?.blocoNome : tpl?.nome) || "";
   // Em um programa que o aluno já tem, mobilidade/alongamento/cardio só mudam se o personal mexeu neles.
   const corpoComplementos = usandoAtual ? (compMexido ? { complementos: cfgComplementos } : {}) : cfgComplementos ? { complementos: cfgComplementos } : {};
@@ -385,6 +397,7 @@ export default function GerarPlano() {
   const alternarFim = (id) => setAbertaFim((x) => (x === id ? null : id));
   const blocoFinal = (
     <>
+      {diasBase.length > 0 && <AdaptarTreino alunoId={alunoId} dias={diasBase} regioes={regioes} trocas={trocas} onTrocas={setTrocas} />}
       <SectionLabel>Personalizar</SectionLabel>
       <Secao id="nomes" titulo="Nome do programa e dos treinos" resumo={nomeFinal || "Dê um nome"} aberto={abertaFim === "nomes"} onToggle={() => alternarFim("nomes")} feito={!!nomeFinal}>
         <NomesDoPrograma programa={nomePrograma} onPrograma={setNomePrograma} dias={nomesDias} onDias={setNomesDias} original={usandoAtual ? atual?.blocoNome : tpl?.nome} />
@@ -441,7 +454,7 @@ export default function GerarPlano() {
 
       <AvisoSaude saude={saude.data} alunoId={alunoId} nome={aluno.nome} travado={!!saude.data?.travado} className="mb-4" />
 
-      {!editar && diag.data && (
+      {diag.data && (
         <div className="mb-4">
           <DiagnosticoDoAluno diag={diag} semAlertaParq={!!saude.data?.exigeLiberacao} aberto={diagAberto} onToggle={() => setAbertaDiag(!diagAberto)} />
         </div>

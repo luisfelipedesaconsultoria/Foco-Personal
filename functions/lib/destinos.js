@@ -30,6 +30,8 @@ function destinoPadrao(papel, tipo, alunoId) {
       return alunoId ? `/treinador/alunos/${alunoId}` : '/treinador/atencao';
     case 'diagnostico_respondido':
       return alunoId ? `/treinador/alunos/${alunoId}/gerar-plano?auto=1` : '/treinador/atencao';
+    case 'diagnostico_atualizado':
+      return alunoId ? `/treinador/alunos/${alunoId}/gerar-plano?editar=1` : '/treinador/atencao';
     case 'aluno_chegou':
       return alunoId ? `/treinador/atendimento/${alunoId}` : '/treinador/agenda';
     case 'cardio_extra':

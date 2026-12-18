@@ -3,9 +3,12 @@ const { verifyRequestAuth } = require('../../lib/auth-server');
 const { resolverDestino } = require('../../lib/destinos');
 
 // Avisos que o aluno gera para o treinador: nunca aparecem no feed do aluno.
-const SO_DO_TREINADOR = '(checkin_recebido,pagamento_recebido,avaliacao_recebida,mensagem_aluno,chat_aluno,resumo_semana,assinatura,dor_relatada,video_correcao,aluno_chegou,aluno_treinou)';
+// Avisos que o sistema cria PARA O PERSONAL sobre um aluno (o aluno_id aponta o aluno de quem se fala). Nunca entram no feed do aluno.
+// Todo tipo novo enviado com avisarTreinador entra aqui: o teste notificacoes-feed.test.js confere.
+const SO_DO_TREINADOR_LISTA = ['checkin_recebido', 'pagamento_recebido', 'avaliacao_recebida', 'mensagem_aluno', 'chat_aluno', 'resumo_semana', 'assinatura', 'dor_relatada', 'video_correcao', 'aluno_chegou', 'aluno_treinou', 'aluno_cadastrou', 'aluno_faltou', 'cardio_extra', 'interessado', 'diagnostico_respondido', 'diagnostico_atualizado'];
+const SO_DO_TREINADOR = `(${SO_DO_TREINADOR_LISTA.join(',')})`;
 
-module.exports = async (req, res) => {
+const handler = async (req, res) => {
   if (req.method !== 'GET' && req.method !== 'POST') {
     res.status(405).json({ error: 'Method not allowed' });
     return;
@@ -80,3 +83,6 @@ module.exports = async (req, res) => {
     res.status(err.status || 500).json({ error: err.message });
   }
 };
+
+module.exports = handler;
+module.exports.SO_DO_TREINADOR_LISTA = SO_DO_TREINADOR_LISTA;

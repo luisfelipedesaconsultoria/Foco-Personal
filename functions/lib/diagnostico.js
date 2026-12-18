@@ -26,6 +26,10 @@ const ROTULO_OBJETIVO = { hipertrofia: 'ganhar massa', forca: 'ficar mais forte'
 const ROTULO_CONDICAO = { hipertensao: 'pressão alta', diabetes: 'diabetes', cardiopatia: 'problema de coração', asma: 'asma', osteoporose: 'osteoporose', gestante: 'gestação', cirurgia: 'cirurgia recente', hernia: 'hérnia de disco' };
 // Condições que pedem o aval do médico antes de intensificar: o app lembra o personal, não decide.
 const PEDEM_LIBERACAO = ['cardiopatia', 'gestante', 'cirurgia', 'hipertensao', 'diabetes', 'osteoporose', 'hernia'];
+// Dessas, o aval vale antes de qualquer treino (o app avisa e deixa pedir em um toque; quem decide é o médico e o personal).
+const VERMELHAS = ['cardiopatia', 'gestante', 'cirurgia'];
+const ROTULO_SITUACAO = { treinando: 'está treinando', parou_1_3m: 'parou há 1 a 3 meses', parou_3m_mais: 'parou há mais de 3 meses' };
+const ROTULO_LOCAL = { academia: 'academia completa', maquinas: 'só máquinas', casa: 'em casa' };
 const DATA = /^\d{4}-\d{2}-\d{2}$/;
 const DIA_MS = 24 * 60 * 60 * 1000;
 
@@ -220,7 +224,7 @@ function perfilDePrescricao({ diagnostico = null, aluno = {}, ficha = { regioes:
   perfil.conservador = condicoes.length > 0;
   if (condicoes.length) {
     item('condicoes', 'aluno', condicoes, 'sugestao');
-    aviso('atencao', `O aluno informou ${condicoes.map((c) => ROTULO_CONDICAO[c]).join(', ')}. Deixei a sugestão mais conservadora${condicoes.some((c) => PEDEM_LIBERACAO.includes(c)) ? ' e vale registrar a liberação médica na ficha de saúde' : ''}.`);
+    aviso('atencao', `O aluno informou ${condicoes.map((c) => ROTULO_CONDICAO[c]).join(', ')}. Deixei a sugestão mais conservadora.`);
   } else if (Array.isArray(r.condicoes)) {
     item('condicoes', 'aluno', ['nenhum'], 'sugestao');
   } else {
@@ -264,10 +268,69 @@ function perfilDePrescricao({ diagnostico = null, aluno = {}, ficha = { regioes:
   if (!respondido) aviso('atencao', 'O aluno ainda não respondeu o diagnóstico: a sugestão usa as alternativas abaixo. Peça agora e refaça em um toque quando ele responder.');
   else if (itens.filter((i) => i.origem === 'assumido').length) aviso('info', 'O aluno deixou algumas perguntas em branco: veja abaixo o que o sistema assumiu em cada uma.');
 
-  return { respondido, respondidoEm: diagnostico ? diagnostico.respondidoEm || null : null, perfil: { ...perfil, idade: aluno.idade || null, genero: aluno.genero || null }, itens, avisos };
+  const triagem = triagemDeSaude({ condicoes, anamnese, ficha, idade: aluno.idade, cuidados: perfil.restricoes });
+  return { respondido, respondidoEm: diagnostico ? diagnostico.respondidoEm || null : null, perfil: { ...perfil, idade: aluno.idade || null, genero: aluno.genero || null }, itens, avisos, triagem, recado: recadoDoAluno(r, perfil, hoje) };
+}
+
+// Triagem de saúde em três cores, para o personal ver de relance: vermelho (pede o aval do médico e ele ainda não está registrado),
+// amarelo (há algo a observar) e verde. O app não diagnostica: junta o que o aluno contou, o PAR-Q e a liberação que o personal registrou.
+function triagemDeSaude({ condicoes = [], anamnese = null, ficha = null, idade = null, cuidados = [] }) {
+  const motivos = [];
+  const vermelhas = condicoes.filter((c) => VERMELHAS.includes(c));
+  const parq = !!(anamnese && anamnese.termo_aceito && anamnese.alerta);
+  const liberado = !!(ficha && ficha.liberacao);
+  const precisaLiberacao = vermelhas.length > 0 || parq;
+  if (vermelhas.length) motivos.push(`Pede o aval do médico antes de intensificar: ${vermelhas.map((c) => ROTULO_CONDICAO[c]).join(', ')}`);
+  if (parq) motivos.push('O PAR-Q tem alerta (alguma resposta "sim")');
+  const outras = condicoes.filter((c) => !VERMELHAS.includes(c));
+  if (outras.length) motivos.push(`Condição informada: ${outras.map((c) => ROTULO_CONDICAO[c]).join(', ')}`);
+  if (idade && idade >= 60) motivos.push('Aluno com 60 anos ou mais');
+  if (cuidados.length >= 2) motivos.push(`Cuidado em ${cuidados.length} regiões do corpo`);
+  if (precisaLiberacao && liberado) motivos.push('Liberação médica já registrada na ficha');
+  const nivel = precisaLiberacao && !liberado ? 'vermelho' : motivos.length ? 'amarelo' : 'verde';
+  return { nivel, motivos, precisaLiberacao, liberado };
+}
+
+// O "porquê" do treino em palavras do aluno, só com o que ele realmente respondeu. O personal lê, muda o que quiser e atribui.
+function recadoDoAluno(r, perfil, hoje) {
+  const partes = [];
+  const como = [];
+  if (r.dias) como.push(`${r.dias} ${r.dias === 1 ? 'treino' : 'treinos'} por semana`);
+  if (r.minutos) como.push(`cerca de ${r.minutos} minutos cada`);
+  if (como.length) partes.push(`Montei ${como.join(', ')}${r.objetivo ? `, pensando em ${ROTULO_OBJETIVO[r.objetivo]}` : ''}.`);
+  else if (r.objetivo) partes.push(`Montei o seu treino pensando em ${ROTULO_OBJETIVO[r.objetivo]}.`);
+  if (r.local === 'casa') partes.push('Pensei no treino em casa, com o que você tem.');
+  if (perfil.restricoes && perfil.restricoes.length) partes.push(`Levei em conta o cuidado com ${perfil.restricoes.map((x) => REGIOES[x].rotulo).join(' e ')}.`);
+  if (r.situacao === 'parou_1_3m' || r.situacao === 'parou_3m_mais') partes.push('Como você ficou um tempo parado, começamos mais leve para o corpo reaprender.');
+  if (r.sono === 'menos6' || r.estresse === 'alto') partes.push('Ajustei o esforço para respeitar o seu sono e a sua rotina.');
+  else if ((r.condicoes || []).some((c) => c !== 'nenhum')) partes.push('Deixei o esforço mais conservador por causa da sua saúde.');
+  if (perfil.semanas) partes.push(`Nosso foco é chegar bem em ${r.metaTexto ? `"${r.metaTexto}"` : 'sua meta'} em ${perfil.semanas} semanas.`);
+  return partes.join(' ').slice(0, 420);
+}
+
+// O que mudou de uma resposta para outra, só o que importa para o treino (dor nova, menos dias, outro local...). Lista de frases curtas.
+function mudancasDoDiagnostico(antes, depois) {
+  const a = lerGuardado(antes);
+  const d = lerGuardado(depois);
+  const m = [];
+  const novos = (chave) => (d[chave] || []).filter((x) => x !== 'nenhum' && !(a[chave] || []).includes(x));
+  const regioes = novos('cuidados');
+  if (regioes.length) m.push(`dor nova (${regioes.map((x) => REGIOES[x].rotulo).join(', ')})`);
+  else if (d.dorTexto && d.dorTexto !== a.dorTexto) m.push(`dor: "${d.dorTexto.slice(0, 60)}"`);
+  const condicoes = novos('condicoes');
+  if (condicoes.length) m.push(`condição nova: ${condicoes.map((x) => ROTULO_CONDICAO[x]).join(', ')}`);
+  if (d.dias && a.dias && d.dias !== a.dias) m.push(`dias por semana: ${a.dias} → ${d.dias}`);
+  if (d.minutos && a.minutos && d.minutos !== a.minutos) m.push(`tempo por treino: ${a.minutos} → ${d.minutos} min`);
+  if (d.local && a.local && d.local !== a.local) m.push(`local: ${ROTULO_LOCAL[a.local]} → ${ROTULO_LOCAL[d.local]}`);
+  if (d.situacao && d.situacao !== a.situacao && d.situacao !== 'treinando') m.push(`${ROTULO_SITUACAO[d.situacao]}`);
+  if (d.objetivo && a.objetivo && d.objetivo !== a.objetivo) m.push(`objetivo: ${ROTULO_OBJETIVO[a.objetivo]} → ${ROTULO_OBJETIVO[d.objetivo]}`);
+  if (d.sono === 'menos6' && a.sono !== 'menos6') m.push('dorme menos de 6 h');
+  if (d.estresse === 'alto' && a.estresse !== 'alto') m.push('estresse alto');
+  if (d.evitar && d.evitar !== a.evitar) m.push(`quer evitar: "${d.evitar.slice(0, 60)}"`);
+  return m;
 }
 
 module.exports = {
-  OBJETIVOS, EXPERIENCIAS, SITUACOES, MINUTOS, LOCAIS, EQUIPAMENTOS, CONDICOES, SONOS, ESTRESSES, FOCOS, NIVEL_DA_EXPERIENCIA, PEDEM_LIBERACAO,
+  OBJETIVOS, EXPERIENCIAS, SITUACOES, MINUTOS, LOCAIS, EQUIPAMENTOS, CONDICOES, SONOS, ESTRESSES, FOCOS, NIVEL_DA_EXPERIENCIA, PEDEM_LIBERACAO, VERMELHAS, triagemDeSaude, mudancasDoDiagnostico,
   validar, lerGuardado, perfilDePrescricao, semanasAte,
 };

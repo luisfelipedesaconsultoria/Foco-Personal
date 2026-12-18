@@ -152,6 +152,7 @@ export const GUIA_MARKETING = {
             "Deixe ligada, em Convidar alunos, a regra Pedir o perfil de treino ao aluno novo: o formulário abre logo depois do termo de saúde.",
             "Quando ele responder, você recebe um aviso. Tocar nele abre a periodização já sugerida: você confere o que o sistema assumiu onde ele deixou em branco, ajusta e atribui.",
             "Quem pediu para treinar e ainda não respondeu aparece em Atenção com o botão Pedir diagnóstico: um toque e ele recebe o aviso.",
+            "O sistema já confere o treino contra as dores e o que o aluno quer evitar, sugere as trocas e escreve o porquê do treino. Mostre isso: o aluno vê que alguém olhou para ele, não para um modelo pronto.",
             "Conte isso na venda: \"você responde 2 minutos e eu monto o seu treino pelas suas respostas, dores e rotina\". Mostra método e cuidado antes do primeiro treino.",
           ],
           ganho: "O aluno sente que o treino foi feito para ele logo no começo, e você gasta minutos, não horas, para prescrever.",

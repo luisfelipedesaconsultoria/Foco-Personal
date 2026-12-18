@@ -15,6 +15,7 @@ export const META_AVISO = {
   dica: { rotulo: "Dica do personal", icone: IconBolt, acao: "Ler a dica" },
   diagnostico: { rotulo: "Perfil de treino", icone: IconTarget, acao: "Responder" },
   diagnostico_respondido: { rotulo: "Diagnóstico", icone: IconTarget, acao: "Montar o treino" },
+  diagnostico_atualizado: { rotulo: "Perfil atualizado", icone: IconTarget, acao: "Adaptar o treino" },
   cuidado: { rotulo: "Seu personal", icone: IconMegaphone, acao: "Abrir" },
   progresso: { rotulo: "Evolução", icone: IconTrend, acao: "Ver evolução" },
   combinados: { rotulo: "Combinados", icone: IconReport, acao: "Ler e confirmar" },
@@ -60,6 +61,8 @@ export function destinoPadrao(papel, tipo, alunoId) {
       return alunoId ? `/treinador/atendimento/${alunoId}` : "/treinador/agenda";
     case "diagnostico_respondido":
       return alunoId ? `/treinador/alunos/${alunoId}/gerar-plano?auto=1` : "/treinador";
+    case "diagnostico_atualizado":
+      return alunoId ? `/treinador/alunos/${alunoId}/gerar-plano?editar=1` : "/treinador";
     case "aluno_treinou":
       return alunoId ? `/treinador/alunos/${alunoId}` : "/treinador";
     case "mensagem_aluno":

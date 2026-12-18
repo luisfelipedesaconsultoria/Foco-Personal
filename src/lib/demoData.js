@@ -273,6 +273,10 @@ export function demoTreinoAtual() {
         ajuste: "automatico",
         total: 8,
         semanaAtual: 3,
+        // As semanas dependem de uma tabela definida mais adiante neste arquivo: lidas só quando alguém pede.
+        get semanas() {
+          return demoSemanasDoModelo("ondulatoria_diaria", 8).semanas;
+        },
         explicacao: "Cada treino da semana tem uma intensidade diferente: um pesado, um médio e um leve.",
         porque: "Você já treina com regularidade e consegue 3 treinos por semana. Variar a intensidade em cada treino ajuda a evoluir sem estagnar.",
         orientacao: "Nos treinos pesados, descanse 2 a 3 minutos entre as séries. Se sentir o ombro, avise antes de continuar.",
@@ -1086,13 +1090,17 @@ const demoLeituras = {
     respondido: true, respondidoEm: "2026-12-16T13:10:00Z",
     perfil: { objetivo: "emagrecimento", nivel: "iniciante", pausa: false, dias: 3, minutos: 45, local: "academia", modalidade: "musculacao", restricoes: ["joelho"], conservador: false, esforco: "padrao", leve: "", foco: "gluteo", semanas: 12, idade: 29, genero: "feminino" },
     itens: [di("objetivo", "ficha", "emagrecimento"), di("nivel", "ficha", "iniciante"), di("situacao", "aluno", "treinando"), di("dias", "aluno", 3), di("minutos", "aluno", 45), di("local", "aluno", "academia"), di("modalidade", "aluno", "musculacao"), di("cuidados", "aluno", ["joelho"]), di("condicoes", "aluno", ["nenhum"]), di("recuperacao", "aluno", { sono: "6a7", estresse: "medio" }), di("foco", "aluno", "gluteo"), di("meta", "aluno", { texto: "Casamento", data: "2027-03-12" }), di("evitar", "aluno", "burpee", "conferir")],
+    triagem: { nivel: "vermelho", motivos: ["O PAR-Q tem alerta (alguma resposta \"sim\")", "Cuidado em 2 regiões do corpo"], precisaLiberacao: true, liberado: false },
+    recado: "Montei 3 treinos por semana, cerca de 45 minutos cada, pensando em emagrecer. Levei em conta o cuidado com joelho. Nosso foco é chegar bem em \"Casamento\" em 12 semanas.",
     avisos: [{ tipo: "info", texto: "Há uma meta com data (Casamento): montei o ciclo com 12 semanas para chegar a ela." }, { tipo: "atencao", texto: 'O aluno pediu para evitar: "burpee". Confira os exercícios do treino antes de atribuir.' }],
   },
   "demo-4": {
     respondido: true, respondidoEm: "2026-12-15T09:40:00Z",
     perfil: { objetivo: "forca", nivel: "intermediario", pausa: false, dias: 4, minutos: 60, local: "maquinas", modalidade: "musculacao", restricoes: [], conservador: false, esforco: "padrao", leve: "", idade: 41, genero: "masculino" },
     itens: [di("objetivo", "ficha", "forca"), di("nivel", "ficha", "intermediario"), di("situacao", "assumido", "treinando", "sugestao", { aviso: "O aluno não disse se está treinando ou parado.", alternativa: 'Considerei que ele está treinando. Se voltou de uma pausa, ligue "Voltando de uma pausa" na sugestão.' }), di("dias", "aluno", 4), di("minutos", "assumido", 60, "sugestao", demoLacunas.minutos), di("local", "aluno", "maquinas"), di("modalidade", "ficha", "musculacao"), di("cuidados", "assumido", [], "sugestao", demoLacunas.cuidados), di("condicoes", "assumido", [], "sugestao", demoLacunas.condicoes), di("recuperacao", "assumido", null, "sugestao", { aviso: "O aluno não contou sobre sono e estresse.", alternativa: 'Mantive o esforço padrão do tipo de periodização. Ajuste em "Variáveis" se ele dorme pouco.' })],
-    avisos: [{ tipo: "atencao", texto: "O aluno ainda não respondeu o questionário de saúde (PAR-Q)." }, { tipo: "info", texto: "O aluno deixou algumas perguntas em branco: veja abaixo o que o sistema assumiu em cada uma." }],
+    triagem: { nivel: "vermelho", motivos: ["O PAR-Q tem alerta (alguma resposta \"sim\")"], precisaLiberacao: true, liberado: false },
+    recado: "",
+    avisos: [{ tipo: "info", texto: "O aluno deixou algumas perguntas em branco: veja abaixo o que o sistema assumiu em cada uma." }],
   },
 };
 export function demoDiagnosticoDoAluno(alunoId) {
@@ -1108,6 +1116,8 @@ export function demoDiagnosticoDoAluno(alunoId) {
       di("dias", "assumido", 3, "sugestao", demoLacunas.dias), di("minutos", "assumido", 60, "sugestao", demoLacunas.minutos),
       di("cuidados", "assumido", [], "sugestao", demoLacunas.cuidados), di("condicoes", "assumido", [], "sugestao", demoLacunas.condicoes),
     ],
+    triagem: { nivel: "verde", motivos: [], precisaLiberacao: false, liberado: false },
+    recado: "",
     avisos: [{ tipo: "atencao", texto: "O aluno ainda não respondeu o diagnóstico: a sugestão usa as alternativas abaixo. Peça agora e refaça em um toque quando ele responder." }, { tipo: "atencao", texto: "O aluno ainda não respondeu o questionário de saúde (PAR-Q)." }],
   };
 }
@@ -1115,4 +1125,17 @@ export const demoDiagnosticoAluno = () => ({ ...demoDiagnosticoEstado, pedir: tr
 export function demoDiagnosticoSalvar(respostas) {
   demoDiagnosticoEstado = { respondido: true, respostas: { ...respostas }, respondidoEm: new Date().toISOString() };
   return { success: true };
+}
+
+// Adaptar aos cuidados (demonstração): o servidor confere cada exercício de verdade; aqui as mesmas ideias em pequeno.
+// Cuidado com o joelho troca os exercícios pesados para ele; o que o aluno quis evitar (Rebeca: burpee) fica sem alternativa.
+const DEMO_RISCO_JOELHO = /agachamento|afundo|leg press|salto|burpee/i;
+export function demoAdaptar(dias, regioes) {
+  const joelho = (regioes || ["joelho"]).includes("joelho");
+  const trocas = [];
+  (dias || []).forEach((d, dia) => (d.exercicios || []).forEach((e, indice) => {
+    if (/burpee/i.test(e.nome)) trocas.push({ dia, indice, de: e.nome, origem: "evitar", motivo: "você pediu para evitar \"burpee\"", por: null });
+    else if (joelho && DEMO_RISCO_JOELHO.test(e.nome)) trocas.push({ dia, indice, de: e.nome, origem: "cuidado", motivo: "alta carga no joelho (cuidado registrado)", por: { nome: /leg press/i.test(e.nome) ? "Mesa flexora" : "Cadeira flexora", grupo: "Pernas", categoria: "Força", equipamento: "Máquina", videoUrl: null } });
+  }));
+  return { trocas, regioes: regioes || ["joelho"], analisados: (dias || []).reduce((n, d) => n + (d.exercicios || []).length, 0) };
 }

@@ -46,6 +46,7 @@ import {
   demoDiagnosticoDoAluno,
   demoDiagnosticoAluno,
   demoDiagnosticoSalvar,
+  demoAdaptar,
   demoModelosAvaliacao,
   demoAgenda,
   demoPresenca,
@@ -308,7 +309,20 @@ export function useDiagnosticoDoAluno(alunoId) {
   const { isDemo } = useAuth();
   const r = useResource(() => demoDiagnosticoDoAluno(alunoId), async () => (alunoId ? apiGet(`/api/diagnostico?alunoId=${alunoId}`) : null), [alunoId]);
   const pedir = useCallback(async () => (isDemo ? { success: true, enviado: true } : apiPost("/api/diagnostico", { acao: "pedir", alunoId })), [isDemo, alunoId]);
-  return { ...r, pedir };
+  const pedirLiberacao = useCallback(async () => (isDemo ? { success: true, enviado: true } : apiPost("/api/diagnostico", { acao: "pedir-liberacao", alunoId })), [isDemo, alunoId]);
+  return { ...r, pedir, pedirLiberacao };
+}
+// Confere os treinos contra os cuidados do aluno e devolve as trocas sugeridas (o personal aplica ou desfaz). `regioes` vazio = nenhum cuidado;
+// `undefined` = o servidor usa a ficha de saúde.
+export function useAdaptarTreino(alunoId) {
+  const { isDemo } = useAuth();
+  return useCallback(
+    async (dias, regioes) => {
+      if (isDemo) return demoAdaptar(dias, regioes);
+      return apiPost("/api/diagnostico", { acao: "adaptar", alunoId, dias: dias.map((d) => ({ exercicios: (d.exercicios || []).map((e) => ({ nome: e.nome })) })), ...(regioes ? { regioes } : {}) });
+    },
+    [isDemo, alunoId]
+  );
 }
 
 // Assinatura do treinador (plano fixo): situação, valor, histórico de pagamentos e Pix da plataforma.

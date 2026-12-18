@@ -3,11 +3,16 @@
 //   GET  /api/diagnostico?alunoId=<id>    — personal: o diagnóstico lido para prescrever (perfil, itens com origem e alternativa, avisos)
 //   POST /api/diagnostico                 — aluno: { respostas } (tudo opcional; o que ficar em branco vira aviso ao personal)
 //   POST /api/diagnostico { acao:'pedir', alunoId } — personal: pede ao aluno que responda (aviso no app e push)
+//   POST /api/diagnostico { acao:'pedir-liberacao', alunoId } — personal: pede ao aluno a liberação médica (mensagem pronta, abre a conversa)
+//   POST /api/diagnostico { acao:'adaptar', alunoId, dias, regioes?, local? } — personal: confere o treino contra os cuidados, o que o aluno quer evitar e o equipamento de casa; devolve as trocas sugeridas (lib/adaptacao.js)
 // Regras de leitura em lib/diagnostico.js. É dado de saúde: o aluno só vê o próprio; o personal só vê de aluno dele.
 
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, assertAlunoDoTreinador, requireRole } = require('../lib/auth-server');
-const { validar, lerGuardado, perfilDePrescricao, NIVEL_DA_EXPERIENCIA } = require('../lib/diagnostico');
+const { validar, lerGuardado, perfilDePrescricao, triagemDeSaude, mudancasDoDiagnostico, NIVEL_DA_EXPERIENCIA, LOCAIS } = require('../lib/diagnostico');
+const { propor, dadosDoCatalogo, lerDias } = require('../lib/adaptacao');
+const { REGIOES } = require('../lib/complementos');
+const { idadeAtual } = require('../lib/idade');
 const { lerGuardada, aplicar } = require('../lib/saude');
 const { regioesDoTexto } = require('../lib/complementos');
 const { efetivas } = require('../lib/regras');
@@ -60,7 +65,7 @@ module.exports = async (req, res) => {
       if (!aluno) throw erro(404, 'Aluno não encontrado');
       const leitura = perfilDePrescricao({
         diagnostico: d ? { respostas: d.respostas, respondidoEm: d.respondido_em } : null,
-        aluno: { ...aluno, metaSemanal: aluno.meta_semanal },
+        aluno: { ...aluno, idade: idadeAtual(aluno) || aluno.idade, metaSemanal: aluno.meta_semanal },
         ficha: lerGuardada(aluno.saude),
         anamnese,
         hoje: hojeBR(),
@@ -71,9 +76,34 @@ module.exports = async (req, res) => {
 
     if (req.method === 'POST') {
       if (auth.role === 'treinador') {
-        if (body.acao !== 'pedir') throw erro(400, 'Ação inválida.');
+        if (!['pedir', 'pedir-liberacao', 'adaptar'].includes(body.acao)) throw erro(400, 'Ação inválida.');
         if (!body.alunoId) throw erro(400, 'alunoId é obrigatório');
         await assertAlunoDoTreinador(supabase, auth.treinadorId, body.alunoId);
+
+        if (body.acao === 'adaptar') {
+          const dias = lerDias(body.dias);
+          if (!dias) throw erro(400, 'Informe os treinos (até 14, com até 40 exercícios cada).');
+          const [d, { data: aluno }] = await Promise.all([lerDiagnostico(supabase, body.alunoId), supabase.from('alunos').select('saude').eq('id', body.alunoId).maybeSingle()]);
+          const r = d ? lerGuardado(d.respostas) : {};
+          const regioes = Array.isArray(body.regioes) ? body.regioes.filter((x) => Object.prototype.hasOwnProperty.call(REGIOES, x)) : lerGuardada(aluno && aluno.saude).regioes;
+          const local = LOCAIS.includes(body.local) ? body.local : r.local || null;
+          const { infos, candidatos } = await dadosDoCatalogo(supabase, auth.treinadorId, dias);
+          const trocas = propor({ dias, infos, candidatos, regioes, evitar: r.evitar, local, equipamentos: r.equipamentos });
+          res.status(200).json({ trocas, regioes, analisados: dias.reduce((n, x) => n + x.exercicios.length, 0) });
+          return;
+        }
+        if (body.acao === 'pedir-liberacao') {
+          const r = await notificarAluno(supabase, {
+            treinadorId: auth.treinadorId,
+            alunoId: body.alunoId,
+            titulo: 'Liberação médica',
+            corpo: 'Para cuidar bem do seu treino, preciso da liberação do seu médico. Pode me mandar o atestado ou o que ele disse?',
+            tipo: 'cuidado',
+            caminho: '/aluno/mensagens',
+          });
+          res.status(200).json({ success: true, enviado: !!r.enviado });
+          return;
+        }
         const r = await notificarAluno(supabase, {
           treinadorId: auth.treinadorId,
           alunoId: body.alunoId,
@@ -116,17 +146,30 @@ module.exports = async (req, res) => {
         if (e2) throw e2;
       }
 
-      // Avisa o personal só na primeira vez: aluno sem treino cai direto na montagem automática com o diagnóstico.
-      if (!existente) {
-        const { data: treinos } = await supabase.from('treinos_atribuidos').select('id').eq('aluno_id', auth.alunoId).limit(1);
+      // Avisa o personal: na primeira vez, e depois só quando algo que muda o treino mudou (dor nova, menos dias, outro local...).
+      // O aviso leva direto ao que ele faz em seguida: montar a periodização (aluno sem treino) ou adaptar a que já existe.
+      const diferencas = existente ? mudancasDoDiagnostico(existente.respostas, v.valor) : [];
+      if (!existente || diferencas.length) {
+        const [{ data: treinos }, { data: anamnese }] = await Promise.all([
+          supabase.from('treinos_atribuidos').select('id, programa').eq('aluno_id', auth.alunoId),
+          supabase.from('anamneses').select('termo_aceito, alerta').eq('aluno_id', auth.alunoId).maybeSingle(),
+        ]);
         const semTreino = !treinos || !treinos.length;
+        const periodizado = (treinos || []).some((t) => t.programa && t.programa.periodizacao && Array.isArray(t.programa.periodizacao.semanas) && t.programa.periodizacao.semanas.length);
+        const fichaAgora = lerGuardada(mudancas.saude || aluno.saude);
+        const triagem = triagemDeSaude({ condicoes: (v.valor.condicoes || []).filter((c) => c !== 'nenhum'), anamnese, ficha: fichaAgora, idade: idadeAtual(aluno) || aluno.idade, cuidados: fichaAgora.regioes });
+        const alerta = triagem.nivel === 'vermelho' ? ' Atenção à saúde: peça a liberação médica antes de intensificar.' : '';
+        const caminho = semTreino ? `/treinador/alunos/${auth.alunoId}/gerar-plano?auto=1` : periodizado ? `/treinador/alunos/${auth.alunoId}/gerar-plano?editar=1` : `/treinador/alunos/${auth.alunoId}`;
+        const novo = !existente;
         await avisarTreinador(supabase, aluno.treinador_id, {
           regra: 't_diagnostico',
           alunoId: auth.alunoId,
-          titulo: 'Diagnóstico respondido',
-          corpo: semTreino ? `${aluno.nome} contou sobre o treino. A periodização já está pronta para você revisar.` : `${aluno.nome} atualizou o diagnóstico de treino.`,
-          tipo: 'diagnostico_respondido',
-          caminho: semTreino ? `/treinador/alunos/${auth.alunoId}/gerar-plano?auto=1` : `/treinador/alunos/${auth.alunoId}`,
+          titulo: novo ? 'Diagnóstico respondido' : 'Perfil atualizado',
+          corpo: novo
+            ? `${aluno.nome} contou sobre o treino. ${semTreino ? 'A periodização já está pronta para você revisar.' : 'Confira se o treino atual combina com as respostas.'}${alerta}`
+            : `${aluno.nome} atualizou o perfil: ${diferencas.join('; ')}.${alerta}`,
+          tipo: novo ? 'diagnostico_respondido' : 'diagnostico_atualizado',
+          caminho,
         }).catch(() => {});
       }
       res.status(200).json({ success: true });

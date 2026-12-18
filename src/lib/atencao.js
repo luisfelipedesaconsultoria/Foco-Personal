@@ -35,7 +35,7 @@ function textoMotivo(m) {
   if (m.tipo === "sem_checkin") return `Sem responder o check-in há ${plural(m.dias, "dia", "dias")}`;
   if (m.tipo === "ciclo") return `Ciclo de ${m.semanas} semanas terminou · aderência de ${m.aderencia}% (${m.feitas} de ${m.previstas} sessões) · ${m.decisao === "progredir" ? "o próximo pode progredir" : "sugiro recomeçar mais leve"}`;
   if (m.tipo === "checkin_diario") return (m.leituras || []).slice(0, 2).map((l) => textoDaLeitura(l, "personal")).join(" ");
-  if (m.tipo === "saude") return "PAR-Q com alerta e sem liberação médica registrada";
+  if (m.tipo === "saude") return "Aval médico pendente (PAR-Q com alerta ou condição informada) e sem liberação registrada";
   if (m.tipo === "sem_contato") return `Sem nenhum contato há ${plural(m.dias, "dia", "dias")}`;
   if (m.tipo === "reposicao") return `${plural(m.creditos || 1, "reposição", "reposições")} para marcar · ${m.dias <= 0 ? "vence hoje" : `vence em ${plural(m.dias, "dia", "dias")}`}`;
   if (m.tipo === "convite_parado") return `Convite sem acesso há ${plural(m.dias, "dia", "dias")}`;
