@@ -26,7 +26,7 @@ for (const [nome, largura, altura] of [["em pé", 390, 844], ["em pé (tela baix
   console.log(`Aluno: tela cheia no cardio (${nome})`);
   const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno/cardio&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
     await ev(FALSO_WAKE);
-    confere(await esperarTexto("Treino com bracelete", 12000), "tela do cardio do aluno");
+    confere(await esperarTexto("Cardio extra com bracelete", 12000), "tela do cardio do aluno");
     confere(!(await ev(`!!document.querySelector('[data-testid="abrir-tela-cheia"]')`)), "antes de começar não há botão de tela cheia");
     await clicarTexto("Calorias", { seletor: "button", ultimo: true });
     await dormir(300);
@@ -46,14 +46,14 @@ for (const [nome, largura, altura] of [["em pé", 390, 844], ["em pé (tela baix
     confere((await ev(`window.__wake.ativos`)) >= 1, "a tela fica acesa (Wake Lock ativo)");
     const m = await ev(`(() => {
       const r = document.querySelector('[data-testid="tela-cheia-treino"]').getBoundingClientRect();
-      const bpm = document.querySelector('[data-testid="tela-cheia-bpm"]');
+      const bpm = document.querySelector('[data-testid="tela-cheia-treino"] [data-testid="destaque-fc"] .font-num');
       return { cobre: r.width >= document.documentElement.clientWidth - 1 && r.height >= innerHeight - 1, bpm: Number(bpm.innerText), tam: parseFloat(getComputedStyle(bpm).fontSize), lateral: document.documentElement.scrollWidth > innerWidth + 1 };
     })()`);
     confere(m.cobre, "cobre a tela toda");
-    confere(await ev(`(() => { const c = getComputedStyle(document.querySelector('[data-testid="tela-cheia-treino"]')).backgroundColor; return !/rgba\\(.*, 0\\)|transparent/.test(c); })()`), "fundo opaco: o app não aparece por baixo");
+    confere(await ev(`(() => { const c = getComputedStyle(document.querySelector('[data-testid="tela-cheia-treino"]')).backgroundColor; return /^rgb\\(/.test(c); })()`), "fundo totalmente opaco: o app não aparece por baixo");
     confere(m.bpm > 0 && m.tam >= 64, `batimento em tamanho grande (${m.bpm} bpm, ${Math.round(m.tam)}px)`);
     confere(!m.lateral, "sem rolagem horizontal");
-    confere(Number(await ev(`document.querySelector('[data-testid="tela-cheia-kcal"]').innerText`)) >= 0 && /^\d+:\d{2}$/.test(await ev(`document.querySelector('[data-testid="tela-cheia-tempo"]').innerText`)), "calorias e tempo à vista");
+    confere(/^\d+/.test(await ev(`document.querySelector('[data-testid="tela-cheia-treino"] [data-testid="meta-destaque"] .font-num').innerText`)) && /^\d+:\d{2}$/.test(await ev(`document.querySelector('[data-testid="tela-cheia-tempo"]').innerText`)), "calorias e tempo à vista");
     confere(await ev(`document.querySelector('[data-testid="tela-cheia-treino"] [data-testid="meta-destaque"]')?.innerText.includes('150 kcal')`), "a meta escolhida aparece em destaque");
     const t1 = await ev(`document.querySelector('[data-testid="tela-cheia-tempo"]').innerText`);
     await dormir(2500);

@@ -71,23 +71,41 @@ export default function Inicio() {
   const concluidos = passos.filter((p) => p.feito).length;
   const proximoPasso = passos.find((p) => !p.feito);
 
-  // Frase do dia (no campo do topo): o que o dia tem e quem está na academia, como na projeção.
+  // Topo (no campo): duas linhas, cada uma com uma informação. A de cima é a agenda do dia; a de baixo é a Atenção e abre a tela dela.
   const nAtend = atendimentosHoje.length;
   const horas = atendimentosHoje.map((e) => horaDe(e.quando));
   const horasTxt = horas.length > 1 ? `${horas.slice(0, -1).join(", ")} e ${horas[horas.length - 1]}` : horas[0];
-  const nPrecisam = atencao.alunos?.length ? (atencao.alunos || []).length : 0;
-  const fraseAgenda = nAtend > 0 ? <>{plural(nAtend, "atendimento", "atendimentos")} hoje.</> : <>Nenhum atendimento marcado hoje.</>;
-  const fraseQuem = quemChegou ? <> <b>{String(quemChegou.nome).split(" ").slice(0, 2).join(" ")}</b> acabou de chegar.</> : atencao.total > 0 ? <> <b>{plural(atencao.total, "assunto", "assuntos")}</b> {atencao.total === 1 ? "espera" : "esperam"} por você.</> : <> Tudo em dia.</>;
+  const fraseAgenda = nAtend > 0 ? <>{plural(nAtend, "atendimento", "atendimentos")} hoje.</> : <>Nenhum atendimento hoje.</>;
+  const fraseAtencao = atencao.total > 0 ? <><b>{plural(atencao.total, "assunto", "assuntos")}</b> {atencao.total === 1 ? "espera" : "esperam"} por você</> : <>Tudo em dia</>;
+  const mostraAtencao = !ocultos.includes("fila");
+  const nPrecisam = atencao.itensAlunos.length; // os mesmos alunos que a tela Atenção lista em "Alunos para chamar"
+  const irParaAtencao = () => navigate("/treinador/atencao");
 
   return (
     <div className="px-[18px] pt-5 pb-4 page-enter">
       <NoCampo>
         <div data-testid="frase-do-dia">
-          <p className="frase mt-1.5 mb-4">{fraseAgenda}{fraseQuem}</p>
-          <div className="f-vidro">
-            {horasTxt && <span><IconCalendar size={18} />{horasTxt}</span>}
-            <span><IconTarget size={18} />{nPrecisam > 0 ? plural(nPrecisam, "aluno para chamar", "alunos para chamar") : "Ninguém para chamar"}</span>
-          </div>
+          <p className="frase !text-[1.375rem] mt-1.5 mb-4">
+            <span className="block" data-testid="topo-agenda">{fraseAgenda}</span>
+            {mostraAtencao && (
+              <button
+                type="button"
+                onClick={irParaAtencao}
+                data-testid="topo-atencao"
+                aria-label={`Atenção: ${atencao.total > 0 ? `${plural(atencao.total, "assunto", "assuntos")} ${atencao.total === 1 ? "espera" : "esperam"} por você` : "tudo em dia"}`}
+                className="toque flex items-center gap-2 min-h-[44px] w-full text-left"
+              >
+                <span>{carregando ? "Conferindo a Atenção…" : fraseAtencao}</span>
+                <IconArrowRight size={20} className="flex-shrink-0" />
+              </button>
+            )}
+          </p>
+          {(horasTxt || (mostraAtencao && nPrecisam > 0)) && (
+            <div className="f-vidro">
+              {horasTxt && <span><IconCalendar size={18} />{horasTxt}</span>}
+              {mostraAtencao && nPrecisam > 0 && <button type="button" onClick={irParaAtencao} className="toque !h-[44px]"><IconTarget size={18} />{plural(nPrecisam, "aluno para chamar", "alunos para chamar")}</button>}
+            </div>
+          )}
         </div>
       </NoCampo>
 
@@ -160,22 +178,6 @@ export default function Inicio() {
             <Numero valor={reaisInteiros(resumo?.atrasado || 0)} rotulo="em atraso" destaque={(resumo?.atrasado || 0) > 0} onClick={() => navigate("/treinador/financeiro")} />
             <Numero valor={emRisco} rotulo={emRisco === 1 ? "aluno sumindo" : "alunos sumindo"} destaque={emRisco > 0} onClick={() => navigate("/treinador/alunos?filtro=risco")} />
           </div>
-        )}
-
-        {/* Uma faixa só: quantos assuntos esperam. O detalhe, com a mensagem pronta, fica em Atenção. */}
-        {!carregando && !ocultos.includes("fila") && (
-          <button
-            onClick={() => navigate("/treinador/atencao")}
-            aria-label="Atenção"
-            className={`w-full text-left flex items-center gap-3 border-l-[3px] pl-4 pr-1 py-1 toque ${atencao.total > 0 ? "border-coral" : "border-green"}`}
-          >
-            <span className="flex-1 min-w-0">
-              <span className="block rotulo-atleta text-muted">Atenção</span>
-              <span className="block font-bold text-[0.9375rem] mt-1 leading-snug">{atencao.total > 0 ? plural(atencao.total, "assunto precisa de você", "assuntos precisam de você") : "Tudo em dia"}</span>
-              <span className="block text-[0.75rem] text-muted truncate mt-0.5">{atencao.total > 0 ? atencao.resumo : "Nenhuma cobrança, vídeo ou aluno esperando por você"}</span>
-            </span>
-            <span className="inline-flex items-center gap-1 text-[0.8125rem] font-extrabold text-greenText flex-shrink-0">Ver <IconArrowRight size={16} /></span>
-          </button>
         )}
 
         {!carregando && <ProximosEventos papel="treinador" />}

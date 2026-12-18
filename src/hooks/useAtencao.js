@@ -1,7 +1,9 @@
 import { useMemo } from "react";
 import { useAlunos, useAlertas, useFinanceiro, useRevisoesVideo, useCaixa, useAjustesResumo, useCuidados } from "./useData";
 import { hojeLocal } from "../lib/agendaUi";
+import { useInteressados } from "./usePaginaPublica";
 import { montarItensAlunos, resumoAtencao, totalAtencao } from "../lib/atencao";
+import { pedeAcao } from "../lib/paginaPublica";
 
 // Tudo o que pede o personal, calculado uma vez no layout e repartido entre Hoje, Atenção e o menu (selo).
 export function useAtencao() {
@@ -12,6 +14,7 @@ export function useAtencao() {
   const rCaixa = useCaixa();
   const rAjustes = useAjustesResumo();
   const rCuidados = useCuidados();
+  const rInteressados = useInteressados();
 
   const carregando = [rAlunos, rAlertas, rFin, rRev, rCaixa].some((r) => r.loading && r.data == null);
   const novidades = rCaixa.data?.naoLidos || 0;
@@ -31,7 +34,9 @@ export function useAtencao() {
   const cuidados = rCuidados.data || [];
   // Quem se cadastrou sozinho com o código e espera o personal aprovar.
   const aguardando = (rAlunos.data || []).filter((a) => a.status === "aguardando");
-  const base = { itensAlunos, novidades, videos, ajustes, cuidados: cuidados.length, aguardando: aguardando.length, chamados: chamados.length };
+  // Quem pediu para treinar pela página e espera uma ação sua (novo, ou chamado há tempo sem resposta).
+  const interessados = useMemo(() => (rInteressados.data?.interessados || []).filter(pedeAcao), [rInteressados.data]);
+  const base = { itensAlunos, novidades, videos, ajustes, cuidados: cuidados.length, aguardando: aguardando.length, chamados: chamados.length, interessados: interessados.length };
 
   const refetch = () => {
     rAlunos.refetch();
@@ -41,6 +46,7 @@ export function useAtencao() {
     rCaixa.refetch();
     rAjustes.refetch();
     rCuidados.refetch();
+    rInteressados.recarregar();
   };
 
   return {
@@ -53,6 +59,9 @@ export function useAtencao() {
     ajustes,
     cuidados,
     aguardando,
+    interessados,
+    todosInteressados: rInteressados.data?.interessados || [],
+    marcarInteressado: rInteressados.marcar,
     recarregarAlunos: () => rAlunos.refetch(true),
     agirCuidado: rCuidados.agir,
     total: totalAtencao(base),

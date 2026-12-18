@@ -15,7 +15,7 @@ const TIPOS = {
 const BLOCOS = [
   { chave: "numeros", rotulo: "Recebido, em atraso e alunos sumindo" },
   { chave: "passos", rotulo: "Primeiros passos" },
-  { chave: "fila", rotulo: "Faixa de atenção" },
+  { chave: "fila", rotulo: "Atenção no topo" },
 ];
 const MAX = 5;
 

@@ -30,7 +30,10 @@ const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/alunos/demo
   await dormir(300);
   confere(await ev(`document.querySelector('[data-secao="complementos"]').innerText.includes('Mobilidade antes')`), "usar a sugestão preenche mobilidade, alongamento e cardio");
   await clicarTexto("Depois");
-  await dormir(200);
+  await dormir(300);
+  // Escolher um valor leva à próxima seção; para mexer em outro complemento a seção é aberta de novo.
+  await clicarTexto("Mobilidade, alongamento e cardio");
+  await dormir(400);
   confere(await ev(`!!document.querySelector('[aria-label="Minutos de cardio"], [aria-label="Cardio"]')`), "o personal muda onde entra cada complemento");
   await foto("personalizar-complementos");
 

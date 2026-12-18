@@ -2,9 +2,7 @@ import React, { useState } from "react";
 import { Titulo, NoCampo } from "../../components/Campo";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { useAjustes, useRegistrarContato } from "../../hooks/useData";
-import { useInteressados } from "../../hooks/usePaginaPublica";
 import ListaInteressados from "../../components/ListaInteressados";
-import { pedeAcao } from "../../lib/paginaPublica";
 import AprovarAluno from "../../components/AprovarAluno";
 import { useAprovarAluno } from "../../hooks/useConvites";
 import { useToast } from "../../components/Toast";
@@ -81,9 +79,7 @@ export default function Atencao() {
   const navigate = useNavigate();
   const registrarContato = useRegistrarContato();
   const { data: aj, refetch: refetchAjustes } = useAjustes();
-  const interessados = useInteressados();
-  const novosContatos = interessados.data ? interessados.data.interessados.filter(pedeAcao) : [];
-  const { itensAlunos, novidades, videos, carregando, cuidados = [], agirCuidado, aguardando = [], recarregarAlunos, chamados = [], retornos = [] } = atencao;
+  const { interessados: novosContatos = [], todosInteressados = [], marcarInteressado, itensAlunos, novidades, videos, carregando, cuidados = [], agirCuidado, aguardando = [], recarregarAlunos, chamados = [], retornos = [] } = atencao;
   const decidirAluno = useAprovarAluno(recarregarAlunos);
   const [reposicao, setReposicao] = useState(null);
   const [verTodosAlunos, setVerTodosAlunos] = useState(false);
@@ -128,7 +124,7 @@ export default function Atencao() {
           {novosContatos.length > 0 && (
             <>
               <SectionLabel>Quem pediu para treinar · {novosContatos.length}</SectionLabel>
-              <ListaInteressados interessados={interessados.data.interessados} marcar={interessados.marcar} soPendentes />
+              <ListaInteressados interessados={todosInteressados} marcar={marcarInteressado} soPendentes />
             </>
           )}
           {itensAlunos.length > 0 && (() => {

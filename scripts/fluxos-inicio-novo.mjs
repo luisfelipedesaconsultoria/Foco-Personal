@@ -74,12 +74,12 @@ console.log("Personal: quem chegou, filtros e chat");
 }
 {
   const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/alunos&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, foto }) => {
-    await esperarTexto("Presencial1", 12000);
+    confere(await esperarTexto("Presencial2", 12000), "contagem de presencial");
     confere(await esperarTexto("Online2", 3000), "contagem de online");
-    await clicarTexto("Presencial1");
+    await clicarTexto("Presencial2");
     await dormir(400);
     const nomesP = await ev(`[...document.querySelectorAll('[data-testid="modalidade"]')].map((e) => e.innerText).join(",")`);
-    confere(nomesP === "Presencial", `filtro Presencial lista só presencial (${nomesP})`);
+    confere(nomesP === "Presencial,Presencial", `filtro Presencial lista só presencial (${nomesP})`);
     await clicarTexto("Online2");
     await dormir(400);
     const nomesO = await ev(`[...document.querySelectorAll('[data-testid="modalidade"]')].map((e) => e.innerText).join(",")`);

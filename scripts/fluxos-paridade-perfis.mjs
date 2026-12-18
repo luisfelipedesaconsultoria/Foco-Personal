@@ -46,7 +46,7 @@ for (const f of formatos) {
       confere(await ev(`!!document.querySelector('[data-testid="tela-cheia-treino"]')`), "a tela cheia abre");
       const r = await ev(semRolagem);
       confere(r && !r.v && !r.h, "tudo cabe na tela, sem rolagem");
-      const bpm = await ev(`document.querySelector('[data-testid="tela-cheia-bpm"]')?.innerText`);
+      const bpm = await ev(`document.querySelector('[data-testid="tela-cheia-treino"] [data-testid="destaque-fc"] .font-num')?.innerText`);
       confere(/^[0-9]{2,3}$/.test(String(bpm).trim()), `mostra o batimento em número grande (${bpm})`);
       const cab = await ev(`document.querySelector('[data-testid="tela-cheia-treino"]')?.innerText.split('\\n')[0] || ''`);
       confere(/ATENDIMENTO/i.test(cab) && !/\.\.\.|…/.test(cab), `o cabeçalho diz quem está medindo (${cab})`);

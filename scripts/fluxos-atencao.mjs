@@ -24,9 +24,9 @@ console.log("Personal: Hoje, Atenção e Mais");
     confere(await ev(`!!document.querySelector('nav[aria-label="Menu principal"] a span span')`), "o selo de Atenção aparece no menu");
     await foto("hoje-novo");
 
-    await ev(`document.querySelector('button[aria-label="Atenção"]').click()`);
+    await ev(`document.querySelector('[data-testid="topo-atencao"]').click()`);
     await dormir(1200);
-    confere((await caminho(ev)) === "/treinador/atencao", "a faixa leva para Atenção");
+    confere((await caminho(ev)) === "/treinador/atencao", "a linha de Atenção, no topo do Hoje, leva para a tela Atenção");
     confere((await temTexto("Mensalidade atrasada há")) && (await temTexto("Sem atividade há 9 dias")), "um aluno junta o atraso e o sumiço, cada motivo em uma frase");
     confere(await ev(`[...document.querySelectorAll('a')].some((a) => /wa\\.me|whatsapp/.test(a.href) && a.getAttribute('aria-label') === 'Enviar aviso para João Pedro')`), "o aviso pronto abre o WhatsApp do aluno");
     confere((await temTexto("Treinos")) && (await temTexto("Voltando de pausa")), "os ajustes de treino e os avisos de pausa entram na mesma lista");

@@ -74,7 +74,7 @@ const ruido = (e) => !/favicon|Failed to load resource|net::ERR|googleapis|gstat
 {
   console.log("Treinador");
   const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador&tema=claro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
-    confere(await esperarTexto("de você", 12000), "início Hoje com a faixa de atenção");
+    confere(await esperarTexto("por você", 12000), "início Hoje com a Atenção no topo");
     confere(await temTexto("Olá,"), "saudação no campo do topo");
     confere((await rotulosNav(ev)) === "Hoje|Agenda|Alunos|Mais", `menu do personal: ${await rotulosNav(ev)}`);
     confere(await ev(`!!document.querySelector('nav[aria-label="Menu principal"] button[aria-label="Ações rápidas"]')`), "botão central (+) no meio do menu");

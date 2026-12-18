@@ -101,11 +101,11 @@ console.log("Personal: assistente de periodização");
 console.log("Personal: ajustes da semana");
 {
   const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
-    await esperarTexto("de você", 12000);
-    confere(await temTexto("precisam de você"), "o início mostra quantos assuntos esperam");
-    await clicarAria(ev, "Atenção");
+    await esperarTexto("por você", 12000);
+    confere(await temTexto("esperam por você"), "o topo do início mostra quantos assuntos esperam");
+    await ev(`document.querySelector('[data-testid="topo-atencao"]').click()`);
     await dormir(1200);
-    confere((await caminho(ev)).startsWith("/treinador/atencao"), "a faixa abre a tela Atenção");
+    confere((await caminho(ev)).startsWith("/treinador/atencao"), "a linha da Atenção, no topo, abre a tela Atenção");
     confere((await temTexto("Alunos para chamar")) && (await temTexto("João Pedro")) && (await temTexto("Enviar aviso")), "Atenção lista o aluno, o motivo e o aviso pronto");
     await foto("atencao-tela");
     await clicarTexto("Ver todos os ajustes dos treinos");
