@@ -1,33 +1,37 @@
 import AbasAlunos from "../../components/AbasAlunos";
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Titulo } from "../../components/Campo";
 import { useTreinosTemplates, useExercicios, useDuplicarTemplate, useApiPost, useAlunos } from "../../hooks/useData";
-import { Card, Badge, ErrorState, Sheet, PrimaryButton, OutlineButton, inputCls, Chip, Poster, Fileira, ListaSkeleton, EmptyState } from "../../components/ui";
+import { ErrorState, Sheet, PrimaryButton, OutlineButton, inputCls, Chip, ListaSkeleton, EmptyState } from "../../components/ui";
 import ProgramaBuilder from "../../components/ProgramaBuilder";
 import BibliotecaExercicios from "../../components/BibliotecaExercicios";
 import FiltrosSheet, { contarFiltros } from "../../components/FiltrosSheet";
+import FiltroModelos from "../../components/FiltroModelos";
+import LinhaModelo from "../../components/LinhaModelo";
+import MaisItens from "../../components/MaisItens";
 import { useToast } from "../../components/Toast";
 import { diasDoModelo, resumoModelo } from "../../lib/montarTreino";
 import { metodoVisivel, nomeLimpo, unidadeDoExercicio } from "../../lib/metodos";
-import { IconDumbbell, IconHeartbeat, IconFlame, IconPlus, IconSearch } from "../../icons";
+import { OBJETIVOS, rotuloModalidade, rotuloNivel, rotuloObjetivo, ordemNivel } from "../../lib/modalidades";
+import { IconDumbbell, IconPlus, IconSearch } from "../../icons";
 
-const PADRAO_MODELOS = { modalidade: "todos", objetivo: "todos", nivel: "todos", duracao: "todas", origem: "todos", ordem: "az" };
+// Modalidade e nível ficam sempre à vista; os outros filtros ficam no botão "Filtros".
+const PADRAO_MODELOS = { objetivo: "todos", duracao: "todas", origem: "todos", ordem: "az" };
+const PASSO_LISTA = 12;
 const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
-// Cor e ícone de cada modalidade nos cartões da biblioteca.
-const VISUAL = {
-  musculacao: { cor: "rgb(var(--c-marca))", icone: IconDumbbell, rotulo: "Musculação" },
-  funcional: { cor: "#FF8A3D", icone: IconFlame, rotulo: "Funcional" },
-  corrida: { cor: "#1FC8BE", icone: IconHeartbeat, rotulo: "Corrida" },
-  futebol: { cor: "#4CD964", icone: IconFlame, rotulo: "Futebol" },
-  ambos: { cor: "#A27BFF", icone: IconDumbbell, rotulo: "Misto" },
-};
-const visual = (m) => VISUAL[m] || VISUAL.musculacao;
-const NIVEL = { iniciante: "Iniciante", intermediario: "Intermediário", avancado: "Avançado" };
-const ORDEM_NIVEL = { iniciante: 0, intermediario: 1, avancado: 2 };
-// Objetivos dos programas prontos, na ordem em que aparecem na tela.
-const OBJETIVO = { hipertrofia: "Hipertrofia", forca: "Força", emagrecimento: "Emagrecimento", condicionamento: "Condicionamento", saude: "Saúde e bem-estar", futebol: "Futebol", corrida: "Corrida de rua" };
+// Lista que mostra poucos itens de cada vez; volta ao começo quando o filtro muda (`reinicia`).
+function ListaModelos({ itens, reinicia, renderItem }) {
+  const [limite, setLimite] = useState(PASSO_LISTA);
+  useEffect(() => setLimite(PASSO_LISTA), [reinicia]);
+  return (
+    <>
+      <div className="space-y-1.5">{itens.slice(0, limite).map(renderItem)}</div>
+      <MaisItens restantes={itens.length - limite} passo={PASSO_LISTA} onMais={() => setLimite((n) => n + PASSO_LISTA)} />
+    </>
+  );
+}
 
 export default function Treinos() {
   const [params, setParams] = useSearchParams();
@@ -46,49 +50,69 @@ export default function Treinos() {
 
   const [builder, setBuilder] = useState(null); // null | { modo, inicial, templateId }
   const [aberto, setAberto] = useState(null); // modelo em visualização
+  const [diaVer, setDiaVer] = useState(0);
   const [ocupado, setOcupado] = useState(false);
   const [confirmarExcluir, setConfirmarExcluir] = useState(false);
 
   const [buscaModelo, setBuscaModelo] = useState("");
-
+  const [modalidade, setModalidade] = useState("todos");
+  const [nivel, setNivel] = useState("todos");
   const [filtrosModelo, setFiltrosModelo] = useState(PADRAO_MODELOS);
   const [filtrosModeloAberto, setFiltrosModeloAberto] = useState(false);
 
-  const objetivosPresentes = Object.keys(OBJETIVO).filter((k) => (templates || []).some((t) => t.objetivo === k));
-  const modalidadesPresentes = useMemo(() => Array.from(new Set((templates || []).map((t) => t.modalidade).filter(Boolean))), [templates]);
   const termoModelo = norm(buscaModelo.trim());
-  const doFiltro = (templates || [])
-    .filter((t) => {
-      if (filtrosModelo.modalidade !== "todos" && t.modalidade !== filtrosModelo.modalidade) return false;
-      if (filtrosModelo.objetivo !== "todos" && t.objetivo !== filtrosModelo.objetivo) return false;
-      if (filtrosModelo.nivel !== "todos" && t.nivel !== filtrosModelo.nivel) return false;
-      const nDias = diasDoModelo(t).length;
-      if (filtrosModelo.duracao === "1" && nDias !== 1) return false;
-      if (filtrosModelo.duracao === "2-3" && (nDias < 2 || nDias > 3)) return false;
-      if (filtrosModelo.duracao === "4+" && nDias < 4) return false;
-      if (filtrosModelo.origem === "meus" && t.compartilhado) return false;
-      if (filtrosModelo.origem === "prontos" && !t.compartilhado) return false;
-      if (termoModelo && !norm(`${t.nome} ${t.descricao || ""}`).includes(termoModelo)) return false;
-      return true;
-    })
-    .sort((a, b) => (filtrosModelo.ordem === "usos" ? (b.usos || 0) - (a.usos || 0) || a.nome.localeCompare(b.nome, "pt-BR") : a.nome.localeCompare(b.nome, "pt-BR")));
+  // Passa em todos os filtros, menos o que for citado em `sem` (para contar quantos modelos cada botão traria).
+  const passa = (t, sem) => {
+    if (sem !== "modalidade" && modalidade !== "todos" && t.modalidade !== modalidade) return false;
+    if (sem !== "nivel" && nivel !== "todos" && t.nivel !== nivel) return false;
+    if (filtrosModelo.objetivo !== "todos" && t.objetivo !== filtrosModelo.objetivo) return false;
+    const nDias = diasDoModelo(t).length;
+    if (filtrosModelo.duracao === "1" && nDias !== 1) return false;
+    if (filtrosModelo.duracao === "2-3" && (nDias < 2 || nDias > 3)) return false;
+    if (filtrosModelo.duracao === "4+" && nDias < 4) return false;
+    if (filtrosModelo.origem === "meus" && t.compartilhado) return false;
+    if (filtrosModelo.origem === "prontos" && !t.compartilhado) return false;
+    if (termoModelo && !norm(`${t.nome} ${t.descricao || ""}`).includes(termoModelo)) return false;
+    return true;
+  };
+  const todos = templates || [];
+  const contar = (sem, campo) => {
+    const r = {};
+    for (const t of todos) if (passa(t, sem) && t[campo]) r[t[campo]] = (r[t[campo]] || 0) + 1;
+    return r;
+  };
+  const porModalidade = useMemo(() => contar("modalidade", "modalidade"), [templates, nivel, filtrosModelo, termoModelo]); // eslint-disable-line react-hooks/exhaustive-deps
+  const porNivel = useMemo(() => contar("nivel", "nivel"), [templates, modalidade, filtrosModelo, termoModelo]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const objetivosPresentes = OBJETIVOS.filter(([k]) => todos.some((t) => t.objetivo === k));
+  const doFiltro = todos
+    .filter((t) => passa(t))
+    .sort((a, b) => (filtrosModelo.ordem === "usos" ? (b.usos || 0) - (a.usos || 0) : (ordemNivel(a.nivel) + 1 || 9) - (ordemNivel(b.nivel) + 1 || 9)) || a.nome.localeCompare(b.nome, "pt-BR"));
   const nFiltrosModelo = contarFiltros(filtrosModelo, PADRAO_MODELOS);
   const gruposFiltroModelo = [
-    ...(modalidadesPresentes.length > 1 ? [{ chave: "modalidade", titulo: "Modalidade", opcoes: [["todos", "Todas"], ...modalidadesPresentes.map((m) => [m, visual(m).rotulo])] }] : []),
-    ...(objetivosPresentes.length > 0 ? [{ chave: "objetivo", titulo: "Objetivo do programa", opcoes: [["todos", "Todos"], ...objetivosPresentes.map((k) => [k, OBJETIVO[k]])] }] : []),
-    { chave: "nivel", titulo: "Nível", opcoes: [["todos", "Todos"], ["iniciante", "Iniciante"], ["intermediario", "Intermediário"], ["avancado", "Avançado"]] },
+    ...(objetivosPresentes.length > 0 ? [{ chave: "objetivo", titulo: "Objetivo do programa", opcoes: [["todos", "Todos"], ...objetivosPresentes] }] : []),
     { chave: "duracao", titulo: "Dias por semana", opcoes: [["todas", "Todos"], ["1", "1 dia"], ["2-3", "2 a 3 dias"], ["4+", "4 ou mais"]] },
     { chave: "origem", titulo: "Origem", opcoes: [["todos", "Todos"], ["meus", "Meus modelos"], ["prontos", "Prontos da plataforma"]] },
-    { chave: "ordem", titulo: "Ordenar por", opcoes: [["az", "A a Z"], ["usos", "Mais usados"]] },
+    { chave: "ordem", titulo: "Ordenar por", opcoes: [["az", "Nível e nome"], ["usos", "Mais usados"]] },
   ];
-  const filtrando = !!termoModelo || nFiltrosModelo > 0;
+  const filtrando = !!termoModelo || nFiltrosModelo > 0 || modalidade !== "todos" || nivel !== "todos";
+  const reinicia = `${modalidade}|${nivel}|${termoModelo}|${JSON.stringify(filtrosModelo)}`;
   const meus = doFiltro.filter((t) => !t.compartilhado);
-  const programasProntos = doFiltro.filter((t) => t.compartilhado && diasDoModelo(t).length > 1).sort((a, b) => (ORDEM_NIVEL[a.nivel] ?? 3) - (ORDEM_NIVEL[b.nivel] ?? 3) || a.nome.localeCompare(b.nome, "pt-BR"));
-  const avulsosProntos = doFiltro.filter((t) => t.compartilhado && diasDoModelo(t).length <= 1);
+  const prontos = doFiltro.filter((t) => t.compartilhado);
 
   const fechar = () => {
     setAberto(null);
     setConfirmarExcluir(false);
+  };
+  const abrir = (t) => {
+    setDiaVer(0);
+    setAberto(t);
+  };
+  const limparFiltros = () => {
+    setFiltrosModelo(PADRAO_MODELOS);
+    setBuscaModelo("");
+    setModalidade("todos");
+    setNivel("todos");
   };
 
   const salvarCopia = async () => {
@@ -119,12 +143,10 @@ export default function Treinos() {
     }
   };
 
-  const poster = (t) => {
-    const v = visual(t.modalidade);
-    return <Poster key={t.id} titulo={t.nome} subtitulo={resumoModelo(t)} icon={v.icone} accent={v.cor} selo={NIVEL[t.nivel] || v.rotulo} onClick={() => setAberto(t)} />;
-  };
-
+  const linha = (t) => <LinhaModelo key={t.id} modelo={t} resumo={resumoModelo(t)} onClick={() => abrir(t)} />;
   const dias = aberto ? diasDoModelo(aberto) : [];
+  const diaAtual = dias[Math.min(diaVer, dias.length - 1)];
+  const contexto = aberto ? [rotuloModalidade(aberto.modalidade), rotuloNivel(aberto.nivel), rotuloObjetivo(aberto.objetivo)].filter(Boolean).join(" · ") : "";
 
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
@@ -151,6 +173,7 @@ export default function Treinos() {
           <ErrorState message={errorT} onRetry={reloadT} />
         ) : (
           <>
+            <FiltroModelos modalidade={modalidade} nivel={nivel} porModalidade={porModalidade} porNivel={porNivel} onModalidade={setModalidade} onNivel={setNivel} />
             <div className="flex items-center gap-2 mt-3">
               <div className="relative flex-1 min-w-0">
                 <IconSearch size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
@@ -160,40 +183,38 @@ export default function Treinos() {
                 Filtros{nFiltrosModelo ? ` (${nFiltrosModelo})` : ""}
               </button>
             </div>
-            <div className="flex items-center justify-between mt-1.5 min-h-[32px]">
+            <div className="flex items-center justify-between mt-1 min-h-[36px]">
               <div className="text-[0.8125rem] text-muted" aria-live="polite">
                 {doFiltro.length} {doFiltro.length === 1 ? "modelo" : "modelos"}
               </div>
-              {(nFiltrosModelo > 0 || buscaModelo) && (
-                <button onClick={() => { setFiltrosModelo(PADRAO_MODELOS); setBuscaModelo(""); }} className="min-h-[32px] px-2 text-[0.8125rem] font-bold text-muted underline">
-                  Limpar
+              {filtrando && (
+                <button onClick={limparFiltros} className="min-h-[44px] px-2 text-[0.8125rem] font-bold text-muted underline">
+                  Limpar filtros
                 </button>
               )}
             </div>
 
-            <Fileira titulo="Meus treinos e programas" recolhivel defaultAberto>
-              {meus.length ? (
-                meus.map(poster)
-              ) : (
-                <button onClick={() => setBuilder({ modo: "modelo", inicial: null })} className="w-[148px] h-[195px] rounded-[14px] border-2 border-dashed border-line flex flex-col items-center justify-center gap-2 text-muted flex-shrink-0">
-                  <IconPlus size={26} />
-                  <span className="text-[0.8125rem] font-bold px-3 text-center">Criar do zero</span>
-                </button>
-              )}
-            </Fileira>
-            {Object.keys(OBJETIVO).map((k) => {
-              const grupo = programasProntos.filter((t) => t.objetivo === k);
-              return grupo.length ? (
-                <Fileira key={k} titulo={`${OBJETIVO[k]} (${grupo.length})`} recolhivel forcarAberto={filtrando}>
-                  {grupo.map(poster)}
-                </Fileira>
-              ) : null;
-            })}
-            {programasProntos.filter((t) => !OBJETIVO[t.objetivo]).length > 0 && <Fileira titulo="Programas prontos (vários dias)" recolhivel forcarAberto={filtrando}>{programasProntos.filter((t) => !OBJETIVO[t.objetivo]).map(poster)}</Fileira>}
-            {avulsosProntos.length > 0 && <Fileira titulo="Treinos prontos" recolhivel forcarAberto={filtrando}>{avulsosProntos.map(poster)}</Fileira>}
+            {(meus.length > 0 || !filtrando) && (
+              <section>
+                <div className="f-secao mb-2"><h2>Meus treinos e programas{meus.length ? ` (${meus.length})` : ""}</h2></div>
+                {meus.length ? (
+                  <ListaModelos itens={meus} reinicia={reinicia} renderItem={linha} />
+                ) : (
+                  <button onClick={() => setBuilder({ modo: "modelo", inicial: null })} className="w-full min-h-[60px] rounded-[14px] border-2 border-dashed border-line flex items-center justify-center gap-2 text-muted font-bold text-[0.8125rem]">
+                    <IconPlus size={18} /> Criar do zero
+                  </button>
+                )}
+              </section>
+            )}
+            {prontos.length > 0 && (
+              <section className="mt-5">
+                <div className="f-secao mb-2"><h2>Prontos da plataforma ({prontos.length})</h2></div>
+                <ListaModelos itens={prontos} reinicia={reinicia} renderItem={linha} />
+              </section>
+            )}
             {!doFiltro.length && (
               <div className="mt-4">
-                <EmptyState icon={IconDumbbell} title={templates?.length ? "Nada com esse filtro" : "Nenhum modelo ainda"} description={templates?.length ? "Tente outra busca ou outra modalidade." : "Crie seu primeiro modelo de treino."} />
+                <EmptyState icon={IconDumbbell} title={templates?.length ? "Nada com esse filtro" : "Nenhum modelo ainda"} description={templates?.length ? "Tente outro nível, outra modalidade ou limpe a busca." : "Crie seu primeiro modelo de treino."} />
               </div>
             )}
           </>
@@ -205,29 +226,29 @@ export default function Treinos() {
         }} />
       )}
 
-      {/* Visualização do modelo */}
+      {/* Visualização do modelo: o que é, os treinos (um por vez) e o que fazer com ele */}
       {aberto && (
         <Sheet title={aberto.nome} onClose={fechar}>
-          <div className="flex flex-wrap gap-2">
-            <Badge>{visual(aberto.modalidade).rotulo}</Badge>
-            {aberto.objetivo && OBJETIVO[aberto.objetivo] && <Badge>{OBJETIVO[aberto.objetivo]}</Badge>}
-            {aberto.nivel && (
-              <Badge color="rgb(var(--c-muted))" bg="rgb(var(--c-surface2))">
-                {NIVEL[aberto.nivel] || aberto.nivel}
-              </Badge>
-            )}
-            <Badge color="rgb(var(--c-muted))" bg="rgb(var(--c-surface2))">
-              {resumoModelo(aberto)}
-            </Badge>
-          </div>
-          {aberto.descricao && <p className="text-[0.875rem] text-muted leading-relaxed mt-3">{aberto.descricao}</p>}
+          <div className="text-[0.8125rem] font-bold text-greenText">{contexto}</div>
+          <div className="text-[0.8125rem] text-muted mt-0.5">{resumoModelo(aberto)}</div>
+          {aberto.descricao && <p className="text-[0.875rem] text-muted leading-relaxed mt-2">{aberto.descricao}</p>}
 
-          <div className="mt-4 space-y-4">
-            {dias.map((d, di) => (
-              <div key={di}>
-                {dias.length > 1 && <div className="font-display font-bold text-[0.9375rem] mb-2">{d.nome}</div>}
-                <ol className="space-y-1.5">
-                  {(d.exercicios || []).map((e, i) => (
+          {dias.length > 1 && (
+            <div className="fileira mt-3 !pb-1" role="group" aria-label="Treino do programa">
+              {dias.map((d, i) => (
+                <Chip key={i} ativo={i === Math.min(diaVer, dias.length - 1)} onClick={() => setDiaVer(i)}>
+                  {String(d.nome || `Treino ${i + 1}`).split(" · ")[0]}
+                </Chip>
+              ))}
+            </div>
+          )}
+          {diaAtual && (
+            <div className="mt-3">
+              {dias.length > 1 && <div className="font-display font-bold text-[0.9375rem] mb-2">{diaAtual.nome}</div>}
+              <ol className="space-y-1.5">
+                {(diaAtual.exercicios || []).map((e, i) => {
+                  const u = unidadeDoExercicio(e.nome);
+                  return (
                     <li key={i} className="flex items-center gap-3 rounded-[14px] bg-surface2 px-3.5 py-2.5">
                       <span className="w-6 h-6 rounded-[12px] bg-greenDim text-greenText text-[0.75rem] font-extrabold flex items-center justify-center flex-shrink-0">{i + 1}</span>
                       <span className="flex-1 min-w-0 font-bold text-[0.8125rem]">
@@ -235,17 +256,16 @@ export default function Treinos() {
                         {metodoVisivel(e.metodo) && <span className="block text-[0.75rem] font-semibold text-greenText">{metodoVisivel(e.metodo).nome}</span>}
                       </span>
                       <span className="text-[0.8125rem] text-muted flex-shrink-0">
-                        {e.series?.length || 0} × {e.series?.[0]?.reps ?? "—"}{unidadeDoExercicio(e.nome).chave !== "reps" ? ` ${unidadeDoExercicio(e.nome).curto}` : ""}
+                        {e.series?.length || 0} × {e.series?.[0]?.reps ?? "—"}{u.chave !== "reps" ? ` ${u.curto}` : ""}
                       </span>
                     </li>
-                  ))}
-                </ol>
-              </div>
-            ))}
-          </div>
+                  );
+                })}
+              </ol>
+            </div>
+          )}
 
           <PrimaryButton onClick={() => { setBuilder({ modo: "atribuir", inicial: aberto, templateId: aberto.id }); fechar(); }}>Personalizar e atribuir a um aluno</PrimaryButton>
-          <div className="text-[0.75rem] text-muted text-center mt-2 leading-relaxed">Você poderá trocar exercícios, séries, vídeos e observações antes de enviar.</div>
 
           {aberto.compartilhado ? (
             <OutlineButton onClick={salvarCopia} disabled={ocupado}>
@@ -253,17 +273,8 @@ export default function Treinos() {
             </OutlineButton>
           ) : (
             <div className="flex gap-2">
-              <OutlineButton
-                onClick={() => {
-                  setBuilder({ modo: "modelo", inicial: aberto });
-                  fechar();
-                }}
-              >
-                Editar
-              </OutlineButton>
-              <OutlineButton onClick={salvarCopia} disabled={ocupado}>
-                Duplicar
-              </OutlineButton>
+              <OutlineButton onClick={() => { setBuilder({ modo: "modelo", inicial: aberto }); fechar(); }}>Editar</OutlineButton>
+              <OutlineButton onClick={salvarCopia} disabled={ocupado}>Duplicar</OutlineButton>
             </div>
           )}
           {aberto.editavel &&

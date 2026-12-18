@@ -302,6 +302,7 @@ export const GUIA_MARKETING = {
           para: "Corrida, futebol, lutas, ciclismo e natação pedem preparação específica por fases, e o assistente de periodização já monta isso.",
           como: [
             "No assistente, escolha a modalidade esportiva: o app sugere o tipo de periodização e as fases.",
+            "Na aba Treinos, escolha a modalidade e o nível: corrida, por exemplo, tem estímulos prontos (fartlek, longão, intervalos, subidas, ritmo de prova) para montar a planilha sem digitar nada.",
             "Venda como preparação com data: “10 km em 12 semanas”, “pré-temporada de 6 semanas”. Um alvo com data é mais fácil de comprar.",
             "Inclua testes no começo e no fim (Cooper para corrida, por exemplo) e entregue o comparativo.",
           ],

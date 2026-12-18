@@ -303,61 +303,6 @@ export function Spinner({ size = 20, color = "currentColor" }) {
   return <IconLoader size={size} color={color} />;
 }
 
-// Cartão vertical estilo catálogo: degradê, ícone grande de fundo, título embaixo.
-export function Poster({ titulo, subtitulo, icon: Icon, accent = "rgb(var(--c-marca))", selo, onClick, largura = 148, children }) {
-  return (
-    <button
-      onClick={onClick}
-      className="relative text-left rounded-[14px] bg-surface overflow-hidden active:scale-[0.98] transition-transform"
-      style={{ width: largura, height: Math.round(largura * 1.32) }}
-    >
-      {Icon && (
-        <span className="absolute -right-3 top-6 opacity-[0.18]" style={{ color: accent }} aria-hidden="true">
-          <Icon size={Math.round(largura * 0.8)} />
-        </span>
-      )}
-      {selo && (
-        <span className="absolute top-3 left-3 text-[0.6875rem] font-extrabold px-2.5 py-1 rounded-[7px] bg-surface2 text-ink">{selo}</span>
-      )}
-      <span className="absolute inset-x-0 bottom-0 p-3.5">
-        <span className="block font-display font-bold text-[0.9375rem] leading-tight break-words">{titulo}</span>
-        {subtitulo && <span className="block text-[0.75rem] text-muted mt-1 line-clamp-1">{subtitulo}</span>}
-        {children}
-      </span>
-    </button>
-  );
-}
-
-// Título de seção + fileira que rola de lado.
-// Com `recolhivel`, o título vira um botão: a fileira só aparece ao toque (`forcarAberto` abre à força, p.ex. numa busca).
-export function Fileira({ titulo, acao, children, recolhivel = false, defaultAberto = false, forcarAberto = false }) {
-  const [abre, setAbre] = useState(defaultAberto);
-  if (recolhivel) {
-    const aberta = abre || forcarAberto;
-    return (
-      <section className="mt-3">
-        <div className="f-secao !mb-0 min-h-[48px] !items-center">
-          <button type="button" onClick={() => setAbre((v) => !v)} aria-expanded={aberta} className="flex-1 min-w-0 flex items-center gap-2 text-left min-h-[48px] toque !text-ink">
-            <h2 className="truncate">{titulo}</h2>
-            <span className="flex-shrink-0 flex" style={{ transform: aberta ? "rotate(90deg)" : "none", transition: "transform .2s" }}><IconChevronRight size={15} color="rgb(var(--c-muted))" /></span>
-          </button>
-          {acao}
-        </div>
-        {aberta && <div className="fileira mt-1 page-enter">{children}</div>}
-      </section>
-    );
-  }
-  return (
-    <section className="mt-6">
-      <div className="f-secao mb-2.5">
-        <h2>{titulo}</h2>
-        {acao}
-      </div>
-      <div className="fileira">{children}</div>
-    </section>
-  );
-}
-
 // Esqueleto de lista: mostra o formato do conteúdo enquanto carrega (em vez de um spinner solto).
 export function ListaSkeleton({ linhas = 3 }) {
   return (

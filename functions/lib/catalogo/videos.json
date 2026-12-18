@@ -175,6 +175,17 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Aceleradas progressivas: strides (metros)": {
+  "id": "-2J1RpyfV0o",
+  "vertical": false,
+  "seg": 33,
+  "pub": "há 13 anos",
+  "canal": "mandy mclane",
+  "titulo": "RUNNING STRIDES (running drill)",
+  "nota": 90,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Afundo caminhando": {
   "id": "s2tC7WhZw2k",
   "vertical": true,
@@ -563,6 +574,17 @@
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
+ },
+ "Alcance das mãos atrás das costas (centímetros)": {
+  "id": "srXhPslnByg",
+  "vertical": false,
+  "seg": 31,
+  "pub": "há 11 anos",
+  "canal": "Trifocus Fitness Academy",
+  "titulo": "Overhead Shoulder Stretch",
+  "nota": 78.8,
+  "fala": "desconhecido",
+  "combina": 75
  },
  "Alongamento de adutores (borboleta)": {
   "id": "7enRACVctFQ",
@@ -1211,6 +1233,18 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Bike: teste de 20 minutos (watts)": {
+  "id": "NY4_GJnrfKQ",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Bike: teste de 20 minutos (watts)",
+  "nota": 80,
+  "fala": "desconhecido",
+  "combina": 100,
+  "origem": "curadoria manual"
+ },
  "Bird dog": {
   "id": "QABW99qPiNM",
   "vertical": false,
@@ -1345,6 +1379,11 @@
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
+ },
+ "Caminhada de 6 minutos (metros)": {
+  "id": "5QUURD3qesY",
+  "vertical": false,
+  "origem": "banco"
  },
  "Caminhada do caranguejo (metros)": {
   "id": "GaS35c30Fl4",
@@ -1586,6 +1625,17 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Corrida contínua de 30 minutos (minutos)": {
+  "id": "vr6VqGkJ5B8",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "5 Minutes of Running a Day for 30 Days 🏃 #shorts",
+  "nota": 44.5,
+  "fala": "desconhecido",
+  "combina": 50
+ },
  "Corrida contínua moderada (minutos)": {
   "id": "Ctc0vmpXUaM",
   "vertical": true,
@@ -1608,6 +1658,28 @@
   "fala": "desconhecido",
   "combina": 75
  },
+ "Corrida de 1 km: tempo (segundos)": {
+  "id": "nNTtsAJTLmY",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Corrida de 1 km: tempo (segundos)",
+  "nota": 80.8,
+  "fala": "desconhecido",
+  "combina": 75
+ },
+ "Corrida de 5 km: tempo (minutos)": {
+  "id": "Ctc0vmpXUaM",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Corrida de 5 km: tempo (minutos)",
+  "nota": 77,
+  "fala": "desconhecido",
+  "combina": 67
+ },
  "Corrida de recuperação (minutos)": {
   "id": "9-x8zL8OwDY",
   "vertical": true,
@@ -1616,6 +1688,28 @@
   "canal": "",
   "titulo": "Easy Recovery Runs After Hard Training",
   "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Corrida e caminhada: 1 min corre, 2 min caminha (minutos)": {
+  "id": "q0ekyNIGEqs",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Run-Walk Intervals: Easy Running for Beginners! #shorts",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Corrida e caminhada: 3 min corre, 1 min caminha (minutos)": {
+  "id": "PsK8qYwloRs",
+  "vertical": false,
+  "seg": 37,
+  "pub": "há 3 anos",
+  "canal": "Carey Allen Running",
+  "titulo": "Relaxed 6 miles (~10km) trail run - 3-1 run/walk intervals #running #trailrunning #getoutside",
+  "nota": 104.6,
   "fala": "desconhecido",
   "combina": 100
  },
@@ -1629,6 +1723,39 @@
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
+ },
+ "Corrida em ritmo de 10 km (minutos)": {
+  "id": "MxtGwaNxMao",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Splits for a sub-1-hour 10K with a free race pace calculator #shorts",
+  "nota": 80.8,
+  "fala": "desconhecido",
+  "combina": 75
+ },
+ "Corrida em ritmo de 5 km (minutos)": {
+  "id": "JlQgRkpZUSU",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Goal 5k Race Pace",
+  "nota": 77,
+  "fala": "desconhecido",
+  "combina": 67
+ },
+ "Corrida em ritmo de meia maratona (minutos)": {
+  "id": "6L0lr31O8Mw",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Half Marathon Training Day 1 #shorts #running #workout",
+  "nota": 80.8,
+  "fala": "desconhecido",
+  "combina": 75
  },
  "Corrida em ritmo de prova (minutos)": {
   "id": "rQJggXcBHBU",
@@ -1648,6 +1775,28 @@
   "pub": "",
   "canal": "",
   "titulo": "Hill Sprint Training",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Corrida em trilha (minutos)": {
+  "id": "kNI5M3xrsT4",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "The technique of running downhill #trailrunning #ultrarunning #downhillrunning",
+  "nota": 87,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Corrida em zigue-zague com cones (metros)": {
+  "id": "9JS1p4SEL2I",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Agility Drills-Cone zigzag",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
@@ -1696,6 +1845,17 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Corrida na areia (minutos)": {
+  "id": "fsvfWpkxkgE",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Beach Running Workout: Build Strength & Endurance on Sand",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Corrida no limiar (tempo run, minutos)": {
   "id": "RYKEpIH56g0",
   "vertical": true,
@@ -1715,6 +1875,17 @@
   "canal": "",
   "titulo": "Running Start Progression ! #shorts",
   "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Corrida: fartlek (minutos)": {
+  "id": "t2F2ROruToc",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Track Workout - Fartlek • My son’s camera work ain’t bad!! #running #fartlek #trackworkout",
+  "nota": 87,
   "fala": "desconhecido",
   "combina": 100
  },
@@ -1971,6 +2142,11 @@
   "fala": "desconhecido",
   "combina": 67
  },
+ "Dorsiflexão de tornozelo na parede (centímetros)": {
+  "id": "RBoe65cCtls",
+  "vertical": false,
+  "origem": "banco"
+ },
  "Dragon flag": {
   "id": "oVeqA55VEVo",
   "vertical": true,
@@ -1981,6 +2157,28 @@
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
+ },
+ "Educativo: elevação de joelho com deslocamento (metros)": {
+  "id": "iAzy7uVumZE",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "“High Knees Running Drill #shorts",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Educativo: passada larga (metros)": {
+  "id": "IQrbQMPbTtU",
+  "vertical": false,
+  "seg": 23,
+  "pub": "há 4 anos",
+  "canal": "The Barefoot Sprinter",
+  "titulo": "Build Up Strides (Running Drill)",
+  "nota": 94.4,
+  "fala": "desconhecido",
+  "combina": 75
  },
  "Elevação de joelhos no banco (knee tuck)": {
   "id": "o99Zcz9pPvI",
@@ -2301,6 +2499,17 @@
   "nota": 57,
   "fala": "desconhecido",
   "combina": 67
+ },
+ "Esteira: corrida inclinada (minutos)": {
+  "id": "Xmb76y_ujQY",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Esteira inclinada ou corrida para perder gordura?",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
  },
  "Esteira: corrida leve (minutos)": {
   "id": "0_QAg7rEv10",
@@ -2671,6 +2880,17 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Golpes no saco em 1 minuto": {
+  "id": "_R0Ay4mQp8U",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Heavybag work!! #boxing #heavybagworkout",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Good morning com barra": {
   "id": "eQBjIHP5d3I",
   "vertical": true,
@@ -2832,6 +3052,28 @@
   "pub": "",
   "canal": "",
   "titulo": "Exercise: Hollow Hold",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Intervalos de 1 minuto forte e 1 leve (minutos)": {
+  "id": "G1idMjEnva4",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "1 Minute On, 1 Minute Off Workout #shorts",
+  "nota": 44.5,
+  "fala": "desconhecido",
+  "combina": 50
+ },
+ "Intervalos de 3 minutos fortes (minutos)": {
+  "id": "f0OVOLRv4oI",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "HIIT na esteira: intervalos de 30s forte + 60-90s leve #shorts",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
@@ -3187,6 +3429,17 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Longão com final forte (minutos)": {
+  "id": "12oO-alspPQ",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "How long should your long run be?",
+  "nota": 44.5,
+  "fala": "desconhecido",
+  "combina": 50
+ },
  "Marcha no lugar (minutos)": {
   "id": "ALZ3IcUSEtI",
   "vertical": true,
@@ -3425,6 +3678,28 @@
   "pub": "",
   "canal": "",
   "titulo": "Bar muscle up progression #shorts",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Nado de 12 minutos (metros)": {
+  "id": "DT5mUgzQqSI",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Nado de 12 minutos (metros)",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Nado de 400 m: tempo (segundos)": {
+  "id": "DT5mUgzQqSI",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Nado de 400 m: tempo (segundos)",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
@@ -3808,6 +4083,17 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Pedal de força em subida (minutos)": {
+  "id": "G9KBBl5VwU4",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Cadência de ciclismo: 70-90 RPM para subidas sem esforço #shorts",
+  "nota": 77,
+  "fala": "desconhecido",
+  "combina": 67
+ },
  "Pedal de recuperação (minutos)": {
   "id": "NSAjKFvkKeo",
   "vertical": true,
@@ -3816,6 +4102,17 @@
   "canal": "",
   "titulo": "Pernas doloridas? Pedale mesmo assim! Melhore seu condicionamento cardiovascular e sua recuperaçã...",
   "nota": 87,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Pedal em alta cadência (minutos)": {
+  "id": "glcQ9ByF_Oo",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "High Cadence Cycling Drill, 200+ RPM (no music)",
+  "nota": 92,
   "fala": "desconhecido",
   "combina": 100
  },
@@ -3830,6 +4127,17 @@
   "fala": "desconhecido",
   "combina": 75
  },
+ "Pedal intervalado 4 x 4 (minutos)": {
+  "id": "gZypSZSU_9Y",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Cycling is so much fun... 4x4 interval",
+  "nota": 80.8,
+  "fala": "desconhecido",
+  "combina": 75
+ },
  "Pedal longo de resistência (minutos)": {
   "id": "xqcp-oql4mk",
   "vertical": true,
@@ -3840,6 +4148,17 @@
   "nota": 80.8,
   "fala": "desconhecido",
   "combina": 75
+ },
+ "Pedal no limiar (minutos)": {
+  "id": "WNckU0xhuPI",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Intense Zone 5 Cycling: Threshold Interval Training Guide #shorts",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
  },
  "Pedalada com uma perna (minutos)": {
   "id": "LDbDS3thgqU",
@@ -3881,6 +4200,17 @@
   "pub": "",
   "canal": "",
   "titulo": "Plate Pinch Grip Hold",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Pirâmide de corrida (minutos)": {
+  "id": "YF2bpXevX-M",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Hill training workout. Pyramid session. #shorts #running",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
@@ -4171,6 +4501,17 @@
   "pub": "",
   "canal": "",
   "titulo": "Jump rope double under slow motion",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Pular corda em rounds (minutos)": {
+  "id": "vmhYRdJ4FwM",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Jump rope boxing rounds workout - burn calories quickly #shorts",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
@@ -4934,6 +5275,28 @@
   "vertical": false,
   "origem": "banco"
  },
+ "Rounds de saco de pancada (minutos)": {
+  "id": "2PGmhfj6vsI",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "5 Round Heavy Bag Workout",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Rounds de sombra: shadow boxing (minutos)": {
+  "id": "6MMUsaSsXUI",
+  "vertical": true,
+  "seg": 30,
+  "pub": "",
+  "canal": "",
+  "titulo": "Rounds de 5 Minutos de Shadow Boxing com 30 Segundos de Burnout | Sem Desculpas #shorts #warriord...",
+  "nota": 95,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Rounds no saco de pancada (minutos)": {
   "id": "OEQAeYpo-IU",
   "vertical": true,
@@ -5089,6 +5452,28 @@
   "pub": "",
   "canal": "",
   "titulo": "Sandbag Clean",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Sentar e alcançar (centímetros)": {
+  "id": "GNEfNkFuoWU",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Sentar e alcançar (centímetros)",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Sentar e levantar da cadeira (30 s)": {
+  "id": "glg8jtvDLNE",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Bodyweight Box Squat",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
@@ -5268,6 +5653,28 @@
   "nota": 69,
   "fala": "desconhecido",
   "combina": 60
+ },
+ "Sprint de 20 m: tempo (segundos)": {
+  "id": "FTLTAMr9As8",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Sprint de 20 m: tempo (segundos)",
+  "nota": 77,
+  "fala": "desconhecido",
+  "combina": 67
+ },
+ "Sprints repetidos de 30 m (metros)": {
+  "id": "h39tx6QrSOQ",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "You should try this! #sprint #athlete #athletic",
+  "nota": 69.5,
+  "fala": "desconhecido",
+  "combina": 50
  },
  "Step aeróbico (minutos)": {
   "id": "FJoJTI_2cAg",
@@ -5598,6 +6005,39 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Teste de agilidade 5-10-5: shuttle (metros)": {
+  "id": "D1wMlGiB-yA",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Pro Agility Shuttle",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Teste de Cooper: corrida de 12 minutos (metros)": {
+  "id": "Ctc0vmpXUaM",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Teste de Cooper: corrida de 12 minutos (metros)",
+  "nota": 77,
+  "fala": "desconhecido",
+  "combina": 67
+ },
+ "Teste do degrau: pulso após 1 minuto (bpm)": {
+  "id": "FJoJTI_2cAg",
+  "vertical": false,
+  "seg": 41,
+  "pub": "há 2 meses",
+  "canal": "CHRISTINA DORNER",
+  "titulo": "Teste do degrau: pulso após 1 minuto (bpm)",
+  "nota": 94,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Thruster com barra": {
   "id": "-1mhboEF2vQ",
   "vertical": true,
@@ -5686,6 +6126,39 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Tiros de 1.200 m (metros)": {
+  "id": "n1_dowh153I",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "1200m Repeats! #running #shorts",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Tiros de 1.600 m (metros)": {
+  "id": "3cFE8rDuvDE",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Average Mile repeats #running #shorts #cool",
+  "nota": 80.8,
+  "fala": "desconhecido",
+  "combina": 75
+ },
+ "Tiros de 100 m (metros)": {
+  "id": "8VdQ-BIXrtc",
+  "vertical": false,
+  "seg": 39,
+  "pub": "há 3 anos",
+  "canal": "Nielson Lopes",
+  "titulo": "TAF - Tiro de 100m - PMSC 2023",
+  "nota": 109.6,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Tiros de 200 m (metros)": {
   "id": "9ot0a52oTGY",
   "vertical": false,
@@ -5697,6 +6170,17 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Tiros de 300 m (metros)": {
+  "id": "Rklydpc3L5w",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "300m repetition #shorts #mayur #running",
+  "nota": 77,
+  "fala": "desconhecido",
+  "combina": 67
+ },
  "Tiros de 400 m (metros)": {
   "id": "x_90VH5JKFI",
   "vertical": true,
@@ -5705,6 +6189,17 @@
   "canal": "",
   "titulo": "400m repeats is brutal #track #running",
   "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Tiros de 600 m (metros)": {
+  "id": "UhA5I7p_5Wo",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Day 102 was my 600m repeats. Though as usual. #running #runner #workout",
+  "nota": 87,
   "fala": "desconhecido",
   "combina": 100
  },
@@ -5862,6 +6357,17 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Trote e educativos de corrida (minutos)": {
+  "id": "4D_Zt4whcsM",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Running se phle warm up  Siku Fitness #Running #workout #shorts",
+  "nota": 77,
+  "fala": "desconhecido",
+  "combina": 67
+ },
  "Trote regenerativo (minutos)": {
   "id": "9-x8zL8OwDY",
   "vertical": true,
@@ -5891,149 +6397,6 @@
   "pub": "",
   "canal": "",
   "titulo": "150KG Tire Flip (Zero Rest)",
-  "nota": 92,
-  "fala": "desconhecido",
-  "combina": 100
- },
- "Teste de Cooper: corrida de 12 minutos (metros)": {
-  "id": "Ctc0vmpXUaM",
-  "vertical": true,
-  "seg": null,
-  "pub": "",
-  "canal": "",
-  "titulo": "Teste de Cooper: corrida de 12 minutos (metros)",
-  "nota": 77,
-  "fala": "desconhecido",
-  "combina": 67
- },
- "Corrida de 1 km: tempo (segundos)": {
-  "id": "nNTtsAJTLmY",
-  "vertical": true,
-  "seg": null,
-  "pub": "",
-  "canal": "",
-  "titulo": "Corrida de 1 km: tempo (segundos)",
-  "nota": 80.8,
-  "fala": "desconhecido",
-  "combina": 75
- },
- "Corrida de 5 km: tempo (minutos)": {
-  "id": "Ctc0vmpXUaM",
-  "vertical": true,
-  "seg": null,
-  "pub": "",
-  "canal": "",
-  "titulo": "Corrida de 5 km: tempo (minutos)",
-  "nota": 77,
-  "fala": "desconhecido",
-  "combina": 67
- },
- "Sprint de 20 m: tempo (segundos)": {
-  "id": "FTLTAMr9As8",
-  "vertical": true,
-  "seg": null,
-  "pub": "",
-  "canal": "",
-  "titulo": "Sprint de 20 m: tempo (segundos)",
-  "nota": 77,
-  "fala": "desconhecido",
-  "combina": 67
- },
- "Sentar e alcançar (centímetros)": {
-  "id": "GNEfNkFuoWU",
-  "vertical": true,
-  "seg": null,
-  "pub": "",
-  "canal": "",
-  "titulo": "Sentar e alcançar (centímetros)",
-  "nota": 92,
-  "fala": "desconhecido",
-  "combina": 100
- },
- "Bike: teste de 20 minutos (watts)": {
-  "id": "NY4_GJnrfKQ",
-  "vertical": true,
-  "seg": null,
-  "pub": "",
-  "canal": "",
-  "titulo": "Bike: teste de 20 minutos (watts)",
-  "nota": 80,
-  "fala": "desconhecido",
-  "combina": 100,
-  "origem": "curadoria manual"
- },
- "Nado de 400 m: tempo (segundos)": {
-  "id": "DT5mUgzQqSI",
-  "vertical": true,
-  "seg": null,
-  "pub": "",
-  "canal": "",
-  "titulo": "Nado de 400 m: tempo (segundos)",
-  "nota": 92,
-  "fala": "desconhecido",
-  "combina": 100
- },
- "Nado de 12 minutos (metros)": {
-  "id": "DT5mUgzQqSI",
-  "vertical": true,
-  "seg": null,
-  "pub": "",
-  "canal": "",
-  "titulo": "Nado de 12 minutos (metros)",
-  "nota": 92,
-  "fala": "desconhecido",
-  "combina": 100
- },
- "Teste do degrau: pulso após 1 minuto (bpm)": {
-  "id": "FJoJTI_2cAg",
-  "vertical": false,
-  "seg": 41,
-  "pub": "há 2 meses",
-  "canal": "CHRISTINA DORNER",
-  "titulo": "Teste do degrau: pulso após 1 minuto (bpm)",
-  "nota": 94,
-  "fala": "desconhecido",
-  "combina": 100
- },
- "Caminhada de 6 minutos (metros)": {
-  "id": "5QUURD3qesY",
-  "vertical": false,
-  "origem": "banco"
- },
- "Dorsiflexão de tornozelo na parede (centímetros)": {
-  "id": "RBoe65cCtls",
-  "vertical": false,
-  "origem": "banco"
- },
- "Alcance das mãos atrás das costas (centímetros)": {
-  "id": "srXhPslnByg",
-  "vertical": false,
-  "seg": 31,
-  "pub": "há 11 anos",
-  "canal": "Trifocus Fitness Academy",
-  "titulo": "Overhead Shoulder Stretch",
-  "nota": 78.8,
-  "fala": "desconhecido",
-  "combina": 75
- },
- "Sentar e levantar da cadeira (30 s)": {
-  "id": "glg8jtvDLNE",
-  "vertical": true,
-  "seg": null,
-  "pub": "",
-  "canal": "",
-  "titulo": "Bodyweight Box Squat",
-  "nota": 92,
-  "fala": "desconhecido",
-  "combina": 100
- },
- "Golpes no saco em 1 minuto": {
-  "id": "_R0Ay4mQp8U",
-  "vertical": true,
-  "seg": null,
-  "pub": "",
-  "canal": "",
-  "titulo": "Heavybag work!! #boxing #heavybagworkout",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100

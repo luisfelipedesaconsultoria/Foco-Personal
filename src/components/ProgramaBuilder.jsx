@@ -1,34 +1,15 @@
 import React, { useMemo, useState } from "react";
-import { Sheet, PrimaryButton, OutlineButton, Spinner, Chip, Badge, inputCls } from "./ui";
+import { Sheet, PrimaryButton, OutlineButton, Spinner, Chip, Badge, Recolhe, inputCls } from "./ui";
+import CampoNumero from "./CampoNumero";
+import SeletorMetodo from "./SeletorMetodo";
 import { useToast } from "./Toast";
 import { useApiPost } from "../hooks/useData";
 import { diasDoModelo, enriquecerLinha } from "../lib/montarTreino";
 import { youtubeId, miniatura, normalizarLink, linkValido } from "../lib/youtube";
-import { GRUPOS_METODO, METODOS, METODOS_BLOCO } from "../lib/metodos";
+import { METODOS, nomeLimpo, unidadeDoExercicio } from "../lib/metodos";
+import { MODALIDADES, NIVEIS, OBJETIVOS, rotuloObjetivo } from "../lib/modalidades";
 import { IconClose, IconPlus, IconPlay, IconSearch, IconArrowUp, IconArrowDown, IconTrash, IconCopy, IconCheck } from "../icons";
 import { alunoAtivo } from "../lib/situacaoAluno";
-
-const MODALIDADES = [
-  { v: "musculacao", label: "Musculação" },
-  { v: "corrida", label: "Corrida" },
-  { v: "funcional", label: "Funcional" },
-  { v: "futebol", label: "Futebol" },
-  { v: "ambos", label: "Misto" },
-];
-const OBJETIVOS = [
-  { v: "hipertrofia", label: "Hipertrofia" },
-  { v: "forca", label: "Força" },
-  { v: "emagrecimento", label: "Emagrecimento" },
-  { v: "condicionamento", label: "Condicionamento" },
-  { v: "saude", label: "Saúde e bem-estar" },
-  { v: "futebol", label: "Futebol" },
-  { v: "corrida", label: "Corrida" },
-];
-const NIVEIS = [
-  { v: "iniciante", label: "Iniciante" },
-  { v: "intermediario", label: "Intermediário" },
-  { v: "avancado", label: "Avançado" },
-];
 
 let contador = 0;
 const novaChave = () => `k${++contador}`;
@@ -212,8 +193,8 @@ export default function ProgramaBuilder({ modo = "modelo", inicial, exercicios, 
     );
   }
 
-  const num = "w-full bg-surface2 border-2 border-line rounded-xl px-2 py-2 text-ink text-[0.8125rem] outline-none focus:border-green text-center";
   const alunosAtivos = (alunos || []).filter(alunoAtivo);
+  const resumoDetalhes = [modo === "modelo" && objetivo ? rotuloObjetivo(objetivo) : "", semanas ? `${semanas} semanas` : "", descricao.trim() ? "com observação" : ""].filter(Boolean).join(" · ");
 
   return (
     <Sheet title={titulo} onClose={onClose}>
@@ -229,41 +210,41 @@ export default function ProgramaBuilder({ modo = "modelo", inicial, exercicios, 
           </select>
         )}
         <input className={inputCls} placeholder="Nome do treino (ex.: ABC · Hipertrofia)" aria-label="Nome do treino" value={nome} onChange={(e) => setNome(e.target.value)} maxLength={120} />
-        {modo === "modelo" && (
-          <div className="grid grid-cols-2 gap-2">
-            <select className={`${inputCls} col-span-2`} aria-label="Objetivo" value={objetivo} onChange={(e) => setObjetivo(e.target.value)}>
-              <option value="">Sem objetivo definido</option>
-              {OBJETIVOS.map((o) => (
-                <option key={o.v} value={o.v}>
-                  Objetivo: {o.label}
-                </option>
-              ))}
-            </select>
-            <select className={inputCls} aria-label="Modalidade" value={modalidade} onChange={(e) => setModalidade(e.target.value)}>
-              {MODALIDADES.map((m) => (
-                <option key={m.v} value={m.v}>
-                  {m.label}
-                </option>
-              ))}
-            </select>
-            <select className={inputCls} aria-label="Nível" value={nivel} onChange={(e) => setNivel(e.target.value)}>
-              <option value="">Todos os níveis</option>
-              {NIVEIS.map((n) => (
-                <option key={n.v} value={n.v}>
-                  {n.label}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
-        <div className="grid grid-cols-[1fr_auto] gap-2 items-center">
-          <label className="text-[0.8125rem] text-muted" htmlFor="pb-semanas">
-            Duração do programa (semanas)
-          </label>
-          <input id="pb-semanas" className={`${num} !w-20`} type="number" inputMode="numeric" min="1" max="52" placeholder="—" value={semanas} onChange={(e) => setSemanas(e.target.value)} />
-        </div>
-        <textarea className={`${inputCls} resize-none`} rows={2} placeholder="Observação geral para o aluno (opcional)" aria-label="Observação geral" value={descricao} onChange={(e) => setDescricao(e.target.value)} maxLength={300} />
       </div>
+      {modo === "modelo" && (
+        <>
+          <div className="fileira mt-3 !pb-1" role="group" aria-label="Modalidade">
+            {MODALIDADES.map(([v, rotulo]) => (
+              <Chip key={v} ativo={modalidade === v} onClick={() => setModalidade(v)}>
+                {rotulo}
+              </Chip>
+            ))}
+          </div>
+          <div className="grid grid-cols-4 gap-1 mt-2 p-1 rounded-[14px] bg-surface2" role="group" aria-label="Nível">
+            {[["", "Todos"], ...NIVEIS].map(([v, rotulo]) => (
+              <button key={v} type="button" aria-pressed={nivel === v} onClick={() => setNivel(v)} className={`min-h-[44px] rounded-[10px] text-[0.75rem] font-bold px-1 transition-colors ${nivel === v ? "bg-green text-onGreen" : "text-muted"}`}>
+                {rotulo}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+      <Recolhe titulo="Mais detalhes" resumo={resumoDetalhes || (modo === "modelo" ? "Objetivo, duração e observação" : "Duração e observação")} className="!bg-surface2">
+        <div className="space-y-3">
+          {modo === "modelo" && (
+            <select className={inputCls} aria-label="Objetivo" value={objetivo} onChange={(e) => setObjetivo(e.target.value)}>
+              <option value="">Sem objetivo definido</option>
+              {OBJETIVOS.map(([v, rotulo]) => (
+                <option key={v} value={v}>
+                  Objetivo: {rotulo}
+                </option>
+              ))}
+            </select>
+          )}
+          <CampoNumero rotulo="Duração do programa" sufixo="semanas" valor={semanas} onChange={setSemanas} min={1} max={52} opcional />
+          <textarea className={`${inputCls} resize-none`} rows={2} placeholder="Observação geral para o aluno (opcional)" aria-label="Observação geral" value={descricao} onChange={(e) => setDescricao(e.target.value)} maxLength={300} />
+        </div>
+      </Recolhe>
 
       {/* Dias do programa */}
       <div className="f-secao mt-5 mb-2"><h2>Treinos do programa</h2></div>
@@ -297,65 +278,37 @@ export default function ProgramaBuilder({ modo = "modelo", inicial, exercicios, 
         {dia.linhas.map((l, i) => {
           const id = youtubeId(l.videoUrl);
           const expandido = aberto === l.key;
+          const u = unidadeDoExercicio(l.nome);
           return (
             <div key={l.key} className="rounded-[14px] border-2 border-line p-3 bg-surface">
               <div className="flex items-center gap-1.5">
                 <span className="w-6 h-6 rounded-[12px] bg-greenDim text-greenText text-[0.75rem] font-extrabold flex items-center justify-center flex-shrink-0">{i + 1}</span>
-                <div className="flex-1 min-w-0 font-bold text-[0.875rem] break-words">{l.nome}</div>
-                <button onClick={() => moverLinha(i, -1)} disabled={i === 0} aria-label={`Subir ${l.nome}`} className="w-9 h-9 flex items-center justify-center text-muted disabled:opacity-30">
+                <div className="flex-1 min-w-0 font-bold text-[0.875rem] break-words">{nomeLimpo(l.nome)}</div>
+                <button onClick={() => moverLinha(i, -1)} disabled={i === 0} aria-label={`Subir ${l.nome}`} className="w-11 h-11 flex items-center justify-center text-muted disabled:opacity-30">
                   <IconArrowUp size={15} />
                 </button>
-                <button onClick={() => moverLinha(i, 1)} disabled={i === dia.linhas.length - 1} aria-label={`Descer ${l.nome}`} className="w-9 h-9 flex items-center justify-center text-muted disabled:opacity-30">
+                <button onClick={() => moverLinha(i, 1)} disabled={i === dia.linhas.length - 1} aria-label={`Descer ${l.nome}`} className="w-11 h-11 flex items-center justify-center text-muted disabled:opacity-30">
                   <IconArrowDown size={15} />
                 </button>
-                <button onClick={() => removerLinha(l.key)} aria-label={`Remover ${l.nome}`} className="w-9 h-9 flex items-center justify-center text-coral">
+                <button onClick={() => removerLinha(l.key)} aria-label={`Remover ${l.nome}`} className="w-11 h-11 flex items-center justify-center text-coral">
                   <IconClose size={15} />
                 </button>
               </div>
-              <div className="grid grid-cols-4 gap-2 mt-2.5">
-                <label className="text-[0.75rem] text-muted">
-                  Séries
-                  <input className={num} type="number" inputMode="numeric" min="1" max="12" value={l.series} onChange={(e) => mudarLinha(l.key, { series: e.target.value })} />
-                </label>
-                <label className="text-[0.75rem] text-muted">
-                  Reps
-                  <input className={num} type="number" inputMode="numeric" min="1" max="5000" value={l.reps} onChange={(e) => mudarLinha(l.key, { reps: e.target.value })} />
-                </label>
-                <label className="text-[0.75rem] text-muted">
-                  Carga kg
-                  <input className={num} type="number" inputMode="decimal" min="0" placeholder="—" value={l.carga} onChange={(e) => mudarLinha(l.key, { carga: e.target.value })} />
-                </label>
-                <label className="text-[0.75rem] text-muted">
-                  Descanso s
-                  <input className={num} type="number" inputMode="numeric" min="0" max="600" placeholder="auto" value={l.descanso} onChange={(e) => mudarLinha(l.key, { descanso: e.target.value })} />
-                </label>
+              <div className="grid grid-cols-2 gap-x-2 gap-y-2.5 mt-2.5">
+                <CampoNumero rotulo="Séries" valor={l.series} onChange={(v) => mudarLinha(l.key, { series: v })} min={1} max={12} />
+                <CampoNumero rotulo={u.chave === "reps" ? "Repetições" : u.plural[0].toUpperCase() + u.plural.slice(1)} valor={l.reps} onChange={(v) => mudarLinha(l.key, { reps: v })} passo={u.passo} min={1} max={5000} />
+                {!u.sem_carga && <CampoNumero rotulo="Carga" sufixo="kg" valor={l.carga} onChange={(v) => mudarLinha(l.key, { carga: v })} passo={2.5} opcional />}
+                <CampoNumero rotulo="Descanso" sufixo="s" valor={l.descanso} onChange={(v) => mudarLinha(l.key, { descanso: v })} passo={15} max={600} opcional placeholder="auto" />
               </div>
 
               <button onClick={() => setAberto(expandido ? null : l.key)} aria-expanded={expandido} className="mt-2.5 min-h-[40px] flex items-center gap-2 text-[0.8125rem] font-bold text-greenText">
                 <IconPlay size={13} color="rgb(var(--c-marca-texto))" filled />
-                Método, vídeo e observação
+                {u.chave === "reps" ? "Método" : "Estímulo"}, vídeo e observação
                 {(l.metodo || l.videoUrl || l.obs) && <Badge>{l.metodo ? METODOS[l.metodo]?.nome || "método" : l.videoUrl ? "com vídeo" : "com nota"}</Badge>}
               </button>
               {expandido && (
                 <div className="mt-1.5 space-y-2">
-                  <select className={`${inputCls} !py-2.5 !text-[0.8125rem]`} aria-label={`Método de ${l.nome}`} value={l.metodo || "normal"} onChange={(e) => mudarLinha(l.key, { metodo: e.target.value === "normal" ? "" : e.target.value })}>
-                    <option value="normal">{METODOS.normal.nome}</option>
-                    {GRUPOS_METODO.map(([id, titulo, chaves]) => (
-                      <optgroup key={id} label={titulo}>
-                        {chaves.map((chave) => (
-                          <option key={chave} value={chave}>
-                            {METODOS[chave].nome}
-                          </option>
-                        ))}
-                      </optgroup>
-                    ))}
-                  </select>
-                  {l.metodo && METODOS[l.metodo] && <div className="text-[0.75rem] text-muted leading-relaxed">{METODOS[l.metodo].resumo} O aluno vê a explicação completa na hora do treino.</div>}
-                  {l.metodo && METODOS_BLOCO[l.metodo] && (
-                    <div className="text-[0.75rem] leading-relaxed rounded-xl bg-surface2 px-3 py-2">
-                      <b>Bloco em sequência.</b> Marque o mesmo método nos exercícios seguidos ({METODOS_BLOCO[l.metodo] === 2 ? "de 2 em 2" : METODOS_BLOCO[l.metodo] === 3 ? "de 3 em 3" : "todos os seguidos"}). O aluno vê o bloco inteiro numa tela só e faz uma rodada de cada vez; o número de séries de cada exercício é o número de rodadas.
-                    </div>
-                  )}
+                  <SeletorMetodo nome={l.nome} modalidade={modalidade} valor={l.metodo} onChange={(v) => mudarLinha(l.key, { metodo: v })} />
                   <input
                     className={`${inputCls} !py-2.5 !text-[0.8125rem]`}
                     type="url"

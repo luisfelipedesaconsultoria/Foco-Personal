@@ -22,6 +22,9 @@ const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
       await foto("01-biblioteca");
       r.abriuModelo = await clicarTexto("ABC · Hipertrofia", { seletor: "button" });
       await dormir(700);
+      // A prévia mostra um treino por vez: o primeiro já aparece, os outros vêm pelos botões A, B, C.
+      await clicarTexto("B", { seletor: "[role=dialog] [aria-label=\"Treino do programa\"] button" });
+      await dormir(300);
       r.previaDias = (await temTexto("B · Costas e bíceps")) && (await temTexto("Personalizar e atribuir"));
       await foto("02-previa");
       await clicarTexto("Personalizar e atribuir");

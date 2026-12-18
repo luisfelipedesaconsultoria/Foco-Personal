@@ -234,6 +234,153 @@ export const METODOS = {
     quando: "Treino de velocidade e aceleração para futebol e corrida.",
     descanso: 90,
   },
+  rodagem: {
+    nome: "Rodagem leve",
+    resumo: "Corrida fácil, em ritmo de conversa, para somar quilômetros.",
+    como: ["Corra em um ritmo em que consiga conversar sem perder o fôlego.", "Mantenha o passo curto e o tronco relaxado.", "Se o ritmo apertar, diminua: o objetivo é terminar ainda com energia."],
+    quando: "Base de qualquer plano de corrida: a maior parte dos treinos da semana.",
+    descanso: 0,
+  },
+  regenerativo: {
+    nome: "Regenerativo",
+    resumo: "Trote muito leve para soltar as pernas depois de um treino forte.",
+    como: ["Corra mais devagar do que o seu ritmo confortável.", "Mantenha os passos curtos e a respiração tranquila.", "Pare ou caminhe se sentir dor ou cansaço forte."],
+    quando: "No dia seguinte a um treino forte ou a uma prova.",
+    descanso: 0,
+  },
+  longao: {
+    nome: "Longão",
+    resumo: "A corrida mais longa da semana, em ritmo leve.",
+    como: ["Comece bem devagar nos primeiros minutos.", "Mantenha um ritmo constante e confortável até o fim.", "Hidrate-se e, passando de 60 minutos, leve algo para comer."],
+    quando: "Constrói a resistência para provas e corridas longas, uma vez por semana.",
+    descanso: 0,
+  },
+  progressivo: {
+    nome: "Progressivo",
+    resumo: "Comece leve e aumente o ritmo aos poucos até terminar forte.",
+    como: ["Divida o tempo em três partes.", "Na primeira, corra leve; na segunda, em ritmo moderado.", "Na última, termine forte, mas sob controle."],
+    quando: "Ensina a controlar o ritmo e a correr cansado, sem sair forte demais.",
+    descanso: 0,
+  },
+  limiar: {
+    nome: "Ritmo de limiar (tempo run)",
+    resumo: "Ritmo forte e sustentável, em que só dá para falar palavras soltas.",
+    como: ["Aqueça por 10 minutos em ritmo leve.", "Corra o tempo indicado em ritmo forte, que você consiga manter até o fim.", "Termine com 5 a 10 minutos de trote leve."],
+    quando: "Eleva o ritmo que você sustenta em provas de 10 km em diante.",
+    descanso: 0,
+  },
+  fartlek: {
+    nome: "Fartlek",
+    resumo: "Troque o ritmo à vontade: acelere e depois recupere correndo.",
+    como: ["Aqueça com trote leve.", "Acelere por trechos de 30 segundos a 3 minutos, escolhidos na hora (um poste, uma esquina).", "Volte ao trote até recuperar e repita até o fim do tempo."],
+    quando: "Estímulo forte e divertido, sem a rigidez de um treino de pista.",
+    descanso: 0,
+  },
+  subidas: {
+    nome: "Subidas (hill repeats)",
+    resumo: "Suba uma ladeira forte e desça trotando para recuperar.",
+    como: ["Aqueça bem e escolha uma subida de 30 a 90 segundos.", "Suba forte, com passos curtos e o tronco levemente inclinado.", "Desça trotando devagar e repita o número de vezes indicado."],
+    quando: "Ganha força de perna e economia de corrida com pouco impacto.",
+    descanso: 90,
+  },
+  vo2: {
+    nome: "Intervalos longos (VO₂ máx.)",
+    resumo: "De 3 a 5 minutos fortes, com recuperação trotando.",
+    como: ["Aqueça por 10 minutos.", "Corra cada bloco em ritmo muito forte e o mais regular possível.", "Recupere trotando devagar por 2 a 3 minutos e repita."],
+    quando: "Aumenta o consumo máximo de oxigênio. Treino de qualidade para quem já tem base.",
+    descanso: 150,
+  },
+  strides: {
+    nome: "Aceleradas (strides)",
+    resumo: "Acelerações curtas e relaxadas, até quase a velocidade máxima.",
+    como: ["Faça no fim de um trote leve, em local plano.", "Acelere aos poucos por 15 a 20 segundos e solte, sem forçar.", "Caminhe até recuperar por completo e repita de 4 a 6 vezes."],
+    quando: "Solta as pernas e melhora a técnica sem cansar.",
+    descanso: 60,
+  },
+  ritmoprova: {
+    nome: "Ritmo de prova",
+    resumo: "Corra no ritmo que pretende manter na prova.",
+    como: ["Aqueça e corra o bloco no ritmo planejado para a prova.", "Controle a passada para manter o mesmo ritmo do começo ao fim.", "Recupere trotando entre os blocos, se houver mais de um."],
+    quando: "Ensina o corpo e a cabeça a sustentar o ritmo-alvo.",
+    descanso: 120,
+  },
+  repeticoes: {
+    nome: "Repetições de distância",
+    resumo: "Distâncias fixas (400 m, 800 m, 1 km) em ritmo forte, com trote entre elas.",
+    como: ["Aqueça por 10 minutos e faça duas ou três aceleradas.", "Corra cada repetição no mesmo ritmo, sem sair rápido demais na primeira.", "Recupere trotando ou caminhando o tempo indicado e repita."],
+    quando: "Treino de pista clássico para melhorar velocidade e ritmo de prova.",
+    descanso: 90,
+  },
+  escada: {
+    nome: "Escada (pirâmide de corrida)",
+    resumo: "Blocos fortes que ficam mais longos e depois mais curtos.",
+    como: ["Faça blocos fortes cada vez maiores (por exemplo, 1, 2 e 3 minutos).", "Depois volte descendo a escada (2 e 1 minuto).", "Recupere trotando metade do tempo do bloco forte."],
+    quando: "Deixa o treino intervalado variado e fácil de acompanhar.",
+    descanso: 90,
+  },
+  cadencia: {
+    nome: "Alta cadência",
+    resumo: "Pedale leve com giro rápido, acima de 90 rotações por minuto.",
+    como: ["Escolha uma marcha leve.", "Acelere a pedalada sem balançar o quadril nem sair do banco.", "Se o quadril balançar, diminua um pouco a cadência."],
+    quando: "Melhora a eficiência da pedalada e poupa os joelhos.",
+    descanso: 0,
+  },
+  forcabike: {
+    nome: "Força em subida (pedal)",
+    resumo: "Marcha pesada e giro lento, sentado.",
+    como: ["Escolha uma subida ou aumente a carga da bicicleta.", "Pedale sentado com cadência baixa (50 a 60 rotações) e costas retas.", "Recupere pedalando leve entre os blocos."],
+    quando: "Fortalece as pernas na posição de pedalada.",
+    descanso: 120,
+  },
+  serienado: {
+    nome: "Séries de nado",
+    resumo: "Distâncias fixas com descanso curto na borda.",
+    como: ["Nade a distância indicada em ritmo constante.", "Descanse na borda pelo tempo indicado, respirando fundo.", "Repita as séries mantendo o mesmo tempo em cada uma."],
+    quando: "Constrói resistência e controle de ritmo na piscina.",
+    descanso: 20,
+  },
+  rounds: {
+    nome: "Rounds",
+    resumo: "Esforço em rounds de 2 a 3 minutos, com 1 minuto de descanso.",
+    como: ["Trabalhe forte durante todo o round (golpes, saco, sombra).", "Descanse 1 minuto, hidratando-se.", "Repita o número de rounds indicado, mantendo a técnica."],
+    quando: "Simula o ritmo da luta e condiciona o corpo para ele.",
+    descanso: 60,
+  },
+  sprintsrep: {
+    nome: "Sprints repetidos",
+    resumo: "Vários tiros curtos com pausa pequena.",
+    como: ["Corra a distância indicada no máximo.", "Recupere de 15 a 30 segundos, caminhando.", "Repita todos e veja se o tempo caiu nos últimos."],
+    quando: "Treina repetir piques como no jogo e recuperar rápido.",
+    descanso: 20,
+  },
+  pliometria: {
+    nome: "Pliométrico (saltos)",
+    resumo: "Saltos rápidos e reativos, com contato curto no chão.",
+    como: ["Aterrisse suave, com o joelho alinhado ao pé.", "Toque o chão o mínimo de tempo e salte de novo.", "Pare a série quando a altura ou a velocidade caírem."],
+    quando: "Potência de pernas para futebol, corrida e saltos. Pede boa base de força.",
+    descanso: 90,
+  },
+  agilidade: {
+    nome: "Agilidade e mudança de direção",
+    resumo: "Frear, virar e acelerar em percursos curtos.",
+    como: ["Faça o percurso no ritmo indicado, sem cruzar os pés.", "Abaixe o quadril para frear e empurre o chão para sair.", "Recupere caminhando e repita para os dois lados."],
+    quando: "Prepara para os movimentos do futebol e de outros esportes de quadra.",
+    descanso: 45,
+  },
+  rft: {
+    nome: "Rounds por tempo",
+    resumo: "Complete as voltas o mais rápido possível.",
+    como: ["Faça a sequência indicada uma vez, com boa técnica.", "Repita o número de voltas combinado e anote o tempo total.", "Na próxima vez, tente baixar o tempo."],
+    quando: "Mede sua evolução no condicionamento, com meta clara.",
+    descanso: 0,
+  },
+  escadareps: {
+    nome: "Escada de repetições",
+    resumo: "Repetições que sobem de 1 em 1 e depois descem.",
+    como: ["Comece com 1 repetição, depois 2, 3, 4 e assim por diante.", "Descanse o mesmo tempo que levou para fazer cada degrau.", "Suba até o número indicado e, se quiser, desça de volta."],
+    quando: "Acumula volume com qualidade em exercícios difíceis, como barra e paralelas.",
+    descanso: 0,
+  },
 };
 
 // Roteiro do método na tela do exercício, em UMA linha (até ~42 caracteres), já com os números da série.
@@ -423,9 +570,44 @@ export function resumoDosExtras(extras) {
 export const GRUPOS_METODO = [
   ["intensidade", "Intensidade (mais esforço na série)", ["dropset", "dropmecanico", "restpause", "myoreps", "cluster", "falha", "parcialalongado", "parciais", "umemeia", "pausada", "negativa", "picocontracao", "isometria", "explosivo"]],
   ["bloco", "Em sequência (vários exercícios seguidos)", ["biset", "superset", "triset", "giantset", "preexaustao", "circuito"]],
-  ["estrutura", "Estrutura de séries e repetições", ["piramide", "piramideinv", "gvt", "fst7", "tempo", "unilateral"]],
-  ["condicionamento", "Condicionamento e cardio", ["emom", "amrap", "tabata", "intervalado", "continuo", "tiro"]],
+  ["estrutura", "Estrutura de séries e repetições", ["piramide", "piramideinv", "gvt", "fst7", "tempo", "unilateral", "escadareps"]],
+  ["condicionamento", "Condicionamento e circuitos", ["emom", "amrap", "rft", "tabata", "intervalado", "continuo"]],
+  ["corrida", "Estímulos de corrida", ["rodagem", "regenerativo", "longao", "progressivo", "limiar", "fartlek", "subidas", "vo2", "repeticoes", "escada", "strides", "ritmoprova", "tiro"]],
+  ["ciclismo", "Estímulos de ciclismo", ["cadencia", "forcabike"]],
+  ["natacao", "Estímulos de natação", ["serienado"]],
+  ["lutas", "Estímulos de luta", ["rounds"]],
+  ["campo", "Futebol e agilidade", ["sprintsrep", "pliometria", "agilidade"]],
 ];
+
+// Grupo de estímulos de cada modalidade (o que faz sentido para um treino de cardio dela).
+const GRUPO_DA_MODALIDADE = { corrida: "corrida", ambos: "corrida", ciclismo: "ciclismo", natacao: "natacao", lutas: "lutas", futebol: "campo" };
+
+// Pelo nome do exercício, de que modalidade ele é (para mostrar primeiro os estímulos certos). Null se não der para saber.
+export function modalidadeDoExercicio(nome) {
+  const n = semAcentoMetodos(nome);
+  if (/pedal|bicicleta|ciclismo|spinning/.test(n)) return "ciclismo";
+  if (/natacao|nado|piscina|hidroginastica/.test(n)) return "natacao";
+  if (/rounds de|saco de pancada|shadow|sombra|pular corda/.test(n)) return "lutas";
+  if (/sprints? repetidos|zigue|shuttle|agilidade/.test(n)) return "futebol";
+  if (/corrida|esteira|trote|tiros? de|tiro de|fartlek|subidas|aceleradas|educativo|longao|run-walk|ritmo de|piramide de corrida|intervalos de/.test(n)) return "corrida";
+  return null;
+}
+
+// Grupos de métodos para o editor: primeiro os que servem ao exercício (cardio: os estímulos da modalidade; força: os de série),
+// depois os outros. `modalidade` é a do programa, usada quando o nome do exercício não diz.
+export function gruposParaExercicio(nome, modalidade) {
+  const cardio = unidadeDoExercicio(nome).chave !== "reps";
+  const de = (ids) => ids.map((id) => GRUPOS_METODO.find(([g]) => g === id)).filter(Boolean);
+  let primeiros;
+  if (cardio) {
+    const grupo = GRUPO_DA_MODALIDADE[modalidadeDoExercicio(nome) || modalidade] || "corrida";
+    primeiros = de([grupo, "condicionamento"]);
+  } else {
+    primeiros = de(["intensidade", "estrutura", "bloco"]);
+  }
+  const usados = new Set(primeiros.map(([g]) => g));
+  return { sugeridos: primeiros, outros: GRUPOS_METODO.filter(([g]) => !usados.has(g)) };
+}
 
 // Base científica de cada método de musculação, em uma frase: o que a pesquisa mostra, sem exagero.
 export const BASE_CIENTIFICA = {

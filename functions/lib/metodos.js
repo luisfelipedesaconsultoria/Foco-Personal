@@ -5,6 +5,9 @@ const CHAVES_METODO = [
   'normal', 'dropset', 'restpause', 'biset', 'superset', 'triset', 'piramide', 'piramideinv', 'cluster', 'preexaustao', 'picocontracao',
   'negativa', 'tempo', 'unilateral', 'falha', 'parciais', 'isometria', 'explosivo', 'circuito', 'emom', 'amrap', 'tabata', 'intervalado', 'continuo', 'tiro',
   'giantset', 'myoreps', 'dropmecanico', 'umemeia', 'parcialalongado', 'pausada', 'gvt', 'fst7',
+  // Estímulos por modalidade (corrida, ciclismo, natação, lutas, futebol e funcional).
+  'rodagem', 'regenerativo', 'longao', 'progressivo', 'limiar', 'fartlek', 'subidas', 'vo2', 'strides', 'ritmoprova', 'repeticoes', 'escada',
+  'cadencia', 'forcabike', 'serienado', 'rounds', 'sprintsrep', 'pliometria', 'agilidade', 'rft', 'escadareps',
 ];
 
 const metodoValido = (v) => (typeof v === 'string' && CHAVES_METODO.includes(v) ? v : null);

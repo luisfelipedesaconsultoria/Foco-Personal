@@ -1,10 +1,11 @@
 import { OBJETIVOS } from "./perfilAluno.js";
 import { REGIOES_CUIDADO, rotuloRegiao } from "./saude.js";
+import { MODALIDADES } from "./modalidades.js";
 
 // Diagnóstico do aluno (as mesmas opções de functions/lib/diagnostico.js; um teste confere que não se separam).
 // Cada pergunta diz o tipo da resposta e em que passo do formulário aparece. Tudo é opcional: o que o aluno deixar em branco
 // vira aviso ao personal na hora de prescrever, com a alternativa que o sistema usou.
-export const MODALIDADES = [["musculacao", "Musculação"], ["funcional", "Funcional"], ["calistenia", "Calistenia"], ["corrida", "Corrida"], ["ambos", "Musculação e corrida"], ["ciclismo", "Ciclismo"], ["natacao", "Natação"], ["lutas", "Lutas"], ["futebol", "Futebol"]];
+export { MODALIDADES };
 export const EXPERIENCIAS = [["nunca", "Nunca treinei"], ["ate6m", "Menos de 6 meses"], ["6m_2a", "De 6 meses a 2 anos"], ["mais2a", "Mais de 2 anos"]];
 export const SITUACOES = [["treinando", "Estou treinando"], ["parou_1_3m", "Parei há 1 a 3 meses"], ["parou_3m_mais", "Parei há mais de 3 meses"]];
 export const MINUTOS = [[30, "30 min"], [45, "45 min"], [60, "1 hora"], [90, "1h30"]];
