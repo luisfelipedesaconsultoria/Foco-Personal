@@ -7,7 +7,7 @@
 //      personal aprovar; com convite individual, ou com a aprovação desligada, já entra ativo.
 //
 // Rota pública: valida tudo, responde igual para código inexistente, pausado, vencido ou usado, limita tentativas
-// por endereço (memória + tabela `tentativas_codigo`) e desfaz a conta de login se o cadastro no banco falhar.
+// por endereço (tabela `tentativas_codigo`, valendo para todas as instâncias) e desfaz a conta de login se o cadastro no banco falhar.
 // Um e-mail que já tem conta NUNCA é vinculado por aqui: quem sabe o código e o e-mail de outra pessoa não pode tomar
 // a conta dela. Quem já tem senha entra com ela, por "Esqueci minha senha" ou pelo link do e-mail.
 // Única exceção: o PRÉ-CADASTRO feito pelo próprio personal (ficha "convite enviado", conta que nunca teve senha) do
@@ -22,10 +22,10 @@ const { trialVencido } = require('../lib/auth-server');
 const { avisarTreinador } = require('../lib/notificar');
 const { temSenhaDefinitiva } = require('../lib/senha-provisoria');
 const { idadeDe } = require('../lib/idade');
+const { passouDoLimite } = require('../lib/limite-endereco');
 const { validarCadastro, resolverCodigo, normalizarCodigo, formatoDoCodigo, regraDoCadastro, ERROS_POR_HORA, HORA_MS } = require('../lib/cadastro-aluno');
 
-const MAX_POR_HORA = 8; // cadastros por endereço
-const tentativas = new Map(); // ip -> { n, fim } (por instância: freio simples; o limite firme é o da tabela)
+const MAX_POR_HORA = 8; // tentativas de cadastro por endereço (o limite fica na tabela: ver lib/limite-endereco.js)
 
 const hashIp = (ip) => crypto.createHash('sha256').update(`${ip || ''}:foco-cadastro-aluno`).digest('hex').slice(0, 32);
 const erro = (status, mensagem) => Object.assign(new Error(mensagem), { status });
@@ -33,18 +33,6 @@ const CODIGO_INVALIDO = 'Código inválido ou vencido. Peça um novo ao seu pers
 const SEM_PRE_CADASTRO = 'Não encontramos um pré-cadastro com este e-mail. Se você já criou sua senha, é só entrar; se não, peça o código ao seu personal.';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const JA_EXISTE = 'Já existe uma conta com este e-mail. Entre com sua senha, use "Esqueci minha senha" ou "Receber um link por e-mail".';
-
-function limite(ip) {
-  const agora = Date.now();
-  let t = tentativas.get(ip);
-  if (!t || t.fim <= agora) {
-    t = { n: 0, fim: agora + HORA_MS };
-    tentativas.set(ip, t);
-  }
-  t.n += 1;
-  if (tentativas.size > 5000) for (const [k, v] of tentativas) if (v.fim <= agora) tentativas.delete(k);
-  return t.n <= MAX_POR_HORA;
-}
 
 // Erros de código deste endereço na última hora: passou do limite, bloqueia (contra adivinhar códigos).
 async function errosRecentes(supabase, ipHash) {
@@ -143,7 +131,7 @@ const handler = async (req, res) => {
       res.status(200).json({ success: true });
       return;
     }
-    if (!limite(req.ip || 'sem-ip')) throw erro(429, 'Muitos cadastros deste endereço. Tente de novo mais tarde.');
+    if (await passouDoLimite(supabase, ip, MAX_POR_HORA)) throw erro(429, 'Muitos cadastros deste endereço. Tente de novo mais tarde.');
     if ((await errosRecentes(supabase, ip)) >= ERROS_POR_HORA) throw erro(429, 'Muitas tentativas com código errado. Tente de novo mais tarde.');
 
     // Sem código: o aluno entrou direto pelo site, digitou o e-mail e o sistema achou o pré-cadastro dele.
@@ -327,5 +315,4 @@ const handler = async (req, res) => {
   }
 };
 
-handler.reiniciarLimite = () => tentativas.clear();
 module.exports = handler;

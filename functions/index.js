@@ -157,6 +157,7 @@ exports.lembretesDiarios = onSchedule(
     // Por último e isolada: se a limpeza falhar, os avisos e automações do dia já saíram.
     try {
       console.log('retencao', JSON.stringify(await require('./jobs/retencao').limparAntigos()));
+      console.log('tentativasAntigas', JSON.stringify(await require('./jobs/retencao').limparTentativas()));
     } catch (e) {
       console.error('retencao falhou:', e.message);
     }

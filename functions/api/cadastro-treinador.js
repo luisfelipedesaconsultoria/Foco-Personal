@@ -10,24 +10,12 @@
 
 const admin = require('../lib/firebase-admin');
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
+const { hashEndereco, passouDoLimite } = require('../lib/limite-endereco');
 const { registrarEvento } = require('../lib/eventos');
 const { TRIAL_DIAS, PRECO_MENSAL, PLANOS, idsValidos } = require('../lib/planos');
 
 const DIA_MS = 24 * 60 * 60 * 1000;
-const MAX_POR_HORA = 8;
-const tentativas = new Map(); // ip -> { n, fim } (por instância: freio para abuso simples)
-
-function limite(ip) {
-  const agora = Date.now();
-  let t = tentativas.get(ip);
-  if (!t || t.fim <= agora) {
-    t = { n: 0, fim: agora + 60 * 60 * 1000 };
-    tentativas.set(ip, t);
-  }
-  t.n += 1;
-  if (tentativas.size > 5000) for (const [k, v] of tentativas) if (v.fim <= agora) tentativas.delete(k);
-  return t.n <= MAX_POR_HORA;
-}
+const MAX_POR_HORA = 8; // tentativas de cadastro por endereço (o limite fica na tabela: ver lib/limite-endereco.js)
 
 function erro(status, mensagem) {
   const e = new Error(mensagem);
@@ -58,7 +46,7 @@ const handler = async (req, res) => {
       res.status(200).json({ success: true });
       return;
     }
-    if (!limite(req.ip || 'sem-ip')) throw erro(429, 'Muitos cadastros deste endereço. Tente de novo mais tarde.');
+    if (await passouDoLimite(supabase, hashEndereco(req.ip, 'foco-cadastro-treinador'), MAX_POR_HORA)) throw erro(429, 'Muitos cadastros deste endereço. Tente de novo mais tarde.');
 
     const nome = String(body.nome || '').trim();
     const marca = String(body.marca || '').trim();
@@ -133,5 +121,4 @@ const handler = async (req, res) => {
   }
 };
 
-handler.reiniciarLimite = () => tentativas.clear();
 module.exports = handler;

@@ -18,7 +18,6 @@ function preparar({ regras } = {}) {
   estado.contas = {};
   arquivos.usuariosApagados.length = 0;
   arquivos.pushes.length = 0;
-  cadastro.reiniciarLimite();
   estado.banco = criarBanco({
     treinadores: [
       { id: 't1', nome: 'Ana Personal', marca: 'Ana Fit', email: 'ana@segredo.com', plano: 'ativo', codigo_aluno: GERAL, regras: regras || {}, foto_url: 'https://foto/ana.jpg' },

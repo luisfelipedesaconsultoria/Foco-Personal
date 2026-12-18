@@ -14,7 +14,6 @@ const treinador = { role: 'treinador', treinadorId: 't1', uid: 'u-t1' };
 function preparar() {
   arquivos.usuariosApagados.length = 0;
   estado.falharConta = false;
-  cadastro.reiniciarLimite && cadastro.reiniciarLimite();
   estado.contas = { 'u-t1': { uid: 'u-t1', email: 'ana@x.com', customClaims: {}, providerData: [] } };
   estado.banco = criarBanco({
     treinadores: [{ id: 't1', nome: 'Ana Personal', marca: 'Ana Fit', email: 'ana@x.com', plano: 'ativo', firebase_uid: 'u-t1', codigo_aluno: GERAL, regras: {} }],

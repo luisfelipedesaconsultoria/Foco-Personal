@@ -37,4 +37,12 @@ async function limparAntigos({ supabase = getSupabaseAdmin(), agora = Date.now()
   return { avisos, envios };
 }
 
-module.exports = { limparAntigos, AVISOS_LIDOS_DIAS, ENVIOS_DIAS };
+// Tentativas de cadastro e erros de código por endereço (tabela tentativas_codigo): só valem pela última hora; guarda 2 dias de folga.
+const TENTATIVAS_DIAS = 2;
+async function limparTentativas({ supabase = getSupabaseAdmin(), agora = Date.now() } = {}) {
+  if (!supabase) return { tentativas: 0 };
+  const limite = new Date(agora - TENTATIVAS_DIAS * DIA_MS).toISOString();
+  return { tentativas: await apagarEmLotes(() => supabase.from('tentativas_codigo').select('id').lt('created_at', limite), 'tentativas_codigo', supabase) };
+}
+
+module.exports = { limparAntigos, limparTentativas, AVISOS_LIDOS_DIAS, ENVIOS_DIAS, TENTATIVAS_DIAS };

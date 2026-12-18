@@ -11,9 +11,8 @@ function preparar() {
   estado.banco = criarBanco({
     treinadores: [{ id: 't1', nome: 'Já existe', email: 'treinador@exemplo.com' }],
     alunos: [{ id: 'a1', nome: 'Aluna', email: 'aluna@exemplo.com', treinador_id: 't1' }],
-    eventos: [],
+    eventos: [], tentativas_codigo: [],
   });
-  cadastro.reiniciarLimite();
   arquivos.usuariosApagados.length = 0;
   return estado.banco.tabelas;
 }

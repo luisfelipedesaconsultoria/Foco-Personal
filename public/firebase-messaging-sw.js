@@ -36,8 +36,11 @@ self.addEventListener('notificationclick', (event) => {
   );
 });
 
-importScripts('https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js');
-importScripts('https://www.gstatic.com/firebasejs/13.5.1/firebase-messaging-compat.js');
+// O Firebase vem do próprio domínio (public/vendor/firebase-13.5.1, arquivos idênticos aos do CDN do Google, versão do pacote
+// "firebase" do projeto): a política de segurança do site (CSP) não precisa liberar scripts de terceiros. Ao atualizar o pacote,
+// copie de novo node_modules/firebase/firebase-app-compat.js e firebase-messaging-compat.js e ajuste a pasta.
+importScripts('/vendor/firebase-13.5.1/firebase-app-compat.js');
+importScripts('/vendor/firebase-13.5.1/firebase-messaging-compat.js');
 
 // Repetir aqui as mesmas chaves públicas das VITE_FIREBASE_* (ver README)
 // — o service worker roda isolado e não tem acesso às env vars do build.
