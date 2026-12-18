@@ -132,7 +132,9 @@ app.use((err, req, res, next) => {
   res.status(status).json({ error: status === 400 ? 'Requisição inválida (JSON malformado).' : status === 413 ? 'Requisição grande demais.' : 'Erro interno.' });
 });
 
-exports.api = onRequest({ secrets: [supabaseServiceRoleKey], region: 'southamerica-east1', maxInstances: 20 }, app);
+// minInstances: 1 mantém uma instância sempre acordada: o primeiro toque do dia não espera a função "esquentar" (era a fonte dos
+// avisos de erro e da tela carregando em camadas). Custo: uma instância pequena ligada o mês todo.
+exports.api = onRequest({ secrets: [supabaseServiceRoleKey], region: 'southamerica-east1', minInstances: 1, maxInstances: 20 }, app);
 
 // Lembrete de atendimento (aluno) e resumo da manhã (personal): a cada 15 minutos; o próprio job decide quem recebe.
 exports.agendaPush = onSchedule(

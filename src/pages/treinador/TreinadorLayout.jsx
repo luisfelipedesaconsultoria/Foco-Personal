@@ -7,6 +7,7 @@ import { demoTreinador } from "../../lib/demoData";
 import BottomNav from "../../components/BottomNav";
 import TopBar from "../../components/TopBar";
 import { CampoLayout } from "../../components/Campo";
+import AbaCarregando from "../../components/AbaCarregando";
 import AvisoAssinatura from "../../components/AvisoAssinatura";
 import { AulaTreinadorProvider, useAulaTreinador } from "../../context/AulaTreinador";
 import { AulaGlobaisTreinador } from "../../components/aula/AulaGlobais";
@@ -87,7 +88,7 @@ function LayoutCorpo({ treinador }) {
         <CampoLayout topo={<TopBar papel="treinador" treinador={treinador} onSair={handleLogout} />}>
           {!isDemo && <AvisoAssinatura treinador={treinador} />}
           <div className="md:max-w-[900px]">
-            <Outlet context={{ treinador, atencao }} />
+            <AbaCarregando><Outlet context={{ treinador, atencao }} /></AbaCarregando>
           </div>
         </CampoLayout>
       </div>

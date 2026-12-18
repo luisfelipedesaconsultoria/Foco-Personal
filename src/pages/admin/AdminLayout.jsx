@@ -4,6 +4,7 @@ import { useAuth } from "../../hooks/useAuth";
 import BottomNav from "../../components/BottomNav";
 import TopBar from "../../components/TopBar";
 import { CampoLayout } from "../../components/Campo";
+import AbaCarregando from "../../components/AbaCarregando";
 import { IconShield, IconPeople, IconWallet, IconBlocks } from "../../icons";
 
 const NAV_ITEMS = [
@@ -25,7 +26,7 @@ export default function AdminLayout() {
   return (
     <div className="min-h-screen bg-bg pb-[calc(5.5rem+env(safe-area-inset-bottom))] max-w-[420px] mx-auto relative md:border-x md:border-line">
       <CampoLayout topo={<TopBar papel="admin" onSair={handleLogout} />}>
-        <Outlet />
+        <AbaCarregando><Outlet /></AbaCarregando>
       </CampoLayout>
       <BottomNav items={NAV_ITEMS} />
     </div>

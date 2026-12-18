@@ -8,7 +8,7 @@ import AvisoMensalidade from "../../components/AvisoMensalidade";
 import { FaixaAceite } from "../../components/AceiteCombinados";
 import RecadoCard from "../../components/RecadoCard";
 import ProximosEventos from "../../components/ProximosEventos";
-import { HeroiAluno, AneisSemana, SemanaTira, FraseDoDia, AvisoDoPersonal } from "../../components/InicioAluno";
+import { HeroiAluno, AneisSemana, SemanaTira, FraseDoDia, AvisoDoPersonal, EsqueletoInicio, useInicioPronto } from "../../components/InicioAluno";
 import { DestaqueTestes } from "../../components/treino/ResultadosTestes";
 
 const SETE_DIAS = 7 * 24 * 60 * 60 * 1000;
@@ -46,14 +46,22 @@ export default function Feed() {
   const destaques = aluno.vitrine?.destaques;
   const temConfiguracao = Array.isArray(destaques) && destaques.length > 0;
   const semAneis = (aluno.vitrine?.ocultos || []).includes("aneis");
+  const pronto = useInicioPronto();
   return (
     <div className="px-[18px] pt-5 pb-4 page-enter">
       <NoCampo><FraseDoDia aluno={aluno} /></NoCampo>
       <div className="space-y-6 escalonar">
         <FaixaAceite aluno={aluno} />
-        <SemanaTira aluno={aluno} />
-        <HeroiAluno aluno={aluno} />
-        {!semAneis && <AneisSemana aluno={aluno} />}
+        {pronto ? (
+          <>
+            <SemanaTira aluno={aluno} />
+            <HeroiAluno aluno={aluno} />
+            {!semAneis && <AneisSemana aluno={aluno} />}
+          </>
+        ) : (
+          <EsqueletoInicio />
+        )}
+        {/* Abaixo da dobra: montam já no primeiro quadro (as leituras saem junto com as de cima) e entram quando chegam. */}
         <PedidoDiagnostico />
         <PedidoAvaliacao />
         <DestaqueTestes />

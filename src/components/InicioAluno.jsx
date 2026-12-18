@@ -33,6 +33,26 @@ function useMetaSemana(aluno) {
   return { resumo, meta, feitos };
 }
 
+// O Início só mostra a semana e o herói quando agenda, treino e resumo já chegaram: antes disso, um esqueleto com a mesma altura.
+// Assim o que está acima da dobra não pula nem aparece em pedaços. As três leituras são as mesmas das telas abaixo (uma só requisição).
+export function useInicioPronto() {
+  const hoje = hojeLocal();
+  const agenda = useAgenda(hoje, hoje, null, "aluno");
+  const treino = useTreinoAtribuido();
+  const resumo = useResumo();
+  return !(agenda.loading || treino.loading || resumo.loading);
+}
+
+export function EsqueletoInicio() {
+  return (
+    <div className="space-y-6" role="status" aria-label="Carregando o seu dia" data-testid="esqueleto-inicio">
+      <div className="h-[88px] rounded-[18px] bg-surface animate-pulse" />
+      <div className="h-[190px] rounded-[28px] bg-surface animate-pulse" />
+      <div className="h-[150px] rounded-[18px] bg-surface animate-pulse" />
+    </div>
+  );
+}
+
 // Frase do dia (vai para o campo do topo): uma frase humana com o dado importante em destaque.
 export function FraseDoDia({ aluno }) {
   const { proximo, treino } = useAgora(aluno);

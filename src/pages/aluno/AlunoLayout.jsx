@@ -9,6 +9,7 @@ import { AcoesRapidasAluno } from "../../components/AcoesRapidas";
 import TopBar from "../../components/TopBar";
 import { CampoLayout } from "../../components/Campo";
 import { Spinner } from "../../components/ui";
+import AbaCarregando from "../../components/AbaCarregando";
 import { AulaGlobaisAluno } from "../../components/aula/AulaGlobais";
 import { useTreinoAluno } from "../../context/TreinoAluno";
 import { precarregar } from "../../lib/precarga";
@@ -29,6 +30,17 @@ function somarDias(iso, dias) {
   return d.toISOString().slice(0, 10);
 }
 
+// Última decisão do bloqueio por mensalidade, guardada no aparelho: o Início abre na hora (sem esperar a cobrança chegar) e
+// quem está bloqueado já vê a tela de bloqueio desde o primeiro quadro; a resposta do servidor corrige em seguida.
+const chaveBloqueio = (id) => `bloqueio:${id}`;
+function lerBloqueioGuardado(id) {
+  try {
+    return window.localStorage.getItem(chaveBloqueio(id)) === "1";
+  } catch {
+    return false;
+  }
+}
+
 export default function AlunoLayout() {
   const { isDemo, profile, logout } = useAuth();
   const navigate = useNavigate();
@@ -44,7 +56,16 @@ export default function AlunoLayout() {
   const hoje = hojeISO();
   const regra = dadosPagamento?.bloqueio || aluno?.regras?.bloqueio || { ativo: true, toleranciaDias: aluno?.toleranciaAtrasoDias || 0 };
   const tolerancia = regra.toleranciaDias || 0;
-  const isBlocked = !isDemo && regra.ativo !== false && (pagamentos || []).some((p) => p.status === "pendente" && somarDias(p.data, tolerancia) < hoje);
+  const bloqueadoAgora = !isDemo && regra.ativo !== false && (pagamentos || []).some((p) => p.status === "pendente" && somarDias(p.data, tolerancia) < hoje);
+  const isBlocked = isDemo ? false : loading && !dadosPagamento ? lerBloqueioGuardado(aluno?.id) : bloqueadoAgora;
+  useEffect(() => {
+    if (isDemo || !aluno?.id || !dadosPagamento) return;
+    try {
+      window.localStorage.setItem(chaveBloqueio(aluno.id), bloqueadoAgora ? "1" : "0");
+    } catch {
+      /* sem armazenamento: só perde a abertura rápida */
+    }
+  }, [isDemo, aluno?.id, dadosPagamento, bloqueadoAgora]);
 
   if (!aluno) {
     return (
@@ -62,13 +83,7 @@ export default function AlunoLayout() {
   return (
     <div className="min-h-screen bg-bg pb-[calc(5.5rem+env(safe-area-inset-bottom))] max-w-[420px] mx-auto relative md:border-x md:border-line">
       <CampoLayout topo={<TopBar papel="aluno" aluno={aluno} onSair={handleLogout} />}>
-        {loading ? (
-          <div className="min-h-[60vh] flex items-center justify-center">
-            <Spinner size={24} color="rgb(var(--c-marca))" />
-          </div>
-        ) : (
-          <Outlet context={{ aluno, isBlocked }} />
-        )}
+        <AbaCarregando><Outlet context={{ aluno, isBlocked }} /></AbaCarregando>
       </CampoLayout>
       <BottomNav items={NAV_ITEMS} centro={{ rotulo: "Ações rápidas", onClick: () => setRapidas(true), indicador: !!treino?.noAr }} />
       {rapidas && <AcoesRapidasAluno aluno={aluno} onClose={() => setRapidas(false)} />}
