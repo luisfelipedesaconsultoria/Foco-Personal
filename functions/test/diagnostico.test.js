@@ -368,6 +368,10 @@ test('API: aluno que atualiza o perfil leva o personal a adaptar a periodizaçã
   assert.ok(n, 'avisa o personal');
   assert.match(n.corpo, /dor nova \(ombro\); condição nova: problema de coração/);
   assert.match(n.corpo, /peça a liberação médica/);
+  // o aviso aparece na caixa do personal (o sino) e não no feed do aluno
+  estado.usuario = treinador();
+  const caixa = await chamar(require('../api/caixa'), 'GET');
+  assert.ok(caixa.corpo.itens.some((i) => i.tipo === 'diagnostico_atualizado' && i.destino === '/treinador/alunos/a1/gerar-plano?editar=1'));
   assert.equal(require('../lib/destinos').destinoPadrao('treinador', 'diagnostico_atualizado', 'a1'), '/treinador/alunos/a1/gerar-plano?editar=1');
 });
 

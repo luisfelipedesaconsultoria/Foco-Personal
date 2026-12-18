@@ -15,17 +15,20 @@ test('feed do aluno: avisos feitos para o personal não aparecem, os do aluno si
   estado.banco = criarBanco({
     treinadores: [{ id: 't1', nome: 'Personal', plano: 'ativo' }],
     alunos: [{ id: 'a1', treinador_id: 't1', nome: 'Ana', status: 'ativo' }],
-    notificacoes: [n('1', 'diagnostico_respondido'), n('2', 'diagnostico_atualizado'), n('3', 'aluno_faltou'), n('4', 'interessado', null), n('5', 'cardio_extra'), n('6', 'aluno_cadastrou'), n('7', 'cuidado'), n('8', 'aviso', null)],
+    notificacoes: [n('9', 'combinados_aceitos'), n('1', 'diagnostico_respondido'), n('2', 'diagnostico_atualizado'), n('3', 'aluno_faltou'), n('4', 'interessado', null), n('5', 'cardio_extra'), n('6', 'aluno_cadastrou'), n('7', 'cuidado'), n('8', 'aviso', null)],
     notificacao_curtidas: [],
   });
   estado.usuario = { role: 'aluno', treinadorId: 't1', alunoId: 'a1', uid: 'u-a1' };
   const doAluno = await chamar(feed, 'GET');
   assert.deepEqual(doAluno.corpo.notificacoes.map((x) => x.id).sort(), ['7', '8']);
   estado.usuario = { role: 'treinador', treinadorId: 't1', uid: 'u-t1' };
-  assert.equal((await chamar(feed, 'GET')).corpo.notificacoes.length, 8);
+  assert.equal((await chamar(feed, 'GET')).corpo.notificacoes.length, 9);
 });
 
-test('todo tipo enviado ao personal com avisarTreinador está na lista que o feed do aluno esconde', () => {
+// Avisos gravados direto em notificacoes que SÃO para o aluno (o resto das inserções diretas é aviso ao personal).
+const PARA_O_ALUNO = new Set(['lembrete_auto']);
+
+test('todo tipo enviado ao personal (avisarTreinador ou inserção direta) está na lista que o feed do aluno esconde', () => {
   const lista = new Set(feed.SO_DO_TREINADOR_LISTA);
   const tipos = new Set();
   for (const arq of arquivosJs(raiz)) {
@@ -39,6 +42,15 @@ test('todo tipo enviado ao personal com avisarTreinador está na lista que o fee
       for (const t of m[1].match(/'[a-z_]+'/g) || []) tipos.add(t.slice(1, -1));
     }
   }
-  assert.ok(tipos.size >= 6, 'achou os tipos usados');
+  for (const arq of arquivosJs(raiz)) {
+    const s = fs.readFileSync(arq, 'utf8');
+    let i = -1;
+    while ((i = s.indexOf("from('notificacoes').insert({", i + 1)) >= 0) {
+      const bloco = s.slice(i, s.indexOf('})', i));
+      const m = bloco.match(/tipo:\s*'([a-z_]+)'/);
+      if (m && !PARA_O_ALUNO.has(m[1])) tipos.add(m[1]);
+    }
+  }
+  assert.ok(tipos.size >= 12, 'achou os tipos usados');
   for (const t of tipos) assert.ok(lista.has(t), `o tipo "${t}" é um aviso ao personal e precisa entrar em SO_DO_TREINADOR_LISTA (api/notificacoes/index.js)`);
 });

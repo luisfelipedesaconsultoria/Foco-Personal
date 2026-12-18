@@ -1,5 +1,5 @@
 // Caixa de entrada do treinador: o que os alunos fizeram e pede uma resposta dele
-// (check-in respondido, pagamento informado, avaliação nova).
+// (check-in respondido, pagamento informado, avaliação nova, diagnóstico respondido ou atualizado).
 // GET  /api/caixa — itens dos últimos 30 dias, os não lidos primeiro.
 // POST /api/caixa?acao=lidas — marca como lidos ({ ids? }; sem ids, todos).
 
@@ -7,7 +7,7 @@ const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, requireRole } = require('../lib/auth-server');
 
 const { resolverDestino } = require('../lib/destinos');
-const TIPOS = ['video_correcao', 'dor_relatada', 'checkin_recebido', 'pagamento_recebido', 'avaliacao_recebida', 'mensagem_aluno', 'chat_aluno', 'resumo_semana', 'assinatura'];
+const TIPOS = ['video_correcao', 'dor_relatada', 'checkin_recebido', 'pagamento_recebido', 'avaliacao_recebida', 'mensagem_aluno', 'chat_aluno', 'resumo_semana', 'assinatura', 'diagnostico_respondido', 'diagnostico_atualizado'];
 const DIA_MS = 24 * 60 * 60 * 1000;
 
 module.exports = async (req, res) => {
