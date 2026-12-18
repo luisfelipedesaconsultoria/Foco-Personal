@@ -2,6 +2,7 @@ import React, { useMemo, useState } from "react";
 import { Sheet, PrimaryButton, OutlineButton, Spinner, Chip, Badge, Recolhe, inputCls } from "./ui";
 import CampoNumero from "./CampoNumero";
 import SeletorMetodo from "./SeletorMetodo";
+import AntesDeAtribuir from "./AntesDeAtribuir";
 import { useToast } from "./Toast";
 import { useApiPost } from "../hooks/useData";
 import { diasDoModelo, enriquecerLinha } from "../lib/montarTreino";
@@ -37,6 +38,12 @@ function linhaDoApi(e, banco) {
   };
   linha.orig = { n: linha.series, reps: linha.reps, carga: linha.carga, series: series.map((s) => ({ reps: s.reps, carga: s.carga ?? null })) };
   return linha;
+}
+
+// Troca pelos cuidados do aluno (só ao atribuir): o exercício novo entra no lugar, guardando de qual veio. A troca só vale se o exercício daquela posição ainda é o analisado.
+function aplicarTroca(e, troca) {
+  if (!troca || troca.de !== e.nome) return e;
+  return { ...e, nome: troca.por.nome, videoUrl: troca.por.videoUrl || undefined, exercicioId: undefined, trocadoDe: e.nome };
 }
 
 function linhaParaApi(l) {
@@ -90,9 +97,17 @@ export default function ProgramaBuilder({ modo = "modelo", inicial, exercicios, 
   const [vendoBanco, setVendoBanco] = useState(false);
   const [alunoSel, setAlunoSel] = useState(alunoId || "");
   const [guardar, setGuardar] = useState(false);
+  const [trocas, setTrocas] = useState({}); // trocas pelos cuidados do aluno: { "treino|posição": { de, por } }
   const [salvando, setSalvando] = useState(false);
 
   const dia = dias[Math.min(diaSel, dias.length - 1)];
+  // O que o bloco "Antes de atribuir" confere: o programa como está no editor (só treinos com exercício, na mesma ordem em que vão ao aluno).
+  const diasComExercicio = useMemo(() => dias.filter((d) => d.linhas.length), [dias]);
+  const diasBase = useMemo(() => diasComExercicio.map((d) => ({ exercicios: d.linhas.map((l) => ({ nome: l.nome })) })), [diasComExercicio]);
+  const resumoPrograma = useMemo(() => {
+    const qtd = diasComExercicio.map((d) => d.linhas.filter((l) => !l.tipoComplemento).length);
+    return { modalidade, nivel, dias: diasComExercicio.length, exercicios: qtd.length ? qtd.reduce((a, b) => a + b, 0) / qtd.length : 0 };
+  }, [diasComExercicio, modalidade, nivel]);
   const idxDia = dias.indexOf(dia);
 
   const mudarDia = (patch) => setDias((ds) => ds.map((d, i) => (i === idxDia ? { ...d, ...patch } : d)));
@@ -144,7 +159,7 @@ export default function ProgramaBuilder({ modo = "modelo", inicial, exercicios, 
     }
     const diasApi = dias
       .filter((d) => d.linhas.length)
-      .map((d, i) => ({ nome: d.nome.trim() || `Treino ${letraDoDia(i)}`, exercicios: d.linhas.map(linhaParaApi) }));
+      .map((d, i) => ({ nome: d.nome.trim() || `Treino ${letraDoDia(i)}`, exercicios: d.linhas.map((l, j) => aplicarTroca(linhaParaApi(l), modo === "modelo" ? null : trocas[`${i}|${j}`])) }));
     if (!diasApi.length) {
       toast("Adicione pelo menos um exercício.");
       return;
@@ -350,6 +365,10 @@ export default function ProgramaBuilder({ modo = "modelo", inicial, exercicios, 
       <OutlineButton onClick={() => setVendoBanco(true)}>
         <IconPlus size={16} /> Adicionar exercício
       </OutlineButton>
+
+      {modo === "atribuir" && alunoSel && (
+        <AntesDeAtribuir alunoId={alunoSel} nome={(alunos || []).find((a) => a.id === alunoSel)?.nome} programa={resumoPrograma} diasBase={diasBase} trocas={trocas} onTrocas={setTrocas} />
+      )}
 
       {modo === "atribuir" && (
         <label className="flex items-center gap-2.5 mt-4 text-[0.8125rem] text-muted min-h-[44px]">

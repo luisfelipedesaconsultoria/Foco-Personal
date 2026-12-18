@@ -961,9 +961,31 @@ function minutosEstimados(t) {
   return Math.round((qtd.reduce((a, b) => a + b, 0) / qtd.length) * MIN_POR_EXERCICIO);
 }
 
-function rankearTreinos(templates, { objetivo, nivel, dias, local, restricoes = [], modalidade = 'musculacao', foco = null, genero = null, minutos = null } = {}) {
+// Cuidados com uma região do corpo: palavras do nome do treino que mostram que ele foi pensado para ela.
+const CUIDADOS_TREINO = {
+  joelho: { palavras: ['joelho'], pontos: 4, porque: 'protege os joelhos' },
+  lombar: { palavras: ['lombar', 'postura', 'hernia'], pontos: 4, porque: 'cuida da lombar' },
+  ombro: { palavras: ['ombro'], pontos: 3, porque: 'cuida dos ombros' },
+  quadril: { palavras: ['quadril'], pontos: 4, porque: 'cuida do quadril' },
+  punho: { palavras: ['punho', 'cotovelo'], pontos: 4, porque: 'poupa punho e cotovelo' },
+  tornozelo: { palavras: ['tornozelo'], pontos: 4, porque: 'poupa tornozelo e pés' },
+  pescoco: { palavras: ['pescoco', 'trapezio'], pontos: 4, porque: 'alivia pescoço e trapézio' },
+};
+
+// Treinos feitos para uma situação específica: só sobem para quem está nela e descem para os demais (não são para todo mundo).
+// Gestante, osteoporose (e 60 anos ou mais), hérnia, pressão alta e diabetes, retorno de pausa e pós-cirurgia.
+const TREINOS_ESPECIAIS = [
+  { palavras: ['gestante'], porque: 'feito para gestante', vale: (a) => a.condicoes.includes('gestante') },
+  { palavras: ['osteoporose', 'maturidade ativa'], porque: 'feito para osteoporose e 60 anos ou mais', vale: (a) => a.condicoes.includes('osteoporose') || a.idade >= 60 },
+  { palavras: ['hernia de disco'], porque: 'feito para hérnia de disco', vale: (a) => a.condicoes.includes('hernia') },
+  { palavras: ['pressao alta e diabetes'], porque: 'feito para pressão alta e diabetes', vale: (a) => ['hipertensao', 'diabetes', 'cardiopatia'].some((c) => a.condicoes.includes(c)) },
+  { palavras: ['retorno apos pausa'], porque: 'feito para retomar depois de uma pausa', vale: (a) => a.pausa || a.condicoes.includes('cirurgia') },
+];
+
+function rankearTreinos(templates, { objetivo, nivel, dias, local, restricoes = [], modalidade = 'musculacao', foco = null, genero = null, minutos = null, pausa = false, condicoes = [], idade = null } = {}) {
   const freq = inteiro(dias) || 3;
   const pesos = (restricoes || []).map(semAcento);
+  const aluno = { condicoes: (condicoes || []).map(semAcento), pausa: !!pausa, idade: Number(idade) || 0 };
   const out = [];
   for (const t of templates || []) {
     const nome = semAcento(t.nome);
@@ -982,9 +1004,14 @@ function rankearTreinos(templates, { objetivo, nivel, dias, local, restricoes = 
     }
     if (local === 'casa') { if (nome.includes('casa')) { pontos += 3; porque.push('feito para casa'); } else if (nome.includes('maquina')) pontos -= 3; }
     if (local === 'maquinas') { if (nome.includes('maquina')) { pontos += 3; porque.push('só máquinas'); } if (nome.includes('casa')) pontos -= 3; }
-    if (pesos.includes('joelho') && nome.includes('joelho')) { pontos += 4; porque.push('protege os joelhos'); }
-    if (pesos.includes('lombar') && (nome.includes('lombar') || nome.includes('postura'))) { pontos += 4; porque.push('cuida da lombar'); }
-    if (pesos.includes('ombro') && nome.includes('ombro')) { pontos += 3; porque.push('cuida dos ombros'); }
+    for (const [regiao, c] of Object.entries(CUIDADOS_TREINO)) {
+      if (!c.palavras.some((p) => nome.includes(p))) continue;
+      if (pesos.includes(regiao)) { pontos += c.pontos; porque.push(c.porque); } else pontos -= 2;
+    }
+    for (const e of TREINOS_ESPECIAIS) {
+      if (!e.palavras.some((p) => nome.includes(p))) continue;
+      if (e.vale(aluno)) { pontos += 8; porque.push(e.porque); } else pontos -= 6;
+    }
     const f = foco && Object.prototype.hasOwnProperty.call(FOCOS_TREINO, foco) ? FOCOS_TREINO[foco] : null;
     if (f && f.palavras.some((p) => nome.includes(p))) { pontos += 7; porque.push(`foco: ${f.rotulo.toLowerCase()}`); }
     if (genero === 'feminino' && nome.includes('feminino')) { pontos += 2; porque.push('pensado para o público feminino'); }

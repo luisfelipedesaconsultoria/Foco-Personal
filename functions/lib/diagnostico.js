@@ -222,6 +222,7 @@ function perfilDePrescricao({ diagnostico = null, aluno = {}, ficha = { regioes:
   // Condições de saúde: deixam a prescrição conservadora e lembram da liberação médica.
   const condicoes = (r.condicoes || []).filter((c) => c !== 'nenhum');
   perfil.conservador = condicoes.length > 0;
+  perfil.condicoes = condicoes;
   if (condicoes.length) {
     item('condicoes', 'aluno', condicoes, 'sugestao');
     aviso('atencao', `O aluno informou ${condicoes.map((c) => ROTULO_CONDICAO[c]).join(', ')}. Deixei a sugestão mais conservadora.`);

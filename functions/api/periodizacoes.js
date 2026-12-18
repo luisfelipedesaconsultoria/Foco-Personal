@@ -102,14 +102,16 @@ module.exports = async (req, res) => {
       const local = LOCAIS.includes(q.local) ? q.local : 'academia';
       const restricoes = String(q.restricoes || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean).slice(0, 7);
       const modalidade = CHAVES_MODALIDADE.includes(q.modalidade) ? q.modalidade : 'musculacao';
-      const rec = P.recomendarModelo({ objetivo, nivel, dias, idade, pausa: q.pausa === '1' || q.pausa === 'true', restricoes, tipo: P.MODELOS[q.tipo] ? q.tipo : null, modalidade, conservador: q.conservador === '1' });
+      const pausa = q.pausa === '1' || q.pausa === 'true';
+      const condicoes = String(q.condicoes || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean).slice(0, 8);
+      const rec = P.recomendarModelo({ objetivo, nivel, dias, idade, pausa, restricoes, tipo: P.MODELOS[q.tipo] ? q.tipo : null, modalidade, conservador: q.conservador === '1' });
       const modelo = P.MODELOS[rec.modelo];
 
       const { data, error } = await supabase.from('treinos_templates').select('id, nome, nivel, objetivo, modalidade, dias, treinador_id, compartilhado').or(`treinador_id.eq.${auth.treinadorId},compartilhado.eq.true`);
       if (error) throw error;
       const treinos = P.rankearTreinos(
         (data || []).map((t) => ({ ...t, dias: Array.isArray(t.dias) ? t.dias : [] })),
-        { objetivo, nivel, dias, local, restricoes, modalidade, foco: Object.prototype.hasOwnProperty.call(P.FOCOS_TREINO, q.foco) ? q.foco : null, genero: q.genero === 'feminino' || q.genero === 'masculino' ? q.genero : null, minutos: [30, 45, 60, 90].includes(parseInt(q.minutos, 10)) ? parseInt(q.minutos, 10) : null }
+        { objetivo, nivel, dias, local, restricoes, modalidade, pausa, condicoes, idade, foco: Object.prototype.hasOwnProperty.call(P.FOCOS_TREINO, q.foco) ? q.foco : null, genero: q.genero === 'feminino' || q.genero === 'masculino' ? q.genero : null, minutos: [30, 45, 60, 90].includes(parseInt(q.minutos, 10)) ? parseInt(q.minutos, 10) : null }
       );
       const ciclo = P.gerarCiclo(rec.modelo, q.semanas, variaveisDe(q));
       res.status(200).json({

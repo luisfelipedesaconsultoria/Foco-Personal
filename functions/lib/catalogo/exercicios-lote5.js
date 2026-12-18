@@ -6,10 +6,10 @@ const LOTE5 = [
   // ---------- Corrida: começo e base ----------
   ['Corrida e caminhada: 1 min corre, 2 min caminha (minutos)', 'Cardio', 'Cardio', 'Ao ar livre', 'Alterne um minuto de trote leve com dois de caminhada rápida. Ideal para quem está começando a correr: o corpo se adapta sem estourar o fôlego.', 'run walk intervals beginners'],
   ['Corrida e caminhada: 3 min corre, 1 min caminha (minutos)', 'Cardio', 'Cardio', 'Ao ar livre', 'Três minutos de trote confortável e um de caminhada. Etapa seguinte do começo: o tempo correndo aumenta e a caminhada vira só recuperação.', 'run walk 3 1 intervals'],
-  ['Corrida contínua de 30 minutos (minutos)', 'Cardio', 'Cardio', 'Ao ar livre', 'Meia hora de trote sem parar, em ritmo de conversa. Marco clássico de quem começa a correr: vá devagar para conseguir terminar.', 'running 30 minutes nonstop beginner'],
+  ['Corrida contínua de 30 minutos (minutos)', 'Cardio', 'Cardio', 'Ao ar livre', 'Meia hora de trote sem parar, em ritmo de conversa. Marco clássico de quem começa a correr: vá devagar para conseguir terminar.', 'steady easy run outdoors'],
   ['Corrida em trilha (minutos)', 'Cardio', 'Pernas', 'Ao ar livre', 'Corra em terreno irregular, com subidas e descidas, olhando alguns passos à frente. Trabalha equilíbrio, tornozelos e pernas, e pede ritmo mais lento que no asfalto.', 'trail running technique'],
   ['Corrida na areia (minutos)', 'Cardio', 'Pernas', 'Ao ar livre', 'Trote em areia firme, perto da água. O piso macio poupa o impacto e exige mais das panturrilhas e do pé: comece com pouco tempo.', 'running on sand workout'],
-  ['Esteira: corrida inclinada (minutos)', 'Cardio', 'Pernas', 'Máquina', 'Corra na esteira com 2 a 5% de inclinação, em ritmo moderado. Simula a subida, ativa mais glúteos e panturrilhas e deixa o esforço mais forte sem aumentar a velocidade.', 'incline treadmill running'],
+  ['Esteira: corrida inclinada (minutos)', 'Cardio', 'Pernas', 'Máquina', 'Corra na esteira com 2 a 5% de inclinação, em ritmo moderado. Simula a subida, ativa mais glúteos e panturrilhas e deixa o esforço mais forte sem aumentar a velocidade.', 'treadmill incline run workout'],
 
   // ---------- Corrida: variações de ritmo ----------
   ['Corrida: fartlek (minutos)', 'Cardio', 'Cardio', 'Ao ar livre', 'Corra variando o ritmo de forma livre: acelere até um poste ou esquina, depois volte ao trote até recuperar. Dá estímulo forte sem a rigidez de um treino de pista.', 'fartlek running workout'],
@@ -19,7 +19,7 @@ const LOTE5 = [
   ['Corrida em ritmo de 5 km (minutos)', 'Cardio', 'Cardio', 'Ao ar livre', 'Corra no ritmo que pretende manter em uma prova de 5 km, com aquecimento antes e trote leve depois. Ajuda a sentir o ritmo certo.', '5k race pace workout'],
   ['Corrida em ritmo de 10 km (minutos)', 'Cardio', 'Cardio', 'Ao ar livre', 'Blocos corridos no ritmo planejado para os 10 km, um pouco mais leve que o de 5 km. Constrói a confiança de segurar o ritmo por mais tempo.', '10k race pace workout'],
   ['Corrida em ritmo de meia maratona (minutos)', 'Cardio', 'Cardio', 'Ao ar livre', 'Blocos longos no ritmo que você quer manter em 21 km: firme, mas controlado. Treina a regularidade e o consumo de energia na prova.', 'half marathon pace workout'],
-  ['Longão com final forte (minutos)', 'Cardio', 'Cardio', 'Ao ar livre', 'Corrida longa em ritmo leve, acelerando nos últimos quilômetros. Ensina a terminar forte com as pernas já cansadas.', 'long run fast finish'],
+  ['Longão com final forte (minutos)', 'Cardio', 'Cardio', 'Ao ar livre', 'Corrida longa em ritmo leve, acelerando nos últimos quilômetros. Ensina a terminar forte com as pernas já cansadas.', 'progressive long run strong finish'],
 
   // ---------- Corrida: tiros e repetições ----------
   ['Aceleradas progressivas: strides (metros)', 'Agilidade', 'Pernas', 'Ao ar livre', 'Acelere aos poucos por cerca de 80 a 100 metros até quase a velocidade máxima, relaxado, e volte caminhando. Soltam as pernas e melhoram a técnica sem cansar.', 'running strides drill'],
@@ -36,7 +36,7 @@ const LOTE5 = [
 
   // ---------- Ciclismo ----------
   ['Pedal em alta cadência (minutos)', 'Cardio', 'Pernas', 'Ao ar livre', 'Pedale leve com a cadência alta, acima de 90 rotações por minuto, sem balançar o quadril. Melhora a eficiência da pedalada e poupa os joelhos.', 'high cadence cycling drill'],
-  ['Pedal de força em subida (minutos)', 'Força', 'Pernas', 'Ao ar livre', 'Suba sentado, com carga alta e cadência baixa, entre 50 e 60 rotações. Fortalece as pernas na posição de pedalada. Mantenha as costas retas.', 'low cadence hill climb cycling'],
+  ['Pedal de força em subida (minutos)', 'Força', 'Pernas', 'Ao ar livre', 'Suba sentado, com carga alta e cadência baixa, entre 50 e 60 rotações. Fortalece as pernas na posição de pedalada. Mantenha as costas retas.', 'seated hill climb cycling'],
   ['Pedal intervalado 4 x 4 (minutos)', 'Cardio', 'Pernas', 'Ao ar livre', 'Quatro minutos em esforço forte e três de pedal leve, repetidos. Eleva o condicionamento e o limiar de esforço de quem pedala.', '4x4 minute cycling intervals'],
   ['Pedal no limiar (minutos)', 'Cardio', 'Pernas', 'Ao ar livre', 'Blocos longos em ritmo forte, mas sustentável, em que a conversa fica curta. Treino-chave para segurar velocidade por mais tempo.', 'cycling threshold intervals'],
 

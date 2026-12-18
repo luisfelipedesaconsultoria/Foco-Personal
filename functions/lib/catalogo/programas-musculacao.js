@@ -524,6 +524,13 @@ const EXTRAS = {
 };
 for (const obj of Object.keys(EXTRAS)) for (const nivel of NIVEIS) LISTAS[obj][nivel].push(...EXTRAS[obj][nivel]);
 
+// Lacunas da biblioteca (1, 2, 5 e 6 dias, casa, máquinas, cuidados e condições): estruturas e listas em programas-lacunas.js.
+const LACUNAS = require('./programas-lacunas');
+Object.assign(POOLS, LACUNAS.POOLS);
+Object.assign(TIPO, LACUNAS.TIPO);
+Object.assign(ESTR, LACUNAS.ESTR);
+for (const obj of Object.keys(LACUNAS.LISTAS)) for (const nivel of NIVEIS) LISTAS[obj][nivel].push(...LACUNAS.LISTAS[obj][nivel]);
+
 // Quantos exercícios por dia, por nível (a lista de cada dia é cortada nesse tamanho).
 const MAX_POR_DIA = [5, 6, 7];
 

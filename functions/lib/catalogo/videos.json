@@ -21,6 +21,28 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Abdominal com elástico em pé": {
+  "id": "Em7pRr7M0BI",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Band Standing Crunch",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Abdominal com halter no peito": {
+  "id": "EkbhBticgY0",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Form Check: Weighted Crunches",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Abdominal completo (sit-up)": {
   "id": "2iHHlZdkWbg",
   "vertical": true,
@@ -138,6 +160,28 @@
   "pub": "",
   "canal": "",
   "titulo": "Crunches - Basic Crunch #core4coaching #corestrength #crunches",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Abdução de quadril deitado de lado": {
+  "id": "UUcU2x7l22Q",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Abdução de quadril deitado de lado para o arco do pé #shorts",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Abdução de quadril em pé com elástico": {
+  "id": "7Sph-K6Nmgc",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Abdução de quadril com faixa elástica em pé",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
@@ -307,6 +351,17 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Agachamento com apoio em cadeira": {
+  "id": "5Wd4S29E-yE",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Squat (to chair, bodyweight)",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Agachamento com arremesso de bola (wall ball)": {
   "id": "IQTZNcQp3kA",
   "vertical": true,
@@ -336,6 +391,17 @@
   "pub": "",
   "canal": "",
   "titulo": "Heels Elevated Goblet Squat",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Agachamento com elástico sob os pés": {
+  "id": "Ga4ogr-ji_s",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Banded Squats",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
@@ -564,6 +630,17 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Agachamento sumô com halter": {
+  "id": "bRCjBCtBGIo",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "The PERFECT Dumbbell Sumo Squat",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Agachamento Zercher": {
   "id": "p-riqNgkWik",
   "vertical": true,
@@ -583,6 +660,17 @@
   "canal": "Trifocus Fitness Academy",
   "titulo": "Overhead Shoulder Stretch",
   "nota": 78.8,
+  "fala": "desconhecido",
+  "combina": 75
+ },
+ "Alongamento de abdômen em cobra deitado (segundos)": {
+  "id": "lxl_mH4BPN4",
+  "vertical": false,
+  "seg": 16,
+  "pub": "há 4 anos",
+  "canal": "Denvyr | Tall Girl Nutritionist",
+  "titulo": "Alongamento de Cobra // Alongamento de Abdômen e Costas",
+  "nota": 94.4,
   "fala": "desconhecido",
   "combina": 75
  },
@@ -608,6 +696,17 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Alongamento de adutores sentado com as pernas abertas (segundos)": {
+  "id": "hg_lm_PWLGA",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Alongamento adutores sentada pernas estendidas",
+  "nota": 83,
+  "fala": "desconhecido",
+  "combina": 80
+ },
  "Alongamento de antebraço (segundos)": {
   "id": "63LEj3oP6lA",
   "vertical": true,
@@ -630,6 +729,17 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Alongamento de dorsal na parede (segundos)": {
+  "id": "JUglskfkdgQ",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Wall lat stretch for lat mobility",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Alongamento de dorsal no apoio (segundos)": {
   "id": "NWNoL8jfFmQ",
   "vertical": true,
@@ -637,6 +747,17 @@
   "pub": "",
   "canal": "",
   "titulo": "Bench Lat Stretch",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Alongamento de flexores do punho (segundos)": {
+  "id": "DtArSg9kXR4",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "10-Second Wrist Flexor Stretch for Hand Relief! #shorts",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
@@ -668,6 +789,17 @@
   "vertical": false,
   "origem": "banco"
  },
+ "Alongamento de glúteo deitado (segundos)": {
+  "id": "XbpylNVVLrw",
+  "vertical": false,
+  "seg": 15,
+  "pub": "há 6 anos",
+  "canal": "Fisic Academia",
+  "titulo": "Alongamento Glúteo e Lombar Deitado",
+  "nota": 97.6,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Alongamento de iliotibial (cruzado em pé)": {
   "id": "81HUc3KNSC0",
   "vertical": true,
@@ -675,6 +807,17 @@
   "pub": "",
   "canal": "",
   "titulo": "Standing IT Band Stretch: Against Wall",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Alongamento de lombar com os joelhos para o lado (segundos)": {
+  "id": "EBMrPbWJIKA",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Low Back Stretch - Lower Trunk Rotations",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
@@ -695,10 +838,43 @@
   "fala": "desconhecido",
   "combina": 75
  },
+ "Alongamento de ombro posterior (segundos)": {
+  "id": "rX52ZbwzTtc",
+  "vertical": false,
+  "seg": 13,
+  "pub": "há 3 anos",
+  "canal": "XSTEAM",
+  "titulo": "Alongamento Posterior de Ombros em Pé | Alongamentos",
+  "nota": 109.6,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Alongamento de panturrilha": {
   "id": "tUA4MO1kXV8",
   "vertical": false,
   "origem": "banco"
+ },
+ "Alongamento de panturrilha na parede (segundos)": {
+  "id": "KxliHPOmsTY",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Wall Calf Stretch",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Alongamento de panturrilha no degrau (segundos)": {
+  "id": "MJg8W9tISNg",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Calf Stretch Off Step: Increase Dorsiflexion For Pain Free Squats",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 0
  },
  "Alongamento de peito do pé e tornozelo (segundos)": {
   "id": "fV9_Plx13B8",
@@ -710,6 +886,17 @@
   "nota": 83,
   "fala": "desconhecido",
   "combina": 80
+ },
+ "Alongamento de peitoral com as mãos atrás das costas (segundos)": {
+  "id": "bbhQYh-Dfm4",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Alongamento de peitoral com mãos atrás das costas #Shorts",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
  },
  "Alongamento de peitoral na parede": {
   "id": "O8rJw_TmC1Y",
@@ -777,6 +964,17 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Alongamento de posterior de coxa sentado com elástico (segundos)": {
+  "id": "Os5z898vpnQ",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Seated banded hamstring curls",
+  "nota": 80.8,
+  "fala": "desconhecido",
+  "combina": 75
+ },
  "Alongamento de quadrado lombar (segundos)": {
   "id": "9D5SQmkLuw8",
   "vertical": true,
@@ -799,6 +997,28 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Alongamento de quadríceps deitado de lado (segundos)": {
+  "id": "ZgbtIZ9uEiE",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Side Lying Quad Stretch",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Alongamento de quadríceps em pé (segundos)": {
+  "id": "IwB89iBDLbM",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Standing Quad Stretch",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Alongamento de tibial e canela": {
   "id": "tYzvso1iYWU",
   "vertical": true,
@@ -810,10 +1030,32 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Alongamento de trapézio (segundos)": {
+  "id": "BJG0Y7w5xbA",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Upper Trapezius Stretch",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Alongamento de tríceps": {
   "id": "hJGKq0-CDbU",
   "vertical": false,
   "origem": "banco"
+ },
+ "Alongamento de tríceps atrás da cabeça (segundos)": {
+  "id": "-WFQhIRimnw",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Standing Overhead Tricep Stretch",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
  },
  "Alongamento do pombo (segundos)": {
   "id": "qTxVZVu7YrU",
@@ -970,6 +1212,17 @@
   "pub": "",
   "canal": "",
   "titulo": "Assault bike (air bike)",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Ativação do transverso do abdômen": {
+  "id": "6-mr9uoNGAE",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Transverse Abdominis Activation!#coreworkout #abdominalexercise",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
@@ -1157,6 +1410,17 @@
   "pub": "",
   "canal": "",
   "titulo": "Chin ups #howtoexercise #chinups #upperbodyworkout",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Báscula de pelve deitado": {
+  "id": "jjZVYZItFys",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Anterior Pelvic Tilt Exercises: Try These 4 Moves #shorts",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
@@ -1357,6 +1621,17 @@
   "id": "5QUURD3qesY",
   "vertical": false,
   "origem": "banco"
+ },
+ "Caminhada calcanhar-ponta em linha reta (metros)": {
+  "id": "UGblbbO2U3w",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Heel to Toe Walking (Tandem Walk, Tight Rope Walk)",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
  },
  "Caminhada com mochila (rucking, minutos)": {
   "id": "WfJ9s2rAUfk",
@@ -1598,6 +1873,17 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Contração do assoalho pélvico (Kegel)": {
+  "id": "YVcs8g2m4a4",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Strengthen Your Pelvic Floor - Kegel Exercise for Men",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Corda de pular (minutos)": {
   "id": "DvwOXgbOlsU",
   "vertical": true,
@@ -1626,13 +1912,13 @@
   "combina": 100
  },
  "Corrida contínua de 30 minutos (minutos)": {
-  "id": "vr6VqGkJ5B8",
+  "id": "Qu4sBSAH4Ko",
   "vertical": true,
   "seg": null,
   "pub": "",
   "canal": "",
-  "titulo": "5 Minutes of Running a Day for 30 Days 🏃 #shorts",
-  "nota": 44.5,
+  "titulo": "Easy run done? Do not just stop",
+  "nota": 69.5,
   "fala": "desconhecido",
   "combina": 50
  },
@@ -1944,6 +2230,17 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Crucifixo com elástico": {
+  "id": "52Aaa4SXCO0",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Band Chest Fly💪 #shorts #workout #bodybuildingday",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Crucifixo com halteres": {
   "id": "IT6hwB3Buvg",
   "vertical": true,
@@ -2021,6 +2318,17 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Dança aeróbica leve (minutos)": {
+  "id": "Dv3r9pxDols",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Easy Christmas dance workout anyone can follow. 🎄 #shorts",
+  "nota": 80.8,
+  "fala": "desconhecido",
+  "combina": 75
+ },
  "Dead bug": {
   "id": "ZfZnirOwTcU",
   "vertical": true,
@@ -2050,6 +2358,17 @@
   "pub": "",
   "canal": "",
   "titulo": "O Arnold Press PERFEITO",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Desenvolvimento com elástico": {
+  "id": "s4B-49949WY",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Resistance Band Shoulder Press",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
@@ -2180,6 +2499,17 @@
   "fala": "desconhecido",
   "combina": 75
  },
+ "Elevação de braços sentado com halter leve": {
+  "id": "ZDORGFlow6Q",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Dumbbell Seated Front Raise",
+  "nota": 83,
+  "fala": "desconhecido",
+  "combina": 80
+ },
  "Elevação de joelhos no banco (knee tuck)": {
   "id": "o99Zcz9pPvI",
   "vertical": true,
@@ -2198,6 +2528,17 @@
   "pub": "",
   "canal": "",
   "titulo": "Hanging Knee Raise",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Elevação de perna reta deitado": {
+  "id": "khnALX2LAOs",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Straight Leg Raises",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
@@ -2312,6 +2653,17 @@
   "fala": "nao",
   "combina": 100
  },
+ "Elevação lateral com elástico": {
+  "id": "ltjPcG58QuA",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Band Bent-over Rear Lateral Raise | Shoulder Exercise #Shorts",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Elevação lateral deitado de lado": {
   "id": "N1in00isxhI",
   "vertical": true,
@@ -2410,6 +2762,17 @@
   "titulo": "Dumbbell Shrugs",
   "nota": 136.8,
   "fala": "nao",
+  "combina": 100
+ },
+ "Equilíbrio em um pé com apoio (segundos)": {
+  "id": "P8eQtWWKBUM",
+  "vertical": false,
+  "seg": 28,
+  "pub": "há 5 anos",
+  "canal": "Bárbara Gosling Fisioterapia",
+  "titulo": "Equilíbrio em apoio unipodal com alcance",
+  "nota": 101.6,
+  "fala": "desconhecido",
   "combina": 100
  },
  "Equilíbrio unipodal (segundos)": {
@@ -2534,10 +2897,43 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Extensão de joelho com elástico": {
+  "id": "wuX9ZYPYQ9s",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Seated knee extension with band",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Extensão de joelho sentado com caneleira": {
+  "id": "9-5kL2S0ioc",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Extensão de joelho com caneleira sentado",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Extensão de quadril em quatro apoios": {
   "id": "wE2iG00C-ao",
   "vertical": false,
   "origem": "banco"
+ },
+ "Extensão de tríceps acima da cabeça com elástico": {
+  "id": "xPgtezPGbOk",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Banded Overhead Tricep Extension",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
  },
  "Extensão de tríceps acima da cabeça na polia": {
   "id": "L1xTXHREc_c",
@@ -2682,6 +3078,17 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Flexão de joelho com elástico em pé": {
+  "id": "RIXtdnfa78o",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Standing Banded Hamstring Curl",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Flexão de joelhos": {
   "id": "jPcNMNSvo4A",
   "vertical": true,
@@ -2778,6 +3185,17 @@
   "canal": "",
   "titulo": "The Dumbbell Side Bend is a great Waist exercise - Save and try your next workout",
   "nota": 87,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Flexão na parede": {
+  "id": "BApAd0yDt3Y",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Wall Push-Ups for Beginners 💪 | Easy Chest Workout #Shorts",
+  "nota": 92,
   "fala": "desconhecido",
   "combina": 100
  },
@@ -3100,6 +3518,17 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Isometria de quadríceps sentado (segundos)": {
+  "id": "OdbY3KuBzig",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Quadriceps Isometric (Quad Sets). l Sukhphysiotherapy l Ranchi",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "JM press": {
   "id": "1v_WtGNauOQ",
   "vertical": true,
@@ -3347,6 +3776,28 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Levantamento terra com halteres": {
+  "id": "hu3jRvTc_po",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "The PERFECT Dumbbell Romanian Deadlift",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Levantamento terra com kettlebell": {
+  "id": "I7q_EPywprs",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Kettlebell deadlift",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Levantamento terra com pausa": {
   "id": "3wGdcrCGRko",
   "vertical": true,
@@ -3418,6 +3869,17 @@
   "vertical": false,
   "origem": "banco"
  },
+ "Liberação da planta do pé com bola (segundos)": {
+  "id": "KKrDbZhc7YA",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Relieve Foot Pain Fast with This Simple Tennis Ball Massage",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Limpador de para-brisa (windshield wipers)": {
   "id": "nQMCWBcvg3o",
   "vertical": true,
@@ -3430,15 +3892,26 @@
   "combina": 100
  },
  "Longão com final forte (minutos)": {
-  "id": "12oO-alspPQ",
+  "id": "kFE3q4TIuQE",
   "vertical": true,
   "seg": null,
   "pub": "",
   "canal": "",
-  "titulo": "How long should your long run be?",
-  "nota": 44.5,
+  "titulo": "Imagine finishing your long run with enough left in your legs to enjoy the last few miles.",
+  "nota": 69,
   "fala": "desconhecido",
-  "combina": 50
+  "combina": 60
+ },
+ "Marcha estacionária (minutos)": {
+  "id": "XL7zc7Wcf84",
+  "vertical": false,
+  "seg": 32,
+  "pub": "há 6 anos",
+  "canal": "Danilo Madeira ",
+  "titulo": "Marcha Estacionária/ Standing March",
+  "nota": 97.6,
+  "fala": "desconhecido",
+  "combina": 100
  },
  "Marcha no lugar (minutos)": {
   "id": "ALZ3IcUSEtI",
@@ -3447,6 +3920,17 @@
   "pub": "",
   "canal": "",
   "titulo": "Marching In Place Low-Impact Cardio Exercise",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Marcha sentado (minutos)": {
+  "id": "8YgtK7so9fg",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "🪑 Easy Seated Marching Exercise for Seniors",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
@@ -3584,6 +4068,28 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Mobilidade de escápulas em quatro apoios": {
+  "id": "FicINKu-zpk",
+  "vertical": false,
+  "seg": 22,
+  "pub": "há 3 anos",
+  "canal": "Associação Atlética Mueller",
+  "titulo": "Mobilidade Escapular 4 apoios",
+  "nota": 98.4,
+  "fala": "desconhecido",
+  "combina": 75
+ },
+ "Mobilidade de joelho sentado": {
+  "id": "_SJJXTiV3WA",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "MOBILIDADE DE QUADRIL PASSANDO DA POSIÇÃO SENTADA PARA AJOELHADA + ELEVAÇÃO LATERAL",
+  "nota": 87,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Mobilidade de ombro com bastão": {
   "id": "oZ7vAzBN4YI",
   "vertical": false,
@@ -3637,6 +4143,17 @@
   "id": "RBoe65cCtls",
   "vertical": false,
   "origem": "banco"
+ },
+ "Mobilidade de tornozelo com elástico": {
+  "id": "drGgloiQfBk",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Banded Ankle Mobility For Athletes",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
  },
  "Monster walk com mini band": {
   "id": "Ss43G67pjPc",
@@ -3902,6 +4419,28 @@
   "fala": "nao",
   "combina": 100
  },
+ "Panturrilha em pé com elástico": {
+  "id": "5NisMKIzJsY",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Weighted Calf Raises - Resistance Band",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Panturrilha em pé com halteres": {
+  "id": "lyDp3tbx3qU",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Standing Dumbbell Calf Raise",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Panturrilha em pé na máquina": {
   "id": "xwszHjl2D40",
   "vertical": true,
@@ -3910,6 +4449,17 @@
   "canal": "",
   "titulo": "Standing Calf Raise Machine",
   "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Panturrilha em pé no chão": {
+  "id": "a1s-U4UQkIg",
+  "vertical": false,
+  "seg": 32,
+  "pub": "há 4 anos",
+  "canal": "Jonathan Augusto Fit",
+  "titulo": "PANTURRILHA EM PÉ NO CHÃO #execução #perna",
+  "nota": 105.6,
   "fala": "desconhecido",
   "combina": 100
  },
@@ -4050,6 +4600,17 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Passo lateral sem impacto (minutos)": {
+  "id": "L3cmBElVcC4",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "1-Minute Standing Side Steps at Home | Low Impact #Shorts",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Peck deck (voador)": {
   "id": "9UEPW-8Zyqo",
   "vertical": true,
@@ -4084,15 +4645,15 @@
   "combina": 100
  },
  "Pedal de força em subida (minutos)": {
-  "id": "G9KBBl5VwU4",
+  "id": "qHq9dStKDSI",
   "vertical": true,
   "seg": null,
   "pub": "",
   "canal": "",
-  "titulo": "Cadência de ciclismo: 70-90 RPM para subidas sem esforço #shorts",
-  "nota": 77,
+  "titulo": "Why you blow up at the bottom of every climb #cycling",
+  "nota": 69.5,
   "fala": "desconhecido",
-  "combina": 67
+  "combina": 50
  },
  "Pedal de recuperação (minutos)": {
   "id": "NSAjKFvkKeo",
@@ -4270,6 +4831,28 @@
   "fala": "nao",
   "combina": 100
  },
+ "Ponte de glúteos com elástico": {
+  "id": "p5N_fok9YCM",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Banded Glute Bridge #howtoexercise #theraband #exercisedemo",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Ponte de glúteos com halter": {
+  "id": "TZgb0Jd_BfI",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Dumbbell Glute Bridge March #exercise",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Ponte de glúteos com marcha": {
   "id": "ORO64L7Iz4w",
   "vertical": true,
@@ -4428,6 +5011,17 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Prancha inclinada na parede (segundos)": {
+  "id": "RclTBnvIGk0",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Wall Plank",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Prancha lateral (segundos)": {
   "id": "fzLeV8X0Gb8",
   "vertical": true,
@@ -4567,6 +5161,17 @@
   "pub": "",
   "canal": "",
   "titulo": "225x5 Behind the Neck Push Press",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Puxada alta com elástico": {
+  "id": "_DF_v0RQsA4",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "No Machine? Do Lat Pulldowns With Just One Band #shorts",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
@@ -4791,6 +5396,17 @@
   "fala": "nao",
   "combina": 100
  },
+ "Remada curvada com halteres": {
+  "id": "j-OssGQT9kg",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Remada curvada com halteres #musculação #academia #execuções",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Remada invertida": {
   "id": "vZy_Eu_Z0WA",
   "vertical": true,
@@ -4809,6 +5425,17 @@
   "pub": "",
   "canal": "",
   "titulo": "Feet Elevated Inverted Rows",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Remada invertida na mesa": {
+  "id": "q7tsPkwD4Nw",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Table inverted rows",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
@@ -4890,6 +5517,17 @@
   "fala": "nao",
   "combina": 100
  },
+ "Remada unilateral com kettlebell": {
+  "id": "5wF00OJzgt8",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Remada unilateral com Kettlebell",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Remada unilateral na polia": {
   "id": "kt7iBID_FPA",
   "vertical": true,
@@ -4945,6 +5583,17 @@
   "nota": 77,
   "fala": "desconhecido",
   "combina": 67
+ },
+ "Respiração diafragmática (minutos)": {
+  "id": "xsT-pGh4Y3E",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Supine Diaphragmatic Breathing | Belly Breathing Exercise Lying Down",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
  },
  "Roda abdominal": {
   "id": "vF5u9MLbZWA",
@@ -5149,6 +5798,17 @@
   "fala": "nao",
   "combina": 100
  },
+ "Rosca martelo com elástico": {
+  "id": "5cahoCIuGuU",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Hammer Curls - Resistance Band",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Rosca martelo na corda": {
   "id": "Eyp1e1kMJxQ",
   "vertical": true,
@@ -5244,6 +5904,17 @@
   "pub": "",
   "canal": "",
   "titulo": "Shoulder External Rotation with Band",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Rotação externa de ombro deitado com bastão": {
+  "id": "YvfIhAKPC4k",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Shoulder External Rotation- Active Assisted (Stick)",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
@@ -5796,6 +6467,17 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Supino com elástico em pé": {
+  "id": "T0UJ0W-_yIE",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Resistance Band Standing Chest Press",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Supino com halteres e pegada fechada (squeeze press)": {
   "id": "-PnzibKFETA",
   "vertical": true,
@@ -6344,6 +7026,17 @@
   "titulo": "5 Steps to Perfect Dumbbell Skullcrushers ⚠️ #triceps",
   "nota": 140,
   "fala": "nao",
+  "combina": 100
+ },
+ "Tríceps testa com halteres": {
+  "id": "iuYB_fLp26Q",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "5 Steps to Perfect Dumbbell Skullcrushers ⚠️ #triceps",
+  "nota": 92,
+  "fala": "desconhecido",
   "combina": 100
  },
  "Tríceps unilateral na polia": {

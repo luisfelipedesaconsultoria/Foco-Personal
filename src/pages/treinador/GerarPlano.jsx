@@ -267,7 +267,7 @@ export default function GerarPlano() {
     const pf = diag.data?.perfil;
     if (!pf) return;
     const recomecarLeve = renovar && ciclo.data?.decisao === "reconstruir";
-    const novoPerfil = { objetivo: pf.objetivo, nivel: pf.nivel, dias: Math.min(6, Math.max(2, pf.dias)), local: pf.local, restricoes: pf.restricoes, pausa: pf.pausa || recomecarLeve, foco: pf.foco };
+    const novoPerfil = { objetivo: pf.objetivo, nivel: pf.nivel, dias: Math.min(6, Math.max(1, pf.dias)), local: pf.local, restricoes: pf.restricoes, condicoes: pf.condicoes || [], pausa: pf.pausa || recomecarLeve, foco: pf.foco };
     const novaModalidade = modalidades.some((m) => m.chave === pf.modalidade) ? pf.modalidade : "musculacao";
     const novasVariaveis = { ...VARIAVEIS_PADRAO, esforco: pf.esforco, leve: pf.leve || "" };
     const novosExtras = { minutos: pf.minutos, conservador: pf.conservador, semanas: pf.semanas || null };

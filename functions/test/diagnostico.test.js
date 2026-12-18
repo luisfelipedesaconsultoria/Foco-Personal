@@ -63,7 +63,7 @@ test('respondido: cada resposta vira entrada da prescrição', () => {
   const r = { objetivo: 'emagrecimento', modalidade: 'funcional', experiencia: '6m_2a', situacao: 'parou_1_3m', dias: 4, minutos: 45, local: 'casa', equipamentos: ['halteres'], cuidados: ['joelho'], condicoes: ['nenhum'], sono: '7a8', estresse: 'baixo', foco: 'gluteo', metaTexto: 'Casamento', metaData: '2027-03-12' };
   const l = D.perfilDePrescricao({ diagnostico: { respostas: r, respondidoEm: '2026-12-18T10:00:00Z' }, aluno: { idade: 29, genero: 'feminino' }, anamnese: { termo_aceito: true, alerta: false }, hoje: HOJE });
   assert.equal(l.respondido, true);
-  assert.deepEqual(l.perfil, { objetivo: 'emagrecimento', nivel: 'intermediario', pausa: true, dias: 4, minutos: 45, local: 'casa', modalidade: 'funcional', restricoes: ['joelho'], conservador: false, esforco: 'padrao', leve: '', foco: 'gluteo', semanas: 12, idade: 29, genero: 'feminino' });
+  assert.deepEqual(l.perfil, { objetivo: 'emagrecimento', nivel: 'intermediario', pausa: true, dias: 4, minutos: 45, local: 'casa', modalidade: 'funcional', restricoes: ['joelho'], conservador: false, condicoes: [], esforco: 'padrao', leve: '', foco: 'gluteo', semanas: 12, idade: 29, genero: 'feminino' });
   assert.equal(l.itens.filter((i) => i.lacuna).length, 0);
   assert.ok(l.avisos.some((a) => /12 semanas/.test(a.texto)));
   assert.ok(!l.avisos.some((a) => /PAR-Q/.test(a.texto)));
