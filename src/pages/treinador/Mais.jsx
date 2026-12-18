@@ -3,7 +3,7 @@ import { Titulo } from "../../components/Campo";
 import { useNavigate } from "react-router-dom";
 import { useCaixa, useRevisoesVideo } from "../../hooks/useData";
 import { ListaLinhas, LinhaLink } from "../../components/ui";
-import { IconSend, IconMegaphone, IconSettings, IconWallet, IconCheck, IconAthlete, IconUserPlus, IconInfo, IconTarget } from "../../icons";
+import { IconSend, IconMegaphone, IconSettings, IconWallet, IconCheck, IconAthlete, IconUserPlus, IconInfo, IconTarget, IconTrend } from "../../icons";
 
 // Mais: tudo o que não precisa de você todo dia, em quatro blocos curtos e sempre à vista (nenhum toque a mais para abrir).
 // O que já tem casa própria não se repete aqui: Atenção fica em Hoje, a Agenda e os Alunos têm aba, e Treinos e Avaliações
@@ -38,6 +38,7 @@ const BLOCOS = [
     itens: [
       { to: "/treinador/perfil", icon: IconAthlete, nome: "Perfil e plano", detalhe: "Dados, marca e assinatura" },
       { to: "/treinador/tutorial", icon: IconInfo, nome: "Tutorial", detalhe: "Para que serve cada menu e submenu do sistema" },
+      { to: "/treinador/tutorial?aba=marketing", icon: IconTrend, nome: "Marketing e vendas", detalhe: "Como atrair, vender e faturar com o sistema" },
     ],
   },
 ];

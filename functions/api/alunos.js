@@ -23,6 +23,7 @@ const { validarRotina, sincronizarRotina } = require('../lib/rotina');
 
 const MODALIDADES = ['musculacao', 'corrida', 'ambos'];
 const NIVEIS = ['iniciante', 'intermediario', 'avancado'];
+const OBJETIVOS = require('../lib/dicas').OBJETIVOS;
 const GENEROS = ['masculino', 'feminino'];
 
 // Monta só os campos enviados e válidos. Devolve { campos } ou { erro }.
@@ -49,6 +50,10 @@ function validarEdicao(body) {
   if (body.nivel !== undefined) {
     if (body.nivel && !NIVEIS.includes(body.nivel)) return { erro: 'Nível inválido.' };
     campos.nivel = body.nivel || null;
+  }
+  if (body.objetivo !== undefined) {
+    if (body.objetivo && !OBJETIVOS.includes(body.objetivo)) return { erro: 'Objetivo inválido.' };
+    campos.objetivo = body.objetivo || null;
   }
   if (body.genero !== undefined) {
     if (body.genero && !GENEROS.includes(body.genero)) return { erro: 'Gênero inválido.' };
@@ -342,7 +347,7 @@ module.exports = async (req, res) => {
 
     const { data, error } = await supabase
       .from('alunos')
-      .select('id, created_at, nome, email, telefone, tipo, status, idade, peso_kg, genero, modalidade, nivel, meta_semanal, push_token, foto_url, mensalidade_valor, dia_vencimento, cobranca_auto, plano_pagamento_id, intervalo_meses, avaliacao_modelo_id, avaliacao_intervalo_dias, consentimento_fotos_em, fc_max, regras, data_nascimento, combinados_aceite, tags, nota_privada, rotina, meta_peso_kg')
+      .select('id, created_at, nome, email, telefone, tipo, status, idade, peso_kg, genero, modalidade, nivel, objetivo, meta_semanal, push_token, foto_url, mensalidade_valor, dia_vencimento, cobranca_auto, plano_pagamento_id, intervalo_meses, avaliacao_modelo_id, avaliacao_intervalo_dias, consentimento_fotos_em, fc_max, regras, data_nascimento, combinados_aceite, tags, nota_privada, rotina, meta_peso_kg')
       .eq('treinador_id', auth.treinadorId)
       .order('nome');
     if (error) throw error;
@@ -395,6 +400,7 @@ module.exports = async (req, res) => {
         genero: a.genero,
         modalidade: a.modalidade,
         nivel: a.nivel,
+        objetivo: a.objetivo || null,
         metaSemanal: a.meta_semanal || 3,
         pushAtivo: !!a.push_token,
         mensalidadeValor: a.mensalidade_valor ?? null,

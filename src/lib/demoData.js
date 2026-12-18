@@ -5,10 +5,10 @@
 export const demoTreinador = { id: "demo-treinador", logoUrl: null, planosPagamento: [{ id: "mensal", nome: "Mensal", valor: 14990, meses: 1, descricao: "" }, { id: "trimestral", nome: "Trimestral", valor: 39900, meses: 3, descricao: "" }], nome: "Luis Felipe", marca: "GO ON Digital Fit", brandColor: "rgb(var(--c-marca))", vitrine: null, toleranciaAtrasoDias: 0, gamificacao: true, regras: { bloqueio: { ativo: true, toleranciaDias: 0 }, falta: { ativo: true, avisoHoras: 24, reporDias: 14, semAviso: "perde" } } };
 
 export const demoAlunos = [
-  { id: "demo-1", treinadorId: "demo-treinador", nome: "Rebeca Vaz", tipo: "consultoria", status: "ativo", idade: 29, fcMaxAuto: 188, fcMaxEfetiva: 188, rotina: [{ dia: 2, hora: null }, { dia: 4, hora: null }, { dia: 6, hora: null }], pesoKg: 68, metaPesoKg: 90, genero: "feminino", diasSemTreinar: 0, comTreino: true, gamificacao: true, toleranciaAtrasoDias: 0, treinadorNome: "Luis Felipe" },
-  { id: "demo-2", treinadorId: "demo-treinador", nome: "João Pedro", tipo: "presencial", status: "ativo", idade: 34, dataNascimento: "1992-04-18", fcMaxAuto: 184, fcMaxEfetiva: 184, rotina: [{ dia: 1, hora: "18:00" }, { dia: 3, hora: "18:00" }, { dia: 5, hora: "07:00" }], mensagensNaoLidas: 2, pesoKg: 82, genero: "masculino", diasSemTreinar: 9, comTreino: true },
+  { id: "demo-1", treinadorId: "demo-treinador", nome: "Rebeca Vaz", tipo: "consultoria", status: "ativo", nivel: "iniciante", objetivo: "emagrecimento", idade: 29, fcMaxAuto: 188, fcMaxEfetiva: 188, rotina: [{ dia: 2, hora: null }, { dia: 4, hora: null }, { dia: 6, hora: null }], pesoKg: 68, metaPesoKg: 90, genero: "feminino", diasSemTreinar: 0, comTreino: true, gamificacao: true, toleranciaAtrasoDias: 0, treinadorNome: "Luis Felipe" },
+  { id: "demo-2", treinadorId: "demo-treinador", nome: "João Pedro", tipo: "presencial", status: "ativo", nivel: "avancado", objetivo: "hipertrofia", idade: 34, dataNascimento: "1992-04-18", fcMaxAuto: 184, fcMaxEfetiva: 184, rotina: [{ dia: 1, hora: "18:00" }, { dia: 3, hora: "18:00" }, { dia: 5, hora: "07:00" }], mensagensNaoLidas: 2, pesoKg: 82, genero: "masculino", diasSemTreinar: 9, comTreino: true },
   { id: "demo-3", treinadorId: "demo-treinador", nome: "Marina Costa", tipo: "consultoria", status: "ativo", idade: 26, pesoKg: 60, genero: "feminino", diasSemTreinar: null, comTreino: false },
-  { id: "demo-4", treinadorId: "demo-treinador", nome: "Paulo Rocha", tipo: "presencial", status: "ativo", idade: 41, pesoKg: 82, genero: "masculino", diasSemTreinar: 3, comTreino: true },
+  { id: "demo-4", treinadorId: "demo-treinador", nome: "Paulo Rocha", tipo: "presencial", status: "ativo", nivel: "intermediario", objetivo: "forca", idade: 41, pesoKg: 82, genero: "masculino", diasSemTreinar: 3, comTreino: true },
 ];
 
 demoAlunos[0].tags = ["vip", "manhã"];
@@ -456,6 +456,7 @@ export const demoAutomacoes = {
     { grupo: "evento", id: "avaliacao_evento", nome: "Avaliação registrada ou comentada", descricao: "O aluno é avisado quando você registra uma avaliação ou comenta a dele.", ativo: true, padrao: true },
     { grupo: "evento", id: "recado", nome: "Recado em vídeo novo", descricao: "Quando você publica um recado em vídeo, o aluno (ou todos) recebem o aviso.", ativo: true, padrao: true },
     { grupo: "evento", id: "correcao_respondida", nome: "Correção de vídeo respondida", descricao: "O aluno é avisado quando você responde o vídeo de técnica dele.", ativo: true, padrao: true },
+    { grupo: "auto", id: "dicas", nome: "Dicas do personal", descricao: "Nos dias que você escolher, cada aluno recebe uma dica sua, escolhida pelo nível e pelo objetivo dele. Ele lê todas em Conta > Dicas do seu personal.", ativo: true, padrao: false },
     { grupo: "auto", id: "agenda_lembrete", nome: "Lembrete do atendimento", descricao: "Antes do horário de cada atendimento marcado, o aluno recebe um aviso para não esquecer.", ativo: true, padrao: true },
     { grupo: "auto", id: "pagamento", nome: "Lembretes de pagamento", descricao: "Aviso 3 dias antes do vencimento, no dia, e 1 e 7 dias depois, enquanto a cobrança estiver pendente.", ativo: true, padrao: true },
     { grupo: "auto", id: "treino", nome: "Lembrete do treino", descricao: "Aviso no dia em que o aluno ainda não treinou e não bateu a meta da semana (no máximo 3 por semana).", ativo: false, padrao: false },
@@ -464,6 +465,7 @@ export const demoAutomacoes = {
     { grupo: "auto", id: "avaliacao", nome: "Avaliação periódica", descricao: "Pede ao aluno a avaliação no intervalo que você definir na ficha dele (mensal, quinzenal...).", ativo: true, padrao: true },
   ],
   antecedenciaMin: 60,
+  dicasDias: [1, 3, 5],
   antecedencias: [30, 60, 120],
   sumiu: { ativo: false },
   textos: {
@@ -1002,4 +1004,65 @@ export function demoSalvarCheckinDiario(c) {
   if (i >= 0) demoCheckinsLinhas[i] = novo;
   else demoCheckinsLinhas.push(novo);
   return { success: true, ...demoCheckinDiario() };
+}
+
+// ---- Dicas do personal (demonstração): o personal cria, edita e apaga; o aluno lê as que combinam com o nível e o objetivo dele. ----
+const demoDicasLista = [
+  { id: "dica-1", titulo: "Técnica antes de carga", corpo: "Nas primeiras semanas o objetivo é aprender o movimento: carga leve, descida controlada e só aumente quando as últimas repetições saírem limpas. Ficou em dúvida? Grave um vídeo e envie pelo app.", categoria: "treino", niveis: ["iniciante"], objetivos: [], ativa: true },
+  { id: "dica-2", titulo: "Fuja das dietas radicais", corpo: "Cortes drásticos derrubam energia, treino e constância. Pequenas trocas que você mantém (mais proteína e fibras, menos ultraprocessados) funcionam melhor. Combine com seu nutricionista.", categoria: "alimentacao", niveis: [], objetivos: ["emagrecimento"], ativa: true },
+  { id: "dica-3", titulo: "Semana leve também é treino", corpo: "A cada 4 a 8 semanas, uma semana com menos volume ou carga deixa o corpo absorver o trabalho. O app já planeja essas semanas na sua periodização.", categoria: "recuperacao", niveis: ["avancado"], objetivos: [], ativa: true },
+  { id: "dica-4", titulo: "O sono faz parte do treino", corpo: "É dormindo que o corpo repara o músculo e recarrega a energia do dia seguinte. Tente dormir e acordar em horários parecidos e deixe o celular longe da cama 30 minutos antes.", categoria: "recuperacao", niveis: [], objetivos: [], ativa: true },
+  { id: "dica-5", titulo: "Progressão é o motor do ganho", corpo: "Quando todas as repetições saem com boa técnica, suba um pouco a carga no próximo treino. O app mostra a sugestão de aumento no seu treino.", categoria: "treino", niveis: ["intermediario", "avancado"], objetivos: ["hipertrofia"], ativa: true },
+];
+const demoModelosDicas = [
+  { chave: "agua", categoria: "recuperacao", niveis: [], objetivos: [], titulo: "Água ao longo do dia", corpo: "Não espere sentir sede para beber água: comece o dia com um copo e leve uma garrafa para o treino." },
+  { chave: "checkin", categoria: "motivacao", niveis: [], objetivos: [], titulo: "Seu check-in me ajuda a ajustar o treino", corpo: "Leva 15 segundos: energia, sono, humor e dor. Com ele eu sei quando aliviar ou apertar o seu treino." },
+  { chave: "ini-constancia", categoria: "motivacao", niveis: ["iniciante"], objetivos: [], titulo: "Constância vale mais que intensidade", corpo: "Três treinos simples por semana, todas as semanas, vencem um mês heroico seguido de pausa." },
+  { chave: "emag-balanca", categoria: "motivacao", niveis: [], objetivos: ["emagrecimento"], titulo: "A balança não conta tudo", corpo: "O peso oscila com água, sal e sono. Olhe também as medidas, as fotos e as cargas na aba Evolução do app." },
+  { chave: "forca-video", categoria: "treino", niveis: [], objetivos: ["forca"], titulo: "Grave a sua série mais pesada", corpo: "Um vídeo curto mostra detalhes que você não sente na hora. Envie pelo app: eu corrijo e você sobe a carga com segurança." },
+];
+const demoChegaAoAluno = (d, a) => (!d.niveis.length || d.niveis.includes(a.nivel)) && (!d.objetivos.length || d.objetivos.includes(a.objetivo));
+
+export function demoDicasPersonal() {
+  const ativos = demoAlunos.filter((a) => a.status === "ativo");
+  const dicas = demoDicasLista.map((d) => ({ ...d, alcance: ativos.filter((a) => demoChegaAoAluno(d, a)).length }));
+  return {
+    dicas,
+    modelos: demoModelosDicas.map((m) => ({ ...m, adicionada: dicas.some((d) => d.titulo === m.titulo) })),
+    ligado: true,
+    dias: [1, 3, 5],
+    alunosAtivos: ativos.length,
+    semNivel: ativos.filter((a) => !a.nivel).length,
+    semObjetivo: ativos.filter((a) => !a.objetivo).length,
+  };
+}
+
+// Criar, editar, apagar ou adicionar sugestões na demonstração, como o servidor faz.
+export function demoDicasAcao(c) {
+  if (c.acao === "criar") demoDicasLista.unshift({ id: `dica-${Date.now()}`, titulo: c.titulo, corpo: c.corpo, categoria: c.categoria || "treino", niveis: c.niveis || [], objetivos: c.objetivos || [], ativa: true });
+  else if (c.acao === "editar") {
+    const i = demoDicasLista.findIndex((d) => d.id === c.id);
+    if (i >= 0) demoDicasLista[i] = { ...demoDicasLista[i], ...c, acao: undefined };
+  } else if (c.acao === "apagar") {
+    const i = demoDicasLista.findIndex((d) => d.id === c.id);
+    if (i >= 0) demoDicasLista.splice(i, 1);
+  } else if (c.acao === "modelos") {
+    for (const m of demoModelosDicas.filter((x) => (c.modelos || []).includes(x.chave) && !demoDicasLista.some((d) => d.titulo === x.titulo))) {
+      demoDicasLista.unshift({ id: `dica-${m.chave}`, titulo: m.titulo, corpo: m.corpo, categoria: m.categoria, niveis: m.niveis, objetivos: m.objetivos, ativa: true });
+    }
+  }
+  return { success: true, ...demoDicasPersonal() };
+}
+
+// O aluno da demonstração (Rebeca: iniciante, quer emagrecer) lê só o que combina com ela; duas já chegaram como aviso.
+export function demoDicasAluno() {
+  const hoje = new Date();
+  const dia = (n) => demoIso(new Date(hoje.getTime() - n * 86400000));
+  const avisos = { "dica-2": dia(2), "dica-1": dia(4) };
+  return {
+    dicas: demoDicasLista
+      .filter((d) => d.ativa && demoChegaAoAluno(d, demoAluno))
+      .map((d) => ({ id: d.id, titulo: d.titulo, corpo: d.corpo, categoria: d.categoria, enviadaEm: avisos[d.id] || null }))
+      .sort((a, b) => (b.enviadaEm || "").localeCompare(a.enviadaEm || "")),
+  };
 }

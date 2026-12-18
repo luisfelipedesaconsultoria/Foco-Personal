@@ -100,6 +100,7 @@ app.all('/api/caixa', require('./api/caixa'));
 app.all('/api/mensagem-aluno', require('./api/mensagem-aluno'));
 app.all('/api/mensagens', require('./api/mensagens'));
 app.all('/api/automacoes', require('./api/automacoes'));
+app.all('/api/dicas', require('./api/dicas'));
 app.all('/api/modelos-avaliacao', require('./api/modelos-avaliacao'));
 app.all('/api/checkin', require('./api/checkin'));
 app.all('/api/checkin-diario', require('./api/checkin-diario'));
@@ -149,6 +150,8 @@ exports.lembretesDiarios = onSchedule(
     console.log('lembretesDiarios', JSON.stringify(resultado));
     const automacoes = await require('./jobs/automacoes').rodarAutomacoes();
     console.log('automacoesDiarias', JSON.stringify(automacoes));
+    const dicas = await require('./jobs/dicas').rodarDicas();
+    console.log('dicasDiarias', JSON.stringify(dicas));
     const assinaturas = await require('./jobs/assinaturas').avisarAssinaturas();
     console.log('assinaturasDiarias', JSON.stringify(assinaturas));
     const guarda = await require('./jobs/guarda').apagarVideosAntigos();

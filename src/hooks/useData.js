@@ -40,6 +40,9 @@ import {
   demoRegistrarTestes,
   demoCaixa,
   demoAutomacoes,
+  demoDicasPersonal,
+  demoDicasAcao,
+  demoDicasAluno,
   demoModelosAvaliacao,
   demoAgenda,
   demoPresenca,
@@ -262,6 +265,25 @@ export function useAvisos() {
 // Automações do personal: regras ligadas ou não e os textos (GET); salvar é um POST em /api/automacoes.
 export function useAutomacoes() {
   return useResource(demoAutomacoes, async () => apiGet("/api/automacoes"), []);
+}
+
+// Dicas do personal. O personal lê tudo (as dicas com o alcance de cada uma, as sugestões prontas, o interruptor e os dias) e grava com
+// `useAcaoDicas` ({ acao: 'criar' | 'editar' | 'apagar' | 'modelos', ... }); o aluno lê as que combinam com o nível e o objetivo dele.
+export function useDicasPersonal() {
+  return useResource(demoDicasPersonal, async () => apiGet("/api/dicas"), []);
+}
+export function useDicasAluno() {
+  return useResource(demoDicasAluno, async () => apiGet("/api/dicas"), []);
+}
+export function useAcaoDicas() {
+  const { isDemo } = useAuth();
+  return useCallback(
+    async (corpo) => {
+      if (isDemo) return demoDicasAcao(corpo);
+      return apiPost("/api/dicas", corpo);
+    },
+    [isDemo]
+  );
 }
 
 // Assinatura do treinador (plano fixo): situação, valor, histórico de pagamentos e Pix da plataforma.

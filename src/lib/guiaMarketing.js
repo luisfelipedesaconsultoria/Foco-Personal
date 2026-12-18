@@ -1,0 +1,620 @@
+// Guia de marketing e vendas do personal: como usar cada função do sistema para atrair, converter, reter e faturar.
+// Fica no Tutorial do personal, na aba "Marketing e vendas". Mesmo formato do tutorial (grupos > itens), com dois campos a mais:
+//   ganho     como aquilo vira dinheiro (uma frase)
+//   mensagem  texto pronto para copiar e mandar (WhatsApp, Instagram); [colchetes] são o que o personal troca
+// Tudo aqui descreve o que o app JÁ faz. Valores em reais são exemplos para conversar, nunca tabela: cada personal define os seus.
+
+export const GUIA_MARKETING = {
+  titulo: "Marketing e vendas",
+  intro: "Como transformar cada função do sistema em aluno, receita e indicação. Toque em um assunto e siga o passo a passo; o botão Abrir leva à tela certa.",
+  grupos: [
+    {
+      id: "caminho",
+      titulo: "Comece aqui: o caminho do dinheiro",
+      resumo: "Os 5 passos e onde olhar seus números",
+      itens: [
+        {
+          nome: "O caminho em 5 passos",
+          para: "Faturar com o sistema é percorrer sempre o mesmo caminho: ser encontrado, converter o contato em aluno, entregar valor que ele enxerga, mantê-lo e receber indicações. Cada passo tem ferramentas prontas no app.",
+          como: [
+            "1. Atrair: sua página pública e de vendas, código e QR de convite, imagens de resultado para o Instagram.",
+            "2. Converter: a fila Quem pediu para treinar (em Atenção), a avaliação como porta de entrada e planos com preço claro.",
+            "3. Entregar: avaliação, prova de progresso, check-in diário, relatório e o atendimento com bracelete.",
+            "4. Reter: as listas Atenção e Retenção, o fim de ciclo, os avisos de cuidado e a cobrança automática.",
+            "5. Indicar: a prova de progresso e o card de atleta que o aluno compartilha, e o convite individual.",
+          ],
+          ganho: "Não precisa fazer tudo de uma vez: comece pelo passo em que você mais perde dinheiro hoje.",
+        },
+        {
+          nome: "Descubra onde você perde dinheiro",
+          para: "Quatro vazamentos comuns e onde o app ajuda a fechar cada um.",
+          como: [
+            "Gente que pede contato e some: use a fila Quem pediu para treinar e responda no mesmo dia (grupo Converter).",
+            "Aluno que desaparece no segundo ou terceiro mês: Retenção e Atenção mostram quem está esfriando antes de ele sair.",
+            "Mensalidade atrasada: cobrança automática, lembretes e Pix no app (grupo Reter).",
+            "Agenda com buraco: avaliações avulsas, turmas com bracelete e eventos com vagas (grupo Produtos).",
+          ],
+          rota: "/treinador/retencao",
+        },
+        {
+          nome: "Seus números e sua meta do mês",
+          para: "A tela Hoje e o Financeiro já mostram quanto você recebeu, o que está em atraso e quantos alunos estão sumindo.",
+          como: [
+            "Meta de receita dividida pelo ticket médio dá o número de alunos que você precisa. Exemplo: meta de R$ 6.000 com ticket de R$ 200 pede 30 alunos pagantes.",
+            "Em Financeiro > Cobranças, veja o que entrou e o que está atrasado; em Retenção, quantos estão em dia, esfriando ou em risco.",
+            "Toda segunda-feira, olhe Hoje: se o número de alunos sumindo subiu, a sua semana começa por eles, não por captar gente nova. Reter custa menos do que conquistar.",
+          ],
+          ganho: "Quem acompanha três números toda semana (recebido, atrasado, sumindo) decide com dado e não com sensação.",
+          rota: "/treinador/financeiro",
+        },
+      ],
+    },
+    {
+      id: "atrair",
+      titulo: "Atrair: ser encontrado",
+      resumo: "Página, convite, aula experimental e conteúdo",
+      itens: [
+        {
+          nome: "Sua página pública (o link do Instagram)",
+          para: "Um endereço seu (/t/seu-nome) para colocar na bio. Quem gostou do seu conteúdo pede contato ali, sem você precisar passar telefone em comentário.",
+          como: [
+            "Em Mais > Sua página pública, ligue a página (ela nasce desligada), escolha o endereço, a foto e a frase de apresentação.",
+            "Cadastre até 6 serviços com nome, descrição e preço (você decide se mostra os preços) e o seu WhatsApp para o botão de contato.",
+            "Cada pedido vira um interessado: chega um aviso para você e ele entra na fila Quem pediu para treinar.",
+            "Coloque o link na bio do Instagram, na assinatura do WhatsApp e nos stories, sempre com uma chamada clara: “Quero treinar com você”.",
+          ],
+          ganho: "É o seu cartão de visitas sempre aberto: transforma curiosidade em contato qualificado, com nome e telefone.",
+          rota: "/treinador/pagina",
+        },
+        {
+          nome: "Página de vendas que converte",
+          para: "Uma página mais completa, com a ordem de persuasão já pensada: promessa, identificação, história, método, prova, oferta, garantia e dúvidas.",
+          como: [
+            "Escolha um dos 3 modelos: Energia (vibrante, para treino de transformação e esporte), Elite (sóbrio, para público premium) ou Acolher (calmo, para iniciantes e saúde).",
+            "Escreva a promessa em uma frase que fale do resultado do aluno, não do seu currículo. Exemplo: “Volte a treinar sem dor e sem desistir em 8 semanas”.",
+            "Cadastre os planos com preço, preço riscado e período, e destaque o que você quer vender mais (só um plano fica em destaque).",
+            "Inclua até 4 depoimentos com o resultado em poucas palavras, uma garantia clara e até 6 perguntas frequentes (preço, horário, onde treina, como funciona o app).",
+            "Cada plano tem a própria subpágina: o visitante escolhe o plano e faz um pré-cadastro em um minuto; você recebe o aviso “fulano escolheu o plano X” e aprova quando o pagamento cair.",
+          ],
+          ganho: "Responde sozinha às dúvidas que você repete toda semana e leva o interessado direto à escolha de um plano.",
+          rota: "/treinador/pagina",
+        },
+        {
+          nome: "Código, QR e convite individual",
+          para: "Seu código de aluno e o QR são a forma mais rápida de cadastrar quem já decidiu treinar com você.",
+          como: [
+            "Em Convidar alunos, copie o código ou mostre o QR; o aluno se cadastra sozinho e, se você ligou a aprovação, só entra depois do seu OK.",
+            "Imprima o QR no seu espaço de treino, na academia parceira (se permitido) e em cartões; coloque o código na descrição do grupo de WhatsApp.",
+            "O convite individual é de uso único e tem validade: ótimo para mandar ao amigo de um aluno com a frase “esse convite é seu”.",
+            "Pause o código quando fechar as vagas: a escassez é real e protege a qualidade do seu atendimento.",
+          ],
+          ganho: "Tira o atrito do cadastro: quem decidiu entra em poucos toques, sem planilha e sem digitar dados à mão.",
+          rota: "/treinador/convidar",
+        },
+        {
+          nome: "Aula experimental com bracelete",
+          para: "Na aula ao vivo, você pode incluir uma pessoa só por aquela aula, sem cadastro. Ela vê a própria frequência cardíaca, a zona e as calorias na tela da turma, e isso impressiona.",
+          como: [
+            "Abra a aula (botão + ou Agenda), toque em Adicionar bracelete, escolha Só desta aula e informe a idade; a FC máxima e as zonas saem dela, e peso e FC medida são opcionais.",
+            "Convide amigos de alunos e seguidores locais para uma aula-teste gratuita ou com preço simbólico, com vagas limitadas.",
+            "Ao final, mande a mensagem de convite com o link da sua página. Quem não tem cadastro não fica no histórico de ninguém, então peça o WhatsApp antes de começar.",
+          ],
+          ganho: "É a demonstração mais forte do seu método: a pessoa sente a tecnologia no próprio corpo e quer continuar.",
+          rota: "/treinador/cardio",
+        },
+        {
+          nome: "Resultado em imagem para o Instagram",
+          para: "O app gera imagens prontas, nos formatos story, feed e quadrado, a partir dos dados reais do aluno.",
+          como: [
+            "Relatório do período (Mais > Comunicar): semana de treino ou comparação de avaliações; envie ao aluno e deixe-o postar marcando você.",
+            "Prova de progresso (na ficha do aluno): o destaque do aluno em um número, mais medidas, cargas e foto antes e depois lado a lado.",
+            "O aluno escolhe se os números pessoais aparecem no cartão: respeite e ofereça a versão sem números.",
+            "Conquistas: o card de atleta que o aluno gera e compartilha (sequência de treinos, nível e metas).",
+          ],
+          ganho: "Prova social verdadeira, produzida pelo próprio aluno, com a sua marca em cada postagem.",
+          rota: "/treinador/publicar-relatorio",
+        },
+        {
+          nome: "Eventos abertos como isca",
+          para: "Um evento com vagas limitadas (corrida de rua, workshop de mobilidade, aulão de domingo) atrai quem ainda não é aluno e fortalece quem já é.",
+          como: [
+            "Agenda > Marcar > Evento: informe dia, hora, local, o que levar e o limite de vagas; lotou, entra a lista de espera e quem desiste libera a vaga para o próximo, que é avisado.",
+            "Aberto a todos os seus alunos, vira motivo para eles chamarem amigos. A lista de espera mostra a procura real e ajuda a decidir a próxima turma.",
+            "Quando o evento tiver custo, registre a cobrança em Financeiro (Nova cobrança) e receba por Pix.",
+          ],
+          ganho: "Enche a agenda em horários vazios e traz gente nova que já conheceu seu trabalho de perto.",
+          rota: "/treinador/agenda",
+        },
+      ],
+    },
+    {
+      id: "converter",
+      titulo: "Converter: do contato ao aluno",
+      resumo: "Atendimento rápido, plano claro e primeiro treino",
+      itens: [
+        {
+          nome: "Responda o interessado em minutos",
+          para: "O pedido chega pela página, por um aviso e pela fila Quem pediu para treinar na Atenção, com botão de WhatsApp e mensagem pronta.",
+          como: [
+            "Toque em Chamar no WhatsApp: a mensagem de abertura já vai com o nome da pessoa; ajuste e envie.",
+            "Depois da primeira conversa, toque em Cadastrar como aluno, em Enviar convite do app ou em Descartar.",
+            "Quem você chamou e não virou aluno volta para a Atenção depois de alguns dias, dizendo há quantos dias você o chamou, para você retomar ou encerrar. O prazo é escolha sua em Regras e combinados.",
+            "Responder em até uma hora multiplica a chance de fechar: o interesse esfria rápido.",
+          ],
+          ganho: "Nenhum contato se perde no meio das conversas: a fila lembra de quem ainda não decidiu.",
+          mensagem: "Oi, [nome]! Aqui é o [seu nome], personal. Vi seu pedido e fiquei feliz com o contato. Para eu indicar o melhor caminho, me conta em uma frase: qual é o seu objetivo e quantas vezes por semana você consegue treinar?",
+          rota: "/treinador/atencao",
+        },
+        {
+          nome: "A primeira conversa (5 perguntas)",
+          para: "Uma conversa curta, com perguntas certas, vale mais do que uma tabela de preços.",
+          como: [
+            "Objetivo: o que mudaria na vida dele se isso desse certo.",
+            "Rotina: quantos dias e em que horário treina de verdade (a ficha guarda os dias e horários).",
+            "Histórico: lesões e cuidados. O PAR-Q do aluno e a ficha de saúde registram isso depois e valem para toda a periodização.",
+            "Estilo: prefere presencial, consultoria online ou os dois? Treina com bracelete?",
+            "Prazo: para quando ele quer ver resultado. Só então apresente o plano que combina com a resposta.",
+          ],
+          ganho: "Quem sente que foi ouvido compra o plano certo e fica mais tempo: o vendedor mais forte é a escuta.",
+        },
+        {
+          nome: "Planos que aumentam o caixa",
+          para: "Em Financeiro > Planos você cria os planos que oferece: mensal, bimestral, trimestral, quadrimestral, semestral ou anual, com valor em reais e centavos.",
+          como: [
+            "Ofereça três opções: mensal (referência), trimestral (o que você quer vender) e semestral (o melhor custo por mês). O do meio costuma ser o escolhido.",
+            "O plano de vários meses gera uma cobrança por período, com o valor combinado, e dá previsibilidade ao seu caixa.",
+            "Na página de vendas, use o preço riscado no plano mensal e destaque o trimestral.",
+            "O valor do plano é copiado para o aluno ao ser escolhido: mudar ou apagar o plano depois não altera quem já contratou.",
+            "Exemplo para conversar (ajuste à sua realidade): mensal R$ 250, trimestral R$ 675 (R$ 225 por mês), semestral R$ 1.200 (R$ 200 por mês).",
+          ],
+          ganho: "Plano longo reduz a saída no segundo mês e antecipa receita, sem você precisar cobrar todo mês.",
+          rota: "/treinador/financeiro",
+        },
+        {
+          nome: "Cadastro em 2 minutos e cobrança desde o primeiro dia",
+          para: "Novo aluno cria o acesso na hora, com senha provisória e mensagem pronta de WhatsApp. A cobrança acompanha o plano.",
+          como: [
+            "Em Alunos > Novo aluno, preencha nome, WhatsApp, tipo de atendimento, nascimento e, se for presencial, os dias e horários; toque em Enviar pelo WhatsApp.",
+            "Na ficha, aba Cobrança, escolha o plano: valor e vencimento ficam combinados e a cobrança sai sozinha, cinco dias antes do vencimento, com Pix no app.",
+            "Defina a regra do início: o treino começa quando o primeiro pagamento cair. O aluno vê o Pix no app e toca em Já paguei; você dá a baixa em um toque.",
+          ],
+          ganho: "Cobrança automática é o fim do constrangimento de cobrar amigo: quem cobra é o app, com o seu tom.",
+          rota: "/treinador/alunos/novo",
+        },
+        {
+          nome: "O primeiro treino em minutos",
+          para: "Quem recebe o treino no mesmo dia sente profissionalismo e se engaja.",
+          como: [
+            "Atribua um modelo seu em um toque, ou use Montar periodização, na ficha do aluno: o assistente sugere o tipo pelo nível, objetivo e dias disponíveis e você ajusta.",
+            "Escreva o recado da primeira semana: três linhas dizendo o que fazer e por que.",
+            "Peça o primeiro check-in de hoje: leva 15 segundos e já cria o hábito de se comunicar com você.",
+          ],
+          ganho: "A primeira semana decide se o aluno fica: entregue rápido, explique pouco e acompanhe de perto.",
+          rota: "/treinador/treinos",
+        },
+      ],
+    },
+    {
+      id: "produtos",
+      titulo: "Produtos que você pode vender",
+      resumo: "Avaliações, pacotes, turmas, consultoria e eventos",
+      itens: [
+        {
+          nome: "Avaliação física avulsa: para alunos e não alunos",
+          para: "A avaliação é o produto de entrada mais fácil de vender: preço menor que o de um plano, resultado visível e porta aberta para a venda seguinte.",
+          como: [
+            "Monte o produto: em Financeiro > Planos crie um plano chamado “Avaliação física” com o valor (1 mês, pagamento único). Exemplo para conversar: R$ 120.",
+            "Para quem ainda não é aluno: cadastre como aluno do tipo consultoria em Novo aluno e atribua esse plano. Ele recebe o acesso, paga o Pix e a avaliação é feita no app ou presencialmente.",
+            "Escolha o modelo: básica (peso, altura, cintura, IMC), medidas corporais (13 circunferências), dobras cutâneas (percentual de gordura), bioimpedância (números da balança) ou testes de desempenho. O app calcula IMC, relação cintura-altura, gordura e VO2.",
+            "No presencial, você preenche na hora. Na avaliação online, toque em pedir a avaliação: o aluno recebe o aviso, registra medidas e fotos em casa e você comenta.",
+            "Entregue algo para guardar: a prova de progresso, a comparação das medidas e a imagem do relatório de avaliações.",
+            "Feche com o próximo passo: ofereça o plano ou o pacote de 8 semanas com abatimento do valor da avaliação. Terminado o serviço, inative o aluno avulso; o histórico fica guardado.",
+          ],
+          ganho: "Receita imediata, agenda preenchida e uma lista de pessoas que já confiam em você para comprar o próximo plano.",
+          mensagem: "Oi, [nome]! Montei uma avaliação física completa: medidas, composição corporal e testes de desempenho, com relatório em imagem e um plano de ação. Valor: R$ [valor], pelo Pix. Quer que eu envie o acesso e marque o melhor dia?",
+          rota: "/treinador/modelos",
+        },
+        {
+          nome: "Avaliação personalizada com a sua marca",
+          para: "Em Avaliações > Modelos você cria o seu próprio modelo escolhendo só o que quer medir: números, notas de 1 a 5, sim ou não, texto e fotos. Uma avaliação pode ser só foto, por exemplo.",
+          como: [
+            "Dê nome de produto: “Raio-X da transformação” (medidas + fotos), “Avaliação do corredor” (teste de Cooper + perguntas sobre treino e lesão) ou “Check-up de performance” (força, saltos e mobilidade).",
+            "Defina os campos que sustentam a sua promessa, e só eles: avaliação enxuta é mais fácil de repetir e de vender.",
+            "Atribua o modelo ao aluno com um intervalo (mensal, quinzenal): o app pede a avaliação sozinho no prazo e mostra a evolução entre uma e outra.",
+            "Use o mesmo modelo para vender o reteste: “refaça seu Raio-X em 8 semanas e compare”.",
+          ],
+          ganho: "Um modelo com nome vira produto que só você tem, e o aluno percebe valor porque vê o resultado comparado.",
+          rota: "/treinador/modelos",
+        },
+        {
+          nome: "Check-up de testes físicos",
+          para: "Os testes de campo transformam sensação em número, e número vende.",
+          como: [
+            "Em testes de carga e desempenho: Cooper de 12 minutos, flexão de braço, sentar e levantar em 30 segundos, saltos e força, no atendimento presencial.",
+            "Os testes com tabela oficial mostram a faixa do aluno e a fonte (você decide em Combinados se ele vê); os demais comparam o aluno com ele mesmo.",
+            "O botão Encerrar fecha a rodada mesmo que o aluno não tenha feito todos os testes; o parcial fica guardado.",
+            "O app sugere reaplicar os testes com 8 semanas: é o gancho natural para o pacote de reteste.",
+          ],
+          ganho: "Vende bem para atletas amadores, corredores e para quem quer provar que está evoluindo; o reteste vira receita recorrente.",
+          rota: "/treinador/alunos",
+        },
+        {
+          nome: "Pacote de 8 semanas: avaliação + plano + reavaliação",
+          para: "Um produto fechado, com começo, meio e fim, é mais fácil de decidir do que uma assinatura aberta.",
+          como: [
+            "Estrutura: avaliação inicial, ciclo de treino de 8 semanas pelo assistente de periodização, check-in diário e reavaliação na semana 8 com prova de progresso.",
+            "Cadastre como plano de 2 meses em Financeiro > Planos, com o valor do pacote inteiro.",
+            "No fim do ciclo, o app calcula a aderência e sugere se o próximo ciclo progride ou recomeça mais leve; toque em Renovar ciclo e ofereça a continuidade.",
+          ],
+          ganho: "A renovação deixa de ser um pedido e vira o próximo passo do plano, apoiado em dados do próprio aluno.",
+          rota: "/treinador/financeiro",
+        },
+        {
+          nome: "Consultoria online escalável",
+          para: "O aluno do tipo consultoria treina no app, sem horário marcado, e você acompanha à distância.",
+          como: [
+            "O aluno recebe o treino no celular, registra séries e cargas, grava vídeos de técnica para correção e manda mensagens.",
+            "Você acompanha pela lista Atenção, pelo check-in diário (energia, sono, humor e dor) e pela caixa de entrada, sem depender de agenda.",
+            "Planos trimestral e semestral combinam bem com consultoria: o aluno se compromete e você planeja o seu tempo.",
+            "Use o recado em vídeo para o aluno sentir presença: dois minutos por semana, gravados uma vez para todos.",
+          ],
+          ganho: "Atende mais gente sem multiplicar horas, com ticket menor por aluno e margem maior.",
+          rota: "/treinador/alunos",
+        },
+        {
+          nome: "Atendimento presencial premium",
+          para: "O atendimento no seu celular, com série, carga e bracelete, é um diferencial que justifica um valor acima da média.",
+          como: [
+            "Mostre o bracelete: a tela cheia exibe batimento, zona e calorias no mesmo modelo do telão da aula.",
+            "Ao terminar, envie o resumo do atendimento ao aluno: ele guarda a prova do que fez e do que evoluiu.",
+            "Registre o check-in de chegada (energia, sono, humor, dor): ele entra no histórico e ajuda a ajustar a carga do dia.",
+          ],
+          ganho: "Percepção de valor é o que sustenta um preço maior sem desconto: o aluno vê tecnologia e cuidado em cada sessão.",
+          rota: "/treinador/alunos",
+        },
+        {
+          nome: "Turmas e aulas ao vivo com bracelete",
+          para: "A aula em grupo com a frequência cardíaca de cada aluno na tela é um produto novo para vender.",
+          como: [
+            "Marque a aula em grupo na Agenda, repetindo toda semana, e abra a aula ao vivo no horário: os alunos entram e aparecem no telão.",
+            "Para limitar a turma, marque também um evento semanal com vagas: lotou, entra a lista de espera. Cobre a turma como um plano (por exemplo, pacote de aulas) em Financeiro > Planos.",
+            "Use metas da aula e a celebração de meta batida para criar clima: o grupo mostra a evolução de cada um.",
+          ],
+          ganho: "Um horário de turma com 8 pessoas paga mais por hora do que um atendimento individual, e a turma se motiva e indica.",
+          rota: "/treinador/cardio",
+        },
+        {
+          nome: "Preparação esportiva por ciclo",
+          para: "Corrida, futebol, lutas, ciclismo e natação pedem preparação específica por fases, e o assistente de periodização já monta isso.",
+          como: [
+            "No assistente, escolha a modalidade esportiva: o app sugere o tipo de periodização e as fases.",
+            "Venda como preparação com data: “10 km em 12 semanas”, “pré-temporada de 6 semanas”. Um alvo com data é mais fácil de comprar.",
+            "Inclua testes no começo e no fim (Cooper para corrida, por exemplo) e entregue o comparativo.",
+          ],
+          ganho: "Atrai um público que valoriza método e paga por resultado, e cada ciclo seguinte é uma renovação.",
+          rota: "/treinador/treinos",
+        },
+        {
+          nome: "Eventos e desafios pagos",
+          para: "Desafios de 21 ou 30 dias, aulões e corridas em grupo são receita extra e marketing ao mesmo tempo.",
+          como: [
+            "Marque o evento com vagas na Agenda, avise os alunos e registre a cobrança da inscrição em Financeiro (Nova cobrança).",
+            "Durante o desafio, use o gráfico da semana e o check-in diário do app para o aluno acompanhar a própria rotina.",
+            "Feche com o relatório em imagem e um sorteio de brinde ou uma avaliação gratuita para quem mais evoluiu.",
+          ],
+          ganho: "Receita pontual, engajamento alto e material para o Instagram durante semanas.",
+          rota: "/treinador/agenda",
+        },
+        {
+          nome: "Como precificar sem se desvalorizar",
+          para: "Preço é parte do posicionamento. Use uma conta simples e mantenha a coerência.",
+          como: [
+            "Calcule o valor da sua hora: quanto você quer ganhar por mês dividido pelas horas que realmente trabalha, inclusive deslocamento, planejamento e mensagens.",
+            "Some o tempo invisível do aluno: montar o treino, acompanhar o check-in, responder vídeos. A consultoria online também consome horas.",
+            "Escalone: avaliação avulsa (entrada), consultoria (volume), presencial (premium) e preparação esportiva ou pacote (alto valor).",
+            "Evite desconto solto: troque por plano mais longo ou por pagamento antecipado.",
+          ],
+          ganho: "Preço sustentado por método evita guerra de desconto e atrai quem valoriza o seu serviço.",
+        },
+      ],
+    },
+    {
+      id: "valor",
+      titulo: "Entregar valor que o aluno enxerga",
+      resumo: "Prova, presença e marca em cada contato",
+      itens: [
+        {
+          nome: "Prova de progresso todo mês",
+          para: "O aluno só renova quando percebe resultado. A prova de progresso junta tudo em uma tela lida em 10 segundos.",
+          como: [
+            "Na ficha do aluno, abra a prova de progresso: uma frase de destaque, o que mudou nas medidas, nas cargas e nas fotos.",
+            "Ela sai do que o app já guarda (avaliações, evolução do corpo e séries de treino): ninguém monta nada à mão.",
+            "Envie ao aluno no fechamento do mês com uma mensagem pessoal e peça para ele compartilhar.",
+          ],
+          ganho: "Quem vê evolução registrada não pergunta se vale a pena continuar.",
+          rota: "/treinador/alunos",
+        },
+        {
+          nome: "Check-in diário: você percebe antes",
+          para: "O aluno responde em 15 segundos como está (energia, sono, humor e dor) e você vê o padrão na ficha.",
+          como: [
+            "No topo do Resumo da ficha, o gráfico mostra os últimos 7 dias, com avisos de sono baixo, queda de energia, dor repetida e melhora.",
+            "Quando o alerta aparece na lista Atenção, mande uma mensagem curta: “vi que seu sono caiu, quer aliviar o treino de amanhã?”.",
+            "O check-in que você registra no presencial entra no mesmo histórico, e o aluno também enxerga.",
+          ],
+          ganho: "Cuidado visto e antecipado é o que faz o aluno dizer que o seu acompanhamento é diferente.",
+          rota: "/treinador/atencao",
+        },
+        {
+          nome: "Dicas do personal: presença que não depende de você",
+          para: "Você escreve (ou escolhe entre as sugestões prontas) dicas curtas e o app as entrega nos dias que você marcar, para cada aluno conforme o nível e o objetivo dele.",
+          como: [
+            "Em Mais > Comunicar > Dicas para alunos, adicione sugestões ou escreva as suas, escolha para quem vão (iniciantes, quem quer emagrecer, avançados…) e os dias da semana.",
+            "O aluno recebe uma dica por dia marcado, toca no aviso e abre Conta > Dicas do seu personal, onde lê todas as que combinam com ele.",
+            "Preencha o nível e o objetivo na ficha de cada aluno: é isso que faz a dica certa chegar à pessoa certa.",
+            "Use as dicas para reforçar o que você ensina: técnica, sono, alimentação geral, motivação e o uso do app.",
+          ],
+          ganho: "Mantém você presente na rotina do aluno três vezes por semana sem gastar tempo de conversa.",
+          rota: "/treinador/dicas",
+        },
+        {
+          nome: "Recado em vídeo e mensagens",
+          para: "Dois minutos de vídeo mudam a relação com o aluno.",
+          como: [
+            "Em Comunicar > Recado em vídeo: grave uma vez, escolha para quem vai (todos ou um aluno) e ele aparece no Início do aluno.",
+            "Para marcos individuais (primeiro mês, meta batida, aniversário), use mensagens e avisos prontos.",
+            "Fixe destaques no Início do aluno (recado, aviso ou link) para campanhas: “aula especial no sábado”, “vagas do desafio”.",
+          ],
+          ganho: "Vínculo forte reduz a saída e aumenta a chance de indicação.",
+          rota: "/treinador/recados",
+        },
+        {
+          nome: "O app com a sua cara",
+          para: "Cor, logo e frase do seu painel aparecem para o aluno: ele sente que treina com a sua marca, não com um aplicativo genérico.",
+          como: [
+            "Em Perfil, defina a cor e a logo; em Meu painel, a frase e os destaques que o aluno vê no Início.",
+            "Use a mesma identidade na página pública, nas imagens de resultado e nos materiais impressos.",
+          ],
+          ganho: "Marca reconhecível é o que permite cobrar mais e ser lembrado na hora da indicação.",
+          rota: "/treinador/perfil",
+        },
+      ],
+    },
+    {
+      id: "reter",
+      titulo: "Reter e vender mais ao mesmo aluno",
+      resumo: "Atenção, fim de ciclo, cuidado e cobrança",
+      itens: [
+        {
+          nome: "Atenção e Retenção na sua rotina",
+          para: "Um aluno que sai custa três vezes mais do que um que fica. A lista Atenção mostra quem precisa de você e já traz a mensagem pronta.",
+          como: [
+            "Abra a Atenção todo dia: pagamento, sumiu, faltas, treina menos, sem check-in, ciclo terminou, saúde e check-in diário.",
+            "Toque em Enviar aviso: o aluno vai para Já chamados e a lista espera a resposta por alguns dias, depois volta dizendo há quantos dias você o chamou.",
+            "Retenção separa os alunos em dia, esfriando (7 a 13 dias sem treinar) e em risco (14 ou mais): converse com quem esfria antes que vire risco.",
+            "Em Voltaram depois do seu contato, veja o resultado das suas mensagens.",
+          ],
+          ganho: "Recuperar um aluno em risco vale mais do que captar um novo.",
+          rota: "/treinador/atencao",
+          mensagem: "Oi, [nome]! Senti sua falta nos treinos desta semana. Está tudo bem? Se a rotina apertou, posso ajustar o treino para uma versão mais curta e você não perde o ritmo.",
+        },
+        {
+          nome: "Fim de ciclo é hora de renovar",
+          para: "Quando o ciclo da periodização termina, a Atenção mostra “Ciclo terminou” com a aderência do aluno e a sugestão do próximo ciclo.",
+          como: [
+            "Aderência a partir do mínimo que você definiu (padrão 70%): sugere progredir. Abaixo disso: recomeçar mais leve para reconstruir a constância.",
+            "Toque em Renovar ciclo, revise o resultado na montagem do plano e envie o recado ao aluno com a sua conversa.",
+            "Aproveite o momento para marcar a reavaliação e oferecer o plano trimestral ou semestral.",
+          ],
+          ganho: "A renovação acontece no mesmo dia em que o aluno vê o próprio progresso, o melhor momento para fechar.",
+          mensagem: "[nome], fechamos mais um ciclo! Você fez [x]% das sessões. Preparei o próximo ciclo, [mais pesado / mais leve para reconstruir o ritmo]. Posso te mostrar amanhã e já marcar a sua reavaliação?",
+          rota: "/treinador/atencao",
+        },
+        {
+          nome: "Avisos de cuidado prontos",
+          para: "Sugestões que o app monta e você envia em um toque: aniversário, volta após pausa, parabéns pela evolução, resumo do mês e hora de refazer os testes.",
+          como: [
+            "Elas aparecem na Atenção, uma vez cada; depois de enviadas ou dispensadas, somem.",
+            "Aniversário precisa da data de nascimento na ficha: preencha ao cadastrar.",
+            "Você liga ou desliga cada tipo em Regras e combinados, para todos ou por aluno.",
+            "O parabéns pela evolução usa os dados reais da avaliação nova: o elogio é específico, não genérico.",
+          ],
+          ganho: "Pequenos gestos de atenção, no momento certo, fazem o aluno se sentir único e permanecer.",
+          rota: "/treinador/combinados",
+        },
+        {
+          nome: "Regras claras evitam desconto e conflito",
+          para: "Falta, reposição e atraso viram desgaste quando não estão combinados.",
+          como: [
+            "Em Regras e combinados defina: aviso mínimo de antecedência, prazo para repor, o que acontece com a mensalidade em atraso e se o treino é pausado.",
+            "O aluno lê e aceita no app; se a regra mudar, ele é chamado a ler e aceitar de novo.",
+            "No atendimento, registre falta e reposição em um toque: o app guarda o prazo e avisa os dois lados.",
+          ],
+          ganho: "Regra combinada protege o seu tempo e o seu caixa sem precisar de discussão.",
+          rota: "/treinador/combinados",
+        },
+        {
+          nome: "Cobrança que não constrange",
+          para: "Quem cobra é o app, com o seu texto, no ritmo certo.",
+          como: [
+            "Ligue os lembretes de pagamento: 3 dias antes, no dia, e 1 e 7 dias depois, enquanto estiver pendente. Edite o texto para soar como você.",
+            "Em Financeiro > Pendências, a lista vem em atrasadas, vencem em até 7 dias e mais adiante; toque em Decidir para dar baixa, cobrar no WhatsApp ou dar mais prazo.",
+            "Registre o Pix uma vez e o aluno paga sem sair do app; avise-o por aviso quando a baixa for dada.",
+          ],
+          ganho: "Menos inadimplência e mais tempo livre: você deixa de ser o cobrador.",
+          rota: "/treinador/automacoes",
+        },
+        {
+          nome: "Escada de valor: do mais barato ao mais completo",
+          para: "O aluno que já confia em você compra mais, desde que o próximo passo seja claro.",
+          como: [
+            "Entrada: avaliação avulsa ou aula experimental.",
+            "Base: consultoria online ou presencial no plano mensal.",
+            "Compromisso: plano trimestral ou semestral.",
+            "Extras: reteste de performance, aula em grupo com bracelete, cardio acompanhado, evento ou desafio.",
+            "Prêmio: preparação para uma prova ou meta com data.",
+          ],
+          ganho: "Cada aluno tem sempre um próximo produto à vista: o faturamento cresce sem precisar de gente nova.",
+        },
+      ],
+    },
+    {
+      id: "indicar",
+      titulo: "Indicação e prova social",
+      resumo: "Transformar resultado em novos alunos",
+      itens: [
+        {
+          nome: "Peça indicação no momento certo",
+          para: "A melhor hora para pedir é logo depois de um resultado: avaliação com melhora, meta batida, prova de progresso.",
+          como: [
+            "Envie a prova de progresso ou o card de atleta e, na mesma conversa, peça a indicação.",
+            "Dê um motivo claro para quem indica e para quem chega: aula experimental, avaliação com desconto ou um mês de acompanhamento especial.",
+            "Use o convite individual (uso único e com validade) para o amigo se cadastrar sem passar por filas.",
+          ],
+          ganho: "Aluno indicado já chega confiando: converte mais, reclama menos e fica por mais tempo.",
+          mensagem: "[nome], que orgulho do seu resultado! Se tiver algum amigo que também queira começar, me passa o contato: quem vier por você ganha uma avaliação por minha conta.",
+        },
+        {
+          nome: "Depoimentos e antes e depois com autorização",
+          para: "Resultado real, publicado com respeito, é a sua melhor propaganda.",
+          como: [
+            "Fotos de avaliação exigem a autorização do aluno: o app registra o consentimento no momento em que as fotos são enviadas, e você só usa o que foi autorizado.",
+            "Na página de vendas, cadastre até 4 depoimentos curtos, com a frase do aluno e o resultado em poucas palavras.",
+            "Peça o depoimento logo após uma conquista, com uma pergunta simples: “o que mudou na sua rotina desde que começou?”.",
+            "Mostre o comparativo de fotos na mesma posição: o app usa a mesma posição para o antes e o depois.",
+          ],
+          ganho: "Prova social convence quem está em dúvida e reduz a negociação de preço.",
+          mensagem: "[nome], posso usar o seu resultado (com a sua autorização) na minha página? Se aceitar, me conta em duas frases o que mudou na sua rotina desde que começou. Fico muito feliz com a sua evolução!",
+          rota: "/treinador/pagina",
+        },
+        {
+          nome: "O aluno divulga por você",
+          para: "O aluno que compartilha a própria evolução faz marketing sem custo.",
+          como: [
+            "Incentive o card de atleta e o relatório semanal em imagem, nos formatos story, feed e quadrado.",
+            "Crie uma hashtag ou marcação própria e repost os melhores nos seus stories (com autorização).",
+            "Celebre marcos em público: primeira sequência de 30 dias, primeira carga dobrada, primeira avaliação com melhora.",
+          ],
+          ganho: "Cada postagem é um anúncio feito por quem tem mais credibilidade do que você: o próprio aluno.",
+          rota: "/treinador/publicar-relatorio",
+        },
+      ],
+    },
+    {
+      id: "rotina",
+      titulo: "Rotina de 30 minutos e plano de 30 dias",
+      resumo: "O que fazer toda semana e no primeiro mês",
+      itens: [
+        {
+          nome: "Rotina semanal de 30 minutos",
+          para: "Marketing que funciona é constante. Reserve meia hora por semana, sempre nos mesmos horários.",
+          como: [
+            "Segunda: abra Hoje e Atenção; responda os interessados e mande as mensagens de quem esfriou.",
+            "Terça: Financeiro; confira o que está em atraso e o que vence na semana.",
+            "Quarta: gere uma imagem de resultado (relatório ou prova de progresso) e publique.",
+            "Quinta: peça uma avaliação ou reteste a quem está no prazo e envie provas de progresso.",
+            "Sexta: ajuste suas dicas do personal da semana seguinte, marque eventos ou aulas e convide.",
+          ],
+          ganho: "Trinta minutos por semana, sem falta, rendem mais do que um sábado inteiro de esforço isolado.",
+          rota: "/treinador",
+        },
+        {
+          nome: "Plano de 30 dias para encher a agenda",
+          para: "Um roteiro simples para quem quer captar e converter no próximo mês.",
+          como: [
+            "Semana 1: configure a página pública, o WhatsApp e os planos; coloque o link na bio.",
+            "Semana 2: crie o seu modelo de avaliação com nome de produto e o plano de avaliação avulsa; divulgue com uma oferta de lançamento.",
+            "Semana 3: marque uma aula experimental com bracelete e convide alunos e amigos; ative o código e o QR.",
+            "Semana 4: faça as avaliações marcadas, gere as provas de progresso, peça indicações e depoimentos e abra as vagas do próximo ciclo.",
+          ],
+          ganho: "Ao fim de um mês você tem página, produto, prova social e uma lista de contatos para trabalhar.",
+        },
+      ],
+    },
+    {
+      id: "mensagens",
+      titulo: "Mensagens prontas para copiar",
+      resumo: "Textos para WhatsApp e Instagram, é só trocar o que está entre colchetes",
+      itens: [
+        {
+          nome: "Primeira resposta ao interessado",
+          para: "Curta, pessoal e com uma pergunta que ajuda a vender.",
+          como: ["Envie em até uma hora e termine sempre com uma pergunta."],
+          mensagem: "Oi, [nome]! Aqui é o [seu nome], personal. Que bom o seu contato! Me conta rapidinho: qual é o seu objetivo e quantas vezes por semana você consegue treinar? Assim eu te indico o melhor formato.",
+        },
+        {
+          nome: "Convite para a avaliação",
+          para: "A porta de entrada para quem ainda está em dúvida.",
+          como: ["Envie depois da primeira conversa, com preço e prazo claros."],
+          mensagem: "[nome], para eu montar o seu plano com segurança, o primeiro passo é a avaliação: medidas, fotos e testes simples, com resultado em imagem. Valor: R$ [valor]. Se você seguir com o plano, esse valor entra como desconto. Posso reservar [dia] às [hora]?",
+        },
+        {
+          nome: "Acompanhamento depois de 3 dias",
+          para: "A maioria das vendas acontece no segundo ou terceiro contato.",
+          como: ["Envie quando o interessado não respondeu; a fila da Atenção lembra você."],
+          mensagem: "Oi, [nome]! Passando para saber se ficou alguma dúvida sobre o treino. Tenho [2] vagas abertas para começar na semana que vem. Quer que eu reserve uma para você?",
+        },
+        {
+          nome: "Oferta do plano trimestral",
+          para: "Leva o aluno do mensal para o compromisso maior.",
+          como: ["Envie perto do segundo mês, quando o aluno já viu resultado."],
+          mensagem: "[nome], você está evoluindo muito bem! Quero te fazer uma proposta: o plano trimestral sai por R$ [valor] (R$ [valor por mês] por mês, abaixo do mensal) e já inclui a sua reavaliação no fim. Fechamos?",
+        },
+        {
+          nome: "Reativar quem sumiu",
+          para: "Sem culpa e com solução.",
+          como: ["Envie a quem passou de 14 dias sem treinar (a lista Retenção mostra)."],
+          mensagem: "Oi, [nome]! Faz uns dias que não te vejo por aqui e fiquei pensando em você. Se a rotina apertou, deixo seu treino em 20 minutos e a gente retoma sem pressão. Quando você consegue voltar?",
+        },
+        {
+          nome: "Pedido de depoimento",
+          para: "No momento da conquista, com uma pergunta fácil.",
+          como: ["Envie junto da prova de progresso."],
+          mensagem: "[nome], olha o seu progresso desses [x] meses! Posso usar o seu resultado na minha página? Se sim, me manda em duas frases o que mudou na sua rotina. Obrigado por confiar em mim!",
+        },
+      ],
+    },
+    {
+      id: "boas-praticas",
+      titulo: "Boas práticas e confiança",
+      resumo: "O que fazer para vender sem se expor",
+      itens: [
+        {
+          nome: "Não prometa o que o corpo decide",
+          para: "Venda método, acompanhamento e consistência, não números de resultado.",
+          como: [
+            "Prefira “vamos construir juntos um plano para…” a “perca X kg em Y dias”.",
+            "Use os dados reais do app como prova (prova de progresso, comparativo de medidas) e deixe o resultado falar.",
+          ],
+        },
+        {
+          nome: "Saúde, fotos e dados do aluno",
+          para: "Dados de saúde e fotos são sensíveis: peça autorização e use só o que foi autorizado.",
+          como: [
+            "O app registra o consentimento das fotos e guarda saúde e fotos só para você e para o aluno.",
+            "O PAR-Q e a liberação médica ficam na ficha: com alerta e sem liberação, o app avisa ao montar a periodização e ao escolher os testes.",
+            "Nunca poste foto, nome ou número de um aluno sem a autorização dele; a versão do cartão sem números pessoais existe para isso.",
+          ],
+          rota: "/treinador/combinados",
+        },
+        {
+          nome: "Alimentação e saúde: seu limite",
+          para: "Oriente hábitos gerais e encaminhe o resto.",
+          como: [
+            "Dicas gerais de hidratação, sono e proteína ajudam; prescrição de dieta e diagnóstico são de nutricionista e médico.",
+            "Se o aluno relatar dor, o app avisa você na hora: registre, ajuste o treino e encaminhe quando a dor persistir.",
+          ],
+        },
+        {
+          nome: "Combinados escritos protegem os dois lados",
+          para: "Valores, prazos e regras de falta, aceitos no app, evitam mal-entendido.",
+          como: [
+            "Peça que o aluno aceite os combinados no app; mudou a regra, ele é chamado a ler de novo.",
+            "Deixe preços e planos visíveis (na página ou na conversa) e cumpra o que prometeu.",
+          ],
+          rota: "/treinador/combinados",
+        },
+      ],
+    },
+  ],
+};

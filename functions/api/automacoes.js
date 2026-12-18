@@ -1,7 +1,7 @@
 // GET  /api/automacoes — configuração das automações do treinador (ligadas ou não e os textos),
 //      com o padrão de cada uma. Inclui o interruptor dos lembretes para quem sumiu.
 // POST /api/automacoes — { ativo: { pagamento: true, ... }, antecedenciaMin: 30 | 60 | 120, textos: { pagamento_atraso: { titulo, corpo } | null } }
-//      (null volta ao texto padrão). Os lembretes para quem sumiu continuam em /api/config-treinador.
+//      (null volta ao texto padrão); dicasDias: [1, 3, 5] (dias da semana, 0 = domingo) em que as dicas do personal saem. Os lembretes para quem sumiu continuam em /api/config-treinador.
 
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, requireRole } = require('../lib/auth-server');
@@ -43,6 +43,7 @@ module.exports = async (req, res) => {
       regras: REGRAS.map((r) => ({ id: r.id, grupo: r.grupo, nome: r.nome, descricao: r.descricao, ativo: cfg.ativo[r.id], padrao: r.padrao })),
       antecedenciaMin: cfg.antecedenciaMin,
       antecedencias: ANTECEDENCIAS,
+      dicasDias: cfg.dicasDias,
       sumiu: { ativo: !!t.lembretes_auto },
       textos: cfg.textos,
       padroes: TEXTOS,

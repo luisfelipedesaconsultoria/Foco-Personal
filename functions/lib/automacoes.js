@@ -11,6 +11,7 @@ const REGRAS = [
   { grupo: 'auto', id: 'bemestar', nome: 'Check-in da semana', descricao: 'Toda segunda-feira pergunta como foi a semana: sono, energia e humor, em 3 toques.', padrao: true },
   { grupo: 'auto', id: 'resumo', nome: 'Resumo da semana', descricao: 'Toda segunda-feira o aluno recebe quantos treinos fez, e você recebe o balanço dos seus alunos.', padrao: false },
   { grupo: 'auto', id: 'avaliacao', nome: 'Avaliação periódica', descricao: 'Pede ao aluno a avaliação no intervalo que você definir na ficha dele (mensal, quinzenal...).', padrao: true },
+  { grupo: 'auto', id: 'dicas', nome: 'Dicas do personal', descricao: 'Nos dias que você escolher, cada aluno recebe uma dica sua, escolhida pelo nível e pelo objetivo dele. Ele lê todas em Conta > Dicas do seu personal.', padrao: false },
   { grupo: 'auto', id: 'agenda_lembrete', nome: 'Lembrete do atendimento', descricao: 'Antes do horário de cada atendimento marcado, o aluno recebe um aviso para não esquecer.', padrao: true },
 
   { grupo: 'evento', id: 'agenda_marcou', nome: 'Atendimento marcado', descricao: 'Quando você marca um atendimento ou uma reposição com um aluno, ele é avisado na hora.', padrao: true },
@@ -39,6 +40,14 @@ const REGRAS = [
 // Quanto tempo antes do atendimento o lembrete sai (minutos). O personal escolhe uma destas opções.
 const ANTECEDENCIAS = [30, 60, 120];
 const ANTECEDENCIA_PADRAO = 60;
+
+// Dias da semana (0 = domingo ... 6 = sábado) em que as dicas do personal saem. Padrão: segunda, quarta e sexta.
+const DIAS_DICAS_PADRAO = [1, 3, 5];
+function diasDasDicas(salva) {
+  const v = salva && typeof salva === 'object' && salva.dicas && Array.isArray(salva.dicas.dias) ? salva.dicas.dias : null;
+  const limpo = v ? [...new Set(v.filter((d) => Number.isInteger(d) && d >= 0 && d <= 6))].sort((a, b) => a - b) : [];
+  return limpo.length ? limpo : DIAS_DICAS_PADRAO;
+}
 
 // Textos padrão. Marcadores: {nome} (primeiro nome), {valor}, {data}, {dias}, {treinos}, {meta}, {treino}.
 const TEXTOS = {
@@ -73,7 +82,7 @@ function configuracao(salva) {
     const t = s.textos && s.textos[k];
     textos[k] = { titulo: typeof t?.titulo === 'string' && t.titulo.trim() ? t.titulo : padrao.titulo, corpo: typeof t?.corpo === 'string' && t.corpo.trim() ? t.corpo : padrao.corpo };
   }
-  return { ativo, textos, antecedenciaMin: antecedenciaMin(s) };
+  return { ativo, textos, antecedenciaMin: antecedenciaMin(s), dicasDias: diasDasDicas(s) };
 }
 
 // Valida o que o personal mandou e devolve o jsonb a gravar (ou { erro }).
@@ -89,6 +98,11 @@ function validar(atual, body) {
   if (body.antecedenciaMin !== undefined) {
     if (!ANTECEDENCIAS.includes(Number(body.antecedenciaMin))) return { erro: 'Escolha 30 minutos, 1 hora ou 2 horas antes.' };
     novo.agenda_lembrete = { ...(novo.agenda_lembrete || {}), min: Number(body.antecedenciaMin) };
+  }
+  if (body.dicasDias !== undefined) {
+    const dias = body.dicasDias;
+    if (!Array.isArray(dias) || !dias.length || dias.length > 7 || dias.some((d) => !Number.isInteger(d) || d < 0 || d > 6)) return { erro: 'Escolha pelo menos um dia da semana para as dicas.' };
+    novo.dicas = { ...(novo.dicas || {}), dias: [...new Set(dias)].sort((a, b) => a - b) };
   }
   if (body.textos !== undefined) {
     if (!body.textos || typeof body.textos !== 'object') return { erro: 'Formato inválido.' };
@@ -127,4 +141,4 @@ function montar(texto, dados) {
   return { titulo: trocar(texto.titulo), corpo: trocar(texto.corpo) };
 }
 
-module.exports = { REGRAS, TEXTOS, ANTECEDENCIAS, regraAtiva, antecedenciaMin, configuracao, validar, montar, primeiroNome, formatarValor };
+module.exports = { REGRAS, TEXTOS, ANTECEDENCIAS, DIAS_DICAS_PADRAO, regraAtiva, antecedenciaMin, configuracao, validar, montar, primeiroNome, formatarValor };

@@ -62,11 +62,38 @@ console.log("Personal: todas as telas do tutorial existem");
     await esperarTexto("Como usar o Foco Personal", 12000);
     const rotas = await ev(`(async () => { const mod = await import('/src/lib/tutorial.js'); return [...new Set(mod.TUTORIAL_PERSONAL.grupos.flatMap((g) => g.itens.map((i) => i.rota)).filter(Boolean))]; })()`);
     confere(rotas.length >= 15, `${rotas.length} telas ligadas ao tutorial do personal`);
-    const validas = ["/treinador", "/treinador/agenda", "/treinador/alunos", "/treinador/mais", "/treinador/atencao", "/treinador/convidar", "/treinador/combinados", "/treinador/retencao", "/treinador/notificacao", "/treinador/pagina", "/treinador/financeiro", "/treinador/caixa", "/treinador/comunicar", "/treinador/treinos", "/treinador/modelos", "/treinador/recados", "/treinador/videos", "/treinador/publicar-relatorio", "/treinador/cardio", "/treinador/automacoes", "/treinador/perfil", "/treinador/alunos/novo", "/treinador/alunos?presenca=1"];
+    const validas = ["/treinador", "/treinador/agenda", "/treinador/alunos", "/treinador/mais", "/treinador/atencao", "/treinador/convidar", "/treinador/combinados", "/treinador/retencao", "/treinador/notificacao", "/treinador/pagina", "/treinador/financeiro", "/treinador/caixa", "/treinador/comunicar", "/treinador/treinos", "/treinador/modelos", "/treinador/recados", "/treinador/videos", "/treinador/publicar-relatorio", "/treinador/cardio", "/treinador/automacoes", "/treinador/perfil", "/treinador/alunos/novo", "/treinador/alunos?presenca=1", "/treinador/dicas", "/treinador/tutorial", "/treinador/tutorial?aba=marketing"];
     const fora = rotas.filter((r) => !validas.includes(r));
     confere(fora.length === 0, `todas apontam para rotas que existem${fora.length ? ": " + fora.join(", ") : ""}`);
   });
   confere(erros.filter(ruido).length === 0, "sem erros de console");
+}
+
+console.log("Personal: guia Marketing e vendas (Mais → Marketing e vendas)");
+{
+  const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/mais&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
+    confere(await esperarTexto("Marketing e vendas", 12000), "Mais tem o atalho Marketing e vendas");
+    await clicarTexto("Marketing e vendas");
+    await dormir(900);
+    confere((await ev(`location.search`)) === "?aba=marketing", "abre o tutorial já na guia Marketing e vendas");
+    confere((await ev(`document.querySelector('[data-testid="tutorial-aba-marketing"]')?.getAttribute('aria-selected')`)) === "true", "a guia Marketing e vendas fica selecionada");
+    const g = await grupos(ev);
+    confere(["caminho", "atrair", "converter", "produtos", "valor", "reter", "indicar", "rotina", "mensagens"].every((x) => g.includes(x)), `grupos do guia (${g.length} no total)`);
+    await foto("tutorial-marketing");
+    await preencher(ev, "Buscar no tutorial", "avaliacao avulsa");
+    await dormir(400);
+    confere((await itens(ev)) >= 1 && (await temTexto("Como rende")), "a busca acha a avaliação como produto e mostra 'Como rende'");
+    await preencher(ev, "Buscar no tutorial", "");
+    await dormir(300);
+    await ev(`document.querySelector('[data-testid="tutorial-grupo-mensagens"] button').click()`);
+    await dormir(400);
+    confere(await ev(`!!document.querySelector('[data-testid="tutorial-mensagem"] button')`), "as mensagens prontas têm botão de copiar");
+    await foto("tutorial-marketing-mensagens");
+    await ev(`document.querySelector('[data-testid="tutorial-aba-uso"]').click()`);
+    await dormir(500);
+    confere(await temTexto("Como usar o Foco Personal"), "a outra guia volta para Como usar");
+  });
+  confere(erros.filter(ruido).length === 0, `sem erros de console${erros.filter(ruido).length ? ": " + erros.filter(ruido)[0] : ""}`);
 }
 
 console.log("Aluno: Conta → Como usar o app");
@@ -88,7 +115,7 @@ console.log("Aluno: Conta → Como usar o app");
     await dormir(1000);
     confere((await ev(`location.pathname`)).startsWith("/aluno"), "Abrir leva à tela do aluno");
     const aluno = await ev(`(async () => { const m = await import('/src/lib/tutorial.js'); return [...new Set(m.TUTORIAL_ALUNO.grupos.flatMap((g) => g.itens.map((i) => i.rota)).filter(Boolean))]; })()`);
-    const validas = ["/aluno", "/aluno/treino", "/aluno/avaliacao", "/aluno/perfil", "/aluno/agenda", "/aluno/avisos", "/aluno/checkin", "/aluno/pagamentos", "/aluno/mensagens", "/aluno/cardio", "/aluno/avaliacao?aba=avaliacoes", "/aluno/avaliacao?aba=corpo", "/aluno/avaliacao?aba=treinos", "/aluno/avaliacao?aba=conquistas"];
+    const validas = ["/aluno", "/aluno/treino", "/aluno/avaliacao", "/aluno/perfil", "/aluno/agenda", "/aluno/avisos", "/aluno/checkin", "/aluno/pagamentos", "/aluno/mensagens", "/aluno/cardio", "/aluno/avaliacao?aba=avaliacoes", "/aluno/avaliacao?aba=corpo", "/aluno/avaliacao?aba=treinos", "/aluno/avaliacao?aba=conquistas", "/aluno/dicas"];
     confere(aluno.every((r) => validas.includes(r)), "todas as telas do tutorial do aluno existem");
   });
   confere(erros.filter(ruido).length === 0, `sem erros de console${erros.filter(ruido).length ? ": " + erros.filter(ruido)[0] : ""}`);

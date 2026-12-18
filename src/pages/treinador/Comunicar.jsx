@@ -3,7 +3,7 @@ import { Titulo } from "../../components/Campo";
 import { useNavigate } from "react-router-dom";
 import { useCaixa, useRevisoesVideo } from "../../hooks/useData";
 import { Card } from "../../components/ui";
-import { IconBell, IconMegaphone, IconCamera, IconVideo, IconReport, IconChevronRight } from "../../icons";
+import { IconBell, IconMegaphone, IconCamera, IconVideo, IconReport, IconBolt, IconChevronRight } from "../../icons";
 
 function Linha({ icone: Icone, titulo, detalhe, badge, onClick }) {
   return (
@@ -41,6 +41,7 @@ export default function Comunicar() {
       <div className="f-secao mt-6 mb-2"><h2>De você para o aluno</h2></div>
       <Card className="!py-1 divide-y divide-line">
         <Linha icone={IconMegaphone} titulo="Avisar alunos" detalhe="Push e aviso no app, para todos ou para um" onClick={() => navigate("/treinador/notificacao")} />
+        <Linha icone={IconBolt} titulo="Dicas para alunos" detalhe="Dicas por nível e objetivo, nos dias que você escolher" onClick={() => navigate("/treinador/dicas")} />
         <Linha icone={IconCamera} titulo="Recado em vídeo" detalhe="Grave ou cole um link do YouTube" onClick={() => navigate("/treinador/recados")} />
         <Linha icone={IconReport} titulo="Relatório do período" detalhe="Fechamento para enviar ao aluno" onClick={() => navigate("/treinador/publicar-relatorio")} />
       </Card>

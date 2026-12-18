@@ -26,6 +26,7 @@ const Laudo = lazy(() => import("./pages/Laudo"));
 const AlunoLayout = lazy(() => import("./pages/aluno/AlunoLayout"));
 const Feed = lazy(() => import("./pages/aluno/Feed"));
 const Avisos = lazy(() => import("./pages/aluno/Avisos"));
+const DicasAluno = lazy(() => import("./pages/aluno/Dicas"));
 const Avaliacao = lazy(() => import("./pages/aluno/Avaliacao"));
 const Relatorio = lazy(() => import("./pages/aluno/Relatorio"));
 const Checkin = lazy(() => import("./pages/aluno/Checkin"));
@@ -56,6 +57,7 @@ const Recados = lazy(() => import("./pages/treinador/Recados"));
 const Financeiro = lazy(() => import("./pages/treinador/Financeiro"));
 const Notificacao = lazy(() => import("./pages/treinador/Notificacao"));
 const Comunicar = lazy(() => import("./pages/treinador/Comunicar"));
+const DicasAlunos = lazy(() => import("./pages/treinador/DicasAlunos"));
 const Caixa = lazy(() => import("./pages/treinador/Caixa"));
 const Automacoes = lazy(() => import("./pages/treinador/Automacoes"));
 const Combinados = lazy(() => import("./pages/treinador/Combinados"));
@@ -268,6 +270,7 @@ function AppRoutes() {
       >
         <Route index element={<Feed />} />
         <Route path="avisos" element={<Avisos />} />
+        <Route path="dicas" element={<DicasAluno />} />
         <Route path="recibo/:id" element={<Recibo />} />
         <Route path="laudo/:id" element={<Laudo />} />
         <Route path="avaliacao" element={<Avaliacao />} />
@@ -344,6 +347,7 @@ function AppRoutes() {
         <Route path="financeiro" element={<Financeiro />} />
         <Route path="notificacao" element={<Notificacao />} />
         <Route path="comunicar" element={<Comunicar />} />
+        <Route path="dicas" element={<DicasAlunos />} />
         <Route path="recibo/:id" element={<Recibo />} />
         <Route path="caixa" element={<Caixa />} />
         <Route path="automacoes" element={<Automacoes />} />

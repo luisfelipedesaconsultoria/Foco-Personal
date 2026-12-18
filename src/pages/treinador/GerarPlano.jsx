@@ -20,10 +20,9 @@ import BotaoVoltar from "../../components/BotaoVoltar";
 import AvisoSaude from "../../components/AvisoSaude";
 import CicloDoAluno from "../../components/CicloDoAluno";
 import { REGIOES_CUIDADO as RESTRICOES } from "../../lib/saude";
+import { NIVEIS, OBJETIVOS } from "../../lib/perfilAluno";
 
 const MARCA = "rgb(var(--c-marca))";
-const OBJETIVOS = [["hipertrofia", "Ganhar massa"], ["forca", "Ficar mais forte"], ["emagrecimento", "Emagrecer"], ["condicionamento", "Condicionamento"], ["saude", "Saúde e longevidade"]];
-const NIVEIS = [["iniciante", "Iniciante"], ["intermediario", "Intermediário"], ["avancado", "Avançado"]];
 const LOCAIS = [["academia", "Academia completa"], ["maquinas", "Só máquinas"], ["casa", "Em casa"]];
 // Foco opcional do modelo: o app sobe na lista os treinos prontos com esse foco (feminino, glúteos, abdômen, peito, costas, implementos, Hyrox, endurance).
 const FOCOS = [["feminino", "Feminino"], ["gluteo", "Glúteos"], ["abdomen", "Abdômen e core"], ["peito", "Peitoral"], ["costas", "Costas"], ["implementos", "Funcional com implementos"], ["hyrox", "Hyrox"], ["endurance", "Endurance"]];
@@ -138,6 +137,11 @@ export default function GerarPlano() {
   useEffect(() => {
     if (aluno?.nivel && NIVEIS.some(([v]) => v === aluno.nivel)) setPerfil((p) => ({ ...p, nivel: aluno.nivel }));
   }, [aluno?.nivel]);
+
+  // O objetivo da ficha também já vem escolhido.
+  useEffect(() => {
+    if (aluno?.objetivo && OBJETIVOS.some(([v]) => v === aluno.objetivo)) setPerfil((p) => ({ ...p, objetivo: aluno.objetivo }));
+  }, [aluno?.objetivo]);
 
   // A modalidade do cadastro do aluno já vem escolhida.
   useEffect(() => {

@@ -1,4 +1,4 @@
-import { IconBell, IconTrend, IconWallet, IconCheckin, IconFlame, IconMegaphone, IconReport, IconHeartbeat, IconVideo, IconSettings, IconDumbbell, IconCalendar } from "../icons";
+import { IconBolt, IconBell, IconTrend, IconWallet, IconCheckin, IconFlame, IconMegaphone, IconReport, IconHeartbeat, IconVideo, IconSettings, IconDumbbell, IconCalendar } from "../icons";
 
 // Como cada tipo de aviso aparece no sino: ícone, rótulo do assunto e o que a pessoa vai fazer ao tocar.
 // O destino vem do servidor (campo `destino`); `destinoPadrao` só cobre avisos antigos e o modo demonstração.
@@ -12,6 +12,7 @@ export const META_AVISO = {
   treino: { rotulo: "Treino", icone: IconDumbbell, acao: "Ver treino" },
   aula: { rotulo: "Aula ao vivo", icone: IconHeartbeat, acao: "Entrar na aula" },
   aviso: { rotulo: "Aviso", icone: IconMegaphone, acao: "Abrir" },
+  dica: { rotulo: "Dica do personal", icone: IconBolt, acao: "Ler a dica" },
   cuidado: { rotulo: "Seu personal", icone: IconMegaphone, acao: "Abrir" },
   progresso: { rotulo: "Evolução", icone: IconTrend, acao: "Ver evolução" },
   combinados: { rotulo: "Combinados", icone: IconReport, acao: "Ler e confirmar" },
@@ -42,6 +43,7 @@ const ALUNO = {
   lembrete_auto: "/aluno/treino",
   treino: "/aluno/treino",
   aula: "/aluno/cardio",
+  dica: "/aluno/dicas",
 };
 
 export function destinoPadrao(papel, tipo, alunoId) {

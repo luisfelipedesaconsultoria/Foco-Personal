@@ -13,6 +13,7 @@ const ALUNO = {
   lembrete_auto: '/aluno/treino',
   treino: '/aluno/treino',
   aula: '/aluno/cardio',
+  dica: '/aluno/dicas',
 };
 
 function destinoPadrao(papel, tipo, alunoId) {

@@ -5,12 +5,12 @@ import { apiGet, apiPost } from "../../lib/api";
 import { useAuth } from "../../hooks/useAuth";
 import { Card, OutlineButton, PrimaryButton, Sheet, Spinner, inputCls, ListaLinhas, LinhaLink, RodapeSistema, Recolhe } from "../../components/ui";
 import { useToast } from "../../components/Toast";
-import { useMensagens } from "../../hooks/useData";
+import { useMensagens, useDicasAluno } from "../../hooks/useData";
 import RedefinirSenha from "../../components/RedefinirSenha";
 import NesteAparelho from "../../components/NesteAparelho";
 import FotoPerfil from "../../components/FotoPerfil";
 import CombinadosDoAluno from "../../components/AceiteCombinados";
-import { IconCard, IconInfo, IconMegaphone } from "../../icons";
+import { IconBolt, IconCard, IconInfo, IconMegaphone } from "../../icons";
 
 export default function Perfil() {
   const { aluno } = useOutletContext();
@@ -23,6 +23,7 @@ export default function Perfil() {
   const [apagando, setApagando] = useState(false);
   // Mensagens do personal que ainda não foram lidas: o selo da linha Mensagens.
   const { data: mensagens } = useMensagens();
+  const { data: dicas } = useDicasAluno();
   const naoLidas = (mensagens || []).filter((m) => m.remetente !== "aluno" && !m.lida).length;
 
   // Direito do titular (LGPD): baixar tudo que o app guarda sobre a pessoa.
@@ -78,6 +79,7 @@ export default function Perfil() {
       <div className="f-secao mt-5 mb-2"><h2>Com seu personal</h2></div>
       <ListaLinhas>
         <LinhaLink icon={IconMegaphone} titulo="Mensagens" sub="Converse direto com seu treinador" badge={naoLidas} onClick={() => navigate("/aluno/mensagens")} data-testid="abrir-mensagens" />
+        {dicas?.dicas?.length > 0 && <LinhaLink icon={IconBolt} titulo="Dicas do seu personal" sub="Para o seu nível e o seu objetivo" onClick={() => navigate("/aluno/dicas")} data-testid="abrir-dicas" />}
         <LinhaLink icon={IconCard} titulo="Meus pagamentos" sub="Cobranças, Pix e comprovantes" onClick={() => navigate("/aluno/pagamentos")} />
       </ListaLinhas>
       <CombinadosDoAluno aluno={aluno} />

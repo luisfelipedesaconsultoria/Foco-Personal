@@ -29,6 +29,7 @@ import HistoricoCardio, { FcMaxAluno } from "../../components/HistoricoCardio";
 import { NascimentoEFc, RotinaSemanal, textoDaRotina } from "../../components/FichaSaude";
 import NotasDoCheckin from "../../components/NotasDoCheckin";
 import CheckinDoAluno from "../../components/CheckinDoAluno";
+import { NIVEIS, OBJETIVOS } from "../../lib/perfilAluno";
 import { idadeDe } from "../../lib/idade";
 import { resumoModelo } from "../../lib/montarTreino";
 import { whatsappUrl } from "../../lib/format";
@@ -219,6 +220,7 @@ export default function AlunoDetalhe() {
       tipo: aluno.tipo || "consultoria",
       modalidade: aluno.modalidade || "",
       nivel: aluno.nivel || "",
+      objetivo: aluno.objetivo || "",
       idade: aluno.dataNascimento ? "" : aluno.idade ?? "",
       metaSemanal: aluno.metaSemanal ?? 3,
       genero: aluno.genero || "",
@@ -715,9 +717,13 @@ export default function AlunoDetalhe() {
             <Campo rotulo="Nível">
               <select className={inputCls} aria-label="Nível" value={dados.nivel} onChange={setD("nivel")}>
                 <option value="">Nível não definido</option>
-                <option value="iniciante">Iniciante</option>
-                <option value="intermediario">Intermediário</option>
-                <option value="avancado">Avançado</option>
+                {NIVEIS.map(([v, r]) => <option key={v} value={v}>{r}</option>)}
+              </select>
+            </Campo>
+            <Campo rotulo="Objetivo">
+              <select className={inputCls} aria-label="Objetivo" value={dados.objetivo} onChange={setD("objetivo")}>
+                <option value="">Objetivo não definido</option>
+                {OBJETIVOS.map(([v, r]) => <option key={v} value={v}>{r}</option>)}
               </select>
             </Campo>
             <Campo rotulo="Gênero">

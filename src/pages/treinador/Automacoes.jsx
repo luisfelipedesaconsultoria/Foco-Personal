@@ -190,6 +190,7 @@ export default function Automacoes() {
                     )}
                     {r.id === "pagamento" && <div className="text-[0.75rem] text-muted mt-2 leading-relaxed">Para as cobranças serem criadas sozinhas todo mês, defina valor e vencimento na ficha de cada aluno e ligue "Cobrar automaticamente".</div>}
                     {r.id === "avaliacao" && <div className="text-[0.75rem] text-muted mt-2 leading-relaxed">O intervalo e o modelo de cada aluno ficam na ficha dele.</div>}
+                    {r.id === "dicas" && <button onClick={() => navigate("/treinador/dicas")} className="mt-2 min-h-[44px] text-[0.8125rem] font-bold text-greenText" data-testid="abrir-dicas-alunos">Escolher dias e dicas</button>}
                     {TEXTOS_DA_REGRA[r.id] && (
                       <>
                         <button onClick={() => setAberto(aberto === r.id ? null : r.id)} className="mt-2 min-h-[44px] text-[0.8125rem] font-bold text-greenText">

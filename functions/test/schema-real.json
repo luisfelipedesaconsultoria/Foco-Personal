@@ -49,7 +49,8 @@
     "tags",
     "nota_privada",
     "rotina",
-    "saude"
+    "saude",
+    "objetivo"
   ],
   "anamneses": [
     "id",
@@ -464,6 +465,18 @@
     "obs",
     "habitos",
     "origem",
+    "created_at",
+    "atualizado_em"
+  ],
+  "dicas_personal": [
+    "id",
+    "treinador_id",
+    "titulo",
+    "corpo",
+    "categoria",
+    "niveis",
+    "objetivos",
+    "ativa",
     "created_at",
     "atualizado_em"
   ]
