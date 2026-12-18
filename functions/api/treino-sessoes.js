@@ -9,8 +9,10 @@
 // GET  /api/treino-sessoes?acao=video-teste&sessaoId=<id>&nome=<teste>   (personal) link temporário do vídeo da execução daquele teste.
 // POST /api/treino-sessoes?acao=iniciar     (aluno) abre a sessão do treino de hoje; se já houver uma aberta, devolve ela.
 // POST /api/treino-sessoes?acao=testes      (atendimento) registra testes: { exercicios: [{ nome, unidade, series: [{ carga, reps, valor }], execucao 1-5,
-//                                     dificuldade 1-5, comentario }], observacao }. Cada exercício precisa estar na biblioteca. Vira uma sessão
-//                                     já encerrada, no mesmo banco das cargas, e o aluno é avisado.
+//                                     dificuldade 1-5, comentario, incompletas: [{ carga, reps, valor }] }], observacao, previstos }. Cada exercício precisa estar na
+//                                     biblioteca. Vira uma sessão já encerrada, no mesmo banco das cargas, e o aluno é avisado. Dá para encerrar antes de
+//                                     todos os testes (`previstos` = quantos foram escolhidos): a sessão fica "parcial", o teste sem resultado completo
+//                                     guarda o que foi anotado (nota, observação, tentativa pela metade) e o que não foi feito não entra.
 // POST /api/treino-sessoes?acao=descartar   (aluno) apaga a sessão aberta (ou, com { id }, o último treino registrado, até 24 h depois)
 //                                     junto com as séries e feedbacks dela, e zera o progresso do dia. Para quem finalizou sem querer.
 // POST /api/treino-sessoes?acao=finalizar   (aluno) fecha a sessão: { esforco (1 a 10), comentario }. Os totais saem das
@@ -140,10 +142,11 @@ module.exports = async (req, res) => {
       }
       // Vídeo da execução: confere cada arquivo (da pasta do personal, é vídeo, tamanho ok) antes de ligar ao teste.
       for (const e of sanitizarTestes(body.exercicios)) if (e.video) await conferirVideo(bucketDeVideos(), e.video, auth.uid);
-      const sessao = await registrarTestes(supabase, auth.alunoId, { exercicios: body.exercicios, observacao: body.observacao, registradaPor: 'treinador' });
+      const sessao = await registrarTestes(supabase, auth.alunoId, { exercicios: body.exercicios, observacao: body.observacao, registradaPor: 'treinador', previstos: body.previstos });
       // O aluno fica sabendo: o aviso leva direto aos testes dele em Evolução (push só se o personal deixou esse aviso ligado).
-      const qtd = sessao.exercicios_feitos || nomes.length;
-      await notificarAluno(supabase, { treinadorId: auth.treinadorId, alunoId: auth.alunoId, titulo: 'Seus testes foram registrados', corpo: `${qtd} ${qtd === 1 ? 'teste de hoje já está' : 'testes de hoje já estão'} na sua evolução. Toque para ver o que mudou.`, tipo: 'progresso', caminho: '/aluno/avaliacao?aba=testes', regra: 'avaliacao_evento' }).catch(() => {});
+      // Só avisa quando algum teste tem resultado (os que ficaram só com anotação não entram na evolução dele).
+      const qtd = sessao.exercicios_feitos;
+      if (qtd > 0) await notificarAluno(supabase, { treinadorId: auth.treinadorId, alunoId: auth.alunoId, titulo: 'Seus testes foram registrados', corpo: `${qtd} ${qtd === 1 ? 'teste de hoje já está' : 'testes de hoje já estão'} na sua evolução. Toque para ver o que mudou.`, tipo: 'progresso', caminho: '/aluno/avaliacao?aba=testes', regra: 'avaliacao_evento' }).catch(() => {});
       res.status(200).json({ sessao: formatarSessao(sessao) });
       return;
     }

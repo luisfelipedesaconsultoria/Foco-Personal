@@ -8,6 +8,8 @@ const { verifyRequestAuth, assertAlunoDoTreinador, requireRole } = require('../l
 const { xpDaLinha } = require('../lib/aulas');
 const { lerPaginas } = require('../lib/atividade');
 const { diasComCardio } = require('../lib/cardio');
+const { checkinsDaSemana } = require('../lib/checkin-semana');
+const { inicioDaSemana } = require('../lib/tempo');
 
 const TZ = 'America/Sao_Paulo';
 const DIA_MS = 24 * 60 * 60 * 1000;
@@ -56,14 +58,16 @@ module.exports = async (req, res) => {
     }
 
     const desde = new Date(Date.now() - 400 * DIA_MS).toISOString();
-    const [registros, cardio, periodos, aluno] = await Promise.all([
+    const [registros, cardio, periodos, aluno, sessoesSemana] = await Promise.all([
       // Por páginas: passa de 1000 séries em 400 dias e o banco corta aí.
       lerPaginas(() => supabase.from('treino_registros').select('exercicio_nome, reps, carga, created_at').eq('aluno_id', alunoId).gte('created_at', desde).order('created_at', { ascending: false })).then((data) => ({ data, error: null })),
       supabase.from('foco_hr_sessions').select('avg_bpm, calorias, duracao_seg, created_at, xp, esforco, zonas_seg, aula_id').eq('aluno_id', alunoId).gte('created_at', desde),
       supabase.from('periodos').select('peso, cintura, created_at').eq('aluno_id', alunoId).order('created_at', { ascending: false }).limit(12),
       supabase.from('alunos').select('nome').eq('id', alunoId).maybeSingle(),
+      // Check-ins de chegada desta semana (gráfico "Rotina" do Início do aluno).
+      supabase.from('treino_sessoes').select('iniciada_em, checkin').eq('aluno_id', alunoId).gte('iniciada_em', new Date(inicioDaSemana()).toISOString()).limit(100),
     ]);
-    for (const r of [registros, cardio, periodos]) if (r.error) throw r.error;
+    for (const r of [registros, cardio, periodos, sessoesSemana]) if (r.error) throw r.error;
 
     const hoje = diaBR(Date.now());
     const semanaAtual = inicioSemana(hoje);
@@ -116,6 +120,7 @@ module.exports = async (req, res) => {
         cardioSessoes: cardio7.length,
         cardioKcal: cardio7.reduce((a, c) => a + (c.calorias || 0), 0),
         cardioMinutos: Math.round(cardio7.reduce((a, c) => a + (c.duracao_seg || 0), 0) / 60),
+        checkins: checkinsDaSemana(sessoesSemana.data, diaBR),
       },
       semanasSeguidas,
       cardioXp: (cardio.data || []).reduce((t, c) => t + xpDaLinha(c), 0),

@@ -8,10 +8,10 @@ import { HistoricoAulasAluno } from "../../components/aula/HistoricoAulas";
 import { StatTile, COR_SEM_LEITURA } from "../../components/aula/AulaUI";
 import { SeletorMeta, MetaDestaque } from "../../components/aula/MetaUI";
 import TelaCheiaTreino from "../../components/aula/TelaCheiaTreino";
+import { EscadaZonas } from "../../components/aula/PainelBPM";
 import { rotuloMeta } from "../../lib/metas";
 import { Card, SectionLabel, Sheet, BarraProgresso, ProgressRing, PrimaryButton, OutlineButton, Spinner, Recolhe } from "../../components/ui";
 import { calcularXP, nivelDoXP } from "../../lib/gamificacao";
-import { HR_ZONES } from "../../lib/calorieCalc";
 import { mmss } from "../../lib/aoVivo";
 import { suave } from "../../lib/tema";
 import { IconCheck, IconBluetooth, IconBattery, IconFlame, IconBolt, IconHeartbeat, IconStop, IconPeople, IconTrophy, IconPlay, IconExpand } from "../../icons";
@@ -233,21 +233,6 @@ function Preparo({ t }) {
       )}
       <OutlineButton onClick={t.cancelarPreparo}>{naAula ? "Sair da sala" : "Cancelar"}</OutlineButton>
     </>
-  );
-}
-
-function EscadaZonas({ atual }) {
-  return (
-    <div className="grid grid-cols-5 gap-1.5" aria-label="Zonas de frequência cardíaca">
-      {HR_ZONES.map((z) => {
-        const ligada = atual === z.zone;
-        return (
-          <div key={z.zone} className="rounded-xl py-1.5 text-center transition-all" style={{ background: ligada ? z.color : suave(z.color, 14), color: ligada ? "#0b0f0c" : z.color, transform: ligada ? "scale(1.06)" : undefined }}>
-            <div className="font-num text-[1.125rem] leading-none">Z{z.zone}</div>
-          </div>
-        );
-      })}
-    </div>
   );
 }
 

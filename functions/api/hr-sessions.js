@@ -1,7 +1,7 @@
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, assertAlunoDoTreinador } = require('../lib/auth-server');
 const { exigirAcesso } = require('../lib/bloqueio');
-const { META_SEMANAL_MIN, CARDIO_MIN_SEG, limparZonas, limparSerie, esforco, minutosAtivos } = require('../lib/cardio');
+const { META_SEMANAL_MIN, CARDIO_MIN_SEG, limparZonas, limparSerie, esforco, segundosAtivos, minutosAtivos } = require('../lib/cardio');
 const { avisarTreinador } = require('../lib/notificar');
 const { xpDaSessao, xpDaLinha, aulaValidaParaSessao, aulaDescartada, perfilCardio, MEDIDO_XP, MEDIDO_MIN_SEG } = require('../lib/aulas');
 const { lerMeta, metaGravada, avaliarMeta, META_XP } = require('../lib/metas');
@@ -56,10 +56,10 @@ module.exports = async (req, res) => {
       const aulaIds = [...new Set(sessoes.slice(0, 20).map((s) => s.aula_id).filter(Boolean))];
       const { data: aulas } = aulaIds.length ? await supabase.from('aulas').select('id, titulo').in('id', aulaIds) : { data: [] };
       const tituloDa = Object.fromEntries((aulas || []).map((a) => [a.id, a.titulo]));
-      // Semana atual: minutos ativos (Z2-Z3 valem 1, Z4-Z5 valem 2) contra a meta de 150.
+      // Semana atual: minutos ativos (ver lib/cardio.js) contra a meta de 150. Soma os segundos e arredonda no fim, para sessões curtas não virarem zero.
       const inicio = inicioDaSemana();
       const daSemana = sessoes.filter((s) => new Date(s.created_at).getTime() >= inicio);
-      const ativos = daSemana.reduce((t, s) => t + (Array.isArray(s.zonas_seg) ? minutosAtivos(s.zonas_seg) : 0), 0);
+      const ativos = Math.round(daSemana.reduce((t, s) => t + segundosAtivos(s.zonas_seg, s.duracao_seg), 0) / 60);
       res.status(200).json({
         semana: { minutosAtivos: ativos, meta: META_SEMANAL_MIN, sessoes: daSemana.length, esforco: daSemana.reduce((t, s) => t + (s.esforco || 0), 0) },
         total: sessoes.length,
@@ -75,7 +75,7 @@ module.exports = async (req, res) => {
           aulaTitulo: s.aula_id ? tituloDa[s.aula_id] || null : null,
           posicao: s.aula_id ? perfil.posicoes[s.aula_id]?.posicao ?? null : null,
           participantes: s.aula_id ? perfil.posicoes[s.aula_id]?.participantes ?? null : null,
-          minutosAtivos: Array.isArray(s.zonas_seg) ? minutosAtivos(s.zonas_seg) : null,
+          minutosAtivos: minutosAtivos(s.zonas_seg, s.duracao_seg),
           meta: metaGravada(s.meta) ? { ...metaGravada(s.meta), atingida: !!s.meta_atingida } : null,
           treinoSessaoId: s.treino_sessao_id || null,
           id: s.id,

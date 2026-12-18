@@ -79,8 +79,8 @@ export default function TopBar({ papel, onSair, treinador, aluno }) {
             </button>
           )}
           {(papel === "aluno" || papel === "treinador") && <Sino />}
-          <button onClick={() => setAberto(true)} aria-label="Menu da conta" aria-haspopup="dialog" className="flex-shrink-0 rounded-[12px] toque ml-1">
-            <Avatar initials={iniciais} src={fotoUrl} size={40} sobreCampo />
+          <button onClick={() => setAberto(true)} aria-label="Menu da conta" aria-haspopup="dialog" className="flex-shrink-0 rounded-[12px] toque">
+            <Avatar initials={iniciais} src={fotoUrl} size={44} sobreCampo />
           </button>
         </div>
       </header>

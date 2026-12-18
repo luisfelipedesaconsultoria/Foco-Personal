@@ -151,3 +151,65 @@ test('conferirVideo recusa arquivo ausente, que não é vídeo ou grande demais 
   assert.deepEqual(await conferirVideo(bucket({ contentType: 'video/mp4', size: '1000' }), 'recados/u/a.mp4', 'u'), { bytes: 1000 });
   assert.equal(await linkParaAssistir(bucket({}), 'recados/u/a.mp4'), 'https://link');
 });
+
+// ---------------- encerrar antes de todos os testes: o que foi preenchido não se perde ----------------
+
+test('sanitizarTestes guarda como parcial o teste sem resultado completo mas com algo anotado, e descarta o que está vazio', () => {
+  const r = sanitizarTestes([
+    { nome: 'Supino reto', series: [{ carga: 60, reps: 8 }] },
+    { nome: 'Agachamento livre', series: [], execucao: 3, comentario: 'parou por dor no joelho' },
+    { nome: 'Remada curvada', series: [], incompletas: [{ carga: 40, reps: '' }, { carga: '', reps: 6 }, { carga: 'x', reps: 'y' }] },
+    { nome: 'Barra fixa', series: [], videoPath: 'recados/u/a.mp4' },
+    { nome: 'Levantamento terra', series: [] },
+  ]);
+  assert.deepEqual(r.map((e) => e.nome), ['Supino reto', 'Agachamento livre', 'Remada curvada'], 'sem nada anotado (ou só com vídeo) sai');
+  assert.deepEqual(r[1].series, []);
+  assert.equal(r[1].comentario, 'Execução 3/5 · parou por dor no joelho');
+  assert.equal(r[2].comentario, 'Tentativa sem fechar: 40 kg; 6 rep.', 'a tentativa pela metade fica escrita; a sem número nenhum não entra');
+});
+
+test('sanitizarTestes: o vídeo só vale junto de um resultado', () => {
+  const r = sanitizarTestes([
+    { nome: 'Supino reto', series: [{ carga: 60, reps: 8 }], videoPath: 'recados/u/a.mp4' },
+    { nome: 'Agachamento livre', series: [], execucao: 4, videoPath: 'recados/u/b.mp4' },
+  ]);
+  assert.equal(r[0].video, 'recados/u/a.mp4');
+  assert.equal(r[1].video, undefined);
+});
+
+test('registrarTestes encerrado antes do fim: sessão parcial (feitos de escolhidos), parcial guardado no feedback e nada do que não foi feito', async () => {
+  const { tabelas, supabase } = bancoFalso();
+  const sessao = await registrarTestes(supabase, 'aluno-1', {
+    registradaPor: 'treinador',
+    previstos: 4,
+    exercicios: [
+      { nome: 'Supino reto', series: [{ carga: 60, reps: 8 }] },
+      { nome: 'Agachamento livre', series: [], execucao: 2, comentario: 'dor no joelho' },
+    ],
+  });
+  assert.equal(sessao.status, 'parcial');
+  assert.equal(sessao.exercicios_feitos, 1);
+  assert.equal(sessao.exercicios_previstos, 4);
+  assert.equal(sessao.series_feitas, 1);
+  assert.equal(tabelas.treino_registros.length, 1, 'só o teste com resultado vira série');
+  assert.equal(tabelas.treino_feedbacks.length, 2);
+  const parcial = tabelas.treino_feedbacks.find((f) => f.exercicio_nome === 'Agachamento livre');
+  assert.equal(parcial.parcial, true);
+  assert.equal(parcial.series_feitas, 0);
+  assert.equal(parcial.comentario, 'Execução 2/5 · dor no joelho');
+  assert.equal(tabelas.treino_feedbacks.find((f) => f.exercicio_nome === 'Supino reto').parcial, false);
+});
+
+test('registrarTestes: só anotações, sem nenhuma série, também grava (sem inserir séries vazias); todos feitos continua "concluída"', async () => {
+  const { tabelas, supabase } = bancoFalso();
+  const s1 = await registrarTestes(supabase, 'aluno-1', { exercicios: [{ nome: 'Agachamento livre', series: [], incompletas: [{ carga: 80 }] }], previstos: 2 });
+  assert.equal(s1.status, 'parcial');
+  assert.equal(s1.exercicios_feitos, 0);
+  assert.equal(tabelas.treino_registros.length, 0);
+  assert.equal(tabelas.treino_feedbacks[0].comentario, 'Tentativa sem fechar: 80 kg');
+  const s2 = await registrarTestes(supabase, 'aluno-1', { exercicios: [{ nome: 'Supino reto', series: [{ carga: 60, reps: 8 }] }], previstos: 1 });
+  assert.equal(s2.status, 'concluida');
+  const s3 = await registrarTestes(supabase, 'aluno-1', { exercicios: [{ nome: 'Supino reto', series: [{ carga: 60, reps: 8 }] }] });
+  assert.equal(s3.status, 'concluida', 'sem informar quantos foram escolhidos, vale o que veio');
+  assert.equal(s3.exercicios_previstos, 1);
+});

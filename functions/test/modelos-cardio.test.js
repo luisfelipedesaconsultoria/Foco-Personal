@@ -40,7 +40,9 @@ function preparar(extra = {}) {
 
 test('cardio: esforço (minutos x zona), minutos ativos e zonas válidas', () => {
   assert.equal(esforco([600, 600, 600, 600, 600]), 150);
-  assert.equal(minutosAtivos([600, 600, 600, 600, 600]), 60);
+  assert.equal(minutosAtivos([600, 600, 600, 600, 600]), 70, 'Z1 a Z3 valem 1 minuto e Z4 e Z5 valem 2');
+  assert.equal(minutosAtivos(null, 1500), 25, 'sem zonas, conta o tempo todo');
+  assert.equal(minutosAtivos(null, null), 0);
   assert.deepEqual(limparZonas([1, 2, 3, 4, 5]), [1, 2, 3, 4, 5]);
   assert.equal(limparZonas([1, 2, 3]), null);
   assert.equal(limparZonas([1, 2, 3, 4, -5]), null);
@@ -152,9 +154,10 @@ test('cardio: guarda zonas, curva e esforço; a semana soma minutos ativos; dado
   t.foco_hr_sessions.forEach((x) => (x.created_at = agora));
   const r = await chamar(hr, 'GET');
   assert.equal(r.corpo.semana.meta, 150);
-  assert.equal(r.corpo.semana.minutosAtivos, 10 + 15 + 2 * (8 + 2));
+  assert.equal(r.corpo.semana.minutosAtivos, (5 + 10 + 15 + 2 * (8 + 2)) + 10, 'a sessão com zonas e a de 10 minutos sem zonas somam');
   const comZonas = r.corpo.sessoes.find((x) => x.zonasSeg);
-  assert.equal(comZonas.minutosAtivos, 45);
+  assert.equal(comZonas.minutosAtivos, 50);
+  assert.equal(r.corpo.sessoes.find((x) => !x.zonasSeg).minutosAtivos, 10);
   assert.equal(comZonas.serie.length, 5);
   estado.usuario = treinador();
   assert.equal((await chamar(hr, 'GET', { alunoId: 'a1' })).corpo.sessoes.length, 2);

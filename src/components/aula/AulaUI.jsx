@@ -29,12 +29,12 @@ export function MedalhaPosicao({ posicao, size = 24, className = "" }) {
   );
 }
 
-export function StatTile({ icone: Icone, valor, rotulo, cor = "rgb(var(--c-marca-texto))", grande = false }) {
+export function StatTile({ icone: Icone, valor, rotulo, cor = "rgb(var(--c-marca-texto))", grande = false, idValor }) {
   return (
     <div className="rounded-[14px] bg-surface2/80 border border-line/70 px-3 py-2.5 min-w-0">
       <div className="flex items-center gap-1.5" style={{ color: cor }}>
         {Icone && <Icone size={grande ? 16 : 13} />}
-        <span className={`font-num leading-none text-ink ${grande ? "text-[2rem]" : "text-[1.375rem]"}`}>{valor}</span>
+        <span data-testid={idValor} className={`font-num leading-none text-ink ${grande ? "text-[2rem]" : "text-[1.375rem]"}`}>{valor}</span>
       </div>
       <div className={`text-muted font-semibold mt-1 break-words ${grande ? "text-[0.8125rem]" : "text-[0.6875rem]"}`}>{rotulo}</div>
     </div>

@@ -388,7 +388,7 @@ svg.contornos { position: absolute; inset: 0; width: 100%; height: 100%; fill: n
 /* Abas sublinhadas dentro do campo. */
 .abas-campo { display: flex; gap: 22px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
 .abas-campo::-webkit-scrollbar { display: none; }
-.abas-campo button, .abas-campo a { position: relative; min-width: 44px; padding: 12px 0; font-weight: 700; font-size: 0.875rem; opacity: 0.62; min-height: 44px; }
+.abas-campo button, .abas-campo a { position: relative; flex: 0 0 auto; min-width: 44px; padding: 12px 0; font-weight: 700; font-size: 0.875rem; opacity: 0.62; min-height: 44px; }
 .abas-campo button[aria-selected="true"], .abas-campo a[aria-current="page"] { opacity: 1; }
 .abas-campo button[aria-selected="true"]::after, .abas-campo a[aria-current="page"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: currentColor; }
 

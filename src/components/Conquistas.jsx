@@ -58,7 +58,7 @@ export default function Conquistas() {
             nomeArquivo="card-de-atleta"
             titulo="Meu card de atleta"
             rotulo="Gerar meu card de atleta"
-            className="w-full flex items-center justify-between gap-3 rounded-[14px] bg-green text-onGreen px-5 min-h-[72px] font-display font-extrabold text-[1rem] toque"
+            className="w-full flex items-center justify-center gap-2.5 rounded-[14px] bg-green text-onGreen px-5 min-h-[56px] font-display font-extrabold text-[1rem] toque"
           />
         )}
 

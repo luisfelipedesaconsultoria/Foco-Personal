@@ -103,7 +103,7 @@ export default function HistoricoCardio({ alunoId, gamificacao = true }) {
           </ProgressRing>
           <div>
             <div className="font-bold text-[0.9375rem]">Minutos ativos na semana</div>
-            <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">Meta de {semana.meta} min. Zonas 2 e 3 valem 1 minuto; zonas 4 e 5 valem 2. {semana.sessoes} {semana.sessoes === 1 ? "sessão" : "sessões"} · {semana.esforco} pontos de esforço.</div>
+            <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">Meta de {semana.meta} min. Cada minuto acima de 50% da FC máxima vale 1; nas zonas 4 e 5 vale 2. Sem bracelete, conta o tempo todo. {semana.sessoes} {semana.sessoes === 1 ? "sessão" : "sessões"} · {semana.esforco} pontos de esforço.</div>
           </div>
         </Card>
       )}

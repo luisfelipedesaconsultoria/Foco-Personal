@@ -1,51 +1,38 @@
-import React, { useCallback, useEffect, useRef } from "react";
-import { AreaCartoes } from "./TelaoCompacto";
-import { COR_SEM_LEITURA, iniciaisDe } from "./AulaUI";
-import { HR_ZONES } from "../../lib/calorieCalc";
-import { LIMITE_ALERTA, mmss } from "../../lib/aoVivo";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { EscadaZonas } from "./PainelBPM";
+import { StatTile, COR_SEM_LEITURA } from "./AulaUI";
+import { MetaDestaque } from "./MetaUI";
+import { ZonasBarra } from "../HistoricoCardio";
+import { ProgressRing } from "../ui";
+import TextoAjustado from "../TextoAjustado";
+import { mmss } from "../../lib/aoVivo";
 import { manterTelaAcesa } from "../../lib/telaAcesa";
 import { suave } from "../../lib/tema";
-import TextoAjustado from "../TextoAjustado";
-import { IconBattery, IconFlame, IconClose } from "../../icons";
+import { IconBattery, IconFlame, IconBolt, IconHeartbeat, IconClose } from "../../icons";
 
-// Tela cheia do treino individual (aluno no cardio dele, ou o bracelete de um aluno no atendimento do personal). É o mesmo
-// modelo do telão da aula ao vivo, com uma pessoa só: fundo cheio (nada da página aparece por baixo), cabeçalho com o
-// cronômetro grande, placar em blocos e o cartão do telão ocupando todo o espaço que sobra, com a frequência cardíaca e a meta
-// em números grandes. Tudo cabe na tela, sem rolagem, em pé ou deitado. Mantém a tela acesa (Wake Lock, ou o vídeo mudo onde
-// não existe) e pede tela cheia ao navegador; onde ele não oferece (iPhone), a própria tela cobre tudo. Sai pelo X, pela tecla
-// Esc ou ao sair da tela cheia do navegador. Não finaliza nada: o treino segue igual por baixo.
+// Tela cheia do treino individual (aluno no cardio dele, ou o bracelete de um aluno no atendimento do personal). É o MESMO
+// cartão do treino ao vivo (PainelBPM e o cartão do cardio do aluno: anel com os batimentos, zona, escada de zonas, quadros de
+// kcal, tempo, pontos e XP, meta e barra de tempo por zona), esticado para ocupar a tela toda: o anel cresce com o espaço que
+// sobra e os quadros ficam em grade, em pé ou deitado, sem rolagem. Fundo cheio (nada da página aparece por baixo). Mantém a
+// tela acesa (Wake Lock, ou o vídeo mudo onde não existe) e pede tela cheia ao navegador; onde ele não oferece (iPhone), a
+// própria tela cobre tudo. Sai pelo X, pela tecla Esc ou ao sair da tela cheia do navegador. Não finaliza nada: o treino segue
+// igual por baixo.
 
-const fundoLaranja = "rgb(255 122 69 / 0.18)";
-
-// Calorias do treino, no mesmo bloco laranja do placar da aula. Só aparece quando o cartão mostra outra meta (esforço ou intensidade) no lugar delas.
-function Calorias({ valor }) {
-  return (
-    <div data-testid="calorias-totais" className="rounded-xl border min-w-0 overflow-hidden flex flex-col justify-between" style={{ borderColor: "rgb(255 122 69 / 0.4)", background: fundoLaranja, padding: "6px 10px", minHeight: 74 }}>
-      <div className="flex items-center gap-1 font-display font-bold text-[0.6875rem]" style={{ color: "#FF9A6C" }}><IconFlame size={13} /> Calorias</div>
-      <div className="flex items-baseline gap-1">
-        <span data-testid="tela-cheia-kcal" className="font-num leading-none tabular-nums text-ink text-[1.75rem]">{valor}</span>
-        <span className="text-muted font-bold text-[0.6875rem]">kcal</span>
-      </div>
-    </div>
-  );
-}
-
-// Escada das cinco zonas: a zona de agora fica acesa, como o quadro de zonas do telão.
-function EscadaZonas({ atual }) {
-  return (
-    <div className="rounded-xl border border-line bg-surface min-w-0" style={{ padding: "5px 8px" }}>
-      <div className="flex flex-nowrap items-center gap-1" aria-label="Zonas de frequência cardíaca">
-        {HR_ZONES.map((z) => {
-          const ligada = atual === z.zone;
-          return (
-            <span key={z.zone} className="flex-1 min-w-0 text-center font-bold rounded-[12px] text-[0.75rem] transition-all" style={{ color: ligada ? "#0b0f0c" : z.color, background: ligada ? z.color : suave(z.color, 14), opacity: ligada ? 1 : 0.7, padding: "4px 0" }}>
-              Z{z.zone}
-            </span>
-          );
-        })}
-      </div>
-    </div>
-  );
+// Tamanho do anel: o maior quadrado que cabe no espaço livre do cartão (acompanha a rotação do aparelho).
+function useQuadrado() {
+  const ref = useRef(null);
+  const [lado, setLado] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const medir = () => setLado(Math.floor(Math.min(el.clientWidth, el.clientHeight)));
+    medir();
+    if (typeof ResizeObserver === "undefined") return undefined;
+    const o = new ResizeObserver(medir);
+    o.observe(el);
+    return () => o.disconnect();
+  }, []);
+  return [ref, lado];
 }
 
 export default function TelaCheiaTreino({ t, gam = true, onSair: aoSair }) {
@@ -54,6 +41,7 @@ export default function TelaCheiaTreino({ t, gam = true, onSair: aoSair }) {
   const sairRef = useRef(aoSair);
   sairRef.current = aoSair;
   const onSair = useCallback(() => sairRef.current(), []);
+  const [areaAnel, lado] = useQuadrado();
 
   useEffect(() => {
     const soltarTela = manterTelaAcesa();
@@ -80,71 +68,66 @@ export default function TelaCheiaTreino({ t, gam = true, onSair: aoSair }) {
   const conectado = x.status === "connected" || x.status === "reconnecting";
   const reconectando = x.status === "reconnecting";
   const pausado = !conectado && x.status !== "connecting";
-  const semSinal = pausado || x.bpm == null;
-  const pct = x.pct || 0;
-  const zonaAtual = !semSinal && x.zone ? x.zone.zone : 0;
+  const cor = pausado ? COR_SEM_LEITURA : x.zone?.color || "rgb(var(--c-marca))";
+  const batida = x.bpm && !pausado ? { animationDuration: `${Math.max(0.35, 60 / x.bpm)}s` } : undefined;
   const meta = gam ? t.meta || null : null;
   // Cabeçalho: aula ao vivo, treino do aluno ou (no atendimento do personal) o nome de quem está medindo.
   const titulo = String(t.naAula ? t.sala?.titulo || "" : t.titulo || "").toUpperCase();
   const base = t.naAula ? "AULA" : t.rotulo || "TREINO";
   const cabecalho = titulo ? `${base} · ${titulo}` : base;
   const estado = reconectando ? " · RECONECTANDO" : pausado ? " · PAUSADO" : "";
-  const nome = t.naAula ? t.sala?.titulo || "Aula" : t.titulo || "Você";
-
-  // O mesmo formato de participante do telão, para o cartão ser idêntico ao dele.
-  const p = {
-    id: "treino",
-    nome,
-    iniciais: iniciaisDe(nome),
-    fotoUrl: t.fotoUrl || null,
-    calorias: x.calories,
-    pontos: x.pontos,
-    xp: x.xp,
-    bateria: x.battery ?? null,
-    zonasSeg: x.zonasSeg,
-    zona: semSinal ? null : x.zone,
-    pct,
-    bpm: x.bpm,
-    semSinal,
-    aguardando: x.status === "connecting",
-    alerta: !semSinal && pct >= LIMITE_ALERTA,
-    erro: pausado ? "Bracelete desconectado" : null,
-    status: x.status,
-    posicao: null,
-  };
-
-  const placar = (
-    <div className="flex flex-col gap-2 flex-shrink-0 landscape:w-[37%] landscape:justify-center min-w-0">
-      {meta && meta.tipo !== "calorias" && <Calorias valor={x.calories} />}
-      <EscadaZonas atual={zonaAtual} />
-    </div>
-  );
+  const anel = Math.max(120, lado);
 
   return (
     <div
       data-testid="tela-cheia-treino"
-      className="fixed inset-0 z-[80] flex flex-col gap-2 text-ink overflow-hidden"
-      style={{ background: "rgb(var(--c-bg))", padding: "max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left))" }}
+      className="fixed inset-0 z-[80] text-ink overflow-hidden"
+      style={{ background: "rgb(var(--c-bg))", padding: "max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left))" }}
       role="dialog"
       aria-modal="true"
       aria-label="Treino em tela cheia"
     >
-      <div className="flex items-center justify-between gap-2 flex-shrink-0">
-        <span className="inline-flex items-center gap-1.5 text-[0.625rem] font-extrabold tracking-[0.16em] min-w-0 flex-1" style={{ color: pausado ? "#FFB020" : "#FF6B6B" }}>
-          <span className="ponto-ao-vivo flex-shrink-0" style={pausado ? { background: "#FFB020", animation: "none" } : undefined} />
-          <span className="flex-1 min-w-0"><TextoAjustado textos={[`${cabecalho}${estado}`, `${base}${estado}`, base]} max={11} min={8.5} /></span>
-        </span>
-        <div className="flex items-center gap-2 flex-shrink-0">
-          {x.battery != null && <span className="inline-flex items-center gap-1 text-[0.75rem]" style={{ color: pausado ? COR_SEM_LEITURA : undefined }}><IconBattery size={14} /> {x.battery}%</span>}
-          <div data-testid="tela-cheia-tempo" className="font-num leading-none tabular-nums text-[1.875rem]">{mmss(x.elapsedSec)}</div>
-          <button onClick={onSair} aria-label="Sair da tela cheia" data-testid="sair-tela-cheia" className="w-8 h-8 rounded-[12px] border border-line text-muted flex items-center justify-center flex-shrink-0"><IconClose size={16} /></button>
+      <div className="h-full rounded-[28px] border p-3 flex flex-col gap-2 overflow-hidden" style={{ borderColor: suave(cor, 55), background: suave(cor, 20) }}>
+        <div className="flex items-center justify-between gap-2 flex-shrink-0">
+          <span className="inline-flex items-center gap-2 text-[0.6875rem] font-extrabold tracking-[0.16em] min-w-0 flex-1" style={{ color: pausado ? "#FFB020" : "#FF6B6B" }}>
+            <span className="ponto-ao-vivo flex-shrink-0" style={pausado ? { background: "#FFB020", animation: "none" } : undefined} />
+            <span className="flex-1 min-w-0"><TextoAjustado textos={[`${cabecalho}${estado}`, `${base}${estado}`, base]} max={11} min={9} /></span>
+          </span>
+          <span className="inline-flex items-center gap-2 flex-shrink-0">
+            {x.battery != null && <span className="inline-flex items-center gap-1 text-[0.75rem] text-muted"><IconBattery size={14} /> {x.battery}%</span>}
+            <button onClick={onSair} aria-label="Sair da tela cheia" data-testid="sair-tela-cheia" className="w-11 h-11 rounded-[12px] border border-line text-muted flex items-center justify-center"><IconClose size={18} /></button>
+          </span>
         </div>
-      </div>
 
-      {/* Em pé: o placar em cima e o cartão embaixo. Deitado: o placar à esquerda e o cartão à direita. */}
-      <div className="flex-1 min-h-0 flex flex-col landscape:flex-row gap-2">
-        {placar}
-        <AreaCartoes lista={[p]} meta={meta} />
+        {/* Em pé: o anel em cima e o resto embaixo. Deitado: o anel à esquerda e o resto à direita. */}
+        <div className="flex-1 min-h-0 flex flex-col landscape:flex-row gap-2 landscape:gap-4">
+          <div className="flex-1 min-h-0 min-w-0 flex flex-col items-center justify-center gap-2">
+            <div ref={areaAnel} className="flex-1 min-h-0 w-full flex items-center justify-center">
+              <ProgressRing pct={Math.min(100, (x.pct || 0) * 100)} size={anel} stroke={Math.max(10, Math.round(anel * 0.0625))} color={cor}>
+                <div data-testid="destaque-fc" className="flex flex-col items-center">
+                  <span className="font-num leading-none batida" style={{ fontSize: Math.round(anel * 0.42), color: cor, ...batida }}>{x.bpm ?? "--"}</span>
+                  <span className="text-[0.8125rem] text-muted font-semibold -mt-1">bpm</span>
+                  {!pausado && x.bpm ? <span className="text-[0.8125rem] font-extrabold mt-1" style={{ color: cor }}>{Math.round((x.pct || 0) * 100)}% da FC máx.</span> : null}
+                </div>
+              </ProgressRing>
+            </div>
+            {x.bpm && !pausado && x.zone ? (
+              <span className="inline-block text-[0.875rem] font-extrabold rounded-[7px] px-3.5 py-1 flex-shrink-0" style={{ color: cor, background: suave(cor, 18) }}>Zona {x.zone.zone} · {x.zone.label}</span>
+            ) : null}
+          </div>
+
+          <div className="flex flex-col gap-2 flex-shrink-0 landscape:flex-1 landscape:min-w-0 landscape:justify-center">
+            <EscadaZonas atual={!pausado && x.bpm && x.zone ? x.zone.zone : 0} />
+            <div className={`grid gap-2 grid-cols-2 ${gam ? "landscape:grid-cols-4" : ""}`}>
+              <StatTile icone={IconFlame} valor={x.calories} rotulo="kcal" cor="#FF7A45" grande idValor="tela-cheia-kcal" />
+              <StatTile icone={IconHeartbeat} valor={mmss(x.elapsedSec)} rotulo="tempo" grande idValor="tela-cheia-tempo" />
+              {gam && <StatTile icone={IconFlame} valor={x.pontos} rotulo="pontos de esforço" cor="#FFB020" grande />}
+              {gam && <StatTile icone={IconBolt} valor={x.xp} rotulo="XP deste treino" grande />}
+            </div>
+            {meta && <MetaDestaque tamanho="m" meta={meta} medido={{ calorias: x.calories, zonasSeg: x.zonasSeg }} />}
+            <ZonasBarra zonasSeg={x.zonasSeg} altura={10} />
+          </div>
+        </div>
       </div>
     </div>
   );

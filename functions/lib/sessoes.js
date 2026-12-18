@@ -216,7 +216,9 @@ async function gravarFeedback(supabase, { sessao, alunoId, exercicio, parcial, f
 
 // ---------------- testes de carga (atendimento presencial) ----------------
 
-// Normaliza o que o app manda: até 12 exercícios, cada um com até 10 séries { carga, reps }. Exercício sem série válida sai.
+// Normaliza o que o app manda: até 12 exercícios, cada um com até 10 séries { carga, reps }. Exercício sem série válida só fica quando
+// tem algo anotado (nota de execução, observação ou tentativas que ficaram pela metade): vira um teste PARCIAL (series vazias),
+// para o que foi preenchido não se perder quando o personal encerra os testes antes de o aluno fazer todos. Sem nada, sai.
 function sanitizarTestes(lista) {
   const saida = [];
   for (const e of Array.isArray(lista) ? lista.slice(0, 12) : []) {
@@ -234,13 +236,30 @@ function sanitizarTestes(lista) {
       if (valor !== null && Number.isFinite(valor) && valor > 0 && valor <= 1000000) linha.valor = arred(valor, 2);
       series.push(linha);
     }
-    if (!series.length) continue;
     const execucao = Math.round(Number(e.execucao));
     const texto = e.comentario ? String(e.comentario).trim().slice(0, 300) : '';
-    const partes = [Number.isFinite(execucao) && execucao >= 1 && execucao <= 5 ? `Execução ${execucao}/5` : null, texto || null].filter(Boolean);
     const unidade = e.unidade ? String(e.unidade).replace(/[^\p{L}\p{N}\/% ·.-]/gu, '').trim().slice(0, 12) : '';
-    // Vídeo da execução (gravado pelo personal): só o caminho; a API confere o arquivo antes de registrar.
-    const video = typeof e.videoPath === 'string' && /^recados\/[\w-]{1,64}\/[\w.-]{1,100}$/.test(e.videoPath) ? e.videoPath : '';
+    // Tentativas pela metade (só a carga, só as repetições ou só o valor): não viram série, mas o que foi anotado fica no comentário.
+    const soltas = [];
+    for (const s of Array.isArray(e.incompletas) ? e.incompletas.slice(0, 10) : []) {
+      const carga = Number(s && s.carga);
+      const reps = Math.round(Number(s && s.reps));
+      const valor = Number(s && s.valor);
+      const partesS = [
+        Number.isFinite(valor) && valor > 0 && valor <= 1000000 ? `${arred(valor, 2)}${unidade ? ` ${unidade}` : ''}` : null,
+        Number.isFinite(carga) && carga > 0 && carga <= 999 ? `${arred(carga, 2)} kg` : null,
+        Number.isFinite(reps) && reps >= 1 && reps <= 100000 ? `${reps} rep.` : null,
+      ].filter(Boolean);
+      if (partesS.length) soltas.push(partesS.join(' · '));
+    }
+    const partes = [
+      Number.isFinite(execucao) && execucao >= 1 && execucao <= 5 ? `Execução ${execucao}/5` : null,
+      texto || null,
+      soltas.length ? `Tentativa sem fechar: ${soltas.join('; ')}` : null,
+    ].filter(Boolean);
+    // Vídeo da execução (gravado pelo personal): só o caminho, e só junto de um resultado (ele fica ligado à primeira série); a API confere o arquivo antes de registrar.
+    const video = series.length && typeof e.videoPath === 'string' && /^recados\/[\w-]{1,64}\/[\w.-]{1,100}$/.test(e.videoPath) ? e.videoPath : '';
+    if (!series.length && !partes.length) continue;
     saida.push({ nome, ...(unidade ? { unidade } : {}), ...(video ? { video } : {}), series, dificuldade: sanitizarFeedback({ dificuldade: e.dificuldade }).dificuldade, comentario: partes.length ? partes.join(' · ').slice(0, 400) : null });
   }
   return saida;
@@ -249,13 +268,17 @@ function sanitizarTestes(lista) {
 // Registra uma rodada de testes (exercícios-base para comparar ao longo do tempo) como uma sessão já encerrada:
 // as séries entram em treino_registros, o mesmo banco da progressão de carga, então aparecem em "última vez", recordes e relatórios.
 // Não mexe no treino do aluno nem em uma sessão que esteja aberta.
-async function registrarTestes(supabase, alunoId, { exercicios, observacao, registradaPor } = {}) {
+// `previstos`: quantos testes o personal tinha escolhido. Encerrando antes de todos, a sessão fica como "parcial" (feitos de previstos) e
+// o que foi preenchido nos testes sem resultado completo (nota, observação, tentativa pela metade) fica guardado no feedback do teste.
+async function registrarTestes(supabase, alunoId, { exercicios, observacao, registradaPor, previstos } = {}) {
   const lista = sanitizarTestes(exercicios);
   if (!lista.length) {
-    const err = new Error('Registre pelo menos uma série de um exercício.');
+    const err = new Error('Registre pelo menos um resultado, ou anote algo de um dos testes.');
     err.status = 400;
     throw err;
   }
+  const feitos = lista.filter((e) => e.series.length).length;
+  const escolhidos = Math.min(12, Math.max(lista.length, Math.round(Number(previstos)) || 0));
   const series = lista.reduce((t, e) => t + e.series.length, 0);
   const volume = lista.reduce((t, e) => t + e.series.reduce((v, s) => v + s.reps * s.carga, 0), 0);
   const agora = new Date().toISOString();
@@ -266,11 +289,11 @@ async function registrarTestes(supabase, alunoId, { exercicios, observacao, regi
       titulo: 'Testes físicos',
       iniciada_em: agora,
       encerrada_em: agora,
-      status: 'concluida',
+      status: feitos < escolhidos ? 'parcial' : 'concluida',
       series_feitas: series,
       series_previstas: series,
-      exercicios_feitos: lista.length,
-      exercicios_previstos: lista.length,
+      exercicios_feitos: feitos,
+      exercicios_previstos: escolhidos,
       volume_kg: arred(volume, 1),
       duracao_seg: 0,
       comentario: observacao ? String(observacao).trim().slice(0, 500) || null : null,
@@ -286,8 +309,10 @@ async function registrarTestes(supabase, alunoId, { exercicios, observacao, regi
       const extras = { ...(s.valor !== undefined ? { valor: s.valor, ...(e.unidade ? { unidade: e.unidade } : {}) } : {}), ...(i === 0 && e.video ? { video: e.video } : {}) };
       registros.push({ sessao_id: sessao.id, aluno_id: alunoId, exercicio_nome: e.nome, serie_index: i, reps: s.reps, carga: s.carga, ...(Object.keys(extras).length ? { extras } : {}) });
     }));
-    const r1 = await supabase.from('treino_registros').insert(registros);
-    if (r1.error) throw r1.error;
+    if (registros.length) {
+      const r1 = await supabase.from('treino_registros').insert(registros);
+      if (r1.error) throw r1.error;
+    }
     const feedbacks = lista.map((e, i) => ({
       sessao_id: sessao.id,
       aluno_id: alunoId,
@@ -295,7 +320,7 @@ async function registrarTestes(supabase, alunoId, { exercicios, observacao, regi
       exercicio_nome: e.nome,
       series_feitas: e.series.length,
       series_previstas: e.series.length,
-      parcial: false,
+      parcial: !e.series.length,
       dificuldade: e.dificuldade,
       comentario: e.comentario,
       volume_kg: arred(e.series.reduce((v, s) => v + s.reps * s.carga, 0), 1),

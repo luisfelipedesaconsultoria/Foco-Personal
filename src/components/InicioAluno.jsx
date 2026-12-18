@@ -6,7 +6,8 @@ import { PrimaryButton } from "./ui";
 import Cheguei from "./Cheguei";
 import { Contornos } from "./Campo";
 import { ArcoSegmentado, Blocos } from "./Medidores";
-import { IconDumbbell, IconPin, IconTimer, IconTarget, IconHeartbeat, IconArrowRight } from "../icons";
+import RotinaSemana from "./RotinaSemana";
+import { IconDumbbell, IconPin, IconTimer, IconHeartbeat, IconArrowRight } from "../icons";
 
 const DIAS = ["S", "T", "Q", "Q", "S", "S", "D"];
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
@@ -21,6 +22,13 @@ function useAgora(aluno) {
   const proximo = presencial ? (agenda?.eventos || []).filter((e) => e.tipo === "agendado" && Date.parse(e.quando) >= agora - 60 * 60000).sort((a, b) => Date.parse(a.quando) - Date.parse(b.quando))[0] : null;
   const exercicios = treino?.treinoHoje?.exercicios || [];
   return { proximo, treino: treino && exercicios.length ? treino : null, exercicios, agora };
+}
+
+// Os sete dias da semana (segunda a domingo) que contém hoje, como datas AAAA-MM-DD.
+function diasDaSemana(hoje) {
+  const dow = (new Date(`${hoje}T12:00:00`).getDay() + 6) % 7; // segunda = 0
+  const segunda = somarDias(hoje, -dow);
+  return Array.from({ length: 7 }, (_, i) => somarDias(segunda, i));
 }
 
 // Quantos treinos já foram feitos na semana e qual é a meta.
@@ -46,16 +54,19 @@ export function FraseDoDia({ aluno }) {
   } else {
     frase = faltam > 0 ? <>Faltam <b>{plural(faltam, "treino", "treinos")}</b> para fechar a semana.</> : <><b>Meta da semana batida.</b> Aproveite o descanso.</>;
   }
+  // A meta já está na frase e em "Sua semana": o topo só ganha chips quando há atendimento (onde e quanto tempo).
   const chip = "inline-flex items-center gap-1.5 h-9 px-3 rounded-[12px] text-[0.75rem] font-bold";
   const fundo = { background: "rgb(var(--c-on-marca) / 0.14)" };
+  const onde = proximo && (proximo.local || proximo.detalhe);
   return (
     <div className="mt-3" data-testid="frase-do-dia">
       <p className="frase">{frase}</p>
-      <div className="flex flex-wrap gap-2 mt-4">
-        {proximo && (proximo.local || proximo.detalhe) && <span className={chip} style={fundo}><IconPin size={15} /> {proximo.local || proximo.detalhe}</span>}
-        {proximo && proximo.duracaoMin ? <span className={chip} style={fundo}><IconTimer size={15} /> {proximo.duracaoMin} min</span> : null}
-        <span className={chip} style={fundo}><IconTarget size={15} /> Meta: {plural(meta, "treino", "treinos")}</span>
-      </div>
+      {(onde || (proximo && proximo.duracaoMin)) && (
+        <div className="flex flex-wrap gap-2 mt-4">
+          {onde && <span className={chip} style={fundo}><IconPin size={15} /> {onde}</span>}
+          {proximo.duracaoMin ? <span className={chip} style={fundo}><IconTimer size={15} /> {proximo.duracaoMin} min</span> : null}
+        </div>
+      )}
     </div>
   );
 }
@@ -109,8 +120,8 @@ export function HeroiAluno({ aluno }) {
   return null;
 }
 
-// "Sua semana": treinos feitos contra a meta (arco com um segmento por treino) e minutos de cardio (um bloco a cada 10 minutos).
-// O personal pode desligar (Meu painel).
+// "Sua semana": treinos feitos contra a meta (arco com um segmento por treino), minutos de cardio (um bloco a cada 10 minutos)
+// e a rotina da semana (o check-in de chegada: energia, sono e humor). O personal pode desligar (Meu painel).
 export function AneisSemana({ aluno }) {
   const navigate = useNavigate();
   const { data: cardio } = useHRSessions();
@@ -118,6 +129,8 @@ export function AneisSemana({ aluno }) {
   const minutos = Math.round(cardio?.semana?.minutosAtivos ?? resumo?.semana?.cardioMinutos ?? 0);
   const metaMin = cardio?.semana?.meta || 150;
   const blocos = Math.min(20, Math.max(1, Math.round(metaMin / 10)));
+  const hoje = hojeLocal();
+  const diasRotina = diasDaSemana(hoje).map((data, i) => ({ data, rotulo: DIAS[i], hoje: data === hoje }));
   return (
     <section data-testid="aneis-semana" aria-label="Sua semana">
       <div className="flex items-baseline justify-between mb-3">
@@ -136,6 +149,7 @@ export function AneisSemana({ aluno }) {
           <Blocos total={blocos} feitos={Math.min(blocos, Math.floor(minutos / 10))} className="mt-2" rotulo={`Cardio: ${minutos} de ${metaMin} minutos`} />
         </button>
       </div>
+      <RotinaSemana dias={diasRotina} checkins={resumo?.semana?.checkins} />
     </section>
   );
 }
@@ -145,9 +159,7 @@ export function SemanaTira({ aluno }) {
   const { resumo, meta, feitos } = useMetaSemana(aluno);
   const treinadas = new Set(resumo?.semana?.datasTreinadas || []);
   const hoje = hojeLocal();
-  const dow = (new Date(`${hoje}T12:00:00`).getDay() + 6) % 7; // segunda = 0
-  const segunda = somarDias(hoje, -dow);
-  const dias = Array.from({ length: 7 }, (_, i) => somarDias(segunda, i));
+  const dias = diasDaSemana(hoje);
   const texto = feitos >= meta ? "Meta da semana batida" : `${feitos} de ${meta} treinos esta semana`;
   return (
     <div data-testid="semana-tira" role="img" aria-label={texto} className="flex gap-1.5">

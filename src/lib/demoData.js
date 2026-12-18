@@ -948,7 +948,7 @@ export function demoReferenciasTestes(itens) {
 }
 export function demoRegistrarTestes(corpo) {
   const id = `dt-${Date.now()}`;
-  for (const e of corpo.exercicios || []) demoTestesNovos.push({ nome: e.nome, ponto: { sessaoId: id, data: new Date().toISOString(), series: (e.series || []).map((s) => ({ reps: s.reps, carga: s.carga ?? 0, ...(s.valor != null ? { valor: s.valor } : {}) })), execucao: e.execucao || null, comentario: e.comentario || null, ...(e.videoPath ? { temVideo: true } : {}) } });
+  for (const e of (corpo.exercicios || []).filter((x) => (x.series || []).length)) demoTestesNovos.push({ nome: e.nome, ponto: { sessaoId: id, data: new Date().toISOString(), series: (e.series || []).map((s) => ({ reps: s.reps, carga: s.carga ?? 0, ...(s.valor != null ? { valor: s.valor } : {}) })), execucao: e.execucao || null, comentario: e.comentario || null, ...(e.videoPath ? { temVideo: true } : {}) } });
   return id;
 }
 

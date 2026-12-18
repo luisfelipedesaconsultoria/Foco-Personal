@@ -52,6 +52,15 @@ function seriesValidas(def, d) {
   return saida;
 }
 
+// Tentativas que ficaram pela metade (só a carga, só as repetições...): não viram série, mas o servidor guarda o que foi digitado.
+const preenchido = (v) => String(v ?? "").trim() !== "" && (num(v) ?? 0) > 0;
+function tentativasIncompletas(def, d) {
+  return d.tent
+    .filter((t) => seriesValidas(def, { tent: [t] }).length === 0)
+    .map((t) => ({ carga: preenchido(t.carga) ? num(t.carga) : undefined, reps: preenchido(t.reps) ? num(t.reps) : undefined, valor: preenchido(t.valor) ? num(t.valor) : undefined }))
+    .filter((t) => t.carga !== undefined || t.reps !== undefined || t.valor !== undefined);
+}
+
 // Campo numérico grande (o número é o herói), com − e + do tamanho do polegar. Dá para digitar ou tocar.
 function Entrada({ rotulo, valor, onChange, unidade, passo = 1, placeholder = "0", testid }) {
   const ajustar = (d) => {
@@ -105,6 +114,7 @@ export default function SessaoTestes({ aluno, faixaMesa = null }) {
   const [observacao, setObservacao] = useState("");
   const [salvando, setSalvando] = useState(false);
   const [feito, setFeito] = useState(null);
+  const [sobra, setSobra] = useState({ parciais: 0, vazios: 0 }); // ao encerrar antes do fim: anotações guardadas e testes não feitos
   // Na tela final: onde cada resultado cai na tabela oficial (só nos testes que têm tabela).
   const itensFeito = useMemo(() => (feito || []).map((x) => ({ nome: x.nome, valor: x.atual })), [feito]);
   const refsFeito = useReferenciasTestes(aluno.id, itensFeito);
@@ -209,21 +219,28 @@ export default function SessaoTestes({ aluno, faixaMesa = null }) {
 
   const primeiro = String(aluno.nome).split(" ")[0];
   const validos = nomes.filter((n) => resumoDe(n).atual != null);
+  // Teste sem resultado completo mas com algo anotado (nota de execução, observação, tentativa pela metade): o servidor guarda como parcial.
+  const anotacaoDe = (n) => { const dd = dadosDe(n); return !!dd.execucao || !!dd.comentario.trim() || tentativasIncompletas(protocolo(n), dd).length > 0; };
+  const parciais = nomes.filter((n) => resumoDe(n).atual == null && anotacaoDe(n));
+  const vazios = nomes.length - validos.length - parciais.length;
+  const temAlgo = validos.length + parciais.length > 0;
   const enviandoAlgum = Object.values(envios).some((e) => e?.enviando);
 
   const salvar = async () => {
     setSalvando(true);
     try {
       const corpo = {
-        exercicios: validos.map((n) => {
+        exercicios: nomes.filter((n) => validos.includes(n) || parciais.includes(n)).map((n) => {
           const d = protocolo(n);
           const dd = dadosDe(n);
-          return { nome: n, unidade: d.medida === "valor" ? d.unidade : undefined, series: seriesValidas(d, dd), execucao: dd.execucao || undefined, comentario: dd.comentario.trim() || undefined, videoPath: dd.video || undefined };
+          return { nome: n, unidade: d.medida === "valor" ? d.unidade : undefined, series: seriesValidas(d, dd), incompletas: tentativasIncompletas(d, dd), execucao: dd.execucao || undefined, comentario: dd.comentario.trim() || undefined, videoPath: dd.video || undefined };
         }),
+        previstos: nomes.length,
         observacao: observacao.trim() || undefined,
       };
       await registrar(corpo);
       marcarAluno(aluno.id, "ok");
+      setSobra({ parciais: parciais.length, vazios });
       setFeito(validos.map((n) => ({ nome: n, ...resumoDe(n) })));
       try {
         sessionStorage.removeItem(chaveDados(aluno.id));
@@ -232,7 +249,7 @@ export default function SessaoTestes({ aluno, faixaMesa = null }) {
         /* nada a limpar */
       }
       setFase("feito");
-      toast("Testes registrados. O aluno já vê a evolução dele.", "ok");
+      toast(validos.length ? "Testes registrados. O aluno já vê a evolução dele." : "Anotações guardadas no histórico.", "ok");
     } catch (err) {
       toast(err.message || "Não foi possível registrar os testes.");
     } finally {
@@ -265,8 +282,13 @@ export default function SessaoTestes({ aluno, faixaMesa = null }) {
         <h1 className="font-display uppercase text-center text-[1.75rem] leading-tight mt-3" style={numFonte}>Resultado de {primeiro}</h1>
         <p className="text-center text-[0.8125rem] text-muted mt-1 leading-relaxed" data-testid="resumo-final">
           {feito.length} {feito.length === 1 ? "teste registrado" : "testes registrados"}
-          {comparados > 0 ? ` · ${melhoraram} de ${comparados} ${comparados === 1 ? "melhorou" : "melhoraram"}` : " · ponto de partida para as próximas medições"}. {primeiro} recebeu um aviso e vê tudo em Evolução &gt; Testes.
+          {comparados > 0 ? ` · ${melhoraram} de ${comparados} ${comparados === 1 ? "melhorou" : "melhoraram"}` : feito.length ? " · ponto de partida para as próximas medições" : ""}.{feito.length > 0 && ` ${primeiro} recebeu um aviso e vê tudo em Evolução > Testes.`}
         </p>
+        {(sobra.parciais > 0 || sobra.vazios > 0) && (
+          <p className="text-center text-[0.8125rem] text-muted mt-1 leading-relaxed" data-testid="resumo-encerrado-antes">
+            Encerrado antes do fim.{sobra.parciais > 0 && ` ${sobra.parciais} ${sobra.parciais === 1 ? "teste sem resultado completo teve" : "testes sem resultado completo tiveram"} o que foi anotado guardado no histórico.`}{sobra.vazios > 0 && ` ${sobra.vazios} ${sobra.vazios === 1 ? "não foi feito" : "não foram feitos"} e ${sobra.vazios === 1 ? "ficou" : "ficaram"} de fora.`}
+          </p>
+        )}
         <div className="mt-5 space-y-2">
           {feito.map((x) => {
             const ref = refsFeito.data && !refsFeito.data.oculto ? refsFeito.data.itens.find((i) => i.nome === x.nome) : null;
@@ -307,19 +329,24 @@ export default function SessaoTestes({ aluno, faixaMesa = null }) {
       <div className="min-h-[100dvh] max-w-[420px] mx-auto px-[18px] pt-[calc(0.75rem+env(safe-area-inset-top))] pb-[calc(1.5rem+env(safe-area-inset-bottom))] page-enter" data-testid="revisao-testes">
         <BotaoVoltar onClick={() => setFase("testando")}>Voltar aos testes</BotaoVoltar>
         <h1 className="font-display uppercase text-[1.75rem] leading-tight" style={numFonte}>Revise e registre</h1>
-        <p className="text-[0.8125rem] text-muted mt-0.5">{validos.length} de {nomes.length} {nomes.length === 1 ? "teste com resultado" : "testes com resultado"} · {primeiro} vê tudo isso na tela dele.</p>
+        <p className="text-[0.8125rem] text-muted mt-0.5" data-testid="resumo-revisao">
+          {validos.length} de {nomes.length} {nomes.length === 1 ? "teste com resultado" : "testes com resultado"}
+          {parciais.length > 0 && ` · ${parciais.length} só com anotação`}{vazios > 0 && ` · ${vazios} não ${vazios === 1 ? "feito" : "feitos"}`}. {primeiro} vê os resultados na tela do aluno.
+        </p>
         <div className="mt-4 space-y-2">
           {nomes.map((n, i) => {
             const r = resumoDe(n);
             const dd = dadosDe(n);
+            const parcial = parciais.includes(n);
             return (
-              <Card key={n} className={`!p-3 ${r.atual == null ? "opacity-70" : ""}`} data-testid={`revisao-${n}`}>
+              <Card key={n} className={`!p-3 ${r.atual == null && !parcial ? "opacity-70" : ""}`} data-testid={`revisao-${n}`} data-estado={r.atual != null ? "completo" : parcial ? "parcial" : "vazio"}>
                 <div className="flex items-center gap-3">
                   <div className="min-w-0 flex-1">
                     <div className="font-bold text-[0.875rem] leading-snug">{nomeLimpo(n)}</div>
                     <div className="text-[0.75rem] text-muted">
-                      {r.atual == null ? "Sem resultado: não será registrado" : r.series.map((s) => textoSerie(r.def, s)).join(" · ")}
-                      {dd.execucao ? ` · execução ${dd.execucao}/5` : ""}{dd.video ? " · com vídeo" : ""}
+                      {r.atual == null ? (parcial ? "Resultado incompleto: o que foi anotado será guardado" : "Não feito: não será registrado") : r.series.map((s) => textoSerie(r.def, s)).join(" · ")}
+                      {dd.execucao ? ` · execução ${dd.execucao}/5` : ""}{dd.video && r.atual != null ? " · com vídeo" : ""}
+                      {dd.video && r.atual == null ? " · o vídeo só é guardado junto com um resultado" : ""}
                     </div>
                   </div>
                   <div className="text-right flex-shrink-0">
@@ -336,10 +363,11 @@ export default function SessaoTestes({ aluno, faixaMesa = null }) {
           })}
         </div>
         <textarea className="w-full mt-3 rounded-[14px] bg-surface2 border border-line p-3 text-[0.9375rem] resize-none" rows={2} placeholder="Observação geral (opcional)" aria-label="Observação geral dos testes" maxLength={300} value={observacao} onChange={(e) => setObservacao(e.target.value)} />
-        <PrimaryButton seta onClick={salvar} disabled={salvando || enviandoAlgum || !validos.length} data-testid="salvar-testes">
-          {salvando ? <Spinner size={18} color="rgb(var(--c-on-marca))" /> : enviandoAlgum ? "Enviando vídeo…" : `Registrar ${validos.length} ${validos.length === 1 ? "teste" : "testes"}`}
+        <PrimaryButton seta onClick={salvar} disabled={salvando || enviandoAlgum || !temAlgo} data-testid="salvar-testes">
+          {salvando ? <Spinner size={18} color="rgb(var(--c-on-marca))" /> : enviandoAlgum ? "Enviando vídeo…" : validos.length ? `Registrar ${validos.length} ${validos.length === 1 ? "teste" : "testes"}${parciais.length ? ` e ${parciais.length} ${parciais.length === 1 ? "anotação" : "anotações"}` : ""}` : `Guardar ${parciais.length} ${parciais.length === 1 ? "anotação" : "anotações"}`}
         </PrimaryButton>
-        {!validos.length && <div className="text-[0.75rem] text-muted text-center mt-2">Preencha o resultado de pelo menos um teste.</div>}
+        {!temAlgo && <div className="text-[0.75rem] text-muted text-center mt-2">Preencha o resultado ou anote algo de pelo menos um teste.</div>}
+        {temAlgo && vazios > 0 && <div className="text-[0.75rem] text-muted text-center mt-2">Dá para encerrar sem os {vazios} que {vazios === 1 ? "não foi feito" : "não foram feitos"}: eles ficam de fora do histórico.</div>}
       </div>
     );
   }
@@ -395,6 +423,7 @@ export default function SessaoTestes({ aluno, faixaMesa = null }) {
             );
           })()}
           <span className="font-num text-[0.75rem] text-muted flex-shrink-0" data-testid="contador-teste">{indice + 1}/{nomes.length}</span>
+          {temAlgo && !ehUltimo && <button type="button" onClick={() => setFase("revisao")} data-testid="encerrar-testes" className="min-h-[44px] px-2.5 -mr-1 text-[0.8125rem] font-extrabold text-greenText flex-shrink-0 toque">Encerrar</button>}
     </div>
   );
 
@@ -522,6 +551,7 @@ export default function SessaoTestes({ aluno, faixaMesa = null }) {
         <Sheet title="Sair dos testes?" onClose={() => setSaindo(false)}>
           <p className="text-[0.875rem] text-muted leading-relaxed">O que você lançou fica guardado neste aparelho: dá para voltar à escolha e continuar. Nada foi registrado no histórico do aluno ainda.</p>
           <PrimaryButton onClick={() => setSaindo(false)}>Continuar testando</PrimaryButton>
+          {temAlgo && <OutlineButton onClick={() => { setSaindo(false); setFase("revisao"); }} data-testid="encerrar-e-registrar">Encerrar e registrar o que foi feito</OutlineButton>}
           <OutlineButton onClick={sair}>Voltar à escolha dos testes</OutlineButton>
           <OutlineButton onClick={descartar}>Descartar tudo</OutlineButton>
         </Sheet>

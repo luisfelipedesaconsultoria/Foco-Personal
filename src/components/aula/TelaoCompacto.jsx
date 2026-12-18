@@ -408,7 +408,7 @@ function PlacarGrande({ a, meta, className = "", largura }) {
 
 // ---------- Área dos alunos ----------
 
-export function AreaCartoes({ lista, meta, gap = 8 }) {
+function AreaCartoes({ lista, meta, gap = 8 }) {
   const [ref, { w, h }] = useCaixa();
   const g = melhorGrade(lista.length, w, h, gap);
   return (
