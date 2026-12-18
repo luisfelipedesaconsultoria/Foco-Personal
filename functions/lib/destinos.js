@@ -47,6 +47,8 @@ function destinoPadrao(papel, tipo, alunoId) {
       return '/treinador/videos';
     case 'assinatura':
       return '/treinador/plano';
+    case 'assistente_feito':
+      return '/treinador/preparado';
     default:
       return '/treinador';
   }

@@ -16,6 +16,7 @@ export const META_AVISO = {
   diagnostico: { rotulo: "Perfil de treino", icone: IconTarget, acao: "Responder" },
   diagnostico_respondido: { rotulo: "Diagnóstico", icone: IconTarget, acao: "Montar o treino" },
   diagnostico_atualizado: { rotulo: "Perfil atualizado", icone: IconTarget, acao: "Adaptar o treino" },
+  assistente_feito: { rotulo: "Assistente", icone: IconBolt, acao: "Ver o que foi enviado" },
   cuidado: { rotulo: "Seu personal", icone: IconMegaphone, acao: "Abrir" },
   progresso: { rotulo: "Evolução", icone: IconTrend, acao: "Ver evolução" },
   combinados: { rotulo: "Combinados", icone: IconReport, acao: "Ler e confirmar" },
@@ -75,6 +76,8 @@ export function destinoPadrao(papel, tipo, alunoId) {
       return "/treinador/videos";
     case "assinatura":
       return "/treinador/plano";
+    case "assistente_feito":
+      return "/treinador/preparado";
     default:
       return "/treinador";
   }

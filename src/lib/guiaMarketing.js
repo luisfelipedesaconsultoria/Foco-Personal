@@ -400,6 +400,19 @@ export const GUIA_MARKETING = {
       resumo: "Atenção, fim de ciclo, cuidado e cobrança",
       itens: [
         {
+          nome: "O assistente prepara a conversa certa na hora certa",
+          para: "O app lê o que o aluno contou e fez e deixa pronta a mensagem de boas-vindas, de retomada ou de marco da meta. Você aprova em um toque.",
+          como: [
+            "Abra o painel \"O que o sistema já preparou\" na Atenção: cada cartão traz o motivo, o texto pronto e o botão de enviar.",
+            "Aluno novo recebe boas-vindas com um começo leve; quem ainda não treinou ou está abaixo do ritmo recebe a retomada antes de sumir.",
+            "Metade do caminho, reta final e última semana da meta viram mensagens de marco: o aluno sente que alguém acompanha o objetivo dele.",
+            "Em Regras e combinados, Assistente, escolha o que fica em Perguntar, o que o app envia Sozinho e o que fica Desligado.",
+          ],
+          ganho: "O aluno recebe a conversa certa na hora certa, e você gasta toques, não tempo, para cuidar de cada um.",
+          mensagem: "Oi, [nome]! Boas-vindas! Nas primeiras semanas vamos com calma, no seu ritmo. Depois do seu 3º treino eu te peço um check-in rápido. Se sentir dor ou tiver dúvida, me avisa pelo app.",
+          rota: "/treinador/preparado",
+        },
+        {
           nome: "Atenção e Retenção na sua rotina",
           para: "Um aluno que sai custa três vezes mais do que um que fica. A lista Atenção mostra quem precisa de você e já traz a mensagem pronta.",
           como: [

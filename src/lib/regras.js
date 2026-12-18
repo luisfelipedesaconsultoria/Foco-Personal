@@ -57,7 +57,19 @@ export const PADRAO_REGRAS = {
   carga: { historicoMinimo: 1, tetoSalto: 0 },
   testes: { classificacao: true },
   cadastro: { aprovacao: true, codigoAtivo: true, diagnostico: true },
+  assistente: { acolhimento: "perguntar", abandono: "perguntar", marco: "perguntar", dicas: "desligado", agenda: "perguntar", renovar: "perguntar" },
 };
+
+// O que o sistema prepara para o personal (assistente). "sozinho" só existe onde é só comunicação de baixo risco.
+export const MODOS_ASSISTENTE = [["perguntar", "Perguntar"], ["sozinho", "Sozinho"], ["desligado", "Desligado"]];
+export const ACOES_DO_ASSISTENTE = [
+  { id: "acolhimento", nome: "Acolher aluno novo", texto: "Nos primeiros 14 dias: plano dos primeiros treinos e mensagem de boas-vindas.", sozinho: true },
+  { id: "abandono", nome: "Risco de abandono", texto: "Aluno recente que não começou ou está abaixo do ritmo combinado: mensagem de retomada.", sozinho: true },
+  { id: "marco", nome: "Marcos da meta", texto: "Metade do caminho, reta final e última semana da meta que o aluno informou.", sozinho: true },
+  { id: "dicas", nome: "Dica pelo diagnóstico", texto: "Uma dica curta escolhida pelo que o aluno contou (sono, estresse, cuidados, começando agora).", sozinho: true },
+  { id: "agenda", nome: "Encaixar na agenda", texto: "Aluno presencial sem horário fixo: propõe horários livres entre os que você já atende. Só vale depois do seu toque.", sozinho: false },
+  { id: "renovar", nome: "Renovar o ciclo", texto: "Quando o ciclo termina, o próximo já abre montado (progride ou recomeça mais leve). Só vale depois do seu toque.", sozinho: false },
+];
 
 // Sinais da lista Atenção que o personal liga ou desliga (e, por aluno, abre exceção).
 export const SINAIS_ATENCAO = [

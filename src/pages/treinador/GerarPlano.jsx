@@ -85,7 +85,9 @@ export default function GerarPlano() {
   const ciclo = useCicloDoAluno(alunoId);
   // O diagnóstico que o aluno respondeu (ou as alternativas do sistema onde ficou em branco). Com ?auto=1 a sugestão já sai montada com ele.
   const diag = useDiagnosticoDoAluno(alunoId);
-  const auto = params.get("auto") === "1";
+  // ?renovar=1: o ciclo terminou. Abre a sugestão já montada com o diagnóstico; se a aderência ficou abaixo do mínimo, o próximo ciclo já vem mais leve.
+  const renovar = params.get("renovar") === "1";
+  const auto = params.get("auto") === "1" || renovar;
 
   const [passo, setPasso] = useState(1);
   const [modo, setModo] = useState("auto");
@@ -264,7 +266,8 @@ export default function GerarPlano() {
   const montarComDiagnostico = async () => {
     const pf = diag.data?.perfil;
     if (!pf) return;
-    const novoPerfil = { objetivo: pf.objetivo, nivel: pf.nivel, dias: Math.min(6, Math.max(2, pf.dias)), local: pf.local, restricoes: pf.restricoes, pausa: pf.pausa, foco: pf.foco };
+    const recomecarLeve = renovar && ciclo.data?.decisao === "reconstruir";
+    const novoPerfil = { objetivo: pf.objetivo, nivel: pf.nivel, dias: Math.min(6, Math.max(2, pf.dias)), local: pf.local, restricoes: pf.restricoes, pausa: pf.pausa || recomecarLeve, foco: pf.foco };
     const novaModalidade = modalidades.some((m) => m.chave === pf.modalidade) ? pf.modalidade : "musculacao";
     const novasVariaveis = { ...VARIAVEIS_PADRAO, esforco: pf.esforco, leve: pf.leve || "" };
     const novosExtras = { minutos: pf.minutos, conservador: pf.conservador, semanas: pf.semanas || null };
@@ -281,11 +284,11 @@ export default function GerarPlano() {
   // Chegou pelo aviso "aluno respondeu o diagnóstico" (ou por "Montar com o diagnóstico"): a sugestão já abre pronta no passo 3.
   useEffect(() => {
     if (!auto || editar || autoFeito.current) return;
-    if (!aluno || !diag.data || !saude.data || !catalogo || carregandoTreino) return;
+    if (!aluno || !diag.data || !saude.data || !catalogo || carregandoTreino || (renovar && ciclo.loading)) return;
     autoFeito.current = true;
     montarComDiagnostico();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [auto, editar, aluno, diag.data, saude.data, catalogo, carregandoTreino]);
+  }, [auto, editar, aluno, diag.data, saude.data, catalogo, carregandoTreino, ciclo.loading]);
 
   const trocarModelo = async (m, n, vars = variaveis) => {
     setBuscando(true);

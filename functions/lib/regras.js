@@ -38,6 +38,8 @@ const VENCENDO_DIAS = [3, 5, 7, 10]; // janela da cobrança "vencendo"
 const CARGA_HISTORICO = [1, 2, 3];
 const CARGA_TETO = [0, 10, 15, 20]; // 0 = sem teto
 const GUARDA_DIAS = [30, 60, 90, 180];
+const MODOS_AUTO = ['perguntar', 'sozinho', 'desligado'];
+const MODOS_TOQUE = ['perguntar', 'desligado'];
 const GRUPOS = {
   atencao: {
     faltas: { bool: true, padrao: true, erro: 'Sinal de faltas: informe ligado ou desligado.' },
@@ -111,6 +113,17 @@ const GRUPOS = {
   // (aviso escolhido em Avisos e automações). Desligado, o menu some para o aluno e o servidor não grava cardio avulso dele.
   cardio: {
     extra: { bool: true, padrao: true, erro: 'Cardio extra do aluno: informe ligado ou desligado.' },
+  },
+  // Assistente: o que o sistema deixa pronto para o personal (lib/assistente.js). Cada ação: "perguntar" (aparece em O que o sistema preparou,
+  // com o botão), "sozinho" (só nas mensagens e dicas, que são comunicação de baixo risco: o app envia e avisa o personal) ou "desligado".
+  // Agenda e renovação de ciclo sempre esperam o toque do personal.
+  assistente: {
+    acolhimento: { opcoes: MODOS_AUTO, padrao: 'perguntar', erro: 'Acolhimento do aluno novo: escolha perguntar, fazer sozinho ou desligado.' },
+    abandono: { opcoes: MODOS_AUTO, padrao: 'perguntar', erro: 'Risco de abandono: escolha perguntar, fazer sozinho ou desligado.' },
+    marco: { opcoes: MODOS_AUTO, padrao: 'perguntar', erro: 'Marcos da meta: escolha perguntar, fazer sozinho ou desligado.' },
+    dicas: { opcoes: MODOS_AUTO, padrao: 'desligado', erro: 'Dicas pelo diagnóstico: escolha perguntar, fazer sozinho ou desligado.' },
+    agenda: { opcoes: MODOS_TOQUE, padrao: 'perguntar', erro: 'Encaixe na agenda: escolha perguntar ou desligado.' },
+    renovar: { opcoes: MODOS_TOQUE, padrao: 'perguntar', erro: 'Renovar o ciclo: escolha perguntar ou desligado.' },
   },
   // Fim da aula ao vivo: o aluno vê o pódio da turma (primeiro nome, foto e XP dos três primeiros) além da própria posição.
   aula: {

@@ -72,6 +72,7 @@ const Atendimento = lazy(() => import("./pages/treinador/Atendimento"));
 const Agenda = lazy(() => import("./pages/Agenda"));
 const Ajustes = lazy(() => import("./pages/treinador/Ajustes"));
 const Atencao = lazy(() => import("./pages/treinador/Atencao"));
+const Preparado = lazy(() => import("./pages/treinador/Preparado"));
 const Mais = lazy(() => import("./pages/treinador/Mais"));
 const TutorialTreinador = lazy(() => import("./pages/treinador/Tutorial"));
 const SessaoAtendimento = lazy(() => import("./pages/treinador/Atendimento").then((m) => ({ default: m.SessaoAtendimento })));
@@ -339,6 +340,7 @@ function AppRoutes() {
         <Route path="agenda" element={<Agenda papel="treinador" />} />
         <Route path="ajustes" element={<Ajustes />} />
         <Route path="atencao" element={<Atencao />} />
+        <Route path="preparado" element={<Preparado />} />
         <Route path="mais" element={<Mais />} />
         <Route path="tutorial" element={<TutorialTreinador />} />
         <Route path="alunos/:alunoId/gerar-plano" element={<GerarPlano />} />

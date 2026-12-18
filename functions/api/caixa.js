@@ -7,7 +7,7 @@ const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, requireRole } = require('../lib/auth-server');
 
 const { resolverDestino } = require('../lib/destinos');
-const TIPOS = ['video_correcao', 'dor_relatada', 'checkin_recebido', 'pagamento_recebido', 'avaliacao_recebida', 'mensagem_aluno', 'chat_aluno', 'resumo_semana', 'assinatura', 'diagnostico_respondido', 'diagnostico_atualizado'];
+const TIPOS = ['video_correcao', 'dor_relatada', 'checkin_recebido', 'pagamento_recebido', 'avaliacao_recebida', 'mensagem_aluno', 'chat_aluno', 'resumo_semana', 'assinatura', 'diagnostico_respondido', 'diagnostico_atualizado', 'assistente_feito'];
 const DIA_MS = 24 * 60 * 60 * 1000;
 
 module.exports = async (req, res) => {

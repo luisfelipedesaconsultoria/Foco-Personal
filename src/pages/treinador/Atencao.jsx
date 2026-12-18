@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import { Titulo, NoCampo } from "../../components/Campo";
 import { useNavigate, useOutletContext } from "react-router-dom";
-import { useAjustes, useRegistrarContato, useApiPost } from "../../hooks/useData";
+import { useAjustes, useRegistrarContato, useApiPost, useAssistente } from "../../hooks/useData";
+import CartaoSugestao from "../../components/CartaoSugestao";
 import ListaInteressados from "../../components/ListaInteressados";
 import AprovarAluno from "../../components/AprovarAluno";
 import { useAprovarAluno } from "../../hooks/useConvites";
@@ -28,51 +29,6 @@ function Linha({ titulo, detalhe, onClick }) {
   );
 }
 
-// Aviso de cuidado: sugestão pronta (aniversário, voltou a treinar, parabéns). O personal aprova e envia em um toque.
-function CartaoCuidado({ item, agir }) {
-  const toast = useToast();
-  const [ocupado, setOcupado] = useState(false);
-  const rodar = async (acao, mensagem) => {
-    setOcupado(true);
-    try {
-      await agir(acao, item);
-      toast(mensagem, "ok");
-    } catch (err) {
-      toast(err.message || "Não foi possível concluir.");
-      setOcupado(false);
-    }
-  };
-  return (
-    <div role="listitem" className="f-linha !block">
-      <div className="flex items-start justify-between gap-2">
-        <div className="font-bold text-[0.9375rem] break-words">{item.nome}</div>
-        <span className="f-selo atn">{item.titulo}</span>
-      </div>
-      <div className="text-[0.8125rem] text-muted mt-1.5 leading-snug">{item.detalhe}</div>
-      <div className="mt-2.5 border-l-[3px] border-green pl-3 py-0.5 text-[0.8125rem] leading-relaxed">{item.mensagem}</div>
-      <div className="flex flex-wrap gap-2 mt-3">
-        <button disabled={ocupado} onClick={() => rodar("enviar", `Aviso enviado para ${item.nome.split(" ")[0]}.`)} aria-label={`Enviar aviso de cuidado para ${item.nome}`} className="min-h-[44px] px-4 rounded-[12px] bg-green text-onGreen font-extrabold text-[0.8125rem] toque disabled:opacity-60">
-          Enviar pelo app
-        </button>
-        <a
-          href={whatsappUrl(item.telefone, item.mensagem)}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={() => rodar("whatsapp", "Contato registrado.")}
-          aria-label={`Enviar pelo WhatsApp para ${item.nome}`}
-          className="min-h-[44px] px-4 rounded-[12px] bg-surface2 font-bold text-[0.8125rem] toque flex items-center"
-        >
-          WhatsApp
-        </a>
-        <button disabled={ocupado} onClick={() => rodar("dispensar", "Sugestão dispensada.")} aria-label={`Dispensar sugestão para ${item.nome}`} className="min-h-[44px] px-3 text-[0.8125rem] font-bold text-muted underline disabled:opacity-60">
-          Dispensar
-        </button>
-      </div>
-      {!item.pushAtivo && <div className="text-[0.6875rem] text-muted mt-1.5">Este aluno ainda não ativou os avisos no celular: o aviso fica só no sino do app dele.</div>}
-    </div>
-  );
-}
-
 // Atenção: uma pergunta só, "quem precisa de mim hoje?". Cada aluno com o motivo em uma frase e a mensagem pronta.
 export default function Atencao() {
   const { atencao } = useOutletContext();
@@ -81,6 +37,7 @@ export default function Atencao() {
   const post = useApiPost();
   const toast = useToast();
   const { data: aj, refetch: refetchAjustes } = useAjustes();
+  const preparado = useAssistente();
   const { interessados: novosContatos = [], todosInteressados = [], marcarInteressado, itensAlunos, novidades, videos, carregando, cuidados = [], agirCuidado, aguardando = [], recarregarAlunos, chamados = [], retornos = [] } = atencao;
   const decidirAluno = useAprovarAluno(recarregarAlunos);
   const [reposicao, setReposicao] = useState(null);
@@ -109,6 +66,12 @@ export default function Atencao() {
       <NoCampo>
         <p className="frase !text-[1.25rem] order-2 mt-1 mb-1">{itensAlunos.length > 0 ? `${plural(itensAlunos.length, "aluno precisa", "alunos precisam")} de você hoje.` : "Quem precisa de você hoje."}</p>
       </NoCampo>
+
+      {preparado.itens.length > 0 && (
+        <div className="divide-y divide-line border-y border-line mt-3" data-testid="atencao-preparado">
+          <Linha titulo={`O sistema já preparou ${plural(preparado.itens.length, "ação", "ações")}`} detalhe="Mensagens, encaixes e ciclos prontos: um toque em cada" onClick={() => navigate("/treinador/preparado")} />
+        </div>
+      )}
 
       {carregando ? (
         <div className="flex justify-center py-12" aria-busy="true" aria-label="Carregando"><Spinner size={24} color="rgb(var(--c-marca))" /></div>
@@ -171,7 +134,7 @@ export default function Atencao() {
                               <button onClick={() => setReposicao(a)} className="f-btn-sm f-btn-s toque" aria-label={`Marcar reposição de ${a.nome}`}>Marcar reposição</button>
                             )}
                             {a.motivos.some((m) => m.tipo === "ciclo") && (
-                              <button onClick={() => navigate(`/treinador/alunos/${a.alunoId}/gerar-plano`)} className="f-btn-sm f-btn-s toque" aria-label={`Renovar o ciclo de ${a.nome}`} data-testid="renovar-ciclo">Renovar ciclo</button>
+                              <button onClick={() => navigate(`/treinador/alunos/${a.alunoId}/gerar-plano?renovar=1`)} className="f-btn-sm f-btn-s toque" aria-label={`Renovar o ciclo de ${a.nome}`} data-testid="renovar-ciclo">Renovar ciclo</button>
                             )}
                             {a.motivos.some((m) => m.tipo === "sem_treino") && (a.principal.diagnostico ? (
                               <button onClick={() => navigate(`/treinador/alunos/${a.alunoId}/gerar-plano?auto=1`)} className="f-btn-sm f-btn-s toque" aria-label={`Montar o treino de ${a.nome} com o diagnóstico`} data-testid="montar-com-diagnostico">Montar com o diagnóstico</button>
@@ -231,7 +194,7 @@ export default function Atencao() {
               <div className="text-[0.75rem] text-muted -mt-1 mb-2.5 leading-relaxed">Mensagens prontas para aprovar. Um toque e o aviso vai para o aluno.</div>
               <div role="list" aria-label="Avisos de cuidado">
                 {(verTodosCuidados ? cuidados : cuidados.slice(0, 3)).map((c) => (
-                  <CartaoCuidado key={`${c.alunoId}-${c.tipo}-${c.chave}`} item={c} agir={agirCuidado} />
+                  <CartaoSugestao key={`${c.alunoId}-${c.tipo}-${c.chave}`} item={c} agir={agirCuidado} />
                 ))}
               </div>
               {cuidados.length > 3 && (

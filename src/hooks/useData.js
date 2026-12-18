@@ -15,6 +15,7 @@ import {
   demoRegistrarContato,
   demoFaltas,
   demoCuidados,
+  demoAssistente,
   demoProgresso,
   demoAceiteInicial,
   demoHRSessions,
@@ -803,6 +804,26 @@ export function useCuidados() {
     [isDemo, refetch]
   );
   return { ...r, agir };
+}
+
+// O que o sistema já preparou para o personal (acolhimento, retomada, marcos da meta, encaixe na agenda, dicas, renovar o ciclo).
+// Como em Cuidados, no modo demonstração a lista vive na memória para a ação sumir assim que for tratada.
+let assistenteDemo = null;
+const listaAssistenteDemo = () => (assistenteDemo = assistenteDemo || demoAssistente.map((c) => ({ ...c })));
+export function useAssistente() {
+  const { isDemo } = useAuth();
+  const r = useResource(() => ({ itens: listaAssistenteDemo().slice(), feitos7d: 4 }), async () => apiGet("/api/assistente"), []);
+  const { refetch } = r;
+  // acao: "enviar" (o app faz a ação), "whatsapp" (só registra a conversa) ou "dispensar".
+  const agir = useCallback(
+    async (acao, item) => {
+      if (isDemo) assistenteDemo = listaAssistenteDemo().filter((c) => !(c.alunoId === item.alunoId && c.tipo === item.tipo && c.chave === item.chave));
+      else await apiPost(`/api/assistente?acao=${acao}`, { alunoId: item.alunoId, tipo: item.tipo, chave: item.chave });
+      await refetch();
+    },
+    [isDemo, refetch]
+  );
+  return { ...r, itens: r.data?.itens || [], feitos7d: r.data?.feitos7d || 0, agir };
 }
 
 // Registra que o personal falou com o aluno fora do app (WhatsApp, ligação). Alimenta o "último contato" da lista Atenção.

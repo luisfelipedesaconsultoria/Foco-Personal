@@ -35,7 +35,8 @@ console.log("Personal (390×844): o ciclo terminou e aparece na lista Atenção 
     await ev(`document.querySelector('[data-testid="ciclo-recomecar-leve"]').click()`);
     await dormir(500);
     const depois = await ev(`document.querySelector('[data-testid="ciclo-recomecar-leve"]').getAttribute('aria-pressed')`);
-    confere(antes === "false" && depois === "true", "Recomeçar mais leve liga e desliga (decisão do personal)");
+    // Renovar ciclo já abre a montagem com o próximo ciclo mais leve (aderência abaixo do mínimo); desligar continua sendo decisão do personal.
+    confere(antes === "true" && depois === "false", "Renovar ciclo já vem recomeçando mais leve, e o personal pode desligar");
   }, { altura: 844 });
   confere(!erros.some(ruido), "sem erros de console");
 }

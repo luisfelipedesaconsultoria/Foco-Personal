@@ -4,7 +4,8 @@ import { useApiPost, useAutomacoes } from "../hooks/useData";
 import { useAuth } from "../hooks/useAuth";
 import { useToast } from "./Toast";
 import { Card, Chip, inputCls } from "./ui";
-import { TOLERANCIAS, AVISO_HORAS, REPOR_DIAS, AVISOS_DO_ALUNO, SINAIS_ATENCAO, AVISOS_DE_CUIDADO, PADRAO_REGRAS, rotuloTolerancia, rotuloAviso, rotuloPrazo } from "../lib/regras";
+import LinhaModo from "./LinhaModo";
+import { TOLERANCIAS, AVISO_HORAS, REPOR_DIAS, AVISOS_DO_ALUNO, SINAIS_ATENCAO, AVISOS_DE_CUIDADO, ACOES_DO_ASSISTENTE, PADRAO_REGRAS, rotuloTolerancia, rotuloAviso, rotuloPrazo } from "../lib/regras";
 
 const texto = (v) => (v === true ? "ligado" : v === false ? "desligado" : "");
 
@@ -175,6 +176,16 @@ export default function CombinadosAluno({ aluno, onSalvo }) {
         <div className="mt-3 space-y-2.5">
           {AVISOS_DE_CUIDADO.map(({ id, nome }) => (
             <LinhaTres key={id} id={`cuidado-${id}`} nome={nome} valor={propria("cuidado", id)} geral={geralDe("cuidado", id)} desabilitado={salvando} onChange={(x) => enviar({ cuidado: { [id]: x } }, x === null ? `${nome}: segue o geral.` : x ? `${nome}: ligado só para ele.` : `${nome}: desligado para ele.`)} />
+          ))}
+        </div>
+      </Card>
+
+      <Card className="mt-3">
+        <div className="font-bold text-[0.9375rem]">Assistente</div>
+        <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">O que o sistema prepara para você sobre {aluno.nome.split(" ")[0]}: perguntar, enviar sozinho ou desligar.</div>
+        <div className="mt-1">
+          {ACOES_DO_ASSISTENTE.map(({ id, nome, sozinho }) => (
+            <LinhaModo key={id} id={`assistente-${id}`} nome={nome} valor={typeof p.assistente?.[id] === "string" ? p.assistente[id] : null} geral={geralDe("assistente", id)} sozinho={sozinho} desabilitado={salvando} onChange={(x) => enviar({ assistente: { [id]: x } }, x === null ? `${nome}: segue o geral.` : `${nome}: ${x === "sozinho" ? "o app envia sozinho" : x === "perguntar" ? "pergunta a você" : "desligado"} para ele.`)} />
           ))}
         </div>
       </Card>

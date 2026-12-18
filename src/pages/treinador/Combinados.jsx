@@ -5,8 +5,9 @@ import { useApiPost } from "../../hooks/useData";
 import { useToast } from "../../components/Toast";
 import { Card, Chip, Recolhe } from "../../components/ui";
 import Interruptor from "../../components/Interruptor";
+import LinhaModo from "../../components/LinhaModo";
 import { IconChevronRight } from "../../icons";
-import { TOLERANCIAS, AVISO_HORAS, REPOR_DIAS, FALTAS_QTD, CHECKIN_DIAS, CICLO_ADERENCIA, ESPERA_DIAS, INTERESSADO_DIAS, VENCENDO_DIAS, CARGA_HISTORICO, CARGA_TETO, GUARDA_DIAS, SINAIS_ATENCAO, AVISOS_DE_CUIDADO, PADRAO_REGRAS, rotuloTolerancia, rotuloAviso, rotuloPrazo, resumoBloqueio, resumoFalta, resumoSinais } from "../../lib/regras";
+import { TOLERANCIAS, AVISO_HORAS, REPOR_DIAS, FALTAS_QTD, CHECKIN_DIAS, CICLO_ADERENCIA, ESPERA_DIAS, INTERESSADO_DIAS, VENCENDO_DIAS, CARGA_HISTORICO, CARGA_TETO, GUARDA_DIAS, SINAIS_ATENCAO, AVISOS_DE_CUIDADO, ACOES_DO_ASSISTENTE, PADRAO_REGRAS, rotuloTolerancia, rotuloAviso, rotuloPrazo, resumoBloqueio, resumoFalta, resumoSinais } from "../../lib/regras";
 import BotaoVoltar from "../../components/BotaoVoltar";
 
 // Cartão com o interruptor da regra. As opções (prazos, tolerâncias) só aparecem ao tocar em "Ajustar".
@@ -71,6 +72,7 @@ export default function Combinados() {
   const [gamificacao, setGamificacao] = useState(treinador?.gamificacao !== false);
   const [atencao, setAtencao] = useState({ ...PADRAO_REGRAS.atencao, ...(base.atencao || {}) });
   const [cuidado, setCuidado] = useState({ ...PADRAO_REGRAS.cuidado, ...(base.cuidado || {}) });
+  const [assistente, setAssistente] = useState({ ...PADRAO_REGRAS.assistente, ...(base.assistente || {}) });
   const [aceite, setAceite] = useState({ ...PADRAO_REGRAS.aceite, ...(base.aceite || {}) });
   const [guarda, setGuarda] = useState({ ...PADRAO_REGRAS.guarda, ...(base.guarda || {}) });
   const [aulaRegra, setAulaRegra] = useState({ ...PADRAO_REGRAS.aula, ...(base.aula || {}) });
@@ -112,6 +114,8 @@ export default function Combinados() {
     salvar({ regras: { atencao: campos } }, () => { const novo = { ...atencao, ...campos }; setAtencao(novo); guardar({ atencao: novo }); }, mensagem);
   const mudarCuidado = (campos, mensagem) =>
     salvar({ regras: { cuidado: campos } }, () => { const novo = { ...cuidado, ...campos }; setCuidado(novo); guardar({ cuidado: novo }); }, mensagem);
+  const mudarAssistente = (id, modo, nome) =>
+    salvar({ regras: { assistente: { [id]: modo } } }, () => { const novo = { ...assistente, [id]: modo }; setAssistente(novo); guardar({ assistente: novo }); }, modo === "sozinho" ? `${nome}: o app envia sozinho e avisa você.` : modo === "perguntar" ? `${nome}: aparece em O que o sistema preparou, com o botão.` : `${nome}: desligado.`);
   const mudarPodio = (podioAoAluno) =>
     salvar({ regras: { aula: { podioAoAluno } } }, () => { setAulaRegra({ podioAoAluno }); guardar({ aula: { podioAoAluno } }); }, podioAoAluno ? "No fim da aula, o aluno vê o pódio da turma." : "No fim da aula, o aluno vê só a própria posição.");
   const mudarVencendo = (vencendoDias) =>
@@ -234,6 +238,16 @@ export default function Combinados() {
         <div className="mt-2">
           {AVISOS_DE_CUIDADO.map((c) => (
             <LinhaLiga key={c.id} nome={c.nome} texto={c.texto} ligado={!!cuidado[c.id]} desabilitado={salvando} onChange={() => mudarCuidado({ [c.id]: !cuidado[c.id] }, cuidado[c.id] ? `${c.nome}: desligado.` : `${c.nome}: ligado.`)} />
+          ))}
+        </div>
+      </Recolhe>
+
+      <Recolhe titulo="Assistente" resumo="O que o sistema deixa pronto para você aprovar, enviar sozinho ou desligar" data-testid="combinados-assistente">
+        <div className="text-[0.75rem] text-muted leading-relaxed">O app prepara a ação a partir do que o aluno contou e fez. Em "Perguntar" ela aparece em O que o sistema preparou; em "Sozinho" (só mensagens e dicas) o app envia e avisa você. Troca de exercício, carga e saúde nunca saem sozinhas.</div>
+        <Link to="/treinador/preparado" className="mt-1 min-h-[44px] flex items-center text-[0.8125rem] font-extrabold text-greenText underline">Ver o que o sistema preparou</Link>
+        <div className="mt-2">
+          {ACOES_DO_ASSISTENTE.map((a) => (
+            <LinhaModo key={a.id} id={`assistente-${a.id}`} nome={a.nome} texto={a.texto} valor={assistente[a.id]} sozinho={a.sozinho} desabilitado={salvando} onChange={(modo) => mudarAssistente(a.id, modo, a.nome)} />
           ))}
         </div>
       </Recolhe>

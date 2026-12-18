@@ -82,6 +82,7 @@ app.all('/api/agenda', require('./api/agenda'));
 app.all('/api/presenca', require('./api/presenca'));
 app.all('/api/faltas', require('./api/faltas'));
 app.all('/api/cuidados', require('./api/cuidados'));
+app.all('/api/assistente', require('./api/assistente'));
 app.all('/api/saude', require('./api/saude'));
 app.all('/api/contatos', require('./api/contatos'));
 app.all('/api/combinados', require('./api/combinados'));
@@ -155,6 +156,8 @@ exports.lembretesDiarios = onSchedule(
     console.log('automacoesDiarias', JSON.stringify(automacoes));
     const dicas = await require('./jobs/dicas').rodarDicas();
     console.log('dicasDiarias', JSON.stringify(dicas));
+    const assistente = await require('./jobs/assistente').rodarAssistente();
+    console.log('assistenteDiario', JSON.stringify(assistente));
     const assinaturas = await require('./jobs/assinaturas').avisarAssinaturas();
     console.log('assinaturasDiarias', JSON.stringify(assinaturas));
     const guarda = await require('./jobs/guarda').apagarVideosAntigos();
