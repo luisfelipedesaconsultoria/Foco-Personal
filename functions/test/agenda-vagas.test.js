@@ -9,7 +9,9 @@ const aluno = (id) => ({ role: 'aluno', alunoId: id, treinadorId: 't1', uid: `ui
 const A1 = 'a1';
 const A2 = 'a2';
 const A3 = 'a3';
-const dia = (n) => new Date(Date.now() + n * 86400000).toISOString();
+// Relógio fixo: dia(n) sempre devolve o mesmo instante, senão dois cálculos em milissegundos diferentes não batem.
+const AGORA = Date.now();
+const dia = (n) => new Date(AGORA + n * 86400000).toISOString();
 const QUANDO = dia(10);
 
 function preparar({ vagas = 2, regras = {}, evento = {} } = {}) {
