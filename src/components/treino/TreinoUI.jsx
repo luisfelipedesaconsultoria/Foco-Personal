@@ -6,7 +6,8 @@ import { useEnviarVideo } from "../../hooks/useData";
 import { uploadVideo, MAX_VIDEO_MB } from "../../lib/uploadVideo";
 import { CAPTURA, METODOS } from "../../lib/metodos";
 import { suave } from "../../lib/tema";
-import { IconCamera, IconVideo, IconCheck, IconBolt } from "../../icons";
+import { IconCamera, IconVideo, IconCheck, IconBolt, IconHeartbeat } from "../../icons";
+import { periodoDaBatida, quedaDeBpm } from "../../lib/batimento";
 
 // ---------- Contador grande (repetições, carga, minutos...) ----------
 // Botões grandes de + e −: dá para usar suado e com uma mão só.
@@ -257,9 +258,15 @@ export function GravarTecnica({ exercicioNome, sessaoId }) {
 }
 
 // ---------- Descanso em tela cheia ----------
-export function TelaDescanso({ duracao, proxima, metodo, onFim }) {
+// `bpm` (opcional): a frequência ao vivo do bracelete. Com ela, o coração e o anel pulsam no ritmo real e a tela mostra quanto
+// a frequência já caiu desde o fim da série. É só leitura: o descanso continua sendo o que o treino prescreveu.
+export function TelaDescanso({ duracao, proxima, metodo, onFim, bpm = null }) {
   const [restante, setRestante] = useState(duracao);
   const fimRef = useRef(Date.now() + duracao * 1000);
+  const bpmInicial = useRef(null);
+  if (bpmInicial.current === null && periodoDaBatida(bpm)) bpmInicial.current = Number(bpm);
+  const periodo = periodoDaBatida(bpm);
+  const queda = quedaDeBpm(bpmInicial.current, bpm);
 
   useEffect(() => {
     const t = setInterval(() => {
@@ -289,12 +296,22 @@ export function TelaDescanso({ duracao, proxima, metodo, onFim }) {
     <div className="fixed inset-0 z-[60] bg-bg flex flex-col items-center justify-center px-6 pop" role="dialog" aria-modal="true" aria-label="Descanso">
       <div className="text-[0.8125rem] font-extrabold tracking-wider uppercase text-muted">Descanse</div>
       <div className="mt-5">
-        <ProgressRing pct={(restante / duracao) * 100} size={220} stroke={14}>
-          <span className="font-num text-[5rem] leading-none">
-            {Math.floor(restante / 60)}:{String(restante % 60).padStart(2, "0")}
-          </span>
-        </ProgressRing>
+        <div className={periodo ? "anel-bate" : undefined} style={periodo ? { "--batida": `${periodo}ms` } : undefined}>
+          <ProgressRing pct={(restante / duracao) * 100} size={220} stroke={14}>
+            <span className="font-num text-[5rem] leading-none">
+              {Math.floor(restante / 60)}:{String(restante % 60).padStart(2, "0")}
+            </span>
+          </ProgressRing>
+        </div>
       </div>
+      {periodo && (
+        <div data-testid="descanso-bpm" role="img" aria-label={`Frequência cardíaca ${Math.round(bpm)} batimentos por minuto${queda > 0 ? `, ${queda} a menos desde o fim da série` : ""}`} className="mt-4 flex items-center gap-2">
+          <span className="coracao-bate" style={{ "--batida": `${periodo}ms` }}><IconHeartbeat size={20} color="rgb(var(--c-coral))" /></span>
+          <span className="font-num text-[1.5rem] leading-none">{Math.round(bpm)}</span>
+          <span className="text-[0.75rem] text-muted font-bold">bpm</span>
+          {queda > 0 && <span className="text-[0.8125rem] font-extrabold ml-1" style={{ color: "rgb(var(--c-marca-texto))" }}>−{queda} desde o fim da série</span>}
+        </div>
+      )}
       <div className="text-[0.9375rem] text-muted mt-6 text-center leading-relaxed">
         Em seguida: <span className="text-ink font-bold">{proxima}</span>
       </div>

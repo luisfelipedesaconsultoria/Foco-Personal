@@ -1,11 +1,11 @@
 // Memória das listas (src/lib/cacheDados.js + useResource): a segunda visita abre sem "carregando" e confirma ao fundo;
 // uma gravação apaga o que estava guardado; uma leitura que saiu antes da gravação não volta a ser guardada; falha de
-// rede com o guardado na tela não vira tela de erro. Usa a página scripts/cache-harness (servidor simulado), não o demo.
+// rede com o guardado na tela não vira tela de erro. Usa a página scripts/harness (servidor simulado), não o demo.
 //   1) VITE_ENABLE_DEMO=true npx vite --port 5199 --strictPort
 //   2) node scripts/fluxos-cache.mjs
 import { sessao, dormir } from "./edge.mjs";
 
-const url = "http://localhost:5199/scripts/cache-harness/index.html";
+const url = "http://localhost:5199/scripts/harness/index.html";
 let falhas = 0;
 const confere = (ok, msg) => {
   console.log(`${ok ? "  ok " : "  FALHOU"} ${msg}`);

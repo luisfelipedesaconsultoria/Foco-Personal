@@ -343,8 +343,14 @@ button.btn-mais.bg-green:not([aria-pressed]):active:not(:disabled) { transform: 
 @media (prefers-reduced-motion: reduce) {
   button.btn-mais.bg-green:not([aria-pressed]) { transition: none; }
   button.btn-mais.bg-green:not([aria-pressed]):active:not(:disabled) { transform: none; }
-  .selo-pop, .logo-entra, .respira { animation: none !important; }
+  .selo-pop, .logo-entra, .respira, .coracao-bate, .anel-bate { animation: none !important; }
 }
+
+/* Descanso com bracelete: o coração e o anel batem no ritmo real (--batida = duração de um batimento). Dois pulsos por ciclo, como um coração. */
+@keyframes coracaoBate { 0%, 56%, 100% { transform: scale(1); } 12% { transform: scale(1.22); } 26% { transform: scale(1); } 40% { transform: scale(1.12); } }
+@keyframes anelBate { 0%, 30%, 100% { transform: scale(1); } 12% { transform: scale(1.018); } }
+.coracao-bate { display: inline-flex; animation: coracaoBate var(--batida, 800ms) ease-in-out infinite; }
+.anel-bate { animation: anelBate var(--batida, 800ms) ease-out infinite; }
 
 /* Fileira que rola de lado (estilo catálogo), com encaixe nos cartões. */
 .fileira {

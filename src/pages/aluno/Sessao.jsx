@@ -17,6 +17,7 @@ import { useTreinoAluno } from "../../context/TreinoAluno";
 import { ChipMeta } from "../../components/aula/MetaUI";
 import { hojeISO } from "../../lib/format";
 import CompartilharImagem from "../../components/CompartilharImagem";
+import Contagem from "../../components/Contagem";
 import { identidadeDoAluno } from "../../lib/cartaoImagem";
 import { marcarAluno } from "../../lib/mesa";
 import { suave } from "../../lib/tema";
@@ -650,10 +651,10 @@ export default function Sessao({ atendimento = null, faixaMesa = null }) {
         </div>
 
         <div className="grid grid-cols-2 gap-2.5 mt-6">
-          <Numero icone={IconDumbbell} valor={sessaoFinal?.seriesFeitas ?? r.series} rotulo={`séries de ${sessaoFinal?.seriesPrevistas ?? r.previstas}`} />
-          <Numero icone={IconFlame} valor={(sessaoFinal?.volumeKg ?? r.volume) ? `${Math.round(sessaoFinal?.volumeKg ?? r.volume).toLocaleString("pt-BR")}` : "—"} rotulo="kg levantados" cor="#FF7A45" />
+          <Numero icone={IconDumbbell} valor={<Contagem para={sessaoFinal?.seriesFeitas ?? r.series} ativo={!!resultado} />} rotulo={`séries de ${sessaoFinal?.seriesPrevistas ?? r.previstas}`} />
+          <Numero icone={IconFlame} valor={(sessaoFinal?.volumeKg ?? r.volume) ? <Contagem para={Math.round(sessaoFinal?.volumeKg ?? r.volume)} ativo={!!resultado} formato={(n) => Math.round(n).toLocaleString("pt-BR")} /> : "—"} rotulo="kg levantados" cor="#FF7A45" />
           <Numero icone={IconHeartbeat} valor={duracaoCurta(sessaoFinal?.duracaoSeg ?? decorrido)} rotulo="de treino" cor="#FF6B6B" />
-          <Numero icone={IconBolt} valor={resultado ? `+${sessaoFinal?.xp ?? 0}` : `${r.exercicios}/${r.exerciciosPrevistos}`} rotulo={resultado ? "XP ganhos" : "exercícios feitos"} cor="#FFB020" />
+          <Numero icone={IconBolt} valor={resultado ? <Contagem para={sessaoFinal?.xp ?? 0} formato={(n) => `+${n}`} /> : `${r.exercicios}/${r.exerciciosPrevistos}`} rotulo={resultado ? "XP ganhos" : "exercícios feitos"} cor="#FFB020" />
         </div>
 
         {resultado && cardioFim?.sessao && (
@@ -958,7 +959,7 @@ export default function Sessao({ atendimento = null, faixaMesa = null }) {
         </Sheet>
       )}
 
-      {descanso && <TelaDescanso duracao={descanso.duracao} proxima={descanso.proxima} metodo={descanso.metodo} onFim={() => setDescanso(null)} />}
+      {descanso && <TelaDescanso duracao={descanso.duracao} proxima={descanso.proxima} metodo={descanso.metodo} bpm={aoVivo?.noAr ? aoVivo.treino?.bpm : null} onFim={() => setDescanso(null)} />}
     </>
   );
 }
