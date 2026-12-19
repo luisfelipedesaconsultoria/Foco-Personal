@@ -195,7 +195,7 @@ export default function ProgramaBuilder({ modo = "modelo", inicial, exercicios, 
             await post("/api/treinos-templates", { ...comumModelo, modalidade, nivel: nivel || null, objetivo: objetivo || null, semanas: semanasNum > 0 ? semanasNum : null }).catch(() => {});
           }
           const alvo = (alunos || []).find((a) => a.id === alunoSel)?.nome;
-          toast(`Treino atribuído${alvo ? ` a ${alvo}` : ""}. Ele já aparece no app do aluno.`, "ok");
+          toast(`Treino atribuído${alvo ? ` a ${alvo}` : ""}. Ele já aparece no app do aluno.`, "feito");
         }
       }
       onSaved?.();

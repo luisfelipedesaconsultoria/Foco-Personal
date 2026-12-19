@@ -110,7 +110,7 @@ export default function Financeiro() {
         return;
       }
       await post("/api/pagamentos", { alunoId: form.alunoId, referencia: form.referencia.trim(), data: form.data, valor: reais === null ? null : Math.round(reais * 100) });
-      toast("Cobrança registrada. O aluno vê no app.", "ok");
+      toast("Cobrança registrada. O aluno vê no app.", "feito");
       setAberto(false);
       refetch();
     } catch (err) {

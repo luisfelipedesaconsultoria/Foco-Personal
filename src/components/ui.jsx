@@ -14,34 +14,149 @@ function destravarRolagem() {
   if (travasDeRolagem === 0) document.body.style.overflow = "";
 }
 
-// Modal de baixo para cima: fecha com Escape ou clicando fora, e é anunciado
-// como diálogo para leitores de tela.
+// Modal de baixo para cima. Fecha com Escape, clicando fora, no X ou arrastando a alça (ou o título) para baixo; sai com animação
+// (a folha desce e o fundo esmaece) em vez de sumir de uma vez. É anunciado como diálogo para leitores de tela: o foco entra na
+// folha, fica preso nela enquanto está aberta e volta ao botão de origem ao fechar.
+const SAIDA_MS = 200;
+const semMovimento = () => typeof window !== "undefined" && !!window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const ehCampoTexto = (el) => !!el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+const FOCAVEIS = 'a[href], button:not(:disabled), input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
+
 export function Sheet({ title, onClose, children }) {
   const fechar = useRef(onClose);
   fechar.current = onClose;
+  const folha = useRef(null);
+  const fundo = useRef(null);
+  const montada = useRef(true);
+  const saindo = useRef(false);
+  const arrasto = useRef(null); // { y0, t0, dy, ultimoY, ultimoT, v }
+
+  // Anima a saída e só então avisa quem abriu. Se quem abriu recusar o fechamento (ex.: "salvando…"), a folha volta ao lugar.
+  const sair = (ms = SAIDA_MS) => {
+    if (saindo.current) return;
+    const el = folha.current;
+    const bg = fundo.current;
+    if (semMovimento() || !el || !bg) {
+      fechar.current();
+      return;
+    }
+    saindo.current = true;
+    el.style.animation = "none";
+    el.style.transition = `transform ${ms}ms cubic-bezier(0.4, 0, 1, 1)`;
+    el.style.transform = "translateY(105%)";
+    bg.style.transition = `opacity ${ms}ms ease-in`;
+    bg.style.opacity = "0";
+    setTimeout(() => {
+      if (!montada.current) return; // a tela já tirou a folha por outro caminho
+      fechar.current();
+      setTimeout(() => {
+        if (!montada.current) return;
+        saindo.current = false;
+        el.style.transition = "transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1)";
+        el.style.transform = "";
+        bg.style.transition = "opacity 0.2s ease-out";
+        bg.style.opacity = "";
+      }, 60);
+    }, ms);
+  };
+
   useEffect(() => {
-    const onKey = (e) => e.key === "Escape" && fechar.current();
+    montada.current = true;
+    const origem = document.activeElement;
+    const el = folha.current;
+    if (el && !el.contains(document.activeElement)) el.focus({ preventScroll: true });
+    const onKey = (e) => {
+      if (e.key === "Escape") {
+        sair();
+        return;
+      }
+      if (e.key !== "Tab" || !el) return;
+      const itens = [...el.querySelectorAll(FOCAVEIS)].filter((n) => n.offsetParent !== null);
+      if (itens.length === 0) {
+        e.preventDefault();
+        return;
+      }
+      const primeiro = itens[0];
+      const ultimo = itens[itens.length - 1];
+      if (e.shiftKey && (document.activeElement === primeiro || document.activeElement === el)) {
+        e.preventDefault();
+        ultimo.focus();
+      } else if (!e.shiftKey && document.activeElement === ultimo) {
+        e.preventDefault();
+        primeiro.focus();
+      }
+    };
     document.addEventListener("keydown", onKey);
     travarRolagem();
     return () => {
+      montada.current = false;
       document.removeEventListener("keydown", onKey);
       destravarRolagem();
+      // Devolve o foco ao botão que abriu a folha (menos a um campo de texto, para não abrir o teclado sozinho).
+      if (origem && origem !== document.body && document.contains(origem) && !ehCampoTexto(origem)) origem.focus({ preventScroll: true });
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Arrastar a alça (ou o título) para baixo: a folha acompanha o dedo e o fundo clareia. Passou de 90 px ou foi rápido, fecha;
+  // senão volta ao lugar. O movimento é feito direto no elemento (sem redesenhar a tela a cada pixel).
+  const arrastar = {
+    onPointerDown: (e) => {
+      if (saindo.current || (e.pointerType === "mouse" && e.button !== 0)) return;
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+      arrasto.current = { y0: e.clientY, dy: 0, ultimoY: e.clientY, ultimoT: e.timeStamp, v: 0 };
+      if (folha.current) {
+        folha.current.style.animation = "none";
+        folha.current.style.transition = "none";
+      }
+      if (fundo.current) fundo.current.style.transition = "none";
+    },
+    onPointerMove: (e) => {
+      const a = arrasto.current;
+      if (!a || !folha.current) return;
+      a.dy = Math.max(0, e.clientY - a.y0);
+      const dt = e.timeStamp - a.ultimoT;
+      if (dt > 0) a.v = (e.clientY - a.ultimoY) / dt;
+      a.ultimoY = e.clientY;
+      a.ultimoT = e.timeStamp;
+      folha.current.style.transform = `translateY(${a.dy}px)`;
+      if (fundo.current) fundo.current.style.opacity = String(Math.max(0.2, 1 - a.dy / 420));
+    },
+    onPointerUp: () => {
+      const a = arrasto.current;
+      arrasto.current = null;
+      if (!a || !folha.current) return;
+      if (a.dy > 90 || (a.dy > 24 && a.v > 0.6)) {
+        sair(160);
+      } else {
+        folha.current.style.transition = "transform 0.22s cubic-bezier(0.34, 1.3, 0.64, 1)";
+        folha.current.style.transform = "";
+        if (fundo.current) {
+          fundo.current.style.transition = "opacity 0.2s ease-out";
+          fundo.current.style.opacity = "";
+        }
+      }
+    },
+  };
+  arrastar.onPointerCancel = arrastar.onPointerUp;
+
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-[2px] z-50 flex items-end justify-center" onClick={onClose}>
+    <div ref={fundo} className="fixed inset-0 bg-black/60 backdrop-blur-[2px] z-50 flex items-end justify-center backdrop-fade" onClick={() => sair()}>
       <div
+        ref={folha}
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="w-full max-w-[420px] bg-surface rounded-t-[28px] px-5 pt-3 pb-[calc(2rem+env(safe-area-inset-bottom))] sheet-enter max-h-[90vh] overflow-y-auto overscroll-contain"
+        tabIndex={-1}
+        className="w-full max-w-[420px] bg-surface rounded-t-[28px] px-5 pt-3 pb-[calc(2rem+env(safe-area-inset-bottom))] sheet-enter max-h-[90vh] overflow-y-auto overscroll-contain outline-none"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="w-10 h-1.5 rounded-full bg-line mx-auto mb-3" aria-hidden="true" />
+        <div {...arrastar} className="-mt-3 pt-3.5 pb-3 cursor-grab touch-none select-none" data-testid="alca-da-folha">
+          <div className="w-10 h-1.5 rounded-full bg-line mx-auto" aria-hidden="true" />
+        </div>
         <div className="flex items-center justify-between mb-4">
-          <div className="titulo-atleta text-[1.375rem]">{title}</div>
-          <button onClick={onClose} aria-label="Fechar" className="toque w-11 h-11 -mr-2.5 flex items-center justify-center text-muted rounded-[12px]">
+          <div {...arrastar} className="titulo-atleta text-[1.375rem] flex-1 min-w-0 touch-none select-none">{title}</div>
+          <button onClick={() => sair()} aria-label="Fechar" className="toque w-11 h-11 -mr-2.5 flex items-center justify-center text-muted rounded-[12px]">
             <IconClose size={18} />
           </button>
         </div>

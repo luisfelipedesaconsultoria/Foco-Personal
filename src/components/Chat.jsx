@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useMensagens, useEnviarMensagem, useMarcarMensagensLidas } from "../hooks/useData";
 import { Spinner, EmptyState, ErrorState, inputCls } from "./ui";
+import { useToast } from "./Toast";
 import { IconSend, IconMegaphone } from "../icons";
 
 // Frases prontas: tocar preenche o campo (dá para editar antes de enviar). Cada lado tem as suas.
@@ -43,8 +44,11 @@ export default function Chat({ alunoId, meuPapel, respostasRapidas = true }) {
   const { data, loading, error, refetch, reload } = useMensagens(alunoId);
   const enviar = useEnviarMensagem(alunoId);
   const marcarLidas = useMarcarMensagensLidas(alunoId);
+  const toast = useToast();
   const [texto, setTexto] = useState("");
-  const [enviando, setEnviando] = useState(false);
+  // Mensagens que já saíram da caixa de texto e ainda não foram confirmadas pelo servidor (estado: "enviando" ou "falhou").
+  const [pendentes, setPendentes] = useState([]);
+  const fila = useRef(Promise.resolve()); // uma de cada vez, para a ordem da conversa não se misturar
   const fimRef = useRef(null);
   const campoRef = useRef(null);
 
@@ -56,7 +60,7 @@ export default function Chat({ alunoId, meuPapel, respostasRapidas = true }) {
 
   useEffect(() => {
     fimRef.current?.scrollIntoView({ block: "end" });
-  }, [data?.length]);
+  }, [data?.length, pendentes.length]);
 
   // Atualiza sozinho. Chegou mensagem do outro lado com a conversa aberta: já conta como lida.
   useEffect(() => {
@@ -76,18 +80,32 @@ export default function Chat({ alunoId, meuPapel, respostasRapidas = true }) {
     campoRef.current?.focus();
   };
 
-  const handleEnviar = async () => {
-    const t = texto.trim();
-    if (!t || enviando) return;
-    setEnviando(true);
-    try {
-      await enviar(t);
-      setTexto("");
-      refetch();
-    } finally {
-      setEnviando(false);
-    }
+  // A mensagem aparece na hora, ainda "enviando", e o campo já fica livre para a próxima. Quando o servidor confirma, a conversa é
+  // recarregada e a bolha provisória some (a de verdade já está lá). Se falhar, a bolha fica marcada e um toque tenta de novo.
+  const despachar = (id, t) => {
+    fila.current = fila.current.then(async () => {
+      setPendentes((l) => l.map((p) => (p.id === id ? { ...p, estado: "enviando" } : p)));
+      try {
+        await enviar(t);
+        await refetch();
+        setPendentes((l) => l.filter((p) => p.id !== id));
+      } catch (err) {
+        setPendentes((l) => l.map((p) => (p.id === id ? { ...p, estado: "falhou" } : p)));
+        toast(err?.message || "Não foi possível enviar a mensagem.");
+      }
+    });
   };
+  const handleEnviar = () => {
+    const t = texto.trim();
+    if (!t) return;
+    const id = `pendente-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    setPendentes((l) => [...l, { id, texto: t, enviadoEm: new Date().toISOString(), remetente: meuPapel, estado: "enviando" }]);
+    setTexto("");
+    campoRef.current?.focus();
+    despachar(id, t);
+  };
+  const tentarDeNovo = (p) => despachar(p.id, p.texto);
+  const conversa = [...(data || []), ...pendentes];
 
   return (
     <div className="flex flex-col">
@@ -98,19 +116,29 @@ export default function Chat({ alunoId, meuPapel, respostasRapidas = true }) {
           </div>
         ) : error && !data ? (
           <ErrorState message={error} onRetry={reload} />
-        ) : !data?.length ? (
+        ) : !conversa.length ? (
           <EmptyState icon={IconMegaphone} title="Nenhuma mensagem ainda" description="Mande o primeiro oi." />
         ) : (
-          data.map((m, i) => {
+          conversa.map((m, i) => {
             const meu = m.remetente === meuPapel;
-            const novoDia = i === 0 || rotuloDia(data[i - 1].enviadoEm) !== rotuloDia(m.enviadoEm);
+            const novoDia = i === 0 || rotuloDia(conversa[i - 1].enviadoEm) !== rotuloDia(m.enviadoEm);
+            const falhou = m.estado === "falhou";
+            const provisoria = !!m.estado;
+            const bolha = `max-w-[80%] px-3.5 py-[11px] text-[0.9rem] leading-[1.35] ${meu ? "ml-auto bg-green text-onGreen font-semibold rounded-[16px_16px_4px_16px]" : "bg-surface2 rounded-[16px_16px_16px_4px]"}`;
             return (
               <React.Fragment key={m.id}>
                 {novoDia && <div className="text-center text-[0.6875rem] font-extrabold tracking-[0.12em] uppercase text-muted">{rotuloDia(m.enviadoEm)}</div>}
-                <div className={`max-w-[80%] px-3.5 py-[11px] text-[0.9rem] leading-[1.35] ${meu ? "ml-auto bg-green text-onGreen font-semibold rounded-[16px_16px_4px_16px]" : "bg-surface2 rounded-[16px_16px_16px_4px]"}`}>
-                  <div className="whitespace-pre-wrap break-words">{m.texto}</div>
-                  <small className="block text-[0.6875rem] font-bold opacity-75 mt-1">{hora(m.enviadoEm)}</small>
-                </div>
+                {falhou ? (
+                  <button type="button" onClick={() => tentarDeNovo(m)} data-testid="mensagem-falhou" className="max-w-[80%] px-3.5 py-[11px] text-[0.9rem] leading-[1.35] ml-auto text-left toque min-h-[44px] bg-surface2 text-ink border-2 border-coral rounded-[16px_16px_4px_16px]">
+                    <div className="whitespace-pre-wrap break-words">{m.texto}</div>
+                    <small className="block text-[0.6875rem] font-extrabold text-coral mt-1">Não enviada · toque para tentar de novo</small>
+                  </button>
+                ) : (
+                  <div className={`${bolha} ${provisoria ? "opacity-70" : ""}`} data-testid={provisoria ? "mensagem-enviando" : undefined}>
+                    <div className="whitespace-pre-wrap break-words">{m.texto}</div>
+                    <small className="block text-[0.6875rem] font-bold opacity-75 mt-1">{provisoria ? "enviando…" : hora(m.enviadoEm)}</small>
+                  </div>
+                )}
               </React.Fragment>
             );
           })
@@ -143,8 +171,8 @@ export default function Chat({ alunoId, meuPapel, respostasRapidas = true }) {
             }
           }}
         />
-        <button onClick={handleEnviar} disabled={!texto.trim() || enviando} aria-label="Enviar mensagem" className="min-h-[48px] min-w-[48px] rounded-[12px] bg-green text-onGreen flex items-center justify-center disabled:opacity-50 flex-shrink-0">
-          {enviando ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : <IconSend size={17} />}
+        <button onClick={handleEnviar} disabled={!texto.trim()} aria-label="Enviar mensagem" className="min-h-[48px] min-w-[48px] rounded-[12px] bg-green text-onGreen flex items-center justify-center disabled:opacity-50 flex-shrink-0">
+          <IconSend size={17} />
         </button>
       </div>
     </div>

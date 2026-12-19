@@ -135,6 +135,16 @@ select {
   text-overflow: ellipsis;
 }
 
+/* Campos de texto com 16px no celular: abaixo disso o iPhone dá zoom sozinho ao tocar no campo. É isso que permite deixar o zoom
+   por pinça liberado (acessibilidade) sem a tela "pular" ao digitar. O campo do código, que já é maior (font-num), fica como está. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="button"]):not([type="submit"]):not(.font-num),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
 /* Quem pediu menos movimento no aparelho não vê as animações de entrada. */
 @media (prefers-reduced-motion: reduce) {
   .page-enter,
@@ -232,9 +242,16 @@ h1, h1.font-display { font-stretch: 72%; font-weight: 800; text-transform: upper
 }
 .painel-avisos { transform-origin: top right; animation: painelEntra 0.26s cubic-bezier(0.2, 0.9, 0.25, 1.1); }
 @keyframes fundoEntra { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fundoSai { from { opacity: 1; } to { opacity: 0; } }
 .backdrop-fade { animation: fundoEntra 0.2s ease-out; }
+.backdrop-sai { animation: fundoSai 0.18s ease-in forwards; }
+/* Aviso rápido (Toast): entra subindo rápido e sai esmaecendo, sem o efeito elástico (é uma tela de uso frequente). */
+@keyframes toastEntra { from { transform: translate(-50%, 12px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+@keyframes toastSai { from { transform: translate(-50%, 0); opacity: 1; } to { transform: translate(-50%, 8px); opacity: 0; } }
+.toast-entra { animation: toastEntra 0.2s var(--mov-suave, ease-out) both; }
+.toast-sai { animation: toastSai 0.18s ease-in both; }
 @media (prefers-reduced-motion: reduce) {
-  .painel-avisos, .backdrop-fade { animation: none !important; }
+  .painel-avisos, .backdrop-fade, .backdrop-sai, .toast-entra, .toast-sai { animation: none !important; }
 }
 
 /* ---------- Animações de comemoração ---------- */
@@ -288,25 +305,26 @@ button:not(:disabled):active, a[role="button"]:active, [role="button"]:active { 
   .btn-3d:active:not(:disabled), .toque:active, button.bg-green:not([aria-pressed]):active:not(:disabled) { transform: none; }
 }
 
-/* Entrada em sequência: os filhos aparecem um depois do outro. */
-.escalonar > * { animation: viewIn 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-.escalonar > *:nth-child(2) { animation-delay: 0.05s; }
-.escalonar > *:nth-child(3) { animation-delay: 0.1s; }
-.escalonar > *:nth-child(4) { animation-delay: 0.15s; }
-.escalonar > *:nth-child(5) { animation-delay: 0.2s; }
-.escalonar > *:nth-child(6) { animation-delay: 0.25s; }
-.escalonar > *:nth-child(n+7) { animation-delay: 0.3s; }
+/* Entrada em sequência: os filhos aparecem um depois do outro. O conjunto todo termina em 0,34 s (limite de 400 ms): estas telas
+   (início do aluno, menu Mais, ações rápidas) são abertas várias vezes por dia e o conteúdo já está pronto, então não vale esperar. */
+.escalonar > * { animation: viewIn 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.escalonar > *:nth-child(2) { animation-delay: 0.03s; }
+.escalonar > *:nth-child(3) { animation-delay: 0.06s; }
+.escalonar > *:nth-child(4) { animation-delay: 0.09s; }
+.escalonar > *:nth-child(n+5) { animation-delay: 0.12s; }
 @media (prefers-reduced-motion: reduce) { .escalonar > * { animation: none !important; } }
 
 /* ===== Movimento do app =====
    Uma linguagem só, pelos princípios de UX e animação:
    · entrada e saída suaves (--mov-suave) em tudo que aparece e some; efeito elástico (--mov-elastico) só onde há ganho (botão +, selos, sucesso);
    · antecipação e comprimir-e-esticar no botão +: afunda e estica ao tocar e volta com folga;
-   · origem do toque: a folha de ações cresce do botão + (ver .sheet-enter); stagger nas listas (.escalonar);
-   · limiar de Doherty: resposta ao toque imediata (sem transição na descida) e esqueletos no lugar de espera;
+   · origem do toque: a folha de ações cresce do botão + (ver .sheet-enter); stagger nas listas (.escalonar, tudo pronto em 0,34 s);
+   · folhas e avisos saem animados (a folha desce, o fundo esmaece) e a folha acompanha o dedo ao ser arrastada para baixo;
+   · limiar de Doherty: resposta ao toque imediata (sem transição na descida); esqueletos no início do aluno e do personal, na agenda e nos
+     cartões de aula (as outras telas ainda mostram um spinner);
    · frequência de uso: o que se repete o dia todo (abas, listas) anima pouco e rápido; o que é raro ou de conquista (sucesso, meta batida) tem mais cena;
    · movimento interrompível: transições de CSS (não keyframes) onde o toque pode inverter no meio;
-   · regra de pico e fim: o final de uma tarefa (atribuir, cobrar, concluir treino) ganha o "pop" de sucesso.
+   · regra de pico e fim: o final de uma tarefa (atribuir, cobrar, concluir treino) ganha o "pop" de sucesso (no Toast é o tipo "feito").
    Quem pede menos movimento no aparelho (prefers-reduced-motion) não vê nenhum deles. */
 :root {
   --mov-suave: cubic-bezier(0.4, 0, 0.2, 1);
