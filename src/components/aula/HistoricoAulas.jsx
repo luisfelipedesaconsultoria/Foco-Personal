@@ -110,7 +110,7 @@ export function HistoricoAulasAluno({ versao }) {
           </div>
           <div className="text-right flex-shrink-0">
             <div className="font-num text-[1.25rem] leading-none text-greenText">+{a.xp}</div>
-            <div className="text-[0.625rem] font-bold text-muted">XP · {a.posicao}º de {a.participantes}</div>
+            <div className="text-[0.6875rem] font-bold text-muted">XP · {a.posicao}º de {a.participantes}</div>
           </div>
         </Card>
       ))}

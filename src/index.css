@@ -11,7 +11,7 @@ html[data-tema="escuro"] {
   --c-surface2: 37 37 34;
   --c-line: 52 51 47;
   --c-ink: 245 243 238;
-  --c-muted: 157 153 143;
+  --c-muted: 172 168 158;
   --c-marca: 213 161 6;
   --c-marca-texto: 248 202 62;
   --c-marca-suave: 252 224 134;
@@ -19,7 +19,7 @@ html[data-tema="escuro"] {
   --c-on-marca: 24 16 2;
   --c-coral: 255 122 69;
   --c-atencao-texto: 224 162 56;
-  --c-sucesso-texto: 47 163 122;
+  --c-sucesso-texto: 70 186 146;
   --c-roxo-texto: 127 119 221;
   --c-azul-texto: 95 168 255;
   --c-laranja-texto: 232 116 45;
@@ -495,7 +495,7 @@ svg.contornos { position: absolute; inset: 0; width: 100%; height: 100%; fill: n
 .f-secao a, .f-secao button { font-size: 0.8125rem; font-weight: 800; color: rgb(var(--c-marca-texto)); }
 .f-ex { display: flex; gap: 12px; align-items: center; padding: 9px 0; border-top: 1px solid rgb(var(--c-line)); width: 100%; text-align: left; position: relative; }
 .f-ex:first-child { border-top: 0; }
-.f-ex .n { font: 800 1.375rem "Archivo", "Figtree", sans-serif; font-stretch: 78%; width: 30px; color: rgb(var(--c-ink) / 0.28); }
+.f-ex .n { font: 800 1.375rem "Archivo", "Figtree", sans-serif; font-stretch: 78%; width: 30px; color: rgb(var(--c-muted)); }
 .f-ex.on .n { color: rgb(var(--c-marca-texto)); }
 .f-ex.bi::before { content: ""; position: absolute; left: -18px; top: 10px; bottom: 10px; width: 3px; background: rgb(var(--c-atencao-texto)); }
 .f-ex .g { flex: 1; min-width: 0; }

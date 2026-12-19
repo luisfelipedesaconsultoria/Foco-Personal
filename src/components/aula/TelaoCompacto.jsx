@@ -109,7 +109,7 @@ function CartaoMicro({ p, w, h, meta }) {
           {d.bateu ? (
             <span data-testid="selo-meta-batida" className="pop flex-shrink-0 inline-flex" style={{ color: OURO }} aria-label="Meta batida"><IconTrophy size={13} /></span>
           ) : p.semSinal ? null : (
-            <span className="font-extrabold flex-shrink-0" style={{ fontSize: 10.5, color: corTxt }}>Z{p.zona.zone}</span>
+            <span className="font-extrabold flex-shrink-0" style={{ fontSize: 11, color: corTxt }}>Z{p.zona.zone}</span>
           )}
         </div>
         <div className="flex-1 min-h-0 grid items-center" style={{ gridTemplateColumns: "1fr 1fr", gap: 4 }}>
@@ -296,7 +296,7 @@ function Calorias({ a, modo = "tile", k = 1 }) {
       </div>
       <div className="grid items-baseline gap-1" style={{ gridTemplateColumns: "1fr auto" }}>
         <T textos={[String(total)]} max={28 * k} min={14} className="font-num leading-none tabular-nums text-ink" />
-        <span className="text-muted font-bold" style={{ fontSize: 10.5 * k }}>kcal</span>
+        <span className="text-muted font-bold" style={{ fontSize: 11 * k }}>kcal</span>
       </div>
       <T textos={[`${n} ${n === 1 ? "aluno" : "alunos"}${n > 1 ? ` · média ${Math.round(total / n)}` : ""}`, `${n} ${n === 1 ? "aluno" : "alunos"}`, `${n} al.`]} max={10 * k} min={8.5} className="text-muted font-semibold" />
     </div>
@@ -430,9 +430,9 @@ function Cabecalho({ a, comecou, onSair }) {
     <div className="flex items-center justify-between gap-2 flex-shrink-0">
       <div className="flex-1 min-w-0">
         {comecou ? (
-          <span className="inline-flex items-center gap-1.5 text-[0.625rem] font-extrabold tracking-[0.16em] text-[#FF6B6B]"><span className="ponto-ao-vivo" /> AO VIVO{codigo}</span>
+          <span className="inline-flex items-center gap-1.5 text-[0.6875rem] font-extrabold tracking-[0.16em] text-[#FF6B6B]"><span className="ponto-ao-vivo" /> AO VIVO{codigo}</span>
         ) : (
-          <span data-testid="telao-preparacao" className="inline-flex items-center gap-1.5 text-[0.625rem] font-extrabold tracking-[0.16em] text-[#FFB020]"><span className="ponto-ao-vivo" style={{ background: "#FFB020", animation: "none" }} /> SALA DE PREPARAÇÃO{codigo}</span>
+          <span data-testid="telao-preparacao" className="inline-flex items-center gap-1.5 text-[0.6875rem] font-extrabold tracking-[0.16em] text-[#FFB020]"><span className="ponto-ao-vivo" style={{ background: "#FFB020", animation: "none" }} /> SALA DE PREPARAÇÃO{codigo}</span>
         )}
         <T textos={[a.aula.titulo]} max={16} min={12} quebrar className="font-display font-bold" />
       </div>

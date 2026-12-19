@@ -153,7 +153,7 @@ export function FeedbackSheet({ nome, feitas, total, parcial, onSalvar, onPular,
         {DIFICULDADES.map(([v, emoji, r]) => (
           <button key={v} onClick={() => setDificuldade(v)} aria-pressed={dificuldade === v} className={`rounded-[14px] border-2 py-2 flex flex-col items-center gap-0.5 ${dificuldade === v ? "border-green bg-greenDim" : "border-line"}`}>
             <span className="text-[1.375rem] leading-none">{emoji}</span>
-            <span className={`text-[0.625rem] font-bold ${dificuldade === v ? "text-greenText" : "text-muted"}`}>{r}</span>
+            <span className={`text-[0.6875rem] font-bold ${dificuldade === v ? "text-greenText" : "text-muted"}`}>{r}</span>
           </button>
         ))}
       </div>

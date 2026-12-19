@@ -66,7 +66,7 @@ function NivelCard({ versao }) {
     <div className="rounded-[14px] border p-4 relative overflow-hidden" style={{ borderColor: suave("rgb(var(--c-marca))", 40), background: "rgb(var(--c-marca) / 0.20)" }}>
       <div className="flex items-center gap-4">
         <ProgressRing pct={n.pct} size={86} stroke={8}>
-          <span className="text-[0.5625rem] font-extrabold tracking-wider text-muted -mb-0.5">NÍVEL</span>
+          <span className="text-[0.6875rem] font-extrabold tracking-wider text-muted -mb-0.5">NÍVEL</span>
           <span className="font-num text-[2.25rem] leading-none">{n.numero}</span>
         </ProgressRing>
         <div className="flex-1 min-w-0">
@@ -101,10 +101,10 @@ function AulaDisponivel({ t, aluno }) {
   return (
     <>
       <div className="mt-3 rounded-[14px] border p-4 relative overflow-hidden sobe" style={{ borderColor: "rgb(255 59 59 / 0.5)", background: "rgb(255 59 59 / 0.18) 66%)" }}>
-        <span className="inline-flex items-center gap-2 text-[0.6875rem] font-extrabold tracking-[0.16em] text-[#FF6B6B]"><span className="ponto-ao-vivo" /> {t.aulaAtiva.comecouEm ? "AULA AO VIVO" : "SALA ABERTA"}</span>
+        <span className="inline-flex items-center gap-2 text-[0.6875rem] font-extrabold tracking-[0.16em] text-[rgb(var(--c-vermelho-texto))]"><span className="ponto-ao-vivo" /> {t.aulaAtiva.comecouEm ? "AULA AO VIVO" : "SALA ABERTA"}</span>
         <div className="font-display font-bold text-[1.25rem] mt-1 leading-tight">{t.aulaAtiva.titulo}</div>
         <div className="text-[0.8125rem] text-muted mt-1 leading-relaxed">{aluno?.treinadorNome ? `${String(aluno.treinadorNome).split(" ")[0]} abriu` : "Seu personal abriu"} a aula. Entre para aparecer no ranking e ganhar XP.</div>
-        {t.gam && t.aulaAtiva.meta && <div data-testid="meta-da-aula" className="inline-flex items-center rounded-[7px] px-3 py-1 mt-2 text-[0.75rem] font-extrabold" style={{ color: "#FFD23F", background: suave("#FFD23F", 16) }}>Meta da aula: {rotuloMeta(t.aulaAtiva.meta)} · +25 XP se bater</div>}
+        {t.gam && t.aulaAtiva.meta && <div data-testid="meta-da-aula" className="inline-flex items-center rounded-[7px] px-3 py-1 mt-2 text-[0.75rem] font-extrabold" style={{ color: "rgb(var(--c-atencao-texto))", background: suave("#FFD23F", 16) }}>Meta da aula: {rotuloMeta(t.aulaAtiva.meta)} · +25 XP se bater</div>}
         <PrimaryButton onClick={() => setAbrindo(true)} className="!mt-3.5"><IconPlay size={17} /> Entrar na aula</PrimaryButton>
       </div>
       {abrindo && (
@@ -190,7 +190,7 @@ function Preparo({ t }) {
   const cor = lendo ? x.zone?.color || "rgb(var(--c-marca))" : COR_SEM_LEITURA;
   const personal = t.aluno?.treinadorNome ? String(t.aluno.treinadorNome).split(" ")[0] : "o personal";
   const Item = ({ ok, children }) => (
-    <li className="flex items-start gap-2" style={{ color: ok ? undefined : "#FFB020" }}>
+    <li className="flex items-start gap-2" style={{ color: ok ? undefined : "rgb(var(--c-atencao-texto))" }}>
       {ok ? <IconCheck size={15} color="rgb(var(--c-marca-texto))" className="mt-0.5 flex-shrink-0" /> : <IconHeartbeat size={15} className="mt-0.5 flex-shrink-0" />}
       <span>{children}</span>
     </li>

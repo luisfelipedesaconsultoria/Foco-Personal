@@ -23,7 +23,7 @@ function Passo({ campo, valor, onMudar, rotulo }) {
       <button onClick={muda(-1)} aria-label={`Diminuir ${rotulo}`} className="w-[34px] h-full text-[1.125rem] font-bold toque flex-shrink-0">−</button>
       <span className="flex-1 min-w-0 text-center leading-none" aria-live="polite">
         <span className="font-num text-[1rem] font-extrabold">{valor != null ? kg(valor) : "—"}</span>
-        <span className="text-[0.625rem] font-bold text-muted ml-0.5">{unidade}</span>
+        <span className="text-[0.6875rem] font-bold text-muted ml-0.5">{unidade}</span>
       </span>
       <button onClick={muda(1)} aria-label={`Aumentar ${rotulo}`} className="w-[34px] h-full text-[1.125rem] font-bold toque flex-shrink-0">+</button>
     </div>
@@ -52,7 +52,7 @@ export default function CapturaMetodo({ captura, extras, onMudar, onAbrir }) {
   let botaoJaMostrado = false;
   return (
     <div data-testid="captura-metodo" data-metodo={captura.chave} className="mt-2 rounded-[14px] border px-2.5 py-2" style={{ borderColor: suave(COR, 45), background: suave(COR, 8) }}>
-      <div className="text-[0.625rem] font-extrabold tracking-[0.16em] uppercase mb-1.5" style={{ color: COR }}>
+      <div className="text-[0.6875rem] font-extrabold tracking-[0.16em] uppercase mb-1.5" style={{ color: COR }}>
         {nome} · anote{captura.titulo ? ` · ${captura.titulo}` : ""}
       </div>
       <div className="space-y-1.5">

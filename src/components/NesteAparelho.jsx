@@ -67,8 +67,8 @@ export default function NesteAparelho({ aluno }) {
   const subInstalar = ehIOS()
     ? "Toque em Compartilhar no Safari e escolha “Adicionar à Tela de Início”. É assim que o iPhone libera os avisos."
     : podeInstalarAgora()
-      ? "Abre mais rápido e não depende do navegador."
-      : "No Chrome, abra o menu (⋮) e escolha “Instalar app”.";
+      ? "Abre mais rápido, sem o navegador."
+      : "No Chrome: menu (⋮) e Instalar app.";
 
   return (
     <div data-testid="neste-aparelho">

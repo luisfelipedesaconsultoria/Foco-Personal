@@ -157,7 +157,7 @@ export function AneisSemana({ aluno }) {
         <ArcoSegmentado total={meta} feitos={feitos} size={108} rotulo={`Treinos: ${feitos} de ${meta}`}>
           <span className="numeral text-[2.25rem]">{feitos}</span>
           <span className="text-[0.6875rem] text-muted mt-0.5">de {meta}</span>
-          <span className="rotulo-atleta text-muted text-[0.5625rem] mt-1">treinos</span>
+          <span className="rotulo-atleta text-muted text-[0.6875rem] mt-1">treinos</span>
         </ArcoSegmentado>
         <button onClick={() => navigate("/aluno/cardio")} data-testid="semana-cardio" aria-label={`Cardio: ${minutos} de ${metaMin} minutos. Toque para treinar cardio`} className="flex-1 min-w-0 text-left toque min-h-[44px]">
           <div className="flex items-center gap-1.5 text-[0.75rem] font-bold text-muted"><IconHeartbeat size={15} /> Cardio <span className="text-greenText font-extrabold ml-auto">{aluno?.regras?.cardio?.extra === false ? "Aula ao vivo" : "Treinar"} ›</span></div>
@@ -194,7 +194,7 @@ export function SemanaTira({ aluno }) {
         const futuro = d > hoje;
         return (
           <div key={d} data-dia={d} className={`flex-1 h-[70px] rounded-[12px] flex flex-col items-center justify-center gap-1 ${ehHoje ? "bg-green text-onGreen" : "bg-surface"} ${futuro ? "opacity-60" : ""}`}>
-            <span className={`text-[0.625rem] font-extrabold tracking-[0.06em] ${ehHoje ? "opacity-70" : "text-muted"}`}>{rotulo}</span>
+            <span className={`text-[0.6875rem] font-extrabold tracking-[0.06em] ${ehHoje ? "opacity-80" : "text-muted"}`}>{rotulo}</span>
             <span className="numeral text-[1.125rem]">{Number(d.slice(8, 10))}</span>
             <span className={`foco-ponto ${feito ? (ehHoje ? "" : "text-green") : "opacity-25"}`} aria-hidden="true" />
           </div>

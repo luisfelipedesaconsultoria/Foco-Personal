@@ -60,7 +60,7 @@ export default function EvolucaoFotos({ alunoId, modo = "aluno", aluno }) {
   const miniatura = (av, f) => (
     <button key={f.campo} onClick={() => setVendo({ av, foto: f })} aria-label={`Ver foto ${f.rotulo} de ${formatarDataBR(av.data)}`} className="relative flex-1 min-w-0 aspect-[3/4] rounded-[12px] overflow-hidden bg-surface2">
       {f.url ? <img src={f.url} alt={f.rotulo} loading="lazy" className="w-full h-full object-cover" /> : <span className="absolute inset-0 flex items-center justify-center text-[0.6875rem] text-muted px-1 text-center">Foto salva, sem pré-visualização</span>}
-      <span className="absolute bottom-0 inset-x-0 text-[0.625rem] font-bold text-white bg-black/55 py-0.5 text-center truncate">{f.rotulo}</span>
+      <span className="absolute bottom-0 inset-x-0 text-[0.6875rem] font-bold text-white bg-black/55 py-0.5 text-center truncate">{f.rotulo}</span>
     </button>
   );
 

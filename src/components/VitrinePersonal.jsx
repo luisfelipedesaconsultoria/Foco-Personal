@@ -19,7 +19,7 @@ export default function VitrinePersonal({ aluno }) {
         {foto ? <img src={foto} alt="" onError={() => setFotoFalhou(true)} className="w-full h-full object-cover" draggable={false} /> : <img src="/logo.png" alt="" className="w-[84%] h-[84%] object-contain" draggable={false} />}
       </div>
       <div className="min-w-0 flex-1">
-        <div className="rotulo-atleta text-muted text-[0.5625rem]">Seu personal</div>
+        <div className="rotulo-atleta text-muted text-[0.6875rem]">Seu personal</div>
         <div className="font-extrabold text-[0.9375rem] leading-tight break-words">{nome}</div>
         {linhaApoio && <div className="text-[0.75rem] text-muted truncate">{linhaApoio}</div>}
         {v.frase && <p className="text-[0.75rem] leading-snug mt-0.5 text-muted line-clamp-2">“{v.frase}”</p>}

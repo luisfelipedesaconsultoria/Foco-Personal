@@ -69,27 +69,26 @@ export default function Perfil() {
   };
 
   return (
-    <div className="px-[18px] pt-6 pb-4 page-enter">
+    <div className="px-[18px] pt-4 pb-4 page-enter">
       <Titulo>Conta</Titulo>
 
-      <Card>
-        <FotoPerfil nome={aluno.nome} fotoUrl={aluno.fotoUrl} tamanho={64} detalhe={aluno.tipo} />
+      <Card className="!p-3.5">
+        <FotoPerfil nome={aluno.nome} fotoUrl={aluno.fotoUrl} tamanho={56} detalhe={aluno.tipo} />
       </Card>
 
-      <div className="f-secao mt-5 mb-2"><h2>Com seu personal</h2></div>
+      <div className="f-secao mt-4 mb-2"><h2>Com seu personal</h2></div>
       <ListaLinhas>
         <LinhaLink icon={IconMegaphone} titulo="Mensagens" sub="Converse direto com seu treinador" badge={naoLidas} onClick={() => navigate("/aluno/mensagens")} data-testid="abrir-mensagens" />
-        <LinhaLink icon={IconTarget} titulo="Meu perfil de treino" sub="Objetivo, rotina e cuidados que seu personal usa no seu treino" onClick={() => navigate("/aluno/diagnostico")} data-testid="abrir-diagnostico" />
+        <LinhaLink icon={IconTarget} titulo="Meu perfil de treino" sub="Objetivo, rotina e cuidados do seu treino" onClick={() => navigate("/aluno/diagnostico")} data-testid="abrir-diagnostico" />
         {dicas?.dicas?.length > 0 && <LinhaLink icon={IconBolt} titulo="Dicas do seu personal" sub="Para o seu nível e o seu objetivo" onClick={() => navigate("/aluno/dicas")} data-testid="abrir-dicas" />}
         <LinhaLink icon={IconCard} titulo="Meus pagamentos" sub="Cobranças, Pix e comprovantes" onClick={() => navigate("/aluno/pagamentos")} />
       </ListaLinhas>
       <CombinadosDoAluno aluno={aluno} />
 
-      <div className="f-secao mt-5 mb-2"><h2>Neste aparelho</h2></div>
+      <div className="f-secao mt-4 mb-2"><h2>Neste aparelho</h2></div>
       <NesteAparelho aluno={aluno} />
 
-      <div className="f-secao mt-5 mb-2"><h2>Ajuda e conta</h2></div>
-      <ListaLinhas>
+      <ListaLinhas className="mt-3">
         <LinhaLink icon={IconInfo} titulo="Como usar o app" sub="Para que serve cada menu e submenu" onClick={() => navigate("/aluno/tutorial")} data-testid="abrir-tutorial" />
       </ListaLinhas>
 
@@ -128,7 +127,7 @@ export default function Perfil() {
           </OutlineButton>
         </Sheet>
       )}
-      <RodapeSistema className="mt-8 mb-2" />
+      <RodapeSistema className="mt-5 mb-1" />
     </div>
   );
 }

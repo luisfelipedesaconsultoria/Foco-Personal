@@ -142,7 +142,7 @@ export function EnergiaTurma({ pontos, presentes = 0, config, grande = false, co
           <div className="flex items-center gap-1.5 font-display font-bold min-w-0 flex-1" style={{ color: "#FF9A6C", fontSize: grande ? "clamp(1rem, 1.8vw, 1.25rem)" : pequeno ? "0.8125rem" : "0.875rem" }}>
             <IconFlame size={grande ? 22 : pequeno ? 14 : 16} /> <span className="flex-1 min-w-0"><TextoAjustado textos={["Energia da turma", "Energia"]} max={grande ? 20 : pequeno ? 13 : 14} min={10} /></span>
           </div>
-          <span data-testid="marco-da-turma" className={`font-extrabold rounded-[12px] flex-shrink-0 ${grande ? "text-[0.9375rem] px-3 py-1" : "text-[0.625rem] px-2.5 py-0.5"}`} style={{ background: m.completa ? suave(OURO, 24) : "rgb(255 122 69 / 0.18)", color: m.completa ? OURO : "#FFB089" }}>
+          <span data-testid="marco-da-turma" className={`font-extrabold rounded-[12px] flex-shrink-0 ${grande ? "text-[0.9375rem] px-3 py-1" : "text-[0.6875rem] px-2.5 py-0.5"}`} style={{ background: m.completa ? suave(OURO, 24) : "rgb(255 122 69 / 0.18)", color: m.completa ? OURO : "#FFB089" }}>
             {m.atual ? m.atual.nome : "Esquentando"}
           </span>
         </div>

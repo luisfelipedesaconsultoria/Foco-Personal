@@ -39,7 +39,7 @@ console.log("Aluno: Conta em quatro blocos");
 {
   const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno/perfil&tema=escuro`, async ({ ev, esperarTexto, temTexto, clicarTexto, foto }) => {
     await esperarTexto("Com seu personal", 12000);
-    for (const t of ["Com seu personal", "Mensagens", "Meus pagamentos", "Combinados com seu personal", "Neste aparelho", "Avisos no celular", "Ajuda e conta", "Como usar o app", "Senha, privacidade e seus dados", "Sair da conta"]) confere(await temTexto(t), `Conta: ${t}`);
+    for (const t of ["Com seu personal", "Mensagens", "Meus pagamentos", "Combinados com seu personal", "Neste aparelho", "Avisos no celular", "Como usar o app", "Senha, privacidade e seus dados", "Sair da conta"]) confere(await temTexto(t), `Conta: ${t}`);
     confere(await ev(`!!document.querySelector('[data-testid="abrir-mensagens"] span[class*="bg-coral"]')`), "Mensagens mostra o selo de não lidas");
     confere(await ev(`!!document.querySelector('[data-testid="bloco-aceite"]')`), "combinados abrem sozinhos quando falta confirmar");
     const alt = await ev(`document.documentElement.scrollHeight`);

@@ -62,7 +62,7 @@ export default function Avisos() {
                 <IconChevronRight size={13} />
               </button>
               {n.tipo === "conquista" && (
-                <button onClick={() => handleCurtir(n.id)} aria-label={n.curtiPorMim ? "Remover curtida" : "Curtir"} aria-pressed={!!n.curtiPorMim} className={`flex items-center gap-1.5 mt-3 text-[0.75rem] font-semibold ${n.curtiPorMim ? "text-greenText" : "text-muted"}`}>
+                <button onClick={() => handleCurtir(n.id)} aria-label={n.curtiPorMim ? "Remover curtida" : "Curtir"} aria-pressed={!!n.curtiPorMim} className={`flex items-center gap-1.5 mt-1 min-h-[44px] min-w-[44px] text-[0.75rem] font-semibold ${n.curtiPorMim ? "text-greenText" : "text-muted"}`}>
                   <IconFlame size={16} color={n.curtiPorMim ? "rgb(var(--c-marca))" : "currentColor"} />
                   {n.curtidas || 0}
                 </button>

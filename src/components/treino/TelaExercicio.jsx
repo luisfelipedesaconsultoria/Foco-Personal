@@ -101,7 +101,7 @@ export function EspacoVideo({ url, titulo, onAbrir, lateral, onLateral }) {
 function Contador({ rotulo, valor, unidade, onMenos, onMais, placeholder = "0" }) {
   return (
     <div className="flex-1 min-w-0 rounded-[14px] bg-surface2 border border-line px-2.5 pt-2 pb-2.5">
-      <div className="text-[0.625rem] font-extrabold tracking-[0.16em] uppercase text-muted">{rotulo}</div>
+      <div className="text-[0.6875rem] font-extrabold tracking-[0.16em] uppercase text-muted">{rotulo}</div>
       <div className="flex items-baseline justify-center gap-1.5 h-[44px] [@media(max-height:690px)]:h-[38px]">
         <span className="font-display leading-none text-[2.5rem]" style={num} aria-live="polite">{valor != null ? kg(valor) : placeholder}</span>
         {unidade && <span className="text-[0.8125rem] font-bold text-muted">{unidade}</span>}
@@ -129,13 +129,13 @@ function Series({ series, feita, atual, unidade, cargaDe }) {
             aria-label={`Série ${i + 1}${f ? " feita" : e ? " atual" : ""}`}
             className={`flex-1 min-w-0 rounded-xl px-1.5 h-[38px] flex flex-col items-center justify-center border-2 ${f ? "border-green/50 bg-greenDim" : e ? "border-green bg-surface" : "border-line bg-surface2/60"}`}
           >
-            <span className={`text-[0.625rem] font-extrabold tracking-wider leading-none flex items-center gap-0.5 ${f || e ? "text-greenText" : "text-muted"}`}>
+            <span className={`text-[0.6875rem] font-extrabold tracking-wider leading-none flex items-center gap-0.5 ${f || e ? "text-greenText" : "text-muted"}`}>
               {f ? <IconCheck size={10} /> : null}S{i + 1}
             </span>
             <span className="font-num text-[0.8125rem] leading-tight mt-0.5 truncate max-w-full">
               {f?.reps ?? s.reps ?? "—"}
               {f?.extras ? <span className="text-greenText" aria-label="com registro do método">+</span> : null}
-              {carga ? <span className="text-muted font-bold"> ×{kg(carga)}</span> : <span className="text-muted text-[0.625rem] font-bold"> {unidade}</span>}
+              {carga ? <span className="text-muted font-bold"> ×{kg(carga)}</span> : <span className="text-muted text-[0.6875rem] font-bold"> {unidade}</span>}
             </span>
           </div>
         );
@@ -182,14 +182,14 @@ function PainelLateral({ ultima, rodada, sugestao, obs, dica, onDetalhes, onAmpl
     <>
       {s && (
         <button onClick={onDetalhes} aria-label="Última vez neste exercício. Toque para ver o histórico" className="rounded-xl bg-surface2 px-3 py-2 text-left">
-          <div className="text-[0.625rem] font-extrabold tracking-[0.14em] uppercase" style={{ color: "rgb(var(--c-marca-texto))" }}>Última vez</div>
+          <div className="text-[0.6875rem] font-extrabold tracking-[0.14em] uppercase" style={{ color: "rgb(var(--c-marca-texto))" }}>Última vez</div>
           <div className="font-num text-[1.0625rem] leading-tight mt-0.5">{s.carga != null ? `${kg(s.carga)} kg × ${s.reps ?? "—"}` : `${s.reps ?? "—"}`}</div>
           {sugestao && <div className="mt-1 inline-block rounded-[7px] px-2 py-0.5 text-[0.6875rem] font-extrabold bg-greenDim text-greenText">{SUG[sugestao.acao] || SUG.subir} {kg(sugestao.cargaSugerida)} kg</div>}
         </button>
       )}
       {texto && (
         <button onClick={onDetalhes} aria-label={`${texto[0]}. Toque para ler`} className="rounded-xl bg-surface2 px-3 py-2 text-left">
-          <div className="text-[0.625rem] font-extrabold tracking-[0.14em] uppercase" style={{ color: "rgb(var(--c-marca-texto))" }}>{texto[0]}</div>
+          <div className="text-[0.6875rem] font-extrabold tracking-[0.14em] uppercase" style={{ color: "rgb(var(--c-marca-texto))" }}>{texto[0]}</div>
           <div className="text-[0.75rem] font-semibold text-muted leading-snug mt-0.5" style={{ display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: s ? 3 : 5, overflow: "hidden" }}>{texto[1]}</div>
         </button>
       )}

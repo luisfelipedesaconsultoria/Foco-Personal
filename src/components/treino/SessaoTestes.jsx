@@ -71,7 +71,7 @@ function Entrada({ rotulo, valor, onChange, unidade, passo = 1, placeholder = "0
   };
   return (
     <div className="flex-1 min-w-0 rounded-[14px] bg-surface2 border border-line px-2.5 pt-2 pb-2.5">
-      <div className="text-[0.625rem] font-extrabold tracking-[0.16em] uppercase text-muted">{rotulo}</div>
+      <div className="text-[0.6875rem] font-extrabold tracking-[0.16em] uppercase text-muted">{rotulo}</div>
       <div className="flex items-baseline justify-center gap-1.5 h-[46px] [@media(max-height:690px)]:h-[40px]">
         <input inputMode="decimal" autoComplete="off" value={valor} onChange={(e) => onChange(e.target.value.replace(/[^0-9,.]/g, "").slice(0, 8))} placeholder={placeholder} aria-label={rotulo} data-testid={testid} className="entrada-grande w-full min-w-0 bg-transparent text-center font-display leading-none outline-none placeholder:text-ink/25" style={numFonte} />
         {unidade && <span className="text-[0.8125rem] font-bold text-muted flex-shrink-0">{unidade}</span>}
@@ -394,12 +394,12 @@ export default function SessaoTestes({ aluno, faixaMesa = null }) {
   const lateralNode = vertical ? (
     <>
       <div className="rounded-xl bg-surface2 px-3 py-2 text-left">
-        <div className="text-[0.625rem] font-extrabold tracking-[0.14em] uppercase" style={{ color: "rgb(var(--c-marca-texto))" }}>Última vez</div>
+        <div className="text-[0.6875rem] font-extrabold tracking-[0.14em] uppercase" style={{ color: "rgb(var(--c-marca-texto))" }}>Última vez</div>
         <div className="font-num text-[1.0625rem] leading-tight mt-0.5">{textoUltimo || "Primeira vez"}</div>
         <div className="text-[0.6875rem] text-muted mt-0.5 leading-snug">{descricaoMedida(def)}</div>
       </div>
       <button type="button" onClick={() => { setGuiaAba("preparar"); setInfo(true); }} className="rounded-xl bg-surface2 px-3 py-2 text-left">
-        <div className="text-[0.625rem] font-extrabold tracking-[0.14em] uppercase" style={{ color: "rgb(var(--c-marca-texto))" }}>Guia do teste</div>
+        <div className="text-[0.6875rem] font-extrabold tracking-[0.14em] uppercase" style={{ color: "rgb(var(--c-marca-texto))" }}>Guia do teste</div>
         <div className="text-[0.75rem] font-semibold text-muted leading-snug mt-0.5" style={{ display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: 4, overflow: "hidden" }}>{def.como}</div>
       </button>
       <button type="button" onClick={() => setCinema(true)} data-testid="ampliar-lateral" className="min-h-[44px] rounded-xl bg-surface2 border border-line flex items-center justify-center gap-2 text-[0.8125rem] font-bold toque flex-shrink-0">
@@ -448,9 +448,9 @@ export default function SessaoTestes({ aluno, faixaMesa = null }) {
         <EspacoVideo key={nome} url={url} titulo={nomeLimpo(nome)} onAbrir={() => setCinema(true)} lateral={lateralNode} onLateral={setLateral} />
       ) : (
         <div className="relative flex-1 min-h-[48px] my-2.5 [@media(max-height:690px)]:my-1 rounded-[14px] border border-dashed border-line px-3.5 py-3 overflow-hidden" data-testid="sem-video">
-          <div className="text-[0.625rem] font-extrabold tracking-[0.14em] uppercase" style={{ color: "rgb(var(--c-marca-texto))" }}>Como aplicar</div>
+          <div className="text-[0.6875rem] font-extrabold tracking-[0.14em] uppercase" style={{ color: "rgb(var(--c-marca-texto))" }}>Como aplicar</div>
           <div className="text-[0.875rem] leading-snug mt-1">{def.como}</div>
-          <div className="text-[0.625rem] font-extrabold tracking-[0.14em] uppercase text-muted mt-3">O que o teste mostra</div>
+          <div className="text-[0.6875rem] font-extrabold tracking-[0.14em] uppercase text-muted mt-3">O que o teste mostra</div>
           <div className="text-[0.8125rem] leading-snug mt-0.5 text-muted">{def.o}</div>
           <div className="text-[0.6875rem] text-muted mt-3 leading-snug">Este exercício ainda não tem vídeo na biblioteca. Dá para anexar um na biblioteca de exercícios.</div>
           <button type="button" onClick={() => { setGuiaAba("preparar"); setInfo(true); }} data-testid="abrir-guia" className="mt-3 min-h-[44px] w-full rounded-xl bg-surface2 border border-line text-[0.8125rem] font-extrabold toque">Abrir o guia completo do teste</button>
@@ -492,7 +492,7 @@ export default function SessaoTestes({ aluno, faixaMesa = null }) {
 
       {/* execução (nota do personal) e observação */}
       <div className="flex items-center gap-2 flex-shrink-0 mt-2">
-        <span className="text-[0.625rem] font-extrabold tracking-[0.16em] uppercase text-muted w-[62px] flex-shrink-0">Execução</span>
+        <span className="text-[0.6875rem] font-extrabold tracking-[0.16em] uppercase text-muted w-[62px] flex-shrink-0">Execução</span>
         <div className="flex-1 grid grid-cols-5 gap-1.5" role="radiogroup" aria-label="Nota de execução do teste">
           {[1, 2, 3, 4, 5].map((n) => (
             <button key={n} type="button" role="radio" aria-checked={d.execucao === n} aria-label={`Execução ${n} de 5`} onClick={() => mudar(nome, (x) => ({ ...x, execucao: x.execucao === n ? null : n }))} className={`h-[38px] rounded-xl border-[1.5px] text-[0.875rem] font-extrabold ${d.execucao === n ? "bg-green border-green text-onGreen" : "border-line bg-surface text-muted"}`}>{n}</button>

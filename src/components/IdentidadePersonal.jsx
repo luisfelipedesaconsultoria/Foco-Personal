@@ -94,7 +94,7 @@ export default function IdentidadePersonal({ treinador }) {
 
       <div className="mt-4 flex items-center gap-3.5">
         <div className="relative flex-shrink-0 w-[72px] h-[72px] rounded-[14px] bg-s2 border border-line flex items-center justify-center overflow-hidden">
-          {logo ? <img src={logo} alt="Logo da marca" className="max-w-full max-h-full object-contain" /> : <span className="text-[0.625rem] font-bold text-muted text-center px-1">Sem logo</span>}
+          {logo ? <img src={logo} alt="Logo da marca" className="max-w-full max-h-full object-contain" /> : <span className="text-[0.6875rem] font-bold text-muted text-center px-1">Sem logo</span>}
           {enviando && (
             <div className="absolute inset-0 bg-bg/70 flex items-center justify-center">
               <Spinner size={18} />

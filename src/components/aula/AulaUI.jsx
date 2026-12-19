@@ -122,7 +122,7 @@ export function LinhaRanking({ r, destaque = false }) {
       </div>
       <div className="text-right flex-shrink-0">
         <div className="font-num text-[1.375rem] leading-none text-greenText">{r.xp}</div>
-        <div className="text-[0.625rem] font-bold text-muted">XP</div>
+        <div className="text-[0.6875rem] font-bold text-muted">XP</div>
       </div>
     </li>
   );

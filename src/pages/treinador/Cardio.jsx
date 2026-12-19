@@ -125,7 +125,7 @@ function AulaAtiva({ a }) {
         {aula.roomCode && (
           <div className="mt-3 flex items-center justify-between rounded-[14px] bg-surface/70 border border-line/70 px-3.5 py-2.5">
             <div>
-              <div className="text-[0.625rem] font-extrabold uppercase tracking-wider text-muted">Código da sala</div>
+              <div className="text-[0.6875rem] font-extrabold uppercase tracking-wider text-muted">Código da sala</div>
               <div className="font-num text-[1.75rem] leading-none text-greenText tracking-wider">{aula.roomCode}</div>
             </div>
             <button onClick={copiar} aria-label="Copiar código da sala" className="w-11 h-11 rounded-[12px] bg-greenDim flex items-center justify-center">
@@ -293,7 +293,7 @@ function AjustarEnergia({ a, onClose }) {
             <button key={k} type="button" aria-pressed={nivel === k} onClick={() => setNivel(k)} data-testid={`energia-nivel-${k}`} className="rounded-[14px] border-2 px-2 py-2.5 text-center toque" style={{ borderColor: nivel === k ? "rgb(var(--c-marca))" : "rgb(var(--c-line))", background: nivel === k ? "rgb(var(--c-marca) / 0.12)" : undefined }}>
               <div className="font-bold text-[0.875rem]">{v.rotulo}</div>
               <div className="font-num text-[1.125rem] leading-tight mt-0.5">{n * v.porAluno}</div>
-              <div className="text-[0.625rem] text-muted">{v.porAluno} por aluno</div>
+              <div className="text-[0.6875rem] text-muted">{v.porAluno} por aluno</div>
             </button>
           ))}
         </div>
@@ -443,7 +443,7 @@ function IncluirAlunos({ a, onClose }) {
                     <button key={x.id} onClick={() => alternar(x.id)} aria-pressed={marcado} className="w-full min-h-[48px] rounded-[14px] border px-3 py-2 flex items-center gap-3 text-left toque" style={{ borderColor: marcado ? "rgb(var(--c-marca))" : undefined, background: marcado ? suave("rgb(var(--c-marca))", 12) : undefined }}>
                       <Avatar initials={String(x.nome).slice(0, 2).toUpperCase()} src={x.fotoUrl} color="rgb(var(--c-marca))" />
                       <span className="flex-1 min-w-0 font-bold text-[0.875rem] break-words">{x.nome}</span>
-                      {chamado && <span className="text-[0.625rem] font-extrabold uppercase tracking-wider text-muted">chamado</span>}
+                      {chamado && <span className="text-[0.6875rem] font-extrabold uppercase tracking-wider text-muted">chamado</span>}
                       <span className="w-6 h-6 rounded-[12px] border flex items-center justify-center flex-shrink-0" style={{ borderColor: "rgb(var(--c-marca))", background: marcado ? "rgb(var(--c-marca))" : undefined }}>{marcado && <IconCheck size={14} color="rgb(var(--c-on-marca))" />}</span>
                     </button>
                   );

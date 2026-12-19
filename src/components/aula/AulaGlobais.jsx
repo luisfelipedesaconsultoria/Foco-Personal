@@ -35,7 +35,7 @@ export function BarraAulaTreinador() {
     >
       <span className="ponto-ao-vivo flex-shrink-0" />
       <div className="flex-1 min-w-0">
-        <div className="text-[0.625rem] font-extrabold tracking-[0.14em]" style={{ color: a.aula.comecouEm ? "#FF6B6B" : "#FFB020" }}>{a.aula.comecouEm ? "AO VIVO" : "SALA DE PREPARAÇÃO"}</div>
+        <div className="text-[0.6875rem] font-extrabold tracking-[0.14em]" style={{ color: a.aula.comecouEm ? "#FF6B6B" : "#FFB020" }}>{a.aula.comecouEm ? "AO VIVO" : "SALA DE PREPARAÇÃO"}</div>
         <div className="font-bold text-[0.875rem] break-words">{a.aula.titulo}</div>
       </div>
       <div className="text-right flex-shrink-0">
@@ -67,7 +67,7 @@ export function BarraTreinoAluno({ topo = false }) {
     >
       <span className="ponto-ao-vivo flex-shrink-0" style={pausado ? { background: "#FFB020", animation: "none" } : undefined} />
       <div className="flex-1 min-w-0">
-        <div className="text-[0.625rem] font-extrabold tracking-[0.14em]" style={{ color: pausado ? "#FFB020" : "#FF6B6B" }}>
+        <div className="text-[0.6875rem] font-extrabold tracking-[0.14em]" style={{ color: pausado ? "#FFB020" : "#FF6B6B" }}>
           {t.naAula ? "AULA AO VIVO" : "TREINO"} · {x.aguardando ? "PREPARAÇÃO" : reconectando ? "RECONECTANDO" : pausado ? "PAUSADO" : "NO AR"}
         </div>
         <div className="font-bold text-[0.875rem] break-words">{t.naAula ? t.sala.titulo : "Treino individual"}</div>

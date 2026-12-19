@@ -15,7 +15,7 @@ const duracao = (s) => (s >= 3600 ? `${Math.floor(s / 3600)} h ${String(Math.rou
 const volume = (kg) => (kg >= 1000 ? `${String(Math.round(kg / 100) / 10).replace(".", ",")} t` : `${Math.round(kg)} kg`);
 const DIFICULDADE = ["", "Fácil", "Tranquilo", "Na medida", "Pesado", "No limite"];
 const MOTIVO = { cansaco: "cansaço", dor: "dor", equipamento: "aparelho ocupado", tempo: "pouco tempo", tecnica: "dificuldade na técnica", outro: "outro motivo" };
-const STATUS = { concluida: ["Completo", "rgb(var(--c-marca-texto))", "rgb(var(--c-marca) / 0.14)"], parcial: ["Parcial", "#FFB020", "rgb(255 176 32 / 0.16)"], em_andamento: ["Em andamento", "rgb(var(--c-muted))", "rgb(var(--c-surface2))"] };
+const STATUS = { concluida: ["Completo", "rgb(var(--c-marca-texto))", "rgb(var(--c-marca) / 0.14)"], parcial: ["Parcial", "rgb(var(--c-atencao-texto))", "rgb(255 176 32 / 0.16)"], em_andamento: ["Em andamento", "rgb(var(--c-muted))", "rgb(var(--c-surface2))"] };
 
 // Sessões por semana nas últimas 12 semanas.
 function BarrasSemanas({ semanas }) {
@@ -89,7 +89,7 @@ function DetalheSessao({ id, alunoId, onClose }) {
               <div key={e.id} className="rounded-[14px] border border-line px-3.5 py-3">
                 <div className="flex items-start justify-between gap-2">
                   <div className="font-bold text-[0.875rem] min-w-0">{nomeLimpo(e.nome)}</div>
-                  {e.parcial && <Badge color="#FFB020" bg="rgb(255 176 32 / 0.16)">Encerrado antes</Badge>}
+                  {e.parcial && <Badge color="rgb(var(--c-atencao-texto))" bg="rgb(255 176 32 / 0.16)">Encerrado antes</Badge>}
                 </div>
                 <div className="text-[0.8125rem] text-muted mt-1">
                   {e.series.map((x) => `${x.reps ?? "—"}${x.carga != null ? `×${x.carga}kg` : ""}`).join(" · ") || "Nenhuma série"}
@@ -106,7 +106,7 @@ function DetalheSessao({ id, alunoId, onClose }) {
                   {e.parcial && e.motivo && <span>Parou por {MOTIVO[e.motivo]}</span>}
                   {e.videos > 0 && <span className="text-greenText font-bold">{e.videos} vídeo(s) de técnica</span>}
                 </div>
-                {e.dor && <div className="mt-1.5 text-[0.8125rem] font-bold text-[#FF6B6B]">Dor{e.dorLocal ? `: ${e.dorLocal}` : ""}{e.comentario ? ` · "${e.comentario}"` : ""}</div>}
+                {e.dor && <div className="mt-1.5 text-[0.8125rem] font-bold text-[rgb(var(--c-vermelho-texto))]">Dor{e.dorLocal ? `: ${e.dorLocal}` : ""}{e.comentario ? ` · "${e.comentario}"` : ""}</div>}
                 {!e.dor && e.comentario && <div className="mt-1.5 text-[0.8125rem]">"{e.comentario}"</div>}
               </div>
               );
@@ -143,7 +143,7 @@ export default function HistoricoTreino({ alunoId, versao = 0, treinador = false
 
       {alertasDor?.length > 0 && (
         <Card className="mt-3 !p-3.5" style={{ borderColor: suave("#FF6B6B", 50) }}>
-          <div className="font-bold text-[0.875rem] text-[#FF6B6B]">{treinador ? "Dor relatada nos últimos 30 dias" : "Você relatou dor"}</div>
+          <div className="font-bold text-[0.875rem] text-[rgb(var(--c-vermelho-texto))]">{treinador ? "Dor relatada nos últimos 30 dias" : "Você relatou dor"}</div>
           <ul className="mt-2 space-y-1.5">
             {alertasDor.map((a, i) => (
               <li key={i} className="text-[0.8125rem] leading-relaxed">

@@ -193,7 +193,7 @@ export default function BibliotecaExercicios({ modo = "treinador", exercicios, l
                   ) : (
                     <div className="w-16 aspect-video rounded-lg bg-surface2 text-muted flex flex-col items-center justify-center gap-0.5 flex-shrink-0 border border-line border-dashed">
                       <IconDumbbell size={15} />
-                      <span className="text-[0.5rem] font-bold leading-none">Sem vídeo</span>
+                      <span className="text-[0.6875rem] font-bold leading-none">Sem vídeo</span>
                     </div>
                   )}
                   <div className="min-w-0 flex-1">

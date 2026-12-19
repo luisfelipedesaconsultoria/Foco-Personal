@@ -22,7 +22,7 @@ export default function CaixaInfo({ rotulo, children, tom = "neutro", icone: Ico
       aria-label={aria}
       data-testid={testid}
       style={estilo}
-      className={`w-full min-h-[34px] rounded-xl px-3 flex items-center gap-2 text-left text-[0.75rem] ${linhas === 1 ? "" : "py-1.5"} ${base} ${className}`}
+      className={`w-full min-h-[40px] rounded-xl px-3 flex items-center gap-2 text-left text-[0.75rem] ${linhas === 1 ? "" : "py-1.5"} ${base} ${className}`}
     >
       {Icone && <span className="flex-shrink-0" style={tom === "metodo" ? { color: AMBAR } : undefined}><Icone size={14} /></span>}
       {rotulo && <span className="font-extrabold flex-shrink-0" style={corRotulo}>{rotulo}</span>}

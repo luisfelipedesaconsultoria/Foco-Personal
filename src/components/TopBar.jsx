@@ -64,7 +64,7 @@ export default function TopBar({ papel, onSair, treinador, aluno }) {
           {inicio ? (
             <>
               <div className="font-extrabold text-[1.0625rem] leading-tight truncate">Olá, {primeiro}</div>
-              <div className="text-[0.75rem] opacity-70 mt-0.5 first-letter:uppercase truncate">{dia}</div>
+              <div className="text-[0.75rem] opacity-80 mt-0.5 first-letter:uppercase truncate">{dia}</div>
             </>
           ) : (
             <div className="rotulo-atleta opacity-80 truncate" data-testid="identidade-topo">{ident?.nome || (papel === "admin" ? "Foco Personal · Administração" : "Foco Personal")}</div>
