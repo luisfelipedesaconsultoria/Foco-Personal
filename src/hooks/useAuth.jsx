@@ -12,6 +12,7 @@ import {
 } from "firebase/auth";
 import { auth, FIREBASE_CONFIGURED } from "../lib/firebase";
 import { apiGet, apiPost } from "../lib/api";
+import { invalidar as esquecerLeituras } from "../lib/cacheDados";
 import { aplicarMarca } from "../lib/tema";
 
 const AuthContext = createContext(null);
@@ -329,6 +330,7 @@ export function AuthProvider({ children }) {
   const logout = useCallback(async () => {
     setDemoRole(null);
     esquecerPerfil();
+    esquecerLeituras(); // as listas guardadas na memória eram do usuário que está saindo
     if (FIREBASE_CONFIGURED) {
       // Aluno que sai deixa de receber push neste aparelho (o próximo a usar o
       // celular não recebe os avisos dele). Se falhar, sai mesmo assim.

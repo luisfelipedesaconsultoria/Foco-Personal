@@ -1,5 +1,6 @@
 import { auth } from "./firebase";
 import { atenderAluno, soltarAtendimento, alunoEmAtendimento as alunoAtendido } from "./atendimento";
+import { invalidar as esquecerLeituras } from "./cacheDados";
 
 // Atendimento presencial: enquanto o personal atende um aluno no celular dele, as chamadas levam o aluno no
 // cabeçalho X-Aluno-Id e o servidor trata treino, sessão e séries como do aluno (só vale para aluno do personal).
@@ -82,14 +83,21 @@ export async function apiPost(path, body) {
   const alunoId = alunoAtendido();
   // Uma gravação invalida as leituras em andamento: um GET disparado antes dela traria o dado velho.
   emAndamento.clear();
-  const res = await pedir(
-    path,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json", ...(await authHeader(alunoId)) },
-      body: JSON.stringify(body || {}),
-    },
-    LIMITE_GRAVACAO_MS
-  );
-  return handle(res);
+  // Também apaga as listas guardadas na memória (cacheDados.js), antes E depois: uma leitura que saiu enquanto a gravação
+  // estava a caminho pode ter trazido o dado de antes dela.
+  esquecerLeituras();
+  try {
+    const res = await pedir(
+      path,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(await authHeader(alunoId)) },
+        body: JSON.stringify(body || {}),
+      },
+      LIMITE_GRAVACAO_MS
+    );
+    return await handle(res);
+  } finally {
+    esquecerLeituras();
+  }
 }

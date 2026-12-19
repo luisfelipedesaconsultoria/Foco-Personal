@@ -3,6 +3,8 @@ import { useAuth } from "./useAuth";
 import { sugerirMetodosDemo } from "../lib/metodosSugestao";
 import { apiGet, apiPost } from "../lib/api";
 import { hojeISO } from "../lib/format";
+import { chaveDe, geracaoAtual, guardar, ler } from "../lib/cacheDados";
+import { donoAtual, RECURSOS } from "../lib/recursos";
 import { destinoDe } from "../lib/avisos";
 import {
   demoAlunos,
@@ -66,10 +68,13 @@ import { previa, modeloPorId as modeloPorIdDemo } from "../lib/avaliacoes";
 import { treinoComMobilidadeEmCircuito } from "../lib/metodos";
 import { demoCheckinDiario, demoSalvarCheckinDiario, DEMO_CATALOGO, demoComplementos, demoRecomendar, demoSemanasDoModelo, demoAjustes, demoAjustesAplicar, demoAlternativas, demoVersaoCurta } from "../lib/demoData";
 
-function useResource(demoValue, fetcher, deps) {
+// `nome` (opcional) liga a leitura à memória de src/lib/cacheDados.js: na segunda visita a tela mostra o que já viu e confirma
+// com o servidor ao fundo (sem spinner). Só passe `nome` em lista/painel que nunca vira formulário (ver cacheDados.js).
+function useResource(demoValue, fetcher, deps, nome) {
   const { isDemo } = useAuth();
-  const [data, setData] = useState(isDemo ? (typeof demoValue === "function" ? demoValue() : demoValue) : null);
-  const [loading, setLoading] = useState(!isDemo);
+  const chave = isDemo ? null : chaveDe(donoAtual(), nome, deps);
+  const [data, setData] = useState(() => (isDemo ? (typeof demoValue === "function" ? demoValue() : demoValue) : ler(chave)?.dados ?? null));
+  const [loading, setLoading] = useState(() => !isDemo && !ler(chave));
   const [error, setError] = useState(null);
   const ultimaRequisicao = useRef(0);
 
@@ -82,18 +87,27 @@ function useResource(demoValue, fetcher, deps) {
       return;
     }
     const id = ++ultimaRequisicao.current;
-    if (!silent) setLoading(true);
+    const geracao = geracaoAtual();
+    const guardado = chave ? ler(chave) : null;
+    if (guardado) {
+      setData(guardado.dados); // mostra o que já viu e confirma ao fundo
+      setLoading(false);
+    } else if (!silent) setLoading(true);
     setError(null);
     try {
       const resultado = await fetcher();
-      if (id === ultimaRequisicao.current) setData(resultado);
+      if (id === ultimaRequisicao.current) {
+        setData(resultado);
+        if (chave) guardar(chave, resultado, geracao);
+      }
     } catch (err) {
-      if (id === ultimaRequisicao.current) setError(err.message || "Erro ao carregar.");
+      // Mostrando o guardado, uma falha de rede não troca a lista por erro: o dado de poucos minutos atrás ainda serve.
+      if (id === ultimaRequisicao.current && !guardado) setError(err.message || "Erro ao carregar.");
     } finally {
       if (id === ultimaRequisicao.current) setLoading(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, deps);
+  }, [...deps, chave]);
 
   useEffect(() => {
     load();
@@ -107,7 +121,8 @@ function useResource(demoValue, fetcher, deps) {
 
 export function useAlunos() {
   // Demonstração: cópia a cada leitura, para a tela perceber quando um aluno muda (ex.: aprovado) e redesenhar.
-  const r = useResource(() => demoAlunos.map((a) => ({ ...a })), async () => (await apiGet("/api/alunos")).alunos, []);
+  const rec = RECURSOS.alunos();
+  const r = useResource(() => demoAlunos.map((a) => ({ ...a })), rec.busca, rec.deps, rec.nome);
   return r;
 }
 
@@ -354,13 +369,12 @@ export function usePagamentos() {
 
 // Financeiro do treinador: pendências e últimos pagos.
 export function useFinanceiro() {
+  const rec = RECURSOS.financeiro();
   return useResource(
     { pendencias: demoPendencias, pagos: [], resumo: { recebidoMes: 45000, aReceber: 67000, atrasado: 33000, qtdAtrasadas: 2, recebidoMesAnterior: 38000, vencendoDias: 7, mrr: 33000, ticketMedio: 16500, alunosComMensalidade: 2, alunosSemMensalidade: 1, alunosAtrasados: 2, inadimplenciaPct: 100 } },
-    async () => {
-      const r = await apiGet("/api/pagamentos");
-      return { pendencias: r.pendencias || [], pagos: r.pagos || [], resumo: r.resumo || null };
-    },
-    []
+    rec.busca,
+    rec.deps,
+    rec.nome
   );
 }
 
@@ -378,10 +392,12 @@ export function usePagamentosAluno() {
 
 // Números da semana do aluno logado (dias treinados, sequência, cardio, peso).
 export function useResumo() {
+  const rec = RECURSOS.resumo();
   return useResource(
     { semana: { diasTreinados: 2, datasTreinadas: [hojeISO(-1), hojeISO(-2)], series: 18, volumeKg: 5400, cardioSessoes: 1, cardioKcal: 320, cardioMinutos: 35, checkins: demoCheckinDiario(), diasSemanaAnterior: 3, volumeAnteriorKg: 5100 }, semanasSeguidas: 3, totalSessoes: 14, totalSessoes120d: 14, cardioXp: 297, peso: { atual: 78.4, anterior: 79.1 } },
-    async () => apiGet("/api/resumo"),
-    []
+    rec.busca,
+    rec.deps,
+    rec.nome
   );
 }
 
@@ -418,7 +434,8 @@ export function useHRSessions(alunoId) {
 // Histórico de aulas: o personal vê as que deu (com pódio); o aluno vê as que fez (com a posição dele).
 // `versao` muda quando uma aula termina, para recarregar.
 export function useAulas(versao = 0, papel = "treinador") {
-  return useResource(papel === "aluno" ? demoAulasAluno : demoAulas, async () => apiGet("/api/aulas"), [versao, papel]);
+  const rec = RECURSOS.aulas(versao, papel);
+  return useResource(papel === "aluno" ? demoAulasAluno : demoAulas, rec.busca, rec.deps, rec.nome);
 }
 
 export function useCurtir() {
@@ -738,7 +755,8 @@ export function useApiPost() {
 
 // Calendário: tudo que acontece entre duas datas (AAAA-MM-DD). Personal: todos os alunos (ou um, com alunoId); aluno: o dele.
 export function useAgenda(de, ate, alunoId = null, papel = "treinador") {
-  return useResource(() => demoAgenda(de, ate, alunoId, papel), async () => apiGet(`/api/agenda?de=${de}&ate=${ate}${alunoId ? `&alunoId=${alunoId}` : ""}`), [de, ate, alunoId, papel]);
+  const rec = RECURSOS.agenda(de, ate, alunoId, papel);
+  return useResource(() => demoAgenda(de, ate, alunoId, papel), rec.busca, rec.deps, rec.nome);
 }
 
 // Eventos que vêm pela frente (tela de início do personal e do aluno).
