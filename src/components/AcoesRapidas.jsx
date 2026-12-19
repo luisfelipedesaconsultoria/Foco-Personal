@@ -4,16 +4,24 @@ import { Avatar, Sheet, inputCls, PrimaryButton, OutlineButton, Spinner } from "
 import { useAlunos, useApiPost } from "../hooks/useData";
 import { useToast } from "./Toast";
 import { ehIOS } from "../lib/pwa";
-import { IconCheckin, IconCard, IconCalendar, IconWallet, IconCheck, IconDumbbell, IconMegaphone, IconCamera, IconHeartbeat, IconUserPlus, IconSearch, IconVideo, IconTrend, IconSend, IconPlay, IconBlocks } from "../icons";
+import { IconCheckin, IconCard, IconCheck, IconDumbbell, IconMegaphone, IconCamera, IconHeartbeat, IconUserPlus, IconSearch, IconTrend, IconSend, IconPlay, IconPeople, IconBlocks } from "../icons";
+import { ACOES_TREINADOR, ACOES_ALUNO } from "../lib/navegacao";
 import { alunoAtivo } from "../lib/situacaoAluno";
 import BotaoVoltar from "./BotaoVoltar";
 
 const iniciais = (nome) => String(nome || "").trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join("").toUpperCase() || "?";
 const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
-function Botao({ icone: Icone, rotulo, onClick, destaque }) {
+// Ícone de cada ação do mapa (src/lib/navegacao.js): o mapa diz o que existe; aqui só se escolhe o desenho.
+const ICONES = {
+  novo: IconUserPlus, convidar: IconPeople, periodizar: IconBlocks, treino: IconDumbbell, avaliar: IconCheckin, aula: IconHeartbeat,
+  avisar: IconMegaphone, recado: IconCamera, cobrar: IconCard, cheguei: IconCheck, checkin: IconCheckin, falar: IconSend, evolucao: IconTrend, pagar: IconCard, cardio: IconHeartbeat,
+};
+
+// Só o botão principal da folha tem cor de destaque (efeito Von Restorff): os demais são todos iguais.
+function Botao({ icone: Icone, rotulo, onClick }) {
   return (
-    <button onClick={onClick} className={`min-h-[84px] rounded-[14px] flex flex-col items-center justify-center gap-1.5 px-1 text-[0.8125rem] font-bold ${destaque ? "bg-greenDim text-greenText" : "bg-surface2 text-ink"}`}>
+    <button onClick={onClick} className={`toque min-h-[84px] rounded-[14px] flex flex-col items-center justify-center gap-1.5 px-1 text-[0.8125rem] font-bold bg-surface2 text-ink`}>
       <Icone size={22} />
       <span className="leading-tight text-center">{rotulo}</span>
     </button>
@@ -58,13 +66,8 @@ export function AcoesRapidasTreinador({ onClose }) {
     onClose();
     navigate(rota);
   };
-  const ACOES = {
-    atender: { rotulo: "Atender agora", icone: IconPlay, destino: (id) => `/treinador/atendimento/${id}` },
-    avaliar: { rotulo: "Avaliar", icone: IconCheckin, destino: (id) => `/treinador/alunos/${id}?acao=avaliar` },
-    cobrar: { rotulo: "Cobrar", icone: IconCard, destino: (id) => `/treinador/financeiro?nova=1&aluno=${id}` },
-    treino: { rotulo: "Atribuir treino", icone: IconDumbbell, destino: (id) => `/treinador/alunos/${id}?acao=treino` },
-    avisar: { rotulo: "Avisar", icone: IconMegaphone, destino: (id) => `/treinador/notificacao?aluno=${id}`, geral: "/treinador/notificacao" },
-  };
+  const TODAS = [ACOES_TREINADOR.principal, ...ACOES_TREINADOR.grupos.flatMap((g) => g.acoes)];
+  const ACOES = Object.fromEntries(TODAS.map((a) => [a.id, a]));
 
   if (acao) {
     const a = ACOES[acao];
@@ -101,25 +104,22 @@ export function AcoesRapidasTreinador({ onClose }) {
 
   return (
     <Sheet title="Ações rápidas" onClose={onClose}>
-      <div className="grid grid-cols-3 gap-2.5">
-        <button onClick={() => setAcao("atender")} className="col-span-3 min-h-[68px] rounded-[14px] bg-green text-onGreen flex items-center justify-center gap-2.5 px-4 font-display font-extrabold text-[1rem] toque">
-          <IconPlay size={20} color="rgb(var(--c-on-marca))" filled /> Atender aluno agora
+      <div className="escalonar" data-testid="acoes-treinador">
+        <button onClick={() => setAcao(ACOES_TREINADOR.principal.id)} className="toque w-full min-h-[68px] rounded-[14px] bg-green text-onGreen flex items-center justify-center gap-2.5 px-4 font-display font-extrabold text-[1rem]">
+          <IconPlay size={20} color="rgb(var(--c-on-marca))" filled /> {ACOES_TREINADOR.principal.rotulo}
         </button>
-        <Botao icone={IconCheckin} rotulo="Avaliar" onClick={() => setAcao("avaliar")} destaque />
-        <Botao icone={IconCard} rotulo="Cobrar" onClick={() => setAcao("cobrar")} destaque />
-        <Botao icone={IconDumbbell} rotulo="Atribuir treino" onClick={() => setAcao("treino")} destaque />
-        <Botao icone={IconMegaphone} rotulo="Avisar" onClick={() => setAcao("avisar")} />
-        <Botao icone={IconCamera} rotulo="Recado em vídeo" onClick={() => ir("/treinador/recados?novo=1")} />
-        <Botao icone={IconUserPlus} rotulo="Novo aluno" onClick={() => ir("/treinador/alunos/novo")} />
-        <Botao icone={IconHeartbeat} rotulo="Aula ao vivo" onClick={() => ir("/treinador/cardio")} />
-        <Botao icone={IconVideo} rotulo="Correções" onClick={() => ir("/treinador/videos")} />
-        <Botao icone={IconTrend} rotulo="Relatório" onClick={() => ir("/treinador/publicar-relatorio")} />
-        <Botao icone={IconWallet} rotulo="Financeiro" onClick={() => ir("/treinador/financeiro")} destaque />
-        <Botao icone={IconCalendar} rotulo="Agenda" onClick={() => ir("/treinador/agenda")} destaque />
-        <Botao icone={IconBlocks} rotulo="Atenção" onClick={() => ir("/treinador/atencao")} />
-        <Botao icone={IconCheck} rotulo="Presença de hoje" onClick={() => ir("/treinador/alunos?presenca=1")} destaque />
+        {ACOES_TREINADOR.grupos.map((g) => (
+          <section key={g.titulo} aria-label={g.titulo}>
+            <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-4 mb-2">{g.titulo}</div>
+            <div className="grid grid-cols-3 gap-2.5">
+              {g.acoes.map((a) => (
+                <Botao key={a.id} icone={ICONES[a.id]} rotulo={a.rotulo} onClick={() => (a.aluno ? setAcao(a.id) : ir(a.destino()))} />
+              ))}
+            </div>
+          </section>
+        ))}
       </div>
-      <div className="text-[0.75rem] text-muted mt-4 leading-relaxed">Avaliar, cobrar e atribuir treino já abrem com o modelo e o valor combinados com o aluno.</div>
+      <div className="text-[0.75rem] text-muted mt-4 leading-relaxed">Atribuir treino, avaliar e cobrar já abrem com o modelo e o valor combinados com o aluno. Agenda, Atenção, presença e Financeiro estão em Hoje e no menu de baixo.</div>
     </Sheet>
   );
 }
@@ -194,21 +194,20 @@ export function AcoesRapidasAluno({ onClose, aluno }) {
 
   if (falando) return <FalarComPersonal onClose={onClose} onVoltar={() => setFalando(false)} onConversa={() => ir("/aluno/mensagens")} nomeTreinador={aluno?.treinadorNome} />;
 
+  const age = { cheguei, falar: () => setFalando(true) };
   return (
     <Sheet title="Ações rápidas" onClose={onClose}>
-      <div className="grid grid-cols-3 gap-2.5">
-        <Botao icone={IconCheck} rotulo="Cheguei" onClick={cheguei} destaque />
-        <Botao icone={IconPlay} rotulo="Começar treino" onClick={() => ir("/sessao")} destaque />
-        <Botao icone={IconCheckin} rotulo="Check-in" onClick={() => ir("/aluno/checkin")} destaque />
-        <Botao icone={IconCard} rotulo="Já paguei" onClick={() => ir("/aluno/pagamentos")} destaque />
-        <Botao icone={IconCalendar} rotulo="Agenda" onClick={() => ir("/aluno/agenda")} />
-        <Botao icone={IconTrend} rotulo="Avaliação" onClick={() => ir("/aluno/avaliacao?aba=avaliacoes")} />
-        <Botao icone={IconCamera} rotulo="Enviar fotos" onClick={() => ir("/aluno/avaliacao")} />
-        <Botao icone={IconVideo} rotulo="Vídeo para correção" onClick={() => ir("/sessao")} />
-        <Botao icone={IconSend} rotulo="Falar com meu personal" onClick={() => setFalando(true)} />
-        {!ehIOS() && <Botao icone={IconHeartbeat} rotulo="Cardio e aula" onClick={() => ir("/aluno/cardio")} />}
+      <div className="escalonar" data-testid="acoes-aluno">
+        <button onClick={() => ir(ACOES_ALUNO.principal.destino)} className="toque w-full min-h-[68px] rounded-[14px] bg-green text-onGreen flex items-center justify-center gap-2.5 px-4 font-display font-extrabold text-[1rem]">
+          <IconPlay size={20} color="rgb(var(--c-on-marca))" filled /> {ACOES_ALUNO.principal.rotulo}
+        </button>
+        <div className="grid grid-cols-3 gap-2.5 mt-3">
+          {ACOES_ALUNO.acoes.filter((a) => !(a.semIOS && ehIOS())).map((a) => (
+            <Botao key={a.id} icone={ICONES[a.id]} rotulo={a.rotulo} onClick={() => (a.fazer ? age[a.id]() : ir(a.destino))} />
+          ))}
+        </div>
       </div>
-      <div className="text-[0.75rem] text-muted mt-4 leading-relaxed">Para enviar um vídeo de correção, comece o treino: cada exercício tem o botão Gravar agora.</div>
+      <div className="text-[0.75rem] text-muted mt-4 leading-relaxed">Para mandar um vídeo de correção, comece o treino: cada exercício tem o botão Gravar agora. A agenda e os avisos estão no topo da tela.</div>
     </Sheet>
   );
 }

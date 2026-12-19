@@ -160,15 +160,17 @@ select {
 
 @keyframes sheetUp {
   from {
-    transform: translateY(40px);
+    transform: translateY(44px) scale(0.97);
     opacity: 0;
   }
   to {
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
     opacity: 1;
   }
 }
+/* Origem do toque: o botão + fica no centro do pé da tela, então a folha cresce dele (origem embaixo, no meio). */
 .sheet-enter {
+  transform-origin: 50% 100%;
   animation: sheetUp 0.36s cubic-bezier(0.18, 1.0, 0.3, 1.04);
 }
 
@@ -292,7 +294,39 @@ button:not(:disabled):active, a[role="button"]:active, [role="button"]:active { 
 .escalonar > *:nth-child(3) { animation-delay: 0.1s; }
 .escalonar > *:nth-child(4) { animation-delay: 0.15s; }
 .escalonar > *:nth-child(5) { animation-delay: 0.2s; }
+.escalonar > *:nth-child(6) { animation-delay: 0.25s; }
+.escalonar > *:nth-child(n+7) { animation-delay: 0.3s; }
 @media (prefers-reduced-motion: reduce) { .escalonar > * { animation: none !important; } }
+
+/* ===== Movimento do app =====
+   Uma linguagem só, pelos princípios de UX e animação:
+   · entrada e saída suaves (--mov-suave) em tudo que aparece e some; efeito elástico (--mov-elastico) só onde há ganho (botão +, selos, sucesso);
+   · antecipação e comprimir-e-esticar no botão +: afunda e estica ao tocar e volta com folga;
+   · origem do toque: a folha de ações cresce do botão + (ver .sheet-enter); stagger nas listas (.escalonar);
+   · limiar de Doherty: resposta ao toque imediata (sem transição na descida) e esqueletos no lugar de espera;
+   · frequência de uso: o que se repete o dia todo (abas, listas) anima pouco e rápido; o que é raro ou de conquista (sucesso, meta batida) tem mais cena;
+   · movimento interrompível: transições de CSS (não keyframes) onde o toque pode inverter no meio;
+   · regra de pico e fim: o final de uma tarefa (atribuir, cobrar, concluir treino) ganha o "pop" de sucesso.
+   Quem pede menos movimento no aparelho (prefers-reduced-motion) não vê nenhum deles. */
+:root {
+  --mov-suave: cubic-bezier(0.4, 0, 0.2, 1);
+  --mov-elastico: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --mov-rapido: 0.12s;
+  --mov-medio: 0.26s;
+}
+button.btn-mais.bg-green:not([aria-pressed]) { transition: transform var(--mov-medio) var(--mov-elastico), background-color var(--mov-rapido) ease; }
+button.btn-mais.bg-green:not([aria-pressed]):active:not(:disabled) { transform: scale(0.9, 1.08); transition: transform 0.08s ease-out; }
+@keyframes selo-pop { 0% { transform: scale(0); } 70% { transform: scale(1.25); } 100% { transform: scale(1); } }
+.selo-pop { animation: selo-pop 0.34s var(--mov-elastico) both; }
+@keyframes logo-entra { 0% { opacity: 0; transform: translateY(14px) scale(0.86); } 60% { opacity: 1; transform: translateY(-3px) scale(1.04); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+.logo-entra { animation: logo-entra 0.6s var(--mov-suave) both; }
+@keyframes respira { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.05); opacity: 0.86; } }
+.respira { animation: respira 1.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  button.btn-mais.bg-green:not([aria-pressed]) { transition: none; }
+  button.btn-mais.bg-green:not([aria-pressed]):active:not(:disabled) { transform: none; }
+  .selo-pop, .logo-entra, .respira { animation: none !important; }
+}
 
 /* Fileira que rola de lado (estilo catálogo), com encaixe nos cartões. */
 .fileira {

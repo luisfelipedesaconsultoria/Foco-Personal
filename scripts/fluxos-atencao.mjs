@@ -39,9 +39,10 @@ console.log("Personal: Hoje, Atenção e Mais");
     await dormir(1000);
     confere((await caminho(ev)) === "/treinador/mais", "Mais abre");
     // Quatro blocos sempre à vista, sem recolher; o que já tem casa própria não se repete.
-    for (const t of ["Seu negócio", "Falar com os alunos", "Como o app funciona", "Sua conta", "Financeiro", "Retenção", "Convidar alunos", "Sua página pública", "Comunicar", "Regras e combinados", "Avisos e automações", "Perfil e plano", "Tutorial"]) confere(await temTexto(t), `Mais: ${t}`);
+    for (const t of ["Atrair alunos", "Entregar e reter", "Receber", "Sua conta", "Financeiro", "Retenção", "Sua página pública", "Comunicar", "Regras e combinados", "Avisos e automações", "Perfil e plano", "Tutorial"]) confere(await temTexto(t), `Mais: ${t}`);
     const linhas = await ev(`document.querySelectorAll('[data-testid^="mais-"] button').length`);
-    confere(linhas === 10, `Mais tem 10 entradas (tem ${linhas})`);
+    confere(linhas === 9, `Mais tem 9 entradas (tem ${linhas})`);
+    confere(!(await temTexto("Convidar alunos")), "Convidar fica no botão +, não repete em Mais");
     confere(!(await temTexto("Biblioteca de treinos")) && !(await temTexto("Modelos de avaliação")) && !(await temTexto("Aula ao vivo")), "Mais não repete Treinos, Avaliações nem Aula ao vivo");
     await foto("mais-nova");
     // Treinos é aba de Alunos: a barra de baixo marca Alunos, não Mais.

@@ -157,7 +157,7 @@ export default function Login() {
   if (!MOSTRAR_DEMO_ATIVO && (loading || (firebaseUser && role))) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-5" role="status" aria-label="Abrindo o app">
-        <Logo size={72} texto={false} />
+        <div className="logo-entra"><div className="respira"><Logo size={72} texto={false} /></div></div>
         <Spinner size={22} color="rgb(var(--c-marca))" />
       </div>
     );
@@ -166,8 +166,8 @@ export default function Login() {
   return (
     <div className="relative overflow-hidden min-h-screen flex items-center px-7 page-enter">
       <Contornos seed={5} w={420} h={520} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", opacity: 0.16, stroke: "rgb(var(--c-marca))", pointerEvents: "none" }} />
-      <div className="relative w-full max-w-[420px] mx-auto py-10">
-        <Logo size={56} />
+      <div className="relative w-full max-w-[420px] mx-auto py-10 escalonar">
+        <div className="logo-entra"><Logo size={56} /></div>
         <h1 className="font-display text-[2.125rem] font-bold leading-[1.1] mt-8">Seu treino,<br />com foco.</h1>
         <div className="text-[0.9375rem] text-muted mt-3 leading-relaxed">Entre com seu e-mail e sua senha para continuar.</div>
 
@@ -209,13 +209,13 @@ export default function Login() {
               type="button"
               onClick={() => setVerSenha((v) => !v)}
               aria-label={verSenha ? "Esconder senha" : "Mostrar senha"}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[0.75rem] font-bold text-muted"
+              className="absolute right-1 top-1/2 -translate-y-1/2 min-w-[56px] min-h-[44px] px-2 text-[0.75rem] font-bold text-muted"
             >
               {verSenha ? "Esconder" : "Mostrar"}
             </button>
           </div>
 
-          <button type="button" onClick={handleEsqueci} disabled={enviandoEmail} className="mt-2.5 text-[0.75rem] font-bold text-greenText disabled:opacity-50">
+          <button type="button" onClick={handleEsqueci} disabled={enviandoEmail} className="mt-1 min-h-[44px] pr-3 text-[0.75rem] font-bold text-greenText disabled:opacity-50">
             Esqueci minha senha
           </button>
 
@@ -255,27 +255,26 @@ export default function Login() {
           </div>
         )}
 
-        <div className="mt-7 pt-5 border-t border-line text-[0.75rem] text-muted leading-relaxed">
-          <div className="rounded-[14px] border border-line p-3.5 mb-4">
-            <div className="font-bold text-ink text-[0.8125rem]">Sou aluno e ainda não tenho conta</div>
-            <div className="mt-0.5">Use o código que seu personal te mandou. Se ele já te cadastrou, não precisa de código: digite seu e-mail acima e toque em "Primeiro acesso".</div>
-            <a href="/cadastro-aluno" data-testid="criar-conta-aluno" className="inline-block mt-1 font-bold text-greenText underline min-h-[32px]">
-              Criar minha conta de aluno
+        <div className="mt-7 pt-5 border-t border-line" data-testid="novo-por-aqui">
+          <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mb-2.5">Novo por aqui?</div>
+          <div className="grid grid-cols-2 gap-2.5">
+            <a href="/cadastro-aluno" data-testid="criar-conta-aluno" className="toque min-h-[68px] rounded-[14px] bg-surface2 px-3.5 py-3 flex flex-col justify-center gap-0.5">
+              <span className="font-bold text-[0.9375rem]">Sou aluno</span>
+              <span className="text-[0.75rem] text-muted leading-snug">Criar conta com o código do meu personal</span>
+            </a>
+            <a href="/comecar" className="toque min-h-[68px] rounded-[14px] bg-greenDim px-3.5 py-3 flex flex-col justify-center gap-0.5">
+              <span className="font-bold text-[0.9375rem] text-greenText">Sou personal</span>
+              <span className="text-[0.75rem] text-muted leading-snug">Teste grátis por 7 dias, sem cartão</span>
             </a>
           </div>
-          <div className="font-bold text-ink text-[0.75rem] mb-1">Recebeu um convite por e-mail?</div>
-          Abra o link que seu treinador mandou. Nele você cria sua senha. Perdeu o link?{" "}
-          <button type="button" onClick={handleLink} disabled={enviandoEmail} className="font-bold text-greenText underline disabled:opacity-50">
-            Receber um link por e-mail
-          </button>
-          .
-          <div className="mt-4 rounded-[14px] border border-line p-3.5">
-            <div className="font-bold text-ink text-[0.8125rem]">É personal trainer?</div>
-            <a href="/comecar" className="inline-block mt-1 font-bold text-greenText underline min-h-[32px]">
-              Teste grátis por 7 dias, sem cartão
-            </a>
-          </div>
-          <a href="/privacidade" className="block mt-3 font-bold text-muted underline">
+          <p className="text-[0.75rem] text-muted leading-relaxed mt-4">
+            Seu personal já te cadastrou? Digite seu e-mail acima e toque em "Primeiro acesso". Recebeu um convite? Abra o link do e-mail; se perdeu, {" "}
+            <button type="button" onClick={handleLink} disabled={enviandoEmail} className="inline-flex items-center min-h-[44px] -my-3 font-bold text-greenText underline disabled:opacity-50">
+              receba um novo link
+            </button>
+            .
+          </p>
+          <a href="/privacidade" className="flex items-center min-h-[44px] mt-1 font-bold text-[0.75rem] text-muted underline">
             Política de privacidade
           </a>
         </div>

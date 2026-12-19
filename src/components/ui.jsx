@@ -41,7 +41,7 @@ export function Sheet({ title, onClose, children }) {
         <div className="w-10 h-1.5 rounded-full bg-line mx-auto mb-3" aria-hidden="true" />
         <div className="flex items-center justify-between mb-4">
           <div className="titulo-atleta text-[1.375rem]">{title}</div>
-          <button onClick={onClose} aria-label="Fechar" className="w-10 h-10 -mr-2 flex items-center justify-center text-muted rounded-[12px]">
+          <button onClick={onClose} aria-label="Fechar" className="toque w-11 h-11 -mr-2.5 flex items-center justify-center text-muted rounded-[12px]">
             <IconClose size={18} />
           </button>
         </div>

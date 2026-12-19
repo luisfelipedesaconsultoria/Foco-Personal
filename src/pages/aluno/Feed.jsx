@@ -10,6 +10,7 @@ import RecadoCard from "../../components/RecadoCard";
 import ProximosEventos from "../../components/ProximosEventos";
 import { HeroiAluno, AneisSemana, SemanaTira, FraseDoDia, AvisoDoPersonal, EsqueletoInicio, useInicioPronto } from "../../components/InicioAluno";
 import { DestaqueTestes } from "../../components/treino/ResultadosTestes";
+import JornadaAluno from "../../components/JornadaAluno";
 
 const SETE_DIAS = 7 * 24 * 60 * 60 * 1000;
 
@@ -64,6 +65,7 @@ export default function Feed() {
         {/* Abaixo da dobra: montam já no primeiro quadro (as leituras saem junto com as de cima) e entram quando chegam. */}
         <PedidoDiagnostico />
         <PedidoAvaliacao />
+        <JornadaAluno />
         <DestaqueTestes />
         <ProximosEventos papel="aluno" />
         <AvisoMensalidade />

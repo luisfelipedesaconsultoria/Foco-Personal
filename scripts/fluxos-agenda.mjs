@@ -28,7 +28,7 @@ console.log("Personal: menu curto, números do financeiro e ações rápidas");
     await dormir(900);
     await ev(`document.querySelector('button[aria-label="Ações rápidas"]').click()`);
     await dormir(500);
-    confere((await temTexto("Presença de hoje")) && (await temTexto("Agenda")) && (await temTexto("Financeiro")), "ações rápidas têm Financeiro, Agenda e Presença de hoje");
+    confere((await temTexto("Atribuir treino")) && (await temTexto("Convidar")) && (await temTexto("Cobrar")) && !(await ev(`!![...document.querySelectorAll('[role=dialog] button')].find((b) => b.innerText.trim() === "Agenda")`)), "ações rápidas só têm verbos (sem Agenda, que já é aba)");
   });
   if (erros.some(ruido)) console.log(erros.filter(ruido).slice(0, 4));
   confere(!erros.some(ruido), "sem erros de console");

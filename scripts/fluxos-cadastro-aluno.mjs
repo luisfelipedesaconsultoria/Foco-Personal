@@ -34,7 +34,7 @@ const simular = `(() => {
 console.log("Visitante: tela de entrada e cadastro com o código");
 {
   const { erros } = await sessao(`${base}?tema=claro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
-    await esperarTexto("Sou aluno e ainda não tenho conta", 12000);
+    await esperarTexto("Sou aluno", 12000);
     confere(await ev(`document.querySelector('[data-testid="criar-conta-aluno"]')?.getAttribute('href') === '/cadastro-aluno'`), "a tela de entrada tem o botão para o aluno criar a conta");
     await foto("cadastro-0-login");
 
@@ -138,14 +138,16 @@ console.log("Personal: convidar, aprovar e filtrar");
     await foto("aprovar-3-depois");
 
     // Convidar alunos
-    await ir(ev, "/treinador/mais");
-    await esperarTexto("Convidar alunos", 8000);
-    await ir(ev, "/treinador/convidar");
+    await ir(ev, "/treinador");
+    await esperarTexto("Hoje", 8000);
+    await ev(`document.querySelector('button[aria-label="Ações rápidas"]').click()`);
+    await dormir(500);
+    await clicarTexto("Convidar", { seletor: "[role=dialog] button" });
     confere(await esperarTexto("Seu código", 8000), "Convidar alunos abre");
     confere((await ev(`document.querySelector('[data-testid="codigo-geral"]')?.innerText`)) === "K7M4QX2", "mostra o código do personal");
     await dormir(600);
     confere(await ev(`!!document.querySelector('[data-testid="qr-codigo"]')`), "e o QR code do link");
-    confere(await ev(`[...document.querySelectorAll('button[role=switch]')].length`) === 2, "as duas escolhas do personal estão na tela");
+    confere(await ev(`[...document.querySelectorAll('button[role=switch]')].length`) === 3, "as três escolhas do personal estão na tela");
     await foto("convidar-1");
     await ev(`document.querySelector('button[role=switch][aria-label="Aprovar cada aluno antes de entrar"]').click()`);
     await dormir(500);

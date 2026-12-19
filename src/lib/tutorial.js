@@ -14,8 +14,8 @@ export const TUTORIAL_PERSONAL = {
         { nome: "Hoje", para: "Seu dia em uma tela: o que precisa de você, o próximo atendimento, a agenda e a presença de hoje.", como: ["É a primeira tela quando você entra.", "No computador, o menu fica na lateral e inclui também Atenção."], rota: "/treinador" },
         { nome: "Agenda", para: "O calendário de tudo que acontece: treinos, cardio, avaliações, cobranças, atendimentos e eventos.", como: ["Toque em um dia para ver a lista dele.", "Use Marcar para colocar algo novo na agenda."], rota: "/treinador/agenda" },
         { nome: "Alunos", para: "Todos os seus alunos, com busca, filtros e a ficha de cada um.", como: ["Toque no aluno para abrir a ficha.", "Use Atender para fazer o treino com ele no seu celular."], rota: "/treinador/alunos" },
-        { nome: "Mais", para: "Tudo o que você não usa todo dia: financeiro, retenção, convites, comunicação, regras, avisos, sua conta e este tutorial.", como: ["Quatro blocos sempre à vista: seu negócio, falar com os alunos, como o app funciona e sua conta.", "Atenção, Agenda, Treinos e Avaliações não se repetem aqui: já têm lugar no menu de baixo."], rota: "/treinador/mais" },
-        { nome: "Botão + (ações rápidas)", para: "Atalhos para o que você faz toda hora, de qualquer tela.", como: ["Avaliar, Cobrar, Atribuir treino, Avisar, Recado em vídeo, Novo aluno, Aula ao vivo, Correções, Relatório, Financeiro, Agenda, Atenção e Presença de hoje.", "Quando há aula ao vivo rodando, o botão mostra uma marca."] },
+        { nome: "Mais", para: "Tudo o que você não usa todo dia, na ordem em que o negócio acontece: atrair, entregar e reter, receber e sua conta.", como: ["Atrair alunos (sua página pública), Entregar e reter (comunicar, retenção, regras e avisos), Receber (financeiro) e Sua conta (perfil e plano, tutorial, marketing).", "Atenção, Agenda, Treinos, Avaliações e Convidar não se repetem aqui: já têm lugar no menu de baixo ou no botão +."], rota: "/treinador/mais" },
+        { nome: "Botão + (ações rápidas)", para: "Só os verbos que você repete todo dia, de qualquer tela: Atender aluno agora em destaque e três grupos de três ações.", como: ["Treino e avaliação: Atribuir treino, Periodizar e Avaliar. Falar e receber: Avisar, Recado em vídeo e Cobrar. Crescer: Novo aluno, Convidar e Aula ao vivo.", "Agenda, Atenção, Presença e Financeiro não estão aqui de propósito: já aparecem no menu de baixo e em Hoje.", "Quando há aula ao vivo rodando, o botão mostra uma marca."] },
       ],
     },
     {
@@ -126,11 +126,11 @@ export const TUTORIAL_ALUNO = {
       titulo: "O menu principal",
       resumo: "Os botões de baixo e o botão +",
       itens: [
-        { nome: "Início", para: "A marca do seu personal, a sua semana e o que ele deixou para você.", como: ["O sino, no alto, abre os avisos do seu personal."], rota: "/aluno" },
+        { nome: "Início", para: "A marca do seu personal, a sua semana e o que ele deixou para você.", como: ["O sino, no alto, abre os avisos do seu personal.", "Em Primeiros passos aparece um passo de cada vez: primeiro treino, check-in, fotos e medidas, cardio e aula ao vivo. Toque em Agora não para esconder por 7 dias."], rota: "/aluno" },
         { nome: "Treino", para: "O treino de hoje, para fazer no celular.", como: ["Toque em Começar para abrir a sessão."], rota: "/aluno/treino" },
         { nome: "Evolução", para: "Seu progresso: corpo, cargas, avaliações e conquistas.", como: ["Use as abas no alto da tela.", "Em Testes: seu resultado, quanto mudou e, se seu personal liberou, a faixa na tabela oficial (só nos testes que têm tabela). Sem tabela, a comparação é com você mesmo."], rota: "/aluno/avaliacao" },
         { nome: "Conta", para: "Mensagens, pagamentos e combinados com seu personal, os avisos deste aparelho, a ajuda e sua privacidade.", como: ["Aqui também ficam este tutorial e o Sair da conta."], rota: "/aluno/perfil" },
-        { nome: "Botão + (ações rápidas)", para: "Atalhos do que você faz toda hora.", como: ["Cheguei, Começar treino, Check-in, Já paguei, Agenda, Avaliação, Enviar fotos, Vídeo para correção, Falar com meu personal e Aula ao vivo.", "Em Falar com meu personal, você abre a conversa ou manda um aviso pronto."] },
+        { nome: "Botão + (ações rápidas)", para: "Atalhos do que você faz toda hora: Começar treino em destaque e mais seis ações.", como: ["Cheguei, Check-in, Falar com meu personal, Fotos e evolução, Já paguei e Cardio e aula.", "Em Falar com meu personal, você abre a conversa ou manda um aviso pronto.", "Vídeo para correção: grave dentro do treino, em cada exercício."] },
       ],
     },
     {

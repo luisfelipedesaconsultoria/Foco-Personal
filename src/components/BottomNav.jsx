@@ -71,7 +71,7 @@ export default function BottomNav({ items, className = "", centro }) {
         <>
           <span className="relative flex items-center justify-center h-7">
             <Icon size={24} duo={isActive} />
-            {badge > 0 && <span className="absolute -top-0.5 -right-2.5 min-w-[17px] h-[17px] px-1 rounded-[5px] bg-coral text-[0.6875rem] font-extrabold flex items-center justify-center" style={{ color: "rgb(var(--c-bg))" }}>{badge > 9 ? "9+" : badge}</span>}
+            {badge > 0 && <span key={badge} className="selo-pop absolute -top-0.5 -right-2.5 min-w-[17px] h-[17px] px-1 rounded-[5px] bg-coral text-[0.6875rem] font-extrabold flex items-center justify-center" style={{ color: "rgb(var(--c-bg))" }}>{badge > 9 ? "9+" : badge}</span>}
           </span>
           <span className="leading-none truncate max-w-full" data-ativo={isActive ? "1" : undefined}>{label}</span>
         </>
@@ -87,7 +87,7 @@ export default function BottomNav({ items, className = "", centro }) {
     >
       {esquerda.map(renderItem)}
       {centro && (
-        <button onClick={centro.onClick} aria-label={centro.rotulo || "Ações rápidas"} aria-haspopup="dialog" className="btn-3d relative mx-1.5 w-[52px] h-[46px] rounded-[14px] bg-green text-onGreen flex items-center justify-center flex-shrink-0">
+        <button onClick={centro.onClick} aria-label={centro.rotulo || "Ações rápidas"} aria-haspopup="dialog" className="btn-mais relative mx-1.5 w-[52px] h-[46px] rounded-[14px] bg-green text-onGreen flex items-center justify-center flex-shrink-0">
           <IconPlus size={24} strokeWidth={2.4} />
           {centro.indicador && <span className="ponto-ao-vivo absolute -top-1 -right-1 ring-2 ring-surface" aria-label="Aula ao vivo no ar" />}
         </button>
