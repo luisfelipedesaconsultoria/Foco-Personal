@@ -26,6 +26,9 @@ function limparZonas(brutas) {
   return z.every((n) => Number.isFinite(n) && n >= 0 && n <= 86400) ? z : null;
 }
 
+// As zonas somam o tempo da sessão: quem manda zonas maiores que a duração está inflando o esforço (e o XP). Folga de 1 min para arredondamento.
+const zonasCabemNaDuracao = (zonasSeg, duracaoSeg) => !Array.isArray(zonasSeg) || duracaoSeg == null || zonasSeg.reduce((t, s) => t + s, 0) <= duracaoSeg + 60;
+
 const esforco = (zonasSeg) => Math.round(zonasSeg.reduce((t, seg, i) => t + (seg / 60) * (i + 1), 0));
 // Segundos que valem para a meta: `zonasSeg` (ou null) e a duração total da sessão em segundos.
 const segundosAtivos = (zonasSeg, duracaoSeg) => {
@@ -41,4 +44,4 @@ function limparSerie(bruta) {
   return s.every((n) => Number.isFinite(n) && n >= 30 && n <= 250) ? s : null;
 }
 
-module.exports = { CARDIO_MIN_SEG, diasComCardio, ehCardioExtra, META_SEMANAL_MIN, limparZonas, limparSerie, esforco, segundosAtivos, minutosAtivos };
+module.exports = { CARDIO_MIN_SEG, diasComCardio, ehCardioExtra, META_SEMANAL_MIN, limparZonas, limparSerie, zonasCabemNaDuracao, esforco, segundosAtivos, minutosAtivos };

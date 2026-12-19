@@ -1,12 +1,15 @@
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, assertAlunoDoTreinador } = require('../lib/auth-server');
 const { exigirAcesso } = require('../lib/bloqueio');
-const { META_SEMANAL_MIN, CARDIO_MIN_SEG, limparZonas, limparSerie, esforco, segundosAtivos, minutosAtivos } = require('../lib/cardio');
+const { META_SEMANAL_MIN, CARDIO_MIN_SEG, limparZonas, limparSerie, zonasCabemNaDuracao, esforco, segundosAtivos, minutosAtivos } = require('../lib/cardio');
 const { avisarTreinador } = require('../lib/notificar');
 const { xpDaSessao, xpDaLinha, aulaValidaParaSessao, aulaDescartada, perfilCardio, MEDIDO_XP, MEDIDO_MIN_SEG } = require('../lib/aulas');
 const { lerMeta, metaGravada, avaliarMeta, META_XP } = require('../lib/metas');
 const { efetivas } = require('../lib/regras');
 const { inicioDaSemana } = require('../lib/tempo');
+
+// Quantas sessões de cardio o aluno grava por dia (freio contra encher o placar de XP).
+const SESSOES_POR_DIA = 24;
 
 // As escolhas do personal que valem para este aluno (exceção dele, senão o padrão do personal).
 async function regrasDoAluno(supabase, alunoId, treinadorId) {
@@ -123,6 +126,10 @@ module.exports = async (req, res) => {
       const zonasSeg = body.zonasSeg === undefined || body.zonasSeg === null ? null : limparZonas(body.zonasSeg);
       const serie = body.serie === undefined || body.serie === null ? null : limparSerie(body.serie);
       const fcMax = inteiro(body.fcMax, 240);
+      if (zonasSeg && !zonasCabemNaDuracao(zonasSeg, campos.duracao_seg)) {
+        res.status(400).json({ error: 'As zonas de frequência não cabem na duração da sessão.' });
+        return;
+      }
       if ((body.zonasSeg != null && !zonasSeg) || (body.serie != null && !serie) || fcMax === undefined || (fcMax !== null && fcMax < 100)) {
         res.status(400).json({ error: 'Zonas ou curva da frequência cardíaca inválidas.' });
         return;
@@ -172,6 +179,16 @@ module.exports = async (req, res) => {
         const { data: existente } = await supabase.from('foco_hr_sessions').select('id').eq('aula_id', aula.id).eq('aluno_id', alunoId).limit(1);
         if (existente && existente.length) {
           res.status(200).json({ success: true, xp: 0, aulaId: aula.id, jaExiste: true });
+          return;
+        }
+      }
+      // Freio contra encher o placar de XP: o aluno grava no máximo SESSOES_POR_DIA sessões por dia.
+      if (isAluno) {
+        const desde = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+        const { data: recentes, error: erroRecentes } = await supabase.from('foco_hr_sessions').select('id').eq('aluno_id', alunoId).gte('created_at', desde).limit(SESSOES_POR_DIA);
+        if (erroRecentes) throw erroRecentes;
+        if (recentes && recentes.length >= SESSOES_POR_DIA) {
+          res.status(429).json({ error: 'Muitas sessões gravadas hoje. Tente de novo amanhã ou fale com seu personal.' });
           return;
         }
       }

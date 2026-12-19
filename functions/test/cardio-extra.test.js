@@ -44,7 +44,7 @@ test('cardio por conta: salva, e o personal recebe o retorno na caixa de entrada
 test('cardio curto (menos de 10 minutos) é guardado, mas não avisa o personal', async () => {
   const t = preparar();
   estado.usuario = aluno();
-  assert.equal((await chamar(hr, 'POST', {}, sessao({ duracaoSeg: CARDIO_MIN_SEG - 60 }))).codigo, 200);
+  assert.equal((await chamar(hr, 'POST', {}, sessao({ duracaoSeg: CARDIO_MIN_SEG - 60, zonasSeg: [0, 270, 270, 0, 0] }))).codigo, 200);
   assert.equal(t.foco_hr_sessions.length, 1);
   assert.equal(t.notificacoes.length, 0);
 });

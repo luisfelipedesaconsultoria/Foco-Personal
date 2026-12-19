@@ -55,6 +55,38 @@ Feita em 03/12/2026, depois do recado em vídeo. Cobre a API (36 arquivos), o ba
 - `/api/cadastro-treinador` (pública, só o cadastro e a lista de planos): valida todos os campos, exige o aceite da política, recusa e-mail de admin, aluno, treinador ou conta existente, limita 8 tentativas por hora por endereço (além do limite geral de 40 por minuto sem login), tem campo escondido contra robô e remove o login criado se o cadastro no banco falhar. A senha vai direto ao Firebase Auth e nunca é gravada por nós. Um e-mail de confirmação é enviado depois do cadastro, mas ainda não é obrigatório para usar o painel. Limite conhecido: sem App Check nem CAPTCHA, um ataque distribuído ainda consegue criar contas de teste (custo baixo: o teste vence sozinho).
 - A tolerância de atraso e o interruptor de níveis são validados no servidor (0 a 30 dias; booleano).
 
+## As 14 tentativas de ataque (revisão de dezembro de 2026)
+
+Cada linha foi conferida no código e, onde cabe, no banco de produção. O teste `functions/test/seguranca.test.js` guarda as garantias estruturais para que uma rota ou tabela nova não nasça aberta.
+
+| # | Tentativa | Como o sistema segura | Situação |
+|---|-----------|-----------------------|----------|
+| 1 | Digitar /admin | A tela exige papel admin e a API do admin chama `requireRole(auth, 'admin')` em todas as rotas. Admin só é quem tem o e-mail do admin verificado. | Seguro (teste) |
+| 2 | Trocar o ID na URL | Todo acesso a dado de aluno passa por `assertAlunoDoTreinador` ou filtra por `treinador_id` do token; o aluno só enxerga o próprio id. | Seguro |
+| 3 | Chave de API no navegador | O front só tem a chave pública do Firebase. Nenhuma chave do Supabase no código do front, no build ou no `.env.example` (removidas as duas variáveis `VITE_SUPABASE_*`, que não eram usadas e induziam ao erro). | Seguro (teste) |
+| 4 | Mudar o preço | Valor de cobrança é definido só pelo personal, validado (0 a 100 milhões, finito) e gravado no servidor. | Seguro |
+| 5 | Comprar -1 item | Não há carrinho. Valores e quantidades numéricas são validados (≥ 0, teto, número finito) em todos os campos. | Seguro |
+| 6 | Fingir o Pix pago | O aluno só "avisa que pagou"; quem baixa a cobrança é o personal e o aviso não libera nada. | Seguro |
+| 7 | Cupom 100 vezes | Não há cupom. Convites individuais são de uso único (gravação atômica) e as vagas de aula usam restrição única no banco. | Seguro |
+| 8 | Premium sem pagar | Plano e teste só mudam por rotas do admin; teste ou plano vencido deixa a conta só de leitura no servidor (402). | Seguro |
+| 9 | Admin no cadastro | O papel vem do banco; o cadastro recusa e-mail de admin e nenhuma rota grava o corpo da requisição direto (teste). | Seguro (teste) |
+| 10 | Adivinhar o código | Códigos de 32 símbolos sorteados com `crypto`, limite de erros por IP (10 por hora) e resposta genérica. | Seguro |
+| 11 | Mandar a IA ignorar | O assistente é por regras, sem modelo de linguagem nem chamada externa: não há o que enganar. Se um dia entrar IA, tratar o texto do usuário como dado. | Não se aplica |
+| 12 | Script no usuário | Nenhum HTML de usuário é injetado (`dangerouslySetInnerHTML` só nos ícones internos, teste), links só http(s) e a CSP bloqueia script de fora. | Seguro (teste) |
+| 13 | Senhas no GitHub | Nenhum segredo nos arquivos versionados nem no histórico (varredura de padrões de chave em todos os commits); `.env` e `functions/.env` ficam fora do git. | Seguro |
+| 14 | Abrir o banco | As 49 tabelas têm RLS ligado e nenhum privilégio para `anon` ou `authenticated`; não existe função pública. Conferido no Supabase de produção. | Seguro (teste nas migrações) |
+
+### O que foi endurecido nesta revisão
+
+- **Cardio (XP inflado):** o aluno podia mandar zonas de frequência maiores que a duração (até 24 h por zona) e ganhar XP à vontade. Agora o servidor recusa zonas que não cabem na duração e limita a 24 sessões por aluno por dia.
+- **Chat (spam):** o aluno não tinha limite de mensagens e cada uma gera aviso no celular do personal. Agora são no máximo 20 mensagens a cada 10 minutos por aluno.
+- **Banco:** a tabela `mensagens` já estava fechada, mas a migração que a criou não trazia o `revoke` como as outras. A migração `0052_fechar_acesso_mensagens.sql` deixa isso registrado (só tira permissão; precisa ser aplicada pelo dono).
+
+### Limites que continuam (aceitos)
+
+- Dados do cardio (calorias, batimentos) vêm do aparelho do aluno e não podem ser provados; o personal vê tudo e pode descartar a sessão.
+- Testes grátis: quem criar várias contas com e-mails diferentes ganha vários testes (há limite de 8 cadastros por hora por IP). Para barrar de vez, exigir confirmação do e-mail ou App Check.
+
 ## Pontos conhecidos e aceitos
 
 - A foto de perfil e o vídeo do YouTube são acessíveis por quem tiver o endereço (como em redes sociais). Recado em arquivo e vídeo de revisão só abrem por link temporário.

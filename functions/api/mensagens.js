@@ -9,6 +9,8 @@ const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, assertAlunoDoTreinador, requireRole } = require('../lib/auth-server');
 const { notificarAluno, pushTreinador } = require('../lib/notificar');
 
+// Mensagens que o aluno pode mandar ao personal a cada 10 minutos.
+const MSG_ALUNO_LIMITE = 20;
 const erro = (status, msg) => Object.assign(new Error(msg), { status });
 
 function formatar(m) {
@@ -62,6 +64,14 @@ module.exports = async (req, res) => {
       const texto = String((req.body && req.body.texto) || '').trim().slice(0, 2000);
       if (!texto) throw erro(400, 'Escreva uma mensagem.');
       const remetente = auth.role === 'treinador' ? 'treinador' : 'aluno';
+
+      // Freio contra spam: cada mensagem do aluno gera um aviso no celular do personal. No máximo MSG_ALUNO_LIMITE a cada 10 minutos.
+      if (remetente === 'aluno') {
+        const desde = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+        const { data: recentes, error: erroRecentes } = await supabase.from('mensagens').select('id').eq('treinador_id', treinadorId).eq('aluno_id', alunoId).eq('remetente', 'aluno').gte('enviado_em', desde).limit(MSG_ALUNO_LIMITE);
+        if (erroRecentes) throw erroRecentes;
+        if (recentes && recentes.length >= MSG_ALUNO_LIMITE) throw erro(429, 'Você mandou muitas mensagens seguidas. Espere alguns minutos.');
+      }
 
       const { data, error } = await supabase
         .from('mensagens')
