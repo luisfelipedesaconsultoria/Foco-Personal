@@ -43,6 +43,8 @@ export default function Financeiro() {
   const [form, setForm] = useState({ alunoId: "", referencia: "", data: "", valor: "" });
   const [salvando, setSalvando] = useState(false);
   const [marcando, setMarcando] = useState(null);
+  const [cobrando, setCobrando] = useState(null); // aluno cuja cobrança em um toque está saindo
+  const [feitos, setFeitos] = useState([]); // alunos cobrados agora: saem da lista na hora, antes de o servidor responder de novo
   const [decidindo, setDecidindo] = useState(null); // a cobrança aberta na folha de decisão
   const { isDemo } = useAuth();
   const [exportando, setExportando] = useState(null); // null | { de, ate }
@@ -71,6 +73,8 @@ export default function Financeiro() {
   const pendencias = data?.pendencias || [];
   const telefoneDe = (alunoId) => (alunos || []).find((a) => a.id === alunoId)?.telefone;
   const pagos = data?.pagos || [];
+  const faltaCobrar = (data?.semCobranca?.itens || []).filter((s) => !feitos.includes(s.alunoId));
+  const faltaTotal = Math.max(0, (data?.semCobranca?.total || 0) - (data?.semCobranca?.itens?.length || 0) + faltaCobrar.length);
   const alunosAtivos = (alunos || []).filter(alunoAtivo);
 
   const abrir = () => {
@@ -148,6 +152,32 @@ export default function Financeiro() {
     }
   };
 
+  // Cobrar em um toque: a cobrança nasce com o valor e o vencimento já combinados com o aluno. O aviso oferece Desfazer
+  // (o servidor só aceita nos primeiros minutos e enquanto o aluno não avisou que pagou).
+  const cobrarJa = async (s) => {
+    setCobrando(s.alunoId);
+    try {
+      const res = await post("/api/pagamentos", { alunoId: s.alunoId, referencia: s.referencia, data: s.data, valor: s.valor });
+      setFeitos((f) => [...f, s.alunoId]);
+      toast(`${formatBRL(s.valor)} cobrados de ${String(s.alunoNome).split(" ")[0]}. O aluno vê no app.`, "feito", { rotulo: "Desfazer", onClick: () => desfazerCobranca(res && res.id, s) });
+      refetch();
+    } catch (err) {
+      toast(err.message || "Não foi possível cobrar.");
+    } finally {
+      setCobrando(null);
+    }
+  };
+  const desfazerCobranca = async (id, s) => {
+    try {
+      await post("/api/pagamentos?acao=cancelar", { id });
+      setFeitos((f) => f.filter((x) => x !== s.alunoId));
+      toast("Cobrança desfeita.", "ok");
+      refetch();
+    } catch (err) {
+      toast(err.message || "Não foi possível desfazer.");
+    }
+  };
+
   // Cobrar pelo WhatsApp registra o contato: a lista mostra "cobrado há N dias" e a Atenção sabe que o aluno foi chamado.
   const cobrar = (p) => {
     registrarContato(p.alunoId, "whatsapp", "pagamento").then(() => refetch()).catch(() => {});
@@ -209,6 +239,36 @@ export default function Financeiro() {
                 Cadastrar na aba Pix
               </button>
             </Card>
+          )}
+
+          {faltaCobrar.length > 0 && (
+            <Recolhe
+              titulo="Falta cobrar este mês"
+              resumo={`${faltaTotal} ${faltaTotal === 1 ? "aluno" : "alunos"} com mensalidade combinada${faltaTotal === faltaCobrar.length ? ` · ${formatBRL(faltaCobrar.reduce((t, s) => t + s.valor, 0))}` : ""}`}
+              contagem={faltaTotal}
+              semPadding
+              data-testid="falta-cobrar"
+            >
+              <div className="px-3.5 pb-1.5">
+                {faltaCobrar.map((s) => (
+                  <div key={s.alunoId} className="f-linha justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="font-bold text-[0.78125rem] break-words">{s.alunoNome}</div>
+                      <div className="text-[0.75rem] text-muted mt-0.5">{s.referencia} · vence {formatDateBR(s.data)}</div>
+                    </div>
+                    <button
+                      onClick={() => cobrarJa(s)}
+                      disabled={cobrando === s.alunoId}
+                      data-testid={`cobrar-ja-${s.alunoId}`}
+                      aria-label={`Cobrar ${formatBRL(s.valor)} de ${s.alunoNome}`}
+                      className="min-h-[44px] px-3.5 rounded-[12px] border border-line font-extrabold text-[0.8125rem] text-greenText flex-shrink-0 toque disabled:opacity-50"
+                    >
+                      Cobrar {formatBRL(s.valor)}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </Recolhe>
           )}
 
           <div className="f-secao"><h2>Pendências</h2></div>

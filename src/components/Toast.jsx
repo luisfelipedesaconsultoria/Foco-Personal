@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { IconCheck } from "../icons";
+import { vibrarSucesso } from "../lib/movimento";
 
 // Aviso rápido no rodapé. Usado para dizer o que aconteceu quando uma ação
 // falha (antes o botão só voltava ao normal e nada era mostrado).
@@ -30,13 +31,7 @@ export function ToastProvider({ children }) {
     clearTimeout(timer.current);
     clearTimeout(saida.current);
     setToast({ message, type, acao, id: Date.now(), saindo: false });
-    if (type === "feito") {
-      try {
-        if (!navigator.userActivation || navigator.userActivation.hasBeenActive) navigator.vibrate?.([15, 40, 25]);
-      } catch {
-        /* sem vibração neste aparelho */
-      }
-    }
+    if (type === "feito") vibrarSucesso();
     timer.current = setTimeout(esconder, acao ? 7000 : type === "error" ? 5000 : type === "feito" ? 3500 : 2500);
   }, [esconder]);
 

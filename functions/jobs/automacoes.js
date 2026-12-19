@@ -15,11 +15,11 @@ const { configuracao, montar } = require('../lib/automacoes');
 const { registrarEvento } = require('../lib/eventos');
 const { automacaoDoAluno } = require('../lib/regras');
 const { emLotes } = require('../lib/atividade');
+const { proximoVencimento, referenciaDe } = require('../lib/cobranca');
 
 const TZ = 'America/Sao_Paulo';
 const fmtDia = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' });
 const diaBR = (ms) => fmtDia.format(new Date(ms));
-const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 
 const somarDias = (dia, n) => {
   const d = new Date(`${dia}T12:00:00Z`);
@@ -33,21 +33,12 @@ const inicioSemana = (dia) => {
 };
 const diaDaSemana = (dia) => new Date(`${dia}T12:00:00Z`).getUTCDay(); // 0 = domingo, 1 = segunda
 
-// Próximo vencimento (AAAA-MM-DD) para o dia do mês escolhido: neste mês, ou no próximo se já passou.
-function proximoVencimento(hoje, dia) {
-  const [a, m] = hoje.split('-').map(Number);
-  const nesteMes = `${a}-${String(m).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
-  if (nesteMes >= hoje) return nesteMes;
-  const prox = m === 12 ? [a + 1, 1] : [a, m + 1];
-  return `${prox[0]}-${String(prox[1]).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
-}
 // Mesmo dia do mês, `meses` meses depois (dia 1 a 28, então nunca cai num mês sem esse dia).
 function somarMeses(dia, meses, diaVenc) {
   const [a, m] = dia.split('-').map(Number);
   const total = a * 12 + (m - 1) + meses;
   return `${Math.floor(total / 12)}-${String((total % 12) + 1).padStart(2, '0')}-${String(diaVenc).padStart(2, '0')}`;
 }
-const referenciaDe = (venc) => `${MESES[Number(venc.slice(5, 7)) - 1]}/${venc.slice(0, 4)}`;
 
 // "Março/2026" no mensal; "Trimestral · Março/2026" nos planos de vários meses (o nome do plano que o personal criou).
 function referenciaPlano(venc, meses, aluno, treinador) {

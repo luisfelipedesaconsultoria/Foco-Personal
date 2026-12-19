@@ -4,6 +4,7 @@ import { useAuth } from "../../hooks/useAuth";
 import { useAtencao } from "../../hooks/useAtencao";
 import { AcoesRapidasTreinador } from "../../components/AcoesRapidas";
 import { demoTreinador } from "../../lib/demoData";
+import { aplicarAssinatura, assinaturaDe } from "../../lib/movimento";
 import BottomNav from "../../components/BottomNav";
 import TopBar from "../../components/TopBar";
 import { CampoLayout } from "../../components/Campo";
@@ -49,6 +50,12 @@ export default function TreinadorLayout() {
 
 function LayoutCorpo({ treinador }) {
   const { isDemo, logout } = useAuth();
+  // O personal sente no próprio app a assinatura que escolheu para os alunos dele (Regras e combinados).
+  const assinatura = assinaturaDe(treinador?.regras);
+  useEffect(() => {
+    aplicarAssinatura(assinatura);
+    return () => aplicarAssinatura(null);
+  }, [assinatura]);
   const aula = useAulaTreinador();
   const navigate = useNavigate();
   const [rapidas, setRapidas] = useState(false);

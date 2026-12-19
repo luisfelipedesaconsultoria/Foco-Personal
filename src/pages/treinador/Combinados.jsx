@@ -6,7 +6,8 @@ import { useToast } from "../../components/Toast";
 import { Card, Chip, Recolhe } from "../../components/ui";
 import Interruptor from "../../components/Interruptor";
 import LinhaModo from "../../components/LinhaModo";
-import { IconChevronRight } from "../../icons";
+import { IconChevronRight, IconCheck } from "../../icons";
+import { ASSINATURAS, aplicarAssinatura, rotuloAssinatura, vibrarSucesso } from "../../lib/movimento";
 import { TOLERANCIAS, AVISO_HORAS, REPOR_DIAS, FALTAS_QTD, CHECKIN_DIAS, CICLO_ADERENCIA, ESPERA_DIAS, INTERESSADO_DIAS, VENCENDO_DIAS, CARGA_HISTORICO, CARGA_TETO, GUARDA_DIAS, SINAIS_ATENCAO, AVISOS_DE_CUIDADO, ACOES_DO_ASSISTENTE, PADRAO_REGRAS, rotuloTolerancia, rotuloAviso, rotuloPrazo, resumoBloqueio, resumoFalta, resumoSinais } from "../../lib/regras";
 import BotaoVoltar from "../../components/BotaoVoltar";
 
@@ -51,6 +52,27 @@ function LinhaLiga({ nome, texto, ligado, onChange, desabilitado, children }) {
   );
 }
 
+// "Sentir agora": mostra, no próprio aparelho do personal, o selo de sucesso e a vibração da assinatura que está valendo.
+function SentirMovimento() {
+  const [vez, setVez] = useState(0);
+  const sentir = () => {
+    setVez((v) => v + 1);
+    vibrarSucesso();
+  };
+  return (
+    <div className="mt-4 flex items-center gap-3">
+      <button type="button" onClick={sentir} data-testid="sentir-movimento" className="min-h-[44px] px-4 rounded-[12px] border border-line font-extrabold text-[0.8125rem] toque">Sentir agora</button>
+      <span className="w-9 h-9 flex items-center justify-center" aria-hidden="true">
+        {vez > 0 && (
+          <span key={vez} className="selo-pop w-8 h-8 rounded-full bg-green flex items-center justify-center" data-testid="sentir-selo">
+            <IconCheck size={17} color="rgb(var(--c-on-marca))" />
+          </span>
+        )}
+      </span>
+    </div>
+  );
+}
+
 function Opcoes({ rotulo, children }) {
   return (
     <div className="mt-4">
@@ -77,6 +99,7 @@ export default function Combinados() {
   const [guarda, setGuarda] = useState({ ...PADRAO_REGRAS.guarda, ...(base.guarda || {}) });
   const [aulaRegra, setAulaRegra] = useState({ ...PADRAO_REGRAS.aula, ...(base.aula || {}) });
   const [cardioRegra, setCardioRegra] = useState({ ...PADRAO_REGRAS.cardio, ...(base.cardio || {}) });
+  const [movimentoRegra, setMovimentoRegra] = useState({ ...PADRAO_REGRAS.movimento, ...(base.movimento || {}) });
   const [cobrancaRegra, setCobrancaRegra] = useState({ ...PADRAO_REGRAS.cobranca, ...(base.cobranca || {}) });
   const [treinoRegra, setTreinoRegra] = useState({ ...PADRAO_REGRAS.treino, ...(base.treino || {}) });
   const [saudeRegra, setSaudeRegra] = useState({ ...PADRAO_REGRAS.saude, ...(base.saude || {}) });
@@ -119,7 +142,11 @@ export default function Combinados() {
   const mudarPodio = (podioAoAluno) =>
     salvar({ regras: { aula: { podioAoAluno } } }, () => { setAulaRegra({ podioAoAluno }); guardar({ aula: { podioAoAluno } }); }, podioAoAluno ? "No fim da aula, o aluno vê o pódio da turma." : "No fim da aula, o aluno vê só a própria posição.");
   const mudarVencendo = (vencendoDias) =>
-    salvar({ regras: { cobranca: { vencendoDias } } }, () => { setCobrancaRegra({ vencendoDias }); guardar({ cobranca: { vencendoDias } }); }, `No Financeiro, a cobrança que vence em até ${vencendoDias} dias aparece como vencendo.`);
+    salvar({ regras: { cobranca: { vencendoDias } } }, () => { const novo = { ...cobrancaRegra, vencendoDias }; setCobrancaRegra(novo); guardar({ cobranca: novo }); }, `No Financeiro, a cobrança que vence em até ${vencendoDias} dias aparece como vencendo.`);
+  const mudarAssinatura = (assinatura) =>
+    salvar({ regras: { movimento: { assinatura } } }, () => { setMovimentoRegra({ assinatura }); guardar({ movimento: { assinatura } }); aplicarAssinatura(assinatura); }, `Movimento ${rotuloAssinatura(assinatura).toLowerCase()} para os seus alunos. Toque em Sentir agora.`);
+  const mudarSugerirMes = (sugerirMes) =>
+    salvar({ regras: { cobranca: { sugerirMes } } }, () => { const novo = { ...cobrancaRegra, sugerirMes }; setCobrancaRegra(novo); guardar({ cobranca: novo }); }, sugerirMes ? "O Financeiro lista quem ainda falta cobrar neste mês." : "O Financeiro não lista mais quem falta cobrar.");
   const mudarCardioExtra = (extra) =>
     salvar({ regras: { cardio: { extra } } }, () => { setCardioRegra({ extra }); guardar({ cardio: { extra } }); }, extra ? "O aluno pode treinar cardio por conta." : "O aluno só treina cardio na aula ou dentro do treino.");
   const mudarFila = (filaDeEspera) =>
@@ -166,6 +193,10 @@ export default function Combinados() {
         </Opcoes>
         <div className="text-[0.75rem] text-muted mt-3 leading-relaxed">O aluno vê um aviso e, passada a tolerância, o treino fica pausado até você dar baixa. A trava vale no app e no servidor.</div>
       </Bloco>
+
+      <Card className="mt-3" data-testid="combinados-falta-cobrar">
+        <LinhaLiga nome="Lista de quem falta cobrar" texto="No Financeiro, mostra quem tem mensalidade combinada e ainda não foi cobrado neste mês, com cobrança em um toque. Você pode desfazer por 10 minutos." ligado={!!cobrancaRegra.sugerirMes} desabilitado={salvando} onChange={() => mudarSugerirMes(!cobrancaRegra.sugerirMes)} />
+      </Card>
 
       <Bloco titulo="Faltas e reposição" resumo={resumoFalta(falta)} ligado={falta.ativo} onChange={() => mudarFalta({ ativo: !falta.ativo }, falta.ativo ? "Faltas e reposição desligadas." : "Faltas e reposição ligadas.")} rotulo="Usar faltas e reposição" desabilitado={salvando}>
         <Opcoes rotulo="Quanto antes o aluno precisa avisar">
@@ -250,6 +281,17 @@ export default function Combinados() {
             <LinhaModo key={a.id} id={`assistente-${a.id}`} nome={a.nome} texto={a.texto} valor={assistente[a.id]} sozinho={a.sozinho} desabilitado={salvando} onChange={(modo) => mudarAssistente(a.id, modo, a.nome)} />
           ))}
         </div>
+      </Recolhe>
+
+      <Recolhe titulo="Movimento do app" resumo={`${rotuloAssinatura(movimentoRegra.assinatura)}: o jeito do app responder, para você e seus alunos`} data-testid="combinados-movimento">
+        <Opcoes rotulo="Assinatura de movimento">
+          {ASSINATURAS.map((a) => (
+            <Chip key={a.id} ativo={movimentoRegra.assinatura === a.id} disabled={salvando} className="!min-h-[44px]" onClick={() => mudarAssinatura(a.id)}>{a.nome}</Chip>
+          ))}
+        </Opcoes>
+        <div className="text-[0.75rem] text-muted mt-3 leading-relaxed" data-testid="movimento-texto">{(ASSINATURAS.find((a) => a.id === movimentoRegra.assinatura) || ASSINATURAS[0]).texto}</div>
+        <SentirMovimento />
+        <div className="text-[0.75rem] text-muted mt-3 leading-relaxed">Vale para todos os seus alunos e para o seu próprio app. Em cada aluno, a aba Combinados deixa abrir uma exceção. Quem pede menos movimento no aparelho não vê animação em nenhuma delas.</div>
       </Recolhe>
 
       <Recolhe titulo="Treino, aula e eventos" resumo="Troca de exercício, aumento de carga, saúde, faixas dos testes, cardio extra, pódio da turma e lista de espera" data-testid="combinados-treino">

@@ -6,7 +6,7 @@
 // Formato guardado:
 //   { aula: { podioAoAluno }, treino: { trocaExercicio }, bloqueio: { ativo, toleranciaDias* }, falta: { ativo, avisoHoras, reporDias, semAviso },
 //     agenda: { filaDeEspera }, testes: { classificacao }, cardio: { extra }, cobranca: { vencendoDias }, atencao: { faltas, queda, checkin, faltasQtd, checkinDias, contato, contatoDias, saude, ciclo, cicloAderencia, checkinDiario, espera }, saude: { travar }, carga: { historicoMinimo, tetoSalto }, cuidado: { aniversario, retorno, parabens, mensal, reteste },
-//     aceite: { ativo }, gamificacao*, automacoes*: { [id]: boolean } }          (* só no aluno; no personal a gamificação é a coluna própria)
+//     movimento: { assinatura }, aceite: { ativo }, gamificacao*, automacoes*: { [id]: boolean } }          (* só no aluno; no personal a gamificação é a coluna própria)
 
 const { REGRAS } = require('./automacoes');
 
@@ -40,6 +40,7 @@ const CARGA_TETO = [0, 10, 15, 20]; // 0 = sem teto
 const GUARDA_DIAS = [30, 60, 90, 180];
 const MODOS_AUTO = ['perguntar', 'sozinho', 'desligado'];
 const MODOS_TOQUE = ['perguntar', 'desligado'];
+const ASSINATURAS_MOVIMENTO = ['firme', 'suave', 'vibrante']; // o jeito do app se mexer (src/lib/movimento.js); "firme" é o de sempre
 const GRUPOS = {
   atencao: {
     faltas: { bool: true, padrao: true, erro: 'Sinal de faltas: informe ligado ou desligado.' },
@@ -105,9 +106,11 @@ const GRUPOS = {
   testes: {
     classificacao: { bool: true, padrao: true, erro: 'Classificação dos testes para o aluno: informe ligado ou desligado.' },
   },
-  // Cobrança: quantos dias antes do vencimento uma cobrança passa a aparecer como "vencendo" no Financeiro.
+  // Cobrança: quantos dias antes do vencimento uma cobrança passa a aparecer como "vencendo" no Financeiro, e se o Financeiro lista quem ainda falta cobrar.
   cobranca: {
     vencendoDias: { opcoes: VENCENDO_DIAS, padrao: 7, erro: 'Janela da cobrança vencendo inválida.' },
+    // "Falta cobrar este mês": o Financeiro lista quem tem mensalidade combinada e ainda não foi cobrado, com cobrança em um toque (e Desfazer).
+    sugerirMes: { bool: true, padrao: true, erro: 'Lista de quem falta cobrar: informe ligado ou desligado.' },
   },
   // Cardio extra: o aluno treina cardio por conta própria (menu Cardio, com bracelete). Conta nos dias seguidos e o personal é avisado
   // (aviso escolhido em Avisos e automações). Desligado, o menu some para o aluno e o servidor não grava cardio avulso dele.
@@ -124,6 +127,10 @@ const GRUPOS = {
     dicas: { opcoes: MODOS_AUTO, padrao: 'desligado', erro: 'Dicas pelo diagnóstico: escolha perguntar, fazer sozinho ou desligado.' },
     agenda: { opcoes: MODOS_TOQUE, padrao: 'perguntar', erro: 'Encaixe na agenda: escolha perguntar ou desligado.' },
     renovar: { opcoes: MODOS_TOQUE, padrao: 'perguntar', erro: 'Renovar o ciclo: escolha perguntar ou desligado.' },
+  },
+  // Movimento do app: a assinatura de como o app responde (entradas, mola das conquistas, vibração). O personal escolhe para todos e abre exceção por aluno.
+  movimento: {
+    assinatura: { opcoes: ASSINATURAS_MOVIMENTO, padrao: 'firme', erro: 'Assinatura de movimento inválida: escolha firme, suave ou vibrante.' },
   },
   // Fim da aula ao vivo: o aluno vê o pódio da turma (primeiro nome, foto e XP dos três primeiros) além da própria posição.
   aula: {

@@ -2,7 +2,9 @@
 //      últimos pagos de todos os alunos dele.
 // POST /api/pagamentos — treinador registra uma cobrança para um aluno seu
 //      ({ alunoId, referencia, data, valor?, status? }); valor em centavos. Cobrança "pendente" bloqueia
-//      os recursos do aluno até ser paga.
+//      os recursos do aluno até ser paga. Responde com o id da cobrança criada.
+// POST /api/pagamentos?acao=cancelar — treinador desfaz uma cobrança que acabou de criar ({ id }): só a manual, ainda pendente,
+//      sem aviso do aluno e nos primeiros minutos (lib/cobranca.js: podeDesfazer). Depois disso o caminho é Reabrir.
 // POST /api/pagamentos?acao=marcar — treinador dá baixa ou reabre uma cobrança
 //      ({ id, status: 'pago' | 'pendente' }).
 // GET  /api/pagamentos?acao=exportar&de=AAAA-MM-DD&ate=AAAA-MM-DD — treinador: todas as cobranças do período
@@ -20,7 +22,7 @@ const { registrarEvento } = require('../lib/eventos');
 const { situacaoBloqueio } = require('../lib/bloqueio');
 const { hojeBR, limitesDoMes } = require('../lib/tempo');
 const { somarDias } = require('../lib/agenda');
-const { ultimasCobrancas, situacaoDaCobranca, PRORROGAR_MAX_DIAS } = require('../lib/cobranca');
+const { ultimasCobrancas, situacaoDaCobranca, sugerirCobrancas, podeDesfazer, PRORROGAR_MAX_DIAS } = require('../lib/cobranca');
 const { efetivas } = require('../lib/regras');
 const { lerPaginas } = require('../lib/atividade');
 
@@ -114,6 +116,34 @@ module.exports = async (req, res) => {
         return;
       }
 
+      if (req.query.acao === 'cancelar') {
+        if (!body.id) {
+          res.status(400).json({ error: 'id é obrigatório' });
+          return;
+        }
+        const { data: alvo, error: alvoError } = await supabase
+          .from('pagamentos')
+          .select('id, status, origem, aviso_pagamento_em, created_at, alunos!inner(treinador_id)')
+          .eq('id', String(body.id))
+          .eq('alunos.treinador_id', auth.treinadorId)
+          .maybeSingle();
+        if (alvoError) throw alvoError;
+        if (!alvo) {
+          res.status(404).json({ error: 'Cobrança não encontrada' });
+          return;
+        }
+        const pode = podeDesfazer(alvo, Date.now());
+        if (!pode.ok) {
+          res.status(409).json({ error: pode.erro });
+          return;
+        }
+        // O filtro de status repete a regra no próprio comando: se o aluno foi baixado agora há pouco, nada é apagado.
+        const { error } = await supabase.from('pagamentos').delete().eq('id', alvo.id).eq('status', 'pendente');
+        if (error) throw error;
+        res.status(200).json({ success: true });
+        return;
+      }
+
       if (req.query.acao === 'prorrogar') {
         const dias = Number(body.dias);
         if (!body.id || !Number.isInteger(dias) || dias < 1 || dias > PRORROGAR_MAX_DIAS) {
@@ -160,10 +190,10 @@ module.exports = async (req, res) => {
         }
       }
       await assertAlunoDoTreinador(supabase, auth.treinadorId, body.alunoId);
-      const { error } = await supabase.from('pagamentos').insert({ aluno_id: body.alunoId, referencia, data: body.data, status, valor, origem: 'manual', pago_em: status === 'pago' ? new Date().toISOString() : null });
+      const { data: criada, error } = await supabase.from('pagamentos').insert({ aluno_id: body.alunoId, referencia, data: body.data, status, valor, origem: 'manual', pago_em: status === 'pago' ? new Date().toISOString() : null }).select('id').single();
       if (error) throw error;
       await registrarEvento(supabase, 'cobranca_criada', { treinadorId: auth.treinadorId });
-      res.status(200).json({ success: true });
+      res.status(200).json({ success: true, id: criada && criada.id });
       return;
     }
 
@@ -257,7 +287,7 @@ module.exports = async (req, res) => {
         ultimasCobrancas(supabase, auth.treinadorId, agoraMs),
       ]);
       const comDecisao = (x) => ({ ...mapear(x), ...situacaoDaCobranca(x, { hoje: hojeIso, treinador: trein || {}, aluno: x.alunos, cobradas, agora: agoraMs }) });
-      const { data: ativos } = await supabase.from('alunos').select('id, mensalidade_valor, status').eq('treinador_id', auth.treinadorId).eq('status', 'ativo');
+      const { data: ativos } = await supabase.from('alunos').select('id, nome, mensalidade_valor, status, dia_vencimento, cobranca_auto, intervalo_meses, regras').eq('treinador_id', auth.treinadorId).eq('status', 'ativo');
       const comMensalidade = (ativos || []).filter((a) => a.mensalidade_valor != null && a.mensalidade_valor > 0);
       const mrr = comMensalidade.reduce((t, a) => t + a.mensalidade_valor, 0);
       const alunosAtrasados = new Set(atrasadas.map((x) => x.aluno_id)).size;
@@ -276,7 +306,8 @@ module.exports = async (req, res) => {
         atrasado: soma(atrasadas),
         qtdAtrasadas: atrasadas.length,
       };
-      res.status(200).json({ pendencias: pendentes.map(comDecisao), pagos: pagos.map(mapear), resumo });
+      const semCobranca = sugerirCobrancas({ alunos: ativos || [], pagosNoMes: new Set((mes.data || []).map((x) => x.aluno_id)), pendentes: new Set(pendentes.map((x) => x.aluno_id)), hoje: hojeIso, treinador: trein || {} });
+      res.status(200).json({ pendencias: pendentes.map(comDecisao), pagos: pagos.map(mapear), resumo, semCobranca });
       return;
     }
 

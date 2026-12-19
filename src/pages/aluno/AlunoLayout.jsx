@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 import { usePagamentosAluno } from "../../hooks/useData";
+import { aplicarAssinatura, assinaturaDe } from "../../lib/movimento";
 import { demoAluno } from "../../lib/demoData";
 import { hojeISO } from "../../lib/format";
 import BottomNav from "../../components/BottomNav";
@@ -51,6 +52,12 @@ export default function AlunoLayout() {
   const treino = useTreinoAluno();
 
   const aluno = isDemo ? demoAluno : profile?.aluno;
+  // O jeito do app se mexer é escolha do personal (padrão dele, com exceção por aluno): o servidor já manda a que vale para este aluno.
+  const assinatura = assinaturaDe(aluno?.regras);
+  useEffect(() => {
+    aplicarAssinatura(assinatura);
+    return () => aplicarAssinatura(null);
+  }, [assinatura]);
   // Só bloqueia cobrança vencida além da tolerância que o personal escolheu (0 = no dia seguinte), e só se ele usa o bloqueio
   // para este aluno. A resposta do servidor manda; sem ela, a conta é feita aqui com as regras do perfil.
   const hoje = hojeISO();

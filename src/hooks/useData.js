@@ -12,6 +12,7 @@ import {
   demoNotificacoes,
   demoPagamentos,
   demoPendencias,
+  demoSemCobranca,
   demoAlertasAgora,
   demoRetornos,
   demoRegistrarContato,
@@ -371,7 +372,7 @@ export function usePagamentos() {
 export function useFinanceiro() {
   const rec = RECURSOS.financeiro();
   return useResource(
-    { pendencias: demoPendencias, pagos: [], resumo: { recebidoMes: 45000, aReceber: 67000, atrasado: 33000, qtdAtrasadas: 2, recebidoMesAnterior: 38000, vencendoDias: 7, mrr: 33000, ticketMedio: 16500, alunosComMensalidade: 2, alunosSemMensalidade: 1, alunosAtrasados: 2, inadimplenciaPct: 100 } },
+    { pendencias: demoPendencias, pagos: [], semCobranca: demoSemCobranca, resumo: { recebidoMes: 45000, aReceber: 67000, atrasado: 33000, qtdAtrasadas: 2, recebidoMesAnterior: 38000, vencendoDias: 7, mrr: 33000, ticketMedio: 16500, alunosComMensalidade: 2, alunosSemMensalidade: 1, alunosAtrasados: 2, inadimplenciaPct: 100 } },
     rec.busca,
     rec.deps,
     rec.nome

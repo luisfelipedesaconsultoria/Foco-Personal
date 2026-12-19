@@ -5,6 +5,7 @@ import { useAuth } from "../hooks/useAuth";
 import { useToast } from "./Toast";
 import { Card, Chip, inputCls } from "./ui";
 import LinhaModo from "./LinhaModo";
+import { ASSINATURAS, rotuloAssinatura } from "../lib/movimento";
 import { TOLERANCIAS, AVISO_HORAS, REPOR_DIAS, AVISOS_DO_ALUNO, SINAIS_ATENCAO, AVISOS_DE_CUIDADO, ACOES_DO_ASSISTENTE, PADRAO_REGRAS, rotuloTolerancia, rotuloAviso, rotuloPrazo } from "../lib/regras";
 
 const texto = (v) => (v === true ? "ligado" : v === false ? "desligado" : "");
@@ -101,6 +102,9 @@ export default function CombinadosAluno({ aluno, onSalvo }) {
             )}
           </Grupo>
         )}
+        <div className="mt-3">
+          <LinhaTres id="cobranca-sugerir" nome="Aparece em Falta cobrar" valor={propria("cobranca", "sugerirMes")} geral={geralDe("cobranca", "sugerirMes")} desabilitado={salvando} onChange={(x) => enviar({ cobranca: { sugerirMes: x } }, x === null ? "Falta cobrar: segue o geral." : x ? "Falta cobrar: ele aparece quando faltar a cobrança." : "Falta cobrar: ele não aparece.")} />
+        </div>
       </Card>
 
       <Card className="mt-3">
@@ -209,6 +213,17 @@ export default function CombinadosAluno({ aluno, onSalvo }) {
         <div className="mt-3">
           <LinhaTres id="testes-faixa" nome="Vê a faixa da tabela oficial" valor={propria("testes", "classificacao")} geral={geralDe("testes", "classificacao")} desabilitado={salvando} onChange={(x) => enviar({ testes: { classificacao: x } }, x === null ? "Faixa dos testes: segue o geral." : x ? "Faixa dos testes: ele vê." : "Faixa dos testes: só você vê.")} />
         </div>
+      </Card>
+
+      <Card className="mt-3">
+        <div className="font-bold text-[0.9375rem]">Movimento do app</div>
+        <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">O jeito do app responder para {aluno.nome.split(" ")[0]}: {rotuloAssinatura(ef.movimento?.assinatura).toLowerCase()}.</div>
+        <Grupo rotulo="Assinatura de movimento">
+          <Chip ativo={!p.movimento?.assinatura} disabled={salvando} className="!min-h-[44px]" onClick={() => enviar({ movimento: { assinatura: null } }, "Movimento: segue o geral.")}>{`Como no geral (${rotuloAssinatura(geralDe("movimento", "assinatura")).toLowerCase()})`}</Chip>
+          {ASSINATURAS.map((a) => (
+            <Chip key={a.id} ativo={p.movimento?.assinatura === a.id} disabled={salvando} className="!min-h-[44px]" onClick={() => enviar({ movimento: { assinatura: a.id } }, `Movimento ${a.nome.toLowerCase()} só para ele.`)}>{a.nome}</Chip>
+          ))}
+        </Grupo>
       </Card>
 
       <Card className="mt-3">

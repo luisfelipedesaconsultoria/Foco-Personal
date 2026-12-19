@@ -55,7 +55,7 @@ const demoCombinados = [
 ];
 for (const a of demoAlunos) a.regras = { proprias: {}, efetivas: demoEfetivas, combinados: demoCombinados, aceite: { exigido: true, aceito: false, pendente: true, desatualizado: false, em: null } };
 demoAlunos[0].dataNascimento = "1996-08-14";
-demoAluno.regras = { bloqueio: demoEfetivas.bloqueio, falta: demoEfetivas.falta, treino: { trocaExercicio: true }, cardio: { extra: true } };
+demoAluno.regras = { bloqueio: demoEfetivas.bloqueio, falta: demoEfetivas.falta, treino: { trocaExercicio: true }, cardio: { extra: true }, movimento: { assinatura: "firme" } };
 demoAluno.combinados = demoCombinados;
 // Aceite dos combinados no modo demonstração: o personal pediu e o aluno ainda não confirmou.
 export const demoAceiteInicial = () => ({ exigido: true, hash: "demo", aceito: false, pendente: true, desatualizado: false, em: null, itens: demoCombinados });
@@ -152,6 +152,9 @@ export const demoPendencias = [
   { id: "pd3", alunoId: "demo-1", alunoNome: "Rebeca Vaz", referencia: "Mensalidade — dezembro", data: diaRel(3), valor: 18000, avisoPagamentoEm: new Date().toISOString(), grupo: "vencendo", atrasoDias: 0, venceEmDias: 3, acesso: { ativo: true, pausado: false, pausaEm: diaRel(4) }, cobradoHa: null },
   { id: "pd4", alunoId: "demo-1", alunoNome: "Rebeca Vaz", referencia: "Mensalidade — janeiro", data: diaRel(22), valor: 16000, grupo: "adiante", atrasoDias: 0, venceEmDias: 22, acesso: { ativo: true, pausado: false, pausaEm: diaRel(23) }, cobradoHa: null },
 ];
+
+// Quem ainda não foi cobrado neste mês: o Financeiro mostra um botão de cobrança em um toque (o servidor monta a lista).
+export const demoSemCobranca = { itens: [{ alunoId: "demo-4", alunoNome: "Paulo Rocha", valor: 16000, data: diaRel(5), referencia: "Dezembro/2026" }], total: 1 };
 
 export const demoHRSessions = {
   semana: { minutosAtivos: 96, meta: 150, sessoes: 2, esforco: 148 },

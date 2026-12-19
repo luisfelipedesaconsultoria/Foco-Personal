@@ -165,7 +165,7 @@ select {
   }
 }
 .page-enter {
-  animation: viewIn 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: viewIn var(--mov-pagina, 0.18s) cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 @keyframes sheetUp {
@@ -181,7 +181,7 @@ select {
 /* Origem do toque: o botão + fica no centro do pé da tela, então a folha cresce dele (origem embaixo, no meio). */
 .sheet-enter {
   transform-origin: 50% 100%;
-  animation: sheetUp 0.36s cubic-bezier(0.18, 1.0, 0.3, 1.04);
+  animation: sheetUp var(--mov-folha, 0.36s) var(--mov-folha-curva, cubic-bezier(0.18, 1.0, 0.3, 1.04));
 }
 
 @keyframes spin {
@@ -248,7 +248,7 @@ h1, h1.font-display { font-stretch: 72%; font-weight: 800; text-transform: upper
 /* Aviso rápido (Toast): entra subindo rápido e sai esmaecendo, sem o efeito elástico (é uma tela de uso frequente). */
 @keyframes toastEntra { from { transform: translate(-50%, 12px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
 @keyframes toastSai { from { transform: translate(-50%, 0); opacity: 1; } to { transform: translate(-50%, 8px); opacity: 0; } }
-.toast-entra { animation: toastEntra 0.2s var(--mov-suave, ease-out) both; }
+.toast-entra { animation: toastEntra var(--mov-entrada, 0.2s) var(--mov-suave, ease-out) both; }
 .toast-sai { animation: toastSai 0.18s ease-in both; }
 @media (prefers-reduced-motion: reduce) {
   .painel-avisos, .backdrop-fade, .backdrop-sai, .toast-entra, .toast-sai { animation: none !important; }
@@ -257,10 +257,10 @@ h1, h1.font-display { font-stretch: 72%; font-weight: 800; text-transform: upper
 /* ---------- Animações de comemoração ---------- */
 @keyframes pop {
   0% { transform: scale(0.6); opacity: 0; }
-  60% { transform: scale(1.12); opacity: 1; }
+  60% { transform: scale(var(--mov-pico, 1.12)); opacity: 1; }
   100% { transform: scale(1); }
 }
-.pop { animation: pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+.pop { animation: pop var(--mov-pop-dur, 0.45s) var(--mov-pop-curva, cubic-bezier(0.2, 0.9, 0.3, 1.2)) both; }
 
 @keyframes confete {
   0% { transform: translate3d(0, -10vh, 0) rotate(0deg); opacity: 1; }
@@ -295,19 +295,19 @@ button.bg-green:not([aria-pressed]) {
 .btn-3d:active:not(:disabled),
 button.bg-green:not([aria-pressed]):active:not(:disabled) {
   transition: none;
-  transform: scale(0.985);
+  transform: scale(var(--mov-aperta-botao, 0.985));
 }
 /* Toda ação de toque ganha resposta, sem precisar de classe (a descida é instantânea). */
 button:not(:disabled):active, a[role="button"]:active, [role="button"]:active { transition: none; }
 .toque { transition: transform 0.09s ease-out; }
-.toque:active { transform: scale(0.98); transition: none; }
+.toque:active { transform: scale(var(--mov-aperta, 0.98)); transition: none; }
 @media (prefers-reduced-motion: reduce) {
   .btn-3d:active:not(:disabled), .toque:active, button.bg-green:not([aria-pressed]):active:not(:disabled) { transform: none; }
 }
 
 /* Entrada em sequência: os filhos aparecem um depois do outro. O conjunto todo termina em 0,34 s (limite de 400 ms): estas telas
    (início do aluno, menu Mais, ações rápidas) são abertas várias vezes por dia e o conteúdo já está pronto, então não vale esperar. */
-.escalonar > * { animation: viewIn 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.escalonar > * { animation: viewIn var(--mov-lista, 0.22s) cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 .escalonar > *:nth-child(2) { animation-delay: 0.03s; }
 .escalonar > *:nth-child(3) { animation-delay: 0.06s; }
 .escalonar > *:nth-child(4) { animation-delay: 0.09s; }
@@ -325,17 +325,67 @@ button:not(:disabled):active, a[role="button"]:active, [role="button"]:active { 
    · frequência de uso: o que se repete o dia todo (abas, listas) anima pouco e rápido; o que é raro ou de conquista (sucesso, meta batida) tem mais cena;
    · movimento interrompível: transições de CSS (não keyframes) onde o toque pode inverter no meio;
    · regra de pico e fim: o final de uma tarefa (atribuir, cobrar, concluir treino) ganha o "pop" de sucesso (no Toast é o tipo "feito").
-   Quem pede menos movimento no aparelho (prefers-reduced-motion) não vê nenhum deles. */
+   Quem pede menos movimento no aparelho (prefers-reduced-motion) não vê nenhum deles.
+   Assinatura de movimento: o personal escolhe o jeito do app se mexer (src/lib/movimento.js, atributo data-movimento na raiz). "Firme" é
+   o de sempre (os valores de :root); "suave" tira a mola e alonga as entradas; "vibrante" aumenta a mola e encurta as entradas. Nenhuma passa de 0,45 s. */
 :root {
   --mov-suave: cubic-bezier(0.4, 0, 0.2, 1);
   --mov-elastico: cubic-bezier(0.34, 1.56, 0.64, 1);
   --mov-rapido: 0.12s;
   --mov-medio: 0.26s;
+  --mov-pagina: 0.18s;
+  --mov-entrada: 0.2s;
+  --mov-lista: 0.22s;
+  --mov-folha: 0.36s;
+  --mov-folha-curva: cubic-bezier(0.18, 1, 0.3, 1.04);
+  --mov-pop-dur: 0.45s;
+  --mov-pop-curva: cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  --mov-pico: 1.12;
+  --mov-selo: 1.25;
+  --mov-selo-dur: 0.34s;
+  --mov-aperta: 0.98;
+  --mov-aperta-botao: 0.985;
+}
+[data-movimento="suave"] {
+  --mov-suave: cubic-bezier(0.25, 0.8, 0.25, 1);
+  --mov-elastico: cubic-bezier(0.22, 1, 0.36, 1);
+  --mov-rapido: 0.16s;
+  --mov-medio: 0.34s;
+  --mov-pagina: 0.26s;
+  --mov-entrada: 0.28s;
+  --mov-lista: 0.3s;
+  --mov-folha: 0.42s;
+  --mov-folha-curva: cubic-bezier(0.22, 1, 0.36, 1);
+  --mov-pop-dur: 0.45s;
+  --mov-pop-curva: cubic-bezier(0.22, 1, 0.36, 1);
+  --mov-pico: 1.04;
+  --mov-selo: 1.08;
+  --mov-selo-dur: 0.42s;
+  --mov-aperta: 0.99;
+  --mov-aperta-botao: 0.992;
+}
+[data-movimento="vibrante"] {
+  --mov-suave: cubic-bezier(0.3, 0, 0.1, 1);
+  --mov-elastico: cubic-bezier(0.34, 2.1, 0.64, 1);
+  --mov-rapido: 0.09s;
+  --mov-medio: 0.2s;
+  --mov-pagina: 0.14s;
+  --mov-entrada: 0.16s;
+  --mov-lista: 0.18s;
+  --mov-folha: 0.3s;
+  --mov-folha-curva: cubic-bezier(0.18, 1, 0.3, 1.2);
+  --mov-pop-dur: 0.4s;
+  --mov-pop-curva: cubic-bezier(0.2, 0.9, 0.3, 1.5);
+  --mov-pico: 1.24;
+  --mov-selo: 1.45;
+  --mov-selo-dur: 0.3s;
+  --mov-aperta: 0.96;
+  --mov-aperta-botao: 0.97;
 }
 button.btn-mais.bg-green:not([aria-pressed]) { transition: transform var(--mov-medio) var(--mov-elastico), background-color var(--mov-rapido) ease; }
 button.btn-mais.bg-green:not([aria-pressed]):active:not(:disabled) { transform: scale(0.9, 1.08); transition: transform 0.08s ease-out; }
-@keyframes selo-pop { 0% { transform: scale(0); } 70% { transform: scale(1.25); } 100% { transform: scale(1); } }
-.selo-pop { animation: selo-pop 0.34s var(--mov-elastico) both; }
+@keyframes selo-pop { 0% { transform: scale(0); } 70% { transform: scale(var(--mov-selo, 1.25)); } 100% { transform: scale(1); } }
+.selo-pop { animation: selo-pop var(--mov-selo-dur, 0.34s) var(--mov-elastico) both; }
 @keyframes logo-entra { 0% { opacity: 0; transform: translateY(14px) scale(0.86); } 60% { opacity: 1; transform: translateY(-3px) scale(1.04); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
 .logo-entra { animation: logo-entra 0.6s var(--mov-suave) both; }
 @keyframes respira { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.05); opacity: 0.86; } }
