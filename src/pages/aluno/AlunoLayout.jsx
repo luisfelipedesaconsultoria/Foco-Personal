@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
-import { usePagamentosAluno } from "../../hooks/useData";
+import { usePagamentosAluno, useFilaTreino } from "../../hooks/useData";
 import { aplicarAssinatura, assinaturaDe } from "../../lib/movimento";
 import { demoAluno } from "../../lib/demoData";
 import { hojeISO } from "../../lib/format";
@@ -47,6 +47,7 @@ export default function AlunoLayout() {
   const navigate = useNavigate();
   const [rapidas, setRapidas] = useState(false);
   useEffect(() => precarregar("aluno"), []);
+  useFilaTreino(); // o que o aluno marcou sem sinal segue para o servidor assim que a rede volta, em qualquer tela do app
   const { data: dadosPagamento, loading } = usePagamentosAluno();
   const pagamentos = dadosPagamento?.pagamentos;
   const treino = useTreinoAluno();

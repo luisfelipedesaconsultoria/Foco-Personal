@@ -5,7 +5,7 @@ import App from "./App.jsx";
 import "./index.css";
 import { aplicarEscala } from "./lib/escalaTexto";
 import { aplicarTema, acompanharTemaDoAparelho } from "./lib/tema";
-import { capturarInstalacao } from "./lib/pwa";
+import { capturarInstalacao, registrarCasca } from "./lib/pwa";
 
 if (import.meta.env.VITE_ENABLE_DEMO === "true") {
   const t = new URLSearchParams(window.location.search).get("tema");
@@ -15,6 +15,7 @@ aplicarTema();
 acompanharTemaDoAparelho();
 aplicarEscala();
 capturarInstalacao();
+registrarCasca();
 // No iPhone o efeito de toque (:active) só funciona se a página tiver um ouvinte de toque: sem isso o botão parece sem resposta.
 document.addEventListener("touchstart", () => {}, { passive: true });
 

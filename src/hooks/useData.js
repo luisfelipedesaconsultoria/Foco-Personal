@@ -6,6 +6,7 @@ import { hojeISO } from "../lib/format";
 import { chaveDe, geracaoAtual, guardar, ler } from "../lib/cacheDados";
 import { donoAtual, RECURSOS } from "../lib/recursos";
 import { destinoDe } from "../lib/avisos";
+import { treinoOffline } from "../lib/treinoOffline";
 import {
   demoAlunos,
   demoPeriodos,
@@ -537,11 +538,73 @@ export function useDuplicarTemplate() {
 }
 
 export function useTreinoAtribuido(alunoId) {
+  const { isDemo, profile } = useAuth();
+  // Só o aluno no próprio celular guarda a foto do treino (o personal atendendo na mesa não: o dono seria o personal).
+  const dono = !isDemo && !alunoId && profile?.role === "aluno" ? profile?.aluno?.id || null : null;
   return useResource(
     demoTreinoAtual,
-    async () => treinoComMobilidadeEmCircuito((await apiGet(`/api/treinos-atribuidos${alunoId ? `?alunoId=${alunoId}` : ""}`)).treino),
+    async () => {
+      try {
+        const treino = treinoComMobilidadeEmCircuito((await apiGet(`/api/treinos-atribuidos${alunoId ? `?alunoId=${alunoId}` : ""}`)).treino);
+        if (dono) treinoOffline.guardarTreino(dono, treino, hojeISO());
+        return treino;
+      } catch (err) {
+        // Sem rede no meio do treino (ou ao reabrir o app): usa a foto da última leitura em vez de uma tela de erro.
+        const foto = dono && err?.status === 0 ? treinoOffline.lerTreino(dono, hojeISO()) : null;
+        if (foto) return foto;
+        throw err;
+      }
+    },
     [alunoId]
   );
+}
+
+// Fila do treino sem sinal (ver lib/treinoOffline.js). `ativa` só para o aluno no próprio celular:
+// no atendimento presencial o pedido leva o aluno atendido no cabeçalho, então a fila não se aplica.
+export function useFilaTreino() {
+  const { isDemo, profile, role } = useAuth();
+  const dono = isDemo ? (role === "aluno" ? "demo-aluno" : null) : profile?.role === "aluno" ? profile?.aluno?.id || null : null;
+  const [total, setTotal] = useState(() => (dono ? treinoOffline.quantos(dono) : 0));
+  useEffect(() => {
+    const atualizar = () => setTotal(dono ? treinoOffline.quantos(dono) : 0);
+    atualizar();
+    return treinoOffline.observar(atualizar);
+  }, [dono]);
+  const enviar = useCallback(
+    () =>
+      treinoOffline.enviar(dono, async (item) => {
+        if (isDemo) return semRedeNaDemo();
+        return apiPost(item.caminho, item.corpo);
+      }),
+    [dono, isDemo]
+  );
+  // Envia ao abrir, quando o sinal volta e a cada 20 s enquanto houver algo guardado.
+  useEffect(() => {
+    if (!dono) return undefined;
+    if (treinoOffline.quantos(dono)) enviar();
+    const aoVoltar = () => enviar();
+    window.addEventListener("online", aoVoltar);
+    const relogio = setInterval(() => {
+      if (treinoOffline.quantos(dono)) enviar();
+    }, 20000);
+    return () => {
+      window.removeEventListener("online", aoVoltar);
+      clearInterval(relogio);
+    };
+  }, [dono, enviar]);
+  return {
+    ativa: !!dono,
+    total,
+    enviar,
+    quantos: () => (dono ? treinoOffline.quantos(dono) : 0),
+    guardarSerie: (payload) => treinoOffline.adicionar(dono, "serie", "/api/treinos-atribuidos?acao=marcar-serie", payload),
+    guardarConclusao: (exercicioId, extra = {}) => treinoOffline.adicionar(dono, "concluir", "/api/treinos-atribuidos?acao=concluir-exercicio", { exercicioId, ...extra }),
+    marcado: () => (dono ? treinoOffline.marcado(dono) : { locais: {}, fechados: {} }),
+    limpar: () => {
+      treinoOffline.limpar(dono);
+      treinoOffline.esquecerTreino(dono);
+    },
+  };
 }
 
 // Última sessão de cada exercício do aluno logado: { [nome]: { data, series } }.
@@ -552,11 +615,20 @@ export function useHistoricoTreino() {
   }, []);
 }
 
+// Na demonstração a rede também "cai": com o aparelho sem conexão, as gravações do treino falham como no app de verdade
+// (é assim que o fluxo de teste mostra o treino sem sinal).
+function semRedeNaDemo() {
+  if (typeof navigator !== "undefined" && navigator.onLine === false) throw Object.assign(new Error("Sem conexão com a internet. Confira o sinal e tente de novo."), { status: 0 });
+}
+
 export function useMarcarSerie() {
   const { isDemo } = useAuth();
   return useCallback(
     async (payload) => {
-      if (isDemo) return { success: true };
+      if (isDemo) {
+        semRedeNaDemo();
+        return { success: true };
+      }
       return apiPost("/api/treinos-atribuidos?acao=marcar-serie", payload);
     },
     [isDemo]
@@ -568,7 +640,10 @@ export function useConcluirExercicio() {
   const { isDemo } = useAuth();
   return useCallback(
     async (exercicioId, extra = {}) => {
-      if (isDemo) return { success: true };
+      if (isDemo) {
+        semRedeNaDemo();
+        return { success: true };
+      }
       return apiPost("/api/treinos-atribuidos?acao=concluir-exercicio", { exercicioId, ...extra });
     },
     [isDemo]
@@ -586,6 +661,7 @@ export function useSessaoTreino() {
   // `local` só serve ao modo demonstração (o servidor calcula tudo das séries gravadas).
   const finalizar = useCallback(
     async ({ esforco, comentario, local } = {}) => {
+      if (isDemo) semRedeNaDemo();
       if (isDemo) return { sessao: { id: "demo-sessao", status: local?.completo ? "concluida" : "parcial", seriesFeitas: local?.series || 0, seriesPrevistas: local?.previstas || 0, exerciciosFeitos: local?.exercicios || 0, exerciciosPrevistos: local?.exerciciosPrevistos || 0, volumeKg: local?.volume || 0, duracaoSeg: local?.duracaoSeg || 0, esforco: esforco || null, comentario: comentario || null, xp: Math.min(250, 20 + 3 * (local?.series || 0) + (local?.completo ? 40 : 0)) }, exercicios: [] };
       return apiPost("/api/treino-sessoes?acao=finalizar", { esforco, comentario });
     },

@@ -67,3 +67,56 @@ messaging.onBackgroundMessage((payload) => {
     badge: "/badge-96.png",
   });
 });
+
+// ---- Casca do app: abre sem rede (treino no subsolo da academia) ----
+// Só páginas e arquivos fixos do próprio site. NUNCA a API (/api/): dado de treino, pagamento e perfil vêm sempre do servidor.
+//  - Página (navegação): rede primeiro, para o app novo chegar logo depois de cada publicação. Sem rede (ou rede travada por
+//    mais de 4 s), abre a última página guardada. A página é a mesma para todas as rotas do app (index.html).
+//  - Arquivos de /assets/: o nome muda a cada publicação (hash), então o guardado nunca fica velho: guardado primeiro.
+// Para desligar tudo: publicar este arquivo sem os blocos abaixo e com uma limpeza dos caches "foco-casca-".
+const CACHE_CASCA = 'foco-casca-v1';
+const MAX_ARQUIVOS = 120;
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((nomes) => Promise.all(nomes.filter((n) => n.startsWith('foco-casca-') && n !== CACHE_CASCA).map((n) => caches.delete(n))))
+  );
+});
+
+async function paginaDoApp(req) {
+  const cache = await caches.open(CACHE_CASCA);
+  const rede = fetch(req).then((res) => {
+    if (res.ok) cache.put('/index.html', res.clone());
+    return res;
+  });
+  rede.catch(() => {});
+  try {
+    if (!(await cache.match('/index.html'))) return await rede;
+    return await Promise.race([rede, new Promise((_, rejeitar) => setTimeout(rejeitar, 4000))]);
+  } catch (e) {
+    return (await cache.match('/index.html')) || Response.error();
+  }
+}
+
+async function arquivoFixo(req) {
+  const cache = await caches.open(CACHE_CASCA);
+  const guardado = await cache.match(req);
+  if (guardado) return guardado;
+  const res = await fetch(req);
+  if (res.ok) {
+    cache.put(req, res.clone());
+    // Publicações antigas deixam arquivos para trás: passou do limite, os mais antigos saem.
+    const chaves = (await cache.keys()).filter((k) => new URL(k.url).pathname.startsWith('/assets/'));
+    await Promise.all(chaves.slice(0, Math.max(0, chaves.length - MAX_ARQUIVOS)).map((k) => cache.delete(k)));
+  }
+  return res;
+}
+
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
+  if (req.mode === 'navigate') event.respondWith(paginaDoApp(req));
+  else if (url.pathname.startsWith('/assets/')) event.respondWith(arquivoFixo(req));
+});

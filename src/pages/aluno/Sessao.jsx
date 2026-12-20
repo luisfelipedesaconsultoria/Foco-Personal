@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { useTreinoAtribuido, useMarcarSerie, useConcluirExercicio, useHistoricoTreino, useReiniciarTreino, useProximoDia, useTrocarDia, usePagamentos, useSessaoTreino, useApiPost, useExerciciosParaTroca, useSincronizarTreino } from "../../hooks/useData";
+import { useTreinoAtribuido, useMarcarSerie, useConcluirExercicio, useHistoricoTreino, useReiniciarTreino, useProximoDia, useTrocarDia, usePagamentos, useSessaoTreino, useApiPost, useExerciciosParaTroca, useSincronizarTreino, useFilaTreino } from "../../hooks/useData";
+import { ehFalhaDeRede } from "../../lib/treinoOffline";
 import { useAuth } from "../../hooks/useAuth";
 import { useToast } from "../../components/Toast";
 import { BarraProgresso, PrimaryButton, OutlineButton, Spinner, Confete, Sheet, ErrorState, inputCls } from "../../components/ui";
@@ -115,6 +116,10 @@ export default function Sessao({ atendimento = null, faixaMesa = null }) {
   const { data: pagamentos } = usePagamentos();
   const marcarSerie = useMarcarSerie();
   const sincronizar = useSincronizarTreino();
+  // Sem sinal no meio do treino: o que o aluno marca fica guardado no aparelho e segue sozinho quando a rede volta.
+  const offline = useFilaTreino();
+  const guardar = offline.ativa && !atendimento;
+  const avisouSemSinal = useRef(false);
   const [sincronizando, setSincronizando] = useState(false);
   const sincronizou = useRef(false);
   const concluirExercicio = useConcluirExercicio();
@@ -138,8 +143,8 @@ export default function Sessao({ atendimento = null, faixaMesa = null }) {
   const [sessao, setSessao] = useState(null); // { id, iniciadaEm }
   const [agora, setAgora] = useState(Date.now());
   const inicioLocal = useRef(Date.now());
-  const [locais, setLocais] = useState({}); // "exId:i" -> { reps, carga } feitas agora (vale até o servidor responder)
-  const [fechados, setFechados] = useState({}); // exId -> { parcial }
+  const [locais, setLocais] = useState(() => offline.marcado().locais); // "exId:i" -> { reps, carga } feitas agora (vale até o servidor responder); reabrindo o app, volta o que ainda está na fila
+  const [fechados, setFechados] = useState(() => offline.marcado().fechados); // exId -> { parcial }
   const [focoId, setFocoId] = useState(params.get("ex") || null);
   const [valores, setValores] = useState({});
   const [extras, setExtras] = useState({}); // o que o método da série pede além de reps e carga (drops, mini-séries...)
@@ -334,10 +339,17 @@ export default function Sessao({ atendimento = null, faixaMesa = null }) {
     fezAlgo.current = true;
     fila.current = fila.current.then(async () => {
       if (!pendentes.current.has(chave)) return; // já desfeita por falha anterior do mesmo exercício
+      const corpo = { exercicioId: alvo.id, serieIndex: indice, reps: dados.reps, carga: dados.carga, ...(dados.extras ? { extras: dados.extras } : {}) };
+      // Já há marcações esperando sinal: esta entra atrás delas, para o servidor receber na ordem.
+      if (guardar && offline.quantos() > 0) {
+        pendentes.current.delete(chave);
+        guardarSerie(corpo);
+        return;
+      }
       let erro = null;
       for (let t = 0; t < 2; t += 1) {
         try {
-          await marcarSerie({ exercicioId: alvo.id, serieIndex: indice, reps: dados.reps, carga: dados.carga, ...(dados.extras ? { extras: dados.extras } : {}) });
+          await marcarSerie(corpo);
           erro = null;
           break;
         } catch (err) {
@@ -349,6 +361,12 @@ export default function Sessao({ atendimento = null, faixaMesa = null }) {
       if (!erro) {
         pendentes.current.delete(chave);
         depois?.();
+        return;
+      }
+      // Sem sinal: a série fica marcada e guardada no aparelho (não se desfaz nada).
+      if (guardar && ehFalhaDeRede(erro)) {
+        pendentes.current.delete(chave);
+        guardarSerie(corpo);
         return;
       }
       // Falhou: desfaz esta série e as seguintes ainda não salvas do mesmo exercício.
@@ -373,6 +391,49 @@ export default function Sessao({ atendimento = null, faixaMesa = null }) {
     return false;
   };
   const aguardarFila = () => fila.current;
+
+  // Quando a fila do aparelho esvazia, o treino é lido de novo do servidor (a foto guardada pode estar atrás).
+  const filaAnterior = useRef(offline.total);
+  useEffect(() => {
+    if (filaAnterior.current > 0 && offline.total === 0) {
+      avisouSemSinal.current = false;
+      refetch();
+    }
+    filaAnterior.current = offline.total;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [offline.total]);
+
+  // Guarda a marcação no aparelho (e tenta enviar em segundo plano). Avisa uma vez por queda de sinal.
+  const guardarSerie = (corpo) => {
+    offline.guardarSerie(corpo);
+    offline.enviar();
+    if (!avisouSemSinal.current) {
+      avisouSemSinal.current = true;
+      toast("Sem sinal: o treino segue e o que você marca fica guardado no aparelho.", "ok");
+    }
+  };
+  // Antes de apagar ou reiniciar o dia, o que está na fila precisa chegar ao servidor (senão marcaria séries no treino novo).
+  const esvaziarFila = async () => {
+    if (!guardar || offline.quantos() === 0) return;
+    await offline.enviar();
+    if (offline.quantos() > 0) throw new Error("Sem conexão: o que você marcou ainda não chegou ao servidor. Tente de novo quando o sinal voltar.");
+  };
+  // Encerra o exercício; sem sinal, guarda o encerramento (depois das séries) para enviar quando a rede voltar.
+  const concluir = async (id, extra) => {
+    if (!guardar) return concluirExercicio(id, extra);
+    if (offline.quantos() > 0) await offline.enviar();
+    if (offline.quantos() > 0) {
+      offline.guardarConclusao(id, extra);
+      return null;
+    }
+    try {
+      return await concluirExercicio(id, extra);
+    } catch (err) {
+      if (!ehFalhaDeRede(err)) throw err;
+      offline.guardarConclusao(id, extra);
+      return null;
+    }
+  };
 
   const serieFeitaAgora = () => {
     if (!ex || !serie || toqueRepetido()) return;
@@ -415,7 +476,7 @@ export default function Sessao({ atendimento = null, faixaMesa = null }) {
       await aguardarFila();
       for (const i of bloco.itens) {
         if (i.concluido || fechados[i.id]) continue;
-        await concluirExercicio(i.id, { parcial: parcial && nFeitas(i) < i.series.length, feedback: dados || undefined });
+        await concluir(i.id, { parcial: parcial && nFeitas(i) < i.series.length, feedback: dados || undefined });
       }
       fezAlgo.current = fezAlgo.current || bloco.itens.some((i) => nFeitas(i) > 0);
       setFechados((f) => ({ ...f, ...Object.fromEntries(bloco.itens.map((i) => [i.id, { parcial: parcial && nFeitas(i) < i.series.length }])) }));
@@ -438,7 +499,7 @@ export default function Sessao({ atendimento = null, faixaMesa = null }) {
     setSalvandoFb(true);
     try {
       await aguardarFila();
-      await concluirExercicio(alvo.id, { parcial, feedback: dados || undefined });
+      await concluir(alvo.id, { parcial, feedback: dados || undefined });
       fezAlgo.current = fezAlgo.current || nFeitas(alvo) > 0;
       setFechados((f) => ({ ...f, [alvo.id]: { parcial: parcial && nFeitas(alvo) < alvo.series.length } }));
       setFeedback(null);
@@ -466,6 +527,13 @@ export default function Sessao({ atendimento = null, faixaMesa = null }) {
     setSalvandoFim(true);
     try {
       await aguardarFila();
+      if (guardar && offline.quantos() > 0) {
+        await offline.enviar();
+        if (offline.quantos() > 0) {
+          toast("Sem sinal para registrar o treino agora. O que você fez está guardado no aparelho: toque de novo quando a conexão voltar.");
+          return;
+        }
+      }
       const r = await finalizar({ esforco, comentario: comentario.trim() || undefined, local: resumoLocal() });
       if (atendimento) marcarAluno(atendimento.alunoId, "ok");
       // Com o bracelete ligado, a medição passa a fazer parte deste treino (calorias, zonas e XP do cardio).
@@ -506,7 +574,9 @@ export default function Sessao({ atendimento = null, faixaMesa = null }) {
     setAvancando(true);
     setReiniciando(true);
     try {
+      await esvaziarFila();
       await acao();
+      offline.limpar();
       setLocais({});
       setFechados({});
       setFocoId(null);
@@ -532,7 +602,9 @@ export default function Sessao({ atendimento = null, faixaMesa = null }) {
     setDescartandoOcupado(true);
     try {
       await aguardarFila();
+      await esvaziarFila();
       await descartar(id);
+      offline.limpar();
       if (atendimento) marcarAluno(atendimento.alunoId, "novo");
       // O bracelete ligado nesse treino também sai: nada dele fica registrado.
       const braceleteDoTreino = aoVivo?.noAr && !aoVivo.naAula;
@@ -776,6 +848,7 @@ export default function Sessao({ atendimento = null, faixaMesa = null }) {
         atualId={ex.id}
         tempo={mmss(decorrido)}
         atendimento={atendimento?.nome}
+        guardadas={guardar ? offline.total : 0}
         faixaMesa={faixaMesa}
         kicker={emBloco && ativoBloco ? `${METODOS[blocoAtual.metodo]?.nome || "Bloco"} · rodada ${Math.min(rodadaBloco + 1, blocoAtual.rodadas)} de ${blocoAtual.rodadas}` : `Exercício ${idxEx + 1} de ${exercicios.length}`}
         rotuloRodada={emBloco ? "Exercícios do bloco, na ordem" : undefined}

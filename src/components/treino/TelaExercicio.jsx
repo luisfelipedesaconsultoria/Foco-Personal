@@ -201,7 +201,7 @@ function PainelLateral({ ultima, rodada, sugestao, obs, dica, onDetalhes, onAmpl
 }
 
 export default function TelaExercicio({
-  ex, indice, total, itens, progressoDe, atualId, tempo, atendimento, faixaMesa, kicker, titulo,
+  ex, indice, total, itens, progressoDe, atualId, tempo, atendimento, guardadas = 0, faixaMesa, kicker, titulo,
   serieIdx, series, serieFeita, cargaDe, un, valores, ajustar, ultima, sugestao,
   podeFinalizar, rotuloBotao, onFinalizar, onFechar, onRoteiro,
   abas, onAba, onTrocar, acaoEncerrar, onEncerrar, onMetodo, gravarTecnica, sessaoId, cardio, faixaCardio, bpm, kcal, rotuloRodada, captura,
@@ -247,6 +247,7 @@ export default function TelaExercicio({
           {bpm && !faixaCardio ? <span aria-label="Frequência cardíaca do bracelete" className="ml-auto inline-flex items-center gap-1 flex-shrink-0 text-ink"><IconHeartbeat size={13} /> <b className="font-num">{bpm}</b>{kcal ? <span className="text-muted font-bold normal-case tracking-normal">· {kcal} kcal</span> : null}</span> : null}
         </div>
         {atendimento && <div className="text-[0.75rem] font-extrabold text-greenText mt-0.5 break-words">Atendimento · {atendimento}</div>}
+        {guardadas > 0 && <div role="status" data-testid="treino-guardado" className="text-[0.75rem] font-extrabold text-coral mt-0.5">Sem sinal: {guardadas} {guardadas === 1 ? "marcação guardada" : "marcações guardadas"} no aparelho</div>}
         {/* Bloco (bi-set, circuito, super-série): todos os exercícios ficam à vista, para organizar os aparelhos. O ativo fica em destaque. */}
         <h1 className={abas ? "sr-only" : "font-display uppercase leading-[1.02] mt-1 break-words"} style={abas ? undefined : { ...num, fontSize: tamanhoTitulo }}>{titulo}</h1>
         {abas && titulo.length > 22 && <div className="font-display uppercase leading-tight mt-1.5 text-[1.05rem] truncate" style={num} aria-hidden="true">{titulo}</div>}
