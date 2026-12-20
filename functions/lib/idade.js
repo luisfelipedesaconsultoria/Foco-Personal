@@ -5,7 +5,6 @@
 const { hojeBR } = require('./tempo');
 
 const DATA = /^\d{4}-\d{2}-\d{2}$/;
-const IDADE_MIN = 5;
 
 // Data AAAA-MM-DD real, não futura e depois de 1920. Devolve a data ou null.
 function dataDeNascimento(valor) {
@@ -46,4 +45,4 @@ function fcMaxDoAluno(aluno) {
   return { fcMax: manual, fcMaxAuto: auto, fcMaxEfetiva: manual || auto };
 }
 
-module.exports = { IDADE_MIN, dataDeNascimento, idadeDe, fcMaxPorIdade, idadeAtual, fcMaxDoAluno };
+module.exports = { dataDeNascimento, idadeDe, fcMaxPorIdade, idadeAtual, fcMaxDoAluno };

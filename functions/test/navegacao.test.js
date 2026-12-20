@@ -47,6 +47,17 @@ test('o botão + do aluno tem o treino como principal e até 6 ações, todas co
   assert.ok(ACOES_ALUNO.acoes.every((a) => a.destino || a.fazer));
 });
 
+test('o mapa inteiro (+ do personal, + do aluno e Mais) só leva a telas que existem no App.jsx', async () => {
+  const { destinosDoMapa } = await mapa();
+  const destinos = destinosDoMapa();
+  assert.ok(destinos.length >= 20, `o mapa tem poucos destinos (${destinos.length})`);
+  for (const d of destinos) {
+    assert.match(d, /^\/(treinador|aluno|sessao)(\/|$)/, `${d} não é uma tela do personal nem do aluno`);
+    assert.ok(!d.includes('?'), `${d} devia vir sem parâmetro`);
+    assert.ok(existe(d), `rota inexistente: ${d}`);
+  }
+});
+
 test('a tela Mais segue a ordem do negócio (atrair, entregar e reter, receber, conta) sem repetir o que o menu inferior já tem', async () => {
   const { BLOCOS_MAIS } = await mapa();
   assert.deepEqual(BLOCOS_MAIS.map((b) => b.chave), ['atrair', 'reter', 'receber', 'conta']);

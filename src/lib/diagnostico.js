@@ -51,7 +51,6 @@ export const PASSOS = [
 
 const todasAsPerguntas = PASSOS.flatMap((p) => p.perguntas);
 export const PERGUNTAS = todasAsPerguntas;
-export const opcoesDe = (id) => (todasAsPerguntas.find((p) => p.id === id) || {}).opcoes || [];
 const rotulo = (lista, v) => (lista.find(([x]) => x === v) || [v, String(v)])[1];
 
 // Quantas perguntas já foram respondidas (conta só as que aparecem para a pessoa).

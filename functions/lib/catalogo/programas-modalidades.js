@@ -13,7 +13,6 @@ const prog = (chave, nome, modalidade, nivel, semanas, descricao, dias) => ({ ch
 
 const AQUEC = ['Sequência de aquecimento dinâmico (minutos)', 1, 5];
 const AQUEC_OMBRO = ['Círculos de braço (arm circles)', 2, 15];
-const AQUEC_QUADRIL = ['Mobilidade de quadril (90/90)', 2, 8];
 const ALONGA = ['Sequência de alongamento do corpo todo (minutos)', 1, 5];
 const ALONGA_PERNAS = ['Sequência de alongamento de pernas (minutos)', 1, 5];
 
@@ -421,4 +420,4 @@ const AMBOS = [
 
 const programasModalidades = () => [...CALISTENIA, ...CICLISMO, ...NATACAO, ...LUTAS, ...AMBOS];
 
-module.exports = { programasModalidades, CALISTENIA, CICLISMO, NATACAO, LUTAS, AMBOS, AQUEC, AQUEC_QUADRIL, ALONGA_PERNAS };
+module.exports = { programasModalidades, CALISTENIA, CICLISMO, NATACAO, LUTAS, AMBOS, AQUEC, ALONGA_PERNAS };

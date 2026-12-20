@@ -24,9 +24,7 @@ const FOCOS = ['gluteo', 'abdomen', 'peito', 'costas', 'nenhum'];
 const NIVEL_DA_EXPERIENCIA = { nunca: 'iniciante', ate6m: 'iniciante', '6m_2a': 'intermediario', mais2a: 'avancado' };
 const ROTULO_OBJETIVO = { hipertrofia: 'ganhar massa', forca: 'ficar mais forte', emagrecimento: 'emagrecer', condicionamento: 'condicionamento', saude: 'saúde e longevidade' };
 const ROTULO_CONDICAO = { hipertensao: 'pressão alta', diabetes: 'diabetes', cardiopatia: 'problema de coração', asma: 'asma', osteoporose: 'osteoporose', gestante: 'gestação', cirurgia: 'cirurgia recente', hernia: 'hérnia de disco' };
-// Condições que pedem o aval do médico antes de intensificar: o app lembra o personal, não decide.
-const PEDEM_LIBERACAO = ['cardiopatia', 'gestante', 'cirurgia', 'hipertensao', 'diabetes', 'osteoporose', 'hernia'];
-// Dessas, o aval vale antes de qualquer treino (o app avisa e deixa pedir em um toque; quem decide é o médico e o personal).
+// Condições em que o aval do médico vale antes de qualquer treino (o app avisa e deixa pedir em um toque; quem decide é o médico e o personal).
 const VERMELHAS = ['cardiopatia', 'gestante', 'cirurgia'];
 const ROTULO_SITUACAO = { treinando: 'está treinando', parou_1_3m: 'parou há 1 a 3 meses', parou_3m_mais: 'parou há mais de 3 meses' };
 const ROTULO_LOCAL = { academia: 'academia completa', maquinas: 'só máquinas', casa: 'em casa' };
@@ -332,6 +330,6 @@ function mudancasDoDiagnostico(antes, depois) {
 }
 
 module.exports = {
-  OBJETIVOS, EXPERIENCIAS, SITUACOES, MINUTOS, LOCAIS, EQUIPAMENTOS, CONDICOES, SONOS, ESTRESSES, FOCOS, NIVEL_DA_EXPERIENCIA, PEDEM_LIBERACAO, VERMELHAS, triagemDeSaude, mudancasDoDiagnostico,
+  OBJETIVOS, EXPERIENCIAS, SITUACOES, MINUTOS, LOCAIS, EQUIPAMENTOS, CONDICOES, SONOS, ESTRESSES, FOCOS, NIVEL_DA_EXPERIENCIA, VERMELHAS, triagemDeSaude, mudancasDoDiagnostico,
   validar, lerGuardado, perfilDePrescricao, semanasAte,
 };
