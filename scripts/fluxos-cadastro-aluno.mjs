@@ -110,8 +110,11 @@ console.log("Personal: convidar, aprovar e filtrar");
     await esperarTexto("Política de privacidade", 12000);
     // aluno que se cadastrou sozinho e espera (entra na lista de demonstração antes de o personal abrir o app)
     await ev(`(async () => { const m = await ${demoModulo}; m.demoAlunos.push({ id: 'demo-9', treinadorId: 'demo-treinador', nome: 'Paula Aguiar', tipo: 'consultoria', status: 'aguardando', telefone: '11988887777', criadoEm: new Date().toISOString(), diasSemTreinar: null, comTreino: false }); })()`);
-    await ir(ev, "/?demo=treinador&ir=/treinador/atencao&tema=claro");
-    await esperarTexto("Atenção", 12000);
+    // dentro do app o redirecionamento padrão do login vence o "ir": entra no demo e só então vai para a Atenção
+    await ir(ev, "/?demo=treinador&tema=claro");
+    await esperarTexto("Hoje", 12000);
+    await ir(ev, "/treinador/atencao");
+    await esperarTexto("Quem precisa de você hoje", 12000);
     confere(await esperarTexto("Esperando sua aprovação", 8000), "Atenção mostra quem espera a aprovação");
     confere(await ev(`!!document.querySelector('[data-testid="aluno-aguardando"]')`) && (await temTexto("Paula Aguiar")), "com o nome do aluno");
     confere(await ev(`!!document.querySelector('nav[aria-label="Menu principal"] a span span')`), "e o selo do menu aparece");
@@ -119,7 +122,8 @@ console.log("Personal: convidar, aprovar e filtrar");
 
     // filtro na lista de alunos
     await ir(ev, "/treinador/alunos");
-    await esperarTexto("Aguardando aprovação", 8000);
+    await esperarTexto("Buscar por nome", 8000);
+    for (let i = 0; i < 20 && !(await ev(`[...document.querySelectorAll('button')].some((b) => /Aguardando aprovação/.test(b.innerText))`)); i++) await dormir(250);
     confere(await ev(`[...document.querySelectorAll('button')].some((b) => /Aguardando aprovação/.test(b.innerText))`), "Alunos tem o filtro Aguardando aprovação");
     confere(!(await ev(`[...document.querySelectorAll('[aria-label^="Paula Aguiar"]')].length`)), "e ele não ganha o botão de presença");
     await foto("aprovar-2-alunos");

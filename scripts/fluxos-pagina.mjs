@@ -16,7 +16,7 @@ console.log("Personal: monta a página, vê os contatos e a Atenção");
   const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/mais&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
     confere(await esperarTexto("Sua página pública", 12000), "o menu Mais mostra a página pública");
     await clicarTexto("Sua página pública");
-    confere(await esperarTexto("Sua página pública", 6000) && (await temTexto("Endereço")), "abre o editor");
+    confere(await esperarTexto("Mostrar os preços", 8000) && (await temTexto("Endereço")), "abre o editor");
     confere(await temTexto("Mostrar os preços") && await temTexto("Botão do WhatsApp") && await temTexto('Formulário "Quero treinar"'), "o personal decide preço, WhatsApp e formulário");
     confere((await ev(`document.querySelector('[data-testid="url-pagina"]')?.innerText`))?.includes("/t/demo-personal"), "mostra o endereço completo");
     confere((await ev(`document.querySelectorAll('[data-testid="servico-editor"]').length`)) === 1, "lista o serviço já cadastrado");

@@ -86,7 +86,8 @@ self.addEventListener('activate', (event) => {
 async function paginaDoApp(req) {
   const cache = await caches.open(CACHE_CASCA);
   const rede = fetch(req).then((res) => {
-    if (res.ok) cache.put('/index.html', res.clone());
+    // Só a página do app (HTML) vira a cópia guardada: um arquivo aberto direto numa aba (imagem, PDF, texto) não pode ocupar o lugar dela.
+    if (res.ok && /text\/html/i.test(res.headers.get('content-type') || '')) cache.put('/index.html', res.clone());
     return res;
   });
   rede.catch(() => {});
@@ -103,7 +104,8 @@ async function arquivoFixo(req) {
   const guardado = await cache.match(req);
   if (guardado) return guardado;
   const res = await fetch(req);
-  if (res.ok) {
+  // Arquivo que sumiu numa publicação nova volta como a página do app (HTML, status 200): isso não é o arquivo, não guarda.
+  if (res.ok && !/text\/html/i.test(res.headers.get('content-type') || '')) {
     cache.put(req, res.clone());
     // Publicações antigas deixam arquivos para trás: passou do limite, os mais antigos saem.
     const chaves = (await cache.keys()).filter((k) => new URL(k.url).pathname.startsWith('/assets/'));

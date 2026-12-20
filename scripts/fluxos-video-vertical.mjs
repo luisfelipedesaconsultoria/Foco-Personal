@@ -35,7 +35,7 @@ const a = await sessao(`${base}?demo=aluno&ir=/aluno/treino&tema=claro`, async (
   confere(/controls=0/.test(v.src), "o quadro do treino não mostra os controles cortados do YouTube");
   const caixa = JSON.parse(await ev(`(() => { const c = document.querySelector('[data-testid="guia-metodo"]'); const r = c.getBoundingClientRect(); return JSON.stringify({ h: Math.round(r.height), t: c.innerText.replace(/\\s+/g, ' ') }); })()`));
   console.log(`  (caixa do método: ${caixa.h} px, "${caixa.t}")`);
-  confere(caixa.h <= 38, "a caixa do método ocupa uma linha só");
+  confere(caixa.h <= 40, "a caixa do método ocupa uma linha só (40 px, o alvo de toque mínimo da sessão)");
   confere(await ev(`(() => { const r = document.querySelector('[data-tela-exercicio]'); return r.scrollHeight <= r.clientHeight + 1; })()`), "a tela não rola");
   await foto("video-vertical-palco");
 

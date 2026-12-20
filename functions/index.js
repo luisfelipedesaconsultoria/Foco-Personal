@@ -147,29 +147,26 @@ exports.agendaPush = onSchedule(
 );
 
 // Lembretes automáticos: todo dia às 9h (Brasília), só para treinadores que ligaram a opção.
+// Cada etapa é isolada: se uma falhar (rede, banco), o erro vai para o log e as seguintes do dia ainda rodam.
+async function etapa(nome, executar) {
+  try {
+    console.log(nome, JSON.stringify(await executar()));
+  } catch (e) {
+    console.error(nome, 'falhou:', e && e.message);
+  }
+}
 exports.lembretesDiarios = onSchedule(
   { schedule: '0 9 * * *', timeZone: 'America/Sao_Paulo', region: 'southamerica-east1', secrets: [supabaseServiceRoleKey] },
   async () => {
-    const resultado = await require('./jobs/lembretes').rodarLembretes();
-    console.log('lembretesDiarios', JSON.stringify(resultado));
-    const automacoes = await require('./jobs/automacoes').rodarAutomacoes();
-    console.log('automacoesDiarias', JSON.stringify(automacoes));
-    const dicas = await require('./jobs/dicas').rodarDicas();
-    console.log('dicasDiarias', JSON.stringify(dicas));
-    const assistente = await require('./jobs/assistente').rodarAssistente();
-    console.log('assistenteDiario', JSON.stringify(assistente));
-    const assinaturas = await require('./jobs/assinaturas').avisarAssinaturas();
-    console.log('assinaturasDiarias', JSON.stringify(assinaturas));
-    const guarda = await require('./jobs/guarda').apagarVideosAntigos();
-    console.log('guardaVideos', JSON.stringify(guarda));
-    const interessados = await require('./jobs/interessados').apagarInteressadosAntigos();
-    console.log('interessadosAntigos', JSON.stringify(interessados));
-    // Por último e isolada: se a limpeza falhar, os avisos e automações do dia já saíram.
-    try {
-      console.log('retencao', JSON.stringify(await require('./jobs/retencao').limparAntigos()));
-      console.log('tentativasAntigas', JSON.stringify(await require('./jobs/retencao').limparTentativas()));
-    } catch (e) {
-      console.error('retencao falhou:', e.message);
-    }
+    await etapa('lembretesDiarios', () => require('./jobs/lembretes').rodarLembretes());
+    await etapa('automacoesDiarias', () => require('./jobs/automacoes').rodarAutomacoes());
+    await etapa('dicasDiarias', () => require('./jobs/dicas').rodarDicas());
+    await etapa('assistenteDiario', () => require('./jobs/assistente').rodarAssistente());
+    await etapa('assinaturasDiarias', () => require('./jobs/assinaturas').avisarAssinaturas());
+    await etapa('guardaVideos', () => require('./jobs/guarda').apagarVideosAntigos());
+    await etapa('interessadosAntigos', () => require('./jobs/interessados').apagarInteressadosAntigos());
+    // Por último: a limpeza só roda depois dos avisos e automações do dia.
+    await etapa('retencao', () => require('./jobs/retencao').limparAntigos());
+    await etapa('tentativasAntigas', () => require('./jobs/retencao').limparTentativas());
   }
 );

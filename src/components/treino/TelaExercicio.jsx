@@ -78,7 +78,7 @@ export function EspacoVideo({ url, titulo, onAbrir, lateral, onLateral }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dividido, !!lateral]);
   return (
-    <div ref={ref} className="relative flex-1 min-h-[48px] my-2.5 [@media(max-height:690px)]:my-1" data-testid={vertical ? "palco-vertical" : "palco-horizontal"}>
+    <div ref={ref} className="relative flex-1 min-h-[48px] [@media(max-height:690px)]:min-h-[40px] my-2.5 [@media(max-height:690px)]:my-1" data-testid={vertical ? "palco-vertical" : "palco-horizontal"}>
       {cabe && caixa ? (
         <div className={`absolute inset-0 flex items-center ${dividido && lateral ? "gap-3" : "justify-center"}`}>
           <VideoExercicio url={url} titulo={titulo} autoplay encaixar={caixa} onAmpliar={vertical ? onAbrir : undefined} />
@@ -224,7 +224,7 @@ export default function TelaExercicio({
     : null;
 
   return (
-    <div data-tela-exercicio className="h-[100dvh] max-w-[420px] mx-auto px-4 pt-[calc(0.5rem+env(safe-area-inset-top))] pb-[calc(0.75rem+env(safe-area-inset-bottom))] flex flex-col overflow-hidden page-enter">
+    <div data-tela-exercicio className="h-[100dvh] max-w-[420px] mx-auto px-4 pt-[calc(0.5rem+env(safe-area-inset-top))] pb-[calc(0.75rem+env(safe-area-inset-bottom))] [@media(max-height:690px)]:pb-[calc(0.5rem+env(safe-area-inset-bottom))] flex flex-col overflow-hidden page-enter">
       {/* atendimento com vários alunos: os botões dos alunos, no alto */}
       {faixaMesa}
       {/* topo: sair, progresso (toque abre a lista) e tempo */}
@@ -300,7 +300,7 @@ export default function TelaExercicio({
       <div className="flex-shrink-0">
         {!lateral && <LinhaUltimaVez ultima={ultima} rodada={serieIdx} sugestao={sugestao} onToque={() => setDetalhes(true)} />}
         {ex.obs && !lateral && (
-          <CaixaInfo rotulo="Recado" onClick={() => setDetalhes(true)} aria="Recado do treinador. Toque para ler" className="mb-2">{ex.obs}</CaixaInfo>
+          <CaixaInfo rotulo="Recado" onClick={() => setDetalhes(true)} aria="Recado do treinador. Toque para ler" className="mb-2 [@media(max-height:690px)]:mb-1">{ex.obs}</CaixaInfo>
         )}
         <Series series={series} feita={serieFeita} atual={serieIdx} unidade={un.curto} cargaDe={cargaDe} />
         <div className="flex gap-2.5 mt-2">
