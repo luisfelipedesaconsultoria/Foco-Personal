@@ -1,6 +1,6 @@
 import React from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
-import { useNotificacoes, useAvaliacoes, useDiagnosticoAluno } from "../../hooks/useData";
+import { useNotificacoes, useAvaliacoes, useDiagnosticoAluno, useTestesPedidosAluno } from "../../hooks/useData";
 import { NoCampo } from "../../components/Campo";
 import VitrinePersonal from "../../components/VitrinePersonal";
 import DestaquesPersonal from "../../components/DestaquesPersonal";
@@ -39,6 +39,15 @@ function PedidoDiagnostico() {
   return <AvisoDoPersonal titulo="Conte sobre o seu treino" texto="Dois minutos para seu personal montar um treino sob medida." acao="Responder" onClick={() => navigate("/aluno/diagnostico")} data-testid="pedido-diagnostico" />;
 }
 
+// Testes de entrada pedidos (pelo personal, ou pelo app depois da anamnese) e ainda não feitos: um toque leva ao guia.
+function PedidoTestes() {
+  const navigate = useNavigate();
+  const { data } = useTestesPedidosAluno();
+  const faltam = data && data.pedido ? data.pedido.testes.filter((t) => t.estado === "pendente").length : 0;
+  if (!faltam) return null;
+  return <AvisoDoPersonal titulo="Seus testes de entrada" texto={faltam === 1 ? "Falta 1 teste rápido, para ajustar o seu treino." : `Faltam ${faltam} testes rápidos, para ajustar o seu treino.`} acao="Fazer" onClick={() => navigate("/aluno/testes")} data-testid="pedido-testes" />;
+}
+
 // Início do aluno: a frase do dia no campo do topo; a semana em sete dias, o herói (atendimento com "Cheguei" ou o treino),
 // "Sua semana" (treinos e cardio) e o que o personal fixou; o contato do personal fecha a tela.
 // O personal desliga os medidores em Meu painel. Treino completo mora em Treino, avisos no sino, conquistas em Evolução. Sem destaques configurados, o recado em vídeo mais recente aparece sozinho.
@@ -64,6 +73,7 @@ export default function Feed() {
         )}
         {/* Abaixo da dobra: montam já no primeiro quadro (as leituras saem junto com as de cima) e entram quando chegam. */}
         <PedidoDiagnostico />
+        <PedidoTestes />
         <PedidoAvaliacao />
         <JornadaAluno />
         <DestaqueTestes />

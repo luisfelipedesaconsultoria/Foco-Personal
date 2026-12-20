@@ -105,6 +105,11 @@ const GRUPOS = {
   // Testes físicos: o aluno vê onde o resultado dele cai nas tabelas oficiais de referência (só nos testes que têm tabela publicada).
   testes: {
     classificacao: { bool: true, padrao: true, erro: 'Classificação dos testes para o aluno: informe ligado ou desligado.' },
+    // Testes sugeridos pela anamnese: o app indica ao personal quais testes valem para o aluno (e por quê). Desligado, a sugestão some e nada é pedido.
+    sugerir: { bool: true, padrao: true, erro: 'Testes sugeridos pela anamnese: informe ligado ou desligado.' },
+    // Aluno de consultoria online: o pedido dos testes que ele faz sozinho em segurança sai sozinho assim que ele responde a anamnese.
+    // Desligado, o pedido fica esperando o seu toque em Enviar.
+    pedirAuto: { bool: true, padrao: true, erro: 'Pedir os testes sozinho ao aluno online: informe ligado ou desligado.' },
   },
   // Cobrança: quantos dias antes do vencimento uma cobrança passa a aparecer como "vencendo" no Financeiro, e se o Financeiro lista quem ainda falta cobrar.
   cobranca: {

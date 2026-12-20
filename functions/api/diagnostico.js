@@ -18,6 +18,7 @@ const { regioesDoTexto } = require('../lib/complementos');
 const { efetivas } = require('../lib/regras');
 const { notificarAluno, avisarTreinador } = require('../lib/notificar');
 const { hojeBR } = require('../lib/agenda');
+const { aposAnamnese } = require('../lib/testes-pedidos');
 
 const erro = (status, msg) => Object.assign(new Error(msg), { status });
 const CAMPOS_ALUNO = 'id, treinador_id, nome, nivel, objetivo, modalidade, idade, data_nascimento, genero, rotina, meta_semanal, saude, regras, status';
@@ -44,13 +45,15 @@ module.exports = async (req, res) => {
         const [d, { data: trein }, { data: aluno }] = await Promise.all([
           lerDiagnostico(supabase, auth.alunoId),
           supabase.from('treinadores').select('id, regras').eq('id', auth.treinadorId).maybeSingle(),
-          supabase.from('alunos').select('id, regras').eq('id', auth.alunoId).maybeSingle(),
+          supabase.from('alunos').select('id, regras, tipo, idade, data_nascimento').eq('id', auth.alunoId).maybeSingle(),
         ]);
         res.status(200).json({
           respondido: !!d,
           respondidoEm: d ? d.respondido_em : null,
           respostas: d ? lerGuardado(d.respostas) : {},
           pedir: efetivas(trein, aluno).cadastro.diagnostico,
+          // Para o formulário mostrar só as perguntas que fazem sentido (quedas a partir dos 60 anos, material de teste para quem é online).
+          contexto: { idade: aluno ? idadeAtual(aluno) || aluno.idade || null : null, online: !!aluno && aluno.tipo === 'consultoria' },
         });
         return;
       }
@@ -172,6 +175,8 @@ module.exports = async (req, res) => {
           caminho,
         }).catch(() => {});
       }
+      // Primeira vez que o aluno responde: o app já sabe quais testes valem e, se ele é online, pede os que faz sozinho em segurança.
+      if (!existente) await aposAnamnese(supabase, auth.alunoId).catch((e) => console.error('testes-pedidos:', e.message));
       res.status(200).json({ success: true });
       return;
     }

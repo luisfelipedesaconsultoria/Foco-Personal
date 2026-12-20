@@ -115,6 +115,7 @@ app.all('/api/notificacoes/curtir', require('./api/notificacoes/curtir'));
 app.all('/api/invite-student', require('./api/invite-student'));
 app.all('/api/save-push-token', require('./api/save-push-token'));
 app.all('/api/suporte', require('./api/suporte'));
+app.all('/api/testes-pedidos', require('./api/testes-pedidos'));
 app.all('/api/send-notification', require('./api/send-notification'));
 app.all('/api/exercicios', require('./api/exercicios'));
 app.all('/api/treinos-templates', require('./api/treinos-templates'));
@@ -162,6 +163,7 @@ exports.lembretesDiarios = onSchedule(
     await etapa('automacoesDiarias', () => require('./jobs/automacoes').rodarAutomacoes());
     await etapa('dicasDiarias', () => require('./jobs/dicas').rodarDicas());
     await etapa('assistenteDiario', () => require('./jobs/assistente').rodarAssistente());
+    await etapa('lembretesDeTestes', () => require('./jobs/testes-pedidos').rodarLembretesDeTestes());
     await etapa('assinaturasDiarias', () => require('./jobs/assinaturas').avisarAssinaturas());
     await etapa('guardaVideos', () => require('./jobs/guarda').apagarVideosAntigos());
     await etapa('interessadosAntigos', () => require('./jobs/interessados').apagarInteressadosAntigos());

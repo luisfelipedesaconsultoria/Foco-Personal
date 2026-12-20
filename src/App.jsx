@@ -28,6 +28,7 @@ const Feed = lazy(() => import("./pages/aluno/Feed"));
 const Avisos = lazy(() => import("./pages/aluno/Avisos"));
 const DicasAluno = lazy(() => import("./pages/aluno/Dicas"));
 const DiagnosticoAluno = lazy(() => import("./pages/aluno/Diagnostico"));
+const TestesPedidos = lazy(() => import("./pages/aluno/Testes"));
 const Avaliacao = lazy(() => import("./pages/aluno/Avaliacao"));
 const Relatorio = lazy(() => import("./pages/aluno/Relatorio"));
 const Checkin = lazy(() => import("./pages/aluno/Checkin"));
@@ -278,6 +279,7 @@ function AppRoutes() {
         <Route path="avisos" element={<Avisos />} />
         <Route path="dicas" element={<DicasAluno />} />
         <Route path="diagnostico" element={<DiagnosticoAluno />} />
+        <Route path="testes" element={<TestesPedidos />} />
         <Route path="recibo/:id" element={<Recibo />} />
         <Route path="laudo/:id" element={<Laudo />} />
         <Route path="avaliacao" element={<Avaliacao />} />

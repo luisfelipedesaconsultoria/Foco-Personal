@@ -16,6 +16,7 @@ const ALUNO = {
   aula: '/aluno/cardio',
   dica: '/aluno/dicas',
   diagnostico: '/aluno/diagnostico',
+  testes_pedido: '/aluno/testes',
 };
 
 function destinoPadrao(papel, tipo, alunoId) {
@@ -50,6 +51,8 @@ function destinoPadrao(papel, tipo, alunoId) {
       return '/treinador/plano';
     case 'assistente_feito':
       return '/treinador/preparado';
+    case 'testes_feitos':
+      return alunoId ? `/treinador/alunos/${alunoId}?aba=evolucao` : '/treinador/atencao';
     case 'suporte_resposta':
       return '/treinador/suporte';
     default:

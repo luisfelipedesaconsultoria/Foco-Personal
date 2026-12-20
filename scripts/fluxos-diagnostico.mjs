@@ -59,6 +59,11 @@ for (const tema of ["escuro", "claro"]) {
     await ev(chip("Quanto você dorme, em média?", "6 a 7 h"));
     await ev(clicar("diagnostico-continuar"));
     await dormir(400);
+    confere(await temTexto("Esporte e provas"), "o passo seguinte pergunta de esporte, concurso e do material de teste");
+    m = JSON.parse(await ev(medidas("[data-testid=diagnostico-aluno]")));
+    confere(!m.lateral && m.pequenos.length === 0 && m.telas <= 1.7, `passo de esporte: alvos de 44px e até 1,7 tela (${m.telas}; pequenos: ${JSON.stringify(m.pequenos)})`);
+    await ev(clicar("diagnostico-continuar"));
+    await dormir(400);
     confere(await temTexto("Para fechar"), "o último passo fecha o formulário");
     m = JSON.parse(await ev(medidas("[data-testid=diagnostico-aluno]")));
     confere(!m.lateral && m.pequenos.length === 0 && m.telas <= 1.7, `passo 5: alvos de 44px e até 1,7 tela (${m.telas}; pequenos: ${JSON.stringify(m.pequenos)})`);

@@ -67,6 +67,11 @@ import {
   demoSaude,
   demoSaudeSalvar,
   demoCiclo,
+  demoTestesPedidoAluno,
+  demoRegistrarPedido,
+  demoTestesSugeridos,
+  demoPedirTestes,
+  demoDispensarPedido,
 } from "../lib/demoData";
 import { previa, modeloPorId as modeloPorIdDemo } from "../lib/avaliacoes";
 import { treinoComMobilidadeEmCircuito } from "../lib/metodos";
@@ -472,6 +477,34 @@ export function useDiagnosticoDoAluno(alunoId) {
   const pedir = useCallback(async () => (isDemo ? { success: true, enviado: true } : apiPost("/api/diagnostico", { acao: "pedir", alunoId })), [isDemo, alunoId]);
   const pedirLiberacao = useCallback(async () => (isDemo ? { success: true, enviado: true } : apiPost("/api/diagnostico", { acao: "pedir-liberacao", alunoId })), [isDemo, alunoId]);
   return { ...r, pedir, pedirLiberacao };
+}
+// Testes pedidos ao aluno de consultoria online: o aluno vê os que pode fazer agora e manda os resultados (`useRegistrarPedidoDeTestes`);
+// o personal vê a sugestão do sistema para o aluno e pode pedir, enviar o pedido que esperava o OK ou dispensar.
+export function useTestesPedidosAluno() {
+  return useResource(demoTestesPedidoAluno, async () => apiGet("/api/testes-pedidos"), []);
+}
+export function useRegistrarPedidoDeTestes() {
+  const { isDemo } = useAuth();
+  return useCallback(
+    async (pedidoId, resultados, pulados) => (isDemo ? demoRegistrarPedido(resultados, pulados) : apiPost("/api/testes-pedidos", { acao: "registrar", pedidoId, resultados, pulados })),
+    [isDemo]
+  );
+}
+export function useTestesSugeridos(alunoId) {
+  const { isDemo } = useAuth();
+  const r = useResource(() => demoTestesSugeridos(alunoId), async () => (alunoId ? apiGet(`/api/testes-pedidos?alunoId=${alunoId}`) : null), [alunoId]);
+  const agir = useCallback(
+    async (corpo, demo) => {
+      const res = isDemo ? demo() : await apiPost("/api/testes-pedidos", { ...corpo, alunoId });
+      await r.refetch();
+      return res;
+    },
+    [isDemo, alunoId, r.refetch]
+  );
+  const pedir = useCallback((testes) => agir({ acao: "pedir", testes }, () => demoPedirTestes(alunoId, testes)), [agir, alunoId]);
+  const enviar = useCallback(() => agir({ acao: "enviar" }, () => ({ success: true })), [agir]);
+  const dispensar = useCallback(() => agir({ acao: "dispensar" }, () => demoDispensarPedido(alunoId)), [agir, alunoId]);
+  return { ...r, pedir, enviar, dispensar };
 }
 // Confere os treinos contra os cuidados do aluno e devolve as trocas sugeridas (o personal aplica ou desfaz). `regioes` vazio = nenhum cuidado;
 // `undefined` = o servidor usa a ficha de saúde.

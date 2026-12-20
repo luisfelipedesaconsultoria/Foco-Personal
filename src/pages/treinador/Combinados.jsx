@@ -157,8 +157,9 @@ export default function Combinados() {
     salvar({ regras: { saude: { travar } } }, () => { setSaudeRegra({ travar }); guardar({ saude: { travar } }); }, travar ? "Com alerta no PAR-Q, só periodiza depois de registrar a liberação médica." : "A periodização não depende mais da liberação médica; o app só avisa.");
   const mudarCarga = (campos, mensagem) =>
     salvar({ regras: { carga: campos } }, () => { const novo = { ...cargaRegra, ...campos }; setCargaRegra(novo); guardar({ carga: novo }); }, mensagem);
-  const mudarClassificacao = (classificacao) =>
-    salvar({ regras: { testes: { classificacao } } }, () => { setTestesRegra({ classificacao }); guardar({ testes: { classificacao } }); }, classificacao ? "O aluno vê onde cada teste cai na tabela oficial." : "O aluno vê só a evolução dele. As faixas ficam com você.");
+  const mudarTestes = (campos, mensagem) =>
+    salvar({ regras: { testes: campos } }, () => { const novo = { ...testesRegra, ...campos }; setTestesRegra(novo); guardar({ testes: novo }); }, mensagem);
+  const mudarClassificacao = (classificacao) => mudarTestes({ classificacao }, classificacao ? "O aluno vê onde cada teste cai na tabela oficial." : "O aluno vê só a evolução dele. As faixas ficam com você.");
   const mudarGuarda = (videosDias) =>
     salvar({ regras: { guarda: { videosDias } } }, () => { setGuarda({ videosDias }); guardar({ guarda: { videosDias } }); }, `Vídeos de correção guardados por ${videosDias} dias.`);
   const mudarAceite = (ativo) =>
@@ -318,6 +319,12 @@ export default function Combinados() {
         <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-4">Testes físicos</div>
         <div className="mt-1">
           <LinhaLiga nome="Aluno vê a faixa da tabela oficial" texto="Nos testes que têm tabela publicada (Cooper, flexão, sentar e levantar), o aluno vê em que faixa do grupo dele o resultado caiu, com a fonte. Teste sem tabela oficial só compara o aluno com ele mesmo. Desligado, a faixa fica só com você." ligado={!!testesRegra.classificacao} desabilitado={salvando} onChange={() => mudarClassificacao(!testesRegra.classificacao)} />
+        </div>
+        <div className="mt-1">
+          <LinhaLiga nome="Sugerir testes pela anamnese" texto="Pelo que o aluno conta (idade, objetivo, esporte, concurso, quedas, cuidados) o app indica os testes que valem a pena, com o motivo, na Evolução dele. Desligado, a sugestão some e nada é pedido." ligado={!!testesRegra.sugerir} desabilitado={salvando} onChange={() => mudarTestes({ sugerir: !testesRegra.sugerir }, !testesRegra.sugerir ? "O app indica os testes de cada aluno." : "O app não indica nem pede testes.")} />
+        </div>
+        <div className="mt-1">
+          <LinhaLiga nome="Pedir os testes sozinho ao aluno online" texto="Quando o aluno de consultoria online responde a anamnese, o app já pede os testes simples e seguros que ele faz em casa e avisa você quando ele registrar. Desligado, o pedido espera o seu toque em Enviar. Menor de idade sempre espera você." ligado={!!testesRegra.pedirAuto} desabilitado={salvando || !testesRegra.sugerir} onChange={() => mudarTestes({ pedirAuto: !testesRegra.pedirAuto }, !testesRegra.pedirAuto ? "O pedido sai sozinho para o aluno online." : "O pedido espera o seu toque em Enviar.")} />
         </div>
         <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-4">Cardio e aula ao vivo</div>
         <div className="mt-1">

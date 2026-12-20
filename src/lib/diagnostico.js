@@ -16,6 +16,14 @@ export const SONOS = [["menos6", "Menos de 6 h"], ["6a7", "6 a 7 h"], ["7a8", "7
 export const ESTRESSES = [["baixo", "Baixo"], ["medio", "Médio"], ["alto", "Alto"]];
 export const FOCOS = [["gluteo", "Glúteos"], ["abdomen", "Abdômen e core"], ["peito", "Peitoral"], ["costas", "Costas"], ["nenhum", "Sem preferência"]];
 export const CUIDADOS = [...REGIOES_CUIDADO, ["nenhum", "Não sinto nada"]];
+// Perguntas que alimentam os testes sugeridos (functions/lib/testes-sugeridos.js).
+export const ESPORTES = [["futebol", "Futebol"], ["corrida", "Corrida de rua"], ["lutas", "Lutas"], ["natacao", "Natação"], ["ciclismo", "Ciclismo"], ["outro", "Outro esporte"], ["nenhum", "Nenhum"]];
+export const CONCURSOS = [["pf", "Polícia Federal"], ["prf", "PRF"], ["espcex", "Exército (EsPCEx)"], ["bombeiros", "Bombeiros"], ["outro", "Outro concurso"], ["nenhum", "Não vou prestar"]];
+export const QUEDAS = [["caiu", "Caí pelo menos uma vez"], ["instavel", "Me sinto instável ao andar"], ["medo", "Tenho medo de cair"], ["nenhum", "Nenhuma destas"]];
+export const FUNCOES = [["tranquilo", "Sim, com facilidade"], ["custa", "Sim, mas custa"], ["nao_consigo", "Não consigo"]];
+export const RECURSOS = [["cadeira", "Cadeira firme"], ["rua", "Rua ou pista plana"], ["barra", "Barra fixa"], ["piscina", "Piscina"], ["nenhum", "Nada disso"]];
+// Pergunta que só aparece para quem tem 60 anos ou mais.
+const idoso = (r, c) => !!c && c.idade !== null && c.idade >= 60;
 
 // Os passos do formulário e as perguntas de cada um. tipo: um (uma escolha) · varios (várias) · texto · data.
 export const PASSOS = [
@@ -38,10 +46,17 @@ export const PASSOS = [
     { id: "cuidados", titulo: "Sente dor ou tem lesão em algum lugar?", tipo: "varios", opcoes: CUIDADOS },
     { id: "dorTexto", titulo: "Quer explicar? (opcional)", tipo: "texto", max: 200, marcador: "Ex.: dor no joelho direito ao agachar", quando: (r) => (r.cuidados || []).some((c) => c !== "nenhum") },
     { id: "condicoes", titulo: "Tem alguma destas condições?", tipo: "varios", opcoes: CONDICOES },
+    { id: "quedas", titulo: "No último ano, aconteceu alguma destas coisas?", tipo: "varios", opcoes: QUEDAS, quando: idoso },
+    { id: "funcao", titulo: "Você consegue levantar de uma cadeira sem apoiar as mãos?", tipo: "um", opcoes: FUNCOES, quando: idoso },
   ] },
   { id: "recuperacao", titulo: "Sua recuperação", dica: "Sono e estresse mudam o quanto o corpo aguenta.", perguntas: [
     { id: "sono", titulo: "Quanto você dorme, em média?", tipo: "um", opcoes: SONOS },
     { id: "estresse", titulo: "Como está o seu nível de estresse?", tipo: "um", opcoes: ESTRESSES },
+  ] },
+  { id: "provas", titulo: "Esporte e provas", dica: "Ajuda o seu personal a indicar os testes certos para você.", perguntas: [
+    { id: "esporte", titulo: "Você pratica ou compete em algum esporte?", tipo: "um", opcoes: ESPORTES },
+    { id: "concurso", titulo: "Vai prestar concurso com prova física (TAF)?", tipo: "um", opcoes: CONCURSOS },
+    { id: "recursos", titulo: "O que você tem à mão para fazer testes em casa?", tipo: "varios", opcoes: RECURSOS, quando: (r, c) => !!c && c.online },
   ] },
   { id: "fechar", titulo: "Para fechar", dica: "Pode pular se não tiver nada a dizer.", perguntas: [
     { id: "evitar", titulo: "Algum exercício que você não gosta ou não pode fazer?", tipo: "texto", max: 200, marcador: "Ex.: não gosto de burpee" },
@@ -54,8 +69,8 @@ export const PERGUNTAS = todasAsPerguntas;
 const rotulo = (lista, v) => (lista.find(([x]) => x === v) || [v, String(v)])[1];
 
 // Quantas perguntas já foram respondidas (conta só as que aparecem para a pessoa).
-export function progresso(respostas) {
-  const visiveis = todasAsPerguntas.filter((p) => p.tipo !== "data" && (!p.quando || p.quando(respostas)));
+export function progresso(respostas, contexto = null) {
+  const visiveis = todasAsPerguntas.filter((p) => p.tipo !== "data" && (!p.quando || p.quando(respostas, contexto)));
   const feitas = visiveis.filter((p) => {
     const v = respostas[p.id];
     return Array.isArray(v) ? v.length > 0 : v !== undefined && v !== null && v !== "";

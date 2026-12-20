@@ -503,6 +503,7 @@ export const demoAutomacoes = {
     { grupo: "voce", id: "t_mensagem", nome: "Mensagem do aluno", descricao: '"Vou faltar", "estou com dor", dúvidas e recados do aluno.', ativo: true, padrao: true },
     { grupo: "voce", id: "t_video", nome: "Vídeo para corrigir", descricao: "O aluno enviou um vídeo de técnica e espera sua resposta.", ativo: true, padrao: true },
     { grupo: "voce", id: "t_assistente", nome: "O assistente enviou por você", descricao: "Um resumo no dia em que o app mandou sozinho uma mensagem de acolhimento, retomada, marco da meta ou dica (só para as ações que você deixou em \"Sozinho\").", ativo: true, padrao: true },
+    { grupo: "voce", id: "t_testes_feitos", nome: "Aluno fez os testes pedidos", descricao: "O aluno registrou os testes que você ou o app pediram. Um toque abre a evolução dele.", padrao: true },
     { grupo: "voce", id: "t_diagnostico", nome: "Aluno respondeu o diagnóstico", descricao: "O aluno contou sobre objetivo, rotina e cuidados. Um toque no aviso abre a periodização já sugerida a partir das respostas.", ativo: true, padrao: true },
     { grupo: "voce", id: "t_checkin", nome: "Check-in mensal respondido", descricao: "O aluno respondeu o questionário do mês.", ativo: true, padrao: true },
     { grupo: "voce", id: "t_avaliacao", nome: "Avaliação feita pelo aluno", descricao: "O aluno registrou uma avaliação ou fotos sozinho.", ativo: true, padrao: true },
@@ -514,9 +515,11 @@ export const demoAutomacoes = {
     { grupo: "evento", id: "aula_ao_vivo", nome: "Aula ao vivo começou", descricao: "Quando você abre uma aula, os alunos são chamados para entrar.", ativo: true, padrao: true },
     { grupo: "evento", id: "pagamento_confirmado", nome: "Pagamento confirmado", descricao: 'Quando você dá baixa numa mensalidade, o aluno recebe o "recebemos, obrigado".', ativo: true, padrao: true },
     { grupo: "evento", id: "avaliacao_evento", nome: "Avaliação registrada ou comentada", descricao: "O aluno é avisado quando você registra uma avaliação ou comenta a dele.", ativo: true, padrao: true },
+    { grupo: "evento", id: "testes_pedido", nome: "Testes pedidos ao aluno", descricao: "Quando o app ou você pede os testes de entrada ao aluno online, ele é avisado e abre o guia de cada teste.", padrao: true },
     { grupo: "evento", id: "recado", nome: "Recado em vídeo novo", descricao: "Quando você publica um recado em vídeo, o aluno (ou todos) recebem o aviso.", ativo: true, padrao: true },
     { grupo: "evento", id: "correcao_respondida", nome: "Correção de vídeo respondida", descricao: "O aluno é avisado quando você responde o vídeo de técnica dele.", ativo: true, padrao: true },
     { grupo: "auto", id: "dicas", nome: "Dicas do personal", descricao: "Nos dias que você escolher, cada aluno recebe uma dica sua, escolhida pelo nível e pelo objetivo dele. Ele lê todas em Conta > Dicas do seu personal.", ativo: true, padrao: false },
+    { grupo: "auto", id: "testes_lembrete", nome: "Lembrete dos testes pedidos", descricao: "Se o aluno online não fez os testes pedidos, ele recebe um lembrete 3 e 7 dias depois (nunca mais que isso).", padrao: true },
     { grupo: "auto", id: "agenda_lembrete", nome: "Lembrete do atendimento", descricao: "Antes do horário de cada atendimento marcado, o aluno recebe um aviso para não esquecer.", ativo: true, padrao: true },
     { grupo: "auto", id: "pagamento", nome: "Lembretes de pagamento", descricao: "Aviso 3 dias antes do vencimento, no dia, e 1 e 7 dias depois, enquanto a cobrança estiver pendente.", ativo: true, padrao: true },
     { grupo: "auto", id: "treino", nome: "Lembrete do treino", descricao: "Aviso no dia em que o aluno ainda não treinou e não bateu a meta da semana (no máximo 3 por semana).", ativo: false, padrao: false },
@@ -1217,9 +1220,67 @@ export function demoDiagnosticoDoAluno(alunoId) {
     avisos: [{ tipo: "atencao", texto: "O aluno ainda não respondeu o diagnóstico: a sugestão usa as alternativas abaixo. Peça agora e refaça em um toque quando ele responder." }, { tipo: "atencao", texto: "O aluno ainda não respondeu o questionário de saúde (PAR-Q)." }],
   };
 }
-export const demoDiagnosticoAluno = () => ({ ...demoDiagnosticoEstado, pedir: true });
+export const demoDiagnosticoAluno = () => ({ ...demoDiagnosticoEstado, pedir: true, contexto: { idade: 29, online: true } });
 export function demoDiagnosticoSalvar(respostas) {
   demoDiagnosticoEstado = { respondido: true, respostas: { ...respostas }, respondidoEm: new Date().toISOString() };
+  return { success: true };
+}
+
+// Testes sugeridos pela anamnese (demonstração): o servidor calcula de verdade pelo perfil; aqui um exemplo para o aluno online e outro para o presencial.
+const T = (nome, prioridade, motivo, modo, minutos, extra = {}) => ({ nome, prioridade, motivo, modo, minutos, ...extra });
+const SUGESTAO_ONLINE = {
+  publico: "geral", bateria: null, respondido: true, menor: false, avisos: [],
+  sugestoes: [
+    T("Caminhada de 6 minutos (metros)", "essencial", "Condicionamento de base para escolher a intensidade do cardio.", "auto", 8),
+    T("Sentar e levantar da cadeira (30 s)", "essencial", "Força das pernas e ponto de partida para comparar nos próximos meses.", "auto", 2),
+    T("Flexão de joelhos", "recomendado", "Força de empurrar com o peso do corpo.", "auto", 3, { adaptado: "Flexão de braço" }),
+    T("Prancha abdominal com joelhos apoiados (segundos)", "opcional", "Resistência do core, útil para escolher exercícios de tronco.", "auto", 2, { adaptado: "Prancha abdominal (segundos)" }),
+  ],
+  pacote: ["Caminhada de 6 minutos (metros)", "Sentar e levantar da cadeira (30 s)", "Flexão de joelhos"], minutosDoPacote: 13,
+};
+const SUGESTAO_PRESENCIAL = {
+  publico: "geral", bateria: null, respondido: true, menor: false, avisos: [],
+  sugestoes: [
+    T("Sentar e levantar da cadeira (30 s)", "recomendado", "Força das pernas e ponto de partida para comparar nos próximos meses.", "auto", 2),
+    T("Flexão de braço", "recomendado", "Força de empurrar com o peso do corpo.", "auto", 3),
+    T("Agachamento livre", "recomendado", "Estima a força máxima (1RM) sem levantar o máximo de verdade: base para as cargas.", "presencial", 10),
+    T("Supino reto com barra", "recomendado", "Estima a força máxima (1RM) sem levantar o máximo de verdade: base para as cargas.", "presencial", 10),
+    T("Prancha abdominal (segundos)", "opcional", "Resistência do core, útil para escolher exercícios de tronco.", "auto", 2),
+  ],
+  pacote: [], minutosDoPacote: 0,
+};
+const demoPedidos = {}; // o pedido aberto de cada aluno online da demonstração (a Rebeca, que é quem usa o app do aluno, já tem um)
+const MEDIDA_DEMO = { "Caminhada de 6 minutos (metros)": ["valor", "m"], "Sentar e levantar da cadeira (30 s)": ["reps", "reps"], "Flexão de joelhos": ["reps", "reps"], "Flexão de braço": ["reps", "reps"], "Prancha abdominal (segundos)": ["valor", "s"], "Prancha abdominal com joelhos apoiados (segundos)": ["valor", "s"] };
+function criarPedidoDemo(alunoId, nomes, origem) {
+  const por = Object.fromEntries(SUGESTAO_ONLINE.sugestoes.map((s) => [s.nome, s]));
+  demoPedidos[alunoId] = {
+    id: "ped-demo", status: "pendente", origem, criadoEm: new Date().toISOString(), enviadoEm: new Date().toISOString(),
+    testes: nomes.map((nome) => ({ nome, motivo: por[nome] ? por[nome].motivo : "Pedido pelo seu personal.", prioridade: por[nome] ? por[nome].prioridade : "recomendado", estado: "pendente", medida: (MEDIDA_DEMO[nome] || ["reps", "reps"])[0], unidade: (MEDIDA_DEMO[nome] || ["reps", "reps"])[1] })),
+  };
+}
+criarPedidoDemo("demo-1", SUGESTAO_ONLINE.pacote, "automatico");
+export const demoTestesPedidoAluno = () => ({ pedido: demoPedidos["demo-1"] && demoPedidos["demo-1"].status === "pendente" ? demoPedidos["demo-1"] : null });
+export function demoRegistrarPedido(resultados, pulados) {
+  const p = demoPedidos["demo-1"];
+  if (!p) return { concluido: true, feitos: 0, pulados: 0 };
+  const feitos = new Set((resultados || []).map((r) => r.nome));
+  const testes = p.testes.map((t) => (feitos.has(t.nome) ? { ...t, estado: "feito" } : (pulados || []).includes(t.nome) ? { ...t, estado: "pulado" } : t));
+  const fim = testes.every((t) => t.estado !== "pendente");
+  demoPedidos["demo-1"] = { ...p, testes, status: fim ? "concluido" : p.status };
+  return { concluido: fim, feitos: feitos.size, pulados: (pulados || []).length };
+}
+export function demoTestesSugeridos(alunoId) {
+  const a = demoAlunos.find((x) => x.id === alunoId) || {};
+  const online = a.tipo === "consultoria";
+  const pedido = demoPedidos[alunoId] || null;
+  return { ativo: true, tipo: a.tipo || "presencial", regras: { classificacao: true, sugerir: true, pedirAuto: true }, sugestao: online ? SUGESTAO_ONLINE : SUGESTAO_PRESENCIAL, pedido: pedido && pedido.status !== "concluido" ? pedido : null };
+}
+export function demoPedirTestes(alunoId, testes) {
+  criarPedidoDemo(alunoId, testes && testes.length ? testes : SUGESTAO_ONLINE.pacote, "personal");
+  return { success: true, pedido: demoPedidos[alunoId] };
+}
+export function demoDispensarPedido(alunoId) {
+  delete demoPedidos[alunoId];
   return { success: true };
 }
 

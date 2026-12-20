@@ -10,6 +10,7 @@
 
 const { REGIOES, regioesDoTexto } = require('./complementos');
 const { CHAVES: MODALIDADES } = require('./modalidades');
+const { ESPORTES, CONCURSOS, QUEDAS, FUNCOES, RECURSOS } = require('./testes-sugeridos');
 
 const OBJETIVOS = ['hipertrofia', 'forca', 'emagrecimento', 'condicionamento', 'saude'];
 const EXPERIENCIAS = ['nunca', 'ate6m', '6m_2a', 'mais2a'];
@@ -65,6 +66,7 @@ function validar(corpo) {
   for (const [chave, permitidos, rotulo] of [
     ['objetivo', OBJETIVOS, 'Objetivo'], ['modalidade', MODALIDADES, 'Modalidade'], ['experiencia', EXPERIENCIAS, 'Experiência'],
     ['situacao', SITUACOES, 'Situação atual'], ['local', LOCAIS, 'Local de treino'], ['sono', SONOS, 'Sono'], ['estresse', ESTRESSES, 'Estresse'], ['foco', FOCOS, 'Foco'],
+    ['esporte', [...ESPORTES, 'nenhum'], 'Esporte'], ['concurso', [...CONCURSOS, 'nenhum'], 'Concurso'], ['funcao', FUNCOES, 'Levantar da cadeira'],
   ]) {
     const e = escolha(chave, permitidos, rotulo);
     if (e) return e;
@@ -79,6 +81,7 @@ function validar(corpo) {
   }
   for (const [chave, permitidos, rotulo, aceitaNenhum] of [
     ['cuidados', Object.keys(REGIOES), 'Cuidado inválido.', true], ['condicoes', CONDICOES, 'Condição de saúde inválida.', true], ['equipamentos', EQUIPAMENTOS.filter((e) => e !== 'nenhum'), 'Equipamento inválido.', true],
+    ['quedas', QUEDAS, 'Resposta sobre quedas inválida.', true], ['recursos', RECURSOS, 'Material para testes inválido.', true],
   ]) {
     if (b[chave] === undefined || b[chave] === null) continue;
     const l = lista(b[chave], permitidos, { aceitaNenhum });

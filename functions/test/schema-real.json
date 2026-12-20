@@ -508,6 +508,18 @@
     "texto",
     "criado_em"
   ],
+  "testes_pedidos": [
+    "id",
+    "aluno_id",
+    "treinador_id",
+    "origem",
+    "status",
+    "testes",
+    "lembretes",
+    "criado_em",
+    "enviado_em",
+    "concluido_em"
+  ],
   "admin_aparelhos": [
     "token",
     "atualizado_em"

@@ -12,8 +12,10 @@ const REGRAS = [
   { grupo: 'auto', id: 'resumo', nome: 'Resumo da semana', descricao: 'Toda segunda-feira o aluno recebe quantos treinos fez, e você recebe o balanço dos seus alunos.', padrao: false },
   { grupo: 'auto', id: 'avaliacao', nome: 'Avaliação periódica', descricao: 'Pede ao aluno a avaliação no intervalo que você definir na ficha dele (mensal, quinzenal...).', padrao: true },
   { grupo: 'auto', id: 'dicas', nome: 'Dicas do personal', descricao: 'Nos dias que você escolher, cada aluno recebe uma dica sua, escolhida pelo nível e pelo objetivo dele. Ele lê todas em Conta > Dicas do seu personal.', padrao: false },
+  { grupo: 'auto', id: 'testes_lembrete', nome: 'Lembrete dos testes pedidos', descricao: 'Se o aluno online não fez os testes pedidos, ele recebe um lembrete 3 e 7 dias depois (nunca mais que isso).', padrao: true },
   { grupo: 'auto', id: 'agenda_lembrete', nome: 'Lembrete do atendimento', descricao: 'Antes do horário de cada atendimento marcado, o aluno recebe um aviso para não esquecer.', padrao: true },
 
+  { grupo: 'evento', id: 'testes_pedido', nome: 'Testes pedidos ao aluno', descricao: 'Quando o app ou você pede os testes de entrada ao aluno online, ele é avisado e abre o guia de cada teste.', padrao: true },
   { grupo: 'evento', id: 'agenda_marcou', nome: 'Atendimento marcado', descricao: 'Quando você marca um atendimento ou uma reposição com um aluno, ele é avisado na hora.', padrao: true },
   { grupo: 'evento', id: 'treino_novo', nome: 'Treino novo ou ajustado', descricao: 'Quando você monta ou muda o programa, o aluno recebe o aviso.', padrao: true },
   { grupo: 'evento', id: 'aula_ao_vivo', nome: 'Aula ao vivo começou', descricao: 'Quando você abre uma aula, os alunos são chamados para entrar.', padrao: true },
@@ -22,6 +24,7 @@ const REGRAS = [
   { grupo: 'evento', id: 'recado', nome: 'Recado em vídeo novo', descricao: 'Quando você publica um recado em vídeo, o aluno (ou todos) recebem o aviso.', padrao: true },
   { grupo: 'evento', id: 'correcao_respondida', nome: 'Correção de vídeo respondida', descricao: 'O aluno é avisado quando você responde o vídeo de técnica dele.', padrao: true },
 
+  { grupo: 'voce', id: 't_testes_feitos', nome: 'Aluno fez os testes pedidos', descricao: 'O aluno registrou os testes que você ou o app pediram. Um toque abre a evolução dele.', padrao: true },
   { grupo: 'voce', id: 't_chegou', nome: 'Aluno chegou', descricao: 'Quando o aluno toca em "Cheguei" no app: você sabe que ele está aí e a presença do dia já fica marcada.', padrao: true },
   { grupo: 'voce', id: 't_falta', nome: 'Aluno vai faltar', descricao: 'Quando o aluno avisa pelo app que não vai a um atendimento (só para quem usa a regra de falta e reposição).', padrao: true },
   { grupo: 'voce', id: 't_dor', nome: 'Dor relatada no treino', descricao: 'Aviso imediato quando o aluno marca dor num exercício.', padrao: true },

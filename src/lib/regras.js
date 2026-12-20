@@ -56,7 +56,7 @@ export const PADRAO_REGRAS = {
   treino: { trocaExercicio: false },
   saude: { travar: false },
   carga: { historicoMinimo: 1, tetoSalto: 0 },
-  testes: { classificacao: true },
+  testes: { classificacao: true, sugerir: true, pedirAuto: true },
   cadastro: { aprovacao: true, codigoAtivo: true, diagnostico: true },
   assistente: { acolhimento: "perguntar", abandono: "perguntar", marco: "perguntar", dicas: "desligado", agenda: "perguntar", renovar: "perguntar" },
 };

@@ -46,7 +46,7 @@ function Pergunta({ p, valor, onChange }) {
   );
 }
 
-// Seu perfil de treino (diagnóstico): o aluno conta objetivo, experiência, rotina, saúde e recuperação em cinco passos curtos.
+// Seu perfil de treino (diagnóstico): o aluno conta objetivo, experiência, rotina, saúde, esporte e recuperação em passos curtos.
 // Tudo é opcional: o que ficar em branco o personal vê na hora de prescrever, com a alternativa que o sistema usou.
 // Qualquer pergunta pode ser pulada e a pessoa volta a editar quando quiser (Conta > Meu perfil de treino).
 export default function Diagnostico() {
@@ -70,8 +70,9 @@ export default function Diagnostico() {
   }, [data, carregado]);
 
   const atual = PASSOS[passo - 1];
-  const perguntas = useMemo(() => atual.perguntas.filter((p) => !p.quando || p.quando(respostas)), [atual, respostas]);
-  const { feitas, total } = progresso(respostas);
+  const contexto = data ? data.contexto || null : null;
+  const perguntas = useMemo(() => atual.perguntas.filter((p) => !p.quando || p.quando(respostas, contexto)), [atual, respostas, contexto]);
+  const { feitas, total } = progresso(respostas, contexto);
   const ultimo = passo === PASSOS.length;
   const sair = () => navigate(primeira ? "/aluno" : "/aluno/perfil", { replace: primeira });
   const mudar = (id) => (v) => setRespostas((r) => {

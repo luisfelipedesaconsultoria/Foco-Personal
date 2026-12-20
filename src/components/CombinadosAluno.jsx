@@ -213,6 +213,12 @@ export default function CombinadosAluno({ aluno, onSalvo }) {
         <div className="mt-3">
           <LinhaTres id="testes-faixa" nome="Vê a faixa da tabela oficial" valor={propria("testes", "classificacao")} geral={geralDe("testes", "classificacao")} desabilitado={salvando} onChange={(x) => enviar({ testes: { classificacao: x } }, x === null ? "Faixa dos testes: segue o geral." : x ? "Faixa dos testes: ele vê." : "Faixa dos testes: só você vê.")} />
         </div>
+        <div className="mt-3">
+          <LinhaTres id="testes-sugerir" nome="Sugerir testes pela anamnese" valor={propria("testes", "sugerir")} geral={geralDe("testes", "sugerir")} desabilitado={salvando} onChange={(x) => enviar({ testes: { sugerir: x } }, x === null ? "Testes sugeridos: segue o geral." : x ? "Testes sugeridos: ligado para ele." : "Testes sugeridos: desligado para ele.")} />
+        </div>
+        <div className="mt-3">
+          <LinhaTres id="testes-pedir-auto" nome="Pedir os testes sozinho (online)" valor={propria("testes", "pedirAuto")} geral={geralDe("testes", "pedirAuto")} desabilitado={salvando} onChange={(x) => enviar({ testes: { pedirAuto: x } }, x === null ? "Pedido de testes: segue o geral." : x ? "Pedido de testes: sai sozinho para ele." : "Pedido de testes: espera o seu toque.")} />
+        </div>
       </Card>
 
       <Card className="mt-3">

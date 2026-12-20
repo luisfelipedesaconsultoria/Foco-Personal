@@ -26,6 +26,7 @@ import CombinadosAluno from "../../components/CombinadosAluno";
 import AvaliacaoDoAluno from "../../components/AvaliacaoDoAluno";
 import ProvaProgresso from "../../components/ProvaProgresso";
 import PainelTestes from "../../components/treino/ResultadosTestes";
+import TestesSugeridos from "../../components/TestesSugeridos";
 import HistoricoCardio, { FcMaxAluno } from "../../components/HistoricoCardio";
 import { NascimentoEFc, RotinaSemanal, textoDaRotina } from "../../components/FichaSaude";
 import NotasDoCheckin from "../../components/NotasDoCheckin";
@@ -559,6 +560,7 @@ export default function AlunoDetalhe() {
 
       {aba === "evolucao" && (
         <>
+      <TestesSugeridos alunoId={alunoId} />
       <SectionLabel>Progresso</SectionLabel>
       <ProvaProgresso alunoId={alunoId} modo="treinador" nome={aluno.nome} />
       <Recolhe titulo="Corpo: peso e medidas" resumo={periodosRecentes.length ? `${periodosRecentes.length} registro${periodosRecentes.length === 1 ? "" : "s"} · último: ${periodosRecentes[0].label}` : "Nenhum registro ainda"} data-testid="evolucao-corpo">
