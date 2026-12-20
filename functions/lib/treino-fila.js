@@ -97,12 +97,24 @@ async function sessoesDoPrograma(supabase, alunoId, t) {
   try {
     const { data } = await supabase
       .from('treino_sessoes')
-      .select('treino_id, dia_index, iniciada_em, encerrada_em')
+      .select('id, treino_id, dia_index, iniciada_em, encerrada_em, esforco')
       .eq('aluno_id', alunoId)
       .not('encerrada_em', 'is', null)
       .order('iniciada_em', { ascending: false })
       .limit(300);
-    return (data || []).filter((s) => !(s.treino_id && t.id && s.treino_id !== t.id)).reverse();
+    const doPrograma = (data || []).filter((s) => !(s.treino_id && t.id && s.treino_id !== t.id)).reverse();
+    // Liberação com travas: os dois últimos treinos dizem se a semana deve ser segurada (dor relatada, ou esforço 9 e 10 duas vezes seguidas).
+    const lib = t && t.programa && t.programa.periodizacao && t.programa.periodizacao.liberacao;
+    if (lib && lib.modo === 'travas' && doPrograma.length) {
+      const ultimos = doPrograma.slice(-2);
+      const { data: fb } = await supabase.from('treino_feedbacks').select('sessao_id').in('sessao_id', ultimos.map((s) => s.id)).eq('dor', true);
+      const comDor = new Set((fb || []).map((f) => f.sessao_id));
+      for (const s of ultimos) {
+        s.dor = comDor.has(s.id);
+        s.pesado = Number(s.esforco) >= 9;
+      }
+    }
+    return doPrograma;
   } catch (err) {
     console.error('Falha ao ler as sessões do programa:', err.message);
     return [];

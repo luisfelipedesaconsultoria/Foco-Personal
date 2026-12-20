@@ -29,6 +29,7 @@ import PainelTestes from "../../components/treino/ResultadosTestes";
 import TestesSugeridos from "../../components/TestesSugeridos";
 import ZonasDeCorrida from "../../components/ZonasDeCorrida";
 import HistoricoCardio, { FcMaxAluno } from "../../components/HistoricoCardio";
+import PlanoDeCorrida from "../../components/corrida/PlanoDeCorrida";
 import { NascimentoEFc, RotinaSemanal, textoDaRotina } from "../../components/FichaSaude";
 import NotasDoCheckin from "../../components/NotasDoCheckin";
 import CheckinDoAluno from "../../components/CheckinDoAluno";
@@ -539,7 +540,7 @@ export default function AlunoDetalhe() {
       ) : (
         <EmptyState icon={IconDumbbell} title="Nenhum treino atribuído" description="Atribua um template abaixo ou monte uma periodização completa." />
       )}
-      {!loadingTreino && treino && <ResumoPeriodizacao alunoId={alunoId} treino={treino} />}
+      {!loadingTreino && treino && <ResumoPeriodizacao alunoId={alunoId} treino={treino} onMudou={refetch} />}
 
       <div id="sec-treino" />
       {!templates?.length ? (
@@ -624,7 +625,7 @@ export default function AlunoDetalhe() {
 
       <Recolhe titulo="Treinos feitos" resumo="Ritmo, últimos treinos e dor relatada" data-testid="evolucao-treinos" semPadding>
         <div className="px-3.5 pb-3.5 pt-3">
-          <HistoricoTreino alunoId={alunoId} treinador />
+          <HistoricoTreino alunoId={alunoId} treinador abrirId={params.get("sessao")} />
         </div>
       </Recolhe>
 
@@ -651,6 +652,7 @@ export default function AlunoDetalhe() {
 
       {aba === "cardio" && (
         <>
+      <PlanoDeCorrida alunoId={alunoId} />
       <SectionLabel>Cardio</SectionLabel>
       <HistoricoCardio alunoId={alunoId} />
       <ZonasDeCorrida alunoId={alunoId} modo="treinador" />

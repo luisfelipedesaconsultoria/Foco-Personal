@@ -209,6 +209,16 @@ export default function CombinadosAluno({ aluno, onSalvo }) {
       </Card>
 
       <Card className="mt-3">
+        <div className="font-bold text-[0.9375rem]">Treinos revisados</div>
+        <div className="mt-3">
+          <LinhaTres id="revisao-ativa" nome="Treinos dele aparecem para você revisar" valor={propria("revisao", "ativa")} geral={geralDe("revisao", "ativa")} desabilitado={salvando} onChange={(x) => enviar({ revisao: { ativa: x } }, x === null ? "Revisão dos treinos: segue o geral." : x ? "Os treinos dele entram na sua fila de revisão." : "Os treinos dele não entram na sua fila.")} />
+        </div>
+        <div className="mt-3">
+          <LinhaTres id="revisao-aluno" nome="Ele vê que o treino foi visto" valor={propria("revisao", "aluno")} geral={geralDe("revisao", "aluno")} desabilitado={salvando} onChange={(x) => enviar({ revisao: { aluno: x } }, x === null ? "Selo de visto: segue o geral." : x ? "Ele vê quando você viu o treino." : "Ele não vê o selo de visto.")} />
+        </div>
+      </Card>
+
+      <Card className="mt-3">
         <div className="font-bold text-[0.9375rem]">Testes físicos</div>
         <div className="mt-3">
           <LinhaTres id="testes-faixa" nome="Vê a faixa da tabela oficial" valor={propria("testes", "classificacao")} geral={geralDe("testes", "classificacao")} desabilitado={salvando} onChange={(x) => enviar({ testes: { classificacao: x } }, x === null ? "Faixa dos testes: segue o geral." : x ? "Faixa dos testes: ele vê." : "Faixa dos testes: só você vê.")} />

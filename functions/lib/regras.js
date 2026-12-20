@@ -6,6 +6,7 @@
 // Formato guardado:
 //   { aula: { podioAoAluno }, treino: { trocaExercicio }, bloqueio: { ativo, toleranciaDias* }, falta: { ativo, avisoHoras, reporDias, semAviso },
 //     agenda: { filaDeEspera }, testes: { classificacao }, cardio: { extra, zonasAluno }, cobranca: { vencendoDias }, atencao: { faltas, queda, checkin, faltasQtd, checkinDias, contato, contatoDias, saude, ciclo, cicloAderencia, checkinDiario, espera }, saude: { travar }, carga: { historicoMinimo, tetoSalto }, cuidado: { aniversario, retorno, parabens, mensal, reteste },
+//     revisao: { ativa, aluno, janelaDias }, liberacao: { musculacao, corrida }, corrida: { progressao, distribuicao, ajuste },
 //     movimento: { assinatura }, aceite: { ativo }, gamificacao*, automacoes*: { [id]: boolean } }          (* só no aluno; no personal a gamificação é a coluna própria)
 
 const { REGRAS } = require('./automacoes');
@@ -38,6 +39,11 @@ const VENCENDO_DIAS = [3, 5, 7, 10]; // janela da cobrança "vencendo"
 const CARGA_HISTORICO = [1, 2, 3];
 const CARGA_TETO = [0, 10, 15, 20]; // 0 = sem teto
 const GUARDA_DIAS = [30, 60, 90, 180];
+const REVISAO_DIAS = [3, 7, 14]; // quantos dias uma sessão espera na fila de revisão do personal
+const MODOS_LIBERACAO = ['sistema', 'personal', 'travas']; // quem libera a próxima semana de um plano (musculação e corrida)
+const PROGRESSAO_CORRIDA = [5, 8, 10]; // teto de aumento do volume semanal da corrida, em %
+const DISTRIBUICOES = ['polarizado', 'piramidal']; // como a intensidade se reparte nas semanas de corrida
+const AJUSTES_CORRIDA = ['automatico', 'aprovar']; // o plano vivo muda sozinho ou espera o aval do personal
 const MODOS_AUTO = ['perguntar', 'sozinho', 'desligado'];
 const MODOS_TOQUE = ['perguntar', 'desligado'];
 const ASSINATURAS_MOVIMENTO = ['firme', 'suave', 'vibrante']; // o jeito do app se mexer (src/lib/movimento.js); "firme" é o de sempre
@@ -138,6 +144,24 @@ const GRUPOS = {
   // Movimento do app: a assinatura de como o app responde (entradas, mola das conquistas, vibração). O personal escolhe para todos e abre exceção por aluno.
   movimento: {
     assinatura: { opcoes: ASSINATURAS_MOVIMENTO, padrao: 'firme', erro: 'Assinatura de movimento inválida: escolha firme, suave ou vibrante.' },
+  },
+  // Treino revisado: o aluno treina e a sessão aparece para o personal, que abre ou marca "revisei" em um toque. `aluno`: o aluno vê "Visto pelo seu personal".
+  revisao: {
+    ativa: { bool: true, padrao: true, erro: 'Revisão de treinos: informe ligado ou desligado.' },
+    aluno: { bool: true, padrao: true, erro: 'Mostrar ao aluno que o treino foi visto: informe ligado ou desligado.' },
+    janelaDias: { opcoes: REVISAO_DIAS, padrao: 7, erro: 'Prazo da fila de revisão inválido.' },
+  },
+  // Liberação das semanas de um plano novo: "sistema" libera sozinho como o plano já fazia; "personal" só abre a próxima semana quando você liberar;
+  // "travas" libera sozinho, mas segura (e avisa você) em semana de pico ou de prova, com dor relatada ou com o treino pesado demais duas vezes seguidas.
+  liberacao: {
+    musculacao: { opcoes: MODOS_LIBERACAO, padrao: 'sistema', erro: 'Liberação das semanas da musculação inválida.' },
+    corrida: { opcoes: MODOS_LIBERACAO, padrao: 'travas', erro: 'Liberação das semanas da corrida inválida.' },
+  },
+  // Plano de corrida: aumento máximo do volume por semana, distribuição da intensidade e se o plano vivo muda sozinho ou espera o seu aval.
+  corrida: {
+    progressao: { opcoes: PROGRESSAO_CORRIDA, padrao: 8, erro: 'Progressão semanal da corrida inválida.' },
+    distribuicao: { opcoes: DISTRIBUICOES, padrao: 'polarizado', erro: 'Distribuição de intensidade da corrida inválida.' },
+    ajuste: { opcoes: AJUSTES_CORRIDA, padrao: 'aprovar', erro: 'Ajuste do plano de corrida inválido.' },
   },
   // Fim da aula ao vivo: o aluno vê o pódio da turma (primeiro nome, foto e XP dos três primeiros) além da própria posição.
   aula: {

@@ -16,6 +16,7 @@ const BLOCOS = [
   { chave: "numeros", rotulo: "Recebido, em atraso e alunos sumindo" },
   { chave: "passos", rotulo: "Primeiros passos" },
   { chave: "fila", rotulo: "Atenção no topo" },
+  { chave: "revisar", rotulo: "Treinos para revisar" },
 ];
 const MAX = 5;
 

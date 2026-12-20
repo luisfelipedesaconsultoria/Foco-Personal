@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Titulo, NoCampo } from "../../components/Campo";
 import { Blocos } from "../../components/Medidores";
 import { useNavigate, useOutletContext } from "react-router-dom";
-import { useTreinoAtribuido, useReiniciarTreino, useTrocarDia, useProximoDia, useSincronizarTreino, useVersaoCurta } from "../../hooks/useData";
+import { useCorrida, useTreinoAtribuido, useReiniciarTreino, useTrocarDia, useProximoDia, useSincronizarTreino, useVersaoCurta } from "../../hooks/useData";
 import { useToast } from "../../components/Toast";
 import { Spinner, EmptyState, ErrorState, PrimaryButton, OutlineButton, Sheet, ListaLinhas, LinhaLink } from "../../components/ui";
 import { metodoVisivel, nomeLimpo, unidadeDoExercicio, agruparBlocos } from "../../lib/metodos";
@@ -37,6 +37,7 @@ export default function Treino() {
   const sincronizar = useSincronizarTreino();
   const versaoCurta = useVersaoCurta();
   const proximoDia = useProximoDia();
+  const { data: corrida } = useCorrida();
   const toast = useToast();
   const [ocupado, setOcupado] = useState(false);
   const [trocarPara, setTrocarPara] = useState(null); // dia que o aluno quer fazer, esperando confirmação
@@ -256,6 +257,7 @@ export default function Treino() {
       <ZonasDeCorrida modo="aluno" />
 
       <ListaLinhas className="mt-4">
+        {corrida?.ativo && <LinhaLink icon={IconHeartbeat} titulo="Plano de corrida" sub={`${corrida.provaNome.split(" (")[0]} · semana ${corrida.semanaAtual ? corrida.semanaAtual.n : 1} de ${corrida.semanasTotal}`} onClick={() => navigate("/aluno/corrida")} data-testid="treino-corrida" />}
         <LinhaLink icon={IconHeartbeat} titulo="Cardio" sub={aluno?.regras?.cardio?.extra === false ? "Aula ao vivo e bracelete dentro do treino" : "Treino extra com bracelete e aula ao vivo"} onClick={() => navigate("/aluno/cardio")} data-testid="treino-cardio" />
         <LinhaLink icon={IconTrend} titulo="Histórico e cargas" sub="Últimos treinos, ritmo da semana e progressão" onClick={() => navigate("/aluno/avaliacao?aba=treinos")} data-testid="treino-historico" />
       </ListaLinhas>

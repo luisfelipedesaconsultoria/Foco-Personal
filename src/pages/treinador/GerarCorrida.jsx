@@ -1,0 +1,258 @@
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { NoCampo } from "../../components/Campo";
+import { useAlunos, useCorrida } from "../../hooks/useData";
+import { useToast } from "../../components/Toast";
+import { Card, Chip, PrimaryButton, OutlineButton, Recolhe, Spinner } from "../../components/ui";
+import BotaoVoltar from "../../components/BotaoVoltar";
+import { BarrasDoPlano } from "../../components/corrida/PlanoUi";
+import { PROVAS_BOTOES, NIVEIS, MODOS, AJUSTES, DIAS_CURTOS, km, minTexto, dataCurta } from "../../lib/corridaUi";
+import { IconHeartbeat } from "../../icons";
+
+const MARCA = "rgb(var(--c-marca))";
+// Duração que o motor recomenda por prova (o personal muda de 8 a 30 semanas, para qualquer objetivo).
+const IDEAL = { "5k": 10, "10k": 12, "15k": 12, "21k": 14, "30k": 16, "42k": 18, "55k": 20, ultra: 24 };
+const DIAS_DEFAULT = [2, 4, 6, 7];
+const MIN_SEMANAS = 8;
+const MAX_SEMANAS = 30;
+const AVISO = { viavel: null, apertado: ["Apertado", "rgb(var(--c-atencao-texto))"], nao_recomendado: ["Não recomendado", "rgb(var(--c-vermelho-texto))"] };
+
+const Rotulo = ({ children }) => <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mb-1.5">{children}</div>;
+const num = (s) => (s === "" || s == null ? undefined : Number(String(s).replace(",", ".")));
+
+// Assistente de plano de corrida: poucos toques (prova, semanas, dias, nível) e o motor monta a periodização inteira:
+// volume, fases, longões, intensidade por zona e o polimento. Antes de atribuir o personal vê a prévia e pode ajustar.
+export default function GerarCorrida() {
+  const { alunoId } = useParams();
+  const navigate = useNavigate();
+  const toast = useToast();
+  const { data: alunos, loading: carregando } = useAlunos();
+  const { data: atual, gerar, agir } = useCorrida(alunoId);
+  const aluno = (alunos || []).find((a) => a.id === alunoId);
+
+  const [prova, setProva] = useState("10k");
+  const [semanas, setSemanas] = useState(null); // null = a duração recomendada para a prova
+  const [nivel, setNivel] = useState("intermediario");
+  const [dias, setDias] = useState(DIAS_DEFAULT);
+  const [kmAtuais, setKmAtuais] = useState("");
+  const [dataProva, setDataProva] = useState("");
+  const [ultraKm, setUltraKm] = useState("80");
+  const [progressao, setProgressao] = useState(null);
+  const [distribuicao, setDistribuicao] = useState(null);
+  const [diaLongao, setDiaLongao] = useState(null);
+  const [tempoAlvo, setTempoAlvo] = useState("");
+  const [modo, setModo] = useState(null);
+  const [ajuste, setAjuste] = useState(null);
+  const [previa, setPrevia] = useState(null);
+  const [ocupado, setOcupado] = useState(false);
+  const preencheu = useRef(false);
+
+  // km por semana: começa pelo que o aluno corre de verdade (o servidor lê dos registros).
+  useEffect(() => {
+    if (preencheu.current || !atual || atual.sugestaoKm == null) return;
+    preencheu.current = true;
+    setKmAtuais(String(Math.round(atual.sugestaoKm)));
+  }, [atual]);
+
+  const efetivas = semanas ?? IDEAL[prova];
+  const corpo = useMemo(
+    () => ({
+      prova,
+      nivel,
+      dias,
+      semanas: semanas ?? undefined,
+      dataProva: dataProva || undefined,
+      kmAtuais: num(kmAtuais),
+      ultraKm: prova === "ultra" ? num(ultraKm) : undefined,
+      progressao: progressao ?? undefined,
+      distribuicao: distribuicao ?? undefined,
+      diaLongao: diaLongao ?? undefined,
+      tempoAlvoMin: num(tempoAlvo),
+      modo: modo ?? undefined,
+      ajuste: ajuste ?? undefined,
+    }),
+    [prova, nivel, dias, semanas, dataProva, kmAtuais, ultraKm, progressao, distribuicao, diaLongao, tempoAlvo, modo, ajuste]
+  );
+
+  // Mudou algo: a prévia antiga deixa de valer.
+  useEffect(() => setPrevia(null), [corpo]);
+
+  const alternaDia = (d) => {
+    setDias((x) => (x.includes(d) ? x.filter((v) => v !== d) : [...x, d].sort((a, b) => a - b)));
+    setDiaLongao((l) => (l === d ? null : l));
+  };
+  const passo = (delta) => setSemanas(Math.min(MAX_SEMANAS, Math.max(MIN_SEMANAS, efetivas + delta)));
+
+  const montar = async () => {
+    setOcupado(true);
+    try {
+      const r = await gerar(corpo);
+      setPrevia(r);
+    } catch (err) {
+      toast(err.message || "Não foi possível montar o plano agora.");
+    } finally {
+      setOcupado(false);
+    }
+  };
+  const atribuir = async () => {
+    setOcupado(true);
+    try {
+      await agir({ ...corpo, acao: "atribuir" });
+      toast(`Plano atribuído${aluno ? ` a ${aluno.nome}` : ""}. Ele já aparece no app do aluno.`, "ok");
+      navigate(`/treinador/alunos/${alunoId}?aba=cardio`);
+    } catch (err) {
+      toast(err.message || "Não foi possível atribuir agora.");
+      setOcupado(false);
+    }
+  };
+
+  if (carregando) return <div className="min-h-screen flex items-center justify-center"><Spinner size={24} color={MARCA} /></div>;
+  if (!aluno) return <div className="px-[18px] pt-6 text-sm text-muted">Aluno não encontrado.</div>;
+
+  const plano = previa && previa.plano;
+  const v = plano && plano.viabilidade;
+  const sinal = v && AVISO[v.nivel];
+  const diasLongao = dias;
+
+  return (
+    <div className="px-[18px] pt-6 pb-8 page-enter">
+      <NoCampo><BotaoVoltar onClick={() => navigate(-1)} sobreCampo>Voltar</BotaoVoltar></NoCampo>
+      <div className="flex items-center gap-2">
+        <IconHeartbeat size={18} color={MARCA} />
+        <div className="font-display text-[1.125rem] font-bold">Plano de corrida · {aluno.nome}</div>
+      </div>
+      <div className="text-[0.75rem] text-muted mt-1 mb-4 leading-relaxed">Escolha a prova e os dias. O app monta volume, fases, longões e a zona de cada treino. Você confere a prévia antes de atribuir.</div>
+
+      {atual && atual.ativo && (
+        <div className="mb-4 rounded-[12px] bg-surface2 px-3.5 py-2.5 text-[0.8125rem] leading-snug" role="note">Este aluno já tem um plano de {atual.provaNome.split(" (")[0]}. Ao atribuir um novo, o atual é encerrado.</div>
+      )}
+
+      <section aria-label="Prova">
+        <Rotulo>Prova</Rotulo>
+        <div className="grid grid-cols-4 gap-1.5" role="group" aria-label="Prova">
+          {PROVAS_BOTOES.map(([id, rotulo]) => (
+            <Chip key={id} ativo={prova === id} onClick={() => { setProva(id); setSemanas(null); }} className="!px-0" data-testid={`prova-${id}`}>{rotulo}</Chip>
+          ))}
+        </div>
+        {prova === "ultra" && (
+          <label className="flex items-center gap-2 mt-2 text-[0.8125rem] font-bold">Distância (km)
+            <input className="w-24 min-h-[44px] rounded-[12px] border-[1.5px] border-line bg-surface px-3 text-[0.9375rem]" inputMode="decimal" value={ultraKm} onChange={(e) => setUltraKm(e.target.value)} aria-label="Distância da ultra em quilômetros" />
+          </label>
+        )}
+      </section>
+
+      <section className="mt-4" aria-label="Duração do plano">
+        <Rotulo>Duração do plano</Rotulo>
+        <div className="flex items-center gap-3">
+          <button type="button" onClick={() => passo(-1)} disabled={efetivas <= MIN_SEMANAS} aria-label="Uma semana a menos" data-testid="semanas-menos" className="w-11 h-11 rounded-[12px] border-[1.5px] border-line text-[1.25rem] font-bold disabled:opacity-40 toque">−</button>
+          <div className="min-w-[88px] text-center" data-testid="semanas-valor" aria-live="polite">
+            <b className="font-num text-[1.5rem]">{efetivas}</b> <span className="text-[0.8125rem] text-muted">semanas</span>
+          </div>
+          <button type="button" onClick={() => passo(1)} disabled={efetivas >= MAX_SEMANAS} aria-label="Uma semana a mais" data-testid="semanas-mais" className="w-11 h-11 rounded-[12px] border-[1.5px] border-line text-[1.25rem] font-bold disabled:opacity-40 toque">+</button>
+          <span className="text-[0.75rem] text-muted leading-snug flex-1">{semanas == null || semanas === IDEAL[prova] ? "Recomendado para a prova." : (
+            <button type="button" onClick={() => setSemanas(null)} className="font-bold text-greenText min-h-[44px] toque">Voltar ao recomendado ({IDEAL[prova]})</button>
+          )}</span>
+        </div>
+        <div className="text-[0.75rem] text-muted mt-1">De {MIN_SEMANAS} a {MAX_SEMANAS} semanas, para qualquer prova.</div>
+      </section>
+
+      <section className="mt-4" aria-label="Dias de corrida">
+        <Rotulo>Dias de corrida ({dias.length} por semana)</Rotulo>
+        <div className="grid grid-cols-7 gap-1" role="group" aria-label="Dias da semana">
+          {[1, 2, 3, 4, 5, 6, 7].map((d) => (
+            <Chip key={d} ativo={dias.includes(d)} onClick={() => alternaDia(d)} className="!px-0 !rounded-[10px] capitalize" aria-label={`Correr ${DIAS_CURTOS[d]}`} data-testid={`dia-${d}`}>{DIAS_CURTOS[d]}</Chip>
+          ))}
+        </div>
+      </section>
+
+      <section className="mt-4" aria-label="Nível">
+        <Rotulo>Nível do aluno</Rotulo>
+        <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Nível">
+          {NIVEIS.map(([id, rotulo]) => <Chip key={id} ativo={nivel === id} onClick={() => setNivel(id)} className="!px-1" data-testid={`nivel-${id}`}>{rotulo}</Chip>)}
+        </div>
+        <label className="flex items-center gap-2 mt-3 text-[0.8125rem] font-bold">Corre hoje, em média (km/semana)
+          <input className="w-20 min-h-[44px] rounded-[12px] border-[1.5px] border-line bg-surface px-3 text-[0.9375rem]" inputMode="decimal" value={kmAtuais} onChange={(e) => setKmAtuais(e.target.value)} aria-label="Quilômetros por semana hoje" data-testid="km-atuais" />
+        </label>
+      </section>
+
+      <Recolhe titulo="Mais opções" resumo="Data da prova, longão, tempo-alvo, quem libera as semanas" className="mt-4" data-testid="corrida-opcoes">
+        <div className="space-y-4">
+          <label className="block text-[0.8125rem] font-bold">Data da prova (opcional)
+            <input type="date" className="mt-1 w-full min-h-[44px] rounded-[12px] border-[1.5px] border-line bg-surface px-3 text-[0.9375rem]" value={dataProva} onChange={(e) => setDataProva(e.target.value)} aria-label="Data da prova" />
+            <span className="block text-[0.75rem] text-muted font-normal mt-1">Com a data, o plano se encaixa no calendário e termina na semana da prova.</span>
+          </label>
+          <div>
+            <Rotulo>Dia do longão</Rotulo>
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Dia do longão">
+              <Chip ativo={diaLongao == null} onClick={() => setDiaLongao(null)}>Automático</Chip>
+              {diasLongao.map((d) => <Chip key={d} ativo={diaLongao === d} onClick={() => setDiaLongao(d)} className="capitalize">{DIAS_CURTOS[d]}</Chip>)}
+            </div>
+          </div>
+          <div>
+            <Rotulo>Progressão do volume</Rotulo>
+            <div className="flex gap-1.5" role="group" aria-label="Progressão do volume">
+              <Chip ativo={progressao == null} onClick={() => setProgressao(null)}>Padrão</Chip>
+              {[5, 8, 10].map((p) => <Chip key={p} ativo={progressao === p} onClick={() => setProgressao(p)}>{p}%</Chip>)}
+            </div>
+          </div>
+          <div>
+            <Rotulo>Distribuição da intensidade</Rotulo>
+            <div className="flex gap-1.5" role="group" aria-label="Distribuição da intensidade">
+              <Chip ativo={distribuicao == null} onClick={() => setDistribuicao(null)}>Padrão</Chip>
+              <Chip ativo={distribuicao === "polarizado"} onClick={() => setDistribuicao("polarizado")}>Polarizado</Chip>
+              <Chip ativo={distribuicao === "piramidal"} onClick={() => setDistribuicao("piramidal")}>Piramidal</Chip>
+            </div>
+          </div>
+          <label className="flex items-center gap-2 text-[0.8125rem] font-bold">Tempo-alvo da prova (min)
+            <input className="w-24 min-h-[44px] rounded-[12px] border-[1.5px] border-line bg-surface px-3 text-[0.9375rem]" inputMode="decimal" value={tempoAlvo} onChange={(e) => setTempoAlvo(e.target.value)} aria-label="Tempo alvo em minutos" />
+          </label>
+          <div>
+            <Rotulo>Quem libera as semanas</Rotulo>
+            <div className="space-y-1.5" role="radiogroup" aria-label="Quem libera as semanas">
+              <Chip ativo={modo == null} onClick={() => setModo(null)} className="w-full text-left">Padrão das suas regras</Chip>
+              {MODOS.map(([id, rotulo, dica]) => (
+                <Chip key={id} ativo={modo === id} onClick={() => setModo(id)} className="w-full !justify-start text-left !h-auto py-2">{rotulo}<span className="block text-[0.75rem] font-normal opacity-80">{dica}</span></Chip>
+              ))}
+            </div>
+          </div>
+          <div>
+            <Rotulo>Quando o plano pede ajuste</Rotulo>
+            <div className="flex gap-1.5" role="group" aria-label="Ajuste do plano">
+              <Chip ativo={ajuste == null} onClick={() => setAjuste(null)}>Padrão</Chip>
+              {AJUSTES.map(([id, rotulo]) => <Chip key={id} ativo={ajuste === id} onClick={() => setAjuste(id)}>{rotulo}</Chip>)}
+            </div>
+          </div>
+        </div>
+      </Recolhe>
+
+      {!plano ? (
+        <PrimaryButton onClick={montar} disabled={ocupado || dias.length < 3} data-testid="montar-corrida">{ocupado ? "Montando…" : "Montar plano"}</PrimaryButton>
+      ) : (
+        <section className="mt-5" aria-label="Prévia do plano" data-testid="previa-corrida">
+          <div className="f-secao"><h2>{plano.provaNome.split(" (")[0]} · {plano.semanasTotal} semanas</h2></div>
+          <Card className="!p-3.5 mt-2">
+            <div className="text-[0.8125rem] text-muted">Começa em {dataCurta(plano.inicio)} · prova em {dataCurta(plano.dataProva)}</div>
+            {sinal && <div className="text-[0.875rem] font-extrabold mt-1" style={{ color: sinal[1] }} data-testid="viabilidade">{sinal[0]}</div>}
+            {v.motivos.map((m) => <p key={m} className="text-[0.8125rem] leading-relaxed mt-1">{m}</p>)}
+            {plano.avisos.map((m) => <p key={m} className="text-[0.8125rem] text-muted leading-relaxed mt-1">{m}</p>)}
+            {v.alternativas.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 mt-2">
+                {v.alternativas.map((a) => (
+                  <OutlineButton key={a.texto} className="!w-auto !mt-0 !min-h-[44px] px-3 text-[0.8125rem]" onClick={() => (a.tipo === "semanas" ? setSemanas(a.semanas) : setProva(a.prova))}>{a.texto}</OutlineButton>
+                ))}
+              </div>
+            )}
+            <div className="grid grid-cols-3 gap-2 mt-3 text-center">
+              <div><b className="font-num text-[1.125rem]">{km(plano.resumo.picoKm)}</b><div className="text-[0.75rem] text-muted">semana de pico</div></div>
+              <div><b className="font-num text-[1.125rem]">{km(plano.resumo.longaoMaxKm)}</b><div className="text-[0.75rem] text-muted">maior longão</div></div>
+              <div><b className="font-num text-[1.125rem]">{minTexto(v.previsaoMin)}</b><div className="text-[0.75rem] text-muted">previsão de prova</div></div>
+            </div>
+            <div className="mt-3"><BarrasDoPlano semanas={plano.semanas} /></div>
+            <div className="text-[0.75rem] text-muted mt-2">{`${plano.resumo.distribuicaoMedia.leve}% leve · ${plano.resumo.distribuicaoMedia.moderado}% moderado · ${plano.resumo.distribuicaoMedia.forte}% forte`}</div>
+          </Card>
+          <PrimaryButton onClick={atribuir} disabled={ocupado} data-testid="atribuir-corrida">{ocupado ? "Atribuindo…" : `Atribuir a ${aluno.nome}`}</PrimaryButton>
+        </section>
+      )}
+    </div>
+  );
+}

@@ -47,7 +47,7 @@ function criarBanco(tabelas) {
       select(_cols, o) { selects.push({ tabela: nome, colunas: _cols }); colunasDoSelect(_cols).forEach((c) => conferirColuna(nome, c, 'select')); if (operacao === 'select') opcoes = o || {}; return b; },
       insert(p) { chaves(p); operacao = 'insert'; payload = p; return b; },
       update(p) { chaves(p); operacao = 'update'; payload = p; return b; },
-      upsert(p) { chaves(p); operacao = 'upsert'; payload = p; return b; },
+      upsert(p, o) { chaves(p); operacao = 'upsert'; payload = p; opcoes = { ...opcoes, conflito: o && o.onConflict ? String(o.onConflict).split(',').map((c) => c.trim()) : null }; return b; },
       delete() { operacao = 'delete'; return b; },
       eq(c, v) {
         if (!c.includes('.')) conferirColuna(nome, c, 'filtro eq');
@@ -94,9 +94,10 @@ function criarBanco(tabelas) {
           if (operacao === 'upsert') {
             for (const n of novas) {
               // Conflito pela chave própria da tabela (ex.: plataforma_config.chave) ou, nas demais, recado + aluno.
-              const dup = linhas.find((r) => (n.chave !== undefined ? r.chave === n.chave : r.recado_id === n.recado_id && r.aluno_id === n.aluno_id));
+              // Com onConflict explícito, vale exatamente essas colunas (como no Postgres).
+              const dup = linhas.find((r) => (opcoes.conflito ? opcoes.conflito.every((c) => r[c] === n[c]) : n.chave !== undefined ? r.chave === n.chave : r.recado_id === n.recado_id && r.aluno_id === n.aluno_id));
               if (!dup) linhas.push(n);
-              else if (n.chave !== undefined) Object.assign(dup, n);
+              else if (n.chave !== undefined || opcoes.conflito) Object.assign(dup, { ...n, id: dup.id });
             }
           } else linhas.push(...novas);
           resultado = { data: b._um ? novas[0] : novas, error: null };

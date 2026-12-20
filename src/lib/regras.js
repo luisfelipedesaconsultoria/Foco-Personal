@@ -15,6 +15,12 @@ export const VENCENDO_DIAS = [3, 5, 7, 10];
 export const CARGA_HISTORICO = [1, 2, 3];
 export const CARGA_TETO = [0, 10, 15, 20];
 
+export const REVISAO_DIAS = [3, 7, 14];
+export const MODOS_LIBERACAO = [["sistema", "O sistema libera"], ["travas", "Travas inteligentes"], ["personal", "Eu libero"]];
+export const PROGRESSAO_CORRIDA = [5, 8, 10];
+export const DISTRIBUICOES_CORRIDA = [["polarizado", "Polarizado"], ["piramidal", "Piramidal"]];
+export const AJUSTES_CORRIDA = [["aprovar", "Eu aprovo"], ["automatico", "Automático"]];
+
 export const rotuloTolerancia = (d) => (d === 0 ? "Sem tolerância" : `${d} dias`);
 export const rotuloAviso = (h) => (h === 0 ? "Até o horário" : h % 24 === 0 ? `${h / 24} ${h === 24 ? "dia" : "dias"} antes` : `${h} h antes`);
 export const rotuloPrazo = (d) => `${d} dias`;
@@ -58,6 +64,9 @@ export const PADRAO_REGRAS = {
   carga: { historicoMinimo: 1, tetoSalto: 0 },
   testes: { classificacao: true, sugerir: true, pedirAuto: true },
   cadastro: { aprovacao: true, codigoAtivo: true, diagnostico: true },
+  revisao: { ativa: true, aluno: true, janelaDias: 7 },
+  liberacao: { musculacao: "sistema", corrida: "travas" },
+  corrida: { progressao: 8, distribuicao: "polarizado", ajuste: "aprovar" },
   assistente: { acolhimento: "perguntar", abandono: "perguntar", marco: "perguntar", dicas: "desligado", agenda: "perguntar", renovar: "perguntar" },
 };
 

@@ -33,6 +33,7 @@ const Avaliacao = lazy(() => import("./pages/aluno/Avaliacao"));
 const Relatorio = lazy(() => import("./pages/aluno/Relatorio"));
 const Checkin = lazy(() => import("./pages/aluno/Checkin"));
 const Cardio = lazy(() => import("./pages/aluno/Cardio"));
+const CorridaAluno = lazy(() => import("./pages/aluno/Corrida"));
 const Treino = lazy(() => import("./pages/aluno/Treino"));
 const Sessao = lazy(() => import("./pages/aluno/Sessao"));
 const TreinoExercicio = lazy(() => import("./pages/aluno/TreinoExercicio"));
@@ -55,6 +56,7 @@ const MensagensAluno = lazy(() => import("./pages/treinador/MensagensAluno"));
 const SuporteLista = lazy(() => import("./pages/suporte/SuporteLista"));
 const SuporteChamado = lazy(() => import("./pages/suporte/SuporteChamado"));
 const GerarPlano = lazy(() => import("./pages/treinador/GerarPlano"));
+const GerarCorrida = lazy(() => import("./pages/treinador/GerarCorrida"));
 const RelatorioAluno = lazy(() => import("./pages/treinador/RelatorioAluno"));
 const Videos = lazy(() => import("./pages/treinador/Videos"));
 const Recados = lazy(() => import("./pages/treinador/Recados"));
@@ -286,6 +288,7 @@ function AppRoutes() {
         <Route path="avaliacao/relatorio/:periodoId" element={<Relatorio />} />
         <Route path="checkin" element={<Checkin />} />
         <Route path="cardio" element={<Cardio />} />
+        <Route path="corrida" element={<CorridaAluno />} />
         <Route path="treino" element={<Treino />} />
         <Route path="treino/exercicio/:exercicioId" element={<TreinoExercicio />} />
         <Route path="pagamentos" element={<Pagamentos />} />
@@ -352,6 +355,7 @@ function AppRoutes() {
         <Route path="suporte/:id" element={<SuporteChamado papel="treinador" />} />
         <Route path="tutorial" element={<TutorialTreinador />} />
         <Route path="alunos/:alunoId/gerar-plano" element={<GerarPlano />} />
+        <Route path="alunos/:alunoId/gerar-corrida" element={<GerarCorrida />} />
         <Route path="alunos/:alunoId/relatorio" element={<RelatorioAluno />} />
         <Route path="alunos/:alunoId/laudo/:id" element={<Laudo />} />
         <Route path="videos" element={<Videos />} />

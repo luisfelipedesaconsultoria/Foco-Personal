@@ -498,6 +498,7 @@ export const demoAutomacoes = {
     { grupo: "voce", id: "t_chegou", nome: "Aluno chegou", descricao: 'Quando o aluno toca em "Cheguei" no app: você sabe que ele está aí e a presença do dia já fica marcada.', ativo: true, padrao: true },
     { grupo: "voce", id: "t_falta", nome: "Aluno vai faltar", descricao: "Quando o aluno avisa pelo app que não vai a um atendimento (só para quem usa a regra de falta e reposição).", ativo: true, padrao: true },
     { grupo: "voce", id: "t_dor", nome: "Dor relatada no treino", descricao: "Aviso imediato quando o aluno marca dor num exercício.", ativo: true, padrao: true },
+    { grupo: "voce", id: "t_semana", nome: "Semana esperando sua liberação", descricao: "A próxima semana do plano está segurada (pico, prova, dor ou treino pesado demais) ou o plano de corrida sugere um reajuste. Um toque abre o aluno.", ativo: true, padrao: true },
     { grupo: "voce", id: "t_pagamento_informado", nome: "Aluno avisou que pagou", descricao: "Para você conferir e dar baixa.", ativo: true, padrao: true },
     { grupo: "voce", id: "t_suporte", nome: "Resposta do suporte", descricao: "A administração respondeu ou resolveu um chamado seu. O aviso continua no sino mesmo com o push desligado.", ativo: true, padrao: true },
     { grupo: "voce", id: "t_mensagem", nome: "Mensagem do aluno", descricao: '"Vou faltar", "estou com dor", dúvidas e recados do aluno.', ativo: true, padrao: true },

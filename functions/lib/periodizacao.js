@@ -11,6 +11,7 @@
 // `dias` (opcional) varia o ajuste por treino do programa (ondulatória diária: pesado, médio, leve).
 
 const { ESPORTIVAS, nomeDa } = require('./modalidades');
+const { lerLiberacao, aplicarLiberacao, ROTULO_MOTIVO } = require('./liberacao');
 
 // Modalidades que aceitam treinos uma da outra quando falta treino da própria.
 const PARENTES = { musculacao: ['funcional'], funcional: ['musculacao', 'calistenia'], calistenia: ['funcional'], ambos: ['musculacao', 'corrida'], jovens: ['funcional', 'calistenia'], idosos: ['funcional', 'musculacao'], performance: ['musculacao', 'funcional'], taf: ['calistenia', 'corrida'] };
@@ -866,6 +867,7 @@ function sanitizarPeriodizacao(p, existente = null) {
     sessoesPorSemana: freq != null && freq >= 1 && freq <= 7 ? freq : null,
     ajuste: AJUSTES.includes(p.ajuste) ? p.ajuste : 'automatico',
     semanas,
+    liberacao: lerLiberacao(p.liberacao, existente && existente.liberacao),
     aprovados: (existente && existente.aprovados) || {},
     dispensados: (existente && existente.dispensados) || {},
     orientacao: livre('orientacao'),
@@ -919,11 +921,24 @@ function calcularSemana(periodizacao, sessoes, { agora = Date.now(), dias = 3 } 
     ini += 7 * DIA_MS;
     n = 0;
   }
+  // Quem libera a próxima semana (regra `liberacao`): sistema (sozinho), personal ou travas. Nos dois últimos, a semana pode ficar segurada.
+  const lib = periodizacao.liberacao;
+  let natural = Math.min(w, Math.max(0, total - 1));
+  let seguraEm = null;
+  const lista = sessoes || [];
+  const ult = lista[lista.length - 1];
+  if (lib && lib.modo === 'travas' && ult) {
+    const penult = lista[lista.length - 2];
+    const motivo = ult.dor ? 'dor' : ult.pesado && penult && penult.pesado ? 'pesado' : null;
+    if (motivo) seguraEm = { motivo, indice: calcularSemana({ ...periodizacao, liberacao: null }, lista.slice(0, -1), { agora: Date.parse(ult.iniciada_em) || agora, dias }).indice }; // a semana em que aquele treino aconteceu
+  }
+  const trava = lib ? aplicarLiberacao({ modo: lib.modo, natural: w >= total ? total - 1 : natural, tipos: (periodizacao.semanas || []).map((s) => s.tipo), liberadas: lib.liberadas, segurar: seguraEm }) : null;
+  const aguardando = !!(trava && trava.aguardando);
   const parado = ultima != null ? Math.floor((agora - ultima) / DIA_MS) : Math.floor((agora - (Date.parse(periodizacao.inicio) || agora)) / DIA_MS);
   const pausaAgora = ultima != null && agora - ultima >= 14 * DIA_MS;
   const retorno = pausaAgora || (retornoDesde != null && sessoesDepoisDaPausa < 3);
-  const fim = w >= total;
-  return { indice: Math.min(w, Math.max(0, total - 1)), total, fim, retorno, diasParado: parado, sessoesNaSemana: n, metaSessoes: meta, atrasado: parado >= 8 && !retorno };
+  const fim = w >= total && !aguardando;
+  return { indice: aguardando ? trava.indice : natural, total, fim, retorno, diasParado: parado, sessoesNaSemana: n, metaSessoes: meta, atrasado: parado >= 8 && !retorno, aguardando, motivoAguardo: aguardando ? trava.motivo : null, proximaSemana: aguardando ? trava.proxima : null };
 }
 
 // ---------- aplicar a semana ao treino do dia ----------
@@ -996,6 +1011,8 @@ function resumoParaAluno(periodizacao, estado, diaIndex = 0) {
     nota: estado.retorno ? 'Você ficou um tempo sem treinar. Esta semana é mais leve para o corpo se readaptar.' : semana.nota || null,
     fim: estado.fim,
     atrasado: estado.atrasado,
+    aguardando: !!estado.aguardando,
+    aguardandoTexto: estado.aguardando ? ROTULO_MOTIVO[estado.motivoAguardo] || null : null,
     sessoesNaSemana: estado.sessoesNaSemana,
     metaSessoes: estado.metaSessoes,
   };

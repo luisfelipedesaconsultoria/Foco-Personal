@@ -1,7 +1,7 @@
 // Vitrine do personal: o que os alunos veem no início (frase, contato, destaques fixados)
 // e quais blocos aparecem no início do próprio personal. Tudo validado aqui: o app só mostra.
 
-const BLOCOS_PAINEL = ['numeros', 'passos', 'fila'];
+const BLOCOS_PAINEL = ['numeros', 'passos', 'fila', 'revisar'];
 // Blocos do Início do aluno que o personal pode desligar.
 const BLOCOS_ALUNO = ['aneis', 'respostas'];
 const TIPOS_DESTAQUE = ['recado', 'aviso', 'link'];

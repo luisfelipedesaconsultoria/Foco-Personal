@@ -5,7 +5,7 @@ const { resolverDestino } = require('../../lib/destinos');
 // Avisos que o aluno gera para o treinador: nunca aparecem no feed do aluno.
 // Avisos que o sistema cria PARA O PERSONAL sobre um aluno (o aluno_id aponta o aluno de quem se fala). Nunca entram no feed do aluno.
 // Todo tipo novo enviado ao personal (avisarTreinador ou inserção direta em notificacoes) entra aqui: o teste notificacoes-feed.test.js confere.
-const SO_DO_TREINADOR_LISTA = ['checkin_recebido', 'pagamento_recebido', 'avaliacao_recebida', 'mensagem_aluno', 'chat_aluno', 'resumo_semana', 'assinatura', 'dor_relatada', 'video_correcao', 'aluno_chegou', 'aluno_treinou', 'aluno_cadastrou', 'aluno_faltou', 'testes_feitos', 'cardio_extra', 'interessado', 'combinados_aceitos', 'diagnostico_respondido', 'diagnostico_atualizado', 'assistente_feito', 'suporte_resposta'];
+const SO_DO_TREINADOR_LISTA = ['checkin_recebido', 'pagamento_recebido', 'avaliacao_recebida', 'mensagem_aluno', 'chat_aluno', 'resumo_semana', 'assinatura', 'dor_relatada', 'video_correcao', 'aluno_chegou', 'aluno_treinou', 'aluno_cadastrou', 'aluno_faltou', 'testes_feitos', 'cardio_extra', 'interessado', 'combinados_aceitos', 'diagnostico_respondido', 'diagnostico_atualizado', 'assistente_feito', 'suporte_resposta', 'semana_aguardando'];
 const SO_DO_TREINADOR = `(${SO_DO_TREINADOR_LISTA.join(',')})`;
 
 const handler = async (req, res) => {

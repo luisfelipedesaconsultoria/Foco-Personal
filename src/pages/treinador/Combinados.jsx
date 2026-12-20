@@ -8,7 +8,7 @@ import Interruptor from "../../components/Interruptor";
 import LinhaModo from "../../components/LinhaModo";
 import { IconChevronRight, IconCheck } from "../../icons";
 import { ASSINATURAS, aplicarAssinatura, rotuloAssinatura, vibrarSucesso } from "../../lib/movimento";
-import { TOLERANCIAS, AVISO_HORAS, REPOR_DIAS, FALTAS_QTD, CHECKIN_DIAS, CICLO_ADERENCIA, ESPERA_DIAS, INTERESSADO_DIAS, VENCENDO_DIAS, CARGA_HISTORICO, CARGA_TETO, GUARDA_DIAS, SINAIS_ATENCAO, AVISOS_DE_CUIDADO, ACOES_DO_ASSISTENTE, PADRAO_REGRAS, rotuloTolerancia, rotuloAviso, rotuloPrazo, resumoBloqueio, resumoFalta, resumoSinais } from "../../lib/regras";
+import { TOLERANCIAS, AVISO_HORAS, REPOR_DIAS, FALTAS_QTD, CHECKIN_DIAS, CICLO_ADERENCIA, ESPERA_DIAS, INTERESSADO_DIAS, VENCENDO_DIAS, CARGA_HISTORICO, CARGA_TETO, GUARDA_DIAS, SINAIS_ATENCAO, AVISOS_DE_CUIDADO, ACOES_DO_ASSISTENTE, PADRAO_REGRAS, rotuloTolerancia, rotuloAviso, rotuloPrazo, resumoBloqueio, resumoFalta, resumoSinais, REVISAO_DIAS, MODOS_LIBERACAO, PROGRESSAO_CORRIDA, DISTRIBUICOES_CORRIDA, AJUSTES_CORRIDA } from "../../lib/regras";
 import BotaoVoltar from "../../components/BotaoVoltar";
 
 // Cartão com o interruptor da regra. As opções (prazos, tolerâncias) só aparecem ao tocar em "Ajustar".
@@ -35,6 +35,8 @@ function Bloco({ titulo, resumo, ligado, onChange, rotulo, desabilitado, childre
     </Card>
   );
 }
+
+const rotuloModo = (id) => (MODOS_LIBERACAO.find(([v]) => v === id) || [])[1] || id;
 
 // Uma regra de liga/desliga dentro de um cartão, com o texto do que ela faz.
 function LinhaLiga({ nome, texto, ligado, onChange, desabilitado, children }) {
@@ -105,6 +107,9 @@ export default function Combinados() {
   const [saudeRegra, setSaudeRegra] = useState({ ...PADRAO_REGRAS.saude, ...(base.saude || {}) });
   const [cargaRegra, setCargaRegra] = useState({ ...PADRAO_REGRAS.carga, ...(base.carga || {}) });
   const [testesRegra, setTestesRegra] = useState({ ...PADRAO_REGRAS.testes, ...(base.testes || {}) });
+  const [revisaoRegra, setRevisaoRegra] = useState({ ...PADRAO_REGRAS.revisao, ...(base.revisao || {}) });
+  const [liberacaoRegra, setLiberacaoRegra] = useState({ ...PADRAO_REGRAS.liberacao, ...(base.liberacao || {}) });
+  const [corridaRegra, setCorridaRegra] = useState({ ...PADRAO_REGRAS.corrida, ...(base.corrida || {}) });
   const [agendaRegra, setAgendaRegra] = useState({ ...PADRAO_REGRAS.agenda, ...(base.agenda || {}) });
   const [salvando, setSalvando] = useState(false);
   if (!treinador) return null;
@@ -151,6 +156,12 @@ export default function Combinados() {
     salvar({ regras: { cardio: campos } }, () => { const novo = { ...cardioRegra, ...campos }; setCardioRegra(novo); guardar({ cardio: novo }); }, mensagem);
   const mudarCardioExtra = (extra) => mudarCardio({ extra }, extra ? "O aluno pode treinar cardio por conta." : "O aluno só treina cardio na aula ou dentro do treino.");
   const mudarZonasAluno = (zonasAluno) => mudarCardio({ zonasAluno }, zonasAluno ? "O aluno vê as zonas de corrida e o VO2 máx. estimado dele." : "As zonas de corrida ficam só com você.");
+  const mudarRevisao = (campos, mensagem) =>
+    salvar({ regras: { revisao: campos } }, () => { const novo = { ...revisaoRegra, ...campos }; setRevisaoRegra(novo); guardar({ revisao: novo }); }, mensagem);
+  const mudarLiberacao = (campos, mensagem) =>
+    salvar({ regras: { liberacao: campos } }, () => { const novo = { ...liberacaoRegra, ...campos }; setLiberacaoRegra(novo); guardar({ liberacao: novo }); }, mensagem);
+  const mudarCorrida = (campos, mensagem) =>
+    salvar({ regras: { corrida: campos } }, () => { const novo = { ...corridaRegra, ...campos }; setCorridaRegra(novo); guardar({ corrida: novo }); }, mensagem);
   const mudarFila = (filaDeEspera) =>
     salvar({ regras: { agenda: { filaDeEspera } } }, () => { setAgendaRegra({ filaDeEspera }); guardar({ agenda: { filaDeEspera } }); }, filaDeEspera ? "Evento lotado: o aluno entra na lista de espera." : "Evento lotado: o aluno recebe \"turma cheia\".");
   const mudarTrocaExercicio = (trocaExercicio) =>
@@ -342,6 +353,31 @@ export default function Combinados() {
         <div className="mt-1">
           <LinhaLiga nome="Lista de espera nos eventos" texto="Em um evento com vagas, quem chega depois de lotar entra na lista de espera e é confirmado quando alguém desiste. Desligado, o aluno recebe “turma cheia”. As vagas você define ao marcar o evento." ligado={!!agendaRegra.filaDeEspera} desabilitado={salvando} onChange={() => mudarFila(!agendaRegra.filaDeEspera)} />
         </div>
+      </Recolhe>
+
+      <Recolhe titulo="Treinos revisados e planos por semana" resumo={`${revisaoRegra.ativa ? `Fila de revisão de ${revisaoRegra.janelaDias} dias` : "Fila de revisão desligada"} · liberação ${rotuloModo(liberacaoRegra.musculacao).toLowerCase()} na musculação e ${rotuloModo(liberacaoRegra.corrida).toLowerCase()} na corrida`} data-testid="combinados-revisao">
+        <LinhaLiga nome="Treinos para revisar" texto="O treino que o aluno faz (musculação ou corrida) aparece no seu Início. Com um toque você abre a sessão ou só marca que viu." ligado={revisaoRegra.ativa} desabilitado={salvando} onChange={() => mudarRevisao({ ativa: !revisaoRegra.ativa }, revisaoRegra.ativa ? "A fila de treinos para revisar foi desligada." : "Os treinos dos alunos aparecem para você revisar.")}>
+          <Opcoes rotulo="Depois de quantos dias a sessão sai da fila">
+            {REVISAO_DIAS.map((d) => <Chip key={d} ativo={revisaoRegra.janelaDias === d} disabled={salvando} className="!min-h-[44px]" onClick={() => mudarRevisao({ janelaDias: d }, `A sessão sai da fila depois de ${d} dias.`)}>{d} dias</Chip>)}
+          </Opcoes>
+        </LinhaLiga>
+        <LinhaLiga nome="Aluno vê que o treino foi visto" texto="Mostra “Visto pelo seu personal” na sessão e na corrida do aluno, depois que você abre ou marca que revisou." ligado={revisaoRegra.aluno} desabilitado={salvando} onChange={() => mudarRevisao({ aluno: !revisaoRegra.aluno }, revisaoRegra.aluno ? "O aluno não vê o selo de treino visto." : "O aluno vê quando você viu o treino dele.")} />
+        <Opcoes rotulo="Quem libera a próxima semana na musculação (planos novos)">
+          {MODOS_LIBERACAO.map(([id, nome]) => <Chip key={id} ativo={liberacaoRegra.musculacao === id} disabled={salvando} className="!min-h-[44px]" onClick={() => mudarLiberacao({ musculacao: id }, `Planos novos de musculação: ${nome.toLowerCase()}.`)}>{nome}</Chip>)}
+        </Opcoes>
+        <Opcoes rotulo="Quem libera a próxima semana na corrida (planos novos)">
+          {MODOS_LIBERACAO.map(([id, nome]) => <Chip key={id} ativo={liberacaoRegra.corrida === id} disabled={salvando} className="!min-h-[44px]" onClick={() => mudarLiberacao({ corrida: id }, `Planos novos de corrida: ${nome.toLowerCase()}.`)}>{nome}</Chip>)}
+        </Opcoes>
+        <div className="text-[0.75rem] text-muted mt-3 leading-relaxed">“Travas inteligentes” libera sozinho, mas segura a semana de pico, a da prova, a que vem depois de dor relatada e a que vem depois de dois treinos pesados demais, e avisa você. Cada plano pode mudar isso depois, na ficha do aluno.</div>
+        <Opcoes rotulo="Aumento máximo do volume por semana (corrida)">
+          {PROGRESSAO_CORRIDA.map((p) => <Chip key={p} ativo={corridaRegra.progressao === p} disabled={salvando} className="!min-h-[44px]" onClick={() => mudarCorrida({ progressao: p }, `Planos novos de corrida: até ${p}% a mais por semana.`)}>{p}%</Chip>)}
+        </Opcoes>
+        <Opcoes rotulo="Distribuição da intensidade (corrida)">
+          {DISTRIBUICOES_CORRIDA.map(([id, nome]) => <Chip key={id} ativo={corridaRegra.distribuicao === id} disabled={salvando} className="!min-h-[44px]" onClick={() => mudarCorrida({ distribuicao: id }, `Planos novos de corrida: ${nome.toLowerCase()}.`)}>{nome}</Chip>)}
+        </Opcoes>
+        <Opcoes rotulo="Quando o plano de corrida pede ajuste">
+          {AJUSTES_CORRIDA.map(([id, nome]) => <Chip key={id} ativo={corridaRegra.ajuste === id} disabled={salvando} className="!min-h-[44px]" onClick={() => mudarCorrida({ ajuste: id }, id === "automatico" ? "O plano de corrida se ajusta sozinho e avisa você." : "O plano de corrida sugere o ajuste e espera o seu aval.")}>{nome}</Chip>)}
+        </Opcoes>
       </Recolhe>
 
       <Bloco titulo="Confirmar os combinados" resumo={aceite.ativo ? "O aluno lê as regras que valem para ele e toca em “Li e concordo”" : "Desligado: o aluno só lê os combinados, sem confirmar"} ligado={!!aceite.ativo} onChange={() => mudarAceite(!aceite.ativo)} rotulo="Pedir que o aluno confirme os combinados" desabilitado={salvando}>

@@ -6,6 +6,7 @@ import { PrimaryButton } from "../../components/ui";
 import { NoCampo } from "../../components/Campo";
 import ProximosEventos from "../../components/ProximosEventos";
 import { PedidosRemarcacao } from "../../components/Reposicao";
+import TreinosParaRevisar from "../../components/TreinosParaRevisar";
 import { situacao } from "./Comunidade";
 import { IconChevronRight, IconCheck, IconCalendar, IconTarget, IconArrowRight } from "../../icons";
 
@@ -151,6 +152,8 @@ export default function Inicio() {
         )}
 
         {!carregando && <PedidosRemarcacao />}
+
+        {!carregando && !ocultos.includes("revisar") && <TreinosParaRevisar />}
 
         {!carregando && (
           <section aria-label="Agenda de hoje">

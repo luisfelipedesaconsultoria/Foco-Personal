@@ -531,5 +531,49 @@
   "admin_aparelhos": [
     "token",
     "atualizado_em"
+  ],
+  "planos_corrida": [
+    "id",
+    "aluno_id",
+    "treinador_id",
+    "prova",
+    "data_prova",
+    "inicio",
+    "status",
+    "modo_liberacao",
+    "ajuste",
+    "plano",
+    "criado_em",
+    "atualizado_em"
+  ],
+  "corridas_registradas": [
+    "id",
+    "aluno_id",
+    "treinador_id",
+    "plano_id",
+    "semana",
+    "sessao_ref",
+    "data",
+    "distancia_m",
+    "duracao_seg",
+    "esforco",
+    "fc_media",
+    "fc_max",
+    "desnivel_m",
+    "origem",
+    "externo_id",
+    "dor",
+    "comentario",
+    "voltas",
+    "criado_em"
+  ],
+  "revisoes_sessao": [
+    "id",
+    "treinador_id",
+    "aluno_id",
+    "tipo",
+    "sessao_id",
+    "como",
+    "revisado_em"
   ]
 }

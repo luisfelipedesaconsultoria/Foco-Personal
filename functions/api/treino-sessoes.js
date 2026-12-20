@@ -1,6 +1,7 @@
 // Sessões de treino da musculação.
 // GET  /api/treino-sessoes            estatísticas do aluno (o treinador passa ?alunoId=<id> de um aluno dele):
 //                                     resumo, 12 semanas, últimas sessões, exercícios mais pesados/parciais e alertas de dor.
+//                                     Cada sessão traz `revisadaEm` (quando o personal abriu ou marcou como revisada; o aluno só recebe se revisao.aluno estiver ligada).
 // GET  /api/treino-sessoes?id=<id>    detalhe de uma sessão: cada exercício com o feedback e as séries feitas.
 // GET  /api/treino-sessoes?aberta=1   a sessão em andamento do aluno (ou null).
 // GET  /api/treino-sessoes?testes=1   histórico dos testes do aluno, por teste: { testes: [{ nome, pontos: [{ data, series, execucao, comentario }] }], sessoes }.
@@ -27,6 +28,7 @@ const { pushTreinador, avisarTreinador, notificarAluno } = require('../lib/notif
 const { conferirVideo, linkParaAssistir } = require('../lib/video-teste');
 const { referenciasDoAluno } = require('../lib/referencias-testes');
 const { salvarCheckinDiario } = require('../lib/checkin-diario');
+const { revisoesDe, regrasDeRevisao } = require('../lib/revisoes');
 
 const bucketDeVideos = () => require('../lib/firebase-admin').storage().bucket(process.env.STORAGE_BUCKET || undefined);
 
@@ -108,7 +110,19 @@ module.exports = async (req, res) => {
         res.status(200).json(await detalheSessao(supabase, s));
         return;
       }
-      res.status(200).json(await estatisticas(supabase, alunoId));
+      const stats = await estatisticas(supabase, alunoId);
+      // "Visto pelo seu personal": o personal sempre vê o selo; o aluno só vê se o personal deixou ligado (regra revisao.aluno).
+      let mostrar = auth.role === 'treinador';
+      if (!mostrar) {
+        const [{ data: trein }, { data: alu }] = await Promise.all([supabase.from('treinadores').select('regras').eq('id', auth.treinadorId).maybeSingle(), supabase.from('alunos').select('regras').eq('id', alunoId).maybeSingle()]);
+        const r = regrasDeRevisao(trein, alu);
+        mostrar = r.ativa && r.aluno;
+      }
+      if (mostrar && Array.isArray(stats.sessoes) && stats.sessoes.length) {
+        const vistas = await revisoesDe(supabase, 'treino', stats.sessoes.map((s) => s.id));
+        stats.sessoes = stats.sessoes.map((s) => (vistas[s.id] ? { ...s, revisadaEm: vistas[s.id] } : s));
+      }
+      res.status(200).json(stats);
       return;
     }
 

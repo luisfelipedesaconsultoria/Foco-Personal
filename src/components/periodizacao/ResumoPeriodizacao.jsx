@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useAjustes, useDiagnosticoDoAluno } from "../../hooks/useData";
 import { Card, Badge, BarraProgresso, OutlineButton, PrimaryButton, SectionLabel, Recolhe } from "../ui";
 import ListaAjustes from "./ListaAjustes";
+import LiberacaoDaSemana from "./LiberacaoDaSemana";
 import { IconBlocks } from "../../icons";
 
 // Aluno com treino e sem periodização: se ele já respondeu o diagnóstico, a periodização sai pronta em um toque.
@@ -25,7 +26,7 @@ function SemPeriodizacao({ alunoId }) {
 
 // Para o personal: em que semana do ciclo o aluno está, o que mudou e os ajustes que esperam por ele.
 //   compacto  versão do atendimento: uma linha de situação + Ajustar, sem cartão de "montar" quando não há ciclo
-export default function ResumoPeriodizacao({ alunoId, treino, compacto = false }) {
+export default function ResumoPeriodizacao({ alunoId, treino, compacto = false, onMudou = null }) {
   const navigate = useNavigate();
   const per = treino?.programa?.periodizacao || null;
   const { data, refetch } = useAjustes(alunoId);
@@ -93,6 +94,7 @@ export default function ResumoPeriodizacao({ alunoId, treino, compacto = false }
         )}
         <OutlineButton onClick={() => navigate(`/treinador/alunos/${alunoId}/gerar-plano?editar=1`)}>Ajustar periodização</OutlineButton>
       </Card>
+      <LiberacaoDaSemana alunoId={alunoId} per={per} onMudou={onMudou} />
       {itens.length > 0 && (
         <>
           <SectionLabel>Ajustes deste aluno</SectionLabel>

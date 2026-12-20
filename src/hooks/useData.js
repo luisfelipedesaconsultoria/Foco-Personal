@@ -7,6 +7,7 @@ import { chaveDe, geracaoAtual, guardar, ler } from "../lib/cacheDados";
 import { donoAtual, RECURSOS } from "../lib/recursos";
 import { destinoDe } from "../lib/avisos";
 import { treinoOffline } from "../lib/treinoOffline";
+import { demoCorrida, demoGerarCorrida, demoAtribuirCorrida, demoAcaoCorrida, demoRegistrarCorrida, demoTcxCorrida, demoRevisoes, demoRevisar } from "../lib/demoCorrida";
 import {
   demoAlunos,
   demoPeriodos,
@@ -506,6 +507,65 @@ export function useZonasCorrida(alunoId = null) {
   );
   return { ...r, salvar };
 }
+// Plano de corrida. Aluno: sem argumento (a semana liberada e o treino de hoje com as zonas). Personal: passa o alunoId (plano inteiro e ações).
+export function useCorrida(alunoId = null) {
+  const { isDemo } = useAuth();
+  const papel = alunoId ? "treinador" : "aluno";
+  const r = useResource(() => demoCorrida(papel), async () => apiGet(alunoId ? `/api/corrida?alunoId=${alunoId}` : "/api/corrida"), [alunoId]);
+  // Cada ação devolve o plano novo; a tela só pede a leitura de volta.
+  const agir = useCallback(
+    async (corpo) => {
+      const res = isDemo ? (corpo.acao === "atribuir" ? demoAtribuirCorrida(corpo) : demoAcaoCorrida(corpo)) : await apiPost("/api/corrida", { ...corpo, alunoId });
+      await r.refetch();
+      return res;
+    },
+    [isDemo, alunoId, r.refetch]
+  );
+  // Só o personal: a prévia do assistente, sem gravar.
+  const gerar = useCallback(async (corpo) => (isDemo ? demoGerarCorrida(corpo) : apiPost("/api/corrida", { ...corpo, acao: "gerar", alunoId })), [isDemo, alunoId]);
+  // Só o aluno: uma corrida digitada ou o arquivo do relógio ({ arquivo: base64, nome }).
+  const registrar = useCallback(
+    async (corpo) => {
+      const res = isDemo ? demoRegistrarCorrida(corpo) : await apiPost("/api/corrida", { ...corpo, acao: corpo.arquivo ? "importar" : "registrar" });
+      await r.refetch();
+      return res;
+    },
+    [isDemo, r.refetch]
+  );
+  const exportar = useCallback(async (data) => (isDemo ? demoTcxCorrida() : apiGet(`/api/corrida?acao=exportar&data=${data}${alunoId ? `&alunoId=${alunoId}` : ""}`)), [isDemo, alunoId]);
+  return { ...r, agir, gerar, registrar, exportar };
+}
+
+// Treinos e corridas dos alunos que o personal ainda não revisou (um toque: abrir a sessão ou só marcar que viu).
+export function useRevisoes() {
+  const { isDemo } = useAuth();
+  const r = useResource(demoRevisoes, async () => apiGet("/api/revisoes"), []);
+  const revisar = useCallback(
+    async (corpo) => {
+      const res = isDemo ? demoRevisar(corpo) : await apiPost("/api/revisoes", corpo);
+      await r.refetch();
+      return res;
+    },
+    [isDemo, r.refetch]
+  );
+  return { ...r, revisar };
+}
+
+// Marca sessões como vistas pelo personal (ao abrir uma sessão na ficha do aluno, por exemplo). Falhar não atrapalha: é só um aviso a menos na fila.
+export function useMarcarRevisao() {
+  const { isDemo } = useAuth();
+  return useCallback(
+    async (tipo, id, como = "aberto") => {
+      try {
+        return isDemo ? demoRevisar({ itens: [{ tipo, id }] }) : await apiPost("/api/revisoes", { itens: [{ tipo, id }], como });
+      } catch {
+        return null;
+      }
+    },
+    [isDemo]
+  );
+}
+
 export function useTestesSugeridos(alunoId) {
   const { isDemo } = useAuth();
   const r = useResource(() => demoTestesSugeridos(alunoId), async () => (alunoId ? apiGet(`/api/testes-pedidos?alunoId=${alunoId}`) : null), [alunoId]);

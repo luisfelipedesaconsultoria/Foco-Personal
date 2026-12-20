@@ -40,6 +40,7 @@ const REGRAS = [
   { grupo: 'voce', id: 't_interessado', nome: 'Novo contato pela sua página', descricao: 'Alguém preencheu o "Quero treinar" da sua página pública.', padrao: true },
   { grupo: 'voce', id: 't_cardio_extra', nome: 'Aluno fez cardio por conta', descricao: 'O aluno treinou cardio com o bracelete fora da aula (10 minutos ou mais): tempo, zona e se bateu a meta. Só chega se o cardio extra estiver liberado para ele.', padrao: true },
   { grupo: 'voce', id: 't_suporte', nome: 'Resposta do suporte', descricao: 'A administração respondeu ou resolveu um chamado seu. O aviso continua no sino mesmo com o push desligado.', padrao: true },
+  { grupo: 'voce', id: 't_semana', nome: 'Semana esperando sua liberação', descricao: 'A próxima semana do plano está segurada (pico, prova, dor ou treino pesado demais) ou o plano de corrida sugere um reajuste. Um toque abre o aluno.', padrao: true },
   { grupo: 'voce', id: 't_treinou', nome: 'Aluno terminou um treino', descricao: 'Um aviso a cada treino concluído pelo aluno. Costuma ser muito aviso: por isso vem desligado.', padrao: false },
 ];
 

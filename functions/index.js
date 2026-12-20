@@ -61,6 +61,8 @@ app.use('/api', (req, res, next) => {
   next();
 });
 
+// O arquivo da corrida (FIT, GPX, TCX) vai em base64 e passa dos 100 kb: só esta rota aceita corpo maior (até ~9 MB, o teto das funções).
+app.use('/api/corrida', express.json({ limit: '9mb' }));
 app.use(express.json({ limit: '100kb' }));
 // Respostas da API são pessoais (saúde, pagamentos): nunca ficam em cache de
 // navegador, CDN ou proxy.
@@ -117,6 +119,8 @@ app.all('/api/save-push-token', require('./api/save-push-token'));
 app.all('/api/suporte', require('./api/suporte'));
 app.all('/api/testes-pedidos', require('./api/testes-pedidos'));
 app.all('/api/zonas-corrida', require('./api/zonas-corrida'));
+app.all('/api/revisoes', require('./api/revisoes'));
+app.all('/api/corrida', require('./api/corrida'));
 app.all('/api/send-notification', require('./api/send-notification'));
 app.all('/api/exercicios', require('./api/exercicios'));
 app.all('/api/treinos-templates', require('./api/treinos-templates'));

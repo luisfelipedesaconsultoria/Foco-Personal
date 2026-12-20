@@ -24,6 +24,7 @@ import DiagnosticoDoAluno from "../../components/DiagnosticoDoAluno";
 import AdaptarTreino, { chaveTroca } from "../../components/periodizacao/AdaptarTreino";
 import { REGIOES_CUIDADO as RESTRICOES } from "../../lib/saude";
 import { NIVEIS, OBJETIVOS } from "../../lib/perfilAluno";
+import { MODOS } from "../../lib/corridaUi";
 
 const MARCA = "rgb(var(--c-marca))";
 const LOCAIS = [["academia", "Academia completa"], ["maquinas", "Só máquinas"], ["casa", "Em casa"]];
@@ -101,6 +102,7 @@ export default function GerarPlano() {
   const [avisos, setAvisos] = useState([]);
   const [treinoSel, setTreinoSel] = useState(null);
   const [ajuste, setAjuste] = useState("automatico");
+  const [modoLiberacao, setModoLiberacao] = useState(null); // null: vale a regra padrão do personal (Combinados)
   const [sessoes, setSessoes] = useState(3);
   const [reiniciar, setReiniciar] = useState(false);
   const [porque, setPorque] = useState("");
@@ -308,7 +310,7 @@ export default function GerarPlano() {
   const opcoesModelos = useMemo(() => (rec ? [rec.modelo, ...(rec.alternativas || [])] : []), [rec]);
   const tpl = (templates || []).find((t) => t.id === treinoSel) || null;
   const usandoAtual = treinoSel === "atual" && !!atual?.programa?.dias?.length;
-  const periodizacao = modelo ? { modelo: modelo.chave, nome: modelo.nome, semanas, ajuste, sessoesPorSemana: sessoes, porque: porque.trim(), orientacao: orientacao.trim(), variaveis: body(variaveis), ...(reiniciar ? { inicio: new Date().toISOString() } : {}) } : null;
+  const periodizacao = modelo ? { modelo: modelo.chave, nome: modelo.nome, semanas, ajuste, sessoesPorSemana: sessoes, porque: porque.trim(), orientacao: orientacao.trim(), variaveis: body(variaveis), ...(modoLiberacao && !usandoAtual ? { liberacao: { modo: modoLiberacao, liberadas: [] } } : {}), ...(reiniciar ? { inicio: new Date().toISOString() } : {}) } : null;
   const resumoVar = resumoVariaveis(variaveis);
   const diasBase = usandoAtual ? atual.programa.dias : tpl?.dias || [];
 
@@ -405,6 +407,16 @@ export default function GerarPlano() {
       <Secao id="nomes" titulo="Nome do programa e dos treinos" resumo={nomeFinal || "Dê um nome"} aberto={abertaFim === "nomes"} onToggle={() => alternarFim("nomes")} feito={!!nomeFinal}>
         <NomesDoPrograma programa={nomePrograma} onPrograma={setNomePrograma} dias={nomesDias} onDias={setNomesDias} original={usandoAtual ? atual?.blocoNome : tpl?.nome} />
       </Secao>
+      {!usandoAtual && (
+        <Secao id="liberacao" titulo="Quem libera as semanas" resumo={modoLiberacao ? nomeDe(MODOS, modoLiberacao) : "Padrão das suas regras"} aberto={abertaFim === "liberacao"} onToggle={() => alternarFim("liberacao")} feito={!!modoLiberacao}>
+          <div className="space-y-1.5" role="radiogroup" aria-label="Quem libera as semanas">
+            <Chip ativo={modoLiberacao == null} onClick={() => setModoLiberacao(null)} className="w-full text-left">Padrão das suas regras</Chip>
+            {MODOS.map(([id, rotulo, dica]) => (
+              <Chip key={id} ativo={modoLiberacao === id} onClick={() => setModoLiberacao(id)} className="w-full !justify-start text-left !h-auto py-2">{rotulo}<span className="block text-[0.75rem] font-normal opacity-80">{dica}</span></Chip>
+            ))}
+          </div>
+        </Secao>
+      )}
       <Secao id="complementos-fim" titulo="Mobilidade, alongamento e cardio" resumo={resumoComplementos(temComplemento(complementos) ? complementos : null)} aberto={abertaFim === "complementos"} onToggle={() => alternarFim("complementos")} feito={temComplemento(complementos)}>
         <Complementos valor={complementos} onChange={mudarComplementos} sugestao={sug} onUsarSugestao={usarSugestao} mexido={compMexido} />
       </Secao>

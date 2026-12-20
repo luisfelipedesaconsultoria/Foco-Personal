@@ -39,6 +39,8 @@ function destinoPadrao(papel, tipo, alunoId) {
     case 'cardio_extra':
     case 'aluno_treinou':
       return alunoId ? `/treinador/alunos/${alunoId}${tipo === 'cardio_extra' ? '?aba=cardio' : ''}` : '/treinador';
+    case 'semana_aguardando':
+      return alunoId ? `/treinador/alunos/${alunoId}?aba=cardio` : '/treinador';
     case 'mensagem_aluno':
       return '/treinador/caixa';
     case 'chat_aluno':

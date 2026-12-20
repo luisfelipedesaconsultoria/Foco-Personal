@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { useTreinoSessoes, useDetalheSessao } from "../hooks/useData";
+import React, { useEffect, useState } from "react";
+import { useTreinoSessoes, useDetalheSessao, useMarcarRevisao } from "../hooks/useData";
 import { Card, Sheet, ListaSkeleton, EmptyState, ErrorState, Badge, Recolhe } from "./ui";
 import { Numero } from "./treino/TreinoUI";
 import { nomeLimpo, METODOS, agruparBlocos, resumoDosExtras } from "../lib/metodos";
@@ -120,10 +120,24 @@ function DetalheSessao({ id, alunoId, onClose }) {
 }
 
 // Estatísticas e histórico dos treinos de musculação. Serve ao aluno (os dele) e ao treinador (`alunoId`).
-export default function HistoricoTreino({ alunoId, versao = 0, treinador = false }) {
+export default function HistoricoTreino({ alunoId, versao = 0, treinador = false, abrirId = null }) {
   const { data, loading, error, reload } = useTreinoSessoes(alunoId, versao);
   const [aberta, setAberta] = useState(null);
   const [todas, setTodas] = useState(false);
+  const marcarRevisao = useMarcarRevisao();
+  // Vindo do "Para revisar" (?sessao=): a sessão já abre sozinha, uma vez.
+  const [abriuSozinha, setAbriuSozinha] = useState(false);
+  useEffect(() => {
+    if (abrirId && !abriuSozinha && data?.sessoes?.some((s) => s.id === abrirId)) {
+      setAbriuSozinha(true);
+      setAberta(abrirId);
+    }
+  }, [abrirId, abriuSozinha, data]);
+  // O personal que abre a sessão já a revisou: sai da fila "Para revisar".
+  const abrir = (s) => {
+    setAberta(s.id);
+    if (treinador && !s.revisadaEm) marcarRevisao("treino", s.id, "aberto");
+  };
   if (loading) return <ListaSkeleton />;
   if (error && !data) return <ErrorState message={error} onRetry={reload} />;
   if (!data || !data.sessoes?.length) {
@@ -187,7 +201,7 @@ export default function HistoricoTreino({ alunoId, versao = 0, treinador = false
         {(todas ? sessoes : sessoes.slice(0, 3)).map((s) => {
           const [rotulo, cor, bg] = STATUS[s.status] || STATUS.parcial;
           return (
-            <button key={s.id} onClick={() => setAberta(s.id)} className="w-full text-left">
+            <button key={s.id} onClick={() => abrir(s)} className="w-full text-left">
               <Card className="!p-3.5">
                 <div className="flex items-center gap-3">
                   <div className="flex-1 min-w-0">
@@ -195,6 +209,7 @@ export default function HistoricoTreino({ alunoId, versao = 0, treinador = false
                     <div className="text-[0.75rem] text-muted mt-0.5">
                       {s.seriesFeitas}/{s.seriesPrevistas} séries · {duracao(s.duracaoSeg)}{s.volumeKg ? ` · ${volume(s.volumeKg)}` : ""}{s.esforco ? ` · esforço ${s.esforco}` : ""}{s.cardio ? " · " + (s.cardio.calorias ?? 0) + " kcal medidos" : ""}
                     </div>
+                    {s.revisadaEm && <div className="text-[0.75rem] font-bold text-greenText mt-0.5 flex items-center gap-1" data-testid="sessao-visto"><IconCheck size={11} />{treinador ? "Revisado" : "Visto pelo seu personal"}</div>}
                   </div>
                   <span className="text-[0.6875rem] font-extrabold rounded-[7px] px-2.5 py-1 flex-shrink-0 flex items-center gap-1" style={{ color: cor, background: bg }}>
                     {s.status === "concluida" && <IconCheck size={10} />} {rotulo}

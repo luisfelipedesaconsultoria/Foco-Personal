@@ -20,7 +20,7 @@
 
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, assertAlunoDoTreinador, comoAluno, requireRole } = require('../lib/auth-server');
-const { notificarAluno } = require('../lib/notificar');
+const { notificarAluno, avisarTreinador } = require('../lib/notificar');
 const { exigirAcesso, estaBloqueado } = require('../lib/bloqueio');
 const { sanitizarDias, treinoDoDia, semanaAtual, linkSeguro } = require('../lib/programa');
 const { registrarEvento } = require('../lib/eventos');
@@ -31,6 +31,7 @@ const { aplicarComplementos, bibliotecaDoTreinador } = require('../lib/complemen
 const { aplicarMetodos } = require('../lib/metodos-auto');
 const { sanitizarExtras } = require('../lib/metodos');
 const { efetivas } = require('../lib/regras');
+const { MODOS: MODOS_LIBERACAO, semanaLiberavel, ROTULO_MOTIVO } = require('../lib/liberacao');
 const { circuitoDeMobilidade } = require('../lib/circuito');
 const { travasDeCarga, ultimaSessaoPorExercicio, feedbacksRecentes, treinoIntacto, sessoesDoPrograma, estadoDaSemana, treinoDoDiaComSemana, filaDoPrograma } = require('../lib/treino-fila');
 
@@ -141,6 +142,10 @@ function infoPeriodizacao(per, estado, diaAtual, completo) {
   };
   if (completo) {
     Object.assign(saida, {
+      liberacao: per.liberacao || { modo: 'sistema', liberadas: [] },
+      aguardando: !!(estado && estado.aguardando),
+      motivoAguardo: estado ? estado.motivoAguardo || null : null,
+      proximaSemana: estado ? estado.proximaSemana || null : null,
       inicio: per.inicio,
       sessoesPorSemana: per.sessoesPorSemana,
       semanas: per.semanas,
@@ -185,6 +190,22 @@ function toClient(t, { completo = false, fila = null } = {}) {
         }
       : null,
   };
+}
+
+// A semana ficou segurada à espera do personal (modo "personal" ou "travas")? Avisa uma vez por semana, com o motivo; o toque abre o aluno.
+async function avisarSemanaSegurada(supabase, treino, fila, treinadorId) {
+  const per = treino && treino.programa && treino.programa.periodizacao;
+  const estado = fila && fila.estado;
+  if (!per || !per.liberacao || !estado || !estado.aguardando || (per.liberacao.avisoSemana || null) === estado.proximaSemana) return;
+  try {
+    const programa = { ...treino.programa, periodizacao: { ...per, liberacao: { ...per.liberacao, avisoSemana: estado.proximaSemana } } };
+    await supabase.from('treinos_atribuidos').update({ programa }).eq('id', treino.id);
+    const { data: aluno } = await supabase.from('alunos').select('nome').eq('id', treino.aluno_id).maybeSingle();
+    const texto = (ROTULO_MOTIVO[estado.motivoAguardo] || '').replace('Você relatou', 'Relatou').replace('Os dois últimos treinos foram', 'Os dois últimos foram').replace('Aguardando o seu personal liberar a próxima semana.', 'A próxima semana espera a sua liberação.');
+    await avisarTreinador(supabase, treinadorId, { regra: 't_semana', alunoId: treino.aluno_id, titulo: `Liberar a semana ${estado.proximaSemana}?`, corpo: `${(aluno && aluno.nome) || 'Aluno'}: ${texto}`.slice(0, 200), tipo: 'semana_aguardando', caminho: `/treinador/alunos/${treino.aluno_id}` });
+  } catch (err) {
+    console.error('Falha ao avisar a semana segurada:', err.message); // o aviso é extra: não derruba o treino do aluno
+  }
 }
 
 function semanasOuNulo(v) {
@@ -265,6 +286,7 @@ module.exports = async (req, res) => {
       const latest = await getLatest(supabase, alunoId);
       if (latest) await enriquecer(supabase, latest, treinadorId);
       const fila = latest ? await filaDoPrograma(supabase, alunoId, latest) : null;
+      if (auth.role === 'aluno') await avisarSemanaSegurada(supabase, latest, fila, auth.treinadorId);
       res.status(200).json({ treino: toClient(latest, { completo: auth.role === 'treinador', fila }) });
       return;
     }
@@ -495,6 +517,39 @@ module.exports = async (req, res) => {
         return;
       }
       await assertAlunoDoTreinador(supabase, auth.treinadorId, alunoId);
+
+      // Liberação das semanas da periodização: o personal libera a próxima semana (um toque) ou escolhe quem libera neste plano.
+      if (acao === 'liberar-semana' || acao === 'modo-liberacao') {
+        const atual = await getLatest(supabase, alunoId);
+        const per = atual && atual.programa && atual.programa.periodizacao;
+        if (!per) {
+          res.status(404).json({ error: 'Esse aluno não tem periodização para liberar.' });
+          return;
+        }
+        let lib = per.liberacao || { modo: 'sistema', liberadas: [] };
+        if (acao === 'liberar-semana') {
+          const n = Number(body.semana);
+          if (!semanaLiberavel(n, per.semanas.length)) {
+            res.status(400).json({ error: 'Semana inválida.' });
+            return;
+          }
+          lib = { ...lib, liberadas: [...new Set([...(lib.liberadas || []), n])].sort((a, b) => a - b) };
+        } else {
+          if (!MODOS_LIBERACAO.includes(body.modo)) {
+            res.status(400).json({ error: 'Escolha quem libera as semanas: sistema, personal ou travas.' });
+            return;
+          }
+          lib = { ...lib, modo: body.modo };
+        }
+        const programa = { ...atual.programa, periodizacao: { ...per, liberacao: lib } };
+        // O treino de hoje se renova quando o aluno abre o app (sincronizar): liberar não mexe no treino que ele já está fazendo.
+        const { data, error } = await supabase.from('treinos_atribuidos').update({ programa, updated_at: new Date().toISOString() }).eq('id', atual.id).select().single();
+        if (error) throw error;
+        if (acao === 'liberar-semana') await notificarAluno(supabase, { treinadorId: auth.treinadorId, alunoId, titulo: 'Semana nova liberada', corpo: `Seu personal liberou a semana ${Number(body.semana)} do seu treino.`, tipo: 'treino', caminho: '/aluno/treino', regra: 'treino_novo' }).catch(() => {});
+        res.status(200).json({ success: true, treino: toClient(data, { completo: true, fila: await filaDoPrograma(supabase, alunoId, data) }) });
+        return;
+      }
+
       // Periodizar com alerta no PAR-Q e sem liberação médica registrada só vale se o personal deixou a regra de saúde desligada.
       if (body.periodizacao) await exigirLiberacao(supabase, { alunoId, treinadorId: auth.treinadorId });
 
@@ -541,7 +596,14 @@ module.exports = async (req, res) => {
       }
 
       const perNova = periodizacaoDoCorpo(null);
-      if (perNova) programa.periodizacao = { ...perNova, inicio: new Date().toISOString() };
+      if (perNova) {
+        // Quem libera as semanas: o que o personal escolheu para este plano, senão a regra dele (padrão + exceção do aluno).
+        if (!perNova.liberacao || !(body.periodizacao && body.periodizacao.liberacao && body.periodizacao.liberacao.modo)) {
+          const [{ data: trein }, { data: alu }] = await Promise.all([supabase.from('treinadores').select('regras').eq('id', auth.treinadorId).maybeSingle(), supabase.from('alunos').select('regras').eq('id', alunoId).maybeSingle()]);
+          perNova.liberacao = { modo: efetivas(trein || {}, alu || {}).liberacao.musculacao, liberadas: [] };
+        }
+        programa.periodizacao = { ...perNova, inicio: new Date().toISOString() };
+      }
       const { data, error } = await supabase
         .from('treinos_atribuidos')
         .insert({
