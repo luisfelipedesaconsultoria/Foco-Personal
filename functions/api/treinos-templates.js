@@ -11,7 +11,7 @@ const { verifyRequestAuth, requireRole } = require('../lib/auth-server');
 const { sanitizarDias } = require('../lib/programa');
 const { garantirCatalogo } = require('../lib/catalogo');
 
-const OBJETIVOS = ['hipertrofia', 'forca', 'emagrecimento', 'condicionamento', 'saude', 'futebol', 'corrida'];
+const OBJETIVOS = ['hipertrofia', 'forca', 'emagrecimento', 'condicionamento', 'saude', 'futebol', 'corrida', 'jovens', 'idosos', 'performance', 'taf'];
 
 // Um modelo guarda os dias do programa em `dias`; `exercicios` repete os do
 // primeiro dia para quem ainda lê o formato antigo (um treino só).

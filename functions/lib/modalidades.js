@@ -10,9 +10,13 @@ const MODALIDADES = [
   { chave: 'lutas', nome: 'Lutas', dica: 'Condicionamento e força para boxe, muay thai, jiu-jitsu e similares.' },
   { chave: 'futebol', nome: 'Futebol', dica: 'Velocidade, agilidade, potência e prevenção de lesão.' },
   { chave: 'ambos', nome: 'Musculação e corrida', dica: 'Divide a semana entre força e corrida.' },
+  { chave: 'jovens', nome: 'Crianças e jovens', dica: 'Coordenação, força básica e hábito de treinar, com técnica primeiro (até 17 anos).' },
+  { chave: 'idosos', nome: 'Idosos (60+)', dica: 'Força, equilíbrio e potência para manter a autonomia e prevenir quedas.' },
+  { chave: 'performance', nome: 'Atletas (performance)', dica: 'Força, potência e velocidade para quem compete e treina por fases.' },
+  { chave: 'taf', nome: 'Concursos públicos (TAF)', dica: 'Prepara as provas físicas dos editais: corrida, flexão, barra, abdominal e natação.' },
 ];
 const CHAVES = MODALIDADES.map((m) => m.chave);
 // Modalidades de campo ou de prova: pedem preparação específica por fases.
-const ESPORTIVAS = ['corrida', 'futebol', 'ciclismo', 'natacao', 'lutas', 'ambos'];
+const ESPORTIVAS = ['corrida', 'futebol', 'ciclismo', 'natacao', 'lutas', 'ambos', 'performance', 'taf'];
 const nomeDa = (chave) => (MODALIDADES.find((m) => m.chave === chave) || {}).nome || null;
 module.exports = { MODALIDADES, CHAVES, ESPORTIVAS, nomeDa };

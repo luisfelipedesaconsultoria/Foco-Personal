@@ -1,6 +1,7 @@
 // Para onde cada aviso leva. O mesmo destino vale no sino do app e no push do celular.
 // Só caminhos internos do papel certo são aceitos: nada de endereço externo vindo do banco.
 
+// Chamado respondido pela administração: o aviso abre o chamado (o destino exato vem gravado no aviso).
 const ALUNO = {
   avaliacao_pedida: '/aluno/avaliacao?aba=avaliacoes',
   cobranca: '/aluno/pagamentos',
@@ -49,12 +50,14 @@ function destinoPadrao(papel, tipo, alunoId) {
       return '/treinador/plano';
     case 'assistente_feito':
       return '/treinador/preparado';
+    case 'suporte_resposta':
+      return '/treinador/suporte';
     default:
       return '/treinador';
   }
 }
 
-const RAIZ = { aluno: '/aluno', treinador: '/treinador' };
+const RAIZ = { aluno: '/aluno', treinador: '/treinador', admin: '/admin' };
 
 // Devolve o caminho se for interno e do papel certo; senão null.
 function destinoSeguro(papel, destino) {

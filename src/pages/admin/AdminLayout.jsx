@@ -5,18 +5,21 @@ import BottomNav from "../../components/BottomNav";
 import TopBar from "../../components/TopBar";
 import { CampoLayout } from "../../components/Campo";
 import AbaCarregando from "../../components/AbaCarregando";
-import { IconShield, IconPeople, IconWallet, IconBlocks } from "../../icons";
+import { useSuporteResumo } from "../../hooks/useData";
+import { IconShield, IconPeople, IconWallet, IconBlocks, IconInfo } from "../../icons";
 
-const NAV_ITEMS = [
+const montarNav = (naoLidos) => [
   { to: "/admin", icon: IconShield, label: "Início", end: true },
   { to: "/admin/treinadores", icon: IconPeople, label: "Treinadores" },
   { to: "/admin/faturamento", icon: IconWallet, label: "Faturamento" },
+  { to: "/admin/suporte", icon: IconInfo, label: "Suporte", badge: naoLidos },
   { to: "/admin/mais", icon: IconBlocks, label: "Mais", tambem: ["/admin/biblioteca", "/admin/configuracoes"] },
 ];
 
 export default function AdminLayout() {
   const { logout } = useAuth();
   const navigate = useNavigate();
+  const { data: resumo } = useSuporteResumo();
 
   const handleLogout = async () => {
     await logout();
@@ -28,7 +31,7 @@ export default function AdminLayout() {
       <CampoLayout topo={<TopBar papel="admin" onSair={handleLogout} />}>
         <AbaCarregando><Outlet /></AbaCarregando>
       </CampoLayout>
-      <BottomNav items={NAV_ITEMS} />
+      <BottomNav items={montarNav(resumo?.naoLidos || 0)} />
     </div>
   );
 }

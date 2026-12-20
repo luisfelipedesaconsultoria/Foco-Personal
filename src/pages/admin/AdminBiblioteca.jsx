@@ -9,7 +9,7 @@ import { diasDoModelo, resumoModelo } from "../../lib/montarTreino";
 import { IconDumbbell, IconPlus, IconSearch } from "../../icons";
 
 const NIVEL = { iniciante: "Iniciante", intermediario: "Intermediário", avancado: "Avançado" };
-const MODALIDADE = { musculacao: "Musculação", funcional: "Funcional", corrida: "Corrida", futebol: "Futebol", ambos: "Misto" };
+const MODALIDADE = { musculacao: "Musculação", funcional: "Funcional", corrida: "Corrida", futebol: "Futebol", ambos: "Misto", jovens: "Crianças e jovens", idosos: "Idosos", performance: "Performance", taf: "Concursos (TAF)" };
 const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 // Modelos de treino da plataforma: o admin cria, edita e apaga; todos os treinadores veem.

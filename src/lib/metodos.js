@@ -580,7 +580,7 @@ export const GRUPOS_METODO = [
 ];
 
 // Grupo de estímulos de cada modalidade (o que faz sentido para um treino de cardio dela).
-const GRUPO_DA_MODALIDADE = { corrida: "corrida", ambos: "corrida", ciclismo: "ciclismo", natacao: "natacao", lutas: "lutas", futebol: "campo" };
+const GRUPO_DA_MODALIDADE = { corrida: "corrida", ambos: "corrida", ciclismo: "ciclismo", natacao: "natacao", lutas: "lutas", futebol: "campo", jovens: "campo", performance: "campo", taf: "corrida" };
 
 // Pelo nome do exercício, de que modalidade ele é (para mostrar primeiro os estímulos certos). Null se não der para saber.
 export function modalidadeDoExercicio(nome) {

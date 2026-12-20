@@ -16,7 +16,7 @@ const APP = process.env.APP_URL || 'https://sistemafocopersonal.web.app';
 // Tocar no aviso abre o app na área certa. `para` vai na URL: se o aparelho estiver conectado
 // em outra conta (ex.: a do admin), o app avisa em vez de abrir uma tela que não é a do aviso.
 function webpushPara(para, caminho) {
-  const destino = caminho || (para === 'treinador' ? '/treinador' : '/aluno');
+  const destino = caminho || (para === 'treinador' ? '/treinador' : para === 'admin' ? '/admin' : '/aluno');
   const url = `${APP}${destino}${destino.includes('?') ? '&' : '?'}para=${para}`;
   return { notification: { icon: `${APP}/icon-192.png`, badge: `${APP}/badge-96.png` }, fcmOptions: { link: url } };
 }
@@ -121,4 +121,22 @@ async function avisarTreinador(supabase, treinadorId, { regra, alunoId = null, t
   return pushTreinador(supabase, treinadorId, { titulo, corpo, caminho });
 }
 
-module.exports = { notificarAluno, notificarVarios, pushTreinador, avisarTreinador, regraLigada, webpush, webpushPara };
+// Push para a administração, em todos os aparelhos em que ela ligou os avisos (a conta de admin não tem linha própria no banco: os
+// tokens ficam em admin_aparelhos). Best-effort: nunca derruba a ação do personal que gerou o aviso.
+async function pushAdmin(supabase, { titulo, corpo, caminho = '/admin/suporte' }) {
+  try {
+    const { data: aparelhos } = await supabase.from('admin_aparelhos').select('token');
+    const tokens = (aparelhos || []).map((a) => a.token).filter(Boolean);
+    if (!tokens.length) return { enviado: false, aparelhos: 0 };
+    const destino = destinoSeguro('admin', caminho) || '/admin';
+    const r = await admin.messaging().sendEach(tokens.map((token) => ({ notification: { title: titulo, body: corpo }, data: { para: 'admin', destino }, webpush: webpushPara('admin', destino), token })));
+    const invalidos = tokens.filter((_, i) => !r.responses[i].success && r.responses[i].error && TOKEN_INVALIDO.includes(r.responses[i].error.code));
+    if (invalidos.length) await supabase.from('admin_aparelhos').delete().in('token', invalidos);
+    return { enviado: r.successCount > 0, aparelhos: tokens.length };
+  } catch (err) {
+    console.error('Falha no push da administração', err.code || err.message);
+    return { enviado: false };
+  }
+}
+
+module.exports = { notificarAluno, notificarVarios, pushTreinador, pushAdmin, avisarTreinador, regraLigada, webpush, webpushPara };

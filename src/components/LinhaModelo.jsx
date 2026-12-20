@@ -1,7 +1,7 @@
 import React from "react";
 import { suave } from "../lib/tema";
 import { rotuloNivel } from "../lib/modalidades";
-import { IconDumbbell, IconHeartbeat, IconFlame, IconAthlete, IconBolt, IconShield, IconTarget, IconTimer, IconChevronRight } from "../icons";
+import { IconDumbbell, IconHeartbeat, IconFlame, IconAthlete, IconBolt, IconShield, IconTarget, IconTimer, IconChevronRight, IconPeople, IconTrophy, IconReport } from "../icons";
 
 // Cor e ícone de cada modalidade (a cor entra pelo `suave`, então vale nos dois temas).
 export const VISUAL_MODALIDADE = {
@@ -14,6 +14,10 @@ export const VISUAL_MODALIDADE = {
   natacao: { cor: "#35B6FF", icone: IconBolt },
   lutas: { cor: "#FF5C7A", icone: IconShield },
   futebol: { cor: "#4CD964", icone: IconTarget },
+  jovens: { cor: "#FFD23D", icone: IconPeople },
+  idosos: { cor: "#E58BB0", icone: IconHeartbeat },
+  performance: { cor: "#FF9F1C", icone: IconTrophy },
+  taf: { cor: "#8FA3FF", icone: IconReport },
 };
 export const visualModalidade = (m) => VISUAL_MODALIDADE[m] || VISUAL_MODALIDADE.musculacao;
 

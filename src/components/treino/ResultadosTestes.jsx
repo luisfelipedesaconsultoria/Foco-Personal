@@ -117,7 +117,7 @@ export function CartaoResultado({ nome, pontos, inicialAberto = false, alunoId, 
         <div className="mt-2.5 text-[0.8125rem] text-muted leading-relaxed">Primeira medição: ela é o ponto de partida. No próximo teste você vê aqui o quanto evoluiu.</div>
       )}
 
-      {referencia && referencia.referencia && (
+      {referencia && (referencia.referencia || referencia.editais?.length > 0) && (
         <div className="mt-2.5 border-t border-line pt-2.5">
           <ReferenciaTeste r={referencia} modo={modo} />
         </div>
@@ -139,7 +139,7 @@ export function CartaoResultado({ nome, pontos, inicialAberto = false, alunoId, 
       {aberto && (
         <div className="text-[0.8125rem] leading-relaxed border-t border-line pt-2" data-testid="explicacao-teste">
           <p>{def.o}</p>
-          {referencia && !referencia.referencia && <div className="mt-1.5"><SemReferencia modo={modo} /></div>}
+          {referencia && !referencia.referencia && !referencia.editais?.length && <div className="mt-1.5"><SemReferencia modo={modo} /></div>}
           <p className="text-muted mt-1.5">{dicaDeMelhora(def)} Seu melhor até agora: <b className="text-ink">{textoResultado(def, melhor)}</b>.{mudanca.texto ? ` ${mudanca.texto}.` : ""}</p>
           {extras.map((l) => (
             <p key={l.rotulo} className="mt-1.5"><span className="text-muted">{l.rotulo}:</span> <b>{l.texto}</b></p>
@@ -170,7 +170,7 @@ function ResumoGeral({ lista, modo, comFaixas = false }) {
       </p>
       {comFaixas && (
         <p className="text-[0.75rem] text-ink leading-snug mt-1.5" data-testid="nota-referencias">
-          Onde existe tabela oficial de referência (Cooper, flexão, sentar e levantar), a faixa aparece no teste, com a fonte. Nos demais testes não existe tabela oficial: a comparação é só {modo === "aluno" ? "com você" : "com o próprio aluno"}.
+          Onde existe tabela oficial de referência (como o Cooper, a flexão e os testes de risco de queda do idoso), a faixa aparece no teste, com a fonte. Nos demais testes não existe tabela oficial: a comparação é só {modo === "aluno" ? "com você" : "com o próprio aluno"}.
         </p>
       )}
     </Card>

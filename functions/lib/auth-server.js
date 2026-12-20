@@ -13,6 +13,10 @@ function trialVencido(treinador) {
   return !!treinador && situacaoAssinatura(treinador).somenteLeitura;
 }
 
+// Rotas em que o personal sem direito a gravar ainda pode escrever: pedir a assinatura e falar com o suporte (a dúvida de cobrança
+// é justamente de quem está com a assinatura vencida).
+const ROTAS_LIVRES_EM_LEITURA = ['/api/assinatura', '/api/suporte'];
+
 // O que um aluno pode fazer conforme o status da ficha. Inativo perde o acesso; quem se cadastrou sozinho e espera a
 // aprovação do personal ('aguardando') só passa onde a rota pede `permitirAguardando` (o /api/me, que mostra a tela de espera).
 function acessoDoAluno(aluno, uid, opcoes = {}) {
@@ -72,7 +76,7 @@ async function verifyRequestAuth(req, supabase, opcoes = {}) {
     // mas não cria nem altera nada até regularizar. Só o pedido de assinatura passa.
     const situacao = situacaoAssinatura(treinador);
     const somenteLeitura = situacao.somenteLeitura;
-    if (somenteLeitura && !['GET', 'HEAD', 'OPTIONS'].includes(req.method) && req.path !== '/api/assinatura') {
+    if (somenteLeitura && !['GET', 'HEAD', 'OPTIONS'].includes(req.method) && !ROTAS_LIVRES_EM_LEITURA.includes(req.path)) {
       const err = new Error(
         situacao.estado === 'vencido'
           ? 'Sua assinatura venceu. Você pode consultar seus dados, mas para criar ou alterar é preciso renovar.'
@@ -123,4 +127,4 @@ function requireRole(auth, ...roles) {
   }
 }
 
-module.exports = { acessoDoAluno, verifyRequestAuth, assertAlunoDoTreinador, comoAluno, requireRole, trialVencido };
+module.exports = { ROTAS_LIVRES_EM_LEITURA, acessoDoAluno, verifyRequestAuth, assertAlunoDoTreinador, comoAluno, requireRole, trialVencido };

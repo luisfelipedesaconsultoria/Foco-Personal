@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import { useMensagens, useEnviarMensagem, useMarcarMensagensLidas } from "../hooks/useData";
+import { useMensagens, useEnviarMensagem, useMarcarMensagensLidas, useSuporteMensagens, useResponderChamado, useLerChamado } from "../hooks/useData";
+import { RESPOSTAS_PRONTAS } from "../lib/suporte";
 import { Spinner, EmptyState, ErrorState, inputCls } from "./ui";
 import { useToast } from "./Toast";
 import { IconSend, IconMegaphone } from "../icons";
@@ -20,6 +21,11 @@ const RESPOSTAS = {
   ],
 };
 
+// De onde vem a conversa: o chat com o aluno (padrão) ou o chamado de suporte. Cada canal diz como ler, enviar, marcar como lida
+// e quais frases prontas oferece; o desenho da conversa (bolhas, dias, envio com nova tentativa) é um só.
+const CANAL_ALUNO = { usarLista: useMensagens, usarEnviar: useEnviarMensagem, usarLer: useMarcarMensagensLidas, respostas: RESPOSTAS, vazio: ["Nenhuma mensagem ainda", "Mande o primeiro oi."], placeholder: "Escreva uma mensagem" };
+export const CANAL_SUPORTE = { usarLista: useSuporteMensagens, usarEnviar: useResponderChamado, usarLer: useLerChamado, respostas: RESPOSTAS_PRONTAS, vazio: ["Nenhuma mensagem ainda", "Conte o que aconteceu."], placeholder: "Escreva sua resposta" };
+
 // A conversa aberta confere se chegou mensagem nova a cada poucos segundos (só com a tela visível).
 const INTERVALO_MS = 8000;
 
@@ -38,12 +44,12 @@ function rotuloDia(iso) {
 }
 
 // Thread de chat reutilizável — usada tanto na tela do aluno (sem alunoId: fala com o
-// próprio treinador) quanto na ficha do aluno pelo treinador (com alunoId). `meuPapel`
-// decide o lado das bolhas: a mensagem de quem está vendo fica à direita.
-export default function Chat({ alunoId, meuPapel, respostasRapidas = true }) {
-  const { data, loading, error, refetch, reload } = useMensagens(alunoId);
-  const enviar = useEnviarMensagem(alunoId);
-  const marcarLidas = useMarcarMensagensLidas(alunoId);
+// próprio treinador) quanto na ficha do aluno pelo treinador (com alunoId) e nos chamados de suporte (`canal` = CANAL_SUPORTE,
+// com o id do chamado em `alunoId`). `meuPapel` decide o lado das bolhas: a mensagem de quem está vendo fica à direita.
+export default function Chat({ alunoId, meuPapel, respostasRapidas = true, canal = CANAL_ALUNO, aoEnviar }) {
+  const { data, loading, error, refetch, reload } = canal.usarLista(alunoId);
+  const enviar = canal.usarEnviar(alunoId);
+  const marcarLidas = canal.usarLer(alunoId);
   const toast = useToast();
   const [texto, setTexto] = useState("");
   // Mensagens que já saíram da caixa de texto e ainda não foram confirmadas pelo servidor (estado: "enviando" ou "falhou").
@@ -88,6 +94,7 @@ export default function Chat({ alunoId, meuPapel, respostasRapidas = true }) {
       try {
         await enviar(t);
         await refetch();
+        if (aoEnviar) aoEnviar(); // quem mostra o estado da conversa (ex.: o cabeçalho do chamado) atualiza junto
         setPendentes((l) => l.filter((p) => p.id !== id));
       } catch (err) {
         setPendentes((l) => l.map((p) => (p.id === id ? { ...p, estado: "falhou" } : p)));
@@ -117,7 +124,7 @@ export default function Chat({ alunoId, meuPapel, respostasRapidas = true }) {
         ) : error && !data ? (
           <ErrorState message={error} onRetry={reload} />
         ) : !conversa.length ? (
-          <EmptyState icon={IconMegaphone} title="Nenhuma mensagem ainda" description="Mande o primeiro oi." />
+          <EmptyState icon={IconMegaphone} title={canal.vazio[0]} description={canal.vazio[1]} />
         ) : (
           conversa.map((m, i) => {
             const meu = m.remetente === meuPapel;
@@ -146,9 +153,9 @@ export default function Chat({ alunoId, meuPapel, respostasRapidas = true }) {
         <div ref={fimRef} />
       </div>
 
-      {respostasRapidas && !texto && (RESPOSTAS[meuPapel] || []).length > 0 && (
+      {respostasRapidas && !texto && (canal.respostas[meuPapel] || []).length > 0 && (
         <div className="flex flex-wrap gap-2 mt-4" role="group" aria-label="Respostas rápidas" data-testid="respostas-rapidas">
-          {RESPOSTAS[meuPapel].map(([rotulo, frase]) => (
+          {canal.respostas[meuPapel].map(([rotulo, frase]) => (
             <button key={rotulo} type="button" onClick={() => usarResposta(frase)} className="f-tecla toque">{rotulo}</button>
           ))}
         </div>
@@ -159,7 +166,7 @@ export default function Chat({ alunoId, meuPapel, respostasRapidas = true }) {
           ref={campoRef}
           className={`${inputCls} resize-none flex-1`}
           rows={1}
-          placeholder="Escreva uma mensagem"
+          placeholder={canal.placeholder}
           aria-label="Mensagem"
           value={texto}
           onChange={(e) => setTexto(e.target.value)}

@@ -18,7 +18,8 @@ const { LOTE3 } = require('../functions/lib/catalogo/exercicios-lote3.js');
 const { LOTE4 } = require('../functions/lib/catalogo/exercicios-lote4.js');
 const { LOTE5 } = require('../functions/lib/catalogo/exercicios-lote5.js');
 const { LOTE6 } = require('../functions/lib/catalogo/exercicios-lote6.js');
-const NOVOS = [...NOVOS_1, ...LOTE2, ...LOTE3, ...LOTE4, ...LOTE5, ...LOTE6];
+const { TESTES: TESTES_PROTOCOLO } = require('../functions/lib/catalogo/exercicios-testes.js');
+const NOVOS = [...NOVOS_1, ...LOTE2, ...LOTE3, ...LOTE4, ...LOTE5, ...LOTE6, ...TESTES_PROTOCOLO];
 const { EXISTENTES_EN } = require('../functions/lib/catalogo/exercicios-existentes.js');
 
 const RAIZ = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');

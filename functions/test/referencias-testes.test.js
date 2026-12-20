@@ -1,7 +1,7 @@
 // Tabelas de referência dos testes: cada resultado cai na faixa publicada (por sexo e idade); sem tabela oficial, nada é inventado.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { classificar, comTabela, referenciasDoAluno, TABELAS } = require('../lib/referencias-testes');
+const { classificar, comTabela, comEdital, editaisDoTeste, EDITAIS, referenciasDoAluno, TABELAS } = require('../lib/referencias-testes');
 const { efetivas, GRUPOS } = require('../lib/regras');
 
 const COOPER = 'Teste de Cooper: corrida de 12 minutos (metros)';
@@ -9,7 +9,7 @@ const FLEXAO = 'Flexão de braço';
 const CADEIRA = 'Sentar e levantar da cadeira (30 s)';
 
 test('só os testes com tabela oficial publicada têm referência', () => {
-  assert.deepEqual(comTabela().sort(), [COOPER, FLEXAO, CADEIRA].sort());
+  assert.deepEqual(comTabela().sort(), [COOPER, FLEXAO, CADEIRA, 'Timed Up and Go (segundos)', 'Equilíbrio em 4 estágios (CDC STEADI)', 'Sentar e levantar 5 vezes (segundos)', 'Velocidade de marcha de 4 m (segundos)', 'Força de preensão manual (dinamômetro)'].sort());
   for (const sem of ['Prancha abdominal (segundos)', 'Salto vertical com contramovimento', 'Agachamento livre', 'Corrida de 5 km: tempo (minutos)', 'Sentar e alcançar (centímetros)', 'Caminhada de 6 minutos (metros)', 'Teste que o personal criou']) {
     assert.deepEqual(classificar(sem, 100, { sexo: 'masculino', idade: 30 }), { referencia: false }, sem);
   }
@@ -94,6 +94,99 @@ test('Cadeira em 30 s (CDC): abaixo do corte da idade e do sexo é "abaixo da m�
   assert.equal(c(20, 'masculino', 95).aplicavel, false);
 });
 
+
+const TUG = 'Timed Up and Go (segundos)';
+const QUATRO = 'Equilíbrio em 4 estágios (CDC STEADI)';
+const CINCO = 'Sentar e levantar 5 vezes (segundos)';
+const MARCHA = 'Velocidade de marcha de 4 m (segundos)';
+const PREENSAO = 'Força de preensão manual (dinamômetro)';
+
+test('idosos: TUG e equilíbrio do CDC (65+), cadeira de 5 vezes, marcha e preensão do EWGSOP2 (60+)', () => {
+  const idoso = { sexo: 'feminino', idade: 70 };
+  assert.equal(classificar(TUG, 11.9, idoso).rotulo, 'Abaixo do corte de risco');
+  assert.equal(classificar(TUG, 12, idoso).rotulo, 'Risco de queda', '12 segundos ou mais é risco');
+  assert.equal(classificar(TUG, 12, idoso).nivel, 1);
+  assert.equal(classificar(TUG, 10, { sexo: 'feminino', idade: 62 }).aplicavel, false, 'o corte do CDC vale a partir dos 65 anos');
+  assert.equal(classificar(TUG, 10, { sexo: 'feminino' }).aplicavel, false, 'sem idade, não classifica');
+  assert.equal(classificar(QUATRO, 2, idoso).rotulo, 'Risco de queda', 'não segurou o tandem (3 estágios)');
+  assert.equal(classificar(QUATRO, 3, idoso).rotulo, 'Segurou a posição tandem');
+  assert.equal(classificar(CINCO, 15, idoso).rotulo, 'Dentro do esperado', '15 s não passa do corte (mais de 15)');
+  assert.equal(classificar(CINCO, 15.1, idoso).rotulo, 'Baixa força muscular');
+  assert.equal(classificar(MARCHA, 5, idoso).rotulo, 'Desempenho físico baixo', '4 m em 5 s = 0,8 m/s');
+  assert.equal(classificar(MARCHA, 4.9, idoso).rotulo, 'Acima do corte');
+  assert.equal(classificar(PREENSAO, 26.9, { sexo: 'masculino', idade: 70 }).rotulo, 'Baixa força muscular');
+  assert.equal(classificar(PREENSAO, 27, { sexo: 'masculino', idade: 70 }).rotulo, 'Acima do corte');
+  assert.equal(classificar(PREENSAO, 15.9, idoso).rotulo, 'Baixa força muscular', 'mulheres: corte de 16 kg');
+  assert.equal(classificar(PREENSAO, 16, idoso).rotulo, 'Acima do corte');
+  assert.equal(classificar(PREENSAO, 30, { idade: 70 }).aplicavel, false, 'a preensão depende do sexo');
+  for (const nome of [TUG, QUATRO, CINCO, MARCHA, PREENSAO]) assert.ok(classificar(nome, 10, idoso).citacao.length > 40, nome);
+});
+
+test('concursos: o aluno é comparado com o mínimo e a nota máxima de cada edital, por sexo', () => {
+  const barra = (v, sexo) => editaisDoTeste('Barra fixa', v, sexo);
+  const pf = barra(2, 'masculino').find((e) => e.id === 'pf2021');
+  assert.equal(pf.atingiu, true, 'PF: 2 flexões é o mínimo');
+  assert.equal(pf.minimo, '2 reps ou mais');
+  assert.equal(barra(1, 'masculino').find((e) => e.id === 'pf2021').atingiu, false);
+  assert.equal(barra(5, 'masculino').find((e) => e.id === 'pf2021').notaMaxima, true, 'PF: 5 flexões é a nota máxima');
+  assert.equal(barra(8, 'masculino').find((e) => e.id === 'prf2021').notaMaxima, false, 'PRF pede 9 para a nota máxima');
+  assert.equal(barra(9, 'masculino').find((e) => e.id === 'prf2021').notaMaxima, true);
+  assert.equal(barra(1, 'feminino').find((e) => e.id === 'espcex2026').atingiu, true, 'Exército: 1 barra para mulheres');
+  assert.equal(barra(1, 'feminino').find((e) => e.id === 'pf2021'), undefined, 'PF e PRF usam a suspensão para as mulheres, não a barra');
+  const susp = editaisDoTeste('Barra fixa: suspensão com queixo acima (segundos)', 14, 'feminino');
+  assert.equal(susp.find((e) => e.id === 'pf2021').atingiu, false, 'PF: mínimo de 15 s');
+  assert.equal(susp.find((e) => e.id === 'prf2021').atingiu, true, 'PRF: mínimo de 10 s');
+  assert.equal(editaisDoTeste('Barra fixa: suspensão com queixo acima (segundos)', 14, 'masculino').length, 0, 'homens fazem a barra dinâmica');
+});
+
+test('concursos: provas em que menos é melhor (shuttle e natação) exigem ser melhor que o limite quando o edital diz "abaixo de"', () => {
+  const shuttle = (v, sexo) => editaisDoTeste('Shuttle run 9,14 m com blocos (segundos)', v, sexo)[0];
+  assert.equal(shuttle(13.99, 'masculino').atingiu, true);
+  assert.equal(shuttle(14, 'masculino').atingiu, false, 'PRF: 14 segundos ou mais reprova');
+  assert.equal(shuttle(10.99, 'masculino').notaMaxima, true);
+  assert.equal(shuttle(11, 'masculino').notaMaxima, false, 'a nota máxima é abaixo de 11 s');
+  assert.equal(shuttle(15.5, 'feminino').atingiu, true);
+  assert.equal(shuttle(16, 'feminino').atingiu, false);
+  assert.equal(shuttle(12, 'masculino').minimo, 'abaixo de 14 s');
+  const nado = (v, sexo) => editaisDoTeste('Nado de 50 m: tempo (segundos)', v, sexo)[0];
+  assert.equal(nado(56, 'masculino').atingiu, true);
+  assert.equal(nado(56.01, 'masculino').atingiu, false);
+  assert.equal(nado(49.9, 'masculino').notaMaxima, true);
+  assert.equal(nado(64, 'feminino').atingiu, true);
+});
+
+test('concursos: Cooper, salto, abdominal e flexão batem com o texto dos editais', () => {
+  const por = (nome, v, sexo) => Object.fromEntries(editaisDoTeste(nome, v, sexo).map((e) => [e.id, e]));
+  const c = por(COOPER, 2450, 'masculino');
+  assert.equal(c.espcex2026.atingiu, true, 'EsPCEx: 2.450 m para homens');
+  assert.equal(c.prf2021.atingiu, true);
+  assert.equal(c.pf2021.notaMaxima, false, 'PF: nota máxima é mais de 2.600 m');
+  assert.equal(por(COOPER, 2601, 'masculino').pf2021.notaMaxima, true);
+  assert.equal(por(COOPER, 2600, 'masculino').pf2021.notaMaxima, false);
+  assert.equal(por(COOPER, 2099, 'feminino').espcex2026.atingiu, false);
+  assert.equal(por(COOPER, 2100, 'feminino').espcex2026.atingiu, true);
+  assert.equal(por('Salto horizontal (broad jump)', 200, 'masculino').pf2021.notaMaxima, true);
+  assert.equal(por('Salto horizontal (broad jump)', 200, 'masculino').prf2021.atingiu, false, 'PRF: mínimo de 2,01 m para homens');
+  assert.equal(por('Abdominal completo (sit-up)', 28, 'feminino').prf2021.atingiu, true);
+  assert.equal(por('Abdominal completo (sit-up)', 27, 'feminino').prf2021.atingiu, false);
+  assert.equal(por('Flexão de braço', 12, 'feminino').espcex2026.atingiu, true, 'EsPCEx: 12 flexões sem apoio de joelhos para mulheres');
+  assert.equal(por('Abdominal supra em 3 minutos', 30, 'masculino').espcex2026.atingiu, true);
+});
+
+test('concursos: sem sexo no cadastro o edital pede o dado; teste sem edital devolve lista vazia; todo edital cita a fonte', () => {
+  const r = editaisDoTeste('Barra fixa', 5, null);
+  assert.ok(r.length >= 2 && r.every((e) => e.aplicavel === false && /sexo/.test(e.motivo)));
+  assert.deepEqual(editaisDoTeste('Prancha abdominal (segundos)', 90, 'masculino'), []);
+  assert.deepEqual(editaisDoTeste('Barra fixa', 0, 'masculino').map((e) => e.atingiu), [null, null, null], 'sem resultado, não afirma nada');
+  for (const e of EDITAIS) {
+    assert.ok(/Edital/.test(e.completo) && e.completo.length > 60, e.id);
+    for (const [prova, sexos] of Object.entries(e.provas)) {
+      assert.ok(comEdital().includes(prova));
+      for (const p of Object.values(sexos)) assert.ok(p.min > 0 && ['maior', 'menor'].includes(p.sentido), `${e.id} ${prova}`);
+    }
+  }
+});
+
 test('a regra testes.classificacao vem ligada por padrão e o personal (e o aluno) podem desligar', () => {
   assert.ok(GRUPOS.testes && GRUPOS.testes.classificacao.bool);
   assert.equal(efetivas({}, {}).testes.classificacao, true);
@@ -113,7 +206,8 @@ test('referenciasDoAluno: usa sexo e idade do cadastro e devolve só "referencia
   assert.equal(r.oculto, false);
   assert.equal(r.itens.length, 3);
   assert.equal(r.itens[0].rotulo, 'Acima da média', '30 anos: 2.300 m cai em 2.300 a 2.700 m');
-  assert.deepEqual(r.itens[1], { nome: 'Prancha abdominal (segundos)', referencia: false });
+  assert.deepEqual(r.itens[1], { nome: 'Prancha abdominal (segundos)', referencia: false, editais: [] });
+  assert.equal(r.itens[0].editais.length, 3, 'o Cooper aparece nos três editais');
   assert.equal(r.itens[2].aplicavel, true);
 });
 

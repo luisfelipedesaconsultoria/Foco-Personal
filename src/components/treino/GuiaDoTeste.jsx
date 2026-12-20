@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Sheet, PrimaryButton, OutlineButton } from "../ui";
 import { ABAS_DO_GUIA, guiaDoTeste, mmss } from "../../lib/guiaTestes";
+import { fonteDoTeste, padraoDe } from "../../lib/testes";
 import { IconCheck } from "../../icons";
 
 // Guia de aplicação do teste: a mesma ficha, na mesma ordem, para todos os testes (Preparar · Aplicar · Registrar).
@@ -60,7 +61,12 @@ export default function GuiaDoTeste({ def, titulo, explicacaoBiblioteca, aba, on
 
         {aba === "preparar" && (
           <div className="space-y-4" data-testid="guia-preparar">
-            <div><Rotulo>Para que serve</Rotulo><p className="text-[0.875rem] leading-relaxed">{g.serve}</p></div>
+            <div>
+              <Rotulo>Para que serve</Rotulo>
+              <p className="text-[0.875rem] leading-relaxed">{g.serve}</p>
+              {fonteDoTeste(def.nome) && <p className="text-[0.75rem] text-muted leading-snug mt-1.5" data-testid="fonte-teste">Fonte do protocolo: {fonteDoTeste(def.nome)}.</p>}
+              {padraoDe(def.nome) && <p className="text-[0.75rem] text-muted leading-snug mt-1" data-testid="aviso-adaptado">Versão adaptada: não compare o resultado com o do teste padrão.</p>}
+            </div>
             <div>
               <Rotulo>Material</Rotulo>
               <ul className="space-y-1.5">{g.material.map((m) => <li key={m} className="flex gap-2 text-[0.875rem] leading-snug"><span className="text-muted">•</span><span>{m}</span></li>)}</ul>

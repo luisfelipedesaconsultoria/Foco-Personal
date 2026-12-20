@@ -14,13 +14,14 @@ import { AulaTreinadorProvider, useAulaTreinador } from "../../context/AulaTrein
 import { AulaGlobaisTreinador } from "../../components/aula/AulaGlobais";
 import { precarregar } from "../../lib/precarga";
 import { MarcaPersonal } from "../../components/ui";
+import { CHAVE_ONDE_ESTAVA } from "../../components/Suporte";
 import { identidadeDoPerfil } from "../../lib/identidade";
 import { IconHome, IconPeople, IconGrid, IconAlert, IconPlus, IconCalendar } from "../../icons";
 
 // No celular: quatro superfícies e o botão de ações rápidas (+) no meio.
 //   Hoje (o dia e quem precisa de você: o selo mostra os assuntos de Atenção) · Agenda · + · Alunos (situação de cada um) · Mais
 // Tudo o que não pede o personal todo dia fica em Mais. Treinos e Avaliações são abas de Alunos; a aula ao vivo marca Hoje.
-const TAMBEM_MAIS = ["/treinador/retencao", "/treinador/tutorial", "/treinador/comunicar", "/treinador/notificacao", "/treinador/recados", "/treinador/publicar-relatorio", "/treinador/automacoes", "/treinador/combinados", "/treinador/pagina", "/treinador/perfil", "/treinador/financeiro", "/treinador/recibo"];
+const TAMBEM_MAIS = ["/treinador/suporte", "/treinador/retencao", "/treinador/tutorial", "/treinador/comunicar", "/treinador/notificacao", "/treinador/recados", "/treinador/publicar-relatorio", "/treinador/automacoes", "/treinador/combinados", "/treinador/pagina", "/treinador/perfil", "/treinador/financeiro", "/treinador/recibo"];
 const montarNavCelular = (badgeAtencao) => [
   { to: "/treinador", icon: IconHome, label: "Hoje", end: true, badge: badgeAtencao, tambem: ["/treinador/atencao", "/treinador/ajustes", "/treinador/caixa", "/treinador/videos", "/treinador/cardio"] },
   { to: "/treinador/agenda", icon: IconCalendar, label: "Agenda" },
@@ -62,6 +63,10 @@ function LayoutCorpo({ treinador }) {
   useEffect(() => precarregar("treinador"), []);
   const atencao = useAtencao();
   const { pathname } = useLocation();
+  // Guarda a última tela de trabalho: se o personal abrir um chamado de suporte, a administração vê onde ele estava.
+  useEffect(() => {
+    if (!pathname.startsWith("/treinador/suporte")) window.sessionStorage.setItem(CHAVE_ONDE_ESTAVA, pathname);
+  }, [pathname]);
 
   const handleLogout = async () => {
     await logout();

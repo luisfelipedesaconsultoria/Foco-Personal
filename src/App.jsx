@@ -51,6 +51,8 @@ const CardioTreinador = lazy(() => import("./pages/treinador/Cardio"));
 const Treinos = lazy(() => import("./pages/treinador/Treinos"));
 const AlunoDetalhe = lazy(() => import("./pages/treinador/AlunoDetalhe"));
 const MensagensAluno = lazy(() => import("./pages/treinador/MensagensAluno"));
+const SuporteLista = lazy(() => import("./pages/suporte/SuporteLista"));
+const SuporteChamado = lazy(() => import("./pages/suporte/SuporteChamado"));
 const GerarPlano = lazy(() => import("./pages/treinador/GerarPlano"));
 const RelatorioAluno = lazy(() => import("./pages/treinador/RelatorioAluno"));
 const Videos = lazy(() => import("./pages/treinador/Videos"));
@@ -130,6 +132,8 @@ function TelaCarregando() {
 
 // Tocar num aviso abre o app com ?para=aluno|treinador. Se o aparelho estiver conectado em outra
 // conta (ex.: a de administração), explica em vez de abrir uma tela que não é a do aviso.
+// Áreas para onde um aviso pode abrir o app (a administração recebe os avisos do suporte).
+const RAIZES_DE_AVISO = ["/aluno", "/treinador", "/admin"];
 const NOME_PAPEL = { aluno: "aluno", treinador: "treinador", admin: "administração" };
 function AvisoContaErrada() {
   const { role, profile, logout } = useAuth();
@@ -137,7 +141,7 @@ function AvisoContaErrada() {
   const [para, setPara] = React.useState(() => window.sessionStorage.getItem("aviso:para"));
   React.useEffect(() => {
     const p = new URLSearchParams(search).get("para");
-    if (p === "aluno" || p === "treinador") {
+    if (p === "aluno" || p === "treinador" || p === "admin") {
       window.sessionStorage.setItem("aviso:para", p);
       setPara(p);
     }
@@ -165,7 +169,7 @@ function OuvirPush() {
   React.useEffect(() => {
     if (!("serviceWorker" in navigator)) return undefined;
     const aoMensagem = (e) => {
-      const destino = e.data && e.data.type === "abrir-destino" ? caminhoInterno(e.data.destino) : null;
+      const destino = e.data && e.data.type === "abrir-destino" ? caminhoInterno(e.data.destino, RAIZES_DE_AVISO) : null;
       if (destino) navigate(destino);
     };
     navigator.serviceWorker.addEventListener("message", aoMensagem);
@@ -177,7 +181,7 @@ function OuvirPush() {
     try {
       parar = onMessage(getMessaging(firebaseApp), (payload) => {
         const n = payload.notification || {};
-        const destino = caminhoInterno(payload.data && payload.data.destino);
+        const destino = caminhoInterno(payload.data && payload.data.destino, RAIZES_DE_AVISO);
         window.dispatchEvent(new Event("avisos:novo"));
         toast([n.title, n.body].filter(Boolean).join(": ") || "Novo aviso", "ok", destino ? { rotulo: "Abrir", onClick: () => navigate(destino) } : null);
       });
@@ -342,6 +346,8 @@ function AppRoutes() {
         <Route path="atencao" element={<Atencao />} />
         <Route path="preparado" element={<Preparado />} />
         <Route path="mais" element={<Mais />} />
+        <Route path="suporte" element={<SuporteLista papel="treinador" />} />
+        <Route path="suporte/:id" element={<SuporteChamado papel="treinador" />} />
         <Route path="tutorial" element={<TutorialTreinador />} />
         <Route path="alunos/:alunoId/gerar-plano" element={<GerarPlano />} />
         <Route path="alunos/:alunoId/relatorio" element={<RelatorioAluno />} />
@@ -379,6 +385,8 @@ function AppRoutes() {
         <Route path="biblioteca" element={<AdminBiblioteca />} />
         <Route path="configuracoes" element={<AdminConfiguracoes />} />
         <Route path="mais" element={<AdminMais />} />
+        <Route path="suporte" element={<SuporteLista papel="admin" />} />
+        <Route path="suporte/:id" element={<SuporteChamado papel="admin" />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

@@ -89,7 +89,7 @@ test('o ranqueador escolhe o treino da situação do aluno e esconde os de situa
   assert.match(topo({ restricoes: ['pescoco'] })[0], /pescoco/);
   assert.match(topo({ restricoes: ['quadril'] })[0], /quadril/);
   const comum = topo({});
-  for (const t of comum) assert.doesNotMatch(t, /gestante|osteoporose|hernia de disco|pressao alta|retorno apos|maturidade|punho|tornozelo|pescoco|quadril livre/, `apareceu para quem não precisa: ${t}`);
+  for (const t of comum) assert.doesNotMatch(t, /gestante|osteoporose|hernia de disco|pressao alta|retorno apos|maturidade|idosos:|jovens|punho|tornozelo|pescoco|quadril livre/, `apareceu para quem não precisa: ${t}`);
 });
 
 test('o ranqueador acha treino de 1 e 2 dias, em casa e só em máquinas, para o perfil pedido', () => {

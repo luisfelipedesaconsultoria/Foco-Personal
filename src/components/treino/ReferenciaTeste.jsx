@@ -16,10 +16,61 @@ export function SemReferencia({ modo = "aluno" }) {
   );
 }
 
+// Índices dos concursos (TAF) que pedem este teste: o mínimo e a nota máxima de cada edital, para o sexo do aluno.
+// Fica recolhido (um toque abre) para não pesar no resultado de quem não faz concurso.
+function EditaisDoTeste({ itens }) {
+  const [aberto, setAberto] = useState(false);
+  if (!itens || !itens.length) return null;
+  return (
+    <div className="mt-1" data-testid="editais-teste">
+      <button type="button" onClick={() => setAberto((a) => !a)} aria-expanded={aberto} className="min-h-[40px] w-full flex items-center gap-1.5 text-[0.75rem] font-extrabold text-greenText text-left" data-testid="abrir-editais">
+        <IconInfo size={14} /> Índices de concursos ({itens.length})
+        <span className="ml-auto text-muted font-bold">{aberto ? "−" : "+"}</span>
+      </button>
+      {aberto && (
+        <ul className="space-y-2 pb-1">
+          {itens.map((e) => {
+            const nivel = e.atingiu === false ? 0 : e.notaMaxima ? 4 : 3;
+            const cor = corDe(nivel);
+            return (
+              <li key={e.id} className="rounded-[12px] bg-surface2 px-3 py-2" data-testid={`edital-${e.id}`}>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <b className="text-[0.8125rem]">{e.nome}</b>
+                  {e.aplicavel && e.atingiu != null && (
+                    <span className="inline-flex items-center h-6 px-2 rounded-[8px] text-[0.75rem] font-extrabold whitespace-nowrap" style={{ color: cor, background: `rgb(var(${COR_NIVEL[nivel]}) / 0.14)` }}>
+                      {e.atingiu ? (e.notaMaxima ? "Nota máxima" : "Atinge o mínimo") : "Abaixo do mínimo"}
+                    </span>
+                  )}
+                </div>
+                {e.aplicavel ? (
+                  <div className="text-[0.75rem] text-muted leading-snug mt-1">Mínimo: <b className="text-ink">{e.minimo}</b>{e.maximo ? <> · nota máxima: <b className="text-ink">{e.maximo}</b></> : null}</div>
+                ) : (
+                  <div className="text-[0.75rem] text-muted leading-snug mt-1">{e.motivo}</div>
+                )}
+                <div className="text-[0.6875rem] text-muted leading-snug mt-1">{e.completo}</div>
+              </li>
+            );
+          })}
+          <li className="text-[0.75rem] text-muted leading-snug">Os índices mudam de um concurso para outro: confira sempre o edital vigente da seleção do aluno.</li>
+        </ul>
+      )}
+    </div>
+  );
+}
+
 // `r`: um item de /api/treino-sessoes?referencias=1. Devolve null quando não há o que mostrar (sem dado ainda).
 export default function ReferenciaTeste({ r, modo = "aluno", compacto = false }) {
-  const [fonte, setFonte] = useState(false);
   if (!r) return null;
+  return (
+    <>
+      <FaixaDeReferencia r={r} modo={modo} compacto={compacto} />
+      <EditaisDoTeste itens={r.editais} />
+    </>
+  );
+}
+
+function FaixaDeReferencia({ r, modo, compacto }) {
+  const [fonte, setFonte] = useState(false);
   if (!r.referencia) return <SemReferencia modo={modo} />;
   if (!r.aplicavel) {
     return (

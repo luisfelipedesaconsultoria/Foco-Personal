@@ -37,7 +37,11 @@ const { saida, erros } = await sessao(`${base}?demo=treinador&ir=/treinador/trei
   r.vazio = await temTexto("Nada com esse filtro");
   await clicarTexto("Limpar filtros");
   await dormir(400);
-  r.limpou = (await temTexto("ABC · Hipertrofia")) && (await temTexto("Meia maratona"));
+  // A lista é paginada: com os públicos novos ela passa de uma página, então confere pelo contador e filtra de novo para abrir cada programa.
+  r.limpou = await temTexto("16 modelos");
+  r.publicos = await ev(`[...document.querySelectorAll('[role=group][aria-label=Modalidade] button')].map((b) => b.innerText.trim()).filter((t) => /Crianças e jovens|Idosos|Performance|Concursos/.test(t)).every((t) => !/\\(0\\)$/.test(t))`);
+  await clicarTexto("Musculação (", { seletor: "[aria-label=Modalidade] button" });
+  await dormir(400);
   // Prévia do programa: contexto em uma linha, treinos um por vez, ação principal.
   await clicarTexto("ABC · Hipertrofia", { seletor: "button" });
   await dormir(600);
@@ -52,6 +56,8 @@ const { saida, erros } = await sessao(`${base}?demo=treinador&ir=/treinador/trei
   await dormir(400);
 
   // Editor de um programa de corrida (exercício em minutos): sem carga, com "Minutos" e estímulos de corrida.
+  await clicarTexto("Corrida (", { seletor: "[aria-label=Modalidade] button" });
+  await dormir(400);
   await clicarTexto("Meia maratona", { seletor: "button" });
   await dormir(500);
   await clicarTexto("Personalizar e atribuir");
@@ -81,6 +87,7 @@ confere("Botões de nível, com quantidades", /^Todos/.test(saida.niveis) && /In
 confere("Escolher a modalidade filtra a lista", saida.soCorrida);
 confere("Escolher o nível filtra junto com a modalidade", saida.nivelAvancado && saida.contadorLista);
 confere("Sem resultado mostra o aviso e Limpar filtros volta tudo", saida.vazio && saida.limpou);
+confere("Crianças e jovens, Idosos, Performance e Concursos (TAF) têm programa pronto", saida.publicos);
 confere("Prévia: modalidade, nível e objetivo em uma linha, e a ação principal", saida.previaContexto && saida.previaAcao);
 confere("Prévia mostra um treino por vez", saida.diaA && saida.diaB);
 confere("Editor: mais detalhes recolhidos", saida.editorDetalhes);

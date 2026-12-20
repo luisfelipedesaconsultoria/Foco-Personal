@@ -248,6 +248,10 @@ export const demoTreinosTemplates = [
   { id: "tt10", nome: "Natação: técnica e resistência", modalidade: "natacao", nivel: "iniciante", objetivo: "saude", usos: 0, compartilhado: true, editavel: false, semanas: 6, descricao: null, dias: [{ nome: "Piscina", exercicios: [{ nome: "Nado crawl (minutos)", series: Array.from({ length: 1 }, () => ({ reps: 20, carga: null })) }, { nome: "Nado costas (minutos)", series: Array.from({ length: 1 }, () => ({ reps: 10, carga: null })) }] }], exercicios: [] },
   { id: "tt11", nome: "Lutas: condicionamento em rounds", modalidade: "lutas", nivel: "avancado", objetivo: "condicionamento", usos: 0, compartilhado: true, editavel: false, semanas: 8, descricao: null, dias: [{ nome: "Rounds", exercicios: [{ nome: "Rounds de sombra: shadow boxing (minutos)", series: Array.from({ length: 4 }, () => ({ reps: 3, carga: null })) }, { nome: "Pular corda em rounds (minutos)", series: Array.from({ length: 3 }, () => ({ reps: 3, carga: null })) }] }], exercicios: [] },
   { id: "tt12", nome: "Futebol: velocidade e agilidade", modalidade: "futebol", nivel: "intermediario", objetivo: "futebol", usos: 0, compartilhado: true, editavel: false, semanas: 8, descricao: null, dias: [{ nome: "Campo", exercicios: [{ nome: "Sprints repetidos de 30 m (metros)", series: Array.from({ length: 6 }, () => ({ reps: 30, carga: null })) }, { nome: "Corrida em zigue-zague com cones (metros)", series: Array.from({ length: 4 }, () => ({ reps: 20, carga: null })) }] }], exercicios: [] },
+  { id: "tt13", nome: "Jovens: coordenação e força básica (2x)", modalidade: "jovens", nivel: "iniciante", objetivo: "jovens", usos: 0, compartilhado: true, editavel: false, semanas: 6, descricao: null, dias: [{ nome: "Força básica", exercicios: [{ nome: "Agachamento livre", series: Array.from({ length: 2 }, () => ({ reps: 10, carga: null })) }, { nome: "Flexão inclinada (mãos elevadas)", series: Array.from({ length: 2 }, () => ({ reps: 8, carga: null })) }, { nome: "Remada invertida na mesa", series: Array.from({ length: 2 }, () => ({ reps: 8, carga: null })) }] }], exercicios: [] },
+  { id: "tt14", nome: "Idosos: força com máquinas (3x)", modalidade: "idosos", nivel: "intermediario", objetivo: "idosos", usos: 0, compartilhado: true, editavel: false, semanas: 12, descricao: null, dias: [{ nome: "Pernas", exercicios: [{ nome: "Leg press 45°", series: Array.from({ length: 3 }, () => ({ reps: 10, carga: null })) }, { nome: "Cadeira extensora", series: Array.from({ length: 3 }, () => ({ reps: 10, carga: null })) }, { nome: "Equilíbrio unipodal (segundos)", series: Array.from({ length: 2 }, () => ({ reps: 30, carga: null })) }] }], exercicios: [] },
+  { id: "tt15", nome: "Atleta: força e potência (3x)", modalidade: "performance", nivel: "intermediario", objetivo: "performance", usos: 0, compartilhado: true, editavel: false, semanas: 8, descricao: null, dias: [{ nome: "Pernas", exercicios: [{ nome: "Agachamento com barra", series: Array.from({ length: 4 }, () => ({ reps: 5, carga: null })) }, { nome: "Salto vertical com contramovimento", series: Array.from({ length: 4 }, () => ({ reps: 5, carga: null })) }, { nome: "Nórdica (Nordic hamstring)", series: Array.from({ length: 3 }, () => ({ reps: 5, carga: null })) }] }], exercicios: [] },
+  { id: "tt16", nome: "Concurso (TAF): polícias federais, barra, flexão e corrida (4x)", modalidade: "taf", nivel: "intermediario", objetivo: "taf", usos: 0, compartilhado: true, editavel: false, semanas: 12, descricao: null, dias: [{ nome: "Barra e flexão", exercicios: [{ nome: "Barra fixa", series: Array.from({ length: 5 }, () => ({ reps: 5, carga: null })) }, { nome: "Flexão de braço", series: Array.from({ length: 4 }, () => ({ reps: 12, carga: null })) }, { nome: "Remada invertida", series: Array.from({ length: 3 }, () => ({ reps: 10, carga: null })) }] }], exercicios: [] },
 ];
 
 // Treino do aluno em demonstração: programa com 3 dias; o aluno pode trocar de dia.
@@ -436,6 +440,33 @@ export const demoMensagens = [
   { id: "m3", remetente: "aluno", texto: "Combinado, obrigado!", enviadoEm: new Date(Date.now() - 18 * 3600 * 1000).toISOString(), lida: false },
 ];
 
+// Suporte (demonstração): três chamados. O personal da demonstração é "demo-t"; a administração vê os três.
+const horasAtras = (h) => new Date(Date.now() - h * 3600 * 1000).toISOString();
+export const DEMO_TREINADOR_ID = "demo-t";
+export const demoSuporte = [
+  {
+    id: "s1", categoria: "cobranca", titulo: "Dúvida sobre assinatura ou cobrança", status: "aberto", ultimaMsgPor: "admin", naoLidoAdmin: false, naoLidoTreinador: true,
+    contexto: { plano: "ativo", alunosAtivos: 12, rota: "/treinador/plano" }, treinador: { id: DEMO_TREINADOR_ID, nome: "Rafael Souza", marca: "Foco Rafa", email: "rafa@exemplo.com" }, criadoEm: horasAtras(30), atualizadoEm: horasAtras(2),
+    mensagens: [
+      { id: "s1m1", remetente: "treinador", texto: "Tenho uma dúvida sobre a minha assinatura do Foco Personal.\n\nO que aconteceu: paguei o Pix ontem e ainda aparece pendente.", enviadoEm: horasAtras(30) },
+      { id: "s1m2", remetente: "admin", texto: "Registrei o seu pagamento. A assinatura já aparece em dia no seu painel.", enviadoEm: horasAtras(2) },
+    ],
+  },
+  {
+    id: "s2", categoria: "sugestao", titulo: "Sugestão para o app", status: "resolvido", ultimaMsgPor: "admin", naoLidoAdmin: false, naoLidoTreinador: false,
+    contexto: { plano: "ativo", alunosAtivos: 12, rota: "/treinador/alunos" }, treinador: { id: DEMO_TREINADOR_ID, nome: "Rafael Souza", marca: "Foco Rafa", email: "rafa@exemplo.com" }, criadoEm: horasAtras(220), atualizadoEm: horasAtras(200),
+    mensagens: [
+      { id: "s2m1", remetente: "treinador", texto: "Tenho uma sugestão para o app.\n\nO que eu gostaria de poder fazer: filtrar os alunos por horário de treino.", enviadoEm: horasAtras(220) },
+      { id: "s2m2", remetente: "admin", texto: "Boa ideia! Anotei a sua sugestão para o time avaliar.", enviadoEm: horasAtras(200) },
+    ],
+  },
+  {
+    id: "s3", categoria: "erro", titulo: "O vídeo do exercício não abre", status: "aberto", ultimaMsgPor: "treinador", naoLidoAdmin: true, naoLidoTreinador: false,
+    contexto: { plano: "trial", alunosAtivos: 3, rota: "/treinador/videos" }, treinador: { id: "demo-t2", nome: "Camila Prado", marca: "Camila Fit", email: "camila@exemplo.com" }, criadoEm: horasAtras(1), atualizadoEm: horasAtras(1),
+    mensagens: [{ id: "s3m1", remetente: "treinador", texto: "Encontrei algo que não funciona.\n\nEm que tela: biblioteca.\nO que aconteceu: o vídeo do agachamento fica carregando.", enviadoEm: horasAtras(1) }],
+  },
+];
+
 export const demoCaixa = {
   itens: [
     { id: "cx1", alunoId: "demo-1", titulo: "Avaliação nova", corpo: "Rebeca Vaz registrou: Avaliação básica. Veja e comente.", tipo: "avaliacao_recebida", enviadoEm: new Date(Date.now() - 3 * 3600 * 1000).toISOString(), lido: false },
@@ -468,6 +499,7 @@ export const demoAutomacoes = {
     { grupo: "voce", id: "t_falta", nome: "Aluno vai faltar", descricao: "Quando o aluno avisa pelo app que não vai a um atendimento (só para quem usa a regra de falta e reposição).", ativo: true, padrao: true },
     { grupo: "voce", id: "t_dor", nome: "Dor relatada no treino", descricao: "Aviso imediato quando o aluno marca dor num exercício.", ativo: true, padrao: true },
     { grupo: "voce", id: "t_pagamento_informado", nome: "Aluno avisou que pagou", descricao: "Para você conferir e dar baixa.", ativo: true, padrao: true },
+    { grupo: "voce", id: "t_suporte", nome: "Resposta do suporte", descricao: "A administração respondeu ou resolveu um chamado seu. O aviso continua no sino mesmo com o push desligado.", ativo: true, padrao: true },
     { grupo: "voce", id: "t_mensagem", nome: "Mensagem do aluno", descricao: '"Vou faltar", "estou com dor", dúvidas e recados do aluno.', ativo: true, padrao: true },
     { grupo: "voce", id: "t_video", nome: "Vídeo para corrigir", descricao: "O aluno enviou um vídeo de técnica e espera sua resposta.", ativo: true, padrao: true },
     { grupo: "voce", id: "t_assistente", nome: "O assistente enviou por você", descricao: "Um resumo no dia em que o app mandou sozinho uma mensagem de acolhimento, retomada, marco da meta ou dica (só para as ações que você deixou em \"Sozinho\").", ativo: true, padrao: true },
@@ -764,6 +796,10 @@ export const DEMO_MODALIDADES = [
   { chave: "lutas", nome: "Lutas", dica: "Condicionamento e força para boxe, muay thai, jiu-jitsu e similares." },
   { chave: "futebol", nome: "Futebol", dica: "Velocidade, agilidade, potência e prevenção de lesão." },
   { chave: "ambos", nome: "Musculação e corrida", dica: "Divide a semana entre força e corrida." },
+  { chave: "jovens", nome: "Crianças e jovens", dica: "Coordenação, força básica e hábito de treinar, com técnica primeiro (até 17 anos)." },
+  { chave: "idosos", nome: "Idosos (60+)", dica: "Força, equilíbrio e potência para manter a autonomia e prevenir quedas." },
+  { chave: "performance", nome: "Atletas (performance)", dica: "Força, potência e velocidade para quem compete e treina por fases." },
+  { chave: "taf", nome: "Concursos públicos (TAF)", dica: "Prepara as provas físicas dos editais: corrida, flexão, barra, abdominal e natação." },
 ];
 
 export const DEMO_CATALOGO = { modelos: DEMO_MODELOS, familias: DEMO_FAMILIAS, modalidades: DEMO_MODALIDADES };
@@ -772,7 +808,7 @@ export const DEMO_CATALOGO = { modelos: DEMO_MODELOS, familias: DEMO_FAMILIAS, m
 export function demoComplementos({ objetivo, nivel, idade, restricoes, pausa, modalidade } = {}) {
   const lista = [...new Set((restricoes || "").split(",").map((s) => s.trim()).filter(Boolean))];
   const rotulos = lista.map((r) => (r === "pescoco" ? "pescoço" : r === "punho" ? "punho ou cotovelo" : r));
-  const esportiva = ["corrida", "futebol", "ciclismo", "natacao", "lutas", "ambos"].includes(modalidade);
+  const esportiva = ["corrida", "futebol", "ciclismo", "natacao", "lutas", "ambos", "performance", "taf"].includes(modalidade);
   const idadeN = Number(idade) || 0;
   const motivos = {
     mobilidade: lista.length ? `Cuidado com ${rotulos.join(" e ")}: mobilidade antes da carga prepara a região.` : pausa ? "Voltando de uma pausa: mobilizar as articulações antes reduz o risco de desconforto." : nivel === "iniciante" ? "Iniciante: a mobilidade ensina o movimento e prepara o corpo antes da carga." : "Prepara as articulações antes da carga e melhora a amplitude dos movimentos.",
@@ -980,15 +1016,34 @@ const DEMO_FAIXAS = {
   "Teste de Cooper: corrida de 12 minutos (metros)": { fonte: "Teste de Cooper de 12 minutos", citacao: "Cooper KH. A means of assessing maximal oxygen uptake. JAMA 1968;203:201-204 (faixas por idade e sexo, como publicadas para o teste).", unidade: "m", grupo: "homens de 30 a 39 anos", faixas: [["Fraco", "menos de 1.500 m", 0], ["Abaixo da média", "1.500 a 1.899 m", 1500], ["Média", "1.900 a 2.299 m", 1900], ["Acima da média", "2.300 a 2.700 m", 2300], ["Excelente", "mais de 2.700 m", 2701]] },
   "Flexão de braço": { fonte: "CSEP-PATH / ACSM", citacao: "Canadian Society for Exercise Physiology (CSEP-PATH), a partir de Payne et al. Can J Appl Physiol 2000;25:430-442, reproduzida nas diretrizes do ACSM. Flexão padrão para homens.", unidade: "reps", grupo: "homens de 30 a 39 anos", faixas: [["Precisa melhorar", "menos de 12 reps", 0], ["Razoável", "12 a 16 reps", 12], ["Bom", "17 a 21 reps", 17], ["Muito bom", "22 a 29 reps", 22], ["Excelente", "30 reps ou mais", 30]] },
 };
+// Índices de concursos na demonstração (o aluno de exemplo é homem): [edital, mínimo, nota máxima (ou null), unidade, nota máxima exige passar do número].
+const DEMO_EDITAIS = {
+  "Barra fixa": [["PF 2021", 2, 5, "reps"], ["PRF 2021", 3, 9, "reps"], ["EsPCEx 2026/27", 3, null, "reps"]],
+  "Teste de Cooper: corrida de 12 minutos (metros)": [["PF 2021", 2000, 2600, "m", true], ["PRF 2021", 2301, 2901, "m"], ["EsPCEx 2026/27", 2450, null, "m"]],
+  "Flexão de braço": [["EsPCEx 2026/27", 21, null, "reps"]],
+  "Abdominal completo (sit-up)": [["PRF 2021", 35, 59, "reps"]],
+};
+const demoEditais = (nome, valor) =>
+  (DEMO_EDITAIS[nome] || []).map(([edital, min, max, un, excl]) => ({
+    id: edital,
+    nome: edital,
+    completo: "Texto do edital (exemplo da demonstração): o servidor traz o edital e o ano de cada concurso.",
+    aplicavel: true,
+    atingiu: Number(valor) >= min,
+    minimo: `${min.toLocaleString("pt-BR")} ${un} ou mais`,
+    maximo: max != null ? `${excl ? "mais de " : ""}${max.toLocaleString("pt-BR")} ${un}${excl ? "" : " ou mais"}` : null,
+    notaMaxima: max != null && (excl ? Number(valor) > max : Number(valor) >= max),
+  }));
 export function demoReferenciasTestes(itens) {
   return {
     oculto: false,
     liberadoAoAluno: true,
     itens: itens.map((i) => {
       const t = DEMO_FAIXAS[i.nome];
-      if (!t) return { nome: i.nome, referencia: false };
+      const editais = demoEditais(i.nome, i.valor);
+      if (!t) return { nome: i.nome, referencia: false, editais };
       const nivel = t.faixas.reduce((n, f, k) => (Number(i.valor) >= f[2] ? k : n), 0);
-      return { nome: i.nome, referencia: true, aplicavel: true, fonte: t.fonte, citacao: t.citacao, tipo: "faixa", nivel, rotulo: t.faixas[nivel][0], faixaTexto: t.faixas[nivel][1], grupo: t.grupo, faixas: t.faixas.map((f, k) => ({ rotulo: f[0], texto: f[1], atual: k === nivel })) };
+      return { nome: i.nome, referencia: true, aplicavel: true, fonte: t.fonte, citacao: t.citacao, tipo: "faixa", nivel, rotulo: t.faixas[nivel][0], faixaTexto: t.faixas[nivel][1], grupo: t.grupo, faixas: t.faixas.map((f, k) => ({ rotulo: f[0], texto: f[1], atual: k === nivel })), editais };
     }),
   };
 }

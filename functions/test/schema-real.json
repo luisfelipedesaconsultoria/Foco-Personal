@@ -485,5 +485,31 @@
     "respostas",
     "respondido_em",
     "atualizado_em"
+  ],
+  "suporte_chamados": [
+    "id",
+    "treinador_id",
+    "categoria",
+    "titulo",
+    "status",
+    "ultima_msg_por",
+    "ultima_previa",
+    "nao_lido_admin",
+    "nao_lido_treinador",
+    "contexto",
+    "criado_em",
+    "atualizado_em",
+    "resolvido_em"
+  ],
+  "suporte_mensagens": [
+    "id",
+    "chamado_id",
+    "autor",
+    "texto",
+    "criado_em"
+  ],
+  "admin_aparelhos": [
+    "token",
+    "atualizado_em"
   ]
 }

@@ -62,6 +62,8 @@ import {
   demoInscritos,
   demoProximosEventos,
   demoMensagens,
+  demoSuporte,
+  DEMO_TREINADOR_ID,
   demoSaude,
   demoSaudeSalvar,
   demoCiclo,
@@ -240,6 +242,147 @@ export function useMarcarMensagensLidas(alunoId) {
     if (isDemo) return Promise.resolve({ success: true });
     return apiPost(`/api/mensagens?acao=marcar-lida`, alunoId ? { alunoId } : {});
   }, [isDemo, alunoId]);
+}
+
+// Suporte entre o personal e a administração. No modo demonstração os chamados vivem na memória (o personal da demonstração vê os dele;
+// a administração vê todos), para o que foi enviado aparecer na hora.
+let suporteDemo = null;
+const chamadosDemo = () => (suporteDemo = suporteDemo || demoSuporte.map((c) => ({ ...c, contexto: { ...c.contexto }, mensagens: c.mensagens.map((m) => ({ ...m })) })));
+const situacaoDemo = (c) => (c.status === "resolvido" ? "resolvido" : c.ultimaMsgPor === "admin" ? "espera_treinador" : "espera_admin");
+function vistoPor(c, papel) {
+  const { mensagens, naoLidoAdmin, naoLidoTreinador, ...resto } = c;
+  const visto = { ...resto, situacao: situacaoDemo(c), previa: mensagens[mensagens.length - 1].texto.replace(/\s+/g, " ").slice(0, 160), naoLido: papel === "admin" ? naoLidoAdmin : naoLidoTreinador };
+  if (papel !== "admin") {
+    delete visto.treinador;
+    delete visto.contexto;
+  }
+  return visto;
+}
+const peloPapel = (papel) => (c) => papel === "admin" || c.treinador.id === DEMO_TREINADOR_ID;
+const demoListaSuporte = (papel) => {
+  const meus = chamadosDemo().filter(peloPapel(papel)).map((c) => vistoPor(c, papel));
+  const peso = (c) => (c.situacao === "resolvido" ? 2 : c.situacao === (papel === "admin" ? "espera_admin" : "espera_treinador") ? 0 : 1);
+  meus.sort((a, b) => peso(a) - peso(b) || b.atualizadoEm.localeCompare(a.atualizadoEm));
+  return { chamados: meus, naoLidos: meus.filter((c) => c.naoLido).length };
+};
+const papelDoSuporte = (role) => (role === "admin" ? "admin" : "treinador");
+
+// Lista de chamados (personal: os dele; administração: todos, os que esperam resposta dela primeiro).
+export function useSuporte() {
+  const { role } = useAuth();
+  const papel = papelDoSuporte(role);
+  return useResource(() => demoListaSuporte(papel), async () => apiGet("/api/suporte"), [papel]);
+}
+
+// Quantos chamados têm novidade para quem olha (selo do menu). Confere de novo a cada minuto com a tela visível.
+export function useSuporteResumo() {
+  const { role, isDemo } = useAuth();
+  const papel = papelDoSuporte(role);
+  const r = useResource(() => ({ naoLidos: demoListaSuporte(papel).naoLidos }), async () => apiGet("/api/suporte?resumo=1"), [papel]);
+  const { refetch } = r;
+  useEffect(() => {
+    if (isDemo) return undefined;
+    const t = setInterval(() => document.visibilityState === "visible" && refetch(), 60000);
+    return () => clearInterval(t);
+  }, [isDemo, refetch]);
+  return r;
+}
+
+// Um chamado com a conversa. O cabeçalho confere de novo sozinho (a outra ponta pode resolver ou responder).
+export function useSuporteChamado(id) {
+  const { role, isDemo } = useAuth();
+  const papel = papelDoSuporte(role);
+  const r = useResource(
+    () => {
+      const c = chamadosDemo().find((x) => x.id === id && peloPapel(papel)(x));
+      return c ? { chamado: vistoPor(c, papel), mensagens: c.mensagens } : null;
+    },
+    async () => apiGet(`/api/suporte?id=${encodeURIComponent(id)}`),
+    [id, papel]
+  );
+  const { refetch } = r;
+  useEffect(() => {
+    if (isDemo) return undefined;
+    const t = setInterval(() => document.visibilityState === "visible" && refetch(), 8000);
+    return () => clearInterval(t);
+  }, [isDemo, refetch]);
+  return r;
+}
+
+// Só as mensagens do chamado, no formato do Chat (a conversa se atualiza sozinha dentro do próprio Chat).
+export function useSuporteMensagens(id) {
+  const { role } = useAuth();
+  const papel = papelDoSuporte(role);
+  return useResource(
+    () => (chamadosDemo().find((x) => x.id === id && peloPapel(papel)(x)) || { mensagens: [] }).mensagens,
+    async () => (await apiGet(`/api/suporte?id=${encodeURIComponent(id)}`)).mensagens,
+    [id, papel]
+  );
+}
+
+export function useAbrirChamado() {
+  const { isDemo } = useAuth();
+  return useCallback(
+    async ({ categoria, titulo, texto, rota }) => {
+      if (isDemo) {
+        const agora = new Date().toISOString();
+        const novo = {
+          id: "s" + Date.now(), categoria, titulo: titulo || texto.split("\n")[0].slice(0, 120), status: "aberto", ultimaMsgPor: "treinador", naoLidoAdmin: true, naoLidoTreinador: false,
+          contexto: { plano: "ativo", alunosAtivos: 12, rota: rota || null }, treinador: { id: DEMO_TREINADOR_ID, nome: "Rafael Souza", marca: "Foco Rafa", email: "rafa@exemplo.com" }, criadoEm: agora, atualizadoEm: agora,
+          mensagens: [{ id: "m" + Date.now(), remetente: "treinador", texto, enviadoEm: agora }],
+        };
+        chamadosDemo().push(novo);
+        return { success: true, chamado: vistoPor(novo, "treinador") };
+      }
+      return apiPost("/api/suporte", { acao: "abrir", categoria, titulo, texto, rota });
+    },
+    [isDemo]
+  );
+}
+
+export function useResponderChamado(id) {
+  const { isDemo, role } = useAuth();
+  return useCallback(
+    async (texto) => {
+      if (isDemo) {
+        const c = chamadosDemo().find((x) => x.id === id);
+        const autor = papelDoSuporte(role) === "admin" ? "admin" : "treinador";
+        c.mensagens.push({ id: "m" + Date.now(), remetente: autor, texto, enviadoEm: new Date().toISOString() });
+        Object.assign(c, { status: "aberto", ultimaMsgPor: autor, naoLidoAdmin: autor === "treinador", naoLidoTreinador: autor === "admin", atualizadoEm: new Date().toISOString() });
+        return { success: true };
+      }
+      return apiPost("/api/suporte", { acao: "responder", id, texto });
+    },
+    [isDemo, role, id]
+  );
+}
+
+export function useStatusChamado(id) {
+  const { isDemo, role } = useAuth();
+  return useCallback(
+    async (status) => {
+      if (isDemo) {
+        const c = chamadosDemo().find((x) => x.id === id);
+        c.status = status;
+        if (status === "aberto") Object.assign(c, { ultimaMsgPor: papelDoSuporte(role) === "admin" ? "admin" : "treinador", naoLidoAdmin: role !== "admin" });
+        return { success: true };
+      }
+      return apiPost("/api/suporte", { acao: "status", id, status });
+    },
+    [isDemo, role, id]
+  );
+}
+
+export function useLerChamado(id) {
+  const { isDemo, role } = useAuth();
+  return useCallback(() => {
+    if (isDemo) {
+      const c = chamadosDemo().find((x) => x.id === id);
+      if (c) c[papelDoSuporte(role) === "admin" ? "naoLidoAdmin" : "naoLidoTreinador"] = false;
+      return Promise.resolve({ success: true });
+    }
+    return apiPost("/api/suporte", { acao: "ler", id });
+  }, [isDemo, role, id]);
 }
 
 // Avisos do sino, no mesmo formato para os dois papéis: o aluno lê o feed, o treinador a caixa de entrada.

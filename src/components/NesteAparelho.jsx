@@ -6,7 +6,7 @@ import { ativarPush } from "../lib/push";
 import { ehIOS, instalar, jaInstalado, podeInstalarAgora } from "../lib/pwa";
 import { IconBell, IconCheck, IconGrid } from "../icons";
 
-function Linha({ icon: Icon, titulo, sub, feito, rotulo, onClick, ocupado }) {
+export function Linha({ icon: Icon, titulo, sub, feito, rotulo, onClick, ocupado }) {
   return (
     <div className="flex items-center gap-3 px-3.5 py-3 min-h-[56px]">
       <span className="w-10 h-10 rounded-[10px] bg-greenDim text-greenText flex items-center justify-center flex-shrink-0">

@@ -60,9 +60,124 @@ export const TESTES = [
   { nome: "Dorsiflexão de tornozelo na parede (centímetros)", grupo: "mobilidade", medida: "valor", unidade: "cm", melhor: "maior", casas: 1, o: "A distância máxima do pé à parede em que o joelho ainda encosta sem levantar o calcanhar. Mostra a mobilidade do tornozelo.", como: "Joelho encosta na parede, calcanhar no chão. Afaste o pé aos poucos e meça do dedão à parede. Lance o pior lado." },
   { nome: "Alcance das mãos atrás das costas (centímetros)", grupo: "mobilidade", medida: "valor", unidade: "cm", melhor: "menor", casas: 1, o: "A distância entre as mãos atrás das costas. Quanto menor, melhor a mobilidade dos ombros.", como: "Uma mão por cima do ombro, outra por baixo. Meça a distância entre os dedos (se encostarem, lance 0,1). Lance o pior lado." },
   { nome: "Equilíbrio unipodal (segundos)", grupo: "mobilidade", medida: "valor", unidade: "s", melhor: "maior", casas: 0, o: "Quanto tempo você fica em um pé só sem se apoiar. Mostra o equilíbrio e a estabilidade do tornozelo e do quadril.", como: "Olhos abertos, mãos na cintura, sem apoio. Cronometre cada pé e lance o menor tempo (até 60 s)." },
+  // ---- Crianças e jovens (PROESP-Br, FITNESSGRAM, Eurofit) ----
+  { nome: "Arremesso de medicine ball 2 kg (PROESP-Br)", grupo: "potencia", medida: "valor", unidade: "cm", melhor: "maior", casas: 0, o: "A distância do arremesso de uma bola de 2 kg. Mostra a potência de braços e tronco em crianças e adolescentes.", como: "Sentado com as costas na parede, bola de 2 kg junto ao peito, arremesso com as duas mãos sem tirar as costas da parede. Meça até o primeiro toque, em cm (melhor de 2)." },
+  { nome: "Teste do quadrado 4x4 m (segundos)", grupo: "agilidade", medida: "valor", unidade: "s", melhor: "menor", casas: 2, o: "O tempo para tocar os quatro cantos de um quadrado, mudando de direção. Quanto menor, melhor a agilidade.", como: "Quadrado de 4 m de lado, cones nos cantos. Saída em pé num canto; corra na diagonal e nos lados tocando cada cone. Cronometre em segundos (melhor de 2)." },
+  { nome: "Teste de Léger: vai-e-vem de 20 m (estágios)", grupo: "cardio", medida: "valor", unidade: "estágios", melhor: "maior", casas: 0, o: "Até que estágio você aguenta correr de um lado a outro, no ritmo dos bipes que aceleram. Mostra a capacidade aeróbica.", como: "Duas linhas a 20 m, áudio do teste (bipes). Pare quando o aluno não chegar à linha 2 vezes seguidas. Lance o último estágio completo." },
+  { nome: "Força de preensão manual (dinamômetro)", grupo: "forca", medida: "valor", unidade: "kg", melhor: "maior", casas: 1, o: "A força de aperto da mão. É um indicador geral de força e de saúde, de crianças a idosos.", como: "Dinamômetro de mão ajustado, em pé ou sentado, cotovelo a 90°. Aperte o máximo por 3 a 5 s. Lance a melhor de 3 tentativas da mão mais forte, em kg." },
+  { nome: "Barra fixa: suspensão com queixo acima (segundos)", grupo: "resistencia", medida: "valor", unidade: "s", melhor: "maior", casas: 0, o: "Quanto tempo você sustenta o queixo acima da barra. Mostra a resistência de braços e costas, sem precisar de repetições.", como: "Suba até o queixo ultrapassar a barra (com ajuda do apoio) e solte o apoio. Cronometre até o queixo descer abaixo da barra. Lance os segundos." },
+  // ---- Idosos (Senior Fitness Test, CDC STEADI, EWGSOP2) ----
+  { nome: "Rosca de braço com peso (30 s)", grupo: "resistencia", medida: "reps", unidade: "reps", o: "Quantas roscas você faz em 30 segundos. Mostra a força de braços para carregar sacolas e pegar objetos.", como: "Sentado, halter de 2,3 kg (mulheres) ou 3,6 kg (homens), braço junto ao corpo. Conte as flexões completas do cotovelo em 30 segundos." },
+  { nome: "Marcha estacionária de 2 minutos (passos)", grupo: "cardio", medida: "reps", unidade: "passos", o: "Quantos passos você dá marchando no lugar em 2 minutos. Mostra a resistência aeróbica de forma segura, sem precisar de pista.", como: "Marque a altura entre a patela e o osso do quadril na parede. Conte as vezes que o joelho direito chega à marca em 2 minutos." },
+  { nome: "Timed Up and Go (segundos)", grupo: "mobilidade", medida: "valor", unidade: "s", melhor: "menor", casas: 1, o: "O tempo para levantar da cadeira, andar 3 metros, voltar e sentar. Mostra mobilidade e risco de queda: quanto menor, melhor.", como: "Cadeira firme e cone a 3 m. Ao sinal, levante, ande até o cone, volte e sente. Cronometre em segundos, no passo habitual (uma tentativa de treino e uma valendo)." },
+  { nome: "Equilíbrio em 4 estágios (CDC STEADI)", grupo: "mobilidade", medida: "valor", unidade: "estágios", melhor: "maior", casas: 0, o: "Quantas posições de equilíbrio você segura por 10 segundos, cada uma mais difícil. Mostra o risco de queda.", como: "Pés juntos, semi-tandem, tandem e um pé só, 10 s cada, sem apoio. Lance quantos estágios completou (0 a 4)." },
+  { nome: "Sentar e levantar 5 vezes (segundos)", grupo: "resistencia", medida: "valor", unidade: "s", melhor: "menor", casas: 1, o: "O tempo para levantar da cadeira 5 vezes seguidas. Mostra a força de pernas: quanto menor, melhor.", como: "Cadeira firme, braços cruzados no peito. Cronometre 5 subidas completas o mais rápido possível. Lance o tempo em segundos." },
+  { nome: "Velocidade de marcha de 4 m (segundos)", grupo: "mobilidade", medida: "valor", unidade: "s", melhor: "menor", casas: 2, o: "O tempo para andar 4 metros no passo habitual. Mostra a função física: quanto menor, melhor.", como: "Percurso de 4 m com 1 m extra antes e depois. Cronometre do primeiro passo após a linha até cruzar os 4 m. Melhor de 2, em segundos." },
+  // ---- Performance (atletas) ----
+  { nome: "Yo-Yo IR1: distância total (metros)", grupo: "cardio", medida: "valor", unidade: "m", melhor: "maior", casas: 0, o: "A distância total corrida no vai-e-vem com recuperação curta. Mostra a capacidade de repetir esforços intensos, como num jogo.", como: "Duas linhas a 20 m, áudio do Yo-Yo IR1 e 10 s de trote entre as corridas. Encerre após 2 falhas na linha. Lance a distância total em metros." },
+  { nome: "30-15 IFT: velocidade final (km/h)", grupo: "cardio", medida: "valor", unidade: "km/h", melhor: "maior", casas: 1, o: "A velocidade do último estágio do teste intermitente 30-15. Serve para prescrever treino intervalado individualizado.", como: "30 s de corrida em vai-e-vem de 40 m ao ritmo do áudio e 15 s de pausa, com a velocidade subindo a cada estágio. Lance a velocidade do último estágio completo." },
+  { nome: "Teste de Illinois (segundos)", grupo: "agilidade", medida: "valor", unidade: "s", melhor: "menor", casas: 2, o: "O tempo num circuito de 10 x 5 m com slalom entre cones. Mostra agilidade e controle de direção.", como: "Deitado de bruços na linha de saída. No sinal, levante e percorra o circuito padrão com 4 cones no centro. Cronometre em segundos (melhor de 2)." },
+  { nome: "Sprint de 30 m: tempo (segundos)", grupo: "agilidade", medida: "valor", unidade: "s", melhor: "menor", casas: 2, o: "O tempo para correr 30 metros em velocidade máxima. Mostra aceleração e velocidade.", como: "Largada em pé atrás da linha, 30 m demarcados, de preferência com fotocélulas. Melhor de 3, com descanso completo." },
+  { nome: "Salto sem contramovimento (squat jump)", grupo: "potencia", medida: "valor", unidade: "cm", melhor: "maior", casas: 1, o: "A altura do salto saindo parado, sem descer antes. Mostra a força explosiva pura das pernas.", como: "Agache a 90° por 2 s, mãos na cintura, e salte sem descer antes. Use tapete de salto ou aplicativo de vídeo. Lance a melhor de 3, em cm." },
+  { nome: "Salto unilateral em distância (single hop)", grupo: "potencia", medida: "valor", unidade: "cm", melhor: "maior", casas: 0, o: "A distância saltando e caindo em uma perna só. Compara os lados para decidir o retorno ao esporte depois de lesão.", como: "Em uma perna só, mãos na cintura, salte o mais longe e caia firme na mesma perna. Meça do dedão ao calcanhar. Lance a melhor de 3 da perna MAIS FRACA." },
+  // ---- Concursos (TAF) ----
+  { nome: "Nado de 50 m: tempo (segundos)", grupo: "cardio", medida: "valor", unidade: "s", melhor: "menor", casas: 2, o: "O tempo para nadar 50 metros em velocidade. É prova de vários concursos públicos.", como: "Piscina de 25 m, saída de dentro ou de fora conforme o edital, sem apoio. Cronometre o tempo total em segundos." },
+  { nome: "Shuttle run 9,14 m com blocos (segundos)", grupo: "agilidade", medida: "valor", unidade: "s", melhor: "menor", casas: 2, o: "O tempo para buscar dois blocos a 9,14 m e colocá-los no ponto de partida. É a prova de velocidade do TAF da PRF.", como: "Duas linhas a 9,14 m, dois blocos de madeira atrás de uma delas. Pegue um, volte e deposite no chão; repita com o outro. Cronometre em segundos (2 tentativas)." },
+  { nome: "Abdominal supra em 3 minutos", grupo: "resistencia", medida: "reps", unidade: "reps", o: "Quantos abdominais supra você faz em 3 minutos. É a prova de abdômen do concurso do Exército.", como: "Deitado, joelhos dobrados, braços cruzados no peito, sobe só até as escápulas saírem do chão. Conte as repetições completas em 3 minutos." },
+  { nome: "Abdominal remador em 1 minuto", grupo: "resistencia", medida: "reps", unidade: "reps", o: "Quantas repetições do abdominal remador você faz em 1 minuto. Prova comum nos concursos de bombeiros.", como: "Deitado, braços estendidos atrás da cabeça. Ao subir, encolha as pernas e leve as mãos aos tornozelos; volte à posição inicial. Conte as completas em 60 s." },
+  { nome: "Corrida de 2.000 m: tempo (segundos)", grupo: "cardio", medida: "valor", unidade: "s", melhor: "menor", casas: 0, o: "O tempo para correr 2.000 metros. Aparece em concursos de bombeiros e é um teste de campo para atletas.", como: "Pista de 400 m (5 voltas) ou percurso plano medido. Corra o mais rápido possível sem parar e lance o tempo total em segundos." },
+  // ---- Versões adaptadas ----
+  { nome: "Flexão de joelhos", grupo: "resistencia", medida: "reps", unidade: "reps", o: "Versão adaptada da flexão, com os joelhos no chão. Para quem ainda não faz a flexão completa. Não compare com o teste padrão.", como: "Joelhos apoiados, corpo alinhado dos joelhos à cabeça, peito quase no chão. Conte só as completas e pare na primeira que perder a técnica." },
+  { nome: "Flexão inclinada (mãos elevadas)", grupo: "resistencia", medida: "reps", unidade: "reps", o: "Versão adaptada da flexão, com as mãos num banco. Reduz a carga. Não compare com o teste padrão.", como: "Mãos no banco firme, corpo em linha reta, peito até a borda do banco. Use sempre a mesma altura. Conte só as completas." },
+  { nome: "Remada invertida", grupo: "resistencia", medida: "reps", unidade: "reps", o: "Versão adaptada da barra fixa, puxando o peito até uma barra baixa. Reduz a carga. Não compare com o teste padrão.", como: "Barra na altura do quadril, calcanhares no chão, corpo reto. Puxe o peito até a barra e desça estendendo os braços. Conte só as completas." },
+  { nome: "Prancha abdominal com joelhos apoiados (segundos)", grupo: "resistencia", medida: "valor", unidade: "s", melhor: "maior", casas: 0, o: "Versão adaptada da prancha, com os joelhos no chão. Não compare com o teste padrão.", como: "Antebraços e joelhos no chão, corpo alinhado dos joelhos à cabeça. Pare o cronômetro quando o quadril cair ou subir. Lance os segundos." },
 ];
 
 const POR_NOME = new Map(TESTES.map((t) => [t.nome, t]));
+
+// ---------- Para quem é o teste (filtro do menu) ----------
+// Cada público lista os testes na ordem em que costumam ser usados. Um teste pode estar em mais de um público.
+export const PUBLICOS = [
+  { id: "criancas", nome: "Crianças e jovens", curto: "Jovens", detalhe: "PROESP-Br, FITNESSGRAM e Eurofit" },
+  { id: "idosos", nome: "Idosos", curto: "Idosos", detalhe: "Senior Fitness Test, CDC STEADI e EWGSOP2" },
+  { id: "performance", nome: "Performance (atletas)", curto: "Performance", detalhe: "Testes de campo para esporte" },
+  { id: "taf", nome: "Concursos (TAF)", curto: "Concursos", detalhe: "Provas dos editais de concursos públicos" },
+];
+
+export const TESTES_DO_PUBLICO = {
+  criancas: ["Sentar e alcançar (centímetros)", "Abdominal completo (sit-up)", "Caminhada de 6 minutos (metros)", "Arremesso de medicine ball 2 kg (PROESP-Br)", "Salto horizontal (broad jump)", "Teste do quadrado 4x4 m (segundos)", "Sprint de 20 m: tempo (segundos)", "Teste de Léger: vai-e-vem de 20 m (estágios)", "Barra fixa: suspensão com queixo acima (segundos)", "Flexão de braço", "Força de preensão manual (dinamômetro)", "Equilíbrio unipodal (segundos)"],
+  idosos: ["Sentar e levantar da cadeira (30 s)", "Rosca de braço com peso (30 s)", "Marcha estacionária de 2 minutos (passos)", "Caminhada de 6 minutos (metros)", "Timed Up and Go (segundos)", "Equilíbrio em 4 estágios (CDC STEADI)", "Equilíbrio unipodal (segundos)", "Sentar e levantar 5 vezes (segundos)", "Velocidade de marcha de 4 m (segundos)", "Força de preensão manual (dinamômetro)", "Alcance das mãos atrás das costas (centímetros)", "Sentar e alcançar (centímetros)"],
+  performance: ["Sprint de 20 m: tempo (segundos)", "Sprint de 30 m: tempo (segundos)", "Shuttle run 5-10-5", "Circuito de cones em T (T-drill)", "Teste de Illinois (segundos)", "Salto vertical com contramovimento", "Salto sem contramovimento (squat jump)", "Salto horizontal (broad jump)", "Salto unilateral em distância (single hop)", "Arremesso de medicine ball acima da cabeça", "Yo-Yo IR1: distância total (metros)", "30-15 IFT: velocidade final (km/h)", "Teste de Cooper: corrida de 12 minutos (metros)", "Corrida de 2.000 m: tempo (segundos)", "Agachamento livre", "Supino reto com barra", "Levantamento terra", "Hip thrust com barra", "Prancha lateral (segundos)", "Força de preensão manual (dinamômetro)"],
+  taf: ["Teste de Cooper: corrida de 12 minutos (metros)", "Barra fixa", "Barra fixa: suspensão com queixo acima (segundos)", "Flexão de braço", "Abdominal completo (sit-up)", "Abdominal supra em 3 minutos", "Abdominal remador em 1 minuto", "Salto horizontal (broad jump)", "Shuttle run 9,14 m com blocos (segundos)", "Nado de 50 m: tempo (segundos)", "Corrida de 2.000 m: tempo (segundos)"],
+};
+
+// Baterias prontas: um toque marca o conjunto de testes que a fonte (ou o edital) define.
+export const BATERIAS = [
+  { id: "proesp", publico: "criancas", nome: "PROESP-Br", detalhe: "7 testes do Projeto Esporte Brasil", testes: ["Sentar e alcançar (centímetros)", "Abdominal completo (sit-up)", "Caminhada de 6 minutos (metros)", "Arremesso de medicine ball 2 kg (PROESP-Br)", "Salto horizontal (broad jump)", "Teste do quadrado 4x4 m (segundos)", "Sprint de 20 m: tempo (segundos)"] },
+  { id: "rikli", publico: "idosos", nome: "Senior Fitness Test", detalhe: "Rikli & Jones: força, resistência, mobilidade", testes: ["Sentar e levantar da cadeira (30 s)", "Rosca de braço com peso (30 s)", "Marcha estacionária de 2 minutos (passos)", "Alcance das mãos atrás das costas (centímetros)", "Timed Up and Go (segundos)", "Caminhada de 6 minutos (metros)"] },
+  { id: "queda", publico: "idosos", nome: "Risco de queda", detalhe: "CDC STEADI: 3 testes rápidos", testes: ["Timed Up and Go (segundos)", "Sentar e levantar da cadeira (30 s)", "Equilíbrio em 4 estágios (CDC STEADI)"] },
+  { id: "sarcopenia", publico: "idosos", nome: "Sarcopenia", detalhe: "EWGSOP2: preensão, cadeira e marcha", testes: ["Força de preensão manual (dinamômetro)", "Sentar e levantar 5 vezes (segundos)", "Velocidade de marcha de 4 m (segundos)"] },
+  { id: "campo", publico: "performance", nome: "Bateria de campo", detalhe: "Velocidade, agilidade, saltos e resistência", testes: ["Sprint de 20 m: tempo (segundos)", "Teste de Illinois (segundos)", "Salto vertical com contramovimento", "Salto horizontal (broad jump)", "Yo-Yo IR1: distância total (metros)"] },
+  { id: "retorno", publico: "performance", nome: "Retorno ao esporte", detalhe: "Compara os lados após lesão", testes: ["Salto unilateral em distância (single hop)", "Salto vertical com contramovimento", "Salto sem contramovimento (squat jump)", "Equilíbrio unipodal (segundos)", "Força de preensão manual (dinamômetro)"] },
+  { id: "pf2021", publico: "taf", nome: "PF 2021", detalhe: "Edital nº 1/2021: 4 provas", testes: ["Barra fixa", "Barra fixa: suspensão com queixo acima (segundos)", "Salto horizontal (broad jump)", "Nado de 50 m: tempo (segundos)", "Teste de Cooper: corrida de 12 minutos (metros)"] },
+  { id: "prf2021", publico: "taf", nome: "PRF 2021", detalhe: "Edital nº 1/2021: 5 provas", testes: ["Barra fixa", "Barra fixa: suspensão com queixo acima (segundos)", "Shuttle run 9,14 m com blocos (segundos)", "Salto horizontal (broad jump)", "Abdominal completo (sit-up)", "Teste de Cooper: corrida de 12 minutos (metros)"] },
+  { id: "espcex", publico: "taf", nome: "EsPCEx 2026/27", detalhe: "Exército: 4 provas, apto ou inapto", testes: ["Teste de Cooper: corrida de 12 minutos (metros)", "Barra fixa", "Flexão de braço", "Abdominal supra em 3 minutos"] },
+  { id: "bombeiros", publico: "taf", nome: "Bombeiros", detalhe: "Provas mais comuns; os índices variam por estado", testes: ["Teste de Cooper: corrida de 12 minutos (metros)", "Flexão de braço", "Abdominal remador em 1 minuto", "Barra fixa", "Barra fixa: suspensão com queixo acima (segundos)", "Corrida de 2.000 m: tempo (segundos)", "Nado de 50 m: tempo (segundos)"] },
+];
+
+// Versão adaptada de um teste: o personal troca o padrão pela adaptada com um toque. Não são comparáveis entre si.
+export const ADAPTADOS = {
+  "Flexão de braço": ["Flexão de joelhos", "Flexão inclinada (mãos elevadas)"],
+  "Barra fixa": ["Remada invertida", "Barra fixa: suspensão com queixo acima (segundos)"],
+  "Prancha abdominal (segundos)": ["Prancha abdominal com joelhos apoiados (segundos)"],
+  "Equilíbrio unipodal (segundos)": ["Equilíbrio em 4 estágios (CDC STEADI)"],
+  "Caminhada de 6 minutos (metros)": ["Marcha estacionária de 2 minutos (passos)"],
+  "Teste de Cooper: corrida de 12 minutos (metros)": ["Caminhada de 6 minutos (metros)"],
+  "Abdominal completo (sit-up)": ["Abdominal supra em 3 minutos"],
+  "Sentar e levantar da cadeira (30 s)": ["Sentar e levantar 5 vezes (segundos)"],
+};
+export const adaptadosDe = (nome) => ADAPTADOS[nome] || [];
+// O teste padrão de que uma versão adaptada deriva (para o botão "voltar ao teste padrão").
+export const padraoDe = (nome) => Object.keys(ADAPTADOS).find((p) => ADAPTADOS[p].includes(nome)) || null;
+
+// De onde vem cada protocolo. Só entra fonte que existe e que o teste segue; sem fonte, é protocolo de campo comum.
+export const FONTES_DOS_TESTES = {
+  "Sentar e alcançar (centímetros)": "PROESP-Br 2021 (Gaya et al.)",
+  "Abdominal completo (sit-up)": "PROESP-Br 2021; edital PRF 2021 (Anexo III)",
+  "Caminhada de 6 minutos (metros)": "PROESP-Br 2021; Rikli & Jones (Senior Fitness Test)",
+  "Arremesso de medicine ball 2 kg (PROESP-Br)": "PROESP-Br 2021 (Gaya et al.)",
+  "Salto horizontal (broad jump)": "PROESP-Br 2021; editais PF e PRF 2021",
+  "Teste do quadrado 4x4 m (segundos)": "PROESP-Br 2021 (Gaya et al.)",
+  "Sprint de 20 m: tempo (segundos)": "PROESP-Br 2021 (Gaya et al.)",
+  "Teste de Léger: vai-e-vem de 20 m (estágios)": "Léger et al., J Sports Sci 1988",
+  "Barra fixa: suspensão com queixo acima (segundos)": "FITNESSGRAM; editais PF e PRF 2021",
+  "Flexão de braço": "CSEP-PATH; edital EsPCEx 2026/27",
+  "Força de preensão manual (dinamômetro)": "Eurofit; Roberts et al., Age Ageing 2011; EWGSOP2 2019",
+  "Sentar e levantar da cadeira (30 s)": "CDC STEADI 2017; Rikli & Jones",
+  "Rosca de braço com peso (30 s)": "Rikli & Jones, Senior Fitness Test (2013)",
+  "Marcha estacionária de 2 minutos (passos)": "Rikli & Jones, Senior Fitness Test (2013)",
+  "Timed Up and Go (segundos)": "Podsiadlo & Richardson, JAGS 1991; CDC STEADI",
+  "Equilíbrio em 4 estágios (CDC STEADI)": "CDC STEADI 2017",
+  "Sentar e levantar 5 vezes (segundos)": "Guralnik et al., J Gerontol 1994 (SPPB); EWGSOP2 2019",
+  "Velocidade de marcha de 4 m (segundos)": "Guralnik et al., J Gerontol 1994 (SPPB); EWGSOP2 2019",
+  "Yo-Yo IR1: distância total (metros)": "Bangsbo, Iaia & Krustrup, Sports Med 2008",
+  "30-15 IFT: velocidade final (km/h)": "Buchheit, J Strength Cond Res 2008",
+  "Teste de Illinois (segundos)": "Getchell, Physical Fitness: A Way of Life, 1979",
+  "Salto sem contramovimento (squat jump)": "Bosco, Luhtanen & Komi, Eur J Appl Physiol 1983",
+  "Salto unilateral em distância (single hop)": "Noyes et al., Am J Sports Med 1991; Grindem et al., Br J Sports Med 2016",
+  "Teste de Cooper: corrida de 12 minutos (metros)": "Cooper, JAMA 1968; editais PF, PRF e EsPCEx",
+  "Barra fixa": "Editais PF, PRF 2021 e EsPCEx 2026/27",
+  "Abdominal supra em 3 minutos": "Edital EsPCEx 2026/27 (EB60-IR-15.001)",
+  "Abdominal remador em 1 minuto": "Editais de bombeiros militares (CBMES, CBMSC e outros)",
+  "Nado de 50 m: tempo (segundos)": "Edital PF 2021 (Anexo III)",
+  "Shuttle run 9,14 m com blocos (segundos)": "Edital PRF 2021 (Anexo III)",
+  "Corrida de 2.000 m: tempo (segundos)": "Editais de bombeiros militares",
+  "Flexão de joelhos": "CSEP-PATH (flexão modificada)",
+};
+export const fonteDoTeste = (nome) => FONTES_DOS_TESTES[nome] || null;
+
+// Os públicos a que um teste pertence (para mostrar a etiqueta e filtrar).
+export const publicosDoTeste = (nome) => PUBLICOS.filter((p) => TESTES_DO_PUBLICO[p.id].includes(nome)).map((p) => p.id);
 
 // Testes sugeridos para cada modalidade do aluno (a modalidade é a do cadastro: musculação, funcional, corrida...).
 export const SUGESTOES = {
@@ -102,7 +217,7 @@ export const fmt = (n, casas = 0) => arred(Number(n), casas).toLocaleString("pt-
 // 1RM estimado (Epley), válido até 12 repetições.
 export const umRM = (carga, reps) => (carga > 0 && reps >= 1 && reps <= 12 ? carga * (1 + reps / 30) : 0);
 
-const UNIDADE_ROTULO = { s: "s", m: "m", cm: "cm", min: "min", W: "W", bpm: "bpm", reps: "reps", golpes: "golpes" };
+const UNIDADE_ROTULO = { s: "s", m: "m", cm: "cm", min: "min", W: "W", bpm: "bpm", reps: "reps", golpes: "golpes", kg: "kg", "km/h": "km/h", passos: "passos", estágios: "estágios" };
 
 // A série como o servidor devolve: { reps, carga, valor? }. O "valor" da série (o resultado daquela tentativa):
 export const valorDaSerie = (def, s) => (def.medida === "valor" ? (s.valor != null ? Number(s.valor) : Number(s.reps)) : def.medida === "reps" ? Number(s.reps) : umRM(Number(s.carga), Number(s.reps)) || Number(s.carga) || 0);
@@ -129,7 +244,7 @@ export function textoSerie(def, s) {
   return textoResultado(def, v);
 }
 
-const NOME_UNIDADE = { s: "segundos", m: "metros", cm: "centímetros", min: "minutos", W: "watts", bpm: "batimentos por minuto", reps: "repetições", golpes: "golpes" };
+const NOME_UNIDADE = { s: "segundos", m: "metros", cm: "centímetros", min: "minutos", W: "watts", bpm: "batimentos por minuto", reps: "repetições", golpes: "golpes", kg: "quilos", "km/h": "quilômetros por hora", passos: "passos", estágios: "estágios" };
 // Como o resultado é medido, em poucas palavras (linha de apoio da lista de testes).
 export function descricaoMedida(def) {
   if (def.medida === "carga") return "peso × repetições";
@@ -159,6 +274,9 @@ export function leituras(def, v) {
     return vo2 > 0 ? [{ rotulo: "VO2 máx. estimado", texto: `${fmt(vo2, 1)} ml/kg/min` }] : [];
   }
   if (def.nome.startsWith("Corrida de 1 km") && v > 0) return [{ rotulo: "Ritmo médio", texto: `${Math.floor(v / 60)}:${String(Math.round(v % 60)).padStart(2, "0")} min/km` }];
+  if (def.nome.startsWith("Teste de Léger") && v > 0) return [{ rotulo: "Velocidade do último estágio", texto: `${fmt(8 + 0.5 * v, 1)} km/h` }];
+  if (def.nome.startsWith("Yo-Yo IR1") && v > 0) return [{ rotulo: "VO2 máx. estimado", texto: `${fmt(v * 0.0084 + 36.4, 1)} ml/kg/min` }];
+  if (def.nome.startsWith("Velocidade de marcha de 4 m") && v > 0) return [{ rotulo: "Velocidade média", texto: `${fmt(4 / v, 2)} m/s` }];
   if (def.nome.startsWith("Corrida de 5 km") && v > 0) {
     const s = (v * 60) / 5;
     return [{ rotulo: "Ritmo médio", texto: `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")} min/km` }];
@@ -167,7 +285,7 @@ export function leituras(def, v) {
 }
 
 // Passo dos botões − / + da tela de teste, por unidade.
-export const passoDoValor = (def) => (def.medida === "reps" ? 1 : def.unidade === "W" || def.unidade === "bpm" ? 5 : def.unidade === "m" ? (def.casas ? 0.5 : 10) : def.unidade === "cm" ? (def.casas ? 0.5 : 1) : def.unidade === "min" ? 0.5 : def.casas >= 2 ? 0.1 : 1);
+export const passoDoValor = (def) => (def.medida === "reps" ? 1 : def.unidade === "W" || def.unidade === "bpm" ? 5 : def.unidade === "kg" || def.unidade === "km/h" ? 0.5 : def.unidade === "m" ? (def.casas ? 0.5 : 10) : def.unidade === "cm" ? (def.casas ? 0.5 : 1) : def.unidade === "min" ? 0.5 : def.casas >= 1 ? 0.1 : 1);
 
 // Busca de exercício da biblioteca (sem acento, sem caixa).
 export const norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();

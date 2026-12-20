@@ -78,6 +78,7 @@ export const BLOCOS_MAIS = [
     titulo: "Sua conta",
     itens: [
       { to: "/treinador/perfil", icone: "atleta", nome: "Perfil e plano", detalhe: "Dados, marca e assinatura" },
+      { to: "/treinador/suporte", icone: "ajuda", nome: "Suporte", detalhe: "Fale com a administração: dúvidas, problemas e ideias", suporte: true },
       { to: "/treinador/tutorial", icone: "info", nome: "Tutorial", detalhe: "Para que serve cada menu e submenu do sistema" },
       { to: "/treinador/tutorial?aba=marketing", icone: "tendencia", nome: "Marketing e vendas", detalhe: "Como atrair, vender e faturar com o sistema" },
     ],

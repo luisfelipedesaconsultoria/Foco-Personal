@@ -13,7 +13,10 @@
 const { ESPORTIVAS, nomeDa } = require('./modalidades');
 
 // Modalidades que aceitam treinos uma da outra quando falta treino da própria.
-const PARENTES = { musculacao: ['funcional'], funcional: ['musculacao', 'calistenia'], calistenia: ['funcional'], ambos: ['musculacao', 'corrida'] };
+const PARENTES = { musculacao: ['funcional'], funcional: ['musculacao', 'calistenia'], calistenia: ['funcional'], ambos: ['musculacao', 'corrida'], jovens: ['funcional', 'calistenia'], idosos: ['funcional', 'musculacao'], performance: ['musculacao', 'funcional'], taf: ['calistenia', 'corrida'] };
+
+// Modelos feitos para um público: só aparecem como alternativa quando a modalidade escolhida é a desse público.
+const PUBLICO_DO_MODELO = { jovens_desenvolvimento: 'jovens', idosos_forca_potencia: 'idosos', performance_macrociclo: 'performance', performance_potencia: 'performance', taf_preparacao: 'taf' };
 
 const MAX_SEMANAS = 16;
 const MIN_SEMANAS = 3;
@@ -268,6 +271,85 @@ function semanasConjugada(total) {
   return out;
 }
 
+// ---------- públicos e provas: crianças e jovens, idosos, atletas e concursos (TAF) ----------
+
+// Semana em que cai cada fase: `limites` são frações acumuladas do total de semanas de trabalho (a soma nunca passa do total).
+const faseDa = (i, trabalho, limites) => {
+  const k = limites.findIndex((f) => i < Math.round(trabalho * f));
+  return k === -1 ? limites.length : k;
+};
+
+// Crianças e jovens: técnica primeiro, esforço sempre com repetições na reserva (nunca até a falha) e semana leve a cada quatro.
+function semanasJovens(total) {
+  const out = [];
+  for (let i = 0; i < total; i++) {
+    if ((i + 1) % 4 === 0) out.push(S('Semana leve', 'leve', { series: -1, reps: [10, 15], repsAcc: [10, 15], rir: 4, nota: 'Mais brincadeira e menos carga. Descansar também faz o corpo crescer.' }));
+    else if (i < 2) out.push(S('Aprender a técnica', 'base', { series: -1, reps: [10, 15], repsAcc: [10, 15], rir: 4, nota: i === 0 ? 'Técnica primeiro: carga leve, um adulto qualificado por perto e o movimento bem feito.' : null }));
+    else out.push(S(i < 5 ? 'Construir a base' : 'Mais desafio', 'progressao', { reps: [8, 12], repsAcc: [10, 15], rir: i < 5 ? 3 : 2, nota: i === 2 ? 'Quando as séries ficarem fáceis com boa técnica, aumente um pouco a carga.' : null }));
+  }
+  return out;
+}
+
+// Idosos: adaptação e equilíbrio, força com segurança e depois força com velocidade (potência), com uma semana tranquila a cada quatro.
+function semanasIdosos(total) {
+  const out = [];
+  for (let i = 0; i < total; i++) {
+    if ((i + 1) % 4 === 0) out.push(S('Semana tranquila', 'leve', { series: -1, reps: [10, 15], repsAcc: [10, 15], rir: 4, nota: 'Mesmos exercícios, esforço menor. A recuperação é parte do ganho.' }));
+    else if (i < 2) out.push(S('Adaptação e equilíbrio', 'base', { series: -1, reps: [12, 15], repsAcc: [12, 15], rir: 4, nota: i === 0 ? 'Sem pressa: levantar da cadeira, equilíbrio e movimentos do dia a dia, sempre com apoio por perto.' : null }));
+    else if (i < 5) out.push(S('Força com segurança', 'progressao', { reps: [8, 12], repsAcc: [10, 15], rir: 3 }));
+    else out.push(S('Força e potência', 'progressao', { reps: [6, 10], repsAcc: [8, 12], rir: 3, nota: i === 5 ? 'Suba rápido e desça devagar (uns 3 segundos), com carga moderada: potência protege contra quedas.' : null }));
+  }
+  return out;
+}
+
+// Atleta, macrociclo: geral, específica (força máxima), pré-competitiva (potência), competitiva (manter) e transição ativa no fim.
+function semanasPerformanceMacro(total) {
+  const trabalho = total - 1;
+  const out = [];
+  for (let i = 0; i < trabalho; i++) {
+    const fase = faseDa(i, trabalho, [0.3, 0.6, 0.8]);
+    const k = i - [0, Math.round(trabalho * 0.3), Math.round(trabalho * 0.6), Math.round(trabalho * 0.8)][fase];
+    if (fase === 0) out.push(S(k === 0 ? 'Geral: base e volume' : 'Geral: mais volume', 'base', { series: k === 0 ? 0 : 1, reps: [8, 12], repsAcc: [10, 15], rir: 3, nota: k === 0 ? 'Fase geral: massa e resistência de força para suportar as cargas das fases seguintes.' : null }));
+    else if (fase === 1) out.push(S(k === 0 ? 'Específica: força máxima' : 'Específica: cargas altas', 'progressao', { reps: [3, 6], repsAcc: [6, 8], rir: k === 0 ? 3 : 2, nota: k === 0 ? 'Cargas altas nos movimentos principais. Qualidade antes de quantidade.' : null }));
+    else if (fase === 2) out.push(S(k === 0 ? 'Pré-competitiva: potência' : 'Pré-competitiva: velocidade', 'pico', { series: -1, reps: [3, 5], repsAcc: [5, 8], rir: 3, nota: k === 0 ? 'Menos séries e mais intenção: mover a carga o mais rápido possível, perto do gesto do esporte.' : null }));
+    else out.push(S('Competitiva: manter', 'leve', { series: -1, reps: [3, 5], repsAcc: [6, 8], rir: 3, nota: k === 0 ? 'Poucas séries para manter a força e chegar descansado. Ajuste ao calendário de jogos ou provas.' : null }));
+  }
+  out.push(S('Transição ativa', 'leve', { series: -1, reps: [10, 15], repsAcc: [10, 15], rir: 5, nota: 'Movimento leve e variado antes do próximo macrociclo.' }));
+  return out;
+}
+
+// Atleta, força para potência: força-base, conversão em potência e realização, com a última semana leve.
+function semanasPerformancePotencia(total) {
+  const trabalho = total - 1;
+  const out = [];
+  for (let i = 0; i < trabalho; i++) {
+    const fase = faseDa(i, trabalho, [0.4, 0.8]);
+    const k = i - [0, Math.round(trabalho * 0.4), Math.round(trabalho * 0.8)][fase];
+    if (fase === 0) out.push(S(k === 0 ? 'Força-base' : 'Força-base: subindo carga', 'progressao', { reps: [4, 6], repsAcc: [6, 8], rir: k === 0 ? 3 : 2, nota: k === 0 ? 'Agachar, puxar e empurrar pesado. A força máxima sustenta a potência.' : null }));
+    else if (fase === 1) out.push(S(k === 0 ? 'Conversão em potência' : 'Potência: mais velocidade', 'progressao', { series: -1, reps: [3, 5], repsAcc: [5, 8], rir: 3, nota: k === 0 ? 'Carga moderada, movimento explosivo. Use saltos e arremessos nos exercícios de apoio.' : null }));
+    else out.push(S(k === 0 ? 'Realização' : 'Realização: pico', 'pico', { series: -1, reps: [2, 4], repsAcc: [4, 6], rir: 3, nota: k === 0 ? 'Poucas repetições, qualidade máxima de cada uma. É o momento de testar saltos e sprints.' : null }));
+  }
+  out.push(S('Semana leve', 'leve', { series: -1, reps: [6, 8], repsAcc: [8, 10], rir: 4, nota: 'Descarga antes do próximo ciclo.' }));
+  return out;
+}
+
+// Concursos (TAF): adaptação às provas, volume específico com simulado a cada três semanas, afinação e a semana da prova (polimento).
+function semanasTAF(total) {
+  const afinacao = total >= 10 ? 2 : total >= 6 ? 1 : 0;
+  const trabalho = total - 1 - afinacao;
+  const adaptacao = Math.max(1, Math.round(trabalho * 0.25));
+  const out = [];
+  for (let i = 0; i < trabalho; i++) {
+    const k = i - adaptacao;
+    if (i < adaptacao) out.push(S(i === 0 ? 'Adaptação às provas' : 'Adaptação: mais volume', 'base', { reps: [10, 15], repsAcc: [12, 15], rir: 3, nota: i === 0 ? 'Aprenda o padrão de cada prova do edital (flexão, barra, abdominal, corrida) e monte a base aeróbica.' : null }));
+    else if ((k + 1) % 3 === 0) out.push(S('Semana de simulado', 'pico', { reps: [6, 12], repsAcc: [10, 15], rir: 1, nota: 'Faça a bateria do edital como no dia da prova, compare com o mínimo e registre em Testes.' }));
+    else out.push(S(k === 0 ? 'Volume específico' : 'Volume específico: subindo', 'progressao', { series: k >= 3 ? 1 : 0, reps: [12, 20], repsAcc: [12, 18], rir: 2, nota: k === 0 ? 'Séries submáximas das provas, sempre no padrão que o fiscal aceita (amplitude completa).' : null }));
+  }
+  for (let j = 0; j < afinacao; j++) out.push(S('Afinação', 'leve', { series: -1, reps: [6, 10], repsAcc: [8, 12], rir: 3, nota: j === 0 ? 'Menos volume, mesma intensidade nas provas. Corpo fresco para o dia.' : null }));
+  out.push(S('Semana da prova', 'leve', { series: -1, reps: [5, 8], repsAcc: [8, 10], rir: 4, nota: 'Polimento: pouco volume, bom sono e alimentação. Chegue descansado.' }));
+  return out;
+}
+
 // ---------- catálogo ----------
 
 const MODELOS = {
@@ -463,6 +545,68 @@ const MODELOS = {
     semanasPadrao: 8, semanasOpcoes: [4, 8, 12],
     estruturas: ['agachamento', 'força 5x5', 'superiores e inferiores'], gerar: semanasConjugada,
   },
+  jovens_desenvolvimento: {
+    chave: 'jovens_desenvolvimento',
+    nome: 'Crianças e jovens (desenvolvimento)',
+    resumo: 'Técnica primeiro, cargas leves a moderadas e sempre repetições na reserva. Força, coordenação e hábito de treinar crescendo juntos.',
+    comoFunciona: ['Semanas 1 e 2: aprender a técnica com carga leve e 10 a 15 repetições.', 'Depois, 8 a 12 repetições, aumentando a carga só quando a técnica está boa.', 'Nunca vai até a falha: o esforço fica sempre com 2 ou mais repetições na reserva.', 'A cada quatro semanas, uma semana leve.'],
+    paraQuem: 'Crianças e adolescentes (até 17 anos), de iniciantes a jovens que já treinam, com acompanhamento de um profissional.',
+    evitar: 'Cargas máximas, falha e treino de hipertrofia como foco. O esforço e o volume têm limite de segurança que o personal não altera.',
+    evidencia: { nivel: 'forte', texto: 'O treino de força supervisionado é seguro e eficaz para crianças e adolescentes: melhora a força e o desempenho motor e reduz lesões esportivas (Faigenbaum et al., NSCA, 2009; Lloyd et al., consenso internacional, 2014).' },
+    niveis: ['iniciante', 'intermediario', 'avancado'], objetivos: ['saude', 'condicionamento', 'forca'], diasSemana: [2, 3],
+    semanasPadrao: 8, semanasOpcoes: [6, 8, 12],
+    estruturas: ['jovens', 'corpo todo', 'coordenação'], gerar: semanasJovens,
+    protegido: { rirMinimo: 2, seriesMax: 1, motivo: 'Para crianças e jovens, o esforço (mínimo de 2 repetições na reserva), as repetições e o volume têm limite de segurança.' },
+  },
+  idosos_forca_potencia: {
+    chave: 'idosos_forca_potencia',
+    nome: 'Idosos: força, equilíbrio e potência',
+    resumo: 'Adaptação e equilíbrio, força com segurança e, por fim, movimentos rápidos com carga moderada (potência), que protegem contra quedas.',
+    comoFunciona: ['Semanas 1 e 2: equilíbrio e movimentos do dia a dia, 12 a 15 repetições.', 'Depois 8 a 12 repetições para ganhar força com boa reserva.', 'Na fase final, subir rápido e descer devagar (6 a 10 repetições): potência para reagir e não cair.', 'A cada quatro semanas, uma semana tranquila.'],
+    paraQuem: 'Pessoas com 60 anos ou mais, ativas ou sedentárias, que querem manter a autonomia, a força das pernas e o equilíbrio.',
+    evitar: 'Quem não tem liberação médica. O esforço fica sempre com reserva: o personal não pode deixá-lo próximo da falha.',
+    evidencia: { nivel: 'forte', texto: 'Exercício com equilíbrio reduz quedas em idosos (Sherrington et al., Cochrane, 2019), e o treino de força com potência em carga moderada é recomendado para a função física (Fragala et al., NSCA, 2019).' },
+    niveis: ['iniciante', 'intermediario', 'avancado'], objetivos: ['saude', 'forca'], diasSemana: [2, 3],
+    semanasPadrao: 12, semanasOpcoes: [8, 12, 16],
+    estruturas: ['idosos', 'equilíbrio', 'saúde'], gerar: semanasIdosos,
+    protegido: { rirMinimo: 3, seriesMax: 1, motivo: 'Para idosos, o esforço (mínimo de 3 repetições na reserva), as repetições e o volume têm limite de segurança.' },
+  },
+  performance_macrociclo: {
+    chave: 'performance_macrociclo',
+    nome: 'Atleta: macrociclo (geral, específica, pré-competitiva, competitiva e transição)',
+    resumo: 'Cinco fases do ciclo anual ou da temporada: base de volume, força máxima, potência, manutenção na competição e transição ativa.',
+    comoFunciona: ['Geral: 8 a 12 repetições, volume crescente.', 'Específica: força máxima, 3 a 6 repetições.', 'Pré-competitiva: potência e velocidade, menos séries.', 'Competitiva: manter a força com pouco volume.', 'Transição ativa na última semana.'],
+    paraQuem: 'Atletas amadores e de rendimento que têm calendário de competições e treinam em fases.',
+    evitar: 'Quem não tem uma data-alvo: use a progressão simples ou o volume progressivo.',
+    evidencia: { nivel: 'limitada', texto: 'Estrutura clássica da periodização esportiva (Bompa e Haff, 2009). Muito usada com atletas, mas os estudos comparando periodizações são limitados e variam por esporte.' },
+    niveis: ['iniciante', 'intermediario', 'avancado'], objetivos: ['forca', 'condicionamento'], diasSemana: [3, 5],
+    semanasPadrao: 16, semanasOpcoes: [12, 16],
+    estruturas: ['performance', 'atleta', 'fases'], gerar: semanasPerformanceMacro,
+  },
+  performance_potencia: {
+    chave: 'performance_potencia',
+    nome: 'Atleta: força para potência',
+    resumo: 'Primeiro força-base com cargas altas, depois conversão em potência com carga moderada e intenção explosiva, e por fim realização no pico.',
+    comoFunciona: ['Força-base: 4 a 6 repetições, cargas altas.', 'Conversão: 3 a 5 repetições rápidas, menos séries.', 'Realização: 2 a 4 repetições de máxima qualidade, momento de testar saltos e sprints.', 'Última semana leve.'],
+    paraQuem: 'Atletas de esportes de campo, quadra e luta, e quem treina saltos, sprints e arremessos, que já dominam a técnica das cargas altas.',
+    evitar: 'Iniciantes e quem tem lesão em andamento: as cargas altas pedem técnica e histórico de treino.',
+    evidencia: { nivel: 'moderada', texto: 'A força máxima sustenta a potência e a velocidade em atletas (Suchomel, Nimphius e Stone, 2016), e treinar força antes de potência é a lógica da periodização em blocos (Issurin, 2010).' },
+    niveis: ['intermediario', 'avancado'], objetivos: ['forca', 'condicionamento'], diasSemana: [2, 4],
+    semanasPadrao: 8, semanasOpcoes: [8, 12],
+    estruturas: ['performance', 'potência', 'saltos'], gerar: semanasPerformancePotencia,
+  },
+  taf_preparacao: {
+    chave: 'taf_preparacao',
+    nome: 'Concursos (TAF): preparação para a prova física',
+    resumo: 'Adapta às provas do edital, soma volume específico, faz simulado a cada três semanas e termina em afinação e polimento para o dia da prova.',
+    comoFunciona: ['Adaptação: o padrão de cada prova e a base aeróbica.', 'Volume específico: séries submáximas das provas, subindo aos poucos.', 'A cada três semanas, um simulado da bateria do edital.', 'Afinação e semana da prova: menos volume, mesma intensidade.'],
+    paraQuem: 'Candidatos de concursos com teste de aptidão física (polícias, bombeiros, forças armadas, guardas), de qualquer nível.',
+    evitar: 'Quem ainda não tem o edital: conheça as provas e os índices antes, porque variam por concurso e por ano.',
+    evidencia: { nivel: 'moderada', texto: 'Reduzir o volume nas 1 a 2 semanas antes da prova, mantendo a intensidade, melhora o desempenho (Bosquet et al., 2007), e o treino deve imitar o que a prova cobre (princípio da especificidade, ACSM, 2009).' },
+    niveis: ['iniciante', 'intermediario', 'avancado'], objetivos: ['condicionamento', 'forca', 'emagrecimento'], diasSemana: [3, 5],
+    semanasPadrao: 12, semanasOpcoes: [8, 12, 16],
+    estruturas: ['taf', 'concurso', 'provas'], gerar: semanasTAF,
+  },
 };
 
 // Família (para agrupar na tela) e a explicação em linguagem de aluno: por que o ciclo é assim.
@@ -483,10 +627,15 @@ const EXTRAS = {
   retorno: { familia: 'Momentos da vida', paraAluno: 'Depois de uma pausa o corpo precisa de tempo para se readaptar. Por isso começamos leve e a carga volta aos poucos.' },
   condicionamento_circuito: { familia: 'Momentos da vida', paraAluno: 'Seu treino é em circuito: repetições altas, descanso curto e foco em gastar energia e melhorar o condicionamento. A progressão vem de mais voltas e menos pausa.' },
   saude_longevidade: { familia: 'Momentos da vida', paraAluno: 'O foco do seu ciclo é manter o hábito e ganhar força com segurança. O esforço é confortável e a cada quatro semanas há uma semana mais tranquila.' },
+  jovens_desenvolvimento: { familia: 'Públicos e provas', paraAluno: 'Seu treino ensina o movimento certo primeiro e a carga vem depois, aos poucos. Você nunca precisa ir até o limite: o importante é aprender, ficar mais forte e gostar de treinar.' },
+  idosos_forca_potencia: { familia: 'Públicos e provas', paraAluno: 'Seu ciclo começa com equilíbrio e movimentos do dia a dia, ganha força com segurança e termina com exercícios mais rápidos que ajudam a reagir e evitar quedas. A cada quatro semanas, uma semana mais tranquila.' },
+  performance_macrociclo: { familia: 'Públicos e provas', paraAluno: 'Seu treino segue as fases da temporada: primeiro volume, depois força máxima, depois potência e, na competição, manutenção para chegar descansado. Por último, uma semana de transição.' },
+  performance_potencia: { familia: 'Públicos e provas', paraAluno: 'Seu ciclo primeiro constrói força com cargas altas e depois transforma essa força em velocidade e explosão. No fim, poucas repetições com a melhor qualidade possível.' },
+  taf_preparacao: { familia: 'Públicos e provas', paraAluno: 'Seu treino acompanha a preparação para a prova física: aprende o padrão de cada prova, soma volume, faz simulados e termina com menos volume para você chegar descansado ao dia.' },
 };
 for (const [chave, extra] of Object.entries(EXTRAS)) Object.assign(MODELOS[chave], extra);
 
-const FAMILIAS = ['Linear', 'Ondulatória', 'Blocos e fases', 'Esforço e tempo', 'Momentos da vida'];
+const FAMILIAS = ['Linear', 'Ondulatória', 'Blocos e fases', 'Esforço e tempo', 'Momentos da vida', 'Públicos e provas'];
 
 
 const lista = () => Object.values(MODELOS);
@@ -498,7 +647,27 @@ function gerarCiclo(chave, semanas, variaveis) {
   const m = MODELOS[chave];
   if (!m) return { semanas: [], avisos: [], variaveis: lerVariaveis(variaveis) };
   const total = limitar(inteiro(semanas) || m.semanasPadrao, MIN_SEMANAS, MAX_SEMANAS);
-  return aplicarVariaveis(m.gerar(total).map((s, i) => ({ ...s, n: i + 1 })), variaveis);
+  const base = m.gerar(total).map((s, i) => ({ ...s, n: i + 1 }));
+  const r = aplicarVariaveis(base, variaveis);
+  return m.protegido ? protegerCiclo(r, base, m.protegido) : r;
+}
+
+// Modelos para crianças e idosos têm teto de esforço, de repetições e de volume: o que o personal pedir nas variáveis não passa disso.
+function protegerCiclo(r, base, { rirMinimo, seriesMax, motivo }) {
+  let mudou = false;
+  const trava = (d, b) => {
+    const rir = d.rir != null ? Math.max(rirMinimo, d.rir) : d.rir;
+    const series = d.series != null ? Math.min(seriesMax, d.series) : d.series;
+    if (rir !== d.rir || series !== d.series) mudou = true;
+    return { ...d, rir, series };
+  };
+  const semanas = r.semanas.map((s, i) => {
+    const t = trava(s);
+    const reps = base[i].reps;
+    if (s.reps && reps && (s.reps[0] !== reps[0] || s.reps[1] !== reps[1])) mudou = true;
+    return { ...t, reps: reps ? [...reps] : t.reps, repsAcc: base[i].repsAcc ? [...base[i].repsAcc] : t.repsAcc, dias: t.dias ? t.dias.map((d) => trava(d)) : t.dias };
+  });
+  return { ...r, semanas, avisos: mudou ? [...r.avisos, motivo] : r.avisos };
 }
 
 function gerarSemanas(chave, semanas, variaveis) {
@@ -906,6 +1075,18 @@ function recomendarModelo({ objetivo, nivel, dias, idade, pausa, restricoes, tip
     escolha = tipo;
     motivos.push(`Você escolheu ${MODELOS[tipo].nome}.`);
     if (objetivo && !MODELOS[tipo].objetivos.includes(objetivo)) motivos.push('Atenção: este tipo costuma ser usado para outros objetivos; confira se combina com o aluno.');
+  } else if (modalidade === 'jovens' || (idade && idade > 0 && idade < 18)) {
+    escolha = 'jovens_desenvolvimento';
+    motivos.push(modalidade !== 'jovens' ? 'Menor de 18 anos: técnica primeiro, com o esforço sempre na reserva.' : 'Crianças e jovens: técnica primeiro, com o esforço sempre na reserva.');
+  } else if (modalidade === 'taf' && !pausa) {
+    escolha = 'taf_preparacao';
+    motivos.push('Concurso com teste físico: adapta às provas do edital, faz simulados e termina com polimento.');
+  } else if (modalidade === 'performance' && !pausa) {
+    escolha = nv !== 'iniciante' && objetivo === 'forca' ? 'performance_potencia' : 'performance_macrociclo';
+    motivos.push(escolha === 'performance_potencia' ? 'Atleta com foco em força: força-base, depois conversão em potência e realização.' : 'Atleta: o macrociclo organiza a temporada em fases, da base à competição.');
+  } else if (modalidade === 'idosos' && !pausa) {
+    escolha = nv === 'iniciante' ? 'saude_longevidade' : 'idosos_forca_potencia';
+    motivos.push(nv === 'iniciante' ? 'Idoso iniciante: primeiro o hábito e a segurança, com esforço confortável.' : 'Idoso que já treina: força, equilíbrio e potência com carga moderada.');
   } else if (modalidade && ESPORTIVAS.includes(modalidade) && !pausa && nv !== 'iniciante' && freq <= 4) {
     escolha = 'preparacao_esportiva';
     motivos.push(`${nomeDa(modalidade)}: a preparação por fases (base, força específica e período competitivo) combina com a modalidade.`);
@@ -932,7 +1113,7 @@ function recomendarModelo({ objetivo, nivel, dias, idade, pausa, restricoes, tip
   if (!m.niveis.includes(nv)) motivos.push('Atenção: este modelo foi pensado para outros níveis; revise antes de atribuir.');
   if (freq < m.diasSemana[0] || freq > m.diasSemana[1]) motivos.push(`Atenção: o modelo funciona melhor com ${m.diasSemana[0]} a ${m.diasSemana[1]} treinos por semana.`);
   const alternativas = lista()
-    .filter((x) => x.chave !== escolha && x.niveis.includes(nv) && (x.chave === 'retorno' || x.objetivos.includes(objetivo) || objetivo == null))
+    .filter((x) => x.chave !== escolha && x.niveis.includes(nv) && (!PUBLICO_DO_MODELO[x.chave] || PUBLICO_DO_MODELO[x.chave] === modalidade) && (x.chave === 'retorno' || x.objetivos.includes(objetivo) || objetivo == null))
     .map((x) => x.chave);
   return { modelo: escolha, motivos, alternativas };
 }
@@ -980,12 +1161,14 @@ const TREINOS_ESPECIAIS = [
   { palavras: ['hernia de disco'], porque: 'feito para hérnia de disco', vale: (a) => a.condicoes.includes('hernia') },
   { palavras: ['pressao alta e diabetes'], porque: 'feito para pressão alta e diabetes', vale: (a) => ['hipertensao', 'diabetes', 'cardiopatia'].some((c) => a.condicoes.includes(c)) },
   { palavras: ['retorno apos pausa'], porque: 'feito para retomar depois de uma pausa', vale: (a) => a.pausa || a.condicoes.includes('cirurgia') },
+  { palavras: ['jovens:', 'jovens atletas:'], porque: 'feito para crianças e jovens', vale: (a) => a.modalidade === 'jovens' || (a.idade > 0 && a.idade < 18) },
+  { palavras: ['idosos:'], porque: 'feito para 60 anos ou mais', vale: (a) => a.modalidade === 'idosos' || a.idade >= 60 },
 ];
 
 function rankearTreinos(templates, { objetivo, nivel, dias, local, restricoes = [], modalidade = 'musculacao', foco = null, genero = null, minutos = null, pausa = false, condicoes = [], idade = null } = {}) {
   const freq = inteiro(dias) || 3;
   const pesos = (restricoes || []).map(semAcento);
-  const aluno = { condicoes: (condicoes || []).map(semAcento), pausa: !!pausa, idade: Number(idade) || 0 };
+  const aluno = { condicoes: (condicoes || []).map(semAcento), pausa: !!pausa, idade: Number(idade) || 0, modalidade };
   const out = [];
   for (const t of templates || []) {
     const nome = semAcento(t.nome);

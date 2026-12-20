@@ -13,11 +13,11 @@ const FORM_VAZIO = { nome: "", email: "", marca: "", mensalidade: "" };
 const plural = (n) => `${n} dia${n === 1 ? "" : "s"}`;
 const dataBR = (iso) => new Date(iso).toLocaleDateString("pt-BR");
 const COR_ESTADO = {
-  ativo: ["rgb(var(--c-marca))", "rgb(var(--c-marca) / 0.14)", "Ativo"],
-  em_atraso: ["#E8A23D", "rgba(232,162,61,0.14)", "Em atraso"],
-  vencido: ["#FF7A45", "rgba(255,122,69,0.14)", "Vencido"],
-  trial: ["#E8A23D", "rgba(232,162,61,0.14)", "Trial"],
-  trial_vencido: ["#FF7A45", "rgba(255,122,69,0.14)", "Trial vencido"],
+  ativo: ["rgb(var(--c-marca-texto))", "rgb(var(--c-marca) / 0.14)", "Ativo"],
+  em_atraso: ["rgb(var(--c-atencao-texto))", "rgba(232,162,61,0.14)", "Em atraso"],
+  vencido: ["rgb(var(--c-laranja-texto))", "rgba(255,122,69,0.14)", "Vencido"],
+  trial: ["rgb(var(--c-atencao-texto))", "rgba(232,162,61,0.14)", "Trial"],
+  trial_vencido: ["rgb(var(--c-laranja-texto))", "rgba(255,122,69,0.14)", "Trial vencido"],
 };
 
 function textoTrial(t) {

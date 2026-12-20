@@ -1,4 +1,15 @@
 {
+ "30-15 IFT: velocidade final (km/h)": {
+  "id": "y0UKG_J4sMw",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "VIFT score is your final running speed achieved in the 30-15 Intermittent Fitness Test.",
+  "nota": 87,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Abdominal bicicleta": {
   "id": "6s4cDQw1RwU",
   "vertical": true,
@@ -142,6 +153,17 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Abdominal remador em 1 minuto": {
+  "id": "2ephPjg2CZs",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "ABDOMINAL REMADOR",
+  "nota": 77,
+  "fala": "desconhecido",
+  "combina": 67
+ },
  "Abdominal reverso com elevação de quadril": {
   "id": "esYVzdEfs04",
   "vertical": true,
@@ -160,6 +182,17 @@
   "pub": "",
   "canal": "",
   "titulo": "Crunches - Basic Crunch #core4coaching #corestrength #crunches",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Abdominal supra em 3 minutos": {
+  "id": "8wEofUHsYvA",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Abdominal supra - Execução correta",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
@@ -1172,6 +1205,17 @@
   "vertical": false,
   "origem": "banco"
  },
+ "Arremesso de medicine ball 2 kg (PROESP-Br)": {
+  "id": "c5jh0JDeFGQ",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "ARREMESSO DE MEDICINE BALL",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Arremesso de medicine ball acima da cabeça": {
   "id": "ovPoiHVdnlQ",
   "vertical": true,
@@ -1413,6 +1457,17 @@
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
+ },
+ "Barra fixa: suspensão com queixo acima (segundos)": {
+  "id": "lrZRxL2_mZ4",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Flexed Arm Hang",
+  "nota": 74,
+  "fala": "desconhecido",
+  "combina": 60
  },
  "Báscula de pelve deitado": {
   "id": "jjZVYZItFys",
@@ -1954,6 +2009,17 @@
   "nota": 80.8,
   "fala": "desconhecido",
   "combina": 75
+ },
+ "Corrida de 2.000 m: tempo (segundos)": {
+  "id": "judf7hDQUKY",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Corrida TAF: 2000 metros em 12 minutos #qgdotaf #tafprf #tafpf",
+  "nota": 77,
+  "fala": "desconhecido",
+  "combina": 67
  },
  "Corrida de 5 km: tempo (minutos)": {
   "id": "Ctc0vmpXUaM",
@@ -2764,6 +2830,17 @@
   "fala": "nao",
   "combina": 100
  },
+ "Equilíbrio em 4 estágios (CDC STEADI)": {
+  "id": "kCRsXn0H644",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "CDC's 4-stage balance test: how far can you get? #shorts",
+  "nota": 80.8,
+  "fala": "desconhecido",
+  "combina": 75
+ },
  "Equilíbrio em um pé com apoio (segundos)": {
   "id": "P8eQtWWKBUM",
   "vertical": false,
@@ -3242,6 +3319,17 @@
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
+ },
+ "Força de preensão manual (dinamômetro)": {
+  "id": "ICYw_HD_D9A",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "left hand grip test. #dynamometer #gripstrength",
+  "nota": 83,
+  "fala": "desconhecido",
+  "combina": 80
  },
  "Front lever com joelhos dobrados (segundos)": {
   "id": "JHcAPnQBKvk",
@@ -3913,6 +4001,17 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Marcha estacionária de 2 minutos (passos)": {
+  "id": "gNoXx0cBEgg",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Can Your Dad March in Place for 2 Minutes? 60+ Step Test #Shorts",
+  "nota": 80.8,
+  "fala": "desconhecido",
+  "combina": 75
+ },
  "Marcha no lugar (minutos)": {
   "id": "ALZ3IcUSEtI",
   "vertical": true,
@@ -4217,6 +4316,17 @@
   "pub": "",
   "canal": "",
   "titulo": "Nado de 400 m: tempo (segundos)",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Nado de 50 m: tempo (segundos)": {
+  "id": "lY6_Fpj73ec",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "50m freestyle #shorts #swimming #race",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
@@ -4925,6 +5035,17 @@
   "pub": "",
   "canal": "",
   "titulo": "Forearm Plank correct position six pack home workout",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Prancha abdominal com joelhos apoiados (segundos)": {
+  "id": "Eay102hf8-o",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Knee Plank: The Beginner Core Hold",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
@@ -5732,6 +5853,17 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Rosca de braço com peso (30 s)": {
+  "id": "tEnGECQ46KI",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "How Many Arm Curls Can You Do in 30 Seconds? 💪 60+ Test",
+  "nota": 83,
+  "fala": "desconhecido",
+  "combina": 80
+ },
  "Rosca de punho": {
   "id": "_fieQHpaMho",
   "vertical": true,
@@ -6072,6 +6204,17 @@
   "vertical": false,
   "origem": "banco"
  },
+ "Salto sem contramovimento (squat jump)": {
+  "id": "gvyBZsWh9FA",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Squat, hold two seconds, jump. This test takes your dip away.",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
  "Salto sobre barreiras": {
   "id": "OiT7qHgHZpQ",
   "vertical": true,
@@ -6093,6 +6236,17 @@
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
+ },
+ "Salto unilateral em distância (single hop)": {
+  "id": "rKRJx2zZFZw",
+  "vertical": false,
+  "seg": 36,
+  "pub": "há 3 anos",
+  "canal": "Plantiga",
+  "titulo": "Single Leg Jump for Distance Test",
+  "nota": 102.1,
+  "fala": "desconhecido",
+  "combina": 83
  },
  "Salto vertical com contramovimento": {
   "id": "0frFhLbDs-8",
@@ -6134,6 +6288,17 @@
   "pub": "",
   "canal": "",
   "titulo": "Sentar e alcançar (centímetros)",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Sentar e levantar 5 vezes (segundos)": {
+  "id": "zs-CccFEi0A",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "The Five Time Sit-to-Stand Test",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
@@ -6225,6 +6390,17 @@
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
+ },
+ "Shuttle run 9,14 m com blocos (segundos)": {
+  "id": "37dzpoagsHI",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Teste de ir e vir da PMES/ SHUTTLE RUN",
+  "nota": 80.8,
+  "fala": "desconhecido",
+  "combina": 75
  },
  "Simulador de escada (minutos)": {
   "id": "5JwAMOW-QAw",
@@ -6332,6 +6508,17 @@
   "pub": "",
   "canal": "",
   "titulo": "Sprint de 20 m: tempo (segundos)",
+  "nota": 77,
+  "fala": "desconhecido",
+  "combina": 67
+ },
+ "Sprint de 30 m: tempo (segundos)": {
+  "id": "uupAhpORhq0",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "30m sprint test",
   "nota": 77,
   "fala": "desconhecido",
   "combina": 67
@@ -6709,6 +6896,28 @@
   "fala": "desconhecido",
   "combina": 67
  },
+ "Teste de Illinois (segundos)": {
+  "id": "m8F1pivpRpY",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Agility test Illinois test ✅",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Teste de Léger: vai-e-vem de 20 m (estágios)": {
+  "id": "xQYsXlCdmMM",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Shuttle Run Training Group Example of Test",
+  "nota": 69.5,
+  "fala": "desconhecido",
+  "combina": 50
+ },
  "Teste do degrau: pulso após 1 minuto (bpm)": {
   "id": "FJoJTI_2cAg",
   "vertical": false,
@@ -6719,6 +6928,17 @@
   "nota": 94,
   "fala": "desconhecido",
   "combina": 100
+ },
+ "Teste do quadrado 4x4 m (segundos)": {
+  "id": "SgN8GdfxrAE",
+  "vertical": false,
+  "seg": 16,
+  "pub": "há 1 ano",
+  "canal": "Luiz Alberto Veron",
+  "titulo": "TESTE DE AGILIDADE/ TESTE DO QUADRADO",
+  "nota": 98.8,
+  "fala": "desconhecido",
+  "combina": 75
  },
  "Thruster com barra": {
   "id": "-1mhboEF2vQ",
@@ -6760,6 +6980,17 @@
   "pub": "",
   "canal": "",
   "titulo": "Sandbag Thruster Technique",
+  "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Timed Up and Go (segundos)": {
+  "id": "zN54Mu9hVOI",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Timed Up and Go (TUG) #Shorts",
   "nota": 92,
   "fala": "desconhecido",
   "combina": 100
@@ -7083,6 +7314,17 @@
   "fala": "desconhecido",
   "combina": 100
  },
+ "Velocidade de marcha de 4 m (segundos)": {
+  "id": "Gr3BbtuSgxk",
+  "vertical": true,
+  "seg": null,
+  "pub": "",
+  "canal": "",
+  "titulo": "Walking Speed Test: How Fast Do You Walk 4 Meters? #shorts",
+  "nota": 80.8,
+  "fala": "desconhecido",
+  "combina": 75
+ },
  "Virada de pneu (tire flip)": {
   "id": "4-7Er67c77A",
   "vertical": true,
@@ -7091,6 +7333,17 @@
   "canal": "",
   "titulo": "150KG Tire Flip (Zero Rest)",
   "nota": 92,
+  "fala": "desconhecido",
+  "combina": 100
+ },
+ "Yo-Yo IR1: distância total (metros)": {
+  "id": "lAC5iCJTQ08",
+  "vertical": false,
+  "seg": 19,
+  "pub": "há 9 anos",
+  "canal": "Thiago Ribeiro Lopes",
+  "titulo": "YoYo Intermittent Recovery Test (Level 1)",
+  "nota": 90,
   "fala": "desconhecido",
   "combina": 100
  }

@@ -5,7 +5,8 @@
 //
 // Regra de ouro: um aparelho serve a UMA conta. O token é do navegador, não da pessoa; se o
 // celular for usado por outra conta (aluno, treinador ou o admin testando), o token sai da
-// conta anterior. O admin não recebe push (não tem avisos próprios).
+// conta anterior. O admin não tem linha no banco: os aparelhos dele ficam em admin_aparelhos e só recebem
+// os avisos do suporte (chamado novo ou respondido).
 
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth } = require('../lib/auth-server');
@@ -24,8 +25,28 @@ module.exports = async (req, res) => {
 
   try {
     const auth = await verifyRequestAuth(req, supabase);
+    if (auth.role === 'admin') {
+      const t = req.body && req.body.token;
+      if (typeof t !== 'string' || !t || t.length > 4096) {
+        // Sair do app sem token no corpo: nada a remover (o aparelho do admin só é identificado pelo token).
+        if (req.query.acao === 'remover') {
+          res.status(200).json({ success: true });
+          return;
+        }
+        res.status(400).json({ error: 'token é obrigatório' });
+        return;
+      }
+      await Promise.all([supabase.from('alunos').update({ push_token: null }).eq('push_token', t), supabase.from('treinadores').update({ push_token: null }).eq('push_token', t)]);
+      await supabase.from('admin_aparelhos').delete().eq('token', t);
+      if (req.query.acao !== 'remover') {
+        const { error: erroAdmin } = await supabase.from('admin_aparelhos').insert({ token: t, atualizado_em: new Date().toISOString() });
+        if (erroAdmin) throw erroAdmin;
+      }
+      res.status(200).json({ success: true });
+      return;
+    }
     if (auth.role !== 'aluno' && auth.role !== 'treinador') {
-      res.status(403).json({ error: 'A conta de administração não recebe avisos no celular.' });
+      res.status(403).json({ error: 'Conta sem permissão para receber avisos.' });
       return;
     }
     const tabela = auth.role === 'aluno' ? 'alunos' : 'treinadores';
@@ -45,7 +66,8 @@ module.exports = async (req, res) => {
       return;
     }
 
-    // Tira o token de quem usava este aparelho antes (de qualquer papel).
+    // Tira o token de quem usava este aparelho antes (de qualquer papel, inclusive a administração).
+    await supabase.from('admin_aparelhos').delete().eq('token', token);
     const outroAluno = supabase.from('alunos').update({ push_token: null }).eq('push_token', token);
     const outroTreinador = supabase.from('treinadores').update({ push_token: null }).eq('push_token', token);
     await Promise.all([auth.role === 'aluno' ? outroAluno.neq('id', meuId) : outroAluno, auth.role === 'treinador' ? outroTreinador.neq('id', meuId) : outroTreinador]);

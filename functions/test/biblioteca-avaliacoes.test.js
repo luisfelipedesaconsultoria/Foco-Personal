@@ -301,7 +301,7 @@ test('caixa do treinador: lista só o que os alunos fizeram, marca como lido', a
 });
 
 // ---------- push por conta ----------
-test('push: o aparelho serve a uma conta só (aluno, treinador); admin não recebe', async () => {
+test('push: o aparelho serve a uma conta só (aluno, treinador ou administração)', async () => {
   const t = preparar();
   t.alunos[0].push_token = null;
   t.treinadores[0].push_token = null;
@@ -316,18 +316,21 @@ test('push: o aparelho serve a uma conta só (aluno, treinador); admin não rece
   assert.equal(t.treinadores[0].push_token, 'celular-1');
   assert.equal(t.alunos[0].push_token, null);
 
-  // E volta para o aluno.
+  // A administração também usa o aparelho (só para os avisos do suporte) e ele sai da conta do aluno.
+  estado.usuario = admin();
+  const r = await chamar(salvarToken, 'POST', {}, { token: 'celular-1' });
+  assert.equal(r.codigo, 200);
+  assert.equal(t.alunos[0].push_token, null, 'o aparelho deixou de ser do aluno');
+  assert.deepEqual(t.admin_aparelhos.map((a) => a.token), ['celular-1']);
+
+  assert.equal(t.treinadores[0].push_token, null);
+
+  // E volta para o aluno: sai da lista da administração.
   estado.usuario = aluno();
   await chamar(salvarToken, 'POST', {}, { token: 'celular-1' });
   assert.equal(t.alunos[0].push_token, 'celular-1');
-  assert.equal(t.treinadores[0].push_token, null);
+  assert.equal(t.admin_aparelhos.length, 0);
 
-  estado.usuario = admin();
-  const r = await chamar(salvarToken, 'POST', {}, { token: 'celular-1' });
-  assert.equal(r.codigo, 403);
-  assert.equal(t.alunos[0].push_token, 'celular-1', 'o token do aluno continua com ele');
-
-  estado.usuario = aluno();
   await chamar(salvarToken, 'POST', { acao: 'remover' }, {});
   assert.equal(t.alunos[0].push_token, null);
 });
