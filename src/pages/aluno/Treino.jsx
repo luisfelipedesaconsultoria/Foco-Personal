@@ -12,6 +12,7 @@ import CartaoSemana from "../../components/periodizacao/CartaoSemana";
 import { IconDumbbell, IconTrend, IconPlay, IconCheck, IconBolt, IconHeartbeat } from "../../icons";
 import BlockedScreen from "./BlockedScreen";
 import CardioNoTreino from "../../components/treino/CardioNoTreino";
+import ZonasDeCorrida from "../../components/ZonasDeCorrida";
 import { useTreinoAluno } from "../../context/TreinoAluno";
 
 const MARCA = "rgb(var(--c-marca))";
@@ -251,6 +252,8 @@ export default function Treino() {
           )}
         </>
       )}
+
+      <ZonasDeCorrida modo="aluno" />
 
       <ListaLinhas className="mt-4">
         <LinhaLink icon={IconHeartbeat} titulo="Cardio" sub={aluno?.regras?.cardio?.extra === false ? "Aula ao vivo e bracelete dentro do treino" : "Treino extra com bracelete e aula ao vivo"} onClick={() => navigate("/aluno/cardio")} data-testid="treino-cardio" />

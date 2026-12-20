@@ -49,7 +49,7 @@ export const PADRAO_REGRAS = {
   aceite: { ativo: false },
   guarda: { videosDias: 90 },
   aula: { podioAoAluno: false },
-  cardio: { extra: true },
+  cardio: { extra: true, zonasAluno: true },
   cobranca: { vencendoDias: 7, sugerirMes: true },
   movimento: { assinatura: "firme" },
   agenda: { filaDeEspera: true },

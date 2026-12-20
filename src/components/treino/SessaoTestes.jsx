@@ -18,6 +18,7 @@ import { EspacoVideo, Segmentos } from "./TelaExercicio";
 import { Variacao, serieDoTeste, mudancaDoTeste } from "./ResultadosTestes";
 import { chaveSelecao, lerSelecao } from "./TestesDeCarga";
 import { nomeLimpo } from "../../lib/metodos";
+import ZonasDeCorrida from "../ZonasDeCorrida";
 import { ehVertical } from "../../lib/youtube";
 import { GRUPOS, comparar, descricaoMedida, dicaDeMelhora, fmt, num, passoDoValor, protocolo, resultadoDoPonto, textoResultado, textoSerie, umRM } from "../../lib/testes";
 import { IconCamera, IconCheck, IconChevronLeft, IconClose, IconExpand, IconInfo, IconTimer } from "../../icons";
@@ -316,6 +317,7 @@ export default function SessaoTestes({ aluno, faixaMesa = null }) {
         {refsFeito.data && !refsFeito.data.oculto && refsFeito.data.liberadoAoAluno === false && refsFeito.data.itens.some((i) => i.aplicavel) && (
           <p className="text-[0.75rem] text-muted mt-3 leading-snug text-center">As faixas ficam só com você: {primeiro} não as vê (Combinados &gt; Testes).</p>
         )}
+        {feito.some((x) => /Cooper|Corrida de (2\.000|5 km)|Yo-Yo/.test(x.nome)) && <ZonasDeCorrida alunoId={aluno.id} modo="treinador" semVazio defaultAberto className="!mt-4" />}
         <PrimaryButton onClick={() => navigate(`/treinador/alunos/${aluno.id}?aba=evolucao`)} data-testid="ver-evolucao-aluno">Ver a evolução do aluno</PrimaryButton>
         <OutlineButton onClick={() => navigate(`/treinador/atendimento/${aluno.id}?aba=treino&modo=testes`, { replace: true })}>Registrar outros testes</OutlineButton>
         <OutlineButton onClick={() => navigate(`/treinador/atendimento/${aluno.id}?aba=treino`, { replace: true })}>Voltar ao atendimento</OutlineButton>

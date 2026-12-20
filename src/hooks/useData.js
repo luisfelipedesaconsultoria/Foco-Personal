@@ -70,6 +70,8 @@ import {
   demoTestesPedidoAluno,
   demoRegistrarPedido,
   demoTestesSugeridos,
+  demoZonasCorrida,
+  demoSalvarReferenciaCorrida,
   demoPedirTestes,
   demoDispensarPedido,
 } from "../lib/demoData";
@@ -489,6 +491,20 @@ export function useRegistrarPedidoDeTestes() {
     async (pedidoId, resultados, pulados) => (isDemo ? demoRegistrarPedido(resultados, pulados) : apiPost("/api/testes-pedidos", { acao: "registrar", pedidoId, resultados, pulados })),
     [isDemo]
   );
+}
+// Zonas de corrida (ritmo e FC) e VO2 máx. estimado. Personal: passa o alunoId (e pode salvar a referência manual); aluno: sem argumento.
+export function useZonasCorrida(alunoId = null) {
+  const { isDemo } = useAuth();
+  const r = useResource(() => demoZonasCorrida(alunoId || "demo-1", { paraAluno: !alunoId }), async () => apiGet(alunoId ? `/api/zonas-corrida?alunoId=${alunoId}` : "/api/zonas-corrida"), [alunoId]);
+  const salvar = useCallback(
+    async (corpo) => {
+      const res = isDemo ? demoSalvarReferenciaCorrida(alunoId, corpo) : await apiPost("/api/zonas-corrida", { ...corpo, alunoId });
+      await r.refetch();
+      return res;
+    },
+    [isDemo, alunoId, r.refetch]
+  );
+  return { ...r, salvar };
 }
 export function useTestesSugeridos(alunoId) {
   const { isDemo } = useAuth();

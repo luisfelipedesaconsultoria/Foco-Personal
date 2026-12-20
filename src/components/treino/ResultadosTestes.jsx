@@ -7,6 +7,7 @@ import { nomeLimpo } from "../../lib/metodos";
 import { GRUPOS, comparar, dicaDeMelhora, fmt, leituras, protocolo, resultadoDoPonto, textoResultado } from "../../lib/testes";
 import { ComparadorExecucao } from "./ExecucaoDoTeste";
 import { IconTrend, IconInfo, IconArrowRight, IconVideo } from "../../icons";
+import ZonasDeCorrida from "../ZonasDeCorrida";
 
 // Resultados dos testes físicos: o aluno e o personal veem os mesmos gráficos, cada teste comparado com ele mesmo.
 // Seta verde = melhorou desde o teste anterior (para "menor é melhor", como tempo de prova, descer é melhorar).
@@ -220,6 +221,7 @@ export default function PainelTestes({ alunoId, modo = "aluno", versao = 0, aoRe
   return (
     <div className="space-y-4" data-testid="painel-testes">
       <ResumoGeral lista={lista} modo={modo} comFaixas={!!refs.data && !refs.data.oculto} />
+      <ZonasDeCorrida alunoId={alunoId} modo={modo === "aluno" ? "aluno" : "treinador"} semVazio />
       {grupos.map((g) => (
         <section key={g.id} aria-label={g.nome}>
           <div className="f-secao mb-2"><h2>{g.nome}</h2></div>

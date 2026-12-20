@@ -5,7 +5,7 @@
 //
 // Formato guardado:
 //   { aula: { podioAoAluno }, treino: { trocaExercicio }, bloqueio: { ativo, toleranciaDias* }, falta: { ativo, avisoHoras, reporDias, semAviso },
-//     agenda: { filaDeEspera }, testes: { classificacao }, cardio: { extra }, cobranca: { vencendoDias }, atencao: { faltas, queda, checkin, faltasQtd, checkinDias, contato, contatoDias, saude, ciclo, cicloAderencia, checkinDiario, espera }, saude: { travar }, carga: { historicoMinimo, tetoSalto }, cuidado: { aniversario, retorno, parabens, mensal, reteste },
+//     agenda: { filaDeEspera }, testes: { classificacao }, cardio: { extra, zonasAluno }, cobranca: { vencendoDias }, atencao: { faltas, queda, checkin, faltasQtd, checkinDias, contato, contatoDias, saude, ciclo, cicloAderencia, checkinDiario, espera }, saude: { travar }, carga: { historicoMinimo, tetoSalto }, cuidado: { aniversario, retorno, parabens, mensal, reteste },
 //     movimento: { assinatura }, aceite: { ativo }, gamificacao*, automacoes*: { [id]: boolean } }          (* só no aluno; no personal a gamificação é a coluna própria)
 
 const { REGRAS } = require('./automacoes');
@@ -121,6 +121,8 @@ const GRUPOS = {
   // (aviso escolhido em Avisos e automações). Desligado, o menu some para o aluno e o servidor não grava cardio avulso dele.
   cardio: {
     extra: { bool: true, padrao: true, erro: 'Cardio extra do aluno: informe ligado ou desligado.' },
+    // Zonas de corrida (ritmo e FC) e VO2 máx. estimado: o aluno vê as dele no Cardio, nos treinos e nos testes. Desligado, só o personal vê.
+    zonasAluno: { bool: true, padrao: true, erro: 'Zonas de corrida para o aluno: informe ligado ou desligado.' },
   },
   // Assistente: o que o sistema deixa pronto para o personal (lib/assistente.js). Cada ação: "perguntar" (aparece em O que o sistema preparou,
   // com o botão), "sozinho" (só nas mensagens e dicas, que são comunicação de baixo risco: o app envia e avisa o personal) ou "desligado".

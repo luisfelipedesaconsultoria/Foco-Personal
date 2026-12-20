@@ -1249,6 +1249,30 @@ const SUGESTAO_PRESENCIAL = {
   ],
   pacote: [], minutosDoPacote: 0,
 };
+// Zonas de corrida da demonstração (conta feita pelo servidor; aqui só valores prontos). A Rebeca tem um Cooper de 2.800 m; os outros ainda não têm teste.
+const ZONAS_BASE = { "demo-1": {"zonas":[{"zona":1,"nome":"Recuperação","apelido":"Recuperação ativa","para":"Muito leve, dá para conversar sem esforço. Dia seguinte ao treino forte e aquecimento.","fc":{"min":94,"max":113,"pctMin":50,"pctMax":60},"ritmo":{"maisRapido":367,"maisLento":null,"pctMin":null,"pctMax":70,"kmhMin":null,"kmhMax":9.8}},{"zona":2,"nome":"Leve","apelido":"Base aeróbica","para":"Confortável, ainda dá para conversar. A maior parte dos treinos fica aqui.","fc":{"min":113,"max":132,"pctMin":60,"pctMax":70},"ritmo":{"maisRapido":321,"maisLento":367,"pctMin":70,"pctMax":80,"kmhMin":9.8,"kmhMax":11.2}},{"zona":3,"nome":"Moderada","apelido":"Ritmo de maratona","para":"Firme e controlado, só frases curtas. Corridas progressivas e ritmo de prova longa.","fc":{"min":132,"max":150,"pctMin":70,"pctMax":80},"ritmo":{"maisRapido":292,"maisLento":321,"pctMin":80,"pctMax":88,"kmhMin":11.2,"kmhMax":12.3}},{"zona":4,"nome":"Intensa","apelido":"Limiar","para":"Forte e sustentado, só palavras soltas. Ritmo de 10 km e treinos de limiar.","fc":{"min":150,"max":169,"pctMin":80,"pctMax":90},"ritmo":{"maisRapido":271,"maisLento":292,"pctMin":88,"pctMax":95,"kmhMin":12.3,"kmhMax":13.3}},{"zona":5,"nome":"Máxima","apelido":"VO2 máx.","para":"Muito forte, só por poucos minutos. Tiros e intervalados longos.","fc":{"min":169,"max":188,"pctMin":90,"pctMax":100},"ritmo":{"maisRapido":245,"maisLento":271,"pctMin":95,"pctMax":105,"kmhMin":13.3,"kmhMax":14.7}}],"vam":{"kmh":14,"origem":"teste","detalhe":"Cooper 12 min","data":"2026-12-10"},"vo2":{"valor":51.3,"origem":"teste","detalhe":"Cooper 12 min","data":"2026-12-10"},"outras":[],"fc":{"max":188,"origem":"idade","repouso":null}} };
+const ZONAS_SEM_TESTE = {"zonas":[{"zona":1,"nome":"Recuperação","apelido":"Recuperação ativa","para":"Muito leve, dá para conversar sem esforço. Dia seguinte ao treino forte e aquecimento.","fc":{"min":92,"max":110,"pctMin":50,"pctMax":60},"ritmo":null},{"zona":2,"nome":"Leve","apelido":"Base aeróbica","para":"Confortável, ainda dá para conversar. A maior parte dos treinos fica aqui.","fc":{"min":110,"max":129,"pctMin":60,"pctMax":70},"ritmo":null},{"zona":3,"nome":"Moderada","apelido":"Ritmo de maratona","para":"Firme e controlado, só frases curtas. Corridas progressivas e ritmo de prova longa.","fc":{"min":129,"max":147,"pctMin":70,"pctMax":80},"ritmo":null},{"zona":4,"nome":"Intensa","apelido":"Limiar","para":"Forte e sustentado, só palavras soltas. Ritmo de 10 km e treinos de limiar.","fc":{"min":147,"max":166,"pctMin":80,"pctMax":90},"ritmo":null},{"zona":5,"nome":"Máxima","apelido":"VO2 máx.","para":"Muito forte, só por poucos minutos. Tiros e intervalados longos.","fc":{"min":166,"max":184,"pctMin":90,"pctMax":100},"ritmo":null}],"vam":null,"vo2":null,"outras":[],"fc":{"max":184,"origem":"idade","repouso":null}};
+const demoReferencia = {};
+const FRACOES_DEMO = [[null, 0.7], [0.7, 0.8], [0.8, 0.88], [0.88, 0.95], [0.95, 1.05]];
+export function demoZonasCorrida(alunoId, { paraAluno = false } = {}) {
+  const ref = demoReferencia[alunoId] || { vamKmh: null, vo2Max: null, fcRepouso: null };
+  const base = ZONAS_BASE[alunoId] || ZONAS_SEM_TESTE;
+  let r = { ...base, zonas: base.zonas.map((z) => ({ ...z })) };
+  // Só demonstração: refaz o ritmo com a VAM digitada (no app de verdade essa conta é do servidor).
+  if (ref.vamKmh) {
+    const pace = (f) => Math.round(3600 / (ref.vamKmh * f));
+    r = { ...r, vam: { kmh: ref.vamKmh, origem: "manual", detalhe: "Informada pelo personal", data: null }, zonas: r.zonas.map((z, i) => { const [a, b] = FRACOES_DEMO[i]; return { ...z, ritmo: { maisRapido: pace(b), maisLento: a === null ? null : pace(a), pctMin: a === null ? null : Math.round(a * 100), pctMax: Math.round(b * 100) } }; }) };
+  }
+  if (ref.vo2Max) r = { ...r, vo2: { valor: ref.vo2Max, origem: "manual", detalhe: "Informado pelo personal (medido)", data: null } };
+  else if (!r.vo2 && ref.vamKmh) r = { ...r, vo2: { valor: Math.round(ref.vamKmh * 35) / 10, origem: "vam", detalhe: "Pela VAM informada (3,5 x VAM)", data: null } };
+  return paraAluno ? { visivel: true, ...r } : { visivel: true, ...r, manual: ref, testes: [] };
+}
+export function demoSalvarReferenciaCorrida(alunoId, corpo) {
+  const n = (v) => (v === "" || v === null || v === undefined ? null : Number(String(v).replace(",", ".")));
+  demoReferencia[alunoId] = { vamKmh: n(corpo.vamKmh), vo2Max: n(corpo.vo2Max), fcRepouso: n(corpo.fcRepouso) };
+  return { success: true, ...demoZonasCorrida(alunoId) };
+}
+
 const demoPedidos = {}; // o pedido aberto de cada aluno online da demonstração (a Rebeca, que é quem usa o app do aluno, já tem um)
 const MEDIDA_DEMO = { "Caminhada de 6 minutos (metros)": ["valor", "m"], "Sentar e levantar da cadeira (30 s)": ["reps", "reps"], "Flexão de joelhos": ["reps", "reps"], "Flexão de braço": ["reps", "reps"], "Prancha abdominal (segundos)": ["valor", "s"], "Prancha abdominal com joelhos apoiados (segundos)": ["valor", "s"] };
 function criarPedidoDemo(alunoId, nomes, origem) {

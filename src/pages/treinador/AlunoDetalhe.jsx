@@ -27,6 +27,7 @@ import AvaliacaoDoAluno from "../../components/AvaliacaoDoAluno";
 import ProvaProgresso from "../../components/ProvaProgresso";
 import PainelTestes from "../../components/treino/ResultadosTestes";
 import TestesSugeridos from "../../components/TestesSugeridos";
+import ZonasDeCorrida from "../../components/ZonasDeCorrida";
 import HistoricoCardio, { FcMaxAluno } from "../../components/HistoricoCardio";
 import { NascimentoEFc, RotinaSemanal, textoDaRotina } from "../../components/FichaSaude";
 import NotasDoCheckin from "../../components/NotasDoCheckin";
@@ -555,6 +556,7 @@ export default function AlunoDetalhe() {
         <AtribuirTemplate templates={templates} alunoId={alunoId} nome={aluno?.nome} abrirDeInicio={acaoRapida === "treino"} onEscolher={(t) => setBuilder({ modo: "atribuir", inicial: t, templateId: t.id })} />
       )}
 
+      <ZonasDeCorrida alunoId={alunoId} modo="treinador" />
         </>
       )}
 
@@ -651,6 +653,7 @@ export default function AlunoDetalhe() {
         <>
       <SectionLabel>Cardio</SectionLabel>
       <HistoricoCardio alunoId={alunoId} />
+      <ZonasDeCorrida alunoId={alunoId} modo="treinador" />
       <FcMaxAluno key={`${aluno.id}-${aluno.fcMax}`} aluno={aluno} onSalvo={refetchAlunos} />
 
         </>

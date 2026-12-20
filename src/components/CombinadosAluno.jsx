@@ -239,6 +239,9 @@ export default function CombinadosAluno({ aluno, onSalvo }) {
           <LinhaTres id="cardio-extra" nome="Cardio extra" valor={propria("cardio", "extra")} geral={geralDe("cardio", "extra")} desabilitado={salvando} onChange={(x) => enviar({ cardio: { extra: x } }, x === null ? "Cardio extra: segue o geral." : x ? "Cardio extra: ele pode treinar por conta." : "Cardio extra: só na aula ou no treino.")} />
         </div>
         <div className="mt-3">
+          <LinhaTres id="cardio-zonas" nome="Vê as zonas de corrida" valor={propria("cardio", "zonasAluno")} geral={geralDe("cardio", "zonasAluno")} desabilitado={salvando} onChange={(x) => enviar({ cardio: { zonasAluno: x } }, x === null ? "Zonas de corrida: segue o geral." : x ? "Zonas de corrida: ele vê." : "Zonas de corrida: só você vê.")} />
+        </div>
+        <div className="mt-3">
           <LinhaTres id="aula-podio" nome="Pódio da turma" valor={propria("aula", "podioAoAluno")} geral={geralDe("aula", "podioAoAluno")} desabilitado={salvando} onChange={(x) => enviar({ aula: { podioAoAluno: x } }, x === null ? "Pódio da turma: segue o geral." : x ? "Pódio da turma: ele vê." : "Pódio da turma: só a posição dele.")} />
         </div>
       </Card>

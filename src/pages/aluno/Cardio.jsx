@@ -16,6 +16,7 @@ import { mmss } from "../../lib/aoVivo";
 import { suave } from "../../lib/tema";
 import { IconCheck, IconBluetooth, IconBattery, IconFlame, IconBolt, IconHeartbeat, IconStop, IconPeople, IconTrophy, IconPlay, IconExpand } from "../../icons";
 import BlockedScreen from "./BlockedScreen";
+import ZonasDeCorrida from "../../components/ZonasDeCorrida";
 
 export default function Cardio() {
   const { aluno, isBlocked } = useOutletContext();
@@ -34,7 +35,9 @@ export default function Cardio() {
 
       <div className="mt-3">{t.noAr ? (t.treino.aguardando ? <Preparo t={t} /> : <TreinoNoAr t={t} gam={gam} />) : <IniciarTreino t={t} liberado={aluno?.regras?.cardio?.extra !== false} />}</div>
 
-      <Recolhe titulo="Suas aulas" resumo="Aulas ao vivo que você já fez" className="!mt-5" semPadding data-testid="cardio-aulas">
+      <ZonasDeCorrida modo="aluno" className="!mt-5" />
+
+      <Recolhe titulo="Suas aulas" resumo="Aulas ao vivo que você já fez" semPadding data-testid="cardio-aulas">
         <div className="px-3.5 pb-3.5 pt-3"><HistoricoAulasAluno versao={t.versao} /></div>
       </Recolhe>
 

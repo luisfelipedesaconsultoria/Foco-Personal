@@ -508,6 +508,14 @@
     "texto",
     "criado_em"
   ],
+  "corrida_referencia": [
+    "aluno_id",
+    "treinador_id",
+    "vam_kmh",
+    "vo2_max",
+    "fc_repouso",
+    "atualizado_em"
+  ],
   "testes_pedidos": [
     "id",
     "aluno_id",

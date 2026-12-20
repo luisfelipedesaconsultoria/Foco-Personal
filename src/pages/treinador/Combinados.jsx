@@ -147,8 +147,10 @@ export default function Combinados() {
     salvar({ regras: { movimento: { assinatura } } }, () => { setMovimentoRegra({ assinatura }); guardar({ movimento: { assinatura } }); aplicarAssinatura(assinatura); }, `Movimento ${rotuloAssinatura(assinatura).toLowerCase()} para os seus alunos. Toque em Sentir agora.`);
   const mudarSugerirMes = (sugerirMes) =>
     salvar({ regras: { cobranca: { sugerirMes } } }, () => { const novo = { ...cobrancaRegra, sugerirMes }; setCobrancaRegra(novo); guardar({ cobranca: novo }); }, sugerirMes ? "O Financeiro lista quem ainda falta cobrar neste mês." : "O Financeiro não lista mais quem falta cobrar.");
-  const mudarCardioExtra = (extra) =>
-    salvar({ regras: { cardio: { extra } } }, () => { setCardioRegra({ extra }); guardar({ cardio: { extra } }); }, extra ? "O aluno pode treinar cardio por conta." : "O aluno só treina cardio na aula ou dentro do treino.");
+  const mudarCardio = (campos, mensagem) =>
+    salvar({ regras: { cardio: campos } }, () => { const novo = { ...cardioRegra, ...campos }; setCardioRegra(novo); guardar({ cardio: novo }); }, mensagem);
+  const mudarCardioExtra = (extra) => mudarCardio({ extra }, extra ? "O aluno pode treinar cardio por conta." : "O aluno só treina cardio na aula ou dentro do treino.");
+  const mudarZonasAluno = (zonasAluno) => mudarCardio({ zonasAluno }, zonasAluno ? "O aluno vê as zonas de corrida e o VO2 máx. estimado dele." : "As zonas de corrida ficam só com você.");
   const mudarFila = (filaDeEspera) =>
     salvar({ regras: { agenda: { filaDeEspera } } }, () => { setAgendaRegra({ filaDeEspera }); guardar({ agenda: { filaDeEspera } }); }, filaDeEspera ? "Evento lotado: o aluno entra na lista de espera." : "Evento lotado: o aluno recebe \"turma cheia\".");
   const mudarTrocaExercicio = (trocaExercicio) =>
@@ -329,6 +331,9 @@ export default function Combinados() {
         <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-4">Cardio e aula ao vivo</div>
         <div className="mt-1">
           <LinhaLiga nome="Cardio extra do aluno" texto="O aluno treina cardio por conta no menu Cardio, com o bracelete. Conta nos dias seguidos dele e você recebe o resultado (tempo, zona, meta) se deixar o aviso ligado em Avisos e automações. Desligado, o menu some para o aluno." ligado={!!cardioRegra.extra} desabilitado={salvando} onChange={() => mudarCardioExtra(!cardioRegra.extra)} />
+        </div>
+        <div className="mt-1">
+          <LinhaLiga nome="Aluno vê as zonas de corrida" texto="No Cardio, nos treinos e nos testes, o aluno vê o ritmo e os batimentos de cada zona (Z1 a Z5) e o VO2 máx. estimado dele. Desligado, essas contas ficam só com você." ligado={!!cardioRegra.zonasAluno} desabilitado={salvando} onChange={() => mudarZonasAluno(!cardioRegra.zonasAluno)} />
         </div>
         <div className="mt-1">
           <LinhaLiga nome="Pódio da turma para o aluno" texto="No fim da aula, o aluno vê os três primeiros (primeiro nome, foto e XP), além da própria posição. Desligado, ele vê só a posição dele. Você sempre vê o ranking completo." ligado={!!aulaRegra.podioAoAluno} desabilitado={salvando} onChange={() => mudarPodio(!aulaRegra.podioAoAluno)} />
