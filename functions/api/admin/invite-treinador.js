@@ -9,6 +9,7 @@ const { linkDeAcesso } = require('../../lib/link-acesso');
 const { getSupabaseAdmin } = require('../../lib/supabase-admin');
 const { verifyRequestAuth, requireRole } = require('../../lib/auth-server');
 const { registrarEvento } = require('../../lib/eventos');
+const { registrarAuditoria } = require('../../lib/auditoria');
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') {
@@ -22,8 +23,9 @@ module.exports = async (req, res) => {
     return;
   }
 
+  let auth;
   try {
-    const auth = await verifyRequestAuth(req, supabase);
+    auth = await verifyRequestAuth(req, supabase);
     requireRole(auth, 'admin');
   } catch (err) {
     res.status(err.status || 401).json({ error: err.message });
@@ -90,6 +92,7 @@ module.exports = async (req, res) => {
       if (error) throw error;
       treinador = data;
       await registrarEvento(supabase, 'treinador_convidado', { treinadorId: treinador.id });
+      await registrarAuditoria(supabase, { acao: 'convite', alvoId: treinador.id, alvoNome: marca || nome, resumo: `Treinador ${String(marca || nome).trim()} cadastrado (teste de ${diasTrialNum} dias)`, por: auth.email });
     }
 
     res.status(200).json({ success: true, uid: user.uid, treinadorId: treinador.id, link });

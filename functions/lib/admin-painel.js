@@ -30,4 +30,21 @@ function painelAdmin(lista, agora = Date.now()) {
   };
 }
 
-module.exports = { painelAdmin };
+// Resumo do dia para a administração (push das 9h): o que vence, quem está devendo e quem pediu para assinar.
+// itens: [{ estado, diasRestantes, pedido }] — um por treinador, com o estado de lib/planos.js. Sem nada a fazer devolve null.
+function resumoDiarioAdmin(itens) {
+  const lista = itens || [];
+  const pedidos = lista.filter((t) => t.pedido).length;
+  const vencendo = lista.filter((t) => t.estado === 'ativo' && t.diasRestantes != null && t.diasRestantes <= 3).length;
+  const atraso = lista.filter((t) => t.estado === 'em_atraso' || t.estado === 'vencido').length;
+  const testes = lista.filter((t) => t.estado === 'trial' && t.diasRestantes != null && t.diasRestantes <= 2).length;
+  const partes = [];
+  if (pedidos) partes.push(`${pedidos} pedido${pedidos === 1 ? '' : 's'} de assinatura`);
+  if (atraso) partes.push(`${atraso} em atraso`);
+  if (vencendo) partes.push(`${vencendo} vencendo em até 3 dias`);
+  if (testes) partes.push(`${testes} teste${testes === 1 ? '' : 's'} acabando`);
+  if (!partes.length) return null;
+  return { titulo: 'Resumo da plataforma', corpo: `${partes.join(' · ')}.`, caminho: '/admin/faturamento' };
+}
+
+module.exports = { painelAdmin, resumoDiarioAdmin };

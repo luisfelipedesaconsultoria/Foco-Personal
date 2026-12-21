@@ -8,6 +8,7 @@ const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, requireRole } = require('../lib/auth-server');
 const { PLANOS, situacaoAssinatura } = require('../lib/planos');
 const { pixPlataforma } = require('../lib/config-plataforma');
+const { pushAdmin } = require('../lib/notificar');
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST' && req.method !== 'GET') {
@@ -45,8 +46,13 @@ module.exports = async (req, res) => {
       return;
     }
 
+    const { data: antes } = await supabase.from('treinadores').select('nome, marca, assinatura_solicitada_em').eq('id', auth.treinadorId).maybeSingle();
     const { error } = await supabase.from('treinadores').update({ assinatura_solicitada_em: new Date().toISOString() }).eq('id', auth.treinadorId);
     if (error) throw error;
+    // A administração fica sabendo na hora (uma vez por pedido: repetir o toque não repete o aviso).
+    if (antes && !antes.assinatura_solicitada_em) {
+      await pushAdmin(supabase, { titulo: 'Pedido de assinatura', corpo: `${antes.marca || antes.nome || 'Um treinador'} quer assinar. Confirme o pagamento e ative o plano.`, caminho: '/admin/treinadores' });
+    }
     res.status(200).json({ success: true });
   } catch (err) {
     res.status(err.status || 500).json({ error: err.message });

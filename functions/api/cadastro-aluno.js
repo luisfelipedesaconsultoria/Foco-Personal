@@ -19,6 +19,7 @@ const admin = require('../lib/firebase-admin');
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { registrarEvento } = require('../lib/eventos');
 const { trialVencido } = require('../lib/auth-server');
+const { configPlano } = require('../lib/config-plataforma');
 const { avisarTreinador } = require('../lib/notificar');
 const { temSenhaDefinitiva } = require('../lib/senha-provisoria');
 const { idadeDe } = require('../lib/idade');
@@ -162,6 +163,7 @@ const handler = async (req, res) => {
       }
       ({ treinador, convite } = r);
     }
+    await configPlano(supabase);
     if (trialVencido(treinador)) throw erro(403, 'Este personal não está aceitando novos alunos no momento. Fale com ele.');
     if (convite && convite.email && convite.email.toLowerCase() !== email) throw erro(400, 'Use o mesmo e-mail em que seu personal te convidou.');
 

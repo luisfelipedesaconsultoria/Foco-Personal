@@ -42,7 +42,7 @@ export default function AdminOverview() {
             {stats.atencao.length ? (
               <div data-testid="admin-atencao">
                 {stats.atencao.slice(0, 8).map((a) => (
-                  <button key={a.tipo + a.id} onClick={() => navigate("/admin/treinadores")} className="f-linha toque">
+                  <button key={a.tipo + a.id} onClick={() => navigate(`/admin/treinadores?abrir=${encodeURIComponent(a.id)}`)} className="f-linha toque">
                     <span className="flex-shrink-0" style={{ color: a.peso <= 1 ? "rgb(var(--c-coral))" : "rgb(var(--c-atencao-texto))" }}><IconTarget size={24} /></span>
                     <span className="g"><b>{a.nome}</b><span className="s">{a.texto}</span></span>
                   </button>

@@ -206,3 +206,45 @@ export const TUTORIAL_ALUNO = {
     },
   ],
 };
+
+// Tutorial da administração (conta do dono da plataforma): o que cada tela faz e como o dinheiro e a segurança funcionam.
+export const TUTORIAL_ADMIN = {
+  titulo: "Como usar a administração",
+  intro: "O que cada tela faz para você ter a plataforma sob controle. Toque em um assunto para abrir e em Abrir para ir direto à tela.",
+  grupos: [
+    {
+      id: "telas",
+      titulo: "As telas",
+      resumo: "Início, Treinadores, Faturamento, Suporte e Mais",
+      itens: [
+        { nome: "Início", para: "A plataforma de relance: receita mensal (MRR), testes acabando, pedidos de assinatura e quem precisa de você.", como: ["Toque em um item de Precisa da sua atenção para abrir direto a ficha do treinador.", "Saúde da carteira mostra pagantes, conversão do teste e treinadores sem alunos.", "O funil mostra, nos últimos 30 dias, quantos treinadores e alunos chegaram em cada etapa."], rota: "/admin" },
+        { nome: "Treinadores", para: "A lista de quem usa a plataforma e a ficha de cada um: plano, mensalidade, teste, pagamentos e link de acesso.", como: ["Toque no treinador para abrir a ficha.", "O botão + cadastra um novo treinador e gera o link de acesso.", "Pediu para assinar aparece em destaque na linha."], rota: "/admin/treinadores" },
+        { nome: "Faturamento", para: "O dinheiro do mês: quanto entrou, quanto falta receber, quem está em atraso e o que vence nos próximos 30 dias.", como: ["O número grande é o que já foi recebido neste mês; ao lado, o MRR esperado e o mês passado.", "O gráfico mostra os últimos 6 meses.", "Toque em um treinador em atraso ou a vencer para abrir a ficha e registrar o pagamento."], rota: "/admin/faturamento" },
+        { nome: "Suporte", para: "Os chamados dos treinadores, um por assunto.", como: ["O selo mostra quantos esperam resposta.", "Responder avisa o treinador no sino e no celular.", "Marque como resolvido quando acabar."], rota: "/admin/suporte" },
+        { nome: "Biblioteca", para: "Exercícios e modelos de treino que todos os treinadores veem.", como: ["Está em Mais > Biblioteca.", "Os treinadores não conseguem apagar o que você cadastra aqui."], rota: "/admin/biblioteca" },
+      ],
+    },
+    {
+      id: "dinheiro",
+      titulo: "Dinheiro",
+      resumo: "Pagamento, estorno, preço, teste e carência",
+      itens: [
+        { nome: "Registrar um pagamento", para: "Quando o treinador paga o Pix da assinatura, você dá a baixa na ficha dele.", como: ["Abra o treinador e toque em Registrar pagamento: +1 mês (ou +3, +12).", "O mês é somado ao fim do período já pago; se venceu, conta a partir de hoje.", "Cada baixa entra no histórico do treinador e no Registro de ações."], rota: "/admin/treinadores" },
+        { nome: "Estornar um pagamento", para: "Desfaz uma baixa feita por engano (meses a mais, treinador errado) sem apagar o histórico.", como: ["Na ficha do treinador, abra Pagamentos e toque em Estornar este pagamento no mais recente.", "Escreva o motivo e confirme: o vencimento volta ao do pagamento anterior.", "O pagamento continua na lista, marcado como estornado, e não conta no recebido.", "Para corrigir, estorne e registre o pagamento certo."], rota: "/admin/treinadores" },
+        { nome: "Em atraso e vencimentos", para: "Quem já passou da data de pagamento e quem vence logo, com os valores.", como: ["Em atraso mostra os dias e o total em aberto; Vencem em 30 dias mostra o que vai entrar.", "Um treinador em atraso continua com tudo liberado durante a carência; depois fica só para consulta. Os alunos nunca perdem acesso."], rota: "/admin/faturamento" },
+        { nome: "Planilha de pagamentos", para: "Os pagamentos registrados em um arquivo para o contador ou para você conferir.", como: ["Em Faturamento > Pagamentos recentes, toque em Baixar planilha.", "O arquivo abre direto no Excel e no Google Planilhas, com os estornos marcados."], rota: "/admin/faturamento" },
+        { nome: "Preço, teste e carência", para: "As regras do plano que você define: valor padrão, dias de teste de quem se cadastra e dias de tolerância depois do vencimento.", como: ["Mais > Configurações > Plano dos treinadores.", "O preço vale para quem não tem valor combinado e para os cadastros novos.", "A mudança vale em até 1 minuto. Voltar ao padrão restaura 29,90, 7 dias e 5 dias."], rota: "/admin/configuracoes" },
+        { nome: "Chave Pix da plataforma", para: "A chave que o treinador vê na tela Plano e assinatura para pagar.", como: ["Mais > Configurações > Chave Pix.", "Confira antes de salvar: a troca fica no Registro de ações."], rota: "/admin/configuracoes" },
+      ],
+    },
+    {
+      id: "seguranca",
+      titulo: "Segurança e avisos",
+      resumo: "Registro de ações e avisos no celular",
+      itens: [
+        { nome: "Registro de ações", para: "A lista de tudo que foi feito na administração: pagamento, estorno, mudança de plano, de mensalidade, de regras e da chave Pix.", como: ["Mais > Registro de ações.", "Use os filtros Dinheiro, Contas e Regras.", "Cada linha diz o que mudou, quem fez e quando."], rota: "/admin/registro" },
+        { nome: "Avisos no celular", para: "Você é avisado na hora quando um treinador pede para assinar ou abre um chamado, e recebe um resumo às 9h do que está vencendo ou em atraso.", como: ["Ative os avisos neste aparelho para receber.", "O pedido de assinatura avisa uma vez por pedido.", "O resumo das 9h só chega quando há algo para fazer."], rota: "/admin/mais" },
+      ],
+    },
+  ],
+};

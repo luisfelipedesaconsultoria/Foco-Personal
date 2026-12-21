@@ -90,6 +90,8 @@ const AdminFaturamento = lazy(() => import("./pages/admin/AdminFaturamento"));
 const AdminBiblioteca = lazy(() => import("./pages/admin/AdminBiblioteca"));
 const AdminConfiguracoes = lazy(() => import("./pages/admin/AdminConfiguracoes"));
 const AdminMais = lazy(() => import("./pages/admin/AdminMais"));
+const AdminRegistro = lazy(() => import("./pages/admin/AdminRegistro"));
+const AdminTutorial = lazy(() => import("./pages/admin/AdminTutorial"));
 
 function RequireRole({ role, children }) {
   const { role: currentRole, loading, precisaDefinirSenha, profile, isDemo } = useAuth();
@@ -391,6 +393,8 @@ function AppRoutes() {
         <Route path="biblioteca" element={<AdminBiblioteca />} />
         <Route path="configuracoes" element={<AdminConfiguracoes />} />
         <Route path="mais" element={<AdminMais />} />
+        <Route path="registro" element={<AdminRegistro />} />
+        <Route path="tutorial" element={<AdminTutorial />} />
         <Route path="suporte" element={<SuporteLista papel="admin" />} />
         <Route path="suporte/:id" element={<SuporteChamado papel="admin" />} />
       </Route>

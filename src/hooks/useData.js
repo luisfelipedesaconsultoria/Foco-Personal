@@ -28,6 +28,10 @@ import {
   demoAulasAluno,
   demoTreinadoresAdmin,
   demoAdminStats,
+  demoAdminConfig,
+  demoAdminFinanceiro,
+  demoAdminPagamentos,
+  demoAdminRegistro,
   demoAssinatura,
   demoExercicios,
   demoTreinosTemplates,
@@ -600,9 +604,24 @@ export function useAssinatura() {
   return useResource(demoAssinatura, async () => apiGet("/api/assinatura"), []);
 }
 
-// Configurações da plataforma (admin): a chave Pix que recebe a assinatura dos treinadores.
+// Configurações da plataforma (admin): a chave Pix que recebe a assinatura dos treinadores e as regras do plano (preço, teste, carência).
 export function useAdminConfig() {
-  return useResource({ pixChave: "pagamentos@focopersonal.exemplo" }, async () => apiGet("/api/admin/config"), []);
+  return useResource(demoAdminConfig, async () => apiGet("/api/admin/config"), []);
+}
+
+// Financeiro da plataforma (admin): recebido no mês, vencimentos, atrasos e os últimos pagamentos.
+export function useAdminFinanceiro() {
+  return useResource(demoAdminFinanceiro, async () => apiGet("/api/admin/financeiro"), []);
+}
+
+// Pagamentos de um treinador (admin), com os estornos.
+export function useAdminPagamentos(treinadorId) {
+  return useResource(() => demoAdminPagamentos(treinadorId), async () => (await apiGet(`/api/admin/financeiro?treinadorId=${encodeURIComponent(treinadorId)}`)).pagamentos, [treinadorId]);
+}
+
+// Registro de ações da administração (admin): quem mexeu em quê e quando.
+export function useAdminRegistro() {
+  return useResource(demoAdminRegistro, async () => (await apiGet("/api/admin/auditoria")).registros, []);
 }
 
 export function useNotificacoes() {

@@ -12,6 +12,13 @@ const PRECO_MENSAL = 2990; // centavos
 const CARENCIA_DIAS = 5;
 const DIA_MS = 24 * 60 * 60 * 1000;
 
+// Regras que o admin mudou no app (preço e carência). Quem lê a configuração (lib/config-plataforma.js) as deixa aqui, e então toda
+// conta de assinatura da mesma instância (API ou job) usa os mesmos números. Sem nada cadastrado, valem os padrões acima.
+let regrasDoAdmin = null;
+function definirRegrasDoPlano(cfg) {
+  regrasDoAdmin = cfg ? { preco: cfg.preco, carenciaDias: cfg.carenciaDias } : null;
+}
+
 const PLANOS = [
   {
     id: 'foco',
@@ -49,8 +56,12 @@ const referenciaDoMes = (data) => `${MESES[new Date(data).getUTCMonth()]}/${new 
 // Em que pé está a assinatura. `somenteLeitura` é o que o servidor usa para recusar gravações (402).
 //   estado: 'trial' | 'trial_vencido' | 'ativo' | 'em_atraso' | 'vencido'
 //   diasRestantes: dias até o fim do teste ou do mês pago (negativo = já passou); null = sem prazo.
-function situacaoAssinatura(t, agora = Date.now()) {
-  const valor = t && t.mensalidade != null ? t.mensalidade : PRECO_MENSAL;
+// `cfg` (opcional) traz as regras que o admin mudou no app: { preco, carenciaDias } (ver lib/config-plataforma.js).
+function situacaoAssinatura(t, agora = Date.now(), cfg = null) {
+  const regras = cfg || regrasDoAdmin;
+  const preco = regras && regras.preco != null ? regras.preco : PRECO_MENSAL;
+  const carencia = regras && regras.carenciaDias != null ? regras.carenciaDias : CARENCIA_DIAS;
+  const valor = t && t.mensalidade != null ? t.mensalidade : preco;
   const base = { valor, trialTerminaEm: (t && t.trial_termina_em) || null, planoAte: (t && t.plano_ate) || null };
   if (!t) return { ...base, estado: 'trial', diasRestantes: null, somenteLeitura: false };
 
@@ -59,7 +70,7 @@ function situacaoAssinatura(t, agora = Date.now()) {
     const fim = new Date(t.plano_ate).getTime();
     const dias = Math.ceil((fim - agora) / DIA_MS);
     if (agora <= fim) return { ...base, estado: 'ativo', diasRestantes: dias, somenteLeitura: false };
-    if (agora <= fim + CARENCIA_DIAS * DIA_MS) return { ...base, estado: 'em_atraso', diasRestantes: dias, somenteLeitura: false };
+    if (agora <= fim + carencia * DIA_MS) return { ...base, estado: 'em_atraso', diasRestantes: dias, somenteLeitura: false };
     return { ...base, estado: 'vencido', diasRestantes: dias, somenteLeitura: true };
   }
 
@@ -70,4 +81,4 @@ function situacaoAssinatura(t, agora = Date.now()) {
   return { ...base, estado: 'trial', diasRestantes: dias, somenteLeitura: false };
 }
 
-module.exports = { TRIAL_DIAS, PRECO_MENSAL, CARENCIA_DIAS, PLANOS, idsValidos, somarMeses, referenciaDoMes, situacaoAssinatura };
+module.exports = { TRIAL_DIAS, PRECO_MENSAL, CARENCIA_DIAS, PLANOS, idsValidos, somarMeses, referenciaDoMes, situacaoAssinatura, definirRegrasDoPlano };

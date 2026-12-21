@@ -170,6 +170,7 @@ export const demoHRSessions = {
 export const demoTreinadoresAdmin = [
   { id: "t1", nome: "Luis Felipe", marca: "GO ON Digital Fit", email: "luis@goon.com", plano: "ativo", estado: "ativo", trialTerminaEm: null, planoAte: "2027-01-02T12:00:00Z", mensalidade: 2990, totalAlunos: 42, alunosAtivos: 38, createdAt: "2026-02-10T00:00:00Z" },
   { id: "t2", nome: "Camila Rocha", marca: "Camila Treina", email: "camila@camila.com", plano: "trial", estado: "trial", trialTerminaEm: "2026-12-10T00:00:00Z", planoAte: null, mensalidade: 2990, totalAlunos: 6, alunosAtivos: 5, createdAt: "2026-11-20T00:00:00Z" },
+  { id: "t3", nome: "Dani Costa", marca: "Studio Dani", email: "dani@studiodani.com", plano: "ativo", estado: "em_atraso", trialTerminaEm: null, planoAte: new Date(Date.now() - 3 * 86400000).toISOString(), mensalidade: 2990, totalAlunos: 14, alunosAtivos: 11, createdAt: "2026-08-05T00:00:00Z" },
 ];
 
 // Assinatura do treinador (tela "Meu plano"): plano fixo de R$ 29,90 por mês.
@@ -194,18 +195,68 @@ export const demoAdminStats = {
   emTrial: demoTreinadoresAdmin.filter((t) => t.plano === "trial").length,
   ativos: demoTreinadoresAdmin.filter((t) => t.plano === "ativo").length,
   totalAlunos: demoTreinadoresAdmin.reduce((acc, t) => acc + t.totalAlunos, 0),
-  emAtraso: 0,
+  emAtraso: 1,
   atencao: [
+    { tipo: "atraso", peso: 2, id: "t3", nome: "Studio Dani", texto: "Mensalidade da plataforma em atraso (período de carência)" },
     { tipo: "trial_acaba", peso: 3, id: "dt1", nome: "Treino com a Ana", texto: "Teste acaba em 2 dia(s), já tem 6 aluno(s)" },
     { tipo: "parado", peso: 4, id: "dt2", nome: "Bruno Fit", texto: "Cadastrado há 8 dias e ainda sem alunos ativos: ajude a começar" },
   ],
-  pagantes: 1,
-  conversaoPct: 50,
+  pagantes: 2,
+  conversaoPct: 67,
   novos7: 1,
   trialsExpirando: 1,
   semAlunos: 1,
-  mrr: demoTreinadoresAdmin.filter((t) => t.estado === "ativo").reduce((acc, t) => acc + t.mensalidade, 0),
+  mrr: demoTreinadoresAdmin.filter((t) => t.estado === "ativo" || t.estado === "em_atraso").reduce((acc, t) => acc + t.mensalidade, 0),
 };
+
+// Administração (demonstração): configurações do plano, financeiro, pagamentos e registro de ações.
+const emDias = (d) => new Date(Date.now() + d * 86400000).toISOString();
+const MESES_DEMO = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+
+export const demoAdminConfig = {
+  pixChave: "pagamentos@focopersonal.exemplo",
+  plano: { preco: 2990, trialDias: 7, carenciaDias: 5 },
+  padrao: { preco: 2990, trialDias: 7, carenciaDias: 5 },
+};
+
+const demoPagamentosAdmin = [
+  { id: "ap3", treinadorId: "t1", treinador: "GO ON Digital Fit", valor: 2990, referencia: "dez/2026", periodoAte: emDias(12), origem: "manual", pagoEm: emDias(-18), estornado: false, estornoMotivo: null, estornadoEm: null },
+  { id: "ap2", treinadorId: "t1", treinador: "GO ON Digital Fit", valor: 2990, referencia: "nov/2026", periodoAte: emDias(-18), origem: "manual", pagoEm: emDias(-48), estornado: false, estornoMotivo: null, estornadoEm: null },
+  { id: "ap1", treinadorId: "t3", treinador: "Studio Dani", valor: 35880, referencia: "out/2026 +12 meses", periodoAte: emDias(-3), origem: "manual", pagoEm: emDias(-70), estornado: true, estornoMotivo: "Digitei +12 por engano", estornadoEm: emDias(-69) },
+];
+
+export const demoAdminFinanceiro = () => {
+  const agora = new Date();
+  const serie = [];
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(agora.getFullYear(), agora.getMonth() - i, 1);
+    serie.push({ mes: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`, rotulo: `${MESES_DEMO[d.getMonth()]}/${String(d.getFullYear()).slice(2)}`, total: [0, 0, 2990, 5980, 2990, 2990][5 - i] });
+  }
+  return {
+    resumo: {
+      mrr: 5980,
+      recebidoMes: 2990,
+      recebidoMesAnterior: 2990,
+      serie,
+      vencem30: [{ id: "t1", nome: "GO ON Digital Fit", valor: 2990, planoAte: emDias(12), dias: 12 }],
+      vencem30Total: 2990,
+      atrasados: [{ id: "t3", nome: "Studio Dani", valor: 2990, planoAte: emDias(-3), estado: "em_atraso", diasAtraso: 3 }],
+      emAbertoTotal: 2990,
+      semVencimento: 0,
+      pagantes: 2,
+    },
+    pagamentos: demoPagamentosAdmin,
+  };
+};
+
+export const demoAdminPagamentos = (treinadorId) => demoPagamentosAdmin.filter((p) => p.treinadorId === treinadorId);
+
+export const demoAdminRegistro = [
+  { id: "r4", acao: "pagamento", rotulo: "Pagamento registrado", alvoId: "t1", alvoNome: "GO ON Digital Fit", resumo: "Pagamento de R$ 29,90 (dez/2026) de GO ON Digital Fit; plano vale até 02/01/2027", por: "admin@focopersonal.exemplo", em: emDias(-18) },
+  { id: "r3", acao: "config_plano", rotulo: "Regras do plano alteradas", alvoId: null, alvoNome: null, resumo: "Regras do plano: carência 3 → 5 dias", por: "admin@focopersonal.exemplo", em: emDias(-30) },
+  { id: "r2", acao: "estorno", rotulo: "Pagamento estornado", alvoId: "t3", alvoNome: "Studio Dani", resumo: "Estorno de R$ 358,80 (out/2026 +12 meses) de Studio Dani; plano passa a vencer em 24/10/2026. Motivo: Digitei +12 por engano", por: "admin@focopersonal.exemplo", em: emDias(-69) },
+  { id: "r1", acao: "convite", rotulo: "Treinador cadastrado", alvoId: "t3", alvoNome: "Studio Dani", resumo: "Treinador Studio Dani cadastrado (teste de 14 dias)", por: "admin@focopersonal.exemplo", em: emDias(-90) },
+];
 
 export const demoExercicios = [
   { id: "ex1", nome: "Supino reto com barra", categoria: "Força", grupoMuscular: "Peito", videoUrl: "https://www.youtube.com/watch?v=pCPyqW60Wuk", explicacao: "Escápulas juntas e firmes no banco. Desça a barra até o meio do peito e empurre sem tirar o quadril.", compartilhado: true, editavel: false },

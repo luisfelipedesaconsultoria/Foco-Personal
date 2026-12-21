@@ -9,7 +9,8 @@
 // O aviso aparece na caixa de entrada do treinador e vai por push, se ele ativou. Os alunos nunca recebem estes avisos.
 
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
-const { pushTreinador } = require('../lib/notificar');
+const { pushTreinador, pushAdmin } = require('../lib/notificar');
+const { resumoDiarioAdmin } = require('../lib/admin-painel');
 const { situacaoAssinatura, PRECO_MENSAL, CARENCIA_DIAS } = require('../lib/planos');
 
 const reais = (centavos) => `R$ ${(centavos / 100).toFixed(2).replace('.', ',')}`;
@@ -41,9 +42,12 @@ function avisoDaSituacao(s) {
 async function avisarAssinaturas({ supabase = getSupabaseAdmin(), agora = Date.now() } = {}) {
   if (!supabase) return { motivo: 'Supabase não configurado' };
   const total = { avisos: 0 };
-  const { data: treinadores } = await supabase.from('treinadores').select('id, plano, trial_termina_em, plano_ate, mensalidade');
+  const { data: treinadores } = await supabase.from('treinadores').select('id, plano, trial_termina_em, plano_ate, mensalidade, assinatura_solicitada_em');
+  const itens = [];
   for (const t of treinadores || []) {
-    const aviso = avisoDaSituacao(situacaoAssinatura(t, agora));
+    const situacao = situacaoAssinatura(t, agora);
+    itens.push({ estado: situacao.estado, diasRestantes: situacao.diasRestantes, pedido: !!t.assinatura_solicitada_em });
+    const aviso = avisoDaSituacao(situacao);
     if (!aviso) continue;
     // Já avisou neste período? (a tabela de envios guarda o treinador sem aluno)
     const { data: feito } = await supabase.from('automacao_envios').select('id').eq('treinador_id', t.id).eq('regra', aviso.regra).eq('chave', aviso.chave).limit(1);
@@ -53,6 +57,12 @@ async function avisarAssinaturas({ supabase = getSupabaseAdmin(), agora = Date.n
     await supabase.from('notificacoes').insert({ treinador_id: t.id, aluno_id: null, audience: 'Assinatura', titulo: aviso.titulo, corpo: aviso.corpo, tipo: 'assinatura' });
     await pushTreinador(supabase, t.id, { titulo: aviso.titulo, corpo: aviso.corpo, caminho: '/treinador/plano' });
     total.avisos += 1;
+  }
+  // Um resumo só para a administração, no mesmo horário dos avisos aos treinadores.
+  const resumo = resumoDiarioAdmin(itens);
+  if (resumo) {
+    await pushAdmin(supabase, resumo);
+    total.resumoAdmin = true;
   }
   return total;
 }

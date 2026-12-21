@@ -129,6 +129,8 @@ app.all('/api/revisoes-video', require('./api/revisoes-video'));
 app.all('/api/treino-sessoes', require('./api/treino-sessoes'));
 app.all('/api/admin/treinadores', require('./api/admin/treinadores'));
 app.all('/api/admin/config', require('./api/admin/config'));
+app.all('/api/admin/financeiro', require('./api/admin/financeiro'));
+app.all('/api/admin/auditoria', require('./api/admin/auditoria'));
 app.all('/api/admin/invite-treinador', require('./api/admin/invite-treinador'));
 
 // Rota desconhecida e erros de parsing sempre em JSON (o front lê `error`).
@@ -144,9 +146,18 @@ app.use((err, req, res, next) => {
 exports.api = onRequest({ secrets: [supabaseServiceRoleKey], region: 'southamerica-east1', minInstances: 1, maxInstances: 20 }, app);
 
 // Lembrete de atendimento (aluno) e resumo da manhã (personal): a cada 15 minutos; o próprio job decide quem recebe.
+// Os jobs rodam em outra instância: antes de tudo leem as regras do plano que o admin mudou (carência), para decidirem quem está só em consulta.
+async function regrasDoPlano() {
+  try {
+    await require('./lib/config-plataforma').configPlano(require('./lib/supabase-admin').getSupabaseAdmin());
+  } catch (e) {
+    console.warn('Regras do plano indisponíveis:', e && e.message);
+  }
+}
 exports.agendaPush = onSchedule(
   { schedule: 'every 15 minutes', timeZone: 'America/Sao_Paulo', region: 'southamerica-east1', secrets: [supabaseServiceRoleKey] },
   async () => {
+    await regrasDoPlano();
     const r = await require('./jobs/agenda').rodarAgenda();
     if (r.lembretes || r.resumos) console.log('agendaPush', JSON.stringify(r));
   }
@@ -164,6 +175,7 @@ async function etapa(nome, executar) {
 exports.lembretesDiarios = onSchedule(
   { schedule: '0 9 * * *', timeZone: 'America/Sao_Paulo', region: 'southamerica-east1', secrets: [supabaseServiceRoleKey] },
   async () => {
+    await regrasDoPlano();
     await etapa('lembretesDiarios', () => require('./jobs/lembretes').rodarLembretes());
     await etapa('automacoesDiarias', () => require('./jobs/automacoes').rodarAutomacoes());
     await etapa('dicasDiarias', () => require('./jobs/dicas').rodarDicas());

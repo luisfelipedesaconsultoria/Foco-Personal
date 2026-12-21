@@ -575,5 +575,25 @@
     "sessao_id",
     "como",
     "revisado_em"
+  ],
+  "assinatura_estornos": [
+    "id",
+    "pagamento_id",
+    "treinador_id",
+    "valor",
+    "motivo",
+    "plano_ate_antes",
+    "plano_ate_depois",
+    "criado_em"
+  ],
+  "admin_auditoria": [
+    "id",
+    "acao",
+    "alvo_id",
+    "alvo_nome",
+    "resumo",
+    "detalhes",
+    "por",
+    "criado_em"
   ]
 }

@@ -264,7 +264,7 @@ export default function Login() {
             </a>
             <a href="/comecar" className="toque min-h-[68px] rounded-[14px] bg-greenDim px-3.5 py-3 flex flex-col justify-center gap-0.5">
               <span className="font-bold text-[0.9375rem] text-greenText">Sou personal</span>
-              <span className="text-[0.75rem] text-muted leading-snug">Teste grátis por 7 dias, sem cartão</span>
+              <span className="text-[0.75rem] text-muted leading-snug">Teste grátis, sem cartão</span>
             </a>
           </div>
           <p className="text-[0.75rem] text-muted leading-relaxed mt-4">

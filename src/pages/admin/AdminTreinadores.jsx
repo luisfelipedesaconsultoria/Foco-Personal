@@ -1,12 +1,81 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Titulo } from "../../components/Campo";
-import { useAdminTreinadores, useInviteTreinador, useApiPost } from "../../hooks/useData";
-import { Card, Badge, PrimaryButton, OutlineButton, EmptyState, ErrorState, Sheet, Spinner, inputCls, ListaSkeleton, Campo } from "../../components/ui";
+import { useAdminTreinadores, useAdminPagamentos, useAdminConfig, useInviteTreinador, useApiPost } from "../../hooks/useData";
+import { Badge, PrimaryButton, OutlineButton, EmptyState, ErrorState, Sheet, Spinner, inputCls, ListaSkeleton, Campo, Recolhe } from "../../components/ui";
 import LinkConvite from "../../components/LinkConvite";
 import { useToast } from "../../components/Toast";
 import { formatBRL, diasAte } from "../../lib/format";
 import { precoDoPlano } from "../../lib/plataforma";
 import { IconPeople, IconPlus } from "../../icons";
+
+// Pagamentos de um treinador. O mais recente que ainda vale pode ser estornado (com o motivo): o vencimento volta ao do pagamento anterior.
+function PagamentosDoTreinador({ treinadorId, onEstornado }) {
+  const { data: pagamentos, loading } = useAdminPagamentos(treinadorId);
+  const post = useApiPost();
+  const toast = useToast();
+  const [estornando, setEstornando] = useState(null);
+  const [motivo, setMotivo] = useState("");
+  const [enviando, setEnviando] = useState(false);
+  const lista = pagamentos || [];
+  const maisRecente = lista.filter((p) => !p.estornado).sort((a, b) => new Date(b.periodoAte) - new Date(a.periodoAte))[0];
+
+  const confirmar = async () => {
+    if (motivo.trim().length < 3) {
+      toast("Conte o motivo do estorno.");
+      return;
+    }
+    setEnviando(true);
+    try {
+      await post("/api/admin/financeiro?acao=estornar", { pagamentoId: estornando, motivo: motivo.trim() });
+      toast("Pagamento estornado. O vencimento do plano foi ajustado.", "ok");
+      onEstornado();
+    } catch (err) {
+      toast(err.message || "Não foi possível estornar.");
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  return (
+    <Recolhe titulo="Pagamentos" resumo={loading ? "Carregando" : lista.length ? `${lista.length} registrados` : "Nenhum ainda"} className="!mt-4">
+      {!lista.length ? (
+        <div className="text-[0.8125rem] text-muted">Quando você registrar o primeiro pagamento, ele aparece aqui.</div>
+      ) : (
+        <div data-testid="admin-pagamentos-treinador">
+          {lista.slice(0, 6).map((p) => (
+            <div key={p.id} className="py-2 border-b border-line last:border-0">
+              <div className="flex items-center justify-between gap-3">
+                <span className="min-w-0">
+                  <span className="block font-bold text-[0.8125rem]">{p.referencia}</span>
+                  <span className="block text-[0.75rem] text-muted">{dataBR(p.pagoEm)} · vale até {dataBR(p.periodoAte)}</span>
+                </span>
+                <span className={`numeral text-[1.125rem] flex-shrink-0 ${p.estornado ? "line-through text-muted" : ""}`}>{formatBRL(p.valor)}</span>
+              </div>
+              {p.estornado && <div className="text-[0.75rem] text-muted mt-1">Estornado: {p.estornoMotivo}</div>}
+              {maisRecente && p.id === maisRecente.id && estornando !== p.id && (
+                <button type="button" onClick={() => { setEstornando(p.id); setMotivo(""); }} className="min-h-[44px] text-[0.8125rem] font-bold text-coral">
+                  Estornar este pagamento
+                </button>
+              )}
+              {estornando === p.id && (
+                <div className="mt-2">
+                  <input className={inputCls} aria-label="Motivo do estorno" placeholder="Motivo (ex.: digitei meses a mais)" maxLength={140} value={motivo} onChange={(e) => setMotivo(e.target.value)} />
+                  <div className="grid grid-cols-2 gap-2 mt-2">
+                    <OutlineButton onClick={() => setEstornando(null)} disabled={enviando} className="!mt-0">Cancelar</OutlineButton>
+                    <PrimaryButton onClick={confirmar} disabled={enviando} className="!mt-0">
+                      {enviando ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : "Confirmar estorno"}
+                    </PrimaryButton>
+                  </div>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </Recolhe>
+  );
+}
 
 const FORM_VAZIO = { nome: "", email: "", marca: "", mensalidade: "" };
 
@@ -40,6 +109,8 @@ export default function AdminTreinadores() {
   const inviteTreinador = useInviteTreinador();
   const post = useApiPost();
   const toast = useToast();
+  const { data: config } = useAdminConfig();
+  const [params, setParams] = useSearchParams();
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(FORM_VAZIO);
   const [sending, setSending] = useState(false);
@@ -50,6 +121,19 @@ export default function AdminTreinadores() {
   const [mensalidadeEdit, setMensalidadeEdit] = useState("");
   const [salvando, setSalvando] = useState(false);
   const [linkReenvio, setLinkReenvio] = useState("");
+
+  // Vindo do Financeiro ou do Início ("?abrir=id"): abre direto a ficha do treinador.
+  const abrirId = params.get("abrir");
+  useEffect(() => {
+    if (!abrirId || !treinadores) return;
+    const t = treinadores.find((x) => x.id === abrirId);
+    if (t) {
+      setGerenciando(t);
+      setMensalidadeEdit(t.mensalidade != null ? (t.mensalidade / 100).toFixed(2) : "");
+      setLinkReenvio("");
+    }
+    setParams({}, { replace: true });
+  }, [abrirId, treinadores, setParams]);
 
   const handleCriar = async () => {
     if (!form.nome.trim() || !form.email.trim()) {
@@ -246,7 +330,7 @@ export default function AdminTreinadores() {
               </div>
 
               <label className="text-[0.75rem] font-extrabold tracking-wide uppercase text-muted block mb-1.5" htmlFor="mensalidade-edit">
-                Mensalidade (R$) <span className="normal-case font-semibold">· plano padrão {precoDoPlano()}</span>
+                Mensalidade (R$) <span className="normal-case font-semibold">· plano padrão {precoDoPlano(config?.plano ? { valor: config.plano.preco } : undefined)}</span>
               </label>
               <input
                 id="mensalidade-edit"
@@ -296,6 +380,8 @@ export default function AdminTreinadores() {
                   </OutlineButton>
                 </>
               )}
+
+              <PagamentosDoTreinador treinadorId={gerenciando.id} onEstornado={() => { refetch(); fecharGerenciar(); }} />
 
               <OutlineButton onClick={handleReenviar} disabled={salvando} className="!mt-5">
                 Gerar novo link de acesso

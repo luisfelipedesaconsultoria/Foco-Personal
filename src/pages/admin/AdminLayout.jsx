@@ -13,7 +13,7 @@ const montarNav = (naoLidos) => [
   { to: "/admin/treinadores", icon: IconPeople, label: "Treinadores" },
   { to: "/admin/faturamento", icon: IconWallet, label: "Faturamento" },
   { to: "/admin/suporte", icon: IconInfo, label: "Suporte", badge: naoLidos },
-  { to: "/admin/mais", icon: IconBlocks, label: "Mais", tambem: ["/admin/biblioteca", "/admin/configuracoes"] },
+  { to: "/admin/mais", icon: IconBlocks, label: "Mais", tambem: ["/admin/biblioteca", "/admin/configuracoes", "/admin/registro", "/admin/tutorial"] },
 ];
 
 export default function AdminLayout() {

@@ -6,6 +6,7 @@
 
 const admin = require('./firebase-admin');
 const { situacaoAssinatura } = require('./planos');
+const { configPlano } = require('./config-plataforma');
 
 // Assinatura do treinador sem direito a gravar: teste vencido ou mês pago vencido além da carência.
 // (O nome vem de quando só o teste vencia; os jobs diários usam isto para não avisar quem está só em consulta.)
@@ -74,6 +75,7 @@ async function verifyRequestAuth(req, supabase, opcoes = {}) {
   if (treinador) {
     // Teste vencido ou mês pago vencido (passada a carência) = só leitura: o treinador continua vendo tudo,
     // mas não cria nem altera nada até regularizar. Só o pedido de assinatura passa.
+    await configPlano(supabase); // as regras do plano que o admin mudou (carência) valem já nesta conta
     const situacao = situacaoAssinatura(treinador);
     const somenteLeitura = situacao.somenteLeitura;
     if (somenteLeitura && !['GET', 'HEAD', 'OPTIONS'].includes(req.method) && !ROTAS_LIVRES_EM_LEITURA.includes(req.path)) {

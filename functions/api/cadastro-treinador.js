@@ -12,7 +12,8 @@ const admin = require('../lib/firebase-admin');
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { hashEndereco, passouDoLimite } = require('../lib/limite-endereco');
 const { registrarEvento } = require('../lib/eventos');
-const { TRIAL_DIAS, PRECO_MENSAL, PLANOS, idsValidos } = require('../lib/planos');
+const { PLANOS, idsValidos } = require('../lib/planos');
+const { configPlano } = require('../lib/config-plataforma');
 
 const DIA_MS = 24 * 60 * 60 * 1000;
 const MAX_POR_HORA = 8; // tentativas de cadastro por endereço (o limite fica na tabela: ver lib/limite-endereco.js)
@@ -24,17 +25,19 @@ function erro(status, mensagem) {
 }
 
 const handler = async (req, res) => {
-  if (req.method === 'GET') {
-    res.status(200).json({ trialDias: TRIAL_DIAS, preco: PRECO_MENSAL, planos: PLANOS });
-    return;
-  }
-  if (req.method !== 'POST') {
+  if (req.method !== 'GET' && req.method !== 'POST') {
     res.status(405).json({ error: 'Method not allowed' });
     return;
   }
   const supabase = getSupabaseAdmin();
   if (!supabase) {
     res.status(500).json({ error: 'Supabase não configurado' });
+    return;
+  }
+  // Preço e dias de teste que o admin definiu em Configurações (ou os padrões).
+  const cfg = await configPlano(supabase);
+  if (req.method === 'GET') {
+    res.status(200).json({ trialDias: cfg.trialDias, preco: cfg.preco, planos: PLANOS.map((p) => ({ ...p, preco: cfg.preco })) });
     return;
   }
 
@@ -87,8 +90,8 @@ const handler = async (req, res) => {
         email,
         marca: marca || null,
         plano: 'trial',
-        mensalidade: PRECO_MENSAL,
-        trial_termina_em: new Date(agora + TRIAL_DIAS * DIA_MS).toISOString(),
+        mensalidade: cfg.preco,
+        trial_termina_em: new Date(agora + cfg.trialDias * DIA_MS).toISOString(),
         firebase_uid: user.uid,
         plano_escolhido: plano,
         origem: 'cadastro',
@@ -107,7 +110,7 @@ const handler = async (req, res) => {
     uidCriado = null; // cadastro completo: nada a desfazer
     await registrarEvento(supabase, 'treinador_cadastrado', { treinadorId: novo.id });
 
-    res.status(200).json({ success: true, trialDias: TRIAL_DIAS });
+    res.status(200).json({ success: true, trialDias: cfg.trialDias });
   } catch (err) {
     // Cadastro pela metade (login criado, banco falhou): remove o login para a pessoa poder tentar de novo.
     if (uidCriado) {
