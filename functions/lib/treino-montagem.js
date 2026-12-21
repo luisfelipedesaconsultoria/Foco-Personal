@@ -12,9 +12,13 @@
 //      (lib/adaptacao.js), o principal (composto) primeiro. Iniciante repete os mesmos exercícios nos dias (aprende o movimento); os demais variam.
 //   4. Séries, repetições e descanso do objetivo e do nível; depois o ajuste ao tempo por treino: tira séries e exercícios de menor prioridade até caber.
 
-const { POOLS, TIPO, OBJETIVOS, NIVEIS } = require('./catalogo/programas-musculacao');
+const { POOLS: POOLS_PRONTOS, TIPO, OBJETIVOS, NIVEIS } = require('./catalogo/programas-musculacao');
+const { AMPLIACAO } = require('./catalogo/pools-biblioteca');
 const { riscosDoExercicio } = require('./adaptacao');
 const { unidadeDoNome } = require('./unidades');
+
+// As listas do motor: as dos programas prontos (que não mudam) e, no fim de cada uma, os exercícios da biblioteca revisada.
+const POOLS = Object.fromEntries(Object.entries(POOLS_PRONTOS).map(([chave, niveis]) => [chave, niveis.map((lista, i) => [...lista, ...((AMPLIACAO[chave] || [])[i] || []).filter((n) => !lista.includes(n))])]));
 
 const OBJETIVOS_MONTAVEIS = ['hipertrofia', 'forca', 'emagrecimento', 'condicionamento', 'saude'];
 const MODALIDADES_MONTAVEIS = ['musculacao', 'ambos', 'idosos', 'jovens'];
@@ -290,4 +294,4 @@ function montarTreino(entrada = {}, ajustes = {}) {
   };
 }
 
-module.exports = { montarTreino, DIVISOES, DIVISOES_POR_DIAS, GRUPOS, VAGAS, MINUTOS, VOLUMES, MODALIDADES_MONTAVEIS, OBJETIVOS_MONTAVEIS, LOCAIS, divisaoSugerida };
+module.exports = { montarTreino, POOLS, DIVISOES, DIVISOES_POR_DIAS, GRUPOS, VAGAS, MINUTOS, VOLUMES, MODALIDADES_MONTAVEIS, OBJETIVOS_MONTAVEIS, LOCAIS, divisaoSugerida };

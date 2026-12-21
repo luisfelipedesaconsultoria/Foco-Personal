@@ -1,9 +1,8 @@
 // Treino de musculação montado do zero pelo perfil: volume por músculo, divisão, exercícios seguros, tempo e as variáveis de um toque do personal.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { montarTreino, DIVISOES_POR_DIAS, MINUTOS } = require('../lib/treino-montagem');
+const { montarTreino, POOLS, DIVISOES_POR_DIAS, MINUTOS } = require('../lib/treino-montagem');
 const { riscosDoExercicio } = require('../lib/adaptacao');
-const { POOLS } = require('../lib/catalogo/programas-musculacao');
 
 // Os exercícios de peito de qualquer nível da biblioteca (o treino montado não leva o grupo, só o nome).
 const PEITO = new Set([...POOLS.PEITO_COMP, ...POOLS.PEITO_ISO].flat());
@@ -133,4 +132,24 @@ test('o treino montado traz só os exercícios do dia: aquecimento e volta à ca
 test('o tempo por treino respeita o limite escolhido', () => {
   const t = montarTreino({ objetivo: 'hipertrofia', nivel: 'avancado', dias: 4, local: 'academia' }, { minutos: 45 });
   assert.ok(Math.max(...t.minutosPorDia) <= 45 + 4, `treino de ${Math.max(...t.minutosPorDia)} min`);
+});
+
+test('o motor usa também os exercícios da biblioteca revisada, todos existentes, e os programas prontos não mudam', () => {
+  const { todosExercicios } = require('../lib/catalogo');
+  const { EXISTENTES_EN } = require('../lib/catalogo/exercicios-existentes');
+  const { AMPLIACAO } = require('../lib/catalogo/pools-biblioteca');
+  const { POOLS: PRONTOS } = require('../lib/catalogo/programas-musculacao');
+  const { LOTE7 } = require('../lib/catalogo/exercicios-lote7');
+  const existem = new Set([...todosExercicios().map((e) => e.nome), ...Object.keys(EXISTENTES_EN)]);
+  const novos = new Set(LOTE7.map((l) => l[0]));
+  for (const [chave, niveis] of Object.entries(AMPLIACAO)) {
+    assert.ok(PRONTOS[chave], `lista ${chave} não existe no motor`);
+    for (const lista of niveis) for (const nome of lista) assert.ok(novos.has(nome) && existem.has(nome), `${chave}: ${nome} não está na biblioteca`);
+  }
+  // O que os programas prontos usam fica no começo de cada lista, na mesma ordem.
+  for (const [chave, niveis] of Object.entries(PRONTOS)) niveis.forEach((lista, i) => assert.deepEqual(POOLS[chave][i].slice(0, lista.length), lista, chave));
+  // Variando, o motor chega aos exercícios novos.
+  const vistos = new Set();
+  for (let v = 0; v < 30; v += 1) for (const d of montarTreino({ objetivo: 'hipertrofia', nivel: 'avancado', dias: 5, local: 'academia', minutos: 90 }, { variar: v }).dias) for (const e of d.exercicios) if (novos.has(e.nome)) vistos.add(e.nome);
+  assert.ok(vistos.size >= 8, `só ${vistos.size} exercícios novos apareceram`);
 });

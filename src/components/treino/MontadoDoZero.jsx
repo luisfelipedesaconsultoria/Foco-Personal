@@ -10,7 +10,7 @@ const ROTULO_VOLUME = { menos: "Menos", padrao: "Padrão", mais: "Mais" };
 // O que a literatura traz sobre cada escolha, em poucas linhas: o personal sabe o que está decidindo.
 const LITERATURA = {
   divisao: { porque: "Treinar cada músculo duas vezes por semana rende mais hipertrofia do que uma vez, com o mesmo volume total. Com 2 a 3 dias, corpo todo ou superiores e inferiores cumprem isso; com 5 a 6, empurrar-puxar-pernas reparte o volume em treinos mais curtos.", fonte: "Schoenfeld, Ogborn e Krieger, Sports Medicine, 2016 (meta-análise de frequência)." },
-  volume: { porque: "Mais séries semanais por músculo dão mais hipertrofia, com retorno que diminui: iniciante responde bem a 6 a 10 séries, intermediário a 10 a 16 e avançado a 16 a 20. Passou disso, a recuperação vira o limite.", fonte: "Schoenfeld, Ogborn e Krieger, Journal of Sports Sciences, 2017; ACSM, Medicine & Science in Sports & Exercise, 2009." },
+  volume: { porque: "Mais séries semanais por músculo dão mais hipertrofia, numa relação graduada. As faixas do sistema (iniciante 6 a 10 séries, intermediário 10 a 16, avançado 16 a 20) são uma prática conservadora para caber na recuperação, não um número fixo da literatura.", fonte: "Schoenfeld, Ogborn e Krieger, Journal of Sports Sciences, 2017 (meta-análise dose-resposta); ACSM, Medicine & Science in Sports & Exercise, 2009 (iniciante: 2 a 3 dias por semana)." },
   minutos: { porque: "O tempo do treino limita séries e exercícios. O sistema tira primeiro o que menos pesa no resultado (acessórios e abdômen) e preserva os exercícios principais. Como o resultado depende do volume semanal, com menos tempo o que cai é o volume: mais minutos por treino devolvem séries.", fonte: "Schoenfeld, Ogborn e Krieger, Journal of Sports Sciences, 2017." },
   enfase: { porque: "Grupos que o aluno quer priorizar recebem cerca de 35% mais séries por semana, dentro do que dá para recuperar. É uma regra do sistema para dar mais volume onde o aluno quer evoluir, não um número fixo da literatura.", fonte: "Base da relação entre séries semanais e hipertrofia: Schoenfeld, Ogborn e Krieger, 2017." },
 };
@@ -112,7 +112,7 @@ export default function MontadoDoZero({ montado, selecionado, ocupado, onEscolhe
             <div className="text-[0.75rem] text-muted mt-2 leading-snug">
               Séries por semana: {op.grupos.filter((g) => montado.volumeSemanal[g.id]).map((g) => `${g.nome.toLowerCase()} ${montado.volumeSemanal[g.id]}`).join(" · ")}.
             </div>
-            <p className="text-[0.75rem] text-muted mt-1 leading-snug">Base: mais séries por semana e treinar cada músculo duas vezes dão mais hipertrofia, com retorno que diminui (Schoenfeld, Ogborn e Krieger, 2016 e 2017). Iniciante começa com menos (ACSM, 2009).</p>
+            <p className="text-[0.75rem] text-muted mt-1 leading-snug">Base: mais séries por semana e treinar cada músculo duas vezes dão mais hipertrofia, numa relação graduada (Schoenfeld, Ogborn e Krieger, 2016 e 2017). Iniciante começa com menos (ACSM, 2009).</p>
           </Recolhe>
 
           {montado.avisos.map((a) => <p key={a} className="text-[0.8125rem] leading-snug" style={{ color: "rgb(var(--c-atencao-texto))" }} role="note">{a}</p>)}
