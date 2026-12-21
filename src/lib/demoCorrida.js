@@ -124,14 +124,15 @@ export const demoCorrida = (papel, rascunho = false) => visao(papel, rascunho);
 export const demoSugestaoCorrida = () => ({
   success: true,
   respondeu: true,
-  corpo: { origem: "sugerido", prova: "21k", nivel: "intermediario", dias: [2, 4, 6, 7], diaLongao: 7, kmAtuais: 24, progressao: 8, modelo: "classica", distribuicao: "piramidal", estimulos: { tiros: false } },
+  corpo: { origem: "sugerido", prova: "21k", nivel: "intermediario", dias: [2, 4, 6, 7], diaLongao: 7, kmAtuais: 24, entrada: "regular", modelo: "classica", distribuicao: "piramidal", estimulos: { tiros: false } },
   motivos: [
     { id: "kmAtuais", texto: "Começa de 24 km por semana: é a média das corridas que ela registrou nas últimas 4 semanas." },
     { id: "nivel", texto: "Nível intermediário: já tem rotina de corrida, mas ainda há espaço para crescer com segurança." },
     { id: "prova", texto: "A prova que a aluna disse que quer fazer." },
     { id: "dias", texto: "4 dias por semana, como a aluna pode." },
     { id: "longao", texto: "Longão no domingo, o dia que ela prefere." },
-    { id: "progressao", texto: "O volume sobe até 8% por semana, um ritmo seguro para quem já corre." },
+    { id: "entrada", texto: "Já corre: começa direto nas corridas contínuas." },
+    { id: "progressao", texto: "Progressão automática: o volume e o longão sobem até o que a prova pede, em passos seguros para quem já corre." },
     { id: "estimulos", texto: "Tiros curtos ficam desligados por causa da dor no joelho relatada: o impacto alto é o que mais pesa nesses casos." },
     { id: "modelo", texto: "Periodização clássica: base, desenvolvimento e específico, a mais segura e previsível." },
     { id: "distribuicao", texto: "Intensidade piramidal: mais treino moderado, bom para provas longas e para quem ainda constrói base." },
@@ -146,7 +147,7 @@ export function demoGerarCorrida(corpo) {
   const m = p.semanas.length;
   const semanas = Array.from({ length: n }, (_, i) => ({ ...p.semanas[n === 1 ? 0 : Math.round((i * (m - 1)) / (n - 1))], n: i + 1 }));
   const inicio = texto(dia(segundaDe(hoje())) + 7 * DIA); // o plano novo começa na segunda seguinte
-  const plano = { ...p, inicio, dataProva: corpo.dataProva || texto(dia(inicio) + (7 * (n - 1) + 6) * DIA), semanasTotal: n, semanas: semanas.map((s) => ({ ...s, inicio: texto(dia(inicio) + (s.n - 1) * 7 * DIA) })), resumo: { ...p.resumo, kmTotal: Math.round(semanas.reduce((t, s) => t + s.volumeKm, 0)) }, viabilidade: { ...p.viabilidade, semanasEscolhidas: n } };
+  const plano = { ...p, inicio, dataProva: corpo.dataProva || texto(dia(inicio) + (7 * (n - 1) + 6) * DIA), semanasTotal: n, semanas: semanas.map((s) => ({ ...s, inicio: texto(dia(inicio) + (s.n - 1) * 7 * DIA), sessoes: (s.sessoes || []).map((x) => ({ ...x, data: texto(dia(inicio) + (s.n - 1) * 7 * DIA + (((dia(x.data) - dia(BASE.geradoPara)) / DIA) % 7) * DIA) })) })), resumo: { ...p.resumo, kmTotal: Math.round(semanas.reduce((t, s) => t + s.volumeKm, 0)) }, viabilidade: { ...p.viabilidade, semanasEscolhidas: n } };
   return { success: true, plano, zonas: BASE.zonas, vam: { kmh: 14, origem: "teste", detalhe: "Cooper 12 min", data: null }, vo2: null };
 }
 

@@ -9,11 +9,28 @@ const KM_DA_FAIXA = { zero: 0, ate10: 8, '10a25': 18, '25a45': 35, mais45: 50 };
 const PROVA_DO_NIVEL = { iniciante: '5k', intermediario: '10k', avancado: '21k' };
 const ROTULO_LESAO = { joelho: 'joelho', canela: 'canela', tendao: 'tendão de Aquiles', pe: 'pé', quadril: 'quadril', costas: 'costas' };
 const DIAS_MIN_DA_PROVA = { '30k': 4, '42k': 4, '55k': 5, ultra: 5 };
+const ETAPA_DO_SEGUIDO = { nao: 0, ate5: 2, '5a10': 4, '10a20': 6 }; // etapa da corrida e caminhada pelo tempo que ele corre sem parar (0 a 7)
+const KM_DO_MAIOR = { nenhum: 0, ate3: 2, '3a6': 4.5, '6a10': 8, '10a16': 13, mais16: 18 };
+
+// Completa o que o personal não escolheu com o que o sistema sugere para o aluno (origem "automático"): ele escolhe a prova, os dias e as semanas,
+// e o sistema monta o resto pelo perfil, qualquer que seja o nível da ficha. O que o personal escolheu nunca é trocado. Sem anamnese respondida, nada muda.
+function completarComSugestao(corpo, sugestao) {
+  const c = corpo || {};
+  if (c.origem === 'manual' || !sugestao) return c;
+  const s = sugestao.corpo;
+  const falta = (k) => c[k] === undefined || c[k] === null || c[k] === '';
+  const saida = { ...c };
+  if (falta('nivel') && s.nivel !== undefined) saida.nivel = s.nivel; // o nível da ficha vale mesmo sem anamnese
+  if (!sugestao.respondeu) return saida;
+  for (const k of ['distribuicao', 'modelo', 'aliviar', 'ambicao']) if (falta(k) && s[k] !== undefined) saida[k] = s[k];
+  if (s.estimulos) saida.estimulos = { ...s.estimulos, ...(c.estimulos || {}) };
+  return saida;
+}
 
 // `diagnostico`: { respostas } ou null · `aluno`: { nivel, idade } · `kmRecentes`: média de km por semana nas últimas 4 semanas (ou null)
 function sugerirPlano({ diagnostico = null, aluno = {}, kmRecentes = null, hoje }) {
   const r = diagnostico ? lerGuardado(diagnostico.respostas) : {};
-  const respondeu = ['corridaTempo', 'corridaKm', 'corridaProva', 'corridaDias', 'corridaMelhor5k', 'corridaLongao', 'corridaLesao'].some((k) => r[k] !== undefined);
+  const respondeu = ['corridaTempo', 'corridaKm', 'corridaProva', 'corridaDias', 'corridaMelhor5k', 'corridaLongao', 'corridaLesao', 'corridaSeguido', 'corridaMaior', 'corridaRetorno'].some((k) => r[k] !== undefined);
   const motivos = [];
   const motivo = (id, texto) => motivos.push({ id, texto });
   const corpo = { origem: 'sugerido' };
@@ -38,6 +55,25 @@ function sugerirPlano({ diagnostico = null, aluno = {}, kmRecentes = null, hoje 
     motivo('nivel', pouco ? 'Nível iniciante: corre há pouco tempo ou pouco por semana, então vamos construir base com calma.' : muito ? 'Nível avançado: corre há mais de 2 anos e já faz boa quilometragem.' : 'Nível intermediário: já tem rotina de corrida, mas ainda há espaço para crescer com segurança.');
   } else motivo('nivel', `Nível ${nivel} (da ficha): o aluno ainda não contou sobre a corrida.`);
   corpo.nivel = nivel;
+
+  // Como ele entra: voltando de lesão (mais devagar), do zero (corrida e caminhada) ou já correndo. O que ele consegue correr seguido define a etapa.
+  const lesoes = (r.corridaLesao || []).filter((x) => x !== 'nenhum');
+  const voltando = (r.corridaRetorno && r.corridaRetorno !== 'nao') || (r.condicoes || []).includes('cirurgia');
+  const naoCorre = kmAtuais === 0 || (kmAtuais === null && (r.corridaTempo === 'nunca' || r.corridaKm === 'zero')) || ['nao', 'ate5'].includes(r.corridaSeguido);
+  let entrada = voltando ? 'retorno' : naoCorre && (kmAtuais === null || kmAtuais < 6) ? 'zero' : 'regular';
+  if (entrada === 'regular' && r.corridaSeguido === undefined && nivel === 'iniciante' && (kmAtuais === null || kmAtuais < 6)) entrada = 'zero';
+  const perfil = { entrada, estagio: r.corridaSeguido in ETAPA_DO_SEGUIDO ? ETAPA_DO_SEGUIDO[r.corridaSeguido] : null, longaoAtualKm: r.corridaMaior ? KM_DO_MAIOR[r.corridaMaior] || null : null, lesoes };
+  corpo.entrada = entrada;
+  if (entrada !== 'regular' && perfil.estagio !== null) corpo.estagio = perfil.estagio;
+  if (entrada === 'retorno') motivo('entrada', r.corridaRetorno === 'aguardando' ? 'Está voltando de uma lesão ou cirurgia e ainda sem liberação: o plano começa bem devagar, com corrida e caminhada. Só comece depois do aval do médico ou do fisioterapeuta.' : 'Está voltando de uma lesão ou cirurgia: o plano começa bem devagar, com corrida e caminhada, sem treino forte nas primeiras semanas.');
+  else if (entrada === 'zero') motivo('entrada', 'Ainda não corre sem parar: começa com corrida e caminhada, em etapas que crescem de semana a semana. O teste de Cooper ajusta o ponto de partida.');
+  else motivo('entrada', 'Já corre: começa direto nas corridas contínuas.');
+  if (corpo.estagio !== undefined) motivo('estagio', `Etapa ${corpo.estagio + 1} de 8 da corrida e caminhada: é o que ele conseguiu correr sem parar (o teste, se ele fizer, pode adiantar ou atrasar).`);
+  if (perfil.longaoAtualKm) motivo('longao', `O maior treino dele nos últimos 2 meses foi de cerca de ${String(perfil.longaoAtualKm).replace('.', ',')} km: o longão do plano parte daí.`);
+  if (entrada !== 'regular') {
+    corpo.ambicao = 'conservador';
+    motivo('ambicao', 'Plano conservador: o longão e o volume de pico ficam um pouco abaixo da referência da prova, para proteger quem está começando ou voltando.');
+  }
 
   // Prova.
   let prova = r.corridaProva && r.corridaProva !== 'nenhuma' ? r.corridaProva : null;
@@ -70,17 +106,19 @@ function sugerirPlano({ diagnostico = null, aluno = {}, kmRecentes = null, hoje 
   }
 
   // Segurança: progressão mais lenta para quem tem lesão, mais idade ou pouca recuperação.
-  const lesoes = (r.corridaLesao || []).filter((x) => x !== 'nenhum');
   const idade = Number(aluno.idade) || null;
   const lento = nivel === 'iniciante' || lesoes.length > 0 || (idade && idade >= 50) || r.sono === 'menos6' || r.estresse === 'alto';
-  corpo.progressao = lento ? 5 : 8;
+  // A progressão fica no automático (o sistema sobe o volume e o longão pelo que a prova pede, em passos do tamanho do perfil); quem é cauteloso alivia a cada 3 semanas.
+  if (lento) corpo.aliviar = 3;
+  perfil.cuidado = !!lento;
   const porque = [nivel === 'iniciante' ? 'é iniciante' : null, lesoes.length ? `já teve lesão (${lesoes.map((l) => ROTULO_LESAO[l]).join(', ')})` : null, idade && idade >= 50 ? 'tem 50 anos ou mais' : null, r.sono === 'menos6' ? 'dorme pouco' : null, r.estresse === 'alto' ? 'está com estresse alto' : null].filter(Boolean);
-  motivo('progressao', lento ? `O volume sobe no máximo 5% por semana, porque ${porque.join(' e ')}.` : 'O volume sobe até 8% por semana, um ritmo seguro para quem já corre.');
+  motivo('progressao', lento ? `Progressão automática, com passos curtos e alívio a cada 3 semanas, porque ${porque.join(' e ')}.` : 'Progressão automática: o volume e o longão sobem até o que a prova pede, em passos seguros para quem já corre.');
 
   // Estímulos: o que fica desligado para proteger o aluno.
   const estimulos = {};
   const desliga = (ids, texto) => { ids.forEach((id) => { estimulos[id] = false; }); motivo('estimulos', texto); };
-  if (nivel === 'iniciante') desliga(['tiros', 'piramide', 'ladeira', 'longao_progressivo'], 'Tiros, pirâmide, ladeira e longão progressivo ficam desligados: o iniciante ganha mais com base e ritmos moderados.');
+  if (nivel === 'iniciante') desliga(['tiros', 'piramide', 'ladeira', 'longao_progressivo'], 'Tiros, pirâmide, ladeira e longão progressivo ficam desligados: o iniciante ganha mais com estímulos intervalados curtos (fartlek) e ritmos moderados.');
+  if (entrada === 'retorno') desliga(['intervalado', 'piramide', 'tiros', 'ladeira', 'subidas', 'longao_progressivo', 'strides'], 'Treinos fortes e aceleradas ficam desligados: quem volta de lesão primeiro reconstrói a base, sem impacto alto.');
   if (lesoes.some((l) => ['joelho', 'canela', 'tendao', 'pe'].includes(l))) desliga(['tiros', 'ladeira', 'subidas'], 'Tiros e subidas ficam desligados por causa da lesão relatada: o impacto alto é o que mais pesa nesses casos.');
   if (Object.keys(estimulos).length) corpo.estimulos = estimulos;
 
@@ -92,7 +130,7 @@ function sugerirPlano({ diagnostico = null, aluno = {}, kmRecentes = null, hoje 
 
   const faltando = [];
   if (!respondeu) faltando.push('O aluno ainda não respondeu a anamnese de corrida: peça para ele responder em Perfil de treino. Até lá, a sugestão usa só o nível da ficha.');
-  return { respondeu, corpo, motivos, avisos: faltando };
+  return { respondeu, corpo, motivos, avisos: faltando, perfil };
 }
 
-module.exports = { sugerirPlano };
+module.exports = { sugerirPlano, completarComSugestao };

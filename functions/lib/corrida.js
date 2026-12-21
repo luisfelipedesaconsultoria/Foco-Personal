@@ -9,6 +9,7 @@
 
 const { lerParametros, gerarPlano, somar, segundaDe, NOME_COOPER } = require('./corrida-plano');
 const { preservarEditadas } = require('./corrida-edicao');
+const { sugerirPlano, completarComSugestao } = require('./corrida-sugestao');
 const { indiceDaData, reavaliar, sinalParaSegurar, resumoDaSemana } = require('./corrida-carga');
 const { aplicarLiberacao, ROTULO_MOTIVO } = require('./liberacao');
 const { montarZonasDoAluno } = require('./zonas-do-aluno');
@@ -24,7 +25,7 @@ const arred = (n, c = 1) => Math.round(n * 10 ** c) / 10 ** c;
 
 // ---------- leitura ----------
 async function lerAluno(supabase, alunoId) {
-  const { data, error } = await supabase.from('alunos').select('id, nome, treinador_id, tipo, fc_max, idade, data_nascimento, regras').eq('id', alunoId).maybeSingle();
+  const { data, error } = await supabase.from('alunos').select('id, nome, treinador_id, tipo, nivel, fc_max, idade, data_nascimento, regras').eq('id', alunoId).maybeSingle();
   if (error) throw error;
   if (!data) throw erro(404, 'Aluno não encontrado');
   const { data: trein } = await supabase.from('treinadores').select('id, regras').eq('id', data.treinador_id).maybeSingle();
@@ -39,6 +40,12 @@ async function planoAtivo(supabase, alunoId) {
 
 async function planoRascunho(supabase, alunoId) {
   const { data, error } = await supabase.from('planos_corrida').select('*').eq('aluno_id', alunoId).eq('status', 'rascunho').order('criado_em', { ascending: false }).limit(1).maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+async function diagnosticoDe(supabase, alunoId) {
+  const { data, error } = await supabase.from('diagnosticos_aluno').select('respostas').eq('aluno_id', alunoId).maybeSingle();
   if (error) throw error;
   return data;
 }
@@ -61,9 +68,12 @@ function kmRecentes(registros, hoje) {
 // ---------- montar o plano ----------
 // `corpo`: o que o personal escolheu (prova, semanas, dias...). Tudo que faltar vem preenchido: regras do personal, zonas e km atuais do aluno.
 async function montarPlano(supabase, { aluno, regras }, corpo, { hoje = hojeBR() } = {}) {
-  const [zonas, registros] = await Promise.all([montarZonasDoAluno(supabase, aluno), corridasDoAluno(supabase, aluno.id, somar(hoje, -27))]);
+  const [zonas, registros, diagnostico] = await Promise.all([montarZonasDoAluno(supabase, aluno), corridasDoAluno(supabase, aluno.id, somar(hoje, -27)), diagnosticoDe(supabase, aluno.id)]);
   const vamKmh = zonas.vam ? zonas.vam.kmh : null;
-  const lido = lerParametros(corpo, { hoje, padroes: regras.corrida, vamKmh, idade: idadeAtual(aluno), kmAtuaisSugerido: kmRecentes(registros, hoje) });
+  // O sistema lê o perfil do aluno (anamnese de corrida, corridas e nível): completa o que o personal não escolheu e define como ele entra no plano.
+  const km = kmRecentes(registros, hoje);
+  const sugestao = sugerirPlano({ diagnostico, aluno: { nivel: aluno.nivel, idade: idadeAtual(aluno) }, kmRecentes: km, hoje });
+  const lido = lerParametros(completarComSugestao(corpo, sugestao), { hoje, padroes: regras.corrida, vamKmh, idade: idadeAtual(aluno), kmAtuaisSugerido: km !== null ? km : sugestao.respondeu && sugestao.corpo.kmAtuais !== undefined ? sugestao.corpo.kmAtuais : null, perfil: sugestao.respondeu ? sugestao.perfil : {} });
   if (lido.erro) throw erro(400, lido.erro);
   return { plano: gerarPlano(lido.valor), zonas };
 }

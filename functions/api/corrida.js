@@ -116,6 +116,8 @@ module.exports = async (req, res) => {
     requireRole(auth, 'treinador');
     if (acao === 'gerar') {
       const { plano, zonas } = await C.montarPlano(supabase, contexto, corpo, { hoje });
+      // Os treinos da prévia já levam o ritmo e a FC das zonas do aluno (o personal vê os blocos coloridos antes de atribuir).
+      plano.semanas = plano.semanas.map((s) => ({ ...s, sessoes: s.sessoes.map((x) => C.comAlvos(x, zonas.zonas)) }));
       res.status(200).json({ success: true, plano, zonas: zonas.zonas, vam: zonas.vam, vo2: zonas.vo2 });
       return;
     }

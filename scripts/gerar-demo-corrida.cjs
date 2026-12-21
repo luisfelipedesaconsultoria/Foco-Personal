@@ -27,7 +27,7 @@ for (const id of ORDEM) {
   const p = montar(id, PROVAS[id].semanas[1]);
   previas[id] = {
     prova: p.prova, provaNome: p.provaNome, distanciaKm: p.distanciaKm, semanasTotal: p.semanasTotal, viabilidade: p.viabilidade, avisos: p.avisos, resumo: p.resumo, parametros: p.parametros,
-    semanas: p.semanas.map((s) => ({ n: s.n, fase: s.fase, faseNome: s.faseNome, tipo: s.tipo, nome: s.nome, volumeKm: s.volumeKm, longaoKm: s.longaoKm, duracaoMin: s.duracaoMin, distribuicao: s.distribuicao })),
+    semanas: p.semanas.map((s, i, todas) => ({ n: s.n, fase: s.fase, faseNome: s.faseNome, tipo: s.tipo, nome: s.nome, volumeKm: s.volumeKm, longaoKm: s.longaoKm, duracaoMin: s.duracaoMin, distribuicao: s.distribuicao, sessoes: [0, Math.floor(todas.length / 2), todas.length - 3].includes(i) ? s.sessoes.map((x) => comAlvos(x, zonas)) : [] })), // a demonstração leva os treinos de 3 semanas por prova (o servidor leva todas)
   };
 }
 

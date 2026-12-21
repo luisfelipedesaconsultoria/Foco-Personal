@@ -8,20 +8,12 @@ import { CartaoDeSessao, SemanasDoPlano, BlocosDaSessao } from "../../components
 import RegistrarCorrida from "../../components/corrida/RegistrarCorrida";
 import { km, minTexto, duracaoSeg, dataCurta, TIPO_SESSAO, DIAS_CURTOS, diaDaSemana } from "../../lib/corridaUi";
 import { ritmoTexto } from "../../lib/zonasCorrida";
+import { baixarTcx } from "../../lib/baixarTcx";
 import { IconHeartbeat, IconCheck, IconArrowDown, IconChevronRight } from "../../icons";
 import BlockedScreen from "./BlockedScreen";
 
 const MARCA = "rgb(var(--c-marca))";
 const ORIGEM = { manual: "digitada", fit: "arquivo FIT", gpx: "arquivo GPX", tcx: "arquivo TCX", strava: "Strava" };
-
-function baixar(nome, texto) {
-  const url = URL.createObjectURL(new Blob([texto], { type: "application/vnd.garmin.tcx+xml" }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `${String(nome || "treino").replace(/[^\p{L}\p{N}]+/gu, "-").slice(0, 40)}.tcx`;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
 
 // Os treinos da semana liberada: uma linha por dia; um toque abre os blocos, o ritmo e os batimentos de cada zona.
 function TreinosDaSemana({ semana, hoje }) {
@@ -91,7 +83,7 @@ export default function CorridaAluno() {
   const enviarAoRelogio = async () => {
     try {
       const r = await exportar(sessao.data);
-      baixar(r.nome, r.tcx);
+      baixarTcx(r.nome, r.tcx);
     } catch (err) {
       toast(err.message || "Não foi possível gerar o arquivo agora.");
     }

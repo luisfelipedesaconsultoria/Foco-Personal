@@ -8,6 +8,11 @@ export const PAPEL = { aquecimento: "Aquecimento", principal: "Principal", volta
 export const TIPO_SESSAO = { leve: "Leve", recuperacao: "Recuperação", longao: "Longão", limiar: "Tempo run", cruise: "Limiar intervalado", progressivo: "Progressivo", piramide: "Pirâmide", intervalado: "Intervalado", repeticao: "Tiros curtos", fartlek: "Fartlek", subidas: "Subidas", ladeira: "Ladeira", ritmo: "Ritmo de prova", moderado: "Moderado", caminhada_corrida: "Corrida e caminhada", teste: "Teste", ativacao: "Ativação", shakeout: "Soltura", prova: "Prova" };
 export const PROVAS_BOTOES = [["5k", "5 km"], ["10k", "10 km"], ["15k", "15 km"], ["21k", "21 km"], ["30k", "30 km"], ["42k", "42 km"], ["55k", "55 km"], ["ultra", "Ultra"]];
 export const NIVEIS = [["iniciante", "Iniciante"], ["intermediario", "Intermediário"], ["avancado", "Avançado"]];
+// Como o aluno entra no plano (o sistema lê a anamnese e o teste; o personal troca com um toque).
+export const ENTRADAS = [["regular", "Já corre"], ["zero", "Do zero"], ["retorno", "Volta de lesão"]];
+export const AMBICOES = [["conservador", "Conservador"], ["ideal", "Ideal"], ["ousado", "Ousado"]];
+// As etapas da corrida e caminhada: [minutos correndo, minutos caminhando]. Mesma escada de functions/lib/corrida-plano.js.
+export const ETAPAS_CAMINHADA = [[1, 2], [1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [8, 1], [10, 1]];
 export const MODOS = [["sistema", "O sistema libera", "A semana avança sozinha, pelo calendário."], ["travas", "Travas inteligentes", "Avança sozinha, mas pico, prova, dor e treino pesado esperam o seu OK."], ["personal", "Eu libero", "Cada semana nova só abre quando você libera."]];
 export const AJUSTES = [["aprovar", "Eu aprovo", "O plano sugere o reajuste e você decide."], ["automatico", "Automático", "O plano se ajusta e você é avisado."]];
 

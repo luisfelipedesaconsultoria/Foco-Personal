@@ -21,13 +21,28 @@ export function PorQue({ porque, fonte, rotulo = "Por quê?", className = "" }) 
   );
 }
 
+// "Sugerido para este aluno": o que o sistema indica neste filtro. Qualquer opção continua escolhível; um toque aplica o sugerido.
+export function Sugerido({ texto, igual, motivo, onUsar, className = "" }) {
+  if (!texto) return null;
+  return (
+    <div className={`flex items-start gap-1.5 text-[0.8125rem] leading-snug ${className}`} data-testid="sugerido">
+      <span aria-hidden="true" className="text-greenText font-extrabold">★</span>
+      <span className="flex-1 py-1">{igual ? <>Sugerido para este aluno: <b>{texto}</b></> : <>Sugerido: <b>{texto}</b>{motivo ? <span className="text-muted"> · {motivo}</span> : null}</>}</span>
+      {!igual && onUsar && <button type="button" onClick={onUsar} className="min-h-[44px] px-2 -my-1 font-bold text-greenText underline underline-offset-2 toque" aria-label={`Usar o sugerido: ${texto}`}>Usar</button>}
+    </div>
+  );
+}
+
 // Quantos estímulos estão ligados, contando os que o servidor liga por padrão.
 export const ligado = (estimulos, id, prova) => (estimulos[id] === undefined ? (id === "longao_parcelado" ? ["55k", "ultra"].includes(prova) : true) : !!estimulos[id]);
 
 // A periodização manual: o modelo, os filtros da semana e o interruptor de cada estímulo. Tudo fechado, com o resumo na linha.
-export default function FiltrosManuais({ valores, mudar, prova }) {
+export default function FiltrosManuais({ valores, mudar, prova, sugerido = null, motivoDe = () => null }) {
   const { modelo, estimulos, qualidades, aliviar, taper } = valores;
   const modeloAtual = MODELOS.find((m) => m.id === modelo) || MODELOS[0];
+  const sugModelo = sugerido && sugerido.modelo ? MODELOS.find((m) => m.id === sugerido.modelo) : null;
+  const desligadosSug = sugerido && sugerido.estimulos ? Object.keys(sugerido.estimulos).filter((id) => sugerido.estimulos[id] === false) : [];
+  const igualEstimulos = desligadosSug.every((id) => estimulos[id] === false);
   const ligados = ESTIMULOS.filter((e) => ligado(estimulos, e.id, prova)).length;
   const escolhas = (campo, opcoes, atual, rotuloDe) => (
     <div className="flex flex-wrap gap-1.5" role="group" aria-label={FILTROS[campo].titulo}>
@@ -45,6 +60,7 @@ export default function FiltrosManuais({ valores, mudar, prova }) {
             </Chip>
           ))}
         </div>
+        {sugModelo && <Sugerido texto={sugModelo.nome} igual={sugModelo.id === modelo} motivo={motivoDe("modelo")} onUsar={() => mudar({ modelo: sugModelo.id })} className="mt-2" />}
         <p className="text-[0.8125rem] mt-2"><b>Para quem:</b> {modeloAtual.paraQuem}</p>
         <PorQue porque={modeloAtual.porque} fonte={modeloAtual.fonte} />
       </Recolhe>
@@ -59,6 +75,7 @@ export default function FiltrosManuais({ valores, mudar, prova }) {
           <div>
             <Rotulo>Semana de alívio a cada</Rotulo>
             {escolhas("aliviar", [3, 4], aliviar, (o) => `${o} semanas`)}
+            {sugerido && sugerido.aliviar && <Sugerido texto={`a cada ${sugerido.aliviar} semanas`} igual={aliviar === sugerido.aliviar} motivo={motivoDe("progressao")} onUsar={() => mudar({ aliviar: sugerido.aliviar })} />}
             <PorQue porque={FILTROS.aliviar.porque} fonte={FILTROS.aliviar.fonte} />
           </div>
           <div>
@@ -71,6 +88,7 @@ export default function FiltrosManuais({ valores, mudar, prova }) {
 
       <Recolhe titulo="Estímulos de treino" resumo={`${ligados} de ${ESTIMULOS.length} ligados`} className="mt-3" data-testid="manual-estimulos">
         <p className="text-[0.8125rem] text-muted leading-relaxed mb-2">Desligue o que não serve para este aluno. Se um estímulo estiver desligado, o plano usa o parecido mais próximo.</p>
+        {desligadosSug.length > 0 && <Sugerido texto={`desligar ${desligadosSug.map((id) => (ESTIMULOS.find((e) => e.id === id) || { nome: id }).nome.toLowerCase()).join(", ")}`} igual={igualEstimulos} motivo={motivoDe("estimulos")} onUsar={() => mudar({ estimulos: { ...estimulos, ...sugerido.estimulos } })} className="mb-2" />}
         {FAMILIAS.map((f) => (
           <div key={f.id} className="mb-2">
             <Rotulo>{f.nome}</Rotulo>

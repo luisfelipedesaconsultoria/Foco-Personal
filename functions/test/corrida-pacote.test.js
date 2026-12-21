@@ -164,7 +164,9 @@ test('sugestão: sem anamnese usa a ficha e avisa; com anamnese justifica cada e
   assert.equal(ini.corpo.prova, '10k');
   assert.deepEqual(ini.corpo.dias, [2, 4, 7]);
   assert.equal(ini.corpo.diaLongao, 7, 'sem sábado nos 3 dias, o longão vai para o domingo');
-  assert.equal(ini.corpo.progressao, 5);
+  assert.equal(ini.corpo.progressao, undefined, 'a progressão fica no automático: o sistema sobe o volume pelo que a prova pede');
+  assert.equal(ini.corpo.aliviar, 3);
+  assert.equal(ini.corpo.entrada, 'regular', 'já corre 8 km por semana: não começa do zero');
   assert.equal(ini.corpo.estimulos.tiros, false);
   assert.equal(ini.corpo.estimulos.subidas, false, 'lesão de joelho desliga o impacto alto');
   assert.ok(ini.motivos.every((m) => m.texto.length > 20));
@@ -174,7 +176,7 @@ test('sugestão: sem anamnese usa a ficha e avisa; com anamnese justifica cada e
   assert.equal(veterano.corpo.nivel, 'avancado');
   assert.equal(veterano.corpo.dias.length, 4, 'a maratona pede ao menos 4 dias, mesmo que ele tenha dito 3');
   assert.equal(veterano.corpo.kmAtuais, 52.5, 'o que ele correu de verdade vale mais que o que ele disse');
-  assert.equal(veterano.corpo.progressao, 8);
+  assert.equal(veterano.corpo.entrada, 'regular');
   // o corpo sugerido é aceito pelo motor
   for (const s of [ini, veterano, vazia]) assert.ok(!P.lerParametros(s.corpo, { hoje: HOJE }).erro, JSON.stringify(P.lerParametros(s.corpo, { hoje: HOJE })));
 });

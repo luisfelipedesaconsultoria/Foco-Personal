@@ -3,6 +3,8 @@
 // GET /api/periodizacoes?acao=recomendar&objetivo=&nivel=&dias=&local=&restricoes=joelho,lombar&idade=&pausa=1&semanas=
 //     — a periodização indicada para o perfil, as alternativas e os treinos da biblioteca que combinam.
 //     Aceita também tipo=<chave> (o personal escolheu o tipo) e as variáveis volume, esforco, reps, leve.
+// GET /api/periodizacoes?acao=montar&objetivo=&nivel=&dias=&local=&minutos=&foco=&idade=&pausa=1&restricoes=&condicoes=
+//     — monta o treino do zero para o perfil (sem partir de um modelo pronto). Variáveis de um toque: divisao, mvolume (menos|padrao|mais), enfase (grupos), mminutos, variar.
 // Só o treinador usa: a montagem é dele. O aluno só vê o resultado (o resumo da semana, em treinos-atribuidos).
 
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
@@ -13,11 +15,32 @@ const { cicloDoAluno } = require('../lib/ciclo');
 const { sugerirMetodos } = require('../lib/metodos-auto');
 const { MODALIDADES, CHAVES: CHAVES_MODALIDADE } = require('../lib/modalidades');
 const { assertAlunoDoTreinador } = require('../lib/auth-server');
+const { montarTreino } = require('../lib/treino-montagem');
 
 const OBJETIVOS = ['hipertrofia', 'forca', 'emagrecimento', 'condicionamento', 'saude'];
 const LOCAIS = ['academia', 'maquinas', 'casa'];
 
 const publico = P.publico;
+
+// O treino montado do zero: perfil da consulta + as variáveis que o personal mexeu com um toque.
+const lista = (v, max) => String(v || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean).slice(0, max);
+const montadoDe = (q) => montarTreino(
+  {
+    objetivo: q.objetivo,
+    nivel: q.nivel,
+    dias: parseInt(q.dias, 10) || 3,
+    local: q.local,
+    modalidade: q.modalidade,
+    restricoes: lista(q.restricoes, 7),
+    condicoes: lista(q.condicoes, 8),
+    idade: parseInt(q.idade, 10) || null,
+    minutos: parseInt(q.minutos, 10) || null,
+    foco: q.foco,
+    pausa: q.pausa === '1' || q.pausa === 'true',
+    conservador: q.conservador === '1',
+  },
+  { divisao: q.divisao, volume: q.mvolume, enfase: q.enfase !== undefined ? lista(q.enfase, 10) : undefined, minutos: parseInt(q.mminutos, 10) || undefined, variar: parseInt(q.variar, 10) || 0 }
+);
 
 const variaveisDe = (q) => P.lerVariaveis({ volume: q.volume, esforco: q.esforco, reps: q.reps, leve: q.leve });
 
@@ -91,6 +114,11 @@ module.exports = async (req, res) => {
         dores,
       });
       res.status(200).json({ ...sugestao, dores });
+      return;
+    }
+
+    if (q.acao === 'montar') {
+      res.status(200).json(montadoDe(q));
       return;
     }
 

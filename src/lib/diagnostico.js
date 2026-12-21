@@ -30,6 +30,9 @@ export const CORRIDA_DIAS = [3, 4, 5, 6].map((n) => [n, String(n)]);
 export const CORRIDA_5K = [["nao_sei", "Não sei"], ["ate20", "Menos de 20 min"], ["20a25", "20 a 25 min"], ["25a30", "25 a 30 min"], ["30a40", "30 a 40 min"], ["mais40", "Mais de 40 min"]];
 export const CORRIDA_LESOES = [["joelho", "Joelho"], ["canela", "Canela"], ["tendao", "Tendão de Aquiles"], ["pe", "Pé ou fascite"], ["quadril", "Quadril"], ["costas", "Costas"], ["nenhum", "Nenhuma"]];
 export const CORRIDA_LONGAO = [["sabado", "Sábado"], ["domingo", "Domingo"], ["livre", "Tanto faz"]];
+export const CORRIDA_SEGUIDO = [["nao", "Não consigo correr 1 minuto"], ["ate5", "Até 5 minutos"], ["5a10", "De 5 a 10 minutos"], ["10a20", "De 10 a 20 minutos"], ["20a30", "De 20 a 30 minutos"], ["mais30", "Mais de 30 minutos"]];
+export const CORRIDA_MAIOR = [["nenhum", "Nenhum, não corro"], ["ate3", "Até 3 km"], ["3a6", "De 3 a 6 km"], ["6a10", "De 6 a 10 km"], ["10a16", "De 10 a 16 km"], ["mais16", "Mais de 16 km"]];
+export const CORRIDA_RETORNO = [["nao", "Não"], ["liberado", "Sim, e já fui liberado para correr"], ["aguardando", "Sim, ainda sem liberação"]];
 const correndo = (r) => ["corrida", "ambos"].includes(r.modalidade) || r.esporte === "corrida" || ["5k", "10k", "15k", "21k", "30k", "42k", "55k", "ultra"].includes(r.corridaProva);
 // Pergunta que só aparece para quem tem 60 anos ou mais.
 const idoso = (r, c) => !!c && c.idade !== null && c.idade >= 60;
@@ -70,6 +73,9 @@ export const PASSOS = [
     { id: "corridaMelhor5k", titulo: "Qual o seu melhor tempo nos 5 km?", tipo: "um", opcoes: CORRIDA_5K },
     { id: "corridaLongao", titulo: "Qual dia é melhor para o treino longo?", tipo: "um", opcoes: CORRIDA_LONGAO },
     { id: "corridaLesao", titulo: "Já teve lesão de corrida?", tipo: "varios", opcoes: CORRIDA_LESOES },
+    { id: "corridaSeguido", titulo: "Por quanto tempo consegue correr sem parar hoje?", tipo: "um", opcoes: CORRIDA_SEGUIDO },
+    { id: "corridaMaior", titulo: "Qual foi o seu maior treino de corrida nos últimos 2 meses?", tipo: "um", opcoes: CORRIDA_MAIOR },
+    { id: "corridaRetorno", titulo: "Está voltando de uma lesão ou cirurgia séria?", tipo: "um", opcoes: CORRIDA_RETORNO },
   ] },
   { id: "provas", titulo: "Esporte e provas", dica: "Ajuda o seu personal a indicar os testes certos para você.", perguntas: [
     { id: "esporte", titulo: "Você pratica ou compete em algum esporte?", tipo: "um", opcoes: ESPORTES },

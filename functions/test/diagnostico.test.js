@@ -236,6 +236,9 @@ test('as opções do formulário do aluno são as mesmas que o servidor aceita',
   mesmo(C.CORRIDA_5K, D.CORRIDA_5K);
   mesmo(C.CORRIDA_LESOES, [...D.CORRIDA_LESOES, 'nenhum']);
   mesmo(C.CORRIDA_LONGAO, D.CORRIDA_LONGAO);
+  mesmo(C.CORRIDA_SEGUIDO, D.CORRIDA_SEGUIDO);
+  mesmo(C.CORRIDA_MAIOR, D.CORRIDA_MAIOR);
+  mesmo(C.CORRIDA_RETORNO, D.CORRIDA_RETORNO);
   mesmo(C.CORRIDA_PROVAS.filter(([v]) => v !== 'nenhuma'), require('../lib/corrida-provas').IDS);
   mesmo(C.CUIDADOS, [...Object.keys(require('../lib/complementos').REGIOES), 'nenhum']);
   mesmo(C.PERGUNTAS.find((p) => p.id === 'objetivo').opcoes, D.OBJETIVOS);

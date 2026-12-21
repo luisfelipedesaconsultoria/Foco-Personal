@@ -7,6 +7,7 @@ import { chaveDe, geracaoAtual, guardar, ler } from "../lib/cacheDados";
 import { donoAtual, RECURSOS } from "../lib/recursos";
 import { destinoDe } from "../lib/avisos";
 import { treinoOffline } from "../lib/treinoOffline";
+import { demoMontarTreino } from "../lib/demoTreinoMontado";
 import { demoCorrida, demoSugestaoCorrida, demoGerarCorrida, demoAtribuirCorrida, demoAcaoCorrida, demoRegistrarCorrida, demoTcxCorrida, demoRevisoes, demoRevisar } from "../lib/demoCorrida";
 import {
   demoAlunos,
@@ -1301,6 +1302,28 @@ export function useRecomendacao() {
         qs.set(k, Array.isArray(v) ? v.join(",") : v === true ? "1" : String(v));
       }
       return apiGet(`/api/periodizacoes?acao=recomendar&${qs.toString()}`);
+    },
+    [isDemo]
+  );
+}
+
+// O treino montado do zero para o perfil do aluno, com as variáveis de um toque do personal (divisão, volume, tempo, ênfase, variar).
+export function useTreinoMontado() {
+  const { isDemo } = useAuth();
+  return useCallback(
+    async (perfil, ajustes = {}) => {
+      if (isDemo) return demoMontarTreino(perfil, ajustes);
+      const qs = new URLSearchParams({ acao: "montar" });
+      for (const [k, v] of Object.entries(perfil || {})) {
+        if (v === undefined || v === null || v === "" || v === false) continue;
+        qs.set(k, Array.isArray(v) ? v.join(",") : v === true ? "1" : String(v));
+      }
+      if (ajustes.divisao) qs.set("divisao", ajustes.divisao);
+      if (ajustes.volume) qs.set("mvolume", ajustes.volume);
+      if (ajustes.minutos) qs.set("mminutos", String(ajustes.minutos));
+      if (ajustes.enfase) qs.set("enfase", ajustes.enfase.join(",")); // vazio: o personal tirou a ênfase
+      if (ajustes.variar) qs.set("variar", String(ajustes.variar));
+      return apiGet(`/api/periodizacoes?${qs.toString()}`);
     },
     [isDemo]
   );

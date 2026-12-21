@@ -72,9 +72,15 @@ export const FILTROS = {
   semanas: { titulo: "Duração do plano", porque: "De 8 a 30 semanas, para qualquer prova. Para 5 e 10 km, 8 a 12 semanas bastam; para meia, 12 a 16; para maratona, 16 a 24; ultra, 20 ou mais. Menos tempo que o ideal vira aviso de viabilidade.", fonte: "Daniels, Daniels' Running Formula; Pfitzinger e Douglas" },
 };
 
+// O que a literatura traz sobre as escolhas de entrada e de meta do plano (o personal vê o porquê de cada uma).
+FILTROS.entrada = { titulo: "Como o aluno começa", porque: "Quem nunca correu, ou volta de uma pausa longa ou de lesão, começa alternando corrida e caminhada em etapas curtas: o tecido (tendão, osso, articulação) se adapta mais devagar que o fôlego, e a maioria das lesões de corredor iniciante vem de carga que sobe rápido demais. Do zero, a etapa inicial vem do teste de Cooper e do que o aluno corre sem parar. Na volta de lesão, o plano sobe mais devagar, não tem treino forte nas primeiras semanas e pede liberação de médico ou fisioterapeuta.", fonte: "Nielsen et al. (2014), J Orthop Sports Phys Ther; Garber et al. (2011), ACSM, Med Sci Sports Exerc" };
+FILTROS.ambicao = { titulo: "Ambição do plano", porque: "Define quanto do volume e do longão de referência da prova o plano persegue: conservador 85%, ideal 100%, ousado 110%. Para iniciante e para quem volta de lesão, o conservador chega inteiro à prova; o ousado só vale para quem já corre com folga e tem tempo de adaptação.", fonte: "Pfitzinger e Douglas, Advanced Marathoning; Daniels, Daniels' Running Formula" };
+FILTROS.longao = { titulo: "Maior longão e volume de pico", porque: "O longão é o treino que prepara a prova: a referência vai de 9 a 16 km nos 5 km, de 13 a 22 km nos 10 km, de 19 a 28 km na meia e de 29 a 36 km na maratona, do iniciante ao avançado (no 10 km, passa da distância da prova porque a resistência pesa mais que a velocidade). Ele sobe em passos seguros (de 1 a 2,5 km por semana, conforme o nível) e cai em cerca de 25% nas semanas de alívio. Se você escolher um valor, o plano chega lá e o aviso de viabilidade diz se é arriscado para o prazo.", fonte: "Pfitzinger e Douglas, Advanced Marathoning; Daniels, Daniels' Running Formula" };
+FILTROS.estagio = { titulo: "Etapa da corrida e caminhada", porque: "As etapas vão de 1 minuto correndo e 2 caminhando até 10 minutos correndo e 1 caminhando. O aluno só passa de etapa quando termina a anterior com a respiração sob controle. A etapa de partida vem do teste de Cooper e da anamnese; você pode começar em outra.", fonte: "Garber et al. (2011), ACSM, Med Sci Sports Exerc" };
+
 export const ORIGENS = [
   { id: "sugerido", nome: "Sugerido pelo sistema", resumo: "Monta tudo a partir da anamnese de corrida do aluno e explica cada escolha.", icone: "sugestao" },
-  { id: "automatico", nome: "Automático", resumo: "Você escolhe a prova e os dias; o sistema faz o resto.", icone: "raio" },
+  { id: "automatico", nome: "Automático", resumo: "Você escolhe a prova, as semanas e os dias; o sistema lê o aluno (anamnese, testes e corridas) e monta o resto, do nível ao longão.", icone: "raio" },
   { id: "manual", nome: "Manual", resumo: "Você escolhe o modelo, os estímulos e cada filtro, com o porquê de cada um.", icone: "ajustes" },
 ];
 

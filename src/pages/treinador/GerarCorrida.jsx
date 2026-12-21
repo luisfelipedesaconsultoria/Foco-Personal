@@ -5,10 +5,10 @@ import { useAlunos, useCorrida, useSugestaoCorrida } from "../../hooks/useData";
 import { useToast } from "../../components/Toast";
 import { Card, Chip, PrimaryButton, OutlineButton, Recolhe, Spinner } from "../../components/ui";
 import BotaoVoltar from "../../components/BotaoVoltar";
-import { BarrasDoPlano } from "../../components/corrida/PlanoUi";
-import FiltrosManuais, { PorQue } from "../../components/corrida/FiltrosManuais";
+import { BarrasDoPlano, CartaoDeSessao } from "../../components/corrida/PlanoUi";
+import FiltrosManuais, { PorQue, Sugerido } from "../../components/corrida/FiltrosManuais";
 import { ORIGENS, FILTROS } from "../../lib/corridaCatalogo";
-import { PROVAS_BOTOES, NIVEIS, MODOS, AJUSTES, DIAS_CURTOS, km, minTexto, dataCurta } from "../../lib/corridaUi";
+import { PROVAS_BOTOES, NIVEIS, ENTRADAS, AMBICOES, ETAPAS_CAMINHADA, MODOS, AJUSTES, DIAS_CURTOS, km, minTexto, dataCurta } from "../../lib/corridaUi";
 import { IconHeartbeat } from "../../icons";
 
 const MARCA = "rgb(var(--c-marca))";
@@ -35,7 +35,12 @@ export default function GerarCorrida() {
 
   const [prova, setProva] = useState("10k");
   const [semanas, setSemanas] = useState(null); // null = a duração recomendada para a prova
-  const [nivel, setNivel] = useState("intermediario");
+  const [nivel, setNivel] = useState(null); // null = o sistema usa o nível sugerido para o aluno
+  const [entrada, setEntrada] = useState(null); // null = o sistema lê o aluno (já corre, do zero ou voltando de lesão)
+  const [estagio, setEstagio] = useState(null); // etapa da corrida e caminhada (0 a 7); null = pelo teste e pelo relato do aluno
+  const [ambicao, setAmbicao] = useState(null);
+  const [longaoKm, setLongaoKm] = useState("");
+  const [picoKm, setPicoKm] = useState("");
   const [dias, setDias] = useState(DIAS_DEFAULT);
   const [kmAtuais, setKmAtuais] = useState("");
   const [dataProva, setDataProva] = useState("");
@@ -48,6 +53,7 @@ export default function GerarCorrida() {
   const [ajuste, setAjuste] = useState(null);
   const [previa, setPrevia] = useState(null);
   const [ocupado, setOcupado] = useState(false);
+  const [semanaVista, setSemanaVista] = useState(null); // semana da prévia cujos treinos aparecem (aquecimento, principal e volta à calma)
   const [origem, setOrigem] = useState("automatico"); // sugerido (pela anamnese) | automatico | manual
   const [manual, setManual] = useState({ modelo: "classica", estimulos: {}, qualidades: null, aliviar: null, taper: null });
   const preencheu = useRef(false);
@@ -64,16 +70,28 @@ export default function GerarCorrida() {
     const c = sugestao && sugestao.corpo;
     if (!c) return;
     setProva(c.prova); setSemanas(null); setNivel(c.nivel); setDias(c.dias); setDiaLongao(c.diaLongao ?? null);
+    setEntrada(c.entrada ?? null); setEstagio(c.estagio ?? null); setAmbicao(c.ambicao ?? null); setLongaoKm(""); setPicoKm("");
     if (c.kmAtuais != null) setKmAtuais(String(Math.round(c.kmAtuais)));
-    setDataProva(c.dataProva || ""); setProgressao(c.progressao ?? null); setDistribuicao(c.distribuicao ?? null);
-    setManual({ modelo: c.modelo || "classica", estimulos: c.estimulos || {}, qualidades: null, aliviar: null, taper: null });
+    setDataProva(c.dataProva || ""); setProgressao(null); setDistribuicao(c.distribuicao ?? null);
+    setManual({ modelo: c.modelo || "classica", estimulos: c.estimulos || {}, qualidades: null, aliviar: c.aliviar ?? null, taper: null });
   };
   const escolherOrigem = (id) => { setOrigem(id); if (id === "sugerido") usarSugestao(); };
   const efetivas = semanas ?? IDEAL[prova];
+  // O que o sistema sugere para este aluno em cada filtro (da anamnese, dos testes e das corridas); o personal escolhe qualquer opção.
+  const sug = sugestao && sugestao.corpo ? sugestao.corpo : null;
+  const motivoDe = (id) => (sugestao && sugestao.motivos.find((m) => m.id === id) || {}).texto || null;
+  const textoDias = (l) => l.map((d) => DIAS_CURTOS[d]).join(", ");
+  const mesmosDias = (a, b) => a.length === b.length && a.every((d, i) => d === b[i]);
+  const nomeDe = (lista, id) => (lista.find(([v]) => v === id) || [])[1];
   const corpo = useMemo(
     () => ({
       prova,
-      nivel,
+      nivel: nivel ?? (origem === "manual" ? sug?.nivel || aluno?.nivel || "intermediario" : undefined),
+      entrada: entrada ?? undefined,
+      estagio: estagio ?? undefined,
+      ambicao: ambicao ?? undefined,
+      longaoKm: num(longaoKm),
+      picoKm: num(picoKm),
       dias,
       semanas: semanas ?? undefined,
       dataProva: dataProva || undefined,
@@ -92,7 +110,7 @@ export default function GerarCorrida() {
       aliviar: manual.aliviar ?? undefined,
       taper: manual.taper ?? undefined,
     }),
-    [prova, nivel, dias, semanas, dataProva, kmAtuais, ultraKm, progressao, distribuicao, diaLongao, tempoAlvo, modo, ajuste, origem, manual]
+    [prova, nivel, entrada, estagio, ambicao, longaoKm, picoKm, dias, semanas, dataProva, kmAtuais, ultraKm, progressao, distribuicao, diaLongao, tempoAlvo, modo, ajuste, origem, manual, sug, aluno]
   );
 
   // Mudou algo: a prévia antiga deixa de valer.
@@ -109,6 +127,7 @@ export default function GerarCorrida() {
     try {
       const r = await gerar(corpo);
       setPrevia(r);
+      setSemanaVista(null);
     } catch (err) {
       toast(err.message || "Não foi possível montar o plano agora.");
     } finally {
@@ -134,6 +153,7 @@ export default function GerarCorrida() {
   const v = plano && plano.viabilidade;
   const sinal = v && AVISO[v.nivel];
   const diasLongao = dias;
+  const primeiraComTreino = plano ? (plano.semanas.find((s) => s.sessoes && s.sessoes.length) || {}).n : null;
 
   return (
     <div className="px-[18px] pt-6 pb-8 page-enter">
@@ -151,8 +171,8 @@ export default function GerarCorrida() {
           ))}
         </div>
         <div className="text-[0.8125rem] text-muted mt-1.5 leading-snug">{ORIGENS.find((o) => o.id === origem).resumo}</div>
-        {origem === "sugerido" && sugestao && (
-          <Recolhe titulo="Por que o sistema sugeriu isto" resumo={sugestao.respondeu ? `${sugestao.motivos.length} escolhas explicadas` : "O aluno ainda não respondeu a anamnese de corrida"} defaultAberto={!sugestao.respondeu} className="mt-2" data-testid="sugestao-motivos">
+        {sugestao && (
+          <Recolhe titulo="O que o sistema vê neste aluno" resumo={sugestao.respondeu ? `${sugestao.motivos.length} pontos da anamnese, dos testes e das corridas` : "O aluno ainda não respondeu a anamnese de corrida"} defaultAberto={origem === "sugerido" && !sugestao.respondeu} className="mt-2" data-testid="sugestao-motivos">
             {sugestao.avisos.map((a) => <p key={a} className="text-[0.8125rem] leading-relaxed mb-2" style={{ color: "rgb(var(--c-atencao-texto))" }}>{a}</p>)}
             <ul className="space-y-1.5">{sugestao.motivos.map((m) => <li key={m.id} className="text-[0.8125rem] leading-snug">{m.texto}</li>)}</ul>
           </Recolhe>
@@ -170,6 +190,7 @@ export default function GerarCorrida() {
             <Chip key={id} ativo={prova === id} onClick={() => { setProva(id); setSemanas(null); }} className="!px-0" data-testid={`prova-${id}`}>{rotulo}</Chip>
           ))}
         </div>
+        {sug && <Sugerido texto={nomeDe(PROVAS_BOTOES, sug.prova)} igual={prova === sug.prova} motivo={motivoDe("prova")} onUsar={() => { setProva(sug.prova); setSemanas(null); }} className="mt-1" />}
         {prova === "ultra" && (
           <label className="flex items-center gap-2 mt-2 text-[0.8125rem] font-bold">Distância (km)
             <input className="w-24 min-h-[44px] rounded-[12px] border-[1.5px] border-line bg-surface px-3 text-[0.9375rem]" inputMode="decimal" value={ultraKm} onChange={(e) => setUltraKm(e.target.value)} aria-label="Distância da ultra em quilômetros" />
@@ -200,20 +221,65 @@ export default function GerarCorrida() {
             <Chip key={d} ativo={dias.includes(d)} onClick={() => alternaDia(d)} className="!px-0 !rounded-[10px] capitalize" aria-label={`Correr ${DIAS_CURTOS[d]}`} data-testid={`dia-${d}`}>{DIAS_CURTOS[d]}</Chip>
           ))}
         </div>
+        {sug && <Sugerido texto={textoDias(sug.dias)} igual={mesmosDias(dias, sug.dias)} motivo={motivoDe("dias")} onUsar={() => { setDias(sug.dias); setDiaLongao(sug.diaLongao ?? null); }} className="mt-1" />}
       </section>
 
       <section className="mt-4" aria-label="Nível">
         <Rotulo>Nível do aluno</Rotulo>
-        <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Nível">
-          {NIVEIS.map(([id, rotulo]) => <Chip key={id} ativo={nivel === id} onClick={() => setNivel(id)} className="!px-1" data-testid={`nivel-${id}`}>{rotulo}</Chip>)}
+        <div className="grid grid-cols-4 gap-1.5" role="group" aria-label="Nível">
+          <Chip ativo={nivel == null} onClick={() => setNivel(null)} className="!px-1" data-testid="nivel-auto">Auto</Chip>
+          {NIVEIS.map(([id, rotulo]) => <Chip key={id} ativo={nivel === id} onClick={() => setNivel(id)} className="!px-0.5 text-[0.8125rem]" data-testid={`nivel-${id}`}>{rotulo}</Chip>)}
         </div>
+        {sug && <Sugerido texto={nomeDe(NIVEIS, sug.nivel)} igual={nivel == null || nivel === sug.nivel} motivo={motivoDe("nivel")} onUsar={() => setNivel(sug.nivel)} className="mt-1" />}
         <label className="flex items-center gap-2 mt-3 text-[0.8125rem] font-bold">Corre hoje, em média (km/semana)
           <input className="w-20 min-h-[44px] rounded-[12px] border-[1.5px] border-line bg-surface px-3 text-[0.9375rem]" inputMode="decimal" value={kmAtuais} onChange={(e) => setKmAtuais(e.target.value)} aria-label="Quilômetros por semana hoje" data-testid="km-atuais" />
         </label>
+        {sug && sug.kmAtuais != null && <Sugerido texto={km(sug.kmAtuais)} igual={num(kmAtuais) === Math.round(sug.kmAtuais)} motivo={motivoDe("kmAtuais")} onUsar={() => setKmAtuais(String(Math.round(sug.kmAtuais)))} className="mt-1" />}
       </section>
 
-      <Recolhe titulo="Mais opções" resumo="Data da prova, longão, tempo-alvo, quem libera as semanas" className="mt-4" data-testid="corrida-opcoes">
+      <section className="mt-4" aria-label="Como o aluno começa">
+        <Rotulo>Como o aluno começa</Rotulo>
+        <div className="grid grid-cols-4 gap-1.5" role="group" aria-label="Como o aluno começa">
+          <Chip ativo={entrada == null} onClick={() => { setEntrada(null); setEstagio(null); }} className="!px-1" data-testid="entrada-auto">Auto</Chip>
+          {ENTRADAS.map(([id, rotulo]) => <Chip key={id} ativo={entrada === id} onClick={() => setEntrada(id)} className="!px-0.5 !h-auto py-2 text-[0.8125rem] leading-tight" data-testid={`entrada-${id}`}>{rotulo}</Chip>)}
+        </div>
+        {sug && sug.entrada && <Sugerido texto={nomeDe(ENTRADAS, sug.entrada)} igual={entrada == null || entrada === sug.entrada} motivo={motivoDe("entrada")} onUsar={() => setEntrada(sug.entrada)} className="mt-1" />}
+        <PorQue porque={FILTROS.entrada.porque} fonte={FILTROS.entrada.fonte} rotulo="O que a literatura diz" />
+        {(entrada === "zero" || entrada === "retorno" || (entrada == null && sug && sug.entrada !== "regular")) && (
+          <div className="flex items-center gap-3 mt-2" data-testid="etapa-caminhada">
+            <button type="button" onClick={() => setEstagio((e) => Math.max(0, (e ?? sug?.estagio ?? 0) - 1))} aria-label="Etapa anterior da corrida e caminhada" className="w-11 h-11 rounded-[12px] border-[1.5px] border-line text-[1.25rem] font-bold toque">−</button>
+            <div className="flex-1 text-center text-[0.8125rem] leading-snug" aria-live="polite">
+              {estagio == null ? <b>Etapa automática</b> : <><b>Etapa {estagio + 1} de {ETAPAS_CAMINHADA.length}</b>: corre {ETAPAS_CAMINHADA[estagio][0]} min e caminha {ETAPAS_CAMINHADA[estagio][1]} min</>}
+              <div className="text-muted text-[0.75rem]">{estagio == null ? "Vem do teste de Cooper e do que o aluno corre sem parar." : <button type="button" onClick={() => setEstagio(null)} className="underline font-bold min-h-[32px]">Voltar ao automático</button>}</div>
+            </div>
+            <button type="button" onClick={() => setEstagio((e) => Math.min(ETAPAS_CAMINHADA.length - 1, (e ?? sug?.estagio ?? 0) + 1))} aria-label="Próxima etapa da corrida e caminhada" className="w-11 h-11 rounded-[12px] border-[1.5px] border-line text-[1.25rem] font-bold toque">+</button>
+          </div>
+        )}
+      </section>
+
+      <Recolhe titulo="Mais opções" resumo="Volume e longão, data da prova, tempo-alvo, quem libera as semanas" className="mt-4" data-testid="corrida-opcoes">
         <div className="space-y-4">
+          <div>
+            <Rotulo>Ambição do plano</Rotulo>
+            <div className="grid grid-cols-4 gap-1.5" role="group" aria-label="Ambição do plano">
+              <Chip ativo={ambicao == null} onClick={() => setAmbicao(null)} className="!px-1">Auto</Chip>
+              {AMBICOES.map(([id, rotulo]) => <Chip key={id} ativo={ambicao === id} onClick={() => setAmbicao(id)} className="!px-0.5 text-[0.8125rem]" data-testid={`ambicao-${id}`}>{rotulo}</Chip>)}
+            </div>
+            {sug && sug.ambicao && <Sugerido texto={nomeDe(AMBICOES, sug.ambicao)} igual={ambicao == null || ambicao === sug.ambicao} motivo={motivoDe("ambicao")} onUsar={() => setAmbicao(sug.ambicao)} className="mt-1" />}
+            <PorQue porque={FILTROS.ambicao.porque} fonte={FILTROS.ambicao.fonte} rotulo="O que a literatura diz" />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <label className="block text-[0.8125rem] font-bold">Maior longão (km)
+              <input className="mt-1 w-full min-h-[44px] rounded-[12px] border-[1.5px] border-line bg-surface px-3 text-[0.9375rem]" inputMode="decimal" placeholder={plano?.parametros?.longaoAlvoKm != null ? String(plano.parametros.longaoAlvoKm) : "Automático"} value={longaoKm} onChange={(e) => setLongaoKm(e.target.value)} aria-label="Maior longão do plano em quilômetros" data-testid="longao-km" />
+            </label>
+            <label className="block text-[0.8125rem] font-bold">Volume de pico (km/sem)
+              <input className="mt-1 w-full min-h-[44px] rounded-[12px] border-[1.5px] border-line bg-surface px-3 text-[0.9375rem]" inputMode="decimal" placeholder={plano?.parametros?.picoAlvoKm != null ? String(plano.parametros.picoAlvoKm) : "Automático"} value={picoKm} onChange={(e) => setPicoKm(e.target.value)} aria-label="Volume de pico por semana em quilômetros" data-testid="pico-km" />
+            </label>
+          </div>
+          <div className="-mt-2">
+            <p className="text-[0.75rem] text-muted leading-snug">Vazio: o sistema calcula pelo perfil do aluno e pelas semanas. Se você escolher, o plano chega lá, e o aviso de viabilidade diz se é arriscado.</p>
+            <PorQue porque={FILTROS.longao.porque} fonte={FILTROS.longao.fonte} rotulo="O que a literatura diz" />
+          </div>
           <label className="block text-[0.8125rem] font-bold">Data da prova (opcional)
             <input type="date" className="mt-1 w-full min-h-[44px] rounded-[12px] border-[1.5px] border-line bg-surface px-3 text-[0.9375rem]" value={dataProva} onChange={(e) => setDataProva(e.target.value)} aria-label="Data da prova" />
             <span className="block text-[0.75rem] text-muted font-normal mt-1">Com a data, o plano se encaixa no calendário e termina na semana da prova.</span>
@@ -264,7 +330,7 @@ export default function GerarCorrida() {
         </div>
       </Recolhe>
 
-      {origem === "manual" && <FiltrosManuais valores={manual} mudar={(p) => setManual((m) => ({ ...m, ...p }))} prova={prova} />}
+      {origem === "manual" && <FiltrosManuais valores={manual} mudar={(p) => setManual((m) => ({ ...m, ...p }))} prova={prova} sugerido={sug} motivoDe={motivoDe} />}
 
       {!plano ? (
         <PrimaryButton onClick={montar} disabled={ocupado || dias.length < 3} data-testid="montar-corrida">{ocupado ? "Montando…" : "Montar plano"}</PrimaryButton>
@@ -289,6 +355,17 @@ export default function GerarCorrida() {
               <div><b className="font-num text-[1.125rem]">{minTexto(v.previsaoMin)}</b><div className="text-[0.75rem] text-muted">previsão de prova</div></div>
             </div>
             <div className="mt-3"><BarrasDoPlano semanas={plano.semanas} /></div>
+            <Recolhe titulo="Treinos de cada semana" resumo="Aquecimento, principal e volta à calma, com a zona de cada bloco" className="mt-3" data-testid="previa-treinos">
+              <div className="flex gap-1.5 overflow-x-auto pb-2" role="group" aria-label="Semana a mostrar">
+                {plano.semanas.filter((s) => s.sessoes && s.sessoes.length).map((s) => (
+                  <Chip key={s.n} ativo={(semanaVista ?? primeiraComTreino) === s.n} onClick={() => setSemanaVista(s.n)} className="!px-3" data-testid={`previa-semana-${s.n}`}>Sem. {s.n}</Chip>
+                ))}
+              </div>
+              <div className="space-y-2">
+                {(plano.semanas.find((s) => s.n === (semanaVista ?? primeiraComTreino)) || { sessoes: [] }).sessoes.map((s) => <CartaoDeSessao key={s.data} sessao={s} />)}
+              </div>
+              <p className="text-[0.75rem] text-muted mt-2 leading-snug">Depois de atribuir ou guardar o rascunho, você edita blocos, zonas e distâncias de cada treino e envia o treino ao relógio do aluno com um toque (arquivo TCX).</p>
+            </Recolhe>
             <div className="text-[0.75rem] text-muted mt-2">{`${plano.resumo.distribuicaoMedia.leve}% leve · ${plano.resumo.distribuicaoMedia.moderado}% moderado · ${plano.resumo.distribuicaoMedia.forte}% forte`}</div>
           </Card>
           <PrimaryButton onClick={() => atribuir(false)} disabled={ocupado} data-testid="atribuir-corrida">{ocupado ? "Atribuindo…" : `Atribuir a ${aluno.nome}`}</PrimaryButton>

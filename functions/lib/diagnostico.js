@@ -30,6 +30,9 @@ const CORRIDA_DIAS = [3, 4, 5, 6];
 const CORRIDA_5K = ['nao_sei', 'ate20', '20a25', '25a30', '30a40', 'mais40'];
 const CORRIDA_LESOES = ['joelho', 'canela', 'tendao', 'pe', 'quadril', 'costas'];
 const CORRIDA_LONGAO = ['sabado', 'domingo', 'livre'];
+const CORRIDA_SEGUIDO = ['nao', 'ate5', '5a10', '10a20', '20a30', 'mais30']; // quanto tempo consegue correr sem parar hoje
+const CORRIDA_MAIOR = ['nenhum', 'ate3', '3a6', '6a10', '10a16', 'mais16']; // o maior treino de corrida dos últimos 2 meses (km)
+const CORRIDA_RETORNO = ['nao', 'liberado', 'aguardando']; // voltando de lesão ou cirurgia séria (já liberado pelo médico ou fisioterapeuta, ou ainda não)
 const NIVEL_DA_EXPERIENCIA = { nunca: 'iniciante', ate6m: 'iniciante', '6m_2a': 'intermediario', mais2a: 'avancado' };
 const ROTULO_OBJETIVO = { hipertrofia: 'ganhar massa', forca: 'ficar mais forte', emagrecimento: 'emagrecer', condicionamento: 'condicionamento', saude: 'saúde e longevidade' };
 const ROTULO_CONDICAO = { hipertensao: 'pressão alta', diabetes: 'diabetes', cardiopatia: 'problema de coração', asma: 'asma', osteoporose: 'osteoporose', gestante: 'gestação', cirurgia: 'cirurgia recente', hernia: 'hérnia de disco' };
@@ -74,7 +77,7 @@ function validar(corpo) {
   for (const [chave, permitidos, rotulo] of [
     ['objetivo', OBJETIVOS, 'Objetivo'], ['modalidade', MODALIDADES, 'Modalidade'], ['experiencia', EXPERIENCIAS, 'Experiência'],
     ['situacao', SITUACOES, 'Situação atual'], ['local', LOCAIS, 'Local de treino'], ['sono', SONOS, 'Sono'], ['estresse', ESTRESSES, 'Estresse'], ['foco', FOCOS, 'Foco'],
-    ['corridaTempo', CORRIDA_TEMPO, 'Tempo de corrida'], ['corridaKm', CORRIDA_KM, 'Quilometragem atual'], ['corridaProva', CORRIDA_PROVAS, 'Prova de corrida'], ['corridaMelhor5k', CORRIDA_5K, 'Tempo de 5 km'], ['corridaLongao', CORRIDA_LONGAO, 'Dia do longão'],
+    ['corridaTempo', CORRIDA_TEMPO, 'Tempo de corrida'], ['corridaKm', CORRIDA_KM, 'Quilometragem atual'], ['corridaProva', CORRIDA_PROVAS, 'Prova de corrida'], ['corridaMelhor5k', CORRIDA_5K, 'Tempo de 5 km'], ['corridaLongao', CORRIDA_LONGAO, 'Dia do longão'], ['corridaSeguido', CORRIDA_SEGUIDO, 'Tempo correndo sem parar'], ['corridaMaior', CORRIDA_MAIOR, 'Maior treino recente'], ['corridaRetorno', CORRIDA_RETORNO, 'Retorno de lesão'],
     ['esporte', [...ESPORTES, 'nenhum'], 'Esporte'], ['concurso', [...CONCURSOS, 'nenhum'], 'Concurso'], ['funcao', FUNCOES, 'Levantar da cadeira'],
   ]) {
     const e = escolha(chave, permitidos, rotulo);
@@ -346,6 +349,6 @@ function mudancasDoDiagnostico(antes, depois) {
 }
 
 module.exports = {
-  CORRIDA_TEMPO, CORRIDA_KM, CORRIDA_PROVAS, CORRIDA_DIAS, CORRIDA_5K, CORRIDA_LESOES, CORRIDA_LONGAO, OBJETIVOS, EXPERIENCIAS, SITUACOES, MINUTOS, LOCAIS, EQUIPAMENTOS, CONDICOES, SONOS, ESTRESSES, FOCOS, NIVEL_DA_EXPERIENCIA, VERMELHAS, triagemDeSaude, mudancasDoDiagnostico,
+  CORRIDA_TEMPO, CORRIDA_KM, CORRIDA_PROVAS, CORRIDA_DIAS, CORRIDA_5K, CORRIDA_LESOES, CORRIDA_LONGAO, CORRIDA_SEGUIDO, CORRIDA_MAIOR, CORRIDA_RETORNO, OBJETIVOS, EXPERIENCIAS, SITUACOES, MINUTOS, LOCAIS, EQUIPAMENTOS, CONDICOES, SONOS, ESTRESSES, FOCOS, NIVEL_DA_EXPERIENCIA, VERMELHAS, triagemDeSaude, mudancasDoDiagnostico,
   validar, lerGuardado, perfilDePrescricao, semanasAte,
 };

@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { NoCampo } from "../../components/Campo";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
-import { useAlunos, useRecomendacao, useSemanasDoModelo, useCatalogoPeriodizacao, useTreinosTemplates, useTreinoAtribuido, useExercicios, useApiPost, useComplementosSugeridos, useMetodosSugeridos, useSaude, useCicloDoAluno, useDiagnosticoDoAluno } from "../../hooks/useData";
+import { useAlunos, useRecomendacao, useTreinoMontado, useSemanasDoModelo, useCatalogoPeriodizacao, useTreinosTemplates, useTreinoAtribuido, useExercicios, useApiPost, useComplementosSugeridos, useMetodosSugeridos, useSaude, useCicloDoAluno, useDiagnosticoDoAluno } from "../../hooks/useData";
 import { Card, Chip, PrimaryButton, OutlineButton, Spinner, SectionLabel } from "../../components/ui";
 import { useToast } from "../../components/Toast";
 import CartaoModelo from "../../components/periodizacao/CartaoModelo";
@@ -18,6 +18,8 @@ import { suave } from "../../lib/tema";
 import { IconBlocks, IconCheck } from "../../icons";
 import BotaoVoltar from "../../components/BotaoVoltar";
 import AvisoSaude from "../../components/AvisoSaude";
+import MontadoDoZero from "../../components/treino/MontadoDoZero";
+import { Sugerido } from "../../components/corrida/FiltrosManuais";
 import BarraDePassos from "../../components/BarraDePassos";
 import CicloDoAluno from "../../components/CicloDoAluno";
 import DiagnosticoDoAluno from "../../components/DiagnosticoDoAluno";
@@ -43,6 +45,8 @@ const lerPadraoComplementos = () => {
 const temComplemento = (c) => !!c && (c.mobilidade || c.alongamento || c.cardio);
 const nomeDe = (lista, chave) => (lista.find(([v]) => v === chave) || [])[1] || "";
 const PASSOS = ["Modo", "Filtros", "Sugestão", "Ajustes"];
+// O treino do zero existe para musculação (e as modalidades que a usam); as outras seguem pelos modelos da biblioteca.
+const MODALIDADES_DO_ZERO = ["musculacao", "ambos", "idosos", "jovens"];
 
 const Grupo = ({ titulo, children }) => (
   <div className="mt-5">
@@ -76,6 +80,7 @@ export default function GerarPlano() {
   const { data: catalogo } = useCatalogoPeriodizacao();
   const { data: atual, loading: carregandoTreino } = useTreinoAtribuido(alunoId);
   const recomendar = useRecomendacao();
+  const montar = useTreinoMontado();
   const semanasDoModelo = useSemanasDoModelo();
   const aluno = (alunos || []).find((a) => a.id === alunoId);
   const perAtual = atual?.programa?.periodizacao || null;
@@ -101,6 +106,9 @@ export default function GerarPlano() {
   const [semanas, setSemanas] = useState([]);
   const [avisos, setAvisos] = useState([]);
   const [treinoSel, setTreinoSel] = useState(null);
+  const [montado, setMontado] = useState(null); // o treino montado do zero para o perfil
+  const [ajMontado, setAjMontado] = useState({}); // o que o personal mexeu com um toque: divisao, volume, minutos, enfase, variar
+  const [montando, setMontando] = useState(false);
   const [ajuste, setAjuste] = useState("automatico");
   const [modoLiberacao, setModoLiberacao] = useState(null); // null: vale a regra padrão do personal (Combinados)
   const [sessoes, setSessoes] = useState(3);
@@ -241,6 +249,21 @@ export default function GerarPlano() {
     setPasso(2);
   };
 
+  // O perfil que o montador do zero recebe: o mesmo da sugestão, sem as variáveis da periodização.
+  const consultaMontado = (p, mod, x) => ({ ...p, modalidade: mod, idade: aluno?.idade || undefined, genero: aluno?.genero || undefined, ...(x.minutos ? { minutos: x.minutos } : {}), ...(x.conservador ? { conservador: true } : {}) });
+  const ajustarMontado = async (patch) => {
+    const novo = { ...ajMontado, ...patch };
+    setAjMontado(novo);
+    setMontando(true);
+    try {
+      setMontado(await montar(consultaMontado(perfil, modalidade, extras), novo));
+    } catch (err) {
+      toast(err.message || "Não consegui refazer o treino agora.");
+    } finally {
+      setMontando(false);
+    }
+  };
+
   // Sem argumento usa o que está na tela; o diagnóstico passa o perfil dele para a sugestão sair de uma vez.
   const verSugestao = async (de = {}) => {
     const p = de.perfil || perfil;
@@ -248,6 +271,9 @@ export default function GerarPlano() {
     setBuscando(true);
     try {
       const r = await recomendar({ ...p, modalidade: de.modalidade || modalidade, idade: aluno?.idade || undefined, genero: aluno?.genero || undefined, tipo: tipo || undefined, ...body(de.variaveis || variaveis), ...(x.minutos ? { minutos: x.minutos } : {}), ...(x.conservador ? { conservador: true } : {}), ...(x.semanas ? { semanas: x.semanas } : {}) });
+      const m = MODALIDADES_DO_ZERO.includes(de.modalidade || modalidade) ? await montar(consultaMontado(p, de.modalidade || modalidade, x)).catch(() => null) : null;
+      setMontado(m);
+      setAjMontado({});
       setRec(r);
       setModelo(r.modelo);
       setSemanas(r.semanas);
@@ -255,7 +281,7 @@ export default function GerarPlano() {
       setSessoes(p.dias);
       // Com o diagnóstico, o porquê já abre escrito com o que o aluno respondeu (o personal revisa e muda o que quiser).
       if (!porqueMexido) setPorque(de.recado ? `${de.recado} ${r.porque || textoPorque(r.modelo, r.motivos)}`.slice(0, 600) : r.porque || textoPorque(r.modelo, r.motivos));
-      setTreinoSel(r.treinos?.[0]?.id || (atual?.programa?.dias?.length ? "atual" : null));
+      setTreinoSel(m ? "montado" : r.treinos?.[0]?.id || (atual?.programa?.dias?.length ? "atual" : null));
       setPasso(3);
     } catch (err) {
       toast(err.message || "Não consegui montar a sugestão agora. Tente de novo.");
@@ -312,15 +338,18 @@ export default function GerarPlano() {
   const usandoAtual = treinoSel === "atual" && !!atual?.programa?.dias?.length;
   const periodizacao = modelo ? { modelo: modelo.chave, nome: modelo.nome, semanas, ajuste, sessoesPorSemana: sessoes, porque: porque.trim(), orientacao: orientacao.trim(), variaveis: body(variaveis), ...(modoLiberacao && !usandoAtual ? { liberacao: { modo: modoLiberacao, liberadas: [] } } : {}), ...(reiniciar ? { inicio: new Date().toISOString() } : {}) } : null;
   const resumoVar = resumoVariaveis(variaveis);
-  const diasBase = usandoAtual ? atual.programa.dias : tpl?.dias || [];
+  const usandoMontado = treinoSel === "montado" && !!montado;
+  const temTreino = !!tpl || usandoAtual || usandoMontado;
+  const nomeOriginal = usandoAtual ? atual?.blocoNome : usandoMontado ? montado.nome : tpl?.nome;
+  const diasBase = usandoAtual ? atual.programa.dias : usandoMontado ? montado.dias : tpl?.dias || [];
 
   // Os nomes do programa e de cada treino vêm do treino escolhido e o personal troca como quiser.
   useEffect(() => {
-    setNomePrograma(usandoAtual ? atual?.blocoNome || "" : tpl?.nome || "");
+    setNomePrograma(nomeOriginal || "");
     setNomesDias(diasBase.map((d) => ({ nome: d.nome || "", original: d.nome || "" })));
     setTrocas({});
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [treinoSel, tpl?.id, usandoAtual, atual?.blocoNome]);
+  }, [treinoSel, tpl?.id, usandoAtual, atual?.blocoNome, montado]);
 
   const regioes = useMemo(() => [...new Set([...(perfil.restricoes || []), ...(sug?.regioes || [])])], [perfil.restricoes, sug]);
   const cfgComplementos = temComplemento(complementos) ? { ...complementos, regioes, local: perfil.local } : null;
@@ -332,7 +361,7 @@ export default function GerarPlano() {
       return t ? { ...e, nome: t.por.nome, videoUrl: t.por.videoUrl || undefined, exercicioId: undefined, trocadoDe: e.trocadoDe || e.nome } : e;
     }),
   }));
-  const nomeFinal = (nomePrograma || "").trim() || (usandoAtual ? atual?.blocoNome : tpl?.nome) || "";
+  const nomeFinal = (nomePrograma || "").trim() || nomeOriginal || "";
   // Em um programa que o aluno já tem, mobilidade/alongamento/cardio só mudam se o personal mexeu neles.
   const corpoComplementos = usandoAtual ? (compMexido ? { complementos: cfgComplementos } : {}) : cfgComplementos ? { complementos: cfgComplementos } : {};
 
@@ -340,7 +369,7 @@ export default function GerarPlano() {
   const corpoMetodos = usandoAtual && !metodosMexido ? {} : { metodos: metodosCfg.incluir ? { metodos: metodosCfg.metodos, intensidade: metodosCfg.intensidade } : { metodos: [], intensidade: "leve" } };
 
   const atribuir = async () => {
-    if (!periodizacao || (!tpl && !usandoAtual)) {
+    if (!periodizacao || !temTreino) {
       toast("Escolha o treino que combina com a periodização.");
       return;
     }
@@ -350,7 +379,7 @@ export default function GerarPlano() {
         await post("/api/treinos-atribuidos?acao=atualizar-programa", { alunoId, blocoNome: nomeFinal, descricao: atual.programa.descricao, semanasTotais: semanas.length, dias: diasComNomes, periodizacao, ...corpoComplementos, ...corpoMetodos });
         toast("Periodização atualizada. O aluno já vê a semana nova.", "ok");
       } else {
-        await post("/api/treinos-atribuidos", { alunoId, blocoNome: nomeFinal, descricao: tpl.descricao, semanasTotais: semanas.length, dias: diasComNomes, templateId: tpl.id, periodizacao, ...corpoComplementos, ...corpoMetodos });
+        await post("/api/treinos-atribuidos", { alunoId, blocoNome: nomeFinal, descricao: usandoMontado ? montado.descricao : tpl.descricao, semanasTotais: semanas.length, dias: diasComNomes, ...(usandoMontado ? {} : { templateId: tpl.id }), periodizacao, ...corpoComplementos, ...corpoMetodos });
         if (cfgComplementos) {
           try {
             localStorage.setItem(CHAVE_PADRAO_COMPLEMENTOS, JSON.stringify({ mobilidade: complementos.mobilidade, alongamento: complementos.alongamento, cardio: complementos.cardio, cardioMin: complementos.cardioMin }));
@@ -405,7 +434,7 @@ export default function GerarPlano() {
       {diasBase.length > 0 && <AdaptarTreino alunoId={alunoId} dias={diasBase} regioes={regioes} trocas={trocas} onTrocas={setTrocas} />}
       <SectionLabel>Personalizar</SectionLabel>
       <Secao id="nomes" titulo="Nome do programa e dos treinos" resumo={nomeFinal || "Dê um nome"} aberto={abertaFim === "nomes"} onToggle={() => alternarFim("nomes")} feito={!!nomeFinal}>
-        <NomesDoPrograma programa={nomePrograma} onPrograma={setNomePrograma} dias={nomesDias} onDias={setNomesDias} original={usandoAtual ? atual?.blocoNome : tpl?.nome} />
+        <NomesDoPrograma programa={nomePrograma} onPrograma={setNomePrograma} dias={nomesDias} onDias={setNomesDias} original={nomeOriginal} />
       </Secao>
       {!usandoAtual && (
         <Secao id="liberacao" titulo="Quem libera as semanas" resumo={modoLiberacao ? nomeDe(MODOS, modoLiberacao) : "Padrão das suas regras"} aberto={abertaFim === "liberacao"} onToggle={() => alternarFim("liberacao")} feito={!!modoLiberacao}>
@@ -426,11 +455,19 @@ export default function GerarPlano() {
     </>
   );
 
+  // O que o sistema sugere para o aluno em cada filtro (do diagnóstico, da ficha e do histórico). O personal escolhe qualquer opção.
+  const pf = diag.data?.perfil;
+  const sugeridoPerfil = (campo, texto) => {
+    if (!pf || !texto) return null;
+    const valor = campo === "dias" ? Math.min(6, Math.max(1, pf.dias)) : pf[campo];
+    return <Sugerido texto={texto} igual={perfil[campo] === valor} onUsar={() => mudarPerfil({ [campo]: valor })} className="-mt-1 mb-2" />;
+  };
   const voltar = () => (passo > 1 && !(editar && passo === 4) ? setPasso(passo === 4 ? 3 : passo - 1) : navigate(-1));
   const cartaoTreinos = (
     <>
       <SectionLabel>Treinos que combinam</SectionLabel>
       <div className="space-y-2" role="radiogroup" aria-label="Treinos">
+        <MontadoDoZero montado={montado} selecionado={usandoMontado} ocupado={montando} onEscolher={() => setTreinoSel("montado")} onAjustar={ajustarMontado} />
         {atual?.programa?.dias?.length > 0 && (
           <button role="radio" aria-checked={treinoSel === "atual"} onClick={() => setTreinoSel("atual")} className="w-full text-left">
             <Card className="!p-3.5" style={treinoSel === "atual" ? { borderColor: suave(MARCA, 60) } : undefined}>
@@ -450,7 +487,7 @@ export default function GerarPlano() {
             </Card>
           </button>
         ))}
-        {!rec?.treinos?.length && !atual?.programa?.dias?.length && <div className="text-[0.8125rem] text-muted">Nenhum modelo combina bem. Monte os treinos do zero em “Personalizar os treinos”.</div>}
+        {!montado && !rec?.treinos?.length && !atual?.programa?.dias?.length && <div className="text-[0.8125rem] text-muted">Nenhum modelo combina bem. Monte os treinos do zero em “Personalizar os treinos”.</div>}
       </div>
     </>
   );
@@ -530,21 +567,25 @@ export default function GerarPlano() {
                 <Chip key={v} ativo={perfil.nivel === v} onClick={() => mudarPerfil({ nivel: v })}>{r}</Chip>
               ))}
             </Grupo>
+            {sugeridoPerfil("nivel", nomeDe(NIVEIS, pf?.nivel))}
             <Grupo titulo="Objetivo">
               {OBJETIVOS.map(([v, r]) => (
                 <Chip key={v} ativo={perfil.objetivo === v} onClick={() => mudarPerfil({ objetivo: v })}>{r}</Chip>
               ))}
             </Grupo>
+            {sugeridoPerfil("objetivo", nomeDe(OBJETIVOS, pf?.objetivo))}
             <Grupo titulo="Treinos por semana">
               {[2, 3, 4, 5, 6].map((n) => (
                 <Chip key={n} ativo={perfil.dias === n} onClick={() => mudarPerfil({ dias: n })} aria-label={`${n} treinos por semana`}>{n}x</Chip>
               ))}
             </Grupo>
+            {sugeridoPerfil("dias", pf ? `${Math.min(6, Math.max(1, pf.dias))}x` : "")}
             <Grupo titulo="Onde treina">
               {LOCAIS.map(([v, r]) => (
                 <Chip key={v} ativo={perfil.local === v} onClick={() => mudarPerfil({ local: v })}>{r}</Chip>
               ))}
             </Grupo>
+            {sugeridoPerfil("local", nomeDe(LOCAIS, pf?.local))}
             <Grupo titulo="Foco do treino (opcional)">
               {FOCOS.map(([v, r]) => (
                 <Chip key={v} ativo={perfil.foco === v} onClick={() => mudarPerfil({ foco: perfil.foco === v ? undefined : v })} data-testid={`foco-${v}`}>{r}</Chip>
@@ -626,7 +667,7 @@ export default function GerarPlano() {
           <SectionLabel>O que o aluno vai ler</SectionLabel>
           <RecadoAluno porque={porque} orientacao={orientacao} onPorque={(v) => { setPorque(v); setPorqueMexido(true); }} onOrientacao={setOrientacao} />
 
-          <PrimaryButton onClick={atribuir} disabled={salvando || saude.data?.travado || (!tpl && !usandoAtual)} className="mt-6">
+          <PrimaryButton onClick={atribuir} disabled={salvando || saude.data?.travado || !temTreino} className="mt-6">
             {salvando ? <Spinner size={18} color="rgb(var(--c-on-marca))" /> : "Atribuir agora"}
           </PrimaryButton>
           <OutlineButton onClick={() => setPasso(4)}>Ajustar as semanas antes</OutlineButton>
@@ -675,10 +716,10 @@ export default function GerarPlano() {
             </>
           )}
 
-          <PrimaryButton onClick={atribuir} disabled={salvando || saude.data?.travado || (!tpl && !usandoAtual)} className="mt-6">
+          <PrimaryButton onClick={atribuir} disabled={salvando || saude.data?.travado || !temTreino} className="mt-6">
             {salvando ? <Spinner size={18} color="rgb(var(--c-on-marca))" /> : editar ? "Salvar periodização" : "Atribuir ao aluno"}
           </PrimaryButton>
-          {(tpl || usandoAtual) && <OutlineButton onClick={() => setBuilder(true)}>Personalizar os treinos antes</OutlineButton>}
+          {temTreino && <OutlineButton onClick={() => setBuilder(true)}>Personalizar os treinos antes</OutlineButton>}
           {editar && <button onClick={removerPeriodizacao} disabled={salvando} className="mt-4 min-h-[44px] w-full text-[0.75rem] font-bold text-coral underline">Remover a periodização (os treinos ficam)</button>}
         </div>
       )}
@@ -687,8 +728,8 @@ export default function GerarPlano() {
         <ProgramaBuilder
           key="personalizar"
           modo={usandoAtual ? "editar-atribuido" : "atribuir"}
-          inicial={usandoAtual ? { nome: atual.blocoNome, descricao: atual.programa.descricao, semanasTotais: semanas.length, dias: atual.programa.dias } : tpl}
-          templateId={usandoAtual ? undefined : tpl?.id}
+          inicial={usandoAtual ? { nome: atual.blocoNome, descricao: atual.programa.descricao, semanasTotais: semanas.length, dias: atual.programa.dias } : usandoMontado ? { nome: montado.nome, descricao: montado.descricao, dias: montado.dias } : tpl}
+          templateId={usandoAtual || usandoMontado ? undefined : tpl?.id}
           alunoId={alunoId}
           alunos={alunos}
           exercicios={exercicios}

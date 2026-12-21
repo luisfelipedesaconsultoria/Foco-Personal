@@ -29,6 +29,10 @@ const NOME_COOPER = 'Teste de Cooper: corrida de 12 minutos (metros)';
 // Corrida e caminhada de quem começa do zero: [minutos correndo, minutos caminhando] por etapa (intervalos crescentes).
 const CAMINHADA_CORRIDA = [[1, 2], [1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [8, 1], [10, 1]];
 const KMH_CAMINHADA = 5.5;
+const ULTIMA_ETAPA = CAMINHADA_CORRIDA.length - 1;
+const ENTRADAS = ['zero', 'retorno', 'regular']; // como o aluno entra: do zero (corrida e caminhada), voltando de lesão (ainda mais devagar) ou já correndo
+const AMBICOES = { conservador: 0.85, ideal: 1, ousado: 1.1 }; // quanto do volume e do longão de referência da prova o plano busca
+const fracaoDoLongao = (nSess) => (nSess >= 5 ? 0.36 : nSess === 4 ? 0.4 : 0.45); // a maior fatia do volume da semana que o longão pode ter
 const ROTULO_FASE = { base: 'Base', desenvolvimento: 'Desenvolvimento', especifico: 'Específico', polimento: 'Polimento', prova: 'Semana da prova' };
 const ORIGENS = ['sugerido', 'automatico', 'manual'];
 
@@ -138,7 +142,14 @@ function sTiros(workKm, repM) {
   const reps = limitar(Math.round((workKm * 1000) / repM), 6, 12);
   return S('repeticao', 'Tiros curtos', 5, [8, 9], [aquec(2.5), estimulos(4), { papel: 'principal', zona: 5, reps, metros: repM, pausa: { zona: 1, min: 1.5, tipo: 'caminhada' } }, volta(1.5)], { nota: 'Rápidos e relaxados, com recuperação quase completa. Servem para a economia de corrida.' });
 }
-const sFartlek = (km) => S('fartlek', 'Fartlek leve', 2, [5, 6], [aquec(1.5), { papel: 'principal', zona: 4, reps: 6, min: 1, pausa: { zona: 2, min: 1.5, tipo: 'trote' } }, { papel: 'principal', zona: 2, km: arred(Math.max(1, km - 4)) }, volta(1)], { nota: 'Brincadeira de ritmo: seis acelerações de 1 minuto, sem cronometrar demais.' });
+// Fartlek que cresce de semana a semana (k = 0, 1, 2...): mais acelerações, cada vez mais longas e firmes. É o estímulo intervalado de quem está começando.
+function sFartlek(km, k = 0) {
+  const reps = limitar(4 + k, 4, 10);
+  const dur = k < 3 ? 0.5 : k < 7 ? 1 : 1.5;
+  const zona = k < 4 ? 3 : 4;
+  const txt = dur === 0.5 ? '30 segundos' : dur === 1 ? '1 minuto' : '1 minuto e meio';
+  return S('fartlek', 'Fartlek progressivo', 2, [5, 6], [aquec(1.5), { papel: 'principal', zona, reps, min: dur, pausa: { zona: 2, min: arred(dur * 2, 1), tipo: 'trote' } }, { papel: 'principal', zona: 2, km: arred(Math.max(1, km - 4)) }, volta(1)], { nota: `Brincadeira de ritmo: ${reps} acelerações de ${txt}, com trote leve entre elas. Sem cronometrar demais: a cada semana ficam um pouco mais longas.` });
+}
 const sSubidas = (reps) => S('subidas', 'Subidas', 5, [7, 8], [aquec(2.5), { papel: 'principal', zona: 5, reps, seg: 40, pausa: { zona: 1, seg: 120, tipo: 'caminhada' } }, volta(1.5)], { nota: 'Suba forte e curto, desça caminhando. Força de corrida com pouco impacto.' });
 function sCruise(workMin) {
   const reps = limitar(Math.round(workMin / 5), 3, 6);
@@ -194,7 +205,7 @@ function construirQualidade(q, { V, prog, k, par, ehPolimento, ritmo }) {
     case 'tiros': return sTiros(limitar(Math.min(V * 0.05, 8) * prog, 1.2, 8), 300);
     case 'moderado': return sModerado((limitar(V * 0.14 * prog, 2.5, 12) * ritmo(3)) / 60);
     case 'progressivo': return sProgressivo(limitar(V * 0.18 * prog, 5, 14));
-    case 'fartlek': return sFartlek(Math.max(5, V * 0.18));
+    case 'fartlek': return sFartlek(Math.max(5, V * 0.18), Math.floor(k / 2));
     case 'subidas': return sSubidas(limitar(5 + Math.floor(k / 2), 5, 10));
     case 'ladeira': return sLadeira(limitar(4 + Math.floor(k / 3), 4, 8));
     default: return sRitmoProva(par.prova, ehPolimento ? Math.max(2, V * 0.1) : limitar(V * (['5k', '10k', '15k'].includes(par.prova) ? 0.12 : 0.22) * prog, 3, par.prova === '42k' ? 14 : par.prova === 'ultra' ? 12 : 10));
@@ -289,14 +300,16 @@ function papeisDosDias({ dias, longao, qualidades, diasPernas }) {
 
 // ---------- curva de volume ----------
 // Volume semanal: sobe até `progressao`% por semana, alivia 25% a cada `aliviar` semanas e faz o polimento no fim.
-// `fixos`: volumes já definidos das primeiras semanas (corrida e caminhada). Devolve { semanas: [{ vol, descarga, polimento, prova }], topo }.
-function curvaDeVolume({ total, taper, v0, pico, progressao, aliviar, fixos = [] }) {
+// `fixos`: volumes já definidos das primeiras semanas (corrida e caminhada). `pisos`: o volume mínimo de cada semana para caber o longão planejado.
+// Devolve { semanas: [{ vol, descarga, polimento, prova }], topo }.
+const ehDescarga = (i, B, aliviar, nFixos) => aliviar > 0 && (i + 1) % aliviar === 0 && i + 1 < B - 1 && B >= 5 && i >= nFixos;
+
+function curvaDeVolume({ total, taper, v0, pico, progressao, aliviar, fixos = [], pisos = [] }) {
   const B = Math.max(1, total - taper);
   const semanas = [];
   let nivel = v0;
   for (let i = 0; i < B; i += 1) {
-    const n = i + 1;
-    const descarga = aliviar > 0 && n % aliviar === 0 && n < B - 1 && B >= 5 && i >= fixos.length;
+    const descarga = ehDescarga(i, B, aliviar, fixos.length);
     let vol;
     if (i < fixos.length) {
       vol = fixos[i];
@@ -306,6 +319,10 @@ function curvaDeVolume({ total, taper, v0, pico, progressao, aliviar, fixos = []
     else {
       nivel = Math.min(pico, nivel * (1 + progressao / 100));
       vol = nivel;
+    }
+    if (i >= fixos.length && pisos[i] && vol < pisos[i]) {
+      vol = pisos[i];
+      if (!descarga) nivel = Math.max(nivel, vol);
     }
     semanas.push({ vol: arred(vol), descarga });
   }
@@ -317,7 +334,7 @@ function curvaDeVolume({ total, taper, v0, pico, progressao, aliviar, fixos = []
 
 // ---------- parâmetros ----------
 // Lê e valida o que o personal escolheu. Devolve { valor } ou { erro }. `hoje` e `padroes` (regras do personal) vêm de fora para a conta ser pura.
-function lerParametros(corpo, { hoje, padroes = {}, vamKmh = null, idade = null, kmAtuaisSugerido = null } = {}) {
+function lerParametros(corpo, { hoje, padroes = {}, vamKmh = null, idade = null, kmAtuaisSugerido = null, perfil = {} } = {}) {
   const c = corpo || {};
   if (!PROVAS[c.prova]) return { erro: 'Escolha a prova: 5 km, 10 km, 15 km, 21 km, 30 km, 42 km, 55 km ou ultramaratona.' };
   const prova = c.prova;
@@ -357,7 +374,19 @@ function lerParametros(corpo, { hoje, padroes = {}, vamKmh = null, idade = null,
   const taperSemanas = opcional(c.taper);
   if (taperSemanas !== null && (!Number.isInteger(taperSemanas) || taperSemanas < 1 || taperSemanas > 3)) return { erro: 'O polimento dura de 1 a 3 semanas.' };
   const origem = ORIGENS.includes(c.origem) ? c.origem : 'automatico';
-  return { valor: { prova, ultraKm, nivel, dias, semanas, dataProva, kmAtuais: km, progressao, distribuicao, diaLongao, diasPernas, tempoAlvoMin: alvo, vamKmh: vamKmh > 0 ? vamKmh : null, idade: Number.isFinite(Number(idade)) && idade !== null ? Number(idade) : null, hoje, modelo, estimulos: est.valor, qualidadesMax, aliviarCada, taperSemanas, origem } };
+  // Como o aluno entra e o que o plano busca: o personal escolhe; o que ele não escolher vem do perfil do aluno (anamnese, testes e corridas).
+  const entrada = ENTRADAS.includes(c.entrada) ? c.entrada : ENTRADAS.includes(perfil.entrada) ? perfil.entrada : null;
+  const estagioEscolhido = opcional(c.estagio);
+  if (estagioEscolhido !== null && (!Number.isInteger(estagioEscolhido) || estagioEscolhido < 0 || estagioEscolhido > ULTIMA_ETAPA)) return { erro: `A etapa de corrida e caminhada vai de 0 a ${ULTIMA_ETAPA}.` };
+  const estagio = estagioEscolhido !== null ? { valor: estagioEscolhido, escolhido: true } : Number.isInteger(perfil.estagio) ? { valor: perfil.estagio, escolhido: false } : null;
+  const picoKm = opcional(c.picoKm);
+  if (picoKm !== null && (!Number.isFinite(picoKm) || picoKm < 10 || picoKm > 250)) return { erro: 'O volume de pico vai de 10 a 250 km por semana.' };
+  const longaoKm = opcional(c.longaoKm);
+  if (longaoKm !== null && (!Number.isFinite(longaoKm) || longaoKm < 3 || longaoKm > 80)) return { erro: 'O maior longão vai de 3 a 80 km.' };
+  const ambicao = AMBICOES[c.ambicao] ? c.ambicao : null; // sem escolha: "ideal" (e "conservador" para quem volta de lesão)
+  const longaoAtualKm = Number.isFinite(Number(perfil.longaoAtualKm)) && Number(perfil.longaoAtualKm) > 0 ? Number(perfil.longaoAtualKm) : null;
+  const progressaoFixa = PROGRESSOES.includes(Number(c.progressao)); // o personal escolheu a progressão: ela vale como teto do volume
+  return { valor: { prova, ultraKm, nivel, entrada, estagio, progressaoFixa, picoKm, longaoKm, ambicao, longaoAtualKm, dias, semanas, dataProva, kmAtuais: km, progressao, distribuicao, diaLongao, diasPernas, tempoAlvoMin: alvo, vamKmh: vamKmh > 0 ? vamKmh : null, idade: Number.isFinite(Number(idade)) && idade !== null ? Number(idade) : null, hoje, modelo, estimulos: est.valor, qualidadesMax, aliviarCada, taperSemanas, origem } };
 }
 
 // Datas do plano: de qual segunda ele começa, quantas semanas tem e quando é a prova.
@@ -394,12 +423,67 @@ function calendario(par) {
 }
 
 // A semana de alívio vem a cada quantas semanas: o personal escolhe (3 ou 4); senão 3 para iniciantes e 50+, 4 para os demais.
-const aliviarDe = (par) => par.aliviarCada || (par.nivel === 'iniciante' || (par.idade && par.idade >= 50) ? 3 : 4);
+const aliviarDe = (par) => par.aliviarCada || (par.nivel === 'iniciante' || par.entrada === 'retorno' || (par.idade && par.idade >= 50) ? 3 : 4);
+
+// ---------- entrada do aluno e longão ----------
+// Como o aluno entra no plano. O personal escolhe (entrada); sem escolha vale o perfil (anamnese) e, por último, a regra antiga:
+// iniciante que corre menos de 6 km por semana começa do zero nas provas de 5 e 10 km.
+function entradaDe(par, kmBase) {
+  if (ENTRADAS.includes(par.entrada)) return par.entrada;
+  return par.nivel === 'iniciante' && kmBase < 6 && ['5k', '10k'].includes(par.prova) ? 'zero' : 'regular';
+}
+
+// Em que etapa da corrida e caminhada o aluno começa: o personal escolhe; senão vale o teste (VAM) e o que ele conseguiu correr seguido.
+// Quem volta de lesão nunca começa acima da etapa 2 por conta própria do sistema.
+function estagioInicial(par, entrada) {
+  if (entrada === 'regular') return 0;
+  if (par.estagio && par.estagio.escolhido) return par.estagio.valor;
+  const v = par.vamKmh;
+  const porTeste = v ? (v < 9 ? 1 : v < 10.5 ? 3 : v < 12 ? 5 : 6) : null;
+  const porRelato = par.estagio ? par.estagio.valor : null;
+  const dosDois = [porTeste, porRelato].filter((x) => x !== null);
+  const e = dosDois.length ? Math.min(...dosDois) : 0; // na dúvida, a etapa mais leve dos dois
+  return limitar(entrada === 'retorno' ? Math.min(e, 2) : e, 0, ULTIMA_ETAPA);
+}
+
+// Quantas semanas dura a corrida e caminhada: menos para quem já começa numa etapa adiantada, mais para quem volta de lesão.
+function semanasDaCaminhada(entrada, estagio0, semanas) {
+  if (entrada === 'regular') return 0;
+  const restantes = ULTIMA_ETAPA - estagio0 + 1;
+  const base = Math.round(semanas * (entrada === 'retorno' ? 0.55 : 0.45));
+  return limitar(Math.round((base * restantes) / CAMINHADA_CORRIDA.length), restantes >= 6 ? 4 : 3, Math.max(3, Math.floor(semanas * 0.6)));
+}
+
+// O longão semana a semana: parte do que o aluno consegue hoje, sobe até o alvo (no máximo `passoMax` km por semana), cai 25% nas semanas de alívio
+// e chega ao alvo cerca de 3 semanas de construção antes do polimento. Devolve { L: [km por semana de construção], maximo }.
+function trajetoriaDoLongao({ B, aliviar, nFixos, fixosL, inicio, alvo, passoMax }) {
+  const subidas = [];
+  for (let i = nFixos; i < B; i += 1) if (!ehDescarga(i, B, aliviar, nFixos)) subidas.push(i);
+  const passos = Math.max(1, subidas.length - 3);
+  const passo = limitar((alvo - inicio) / passos, 0.4, passoMax);
+  const L = [];
+  let ultimo = inicio;
+  let j = 0;
+  for (let i = 0; i < B; i += 1) {
+    if (i < nFixos) {
+      L.push(fixosL[i]);
+      continue;
+    }
+    if (ehDescarga(i, B, aliviar, nFixos)) {
+      L.push(arred(Math.max(3, ultimo * 0.75)));
+      continue;
+    }
+    ultimo = inicio >= alvo ? alvo : Math.min(alvo, inicio + passo * (nFixos > 0 ? j + 1 : j));
+    j += 1;
+    L.push(arred(ultimo));
+  }
+  return { L, maximo: Math.max(...L) };
+}
 
 // ---------- viabilidade ----------
 // "Dá para chegar lá?": compara a base, as semanas e o tempo-alvo com o que a prova pede.
 // Devolve { nivel: 'viavel'|'apertado'|'nao_recomendado', motivos, alternativas, ... }.
-function viabilidade(par, cal) {
+function viabilidade(par, cal, dim = null) {
   const p = PROVAS[par.prova];
   const nomeCurto = p.nome.split(' (')[0];
   const motivos = [];
@@ -409,7 +493,7 @@ function viabilidade(par, cal) {
   const aliviar = aliviarDe(par);
   const v0 = Math.max(par.kmAtuais == null ? INICIO_MIN_KM[par.nivel] : par.kmAtuais, INICIO_MIN_KM.iniciante);
   const curva = curvaDeVolume({ total: cal.semanas, taper: Math.min(par.taperSemanas || p.taper, Math.max(1, cal.semanas - 4)), v0, pico: 999, progressao: par.progressao, aliviar });
-  const alcancavel = Math.round(curva.topo);
+  const alcancavel = dim ? Math.round(dim.picoKm) : Math.round(curva.topo);
   const necessario = par.prova === 'ultra' ? Math.round(p.picoMin * Math.min(1.3, (par.ultraKm || 80) / 80)) : p.picoMin;
 
   if (cal.semanas < p.semanas[0]) {
@@ -426,6 +510,10 @@ function viabilidade(par, cal) {
   if (alcancavel < necessario) {
     subir(alcancavel < necessario * 0.8 ? 2 : 1);
     motivos.push(`Subindo ${par.progressao}% por semana, o volume chega a ${alcancavel} km; a prova pede ao menos ${necessario} km no pico.`);
+  }
+  if (dim && dim.longaoReal < dim.longaoNecessario) {
+    subir(dim.longaoReal < dim.longaoNecessario * 0.8 ? 2 : 1);
+    motivos.push(`O maior longão do plano chega a ${arred(dim.longaoReal)} km; ${nomeCurto} pede cerca de ${dim.longaoNecessario} km. Mais semanas ou um longão maior resolvem.`);
   }
   const diasMin = par.prova === '55k' || par.prova === 'ultra' ? 5 : par.prova === '42k' ? 4 : 3;
   if (par.dias.length < diasMin) {
@@ -493,9 +581,10 @@ function qualidadesDaSemana({ fase, tipo, par, indiceNaFase, nSess }) {
     if (fase === 'base') return [];
     return fase === 'desenvolvimento' ? ['limiar'] : [indiceNaFase % 2 === 0 ? 'ritmo' : 'limiar'];
   }
-  if (fase === 'base') return par.nivel === 'iniciante' ? [] : [indiceNaFase % 2 === 0 ? 'fartlek' : 'subidas'];
+  // Iniciante: o estímulo é intervalado e cresce aos poucos (fartlek progressivo e limiar em blocos curtos), nunca o treino contínuo de quem já corre há anos.
+  if (fase === 'base') return par.nivel === 'iniciante' ? ['fartlek'] : [indiceNaFase % 2 === 0 ? 'fartlek' : 'subidas'];
   if (fase === 'desenvolvimento') {
-    if (par.nivel === 'iniciante') return [indiceNaFase % 2 === 0 ? 'fartlek' : 'limiar'];
+    if (par.nivel === 'iniciante') return [indiceNaFase % 2 === 0 ? 'fartlek' : 'cruise'];
     const q = [longa || indiceNaFase % 2 === 0 ? 'limiar' : 'intervalado'];
     if (par.nivel === 'avancado' && nSess >= 5) q.push(piramidal ? 'ritmo' : longa ? 'subidas' : 'tiros');
     return q;
@@ -557,12 +646,16 @@ function gerarPlano(par, opcoes = {}) {
   const nSess = dias.length;
   const diaProva = diaDaSemana(cal.dataProva);
 
-  // Quem ainda não corre o mínimo começa com corrida e caminhada (5 km e 10 km; as demais provas pedem base e o motor avisa).
+  // Quem ainda não corre o mínimo (ou volta de lesão) começa com corrida e caminhada: etapa e duração vêm do teste, do relato do aluno e da escolha do personal.
   const kmBase = par.kmAtuais == null ? INICIO_MIN_KM[par.nivel] : par.kmAtuais;
-  const caminhada = par.nivel === 'iniciante' && kmBase < 6 && ['5k', '10k'].includes(par.prova);
-  const etapasCaminhada = caminhada ? Math.min(CAMINHADA_CORRIDA.length, Math.max(4, Math.round(cal.semanas * 0.45))) : 0;
-  const passoCaminhada = (n) => Math.min(CAMINHADA_CORRIDA.length - 1, Math.floor(((n - 1) * CAMINHADA_CORRIDA.length) / Math.max(1, etapasCaminhada)));
-  const minCaminhada = (n, longo) => (longo ? 40 + Math.min(20, n * 3) : 30 + Math.min(10, n * 2));
+  const entrada = entradaDe(par, kmBase);
+  const caminhada = entrada !== 'regular';
+  const estagio0 = estagioInicial(par, entrada);
+  const etapasCaminhada = semanasDaCaminhada(entrada, estagio0, cal.semanas);
+  const etapasRestantes = ULTIMA_ETAPA - estagio0 + 1;
+  const passoCaminhada = (n) => Math.min(ULTIMA_ETAPA, estagio0 + Math.floor(((n - 1) * etapasRestantes) / Math.max(1, etapasCaminhada)));
+  const fatorTempo = entrada === 'retorno' ? 0.8 : 1;
+  const minCaminhada = (n, longo) => Math.round((longo ? 40 + Math.min(20, n * 3) : 30 + Math.min(10, n * 2)) * fatorTempo);
   // Quem começa do zero treina 3 vezes por semana (o longão e dois dias bem separados), mesmo que tenha mais dias livres.
   const diasCaminhada = caminhada ? tresDias(dias, longao) : dias;
   const sessoesCaminhada = (n) => diasCaminhada.map((d) => {
@@ -570,11 +663,37 @@ function gerarPlano(par, opcoes = {}) {
     return { dia: d, ...fechar(d === longao ? { ...s, tipo: 'longao', nome: 'Longão (corrida e caminhada)' } : s, ritmo) };
   });
   const fixos = [];
-  for (let n = 1; n <= etapasCaminhada; n += 1) fixos.push(arred(sessoesCaminhada(n).reduce((t, s) => t + s.distanciaKm, 0)));
+  const fixosL = [];
+  for (let n = 1; n <= etapasCaminhada; n += 1) {
+    const ss = sessoesCaminhada(n);
+    fixos.push(arred(ss.reduce((t, s) => t + s.distanciaKm, 0)));
+    fixosL.push(ss.filter((s) => s.tipo === 'longao').reduce((m, s) => Math.max(m, s.distanciaKm), 0));
+  }
+  if (caminhada) cal.avisos.push(entrada === 'retorno'
+    ? 'Retorno de lesão: o plano começa devagar, com corrida e caminhada, sem treinos fortes e sem aceleradas nas primeiras semanas, e o volume sobe no máximo 5% por semana. Confirme a liberação do médico ou do fisioterapeuta antes de começar.'
+    : `Aluno começando a correr: as ${etapasCaminhada} primeiras semanas alternam corrida e caminhada (etapa inicial ${estagio0 + 1} de ${CAMINHADA_CORRIDA.length}) e só depois vêm as corridas contínuas. O teste de Cooper ajusta o ritmo.`);
 
-  const v0 = Math.max(caminhada ? fixos[0] : INICIO_MIN_KM.iniciante, kmBase);
-  const { semanas: curva, topo } = curvaDeVolume({ total: cal.semanas, taper, v0, pico: Math.max(metas.picoKm, v0, ...fixos), progressao: par.progressao, aliviar, fixos });
+  // O que o plano busca: o personal escolhe o longão e o volume de pico; sem escolha vale a referência da prova no perfil do aluno (e o que cabe nas semanas).
   const B = cal.semanas - taper;
+  const fracLongao = fracaoDoLongao(nSess);
+  const tetoLongaoMin = par.nivel === 'iniciante' && prova.longaoMaxMin > 180 ? 180 : prova.longaoMaxMin;
+  const tetoLongaoKm = (tetoLongaoMin * 60) / ritmo(2);
+  const ambicao = AMBICOES[par.ambicao || (entrada === 'retorno' ? 'conservador' : 'ideal')];
+  const longaoAlvo = par.longaoKm || Math.min(Math.round(metas.longaoKm * ambicao), tetoLongaoKm);
+  const longaoInicial = caminhada ? Math.max(fixosL[fixosL.length - 1], 3) : limitar(Math.max(par.longaoAtualKm || 0, kmBase * 0.35), 3, 14);
+  // Quanto o longão pode crescer por semana: o ritmo seguro do nível; se o personal escolheu o longão, o plano chega lá mesmo que peça mais (e o motor avisa).
+  const passoSeguro = { iniciante: 1.2, intermediario: 1.8, avancado: 2.5 }[par.nivel] * (prova.km >= 21 ? 1.4 : 1) * (entrada === 'retorno' ? 0.7 : 1);
+  const passoMax = par.longaoKm ? Math.max(passoSeguro, prova.km >= 21 ? 3 : 2.5) : passoSeguro;
+  const trajLongao = trajetoriaDoLongao({ B, aliviar, nFixos: fixos.length, fixosL, inicio: longaoInicial, alvo: longaoAlvo, passoMax });
+  // Com a progressão escolhida pelo personal, o volume respeita esse teto (e o longão acompanha). Sem escolha, ou se ele pediu um longão ou volume de pico, o volume sobe o que for preciso para caber o longão.
+  const pisar = (!par.progressaoFixa && entrada !== 'retorno') || !!par.longaoKm || !!par.picoKm;
+  const pisos = pisar ? trajLongao.L.map((l) => arred(l / fracLongao)) : [];
+  const v0 = Math.max(caminhada ? fixos[0] : INICIO_MIN_KM.iniciante, kmBase);
+  const picoAlvo = par.picoKm || Math.max(Math.round(metas.picoKm * ambicao), Math.ceil(trajLongao.maximo / fracLongao));
+  const passosDeVolume = Math.max(1, B - fixos.length - Math.floor(B / aliviar) - 1);
+  const progressaoBase = entrada === 'retorno' && !par.progressaoFixa ? Math.min(par.progressao, 5) : par.progressao; // voltando de lesão: no máximo 5% por semana, salvo escolha do personal
+  const taxa = par.picoKm ? limitar(Math.ceil(((picoAlvo / v0) ** (1 / passosDeVolume) - 1) * 100), progressaoBase, 20) : progressaoBase;
+  const { semanas: curva, topo } = curvaDeVolume({ total: cal.semanas, taper, v0, pico: Math.max(picoAlvo, v0, ...fixos), progressao: taxa, aliviar, fixos, pisos });
   const semanaTeste = caminhada ? etapasCaminhada + 1 : !par.vamKmh ? 1 : null;
   const meio = Math.round(B / 2);
   const idxReteste = prova.km >= 10 && B >= 10 ? curva.findIndex((s, i) => s.descarga && i + 1 >= meio) : -1;
@@ -583,10 +702,7 @@ function gerarPlano(par, opcoes = {}) {
 
   const semanas = [];
   const fasesContagem = {};
-  let longaoAnterior = 0;
   let longaoPico = 0;
-  const tetoLongaoMin = par.nivel === 'iniciante' && prova.longaoMaxMin > 180 ? 180 : prova.longaoMaxMin;
-  const tetoLongaoKm = Math.min(metas.longaoKm, (tetoLongaoMin * 60) / ritmo(2));
 
   for (let k = 0; k < cal.semanas; k += 1) {
     const n = k + 1;
@@ -613,6 +729,8 @@ function gerarPlano(par, opcoes = {}) {
       if (par.distribuicao === 'piramidal') quals = quals.map((q) => (q === 'intervalado' || q === 'tiros' ? 'moderado' : q));
       quals = quals.map((q, j) => resolverQualidade(q, est, iFase + j)).filter(Boolean); // troca pelo que está ligado (e varia de semana a semana)
       if (par.qualidadesMax != null) quals = quals.slice(0, par.qualidadesMax);
+      if (entrada === 'retorno' && n <= etapasCaminhada + 2) quals = []; // voltando de lesão: sem treino forte até a corrida ficar contínua
+      if (n === semanaTeste && par.nivel === 'iniciante') quals = []; // na semana do teste de Cooper, o teste é o treino forte
       if (c.descarga) quals = quals.slice(0, 1);
       quals = quals.slice(0, Math.max(0, nSess - 2));
       const papeis = papeisDosDias({ dias, longao, qualidades: quals.length, diasPernas: par.diasPernas });
@@ -621,17 +739,9 @@ function gerarPlano(par, opcoes = {}) {
       quals = quals.slice(0, dias.filter((d) => papeis[d] === 'qualidade').length);
       const V = arred(c.vol * ((par.fatores && par.fatores[n]) || 1)); // o plano vivo pode ajustar semanas à frente (par.fatores)
 
-      // Longão: sobe devagar (até 3 km por semana) até o máximo da prova, cai na semana de alívio e acompanha o polimento.
-      const frac = Math.min(0.38, (nSess >= 5 ? 0.28 : nSess === 4 ? 0.32 : 0.36) + (prova.km >= 30 ? 0.05 : 0));
-      const alvoL = Math.min(tetoLongaoKm, V * frac);
-      let L;
-      if (ehPolimento) L = Math.max(5, longaoPico * (V / topo));
-      else if (c.descarga) L = Math.max(4, longaoAnterior * 0.75);
-      else L = longaoAnterior ? Math.min(alvoL, longaoAnterior + (prova.km >= 21 ? 3 : 2)) : Math.max(4, alvoL);
-      if (!c.descarga && !ehPolimento) {
-        longaoAnterior = L;
-        longaoPico = Math.max(longaoPico, L);
-      }
+      // Longão: vem da trajetória planejada (sobe até o alvo, cai na semana de alívio) e acompanha o polimento.
+      const L = ehPolimento ? Math.max(5, longaoPico * (V / topo)) : Math.max(3, Math.min(trajLongao.L[k], V * fracLongao));
+      if (!c.descarga && !ehPolimento) longaoPico = Math.max(longaoPico, L);
 
       // Treinos de qualidade, dentro dos limites de Daniels.
       const prog = limitar((k + 1) / Math.max(1, B), 0.6, 1);
@@ -640,11 +750,7 @@ function gerarPlano(par, opcoes = {}) {
 
       const leves = dias.filter((d) => papeis[d] === 'leve' || papeis[d] === 'recuperacao');
       const minLeve = par.nivel === 'iniciante' ? 2.5 : 3.5;
-      let restante = V - L - totalQ;
-      if (leves.length && restante < leves.length * minLeve) {
-        L = Math.max(V * 0.22, L - (leves.length * minLeve - restante));
-        restante = Math.max(leves.length * minLeve, V - L - totalQ);
-      }
+      const restante = Math.max(leves.length * minLeve, V - L - totalQ);
       const porLeve = leves.length ? Math.min(restante / leves.length, L * 0.85) : 0;
       const ritmoNoLongao = !ehPolimento && !c.descarga && fase === 'especifico' && ['21k', '30k', '42k'].includes(par.prova) ? Math.min(L * 0.4, par.nivel === 'iniciante' ? 4 : 10) : 0;
       const progressivo = est.variedade && est.ativos.has('longao_progressivo') && fase === 'especifico' && !c.descarga && !ehPolimento && !doisDias && !ritmoNoLongao && k % 2 === 0;
@@ -659,7 +765,7 @@ function gerarPlano(par, opcoes = {}) {
         else if (p === 'qualidade') sessoes.push({ dia: d, ...feitos[q++] });
         else if (p === 'recuperacao') sessoes.push({ dia: d, ...fechar(sRecuperacao(Math.max(2.5, porLeve * 0.8)), ritmo) });
         else {
-          const comEstimulos = est.ativos.has('strides') && fase !== 'base' && !ehPolimento && !jaTemEstimulos;
+          const comEstimulos = est.ativos.has('strides') && fase !== 'base' && !ehPolimento && !jaTemEstimulos && entrada !== 'retorno';
           jaTemEstimulos = jaTemEstimulos || comEstimulos;
           sessoes.push({ dia: d, ...fechar(sLeve(Math.max(minLeve, porLeve), comEstimulos), ritmo) });
         }
@@ -698,8 +804,8 @@ function gerarPlano(par, opcoes = {}) {
     inicio: cal.inicio,
     semanasTotal: cal.semanas,
     diaProva,
-    parametros: { ...par, semanas: cal.semanas, dias, diaLongao: longao, caminhada, taper },
-    viabilidade: viabilidade(par, cal),
+    parametros: { ...par, semanas: cal.semanas, dias, diaLongao: longao, caminhada, taper, entrada, estagioInicial: caminhada ? estagio0 : null, longaoAlvoKm: arred(longaoAlvo), picoAlvoKm: picoAlvo },
+    viabilidade: viabilidade(par, cal, { picoKm: topo, longaoReal: trajLongao.maximo, longaoNecessario: Math.round(metas.longaoKm * 0.8) }),
     avisos: cal.avisos,
     resumo: resumoDoPlano(semanas, fasesContagem),
     semanas,

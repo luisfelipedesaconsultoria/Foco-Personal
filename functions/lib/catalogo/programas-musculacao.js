@@ -678,4 +678,4 @@ function programasMusculacao() {
   return saida;
 }
 
-module.exports = { programasMusculacao, OBJETIVOS, NIVEIS, POOLS, ESTR };
+module.exports = { programasMusculacao, OBJETIVOS, NIVEIS, POOLS, ESTR, TIPO };

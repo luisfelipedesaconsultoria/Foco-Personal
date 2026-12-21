@@ -7,14 +7,24 @@ import { CartaoDeSessao, SemanasDoPlano, BarrasDoPlano } from "./PlanoUi";
 import { EditarSemana, EditarSessao } from "./EditarCorrida";
 import { MODOS, AJUSTES, km, duracaoSeg, dataCurta } from "../../lib/corridaUi";
 import { ritmoTexto } from "../../lib/zonasCorrida";
+import { baixarTcx } from "../../lib/baixarTcx";
 import { IconHeartbeat } from "../../icons";
 
 const ORIGEM = { manual: "digitada", fit: "arquivo FIT", gpx: "arquivo GPX", tcx: "arquivo TCX", strava: "Strava" };
 
 // Uma semana do plano para o personal: o texto que o aluno lê, os treinos com blocos e zonas, e a edição de cada coisa.
 // `editar(corpo)` grava no servidor e devolve o plano novo; `plano` é o plano completo (do plano ativo ou do rascunho).
-function SemanaDoPlano({ plano, n, editar, onClose }) {
+function SemanaDoPlano({ plano, n, editar, exportar = null, onClose }) {
   const toast = useToast();
+  // Um toque: baixa o treino estruturado (TCX) para o aluno importar no relógio. Só do plano ativo (o rascunho ainda não é do aluno).
+  const enviarAoRelogio = async (data) => {
+    try {
+      const r = await exportar(data);
+      baixarTcx(r.nome, r.tcx);
+    } catch (err) {
+      toast(err.message || "Não foi possível gerar o arquivo agora.");
+    }
+  };
   const [textoAberto, setTextoAberto] = useState(false);
   const [sessaoId, setSessaoId] = useState(null);
   const semana = plano.semanas.find((s) => s.n === n);
@@ -43,7 +53,12 @@ function SemanaDoPlano({ plano, n, editar, onClose }) {
           )}
           {semana.nota && <p className="text-[0.8125rem] text-muted leading-relaxed">{semana.nota}</p>}
           {semana.sessoes.map((s) => (
-            <CartaoDeSessao key={s.data} sessao={s} rodape={<button type="button" onClick={() => setSessaoId(s.id)} className="mt-1 min-h-[44px] px-1 text-[0.8125rem] font-bold text-greenText underline underline-offset-2 toque" data-testid={`editar-sessao-${s.id}`}>Editar treino{s.editada ? " (editado)" : ""}</button>} />
+            <CartaoDeSessao key={s.data} sessao={s} rodape={(
+              <div className="flex flex-wrap gap-x-4">
+                <button type="button" onClick={() => setSessaoId(s.id)} className="mt-1 min-h-[44px] px-1 text-[0.8125rem] font-bold text-greenText underline underline-offset-2 toque" data-testid={`editar-sessao-${s.id}`}>Editar treino{s.editada ? " (editado)" : ""}</button>
+                {exportar && <button type="button" onClick={() => enviarAoRelogio(s.data)} className="mt-1 min-h-[44px] px-1 text-[0.8125rem] font-bold text-greenText underline underline-offset-2 toque" data-testid={`relogio-sessao-${s.id}`}>Enviar ao relógio (TCX)</button>}
+              </div>
+            )} />
           ))}
         </div>
       </Sheet>
@@ -98,7 +113,7 @@ function AvisoDeRascunho({ rascunho, ocupado, onRevisar, onPublicar, onDescartar
 export default function PlanoDeCorrida({ alunoId }) {
   const navigate = useNavigate();
   const toast = useToast();
-  const { data: v, loading, agir, editar } = useCorrida(alunoId);
+  const { data: v, loading, agir, editar, exportar } = useCorrida(alunoId);
   const [semanaAberta, setSemanaAberta] = useState(null);
   const [revisando, setRevisando] = useState(false);
   const [encerrar, setEncerrar] = useState(false);
@@ -231,7 +246,7 @@ export default function PlanoDeCorrida({ alunoId }) {
         </div>
       </Recolhe>
 
-      {semanaDoSheet && <SemanaDoPlano plano={v.plano} n={semanaDoSheet.n} editar={editar} onClose={() => setSemanaAberta(null)} />}
+      {semanaDoSheet && <SemanaDoPlano plano={v.plano} n={semanaDoSheet.n} editar={editar} exportar={exportar} onClose={() => setSemanaAberta(null)} />}
 
       {encerrar && (
         <Sheet title="Encerrar o plano?" onClose={() => setEncerrar(false)}>
