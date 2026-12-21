@@ -22,6 +22,15 @@ export const CONCURSOS = [["pf", "Polícia Federal"], ["prf", "PRF"], ["espcex",
 export const QUEDAS = [["caiu", "Caí pelo menos uma vez"], ["instavel", "Me sinto instável ao andar"], ["medo", "Tenho medo de cair"], ["nenhum", "Nenhuma destas"]];
 export const FUNCOES = [["tranquilo", "Sim, com facilidade"], ["custa", "Sim, mas custa"], ["nao_consigo", "Não consigo"]];
 export const RECURSOS = [["cadeira", "Cadeira firme"], ["rua", "Rua ou pista plana"], ["barra", "Barra fixa"], ["piscina", "Piscina"], ["nenhum", "Nada disso"]];
+// Anamnese de corrida (alimenta a sugestão de plano do personal; functions/lib/corrida-sugestao.js).
+export const CORRIDA_TEMPO = [["nunca", "Nunca corri"], ["ate6m", "Menos de 6 meses"], ["6m_2a", "De 6 meses a 2 anos"], ["mais2a", "Mais de 2 anos"]];
+export const CORRIDA_KM = [["zero", "Hoje não corro"], ["ate10", "Até 10 km por semana"], ["10a25", "10 a 25 km"], ["25a45", "25 a 45 km"], ["mais45", "Mais de 45 km"]];
+export const CORRIDA_PROVAS = [["5k", "5 km"], ["10k", "10 km"], ["15k", "15 km"], ["21k", "Meia maratona (21 km)"], ["30k", "30 km"], ["42k", "Maratona (42 km)"], ["55k", "55 km"], ["ultra", "Ultramaratona"], ["nenhuma", "Ainda não sei"]];
+export const CORRIDA_DIAS = [3, 4, 5, 6].map((n) => [n, String(n)]);
+export const CORRIDA_5K = [["nao_sei", "Não sei"], ["ate20", "Menos de 20 min"], ["20a25", "20 a 25 min"], ["25a30", "25 a 30 min"], ["30a40", "30 a 40 min"], ["mais40", "Mais de 40 min"]];
+export const CORRIDA_LESOES = [["joelho", "Joelho"], ["canela", "Canela"], ["tendao", "Tendão de Aquiles"], ["pe", "Pé ou fascite"], ["quadril", "Quadril"], ["costas", "Costas"], ["nenhum", "Nenhuma"]];
+export const CORRIDA_LONGAO = [["sabado", "Sábado"], ["domingo", "Domingo"], ["livre", "Tanto faz"]];
+const correndo = (r) => ["corrida", "ambos"].includes(r.modalidade) || r.esporte === "corrida" || ["5k", "10k", "15k", "21k", "30k", "42k", "55k", "ultra"].includes(r.corridaProva);
 // Pergunta que só aparece para quem tem 60 anos ou mais.
 const idoso = (r, c) => !!c && c.idade !== null && c.idade >= 60;
 
@@ -53,6 +62,15 @@ export const PASSOS = [
     { id: "sono", titulo: "Quanto você dorme, em média?", tipo: "um", opcoes: SONOS },
     { id: "estresse", titulo: "Como está o seu nível de estresse?", tipo: "um", opcoes: ESTRESSES },
   ] },
+  { id: "corrida", titulo: "Sua corrida", dica: "Para o seu personal montar o plano de corrida.", quando: correndo, perguntas: [
+    { id: "corridaTempo", titulo: "Há quanto tempo você corre?", tipo: "um", opcoes: CORRIDA_TEMPO },
+    { id: "corridaKm", titulo: "Quanto você corre por semana hoje?", tipo: "um", opcoes: CORRIDA_KM },
+    { id: "corridaProva", titulo: "Qual prova você quer fazer?", tipo: "um", opcoes: CORRIDA_PROVAS },
+    { id: "corridaDias", titulo: "Quantos dias por semana pode correr?", tipo: "um", opcoes: CORRIDA_DIAS },
+    { id: "corridaMelhor5k", titulo: "Qual o seu melhor tempo nos 5 km?", tipo: "um", opcoes: CORRIDA_5K },
+    { id: "corridaLongao", titulo: "Qual dia é melhor para o treino longo?", tipo: "um", opcoes: CORRIDA_LONGAO },
+    { id: "corridaLesao", titulo: "Já teve lesão de corrida?", tipo: "varios", opcoes: CORRIDA_LESOES },
+  ] },
   { id: "provas", titulo: "Esporte e provas", dica: "Ajuda o seu personal a indicar os testes certos para você.", perguntas: [
     { id: "esporte", titulo: "Você pratica ou compete em algum esporte?", tipo: "um", opcoes: ESPORTES },
     { id: "concurso", titulo: "Vai prestar concurso com prova física (TAF)?", tipo: "um", opcoes: CONCURSOS },
@@ -64,7 +82,7 @@ export const PASSOS = [
   ] },
 ];
 
-const todasAsPerguntas = PASSOS.flatMap((p) => p.perguntas);
+const todasAsPerguntas = PASSOS.flatMap((p) => p.perguntas.map((q) => (p.quando ? { ...q, quando: (r, c) => p.quando(r, c) && (!q.quando || q.quando(r, c)) } : q)));
 export const PERGUNTAS = todasAsPerguntas;
 const rotulo = (lista, v) => (lista.find(([x]) => x === v) || [v, String(v)])[1];
 

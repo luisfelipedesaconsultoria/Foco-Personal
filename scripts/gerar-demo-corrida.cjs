@@ -10,7 +10,7 @@ const { calcular } = require(path.join(raiz, "functions/lib/zonas-corrida"));
 const { comAlvos } = require(path.join(raiz, "functions/lib/corrida"));
 
 const HOJE = "2026-12-21"; // segunda-feira: o plano começa nesse dia
-const base = { nivel: "intermediario", dias: [2, 4, 6, 7], kmAtuais: 25 };
+const base = { nivel: "intermediario", dias: [2, 4, 6, 7], kmAtuais: 25, estimulos: {} };
 const zonas = calcular({ fcMax: 188, fcMaxOrigem: "idade", manual: { vamKmh: 14 }, testes: [] }).zonas;
 
 function montar(prova, semanas) {

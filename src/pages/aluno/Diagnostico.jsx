@@ -69,11 +69,13 @@ export default function Diagnostico() {
     }
   }, [data, carregado]);
 
-  const atual = PASSOS[passo - 1];
   const contexto = data ? data.contexto || null : null;
+  // Passos que valem para esta pessoa (o de corrida só aparece para quem corre ou quer correr).
+  const passos = useMemo(() => PASSOS.filter((p) => !p.quando || p.quando(respostas, contexto)), [respostas, contexto]);
+  const atual = passos[Math.min(passo, passos.length) - 1];
   const perguntas = useMemo(() => atual.perguntas.filter((p) => !p.quando || p.quando(respostas, contexto)), [atual, respostas, contexto]);
   const { feitas, total } = progresso(respostas, contexto);
-  const ultimo = passo === PASSOS.length;
+  const ultimo = passo >= passos.length;
   const sair = () => navigate(primeira ? "/aluno" : "/aluno/perfil", { replace: primeira });
   const mudar = (id) => (v) => setRespostas((r) => {
     const novo = { ...r };
@@ -108,7 +110,7 @@ export default function Diagnostico() {
         <ErrorState message={error} onRetry={reload} />
       ) : (
         <>
-          <div className="mt-5"><BarraDePassos passos={PASSOS.map((p) => p.titulo.replace(/^Sua? /, "").replace(/^Seu /, ""))} atual={passo} className="mb-1" /></div>
+          <div className="mt-5"><BarraDePassos passos={passos.map((p) => p.titulo.replace(/^Sua? /, "").replace(/^Seu /, ""))} atual={passo} className="mb-1" /></div>
           <div className="text-[0.75rem] text-muted mt-3" data-testid="diagnostico-progresso">{feitas} de {total} perguntas respondidas</div>
           <div className="font-display font-bold text-[1.25rem] mt-4">{atual.titulo}</div>
           <div className="text-[0.8125rem] text-muted mt-0.5">{atual.dica}</div>

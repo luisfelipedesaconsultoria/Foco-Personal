@@ -28,7 +28,31 @@ const corridasBase = () => [
   { id: "cr5", data: doInicio(10), distanciaKm: 8, duracaoSeg: 3060, esforco: 7, fcMedia: 158, desnivelM: 31, origem: "tcx", dor: true, comentario: "Senti o joelho no final.", semana: 2 },
 ];
 
-const estado = { modo: "travas", ajuste: "aprovar", liberadas: [], ativo: true, historico: null, proposta: null, revisadas: {} };
+const estado = { modo: "travas", ajuste: "aprovar", liberadas: [], ativo: true, historico: null, proposta: null, revisadas: {}, info: null, rascunho: null, ed: { ativo: { semanas: {}, sessoes: {} }, rascunho: { semanas: {}, sessoes: {} } } };
+
+// A prova do plano (a demonstração usa sempre o mesmo plano de 10 km como base; só o nome muda).
+const infoDaProva = (prova) => {
+  const p = BASE.previas[prova] || BASE.previas["10k"];
+  return { prova: p.prova, provaNome: p.provaNome, distanciaKm: p.distanciaKm, semanasTotal: p.semanasTotal };
+};
+const NOME_ESTIMULO = { leve: "Rodagem leve", recuperacao: "Recuperação", longao: "Longão", longao_progressivo: "Longão progressivo", limiar: "Tempo run", cruise: "Limiar intervalado", progressivo: "Corrida progressiva", moderado: "Ritmo moderado", intervalado: "Intervalado", piramide: "Intervalado em pirâmide", tiros: "Tiros curtos", fartlek: "Fartlek", subidas: "Subidas curtas", ladeira: "Ladeira", ritmo: "Ritmo de prova" };
+const TIPO_DO_ESTIMULO = { tiros: "repeticao", longao_progressivo: "longao" };
+
+// O plano-base, com o que o personal editou (texto da semana, treino trocado, distância, dia, nota e blocos).
+function planoBase(rascunho) {
+  const d = rascunho ? Math.round((dia(segundaDe(hoje())) + 7 * DIA - dia(BASE.ativo.inicio)) / DIA) : deslocamento();
+  const info = rascunho ? estado.rascunho : estado.info;
+  let plano = deslocar(BASE.ativo, d);
+  if (info) plano = { ...plano, prova: info.prova, provaNome: info.provaNome, distanciaKm: info.distanciaKm };
+  const ed = estado.ed[rascunho ? "rascunho" : "ativo"];
+  const semanas = plano.semanas.map((s) => {
+    const sessoes = s.sessoes.map((x) => (ed.sessoes[x.id] ? { ...x, ...ed.sessoes[x.id], editada: true } : x)).sort((a, b) => a.dia - b.dia);
+    const mexeu = sessoes.some((x) => x.editada) || ed.semanas[s.n];
+    const volumeKm = Math.round(sessoes.reduce((t, x) => t + x.distanciaKm, 0) * 10) / 10;
+    return { ...s, ...(ed.semanas[s.n] || {}), sessoes, volumeKm, longaoKm: Math.max(...sessoes.filter((x) => x.tipo === "longao").map((x) => x.distanciaKm), 0), ...(mexeu ? { editada: true } : {}) };
+  });
+  return { ...plano, semanas };
+}
 const iniciar = () => {
   if (!estado.historico) {
     estado.historico = corridasBase();
@@ -36,11 +60,21 @@ const iniciar = () => {
   }
 };
 
-function visao(papel) {
+const resumoRascunho = () => (estado.rascunho ? { id: "rascunho-demo", prova: estado.rascunho.prova, provaNome: estado.rascunho.provaNome, semanasTotal: estado.rascunho.semanasTotal, criadoEm: new Date().toISOString() } : null);
+
+// O rascunho: o personal vê o plano inteiro e edita; o aluno nunca vê.
+function visaoRascunho() {
+  if (!estado.rascunho) return { ativo: false };
+  const plano = planoBase(true);
+  const lista = plano.semanas.map((s) => ({ n: s.n, inicio: s.inicio, fase: s.fase, faseNome: s.faseNome, tipo: s.tipo, nome: s.nome, volumeKm: s.volumeKm, longaoKm: s.longaoKm, estado: "bloqueada" }));
+  return { ativo: true, rascunho: true, id: "rascunho-demo", prova: plano.prova, provaNome: plano.provaNome, distanciaKm: plano.distanciaKm, dataProva: plano.dataProva, inicio: plano.inicio, semanasTotal: plano.semanas.length, semanas: lista, plano, viabilidade: plano.viabilidade, avisos: plano.avisos, resumo: plano.resumo, zonas: BASE.zonas, historico: [], liberadas: [], proposta: null, alertas: [], ajustes: [] };
+}
+
+function visao(papel, rascunho = false) {
   iniciar();
-  if (!estado.ativo) return { ativo: false, sugestaoKm: papel === "treinador" ? 24 : null };
-  const d = deslocamento();
-  const plano = deslocar(BASE.ativo, d);
+  if (rascunho) return visaoRascunho();
+  if (!estado.ativo) return { ativo: false, rascunho: papel === "treinador" ? resumoRascunho() : undefined, sugestaoKm: papel === "treinador" ? 24 : null };
+  const plano = planoBase(false);
   const total = plano.semanas.length;
   const natural = Math.min(Math.floor((dia(hoje()) - dia(plano.inicio)) / DIA / 7), total - 1);
   const ultimaComDor = [...estado.historico].sort((a, b) => a.data.localeCompare(b.data)).pop();
@@ -71,6 +105,7 @@ function visao(papel) {
     modo: estado.modo, ajuste: estado.ajuste,
     liberacao: { aguardando: segurada, motivo, texto: segurada ? textos[motivo] : null, proxima: segurada ? natural + 1 : null },
     semanaAtual, hoje: hojeSessao, proxima, semanas: lista, zonas: BASE.zonas, historico,
+    ...(papel === "treinador" ? { rascunho: resumoRascunho() } : {}),
   };
   if (papel === "treinador") {
     Object.assign(saida, {
@@ -83,7 +118,26 @@ function visao(papel) {
   return saida;
 }
 
-export const demoCorrida = (papel) => visao(papel);
+export const demoCorrida = (papel, rascunho = false) => visao(papel, rascunho);
+
+// O plano que o sistema sugere a partir da anamnese de corrida (a conta é a do servidor: functions/lib/corrida-sugestao.js).
+export const demoSugestaoCorrida = () => ({
+  success: true,
+  respondeu: true,
+  corpo: { origem: "sugerido", prova: "21k", nivel: "intermediario", dias: [2, 4, 6, 7], diaLongao: 7, kmAtuais: 24, progressao: 8, modelo: "classica", distribuicao: "piramidal", estimulos: { tiros: false } },
+  motivos: [
+    { id: "kmAtuais", texto: "Começa de 24 km por semana: é a média das corridas que ela registrou nas últimas 4 semanas." },
+    { id: "nivel", texto: "Nível intermediário: já tem rotina de corrida, mas ainda há espaço para crescer com segurança." },
+    { id: "prova", texto: "A prova que a aluna disse que quer fazer." },
+    { id: "dias", texto: "4 dias por semana, como a aluna pode." },
+    { id: "longao", texto: "Longão no domingo, o dia que ela prefere." },
+    { id: "progressao", texto: "O volume sobe até 8% por semana, um ritmo seguro para quem já corre." },
+    { id: "estimulos", texto: "Tiros curtos ficam desligados por causa da dor no joelho relatada: o impacto alto é o que mais pesa nesses casos." },
+    { id: "modelo", texto: "Periodização clássica: base, desenvolvimento e específico, a mais segura e previsível." },
+    { id: "distribuicao", texto: "Intensidade piramidal: mais treino moderado, bom para provas longas e para quem ainda constrói base." },
+  ],
+  avisos: [],
+});
 
 // A prévia do assistente: o plano pronto da prova escolhida; com outra duração, a curva é reamostrada (só demonstração).
 export function demoGerarCorrida(corpo) {
@@ -97,12 +151,42 @@ export function demoGerarCorrida(corpo) {
 }
 
 export function demoAtribuirCorrida(corpo) {
+  if (corpo.rascunho) {
+    const info = infoDaProva(corpo.prova);
+    estado.rascunho = { ...info };
+    estado.ed.rascunho = { semanas: {}, sessoes: {} };
+    return { success: true, ...visao("treinador", true) };
+  }
   estado.ativo = true;
   estado.liberadas = [];
   estado.historico = null;
+  estado.info = infoDaProva(corpo.prova);
+  estado.ed.ativo = { semanas: {}, sessoes: {} };
   if (corpo.modo) estado.modo = corpo.modo;
   if (corpo.ajuste) estado.ajuste = corpo.ajuste;
   return { success: true, ...visao("treinador") };
+}
+
+// Edição de uma semana ou de um treino (só guarda o que mudou; a conta de verdade é do servidor).
+function editar(corpo) {
+  const ed = estado.ed[corpo.rascunho ? "rascunho" : "ativo"];
+  if (corpo.acao === "editar_semana") {
+    const campos = {};
+    if (corpo.explicacao !== undefined) Object.assign(campos, corpo.explicacao.trim() ? { explicacao: corpo.explicacao.trim(), explicacaoEditada: true } : { explicacaoEditada: false });
+    if (corpo.nota !== undefined) campos.nota = corpo.nota;
+    ed.semanas[corpo.semana] = { ...(ed.semanas[corpo.semana] || {}), ...campos };
+    return;
+  }
+  const base = planoBase(!!corpo.rascunho).semanas.find((s) => s.n === Number(corpo.semana));
+  const atual = base && base.sessoes.find((x) => x.id === corpo.id);
+  if (!atual) return;
+  const patch = {};
+  if (corpo.trocarPara) Object.assign(patch, { tipo: TIPO_DO_ESTIMULO[corpo.trocarPara] || corpo.trocarPara, nome: NOME_ESTIMULO[corpo.trocarPara] || atual.nome });
+  if (corpo.distanciaKm !== undefined) patch.distanciaKm = Number(corpo.distanciaKm);
+  if (corpo.dia !== undefined) Object.assign(patch, { dia: Number(corpo.dia), data: texto(dia(base.inicio) + (Number(corpo.dia) - 1) * DIA) });
+  if (corpo.nota !== undefined) patch.nota = corpo.nota;
+  if (corpo.blocos) patch.blocos = corpo.blocos.map((b) => ({ ...b, alvo: null }));
+  ed.sessoes[corpo.id] = { ...(ed.sessoes[corpo.id] || {}), ...patch };
 }
 
 export function demoAcaoCorrida(corpo) {
@@ -113,6 +197,20 @@ export function demoAcaoCorrida(corpo) {
     if (corpo.ajuste) estado.ajuste = corpo.ajuste;
   }
   if (corpo.acao === "proposta") estado.proposta = null;
+  if (corpo.acao === "editar_semana" || corpo.acao === "editar_sessao") {
+    editar(corpo);
+    return { success: true, ...visao("treinador", !!corpo.rascunho) };
+  }
+  if (corpo.acao === "descartar") { estado.rascunho = null; return { success: true, rascunho: null }; }
+  if (corpo.acao === "publicar" && estado.rascunho) {
+    estado.ativo = true;
+    estado.liberadas = [];
+    estado.historico = null;
+    estado.info = { ...estado.rascunho };
+    estado.ed.ativo = estado.ed.rascunho;
+    estado.rascunho = null;
+    estado.ed.rascunho = { semanas: {}, sessoes: {} };
+  }
   if (corpo.acao === "encerrar") { estado.ativo = false; return { success: true, ativo: false }; }
   return { success: true, ...visao("treinador") };
 }

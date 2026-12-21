@@ -3,10 +3,12 @@
 // os arquivos de relógio em lib/corrida-arquivos.js e as zonas em lib/zonas-do-aluno.js. Aqui fica só a cola e o banco.
 //
 // Tabelas: planos_corrida (o plano inteiro em `plano`, jsonb) e corridas_registradas (o que o aluno correu).
+// Status: ativo (o aluno vê), rascunho (o personal monta e só publica quando quiser; o aluno não vê nem é avisado) e encerrado.
 // Dentro de `plano` (além do que o gerador devolve) moram: liberadas (semanas que o personal abriu), proposta (reajuste esperando o OK),
 // dispensadas (reajustes que o personal recusou) e avisoSemana (a semana que já gerou aviso de "aguardando liberação").
 
-const { lerParametros, gerarPlano, somar, NOME_COOPER } = require('./corrida-plano');
+const { lerParametros, gerarPlano, somar, segundaDe, NOME_COOPER } = require('./corrida-plano');
+const { preservarEditadas } = require('./corrida-edicao');
 const { indiceDaData, reavaliar, sinalParaSegurar, resumoDaSemana } = require('./corrida-carga');
 const { aplicarLiberacao, ROTULO_MOTIVO } = require('./liberacao');
 const { montarZonasDoAluno } = require('./zonas-do-aluno');
@@ -31,6 +33,12 @@ async function lerAluno(supabase, alunoId) {
 
 async function planoAtivo(supabase, alunoId) {
   const { data, error } = await supabase.from('planos_corrida').select('*').eq('aluno_id', alunoId).eq('status', 'ativo').order('criado_em', { ascending: false }).limit(1).maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+async function planoRascunho(supabase, alunoId) {
+  const { data, error } = await supabase.from('planos_corrida').select('*').eq('aluno_id', alunoId).eq('status', 'rascunho').order('criado_em', { ascending: false }).limit(1).maybeSingle();
   if (error) throw error;
   return data;
 }
@@ -60,20 +68,51 @@ async function montarPlano(supabase, { aluno, regras }, corpo, { hoje = hojeBR()
   return { plano: gerarPlano(lido.valor), zonas };
 }
 
+// `corpo.rascunho`: grava como rascunho (o aluno não vê e nada é encerrado); o personal publica depois. Um rascunho por aluno: o novo substitui o anterior.
 async function atribuirPlano(supabase, { aluno, regras }, corpo, { treinadorId, hoje = hojeBR() }) {
   const { plano } = await montarPlano(supabase, { aluno, regras }, corpo, { hoje });
   const modo = ['sistema', 'personal', 'travas'].includes(corpo.modo) ? corpo.modo : regras.liberacao.corrida;
   const ajuste = ['automatico', 'aprovar'].includes(corpo.ajuste) ? corpo.ajuste : regras.corrida.ajuste;
+  const rascunho = corpo.rascunho === true;
   const agora = new Date().toISOString();
-  const { error: e1 } = await supabase.from('planos_corrida').update({ status: 'encerrado', atualizado_em: agora }).eq('aluno_id', aluno.id).eq('status', 'ativo');
+  const { error: e1 } = await supabase.from('planos_corrida').update({ status: 'encerrado', atualizado_em: agora }).eq('aluno_id', aluno.id).eq('status', rascunho ? 'rascunho' : 'ativo');
   if (e1) throw e1;
   const { data, error } = await supabase
     .from('planos_corrida')
-    .insert({ aluno_id: aluno.id, treinador_id: treinadorId, prova: plano.prova, data_prova: plano.dataProva, inicio: plano.inicio, status: 'ativo', modo_liberacao: modo, ajuste, plano: { ...plano, liberadas: [], proposta: null, dispensadas: [], avisoSemana: null } })
+    .insert({ aluno_id: aluno.id, treinador_id: treinadorId, prova: plano.prova, data_prova: plano.dataProva, inicio: plano.inicio, status: rascunho ? 'rascunho' : 'ativo', modo_liberacao: modo, ajuste, plano: { ...plano, liberadas: [], proposta: null, dispensadas: [], avisoSemana: null } })
     .select()
     .single();
   if (error) throw error;
-  await notificarAluno(supabase, { treinadorId, alunoId: aluno.id, titulo: 'Plano de corrida novo', corpo: `${plano.provaNome}: ${plano.semanasTotal} semanas montadas pelo seu personal. Abra para ver a semana.`, tipo: 'treino', caminho: '/aluno/corrida', regra: 'treino_novo' }).catch(() => {});
+  if (!rascunho) await avisarPlanoNovo(supabase, treinadorId, aluno.id, plano);
+  return data;
+}
+
+const avisarPlanoNovo = (supabase, treinadorId, alunoId, plano) => notificarAluno(supabase, { treinadorId, alunoId, titulo: 'Plano de corrida novo', corpo: `${plano.provaNome}: ${plano.semanasTotal} semanas montadas pelo seu personal. Abra para ver a semana.`, tipo: 'treino', caminho: '/aluno/corrida', regra: 'treino_novo' }).catch(() => {});
+
+// Move o plano inteiro algumas semanas para a frente (datas das semanas, dos treinos e da prova), sem mexer em mais nada.
+function deslocarPlano(plano, semanas) {
+  if (!semanas) return plano;
+  const d = semanas * 7;
+  return {
+    ...plano,
+    inicio: somar(plano.inicio, d),
+    dataProva: somar(plano.dataProva, d),
+    deslocadoSemanas: (plano.deslocadoSemanas || 0) + semanas,
+    parametros: { ...plano.parametros, dataProva: plano.parametros.dataProva ? somar(plano.parametros.dataProva, d) : plano.parametros.dataProva },
+    semanas: plano.semanas.map((s) => ({ ...s, inicio: somar(s.inicio, d), sessoes: s.sessoes.map((x) => ({ ...x, data: somar(x.data, d) })) })),
+  };
+}
+
+// Publica o rascunho: o plano ativo anterior é encerrado e o aluno é avisado. Se o rascunho já começaria no passado, as datas andam para a semana atual.
+async function publicarRascunho(supabase, linha, { aluno }, { treinadorId, hoje = hojeBR() }) {
+  const semanasAtras = Math.max(0, Math.round((Date.parse(`${segundaDe(hoje)}T00:00:00Z`) - Date.parse(`${linha.plano.inicio}T00:00:00Z`)) / (7 * 86400000)));
+  const plano = deslocarPlano(linha.plano, semanasAtras);
+  const agora = new Date().toISOString();
+  const { error: e1 } = await supabase.from('planos_corrida').update({ status: 'encerrado', atualizado_em: agora }).eq('aluno_id', aluno.id).eq('status', 'ativo');
+  if (e1) throw e1;
+  const { data, error } = await supabase.from('planos_corrida').update({ status: 'ativo', inicio: plano.inicio, data_prova: plano.dataProva, plano, atualizado_em: agora }).eq('id', linha.id).select().single();
+  if (error) throw error;
+  await avisarPlanoNovo(supabase, treinadorId, aluno.id, plano);
   return data;
 }
 
@@ -146,6 +185,7 @@ async function visaoDoPlano(supabase, linha, { aluno, regras }, { papel, hoje = 
 
   const saida = {
     ativo: true,
+    rascunho: linha.status === 'rascunho',
     id: linha.id,
     prova: p.prova,
     provaNome: p.provaNome,
@@ -193,7 +233,7 @@ function aplicarProposta(plano, proposta, hoje, origem) {
   for (const [n, f] of Object.entries(proposta.fatores)) fatores[n] = arred((fatores[n] || 1) * f, 3);
   const par = { ...plano.parametros, fatores };
   const ajustes = [...(plano.ajustes || []), { em: hoje, origem, tipo: proposta.tipo, semanaDe: proposta.semanaDe, motivo: proposta.motivo, deKm: proposta.deKm, paraKm: proposta.paraKm }];
-  const novo = gerarPlano(par, { ajustes });
+  const novo = preservarEditadas(gerarPlano(par, { ajustes }), plano); // semanas que o personal editou não mudam
   return { ...novo, liberadas: plano.liberadas || [], proposta: null, dispensadas: plano.dispensadas || [], avisoSemana: plano.avisoSemana || null };
 }
 
@@ -309,4 +349,4 @@ async function registrarCorrida(supabase, { aluno, regras }, corpo, { origem = '
   return data;
 }
 
-module.exports = { montarPlano, atribuirPlano, planoAtivo, corridasDoAluno, lerAluno, visaoDoPlano, reavaliarPlano, decidirProposta, avisarSeAguardando, registrarCorrida, lerCorrida, gravarPlano, resumoCorrida, comAlvos, kmRecentes };
+module.exports = { montarPlano, atribuirPlano, publicarRascunho, deslocarPlano, planoRascunho, planoAtivo, corridasDoAluno, lerAluno, visaoDoPlano, reavaliarPlano, decidirProposta, avisarSeAguardando, registrarCorrida, lerCorrida, gravarPlano, resumoCorrida, comAlvos, kmRecentes };

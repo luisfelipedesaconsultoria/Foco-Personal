@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAgenda, useResumo, useHRSessions, useTreinoAtribuido } from "../hooks/useData";
-import { hojeLocal, horaDe } from "../lib/agendaUi";
+import { hojeLocal, horaDe, aparenciaDe, diaCompleto } from "../lib/agendaUi";
 import { PrimaryButton } from "./ui";
 import Cheguei from "./Cheguei";
 import { Contornos } from "./Campo";
@@ -9,7 +9,7 @@ import { ArcoSegmentado, Blocos } from "./Medidores";
 import RotinaSemana from "./RotinaSemana";
 import CheckinRapido from "./CheckinRapido";
 import { diasDaSemana } from "../lib/checkinDiario";
-import { IconDumbbell, IconPin, IconTimer, IconHeartbeat, IconArrowRight } from "../icons";
+import { IconDumbbell, IconPin, IconTimer, IconHeartbeat, IconArrowRight, IconCheck, IconChevronRight } from "../icons";
 
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 
@@ -93,12 +93,12 @@ export function HeroiAluno({ aluno }) {
   const navigate = useNavigate();
   const { proximo, treino, exercicios, agora } = useAgora(aluno);
 
-  const casca = "relative overflow-hidden rounded-[28px] p-5 border border-green/30";
+  const casca = "relative overflow-hidden rounded-[22px] p-4 border border-green/30";
   const fundo = { background: "color-mix(in srgb, rgb(var(--c-marca)) 12%, rgb(var(--c-surface)))" };
   const pano = (Icone) => (
     <>
-      <Contornos seed={7} w={360} h={260} style={{ opacity: 0.14, stroke: "rgb(var(--c-marca))" }} />
-      <span aria-hidden="true" className="absolute -right-8 -bottom-10 text-green opacity-[0.16] -rotate-12 pointer-events-none"><Icone size={220} strokeWidth={1.2} /></span>
+      <Contornos seed={7} w={360} h={160} style={{ opacity: 0.14, stroke: "rgb(var(--c-marca))" }} />
+      <span aria-hidden="true" className="absolute -right-6 -bottom-8 text-green opacity-[0.16] -rotate-12 pointer-events-none"><Icone size={130} strokeWidth={1.2} /></span>
     </>
   );
 
@@ -110,10 +110,10 @@ export function HeroiAluno({ aluno }) {
         {pano(IconPin)}
         <div className="relative">
           <div className="rotulo-atleta text-greenText">Hoje · {horaDe(proximo.quando)} · {faltam}</div>
-          <div className="titulo-atleta text-[2.5rem] mt-2 break-words">{proximo.titulo || "Seu atendimento"}</div>
+          <div className="titulo-atleta text-[1.625rem] mt-1.5 break-words">{proximo.titulo || "Seu atendimento"}</div>
           {(proximo.detalhe || proximo.local) && <div className="text-[0.875rem] text-ink/75 mt-1.5 break-words">{proximo.detalhe || proximo.local}</div>}
-          <Cheguei variante="heroi" className="mt-5" />
-          <button onClick={() => navigate("/aluno/agenda")} className="mt-3 w-full min-h-[44px] text-[0.8125rem] font-extrabold text-greenText toque">Não vou poder ir · avisar ou sugerir outro horário</button>
+          <Cheguei variante="heroi" className="mt-3" />
+          <button onClick={() => navigate("/aluno/agenda")} className="mt-2 w-full min-h-[44px] text-[0.8125rem] font-extrabold text-greenText toque">Não vou poder ir · avisar ou sugerir outro horário</button>
         </div>
       </div>
     );
@@ -124,9 +124,9 @@ export function HeroiAluno({ aluno }) {
         {pano(IconDumbbell)}
         <div className="relative">
           <div className="rotulo-atleta text-greenText">Hoje · treino</div>
-          <div className="titulo-atleta text-[2.5rem] mt-2 break-words">{treino.treinoHoje.title}</div>
-          <div className="text-[0.875rem] text-ink/75 mt-1.5">{plural(exercicios.length, "exercício", "exercícios")}</div>
-          <PrimaryButton seta onClick={() => navigate("/aluno/treino")} className="!mt-5">Ver treino</PrimaryButton>
+          <div className="titulo-atleta text-[1.625rem] mt-1.5 break-words">{treino.treinoHoje.title}</div>
+          <div className="text-[0.8125rem] text-ink/75 mt-1">{plural(exercicios.length, "exercício", "exercícios")}</div>
+          <PrimaryButton seta onClick={() => navigate("/aluno/treino")} className="!mt-3">Ver treino</PrimaryButton>
         </div>
       </div>
     );
@@ -180,26 +180,70 @@ export function AneisSemana({ aluno }) {
 }
 
 // A semana em sete dias (segunda a domingo): uma célula por dia, com a marca de quem treinou e o dia de hoje destacado.
+// Um toque no dia abre o que está programado para ele (atendimento, treino, corrida, cardio); outro toque fecha.
 export function SemanaTira({ aluno }) {
+  const navigate = useNavigate();
   const { resumo, meta, feitos } = useMetaSemana(aluno);
+  const { data: treino } = useTreinoAtribuido();
   const treinadas = new Set(resumo?.semana?.datasTreinadas || []);
   const hoje = hojeLocal();
   const dias = diasDaSemana(hoje);
+  const { data: agenda } = useAgenda(dias[0].data, dias[6].data, null, "aluno");
+  const [aberto, setAberto] = useState(null);
+  const eventos = (agenda?.eventos || []).filter((e) => e.dia === aberto);
+  const comTreinoDeHoje = aberto === hoje && treino?.treinoHoje?.exercicios?.length;
   const texto = feitos >= meta ? "Meta da semana batida" : `${feitos} de ${meta} treinos esta semana`;
+  const linha = "w-full flex items-center gap-3 min-h-[52px] py-2 text-left toque";
   return (
-    <div data-testid="semana-tira" role="img" aria-label={texto} className="flex gap-1.5">
-      {dias.map(({ data: d, rotulo }) => {
-        const feito = treinadas.has(d);
-        const ehHoje = d === hoje;
-        const futuro = d > hoje;
-        return (
-          <div key={d} data-dia={d} className={`flex-1 h-[70px] rounded-[12px] flex flex-col items-center justify-center gap-1 ${ehHoje ? "bg-green text-onGreen" : "bg-surface"} ${futuro ? "opacity-60" : ""}`}>
-            <span className={`text-[0.6875rem] font-extrabold tracking-[0.06em] ${ehHoje ? "opacity-80" : "text-muted"}`}>{rotulo}</span>
-            <span className="numeral text-[1.125rem]">{Number(d.slice(8, 10))}</span>
-            <span className={`foco-ponto ${feito ? (ehHoje ? "" : "text-green") : "opacity-25"}`} aria-hidden="true" />
-          </div>
-        );
-      })}
+    <div data-testid="semana-tira">
+      <div role="group" aria-label={`Sua semana. ${texto}`} className="flex gap-1.5">
+        {dias.map(({ data: d, rotulo }) => {
+          const feito = treinadas.has(d);
+          const ehHoje = d === hoje;
+          const futuro = d > hoje;
+          const tem = (agenda?.eventos || []).some((e) => e.dia === d && e.tipo !== "pagamento");
+          const nome = diaCompleto(d);
+          return (
+            <button key={d} type="button" data-dia={d} aria-pressed={aberto === d} aria-label={`${nome}${feito ? ", treino feito" : ""}${tem ? ", tem programação" : ""}`} onClick={() => setAberto(aberto === d ? null : d)} className={`toque flex-1 h-[64px] rounded-[12px] flex flex-col items-center justify-center gap-0.5 ${ehHoje ? "bg-green text-onGreen" : "bg-surface"} ${futuro && aberto !== d ? "opacity-70" : ""} ${aberto === d ? "ring-2 ring-green ring-offset-1 ring-offset-bg" : ""}`}>
+              <span className={`text-[0.6875rem] font-extrabold tracking-[0.06em] ${ehHoje ? "opacity-80" : "text-muted"}`}>{rotulo}</span>
+              <span className="numeral text-[1.125rem]">{Number(d.slice(8, 10))}</span>
+              <span className={`foco-ponto ${feito ? (ehHoje ? "" : "text-green") : tem ? "opacity-60" : "opacity-20"}`} aria-hidden="true" />
+            </button>
+          );
+        })}
+      </div>
+      {aberto && (
+        <section className="mt-2 rounded-[16px] bg-surface px-3.5 py-1.5 page-enter" aria-label={`Programação de ${diaCompleto(aberto)}`} data-testid="semana-dia">
+          <div className="pt-2 text-[0.75rem] font-extrabold uppercase tracking-wider text-muted">{aberto === hoje ? "Hoje" : diaCompleto(aberto)}</div>
+          <ul className="divide-y divide-line">
+            {comTreinoDeHoje ? (
+              <li>
+                <button type="button" onClick={() => navigate("/aluno/treino")} className={linha}>
+                  <IconDumbbell size={19} color="rgb(var(--c-marca-texto))" />
+                  <span className="flex-1 min-w-0"><b className="block text-[0.9375rem] break-words">{treino.treinoHoje.title}</b><span className="block text-[0.75rem] text-muted">Treino de hoje · {plural(treino.treinoHoje.exercicios.length, "exercício", "exercícios")}</span></span>
+                  <IconChevronRight size={15} color="rgb(var(--c-muted))" />
+                </button>
+              </li>
+            ) : null}
+            {eventos.map((e) => {
+              const t = aparenciaDe(e);
+              const Icone = t.icone;
+              return (
+                <li key={e.id}>
+                  <button type="button" onClick={() => e.destino && navigate(e.destino)} className={linha}>
+                    <span style={{ color: t.cor }} className="flex-shrink-0"><Icone size={19} /></span>
+                    <span className="flex-1 min-w-0"><b className="block text-[0.9375rem] break-words">{e.titulo}</b><span className="block text-[0.75rem] text-muted truncate">{[t.rotulo, !t.semHora && e.quando ? horaDe(e.quando) : null, e.detalhe].filter(Boolean).join(" · ")}</span></span>
+                    {e.feita || e.tipo === "treino" || e.tipo === "cardio" ? <IconCheck size={16} color="rgb(var(--c-marca-texto))" /> : <IconChevronRight size={15} color="rgb(var(--c-muted))" />}
+                  </button>
+                </li>
+              );
+            })}
+            {!comTreinoDeHoje && !eventos.length ? (
+              <li className="py-3 text-[0.8125rem] text-muted leading-relaxed">{treinadas.has(aberto) ? "Treino feito neste dia." : aberto < hoje ? "Nada registrado neste dia." : "Nada programado para este dia. Descanso também faz parte do plano."}</li>
+            ) : null}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }

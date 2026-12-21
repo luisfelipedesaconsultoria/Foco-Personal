@@ -229,10 +229,18 @@ test('as opções do formulário do aluno são as mesmas que o servidor aceita',
   mesmo(C.SONOS, D.SONOS);
   mesmo(C.ESTRESSES, D.ESTRESSES);
   mesmo(C.FOCOS, D.FOCOS);
+  mesmo(C.CORRIDA_TEMPO, D.CORRIDA_TEMPO);
+  mesmo(C.CORRIDA_KM, D.CORRIDA_KM);
+  mesmo(C.CORRIDA_PROVAS, D.CORRIDA_PROVAS);
+  assert.deepEqual(valores(C.CORRIDA_DIAS), D.CORRIDA_DIAS);
+  mesmo(C.CORRIDA_5K, D.CORRIDA_5K);
+  mesmo(C.CORRIDA_LESOES, [...D.CORRIDA_LESOES, 'nenhum']);
+  mesmo(C.CORRIDA_LONGAO, D.CORRIDA_LONGAO);
+  mesmo(C.CORRIDA_PROVAS.filter(([v]) => v !== 'nenhuma'), require('../lib/corrida-provas').IDS);
   mesmo(C.CUIDADOS, [...Object.keys(require('../lib/complementos').REGIOES), 'nenhum']);
   mesmo(C.PERGUNTAS.find((p) => p.id === 'objetivo').opcoes, D.OBJETIVOS);
   // toda resposta possível do formulário passa na validação do servidor
-  const tudo = { objetivo: 'forca', modalidade: 'ambos', foco: 'peito', experiencia: '6m_2a', situacao: 'treinando', dias: 6, minutos: 90, local: 'casa', equipamentos: ['halteres', 'banco'], cuidados: ['ombro'], condicoes: ['asma'], sono: '6a7', estresse: 'medio', dorTexto: 'x', evitar: 'y', observacoes: 'z', metaTexto: 'w', metaData: '2027-06-01' };
+  const tudo = { corridaTempo: 'mais2a', corridaKm: 'ate10', corridaProva: 'ultra', corridaDias: 6, corridaMelhor5k: 'ate20', corridaLongao: 'sabado', corridaLesao: ['joelho'], objetivo: 'forca', modalidade: 'ambos', foco: 'peito', experiencia: '6m_2a', situacao: 'treinando', dias: 6, minutos: 90, local: 'casa', equipamentos: ['halteres', 'banco'], cuidados: ['ombro'], condicoes: ['asma'], sono: '6a7', estresse: 'medio', dorTexto: 'x', evitar: 'y', observacoes: 'z', metaTexto: 'w', metaData: '2027-06-01' };
   assert.ok(!D.validar(tudo).erro);
   const ids = C.PERGUNTAS.map((p) => p.id);
   for (const k of Object.keys(tudo)) assert.ok(ids.includes(k), `o formulário pergunta ${k}`);

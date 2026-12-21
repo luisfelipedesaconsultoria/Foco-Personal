@@ -17,6 +17,8 @@
 
 const { PROVAS, ORDEM, SEMANAS, distanciaDa, metasDaProva, previsaoMin } = require('./corrida-provas');
 const { zonasDeRitmo } = require('./zonas-corrida');
+const { estimulosAtivos, lerEstimulos, resolverQualidade, fasesDasSemanas, qualidadesDoModelo, MODELOS, MODELOS_IDS } = require('./corrida-estimulos');
+const { explicarSemana } = require('./corrida-explicacao');
 
 const PROGRESSOES = [5, 8, 10];
 const DISTRIBUICOES = ['polarizado', 'piramidal'];
@@ -28,6 +30,7 @@ const NOME_COOPER = 'Teste de Cooper: corrida de 12 minutos (metros)';
 const CAMINHADA_CORRIDA = [[1, 2], [1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [8, 1], [10, 1]];
 const KMH_CAMINHADA = 5.5;
 const ROTULO_FASE = { base: 'Base', desenvolvimento: 'Desenvolvimento', especifico: 'Específico', polimento: 'Polimento', prova: 'Semana da prova' };
+const ORIGENS = ['sugerido', 'automatico', 'manual'];
 
 const arred = (n, c = 1) => Math.round(n * 10 ** c) / 10 ** c;
 const limitar = (n, a, b) => Math.min(b, Math.max(a, n));
@@ -137,6 +140,31 @@ function sTiros(workKm, repM) {
 }
 const sFartlek = (km) => S('fartlek', 'Fartlek leve', 2, [5, 6], [aquec(1.5), { papel: 'principal', zona: 4, reps: 6, min: 1, pausa: { zona: 2, min: 1.5, tipo: 'trote' } }, { papel: 'principal', zona: 2, km: arred(Math.max(1, km - 4)) }, volta(1)], { nota: 'Brincadeira de ritmo: seis acelerações de 1 minuto, sem cronometrar demais.' });
 const sSubidas = (reps) => S('subidas', 'Subidas', 5, [7, 8], [aquec(2.5), { papel: 'principal', zona: 5, reps, seg: 40, pausa: { zona: 1, seg: 120, tipo: 'caminhada' } }, volta(1.5)], { nota: 'Suba forte e curto, desça caminhando. Força de corrida com pouco impacto.' });
+function sCruise(workMin) {
+  const reps = limitar(Math.round(workMin / 5), 3, 6);
+  return S('cruise', 'Limiar intervalado', 4, [7, 8], [aquec(2), { papel: 'principal', zona: 4, reps, min: Math.max(3, Math.round(workMin / reps)), pausa: { zona: 1, min: 1, tipo: 'trote' } }, volta(1.5)], { nota: 'Blocos firmes de limiar com um minuto de trote entre eles: o mesmo benefício do limiar contínuo, com mais conforto.' });
+}
+function sProgressivo(km) {
+  const total = limitar(km, 5, 14);
+  const z4 = arred(Math.max(1, total * 0.2));
+  const z3 = arred(total * 0.3);
+  return S('progressivo', 'Corrida progressiva', 3, [5, 6], [aquec(1.5), { papel: 'principal', zona: 2, km: arred(total - z3 - z4) }, { papel: 'progressivo', zona: 3, km: z3 }, { papel: 'progressivo', zona: 4, km: z4 }, volta(1.5)], { nota: 'Comece bem leve e acelere a cada bloco. Termine firme, mas controlado.' });
+}
+function sPiramide(workMin) {
+  const passos = workMin >= 13 ? [2, 3, 4, 3, 2] : [1, 2, 3, 2, 1];
+  const blocos = [aquec(2.5)];
+  passos.forEach((m, i) => {
+    blocos.push({ papel: 'principal', zona: 5, min: m });
+    if (i < passos.length - 1) blocos.push({ papel: 'pausa', zona: 1, min: Math.max(1, arred(m / 2)) });
+  });
+  blocos.push(volta(1.5));
+  return S('piramide', 'Intervalado em pirâmide', 5, [8, 9], blocos, { nota: `Tiros de ${passos.join(', ')} minutos, subindo e descendo. Metade do tempo de trote entre eles.` });
+}
+const sLadeira = (reps) => S('ladeira', 'Ladeira', 4, [7, 8], [aquec(2.5), { papel: 'principal', zona: 4, reps, min: 2, pausa: { zona: 1, min: 2, tipo: 'trote na descida' } }, volta(1.5)], { nota: 'Suba firme por 2 minutos em uma ladeira de inclinação moderada e volte trotando. Passada curta e tronco alto.' });
+function sLongaoProgressivo(km) {
+  const fim = arred(Math.min(km * 0.35, 8));
+  return S('longao', 'Longão progressivo', 2, [5, 6], [{ papel: 'principal', zona: 2, km: arred(km - fim) }, { papel: 'progressivo', zona: 3, km: fim }], { nota: 'Comece bem confortável e termine os últimos quilômetros em ritmo moderado, com as pernas já cansadas.' });
+}
 function sRitmoProva(prova, workKm) {
   let bloco;
   if (prova === '5k') bloco = { papel: 'principal', zona: 5, reps: limitar(Math.round(workKm), 3, 6), metros: 1000, pausa: { zona: 1, min: 2.5, tipo: 'trote' } };
@@ -152,6 +180,26 @@ const sTeste = () => S('teste', 'Teste de Cooper (12 min)', 5, [9, 10], [aquec(2
 const sAtivacao = () => S('ativacao', 'Ativação', 2, [3, 4], [{ papel: 'principal', zona: 2, min: 25 }, estimulos(4)], { nota: 'Treino curto para soltar o corpo antes da prova.' });
 const sShakeout = () => S('shakeout', 'Trote de véspera', 1, [2, 3], [{ papel: 'principal', zona: 1, min: 15 }], { nota: 'Só para soltar. Prepare o equipamento e durma bem.' });
 const sProva = (prova, km, zona) => S('prova', `Prova: ${PROVAS[prova].nome.split(' (')[0]}${prova === 'ultra' ? ` (${km} km)` : ''}`, zona, [7, 9], [aquec(prova === 'ultra' || prova === '55k' ? 0.5 : 1.5), { papel: 'prova', zona, km }], { nota: 'Largue no ritmo planejado e guarde energia para o fim. Hidrate e alimente-se como treinou.' });
+
+// Os minutos de limiar de uma semana (Daniels: até 10% do volume, no máximo 10 km).
+const minutosDeLimiar = (V, prog, nivel, ritmo) => Math.round((limitar(Math.min(V * 0.1, 10) * prog, nivel === 'iniciante' ? 1.2 : 1.8, 10) * ritmo(4)) / 60);
+
+// Monta o treino de qualidade `q` para uma semana de volume V, com os limites de Daniels. `prog`: quanto do caminho até o pico (0,6 a 1).
+function construirQualidade(q, { V, prog, k, par, ehPolimento, ritmo }) {
+  switch (q) {
+    case 'limiar': return sLimiar(minutosDeLimiar(V, prog, par.nivel, ritmo));
+    case 'cruise': return sCruise(minutosDeLimiar(V, prog, par.nivel, ritmo));
+    case 'intervalado': return sIntervalado(limitar(Math.min(V * 0.08, 10) * prog, 1.6, 10), prog < 0.75 ? 800 : prog < 0.9 ? 1000 : 1200);
+    case 'piramide': return sPiramide(Math.round((limitar(Math.min(V * 0.08, 10) * prog, 1.6, 10) * ritmo(5)) / 60));
+    case 'tiros': return sTiros(limitar(Math.min(V * 0.05, 8) * prog, 1.2, 8), 300);
+    case 'moderado': return sModerado((limitar(V * 0.14 * prog, 2.5, 12) * ritmo(3)) / 60);
+    case 'progressivo': return sProgressivo(limitar(V * 0.18 * prog, 5, 14));
+    case 'fartlek': return sFartlek(Math.max(5, V * 0.18));
+    case 'subidas': return sSubidas(limitar(5 + Math.floor(k / 2), 5, 10));
+    case 'ladeira': return sLadeira(limitar(4 + Math.floor(k / 3), 4, 8));
+    default: return sRitmoProva(par.prova, ehPolimento ? Math.max(2, V * 0.1) : limitar(V * (['5k', '10k', '15k'].includes(par.prova) ? 0.12 : 0.22) * prog, 3, par.prova === '42k' ? 14 : par.prova === 'ultra' ? 12 : 10));
+  }
+}
 
 // ---------- distribuição dos dias da semana ----------
 function escolherDias(dias, nivel, diaLongao, doisDias = false) {
@@ -296,7 +344,20 @@ function lerParametros(corpo, { hoje, padroes = {}, vamKmh = null, idade = null,
   const alvo = c.tempoAlvoMin === undefined || c.tempoAlvoMin === null || c.tempoAlvoMin === '' ? null : Number(c.tempoAlvoMin);
   if (alvo !== null && (!Number.isFinite(alvo) || alvo < 10 || alvo > 6000)) return { erro: 'Tempo-alvo inválido (em minutos).' };
   const ultraKm = prova === 'ultra' ? distanciaDa('ultra', c.ultraKm) : null;
-  return { valor: { prova, ultraKm, nivel, dias, semanas, dataProva, kmAtuais: km, progressao, distribuicao, diaLongao, diasPernas, tempoAlvoMin: alvo, vamKmh: vamKmh > 0 ? vamKmh : null, idade: Number.isFinite(Number(idade)) && idade !== null ? Number(idade) : null, hoje } };
+  // Filtros da periodização (o personal escolhe; sem escolha, valem o modelo clássico e os padrões do motor).
+  const modelo = c.modelo === undefined || c.modelo === null || c.modelo === '' ? 'classica' : c.modelo;
+  if (!MODELOS_IDS.includes(modelo)) return { erro: 'Escolha um modelo de periodização da lista.' };
+  const est = lerEstimulos(c.estimulos);
+  if (est.erro) return { erro: est.erro };
+  const opcional = (v) => (v === undefined || v === null || v === '' ? null : Number(v));
+  const qualidadesMax = opcional(c.qualidades);
+  if (qualidadesMax !== null && (!Number.isInteger(qualidadesMax) || qualidadesMax < 0 || qualidadesMax > 2)) return { erro: 'Treinos fortes por semana: de 0 a 2.' };
+  const aliviarCada = opcional(c.aliviar);
+  if (aliviarCada !== null && ![3, 4].includes(aliviarCada)) return { erro: 'A semana de alívio vem a cada 3 ou 4 semanas.' };
+  const taperSemanas = opcional(c.taper);
+  if (taperSemanas !== null && (!Number.isInteger(taperSemanas) || taperSemanas < 1 || taperSemanas > 3)) return { erro: 'O polimento dura de 1 a 3 semanas.' };
+  const origem = ORIGENS.includes(c.origem) ? c.origem : 'automatico';
+  return { valor: { prova, ultraKm, nivel, dias, semanas, dataProva, kmAtuais: km, progressao, distribuicao, diaLongao, diasPernas, tempoAlvoMin: alvo, vamKmh: vamKmh > 0 ? vamKmh : null, idade: Number.isFinite(Number(idade)) && idade !== null ? Number(idade) : null, hoje, modelo, estimulos: est.valor, qualidadesMax, aliviarCada, taperSemanas, origem } };
 }
 
 // Datas do plano: de qual segunda ele começa, quantas semanas tem e quando é a prova.
@@ -332,6 +393,9 @@ function calendario(par) {
   return { inicio, semanas, dataProva, avisos };
 }
 
+// A semana de alívio vem a cada quantas semanas: o personal escolhe (3 ou 4); senão 3 para iniciantes e 50+, 4 para os demais.
+const aliviarDe = (par) => par.aliviarCada || (par.nivel === 'iniciante' || (par.idade && par.idade >= 50) ? 3 : 4);
+
 // ---------- viabilidade ----------
 // "Dá para chegar lá?": compara a base, as semanas e o tempo-alvo com o que a prova pede.
 // Devolve { nivel: 'viavel'|'apertado'|'nao_recomendado', motivos, alternativas, ... }.
@@ -342,9 +406,9 @@ function viabilidade(par, cal) {
   let gravidade = 0; // 0 viável, 1 apertado, 2 não recomendado
   const subir = (g) => { gravidade = Math.max(gravidade, g); };
   const metas = metasDaProva(par.prova, par.nivel, par.ultraKm);
-  const aliviar = par.nivel === 'iniciante' || (par.idade && par.idade >= 50) ? 3 : 4;
+  const aliviar = aliviarDe(par);
   const v0 = Math.max(par.kmAtuais == null ? INICIO_MIN_KM[par.nivel] : par.kmAtuais, INICIO_MIN_KM.iniciante);
-  const curva = curvaDeVolume({ total: cal.semanas, taper: Math.min(p.taper, Math.max(1, cal.semanas - 4)), v0, pico: 999, progressao: par.progressao, aliviar });
+  const curva = curvaDeVolume({ total: cal.semanas, taper: Math.min(par.taperSemanas || p.taper, Math.max(1, cal.semanas - 4)), v0, pico: 999, progressao: par.progressao, aliviar });
   const alcancavel = Math.round(curva.topo);
   const necessario = par.prova === 'ultra' ? Math.round(p.picoMin * Math.min(1.3, (par.ultraKm || 80) / 80)) : p.picoMin;
 
@@ -410,16 +474,6 @@ const NOTA_FASE = {
   prova: 'Semana da prova: pouco treino, muito sono e hidratação.',
 };
 
-// Quantas semanas tem cada fase de construção.
-function fasesDeConstrucao(B) {
-  const base = Math.max(2, Math.round(B * 0.35));
-  const des = Math.round(B * 0.35);
-  return { base, des, esp: B - base - des };
-}
-function faseDa(i, B) {
-  const f = fasesDeConstrucao(B);
-  return i < f.base ? 'base' : i < f.base + f.des ? 'desenvolvimento' : 'especifico';
-}
 function tipoDaSemana({ i, B, fase, descarga, polimento, prova }) {
   if (prova) return 'prova';
   if (polimento) return 'polimento';
@@ -433,6 +487,8 @@ function qualidadesDaSemana({ fase, tipo, par, indiceNaFase, nSess }) {
   const longa = ['21k', '30k', '42k', '55k', 'ultra'].includes(par.prova);
   const piramidal = par.distribuicao === 'piramidal';
   if (tipo === 'polimento') return ['ritmo'];
+  const doModelo = qualidadesDoModelo(par.modelo, fase, { nivel: par.nivel, nSess, i: indiceNaFase, longa });
+  if (doModelo) return doModelo;
   if (par.prova === 'ultra' || par.prova === '55k') {
     if (fase === 'base') return [];
     return fase === 'desenvolvimento' ? ['limiar'] : [indiceNaFase % 2 === 0 ? 'ritmo' : 'limiar'];
@@ -457,15 +513,47 @@ function colocarTeste(sessoes, preferir, ritmo) {
   if (alvo >= 0) sessoes[alvo] = { dia: sessoes[alvo].dia, ...fechar(sTeste(), ritmo) };
 }
 
+// Os números de uma semana, somados das sessões (volume, tempo, longão, tempo em cada zona e a distribuição leve/moderado/forte).
+function agregarSemana(sessoes) {
+  const zonasMin = [0, 1, 2, 3, 4].map((z) => arred(sessoes.reduce((t, s) => t + ((s.zonasMin || [])[z] || 0), 0)));
+  const totalMin = zonasMin.reduce((t, x) => t + x, 0) || 1;
+  return {
+    volumeKm: arred(sessoes.reduce((t, s) => t + s.distanciaKm, 0)),
+    duracaoMin: Math.round(sessoes.reduce((t, s) => t + s.duracaoMin, 0)),
+    longaoKm: arred(sessoes.filter((s) => s.tipo === 'longao').reduce((t, s) => Math.max(t, s.distanciaKm), 0)),
+    zonasMin,
+    distribuicao: { leve: Math.round(((zonasMin[0] + zonasMin[1]) / totalMin) * 100), moderado: Math.round((zonasMin[2] / totalMin) * 100), forte: Math.round(((zonasMin[3] + zonasMin[4]) / totalMin) * 100) },
+  };
+}
+
+// O resumo do plano inteiro (pico, maior longão, total e a distribuição média). `fases`: quantas semanas tem cada fase (ou null: recalcula).
+function resumoDoPlano(semanas, fases = null) {
+  const treinadas = semanas.filter((s) => s.fase !== 'prova');
+  const z = [0, 1, 2, 3, 4].map((i) => treinadas.reduce((t, s) => t + s.zonasMin[i], 0));
+  const totZ = z.reduce((a, b) => a + b, 0) || 1;
+  const contagem = fases || semanas.reduce((m, s) => ({ ...m, [s.fase]: (m[s.fase] || 0) + 1 }), {});
+  return {
+    picoKm: Math.max(...semanas.map((s) => s.volumeKm)),
+    longaoMaxKm: Math.max(...semanas.map((s) => s.longaoKm)),
+    kmTotal: Math.round(semanas.reduce((t, s) => t + s.volumeKm, 0)),
+    fases: contagem,
+    distribuicaoMedia: { leve: Math.round(((z[0] + z[1]) / totZ) * 100), moderado: Math.round((z[2] / totZ) * 100), forte: Math.round(((z[3] + z[4]) / totZ) * 100) },
+  };
+}
+
 function gerarPlano(par, opcoes = {}) {
   const prova = PROVAS[par.prova];
   const cal = calendario(par);
   const ritmo = criarRitmos(par.vamKmh, par.nivel);
   const metas = metasDaProva(par.prova, par.nivel, par.ultraKm);
   const distProva = distanciaDa(par.prova, par.ultraKm);
-  const aliviar = par.nivel === 'iniciante' || (par.idade && par.idade >= 50) ? 3 : 4;
-  const taper = Math.min(prova.taper, Math.max(1, cal.semanas - 4));
-  const { dias, longao } = escolherDias(par.dias, par.nivel, par.diaLongao, par.prova === 'ultra');
+  const aliviar = aliviarDe(par);
+  const taper = Math.min(par.taperSemanas || prova.taper, Math.max(1, cal.semanas - 4));
+  const est = estimulosAtivos(par.estimulos, par.prova);
+  const modeloDef = MODELOS[par.modelo] || MODELOS.classica;
+  // Longão em dois dias seguidos: nos planos antigos só na ultra; com os interruptores, quando o personal liga (42 km em diante).
+  const parcelado = est.variedade ? est.ativos.has('longao_parcelado') && ['42k', '55k', 'ultra'].includes(par.prova) : par.prova === 'ultra';
+  const { dias, longao } = escolherDias(par.dias, par.nivel, par.diaLongao, parcelado);
   const nSess = dias.length;
   const diaProva = diaDaSemana(cal.dataProva);
 
@@ -491,7 +579,7 @@ function gerarPlano(par, opcoes = {}) {
   const meio = Math.round(B / 2);
   const idxReteste = prova.km >= 10 && B >= 10 ? curva.findIndex((s, i) => s.descarga && i + 1 >= meio) : -1;
   const semanaReteste = idxReteste >= 0 ? idxReteste + 1 : null;
-  const fasesB = fasesDeConstrucao(B);
+  const fases = fasesDasSemanas(B, par.modelo);
 
   const semanas = [];
   const fasesContagem = {};
@@ -506,7 +594,7 @@ function gerarPlano(par, opcoes = {}) {
     const inicio = somar(cal.inicio, 7 * k);
     const ehProva = !!c.prova;
     const ehPolimento = !!c.polimento && !ehProva;
-    const fase = ehProva ? 'prova' : ehPolimento ? 'polimento' : faseDa(k, B);
+    const fase = ehProva ? 'prova' : ehPolimento ? 'polimento' : fases[k];
     fasesContagem[fase] = (fasesContagem[fase] || 0) + 1;
     const tipo = tipoDaSemana({ i: k, B, fase, descarga: c.descarga, polimento: ehPolimento, prova: ehProva });
     let sessoes = [];
@@ -520,13 +608,15 @@ function gerarPlano(par, opcoes = {}) {
     } else if (caminhada && n <= etapasCaminhada) {
       sessoes.push(...sessoesCaminhada(n));
     } else {
-      const iFase = fase === 'base' ? k : fase === 'desenvolvimento' ? k - fasesB.base : k - fasesB.base - fasesB.des;
+      const iFase = fases.slice(0, k).filter((f) => f === fase).length;
       let quals = qualidadesDaSemana({ fase, tipo, par, indiceNaFase: Math.max(0, iFase), nSess });
       if (par.distribuicao === 'piramidal') quals = quals.map((q) => (q === 'intervalado' || q === 'tiros' ? 'moderado' : q));
+      quals = quals.map((q, j) => resolverQualidade(q, est, iFase + j)).filter(Boolean); // troca pelo que está ligado (e varia de semana a semana)
+      if (par.qualidadesMax != null) quals = quals.slice(0, par.qualidadesMax);
       if (c.descarga) quals = quals.slice(0, 1);
       quals = quals.slice(0, Math.max(0, nSess - 2));
       const papeis = papeisDosDias({ dias, longao, qualidades: quals.length, diasPernas: par.diasPernas });
-      const doisDias = par.prova === 'ultra' && fase === 'especifico' && !c.descarga && par.nivel !== 'iniciante' && dias.includes(diaDepois(longao)) && papeis[diaDepois(longao)] !== 'qualidade';
+      const doisDias = parcelado && fase === 'especifico' && !c.descarga && par.nivel !== 'iniciante' && dias.includes(diaDepois(longao)) && papeis[diaDepois(longao)] !== 'qualidade';
       if (doisDias) papeis[diaDepois(longao)] = 'longao2';
       quals = quals.slice(0, dias.filter((d) => papeis[d] === 'qualidade').length);
       const V = arred(c.vol * ((par.fatores && par.fatores[n]) || 1)); // o plano vivo pode ajustar semanas à frente (par.fatores)
@@ -545,17 +635,7 @@ function gerarPlano(par, opcoes = {}) {
 
       // Treinos de qualidade, dentro dos limites de Daniels.
       const prog = limitar((k + 1) / Math.max(1, B), 0.6, 1);
-      const feitos = quals.map((q) => {
-        switch (q) {
-          case 'limiar': return sLimiar(Math.round((limitar(Math.min(V * 0.1, 10) * prog, par.nivel === 'iniciante' ? 1.2 : 1.8, 10) * ritmo(4)) / 60));
-          case 'intervalado': return sIntervalado(limitar(Math.min(V * 0.08, 10) * prog, 1.6, 10), prog < 0.75 ? 800 : prog < 0.9 ? 1000 : 1200);
-          case 'tiros': return sTiros(limitar(Math.min(V * 0.05, 8) * prog, 1.2, 8), 300);
-          case 'moderado': return sModerado((limitar(V * 0.14 * prog, 2.5, 12) * ritmo(3)) / 60);
-          case 'fartlek': return sFartlek(Math.max(5, V * 0.18));
-          case 'subidas': return sSubidas(limitar(5 + Math.floor(k / 2), 5, 10));
-          default: return sRitmoProva(par.prova, ehPolimento ? Math.max(2, V * 0.1) : limitar(V * (['5k', '10k', '15k'].includes(par.prova) ? 0.12 : 0.22) * prog, 3, par.prova === '42k' ? 14 : par.prova === 'ultra' ? 12 : 10));
-        }
-      }).map((s) => fechar(s, ritmo));
+      const feitos = quals.map((q) => construirQualidade(q, { V, prog, k, par, ehPolimento, ritmo })).map((s) => fechar(s, ritmo));
       const totalQ = feitos.reduce((t, s) => t + s.distanciaKm, 0);
 
       const leves = dias.filter((d) => papeis[d] === 'leve' || papeis[d] === 'recuperacao');
@@ -567,7 +647,8 @@ function gerarPlano(par, opcoes = {}) {
       }
       const porLeve = leves.length ? Math.min(restante / leves.length, L * 0.85) : 0;
       const ritmoNoLongao = !ehPolimento && !c.descarga && fase === 'especifico' && ['21k', '30k', '42k'].includes(par.prova) ? Math.min(L * 0.4, par.nivel === 'iniciante' ? 4 : 10) : 0;
-      const longo = fechar(sLongao(doisDias ? L * 0.6 : L, { ritmoKm: ritmoNoLongao, caminhar: par.prova === 'ultra' || par.prova === '55k', doisDias }), ritmo);
+      const progressivo = est.variedade && est.ativos.has('longao_progressivo') && fase === 'especifico' && !c.descarga && !ehPolimento && !doisDias && !ritmoNoLongao && k % 2 === 0;
+      const longo = fechar(progressivo ? sLongaoProgressivo(L) : sLongao(doisDias ? L * 0.6 : L, { ritmoKm: ritmoNoLongao, caminhar: par.prova === 'ultra' || par.prova === '55k', doisDias }), ritmo);
       const longo2 = doisDias ? fechar({ ...sLongao(L * 0.4, { caminhar: true }), nome: 'Longão · dia 2', nota: 'Segundo dia do longão: as pernas já chegam cansadas. Mantenha o ritmo leve e a alimentação em dia.' }, ritmo) : null;
       let q = 0;
       let jaTemEstimulos = false;
@@ -578,7 +659,7 @@ function gerarPlano(par, opcoes = {}) {
         else if (p === 'qualidade') sessoes.push({ dia: d, ...feitos[q++] });
         else if (p === 'recuperacao') sessoes.push({ dia: d, ...fechar(sRecuperacao(Math.max(2.5, porLeve * 0.8)), ritmo) });
         else {
-          const comEstimulos = fase !== 'base' && !ehPolimento && !jaTemEstimulos;
+          const comEstimulos = est.ativos.has('strides') && fase !== 'base' && !ehPolimento && !jaTemEstimulos;
           jaTemEstimulos = jaTemEstimulos || comEstimulos;
           sessoes.push({ dia: d, ...fechar(sLeve(Math.max(minLeve, porLeve), comEstimulos), ritmo) });
         }
@@ -590,30 +671,24 @@ function gerarPlano(par, opcoes = {}) {
     else if (!ehProva && n === semanaReteste) colocarTeste(sessoes, ['limiar', 'intervalado'], ritmo);
 
     sessoes = sessoes.sort((a, b) => a.dia - b.dia).map((s, i) => ({ id: `s${n}-${i + 1}`, ...s, data: somar(inicio, s.dia - 1) }));
-    const volumeKm = arred(sessoes.reduce((t, s) => t + s.distanciaKm, 0));
-    const zonasMin = [0, 1, 2, 3, 4].map((z) => arred(sessoes.reduce((t, s) => t + (s.zonasMin[z] || 0), 0)));
-    const totalMin = zonasMin.reduce((t, x) => t + x, 0) || 1;
+    const agg = agregarSemana(sessoes);
+    const faseNome = ehProva || ehPolimento ? ROTULO_FASE[fase] : modeloDef.rotulos[fase];
     semanas.push({
       n,
       inicio,
       fase,
-      faseNome: ROTULO_FASE[fase],
+      faseNome,
       tipo,
-      nome: ehProva ? 'Semana da prova' : ehPolimento ? `Polimento ${n - B}` : c.descarga ? 'Semana de alívio' : ROTULO_FASE[fase],
-      nota: c.descarga ? 'Semana mais leve para o corpo assimilar o treino. O volume cai 25%.' : NOTA_FASE[fase],
-      alvoKm: c.vol == null ? volumeKm : arred(c.vol * ((par.fatores && par.fatores[n]) || 1)),
-      volumeKm,
-      duracaoMin: Math.round(sessoes.reduce((t, s) => t + s.duracaoMin, 0)),
-      longaoKm: arred(sessoes.filter((s) => s.tipo === 'longao').reduce((t, s) => Math.max(t, s.distanciaKm), 0)),
-      zonasMin,
-      distribuicao: { leve: Math.round(((zonasMin[0] + zonasMin[1]) / totalMin) * 100), moderado: Math.round((zonasMin[2] / totalMin) * 100), forte: Math.round(((zonasMin[3] + zonasMin[4]) / totalMin) * 100) },
+      nome: ehProva ? 'Semana da prova' : ehPolimento ? `Polimento ${n - B}` : c.descarga ? 'Semana de alívio' : faseNome,
+      nota: c.descarga ? 'Semana mais leve para o corpo assimilar o treino. O volume cai 25%.' : ehProva || ehPolimento ? NOTA_FASE[fase] : modeloDef.notas[fase],
+      alvoKm: c.vol == null ? agg.volumeKm : arred(c.vol * ((par.fatores && par.fatores[n]) || 1)),
+      ...agg,
       sessoes,
     });
   }
+  // Cada semana ganha a explicação em primeira pessoa (o personal pode reescrever).
+  semanas.forEach((s, i) => { s.explicacao = explicarSemana({ semana: s, anteriorKm: i > 0 ? semanas[i - 1].volumeKm : null, total: cal.semanas }); });
 
-  const treinadas = semanas.filter((s) => s.fase !== 'prova');
-  const z = [0, 1, 2, 3, 4].map((i) => treinadas.reduce((t, s) => t + s.zonasMin[i], 0));
-  const totZ = z.reduce((a, b) => a + b, 0) || 1;
   return {
     versao: 1,
     prova: par.prova,
@@ -626,16 +701,10 @@ function gerarPlano(par, opcoes = {}) {
     parametros: { ...par, semanas: cal.semanas, dias, diaLongao: longao, caminhada, taper },
     viabilidade: viabilidade(par, cal),
     avisos: cal.avisos,
-    resumo: {
-      picoKm: Math.max(...semanas.map((s) => s.volumeKm)),
-      longaoMaxKm: Math.max(...semanas.map((s) => s.longaoKm)),
-      kmTotal: Math.round(semanas.reduce((t, s) => t + s.volumeKm, 0)),
-      fases: fasesContagem,
-      distribuicaoMedia: { leve: Math.round(((z[0] + z[1]) / totZ) * 100), moderado: Math.round((z[2] / totZ) * 100), forte: Math.round(((z[3] + z[4]) / totZ) * 100) },
-    },
+    resumo: resumoDoPlano(semanas, fasesContagem),
     semanas,
     ajustes: opcoes.ajustes || [],
   };
 }
 
-module.exports = { fechar, PROGRESSOES, DISTRIBUICOES, NOME_COOPER, ROTULO_FASE, CAMINHADA_CORRIDA, lerParametros, calendario, curvaDeVolume, viabilidade, gerarPlano, medir, criarRitmos, somar, segundaDe, diaDaSemana, dataValida, paraTempo };
+module.exports = { construirQualidade, sLongaoProgressivo, sLeve, sRecuperacao, sLongao, sRitmoProva, agregarSemana, resumoDoPlano, ORIGENS, fechar, PROGRESSOES, DISTRIBUICOES, NOME_COOPER, ROTULO_FASE, CAMINHADA_CORRIDA, lerParametros, calendario, curvaDeVolume, viabilidade, gerarPlano, medir, criarRitmos, somar, segundaDe, diaDaSemana, dataValida, paraTempo };

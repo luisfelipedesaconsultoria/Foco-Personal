@@ -7,7 +7,7 @@ import { chaveDe, geracaoAtual, guardar, ler } from "../lib/cacheDados";
 import { donoAtual, RECURSOS } from "../lib/recursos";
 import { destinoDe } from "../lib/avisos";
 import { treinoOffline } from "../lib/treinoOffline";
-import { demoCorrida, demoGerarCorrida, demoAtribuirCorrida, demoAcaoCorrida, demoRegistrarCorrida, demoTcxCorrida, demoRevisoes, demoRevisar } from "../lib/demoCorrida";
+import { demoCorrida, demoSugestaoCorrida, demoGerarCorrida, demoAtribuirCorrida, demoAcaoCorrida, demoRegistrarCorrida, demoTcxCorrida, demoRevisoes, demoRevisar } from "../lib/demoCorrida";
 import {
   demoAlunos,
   demoPeriodos,
@@ -512,10 +512,11 @@ export function useZonasCorrida(alunoId = null) {
   return { ...r, salvar };
 }
 // Plano de corrida. Aluno: sem argumento (a semana liberada e o treino de hoje com as zonas). Personal: passa o alunoId (plano inteiro e ações).
-export function useCorrida(alunoId = null) {
+// `rascunho`: o personal lê (e edita) o rascunho do plano em vez do plano ativo.
+export function useCorrida(alunoId = null, { rascunho = false } = {}) {
   const { isDemo } = useAuth();
   const papel = alunoId ? "treinador" : "aluno";
-  const r = useResource(() => demoCorrida(papel), async () => apiGet(alunoId ? `/api/corrida?alunoId=${alunoId}` : "/api/corrida"), [alunoId]);
+  const r = useResource(() => demoCorrida(papel, rascunho), async () => apiGet(alunoId ? `/api/corrida?alunoId=${alunoId}${rascunho ? "&rascunho=1" : ""}` : "/api/corrida"), [alunoId, rascunho]);
   // Cada ação devolve o plano novo; a tela só pede a leitura de volta.
   const agir = useCallback(
     async (corpo) => {
@@ -525,6 +526,8 @@ export function useCorrida(alunoId = null) {
     },
     [isDemo, alunoId, r.refetch]
   );
+  // Edita uma semana ou um treino (do rascunho ou do plano ativo): o servidor refaz as contas e devolve o plano.
+  const editar = useCallback((corpo) => agir({ ...corpo, rascunho: rascunho || undefined }), [agir, rascunho]);
   // Só o personal: a prévia do assistente, sem gravar.
   const gerar = useCallback(async (corpo) => (isDemo ? demoGerarCorrida(corpo) : apiPost("/api/corrida", { ...corpo, acao: "gerar", alunoId })), [isDemo, alunoId]);
   // Só o aluno: uma corrida digitada ou o arquivo do relógio ({ arquivo: base64, nome }).
@@ -537,7 +540,12 @@ export function useCorrida(alunoId = null) {
     [isDemo, r.refetch]
   );
   const exportar = useCallback(async (data) => (isDemo ? demoTcxCorrida() : apiGet(`/api/corrida?acao=exportar&data=${data}${alunoId ? `&alunoId=${alunoId}` : ""}`)), [isDemo, alunoId]);
-  return { ...r, agir, gerar, registrar, exportar };
+  return { ...r, agir, editar, gerar, registrar, exportar };
+}
+
+// O plano que o sistema sugere para o aluno, a partir da anamnese de corrida, com o motivo de cada escolha (só o personal).
+export function useSugestaoCorrida(alunoId) {
+  return useResource(() => demoSugestaoCorrida(), async () => apiGet(`/api/corrida?acao=sugestao&alunoId=${alunoId}`), [alunoId]);
 }
 
 // Treinos e corridas dos alunos que o personal ainda não revisou (um toque: abrir a sessão ou só marcar que viu).

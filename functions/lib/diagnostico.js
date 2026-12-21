@@ -22,6 +22,14 @@ const CONDICOES = ['hipertensao', 'diabetes', 'cardiopatia', 'asma', 'osteoporos
 const SONOS = ['menos6', '6a7', '7a8', 'mais8'];
 const ESTRESSES = ['baixo', 'medio', 'alto'];
 const FOCOS = ['gluteo', 'abdomen', 'peito', 'costas', 'nenhum'];
+// Anamnese de corrida (só para quem corre ou quer correr): alimenta a sugestão de plano de lib/corrida-sugestao.js.
+const CORRIDA_TEMPO = ['nunca', 'ate6m', '6m_2a', 'mais2a'];
+const CORRIDA_KM = ['zero', 'ate10', '10a25', '25a45', 'mais45'];
+const CORRIDA_PROVAS = ['5k', '10k', '15k', '21k', '30k', '42k', '55k', 'ultra', 'nenhuma'];
+const CORRIDA_DIAS = [3, 4, 5, 6];
+const CORRIDA_5K = ['nao_sei', 'ate20', '20a25', '25a30', '30a40', 'mais40'];
+const CORRIDA_LESOES = ['joelho', 'canela', 'tendao', 'pe', 'quadril', 'costas'];
+const CORRIDA_LONGAO = ['sabado', 'domingo', 'livre'];
 const NIVEL_DA_EXPERIENCIA = { nunca: 'iniciante', ate6m: 'iniciante', '6m_2a': 'intermediario', mais2a: 'avancado' };
 const ROTULO_OBJETIVO = { hipertrofia: 'ganhar massa', forca: 'ficar mais forte', emagrecimento: 'emagrecer', condicionamento: 'condicionamento', saude: 'saúde e longevidade' };
 const ROTULO_CONDICAO = { hipertensao: 'pressão alta', diabetes: 'diabetes', cardiopatia: 'problema de coração', asma: 'asma', osteoporose: 'osteoporose', gestante: 'gestação', cirurgia: 'cirurgia recente', hernia: 'hérnia de disco' };
@@ -66,6 +74,7 @@ function validar(corpo) {
   for (const [chave, permitidos, rotulo] of [
     ['objetivo', OBJETIVOS, 'Objetivo'], ['modalidade', MODALIDADES, 'Modalidade'], ['experiencia', EXPERIENCIAS, 'Experiência'],
     ['situacao', SITUACOES, 'Situação atual'], ['local', LOCAIS, 'Local de treino'], ['sono', SONOS, 'Sono'], ['estresse', ESTRESSES, 'Estresse'], ['foco', FOCOS, 'Foco'],
+    ['corridaTempo', CORRIDA_TEMPO, 'Tempo de corrida'], ['corridaKm', CORRIDA_KM, 'Quilometragem atual'], ['corridaProva', CORRIDA_PROVAS, 'Prova de corrida'], ['corridaMelhor5k', CORRIDA_5K, 'Tempo de 5 km'], ['corridaLongao', CORRIDA_LONGAO, 'Dia do longão'],
     ['esporte', [...ESPORTES, 'nenhum'], 'Esporte'], ['concurso', [...CONCURSOS, 'nenhum'], 'Concurso'], ['funcao', FUNCOES, 'Levantar da cadeira'],
   ]) {
     const e = escolha(chave, permitidos, rotulo);
@@ -75,13 +84,17 @@ function validar(corpo) {
     if (!Number.isInteger(b.dias) || b.dias < 1 || b.dias > 6) return erro('Dias por semana: escolha de 1 a 6.');
     v.dias = b.dias;
   }
+  if (b.corridaDias !== undefined && b.corridaDias !== null && b.corridaDias !== '') {
+    if (!unico(CORRIDA_DIAS, b.corridaDias)) return erro('Dias de corrida por semana: escolha de 3 a 6.');
+    v.corridaDias = b.corridaDias;
+  }
   if (b.minutos !== undefined && b.minutos !== null && b.minutos !== '') {
     if (!unico(MINUTOS, b.minutos)) return erro('Tempo por treino inválido.');
     v.minutos = b.minutos;
   }
   for (const [chave, permitidos, rotulo, aceitaNenhum] of [
     ['cuidados', Object.keys(REGIOES), 'Cuidado inválido.', true], ['condicoes', CONDICOES, 'Condição de saúde inválida.', true], ['equipamentos', EQUIPAMENTOS.filter((e) => e !== 'nenhum'), 'Equipamento inválido.', true],
-    ['quedas', QUEDAS, 'Resposta sobre quedas inválida.', true], ['recursos', RECURSOS, 'Material para testes inválido.', true],
+    ['corridaLesao', CORRIDA_LESOES, 'Lesão de corrida inválida.', true], ['quedas', QUEDAS, 'Resposta sobre quedas inválida.', true], ['recursos', RECURSOS, 'Material para testes inválido.', true],
   ]) {
     if (b[chave] === undefined || b[chave] === null) continue;
     const l = lista(b[chave], permitidos, { aceitaNenhum });
@@ -333,6 +346,6 @@ function mudancasDoDiagnostico(antes, depois) {
 }
 
 module.exports = {
-  OBJETIVOS, EXPERIENCIAS, SITUACOES, MINUTOS, LOCAIS, EQUIPAMENTOS, CONDICOES, SONOS, ESTRESSES, FOCOS, NIVEL_DA_EXPERIENCIA, VERMELHAS, triagemDeSaude, mudancasDoDiagnostico,
+  CORRIDA_TEMPO, CORRIDA_KM, CORRIDA_PROVAS, CORRIDA_DIAS, CORRIDA_5K, CORRIDA_LESOES, CORRIDA_LONGAO, OBJETIVOS, EXPERIENCIAS, SITUACOES, MINUTOS, LOCAIS, EQUIPAMENTOS, CONDICOES, SONOS, ESTRESSES, FOCOS, NIVEL_DA_EXPERIENCIA, VERMELHAS, triagemDeSaude, mudancasDoDiagnostico,
   validar, lerGuardado, perfilDePrescricao, semanasAte,
 };

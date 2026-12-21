@@ -1,11 +1,13 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { NoCampo } from "../../components/Campo";
-import { useAlunos, useCorrida } from "../../hooks/useData";
+import { useAlunos, useCorrida, useSugestaoCorrida } from "../../hooks/useData";
 import { useToast } from "../../components/Toast";
 import { Card, Chip, PrimaryButton, OutlineButton, Recolhe, Spinner } from "../../components/ui";
 import BotaoVoltar from "../../components/BotaoVoltar";
 import { BarrasDoPlano } from "../../components/corrida/PlanoUi";
+import FiltrosManuais, { PorQue } from "../../components/corrida/FiltrosManuais";
+import { ORIGENS, FILTROS } from "../../lib/corridaCatalogo";
 import { PROVAS_BOTOES, NIVEIS, MODOS, AJUSTES, DIAS_CURTOS, km, minTexto, dataCurta } from "../../lib/corridaUi";
 import { IconHeartbeat } from "../../icons";
 
@@ -28,6 +30,7 @@ export default function GerarCorrida() {
   const toast = useToast();
   const { data: alunos, loading: carregando } = useAlunos();
   const { data: atual, gerar, agir } = useCorrida(alunoId);
+  const { data: sugestao } = useSugestaoCorrida(alunoId);
   const aluno = (alunos || []).find((a) => a.id === alunoId);
 
   const [prova, setProva] = useState("10k");
@@ -45,6 +48,8 @@ export default function GerarCorrida() {
   const [ajuste, setAjuste] = useState(null);
   const [previa, setPrevia] = useState(null);
   const [ocupado, setOcupado] = useState(false);
+  const [origem, setOrigem] = useState("automatico"); // sugerido (pela anamnese) | automatico | manual
+  const [manual, setManual] = useState({ modelo: "classica", estimulos: {}, qualidades: null, aliviar: null, taper: null });
   const preencheu = useRef(false);
 
   // km por semana: começa pelo que o aluno corre de verdade (o servidor lê dos registros).
@@ -54,6 +59,16 @@ export default function GerarCorrida() {
     setKmAtuais(String(Math.round(atual.sugestaoKm)));
   }, [atual]);
 
+  // Aplica a sugestão do sistema (da anamnese de corrida) nos campos; o personal ainda pode mexer em tudo.
+  const usarSugestao = () => {
+    const c = sugestao && sugestao.corpo;
+    if (!c) return;
+    setProva(c.prova); setSemanas(null); setNivel(c.nivel); setDias(c.dias); setDiaLongao(c.diaLongao ?? null);
+    if (c.kmAtuais != null) setKmAtuais(String(Math.round(c.kmAtuais)));
+    setDataProva(c.dataProva || ""); setProgressao(c.progressao ?? null); setDistribuicao(c.distribuicao ?? null);
+    setManual({ modelo: c.modelo || "classica", estimulos: c.estimulos || {}, qualidades: null, aliviar: null, taper: null });
+  };
+  const escolherOrigem = (id) => { setOrigem(id); if (id === "sugerido") usarSugestao(); };
   const efetivas = semanas ?? IDEAL[prova];
   const corpo = useMemo(
     () => ({
@@ -70,8 +85,14 @@ export default function GerarCorrida() {
       tempoAlvoMin: num(tempoAlvo),
       modo: modo ?? undefined,
       ajuste: ajuste ?? undefined,
+      origem,
+      modelo: manual.modelo,
+      estimulos: manual.estimulos,
+      qualidades: manual.qualidades ?? undefined,
+      aliviar: manual.aliviar ?? undefined,
+      taper: manual.taper ?? undefined,
     }),
-    [prova, nivel, dias, semanas, dataProva, kmAtuais, ultraKm, progressao, distribuicao, diaLongao, tempoAlvo, modo, ajuste]
+    [prova, nivel, dias, semanas, dataProva, kmAtuais, ultraKm, progressao, distribuicao, diaLongao, tempoAlvo, modo, ajuste, origem, manual]
   );
 
   // Mudou algo: a prévia antiga deixa de valer.
@@ -94,11 +115,11 @@ export default function GerarCorrida() {
       setOcupado(false);
     }
   };
-  const atribuir = async () => {
+  const atribuir = async (rascunho = false) => {
     setOcupado(true);
     try {
-      await agir({ ...corpo, acao: "atribuir" });
-      toast(`Plano atribuído${aluno ? ` a ${aluno.nome}` : ""}. Ele já aparece no app do aluno.`, "ok");
+      await agir({ ...corpo, acao: "atribuir", rascunho: rascunho || undefined });
+      toast(rascunho ? "Rascunho guardado. O aluno só vê quando você publicar." : `Plano atribuído${aluno ? ` a ${aluno.nome}` : ""}. Ele já aparece no app do aluno.`, "ok");
       navigate(`/treinador/alunos/${alunoId}?aba=cardio`);
     } catch (err) {
       toast(err.message || "Não foi possível atribuir agora.");
@@ -121,10 +142,25 @@ export default function GerarCorrida() {
         <IconHeartbeat size={18} color={MARCA} />
         <div className="font-display text-[1.125rem] font-bold">Plano de corrida · {aluno.nome}</div>
       </div>
-      <div className="text-[0.75rem] text-muted mt-1 mb-4 leading-relaxed">Escolha a prova e os dias. O app monta volume, fases, longões e a zona de cada treino. Você confere a prévia antes de atribuir.</div>
+      <div className="text-[0.75rem] text-muted mt-1 mb-3 leading-relaxed">Escolha como montar. O app calcula volume, fases, longões e a zona de cada treino. Você confere a prévia e pode guardar como rascunho antes de o aluno ver.</div>
+
+      <section aria-label="Como montar o plano">
+        <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Como montar o plano">
+          {ORIGENS.map((o) => (
+            <Chip key={o.id} ativo={origem === o.id} onClick={() => escolherOrigem(o.id)} className="!px-1 !h-auto py-2 flex-col" data-testid={`origem-${o.id}`}>{o.nome}</Chip>
+          ))}
+        </div>
+        <div className="text-[0.8125rem] text-muted mt-1.5 leading-snug">{ORIGENS.find((o) => o.id === origem).resumo}</div>
+        {origem === "sugerido" && sugestao && (
+          <Recolhe titulo="Por que o sistema sugeriu isto" resumo={sugestao.respondeu ? `${sugestao.motivos.length} escolhas explicadas` : "O aluno ainda não respondeu a anamnese de corrida"} defaultAberto={!sugestao.respondeu} className="mt-2" data-testid="sugestao-motivos">
+            {sugestao.avisos.map((a) => <p key={a} className="text-[0.8125rem] leading-relaxed mb-2" style={{ color: "rgb(var(--c-atencao-texto))" }}>{a}</p>)}
+            <ul className="space-y-1.5">{sugestao.motivos.map((m) => <li key={m.id} className="text-[0.8125rem] leading-snug">{m.texto}</li>)}</ul>
+          </Recolhe>
+        )}
+      </section>
 
       {atual && atual.ativo && (
-        <div className="mb-4 rounded-[12px] bg-surface2 px-3.5 py-2.5 text-[0.8125rem] leading-snug" role="note">Este aluno já tem um plano de {atual.provaNome.split(" (")[0]}. Ao atribuir um novo, o atual é encerrado.</div>
+        <div className="mt-3 mb-1 rounded-[12px] bg-surface2 px-3.5 py-2.5 text-[0.8125rem] leading-snug" role="note">Este aluno já tem um plano de {atual.provaNome.split(" (")[0]}. Ao atribuir um novo, o atual é encerrado.</div>
       )}
 
       <section aria-label="Prova">
@@ -154,6 +190,7 @@ export default function GerarCorrida() {
           )}</span>
         </div>
         <div className="text-[0.75rem] text-muted mt-1">De {MIN_SEMANAS} a {MAX_SEMANAS} semanas, para qualquer prova.</div>
+        <PorQue porque={FILTROS.semanas.porque} fonte={FILTROS.semanas.fonte} />
       </section>
 
       <section className="mt-4" aria-label="Dias de corrida">
@@ -194,6 +231,7 @@ export default function GerarCorrida() {
               <Chip ativo={progressao == null} onClick={() => setProgressao(null)}>Padrão</Chip>
               {[5, 8, 10].map((p) => <Chip key={p} ativo={progressao === p} onClick={() => setProgressao(p)}>{p}%</Chip>)}
             </div>
+            <PorQue porque={FILTROS.progressao.porque} fonte={FILTROS.progressao.fonte} />
           </div>
           <div>
             <Rotulo>Distribuição da intensidade</Rotulo>
@@ -202,6 +240,7 @@ export default function GerarCorrida() {
               <Chip ativo={distribuicao === "polarizado"} onClick={() => setDistribuicao("polarizado")}>Polarizado</Chip>
               <Chip ativo={distribuicao === "piramidal"} onClick={() => setDistribuicao("piramidal")}>Piramidal</Chip>
             </div>
+            <PorQue porque={FILTROS.distribuicao.porque} fonte={FILTROS.distribuicao.fonte} />
           </div>
           <label className="flex items-center gap-2 text-[0.8125rem] font-bold">Tempo-alvo da prova (min)
             <input className="w-24 min-h-[44px] rounded-[12px] border-[1.5px] border-line bg-surface px-3 text-[0.9375rem]" inputMode="decimal" value={tempoAlvo} onChange={(e) => setTempoAlvo(e.target.value)} aria-label="Tempo alvo em minutos" />
@@ -224,6 +263,8 @@ export default function GerarCorrida() {
           </div>
         </div>
       </Recolhe>
+
+      {origem === "manual" && <FiltrosManuais valores={manual} mudar={(p) => setManual((m) => ({ ...m, ...p }))} prova={prova} />}
 
       {!plano ? (
         <PrimaryButton onClick={montar} disabled={ocupado || dias.length < 3} data-testid="montar-corrida">{ocupado ? "Montando…" : "Montar plano"}</PrimaryButton>
@@ -250,7 +291,9 @@ export default function GerarCorrida() {
             <div className="mt-3"><BarrasDoPlano semanas={plano.semanas} /></div>
             <div className="text-[0.75rem] text-muted mt-2">{`${plano.resumo.distribuicaoMedia.leve}% leve · ${plano.resumo.distribuicaoMedia.moderado}% moderado · ${plano.resumo.distribuicaoMedia.forte}% forte`}</div>
           </Card>
-          <PrimaryButton onClick={atribuir} disabled={ocupado} data-testid="atribuir-corrida">{ocupado ? "Atribuindo…" : `Atribuir a ${aluno.nome}`}</PrimaryButton>
+          <PrimaryButton onClick={() => atribuir(false)} disabled={ocupado} data-testid="atribuir-corrida">{ocupado ? "Atribuindo…" : `Atribuir a ${aluno.nome}`}</PrimaryButton>
+          <OutlineButton onClick={() => atribuir(true)} disabled={ocupado} data-testid="rascunho-corrida">Guardar como rascunho</OutlineButton>
+          <p className="text-[0.75rem] text-muted text-center mt-1.5 leading-snug">No rascunho o aluno não vê nada. Você edita semanas e treinos e publica quando quiser.</p>
         </section>
       )}
     </div>

@@ -4,19 +4,103 @@ import { useCorrida } from "../../hooks/useData";
 import { useToast } from "../Toast";
 import { Card, Chip, Sheet, Recolhe, PrimaryButton, OutlineButton, Spinner, BarraProgresso } from "../ui";
 import { CartaoDeSessao, SemanasDoPlano, BarrasDoPlano } from "./PlanoUi";
+import { EditarSemana, EditarSessao } from "./EditarCorrida";
 import { MODOS, AJUSTES, km, duracaoSeg, dataCurta } from "../../lib/corridaUi";
 import { ritmoTexto } from "../../lib/zonasCorrida";
 import { IconHeartbeat } from "../../icons";
 
 const ORIGEM = { manual: "digitada", fit: "arquivo FIT", gpx: "arquivo GPX", tcx: "arquivo TCX", strava: "Strava" };
 
+// Uma semana do plano para o personal: o texto que o aluno lê, os treinos com blocos e zonas, e a edição de cada coisa.
+// `editar(corpo)` grava no servidor e devolve o plano novo; `plano` é o plano completo (do plano ativo ou do rascunho).
+function SemanaDoPlano({ plano, n, editar, onClose }) {
+  const toast = useToast();
+  const [textoAberto, setTextoAberto] = useState(false);
+  const [sessaoId, setSessaoId] = useState(null);
+  const semana = plano.semanas.find((s) => s.n === n);
+  if (!semana) return null;
+  const sessao = sessaoId ? semana.sessoes.find((x) => x.id === sessaoId) : null;
+  const salvar = async (corpo) => {
+    try {
+      await editar(corpo);
+      toast("Salvo. O aluno já vê a mudança.", "ok");
+      return true;
+    } catch (err) {
+      toast(err.message || "Não foi possível salvar agora.");
+      return false;
+    }
+  };
+  return (
+    <>
+      <Sheet title={`Semana ${semana.n}: ${semana.nome}`} onClose={onClose}>
+        <div className="space-y-2.5" data-testid="semana-detalhe">
+          {semana.explicacao && (
+            <div className="rounded-[12px] bg-surface2 px-3.5 py-3" data-testid="semana-explicacao">
+              <div className="text-[0.75rem] font-extrabold uppercase tracking-wider text-muted">O que o aluno lê{semana.explicacaoEditada ? " (escrito por você)" : ""}</div>
+              <p className="text-[0.8125rem] leading-relaxed mt-1">{semana.explicacao}</p>
+              <button type="button" onClick={() => setTextoAberto(true)} className="min-h-[44px] px-1 text-[0.8125rem] font-bold text-greenText underline underline-offset-2 toque" data-testid="editar-texto-semana">Editar o texto</button>
+            </div>
+          )}
+          {semana.nota && <p className="text-[0.8125rem] text-muted leading-relaxed">{semana.nota}</p>}
+          {semana.sessoes.map((s) => (
+            <CartaoDeSessao key={s.data} sessao={s} rodape={<button type="button" onClick={() => setSessaoId(s.id)} className="mt-1 min-h-[44px] px-1 text-[0.8125rem] font-bold text-greenText underline underline-offset-2 toque" data-testid={`editar-sessao-${s.id}`}>Editar treino{s.editada ? " (editado)" : ""}</button>} />
+          ))}
+        </div>
+      </Sheet>
+      {textoAberto && <EditarSemana semana={semana} salvar={salvar} onClose={() => setTextoAberto(false)} />}
+      {sessao && <EditarSessao semana={semana} sessao={sessao} salvar={salvar} onClose={() => setSessaoId(null)} />}
+    </>
+  );
+}
+
+// O rascunho do plano: o aluno não vê nada até o personal publicar. Aqui ele revisa as semanas, edita e publica.
+function RascunhoDoPlano({ alunoId, onPublicar, onClose, ocupado }) {
+  const { data: r, editar } = useCorrida(alunoId, { rascunho: true });
+  const [semanaAberta, setSemanaAberta] = useState(null);
+  return (
+    <>
+      <Sheet title="Rascunho do plano" onClose={onClose}>
+        {!r || !r.plano ? (
+          <div className="py-6 flex justify-center"><Spinner size={20} color="rgb(var(--c-marca))" /></div>
+        ) : (
+          <div data-testid="rascunho-detalhe">
+            <div className="font-display font-bold text-[1.0625rem] leading-snug">{r.provaNome.split(" (")[0]} · {r.semanasTotal} semanas</div>
+            <div className="text-[0.8125rem] text-muted">Começa em {dataCurta(r.inicio)} · prova em {dataCurta(r.dataProva)} · o aluno ainda não vê</div>
+            <div className="mt-3"><BarrasDoPlano semanas={r.semanas} /></div>
+            <SemanasDoPlano semanas={r.semanas} aoAbrir={setSemanaAberta} />
+            <PrimaryButton disabled={ocupado} onClick={onPublicar} data-testid="rascunho-publicar-sheet">Publicar para o aluno</PrimaryButton>
+          </div>
+        )}
+      </Sheet>
+      {semanaAberta && r && r.plano && <SemanaDoPlano plano={r.plano} n={semanaAberta} editar={editar} onClose={() => setSemanaAberta(null)} />}
+    </>
+  );
+}
+
+// Aviso de que existe um rascunho esperando: revisar, publicar ou descartar.
+function AvisoDeRascunho({ rascunho, ocupado, onRevisar, onPublicar, onDescartar }) {
+  return (
+    <div className="mt-3 rounded-[14px] bg-surface p-3.5 border-[1.5px] border-dashed" style={{ borderColor: "rgb(var(--c-marca))" }} data-testid="plano-rascunho">
+      <div className="text-[0.75rem] font-extrabold uppercase tracking-wider text-greenText">Rascunho guardado</div>
+      <div className="font-bold text-[0.9375rem] leading-snug mt-0.5">{rascunho.provaNome.split(" (")[0]} · {rascunho.semanasTotal} semanas</div>
+      <p className="text-[0.8125rem] text-muted leading-snug mt-0.5">O aluno ainda não vê este plano. Revise, edite o que quiser e publique quando estiver pronto.</p>
+      <div className="grid grid-cols-2 gap-2 mt-2">
+        <PrimaryButton className="!mt-0" disabled={ocupado} onClick={onPublicar} data-testid="rascunho-publicar">Publicar</PrimaryButton>
+        <OutlineButton className="!mt-0" onClick={onRevisar} data-testid="rascunho-revisar">Revisar e editar</OutlineButton>
+      </div>
+      <button type="button" disabled={ocupado} onClick={onDescartar} className="min-h-[44px] px-1 mt-1 text-[0.8125rem] font-bold text-muted underline underline-offset-2 toque" data-testid="rascunho-descartar">Descartar rascunho</button>
+    </div>
+  );
+}
+
 // O plano de corrida do aluno, visto pelo personal (aba Cardio da ficha): onde o aluno está, a semana que espera liberação,
 // o reajuste que o plano sugere, as semanas com os treinos de cada uma e as corridas que ele já fez.
 export default function PlanoDeCorrida({ alunoId }) {
   const navigate = useNavigate();
   const toast = useToast();
-  const { data: v, loading, agir } = useCorrida(alunoId);
+  const { data: v, loading, agir, editar } = useCorrida(alunoId);
   const [semanaAberta, setSemanaAberta] = useState(null);
+  const [revisando, setRevisando] = useState(false);
   const [encerrar, setEncerrar] = useState(false);
   const [ocupado, setOcupado] = useState(false);
   const montar = () => navigate(`/treinador/alunos/${alunoId}/gerar-corrida`);
@@ -36,10 +120,18 @@ export default function PlanoDeCorrida({ alunoId }) {
 
   if (loading && !v) return <div className="py-6 flex justify-center"><Spinner size={20} color="rgb(var(--c-marca))" /></div>;
 
+  const rascunho = v && v.rascunho;
+  const aviso = rascunho ? (
+    <AvisoDeRascunho rascunho={rascunho} ocupado={ocupado} onRevisar={() => setRevisando(true)} onPublicar={() => acao({ acao: "publicar" }, "Plano publicado. O aluno foi avisado.")} onDescartar={() => acao({ acao: "descartar" }, "Rascunho descartado.")} />
+  ) : null;
+  const sheetRascunho = revisando && rascunho ? <RascunhoDoPlano alunoId={alunoId} ocupado={ocupado} onClose={() => setRevisando(false)} onPublicar={async () => { await acao({ acao: "publicar" }, "Plano publicado. O aluno foi avisado."); setRevisando(false); }} /> : null;
+
   if (!v || !v.ativo) {
     return (
       <section aria-label="Plano de corrida" data-testid="plano-corrida-vazio">
-        <Card className="!p-4">
+        {aviso}
+        {sheetRascunho}
+        <Card className="!p-4 mt-3">
           <div className="flex items-center gap-2 font-display font-bold text-[1rem]"><IconHeartbeat size={18} color="rgb(var(--c-marca))" />Plano de corrida</div>
           <p className="text-[0.8125rem] text-muted leading-relaxed mt-1">Monte a periodização de uma prova (5 km a ultra) em poucos toques. O app calcula volume, fases e a zona de cada treino, e o aluno recebe no celular.</p>
           <PrimaryButton onClick={montar} data-testid="montar-plano-corrida">Montar plano de corrida</PrimaryButton>
@@ -55,7 +147,9 @@ export default function PlanoDeCorrida({ alunoId }) {
 
   return (
     <section aria-label="Plano de corrida" data-testid="plano-corrida">
-      <Card className="!p-4">
+      {aviso}
+      {sheetRascunho}
+      <Card className={`!p-4 ${aviso ? "mt-3" : ""}`}>
         <div className="flex items-start gap-2">
           <div className="flex-1 min-w-0">
             <div className="text-[0.75rem] font-extrabold uppercase tracking-wider text-muted">Plano de corrida</div>
@@ -137,14 +231,7 @@ export default function PlanoDeCorrida({ alunoId }) {
         </div>
       </Recolhe>
 
-      {semanaDoSheet && (
-        <Sheet title={`Semana ${semanaDoSheet.n}: ${semanaDoSheet.nome}`} onClose={() => setSemanaAberta(null)}>
-          <div className="space-y-2.5" data-testid="semana-detalhe">
-            {semanaDoSheet.nota && <p className="text-[0.8125rem] text-muted leading-relaxed">{semanaDoSheet.nota}</p>}
-            {semanaDoSheet.sessoes.map((s) => <CartaoDeSessao key={s.data} sessao={s} />)}
-          </div>
-        </Sheet>
-      )}
+      {semanaDoSheet && <SemanaDoPlano plano={v.plano} n={semanaDoSheet.n} editar={editar} onClose={() => setSemanaAberta(null)} />}
 
       {encerrar && (
         <Sheet title="Encerrar o plano?" onClose={() => setEncerrar(false)}>

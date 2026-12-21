@@ -15,6 +15,7 @@
 
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, assertAlunoDoTreinador, requireRole } = require('../lib/auth-server');
+const { eventosDeCorrida } = require('../lib/agenda-corrida');
 const { eventosDoPeriodo, proximosEventos, dataValida, hojeBR, diaDe, somarDias, diasEntre, TIPOS_AGENDA } = require('../lib/agenda');
 const { notificarAluno, notificarVarios } = require('../lib/notificar');
 const { inscrever, sair, ajustarVagas, inscritosDaOcorrencia, anexarVagas } = require('../lib/vagas');
@@ -127,6 +128,13 @@ module.exports = async (req, res) => {
         alunoId = req.query.alunoId;
       }
       const eventos = await eventosDoPeriodo(supabase, { papel: auth.role, treinadorId: auth.treinadorId, alunoId, de, ate });
+      // Corridas: as feitas e as do plano (o aluno só vê a semana liberada). Uma falha aqui não derruba o calendário.
+      try {
+        eventos.push(...(await eventosDeCorrida(supabase, { papel: auth.role, treinadorId: auth.treinadorId, alunoId, de, ate, hoje })));
+        eventos.sort((a, b) => (a.quando < b.quando ? -1 : a.quando > b.quando ? 1 : 0));
+      } catch (e) {
+        console.error('Falha ao juntar as corridas na agenda:', e.message);
+      }
       await anexarVagas(supabase, eventos, { alunoId: auth.role === 'aluno' ? auth.alunoId : null });
       res.status(200).json({ de, ate, hoje, eventos });
       return;

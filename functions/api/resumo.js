@@ -58,7 +58,7 @@ module.exports = async (req, res) => {
     }
 
     const desde = new Date(Date.now() - 400 * DIA_MS).toISOString();
-    const [registros, cardio, periodos, aluno, checkins] = await Promise.all([
+    const [registros, cardio, periodos, aluno, checkins, corridas] = await Promise.all([
       // Por páginas: passa de 1000 séries em 400 dias e o banco corta aí.
       lerPaginas(() => supabase.from('treino_registros').select('exercicio_nome, reps, carga, created_at').eq('aluno_id', alunoId).gte('created_at', desde).order('created_at', { ascending: false })).then((data) => ({ data, error: null })),
       supabase.from('foco_hr_sessions').select('avg_bpm, calorias, duracao_seg, created_at, xp, esforco, zonas_seg, aula_id').eq('aluno_id', alunoId).gte('created_at', desde),
@@ -66,8 +66,10 @@ module.exports = async (req, res) => {
       supabase.from('alunos').select('nome').eq('id', alunoId).maybeSingle(),
       // Check-in diário (do aluno ou da chegada no atendimento): gráfico "Rotina" do Início. Sem a tabela nova, vale só o das sessões.
       lerCheckins(supabase, alunoId),
+      // Corridas do plano de corrida: contam como dia de treino na sequência, na semana e no XP.
+      supabase.from('corridas_registradas').select('data, distancia_m').eq('aluno_id', alunoId).gte('data', diaBR(desde)),
     ]);
-    for (const r of [registros, cardio, periodos]) if (r.error) throw r.error;
+    for (const r of [registros, cardio, periodos, corridas]) if (r.error) throw r.error;
 
     const hoje = diaBR(Date.now());
     const semanaAtual = inicioSemana(hoje);
@@ -91,6 +93,20 @@ module.exports = async (req, res) => {
       }
     }
 
+    // A corrida conta como dia de treino (um dia com musculação e corrida vale um dia só).
+    const diasDeCorrida = new Set();
+    let corridaKmSemana = 0;
+    let corridasSemana = 0;
+    let corridaXp = 0;
+    for (const c of corridas.data || []) {
+      const km = Number(c.distancia_m) / 1000;
+      const sem = inicioSemana(c.data);
+      (diasPorSemana[sem] = diasPorSemana[sem] || new Set()).add(c.data);
+      diasDeCorrida.add(c.data);
+      corridaXp += Math.min(400, Math.round(km * 10)); // 10 XP por km, no máximo 400 por corrida
+      if (sem === semanaAtual) { corridaKmSemana += km; corridasSemana += 1; }
+    }
+
     // Sequência: semanas seguidas com pelo menos 1 treino ou 1 cardio de 10 minutos. A semana atual só
     // quebra a sequência quando acabar sem treino (ainda dá tempo de treinar).
     const ativas = {};
@@ -103,7 +119,7 @@ module.exports = async (req, res) => {
       cursor = somarDias(cursor, -7);
     }
 
-    const totalSessoes = new Set((registros.data || []).map((r) => diaBR(r.created_at))).size;
+    const totalSessoes = new Set([...(registros.data || []).map((r) => diaBR(r.created_at)), ...diasDeCorrida]).size;
     const inicio7 = Date.now() - 7 * DIA_MS;
     const cardio7 = (cardio.data || []).filter((c) => new Date(c.created_at).getTime() >= inicio7);
     const com = (periodos.data || []).filter((p) => p.peso != null);
@@ -117,6 +133,7 @@ module.exports = async (req, res) => {
         series: seriesSemana,
         volumeKg: Math.round(volumeSemana),
         volumeAnteriorKg: Math.round(volumeAnterior),
+        corrida: { km: Math.round(corridaKmSemana * 10) / 10, corridas: corridasSemana },
         cardioSessoes: cardio7.length,
         cardioKcal: cardio7.reduce((a, c) => a + (c.calorias || 0), 0),
         cardioMinutos: Math.round(cardio7.reduce((a, c) => a + (c.duracao_seg || 0), 0) / 60),
@@ -124,6 +141,7 @@ module.exports = async (req, res) => {
       },
       semanasSeguidas,
       cardioXp: (cardio.data || []).reduce((t, c) => t + xpDaLinha(c), 0),
+      corridaXp,
       totalSessoes,
       totalSessoes120d: totalSessoes,
       peso: {

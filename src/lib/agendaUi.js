@@ -36,6 +36,7 @@ export const TIPOS = {
   agendado: { rotulo: "Atendimento", cor: "#7F77DD", icone: IconCalendar },
   treino: { rotulo: "Treino", cor: "#F2B705", icone: IconDumbbell },
   cardio: { rotulo: "Cardio", cor: "#E5484D", icone: IconHeartbeat },
+  corrida: { rotulo: "Corrida", cor: "#2BB5A0", icone: IconTimer, semHora: true },
   aula: { rotulo: "Aula ao vivo", cor: "#FF7A45", icone: IconHeartbeat },
   avaliacao: { rotulo: "Avaliação", cor: "#378ADD", icone: IconCheckin, semHora: true },
   pagamento: { rotulo: "Cobrança", cor: "#1D9E75", icone: IconWallet, semHora: true },
@@ -76,7 +77,7 @@ export const aparenciaDe = (e) => (e.tipo === "agendado" && CATEGORIAS[e.categor
 export const FILTROS_AGENDA = [
   { valor: "tudo", rotulo: "Tudo", tipos: null },
   { valor: "atendimentos", rotulo: "Atendimentos", tipos: ["agendado", "presenca"] },
-  { valor: "treinos", rotulo: "Treinos", tipos: ["treino", "cardio", "aula"] },
+  { valor: "treinos", rotulo: "Treinos", tipos: ["treino", "cardio", "corrida", "aula"] },
   { valor: "cobrancas", rotulo: "Cobranças", tipos: ["pagamento"] },
   { valor: "avaliacoes", rotulo: "Avaliações", tipos: ["avaliacao", "relatorio"] },
   { valor: "eventos", rotulo: "Eventos", tipos: ["evento"] },

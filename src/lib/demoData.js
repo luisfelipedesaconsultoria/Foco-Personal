@@ -771,6 +771,12 @@ function demoAnexarVagas(eventos, papel) {
 export function demoAgenda(de, ate, alunoId = null, papel = "treinador") {
   const hoje = demoIso(new Date());
   const eventos = [];
+  // Os treinos de corrida da semana liberada, como o servidor manda (functions/lib/agenda-corrida.js).
+  if (papel === "aluno") {
+    for (const s of demoCorrida("aluno").semanaAtual?.sessoes || []) {
+      if (s.data >= de && s.data <= ate) eventos.push({ id: `corrida:plano:${s.data}`, tipo: "corrida", quando: new Date(`${s.data}T12:00:00`).toISOString(), dia: s.data, alunoId: "demo-1", nome: null, fotoUrl: null, titulo: `Corrida: ${s.nome}`, detalhe: `${String(s.distanciaKm).replace(".", ",")} km${s.feita ? " · feita" : ""}`, destino: "/aluno/corrida", ...(s.feita ? { feita: true } : { planejada: true }) });
+    }
+  }
   const quem = (id) => demoAlunos.find((a) => a.id === id);
   const juntar = (tipo, id, dia, hora, alunoDe, titulo, detalhe, extra = {}) => {
     const a = alunoDe ? quem(alunoDe) : null;
@@ -838,6 +844,7 @@ export function demoPresenca(dia) {
 // ---------- Periodização e ajustes da semana (modo demonstração) ----------
 import { DEMO_MODELOS, DEMO_SEMANAS, DEMO_FAMILIAS } from "./demoPeriodizacao";
 import { avaliarMeta } from "./metas";
+import { demoCorrida } from "./demoCorrida";
 
 export { DEMO_MODELOS, DEMO_SEMANAS, DEMO_FAMILIAS };
 

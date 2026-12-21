@@ -1,10 +1,16 @@
 // Motor de prescrição de corrida de rua: plano por prova (5 km a ultramaratona), liberação semana a semana, corridas do aluno e plano vivo.
 //   GET  /api/corrida                          — aluno: o plano (a semana liberada, o treino de hoje com ritmo e FC de cada zona) ou { ativo: false }
 //   GET  /api/corrida?alunoId=<id>             — personal: o plano inteiro, a carga, os alertas e o reajuste esperando o OK
+//   GET  /api/corrida?acao=sugestao&alunoId=<id> — personal: o plano sugerido pela anamnese de corrida, com o motivo de cada escolha
+//   GET  /api/corrida?alunoId=<id>&rascunho=1  — personal: o rascunho (ainda não publicado)
 //   GET  /api/corrida?acao=exportar&data=AAAA-MM-DD[&alunoId=] — o treino do dia em TCX (treino estruturado para importar no relógio)
 //   POST /api/corrida { acao, alunoId, ... }   — personal:
 //          gerar      { prova, semanas?, dataProva?, dias?, nivel?, kmAtuais?, ... }  prévia, não grava (tudo tem padrão: poucos toques)
-//          atribuir   { ...mesmos campos, modo?, ajuste? }                            grava e avisa o aluno (o plano anterior é encerrado)
+//          atribuir   { ...mesmos campos, modo?, ajuste?, rascunho? }                 grava e avisa o aluno (o plano anterior é encerrado); com rascunho:true só guarda, o aluno não vê
+//          publicar                                                                   publica o rascunho: o aluno é avisado e o plano anterior é encerrado
+//          descartar                                                                  apaga o rascunho
+//          editar_semana { semana, explicacao?, nome?, nota?, rascunho? }             o texto (em primeira pessoa) e a nota da semana
+//          editar_sessao { semana, id, trocarPara? | distanciaKm? | dia? | blocos? | nota?, rascunho? }  muda um treino (estímulo, km, dia, blocos e zonas)
 //          liberar    { semana }                                                      abre a semana (modos "personal" e "travas")
 //          configurar { modo?, ajuste? }                                              quem libera as semanas / como entram os reajustes
 //          proposta   { decisao: 'aprovar' | 'dispensar' }                            responde ao reajuste do plano vivo
@@ -21,6 +27,8 @@ const { semanaLiberavel, MODOS } = require('../lib/liberacao');
 const { lerAtividade, treinoEmTcx, LIMITE_BYTES } = require('../lib/corrida-arquivos');
 const { montarZonasDoAluno } = require('../lib/zonas-do-aluno');
 const { hojeBR } = require('../lib/tempo');
+const { sugerirPlano } = require('../lib/corrida-sugestao');
+const { editarSemana, editarSessao } = require('../lib/corrida-edicao');
 
 const erro = (status, msg) => Object.assign(new Error(msg), { status });
 
@@ -43,6 +51,18 @@ module.exports = async (req, res) => {
     const hoje = hojeBR();
 
     if (req.method === 'GET') {
+      if (!ehAluno && req.query.acao === 'sugestao') {
+        const { data: diag, error: e } = await supabase.from('diagnosticos_aluno').select('respostas').eq('aluno_id', alunoId).maybeSingle();
+        if (e) throw e;
+        const km = C.kmRecentes(await C.corridasDoAluno(supabase, alunoId, null), hoje);
+        res.status(200).json({ success: true, ...sugerirPlano({ diagnostico: diag, aluno: { nivel: aluno.nivel, idade: aluno.idade }, kmRecentes: km, hoje }) });
+        return;
+      }
+      if (!ehAluno && req.query.rascunho) {
+        const rasc = await C.planoRascunho(supabase, alunoId);
+        res.status(200).json(rasc ? await C.visaoDoPlano(supabase, rasc, contexto, { papel: 'treinador', hoje }) : { ativo: false });
+        return;
+      }
       const linha = await C.planoAtivo(supabase, alunoId);
 
       if (req.query.acao === 'exportar') {
@@ -55,13 +75,15 @@ module.exports = async (req, res) => {
         return;
       }
 
+      const rascunho = ehAluno ? null : await C.planoRascunho(supabase, alunoId);
+      const resumoRasc = rascunho ? { id: rascunho.id, prova: rascunho.plano.prova, provaNome: rascunho.plano.provaNome, semanasTotal: rascunho.plano.semanas.length, criadoEm: rascunho.criado_em } : null;
       if (!linha) {
-        res.status(200).json({ ativo: false, sugestaoKm: ehAluno ? null : C.kmRecentes(await C.corridasDoAluno(supabase, alunoId, null), hoje) });
+        res.status(200).json({ ativo: false, rascunho: resumoRasc, sugestaoKm: ehAluno ? null : C.kmRecentes(await C.corridasDoAluno(supabase, alunoId, null), hoje) });
         return;
       }
       const v = await C.visaoDoPlano(supabase, linha, contexto, { papel: ehAluno ? 'aluno' : 'treinador', hoje });
       if (ehAluno) await C.avisarSeAguardando(supabase, linha, aluno, v);
-      res.status(200).json(v);
+      res.status(200).json(ehAluno ? v : { ...v, rascunho: resumoRasc });
       return;
     }
 
@@ -103,10 +125,25 @@ module.exports = async (req, res) => {
       return;
     }
 
-    const linha = await C.planoAtivo(supabase, alunoId);
-    if (!linha) throw erro(404, 'Esse aluno não tem plano de corrida ativo.');
+    if (acao === 'publicar' || acao === 'descartar') {
+      const rasc = await C.planoRascunho(supabase, alunoId);
+      if (!rasc) throw erro(404, 'Esse aluno não tem rascunho de plano de corrida.');
+      if (acao === 'descartar') {
+        await supabase.from('planos_corrida').update({ status: 'encerrado', atualizado_em: new Date().toISOString() }).eq('id', rasc.id);
+        res.status(200).json({ success: true, rascunho: null });
+        return;
+      }
+      const publicado = await C.publicarRascunho(supabase, rasc, contexto, { treinadorId: auth.treinadorId, hoje });
+      res.status(200).json({ success: true, ...(await C.visaoDoPlano(supabase, publicado, contexto, { papel: 'treinador', hoje })) });
+      return;
+    }
+    const emRascunho = (acao === 'editar_semana' || acao === 'editar_sessao') && corpo.rascunho === true;
+    const linha = emRascunho ? await C.planoRascunho(supabase, alunoId) : await C.planoAtivo(supabase, alunoId);
+    if (!linha) throw erro(404, emRascunho ? 'Esse aluno não tem rascunho de plano de corrida.' : 'Esse aluno não tem plano de corrida ativo.');
     let atual = linha;
-    if (acao === 'liberar') {
+    if (acao === 'editar_semana') atual = await C.gravarPlano(supabase, linha, editarSemana(linha.plano, corpo));
+    else if (acao === 'editar_sessao') atual = await C.gravarPlano(supabase, linha, editarSessao(linha.plano, corpo));
+    else if (acao === 'liberar') {
       const n = Number(corpo.semana);
       if (!semanaLiberavel(n, linha.plano.semanas.length)) throw erro(400, 'Semana inválida.');
       atual = await C.gravarPlano(supabase, linha, { ...linha.plano, liberadas: [...new Set([...(linha.plano.liberadas || []), n])].sort((a, b) => a - b) });

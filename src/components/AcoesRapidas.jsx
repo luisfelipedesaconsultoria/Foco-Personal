@@ -8,6 +8,7 @@ import { IconCheckin, IconCard, IconCheck, IconDumbbell, IconMegaphone, IconCame
 import { ACOES_TREINADOR, ACOES_ALUNO } from "../lib/navegacao";
 import { alunoAtivo } from "../lib/situacaoAluno";
 import BotaoVoltar from "./BotaoVoltar";
+import ComecarTreino from "./ComecarTreino";
 
 const iniciais = (nome) => String(nome || "").trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join("").toUpperCase() || "?";
 const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -177,6 +178,7 @@ export function AcoesRapidasAluno({ onClose, aluno }) {
   const post = useApiPost();
   const toast = useToast();
   const [falando, setFalando] = useState(false);
+  const [comecando, setComecando] = useState(false);
   // "Cheguei": marca a presença de hoje e avisa o personal.
   const cheguei = async () => {
     onClose();
@@ -192,13 +194,14 @@ export function AcoesRapidasAluno({ onClose, aluno }) {
     navigate(rota);
   };
 
+  if (comecando) return <ComecarTreino onClose={onClose} />;
   if (falando) return <FalarComPersonal onClose={onClose} onVoltar={() => setFalando(false)} onConversa={() => ir("/aluno/mensagens")} nomeTreinador={aluno?.treinadorNome} />;
 
   const age = { cheguei, falar: () => setFalando(true) };
   return (
     <Sheet title="Ações rápidas" onClose={onClose}>
       <div className="escalonar" data-testid="acoes-aluno">
-        <button onClick={() => ir(ACOES_ALUNO.principal.destino)} className="toque w-full min-h-[68px] rounded-[14px] bg-green text-onGreen flex items-center justify-center gap-2.5 px-4 font-display font-extrabold text-[1rem]">
+        <button onClick={() => setComecando(true)} data-testid="comecar-treino-abrir" className="toque w-full min-h-[68px] rounded-[14px] bg-green text-onGreen flex items-center justify-center gap-2.5 px-4 font-display font-extrabold text-[1rem]">
           <IconPlay size={20} color="rgb(var(--c-on-marca))" filled /> {ACOES_ALUNO.principal.rotulo}
         </button>
         <div className="grid grid-cols-3 gap-2.5 mt-3">

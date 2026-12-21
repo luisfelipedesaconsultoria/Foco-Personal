@@ -483,7 +483,7 @@ export default function Agenda({ papel = "treinador" }) {
   const resumo = useMemo(() => {
     const c = {};
     for (const e of data?.eventos || []) if (e.dia.slice(0, 7) === mes.slice(0, 7)) c[e.tipo] = (c[e.tipo] || 0) + 1;
-    return [["treino", "treinos"], ["agendado", "atendimentos"], ["evento", "eventos"], ["avaliacao", "avaliações"], ["pagamento", "cobranças"]].filter(([t]) => c[t]).map(([t, r]) => `${c[t]} ${c[t] === 1 ? (r.endsWith("ões") ? `${r.slice(0, -3)}ão` : r.slice(0, -1)) : r}`).join(" · ");
+    return [["treino", "treinos"], ["corrida", "corridas"], ["agendado", "atendimentos"], ["evento", "eventos"], ["avaliacao", "avaliações"], ["pagamento", "cobranças"]].filter(([t]) => c[t]).map(([t, r]) => `${c[t]} ${c[t] === 1 ? (r.endsWith("ões") ? `${r.slice(0, -3)}ão` : r.slice(0, -1)) : r}`).join(" · ");
   }, [data, mes]);
 
   const irMes = (n) => {

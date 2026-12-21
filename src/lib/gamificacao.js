@@ -6,7 +6,7 @@ export const NIVEIS = ["Iniciante", "Constante", "Focado", "Imparável", "Elite"
 // XP: 100 por dia de treino, 50 por semana da sequência atual, mais o XP do cardio e das aulas ao vivo.
 export function calcularXP(resumo) {
   if (!resumo) return 0;
-  return (resumo.totalSessoes || resumo.totalSessoes120d || 0) * 100 + (resumo.semanasSeguidas || 0) * 50 + (resumo.cardioXp || 0);
+  return (resumo.totalSessoes || resumo.totalSessoes120d || 0) * 100 + (resumo.semanasSeguidas || 0) * 50 + (resumo.cardioXp || 0) + (resumo.corridaXp || 0);
 }
 
 // ---- Cardio e aulas ao vivo (mesmas contas do servidor, functions/lib/aulas.js) ----

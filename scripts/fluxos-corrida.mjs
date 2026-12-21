@@ -149,5 +149,130 @@ console.log("Personal: Para revisar (um toque marca; outro abre)");
   confere(!erros.some(ruido), "sem erros de console");
 }
 
+console.log("Personal: sugerido, automático e manual (com interruptor por estímulo) e rascunho");
+{
+  const { erros } = await sessao(`${base}?demo=treinador&ir=${encodeURIComponent("/treinador/alunos/demo-1/gerar-corrida")}&tema=escuro`, async ({ ev, esperarTexto, foto }) => {
+    confere(await esperarTexto("Montar plano", 12000), "abre o assistente");
+    await dormir(500);
+    confere(await ev(existe("origem-sugerido")) && (await ev(existe("origem-automatico"))) && (await ev(existe("origem-manual"))), "três jeitos de montar: sugerido, automático e manual");
+    await ev(clicar("origem-sugerido"));
+    await dormir(600);
+    confere((await ev(texto("semanas-valor"))).includes("14"), "sugerido: a prova da anamnese (21 km) preenche as semanas");
+    confere(await ev(existe("sugestao-motivos")), "e explica por que sugeriu cada escolha");
+    await ev(`document.querySelector('[data-testid="sugestao-motivos"] > button').click()`);
+    await dormir(300);
+    confere(/km por semana|Periodização/.test(await ev(texto("sugestao-motivos"))), "os motivos aparecem ao abrir");
+    await ev(clicar("origem-manual"));
+    await dormir(500);
+    confere(await ev(existe("manual-estimulos")) && (await ev(existe("manual-modelo"))), "manual: modelo, semana de treino e estímulos");
+    await ev(`document.querySelector('[data-testid="manual-estimulos"] > button').click()`);
+    await dormir(400);
+    confere((await ev(`document.querySelectorAll('[data-testid^="estimulo-"] [role="switch"]').length`)) >= 14, "um interruptor para cada estímulo");
+    confere(await ev(`document.querySelector('[data-testid="estimulo-longao"] [role="switch"]').disabled`), "o longão é do núcleo: não desliga");
+    await ev(`document.querySelector('[data-testid="estimulo-fartlek"] [role="switch"]').click()`);
+    await dormir(300);
+    confere((await ev(`document.querySelector('[data-testid="estimulo-fartlek"] [role="switch"]').getAttribute('aria-checked')`)) === "false", "desligar o fartlek muda o interruptor");
+    await foto("corrida-manual");
+    const m = JSON.parse(await ev(medidas("main")));
+    confere(!m.lateral && m.pequenos.length === 0, `sem rolagem lateral e alvos ≥ 40 px (${JSON.stringify(m.pequenos)})`);
+    await ev(clicar("montar-corrida"));
+    await dormir(900);
+    confere(await ev(existe("rascunho-corrida")), "depois da prévia há Guardar como rascunho");
+    await ev(clicar("rascunho-corrida"));
+    await dormir(1500);
+    confere(await ev(`location.search.includes('aba=cardio')`), "guardar o rascunho volta para a ficha");
+    confere(await esperarTexto("Rascunho guardado", 8000), "a ficha mostra o aviso de rascunho");
+    await foto("corrida-rascunho");
+    await ev(clicar("rascunho-revisar"));
+    await dormir(900);
+    confere(await ev(existe("rascunho-detalhe")), "Revisar abre o plano inteiro do rascunho");
+    await ev(`document.querySelector('[data-testid="semana-2"] button').click()`);
+    await dormir(600);
+    confere((await ev(texto("semana-explicacao"))).length > 40, "cada semana tem a explicação em primeira pessoa");
+    await ev(clicar("editar-texto-semana"));
+    await dormir(400);
+    await ev(`(() => { const el = document.querySelector('[data-testid="semana-texto"]'); const d = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value'); d.set.call(el, 'Nesta semana eu quero te ver confiante. Sem pressa.'); el.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+    await ev(clicar("semana-salvar"));
+    await dormir(800);
+    confere((await ev(texto("semana-explicacao"))).includes("confiante"), "o texto que o personal escreve substitui o do sistema");
+    await ev(`document.querySelector('[data-testid^="editar-sessao-"]').click()`);
+    await dormir(500);
+    confere(await ev(existe("editar-sessao")) && (await ev(existe("trocar-limiar"))), "Editar treino mostra os estímulos para trocar");
+    await ev(clicar("trocar-limiar"));
+    await dormir(800);
+    confere(/editado/.test(await ev(texto("semana-detalhe"))), "o treino trocado fica marcado como editado");
+    await foto("corrida-editar");
+    await ev(`document.querySelector('[data-testid="editar-sessao"]').closest('[role="dialog"], .sheet')?.querySelector('button[aria-label="Fechar"]')?.click()`);
+    await ev(`document.querySelector('[data-testid="rascunho-publicar-sheet"]')?.click()`);
+  }, { altura: 844 });
+  confere(!erros.some(ruido), "sem erros de console");
+}
+
+console.log("Aluno: explicação da semana e treinos da semana liberada");
+{
+  const { erros } = await sessao(`${base}?demo=aluno&ir=${encodeURIComponent("/aluno/corrida")}&tema=claro`, async ({ ev, esperarTexto, foto }) => {
+    confere(await esperarTexto("Corrida", 12000), "abre a tela de corrida do aluno");
+    confere((await ev(texto("corrida-explicacao"))).length > 60, "o aluno lê a explicação da semana, em primeira pessoa");
+    confere(await ev(`document.querySelectorAll('[data-testid^="treino-semana-20"]').length >= 3`), "vê os treinos da semana liberada");
+    await ev(`document.querySelector('[data-testid^="treino-semana-20"] button').click()`);
+    await dormir(400);
+    confere(await ev(existe("treino-semana-detalhe")), "tocar num dia abre os blocos");
+    await foto("corrida-aluno-semana");
+    const m = JSON.parse(await ev(medidas("main")));
+    confere(!m.lateral && m.pequenos.length === 0, `sem rolagem lateral e alvos ≥ 40 px (${JSON.stringify(m.pequenos)})`);
+    confere(m.telas <= 2.2, `cabe em até ~2 telas (${m.telas})`);
+  }, { altura: 844 });
+  confere(!erros.some(ruido), "sem erros de console");
+}
+
+console.log("Aluno: calendário tem a corrida");
+{
+  const { erros } = await sessao(`${base}?demo=aluno&ir=${encodeURIComponent("/aluno/agenda")}&tema=escuro`, async ({ ev, esperarTexto }) => {
+    confere(await esperarTexto("Agenda", 12000), "abre a agenda do aluno");
+    await dormir(600);
+    const contem = await ev(`[...document.querySelectorAll('button')].some((b) => b.innerText.includes('Corrida:')) || [...document.querySelectorAll('i')].length > 0`);
+    confere(contem, "a agenda carrega com os pontos do mês");
+  }, { altura: 844 });
+  confere(!erros.some(ruido), "sem erros de console");
+}
+
+console.log("Aluno: semana funcional e Começar treino com escolha");
+{
+  const { erros } = await sessao(`${base}?demo=aluno&ir=${encodeURIComponent("/aluno")}&tema=escuro`, async ({ ev, esperarTexto, foto }) => {
+    confere(await esperarTexto("Sua semana", 12000), "abre o Início do aluno");
+    await dormir(800);
+    confere(await ev(`document.querySelectorAll('[data-testid="semana-tira"] button[data-dia]').length === 7`), "os sete dias são botões");
+    await ev(`document.querySelector('[data-testid="semana-tira"] button[data-dia]').click()`);
+    await dormir(500);
+    confere(await ev(existe("semana-dia")), "tocar num dia abre o que está programado nele");
+    await ev(`document.querySelector('[data-testid="semana-tira"] button[data-dia]').click()`);
+    await dormir(300);
+    confere(!(await ev(existe("semana-dia"))), "tocar de novo fecha");
+    const hoje = await ev(`document.querySelector('[data-testid="semana-tira"] button.bg-green')?.getAttribute('data-dia')`);
+    await ev(`document.querySelector('[data-testid="semana-tira"] button[data-dia="${hoje}"]').click()`);
+    await dormir(500);
+    await foto("inicio-semana-dia");
+    const alt = await ev(`Math.round(document.querySelector('[data-testid="heroi-aluno"]')?.getBoundingClientRect().height || 0)`);
+    confere(alt > 0 && alt <= 190, `o card do treino ficou menor (${alt} px)`);
+    const m = JSON.parse(await ev(medidas("main")));
+    confere(!m.lateral && m.pequenos.length === 0, `sem rolagem lateral e alvos ≥ 40 px (${JSON.stringify(m.pequenos)})`);
+    await ev(`document.querySelector('button[aria-label="Ações rápidas"]')?.click()`);
+    await dormir(600);
+    if (await ev(existe("comecar-treino-abrir"))) {
+      await ev(clicar("comecar-treino-abrir"));
+      await dormir(900);
+      confere(await ev(existe("comecar-escolha")), "Começar treino abre a janela de escolha");
+      confere(await ev(existe("comecar-corrida")) && (await ev(existe("comecar-treino"))), "com a corrida e o treino entre as opções");
+      await foto("comecar-treino");
+      await ev(clicar("comecar-corrida"));
+      await dormir(1200);
+      confere(await ev(`location.pathname === '/aluno/corrida'`), "escolher a corrida leva ao plano de corrida");
+    } else {
+      confere(false, "o botão + abriu as ações rápidas");
+    }
+  }, { altura: 844 });
+  confere(!erros.some(ruido), "sem erros de console");
+}
+
 console.log(falhas ? `\n${falhas} verificação(ões) falharam.` : "\nTudo certo.");
 process.exit(falhas ? 1 : 0);

@@ -4,11 +4,11 @@ import { Titulo, NoCampo } from "../../components/Campo";
 import { useCorrida } from "../../hooks/useData";
 import { useToast } from "../../components/Toast";
 import { Spinner, EmptyState, ErrorState, PrimaryButton, Recolhe, Card } from "../../components/ui";
-import { CartaoDeSessao, SemanasDoPlano } from "../../components/corrida/PlanoUi";
+import { CartaoDeSessao, SemanasDoPlano, BlocosDaSessao } from "../../components/corrida/PlanoUi";
 import RegistrarCorrida from "../../components/corrida/RegistrarCorrida";
-import { km, duracaoSeg, dataCurta, TIPO_SESSAO, DIAS_CURTOS, diaDaSemana } from "../../lib/corridaUi";
+import { km, minTexto, duracaoSeg, dataCurta, TIPO_SESSAO, DIAS_CURTOS, diaDaSemana } from "../../lib/corridaUi";
 import { ritmoTexto } from "../../lib/zonasCorrida";
-import { IconHeartbeat, IconCheck, IconArrowDown } from "../../icons";
+import { IconHeartbeat, IconCheck, IconArrowDown, IconChevronRight } from "../../icons";
 import BlockedScreen from "./BlockedScreen";
 
 const MARCA = "rgb(var(--c-marca))";
@@ -21,6 +21,48 @@ function baixar(nome, texto) {
   a.download = `${String(nome || "treino").replace(/[^\p{L}\p{N}]+/gu, "-").slice(0, 40)}.tcx`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// Os treinos da semana liberada: uma linha por dia; um toque abre os blocos, o ritmo e os batimentos de cada zona.
+function TreinosDaSemana({ semana, hoje }) {
+  const [aberta, setAberta] = useState(null);
+  return (
+    <ul className="divide-y divide-line" aria-label={`Treinos da semana ${semana.n}`}>
+      {semana.sessoes.map((s) => {
+        const abre = aberta === s.data;
+        const [a, b] = s.esforco || [];
+        return (
+          <li key={s.data} data-testid={`treino-semana-${s.data}`}>
+            <button type="button" onClick={() => setAberta(abre ? null : s.data)} aria-expanded={abre} className="w-full px-3.5 py-2.5 flex items-center gap-3 min-h-[56px] text-left toque">
+              <span className="w-11 text-[0.75rem] font-extrabold uppercase text-muted flex-shrink-0">{DIAS_CURTOS[diaDaSemana(s.data)]} {dataCurta(s.data)}</span>
+              <span className="flex-1 min-w-0 text-[0.875rem] leading-snug"><b>{s.nome}</b><span className="block text-[0.75rem] text-muted">{TIPO_SESSAO[s.tipo]} · {km(s.distanciaKm)} · {minTexto(s.duracaoMin)}{s.data === hoje ? " · hoje" : ""}</span></span>
+              {s.feita ? <IconCheck size={16} color="rgb(var(--c-marca-texto))" /> : null}
+              <span className="flex-shrink-0 flex" style={{ transform: abre ? "rotate(90deg)" : "none", transition: "transform .2s" }}><IconChevronRight size={16} color="rgb(var(--c-muted))" /></span>
+            </button>
+            {abre && (
+              <div className="px-3.5 pb-3 page-enter" data-testid="treino-semana-detalhe">
+                {a ? <div className="text-[0.75rem] text-muted mb-1">Esforço {a === b ? a : `${a} a ${b}`} de 10</div> : null}
+                <BlocosDaSessao blocos={s.blocos} />
+                {s.nota && <p className="text-[0.8125rem] text-muted leading-relaxed mt-1.5">{s.nota}</p>}
+              </div>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+// O que o personal escreveu sobre a semana, em primeira pessoa. Quatro linhas; um toque abre o texto inteiro.
+function TextoDaSemana({ semana }) {
+  const [inteiro, setInteiro] = useState(false);
+  return (
+    <section className="mt-4 rounded-[14px] bg-surface px-3.5 py-3" aria-label={`Sobre a semana ${semana.n}`} data-testid="corrida-explicacao">
+      <div className="text-[0.75rem] font-extrabold uppercase tracking-wider text-muted">Seu personal sobre a semana {semana.n}</div>
+      <p className={`text-[0.875rem] leading-relaxed mt-1 ${inteiro ? "" : "line-clamp-4"}`}>{semana.explicacao}</p>
+      <button type="button" onClick={() => setInteiro((v) => !v)} aria-expanded={inteiro} className="min-h-[44px] px-1 text-[0.8125rem] font-bold text-greenText underline underline-offset-2 toque" data-testid="corrida-explicacao-mais">{inteiro ? "Mostrar menos" : "Ler tudo"}</button>
+    </section>
+  );
 }
 
 // O plano de corrida do aluno: o treino de hoje com o ritmo e os batimentos de cada zona, a semana liberada, as corridas dele e,
@@ -69,6 +111,8 @@ export default function CorridaAluno() {
         </div>
       )}
 
+      {semana && semana.explicacao && <TextoDaSemana semana={semana} />}
+
       {semana && sessao ? (
         <section className="mt-4" aria-label={eHoje ? "Treino de hoje" : "Próximo treino"}>
           <div className="f-secao"><h2>{eHoje ? "Hoje" : sessao.repetida ? "Para repetir" : "Próximo treino"}</h2></div>
@@ -84,17 +128,8 @@ export default function CorridaAluno() {
       )}
 
       {semana && (
-        <Recolhe titulo={`Semana ${semana.n}: ${semana.nome}`} resumo={`${km(semana.feitoKm || 0)} de ${km(semana.volumeKm)} · ${semana.sessoes.filter((s) => s.feita).length} de ${semana.sessoes.length} treinos`} defaultAberto={false} semPadding data-testid="corrida-semana">
-          <ul className="divide-y divide-line">
-            {semana.sessoes.map((s) => (
-              <li key={s.data} className="px-3.5 py-2.5 flex items-center gap-3 min-h-[52px]">
-                <span className="w-10 text-[0.75rem] font-extrabold uppercase text-muted flex-shrink-0">{DIAS_CURTOS[diaDaSemana(s.data)]} {dataCurta(s.data)}</span>
-                <span className="flex-1 min-w-0 text-[0.875rem] leading-snug"><b>{s.nome}</b><span className="block text-[0.75rem] text-muted">{TIPO_SESSAO[s.tipo]} · {km(s.distanciaKm)}</span></span>
-                {s.feita && <IconCheck size={16} color="rgb(var(--c-marca-texto))" />}
-              </li>
-            ))}
-          </ul>
-          {semana.nota && <p className="px-3.5 pb-3 text-[0.8125rem] text-muted leading-relaxed">{semana.nota}</p>}
+        <Recolhe titulo={`Treinos da semana ${semana.n}: ${semana.nome}`} resumo={`${km(semana.feitoKm || 0)} de ${km(semana.volumeKm)} · ${semana.sessoes.filter((s) => s.feita).length} de ${semana.sessoes.length} treinos`} defaultAberto semPadding data-testid="corrida-semana">
+          <TreinosDaSemana semana={semana} hoje={plano.hoje ? plano.hoje.data : null} />
         </Recolhe>
       )}
 
