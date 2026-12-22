@@ -10,6 +10,7 @@ import { useAuth } from "../hooks/useAuth";
 import { Avatar, RodapeSistema, MarcaTile } from "./ui";
 import { identidadeDoPerfil } from "../lib/identidade";
 import { ehInicio, useRegistroTitulo } from "./Campo";
+import CapaMarca from "./CapaMarca";
 
 const ROTULO_PAPEL = { aluno: "Aluno", treinador: "Treinador", admin: "Administração" };
 
@@ -50,6 +51,10 @@ export default function TopBar({ papel, onSair, treinador, aluno }) {
   const iniciais = String(nome).trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join("").toUpperCase() || "F";
   // Identidade mostrada no topo: a do personal (para o aluno e para o próprio personal). O admin mostra o sistema.
   const ident = papel === "admin" ? null : identidadeDoPerfil(profile, { treinador, aluno });
+  // No Início do aluno e do personal a marca vira capa (logo grande + nome); o resto do topo fica numa linha só, com a saudação.
+  const comCapa = inicio && !!ident;
+  const nomePersonal = papel === "aluno" ? (aluno || profile?.aluno)?.treinadorNome : (treinador || profile?.treinador)?.nome;
+  const subtituloCapa = nomePersonal && nomePersonal !== ident?.nome ? (papel === "aluno" ? `com ${nomePersonal}` : nomePersonal) : null;
 
   const escolher = (v) => {
     salvarEscala(v);
@@ -58,31 +63,38 @@ export default function TopBar({ papel, onSair, treinador, aluno }) {
 
   return (
     <>
-      <header className="nao-imprimir flex items-center gap-3 pl-[18px] pr-[8px] pt-[calc(0.75rem+env(safe-area-inset-top))] pb-1 min-h-[64px]">
-        <MarcaTile nome={ident?.nome || "Administração"} logo={ident?.logo} foto={ident?.foto} sistema={!ident} sobreCampo />
-        <div className="min-w-0 flex-1">
-          {inicio ? (
-            <>
-              <div className="font-extrabold text-[1.0625rem] leading-tight truncate">Olá, {primeiro}</div>
-              <div className="text-[0.75rem] opacity-80 mt-0.5 first-letter:uppercase truncate">{dia}</div>
-            </>
-          ) : (
-            <div className="rotulo-atleta opacity-80 truncate" data-testid="identidade-topo">{ident?.nome || (papel === "admin" ? "Foco Personal · Administração" : "Foco Personal")}</div>
-          )}
-          {/* Fica sempre montado: é onde o título da tela entra (portal) e não pode sumir antes da tela sair. */}
-          <div ref={registrarTitulo} className="topo-titulo" />
-        </div>
-        <div className="flex items-center flex-shrink-0">
-          {papel === "aluno" && (
-            <button onClick={() => navigate("/aluno/agenda")} aria-label="Agenda" className="w-11 h-11 flex items-center justify-center text-onGreen rounded-[12px] toque">
-              <IconCalendar size={20} />
+      <header className="nao-imprimir pt-[calc(0.75rem+env(safe-area-inset-top))] pb-1">
+        <div className="flex items-center gap-3 pl-[18px] pr-[8px] min-h-[48px]">
+          {!comCapa && <MarcaTile nome={ident?.nome || "Administração"} logo={ident?.logo} foto={ident?.foto} sistema={!ident} sobreCampo />}
+          <div className="min-w-0 flex-1">
+            {inicio ? (
+              <>
+                <div className="font-extrabold text-[1.0625rem] leading-tight truncate">Olá, {primeiro}</div>
+                <div className="text-[0.75rem] opacity-80 mt-0.5 first-letter:uppercase truncate">{dia}</div>
+              </>
+            ) : (
+              <div className="rotulo-atleta opacity-80 truncate" data-testid="identidade-topo">{ident?.nome || (papel === "admin" ? "Foco Personal · Administração" : "Foco Personal")}</div>
+            )}
+            {/* Fica sempre montado: é onde o título da tela entra (portal) e não pode sumir antes da tela sair. */}
+            <div ref={registrarTitulo} className="topo-titulo" />
+          </div>
+          <div className="flex items-center flex-shrink-0">
+            {papel === "aluno" && (
+              <button onClick={() => navigate("/aluno/agenda")} aria-label="Agenda" className="w-11 h-11 flex items-center justify-center text-onGreen rounded-[12px] toque">
+                <IconCalendar size={20} />
+              </button>
+            )}
+            {(papel === "aluno" || papel === "treinador") && <Sino />}
+            <button onClick={() => setAberto(true)} aria-label="Menu da conta" aria-haspopup="dialog" className="flex-shrink-0 rounded-[12px] toque">
+              <Avatar initials={iniciais} src={fotoUrl} size={44} sobreCampo />
             </button>
-          )}
-          {(papel === "aluno" || papel === "treinador") && <Sino />}
-          <button onClick={() => setAberto(true)} aria-label="Menu da conta" aria-haspopup="dialog" className="flex-shrink-0 rounded-[12px] toque">
-            <Avatar initials={iniciais} src={fotoUrl} size={44} sobreCampo />
-          </button>
+          </div>
         </div>
+        {comCapa && (
+          <div className="px-[18px] mt-2">
+            <CapaMarca identidade={ident} rotulo={papel === "aluno" ? "Seu personal" : "Sua marca"} subtitulo={subtituloCapa} />
+          </div>
+        )}
       </header>
 
       {aberto && (

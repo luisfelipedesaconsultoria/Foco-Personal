@@ -19,11 +19,11 @@ for (const tema of ["escuro", "claro"]) {
     const topo = JSON.parse(await ev(`(() => {
       const h = document.querySelector('header');
       const r = (e) => { const b = e.getBoundingClientRect(); return [Math.round(b.width), Math.round(b.height)]; };
-      const marca = h.querySelector('span[aria-hidden="true"]');
+      const marca = h.querySelector('[data-testid="capa-marca"] span[aria-hidden="true"]');
       const conta = h.querySelector('[aria-label="Menu da conta"]');
       return JSON.stringify({ marca: r(marca), conta: r(conta.firstElementChild), botoes: [...h.querySelectorAll('button')].map((b) => [b.getAttribute('aria-label'), ...r(b)]), meta: !!document.querySelector('[data-testid="frase-do-dia"]')?.innerText.match(/Meta:/) });
     })()`));
-    confere(topo.marca[0] === topo.conta[0] && topo.marca[1] === topo.conta[1], `selo da marca e avatar com o mesmo tamanho (${topo.marca.join("×")} e ${topo.conta.join("×")})`);
+    confere(topo.marca[0] >= 80 && topo.marca[0] === topo.marca[1] && topo.conta[0] === 44, `logo da capa grande (${topo.marca.join("×")}) e avatar do topo de 44 px (${topo.conta.join("×")})`);
     confere(topo.botoes.every(([, w, h]) => w >= 44 && h >= 44), `todos os botões do topo têm 44 px ou mais (${topo.botoes.map((b) => b[0]).join(", ")})`);
     confere(!topo.meta, 'o chip "Meta: N treinos" não repete o que a frase e "Sua semana" já dizem');
     const rot = JSON.parse(await ev(`(() => {

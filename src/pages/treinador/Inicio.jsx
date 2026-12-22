@@ -86,21 +86,19 @@ export default function Inicio() {
     <div className="px-[18px] pt-5 pb-4 page-enter">
       <NoCampo>
         <div data-testid="frase-do-dia">
-          <p className="frase !text-[1.375rem] mt-1.5 mb-4">
-            <span className="block" data-testid="topo-agenda">{fraseAgenda}</span>
-            {mostraAtencao && (
-              <button
-                type="button"
-                onClick={irParaAtencao}
-                data-testid="topo-atencao"
-                aria-label={`Atenção: ${atencao.total > 0 ? `${plural(atencao.total, "assunto", "assuntos")} ${atencao.total === 1 ? "espera" : "esperam"} por você` : "tudo em dia"}`}
-                className="toque flex items-center gap-2 min-h-[44px] w-full text-left"
-              >
-                <span>{carregando ? "Conferindo a Atenção…" : fraseAtencao}</span>
-                <IconArrowRight size={20} className="flex-shrink-0" />
-              </button>
-            )}
-          </p>
+          <p className="frase frase-compacta mt-2 mb-2.5" data-testid="topo-agenda">{fraseAgenda}</p>
+          {mostraAtencao && (
+            <button
+              type="button"
+              onClick={irParaAtencao}
+              data-testid="topo-atencao"
+              aria-label={`Atenção: ${atencao.total > 0 ? `${plural(atencao.total, "assunto", "assuntos")} ${atencao.total === 1 ? "espera" : "esperam"} por você` : "tudo em dia"}`}
+              className="toque f-alerta mb-2.5"
+            >
+              <span>{carregando ? "Conferindo a Atenção…" : fraseAtencao}</span>
+              <IconArrowRight size={20} className="flex-shrink-0" />
+            </button>
+          )}
           {(horasTxt || (mostraAtencao && nPrecisam > 0)) && (
             <div className="f-vidro">
               {horasTxt && <span><IconCalendar size={18} />{horasTxt}</span>}

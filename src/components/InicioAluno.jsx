@@ -65,16 +65,14 @@ export function FraseDoDia({ aluno }) {
     frase = faltam > 0 ? <>Faltam <b>{plural(faltam, "treino", "treinos")}</b> para fechar a semana.</> : <><b>Meta da semana batida.</b> Aproveite o descanso.</>;
   }
   // A meta já está na frase e em "Sua semana": o topo só ganha chips quando há atendimento (onde e quanto tempo).
-  const chip = "inline-flex items-center gap-1.5 h-9 px-3 rounded-[12px] text-[0.75rem] font-bold";
-  const fundo = { background: "rgb(var(--c-on-marca) / 0.14)" };
   const onde = proximo && (proximo.local || proximo.detalhe);
   return (
-    <div className="mt-3" data-testid="frase-do-dia">
-      <p className="frase">{frase}</p>
+    <div className="mt-2" data-testid="frase-do-dia">
+      <p className="frase frase-compacta">{frase}</p>
       {(onde || (proximo && proximo.duracaoMin)) && (
-        <div className="flex flex-wrap gap-2 mt-4">
-          {onde && <span className={chip} style={fundo}><IconPin size={15} /> {onde}</span>}
-          {proximo.duracaoMin ? <span className={chip} style={fundo}><IconTimer size={15} /> {proximo.duracaoMin} min</span> : null}
+        <div className="f-vidro mt-3">
+          {onde && <span><IconPin size={15} />{onde}</span>}
+          {proximo.duracaoMin ? <span><IconTimer size={15} />{proximo.duracaoMin} min</span> : null}
         </div>
       )}
     </div>
