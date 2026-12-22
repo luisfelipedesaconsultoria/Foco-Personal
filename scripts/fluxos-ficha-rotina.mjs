@@ -45,7 +45,7 @@ console.log("Cadastrar aluno: nascimento com idade e FC máxima na hora, e a rot
     confere(!(await ev(`!!document.querySelector('[data-testid="rotina-hora-2"]')`)), "consultoria: não pede horário");
 
     // Presencial: pede o horário de cada dia.
-    await digitar(ev, 'select[name="tipo"]', "Presencial");
+    await clicar(ev, '[data-formato="presencial"]');
     await dormir(300);
     confere((await ev(`!!document.querySelector('[data-testid="rotina-hora-2"]')`)) && (await ev(`!!document.querySelector('[data-testid="rotina-hora-4"]')`)), "presencial: um horário para cada dia escolhido");
     await foto("cadastro-rotina-presencial");

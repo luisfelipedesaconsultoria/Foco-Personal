@@ -13,13 +13,15 @@ const ruido = (e) => !/favicon|Failed to load resource|net::ERR|googleapis|gstat
 const existe = (id) => `!!document.querySelector('[data-testid="${id}"]')`;
 const irPara = (rotulo) => `[...document.querySelectorAll('nav a')].find((a) => a.innerText.trim() === ${JSON.stringify(rotulo)})?.click()`;
 
-console.log("Aluno online: Início com herói do treino, anéis e semana");
+console.log("Aluno online: Início sem cards de treino, com a semana fixa, o dia de hoje aberto e os anéis");
 {
   const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno&tema=escuro`, async ({ ev, esperarTexto, foto }) => {
     await esperarTexto("Olá, Rebeca", 12000);
     await dormir(800);
-    confere((await ev(`document.querySelector('[data-testid="heroi-aluno"]')?.dataset.modo`)) === "treino", "consultoria sem horário: o herói é o treino do dia");
-    confere(!(await ev(existe("cheguei"))), "sem atendimento, não aparece o Cheguei");
+    confere(!(await ev(existe("heroi-aluno"))), "o card de treino/atendimento saiu da tela inicial");
+    confere(!(await ev(existe("cheguei"))), "o Cheguei não fica solto no Início");
+    confere(/Treino de hoje/i.test(await ev(`document.querySelector('[data-testid="semana-dia"]')?.innerText || ""`)), "o dia de hoje já vem aberto com o treino do dia");
+    confere((await ev(`getComputedStyle(document.querySelector('[data-testid="semana-tira"]')).position`)) === "sticky", "a semana fica fixa ao rolar");
     confere(await ev(existe("aneis-semana")), "anéis da semana aparecem");
     confere(await ev(existe("semana-tira")), "a semana em sete dias aparece");
     confere((await ev(`document.querySelectorAll('[data-testid="semana-tira"] [data-dia]').length`)) >= 7, "são sete dias");
@@ -28,7 +30,7 @@ console.log("Aluno online: Início com herói do treino, anéis e semana");
   confere(!erros.some(ruido), "sem erros de console");
 }
 
-console.log("Aluno presencial com atendimento hoje: herói com Cheguei; personal desliga os anéis");
+console.log("Aluno presencial com atendimento hoje: o atendimento aparece no dia de hoje; personal desliga os anéis");
 {
   const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno&tema=escuro`, async ({ ev, esperarTexto, foto }) => {
     await esperarTexto("Olá, Rebeca", 12000);
@@ -49,8 +51,8 @@ console.log("Aluno presencial com atendimento hoje: herói com Cheguei; personal
     await dormir(800);
     await ev(irPara("Início"));
     await dormir(1200);
-    confere((await ev(`document.querySelector('[data-testid="heroi-aluno"]')?.dataset.modo`)) === "atendimento", "presencial com horário hoje: o herói é o atendimento");
-    confere(await ev(existe("cheguei")), "o botão Cheguei está no herói");
+    confere(!(await ev(existe("heroi-aluno"))), "presencial: também sem card de atendimento no Início");
+    confere(/Treino B/i.test(await ev(`document.querySelector('[data-testid="semana-dia"]')?.innerText || ""`)), "o atendimento de hoje está no dia de hoje, na semana");
     confere(!(await ev(existe("aneis-semana"))), "anéis desligados pelo personal somem");
     await foto("aluno-presencial");
   });

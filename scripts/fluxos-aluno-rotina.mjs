@@ -28,10 +28,9 @@ for (const tema of ["escuro", "claro"]) {
     confere(!topo.meta, 'o chip "Meta: N treinos" não repete o que a frase e "Sua semana" já dizem');
     const rot = JSON.parse(await ev(`(() => {
       const e = document.querySelector('[data-testid="rotina-semana"]');
-      const img = e?.querySelector('[role="img"]');
-      const colunas = [...e.querySelectorAll('[data-dia]')];
-      const barras = [...e.querySelectorAll('i[data-serie]')].map((b) => parseFloat(b.style.height));
-      return JSON.stringify({ existe: !!e, aria: img?.getAttribute('aria-label') || '', colunas: colunas.length, barras: barras.length, nan: barras.some((h) => !Number.isFinite(h)), max: Math.max(...barras), lateral: document.documentElement.scrollWidth > innerWidth, textoMin: Math.min(...[...e.querySelectorAll('span')].map((s) => parseFloat(getComputedStyle(s).fontSize))) });
+      const img = e?.querySelector('[data-testid="grafico-barras"]');
+      const barras = [...e.querySelectorAll('i.graf-barra')].map((b) => parseFloat(b.style.height));
+      return JSON.stringify({ existe: !!e, aria: img?.getAttribute('aria-label') || '', colunas: barras.length / 3, barras: barras.length, nan: barras.some((h) => !Number.isFinite(h)), max: Math.max(...barras), lateral: document.documentElement.scrollWidth > innerWidth, textoMin: Math.min(...[...e.querySelectorAll('span')].map((s) => parseFloat(getComputedStyle(s).fontSize))) });
     })()`));
     confere(rot.existe && rot.colunas === 7, "o gráfico Rotina existe em Sua semana, com uma coluna por dia");
     confere(/Rotina da semana: \d+ check-ins?\. Médias de 1 a 5: energia \d,\d, sono \d,\d, humor \d,\d\./.test(rot.aria), `o gráfico descreve os valores (${rot.aria})`);

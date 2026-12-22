@@ -1,0 +1,2397 @@
+{
+  "ajustes": {
+    "despesasPct": 10,
+    "iss": 3,
+    "contador": 250,
+    "inss": "normal"
+  },
+  "referencias": {
+    "atualizadoEm": "2026-12-22",
+    "vigencia": {
+      "regras": "2027",
+      "tabelasDeRenda": "2026"
+    },
+    "salarioMinimo": 1621,
+    "cbs": 10.4,
+    "ibs": 0.1,
+    "reducaoEducacaoFisica": 0.3,
+    "cargaIbsCbsPf": 7.35,
+    "cargaIbsCbsEmpresa": 10.5,
+    "limiteSimples": 4800000,
+    "fatorR": 0.28,
+    "limiteMei2027": 110000,
+    "nanoempreendedor": 55000,
+    "dasMei2026": 86.05,
+    "fontes": [
+      {
+        "id": "guia-cnpj-pf",
+        "titulo": "Receita Federal: CNPJ para Pessoas Físicas, guia em perguntas e respostas, versão 1.2 (dezembro de 2026)",
+        "url": "https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/acoes-e-programas/programas-e-atividades/cnpj-da-pessoa-fisica",
+        "conferida": true
+      },
+      {
+        "id": "lc214",
+        "titulo": "Lei Complementar 214/2025 (IBS e CBS): arts. 21, 26 e 127, texto atualizado pela Câmara dos Deputados",
+        "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm",
+        "conferida": true
+      },
+      {
+        "id": "cartilha-cbs",
+        "titulo": "Ministério da Fazenda: cartilha CBS, o que muda em 2027 (alíquota-padrão de 10,4% de CBS e 0,1% de IBS)",
+        "url": "https://www.gov.br/fazenda/pt-br/assuntos/noticias/2026/dezembro/arquivo/cartilha-cbs-perguntas-e-respostas/",
+        "conferida": true
+      },
+      {
+        "id": "anexo-xi",
+        "titulo": "Resolução CGSN 140/2018, Anexo XI: ocupações permitidas ao MEI",
+        "url": "https://www8.receita.fazenda.gov.br/simplesnacional/arquivos/manual/anexo_xi.pdf",
+        "conferida": true
+      },
+      {
+        "id": "irpf-2026",
+        "titulo": "Receita Federal: tabela do IRPF a partir de janeiro de 2026 e redução da Lei 15.270/2025",
+        "url": "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026",
+        "conferida": true
+      },
+      {
+        "id": "lc123-art18",
+        "titulo": "Lei Complementar 123/2006, art. 18, §§ 5º-D, 5º-J e 5º-M: academias e escolas de esportes (Anexo III com fator R de 28% ou mais; Anexo V abaixo disso)",
+        "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm",
+        "conferida": true
+      },
+      {
+        "id": "lei-9430",
+        "titulo": "Lei 9.430/1996, art. 44: multa de ofício de 75% (150% em caso de fraude) sobre o imposto não pago",
+        "url": "https://www.planalto.gov.br/ccivil_03/leis/l9430.htm",
+        "conferida": false
+      },
+      {
+        "id": "simples-anexos",
+        "titulo": "Tabelas dos Anexos III e V do Simples Nacional (LC 123/2006)",
+        "url": "https://www8.receita.fazenda.gov.br/simplesnacional/",
+        "conferida": false
+      },
+      {
+        "id": "inss-2026",
+        "titulo": "Salário mínimo de R$ 1.621 e teto do INSS de 2026",
+        "url": "https://www.gov.br/inss/pt-br",
+        "conferida": false
+      },
+      {
+        "id": "mei-das",
+        "titulo": "Valor do DAS do MEI de serviços em 2026 (5% do salário mínimo mais R$ 5 de ISS)",
+        "url": "https://www.gov.br/empresas-e-negocios/pt-br/empreendedor",
+        "conferida": false
+      }
+    ]
+  },
+  "pontos": [
+    {
+      "receita": 1500,
+      "cenarios": [
+        {
+          "id": "pf",
+          "disponivel": true,
+          "motivo": null,
+          "itens": [
+            {
+              "id": "ibscbs",
+              "rotulo": "IBS e CBS (com 30% de desconto)",
+              "valor": 110.25
+            },
+            {
+              "id": "irpf",
+              "rotulo": "Imposto de renda (carnê-leão)",
+              "valor": 0
+            },
+            {
+              "id": "inss",
+              "rotulo": "INSS do autônomo",
+              "valor": 324.2
+            }
+          ],
+          "contador": 0,
+          "nome": "Pessoa física",
+          "impostos": 434.45,
+          "total": 434.45,
+          "liquido": 1065.55,
+          "cargaPct": 29
+        },
+        {
+          "id": "mei",
+          "disponivel": false,
+          "motivo": "Educação física e personal trainer não constam da lista de ocupações do MEI (Anexo XI da Resolução CGSN 140/2018).",
+          "dentroDoLimite": true,
+          "itens": [
+            {
+              "id": "das",
+              "rotulo": "DAS mensal fixo (2026)",
+              "valor": 86.05
+            }
+          ],
+          "contador": 0,
+          "nome": "MEI",
+          "impostos": 86.05,
+          "total": 86.05,
+          "liquido": 1413.95,
+          "cargaPct": 5.7
+        },
+        {
+          "id": "simples",
+          "disponivel": true,
+          "motivo": null,
+          "anexo": "III",
+          "proLabore": 1621,
+          "aliquotaEfetiva": 6,
+          "itens": [
+            {
+              "id": "das",
+              "rotulo": "DAS do Simples (Anexo III)",
+              "valor": 90
+            },
+            {
+              "id": "inss",
+              "rotulo": "INSS do pró-labore",
+              "valor": 178.31
+            },
+            {
+              "id": "irpf",
+              "rotulo": "IR do pró-labore",
+              "valor": 0
+            }
+          ],
+          "contador": 250,
+          "alternativas": [
+            {
+              "anexo": "III",
+              "proLabore": 1621,
+              "total": 268.31
+            },
+            {
+              "anexo": "V",
+              "proLabore": 1621,
+              "total": 410.81
+            }
+          ],
+          "nome": "Empresa no Simples Nacional",
+          "impostos": 268.31,
+          "total": 518.31,
+          "liquido": 981.69,
+          "cargaPct": 34.6
+        },
+        {
+          "id": "presumido",
+          "disponivel": true,
+          "motivo": null,
+          "proLabore": 1621,
+          "itens": [
+            {
+              "id": "ibscbs",
+              "rotulo": "IBS e CBS (sem desconto para empresa)",
+              "valor": 157.5
+            },
+            {
+              "id": "iss",
+              "rotulo": "ISS (3%)",
+              "valor": 45
+            },
+            {
+              "id": "irpj",
+              "rotulo": "IRPJ e CSLL",
+              "valor": 115.2
+            },
+            {
+              "id": "inss",
+              "rotulo": "INSS do pró-labore (sócio e empresa)",
+              "valor": 502.51
+            }
+          ],
+          "contador": 250,
+          "nome": "Empresa no Lucro Presumido",
+          "impostos": 820.21,
+          "total": 1070.21,
+          "liquido": 429.79,
+          "cargaPct": 71.3
+        }
+      ],
+      "melhor": {
+        "id": "pf",
+        "nome": "Pessoa física",
+        "ganhoMensal": 0
+      },
+      "risco": {
+        "impostoAno": 5213.4,
+        "multa75": 3910.05,
+        "multa150": 7820.1
+      }
+    },
+    {
+      "receita": 2000,
+      "cenarios": [
+        {
+          "id": "pf",
+          "disponivel": true,
+          "motivo": null,
+          "itens": [
+            {
+              "id": "ibscbs",
+              "rotulo": "IBS e CBS (com 30% de desconto)",
+              "valor": 147
+            },
+            {
+              "id": "irpf",
+              "rotulo": "Imposto de renda (carnê-leão)",
+              "valor": 0
+            },
+            {
+              "id": "inss",
+              "rotulo": "INSS do autônomo",
+              "valor": 400
+            }
+          ],
+          "contador": 0,
+          "nome": "Pessoa física",
+          "impostos": 547,
+          "total": 547,
+          "liquido": 1453,
+          "cargaPct": 27.4
+        },
+        {
+          "id": "mei",
+          "disponivel": false,
+          "motivo": "Educação física e personal trainer não constam da lista de ocupações do MEI (Anexo XI da Resolução CGSN 140/2018).",
+          "dentroDoLimite": true,
+          "itens": [
+            {
+              "id": "das",
+              "rotulo": "DAS mensal fixo (2026)",
+              "valor": 86.05
+            }
+          ],
+          "contador": 0,
+          "nome": "MEI",
+          "impostos": 86.05,
+          "total": 86.05,
+          "liquido": 1913.95,
+          "cargaPct": 4.3
+        },
+        {
+          "id": "simples",
+          "disponivel": true,
+          "motivo": null,
+          "anexo": "III",
+          "proLabore": 1621,
+          "aliquotaEfetiva": 6,
+          "itens": [
+            {
+              "id": "das",
+              "rotulo": "DAS do Simples (Anexo III)",
+              "valor": 120
+            },
+            {
+              "id": "inss",
+              "rotulo": "INSS do pró-labore",
+              "valor": 178.31
+            },
+            {
+              "id": "irpf",
+              "rotulo": "IR do pró-labore",
+              "valor": 0
+            }
+          ],
+          "contador": 250,
+          "alternativas": [
+            {
+              "anexo": "III",
+              "proLabore": 1621,
+              "total": 298.31
+            },
+            {
+              "anexo": "V",
+              "proLabore": 1621,
+              "total": 488.31
+            }
+          ],
+          "nome": "Empresa no Simples Nacional",
+          "impostos": 298.31,
+          "total": 548.31,
+          "liquido": 1451.69,
+          "cargaPct": 27.4
+        },
+        {
+          "id": "presumido",
+          "disponivel": true,
+          "motivo": null,
+          "proLabore": 1621,
+          "itens": [
+            {
+              "id": "ibscbs",
+              "rotulo": "IBS e CBS (sem desconto para empresa)",
+              "valor": 210
+            },
+            {
+              "id": "iss",
+              "rotulo": "ISS (3%)",
+              "valor": 60
+            },
+            {
+              "id": "irpj",
+              "rotulo": "IRPJ e CSLL",
+              "valor": 153.6
+            },
+            {
+              "id": "inss",
+              "rotulo": "INSS do pró-labore (sócio e empresa)",
+              "valor": 502.51
+            }
+          ],
+          "contador": 250,
+          "nome": "Empresa no Lucro Presumido",
+          "impostos": 926.11,
+          "total": 1176.11,
+          "liquido": 823.89,
+          "cargaPct": 58.8
+        }
+      ],
+      "melhor": {
+        "id": "pf",
+        "nome": "Pessoa física",
+        "ganhoMensal": 0
+      },
+      "risco": {
+        "impostoAno": 6564,
+        "multa75": 4923,
+        "multa150": 9846
+      }
+    },
+    {
+      "receita": 2500,
+      "cenarios": [
+        {
+          "id": "pf",
+          "disponivel": true,
+          "motivo": null,
+          "itens": [
+            {
+              "id": "ibscbs",
+              "rotulo": "IBS e CBS (com 30% de desconto)",
+              "valor": 183.75
+            },
+            {
+              "id": "irpf",
+              "rotulo": "Imposto de renda (carnê-leão)",
+              "valor": 0
+            },
+            {
+              "id": "inss",
+              "rotulo": "INSS do autônomo",
+              "valor": 500
+            }
+          ],
+          "contador": 0,
+          "nome": "Pessoa física",
+          "impostos": 683.75,
+          "total": 683.75,
+          "liquido": 1816.25,
+          "cargaPct": 27.4
+        },
+        {
+          "id": "mei",
+          "disponivel": false,
+          "motivo": "Educação física e personal trainer não constam da lista de ocupações do MEI (Anexo XI da Resolução CGSN 140/2018).",
+          "dentroDoLimite": true,
+          "itens": [
+            {
+              "id": "das",
+              "rotulo": "DAS mensal fixo (2026)",
+              "valor": 86.05
+            }
+          ],
+          "contador": 0,
+          "nome": "MEI",
+          "impostos": 86.05,
+          "total": 86.05,
+          "liquido": 2413.95,
+          "cargaPct": 3.4
+        },
+        {
+          "id": "simples",
+          "disponivel": true,
+          "motivo": null,
+          "anexo": "III",
+          "proLabore": 1621,
+          "aliquotaEfetiva": 6,
+          "itens": [
+            {
+              "id": "das",
+              "rotulo": "DAS do Simples (Anexo III)",
+              "valor": 150
+            },
+            {
+              "id": "inss",
+              "rotulo": "INSS do pró-labore",
+              "valor": 178.31
+            },
+            {
+              "id": "irpf",
+              "rotulo": "IR do pró-labore",
+              "valor": 0
+            }
+          ],
+          "contador": 250,
+          "alternativas": [
+            {
+              "anexo": "III",
+              "proLabore": 1621,
+              "total": 328.31
+            },
+            {
+              "anexo": "V",
+              "proLabore": 1621,
+              "total": 565.81
+            }
+          ],
+          "nome": "Empresa no Simples Nacional",
+          "impostos": 328.31,
+          "total": 578.31,
+          "liquido": 1921.69,
+          "cargaPct": 23.1
+        },
+        {
+          "id": "presumido",
+          "disponivel": true,
+          "motivo": null,
+          "proLabore": 1621,
+          "itens": [
+            {
+              "id": "ibscbs",
+              "rotulo": "IBS e CBS (sem desconto para empresa)",
+              "valor": 262.5
+            },
+            {
+              "id": "iss",
+              "rotulo": "ISS (3%)",
+              "valor": 75
+            },
+            {
+              "id": "irpj",
+              "rotulo": "IRPJ e CSLL",
+              "valor": 192
+            },
+            {
+              "id": "inss",
+              "rotulo": "INSS do pró-labore (sócio e empresa)",
+              "valor": 502.51
+            }
+          ],
+          "contador": 250,
+          "nome": "Empresa no Lucro Presumido",
+          "impostos": 1032.01,
+          "total": 1282.01,
+          "liquido": 1217.99,
+          "cargaPct": 51.3
+        }
+      ],
+      "melhor": {
+        "id": "simples",
+        "nome": "Empresa no Simples Nacional",
+        "ganhoMensal": 105.44
+      },
+      "risco": {
+        "impostoAno": 8205,
+        "multa75": 6153.75,
+        "multa150": 12307.5
+      }
+    },
+    {
+      "receita": 3000,
+      "cenarios": [
+        {
+          "id": "pf",
+          "disponivel": true,
+          "motivo": null,
+          "itens": [
+            {
+              "id": "ibscbs",
+              "rotulo": "IBS e CBS (com 30% de desconto)",
+              "valor": 220.5
+            },
+            {
+              "id": "irpf",
+              "rotulo": "Imposto de renda (carnê-leão)",
+              "valor": 0
+            },
+            {
+              "id": "inss",
+              "rotulo": "INSS do autônomo",
+              "valor": 600
+            }
+          ],
+          "contador": 0,
+          "nome": "Pessoa física",
+          "impostos": 820.5,
+          "total": 820.5,
+          "liquido": 2179.5,
+          "cargaPct": 27.4
+        },
+        {
+          "id": "mei",
+          "disponivel": false,
+          "motivo": "Educação física e personal trainer não constam da lista de ocupações do MEI (Anexo XI da Resolução CGSN 140/2018).",
+          "dentroDoLimite": true,
+          "itens": [
+            {
+              "id": "das",
+              "rotulo": "DAS mensal fixo (2026)",
+              "valor": 86.05
+            }
+          ],
+          "contador": 0,
+          "nome": "MEI",
+          "impostos": 86.05,
+          "total": 86.05,
+          "liquido": 2913.95,
+          "cargaPct": 2.9
+        },
+        {
+          "id": "simples",
+          "disponivel": true,
+          "motivo": null,
+          "anexo": "III",
+          "proLabore": 1621,
+          "aliquotaEfetiva": 6,
+          "itens": [
+            {
+              "id": "das",
+              "rotulo": "DAS do Simples (Anexo III)",
+              "valor": 180
+            },
+            {
+              "id": "inss",
+              "rotulo": "INSS do pró-labore",
+              "valor": 178.31
+            },
+            {
+              "id": "irpf",
+              "rotulo": "IR do pró-labore",
+              "valor": 0
+            }
+          ],
+          "contador": 250,
+          "alternativas": [
+            {
+              "anexo": "III",
+              "proLabore": 1621,
+              "total": 358.31
+            },
+            {
+              "anexo": "V",
+              "proLabore": 1621,
+              "total": 643.31
+            }
+          ],
+          "nome": "Empresa no Simples Nacional",
+          "impostos": 358.31,
+          "total": 608.31,
+          "liquido": 2391.69,
+          "cargaPct": 20.3
+        },
+        {
+          "id": "presumido",
+          "disponivel": true,
+          "motivo": null,
+          "proLabore": 1621,
+          "itens": [
+            {
+              "id": "ibscbs",
+              "rotulo": "IBS e CBS (sem desconto para empresa)",
+              "valor": 315
+            },
+            {
+              "id": "iss",
+              "rotulo": "ISS (3%)",
+              "valor": 90
+            },
+            {
+              "id": "irpj",
+              "rotulo": "IRPJ e CSLL",
+              "valor": 230.4
+            },
+            {
+              "id": "inss",
+              "rotulo": "INSS do pró-labore (sócio e empresa)",
+              "valor": 502.51
+            }
+          ],
+          "contador": 250,
+          "nome": "Empresa no Lucro Presumido",
+          "impostos": 1137.91,
+          "total": 1387.91,
+          "liquido": 1612.09,
+          "cargaPct": 46.3
+        }
+      ],
+      "melhor": {
+        "id": "simples",
+        "nome": "Empresa no Simples Nacional",
+        "ganhoMensal": 212.19
+      },
+      "risco": {
+        "impostoAno": 9846,
+        "multa75": 7384.5,
+        "multa150": 14769
+      }
+    },
+    {
+      "receita": 4000,
+      "cenarios": [
+        {
+          "id": "pf",
+          "disponivel": true,
+          "motivo": null,
+          "itens": [
+            {
+              "id": "ibscbs",
+              "rotulo": "IBS e CBS (com 30% de desconto)",
+              "valor": 294
+            },
+            {
+              "id": "irpf",
+              "rotulo": "Imposto de renda (carnê-leão)",
+              "valor": 0
+            },
+            {
+              "id": "inss",
+              "rotulo": "INSS do autônomo",
+              "valor": 800
+            }
+          ],
+          "contador": 0,
+          "nome": "Pessoa física",
+          "impostos": 1094,
+          "total": 1094,
+          "liquido": 2906,
+          "cargaPct": 27.4
+        },
+        {
+          "id": "mei",
+          "disponivel": false,
+          "motivo": "Educação física e personal trainer não constam da lista de ocupações do MEI (Anexo XI da Resolução CGSN 140/2018).",
+          "dentroDoLimite": true,
+          "itens": [
+            {
+              "id": "das",
+              "rotulo": "DAS mensal fixo (2026)",
+              "valor": 86.05
+            }
+          ],
+          "contador": 0,
+          "nome": "MEI",
+          "impostos": 86.05,
+          "total": 86.05,
+          "liquido": 3913.95,
+          "cargaPct": 2.2
+        },
+        {
+          "id": "simples",
+          "disponivel": true,
+          "motivo": null,
+          "anexo": "III",
+          "proLabore": 1621,
+          "aliquotaEfetiva": 6,
+          "itens": [
+            {
+              "id": "das",
+              "rotulo": "DAS do Simples (Anexo III)",
+              "valor": 240
+            },
+            {
+              "id": "inss",
+              "rotulo": "INSS do pró-labore",
+              "valor": 178.31
+            },
+            {
+              "id": "irpf",
+              "rotulo": "IR do pró-labore",
+              "valor": 0
+            }
+          ],
+          "contador": 250,
+          "alternativas": [
+            {
+              "anexo": "III",
+              "proLabore": 1621,
+              "total": 418.31
+            },
+            {
+              "anexo": "V",
+              "proLabore": 1621,
+              "total": 798.31
+            }
+          ],
+          "nome": "Empresa no Simples Nacional",
+          "impostos": 418.31,
+          "total": 668.31,
+          "liquido": 3331.69,
+          "cargaPct": 16.7
+        },
+        {
+          "id": "presumido",
+          "disponivel": true,
+          "motivo": null,
+          "proLabore": 1621,
+          "itens": [
+            {
+              "id": "ibscbs",
+              "rotulo": "IBS e CBS (sem desconto para empresa)",
+              "valor": 420
+            },
+            {
+              "id": "iss",
+              "rotulo": "ISS (3%)",
+              "valor": 120
+            },
+            {
+              "id": "irpj",
+              "rotulo": "IRPJ e CSLL",
+              "valor": 307.2
+            },
+            {
+              "id": "inss",
+              "rotulo": "INSS do pró-labore (sócio e empresa)",
+              "valor": 502.51
+            }
+          ],
+          "contador": 250,
+          "nome": "Empresa no Lucro Presumido",
+          "impostos": 1349.71,
+          "total": 1599.71,
+          "liquido": 2400.29,
+          "cargaPct": 40
+        }
+      ],
+      "melhor": {
+        "id": "simples",
+        "nome": "Empresa no Simples Nacional",
+        "ganhoMensal": 425.69
+      },
+      "risco": {
+        "impostoAno": 13128,
+        "multa75": 9846,
+        "multa150": 19692
+      }
+    },
+    {
+      "receita": 5000,
+      "cenarios": [
+        {
+          "id": "pf",
+          "disponivel": true,
+          "motivo": null,
+          "itens": [
+            {
+              "id": "ibscbs",
+              "rotulo": "IBS e CBS (com 30% de desconto)",
+              "valor": 367.5
+            },
+            {
+              "id": "irpf",
+              "rotulo": "Imposto de renda (carnê-leão)",
+              "valor": 0
+            },
+            {
+              "id": "inss",
+              "rotulo": "INSS do autônomo",
+              "valor": 1000
+            }
+          ],
+          "contador": 0,
+          "nome": "Pessoa física",
+          "impostos": 1367.5,
+          "total": 1367.5,
+          "liquido": 3632.5,
+          "cargaPct": 27.4
+        },
+        {
+          "id": "mei",
+          "disponivel": false,
+          "motivo": "Educação física e personal trainer não constam da lista de ocupações do MEI (Anexo XI da Resolução CGSN 140/2018).",
+          "dentroDoLimite": true,
+          "itens": [
+            {
+              "id": "das",
+              "rotulo": "DAS mensal fixo (2026)",
+              "valor": 86.05
+            }
+          ],
+          "contador": 0,
+          "nome": "MEI",
+          "impostos": 86.05,
+          "total": 86.05,
+          "liquido": 4913.95,
+          "cargaPct": 1.7
+        },
+        {
+          "id": "simples",
+          "disponivel": true,
+          "motivo": null,
+          "anexo": "III",
+          "proLabore": 1621,
+          "aliquotaEfetiva": 6,
+          "itens": [
+            {
+              "id": "das",
+              "rotulo": "DAS do Simples (Anexo III)",
+              "valor": 300
+            },
+            {
+              "id": "inss",
+              "rotulo": "INSS do pró-labore",
+              "valor": 178.31
+            },
+            {
+              "id": "irpf",
+              "rotulo": "IR do pró-labore",
+              "valor": 0
+            }
+          ],
+          "contador": 250,
+          "alternativas": [
+            {
+              "anexo": "III",
+              "proLabore": 1621,
+              "total": 478.31
+            },
+            {
+              "anexo": "V",
+              "proLabore": 1621,
+              "total": 953.31
+            }
+          ],
+          "nome": "Empresa no Simples Nacional",
+          "impostos": 478.31,
+          "total": 728.31,
+          "liquido": 4271.69,
+          "cargaPct": 14.6
+        },
+        {
+          "id": "presumido",
+          "disponivel": true,
+          "motivo": null,
+          "proLabore": 1621,
+          "itens": [
+            {
+              "id": "ibscbs",
+              "rotulo": "IBS e CBS (sem desconto para empresa)",
+              "valor": 525
+            },
+            {
+              "id": "iss",
+              "rotulo": "ISS (3%)",
+              "valor": 150
+            },
+            {
+              "id": "irpj",
+              "rotulo": "IRPJ e CSLL",
+              "valor": 384
+            },
+            {
+              "id": "inss",
+              "rotulo": "INSS do pró-labore (sócio e empresa)",
+              "valor": 502.51
+            }
+          ],
+          "contador": 250,
+          "nome": "Empresa no Lucro Presumido",
+          "impostos": 1561.51,
+          "total": 1811.51,
+          "liquido": 3188.49,
+          "cargaPct": 36.2
+        }
+      ],
+      "melhor": {
+        "id": "simples",
+        "nome": "Empresa no Simples Nacional",
+        "ganhoMensal": 639.19
+      },
+      "risco": {
+        "impostoAno": 16410,
+        "multa75": 12307.5,
+        "multa150": 24615
+      }
+    },
+    {
+      "receita": 6000,
+      "cenarios": [
+        {
+          "id": "pf",
+          "disponivel": true,
+          "motivo": null,
+          "itens": [
+            {
+              "id": "ibscbs",
+              "rotulo": "IBS e CBS (com 30% de desconto)",
+              "valor": 441
+            },
+            {
+              "id": "irpf",
+              "rotulo": "Imposto de renda (carnê-leão)",
+              "valor": 89.76
+            },
+            {
+              "id": "inss",
+              "rotulo": "INSS do autônomo",
+              "valor": 1200
+            }
+          ],
+          "contador": 0,
+          "nome": "Pessoa física",
+          "impostos": 1730.76,
+          "total": 1730.76,
+          "liquido": 4269.24,
+          "cargaPct": 28.8
+        },
+        {
+          "id": "mei",
+          "disponivel": false,
+          "motivo": "Educação física e personal trainer não constam da lista de ocupações do MEI (Anexo XI da Resolução CGSN 140/2018).",
+          "dentroDoLimite": true,
+          "itens": [
+            {
+              "id": "das",
+              "rotulo": "DAS mensal fixo (2026)",
+              "valor": 86.05
+            }
+          ],
+          "contador": 0,
+          "nome": "MEI",
+          "impostos": 86.05,
+          "total": 86.05,
+          "liquido": 5913.95,
+          "cargaPct": 1.4
+        },
+        {
+          "id": "simples",
+          "disponivel": true,
+          "motivo": null,
+          "anexo": "III",
+          "proLabore": 1680,
+          "aliquotaEfetiva": 6,
+          "itens": [
+            {
+              "id": "das",
+              "rotulo": "DAS do Simples (Anexo III)",
+              "valor": 360
+            },
+            {
+              "id": "inss",
+              "rotulo": "INSS do pró-labore",
+              "valor": 184.8
+            },
+            {
+              "id": "irpf",
+              "rotulo": "IR do pró-labore",
+              "valor": 0
+            }
+          ],
+          "contador": 250,
+          "alternativas": [
+            {
+              "anexo": "III",
+              "proLabore": 1680,
+              "total": 544.8
+            },
+            {
+              "anexo": "V",
+              "proLabore": 1621,
+              "total": 1108.31
+            }
+          ],
+          "nome": "Empresa no Simples Nacional",
+          "impostos": 544.8,
+          "total": 794.8,
+          "liquido": 5205.2,
+          "cargaPct": 13.2
+        },
+        {
+          "id": "presumido",
+          "disponivel": true,
+          "motivo": null,
+          "proLabore": 1621,
+          "itens": [
+            {
+              "id": "ibscbs",
+              "rotulo": "IBS e CBS (sem desconto para empresa)",
+              "valor": 630
+            },
+            {
+              "id": "iss",
+              "rotulo": "ISS (3%)",
+              "valor": 180
+            },
+            {
+              "id": "irpj",
+              "rotulo": "IRPJ e CSLL",
+              "valor": 460.8
+            },
+            {
+              "id": "inss",
+              "rotulo": "INSS do pró-labore (sócio e empresa)",
+              "valor": 502.51
+            }
+          ],
+          "contador": 250,
+          "nome": "Empresa no Lucro Presumido",
+          "impostos": 1773.31,
+          "total": 2023.31,
+          "liquido": 3976.69,
+          "cargaPct": 33.7
+        }
+      ],
+      "melhor": {
+        "id": "simples",
+        "nome": "Empresa no Simples Nacional",
+        "ganhoMensal": 935.96
+      },
+      "risco": {
+        "impostoAno": 20769.12,
+        "multa75": 15576.84,
+        "multa150": 31153.68
+      }
+    },
+    {
+      "receita": 7000,
+      "cenarios": [
+        {
+          "id": "pf",
+          "disponivel": true,
+          "motivo": null,
+          "itens": [
+            {
+              "id": "ibscbs",
+              "rotulo": "IBS e CBS (com 30% de desconto)",
+              "valor": 514.5
+            },
+            {
+              "id": "irpf",
+              "rotulo": "Imposto de renda (carnê-leão)",
+              "valor": 392.17
+            },
+            {
+              "id": "inss",
+              "rotulo": "INSS do autônomo",
+              "valor": 1400
+            }
+          ],
+          "contador": 0,
+          "nome": "Pessoa física",
+          "impostos": 2306.67,
+          "total": 2306.67,
+          "liquido": 4693.33,
+          "cargaPct": 33
+        },
+        {
+          "id": "mei",
+          "disponivel": false,
+          "motivo": "Educação física e personal trainer não constam da lista de ocupações do MEI (Anexo XI da Resolução CGSN 140/2018).",
+          "dentroDoLimite": true,
+          "itens": [
+            {
+              "id": "das",
+              "rotulo": "DAS mensal fixo (2026)",
+              "valor": 86.05
+            }
+          ],
+          "contador": 0,
+          "nome": "MEI",
+          "impostos": 86.05,
+          "total": 86.05,
+          "liquido": 6913.95,
+          "cargaPct": 1.2
+        },
+        {
+          "id": "simples",
+          "disponivel": true,
+          "motivo": null,
+          "anexo": "III",
+          "proLabore": 1960,
+          "aliquotaEfetiva": 6,
+          "itens": [
+            {
+              "id": "das",
+              "rotulo": "DAS do Simples (Anexo III)",
+              "valor": 420
+            },
+            {
+              "id": "inss",
+              "rotulo": "INSS do pró-labore",
+              "valor": 215.6
+            },
+            {
+              "id": "irpf",
+              "rotulo": "IR do pró-labore",
+              "valor": 0
+            }
+          ],
+          "contador": 250,
+          "alternativas": [
+            {
+              "anexo": "III",
+              "proLabore": 1960,
+              "total": 635.6
+            },
+            {
+              "anexo": "V",
+              "proLabore": 1621,
+              "total": 1263.31
+            }
+          ],
+          "nome": "Empresa no Simples Nacional",
+          "impostos": 635.6,
+          "total": 885.6,
+          "liquido": 6114.4,
+          "cargaPct": 12.7
+        },
+        {
+          "id": "presumido",
+          "disponivel": true,
+          "motivo": null,
+          "proLabore": 1621,
+          "itens": [
+            {
+              "id": "ibscbs",
+              "rotulo": "IBS e CBS (sem desconto para empresa)",
+              "valor": 735
+            },
+            {
+              "id": "iss",
+              "rotulo": "ISS (3%)",
+              "valor": 210
+            },
+            {
+              "id": "irpj",
+              "rotulo": "IRPJ e CSLL",
+              "valor": 537.6
+            },
+            {
+              "id": "inss",
+              "rotulo": "INSS do pró-labore (sócio e empresa)",
+              "valor": 502.51
+            }
+          ],
+          "contador": 250,
+          "nome": "Empresa no Lucro Presumido",
+          "impostos": 1985.11,
+          "total": 2235.11,
+          "liquido": 4764.89,
+          "cargaPct": 31.9
+        }
+      ],
+      "melhor": {
+        "id": "simples",
+        "nome": "Empresa no Simples Nacional",
+        "ganhoMensal": 1421.07
+      },
+      "risco": {
+        "impostoAno": 27680.04,
+        "multa75": 20760.03,
+        "multa150": 41520.06
+      }
+    },
+    {
+      "receita": 8000,
+      "cenarios": [
+        {
+          "id": "pf",
+          "disponivel": true,
+          "motivo": null,
+          "itens": [
+            {
+              "id": "ibscbs",
+              "rotulo": "IBS e CBS (com 30% de desconto)",
+              "valor": 588
+            },
+            {
+              "id": "irpf",
+              "rotulo": "Imposto de renda (carnê-leão)",
+              "valor": 631.27
+            },
+            {
+              "id": "inss",
+              "rotulo": "INSS do autônomo",
+              "valor": 1600
+            }
+          ],
+          "contador": 0,
+          "nome": "Pessoa física",
+          "impostos": 2819.27,
+          "total": 2819.27,
+          "liquido": 5180.73,
+          "cargaPct": 35.2
+        },
+        {
+          "id": "mei",
+          "disponivel": false,
+          "motivo": "Educação física e personal trainer não constam da lista de ocupações do MEI (Anexo XI da Resolução CGSN 140/2018).",
+          "dentroDoLimite": true,
+          "itens": [
+            {
+              "id": "das",
+              "rotulo": "DAS mensal fixo (2026)",
+              "valor": 86.05
+            }
+          ],
+          "contador": 0,
+          "nome": "MEI",
+          "impostos": 86.05,
+          "total": 86.05,
+          "liquido": 7913.95,
+          "cargaPct": 1.1
+        },
+        {
+          "id": "simples",
+          "disponivel": true,
+          "motivo": null,
+          "anexo": "III",
+          "proLabore": 2240,
+          "aliquotaEfetiva": 6,
+          "itens": [
+            {
+              "id": "das",
+              "rotulo": "DAS do Simples (Anexo III)",
+              "valor": 480
+            },
+            {
+              "id": "inss",
+              "rotulo": "INSS do pró-labore",
+              "valor": 246.4
+            },
+            {
+              "id": "irpf",
+              "rotulo": "IR do pró-labore",
+              "valor": 0
+            }
+          ],
+          "contador": 250,
+          "alternativas": [
+            {
+              "anexo": "III",
+              "proLabore": 2240,
+              "total": 726.4
+            },
+            {
+              "anexo": "V",
+              "proLabore": 1621,
+              "total": 1418.31
+            }
+          ],
+          "nome": "Empresa no Simples Nacional",
+          "impostos": 726.4,
+          "total": 976.4,
+          "liquido": 7023.6,
+          "cargaPct": 12.2
+        },
+        {
+          "id": "presumido",
+          "disponivel": true,
+          "motivo": null,
+          "proLabore": 1621,
+          "itens": [
+            {
+              "id": "ibscbs",
+              "rotulo": "IBS e CBS (sem desconto para empresa)",
+              "valor": 840
+            },
+            {
+              "id": "iss",
+              "rotulo": "ISS (3%)",
+              "valor": 240
+            },
+            {
+              "id": "irpj",
+              "rotulo": "IRPJ e CSLL",
+              "valor": 614.4
+            },
+            {
+              "id": "inss",
+              "rotulo": "INSS do pró-labore (sócio e empresa)",
+              "valor": 502.51
+            }
+          ],
+          "contador": 250,
+          "nome": "Empresa no Lucro Presumido",
+          "impostos": 2196.91,
+          "total": 2446.91,
+          "liquido": 5553.09,
+          "cargaPct": 30.6
+        }
+      ],
+      "melhor": {
+        "id": "simples",
+        "nome": "Empresa no Simples Nacional",
+        "ganhoMensal": 1842.87
+      },
+      "risco": {
+        "impostoAno": 33831.24,
+        "multa75": 25373.43,
+        "multa150": 50746.86
+      }
+    },
+    {
+      "receita": 10000,
+      "cenarios": [
+        {
+          "id": "pf",
+          "disponivel": true,
+          "motivo": null,
+          "itens": [
+            {
+              "id": "ibscbs",
+              "rotulo": "IBS e CBS (com 30% de desconto)",
+              "valor": 735
+            },
+            {
+              "id": "irpf",
+              "rotulo": "Imposto de renda (carnê-leão)",
+              "valor": 1100.11
+            },
+            {
+              "id": "inss",
+              "rotulo": "INSS do autônomo",
+              "valor": 1695.11
+            }
+          ],
+          "contador": 0,
+          "nome": "Pessoa física",
+          "impostos": 3530.22,
+          "total": 3530.22,
+          "liquido": 6469.78,
+          "cargaPct": 35.3
+        },
+        {
+          "id": "mei",
+          "disponivel": false,
+          "motivo": "Educação física e personal trainer não constam da lista de ocupações do MEI (Anexo XI da Resolução CGSN 140/2018).",
+          "dentroDoLimite": false,
+          "itens": [
+            {
+              "id": "das",
+              "rotulo": "DAS mensal fixo (2026)",
+              "valor": 86.05
+            }
+          ],
+          "contador": 0,
+          "nome": "MEI",
+          "impostos": 86.05,
+          "total": 86.05,
+          "liquido": 9913.95,
+          "cargaPct": 0.9
+        },
+        {
+          "id": "simples",
+          "disponivel": true,
+          "motivo": null,
+          "anexo": "III",
+          "proLabore": 2800,
+          "aliquotaEfetiva": 6,
+          "itens": [
+            {
+              "id": "das",
+              "rotulo": "DAS do Simples (Anexo III)",
+              "valor": 600
+            },
+            {
+              "id": "inss",
+              "rotulo": "INSS do pró-labore",
+              "valor": 308
+            },
+            {
+              "id": "irpf",
+              "rotulo": "IR do pró-labore",
+              "valor": 0
+            }
+          ],
+          "contador": 250,
+          "alternativas": [
+            {
+              "anexo": "III",
+              "proLabore": 2800,
+              "total": 908
+            },
+            {
+              "anexo": "V",
+              "proLabore": 1621,
+              "total": 1728.31
+            }
+          ],
+          "nome": "Empresa no Simples Nacional",
+          "impostos": 908,
+          "total": 1158,
+          "liquido": 8842,
+          "cargaPct": 11.6
+        },
+        {
+          "id": "presumido",
+          "disponivel": true,
+          "motivo": null,
+          "proLabore": 1621,
+          "itens": [
+            {
+              "id": "ibscbs",
+              "rotulo": "IBS e CBS (sem desconto para empresa)",
+              "valor": 1050
+            },
+            {
+              "id": "iss",
+              "rotulo": "ISS (3%)",
+              "valor": 300
+            },
+            {
+              "id": "irpj",
+              "rotulo": "IRPJ e CSLL",
+              "valor": 768
+            },
+            {
+              "id": "inss",
+              "rotulo": "INSS do pró-labore (sócio e empresa)",
+              "valor": 502.51
+            }
+          ],
+          "contador": 250,
+          "nome": "Empresa no Lucro Presumido",
+          "impostos": 2620.51,
+          "total": 2870.51,
+          "liquido": 7129.49,
+          "cargaPct": 28.7
+        }
+      ],
+      "melhor": {
+        "id": "simples",
+        "nome": "Empresa no Simples Nacional",
+        "ganhoMensal": 2372.22
+      },
+      "risco": {
+        "impostoAno": 42362.64,
+        "multa75": 31771.98,
+        "multa150": 63543.96
+      }
+    },
+    {
+      "receita": 12000,
+      "cenarios": [
+        {
+          "id": "pf",
+          "disponivel": true,
+          "motivo": null,
+          "itens": [
+            {
+              "id": "ibscbs",
+              "rotulo": "IBS e CBS (com 30% de desconto)",
+              "valor": 882
+            },
+            {
+              "id": "irpf",
+              "rotulo": "Imposto de renda (carnê-leão)",
+              "valor": 1595.11
+            },
+            {
+              "id": "inss",
+              "rotulo": "INSS do autônomo",
+              "valor": 1695.11
+            }
+          ],
+          "contador": 0,
+          "nome": "Pessoa física",
+          "impostos": 4172.22,
+          "total": 4172.22,
+          "liquido": 7827.78,
+          "cargaPct": 34.8
+        },
+        {
+          "id": "mei",
+          "disponivel": false,
+          "motivo": "Educação física e personal trainer não constam da lista de ocupações do MEI (Anexo XI da Resolução CGSN 140/2018).",
+          "dentroDoLimite": false,
+          "itens": [
+            {
+              "id": "das",
+              "rotulo": "DAS mensal fixo (2026)",
+              "valor": 86.05
+            }
+          ],
+          "contador": 0,
+          "nome": "MEI",
+          "impostos": 86.05,
+          "total": 86.05,
+          "liquido": 11913.95,
+          "cargaPct": 0.7
+        },
+        {
+          "id": "simples",
+          "disponivel": true,
+          "motivo": null,
+          "anexo": "III",
+          "proLabore": 3360,
+          "aliquotaEfetiva": 6,
+          "itens": [
+            {
+              "id": "das",
+              "rotulo": "DAS do Simples (Anexo III)",
+              "valor": 720
+            },
+            {
+              "id": "inss",
+              "rotulo": "INSS do pró-labore",
+              "valor": 369.6
+            },
+            {
+              "id": "irpf",
+              "rotulo": "IR do pró-labore",
+              "valor": 0
+            }
+          ],
+          "contador": 250,
+          "alternativas": [
+            {
+              "anexo": "III",
+              "proLabore": 3360,
+              "total": 1089.6
+            },
+            {
+              "anexo": "V",
+              "proLabore": 1621,
+              "total": 2038.31
+            }
+          ],
+          "nome": "Empresa no Simples Nacional",
+          "impostos": 1089.6,
+          "total": 1339.6,
+          "liquido": 10660.4,
+          "cargaPct": 11.2
+        },
+        {
+          "id": "presumido",
+          "disponivel": true,
+          "motivo": null,
+          "proLabore": 1621,
+          "itens": [
+            {
+              "id": "ibscbs",
+              "rotulo": "IBS e CBS (sem desconto para empresa)",
+              "valor": 1260
+            },
+            {
+              "id": "iss",
+              "rotulo": "ISS (3%)",
+              "valor": 360
+            },
+            {
+              "id": "irpj",
+              "rotulo": "IRPJ e CSLL",
+              "valor": 921.6
+            },
+            {
+              "id": "inss",
+              "rotulo": "INSS do pró-labore (sócio e empresa)",
+              "valor": 502.51
+            }
+          ],
+          "contador": 250,
+          "nome": "Empresa no Lucro Presumido",
+          "impostos": 3044.11,
+          "total": 3294.11,
+          "liquido": 8705.89,
+          "cargaPct": 27.5
+        }
+      ],
+      "melhor": {
+        "id": "simples",
+        "nome": "Empresa no Simples Nacional",
+        "ganhoMensal": 2832.62
+      },
+      "risco": {
+        "impostoAno": 50066.64,
+        "multa75": 37549.98,
+        "multa150": 75099.96
+      }
+    },
+    {
+      "receita": 15000,
+      "cenarios": [
+        {
+          "id": "pf",
+          "disponivel": true,
+          "motivo": null,
+          "itens": [
+            {
+              "id": "ibscbs",
+              "rotulo": "IBS e CBS (com 30% de desconto)",
+              "valor": 1102.5
+            },
+            {
+              "id": "irpf",
+              "rotulo": "Imposto de renda (carnê-leão)",
+              "valor": 2337.61
+            },
+            {
+              "id": "inss",
+              "rotulo": "INSS do autônomo",
+              "valor": 1695.11
+            }
+          ],
+          "contador": 0,
+          "nome": "Pessoa física",
+          "impostos": 5135.22,
+          "total": 5135.22,
+          "liquido": 9864.78,
+          "cargaPct": 34.2
+        },
+        {
+          "id": "mei",
+          "disponivel": false,
+          "motivo": "Educação física e personal trainer não constam da lista de ocupações do MEI (Anexo XI da Resolução CGSN 140/2018).",
+          "dentroDoLimite": false,
+          "itens": [
+            {
+              "id": "das",
+              "rotulo": "DAS mensal fixo (2026)",
+              "valor": 86.05
+            }
+          ],
+          "contador": 0,
+          "nome": "MEI",
+          "impostos": 86.05,
+          "total": 86.05,
+          "liquido": 14913.95,
+          "cargaPct": 0.6
+        },
+        {
+          "id": "simples",
+          "disponivel": true,
+          "motivo": null,
+          "anexo": "III",
+          "proLabore": 4200,
+          "aliquotaEfetiva": 6,
+          "itens": [
+            {
+              "id": "das",
+              "rotulo": "DAS do Simples (Anexo III)",
+              "valor": 900
+            },
+            {
+              "id": "inss",
+              "rotulo": "INSS do pró-labore",
+              "valor": 462
+            },
+            {
+              "id": "irpf",
+              "rotulo": "IR do pró-labore",
+              "valor": 0
+            }
+          ],
+          "contador": 250,
+          "alternativas": [
+            {
+              "anexo": "III",
+              "proLabore": 4200,
+              "total": 1362
+            },
+            {
+              "anexo": "V",
+              "proLabore": 1621,
+              "total": 2503.31
+            }
+          ],
+          "nome": "Empresa no Simples Nacional",
+          "impostos": 1362,
+          "total": 1612,
+          "liquido": 13388,
+          "cargaPct": 10.7
+        },
+        {
+          "id": "presumido",
+          "disponivel": true,
+          "motivo": null,
+          "proLabore": 1621,
+          "itens": [
+            {
+              "id": "ibscbs",
+              "rotulo": "IBS e CBS (sem desconto para empresa)",
+              "valor": 1575
+            },
+            {
+              "id": "iss",
+              "rotulo": "ISS (3%)",
+              "valor": 450
+            },
+            {
+              "id": "irpj",
+              "rotulo": "IRPJ e CSLL",
+              "valor": 1152
+            },
+            {
+              "id": "inss",
+              "rotulo": "INSS do pró-labore (sócio e empresa)",
+              "valor": 502.51
+            }
+          ],
+          "contador": 250,
+          "nome": "Empresa no Lucro Presumido",
+          "impostos": 3679.51,
+          "total": 3929.51,
+          "liquido": 11070.49,
+          "cargaPct": 26.2
+        }
+      ],
+      "melhor": {
+        "id": "simples",
+        "nome": "Empresa no Simples Nacional",
+        "ganhoMensal": 3523.22
+      },
+      "risco": {
+        "impostoAno": 61622.64,
+        "multa75": 46216.98,
+        "multa150": 92433.96
+      }
+    },
+    {
+      "receita": 20000,
+      "cenarios": [
+        {
+          "id": "pf",
+          "disponivel": true,
+          "motivo": null,
+          "itens": [
+            {
+              "id": "ibscbs",
+              "rotulo": "IBS e CBS (com 30% de desconto)",
+              "valor": 1470
+            },
+            {
+              "id": "irpf",
+              "rotulo": "Imposto de renda (carnê-leão)",
+              "valor": 3575.11
+            },
+            {
+              "id": "inss",
+              "rotulo": "INSS do autônomo",
+              "valor": 1695.11
+            }
+          ],
+          "contador": 0,
+          "nome": "Pessoa física",
+          "impostos": 6740.22,
+          "total": 6740.22,
+          "liquido": 13259.78,
+          "cargaPct": 33.7
+        },
+        {
+          "id": "mei",
+          "disponivel": false,
+          "motivo": "Educação física e personal trainer não constam da lista de ocupações do MEI (Anexo XI da Resolução CGSN 140/2018).",
+          "dentroDoLimite": false,
+          "itens": [
+            {
+              "id": "das",
+              "rotulo": "DAS mensal fixo (2026)",
+              "valor": 86.05
+            }
+          ],
+          "contador": 0,
+          "nome": "MEI",
+          "impostos": 86.05,
+          "total": 86.05,
+          "liquido": 19913.95,
+          "cargaPct": 0.4
+        },
+        {
+          "id": "simples",
+          "disponivel": true,
+          "motivo": null,
+          "anexo": "III",
+          "proLabore": 5600,
+          "aliquotaEfetiva": 7.3,
+          "itens": [
+            {
+              "id": "das",
+              "rotulo": "DAS do Simples (Anexo III)",
+              "valor": 1460
+            },
+            {
+              "id": "inss",
+              "rotulo": "INSS do pró-labore",
+              "valor": 616
+            },
+            {
+              "id": "irpf",
+              "rotulo": "IR do pró-labore",
+              "valor": 228.86
+            }
+          ],
+          "contador": 250,
+          "alternativas": [
+            {
+              "anexo": "III",
+              "proLabore": 5600,
+              "total": 2304.86
+            },
+            {
+              "anexo": "V",
+              "proLabore": 1621,
+              "total": 3403.31
+            }
+          ],
+          "nome": "Empresa no Simples Nacional",
+          "impostos": 2304.86,
+          "total": 2554.86,
+          "liquido": 17445.14,
+          "cargaPct": 12.8
+        },
+        {
+          "id": "presumido",
+          "disponivel": true,
+          "motivo": null,
+          "proLabore": 1621,
+          "itens": [
+            {
+              "id": "ibscbs",
+              "rotulo": "IBS e CBS (sem desconto para empresa)",
+              "valor": 2100
+            },
+            {
+              "id": "iss",
+              "rotulo": "ISS (3%)",
+              "valor": 600
+            },
+            {
+              "id": "irpj",
+              "rotulo": "IRPJ e CSLL",
+              "valor": 1536
+            },
+            {
+              "id": "inss",
+              "rotulo": "INSS do pró-labore (sócio e empresa)",
+              "valor": 502.51
+            }
+          ],
+          "contador": 250,
+          "nome": "Empresa no Lucro Presumido",
+          "impostos": 4738.51,
+          "total": 4988.51,
+          "liquido": 15011.49,
+          "cargaPct": 24.9
+        }
+      ],
+      "melhor": {
+        "id": "simples",
+        "nome": "Empresa no Simples Nacional",
+        "ganhoMensal": 4185.36
+      },
+      "risco": {
+        "impostoAno": 80882.64,
+        "multa75": 60661.98,
+        "multa150": 121323.96
+      }
+    },
+    {
+      "receita": 25000,
+      "cenarios": [
+        {
+          "id": "pf",
+          "disponivel": true,
+          "motivo": null,
+          "itens": [
+            {
+              "id": "ibscbs",
+              "rotulo": "IBS e CBS (com 30% de desconto)",
+              "valor": 1837.5
+            },
+            {
+              "id": "irpf",
+              "rotulo": "Imposto de renda (carnê-leão)",
+              "valor": 4812.61
+            },
+            {
+              "id": "inss",
+              "rotulo": "INSS do autônomo",
+              "valor": 1695.11
+            }
+          ],
+          "contador": 0,
+          "nome": "Pessoa física",
+          "impostos": 8345.22,
+          "total": 8345.22,
+          "liquido": 16654.78,
+          "cargaPct": 33.4
+        },
+        {
+          "id": "mei",
+          "disponivel": false,
+          "motivo": "Educação física e personal trainer não constam da lista de ocupações do MEI (Anexo XI da Resolução CGSN 140/2018).",
+          "dentroDoLimite": false,
+          "itens": [
+            {
+              "id": "das",
+              "rotulo": "DAS mensal fixo (2026)",
+              "valor": 86.05
+            }
+          ],
+          "contador": 0,
+          "nome": "MEI",
+          "impostos": 86.05,
+          "total": 86.05,
+          "liquido": 24913.95,
+          "cargaPct": 0.3
+        },
+        {
+          "id": "simples",
+          "disponivel": true,
+          "motivo": null,
+          "anexo": "III",
+          "proLabore": 7000,
+          "aliquotaEfetiva": 8.08,
+          "itens": [
+            {
+              "id": "das",
+              "rotulo": "DAS do Simples (Anexo III)",
+              "valor": 2020
+            },
+            {
+              "id": "inss",
+              "rotulo": "INSS do pró-labore",
+              "valor": 770
+            },
+            {
+              "id": "irpf",
+              "rotulo": "IR do pró-labore",
+              "valor": 757.92
+            }
+          ],
+          "contador": 250,
+          "alternativas": [
+            {
+              "anexo": "III",
+              "proLabore": 7000,
+              "total": 3547.92
+            },
+            {
+              "anexo": "V",
+              "proLabore": 1621,
+              "total": 4303.31
+            }
+          ],
+          "nome": "Empresa no Simples Nacional",
+          "impostos": 3547.92,
+          "total": 3797.92,
+          "liquido": 21202.08,
+          "cargaPct": 15.2
+        },
+        {
+          "id": "presumido",
+          "disponivel": true,
+          "motivo": null,
+          "proLabore": 1621,
+          "itens": [
+            {
+              "id": "ibscbs",
+              "rotulo": "IBS e CBS (sem desconto para empresa)",
+              "valor": 2625
+            },
+            {
+              "id": "iss",
+              "rotulo": "ISS (3%)",
+              "valor": 750
+            },
+            {
+              "id": "irpj",
+              "rotulo": "IRPJ e CSLL",
+              "valor": 1920
+            },
+            {
+              "id": "inss",
+              "rotulo": "INSS do pró-labore (sócio e empresa)",
+              "valor": 502.51
+            }
+          ],
+          "contador": 250,
+          "nome": "Empresa no Lucro Presumido",
+          "impostos": 5797.51,
+          "total": 6047.51,
+          "liquido": 18952.49,
+          "cargaPct": 24.2
+        }
+      ],
+      "melhor": {
+        "id": "simples",
+        "nome": "Empresa no Simples Nacional",
+        "ganhoMensal": 4547.3
+      },
+      "risco": {
+        "impostoAno": 100142.64,
+        "multa75": 75106.98,
+        "multa150": 150213.96
+      }
+    },
+    {
+      "receita": 30000,
+      "cenarios": [
+        {
+          "id": "pf",
+          "disponivel": true,
+          "motivo": null,
+          "itens": [
+            {
+              "id": "ibscbs",
+              "rotulo": "IBS e CBS (com 30% de desconto)",
+              "valor": 2205
+            },
+            {
+              "id": "irpf",
+              "rotulo": "Imposto de renda (carnê-leão)",
+              "valor": 6050.11
+            },
+            {
+              "id": "inss",
+              "rotulo": "INSS do autônomo",
+              "valor": 1695.11
+            }
+          ],
+          "contador": 0,
+          "nome": "Pessoa física",
+          "impostos": 9950.22,
+          "total": 9950.22,
+          "liquido": 20049.78,
+          "cargaPct": 33.2
+        },
+        {
+          "id": "mei",
+          "disponivel": false,
+          "motivo": "Educação física e personal trainer não constam da lista de ocupações do MEI (Anexo XI da Resolução CGSN 140/2018).",
+          "dentroDoLimite": false,
+          "itens": [
+            {
+              "id": "das",
+              "rotulo": "DAS mensal fixo (2026)",
+              "valor": 86.05
+            }
+          ],
+          "contador": 0,
+          "nome": "MEI",
+          "impostos": 86.05,
+          "total": 86.05,
+          "liquido": 29913.95,
+          "cargaPct": 0.3
+        },
+        {
+          "id": "simples",
+          "disponivel": true,
+          "motivo": null,
+          "anexo": "III",
+          "proLabore": 8400,
+          "aliquotaEfetiva": 8.6,
+          "itens": [
+            {
+              "id": "das",
+              "rotulo": "DAS do Simples (Anexo III)",
+              "valor": 2580
+            },
+            {
+              "id": "inss",
+              "rotulo": "INSS do pró-labore",
+              "valor": 924
+            },
+            {
+              "id": "irpf",
+              "rotulo": "IR do pró-labore",
+              "valor": 1147.17
+            }
+          ],
+          "contador": 250,
+          "alternativas": [
+            {
+              "anexo": "III",
+              "proLabore": 8400,
+              "total": 4651.17
+            },
+            {
+              "anexo": "V",
+              "proLabore": 1621,
+              "total": 5203.31
+            }
+          ],
+          "nome": "Empresa no Simples Nacional",
+          "impostos": 4651.17,
+          "total": 4901.17,
+          "liquido": 25098.83,
+          "cargaPct": 16.3
+        },
+        {
+          "id": "presumido",
+          "disponivel": true,
+          "motivo": null,
+          "proLabore": 1621,
+          "itens": [
+            {
+              "id": "ibscbs",
+              "rotulo": "IBS e CBS (sem desconto para empresa)",
+              "valor": 3150
+            },
+            {
+              "id": "iss",
+              "rotulo": "ISS (3%)",
+              "valor": 900
+            },
+            {
+              "id": "irpj",
+              "rotulo": "IRPJ e CSLL",
+              "valor": 2304
+            },
+            {
+              "id": "inss",
+              "rotulo": "INSS do pró-labore (sócio e empresa)",
+              "valor": 502.51
+            }
+          ],
+          "contador": 250,
+          "nome": "Empresa no Lucro Presumido",
+          "impostos": 6856.51,
+          "total": 7106.51,
+          "liquido": 22893.49,
+          "cargaPct": 23.7
+        }
+      ],
+      "melhor": {
+        "id": "simples",
+        "nome": "Empresa no Simples Nacional",
+        "ganhoMensal": 5049.05
+      },
+      "risco": {
+        "impostoAno": 119402.64,
+        "multa75": 89551.98,
+        "multa150": 179103.96
+      }
+    },
+    {
+      "receita": 40000,
+      "cenarios": [
+        {
+          "id": "pf",
+          "disponivel": true,
+          "motivo": null,
+          "itens": [
+            {
+              "id": "ibscbs",
+              "rotulo": "IBS e CBS (com 30% de desconto)",
+              "valor": 2940
+            },
+            {
+              "id": "irpf",
+              "rotulo": "Imposto de renda (carnê-leão)",
+              "valor": 8525.11
+            },
+            {
+              "id": "inss",
+              "rotulo": "INSS do autônomo",
+              "valor": 1695.11
+            }
+          ],
+          "contador": 0,
+          "nome": "Pessoa física",
+          "impostos": 13160.22,
+          "total": 13160.22,
+          "liquido": 26839.78,
+          "cargaPct": 32.9
+        },
+        {
+          "id": "mei",
+          "disponivel": false,
+          "motivo": "Educação física e personal trainer não constam da lista de ocupações do MEI (Anexo XI da Resolução CGSN 140/2018).",
+          "dentroDoLimite": false,
+          "itens": [
+            {
+              "id": "das",
+              "rotulo": "DAS mensal fixo (2026)",
+              "valor": 86.05
+            }
+          ],
+          "contador": 0,
+          "nome": "MEI",
+          "impostos": 86.05,
+          "total": 86.05,
+          "liquido": 39913.95,
+          "cargaPct": 0.2
+        },
+        {
+          "id": "simples",
+          "disponivel": true,
+          "motivo": null,
+          "anexo": "III",
+          "proLabore": 11200,
+          "aliquotaEfetiva": 9.83,
+          "itens": [
+            {
+              "id": "das",
+              "rotulo": "DAS do Simples (Anexo III)",
+              "valor": 3930
+            },
+            {
+              "id": "inss",
+              "rotulo": "INSS do pró-labore",
+              "valor": 932.31
+            },
+            {
+              "id": "irpf",
+              "rotulo": "IR do pró-labore",
+              "valor": 1914.88
+            }
+          ],
+          "contador": 250,
+          "alternativas": [
+            {
+              "anexo": "III",
+              "proLabore": 11200,
+              "total": 6777.19
+            },
+            {
+              "anexo": "V",
+              "proLabore": 1621,
+              "total": 7153.31
+            }
+          ],
+          "nome": "Empresa no Simples Nacional",
+          "impostos": 6777.19,
+          "total": 7027.19,
+          "liquido": 32972.81,
+          "cargaPct": 17.6
+        },
+        {
+          "id": "presumido",
+          "disponivel": true,
+          "motivo": null,
+          "proLabore": 1621,
+          "itens": [
+            {
+              "id": "ibscbs",
+              "rotulo": "IBS e CBS (sem desconto para empresa)",
+              "valor": 4200
+            },
+            {
+              "id": "iss",
+              "rotulo": "ISS (3%)",
+              "valor": 1200
+            },
+            {
+              "id": "irpj",
+              "rotulo": "IRPJ e CSLL",
+              "valor": 3072
+            },
+            {
+              "id": "inss",
+              "rotulo": "INSS do pró-labore (sócio e empresa)",
+              "valor": 502.51
+            }
+          ],
+          "contador": 250,
+          "nome": "Empresa no Lucro Presumido",
+          "impostos": 8974.51,
+          "total": 9224.51,
+          "liquido": 30775.49,
+          "cargaPct": 23.1
+        }
+      ],
+      "melhor": {
+        "id": "simples",
+        "nome": "Empresa no Simples Nacional",
+        "ganhoMensal": 6133.03
+      },
+      "risco": {
+        "impostoAno": 157922.64,
+        "multa75": 118441.98,
+        "multa150": 236883.96
+      }
+    }
+  ],
+  "curvaSimples": [
+    {
+      "receita": 1500,
+      "anexoIII": 6,
+      "anexoV": 15.5
+    },
+    {
+      "receita": 2000,
+      "anexoIII": 6,
+      "anexoV": 15.5
+    },
+    {
+      "receita": 2500,
+      "anexoIII": 6,
+      "anexoV": 15.5
+    },
+    {
+      "receita": 3000,
+      "anexoIII": 6,
+      "anexoV": 15.5
+    },
+    {
+      "receita": 4000,
+      "anexoIII": 6,
+      "anexoV": 15.5
+    },
+    {
+      "receita": 5000,
+      "anexoIII": 6,
+      "anexoV": 15.5
+    },
+    {
+      "receita": 6000,
+      "anexoIII": 6,
+      "anexoV": 15.5
+    },
+    {
+      "receita": 7000,
+      "anexoIII": 6,
+      "anexoV": 15.5
+    },
+    {
+      "receita": 8000,
+      "anexoIII": 6,
+      "anexoV": 15.5
+    },
+    {
+      "receita": 10000,
+      "anexoIII": 6,
+      "anexoV": 15.5
+    },
+    {
+      "receita": 12000,
+      "anexoIII": 6,
+      "anexoV": 15.5
+    },
+    {
+      "receita": 15000,
+      "anexoIII": 6,
+      "anexoV": 15.5
+    },
+    {
+      "receita": 20000,
+      "anexoIII": 7.3,
+      "anexoV": 16.1
+    },
+    {
+      "receita": 25000,
+      "anexoIII": 8.1,
+      "anexoV": 16.5
+    },
+    {
+      "receita": 30000,
+      "anexoIII": 8.6,
+      "anexoV": 16.8
+    },
+    {
+      "receita": 40000,
+      "anexoIII": 9.8,
+      "anexoV": 17.4
+    }
+  ],
+  "pontoDeVirada": 2250
+}

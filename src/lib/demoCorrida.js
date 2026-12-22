@@ -120,6 +120,50 @@ function visao(papel, rascunho = false) {
 
 export const demoCorrida = (papel, rascunho = false) => visao(papel, rascunho);
 
+// Desempenho (Evolução): as mesmas contas de functions/lib/corrida-desempenho.js sobre o histórico da demonstração,
+// com algumas corridas de antes do plano para o gráfico das 8 semanas ter forma.
+const ANTES = [[-24, 5, 1740, 146], [-21, 6, 2160, 149], [-17, 5.5, 1950, 147], [-14, 7, 2520, 151], [-10, 6, 2130, 148], [-7, 8, 2940, 153]];
+export const demoDesempenhoCorrida = () => {
+  iniciar();
+  const plano = planoBase(false);
+  const base = dia(deslocar(BASE.ativo.inicio, deslocamento()));
+  const todas = [
+    ...ANTES.map(([d, km, seg, fc], i) => ({ id: `ant${i}`, data: texto(base + d * DIA), km, seg, fc })),
+    ...estado.historico.map((c) => ({ id: c.id, data: c.data, km: c.distanciaKm, seg: c.duracaoSeg, fc: c.fcMedia })),
+  ].sort((a, b) => a.data.localeCompare(b.data));
+  const r1 = (n) => Math.round(n * 10) / 10;
+  const ritmo = (c) => Math.round(c.seg / c.km);
+  const atual = segundaDe(hoje());
+  const semanas = Array.from({ length: 8 }, (_, k) => {
+    const inicio = texto(dia(atual) - (7 - k) * 7 * DIA);
+    const fim = texto(dia(inicio) + 6 * DIA);
+    const da = todas.filter((c) => c.data >= inicio && c.data <= fim);
+    const ps = plano.semanas.find((x) => x.inicio === inicio);
+    return { inicio, km: r1(da.reduce((t, c) => t + c.km, 0)), corridas: da.length, previstoKm: ps ? r1(ps.sessoes.filter((x) => x.tipo !== "prova").reduce((t, x) => t + x.distanciaKm, 0) || ps.volumeKm) : null };
+  });
+  const ateAgora = plano.semanas.filter((x) => x.inicio <= atual);
+  const doPlano = ateAgora.map((x) => {
+    const fim = texto(dia(x.inicio) + 6 * DIA);
+    const feitoKm = r1(todas.filter((c) => c.data >= x.inicio && c.data <= fim).reduce((t, c) => t + c.km, 0));
+    const previstoKm = r1(x.sessoes.filter((y) => y.tipo !== "prova").reduce((t, y) => t + y.distanciaKm, 0) || x.volumeKm);
+    return { n: x.n, previstoKm, feitoKm, aderencia: previstoKm ? Math.round((feitoKm / previstoKm) * 100) / 100 : null, corridas: todas.filter((c) => c.data >= x.inicio && c.data <= fim).length, previstas: x.sessoes.filter((y) => y.tipo !== "prova").length };
+  });
+  const previstoKm = r1(doPlano.reduce((t, x) => t + x.previstoKm, 0));
+  const feitoKm = r1(doPlano.reduce((t, x) => t + x.feitoKm, 0));
+  const longas = todas.filter((c) => c.km >= 3);
+  const melhor = longas.reduce((a, b) => (ritmo(b) < ritmo(a) ? b : a));
+  const maior = todas.reduce((a, b) => (b.km > a.km ? b : a));
+  const est = (d) => Math.round(melhor.seg * (d / melhor.km) ** 1.06);
+  return {
+    tem: true,
+    semanas,
+    corridas: todas.slice(-20).map((c) => ({ data: c.data, km: c.km, ritmoSegKm: ritmo(c), fcMedia: c.fc })),
+    ritmoMedioSegKm: Math.round(todas.reduce((t, c) => t + ritmo(c), 0) / todas.length),
+    plano: { semanaAtual: ateAgora.length, total: plano.semanas.length, semanas: doPlano.map(({ n, previstoKm: p, feitoKm: f, aderencia }) => ({ n, previstoKm: p, feitoKm: f, aderencia })), previstoKm, feitoKm, aderencia: previstoKm ? Math.round((feitoKm / previstoKm) * 100) / 100 : null, sessoesFeitas: doPlano.reduce((t, x) => t + Math.min(x.corridas, x.previstas), 0), sessoesPrevistas: doPlano.reduce((t, x) => t + x.previstas, 0), prova: plano.prova },
+    marcas: { totalKm: r1(todas.reduce((t, c) => t + c.km, 0)), corridas: todas.length, maiorKm: r1(maior.km), maiorData: maior.data, melhorRitmo: { segKm: ritmo(melhor), km: r1(melhor.km), data: melhor.data }, estimativas: { k5: est(5), k10: est(10), baseKm: r1(melhor.km) } },
+  };
+};
+
 // O plano que o sistema sugere a partir da anamnese de corrida (a conta é a do servidor: functions/lib/corrida-sugestao.js).
 export const demoSugestaoCorrida = () => ({
   success: true,

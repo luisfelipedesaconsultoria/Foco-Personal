@@ -1,10 +1,11 @@
 import React, { useState } from "react";
 import { useHRSessions, useApiPost } from "../hooks/useData";
 import { useToast } from "./Toast";
-import { Card, ProgressRing, Sheet, ListaSkeleton } from "./ui";
+import { Card, ProgressRing, Sheet, ListaSkeleton, Recolhe } from "./ui";
 import { HR_ZONES } from "../lib/calorieCalc";
 import { formatDuration } from "../lib/format";
 import { ChipMeta } from "./aula/MetaUI";
+import { GraficoLinha } from "./Grafico";
 
 // Tempo em cada zona como uma barra única (cada pedaço na cor da zona).
 export function ZonasBarra({ zonasSeg, altura = 10 }) {
@@ -17,20 +18,26 @@ export function ZonasBarra({ zonasSeg, altura = 10 }) {
   );
 }
 
-// Curva da FC ao longo da sessão, com a linha da zona 4 (80% da FC máxima) como referência.
-export function CurvaFC({ serie, fcMax }) {
-  if (!serie || serie.length < 2) return null;
-  const L = 300;
-  const A = 90;
-  const min = Math.min(...serie, fcMax ? Math.round(fcMax * 0.5) : 999);
-  const max = Math.max(...serie, fcMax || 0);
-  const y = (v) => A - 6 - ((v - min) / (max - min || 1)) * (A - 12);
-  const pontos = serie.map((v, i) => `${((i / (serie.length - 1)) * L).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+// Curva da FC ao longo da sessão: toque num ponto para ler o minuto e os batimentos; a linha tracejada é a zona 4 (80% da FC máxima).
+// `duracaoSeg` (opcional) põe o minuto real em cada ponto; sem ele, usa a posição na sessão.
+export function CurvaFC({ serie, fcMax, duracaoSeg }) {
+  const valores = (serie || []).filter((v) => Number.isFinite(Number(v)));
+  if (valores.length < 2) return null;
+  const minuto = (i) => {
+    const seg = duracaoSeg ? (i / (valores.length - 1)) * duracaoSeg : null;
+    return seg == null ? `${i + 1}º registro` : `${Math.floor(seg / 60)}:${String(Math.round(seg % 60) % 60).padStart(2, "0")} min`;
+  };
   return (
-    <svg viewBox={`0 0 ${L} ${A}`} className="w-full" role="img" aria-label="Curva da frequência cardíaca na sessão">
-      {fcMax ? <line x1="0" x2={L} y1={y(fcMax * 0.8)} y2={y(fcMax * 0.8)} stroke="#FF7A45" strokeWidth="1" strokeDasharray="4 4" /> : null}
-      <polyline points={pontos} fill="none" stroke="rgb(var(--c-marca))" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
-    </svg>
+    <GraficoLinha
+      serie="Frequência cardíaca"
+      unidade=" bpm"
+      casas={0}
+      altura={100}
+      melhorQuando="alto"
+      pontos={valores.map((v, i) => ({ x: minuto(i), y: Number(v) }))}
+      meta={fcMax ? { valor: Math.round(fcMax * 0.8), rotulo: "Zona 4 (80%)" } : null}
+      descricao={`Frequência cardíaca na sessão: de ${Math.min(...valores)} a ${Math.max(...valores)} bpm. Toque ou use as setas para ver cada momento.`}
+    />
   );
 }
 
@@ -47,7 +54,7 @@ export function ResumoSessao({ s, onClose, titulo = "Resumo da sessão" }) {
       </div>
       <div className="text-[0.8125rem] text-muted mt-2">{formatDuration(s.duracaoSeg)} de treino{s.esforco != null ? ` · ${s.esforco} pontos de esforço` : ""}{s.xp != null ? ` · ${s.xp} XP` : ""}{s.aulaTitulo ? ` · aula ${s.aulaTitulo}` : ""}{s.treinoSessaoId ? " · medido durante o treino de musculação" : ""}</div>
       {s.meta && <div className="mt-2"><ChipMeta meta={s.meta} /></div>}
-      <div className="mt-4"><CurvaFC serie={s.serie} fcMax={s.fcMax} /></div>
+      <div className="mt-4"><CurvaFC serie={s.serie} fcMax={s.fcMax} duracaoSeg={s.duracaoSeg} /></div>
       {s.zonasSeg && (
         <div className="mt-4">
           <div className="text-[0.75rem] font-bold uppercase tracking-wide text-muted mb-2">Tempo em cada zona</div>
@@ -84,7 +91,8 @@ function conquistasCardio(sessoes, semana, perfil) {
 
 // Histórico de cardio: meta da semana em minutos ativos, conquistas e as últimas sessões. Serve ao aluno
 // e ao treinador (alunoId).
-export default function HistoricoCardio({ alunoId, gamificacao = true }) {
+// `recolher`: o histórico de sessões fica fechado atrás de uma linha com a contagem (menos rolagem); quem já está dentro de um bloco recolhido passa false.
+export default function HistoricoCardio({ alunoId, gamificacao = true, recolher = true }) {
   const { data, loading } = useHRSessions(alunoId);
   const [aberta, setAberta] = useState(null);
   if (loading) return <ListaSkeleton />;
@@ -92,6 +100,34 @@ export default function HistoricoCardio({ alunoId, gamificacao = true }) {
   const semana = Array.isArray(data) ? null : data?.semana;
   const perfil = Array.isArray(data) ? null : data?.perfil;
   const badges = gamificacao ? conquistasCardio(sessoes, semana, perfil) : [];
+
+  const lista = (
+    <div className={`space-y-2 ${recolher ? "" : "mt-3"}`} data-testid="historico-sessoes">
+      {!sessoes.length ? (
+        <Card className="!p-3.5 text-[0.75rem] text-muted text-center">Nenhuma sessão registrada ainda.</Card>
+      ) : (
+        sessoes.map((s) => (
+          <button key={s.id} onClick={() => setAberta(s)} className="w-full text-left">
+            <Card className="!p-3.5">
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="font-bold text-[0.78125rem]">{quando(s.createdAt)} · {s.aulaTitulo || (s.modo === "turma" ? "Aula em grupo" : s.treinoSessaoId ? "No treino" : "Cardio extra")}</div>
+                  <div className="text-[0.75rem] text-muted mt-0.5">
+                    {s.calorias ?? 0} kcal · {formatDuration(s.duracaoSeg)}{s.esforco != null ? ` · ${s.esforco} pts` : ""}
+                    {gamificacao && s.xp != null ? <span className="text-greenText font-bold"> · +{s.xp} XP</span> : null}
+                    {s.posicao && s.participantes >= 3 ? ` · ${s.posicao}º de ${s.participantes}` : ""}
+                  </div>
+                  {gamificacao && s.meta && <div className="mt-1"><ChipMeta meta={s.meta} /></div>}
+                </div>
+                <div className="font-num text-[0.9375rem]">{s.avgBpm ?? "—"} bpm</div>
+              </div>
+              {s.zonasSeg && <div className="mt-2"><ZonasBarra zonasSeg={s.zonasSeg} /></div>}
+            </Card>
+          </button>
+        ))
+      )}
+    </div>
+  );
 
   return (
     <div>
@@ -112,31 +148,13 @@ export default function HistoricoCardio({ alunoId, gamificacao = true }) {
           {badges.map((b) => <span key={b} className="text-[0.75rem] font-bold px-2.5 py-1 rounded-[12px] bg-greenDim text-greenText">{b}</span>)}
         </div>
       )}
-      <div className="space-y-2 mt-3">
-        {!sessoes.length ? (
-          <Card className="!p-3.5 text-[0.75rem] text-muted text-center">Nenhuma sessão registrada ainda.</Card>
-        ) : (
-          sessoes.map((s) => (
-            <button key={s.id} onClick={() => setAberta(s)} className="w-full text-left">
-              <Card className="!p-3.5">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <div className="font-bold text-[0.78125rem]">{quando(s.createdAt)} · {s.aulaTitulo || (s.modo === "turma" ? "Aula em grupo" : s.treinoSessaoId ? "No treino" : "Cardio extra")}</div>
-                    <div className="text-[0.75rem] text-muted mt-0.5">
-                      {s.calorias ?? 0} kcal · {formatDuration(s.duracaoSeg)}{s.esforco != null ? ` · ${s.esforco} pts` : ""}
-                      {gamificacao && s.xp != null ? <span className="text-greenText font-bold"> · +{s.xp} XP</span> : null}
-                      {s.posicao && s.participantes >= 3 ? ` · ${s.posicao}º de ${s.participantes}` : ""}
-                    </div>
-                    {gamificacao && s.meta && <div className="mt-1"><ChipMeta meta={s.meta} /></div>}
-                  </div>
-                  <div className="font-num text-[0.9375rem]">{s.avgBpm ?? "—"} bpm</div>
-                </div>
-                {s.zonasSeg && <div className="mt-2"><ZonasBarra zonasSeg={s.zonasSeg} /></div>}
-              </Card>
-            </button>
-          ))
-        )}
-      </div>
+      {recolher && sessoes.length > 0 ? (
+        <Recolhe titulo="Últimas sessões" resumo={`${sessoes.length} ${sessoes.length === 1 ? "sessão" : "sessões"} · última em ${quando(sessoes[0].createdAt)}`} data-testid="historico-recolhe">
+          {lista}
+        </Recolhe>
+      ) : (
+        lista
+      )}
       {aberta && <ResumoSessao s={aberta} onClose={() => setAberta(null)} titulo={`Sessão de ${quando(aberta.createdAt)}`} />}
     </div>
   );

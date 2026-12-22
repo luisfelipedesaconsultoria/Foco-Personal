@@ -24,6 +24,7 @@ const { avisarTreinador } = require('../lib/notificar');
 const { temSenhaDefinitiva } = require('../lib/senha-provisoria');
 const { idadeDe } = require('../lib/idade');
 const { passouDoLimite } = require('../lib/limite-endereco');
+const { FORMATOS } = require('../lib/formato-atendimento');
 const { validarCadastro, resolverCodigo, normalizarCodigo, formatoDoCodigo, regraDoCadastro, ERROS_POR_HORA, HORA_MS } = require('../lib/cadastro-aluno');
 
 const MAX_POR_HORA = 8; // tentativas de cadastro por endereço (o limite fica na tabela: ver lib/limite-endereco.js)
@@ -142,7 +143,7 @@ const handler = async (req, res) => {
       if (/Código inválido/.test(v.erro)) await anotarErro(supabase, ip);
       throw erro(400, v.erro);
     }
-    const { nome, telefone, email, senha, codigo, dataNascimento, genero } = v.dados;
+    const { nome, telefone, email, senha, codigo, dataNascimento, genero, formato } = v.dados;
 
     let treinador;
     let convite = null;
@@ -263,7 +264,8 @@ const handler = async (req, res) => {
         nome,
         email,
         telefone,
-        tipo: 'consultoria', // o personal ajusta ao aprovar
+        tipo: formato ? FORMATOS[formato].tipo : 'consultoria', // o aluno escolheu no cadastro; o personal ajusta ao aprovar
+        ...(formato && FORMATOS[formato].modalidade ? { modalidade: FORMATOS[formato].modalidade } : {}),
         status: aguardando ? 'aguardando' : 'ativo',
         firebase_uid: user.uid,
         cadastro_origem: convite ? 'convite' : 'codigo',

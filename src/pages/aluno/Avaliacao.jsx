@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import { Titulo, AbasCampo } from "../../components/Campo";
 import { useNavigate, useOutletContext, useSearchParams } from "react-router-dom";
-import { usePeriodos } from "../../hooks/useData";
+import { usePeriodos, useDesempenhoCorrida } from "../../hooks/useData";
+import DesempenhoCorrida from "../../components/DesempenhoCorrida";
 import CurvaPeso from "../../components/CurvaPeso";
 import { Card, Chip, ProgressRing, SectionLabel, Spinner, EmptyState, ErrorState } from "../../components/ui";
 import ProgressaoTreino from "../../components/ProgressaoTreino";
@@ -24,9 +25,9 @@ const METRICS = [
   { key: "engajamento", label: "Engajamento", unit: "%", lowerBetter: false },
 ];
 
-// Evolução: quatro visões. Corpo (peso e medidas ao longo do tempo), Treinos (carga de cada exercício),
+// Evolução: Corpo (peso e medidas ao longo do tempo), Treinos (carga de cada exercício), Corrida (desempenho: só para quem corre),
 // Avaliações (o aluno registra as dele e o personal comenta) e Conquistas (sequência, nível).
-const ABAS = [
+const ABAS_BASE = [
   ["progresso", "Progresso"],
   ["corpo", "Corpo"],
   ["treinos", "Treinos"],
@@ -38,6 +39,9 @@ const ABAS = [
 
 export default function Avaliacao() {
   const { aluno } = useOutletContext();
+  const { data: desempenho } = useDesempenhoCorrida();
+  // A aba Corrida só existe para quem corre (corridas registradas ou plano de corrida): quem não corre não ganha uma aba vazia.
+  const ABAS = desempenho?.tem ? [...ABAS_BASE.slice(0, 3), ["corrida", "Corrida"], ...ABAS_BASE.slice(3)] : ABAS_BASE;
   const [params, setParams] = useSearchParams();
   const aba = ABAS.some(([v]) => v === params.get("aba")) ? params.get("aba") : params.get("nova") ? "avaliacoes" : "progresso";
   const trocar = (v) => setParams(v === "progresso" ? {} : { aba: v }, { replace: true });
@@ -55,6 +59,7 @@ export default function Avaliacao() {
           <ProgressaoTreino />
         </>
       )}
+      {aba === "corrida" && <DesempenhoCorrida />}
       {aba === "avaliacoes" && <AvaliacoesFisicas modo="aluno" aluno={aluno} />}
       {aba === "testes" && <PainelTestes modo="aluno" />}
       {aba === "relatorios" && <RelatoriosAluno aluno={aluno} abaInicial={params.get("tipo") === "avaliacoes" ? "avaliacoes" : "semanal"} />}

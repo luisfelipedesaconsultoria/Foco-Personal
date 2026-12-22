@@ -302,7 +302,7 @@ export function ResultadoTreinoGlobal() {
         </div>
         <MetricasDaSessao sessao={s} />
         <div className="text-[0.8125rem] text-muted mt-2">{mmss(s.durationSec)} de treino</div>
-        <div className="mt-3"><CurvaFC serie={s.serie} fcMax={s.fcMax} /></div>
+        <div className="mt-3"><CurvaFC serie={s.serie} fcMax={s.fcMax} duracaoSeg={s.duracaoSeg} /></div>
         <div className="mt-3">
           <ZonasBarra zonasSeg={s.zonasSeg} altura={14} />
           <ul className="mt-2.5 space-y-1">

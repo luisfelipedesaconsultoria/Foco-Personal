@@ -4,6 +4,7 @@ import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react
 import { useAuth } from "../hooks/useAuth";
 import { apiGet, apiPost } from "../lib/api";
 import { Logo, PrimaryButton, Spinner, inputCls, Avatar } from "../components/ui";
+import SeletorFormato from "../components/SeletorFormato";
 
 const DESTINO = { admin: "/admin", treinador: "/treinador", aluno: "/aluno" };
 const limpar = (c) => String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -27,7 +28,7 @@ export default function CadastroAluno() {
   const [conferindo, setConferindo] = useState(false);
   const [dono, setDono] = useState(preEmail ? { personal: pre.personal || {}, individual: false, previa: null, porEmail: true } : null); // { personal, individual, previa } quando o código vale
   const [erroCodigo, setErroCodigo] = useState("");
-  const [form, setForm] = useState({ nome: "", telefone: "", email: preEmail, senha: "", site: "", dataNascimento: "", genero: "" });
+  const [form, setForm] = useState({ nome: "", telefone: "", email: preEmail, senha: "", site: "", dataNascimento: "", genero: "", formato: "" });
   const [verSenha, setVerSenha] = useState(false);
   const [aceito, setAceito] = useState(false);
   const [erro, setErro] = useState("");
@@ -80,6 +81,8 @@ export default function CadastroAluno() {
       genero: String(campos.genero?.value ?? form.genero).trim(),
     };
     if (!dados.genero) delete dados.genero;
+    // Quem o personal já cadastrou (conclusão por e-mail) tem o formato na ficha; quem se cadastra pelo código escolhe aqui.
+    if (!dono?.porEmail) dados.formato = form.formato;
     setErro("");
     // Pré-cadastro achado pelo e-mail: o nome já está na ficha que o personal fez.
     if (!dono?.porEmail && !dados.nome) return setErro("Digite seu nome.");
@@ -92,6 +95,7 @@ export default function CadastroAluno() {
     } else {
       delete dados.dataNascimento;
     }
+    if (!dono?.porEmail && !dados.formato) return setErro("Escolha como você quer treinar: presencial, consultoria de musculação ou de corrida.");
     if (!aceito) return setErro("Aceite a política de privacidade para continuar.");
     setEnviando(true);
     emCadastro.current = true;
@@ -185,6 +189,16 @@ export default function CadastroAluno() {
             WhatsApp
           </label>
           <input id="cad-tel" name="telefone" type="tel" className={inputCls} value={form.telefone} onChange={set("telefone")} autoComplete="tel" inputMode="tel" placeholder="(11) 91234-5678" />
+
+          {!dono.porEmail && (
+            <>
+              <div id="cad-formato-rotulo" className="block text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-4 mb-1.5">
+                Como você quer treinar
+              </div>
+              <SeletorFormato valor={form.formato} onChange={(v) => setForm((f) => ({ ...f, formato: v }))} rotulo="Como você quer treinar" />
+              <div className="text-[0.6875rem] text-muted mt-1.5 leading-relaxed">Seu personal confirma ou ajusta quando aprovar o seu cadastro.</div>
+            </>
+          )}
 
           <label htmlFor="cad-nasc" className="block text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-4 mb-1.5">
             Data de nascimento

@@ -1,16 +1,17 @@
 import React from "react";
 import { formatarNota, textoDaLeitura } from "../lib/checkinDiario";
+import { GraficoBarras } from "./Grafico";
 
 // Gráfico "Rotina": o check-in do dia (energia, sono e humor, notas de 1 a 5) em uma coluna por dia, com três barras;
 // um ponto vermelho marca o dia em que a pessoa disse sentir dor. Serve ao Início do aluno (segunda a domingo) e à ficha do
 // personal (últimos 7 dias): as médias e as leituras ("sono baixo", "melhorou") vêm prontas do servidor (functions/lib/rotina.js).
-// Dia sem check-in fica só com a linha de base; sem nenhum, mostra o convite.
+// Toque num dia para ler as três notas e se houve dor. Dia sem check-in fica só com a linha de base; sem nenhum, mostra o convite.
 const SERIES = [
   { id: "energia", rotulo: "Energia", cor: "rgb(var(--c-marca))" },
   { id: "sono", rotulo: "Sono", cor: "rgb(var(--c-azul-texto))" },
   { id: "humor", rotulo: "Humor", cor: "rgb(var(--c-laranja-texto))" },
 ];
-const ALTURA = 52;
+const diaLongo = (data) => new Date(`${data}T12:00:00`).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "short" }).replace(".", "");
 
 // `dias`: [{ data, rotulo, hoje }]; `registros`: check-ins [{ data, energia, sono, humor, dor }]; `medias`: { energia, sono, humor } desses dias.
 // `quem`: "aluno" (texto na 2ª pessoa) ou "personal". `onFazer`: abre o check-in rápido (só no aluno); `feitoHoje` troca o rótulo do botão.
@@ -40,23 +41,27 @@ export default function RotinaSemana({ dias, registros, medias: mediasRecebidas,
         </div>
       ) : (
         <>
-          <div role="img" aria-label={descricao} className="grid grid-cols-7 gap-1.5">
-            {dias.map((d) => {
+          <GraficoBarras
+            descricao={descricao}
+            max={5}
+            ticks={[1, 3, 5]}
+            altura={64}
+            mostrarValores={false}
+            legenda={false}
+            inicial={Math.max(0, dias.map((d) => porData.has(d.data)).lastIndexOf(true))}
+            colunas={dias.map((d) => {
               const c = porData.get(d.data);
-              return (
-                <div key={d.data} data-dia={d.data} className="flex flex-col items-center gap-1">
-                  <div className="flex items-end gap-[3px] w-full justify-center border-b border-line" style={{ height: ALTURA }}>
-                    {SERIES.map((s) => {
-                      const v = c?.[s.id];
-                      return <i key={s.id} data-serie={s.id} className="flex-1 max-w-[9px] rounded-t-[3px]" style={{ height: v ? `${Math.max(8, (v / 5) * 100)}%` : 0, background: s.cor }} />;
-                    })}
-                  </div>
-                  <span className={`text-[0.6875rem] font-extrabold ${d.hoje ? "text-greenText" : "text-muted"}`}>{d.rotulo}</span>
-                  <span className={`w-1.5 h-1.5 rounded-full ${c?.dor ? "bg-coral" : "bg-transparent"}`} aria-hidden="true" />
-                </div>
-              );
+              return {
+                id: d.data,
+                rotulo: d.rotulo,
+                rotuloLongo: diaLongo(d.data),
+                destaque: d.hoje,
+                marca: !!c?.dor,
+                itens: SERIES.map((s) => ({ rotulo: s.rotulo, valor: c?.[s.id] ?? null, cor: s.cor })),
+                nota: !c ? "Sem check-in neste dia." : c.dor ? "Sentiu dor neste dia." : null,
+              };
             })}
-          </div>
+          />
           <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2" aria-hidden="true">
             {SERIES.map((s) => (
               <span key={s.id} className="inline-flex items-center gap-1.5 text-[0.75rem] font-bold">

@@ -1,4 +1,5 @@
 import React from "react";
+import { GraficoLinha } from "./Grafico";
 
 const DIA_MS = 86400000;
 const dataCurta = (t) => new Date(t).toLocaleDateString("pt-BR", { day: "numeric", month: "short" }).replace(".", "");
@@ -23,7 +24,8 @@ export function diasAteAMeta(pontos, meta) {
   return dias > 730 ? null : Math.ceil(dias);
 }
 
-// Peso ao longo do tempo, com a meta e a projeção até ela. Sem meta combinada com o personal, só a curva.
+// Peso ao longo do tempo, com a meta e a projeção até ela, no gráfico interativo (toque num ponto para ler a data e o valor).
+// Sem meta combinada com o personal, só a curva.
 export default function CurvaPeso({ periodos, metaKg }) {
   const pontos = (periodos || [])
     .filter((p) => p.peso != null && p.createdAt && Number.isFinite(Date.parse(p.createdAt)))
@@ -35,17 +37,6 @@ export default function CurvaPeso({ periodos, metaKg }) {
   const inicio = pontos[0];
   const dias = meta != null ? diasAteAMeta(pontos, meta) : null;
   const tFim = dias != null && dias > 0 ? atual.t + dias * DIA_MS : atual.t;
-  const W = 300;
-  const H = 120;
-  const pesos = [...pontos.map((p) => p.peso), ...(meta != null ? [meta] : [])];
-  const mn = Math.min(...pesos);
-  const mx = Math.max(...pesos);
-  const folga = (mx - mn || 1) * 0.12;
-  const t0 = inicio.t;
-  const span = Math.max(tFim - t0, DIA_MS);
-  const X = (t) => 6 + ((t - t0) / span) * (W - 12);
-  const Y = (v) => H - 6 - ((v - (mn - folga)) / (mx - mn + 2 * folga)) * (H - 12);
-  const real = pontos.map((p, i) => `${i ? "L" : "M"}${X(p.t).toFixed(1)} ${Y(p.peso).toFixed(1)}`).join(" ");
   const delta = Math.round((atual.peso - inicio.peso) * 10) / 10;
   // Com meta combinada, a cor diz se o aluno está mais perto dela (quem quer ganhar peso não fica "vermelho" por engordar); sem meta, perder é verde.
   const maisPerto = meta != null ? Math.abs(atual.peso - meta) <= Math.abs(inicio.peso - meta) : delta <= 0;
@@ -57,6 +48,10 @@ export default function CurvaPeso({ periodos, metaKg }) {
     else if (dias != null) previsao = `Meta de ${texto(meta)} kg · previsão ${dataCurta(tFim)}`;
     else previsao = `Meta de ${texto(meta)} kg · sem previsão no ritmo atual`;
   }
+  const serie = [
+    ...pontos.map((p) => ({ x: dataCurta(p.t), y: p.peso, t: p.t })),
+    ...(dias != null && dias > 0 ? [{ x: dataCurta(tFim), y: meta, t: tFim, projetado: true }] : []),
+  ];
   return (
     <div data-testid="curva-peso">
       <div className="rotulo-atleta text-muted">Peso</div>
@@ -66,16 +61,15 @@ export default function CurvaPeso({ periodos, metaKg }) {
           <span className="foco-ponto" aria-hidden="true" /> {delta > 0 ? "▲" : "▼"} {texto(Math.abs(delta))} kg desde o início
         </span>
       </div>
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full mt-3 overflow-visible" role="img" aria-label={`Peso de ${texto(inicio.peso)} kg para ${texto(atual.peso)} kg${previsao ? `. ${previsao}` : ""}`}>
-        {meta != null && <line x1="6" x2={W - 6} y1={Y(meta)} y2={Y(meta)} stroke="rgb(var(--c-sucesso-texto))" strokeDasharray="3 5" opacity="0.8" />}
-        <path d={real} fill="none" stroke="rgb(var(--c-marca))" strokeWidth="2.5" strokeLinecap="square" strokeLinejoin="miter" />
-        {dias != null && dias > 0 && <path d={`M${X(atual.t).toFixed(1)} ${Y(atual.peso).toFixed(1)} L${X(tFim).toFixed(1)} ${Y(meta).toFixed(1)}`} fill="none" stroke="rgb(var(--c-marca))" strokeWidth="2" strokeDasharray="4 5" strokeLinecap="round" opacity="0.85" />}
-        <rect x={X(atual.t) - 4.5} y={Y(atual.peso) - 4.5} width="9" height="9" fill="rgb(var(--c-marca))" />
-        <rect x={X(inicio.t) - 3.5} y={Y(inicio.peso) - 3.5} width="7" height="7" fill="rgb(var(--c-bg))" stroke="rgb(var(--c-marca))" strokeWidth="2" />
-      </svg>
-      <div className="flex justify-between text-[0.75rem] text-muted mt-1.5">
-        <span>{dataCurta(inicio.t)}</span>
-        <span>{dataCurta(atual.t)}</span>
+      <div className="mt-2">
+        <GraficoLinha
+          pontos={serie}
+          serie="Peso"
+          unidade=" kg"
+          melhorQuando={meta != null ? (meta < inicio.peso ? "baixo" : "alto") : "baixo"}
+          meta={meta != null ? { valor: meta, rotulo: `Meta ${texto(meta)} kg` } : null}
+          descricao={`Peso de ${texto(inicio.peso)} kg para ${texto(atual.peso)} kg${previsao ? `. ${previsao}` : ""}. Toque ou use as setas para ver cada registro.`}
+        />
       </div>
       {previsao && <div data-testid="previsao-peso" className="text-[0.8125rem] font-extrabold mt-2" style={{ color: "rgb(var(--c-sucesso-texto))" }}>{previsao}</div>}
       {meta == null && <div className="text-[0.75rem] text-muted mt-2">Combine uma meta de peso com seu personal para ver a projeção até ela.</div>}

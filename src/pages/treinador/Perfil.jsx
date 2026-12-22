@@ -36,6 +36,16 @@ export default function Perfil() {
         </Card>
       </Link>
 
+      <Link to="/treinador/contabilidade" className="block mt-3" data-testid="perfil-contabilidade">
+        <Card className="flex items-center justify-between gap-3">
+          <div>
+            <div className="font-bold text-[0.78125rem]">Contabilidade</div>
+            <div className="text-[0.75rem] text-muted mt-1">Quanto sobra da sua renda: pessoa física, Simples e CNPJ</div>
+          </div>
+          <span className="text-greenText font-bold text-[0.8125rem]">Ver</span>
+        </Card>
+      </Link>
+
       <Recolhe titulo="Seus dados e marca" resumo="Foto, nome, logo e contato que o aluno vê" data-testid="perfil-dados" semPadding>
         <div className="p-2"><IdentidadePersonal treinador={treinador} /></div>
       </Recolhe>

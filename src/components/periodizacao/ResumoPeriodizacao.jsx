@@ -1,7 +1,7 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { useAjustes, useDiagnosticoDoAluno } from "../../hooks/useData";
-import { Card, Badge, BarraProgresso, OutlineButton, PrimaryButton, SectionLabel, Recolhe } from "../ui";
+import { Card, Badge, BarraProgresso, OutlineButton, PrimaryButton, SectionLabel, Recolhe, TextoDestacado } from "../ui";
 import ListaAjustes from "./ListaAjustes";
 import LiberacaoDaSemana from "./LiberacaoDaSemana";
 import { IconBlocks } from "../../icons";
@@ -16,9 +16,7 @@ function SemPeriodizacao({ alunoId }) {
       <div className="flex items-center gap-2 font-bold text-[0.8125rem]">
         <IconBlocks size={16} color="rgb(var(--c-marca))" /> Sem periodização
       </div>
-      <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">
-        {respondido ? "O aluno já respondeu o diagnóstico: a periodização e os treinos saem sugeridos e você só ajusta." : "O treino fica igual toda semana. Com uma periodização, séries, repetições e cargas evoluem sozinhas, de acordo com o desempenho do aluno."}
-      </div>
+      <TextoDestacado compacto className="mt-1" texto={respondido ? "O aluno já respondeu o diagnóstico: a periodização e os treinos saem sugeridos e você só ajusta." : "O treino fica igual toda semana. Com uma periodização, séries, repetições e cargas evoluem sozinhas, de acordo com o desempenho do aluno."} />
       <PrimaryButton onClick={() => navigate(`/treinador/alunos/${alunoId}/gerar-plano${respondido ? "?auto=1" : ""}`)} className="!min-h-[48px]" data-testid={respondido ? "montar-com-diagnostico" : undefined}>{respondido ? "Montar com o diagnóstico" : "Montar periodização"}</PrimaryButton>
     </Card>
   );

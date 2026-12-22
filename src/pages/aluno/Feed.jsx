@@ -8,7 +8,7 @@ import AvisoMensalidade from "../../components/AvisoMensalidade";
 import { FaixaAceite } from "../../components/AceiteCombinados";
 import RecadoCard from "../../components/RecadoCard";
 import ProximosEventos from "../../components/ProximosEventos";
-import { HeroiAluno, AneisSemana, SemanaTira, FraseDoDia, AvisoDoPersonal, EsqueletoInicio, useInicioPronto } from "../../components/InicioAluno";
+import { AneisSemana, SemanaTira, FraseDoDia, AvisoDoPersonal, EsqueletoInicio, useInicioPronto } from "../../components/InicioAluno";
 import { DestaqueTestes } from "../../components/treino/ResultadosTestes";
 import JornadaAluno from "../../components/JornadaAluno";
 
@@ -48,8 +48,8 @@ function PedidoTestes() {
   return <AvisoDoPersonal titulo="Seus testes de entrada" texto={faltam === 1 ? "Falta 1 teste rápido, para ajustar o seu treino." : `Faltam ${faltam} testes rápidos, para ajustar o seu treino.`} acao="Fazer" onClick={() => navigate("/aluno/testes")} data-testid="pedido-testes" />;
 }
 
-// Início do aluno: a frase do dia no campo do topo; a semana em sete dias, o herói (atendimento com "Cheguei" ou o treino),
-// "Sua semana" (treinos e cardio) e o que o personal fixou; o contato do personal fecha a tela.
+// Início do aluno: a frase do dia no campo do topo; a semana em sete dias (fixa no topo, com o card do dia aberto),
+// "Sua semana" (treinos e cardio) e o que o personal fixou; o contato do personal fecha a tela. O "Cheguei" mora nas Ações rápidas e na Agenda.
 // O personal desliga os medidores em Meu painel. Treino completo mora em Treino, avisos no sino, conquistas em Evolução. Sem destaques configurados, o recado em vídeo mais recente aparece sozinho.
 export default function Feed() {
   const { aluno } = useOutletContext();
@@ -65,7 +65,6 @@ export default function Feed() {
         {pronto ? (
           <>
             <SemanaTira aluno={aluno} />
-            <HeroiAluno aluno={aluno} />
             {!semAneis && <AneisSemana aluno={aluno} />}
           </>
         ) : (

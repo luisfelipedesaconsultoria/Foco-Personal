@@ -6,7 +6,7 @@ import { Spinner, OutlineButton } from "../../components/ui";
 import { RelatorioAvaliacoesView, RelatorioSemanalView, useDadosRelatorio } from "../../components/RelatorioViews";
 import PainelTestes from "../../components/treino/ResultadosTestes";
 import { relatorioAvaliacoes, relatorioSemanal } from "../../lib/relatorios";
-import Sparkline from "../../components/Sparkline";
+import GraficoMedidas from "../../components/GraficoMedidas";
 import BotaoVoltar from "../../components/BotaoVoltar";
 
 const celula = (v, un = "") => (v == null || v === "" ? "—" : `${v}${un}`);
@@ -73,11 +73,7 @@ export default function RelatorioAluno() {
 
       <div className="mt-5">
         <div className="font-display text-[1.125rem] font-bold mb-2">Histórico por período</div>
-        <div className="space-y-2">
-          <Sparkline rotulo="Peso" unidade=" kg" valores={lista.map((p) => p.peso)} />
-          <Sparkline rotulo="Cintura" unidade=" cm" valores={lista.map((p) => p.cintura)} />
-          <Sparkline rotulo="Gordura" unidade="%" valores={lista.map((p) => p.gordura)} />
-        </div>
+        <GraficoMedidas periodos={lista} />
       </div>
 
       <div className="mt-5">

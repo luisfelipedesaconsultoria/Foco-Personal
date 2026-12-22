@@ -8,6 +8,7 @@ import { GRUPOS, comparar, dicaDeMelhora, fmt, leituras, protocolo, resultadoDoP
 import { ComparadorExecucao } from "./ExecucaoDoTeste";
 import { IconTrend, IconInfo, IconArrowRight, IconVideo } from "../../icons";
 import ZonasDeCorrida from "../ZonasDeCorrida";
+import { GraficoLinha } from "../Grafico";
 
 // Resultados dos testes físicos: o aluno e o personal veem os mesmos gráficos, cada teste comparado com ele mesmo.
 // Seta verde = melhorou desde o teste anterior (para "menor é melhor", como tempo de prova, descer é melhorar).
@@ -37,43 +38,48 @@ export function Variacao({ mudanca, className = "" }) {
   );
 }
 
-// Linha de evolução do teste. `melhorou` define a cor; o último ponto fica destacado.
+// A cor segue a mesma regra da seta ao lado (último teste contra o anterior): um só sinal por cartão.
+const corDoTeste = (def, valores) => {
+  const menorMelhor = def.medida === "valor" && def.melhor === "menor";
+  const anterior = valores[valores.length - 2];
+  const ultimo = valores[valores.length - 1];
+  return (menorMelhor ? ultimo <= anterior : ultimo >= anterior) ? "rgb(var(--c-marca))" : "rgb(var(--c-vermelho-texto))";
+};
+
+// Evolução do teste. Tamanho cheio: o gráfico interativo (toque num ponto para ver a data e o resultado).
+// `mini`: só um traço para a lista, sem eixos.
 export function GraficoTeste({ def, serie, altura = 96, mini = false }) {
-  const largura = mini ? 84 : 320;
-  const alt = mini ? 30 : altura;
-  const pad = mini ? 4 : 12;
-  const topo = mini ? pad : 28; // espaço para o número acima do ponto mais alto
-  const valores = serie.map((s) => s.v);
   if (serie.length < 2) return null;
+  const valores = serie.map((s) => s.v);
+  const ult = serie.length - 1;
+  const rotulo = `${nomeLimpo(def.nome)}: de ${textoResultado(def, valores[0])} para ${textoResultado(def, valores[ult])} em ${serie.length} medições`;
+  if (!mini) {
+    return (
+      <div data-testid="grafico-teste">
+        <GraficoLinha
+          pontos={serie.map((s) => ({ x: dia(s.data), y: s.v, t: Date.parse(s.data) }))}
+          serie={nomeLimpo(def.nome)}
+          melhorQuando={def.medida === "valor" && def.melhor === "menor" ? "baixo" : "alto"}
+          formatar={(v) => textoResultado(def, v)}
+          altura={altura + 14}
+          descricao={`${rotulo}. Toque ou use as setas para ver cada medição.`}
+        />
+      </div>
+    );
+  }
+  const largura = 84;
+  const alt = 30;
+  const pad = 4;
   const min = Math.min(...valores);
   const max = Math.max(...valores);
-  const faixa = max - min || 1;
-  const x = (i) => pad + (i * (largura - pad * 2)) / (serie.length - 1);
+  const x = (i) => pad + (i * (largura - pad * 2)) / ult;
   // Série toda igual: a linha fica no meio (e não colada embaixo).
-  const y = (v) => (max === min ? (topo + alt - pad) / 2 : alt - pad - ((v - min) / faixa) * (alt - pad - topo));
-  const linha = serie.map((s, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(s.v).toFixed(1)}`).join(" ");
-  const area = `${linha} L${x(serie.length - 1).toFixed(1)} ${alt - pad / 2} L${x(0).toFixed(1)} ${alt - pad / 2} Z`;
-  const menorMelhor = def.medida === "valor" && def.melhor === "menor";
-  // A cor segue a mesma regra da seta ao lado (último teste contra o anterior): um só sinal por cartão.
-  const anterior = valores[valores.length - 2];
-  const ultimoValor = valores[valores.length - 1];
-  const melhorou = menorMelhor ? ultimoValor <= anterior : ultimoValor >= anterior;
-  const cor = melhorou ? "rgb(var(--c-marca))" : "#FF6B6B";
-  const ult = serie.length - 1;
+  const y = (v) => (max === min ? alt / 2 : alt - pad - ((v - min) / (max - min)) * (alt - pad * 2));
+  const cor = corDoTeste(def, valores);
   return (
-    <svg viewBox={`0 0 ${largura} ${alt}`} width={mini ? largura : "100%"} height={mini ? alt : undefined} className={mini ? "flex-shrink-0" : "block w-full h-auto"} role="img" aria-label={`${nomeLimpo(def.nome)}: de ${textoResultado(def, valores[0])} para ${textoResultado(def, valores[ult])} em ${serie.length} medições`} data-testid={mini ? undefined : "grafico-teste"}>
-      {!mini && [0.25, 0.5, 0.75].map((f) => <line key={f} x1={pad} x2={largura - pad} y1={topo + f * (alt - pad - topo)} y2={topo + f * (alt - pad - topo)} stroke="rgb(var(--c-line))" strokeWidth="1" strokeDasharray="3 4" />)}
-      {!mini && <path d={area} fill={cor} opacity="0.12" />}
-      <path d={linha} fill="none" stroke={cor} strokeWidth={mini ? 2 : 2.5} strokeLinecap="round" strokeLinejoin="round" />
-      {serie.map((s, i) => (
-        <circle key={i} cx={x(i)} cy={y(s.v)} r={i === ult ? (mini ? 3 : 5) : mini ? 0 : 3.2} fill={i === ult ? cor : "rgb(var(--c-surface))"} stroke={cor} strokeWidth={i === ult ? 0 : 2} />
-      ))}
-      {!mini && (
-        <>
-          <text x={x(0)} y={y(serie[0].v) - 8} fontSize="11" fontWeight="700" fill="rgb(var(--c-muted))" textAnchor={serie.length > 1 ? "start" : "middle"}>{fmt(serie[0].v, def.medida === "carga" ? 1 : def.casas ?? 1)}</text>
-          <text x={x(ult)} y={y(serie[ult].v) - 9} fontSize="12" fontWeight="800" fill={cor} textAnchor="end">{fmt(serie[ult].v, def.medida === "carga" ? 1 : def.casas ?? 1)}</text>
-        </>
-      )}
+    <svg viewBox={`0 0 ${largura} ${alt}`} width={largura} height={alt} className="flex-shrink-0" role="img" aria-label={rotulo}>
+      <path d={serie.map((s, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(s.v).toFixed(1)}`).join(" ")} fill="none" stroke={cor} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx={x(ult)} cy={y(valores[ult])} r="3" fill={cor} />
     </svg>
   );
 }

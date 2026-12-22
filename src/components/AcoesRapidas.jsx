@@ -9,6 +9,7 @@ import { ACOES_TREINADOR, ACOES_ALUNO } from "../lib/navegacao";
 import { alunoAtivo } from "../lib/situacaoAluno";
 import BotaoVoltar from "./BotaoVoltar";
 import ComecarTreino from "./ComecarTreino";
+import EscolherPeriodizacao from "./periodizacao/EscolherPeriodizacao";
 
 const iniciais = (nome) => String(nome || "").trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join("").toUpperCase() || "?";
 const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -53,6 +54,7 @@ export function AcoesRapidasTreinador({ onClose }) {
   const { data: alunos } = useAlunos();
   const [acao, setAcao] = useState(null);
   const [busca, setBusca] = useState("");
+  const [periodizando, setPeriodizando] = useState(null); // aluno escolhido em "Periodizar": o popup pergunta treinos ou corrida
 
   const ativos = useMemo(() => (alunos || []).filter(alunoAtivo), [alunos]);
   const recentes = useMemo(() => {
@@ -70,6 +72,8 @@ export function AcoesRapidasTreinador({ onClose }) {
   const TODAS = [ACOES_TREINADOR.principal, ...ACOES_TREINADOR.grupos.flatMap((g) => g.acoes)];
   const ACOES = Object.fromEntries(TODAS.map((a) => [a.id, a]));
 
+  if (periodizando) return <EscolherPeriodizacao alunoId={periodizando.id} nome={String(periodizando.nome || "").split(/\s+/)[0]} modalidade={periodizando.modalidade} onClose={onClose} />;
+
   if (acao) {
     const a = ACOES[acao];
     return (
@@ -86,7 +90,8 @@ export function AcoesRapidasTreinador({ onClose }) {
               key={al.id}
               onClick={() => {
                 guardarRecente(al.id);
-                ir(a.destino(al.id));
+                if (a.id === "periodizar") setPeriodizando(al);
+                else ir(a.destino(al.id));
               }}
               className="w-full flex items-center gap-3 min-h-[52px] rounded-[14px] bg-surface2 px-3.5 text-left"
             >

@@ -1,5 +1,5 @@
 import React from "react";
-import { Card, Badge } from "../ui";
+import { Card, Badge, TextoDestacado } from "../ui";
 import { IconBlocks } from "../../icons";
 
 const EVIDENCIA = {
@@ -28,7 +28,7 @@ export default function CartaoModelo({ modelo, motivos, tituloMotivos = "Por que
         </div>
       </div>
 
-      <p className="text-[0.8125rem] text-muted leading-relaxed mt-3">{modelo.resumo}</p>
+      <TextoDestacado className="mt-3" texto={modelo.resumo} />
 
       {motivos?.length > 0 && (
         <div className="mt-3 rounded-[14px] bg-surface2 px-3.5 py-2.5">

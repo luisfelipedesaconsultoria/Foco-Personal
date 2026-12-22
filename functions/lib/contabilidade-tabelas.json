@@ -1,0 +1,54 @@
+{
+  "atualizadoEm": "2026-12-22",
+  "vigencia": { "regras": "2027", "tabelasDeRenda": "2026" },
+  "salarioMinimo": 1621,
+  "tetoInss": 8475.55,
+  "irpfMensal": {
+    "faixas": [
+      { "ate": 2428.8, "aliquota": 0, "deduzir": 0 },
+      { "ate": 2826.65, "aliquota": 0.075, "deduzir": 182.16 },
+      { "ate": 3751.05, "aliquota": 0.15, "deduzir": 394.16 },
+      { "ate": 4664.68, "aliquota": 0.225, "deduzir": 675.49 },
+      { "ate": null, "aliquota": 0.275, "deduzir": 908.73 }
+    ],
+    "reducao": { "isentoAte": 5000, "valorMaximo": 312.89, "fimDaReducao": 7350, "constante": 978.62, "coeficiente": 0.133145 }
+  },
+  "cbsIbs": { "cbs": 10.4, "ibs": 0.1, "referenciaCbs": 10.5, "reducaoProfissoesRegulamentadas": 0.3 },
+  "simples": {
+    "limiteAnual": 4800000,
+    "fatorR": 0.28,
+    "anexoIII": [
+      { "ate": 180000, "aliquota": 6, "deduzir": 0 },
+      { "ate": 360000, "aliquota": 11.2, "deduzir": 9360 },
+      { "ate": 720000, "aliquota": 13.5, "deduzir": 17640 },
+      { "ate": 1800000, "aliquota": 16, "deduzir": 35640 },
+      { "ate": 3600000, "aliquota": 21, "deduzir": 125640 },
+      { "ate": 4800000, "aliquota": 33, "deduzir": 648000 }
+    ],
+    "anexoV": [
+      { "ate": 180000, "aliquota": 15.5, "deduzir": 0 },
+      { "ate": 360000, "aliquota": 18, "deduzir": 4500 },
+      { "ate": 720000, "aliquota": 19.5, "deduzir": 9900 },
+      { "ate": 1800000, "aliquota": 20.5, "deduzir": 17100 },
+      { "ate": 3600000, "aliquota": 23, "deduzir": 62100 },
+      { "ate": 4800000, "aliquota": 30.5, "deduzir": 540000 }
+    ]
+  },
+  "mei": { "limiteAnual2026": 81000, "limiteAnual2027": 110000, "dasServicos2026": 86.05, "nanoempreendedorAte2027": 55000 },
+  "lucroPresumido": { "presuncaoServicos": 0.32, "irpj": 0.15, "adicionalIrpj": 0.1, "adicionalAcimaDeMensal": 20000, "csll": 0.09, "inssPatronal": 0.2 },
+  "inss": { "autonomoNormal": 0.2, "simplificado": 0.11, "proLabore": 0.11 },
+  "risco": { "multaOficio": 0.75, "multaFraude": 1.5 },
+  "iss": { "minimo": 2, "maximo": 5 },
+  "fontes": [
+    { "id": "guia-cnpj-pf", "titulo": "Receita Federal: CNPJ para Pessoas Físicas, guia em perguntas e respostas, versão 1.2 (dezembro de 2026)", "url": "https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/acoes-e-programas/programas-e-atividades/cnpj-da-pessoa-fisica", "conferida": true },
+    { "id": "lc214", "titulo": "Lei Complementar 214/2025 (IBS e CBS): arts. 21, 26 e 127, texto atualizado pela Câmara dos Deputados", "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm", "conferida": true },
+    { "id": "cartilha-cbs", "titulo": "Ministério da Fazenda: cartilha CBS, o que muda em 2027 (alíquota-padrão de 10,4% de CBS e 0,1% de IBS)", "url": "https://www.gov.br/fazenda/pt-br/assuntos/noticias/2026/dezembro/arquivo/cartilha-cbs-perguntas-e-respostas/", "conferida": true },
+    { "id": "anexo-xi", "titulo": "Resolução CGSN 140/2018, Anexo XI: ocupações permitidas ao MEI", "url": "https://www8.receita.fazenda.gov.br/simplesnacional/arquivos/manual/anexo_xi.pdf", "conferida": true },
+    { "id": "irpf-2026", "titulo": "Receita Federal: tabela do IRPF a partir de janeiro de 2026 e redução da Lei 15.270/2025", "url": "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026", "conferida": true },
+    { "id": "lc123-art18", "titulo": "Lei Complementar 123/2006, art. 18, §§ 5º-D, 5º-J e 5º-M: academias e escolas de esportes (Anexo III com fator R de 28% ou mais; Anexo V abaixo disso)", "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm", "conferida": true },
+    { "id": "lei-9430", "titulo": "Lei 9.430/1996, art. 44: multa de ofício de 75% (150% em caso de fraude) sobre o imposto não pago", "url": "https://www.planalto.gov.br/ccivil_03/leis/l9430.htm", "conferida": false },
+    { "id": "simples-anexos", "titulo": "Tabelas dos Anexos III e V do Simples Nacional (LC 123/2006)", "url": "https://www8.receita.fazenda.gov.br/simplesnacional/", "conferida": false },
+    { "id": "inss-2026", "titulo": "Salário mínimo de R$ 1.621 e teto do INSS de 2026", "url": "https://www.gov.br/inss/pt-br", "conferida": false },
+    { "id": "mei-das", "titulo": "Valor do DAS do MEI de serviços em 2026 (5% do salário mínimo mais R$ 5 de ISS)", "url": "https://www.gov.br/empresas-e-negocios/pt-br/empreendedor", "conferida": false }
+  ]
+}

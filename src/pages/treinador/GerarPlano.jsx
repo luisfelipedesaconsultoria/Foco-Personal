@@ -58,7 +58,7 @@ const Grupo = ({ titulo, children }) => (
 const Bloco = ({ titulo, dica, children }) => (
   <section className="mt-7">
     <div className="font-display font-bold text-[1rem]">{titulo}</div>
-    {dica && <div className="text-[0.75rem] text-muted mt-0.5 leading-relaxed">{dica}</div>}
+    {dica && <TextoDestacado compacto className="mt-0.5" texto={dica} />}
     {children}
   </section>
 );
@@ -500,9 +500,7 @@ export default function GerarPlano() {
         <IconBlocks size={18} color={MARCA} />
         <div className="font-display text-[1.125rem] font-bold">Periodização · {aluno.nome}</div>
       </div>
-      <div className="text-[0.75rem] text-muted mt-1 mb-5 leading-relaxed">
-        Escolha o jeito de montar, filtre o que importa e receba a sugestão de periodização e treinos. Você muda o que quiser antes de atribuir.
-      </div>
+      <TextoDestacado compacto className="mt-1 mb-5" texto="Escolha o jeito de montar, filtre o que importa e receba a sugestão de periodização e treinos. Você muda o que quiser antes de atribuir." />
 
       <AvisoSaude saude={saude.data} alunoId={alunoId} nome={aluno.nome} travado={!!saude.data?.travado} className="mb-4" />
 
@@ -522,7 +520,7 @@ export default function GerarPlano() {
             <button role="radio" aria-checked={false} onClick={montarComDiagnostico} disabled={buscando} className="w-full text-left" aria-label="Montar com o diagnóstico do aluno" data-testid="montar-com-diagnostico">
               <Card className="!p-4" style={{ borderColor: suave(MARCA, 60) }}>
                 <div className="font-display font-bold text-[1rem]">{buscando ? "Montando…" : "Montar com o diagnóstico"}</div>
-                <div className="text-[0.8125rem] text-muted mt-1 leading-relaxed">{diag.data.respondido ? "Usa tudo que o aluno respondeu: já sai a periodização e os treinos, e você só ajusta." : "O aluno ainda não respondeu: o sistema usa alternativas seguras e avisa o que assumiu."}</div>
+                <TextoDestacado compacto className="mt-1" texto={diag.data.respondido ? "Usa tudo que o aluno respondeu: já sai a periodização e os treinos, e você só ajusta." : "O aluno ainda não respondeu: o sistema usa alternativas seguras e avisa o que assumiu."} />
               </Card>
             </button>
           )}
@@ -533,11 +531,11 @@ export default function GerarPlano() {
             <button key={v} role="radio" aria-checked={modo === v} onClick={() => escolherModo(v)} className="w-full text-left" aria-label={`Montar de forma ${t.toLowerCase()}`}>
               <Card className="!p-4" style={modo === v ? { borderColor: suave(MARCA, 60) } : undefined}>
                 <div className="font-display font-bold text-[1rem]">{t}</div>
-                <div className="text-[0.8125rem] text-muted mt-1 leading-relaxed">{d}</div>
+                <TextoDestacado compacto className="mt-1" texto={d} />
               </Card>
             </button>
           ))}
-          {perAtual && !editar && <div className="text-[0.75rem] text-muted mt-1 text-center leading-relaxed">O aluno já tem a periodização “{perAtual.nome}”. Ao atribuir uma nova, ela substitui a atual.</div>}
+          {perAtual && !editar && <TextoDestacado compacto className="mt-1" texto={`O aluno já tem a periodização “${perAtual.nome}”. Ao atribuir uma nova, ela substitui a atual.`} />}
         </div>
       )}
 
@@ -552,7 +550,7 @@ export default function GerarPlano() {
                 <Chip key={m.chave} ativo={modalidade === m.chave} role="radio" aria-checked={modalidade === m.chave} onClick={() => { setModalidade(m.chave); setAberta(modo === "manual" ? "tipo" : "perfil"); }}>{m.nome}</Chip>
               ))}
             </div>
-            {modalidades.find((m) => m.chave === modalidade)?.dica && <div className="text-[0.75rem] text-muted mt-2.5 leading-relaxed">{modalidades.find((m) => m.chave === modalidade).dica}</div>}
+            {modalidades.find((m) => m.chave === modalidade)?.dica && <TextoDestacado compacto className="mt-2.5" texto={modalidades.find((m) => m.chave === modalidade).dica} />}
           </Secao>
 
           {modo === "manual" && (
@@ -699,7 +697,7 @@ export default function GerarPlano() {
               <button key={v} role="radio" aria-checked={ajuste === v} onClick={() => setAjuste(v)} className="w-full text-left">
                 <Card className="!p-3.5" style={ajuste === v ? { borderColor: suave(MARCA, 60) } : undefined}>
                   <div className="font-bold text-[0.875rem]">{t}</div>
-                  <div className="text-[0.75rem] text-muted mt-0.5 leading-relaxed">{d}</div>
+                  <TextoDestacado compacto className="mt-0.5" texto={d} />
                 </Card>
               </button>
             ))}

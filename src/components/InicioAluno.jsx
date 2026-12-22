@@ -2,9 +2,6 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAgenda, useResumo, useHRSessions, useTreinoAtribuido } from "../hooks/useData";
 import { hojeLocal, horaDe, aparenciaDe, diaCompleto } from "../lib/agendaUi";
-import { PrimaryButton } from "./ui";
-import Cheguei from "./Cheguei";
-import { Contornos } from "./Campo";
 import { ArcoSegmentado, Blocos } from "./Medidores";
 import RotinaSemana from "./RotinaSemana";
 import CheckinRapido from "./CheckinRapido";
@@ -13,7 +10,7 @@ import { IconDumbbell, IconPin, IconTimer, IconHeartbeat, IconArrowRight, IconCh
 
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 
-// O atendimento de hoje (presencial) ou, sem ele, o treino do dia: o que importa agora, usado pela frase do campo e pelo herói.
+// O atendimento de hoje (presencial) ou, sem ele, o treino do dia: o que importa agora, usado pela frase do campo.
 function useAgora(aluno) {
   const hoje = hojeLocal();
   const { data: agenda } = useAgenda(hoje, hoje, null, "aluno");
@@ -33,7 +30,7 @@ function useMetaSemana(aluno) {
   return { resumo, meta, feitos };
 }
 
-// O Início só mostra a semana e o herói quando agenda, treino e resumo já chegaram: antes disso, um esqueleto com a mesma altura.
+// O Início só mostra a semana quando agenda, treino e resumo já chegaram: antes disso, um esqueleto com a mesma altura.
 // Assim o que está acima da dobra não pula nem aparece em pedaços. As três leituras são as mesmas das telas abaixo (uma só requisição).
 export function useInicioPronto() {
   const hoje = hojeLocal();
@@ -46,8 +43,7 @@ export function useInicioPronto() {
 export function EsqueletoInicio() {
   return (
     <div className="space-y-6" role="status" aria-label="Carregando o seu dia" data-testid="esqueleto-inicio">
-      <div className="h-[88px] rounded-[18px] bg-surface animate-pulse" />
-      <div className="h-[190px] rounded-[28px] bg-surface animate-pulse" />
+      <div className="h-[64px] rounded-[18px] bg-surface animate-pulse" />
       <div className="h-[150px] rounded-[18px] bg-surface animate-pulse" />
     </div>
   );
@@ -83,55 +79,6 @@ export function FraseDoDia({ aluno }) {
       )}
     </div>
   );
-}
-
-// O herói do Início do aluno: o que importa agora.
-//  - presencial com atendimento marcado para hoje: o horário, onde, e o botão "Cheguei" (já avisa o personal);
-//  - os demais (consultoria, ou presencial sem horário hoje): o treino do dia, com o caminho para começar.
-// Sem nada a mostrar (sem horário e sem treino atribuído), não ocupa lugar.
-export function HeroiAluno({ aluno }) {
-  const navigate = useNavigate();
-  const { proximo, treino, exercicios, agora } = useAgora(aluno);
-
-  const casca = "relative overflow-hidden rounded-[22px] p-4 border border-green/30";
-  const fundo = { background: "color-mix(in srgb, rgb(var(--c-marca)) 12%, rgb(var(--c-surface)))" };
-  const pano = (Icone) => (
-    <>
-      <Contornos seed={7} w={360} h={160} style={{ opacity: 0.14, stroke: "rgb(var(--c-marca))" }} />
-      <span aria-hidden="true" className="absolute -right-6 -bottom-8 text-green opacity-[0.16] -rotate-12 pointer-events-none"><Icone size={130} strokeWidth={1.2} /></span>
-    </>
-  );
-
-  if (proximo) {
-    const minutos = Math.round((Date.parse(proximo.quando) - agora) / 60000);
-    const faltam = minutos > 90 ? `faltam ${Math.floor(minutos / 60)}h${String(minutos % 60).padStart(2, "0")}` : minutos > 5 ? `faltam ${minutos} min` : minutos >= -5 ? "agora" : "em andamento";
-    return (
-      <div className={casca} style={fundo} data-testid="heroi-aluno" data-modo="atendimento">
-        {pano(IconPin)}
-        <div className="relative">
-          <div className="rotulo-atleta text-greenText">Hoje · {horaDe(proximo.quando)} · {faltam}</div>
-          <div className="titulo-atleta text-[1.625rem] mt-1.5 break-words">{proximo.titulo || "Seu atendimento"}</div>
-          {(proximo.detalhe || proximo.local) && <div className="text-[0.875rem] text-ink/75 mt-1.5 break-words">{proximo.detalhe || proximo.local}</div>}
-          <Cheguei variante="heroi" className="mt-3" />
-          <button onClick={() => navigate("/aluno/agenda")} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center mt-2 w-full toque">Não vou poder ir · avisar ou sugerir outro horário</button>
-        </div>
-      </div>
-    );
-  }
-  if (treino) {
-    return (
-      <div className={casca} style={fundo} data-testid="heroi-aluno" data-modo="treino">
-        {pano(IconDumbbell)}
-        <div className="relative">
-          <div className="rotulo-atleta text-greenText">Hoje · treino</div>
-          <div className="titulo-atleta text-[1.625rem] mt-1.5 break-words">{treino.treinoHoje.title}</div>
-          <div className="text-[0.8125rem] text-ink/75 mt-1">{plural(exercicios.length, "exercício", "exercícios")}</div>
-          <PrimaryButton seta onClick={() => navigate("/aluno/treino")} className="!mt-3">Ver treino</PrimaryButton>
-        </div>
-      </div>
-    );
-  }
-  return null;
 }
 
 // "Sua semana": treinos feitos contra a meta (arco com um segmento por treino), minutos de cardio (um bloco a cada 10 minutos)
@@ -180,7 +127,8 @@ export function AneisSemana({ aluno }) {
 }
 
 // A semana em sete dias (segunda a domingo): uma célula por dia, com a marca de quem treinou e o dia de hoje destacado.
-// Um toque no dia abre o que está programado para ele (atendimento, treino, corrida, cardio); outro toque fecha.
+// Fica fixa no topo enquanto a tela rola. Hoje já vem aberto: o card mostra o que está programado (atendimento, treino, corrida,
+// cardio) e é o caminho para o treino do dia. Um toque em outro dia troca o card; outro toque no mesmo dia fecha.
 export function SemanaTira({ aluno }) {
   const navigate = useNavigate();
   const { resumo, meta, feitos } = useMetaSemana(aluno);
@@ -189,13 +137,15 @@ export function SemanaTira({ aluno }) {
   const hoje = hojeLocal();
   const dias = diasDaSemana(hoje);
   const { data: agenda } = useAgenda(dias[0].data, dias[6].data, null, "aluno");
-  const [aberto, setAberto] = useState(null);
-  const eventos = (agenda?.eventos || []).filter((e) => e.dia === aberto);
+  const [aberto, setAberto] = useState(hoje);
+  // Um evento só aparece uma vez no dia (a mesma marcação pode vir em mais de uma leitura da agenda).
+  const eventos = (agenda?.eventos || []).filter((e, i, todos) => e.dia === aberto && todos.findIndex((x) => x.id === e.id) === i);
   const comTreinoDeHoje = aberto === hoje && treino?.treinoHoje?.exercicios?.length;
   const texto = feitos >= meta ? "Meta da semana batida" : `${feitos} de ${meta} treinos esta semana`;
   const linha = "w-full flex items-center gap-3 min-h-[52px] py-2 text-left toque";
   return (
-    <div data-testid="semana-tira">
+    <>
+      <div data-testid="semana-tira" className="sticky top-0 z-20 -mx-[18px] px-[18px] py-2 -my-2 bg-bg">
       <div role="group" aria-label={`Sua semana. ${texto}`} className="flex gap-1.5">
         {dias.map(({ data: d, rotulo }) => {
           const feito = treinadas.has(d);
@@ -212,8 +162,9 @@ export function SemanaTira({ aluno }) {
           );
         })}
       </div>
+      </div>
       {aberto && (
-        <section className="mt-2 rounded-[16px] bg-surface px-3.5 py-1.5 page-enter" aria-label={`Programação de ${diaCompleto(aberto)}`} data-testid="semana-dia">
+        <section className="-mt-2 rounded-[16px] bg-surface px-3.5 py-1.5 page-enter" aria-label={`Programação de ${diaCompleto(aberto)}`} data-testid="semana-dia">
           <div className="pt-2 text-[0.75rem] font-extrabold uppercase tracking-wider text-muted">{aberto === hoje ? "Hoje" : diaCompleto(aberto)}</div>
           <ul className="divide-y divide-line">
             {comTreinoDeHoje ? (
@@ -244,7 +195,7 @@ export function SemanaTira({ aluno }) {
           </ul>
         </section>
       )}
-    </div>
+    </>
   );
 }
 

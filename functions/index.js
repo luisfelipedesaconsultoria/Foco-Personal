@@ -121,6 +121,7 @@ app.all('/api/testes-pedidos', require('./api/testes-pedidos'));
 app.all('/api/zonas-corrida', require('./api/zonas-corrida'));
 app.all('/api/revisoes', require('./api/revisoes'));
 app.all('/api/corrida', require('./api/corrida'));
+app.all('/api/contabilidade', require('./api/contabilidade'));
 app.all('/api/send-notification', require('./api/send-notification'));
 app.all('/api/exercicios', require('./api/exercicios'));
 app.all('/api/treinos-templates', require('./api/treinos-templates'));

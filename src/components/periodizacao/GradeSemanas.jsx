@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Badge, inputCls } from "../ui";
+import { Badge, inputCls, TextoDestacado } from "../ui";
 
 const TIPOS = {
   base: { rotulo: "Adaptação", cor: "rgb(var(--c-azul-texto))", fundo: "rgba(95,168,255,0.16)" },
@@ -110,7 +110,7 @@ export default function GradeSemanas({ semanas, onChange }) {
                 </div>
                 {s.dias?.length ? (
                   <div className="space-y-3">
-                    <div className="text-[0.75rem] text-muted leading-relaxed">Cada treino do programa tem a sua intensidade, na ordem em que aparecem.</div>
+                    <TextoDestacado compacto texto="Cada treino do programa tem a sua intensidade, na ordem em que aparecem." />
                     {s.dias.map((d, k) => (
                       <div key={k} className="rounded-xl bg-surface2/60 p-3">
                         <div className="text-[0.75rem] font-extrabold mb-2">{NOME_DIA[k]} {k === 0 ? "· pesado" : k === 1 ? "· médio" : k === 2 ? "· leve" : ""}</div>

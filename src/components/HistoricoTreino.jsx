@@ -7,6 +7,7 @@ import { suave } from "../lib/tema";
 import { ChipMeta } from "./aula/MetaUI";
 import { ZonasBarra } from "./HistoricoCardio";
 import ResumoCheckin from "./ResumoCheckin";
+import { GraficoBarras } from "./Grafico";
 import { IconDumbbell, IconFlame, IconHeartbeat, IconBolt, IconChevronRight, IconCheck } from "../icons";
 
 const quando = (iso) => new Date(iso).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
@@ -17,17 +18,25 @@ const DIFICULDADE = ["", "Fácil", "Tranquilo", "Na medida", "Pesado", "No limit
 const MOTIVO = { cansaco: "cansaço", dor: "dor", equipamento: "aparelho ocupado", tempo: "pouco tempo", tecnica: "dificuldade na técnica", outro: "outro motivo" };
 const STATUS = { concluida: ["Completo", "rgb(var(--c-marca-texto))", "rgb(var(--c-marca) / 0.14)"], parcial: ["Parcial", "rgb(var(--c-atencao-texto))", "rgb(255 176 32 / 0.16)"], em_andamento: ["Em andamento", "rgb(var(--c-muted))", "rgb(var(--c-surface2))"] };
 
-// Sessões por semana nas últimas 12 semanas.
+// Sessões por semana nas últimas 12 semanas: toque numa coluna para ver a semana e quantos treinos foram feitos.
 function BarrasSemanas({ semanas }) {
   const max = Math.max(1, ...semanas.map((s) => s.sessoes));
   return (
-    <div className="flex items-end gap-1.5 h-24" role="img" aria-label="Treinos por semana nas últimas 12 semanas">
-      {semanas.map((s, i) => (
-        <div key={s.inicio} className="flex-1 flex flex-col items-center justify-end h-full">
-          <div className="w-full rounded-t-md" style={{ height: `${Math.max(s.sessoes ? 8 : 3, (s.sessoes / max) * 100)}%`, background: i === semanas.length - 1 ? "rgb(var(--c-marca))" : "rgb(var(--c-marca) / 0.35)" }} title={`${quando(s.inicio)}: ${s.sessoes} treino(s)`} />
-        </div>
-      ))}
-    </div>
+    <GraficoBarras
+      max={max}
+      ticks={[max]}
+      casas={0}
+      altura={88}
+      mostrarValores={false}
+      descricao={`Treinos por semana nas últimas ${semanas.length} semanas. Toque ou use as setas para ver cada semana.`}
+      colunas={semanas.map((s, i) => ({
+        id: s.inicio,
+        rotulo: (semanas.length - 1 - i) % 2 === 0 ? quando(s.inicio) : "",
+        rotuloLongo: `Semana de ${quando(s.inicio)}${i === semanas.length - 1 ? " (atual)" : ""}`,
+        destaque: i === semanas.length - 1,
+        itens: [{ rotulo: "Treinos", valor: s.sessoes, cor: i === semanas.length - 1 ? "rgb(var(--c-marca))" : "rgb(var(--c-marca) / 0.55)" }],
+      }))}
+    />
   );
 }
 
@@ -173,10 +182,6 @@ export default function HistoricoTreino({ alunoId, versao = 0, treinador = false
 
       <Recolhe titulo="Treinos por semana" resumo={resumo.sequenciaDias > 1 ? `${resumo.sequenciaDias} dias seguidos` : "Ritmo das últimas semanas e exercícios mais pesados"} className="!mt-5" data-testid="historico-semanas">
       <BarrasSemanas semanas={semanas} />
-      <div className="flex justify-between text-[0.75rem] text-muted mt-1.5">
-        <span>{quando(semanas[0].inicio)}</span>
-        <span>{resumo.sequenciaDias > 1 ? `${resumo.sequenciaDias} dias seguidos` : "semana atual"}</span>
-      </div>
 
       {(maisPesados?.length > 0 || maisParciais?.length > 0) && (
         <div className="mt-4 pt-3 border-t border-line">

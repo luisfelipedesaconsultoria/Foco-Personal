@@ -3,6 +3,7 @@ import { corDaZona, faixaDeRitmo, faixaDeFc } from "../../lib/zonasCorrida";
 import { PAPEL, TIPO_SESSAO, DIAS_LONGOS, diaDaSemana, dataCurta, km, minTexto, quantoDoBloco } from "../../lib/corridaUi";
 import { IconChevronRight } from "../../icons";
 import { TextoDestacado } from "../ui";
+import { GraficoBarras } from "../Grafico";
 
 // A orientação de um treino ("como fazer"), num quadro à parte para não se perder no meio dos números.
 export function NotaDoTreino({ nota }) {
@@ -128,24 +129,36 @@ export function SemanasDoPlano({ semanas, aoAbrir = null, aoLiberar = null, ocup
   );
 }
 
+const TIPO_SEMANA = { base: "base", construcao: "construção", alivio: "alívio", descarga: "descarga", pico: "pico", polimento: "polimento", prova: "prova" };
 const COR_TIPO = { alivio: "rgb(var(--c-azul-texto))", descarga: "rgb(var(--c-azul-texto))", pico: "rgb(var(--c-laranja-texto))", polimento: "rgb(var(--c-muted))", prova: "rgb(var(--c-vermelho-texto))" };
 
-// Volume de cada semana em barras. `atual`: número da semana em que o aluno está (destaca).
+// Volume de cada semana em colunas, com o valor sobre cada uma; toque numa semana para ler o volume e o tipo dela. `atual`: semana em que o aluno está (destaca).
 export function BarrasDoPlano({ semanas, atual = null }) {
   const volumes = (semanas || []).map((s) => Number(s.volumeKm) || 0);
   if (!volumes.length || Math.max(...volumes) <= 0) return <div className="text-[0.8125rem] text-muted">Sem volume para mostrar.</div>;
   const max = Math.max(...volumes);
-  const rotulo = `Volume por semana em quilômetros: ${semanas.map((s) => `semana ${s.n}, ${km(s.volumeKm)}`).join("; ")}`;
   return (
-    <div>
-      <div className="flex items-end gap-[3px] h-24" role="img" aria-label={rotulo} data-testid="barras-plano">
-        {semanas.map((s) => (
-          <div key={s.n} className="flex-1 flex flex-col justify-end h-full">
-            <div className="w-full rounded-t-[4px]" style={{ height: `${Math.max(4, ((Number(s.volumeKm) || 0) / max) * 100)}%`, background: s.n === atual ? "rgb(var(--c-marca))" : COR_TIPO[s.tipo] || "rgb(var(--c-marca) / 0.55)" }} />
-          </div>
-        ))}
-      </div>
-      <div className="flex justify-between text-[0.75rem] text-muted mt-1" aria-hidden="true"><span>semana 1</span><span>pico {km(max)}</span><span>semana {semanas.length}</span></div>
+    <div data-testid="barras-plano">
+      <GraficoBarras
+        max={max}
+        ticks={[max]}
+        unidade=" km"
+        casas={1}
+        altura={88}
+        descricao={`Volume por semana, em km: ${semanas.map((s) => `semana ${s.n} ${String(Number(s.volumeKm) || 0).replace(".", ",")}`).join("; ")}. Toque ou use as setas para ver cada semana.`}
+        mostrarValores={semanas.length <= 8}
+        inicial={atual ? Math.max(0, semanas.findIndex((s) => s.n === atual)) : null}
+        tituloLeitura={(c) => c.rotuloLongo}
+        colunas={semanas.map((s) => ({
+          id: s.n,
+          rotulo: String(s.n),
+          rotuloLongo: `Semana ${s.n}${s.n === atual ? " · você está aqui" : ""}`,
+          destaque: s.n === atual,
+          itens: [{ rotulo: "Volume", valor: Number(s.volumeKm) || 0, cor: s.n === atual ? "rgb(var(--c-marca))" : COR_TIPO[s.tipo] || "rgb(var(--c-marca-profunda))" }],
+          nota: TIPO_SEMANA[s.tipo] ? `Semana de ${TIPO_SEMANA[s.tipo]}` : null,
+        }))}
+      />
+      <div className="text-[0.75rem] text-muted mt-1">Semana a semana, em km. Azul: alívio ou descarga · laranja: pico · vermelho: prova.</div>
     </div>
   );
 }

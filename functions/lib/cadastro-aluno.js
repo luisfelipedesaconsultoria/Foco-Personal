@@ -30,6 +30,7 @@ function normalizarCodigo(texto) {
 
 const formatoDoCodigo = (c) => (c.length === TAM_GERAL || c.length === TAM_INDIVIDUAL) && [...c].every((ch) => ALFABETO.includes(ch));
 
+const { formatoValido } = require('./formato-atendimento');
 const soDigitos = (v) => String(v || '').replace(/\D/g, '');
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -59,10 +60,16 @@ function validarCadastro(body, { porEmail = false } = {}) {
     if (!['masculino', 'feminino'].includes(b.genero)) return { erro: 'Sexo inválido.' };
     genero = b.genero;
   }
-  if (porEmail) return { dados: { nome, telefone, email, senha, codigo: null, dataNascimento, genero } };
+  // Como o aluno quer treinar (presencial, consultoria de musculação ou de corrida): opcional aqui, a tela exige. Ver lib/formato-atendimento.js.
+  let formato = null;
+  if (b.formato !== undefined && b.formato !== null && b.formato !== '') {
+    if (!formatoValido(b.formato)) return { erro: 'Escolha como você quer treinar: presencial, consultoria de musculação ou de corrida.' };
+    formato = b.formato;
+  }
+  if (porEmail) return { dados: { nome, telefone, email, senha, codigo: null, dataNascimento, genero, formato: null } };
   const codigo = normalizarCodigo(b.codigo);
   if (!formatoDoCodigo(codigo)) return { erro: 'Código inválido ou vencido. Peça um novo ao seu personal.' };
-  return { dados: { nome, telefone, email, senha, codigo, dataNascimento, genero } };
+  return { dados: { nome, telefone, email, senha, codigo, dataNascimento, genero, formato } };
 }
 
 // Quem é o dono do código? Devolve { treinador, convite? } ou null (código inexistente, pausado, vencido, usado ou revogado:

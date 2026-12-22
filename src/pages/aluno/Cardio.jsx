@@ -42,7 +42,7 @@ export default function Cardio() {
       </Recolhe>
 
       <Recolhe titulo="Sua semana e últimas sessões" resumo="Minutos nas zonas e histórico do cardio" semPadding data-testid="cardio-historico">
-        <div className="px-3.5 pb-3.5 pt-3"><HistoricoCardio key={t.versao} gamificacao={gam} /></div>
+        <div className="px-3.5 pb-3.5 pt-3"><HistoricoCardio key={t.versao} gamificacao={gam} recolher={false} /></div>
       </Recolhe>
     </div>
   );

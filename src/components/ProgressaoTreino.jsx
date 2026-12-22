@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useProgressao } from "../hooks/useData";
 import { Card, Chip, EmptyState, ErrorState, ListaSkeleton, Sheet } from "./ui";
-import Sparkline from "./Sparkline";
+import { GraficoLinha } from "./Grafico";
 import { IconDumbbell, IconChevronRight, IconFlame } from "../icons";
 import { formatarDataBR } from "../lib/avaliacoes";
 import CompartilharImagem from "./CompartilharImagem";
@@ -147,7 +147,8 @@ export default function ProgressaoTreino({ alunoId }) {
 
       {aberto && (
         <Sheet title={aberto.nome} onClose={() => setAberto(null)}>
-          <Sparkline rotulo="Carga estimada para 1 repetição" unidade=" kg" melhorQuando="alto" largura={220} altura={52} valores={aberto.sessoes.map((s) => s.e1rm || s.carga)} />
+          <div className="rotulo-atleta text-muted mb-1">Carga estimada para 1 repetição</div>
+          <GraficoLinha serie="Carga estimada" unidade=" kg" melhorQuando="alto" pontos={aberto.sessoes.map((s) => ({ x: formatarDataBR(s.dia).slice(0, 5), y: s.e1rm || s.carga, t: Date.parse(s.dia) }))} descricao={`Carga estimada para 1 repetição em ${aberto.sessoes.length} treinos. Toque ou use as setas para ver cada treino.`} />
           <div className="text-[0.75rem] text-muted mt-2 leading-relaxed">
             Primeiro registro: {kg(aberto.primeira.carga)} × {aberto.primeira.reps} em {formatarDataBR(aberto.primeira.dia)}. Recorde: {kg(aberto.recorde.carga)} × {aberto.recorde.reps} em {formatarDataBR(aberto.recorde.dia)}.
           </div>

@@ -9,6 +9,37 @@ import { formatarDataBR } from "../lib/avaliacoes";
 import PainelTestes from "./treino/ResultadosTestes";
 
 const num = (n) => String(n).replace(".", ",");
+const diaLongo = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "short" }).replace(".", "");
+
+// Os sete dias da semana: cheio = treinou, contorno = hoje. Toque num dia para ler o que ele mostra.
+function DiasDaSemana({ dias }) {
+  const [escolhido, setEscolhido] = useState(null);
+  const sel = dias.find((d) => d.dia === escolhido) || dias.find((d) => d.hoje) || dias[dias.length - 1];
+  const leitura = (d) => (d.treinou ? "treino feito" : d.hoje ? "hoje, ainda sem treino" : "sem treino registrado");
+  return (
+    <div data-testid="dias-da-semana">
+      <div className="flex items-center justify-between" role="group" aria-label={`Dias da semana: ${dias.filter((d) => d.treinou).length} com treino`}>
+        {dias.map((d) => (
+          <button
+            key={d.dia}
+            type="button"
+            aria-pressed={d.dia === sel.dia}
+            aria-label={`${diaLongo(d.dia)}: ${leitura(d)}`}
+            onClick={() => setEscolhido(d.dia)}
+            className={`w-11 h-11 rounded-[12px] flex items-center justify-center text-[0.75rem] font-extrabold border-2 ${d.treinou ? "bg-green border-green text-onGreen" : d.hoje ? "border-green text-greenText" : "border-line text-muted"} ${d.dia === sel.dia ? "ring-2 ring-ink/40" : ""}`}
+          >
+            {d.rotulo}
+          </button>
+        ))}
+      </div>
+      <div className="flex items-center gap-3 mt-2 text-[0.75rem] text-muted" aria-hidden="true">
+        <span className="inline-flex items-center gap-1.5"><i className="w-2.5 h-2.5 rounded-[3px] bg-green" />Treinou</span>
+        <span className="inline-flex items-center gap-1.5"><i className="w-2.5 h-2.5 rounded-[3px] border-2 border-green" />Hoje</span>
+      </div>
+      <div className="mt-1.5 text-[0.8125rem] font-bold" data-testid="dia-leitura">{diaLongo(sel.dia)}: <span className="font-normal text-muted">{leitura(sel)}</span></div>
+    </div>
+  );
+}
 const COMPARTILHAR = "mt-3 inline-flex items-center gap-1.5 min-h-[44px] text-[0.8125rem] font-bold text-greenText";
 
 // Carrega o que os relatórios usam: resumo da semana, sessões, progressão de carga e avaliações físicas.
@@ -66,13 +97,7 @@ export function RelatorioSemanalView({ rel, aluno, plano = false, compartilhar =
       </div>
 
       <Card className="mt-3 !p-3.5">
-        <div className="flex items-center justify-between" aria-label="Dias da semana">
-          {rel.dias.map((d) => (
-            <div key={d.dia} className={`w-9 h-9 rounded-[12px] flex items-center justify-center text-[0.75rem] font-extrabold border-2 ${d.treinou ? "bg-green border-green text-onGreen" : d.hoje ? "border-green text-greenText" : "border-line text-muted"}`}>
-              {d.rotulo}
-            </div>
-          ))}
-        </div>
+        <DiasDaSemana dias={rel.dias} />
         <ul className="mt-3 space-y-1 text-[0.8125rem] leading-relaxed" data-testid="relatorio-leitura">
           {rel.leitura.map((l) => (
             <li key={l}>{l}</li>

@@ -38,7 +38,7 @@ const Linha = ({ titulo, motivo, children }) => (
       {children?.direita}
     </div>
     {children?.abaixo}
-    {motivo && <div className="text-[0.75rem] text-muted mt-1.5 leading-relaxed">{motivo}</div>}
+    {motivo && <TextoDestacado compacto className="mt-1.5" texto={motivo} />}
   </div>
 );
 
@@ -95,7 +95,7 @@ export default function Complementos({ valor, onChange, sugestao, onUsarSugestao
                       <Chip key={m} ativo={v.cardioMin === m} onClick={() => mudar({ cardioMin: m })} aria-label={`${m} minutos`}>{m} min</Chip>
                     ))}
                   </div>
-                  {v.cardio === "antes" && v.cardioMin > 10 && <div className="text-[0.75rem] text-muted mt-1.5 leading-relaxed">Antes do treino o cardio entra com no máximo 10 minutos, só para aquecer.</div>}
+                  {v.cardio === "antes" && v.cardioMin > 10 && <TextoDestacado compacto className="mt-1.5" texto="Antes do treino o cardio entra com no máximo 10 minutos, só para aquecer." />}
                 </div>
               )}
             </>

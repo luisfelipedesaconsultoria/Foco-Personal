@@ -326,3 +326,34 @@ test('regras novas: o personal escolhe o padrão de liberação e de ajuste (e a
   assert.equal(linha.ajuste, 'automatico');
   assert.equal(linha.plano.parametros.progressao, 5);
 });
+
+test('desempenho: km por semana, ritmo e FC, plano cumprido e melhores marcas; aluno vê o dele e personal de fora não vê', async () => {
+  preparar();
+  let r = await chamar(api, 'GET', { acao: 'desempenho' }, {}, aluno());
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal(r.body.tem, false, 'sem corrida e sem plano: vazio, sem número quebrado');
+  assert.equal(r.body.marcas, null);
+  assert.equal(r.body.semanas.length, 8);
+  await atribuir();
+  await corrida({ data: '2026-12-21', distanciaKm: 5, duracaoMin: 30, fcMedia: 150, esforco: 6 }, HOJE);
+  await corrida({ data: '2026-12-14', distanciaKm: 10, duracaoMin: 62, fcMedia: 158, esforco: 7 }, HOJE);
+  await corrida({ data: '2026-12-16', distanciaKm: 1, duracaoMin: 5 }, HOJE);
+  r = await chamar(api, 'GET', { acao: 'desempenho' }, {}, aluno());
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  const d = r.body;
+  assert.equal(d.tem, true);
+  assert.equal(d.corridas.length, 3);
+  assert.deepEqual(d.corridas.map((c) => c.data), ['2026-12-14', '2026-12-16', '2026-12-21'], 'da mais antiga à mais nova');
+  assert.equal(d.semanas[7].inicio, '2026-12-21');
+  assert.equal(d.semanas[7].km, 5);
+  assert.equal(d.semanas[6].km, 11);
+  assert.equal(d.marcas.maiorKm, 10);
+  assert.equal(d.marcas.melhorRitmo.segKm, 360, 'a melhor marca ignora corridas de menos de 3 km (5 km em 30 min = 6:00)');
+  assert.equal(d.marcas.estimativas.k10, Math.round(1800 * 2 ** 1.06));
+  assert.ok(d.plano && d.plano.total === 12 && d.plano.semanaAtual === 1);
+  assert.equal(d.plano.semanas[0].feitoKm, 5);
+  r = await chamar(api, 'GET', { acao: 'desempenho', alunoId: 'a1' }, {}, treinador());
+  assert.equal(r.status, 200);
+  r = await chamar(api, 'GET', { acao: 'desempenho', alunoId: 'a1' }, {}, treinador('t2'));
+  assert.notEqual(r.status, 200, 'personal de fora não vê');
+});

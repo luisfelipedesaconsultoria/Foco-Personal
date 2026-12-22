@@ -12,11 +12,13 @@ import { Card, Avatar, PrimaryButton, OutlineButton, Spinner, EmptyState, ErrorS
 import LinkConvite from "../../components/LinkConvite";
 import AcessoAluno from "../../components/AcessoAluno";
 import { useToast } from "../../components/Toast";
-import Sparkline from "../../components/Sparkline";
+import GraficoMedidas from "../../components/GraficoMedidas";
+import DesempenhoCorrida from "../../components/DesempenhoCorrida";
 import { apiGet } from "../../lib/api";
 import ProgramaBuilder from "../../components/ProgramaBuilder";
 import IndicadosParaAluno from "../../components/IndicadosParaAluno";
 import ResumoPeriodizacao from "../../components/periodizacao/ResumoPeriodizacao";
+import EscolherPeriodizacao from "../../components/periodizacao/EscolherPeriodizacao";
 import ProgressaoTreino from "../../components/ProgressaoTreino";
 import HistoricoTreino from "../../components/HistoricoTreino";
 import EvolucaoFotos from "../../components/EvolucaoFotos";
@@ -37,7 +39,7 @@ import { NIVEIS, OBJETIVOS } from "../../lib/perfilAluno";
 import { idadeDe } from "../../lib/idade";
 import { resumoModelo } from "../../lib/montarTreino";
 import { whatsappUrl } from "../../lib/format";
-import { IconChevronLeft, IconDumbbell, IconBlocks, IconTrend, IconPlus, IconSend, IconPlay, IconMegaphone } from "../../icons";
+import { IconChevronLeft, IconDumbbell, IconBlocks, IconTrend, IconPlus, IconSend, IconPlay, IconMegaphone, IconHeartbeat } from "../../icons";
 
 // Uma ficha por assunto, em vez de uma página enorme.
 const ABAS_ALUNO = [["resumo", "Resumo"], ["treino", "Treino"], ["evolucao", "Evolução"], ["avaliacoes", "Avaliações"], ["cardio", "Cardio"], ["cobranca", "Cobrança"], ["combinados", "Combinados"]];
@@ -100,6 +102,7 @@ export default function AlunoDetalhe() {
   const toast = useToast();
   const [builder, setBuilder] = useState(null); // { modo, inicial, templateId }
   const [gerandoResumo, setGerandoResumo] = useState(false);
+  const [escolhendoPeriodizacao, setEscolhendoPeriodizacao] = useState(false);
   const [anamnese, setAnamnese] = useState(null);
   const saude = useSaude(alunoId);
 
@@ -455,7 +458,7 @@ export default function AlunoDetalhe() {
         <>
       <CheckinDoAluno alunoId={alunoId} nome={aluno.nome} />
       <ListaLinhas className="mt-5">
-        <LinhaLink icon={IconBlocks} titulo="Montar periodização" sub="Programa do aluno por semanas" onClick={() => navigate(`/treinador/alunos/${alunoId}/gerar-plano`)} />
+        <LinhaLink icon={IconBlocks} titulo="Montar periodização" sub="Treinos ou corrida, por semanas" onClick={() => setEscolhendoPeriodizacao(true)} data-testid="montar-periodizacao" />
         <LinhaLink icon={IconPlus} titulo="Editar dados do aluno" onClick={abrirEdicao} />
         <LinhaLink icon={IconSend} titulo="Enviar resumo da semana (WhatsApp)" onClick={handleResumo} disabled={gerandoResumo} />
         <LinhaLink icon={IconTrend} titulo="Relatório para imprimir ou salvar em PDF" onClick={() => navigate(`/treinador/alunos/${alunoId}/relatorio`)} />
@@ -563,15 +566,14 @@ export default function AlunoDetalhe() {
 
       {aba === "evolucao" && (
         <>
+      <Recolhe titulo="Desempenho da corrida" resumo="Km por semana, ritmo e FC, plano cumprido e melhores marcas" icon={IconHeartbeat} semMargem className="mb-3" data-testid="desempenho-recolhe">
+        <DesempenhoCorrida alunoId={alunoId} />
+      </Recolhe>
       <TestesSugeridos alunoId={alunoId} />
       <SectionLabel>Progresso</SectionLabel>
       <ProvaProgresso alunoId={alunoId} modo="treinador" nome={aluno.nome} />
       <Recolhe titulo="Corpo: peso e medidas" resumo={periodosRecentes.length ? `${periodosRecentes.length} registro${periodosRecentes.length === 1 ? "" : "s"} · último: ${periodosRecentes[0].label}` : "Nenhum registro ainda"} data-testid="evolucao-corpo">
-      <div className="space-y-3">
-        <Sparkline rotulo="Peso" unidade=" kg" valores={(periodos || []).map((p) => p.peso)} melhorQuando="baixo" />
-        <Sparkline rotulo="Cintura" unidade=" cm" valores={(periodos || []).map((p) => p.cintura)} melhorQuando="baixo" />
-        <Sparkline rotulo="Gordura" unidade="%" valores={(periodos || []).map((p) => p.gordura)} melhorQuando="baixo" />
-      </div>
+      <GraficoMedidas periodos={periodos} metaKg={aluno.metaPesoKg} />
       <OutlineButton onClick={abrirMedidas}>
         <IconPlus size={16} /> Registrar peso e medidas
       </OutlineButton>
@@ -816,6 +818,8 @@ export default function AlunoDetalhe() {
           )}
         </Sheet>
       )}
+
+      {escolhendoPeriodizacao && <EscolherPeriodizacao alunoId={alunoId} nome={String(aluno.nome || "").split(/\s+/)[0]} modalidade={aluno.modalidade} onClose={() => setEscolhendoPeriodizacao(false)} />}
 
       {excluirAberto && (
         <Sheet title={pendente ? "Excluir cadastro?" : "Excluir aluno?"} onClose={fecharExcluir}>

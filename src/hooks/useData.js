@@ -8,7 +8,8 @@ import { donoAtual, RECURSOS } from "../lib/recursos";
 import { destinoDe } from "../lib/avisos";
 import { treinoOffline } from "../lib/treinoOffline";
 import { demoMontarTreino } from "../lib/demoTreinoMontado";
-import { demoCorrida, demoSugestaoCorrida, demoGerarCorrida, demoAtribuirCorrida, demoAcaoCorrida, demoRegistrarCorrida, demoTcxCorrida, demoRevisoes, demoRevisar } from "../lib/demoCorrida";
+import { demoContabilidade } from "../lib/demoContabilidade";
+import { demoCorrida, demoDesempenhoCorrida, demoSugestaoCorrida, demoGerarCorrida, demoAtribuirCorrida, demoAcaoCorrida, demoRegistrarCorrida, demoTcxCorrida, demoRevisoes, demoRevisar } from "../lib/demoCorrida";
 import {
   demoAlunos,
   demoPeriodos,
@@ -498,6 +499,12 @@ export function useRegistrarPedidoDeTestes() {
     [isDemo]
   );
 }
+// Contabilidade do personal: as contas de cada forma de trabalhar (pessoa física, Simples, Lucro Presumido) e a renda que ele recebeu pelo app.
+// `ajustes`: despesasPct, iss, contador e inss; no modo demonstração as contas usam os valores padrão.
+export function useContabilidade(ajustes = {}) {
+  const consulta = new URLSearchParams(Object.entries(ajustes).filter(([, v]) => v !== "" && v != null)).toString();
+  return useResource(demoContabilidade, async () => apiGet(`/api/contabilidade${consulta ? `?${consulta}` : ""}`), [consulta], "contabilidade");
+}
 // Zonas de corrida (ritmo e FC) e VO2 máx. estimado. Personal: passa o alunoId (e pode salvar a referência manual); aluno: sem argumento.
 export function useZonasCorrida(alunoId = null) {
   const { isDemo } = useAuth();
@@ -511,6 +518,10 @@ export function useZonasCorrida(alunoId = null) {
     [isDemo, alunoId, r.refetch]
   );
   return { ...r, salvar };
+}
+// O que o aluno correu de verdade (km por semana, ritmo e FC, plano cumprido, melhores marcas). Aluno: sem argumento; personal: passa o alunoId.
+export function useDesempenhoCorrida(alunoId = null) {
+  return useResource(demoDesempenhoCorrida, async () => apiGet(`/api/corrida?acao=desempenho${alunoId ? `&alunoId=${alunoId}` : ""}`), [alunoId]);
 }
 // Plano de corrida. Aluno: sem argumento (a semana liberada e o treino de hoje com as zonas). Personal: passa o alunoId (plano inteiro e ações).
 // `rascunho`: o personal lê (e edita) o rascunho do plano em vez do plano ativo.

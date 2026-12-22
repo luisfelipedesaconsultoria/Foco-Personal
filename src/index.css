@@ -622,3 +622,12 @@ svg.contornos { position: absolute; inset: 0; width: 100%; height: 100%; fill: n
 .mesa-cheia .mesa-mais { width: 44px; height: 44px; }
 .mesa-compacta .mesa-chip { height: 38px; font-size: 0.8125rem; padding: 0 10px; }
 .mesa-compacta .mesa-mais { width: 38px; height: 38px; }
+
+/* Gráficos (components/Grafico.jsx): a linha se desenha e as colunas crescem; quem pede menos movimento recebe o gráfico pronto. */
+.graf-linha { stroke-dasharray: 1; stroke-dashoffset: 1; animation: grafLinha 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.05s forwards; }
+.graf-ponto { animation: grafPonto 0.3s ease-out 0.7s both; }
+.graf-barra { transform-origin: bottom; animation: grafBarra 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 40ms); }
+@keyframes grafLinha { to { stroke-dashoffset: 0; } }
+@keyframes grafPonto { from { opacity: 0; } to { opacity: 1; } }
+@keyframes grafBarra { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) { .graf-linha, .graf-ponto, .graf-barra { animation: none !important; stroke-dashoffset: 0; } }

@@ -501,3 +501,23 @@ test('pré-cadastro: o sexo do aluno entra só se o personal não tiver anotado 
   assert.equal(r2.codigo, 200);
   assert.equal(t2.alunos[0].genero, 'masculino', 'o que o personal anotou vale mais');
 });
+
+test('formato de atendimento: presencial, consultoria de musculação ou de corrida vira tipo e modalidade da ficha', async () => {
+  assert.equal(validarCadastro(dados({ formato: 'consultoria_corrida' })).dados.formato, 'consultoria_corrida');
+  assert.equal(validarCadastro(dados()).dados.formato, null, 'sem escolha: o servidor aceita (a tela é que exige)');
+  assert.ok(validarCadastro(dados({ formato: 'lutas' })).erro, 'formato desconhecido é recusado');
+  const casos = [['presencial', 'presencial', undefined], ['consultoria_musculacao', 'consultoria', 'musculacao'], ['consultoria_corrida', 'consultoria', 'corrida']];
+  for (const [formato, tipo, modalidade] of casos) {
+    const t = preparar();
+    const r = await chamar(cadastro, 'POST', {}, dados({ formato, email: `${formato}@x.com` }));
+    assert.equal(r.codigo, 200, JSON.stringify(r.corpo));
+    const novo = t.alunos.find((a) => a.email === `${formato}@x.com`);
+    assert.equal(novo.tipo, tipo);
+    assert.equal(novo.modalidade, modalidade);
+  }
+  const t = preparar();
+  const antes = t.alunos.length;
+  const r = await chamar(cadastro, 'POST', {}, dados({ formato: 'natacao_livre' }));
+  assert.equal(r.codigo, 400);
+  assert.equal(t.alunos.length, antes, 'nada é criado com formato inválido');
+});

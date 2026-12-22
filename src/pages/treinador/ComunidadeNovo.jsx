@@ -10,9 +10,11 @@ import { NascimentoEFc, RotinaSemanal, textoDaRotina } from "../../components/Fi
 import { idadeDe } from "../../lib/idade";
 import { IconCheck } from "../../icons";
 import BotaoVoltar from "../../components/BotaoVoltar";
+import SeletorFormato from "../../components/SeletorFormato";
+import { formatoDe } from "../../lib/formatoAtendimento";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const VAZIO = { nome: "", email: "", telefone: "", tipo: "Consultoria online", genero: "", dataNascimento: "", rotina: [] };
+const VAZIO = { nome: "", email: "", telefone: "", formato: "consultoria_musculacao", genero: "", dataNascimento: "", rotina: [] };
 
 // Cadastrar aluno: uma tela, um botão. O sistema cria o acesso na hora (e-mail + senha provisória) e o personal só manda
 // pelo WhatsApp. O aluno troca a senha no primeiro acesso. Ele também pode concluir sozinho: pelo site, digitando o e-mail
@@ -38,7 +40,7 @@ export default function ComunidadeNovo() {
       const idade = idadeDe(form.dataNascimento);
       if (idade === null || idade < 10 || idade > 100) return "Confira a data de nascimento: a idade deve ficar entre 10 e 100 anos.";
     }
-    if (form.tipo === "Presencial" && form.rotina.some((r) => !r.hora)) return "Informe o horário de cada dia de treino.";
+    if (form.formato === "presencial" && form.rotina.some((r) => !r.hora)) return "Informe o horário de cada dia de treino.";
     return "";
   };
 
@@ -48,7 +50,8 @@ export default function ComunidadeNovo() {
       nome: form.nome.trim(),
       email: form.email.trim().toLowerCase(),
       telefone: form.telefone.trim(),
-      tipo: form.tipo,
+      tipo: formatoDe(form.formato).tipo === "presencial" ? "Presencial" : "Consultoria online",
+      ...(formatoDe(form.formato).modalidade ? { modalidade: formatoDe(form.formato).modalidade } : {}),
       acesso,
       gerarLink: acesso === "link",
       ...(form.genero ? { genero: form.genero } : {}),
@@ -58,7 +61,7 @@ export default function ComunidadeNovo() {
     if (isDemo) {
       const { demoAlunos } = await import("../../lib/demoData");
       if (!demoAlunos.some((a) => a.email === dados.email)) {
-        demoAlunos.push({ id: `demo-novo-${Date.now()}`, treinadorId: "demo-treinador", nome: dados.nome, email: dados.email, telefone: dados.telefone || null, tipo: dados.tipo === "Presencial" ? "presencial" : "consultoria", status: "convite_enviado", comTreino: false, diasSemTreinar: null, genero: dados.genero || null, dataNascimento: dados.dataNascimento || null, idade: dados.dataNascimento ? idadeDe(dados.dataNascimento) : null, rotina: dados.rotina || [], metaSemanal: dados.rotina?.length || 3 });
+        demoAlunos.push({ id: `demo-novo-${Date.now()}`, treinadorId: "demo-treinador", nome: dados.nome, email: dados.email, telefone: dados.telefone || null, tipo: dados.tipo === "Presencial" ? "presencial" : "consultoria", modalidade: dados.modalidade || null, status: "convite_enviado", comTreino: false, diasSemTreinar: null, genero: dados.genero || null, dataNascimento: dados.dataNascimento || null, idade: dados.dataNascimento ? idadeDe(dados.dataNascimento) : null, rotina: dados.rotina || [], metaSemanal: dados.rotina?.length || 3 });
       }
       const id = demoAlunos.find((a) => a.email === dados.email).id;
       return { alunoId: id, link: acesso === "link" ? `${window.location.origin}/confirmando?demo=1` : null, senhaProvisoria: acesso === "senha" ? "K7M2-9QXA" : null, jaTemSenha: false, appUrl: window.location.origin };
@@ -75,7 +78,7 @@ export default function ComunidadeNovo() {
     setEnviando(true);
     try {
       const r = await cadastrar("senha");
-      setFeito({ ...r, nome: form.nome.trim(), email: form.email.trim().toLowerCase(), telefone: form.telefone, rotina: form.rotina, presencial: form.tipo === "Presencial" });
+      setFeito({ ...r, nome: form.nome.trim(), email: form.email.trim().toLowerCase(), telefone: form.telefone, rotina: form.rotina, presencial: form.formato === "presencial" });
     } catch (err) {
       setErro(err.message || "Não foi possível cadastrar agora. Tente de novo.");
     } finally {
@@ -187,26 +190,21 @@ export default function ComunidadeNovo() {
         <Campo rotulo="WhatsApp" dica="Opcional. Com o número, o acesso já abre a conversa com ele." className="mb-3.5">
           <input name="telefone" type="tel" inputMode="tel" className={inputCls} placeholder="(00) 00000-0000" value={form.telefone} onChange={set("telefone")} autoComplete="off" />
         </Campo>
-        <div className="grid grid-cols-2 gap-3 mb-3.5">
-          <Campo rotulo="Tipo de atendimento">
-            <select name="tipo" className={inputCls} value={form.tipo} onChange={set("tipo")}>
-              <option>Consultoria online</option>
-              <option>Presencial</option>
-            </select>
-          </Campo>
-          <Campo rotulo="Gênero" dica="Entra no cálculo de calorias.">
-            <select name="genero" className={inputCls} value={form.genero} onChange={set("genero")}>
-              <option value="">Não informar</option>
-              <option value="feminino">Feminino</option>
-              <option value="masculino">Masculino</option>
-            </select>
-          </Campo>
-        </div>
+        <Campo rotulo="Como o aluno treina" dica="Define o tipo de atendimento e a modalidade da ficha. Você ajusta depois, se precisar." className="mb-3.5">
+          <SeletorFormato valor={form.formato} onChange={(v) => setForm((f) => ({ ...f, formato: v }))} rotulo="Como o aluno treina" />
+        </Campo>
+        <Campo rotulo="Gênero" dica="Entra no cálculo de calorias." className="mb-3.5">
+          <select name="genero" className={inputCls} value={form.genero} onChange={set("genero")}>
+            <option value="">Não informar</option>
+            <option value="feminino">Feminino</option>
+            <option value="masculino">Masculino</option>
+          </select>
+        </Campo>
         <div className="mb-4">
           <NascimentoEFc nascimento={form.dataNascimento} onNascimento={(v) => setForm((f) => ({ ...f, dataNascimento: v }))} />
         </div>
         <div className="mb-1">
-          <RotinaSemanal rotina={form.rotina} presencial={form.tipo === "Presencial"} onChange={(r) => setForm((f) => ({ ...f, rotina: r }))} />
+          <RotinaSemanal rotina={form.rotina} presencial={form.formato === "presencial"} onChange={(r) => setForm((f) => ({ ...f, rotina: r }))} />
         </div>
 
         {erro && (

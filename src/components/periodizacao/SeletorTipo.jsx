@@ -68,7 +68,7 @@ export default function SeletorTipo({ modelos = [], familias = [], valor, onChan
                       </button>
                     );
                   })}
-                  <div className="text-[0.6875rem] text-muted leading-relaxed pt-0.5">O ponto indica os tipos que combinam com nível, objetivo e dias por semana.</div>
+                  <TextoDestacado compacto className="pt-0.5" texto="O ponto indica os tipos que combinam com nível, objetivo e dias por semana." />
                 </div>
               )}
             </div>
@@ -81,7 +81,7 @@ export default function SeletorTipo({ modelos = [], familias = [], valor, onChan
         ) : (
           permitirAuto && (
             <Card className="!p-3.5">
-              <div className="text-[0.8125rem] text-muted leading-relaxed">Com o nível, o objetivo, os dias por semana, a modalidade, o local, os cuidados e as variáveis, o app sugere o tipo mais indicado e explica o motivo.</div>
+              <TextoDestacado texto="Com o nível, o objetivo, os dias por semana, a modalidade, o local, os cuidados e as variáveis, o app sugere o tipo mais indicado e explica o motivo." />
             </Card>
           )
         )}

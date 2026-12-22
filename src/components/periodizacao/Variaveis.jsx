@@ -1,5 +1,5 @@
 import React from "react";
-import { Chip } from "../ui";
+import { Chip, TextoDestacado } from "../ui";
 
 export const VARIAVEIS_PADRAO = { volume: "padrao", esforco: "padrao", reps: "", leve: "" };
 
@@ -11,7 +11,7 @@ const LEVE = [["", "Padrão do tipo"], ["3", "A cada 3 semanas"], ["4", "A cada 
 const Linha = ({ titulo, dica, opcoes, valor, onChange }) => (
   <div className="mt-4">
     <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted">{titulo}</div>
-    <div className="text-[0.75rem] text-muted mt-0.5 mb-2 leading-relaxed">{dica}</div>
+    <TextoDestacado compacto className="mt-0.5 mb-2" texto={dica} />
     <div className="fileira flex-wrap gap-2" role="group" aria-label={titulo}>
       {opcoes.map(([v, r]) => (
         <Chip key={v || "padrao"} ativo={valor === v} onClick={() => onChange(v)}>{r}</Chip>

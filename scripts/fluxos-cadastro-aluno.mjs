@@ -57,6 +57,13 @@ console.log("Visitante: tela de entrada e cadastro com o código");
     await dormir(400);
     confere(await temTexto("pelo menos 8 caracteres"), "senha curta é recusada na tela");
     await ev(`window.__set(document.querySelector('input[name="password"]'), 'senha-forte-1')`);
+    confere((await ev(`document.querySelectorAll('[data-testid="seletor-formato"] [role=radio]').length`)) === 3, "o cadastro pergunta como treinar: presencial, consultoria de musculação ou de corrida");
+    await clicarTexto("Criar minha conta");
+    await dormir(400);
+    confere(await temTexto("Escolha como você quer treinar"), "sem escolher o formato não envia");
+    await ev(`document.querySelector('[data-formato="consultoria_corrida"]').click()`);
+    await dormir(200);
+    confere((await ev(`document.querySelector('[data-formato="consultoria_corrida"]').getAttribute('aria-checked')`)) === "true", "a opção escolhida fica marcada");
     await clicarTexto("Criar minha conta");
     await dormir(400);
     confere(await temTexto("Aceite a política de privacidade"), "sem aceite não envia");
@@ -65,7 +72,7 @@ console.log("Visitante: tela de entrada e cadastro com o código");
     await clicarTexto("Criar minha conta");
     await dormir(900);
     const env = await ev(`window.__enviados`);
-    confere(env.length === 1 && env[0].codigo === "K7M4QX2" && env[0].aceito === true && env[0].email === "paula@exemplo.com" && env[0].senha === "senha-forte-1" && env[0].site === "", "envia o código, o aceite e os dados (o campo-isca vai vazio)");
+    confere(env.length === 1 && env[0].codigo === "K7M4QX2" && env[0].aceito === true && env[0].email === "paula@exemplo.com" && env[0].senha === "senha-forte-1" && env[0].formato === "consultoria_corrida" && env[0].site === "", "envia o código, o aceite e os dados (o campo-isca vai vazio)");
     await foto("cadastro-2-enviado");
 
     // código errado (chega por um link novo: passa por outra tela, como quem abre o link do WhatsApp)

@@ -3,6 +3,7 @@
 //   GET  /api/corrida?alunoId=<id>             — personal: o plano inteiro, a carga, os alertas e o reajuste esperando o OK
 //   GET  /api/corrida?acao=sugestao&alunoId=<id> — personal: o plano sugerido pela anamnese de corrida, com o motivo de cada escolha
 //   GET  /api/corrida?alunoId=<id>&rascunho=1  — personal: o rascunho (ainda não publicado)
+//   GET  /api/corrida?acao=desempenho[&alunoId=] — o que o aluno correu de verdade: km por semana, ritmo e FC, plano cumprido e melhores marcas (Evolução)
 //   GET  /api/corrida?acao=exportar&data=AAAA-MM-DD[&alunoId=] — o treino do dia em TCX (treino estruturado para importar no relógio)
 //   POST /api/corrida { acao, alunoId, ... }   — personal:
 //          gerar      { prova, semanas?, dataProva?, dias?, nivel?, kmAtuais?, ... }  prévia, não grava (tudo tem padrão: poucos toques)
@@ -29,6 +30,7 @@ const { montarZonasDoAluno } = require('../lib/zonas-do-aluno');
 const { hojeBR } = require('../lib/tempo');
 const { sugerirPlano } = require('../lib/corrida-sugestao');
 const { editarSemana, editarSessao } = require('../lib/corrida-edicao');
+const { montarDesempenho } = require('../lib/corrida-desempenho');
 
 const erro = (status, msg) => Object.assign(new Error(msg), { status });
 
@@ -64,6 +66,11 @@ module.exports = async (req, res) => {
         return;
       }
       const linha = await C.planoAtivo(supabase, alunoId);
+
+      if (req.query.acao === 'desempenho') {
+        res.status(200).json(montarDesempenho({ registros: await C.corridasDoAluno(supabase, alunoId, null), plano: linha ? linha.plano : null, hoje }));
+        return;
+      }
 
       if (req.query.acao === 'exportar') {
         if (!linha) throw erro(404, 'Não há plano de corrida ativo.');

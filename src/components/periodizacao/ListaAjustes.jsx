@@ -51,7 +51,7 @@ function TrocarPorDor({ item, onClose, onTrocado }) {
 
   return (
     <Sheet title={`Trocar ${item.exercicio}`} onClose={() => !ocupado && onClose()}>
-      <div className="text-[0.8125rem] text-muted leading-relaxed">A troca vale em todos os treinos do programa de {item.alunoNome}. O aluno é avisado. Exercícios do mesmo grupo muscular:</div>
+      <TextoDestacado texto={`A troca vale em todos os treinos do programa de ${item.alunoNome}. O aluno é avisado. Exercícios do mesmo grupo muscular:`} />
       {lista === null ? (
         <div className="flex justify-center py-6"><Spinner size={20} color="rgb(var(--c-marca))" /></div>
       ) : !lista.length ? (
@@ -111,7 +111,7 @@ export default function ListaAjustes({ itens, recarregar, mostrarAluno = true })
                 {st && <span className="text-[0.6875rem] font-bold" style={{ color: st.cor }}>{st.texto}</span>}
               </div>
             </div>
-            <div className="text-[0.8125rem] text-muted leading-relaxed mt-1.5">{i.motivo}</div>
+            <TextoDestacado compacto className="mt-1.5" texto={i.motivo} />
             <div className="flex flex-wrap gap-2 mt-3">
               {i.acao === "subir" && i.status === "pendente" && (
                 <button disabled={busy} onClick={() => rodar(cardKey, () => acoes.aprovar({ alunoId: i.alunoId, exercicio: i.exercicio, carga: i.para, quando: i.quando }), `${kg(i.para)} liberado para ${i.alunoNome}.`)} className="min-h-[44px] px-4 rounded-[12px] bg-green text-onGreen font-extrabold text-[0.8125rem] toque disabled:opacity-60" aria-label={`Aprovar ${i.exercicio} para ${i.alunoNome}`}>

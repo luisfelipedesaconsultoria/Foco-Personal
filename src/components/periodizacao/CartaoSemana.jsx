@@ -99,7 +99,7 @@ export default function CartaoSemana({ periodizacao, compacto = false, descricao
           </div>
           <div className="font-display font-bold text-[1.0625rem] leading-snug mt-1">{r.nome}</div>
           {r.meta && <div className="text-[0.875rem] mt-1">{r.meta}</div>}
-          {r.nota && <div className="text-[0.8125rem] text-muted mt-1.5 leading-relaxed">{r.nota}</div>}
+          {r.nota && <TextoDestacado compacto className="mt-1.5" texto={r.nota} />}
           {r.fim && <div className="text-[0.8125rem] mt-2 font-bold" style={{ color: cor }}>Você terminou o ciclo! Seu personal vai montar o próximo.</div>}
           {r.aguardando && !r.fim && r.aguardandoTexto && <div className="text-[0.8125rem] font-bold mt-2" role="status" data-testid="semana-aguardando" style={{ color: "rgb(var(--c-atencao-texto))" }}>{r.aguardandoTexto}</div>}
           {r.atrasado && !r.fim && !r.aguardando && <TextoDestacado compacto className="mt-2" texto={"Seu ciclo está esperando você. Volte quando puder: a semana só avança com treino feito."} />}

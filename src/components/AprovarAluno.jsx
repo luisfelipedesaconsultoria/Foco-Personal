@@ -3,6 +3,7 @@ import { Badge, Card, Chip } from "./ui";
 import { useToast } from "./Toast";
 import { whatsappUrl } from "../lib/format";
 import { suave } from "../lib/tema";
+import { formatoDaFicha } from "../lib/formatoAtendimento";
 
 const COR = "rgb(var(--c-atencao-texto))";
 
@@ -40,6 +41,7 @@ export default function AprovarAluno({ aluno, decidir, abrirFicha }) {
       </div>
       <div className="text-[0.8125rem] text-muted mt-1 leading-snug">
         Se cadastrou com o seu código{aluno.criadoEm ? ` · ${quando(aluno.criadoEm)}` : ""}
+        {formatoDaFicha(aluno) ? <span data-testid="aluno-pediu"> · escolheu: {formatoDaFicha(aluno).rotulo.toLowerCase()}</span> : null}
       </div>
 
       <div className="f-secao mt-3 mb-1.5"><h2>Como você vai atender</h2></div>
