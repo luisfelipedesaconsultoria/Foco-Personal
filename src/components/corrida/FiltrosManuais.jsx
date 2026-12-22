@@ -1,20 +1,20 @@
 import React, { useState } from "react";
 import { Chip, Recolhe } from "../ui";
 import Interruptor from "../Interruptor";
+import { RotuloCampo as Rotulo, TextoDestacado } from "./PlanoUi";
 import { ESTIMULOS, FAMILIAS, MODELOS, FILTROS } from "../../lib/corridaCatalogo";
-
-const Rotulo = ({ children }) => <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mb-1.5">{children}</div>;
 
 // "Por quê?": um toque abre a explicação com base científica e a fonte. Cada escolha da periodização manual tem a sua.
 export function PorQue({ porque, fonte, rotulo = "Por quê?", className = "" }) {
   const [aberto, setAberto] = useState(false);
   return (
     <div className={className}>
-      <button type="button" onClick={() => setAberto((v) => !v)} aria-expanded={aberto} className="min-h-[40px] px-1 text-[0.8125rem] font-bold text-greenText underline underline-offset-2 toque">{aberto ? "Fechar" : rotulo}</button>
+      <button type="button" onClick={() => setAberto((v) => !v)} aria-expanded={aberto} className="f-btn-sm f-btn-s btn-3d mt-1.5">{aberto ? "Fechar" : rotulo}</button>
       {aberto && (
-        <div className="rounded-[12px] bg-surface2 px-3 py-2.5 text-[0.8125rem] leading-relaxed" role="note">
-          <p>{porque}</p>
-          {fonte && <p className="text-[0.75rem] text-muted mt-1.5">Fonte: {fonte}</p>}
+        <div className="rounded-[12px] bg-surface2 px-3 py-2.5 mt-2" role="note">
+          <div className="text-[0.75rem] font-extrabold uppercase tracking-wider text-greenText mb-1.5">Base científica</div>
+          <TextoDestacado texto={porque} />
+          {fonte && <p className="text-[0.75rem] text-muted mt-2 pt-2 border-t border-line"><b className="text-ink">Fonte:</b> {fonte}</p>}
         </div>
       )}
     </div>
@@ -25,10 +25,10 @@ export function PorQue({ porque, fonte, rotulo = "Por quê?", className = "" }) 
 export function Sugerido({ texto, igual, motivo, onUsar, className = "" }) {
   if (!texto) return null;
   return (
-    <div className={`flex items-start gap-1.5 text-[0.8125rem] leading-snug ${className}`} data-testid="sugerido">
+    <div className={`flex items-center gap-2 rounded-[12px] bg-surface2 px-3 py-1.5 text-[0.8125rem] leading-snug ${className}`} data-testid="sugerido">
       <span aria-hidden="true" className="text-greenText font-extrabold">★</span>
       <span className="flex-1 py-1">{igual ? <>Sugerido para este aluno: <b>{texto}</b></> : <>Sugerido: <b>{texto}</b>{motivo ? <span className="text-muted"> · {motivo}</span> : null}</>}</span>
-      {!igual && onUsar && <button type="button" onClick={onUsar} className="min-h-[44px] px-2 -my-1 font-bold text-greenText underline underline-offset-2 toque" aria-label={`Usar o sugerido: ${texto}`}>Usar</button>}
+      {!igual && onUsar && <button type="button" onClick={onUsar} className="f-btn-sm f-btn-p btn-3d min-h-[44px] justify-center flex-shrink-0" aria-label={`Usar o sugerido: ${texto}`}>Usar</button>}
     </div>
   );
 }
@@ -61,7 +61,7 @@ export default function FiltrosManuais({ valores, mudar, prova, sugerido = null,
           ))}
         </div>
         {sugModelo && <Sugerido texto={sugModelo.nome} igual={sugModelo.id === modelo} motivo={motivoDe("modelo")} onUsar={() => mudar({ modelo: sugModelo.id })} className="mt-2" />}
-        <p className="text-[0.8125rem] mt-2"><b>Para quem:</b> {modeloAtual.paraQuem}</p>
+        <p className="text-[0.8125rem] mt-2 rounded-[12px] bg-surface2 px-3 py-2"><b className="text-greenText">Para quem:</b> {modeloAtual.paraQuem}</p>
         <PorQue porque={modeloAtual.porque} fonte={modeloAtual.fonte} />
       </Recolhe>
 
@@ -87,7 +87,7 @@ export default function FiltrosManuais({ valores, mudar, prova, sugerido = null,
       </Recolhe>
 
       <Recolhe titulo="Estímulos de treino" resumo={`${ligados} de ${ESTIMULOS.length} ligados`} className="mt-3" data-testid="manual-estimulos">
-        <p className="text-[0.8125rem] text-muted leading-relaxed mb-2">Desligue o que não serve para este aluno. Se um estímulo estiver desligado, o plano usa o parecido mais próximo.</p>
+        <TextoDestacado className="mb-3" texto="Desligue o que não serve para este aluno. Se um estímulo estiver desligado, o plano usa o parecido mais próximo." />
         {desligadosSug.length > 0 && <Sugerido texto={`desligar ${desligadosSug.map((id) => (ESTIMULOS.find((e) => e.id === id) || { nome: id }).nome.toLowerCase()).join(", ")}`} igual={igualEstimulos} motivo={motivoDe("estimulos")} onUsar={() => mudar({ estimulos: { ...estimulos, ...sugerido.estimulos } })} className="mb-2" />}
         {FAMILIAS.map((f) => (
           <div key={f.id} className="mb-2">

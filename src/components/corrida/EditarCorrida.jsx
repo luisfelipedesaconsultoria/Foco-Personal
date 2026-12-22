@@ -2,8 +2,8 @@ import React, { useState } from "react";
 import { Sheet, Chip, PrimaryButton, OutlineButton, Recolhe } from "../ui";
 import { ESTIMULOS, TROCAVEIS, ehFixa } from "../../lib/corridaCatalogo";
 import { DIAS_CURTOS, DIAS_LONGOS } from "../../lib/corridaUi";
+import { RotuloCampo as Rotulo, TextoDestacado } from "./PlanoUi";
 
-const Rotulo = ({ children }) => <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mb-1.5">{children}</div>;
 const CAMPO = "w-full rounded-[12px] border-[1.5px] border-line bg-surface px-3 text-[0.9375rem]";
 const nomeDe = (id) => (ESTIMULOS.find((e) => e.id === id) || {}).nome || id;
 
@@ -29,7 +29,7 @@ export function EditarSemana({ semana, salvar, onClose }) {
   return (
     <Sheet title={`Texto da semana ${semana.n}`} onClose={onClose}>
       <div className="space-y-3" data-testid="editar-semana">
-        <p className="text-[0.8125rem] text-muted leading-relaxed">O aluno lê isto no topo da semana, como se fosse você falando. Pode reescrever do seu jeito.</p>
+        <TextoDestacado texto="O aluno lê isto no topo da semana, como se fosse você falando. Pode reescrever do seu jeito." />
         <label className="block text-[0.8125rem] font-bold">Explicação da semana
           <textarea value={texto} onChange={(e) => setTexto(e.target.value)} rows={7} maxLength={1200} className={`${CAMPO} mt-1 py-2.5 leading-relaxed`} aria-label="Explicação da semana" data-testid="semana-texto" />
           <span className="block text-[0.75rem] text-muted font-normal mt-0.5">{texto.length} de 1200 letras</span>
@@ -70,7 +70,7 @@ export function EditarSessao({ semana, sessao, salvar, onClose }) {
             <div className="flex flex-wrap gap-1.5" role="group" aria-label="Trocar o estímulo">
               {TROCAVEIS.map((id) => <Chip key={id} ativo={sessao.tipo === id} disabled={ocupado} onClick={() => enviar({ ...base, trocarPara: id })} data-testid={`trocar-${id}`}>{nomeDe(id)}</Chip>)}
             </div>
-            <p className="text-[0.75rem] text-muted mt-1.5 leading-snug">O treino novo mantém o dia e usa a distância e as zonas do aluno.</p>
+            <p className="text-[0.8125rem] text-muted mt-2 leading-snug">O treino novo <b className="text-ink">mantém o dia</b> e usa a distância e as zonas do aluno.</p>
           </div>
         )}
         <div>
@@ -78,13 +78,13 @@ export function EditarSessao({ semana, sessao, salvar, onClose }) {
           <div className="grid grid-cols-7 gap-1" role="group" aria-label="Dia do treino">
             {[1, 2, 3, 4, 5, 6, 7].map((d) => <Chip key={d} ativo={sessao.dia === d} disabled={ocupado} onClick={() => d !== sessao.dia && enviar({ ...base, dia: d })} className="!px-0 !rounded-[10px] capitalize" aria-label={DIAS_LONGOS[d]}>{DIAS_CURTOS[d]}</Chip>)}
           </div>
-          <p className="text-[0.75rem] text-muted mt-1.5 leading-snug">Se o dia já tem treino, os dois trocam de lugar.</p>
+          <p className="text-[0.8125rem] text-muted mt-2 leading-snug">Se o dia já tem treino, <b className="text-ink">os dois trocam de lugar</b>.</p>
         </div>
         <div>
           <Rotulo>Distância total</Rotulo>
           <div className="flex gap-2">
             <input className={`${CAMPO} min-h-[44px] flex-1`} inputMode="decimal" value={km} onChange={(e) => setKm(e.target.value)} aria-label="Distância em quilômetros" data-testid="sessao-km" />
-            <button type="button" disabled={ocupado} onClick={() => enviar({ ...base, distanciaKm: km.replace(",", ".") })} className="min-h-[44px] px-4 rounded-[12px] bg-green text-onGreen text-[0.875rem] font-extrabold toque" data-testid="sessao-km-salvar">Aplicar</button>
+            <button type="button" disabled={ocupado} onClick={() => enviar({ ...base, distanciaKm: km.replace(",", ".") })} className="f-btn-sm f-btn-p btn-3d min-h-[44px] justify-center px-5 disabled:opacity-50" data-testid="sessao-km-salvar">Aplicar</button>
           </div>
         </div>
         <div>
@@ -97,7 +97,7 @@ export function EditarSessao({ semana, sessao, salvar, onClose }) {
             <ul className="space-y-3">
               {blocos.map((b, i) => (
                 <li key={i} data-testid="editar-bloco">
-                  <div className="text-[0.8125rem] font-bold mb-1">{i + 1}. {descricao(b)}</div>
+                  <div className="text-[0.9375rem] font-bold mb-1.5">Bloco {i + 1} · {descricao(b)}</div>
                   <div className="grid grid-cols-5 gap-1" role="group" aria-label={`Zona do bloco ${i + 1}`}>
                     {[1, 2, 3, 4, 5].map((z) => <Chip key={z} ativo={b.zona === z} onClick={() => mudarBloco(i, { zona: z })} className="!px-0 !rounded-[10px]" aria-label={`Zona ${z}`}>Z{z}</Chip>)}
                   </div>

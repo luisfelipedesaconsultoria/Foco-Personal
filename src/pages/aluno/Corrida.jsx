@@ -3,8 +3,8 @@ import { useOutletContext } from "react-router-dom";
 import { Titulo, NoCampo } from "../../components/Campo";
 import { useCorrida } from "../../hooks/useData";
 import { useToast } from "../../components/Toast";
-import { Spinner, EmptyState, ErrorState, PrimaryButton, Recolhe, Card } from "../../components/ui";
-import { CartaoDeSessao, SemanasDoPlano, BlocosDaSessao } from "../../components/corrida/PlanoUi";
+import { Spinner, EmptyState, ErrorState, PrimaryButton, OutlineButton, Recolhe, Card } from "../../components/ui";
+import { CartaoDeSessao, SemanasDoPlano, BlocosDaSessao, NotaDoTreino, TextoDestacado, frases } from "../../components/corrida/PlanoUi";
 import RegistrarCorrida from "../../components/corrida/RegistrarCorrida";
 import { km, minTexto, duracaoSeg, dataCurta, TIPO_SESSAO, DIAS_CURTOS, diaDaSemana } from "../../lib/corridaUi";
 import { ritmoTexto } from "../../lib/zonasCorrida";
@@ -19,23 +19,23 @@ const ORIGEM = { manual: "digitada", fit: "arquivo FIT", gpx: "arquivo GPX", tcx
 function TreinosDaSemana({ semana, hoje }) {
   const [aberta, setAberta] = useState(null);
   return (
-    <ul className="divide-y divide-line" aria-label={`Treinos da semana ${semana.n}`}>
+    <ul className="p-2.5 space-y-1.5" aria-label={`Treinos da semana ${semana.n}`}>
       {semana.sessoes.map((s) => {
         const abre = aberta === s.data;
         const [a, b] = s.esforco || [];
         return (
-          <li key={s.data} data-testid={`treino-semana-${s.data}`}>
-            <button type="button" onClick={() => setAberta(abre ? null : s.data)} aria-expanded={abre} className="w-full px-3.5 py-2.5 flex items-center gap-3 min-h-[56px] text-left toque">
-              <span className="w-11 text-[0.75rem] font-extrabold uppercase text-muted flex-shrink-0">{DIAS_CURTOS[diaDaSemana(s.data)]} {dataCurta(s.data)}</span>
-              <span className="flex-1 min-w-0 text-[0.875rem] leading-snug"><b>{s.nome}</b><span className="block text-[0.75rem] text-muted">{TIPO_SESSAO[s.tipo]} · {km(s.distanciaKm)} · {minTexto(s.duracaoMin)}{s.data === hoje ? " · hoje" : ""}</span></span>
-              {s.feita ? <IconCheck size={16} color="rgb(var(--c-marca-texto))" /> : null}
+          <li key={s.data} className={`rounded-[14px] bg-surface2 ${s.data === hoje ? "border-[1.5px]" : "border border-line"}`} style={s.data === hoje ? { borderColor: "rgb(var(--c-marca))" } : undefined} data-testid={`treino-semana-${s.data}`}>
+            <button type="button" onClick={() => setAberta(abre ? null : s.data)} aria-expanded={abre} className="w-full px-3 py-2 flex items-center gap-3 min-h-[56px] text-left toque">
+              <span className="w-11 h-11 rounded-[10px] bg-surface flex flex-col items-center justify-center flex-shrink-0 leading-tight"><span className="text-[0.75rem] font-extrabold uppercase text-greenText">{DIAS_CURTOS[diaDaSemana(s.data)]}</span><span className="font-num text-[0.9375rem]">{dataCurta(s.data)}</span></span>
+              <span className="flex-1 min-w-0 leading-snug"><b className="block text-[0.9375rem]">{s.nome}</b><span className="block text-[0.8125rem] text-muted">{TIPO_SESSAO[s.tipo]} · <b className="text-ink">{km(s.distanciaKm)}</b> · {minTexto(s.duracaoMin)}{s.data === hoje ? " · hoje" : ""}</span></span>
+              {s.feita ? <span className="f-selo ok">Feito</span> : null}
               <span className="flex-shrink-0 flex" style={{ transform: abre ? "rotate(90deg)" : "none", transition: "transform .2s" }}><IconChevronRight size={16} color="rgb(var(--c-muted))" /></span>
             </button>
             {abre && (
-              <div className="px-3.5 pb-3 page-enter" data-testid="treino-semana-detalhe">
-                {a ? <div className="text-[0.75rem] text-muted mb-1">Esforço {a === b ? a : `${a} a ${b}`} de 10</div> : null}
+              <div className="px-3 pb-3 page-enter" data-testid="treino-semana-detalhe">
+                {a ? <div className="text-[0.8125rem] text-muted mb-1.5">Esforço <b className="text-ink">{a === b ? a : `${a} a ${b}`}</b> de 10</div> : null}
                 <BlocosDaSessao blocos={s.blocos} />
-                {s.nota && <p className="text-[0.8125rem] text-muted leading-relaxed mt-1.5">{s.nota}</p>}
+                <NotaDoTreino nota={s.nota} />
               </div>
             )}
           </li>
@@ -49,10 +49,12 @@ function TreinosDaSemana({ semana, hoje }) {
 function TextoDaSemana({ semana }) {
   const [inteiro, setInteiro] = useState(false);
   return (
-    <section className="mt-4 rounded-[14px] bg-surface px-3.5 py-3" aria-label={`Sobre a semana ${semana.n}`} data-testid="corrida-explicacao">
-      <div className="text-[0.75rem] font-extrabold uppercase tracking-wider text-muted">Seu personal sobre a semana {semana.n}</div>
-      <p className={`text-[0.875rem] leading-relaxed mt-1 ${inteiro ? "" : "line-clamp-4"}`}>{semana.explicacao}</p>
-      <button type="button" onClick={() => setInteiro((v) => !v)} aria-expanded={inteiro} className="min-h-[44px] px-1 text-[0.8125rem] font-bold text-greenText underline underline-offset-2 toque" data-testid="corrida-explicacao-mais">{inteiro ? "Mostrar menos" : "Ler tudo"}</button>
+    <section className="mt-4 rounded-[16px] bg-surface px-3.5 py-3.5" aria-label={`Sobre a semana ${semana.n}`} data-testid="corrida-explicacao">
+      <div className="flex items-center gap-2 mb-1.5">
+        <div className="flex-1 min-w-0 text-[0.75rem] font-extrabold uppercase tracking-wider text-greenText">Seu personal sobre a semana {semana.n}</div>
+        {frases(semana.explicacao).length > 2 && <button type="button" onClick={() => setInteiro((v) => !v)} aria-expanded={inteiro} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center flex-shrink-0" data-testid="corrida-explicacao-mais">{inteiro ? "Mostrar menos" : "Ler tudo"}</button>}
+      </div>
+      <TextoDestacado texto={semana.explicacao} ate={inteiro ? null : 2} />
     </section>
   );
 }
@@ -98,8 +100,9 @@ export default function CorridaAluno() {
       </NoCampo>
 
       {plano.liberacao.aguardando && (
-        <div className="mt-4 rounded-[14px] px-3.5 py-3 text-[0.8125rem] font-bold leading-relaxed" role="status" data-testid="corrida-aguardando" style={{ background: "rgb(255 176 32 / 0.16)", color: "rgb(var(--c-atencao-texto))" }}>
-          {plano.liberacao.texto} A semana {plano.liberacao.proxima} abre quando ele liberar; enquanto isso, repita os treinos da semana {semana.n}.
+        <div className="mt-4 rounded-[16px] px-3.5 py-3.5" role="status" data-testid="corrida-aguardando" style={{ background: "rgb(255 176 32 / 0.16)", color: "rgb(var(--c-atencao-texto))" }}>
+          <div className="text-[0.9375rem] font-bold leading-snug">{plano.liberacao.texto}</div>
+          <div className="text-[0.8125rem] leading-snug mt-1">A <b>semana {plano.liberacao.proxima}</b> abre quando seu personal liberar. Enquanto isso, repita os treinos da semana {semana.n}.</div>
         </div>
       )}
 
@@ -107,14 +110,14 @@ export default function CorridaAluno() {
 
       {semana && sessao ? (
         <section className="mt-4" aria-label={eHoje ? "Treino de hoje" : "Próximo treino"}>
-          <div className="f-secao"><h2>{eHoje ? "Hoje" : sessao.repetida ? "Para repetir" : "Próximo treino"}</h2></div>
+          <div className="f-secao"><h2 className="!text-[1.1875rem]">{eHoje ? "Hoje" : sessao.repetida ? "Para repetir" : "Próximo treino"}</h2></div>
           <CartaoDeSessao sessao={sessao} destaque comBlocos />
           <PrimaryButton onClick={() => setRegistrando(true)} data-testid="registrar-corrida-abrir">Registrar corrida</PrimaryButton>
-          <button type="button" onClick={enviarAoRelogio} data-testid="corrida-exportar" className="w-full min-h-[44px] mt-1 flex items-center justify-center gap-2 text-[0.8125rem] font-bold text-muted toque"><IconArrowDown size={16} />Baixar este treino para o relógio (TCX)</button>
+          <OutlineButton className="!min-h-[46px]" onClick={enviarAoRelogio} data-testid="corrida-exportar"><IconArrowDown size={16} />Baixar este treino para o relógio (TCX)</OutlineButton>
         </section>
       ) : (
         <div className="mt-4">
-          <Card className="!p-3.5 text-[0.875rem] text-muted">{plano.encerrado ? "Seu plano terminou. Seu personal vai montar o próximo." : "Sem treino marcado para esta semana."}</Card>
+          <Card className="!p-3.5"><TextoDestacado texto={plano.encerrado ? "Seu plano terminou. Seu personal vai montar o próximo." : "Sem treino marcado para esta semana."} /></Card>
           <PrimaryButton onClick={() => setRegistrando(true)} data-testid="registrar-corrida-abrir">Registrar corrida</PrimaryButton>
         </div>
       )}
@@ -126,21 +129,23 @@ export default function CorridaAluno() {
       )}
 
       <Recolhe titulo="Todas as semanas" resumo={`${plano.semanasTotal} semanas até a prova`} semPadding data-testid="corrida-semanas">
-        <div className="px-3.5"><SemanasDoPlano semanas={plano.semanas} /></div>
+        <div className="p-2.5"><SemanasDoPlano semanas={plano.semanas} /></div>
       </Recolhe>
 
       <Recolhe titulo="Suas corridas" resumo={plano.historico.length ? `${plano.historico.length} registradas` : "Nada registrado ainda"} semPadding data-testid="corrida-historico">
         {plano.historico.length === 0 ? (
           <div className="px-3.5 py-3 text-[0.8125rem] text-muted">Registre sua primeira corrida e ela aparece aqui.</div>
         ) : (
-          <ul className="divide-y divide-line">
+          <ul className="p-2.5 space-y-2">
             {plano.historico.map((c) => (
-              <li key={c.id} className="px-3.5 py-2.5 min-h-[52px]" data-testid={`corrida-${c.id}`}>
+              <li key={c.id} className="rounded-[12px] bg-surface2 px-3 py-2.5 min-h-[52px]" data-testid={`corrida-${c.id}`}>
                 <div className="flex items-center gap-2">
-                  <span className="flex-1 min-w-0 text-[0.875rem] font-bold">{dataCurta(c.data)} · {km(c.distanciaKm)} · {duracaoSeg(c.duracaoSeg)} · {ritmoTexto(c.duracaoSeg / c.distanciaKm)}/km</span>
+                  <span className="flex-1 min-w-0 text-[0.75rem] font-extrabold uppercase tracking-wider text-greenText">{dataCurta(c.data)}</span>
+                  {c.dor && <span className="f-selo risco">Com dor</span>}
                   {c.revisadaEm && <span className="f-selo ok" data-testid="corrida-visto">Visto pelo seu personal</span>}
                 </div>
-                <div className="text-[0.75rem] text-muted">{[c.esforco ? `esforço ${c.esforco}` : null, c.fcMedia ? `${c.fcMedia} bpm` : null, ORIGEM[c.origem], c.dor ? "com dor" : null].filter(Boolean).join(" · ")}</div>
+                <div className="text-[0.9375rem] font-bold mt-0.5">{km(c.distanciaKm)} · {duracaoSeg(c.duracaoSeg)} · {ritmoTexto(c.duracaoSeg / c.distanciaKm)}/km</div>
+                <div className="text-[0.75rem] text-muted">{[c.esforco ? `esforço ${c.esforco}` : null, c.fcMedia ? `${c.fcMedia} bpm` : null, ORIGEM[c.origem]].filter(Boolean).join(" · ")}</div>
               </li>
             ))}
           </ul>
