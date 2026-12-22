@@ -23,7 +23,7 @@ for (const tema of ["escuro", "claro"]) {
     await dormir(500);
 
     const topo = await ev(`document.querySelector('[data-testid="contab-simulador"]').innerText`);
-    confere(/a melhor opção é a empresa no Simples Nacional/i.test(topo), `(${tema}) a frase diz a melhor opção para a renda do app`);
+    confere(/a opção que mais deixa no bolso deve ser a empresa no Simples Nacional/i.test(topo), `(${tema}) a frase diz a melhor opção para a renda do app`);
     confere(/R\$\s6\.000 por mês/.test(topo), `(${tema}) a simulação começa com a média do app (R$ 6.000)`);
     confere(/a mais por mês do que a pessoa física/.test(topo) && /a partir de cerca de R\$/.test(topo), `(${tema}) diz quanto sobra a mais e a partir de quando a empresa compensa`);
     confere(!/NaN|undefined|Infinity/.test(await ev(`document.body.innerText`)), `(${tema}) nenhum NaN ou undefined na tela`);
@@ -35,7 +35,7 @@ for (const tema of ["escuro", "claro"]) {
     const menor = await ev(`document.querySelector('[data-testid="contab-renda"]').innerText`);
     const fraseMenor = await ev(`document.querySelector('[data-testid="contab-simulador"]').innerText`);
     confere(menor !== antes && /R\$\s1\.500/.test(menor), `(${tema}) a barra de renda muda o valor simulado (${antes} para ${menor})`);
-    confere(/continuar como pessoa física ainda é o que mais deixa/.test(fraseMenor), `(${tema}) com renda baixa a frase mostra que a pessoa física ainda compensa`);
+    confere(/continuar como pessoa física ainda deve ser o que mais deixa/.test(fraseMenor), `(${tema}) com renda baixa a frase mostra que a pessoa física ainda compensa`);
     await ev(`document.querySelector('[data-testid="contab-minha-renda"]').click()`);
     await dormir(400);
     confere((await ev(`document.querySelector('[data-testid="contab-renda"]').innerText`)) === antes, `(${tema}) "Minha renda no app" volta para a média do app`);
@@ -58,7 +58,7 @@ for (const tema of ["escuro", "claro"]) {
     await ev(`document.querySelector('[data-testid="contab-premissas"] button').click()`);
 
     // Guia: cada situação abre com texto, gráfico (quando há) e pontos
-    for (const [id, trecho, comGrafico] of [["pf", "Trabalhar como autônomo", true], ["riscos", "multa de ofício de 75%", true], ["tecnico", "CNPJ de Pessoa Física com Atividade Econômica", true], ["mei", "Anexo XI", true], ["simples", "fator R|Anexo III", true], ["presumido", "32% da receita", true], ["reforma", "10,5%", false], ["dicas", "carnê-leão vence", false]]) {
+    for (const [id, trecho, comGrafico] of [["pf", "Trabalhar como autônomo", true], ["riscos", "multa de ofício de 75%", true], ["tecnico", "CNPJ de Pessoa Física com Atividade Econômica", true], ["mei", "lista oficial do MEI", true], ["simples", "fator R|Anexo III", true], ["presumido", "32% da receita", true], ["reforma", "10,5%", false], ["dicas", "carnê-leão vence", false]]) {
       await ev(`document.querySelector('[data-testid="contab-${id}"] button').click()`);
       await dormir(350);
       const t = await ev(`document.querySelector('[data-testid="contab-${id}"]').innerText`);
@@ -73,8 +73,8 @@ for (const tema of ["escuro", "claro"]) {
     await dormir(300);
     const fontes = await ev(`[...document.querySelectorAll('[data-testid="contab-fontes"] a')].map((a) => a.href)`);
     confere(fontes.length >= 6 && fontes.every((h) => /^https:\/\//.test(h)), `(${tema}) a lista tem ${fontes.length} fontes oficiais com link`);
-    confere(/Valor a confirmar/.test(await ev(`document.querySelector('[data-testid="contab-fontes"]').innerText`)), `(${tema}) o que não foi conferido nas fontes aparece como "Valor a confirmar"`);
-    confere(/não substitui orientação contábil/.test(await ev(`document.querySelector('[data-testid="contab-aviso"]').innerText`)), `(${tema}) o aviso de que não substitui o contador aparece`);
+    confere(/substitui a consulta a um contador/.test(await ev(`document.querySelector('[data-testid="contab-aviso-curto"]').innerText`)), `(${tema}) o aviso curto, no simulador, diz que não substitui o contador`);
+    confere(/aproximados/.test(await ev(`document.querySelector('[data-testid="contab-aviso"]').innerText`)) && /substitui a consulta a um contador/.test(await ev(`document.querySelector('[data-testid="contab-aviso"]').innerText`)), `(${tema}) o aviso completo, no fim, diz que os valores são aproximados e não substituem o contador`);
 
     const larg = await ev(`({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth })`);
     confere(larg.sw <= larg.cw + 1, `(${tema}) sem rolagem lateral (${larg.sw} de ${larg.cw})`);

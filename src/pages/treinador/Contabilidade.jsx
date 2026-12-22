@@ -2,7 +2,7 @@ import React, { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Titulo } from "../../components/Campo";
 import BotaoVoltar from "../../components/BotaoVoltar";
-import { Campo, Card, Chip, ErrorState, ListaSkeleton, Recolhe, RotuloCampo, TextoDestacado, Badge, inputCls, PrimaryButton } from "../../components/ui";
+import { Campo, Card, Chip, ErrorState, ListaSkeleton, Recolhe, RotuloCampo, TextoDestacado, inputCls, PrimaryButton } from "../../components/ui";
 import { GraficoBarras, numeroBr } from "../../components/Grafico";
 import { useContabilidade } from "../../hooks/useData";
 import { useAuth } from "../../hooks/useAuth";
@@ -14,8 +14,12 @@ const COR_IMPOSTO = "rgb(var(--c-coral))";
 const COR_SOBRA = "rgb(var(--c-marca))";
 const COR_NEUTRA = "rgb(var(--c-azul-texto))";
 
-// Valores inteiros (sem centavos): é uma estimativa, e o número limpo lê mais rápido.
-const reais = (v) => Math.round(Number(v)).toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
+// Valores aproximados: arredondados de 10 em 10 reais (de 100 em 100 acima de R$ 10 mil). É uma estimativa para dar noção, não um cálculo de contador.
+const reais = (v) => {
+  const n = Number(v);
+  const passo = Math.abs(n) >= 10000 ? 100 : 10;
+  return (Math.round(n / passo) * passo).toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
+};
 const minuscula = (t) => t.charAt(0).toLowerCase() + t.slice(1);
 // Eixo curto: 4.200 vira "4,2k" (cabe no espaço do eixo do gráfico).
 const eixo = (v) => (Math.abs(v) >= 1000 ? `${numeroBr(v / 1000, 1)}k` : numeroBr(v, 0));
@@ -46,6 +50,20 @@ function Quadro({ titulo, children }) {
 }
 
 const nomeCenario = (c) => NOMES_CENARIO[c.id] || c.nome;
+
+// O aviso mais importante da tela: nada aqui substitui um contador. Curto no simulador, completo no fim.
+function Aviso({ className = "", completo = false }) {
+  return (
+    <div className={`flex gap-2 rounded-xl border px-3 py-2.5 text-[0.75rem] leading-relaxed ${className}`} style={{ borderColor: "rgb(var(--c-atencao-texto) / 0.4)", background: "rgb(var(--c-atencao-texto) / 0.12)" }} role="note" data-testid={completo ? "contab-aviso" : "contab-aviso-curto"}>
+      <IconInfo className="w-4 h-4 flex-shrink-0 mt-0.5" style={{ color: "rgb(var(--c-atencao-texto))" }} aria-hidden="true" />
+      <span>
+        {completo
+          ? "Os valores desta tela são aproximados e servem só para dar uma noção. Nada aqui substitui a consulta a um contador: ele conhece o seu caso, a sua cidade e as regras em vigor. A reforma de 2027 ainda pode ser regulamentada e mudar."
+          : "Valores aproximados, só para orientação. Nada aqui substitui a consulta a um contador."}
+      </span>
+    </div>
+  );
+}
 
 // Para onde vai o dinheiro de uma forma de trabalhar: uma coluna por imposto, mais os honorários do contador.
 function GraficoDivisao({ cenario, descricao }) {
@@ -121,9 +139,9 @@ export default function Contabilidade() {
 
   const frases = [
     melhor.ganhoMensal > 0
-      ? `Com ${reais(ponto.receita)} por mês, a melhor opção é a ${minuscula(melhor.nome)}.`
-      : `Com ${reais(ponto.receita)} por mês, continuar como pessoa física ainda é o que mais deixa no bolso.`,
-    melhor.ganhoMensal > 0 ? `Ela deixa ${reais(melhor.ganhoMensal)} a mais por mês do que a pessoa física, ${reais(melhor.ganhoMensal * 12)} por ano.` : `Sobram ${reais(pf.liquido)} por mês, depois de impostos.`,
+      ? `Com ${reais(ponto.receita)} por mês, a opção que mais deixa no bolso deve ser a ${minuscula(melhor.nome)}.`
+      : `Com ${reais(ponto.receita)} por mês, continuar como pessoa física ainda deve ser o que mais deixa no bolso.`,
+    melhor.ganhoMensal > 0 ? `Ela deixa cerca de ${reais(melhor.ganhoMensal)} a mais por mês do que a pessoa física, perto de ${reais(melhor.ganhoMensal * 12)} por ano.` : `Sobram cerca de ${reais(pf.liquido)} por mês, depois de impostos.`,
     virada ? `A empresa passa a compensar a partir de cerca de ${reais(virada)} por mês.` : "Na faixa simulada, a empresa não chega a compensar.",
   ].join(" ");
 
@@ -221,6 +239,7 @@ export default function Contabilidade() {
       <Card featured className="mt-4" data-testid="contab-simulador">
         <RotuloCampo>Quanto sobra da sua renda</RotuloCampo>
         <TextoDestacado texto={frases} />
+        <Aviso className="mt-3" />
         <div className="flex items-end justify-between gap-3 mt-3">
           <div>
             <div className="text-[0.75rem] text-muted">Renda por mês na simulação</div>
@@ -287,24 +306,17 @@ export default function Contabilidade() {
         </Recolhe>
       ))}
 
-      <Recolhe titulo="Fontes oficiais" resumo={`Conferidas em ${new Date(`${ref.atualizadoEm}T12:00:00`).toLocaleDateString("pt-BR")}`} icon={IconList} data-testid="contab-fontes">
-        <ul className="space-y-3">
+      <Recolhe titulo="Para saber mais" resumo={`Fontes oficiais, vistas em ${new Date(`${ref.atualizadoEm}T12:00:00`).toLocaleDateString("pt-BR")}`} icon={IconList} data-testid="contab-fontes">
+        <ul className="space-y-1">
           {ref.fontes.map((f) => (
             <li key={f.id} className="text-[0.8125rem] leading-relaxed">
               <a href={f.url} target="_blank" rel="noreferrer" className="block min-h-[44px] py-2 font-bold text-greenText underline underline-offset-2">{f.titulo}</a>
-              <div className="mt-1">
-                <Badge color={f.conferida ? "rgb(var(--c-sucesso-texto))" : "rgb(var(--c-atencao-texto))"} bg={f.conferida ? "rgb(var(--c-marca) / 0.14)" : "rgb(var(--c-atencao-texto) / 0.14)"}>
-                  {f.conferida ? "Texto oficial lido" : "Valor a confirmar"}
-                </Badge>
-              </div>
             </li>
           ))}
         </ul>
       </Recolhe>
 
-      <div className="text-[0.75rem] text-muted mt-4 leading-relaxed" data-testid="contab-aviso">
-        Estimativa para a conversa com o seu contador: não substitui orientação contábil. As regras de 2027 ainda podem ser regulamentadas e mudar.
-      </div>
+      <Aviso className="mt-4" completo />
     </div>
   );
 }

@@ -1,6 +1,7 @@
 // Textos do guia de Contabilidade (a tela mostra o que está aqui; os números e as contas vêm do servidor, functions/lib/contabilidade.js).
-// Cada situação tem um resumo (primeira frase vira o título do trecho) e uma lista de pontos. Regras de 2027 e tabelas de renda de 2026,
-// conferidas em fontes oficiais em 22/12/2026 (veja a lista de fontes na tela). Mudou a lei? Atualize aqui e em contabilidade-tabelas.json.
+// Cada situação tem um resumo (primeira frase vira o título do trecho) e uma lista de pontos. É um guia de orientação, não de cálculo:
+// números aproximados ("cerca de") e sem o detalhe de lei que é trabalho do contador. Regras de 2027 e tabelas de renda de 2026 vistas em fontes
+// oficiais em 22/12/2026 (lista de fontes na tela). Mudou a lei? Atualize aqui e em contabilidade-tabelas.json.
 
 export const GUIA = [
   {
@@ -10,8 +11,8 @@ export const GUIA = [
     texto:
       "Trabalhar como autônomo, sem empresa, é o jeito mais simples de começar. O custo está no imposto de renda pelo carnê-leão todo mês, no INSS de autônomo e, a partir de 2027, no IBS e na CBS. Quanto maior a renda, mais pesa.",
     pontos: [
-      "Imposto de renda pelo carnê-leão, com a tabela progressiva de 2026 (até 27,5%). Com a redução nova, quem recebe até R$ 5.000 por mês e não tem outra renda quase não paga imposto de renda.",
-      "INSS: 20% sobre o valor que você declara (entre o salário mínimo e o teto) ou 11% sobre o mínimo, que só dá direito à aposentadoria por idade.",
+      "Imposto de renda pelo carnê-leão, com tabela progressiva (de isento até 27,5%). Com a redução nova, quem recebe até cerca de R$ 5.000 por mês e não tem outra renda paga pouco ou nenhum imposto de renda.",
+      "INSS de autônomo: cerca de 20% sobre o valor que você declara (entre o salário mínimo e o teto) ou 11% sobre o mínimo, que só dá direito à aposentadoria por idade.",
       "IBS e CBS em 2027: educação física tem 30% de desconto para pessoa física, cerca de 7,35% da renda.",
       "ISS: depende do município (em muitos é um valor fixo por ano para autônomo) e não entra na simulação.",
       "Seus bens pessoais respondem pelas dívidas do trabalho, porque não há separação entre você e a atividade.",
@@ -41,7 +42,7 @@ export const GUIA = [
       "Profissional regulamentado, como o de educação física, preenche uma autodeclaração de regularidade com o conselho (CREF).",
       "A inscrição passa a ser obrigatória em 2027 para quem é contribuinte de IBS e CBS sem ter empresa.",
       "É um CNPJ por ocupação e endereço. Para trocar a ocupação, é preciso dar baixa e fazer uma nova inscrição.",
-      "O ganho de ficar como pessoa física em 2027 é o desconto de 30% de IBS e CBS para educação física (LC 214/2025, art. 127). Para empresa, esse desconto não vale (art. 127, § 3º).",
+      "O ganho de ficar como pessoa física em 2027 é o desconto de cerca de 30% de IBS e CBS para educação física (Lei Complementar 214/2025). Para empresa, esse desconto não vale.",
     ],
   },
   {
@@ -49,11 +50,11 @@ export const GUIA = [
     titulo: "MEI: não serve para personal trainer",
     resumo: "O imposto fixo é ótimo, mas a sua atividade não está na lista",
     texto:
-      "O MEI paga um valor fixo por mês, mas só vale para as ocupações da lista oficial (Anexo XI da Resolução CGSN 140/2018), e educação física e personal trainer não estão nela. Escolher uma ocupação parecida só para caber no MEI é arriscado: a Receita pode desenquadrar e cobrar a diferença.",
+      "O MEI paga um valor fixo por mês, mas só vale para as ocupações da lista oficial do MEI, e educação física e personal trainer não estão nela. Escolher uma ocupação parecida só para caber no MEI é arriscado: a Receita pode desenquadrar e cobrar a diferença.",
     pontos: [
-      "Limite de faturamento: R$ 81 mil por ano em 2026 e R$ 110 mil em 2027.",
+      "Limite de faturamento: cerca de R$ 81 mil por ano em 2026 e R$ 110 mil em 2027.",
       "O nanoempreendedor (renda até R$ 55 mil por ano em 2027) também segue a lista do MEI, então não se aplica a personal trainer.",
-      "Confira o Anexo XI vigente antes de decidir: a lista pode mudar.",
+      "Confira a lista de ocupações vigente antes de decidir: ela pode mudar.",
     ],
   },
   {
@@ -76,9 +77,9 @@ export const GUIA = [
     texto:
       "No Lucro Presumido a empresa paga IRPJ e CSLL sobre 32% da receita, ISS do município e, em 2027, IBS e CBS sem o desconto de 30% da pessoa física. O custo de contabilidade também é maior. É uma opção para rendas altas ou para quem tem sócios e funcionários.",
     pontos: [
-      "O adicional de 10% de IRPJ vale para a parte do lucro presumido acima de R$ 20 mil por mês.",
+      "Há um adicional de 10% de IRPJ para a parte do lucro presumido acima de cerca de R$ 20 mil por mês.",
       "O ISS varia de 2% a 5% conforme o município, e a simulação usa o valor que você informar.",
-      "O lucro distribuído aos sócios é isento na simulação, mas a Lei 15.270/2025 criou retenção sobre lucros muito altos: confirme com o contador.",
+      "O lucro distribuído aos sócios é isento na simulação, mas uma lei de 2025 criou retenção sobre lucros muito altos: confirme com o contador.",
     ],
   },
   {
@@ -88,8 +89,8 @@ export const GUIA = [
     texto:
       "A reforma tributária cria a CBS (federal) e o IBS (estadual e municipal). Em 2026 é só teste, sem cobrança. Em 2027 a alíquota padrão é de cerca de 10,5% somados, e educação física tem 30% de desconto para pessoa física, o que dá cerca de 7,35% da receita. A empresa paga os 10,5%.",
     pontos: [
-      "2026: ano de teste, com CBS de 0,9% e IBS de 0,1% apenas informativos.",
-      "2027: CBS de 10,4% e IBS de 0,1% pela alíquota padrão. O Simples Nacional e o MEI continuam.",
+      "2026: ano de teste, com cerca de 1% somados de CBS e IBS, apenas informativos.",
+      "2027: cerca de 10,5% somados de CBS e IBS pela alíquota padrão. O Simples Nacional e o MEI continuam.",
       "De 2029 a 2032 o ISS e o ICMS caem aos poucos, até a transição acabar em 2033. O teto de 26,5% é para 2033, não vale para 2027.",
     ],
   },
@@ -101,8 +102,8 @@ export const GUIA = [
     pontos: [
       "Use uma conta só para receber dos alunos, mesmo como pessoa física.",
       "Guarde recibo de toda despesa da atividade (livro-caixa): ela reduz a base do carnê-leão.",
-      "O carnê-leão vence no último dia útil do mês seguinte ao recebimento (DARF, código 0190).",
-      "Antes de abrir empresa, peça ao contador para simular o seu caso com o fator R e com os seus custos reais.",
+      "O carnê-leão vence no último dia útil do mês seguinte ao recebimento (guia DARF).",
+      "Antes de abrir empresa, leve esta tela para um contador e peça a simulação do seu caso, com os seus custos reais.",
       "Em 2027, inscreva-se no CNPJ de pessoa física se continuar sem empresa.",
       "Revise o enquadramento todo ano e sempre que a renda mudar de patamar.",
       "No app, o Financeiro registra cada mensalidade paga: é ele que alimenta a renda desta tela.",

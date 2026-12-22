@@ -26,62 +26,52 @@
       {
         "id": "guia-cnpj-pf",
         "titulo": "Receita Federal: CNPJ para Pessoas Físicas, guia em perguntas e respostas, versão 1.2 (dezembro de 2026)",
-        "url": "https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/acoes-e-programas/programas-e-atividades/cnpj-da-pessoa-fisica",
-        "conferida": true
+        "url": "https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/acoes-e-programas/programas-e-atividades/cnpj-da-pessoa-fisica"
       },
       {
         "id": "lc214",
         "titulo": "Lei Complementar 214/2025 (IBS e CBS): arts. 21, 26 e 127, texto atualizado pela Câmara dos Deputados",
-        "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm",
-        "conferida": true
+        "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm"
       },
       {
         "id": "cartilha-cbs",
         "titulo": "Ministério da Fazenda: cartilha CBS, o que muda em 2027 (alíquota-padrão de 10,4% de CBS e 0,1% de IBS)",
-        "url": "https://www.gov.br/fazenda/pt-br/assuntos/noticias/2026/dezembro/arquivo/cartilha-cbs-perguntas-e-respostas/",
-        "conferida": true
+        "url": "https://www.gov.br/fazenda/pt-br/assuntos/noticias/2026/dezembro/arquivo/cartilha-cbs-perguntas-e-respostas/"
       },
       {
         "id": "anexo-xi",
         "titulo": "Resolução CGSN 140/2018, Anexo XI: ocupações permitidas ao MEI",
-        "url": "https://www8.receita.fazenda.gov.br/simplesnacional/arquivos/manual/anexo_xi.pdf",
-        "conferida": true
+        "url": "https://www8.receita.fazenda.gov.br/simplesnacional/arquivos/manual/anexo_xi.pdf"
       },
       {
         "id": "irpf-2026",
         "titulo": "Receita Federal: tabela do IRPF a partir de janeiro de 2026 e redução da Lei 15.270/2025",
-        "url": "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026",
-        "conferida": true
+        "url": "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026"
       },
       {
         "id": "lc123-art18",
         "titulo": "Lei Complementar 123/2006, art. 18, §§ 5º-D, 5º-J e 5º-M: academias e escolas de esportes (Anexo III com fator R de 28% ou mais; Anexo V abaixo disso)",
-        "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm",
-        "conferida": true
+        "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm"
       },
       {
         "id": "lei-9430",
         "titulo": "Lei 9.430/1996, art. 44: multa de ofício de 75% (150% em caso de fraude) sobre o imposto não pago",
-        "url": "https://www.planalto.gov.br/ccivil_03/leis/l9430.htm",
-        "conferida": false
+        "url": "https://www.planalto.gov.br/ccivil_03/leis/l9430.htm"
       },
       {
         "id": "simples-anexos",
         "titulo": "Tabelas dos Anexos III e V do Simples Nacional (LC 123/2006)",
-        "url": "https://www8.receita.fazenda.gov.br/simplesnacional/",
-        "conferida": false
+        "url": "https://www8.receita.fazenda.gov.br/simplesnacional/"
       },
       {
         "id": "inss-2026",
         "titulo": "Salário mínimo de R$ 1.621 e teto do INSS de 2026",
-        "url": "https://www.gov.br/inss/pt-br",
-        "conferida": false
+        "url": "https://www.gov.br/inss/pt-br"
       },
       {
         "id": "mei-das",
         "titulo": "Valor do DAS do MEI de serviços em 2026 (5% do salário mínimo mais R$ 5 de ISS)",
-        "url": "https://www.gov.br/empresas-e-negocios/pt-br/empreendedor",
-        "conferida": false
+        "url": "https://www.gov.br/empresas-e-negocios/pt-br/empreendedor"
       }
     ]
   },
