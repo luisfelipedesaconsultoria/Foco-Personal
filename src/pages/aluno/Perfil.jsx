@@ -104,7 +104,7 @@ export default function Perfil() {
       <OutlineButton onClick={baixarDados} disabled={baixando}>
         {baixando ? <Spinner size={15} /> : null} Baixar meus dados
       </OutlineButton>
-      <button onClick={() => setExcluindo(true)} className="mt-3 w-full min-h-[44px] text-[0.8125rem] font-bold text-coral">
+      <button onClick={() => setExcluindo(true)} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center mt-3 w-full !text-coral">
         Excluir minha conta e meus dados
       </button>
       </Recolhe>

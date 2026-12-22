@@ -59,7 +59,7 @@ export default function CartaoSugestao({ item, agir, etiqueta = "aviso de cuidad
             WhatsApp
           </a>
         )}
-        <button disabled={ocupado} onClick={() => rodar("dispensar", "Sugestão dispensada.")} aria-label={`Dispensar sugestão para ${item.nome}`} className="min-h-[44px] px-3 text-[0.8125rem] font-bold text-muted underline disabled:opacity-60">
+        <button disabled={ocupado} onClick={() => rodar("dispensar", "Sugestão dispensada.")} aria-label={`Dispensar sugestão para ${item.nome}`} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center disabled:opacity-60">
           Dispensar
         </button>
       </div>

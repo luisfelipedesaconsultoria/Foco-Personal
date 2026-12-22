@@ -41,7 +41,7 @@ export default function IndicadosParaAluno({ alunoId, nome, templates, onEscolhe
               <div className="text-[0.75rem] text-muted mt-0.5">{resumoModelo(t.modelo)}</div>
               {t.porque?.length > 0 && <div className="text-[0.75rem] mt-0.5 text-greenText">{t.porque.slice(0, 3).join(" · ")}</div>}
             </div>
-            <button type="button" onClick={() => onEscolher(t.modelo)} className="min-h-[44px] px-2 text-[0.8125rem] font-bold text-greenText flex-shrink-0">
+            <button type="button" onClick={() => onEscolher(t.modelo)} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center flex-shrink-0">
               Personalizar e atribuir
             </button>
           </div>

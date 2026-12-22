@@ -1,8 +1,7 @@
 import React, { useState } from "react";
-import { Sheet, Chip, PrimaryButton, OutlineButton, Recolhe } from "../ui";
+import { Sheet, Chip, PrimaryButton, OutlineButton, Recolhe, RotuloCampo as Rotulo, TextoDestacado } from "../ui";
 import { ESTIMULOS, TROCAVEIS, ehFixa } from "../../lib/corridaCatalogo";
 import { DIAS_CURTOS, DIAS_LONGOS } from "../../lib/corridaUi";
-import { RotuloCampo as Rotulo, TextoDestacado } from "./PlanoUi";
 
 const CAMPO = "w-full rounded-[12px] border-[1.5px] border-line bg-surface px-3 text-[0.9375rem]";
 const nomeDe = (id) => (ESTIMULOS.find((e) => e.id === id) || {}).nome || id;

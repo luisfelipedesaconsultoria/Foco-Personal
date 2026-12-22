@@ -302,6 +302,38 @@ export function SectionLabel({ children }) {
   );
 }
 
+// Título de um grupo de campos: barra da marca e texto forte, para o olho achar onde cada escolha começa.
+export function RotuloCampo({ children, className = "" }) {
+  return (
+    <div className={`flex items-center gap-2 text-[0.9375rem] font-extrabold leading-snug mb-2 ${className}`}>
+      <span className="w-1 h-4 rounded-full bg-green flex-shrink-0" aria-hidden="true" />
+      <span>{children}</span>
+    </div>
+  );
+}
+
+// Destaca o que importa num texto corrido: a primeira frase vira o título do trecho e os números com unidade, os dias da semana
+// e as palavras-chave do treino ficam em negrito. `ate`: quantas frases mostrar. `compacto`: o mesmo, em tamanho de dica (cartões e listas).
+const DESTAQUE = /((?<![\p{L}\d])\d+(?:[.,]\d+)?\s?(?:km|min|bpm|%|semanas?|dias?)(?![\p{L}])|(?<![\p{L}])(?:segunda|terça|quarta|quinta|sexta|sábado|domingo|longão|ladeira)(?![\p{L}]))/giu;
+export const frases = (texto) => String(texto || "").split(/(?<=[.!?])\s+(?=[\p{Lu}])/u).filter(Boolean);
+const comDestaque = (frase) => frase.split(DESTAQUE).map((p, i) => (i % 2 ? <b key={i} className="text-ink">{p}</b> : p));
+
+export function TextoDestacado({ texto, ate = null, titulo = true, compacto = false, className = "" }) {
+  const todas = frases(texto);
+  if (!todas.length) return null;
+  const vistas = ate ? todas.slice(0, ate) : todas;
+  const [primeira, ...resto] = vistas;
+  const comTitulo = titulo && todas.length > 1;
+  const tituloCls = compacto ? "text-[0.8125rem] font-bold leading-snug" : "text-[0.9375rem] font-bold leading-snug";
+  const corpoCls = compacto ? "text-[0.75rem] leading-snug text-muted" : "text-[0.8125rem] leading-relaxed text-muted";
+  return (
+    <div className={`space-y-1 ${className}`}>
+      <p className={comTitulo ? tituloCls : compacto ? "text-[0.75rem] leading-snug" : "text-[0.8125rem] leading-relaxed"}>{comTitulo ? primeira : comDestaque(primeira)}</p>
+      {resto.map((f, i) => <p key={i} className={corpoCls}>{comDestaque(f)}</p>)}
+    </div>
+  );
+}
+
 export function Badge({ children, color = "rgb(var(--c-marca-texto))", bg = "rgb(var(--c-marca) / 0.14)" }) {
   return (
     <span className="inline-flex items-center gap-1.5 text-[0.6875rem] font-extrabold tracking-[0.02em] px-2.5 py-1 rounded-[7px] whitespace-nowrap" style={{ color, background: bg }}>

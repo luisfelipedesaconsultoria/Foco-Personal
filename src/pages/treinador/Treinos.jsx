@@ -188,7 +188,7 @@ export default function Treinos() {
                 {doFiltro.length} {doFiltro.length === 1 ? "modelo" : "modelos"}
               </div>
               {filtrando && (
-                <button onClick={limparFiltros} className="min-h-[44px] px-2 text-[0.8125rem] font-bold text-muted underline">
+                <button onClick={limparFiltros} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center">
                   Limpar filtros
                 </button>
               )}
@@ -280,7 +280,7 @@ export default function Treinos() {
           {aberto.editavel &&
             (confirmarExcluir ? (
               <div className="mt-4 flex items-center justify-center gap-5">
-                <button onClick={excluir} disabled={ocupado} className="min-h-[44px] text-[0.8125rem] font-bold text-coral">
+                <button onClick={excluir} disabled={ocupado} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center !text-coral">
                   Confirmar exclusão
                 </button>
                 <button onClick={() => setConfirmarExcluir(false)} className="min-h-[44px] text-[0.8125rem] text-muted">
@@ -288,7 +288,7 @@ export default function Treinos() {
                 </button>
               </div>
             ) : (
-              <button onClick={() => setConfirmarExcluir(true)} className="mt-3 w-full min-h-[44px] text-[0.8125rem] font-bold text-coral">
+              <button onClick={() => setConfirmarExcluir(true)} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center mt-3 w-full !text-coral">
                 Excluir modelo
               </button>
             ))}

@@ -6,7 +6,7 @@ import CardioNoTreino from "../../components/treino/CardioNoTreino";
 import { useToast } from "../../components/Toast";
 import { apiGet, atenderAluno, soltarAtendimento } from "../../lib/api";
 import { NoCampo, Titulo, AbasCampo } from "../../components/Campo";
-import { Card, PrimaryButton, OutlineButton, Spinner, ErrorState, Sheet, Campo, Recolhe, inputCls } from "../../components/ui";
+import { Card, PrimaryButton, OutlineButton, Spinner, ErrorState, Sheet, Campo, Recolhe, inputCls, TextoDestacado } from "../../components/ui";
 import ResumoPeriodizacao from "../../components/periodizacao/ResumoPeriodizacao";
 import { formatBRL } from "../../lib/format";
 import CardioIndividual from "../../components/CardioIndividual";
@@ -333,7 +333,7 @@ function AbaCheckin({ aluno, onFeito }) {
       <div className="flex flex-col gap-[18px] mt-3">
         <div>
           <div className="font-extrabold text-[1.0625rem]">Como {String(aluno.nome).split(" ")[0]} chegou hoje?</div>
-          <div className="text-[0.8125rem] text-muted mt-1">Tudo é opcional: toque no que importa. Fica no histórico do treino e ajuda a decidir a carga do dia.</div>
+          <TextoDestacado compacto className="mt-1" texto={"Tudo é opcional: toque no que importa. Fica no histórico do treino e ajuda a decidir a carga do dia."} />
         </div>
         {diario?.dias?.length > 0 && (
           <div data-testid="checkin-diario-no-atendimento" className="rounded-[14px] bg-surface border border-line px-3.5 py-2.5 text-[0.8125rem] leading-snug">

@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useExercicios, useSaude, useTestesDoAluno } from "../../hooks/useData";
 import AvisoSaude from "../AvisoSaude";
-import { Card, ListaSkeleton, PrimaryButton, inputCls } from "../ui";
+import { Card, ListaSkeleton, PrimaryButton, inputCls, TextoDestacado } from "../ui";
 import { nomeLimpo } from "../../lib/metodos";
 import { youtubeId, miniatura } from "../../lib/youtube";
 import { BATERIAS, GRUPOS, PUBLICOS, TESTES, TESTES_DO_PUBLICO, adaptadosDe, descricaoMedida, norm, padraoDe, protocolo, resultadoDoPonto, sugeridosPara, textoResultado } from "../../lib/testes";
@@ -260,7 +260,7 @@ export default function TestesDeCarga({ aluno }) {
         ) : (
           <Card className="text-center !p-5">
             <div className="font-bold text-[0.9375rem]">Nenhum exercício com “{busca.trim()}”</div>
-            <div className="text-[0.8125rem] text-muted mt-1">Todo teste usa um exercício da biblioteca. Crie esse exercício lá e volte: ele já entra marcado.</div>
+            <TextoDestacado compacto className="mt-1" texto={"Todo teste usa um exercício da biblioteca. Crie esse exercício lá e volte: ele já entra marcado."} />
           </Card>
         )}
       </div>

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Sheet, PrimaryButton, Spinner } from "./ui";
+import { Sheet, PrimaryButton, Spinner, TextoDestacado } from "./ui";
 import EscalaNota from "./EscalaNota";
 import CampoDor from "./CampoDor";
 import { useToast } from "./Toast";
@@ -35,7 +35,7 @@ export default function CheckinRapido({ inicial, onClose, onSalvo }) {
   return (
     <Sheet title="Como você está hoje?" onClose={onClose}>
       <div data-testid="checkin-rapido" className="space-y-4">
-        <p className="text-[0.8125rem] text-muted -mt-2">Leva uns 15 segundos e aparece para o seu personal. Tudo é opcional.</p>
+        <TextoDestacado compacto className="-mt-2" texto={"Leva uns 15 segundos e aparece para o seu personal. Tudo é opcional."} />
         <EscalaNota rotulo="Energia" valor={energia} onChange={setEnergia} />
         <EscalaNota rotulo="Sono da noite" valor={sono} onChange={setSono} />
         <EscalaNota rotulo="Humor" valor={humor} onChange={setHumor} />

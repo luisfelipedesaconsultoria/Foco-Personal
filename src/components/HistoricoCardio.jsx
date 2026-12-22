@@ -169,7 +169,7 @@ export function FcMaxAluno({ aluno, onSalvo }) {
         <input className="w-full min-h-[44px] rounded-xl border border-line bg-surface2 px-3 text-[0.9375rem] text-ink mt-1" inputMode="numeric" placeholder={`Estimada: ${estimada}`} value={valor} onChange={(e) => setValor(e.target.value.replace(/\D/g, "").slice(0, 3))} aria-label="FC máxima em batimentos por minuto" />
       </label>
       <div className="text-[0.75rem] text-muted mt-1.5 leading-relaxed">Define as zonas de cardio dele. Sem valor, o app calcula pela idade: 208 − 0,7 × idade = {estimada} bpm{aluno.idade ? ` (${aluno.idade} anos)` : ""}.</div>
-      <button onClick={salvar} disabled={salvando} className="mt-1 min-h-[44px] text-[0.8125rem] font-bold text-greenText disabled:opacity-50">Salvar FC máxima</button>
+      <button onClick={salvar} disabled={salvando} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center mt-1 disabled:opacity-50">Salvar FC máxima</button>
     </Card>
   );
 }

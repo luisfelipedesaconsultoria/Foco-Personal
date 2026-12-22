@@ -91,7 +91,7 @@ function EvolucaoCorpo({ aluno, irParaAvaliacoes }) {
                 <button onClick={irParaAvaliacoes} className="mt-3 min-h-[44px] px-5 rounded-[12px] bg-green text-onGreen text-[0.8125rem] font-extrabold">
                   Registrar minha avaliação
                 </button>
-                <button onClick={() => navigate("/aluno/checkin")} className="min-h-[44px] px-5 text-[0.8125rem] font-bold text-greenText">
+                <button onClick={() => navigate("/aluno/checkin")} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center">
                   Fazer o check-in
                 </button>
               </div>

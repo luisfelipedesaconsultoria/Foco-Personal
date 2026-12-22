@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Sheet, ProgressRing, PrimaryButton, OutlineButton, Spinner, inputCls } from "../ui";
+import { Sheet, ProgressRing, PrimaryButton, OutlineButton, Spinner, inputCls, TextoDestacado } from "../ui";
 import { useToast } from "../Toast";
 import { useAuth } from "../../hooks/useAuth";
 import { useEnviarVideo } from "../../hooks/useData";
@@ -172,7 +172,7 @@ export function FeedbackSheet({ nome, feitas, total, parcial, onSalvar, onPular,
               </button>
             ))}
           </div>
-          <div className="text-[0.75rem] text-muted mt-2 leading-relaxed">Seu treinador será avisado. Se a dor for forte ou persistir, pare o exercício e procure um profissional de saúde.</div>
+          <TextoDestacado compacto className="mt-2" texto={"Seu treinador será avisado. Se a dor for forte ou persistir, pare o exercício e procure um profissional de saúde."} />
         </div>
       )}
 

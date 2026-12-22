@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { NoCampo, Titulo } from "../../components/Campo";
 import BotaoVoltar from "../../components/BotaoVoltar";
 import GuiaDoTeste, { decorrido } from "../../components/treino/GuiaDoTeste";
-import { Card, ErrorState, ListaSkeleton, OutlineButton, PrimaryButton } from "../../components/ui";
+import { Card, ErrorState, ListaSkeleton, OutlineButton, PrimaryButton, TextoDestacado } from "../../components/ui";
 import { useToast } from "../../components/Toast";
 import { useRegistrarPedidoDeTestes, useTestesPedidosAluno } from "../../hooks/useData";
 import { nomeLimpo } from "../../lib/metodos";
@@ -64,7 +64,7 @@ export default function TestesPedidos() {
     <div className="px-[18px] pt-4 pb-4 page-enter" data-testid="testes-pedidos">
       <NoCampo><BotaoVoltar onClick={() => navigate("/aluno")}>Início</BotaoVoltar></NoCampo>
       <Titulo>Seus testes de entrada</Titulo>
-      <div className="text-[0.8125rem] text-muted mt-0.5 leading-relaxed">Poucos minutos, em casa. Pare se sentir dor, tontura ou falta de ar.</div>
+      <TextoDestacado compacto className="mt-0.5" texto={"Poucos minutos, em casa. Pare se sentir dor, tontura ou falta de ar."} />
 
       {loading ? (
         <ListaSkeleton />
@@ -101,7 +101,7 @@ export default function TestesPedidos() {
                     />
                     <button type="button" onClick={() => abrirGuia(t.nome)} className="min-h-[48px] px-3 rounded-[12px] border border-line bg-surface text-[0.8125rem] font-bold toque" data-testid={`guia-${t.nome}`}>Ver o guia</button>
                   </div>
-                  <button type="button" onClick={() => setPulados((p) => (pulado ? p.filter((x) => x !== t.nome) : [...p, t.nome]))} className="min-h-[44px] mt-1 text-[0.8125rem] font-bold text-muted underline toque" data-testid={`pular-${t.nome}`}>{pulado ? "Desfazer" : "Não consigo fazer este"}</button>
+                  <button type="button" onClick={() => setPulados((p) => (pulado ? p.filter((x) => x !== t.nome) : [...p, t.nome]))} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center mt-1 toque" data-testid={`pular-${t.nome}`}>{pulado ? "Desfazer" : "Não consigo fazer este"}</button>
                 </Card>
               );
             })}

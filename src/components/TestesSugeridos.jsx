@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Recolhe, OutlineButton, PrimaryButton } from "./ui";
+import { Recolhe, OutlineButton, PrimaryButton, TextoDestacado } from "./ui";
 import { useToast } from "./Toast";
 import { useTestesSugeridos } from "../hooks/useData";
 import { nomeLimpo } from "../lib/metodos";
@@ -47,7 +47,7 @@ export default function TestesSugeridos({ alunoId }) {
             {sugestao.avisos.map((a, i) => <div key={i}>{a}</div>)}
           </div>
         )}
-        {!sugestao.respondido && <div className="text-[0.8125rem] text-muted mb-2 leading-relaxed">O aluno ainda não respondeu a anamnese: a indicação usa só a ficha dele. Peça o diagnóstico para afinar.</div>}
+        {!sugestao.respondido && <TextoDestacado compacto className="mb-2" texto={"O aluno ainda não respondeu a anamnese: a indicação usa só a ficha dele. Peça o diagnóstico para afinar."} />}
         <ul className="divide-y divide-line">
           {sugestao.sugestoes.map((s) => (
             <li key={s.nome} className="py-2.5 flex items-start gap-3" data-testid={`indicado-${s.nome}`}>
@@ -72,7 +72,7 @@ export default function TestesSugeridos({ alunoId }) {
         {online && !pedido && sugestao.pacote.length > 0 && (
           <>
             <PrimaryButton disabled={ocupado} onClick={() => agir(() => pedir(), "Pedido enviado. O aluno recebe um aviso para fazer em casa.")} data-testid="testes-pedir">Pedir {sugestao.pacote.length} ao aluno · cerca de {sugestao.minutosDoPacote} min</PrimaryButton>
-            <div className="text-[0.75rem] text-muted mt-1.5 leading-relaxed">Só testes simples e seguros. O resultado cai na Evolução dele e você é avisado.</div>
+            <TextoDestacado compacto className="mt-1.5" texto={"Só testes simples e seguros. O resultado cai na Evolução dele e você é avisado."} />
           </>
         )}
         {online && !pedido && !sugestao.pacote.length && sugestao.sugestoes.length > 0 && (

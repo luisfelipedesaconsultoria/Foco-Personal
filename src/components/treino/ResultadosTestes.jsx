@@ -2,7 +2,7 @@ import React, { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useReferenciasTestes, useTestesDoAluno } from "../../hooks/useData";
 import ReferenciaTeste, { SemReferencia } from "./ReferenciaTeste";
-import { Card, EmptyState, ErrorState, ListaSkeleton, OutlineButton, PrimaryButton } from "../ui";
+import { Card, EmptyState, ErrorState, ListaSkeleton, OutlineButton, PrimaryButton, TextoDestacado } from "../ui";
 import { nomeLimpo } from "../../lib/metodos";
 import { GRUPOS, comparar, dicaDeMelhora, fmt, leituras, protocolo, resultadoDoPonto, textoResultado } from "../../lib/testes";
 import { ComparadorExecucao } from "./ExecucaoDoTeste";
@@ -115,7 +115,7 @@ export function CartaoResultado({ nome, pontos, inicialAberto = false, alunoId, 
           </div>
         </div>
       ) : (
-        <div className="mt-2.5 text-[0.8125rem] text-muted leading-relaxed">Primeira medição: ela é o ponto de partida. No próximo teste você vê aqui o quanto evoluiu.</div>
+        <TextoDestacado compacto className="mt-2.5" texto={"Primeira medição: ela é o ponto de partida. No próximo teste você vê aqui o quanto evoluiu."} />
       )}
 
       {referencia && (referencia.referencia || referencia.editais?.length > 0) && (

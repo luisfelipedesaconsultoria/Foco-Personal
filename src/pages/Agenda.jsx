@@ -95,7 +95,7 @@ function FormMarcar({ tipo, dia, onTrocar, onSalvo }) {
           <span className="block font-bold text-[0.9375rem]">{c.rotulo}</span>
           <span className="block text-[0.75rem] text-muted truncate">{c.detalhe}</span>
         </span>
-        <button onClick={onTrocar} data-testid="marcar-trocar-tipo" className="min-h-[44px] px-3 text-[0.8125rem] font-bold text-greenText">Trocar</button>
+        <button onClick={onTrocar} data-testid="marcar-trocar-tipo" className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center">Trocar</button>
       </div>
 
       {c.publicos.length > 1 && (

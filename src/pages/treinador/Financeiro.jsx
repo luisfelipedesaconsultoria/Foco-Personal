@@ -192,7 +192,7 @@ export default function Financeiro() {
         <div className={`text-[0.75rem] font-bold mt-0.5 ${p.grupo === "atrasada" ? "text-coral" : "text-muted"}`}>{resumoDaLinha(p)}</div>
         {p.avisoPagamentoEm && <div className="text-[0.75rem] font-bold text-greenText mt-0.5">Aluno avisou que pagou. Confira no Pix.</div>}
       </div>
-      <button onClick={() => setDecidindo(p)} data-testid={`decidir-${p.id}`} aria-label={`Decidir a cobrança de ${p.alunoNome}`} className="min-h-[44px] px-3 -mr-3 text-[0.8125rem] font-extrabold text-greenText flex-shrink-0 toque">Decidir ›</button>
+      <button onClick={() => setDecidindo(p)} data-testid={`decidir-${p.id}`} aria-label={`Decidir a cobrança de ${p.alunoNome}`} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center flex-shrink-0 toque">Decidir ›</button>
     </div>
   ));
 
@@ -235,7 +235,7 @@ export default function Financeiro() {
             <Card className="mb-4 !p-3.5">
               <div className="text-[0.75rem] font-bold">Cadastre sua chave Pix</div>
               <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">Sem ela o aluno não vê QR code nem copia e cola para pagar.</div>
-              <button onClick={() => setAba("pix")} className="mt-1 min-h-[44px] text-[0.75rem] font-bold text-greenText">
+              <button onClick={() => setAba("pix")} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center mt-1">
                 Cadastrar na aba Pix
               </button>
             </Card>
@@ -309,10 +309,10 @@ export default function Financeiro() {
                       </div>
                     </div>
                     <div className="flex flex-col items-end flex-shrink-0">
-                      <button onClick={() => navigate(`/treinador/recibo/${p.id}`)} className="min-h-[36px] text-[0.75rem] font-bold text-greenText">
+                      <button onClick={() => navigate(`/treinador/recibo/${p.id}`)} className="f-btn-sm f-btn-s btn-3d justify-center">
                         Recibo
                       </button>
-                      <button onClick={() => marcar(p.id, "pendente")} disabled={marcando === p.id} className="min-h-[36px] text-[0.75rem] text-muted underline disabled:opacity-50">
+                      <button onClick={() => marcar(p.id, "pendente")} disabled={marcando === p.id} className="f-btn-sm f-btn-s btn-3d justify-center disabled:opacity-50">
                         Reabrir
                       </button>
                     </div>

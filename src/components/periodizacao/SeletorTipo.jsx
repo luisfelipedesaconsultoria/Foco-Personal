@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Card } from "../ui";
+import { Card, TextoDestacado } from "../ui";
 import CartaoModelo from "./CartaoModelo";
 import { IconChevronRight, IconCheck } from "../../icons";
 
@@ -33,7 +33,7 @@ export default function SeletorTipo({ modelos = [], familias = [], valor, onChan
           <div className={`rounded-[14px] border-2 px-4 py-3 flex items-center gap-3 ${valor === null ? "border-green bg-greenDim" : "border-line"}`}>
             <div className="min-w-0 flex-1">
               <div className="font-bold text-[0.875rem]">Deixar o app escolher</div>
-              <div className="text-[0.75rem] text-muted mt-0.5 leading-snug">Pelo perfil, a modalidade e as variáveis. Ele explica o motivo.</div>
+              <TextoDestacado compacto className="mt-0.5" texto={"Pelo perfil, a modalidade e as variáveis. Ele explica o motivo."} />
             </div>
             {valor === null && <IconCheck size={16} color="rgb(var(--c-marca))" />}
           </div>

@@ -3,7 +3,7 @@ import { useAulaTreinador } from "../context/AulaTreinador";
 import { useAuth } from "../hooks/useAuth";
 import { useToast } from "./Toast";
 import { apiPost } from "../lib/api";
-import { Card, Avatar, OutlineButton, PrimaryButton, Spinner, Sheet } from "./ui";
+import { Card, Avatar, OutlineButton, PrimaryButton, Spinner, Sheet, TextoDestacado } from "./ui";
 import CompartilharImagem from "./CompartilharImagem";
 import { identidadeDoPersonal } from "../lib/cartaoImagem";
 import { mmss } from "../lib/aoVivo";
@@ -161,7 +161,7 @@ export default function CardioIndividual({ aluno }) {
 
   return (
     <div className="space-y-3">
-      {a.ativa && <div className="rounded-[14px] bg-surface2 px-3.5 py-2.5 text-[0.8125rem] text-muted leading-relaxed">Há uma aula ao vivo aberta. Os braceletes são os mesmos da aula; aqui a sessão é gravada como individual.</div>}
+      {a.ativa && <TextoDestacado compacto className="px-3.5 py-2.5" texto={"Há uma aula ao vivo aberta. Os braceletes são os mesmos da aula; aqui a sessão é gravada como individual."} />}
 
       {/* Dois ou mais braceletes: cards lado a lado, como na aula ao vivo, para acompanhar todos sem rolar a tela. */}
       {ativos.length >= 2 && <CaloriasTotais lista={ativos.map((s) => ({ calorias: s.calories }))} rotulo="Calorias de todos" />}
@@ -179,13 +179,13 @@ export default function CardioIndividual({ aluno }) {
                 acao={
                   <>
                     {s.status !== "connected" && (
-                      <button onClick={() => hr.reconectarSlot(s.id)} className="text-[0.75rem] font-extrabold text-greenText min-h-[36px] inline-flex items-center gap-1">
+                      <button onClick={() => hr.reconectarSlot(s.id)} className="f-btn-sm f-btn-s btn-3d justify-center gap-1">
                         <IconBluetooth size={12} /> {s.status === "reconnecting" ? "Reconectar agora" : "Reconectar"}
                       </button>
                     )}
-                    {s.status === "idle" && <button onClick={() => hr.connectSlot(s.id)} className="text-[0.75rem] font-bold text-muted min-h-[36px]">Trocar</button>}
-                    <button onClick={() => setTelaCheiaId(s.id)} data-testid="abrir-tela-cheia" className="text-[0.75rem] font-extrabold text-greenText min-h-[36px] inline-flex items-center gap-1"><IconExpand size={12} /> Tela cheia</button>
-                    <button onClick={() => setConfirmar(s)} disabled={salvando === s.id} data-testid="finalizar-slot" className="text-[0.75rem] font-extrabold text-coral min-h-[36px] disabled:opacity-60">{salvando === s.id ? "Salvando…" : "Finalizar e salvar"}</button>
+                    {s.status === "idle" && <button onClick={() => hr.connectSlot(s.id)} className="f-btn-sm f-btn-s btn-3d justify-center">Trocar</button>}
+                    <button onClick={() => setTelaCheiaId(s.id)} data-testid="abrir-tela-cheia" className="f-btn-sm f-btn-s btn-3d justify-center gap-1"><IconExpand size={12} /> Tela cheia</button>
+                    <button onClick={() => setConfirmar(s)} disabled={salvando === s.id} data-testid="finalizar-slot" className="f-btn-sm f-btn-s btn-3d justify-center disabled:opacity-60 !text-coral">{salvando === s.id ? "Salvando…" : "Finalizar e salvar"}</button>
                   </>
                 }
               />
@@ -234,7 +234,7 @@ export default function CardioIndividual({ aluno }) {
               </button>
             )}
             {s.aguardando && s.status === "connected" && (
-              <button onClick={() => { hr.finalizarSlot(s.id); if (s.profile?.alunoId !== aluno.id) hr.removeSlot(s.id); }} aria-label={`Desconectar o bracelete de ${s.label}`} className="text-[0.75rem] font-bold text-muted min-h-[40px] px-1">Tirar</button>
+              <button onClick={() => { hr.finalizarSlot(s.id); if (s.profile?.alunoId !== aluno.id) hr.removeSlot(s.id); }} aria-label={`Desconectar o bracelete de ${s.label}`} className="f-btn-sm f-btn-s btn-3d justify-center">Tirar</button>
             )}
             {s.profile?.alunoId !== aluno.id && (
               <button onClick={() => hr.removeSlot(s.id)} aria-label={`Remover ${s.label}`} className="w-10 h-10 flex items-center justify-center text-muted">
@@ -295,7 +295,7 @@ export default function CardioIndividual({ aluno }) {
           </div>
           <PrimaryButton onClick={() => finalizar(confirmar)} disabled={salvando === confirmar.id}>Finalizar e salvar</PrimaryButton>
           <OutlineButton onClick={() => setConfirmar(null)}>Continuar medindo</OutlineButton>
-          <button onClick={() => finalizar(confirmar, false)} disabled={salvando === confirmar.id} className="w-full min-h-[44px] mt-1 text-[0.8125rem] font-bold text-muted underline disabled:opacity-50">
+          <button onClick={() => finalizar(confirmar, false)} disabled={salvando === confirmar.id} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center w-full mt-1 disabled:opacity-50">
             Foi sem querer? Finalizar sem registrar
           </button>
         </Sheet>

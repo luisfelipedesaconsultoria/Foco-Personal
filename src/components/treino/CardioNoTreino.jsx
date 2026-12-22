@@ -47,7 +47,7 @@ export default function CardioNoTreino({ antes = false, compacto = false }) {
             <div className="font-bold text-[0.8125rem]">Bracelete neste treino <span className="text-muted font-semibold">(opcional)</span></div>
             <div className="text-[0.6875rem] text-muted leading-snug">{t.meta ? `Meta: ${rotuloMeta(t.meta)}. ` : ""}{x.error || "Conta as calorias e o esforço deste treino."}</div>
           </div>
-          {t.gam && <button onClick={() => setEscolhendoMeta(true)} className="text-[0.75rem] font-bold text-muted min-h-[40px] px-1">Meta</button>}
+          {t.gam && <button onClick={() => setEscolhendoMeta(true)} className="f-btn-sm f-btn-s btn-3d !px-2.5">Meta</button>}
           <button onClick={antes ? t.prepararTreino : t.iniciarTreino} data-testid="conectar-bracelete-treino" disabled={conectando} className="bg-green text-onGreen font-extrabold text-[0.75rem] px-3.5 min-h-[40px] rounded-[12px] inline-flex items-center gap-1.5 disabled:opacity-60">
             {conectando ? <Spinner size={13} color="rgb(var(--c-on-marca))" /> : <IconBluetooth size={13} color="rgb(var(--c-on-marca))" />} Conectar
           </button>
@@ -73,7 +73,7 @@ export default function CardioNoTreino({ antes = false, compacto = false }) {
             <div className="font-bold text-[0.8125rem]">{lendo ? `Bracelete pronto · ${x.bpm} bpm` : x.status === "connecting" ? "Conectando ao bracelete…" : "Bracelete conectado, aguardando a leitura…"}</div>
             <div className="text-[0.6875rem] text-muted leading-snug">A medição começa quando você tocar em {antes ? "Começar sessão" : "Começar"}; calorias e frequência entram no card deste treino.</div>
           </div>
-          <button onClick={t.cancelarPreparo} aria-label="Desconectar o bracelete" className="text-[0.75rem] font-bold text-muted min-h-[40px] px-2">Tirar</button>
+          <button onClick={t.cancelarPreparo} aria-label="Desconectar o bracelete" className="f-btn-sm f-btn-s btn-3d !px-2.5">Tirar</button>
         </div>
       </div>
     );

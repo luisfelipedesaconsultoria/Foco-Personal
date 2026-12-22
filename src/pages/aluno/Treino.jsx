@@ -4,7 +4,7 @@ import { Blocos } from "../../components/Medidores";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { useCorrida, useTreinoAtribuido, useReiniciarTreino, useTrocarDia, useProximoDia, useSincronizarTreino, useVersaoCurta } from "../../hooks/useData";
 import { useToast } from "../../components/Toast";
-import { Spinner, EmptyState, ErrorState, PrimaryButton, OutlineButton, Sheet, ListaLinhas, LinhaLink } from "../../components/ui";
+import { Spinner, EmptyState, ErrorState, PrimaryButton, OutlineButton, Sheet, ListaLinhas, LinhaLink, TextoDestacado } from "../../components/ui";
 import { metodoVisivel, nomeLimpo, unidadeDoExercicio, agruparBlocos } from "../../lib/metodos";
 import { youtubeId, miniatura } from "../../lib/youtube";
 import { suave } from "../../lib/tema";
@@ -245,11 +245,11 @@ export default function Treino() {
           {treino.treinoHoje.curto ? (
             <div className="mt-2.5 flex items-center justify-between gap-2 text-[0.75rem]">
               <span className="font-extrabold" style={{ color: "rgb(var(--c-marca-texto))" }}>Versão curta de hoje (cerca de 20 min)</span>
-              <button onClick={() => executar(() => trocarDia(diaAtual), "Treino completo de volta.")} disabled={ocupado} className="min-h-[44px] px-2 font-bold text-muted underline">Voltar ao completo</button>
+              <button onClick={() => executar(() => trocarDia(diaAtual), "Treino completo de volta.")} disabled={ocupado} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center">Voltar ao completo</button>
             </div>
           ) : null}
           {temOpcoes && (
-            <button onClick={() => setOpcoes(true)} data-testid="treino-mais-opcoes" className="min-h-[44px] w-full text-[0.8125rem] font-bold text-muted underline toque">Mais opções do treino</button>
+            <button onClick={() => setOpcoes(true)} data-testid="treino-mais-opcoes" className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center w-full toque">Mais opções do treino</button>
           )}
         </>
       )}
@@ -267,7 +267,7 @@ export default function Treino() {
           {ofereceCurto && (
             <>
               <OutlineButton onClick={() => { setOpcoes(false); poucoTempo(); }} disabled={ocupado}>Estou com pouco tempo hoje (versão de 20 min)</OutlineButton>
-              <div className="text-[0.75rem] text-muted mt-1 mb-3 leading-snug">Os exercícios principais, com menos séries. Dá para voltar ao completo depois.</div>
+              <TextoDestacado compacto className="mt-1 mb-3" texto={"Os exercícios principais, com menos séries. Dá para voltar ao completo depois."} />
             </>
           )}
           {emAndamento && (

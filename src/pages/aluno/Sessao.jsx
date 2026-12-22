@@ -4,7 +4,7 @@ import { useTreinoAtribuido, useMarcarSerie, useConcluirExercicio, useHistoricoT
 import { ehFalhaDeRede } from "../../lib/treinoOffline";
 import { useAuth } from "../../hooks/useAuth";
 import { useToast } from "../../components/Toast";
-import { BarraProgresso, PrimaryButton, OutlineButton, Spinner, Confete, Sheet, ErrorState, inputCls } from "../../components/ui";
+import { BarraProgresso, PrimaryButton, OutlineButton, Spinner, Confete, Sheet, ErrorState, inputCls, TextoDestacado } from "../../components/ui";
 import VideoExercicio from "../../components/VideoExercicio";
 import { descansoPadrao } from "../../components/Descanso";
 import { Contador, SerieChips, MetodoChip, MetodoSheet, FeedbackSheet, GravarTecnica, TelaDescanso, EscalaEsforco, Numero } from "../../components/treino/TreinoUI";
@@ -91,7 +91,7 @@ function TrocarExercicio({ ex, hoje = [], comoAluno = false, onClose, onTrocado 
           <>
             {sugestoes.diretos.length > 0 && <ListaTroca titulo="Substitutos diretos" subtitulo="Mesmo movimento, no mesmo formato de série" itens={sugestoes.diretos} trocando={trocando} onEscolher={escolher} />}
             {sugestoes.musculo.length > 0 && <ListaTroca titulo="Mesmo músculo, outro movimento" itens={sugestoes.musculo} trocando={trocando} onEscolher={escolher} />}
-            {!loading && !sugestoes.diretos.length && !sugestoes.musculo.length && <div className="text-[0.8125rem] text-muted py-3">Não achei um substituto direto para este exercício. Busque pelo nome ou pelo músculo.</div>}
+            {!loading && !sugestoes.diretos.length && !sugestoes.musculo.length && <TextoDestacado compacto className="py-3" texto={"Não achei um substituto direto para este exercício. Busque pelo nome ou pelo músculo."} />}
           </>
         )}
         {termo && !loading && !achados.length && <div className="text-[0.8125rem] text-muted py-3">Nenhum exercício encontrado.</div>}
@@ -673,7 +673,7 @@ export default function Sessao({ atendimento = null, faixaMesa = null }) {
           <IconDumbbell size={28} />
         </div>
         <div className="font-display font-bold text-[1.25rem] mt-4">Ainda não há treino para fazer</div>
-        <div className="text-[0.875rem] text-muted mt-2 leading-relaxed">Seu treinador ainda não montou sua rotina. Assim que ele montar, é só voltar aqui.</div>
+        <TextoDestacado compacto className="mt-2" texto={"Seu treinador ainda não montou sua rotina. Assim que ele montar, é só voltar aqui."} />
         <PrimaryButton onClick={() => navigate(casa)} className="max-w-[260px]">
           Voltar ao início
         </PrimaryButton>
@@ -692,7 +692,7 @@ export default function Sessao({ atendimento = null, faixaMesa = null }) {
             <IconCheck size={46} color="rgb(var(--c-on-marca))" />
           </div>
           <div className="font-display font-bold text-[1.75rem] mt-6">Treino de hoje já feito</div>
-          <div className="text-[0.9375rem] text-muted mt-2 leading-relaxed">Você já fechou todos os exercícios. Quer repetir ou seguir para o próximo?</div>
+          <TextoDestacado compacto className="mt-2" texto={"Você já fechou todos os exercícios. Quer repetir ou seguir para o próximo?"} />
           <div className="w-full mt-8">
             {proximo && (
               <PrimaryButton onClick={() => recomecar(proximoDia)} disabled={avancando}>
@@ -766,7 +766,7 @@ export default function Sessao({ atendimento = null, faixaMesa = null }) {
                 {salvandoFim ? <Spinner size={20} color="rgb(var(--c-on-marca))" /> : <><IconCheck size={19} color="rgb(var(--c-on-marca))" /> Salvar treino</>}
               </PrimaryButton>
               {encerrandoAgora && !terminou && <OutlineButton onClick={() => setEncerrandoAgora(false)}>Voltar ao treino</OutlineButton>}
-              <button onClick={() => setDescartando({})} className="w-full min-h-[44px] mt-1 text-[0.8125rem] font-bold text-muted underline">Foi sem querer? Descartar sem registrar</button>
+              <button onClick={() => setDescartando({})} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center w-full mt-1">Foi sem querer? Descartar sem registrar</button>
             </div>
           </>
         ) : (
@@ -809,7 +809,7 @@ export default function Sessao({ atendimento = null, faixaMesa = null }) {
               </PrimaryButton>
             )}
             {proximo ? <OutlineButton onClick={() => navigate(casa, { replace: true })}>Voltar ao início</OutlineButton> : <PrimaryButton onClick={() => navigate(casa, { replace: true })}>Voltar ao início</PrimaryButton>}
-            {sessaoFinal?.id && <button onClick={() => setDescartando({ id: sessaoFinal.id })} className="w-full min-h-[44px] mt-1 text-[0.8125rem] font-bold text-muted underline">Foi sem querer? Desfazer o registro</button>}
+            {sessaoFinal?.id && <button onClick={() => setDescartando({ id: sessaoFinal.id })} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center w-full mt-1">Foi sem querer? Desfazer o registro</button>}
             <OutlineButton onClick={() => recomecar(reiniciarTreino, "Nova sessão pronta. Bom treino!")} disabled={reiniciando}>
               {reiniciando ? <Spinner size={16} /> : "Treinar de novo"}
             </OutlineButton>
@@ -958,7 +958,7 @@ export default function Sessao({ atendimento = null, faixaMesa = null }) {
               );
             })}
           </div>
-          <div className="text-[0.75rem] text-muted mt-3 leading-relaxed">Aparelho ocupado? Toque em outro exercício e faça na ordem que ficar melhor.</div>
+          <TextoDestacado compacto className="mt-3" texto={"Aparelho ocupado? Toque em outro exercício e faça na ordem que ficar melhor."} />
         </Sheet>
       )}
 
@@ -994,7 +994,7 @@ export default function Sessao({ atendimento = null, faixaMesa = null }) {
           >
             Sair sem registrar nada
           </OutlineButton>
-          <button onClick={() => setSaindo(false)} className="w-full min-h-[44px] text-[0.8125rem] font-bold text-muted underline mt-1">
+          <button onClick={() => setSaindo(false)} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center w-full mt-1">
             Voltar ao exercício
           </button>
         </Sheet>

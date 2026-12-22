@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Card, Sheet, OutlineButton } from "../ui";
+import { Card, Sheet, OutlineButton, TextoDestacado } from "../ui";
 import { suave } from "../../lib/tema";
 import { IconMegaphone, IconCheck } from "../../icons";
 
@@ -58,7 +58,7 @@ export default function CartaoSemana({ periodizacao, compacto = false, descricao
     <>
       {r.fim && <div className="text-[0.8125rem] mt-2 font-bold" style={{ color: cor }}>Você terminou o ciclo! Seu personal vai montar o próximo.</div>}
       {r.aguardando && !r.fim && r.aguardandoTexto && <div className="text-[0.8125rem] font-bold mt-2" role="status" data-testid="semana-aguardando" style={{ color: "rgb(var(--c-atencao-texto))" }}>{r.aguardandoTexto}</div>}
-      {r.atrasado && !r.fim && !r.aguardando && <div className="text-[0.8125rem] text-muted mt-2">Seu ciclo está esperando você. Volte quando puder: a semana só avança com treino feito.</div>}
+      {r.atrasado && !r.fim && !r.aguardando && <TextoDestacado compacto className="mt-2" texto={"Seu ciclo está esperando você. Volte quando puder: a semana só avança com treino feito."} />}
     </>
   );
   return (
@@ -102,7 +102,7 @@ export default function CartaoSemana({ periodizacao, compacto = false, descricao
           {r.nota && <div className="text-[0.8125rem] text-muted mt-1.5 leading-relaxed">{r.nota}</div>}
           {r.fim && <div className="text-[0.8125rem] mt-2 font-bold" style={{ color: cor }}>Você terminou o ciclo! Seu personal vai montar o próximo.</div>}
           {r.aguardando && !r.fim && r.aguardandoTexto && <div className="text-[0.8125rem] font-bold mt-2" role="status" data-testid="semana-aguardando" style={{ color: "rgb(var(--c-atencao-texto))" }}>{r.aguardandoTexto}</div>}
-          {r.atrasado && !r.fim && !r.aguardando && <div className="text-[0.8125rem] text-muted mt-2">Seu ciclo está esperando você. Volte quando puder: a semana só avança com treino feito.</div>}
+          {r.atrasado && !r.fim && !r.aguardando && <TextoDestacado compacto className="mt-2" texto={"Seu ciclo está esperando você. Volte quando puder: a semana só avança com treino feito."} />}
           <Fixada texto={periodizacao.orientacao} />
         </Card>
       </button>

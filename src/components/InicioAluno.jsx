@@ -113,7 +113,7 @@ export function HeroiAluno({ aluno }) {
           <div className="titulo-atleta text-[1.625rem] mt-1.5 break-words">{proximo.titulo || "Seu atendimento"}</div>
           {(proximo.detalhe || proximo.local) && <div className="text-[0.875rem] text-ink/75 mt-1.5 break-words">{proximo.detalhe || proximo.local}</div>}
           <Cheguei variante="heroi" className="mt-3" />
-          <button onClick={() => navigate("/aluno/agenda")} className="mt-2 w-full min-h-[44px] text-[0.8125rem] font-extrabold text-greenText toque">Não vou poder ir · avisar ou sugerir outro horário</button>
+          <button onClick={() => navigate("/aluno/agenda")} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center mt-2 w-full toque">Não vou poder ir · avisar ou sugerir outro horário</button>
         </div>
       </div>
     );
@@ -151,7 +151,7 @@ export function AneisSemana({ aluno }) {
     <section data-testid="aneis-semana" aria-label="Sua semana">
       <div className="flex items-baseline justify-between mb-3">
         <h2 className="text-[1.0625rem] font-extrabold">Sua semana</h2>
-        <button onClick={() => navigate("/aluno/avaliacao")} className="text-[0.8125rem] font-extrabold text-greenText min-h-[44px] -my-3 toque">Detalhes</button>
+        <button onClick={() => navigate("/aluno/avaliacao")} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center toque">Detalhes</button>
       </div>
       <div className="flex items-center gap-5">
         <ArcoSegmentado total={meta} feitos={feitos} size={108} rotulo={`Treinos: ${feitos} de ${meta}`}>

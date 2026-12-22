@@ -98,7 +98,7 @@ export default function ListaInteressados({ interessados, marcar, soPendentes = 
                   Convidar para o app
                 </button>
               )}
-              <button disabled={ocupado === i.id} onClick={() => mudar(i, "descartado", "Contato descartado.")} aria-label={`Descartar contato de ${i.nome}`} className="min-h-[44px] px-3 text-[0.8125rem] font-bold text-muted underline disabled:opacity-60">
+              <button disabled={ocupado === i.id} onClick={() => mudar(i, "descartado", "Contato descartado.")} aria-label={`Descartar contato de ${i.nome}`} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center disabled:opacity-60">
                 Descartar
               </button>
             </div>

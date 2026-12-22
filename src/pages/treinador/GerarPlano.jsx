@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { NoCampo } from "../../components/Campo";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { useAlunos, useRecomendacao, useTreinoMontado, useSemanasDoModelo, useCatalogoPeriodizacao, useTreinosTemplates, useTreinoAtribuido, useExercicios, useApiPost, useComplementosSugeridos, useMetodosSugeridos, useSaude, useCicloDoAluno, useDiagnosticoDoAluno } from "../../hooks/useData";
-import { Card, Chip, PrimaryButton, OutlineButton, Spinner, SectionLabel } from "../../components/ui";
+import { Card, Chip, PrimaryButton, OutlineButton, Spinner, SectionLabel, TextoDestacado } from "../../components/ui";
 import { useToast } from "../../components/Toast";
 import CartaoModelo from "../../components/periodizacao/CartaoModelo";
 import GradeSemanas from "../../components/periodizacao/GradeSemanas";
@@ -487,7 +487,7 @@ export default function GerarPlano() {
             </Card>
           </button>
         ))}
-        {!montado && !rec?.treinos?.length && !atual?.programa?.dias?.length && <div className="text-[0.8125rem] text-muted">Nenhum modelo combina bem. Monte os treinos do zero em “Personalizar os treinos”.</div>}
+        {!montado && !rec?.treinos?.length && !atual?.programa?.dias?.length && <TextoDestacado compacto texto={"Nenhum modelo combina bem. Monte os treinos do zero em “Personalizar os treinos”."} />}
       </div>
     </>
   );
@@ -546,7 +546,7 @@ export default function GerarPlano() {
           <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-greenText">{modo === "auto" ? "Modo automático" : "Modo manual"}</div>
 
           <Secao id="modalidade" titulo="Modalidade" resumo={nomeDe(modalidades.map((m) => [m.chave, m.nome]), modalidade) || "Escolha"} aberto={aberta === "modalidade"} onToggle={() => alternarSecao("modalidade")} feito>
-            <div className="text-[0.8125rem] text-muted leading-relaxed">Para qual modalidade é esta periodização? O app monta a sugestão a partir dela.</div>
+            <TextoDestacado compacto texto={"Para qual modalidade é esta periodização? O app monta a sugestão a partir dela."} />
             <div className="fileira flex-wrap gap-2 mt-3" role="radiogroup" aria-label="Modalidade">
               {modalidades.map((m) => (
                 <Chip key={m.chave} ativo={modalidade === m.chave} role="radio" aria-checked={modalidade === m.chave} onClick={() => { setModalidade(m.chave); setAberta(modo === "manual" ? "tipo" : "perfil"); }}>{m.nome}</Chip>
@@ -614,7 +614,7 @@ export default function GerarPlano() {
           </Secao>
 
           <Secao id="variaveis" titulo="Variáveis" resumo={resumoVar || "Padrão do tipo"} aberto={aberta === "variaveis"} onToggle={() => alternarSecao("variaveis")} feito={!!resumoVar}>
-            <div className="text-[0.8125rem] text-muted leading-relaxed mb-1">Ajustes que valem para o ciclo todo. Tudo no padrão do tipo é um bom começo.</div>
+            <TextoDestacado compacto className="mb-1" texto={"Ajustes que valem para o ciclo todo. Tudo no padrão do tipo é um bom começo."} />
             <Variaveis valor={variaveis} onChange={setVariaveis} />
           </Secao>
 
@@ -636,7 +636,7 @@ export default function GerarPlano() {
           )}
           <div className="text-[0.75rem] text-muted mt-3 leading-relaxed">
             {resumoVar ? `Variáveis aplicadas: ${resumoVar}. ` : "Variáveis no padrão do tipo. "}
-            <button onClick={() => setPasso(2)} className="underline font-bold min-h-[32px]">Mudar filtros</button>
+            <button onClick={() => setPasso(2)} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center">Mudar filtros</button>
           </div>
 
           {opcoesModelos.length > 1 && (
@@ -679,10 +679,10 @@ export default function GerarPlano() {
           {editar && <CartaoModelo modelo={modelo} />}
           {editar && blocoFinal}
           <SectionLabel>Semana a semana</SectionLabel>
-          <div className="text-[0.75rem] text-muted leading-relaxed mb-3">Cada semana ajusta o treino-base: séries a mais ou a menos, faixa de repetições e esforço (quantas repetições o aluno deixa na reserva). Toque numa semana para editar.</div>
+          <TextoDestacado compacto className="mb-3" texto={"Cada semana ajusta o treino-base: séries a mais ou a menos, faixa de repetições e esforço (quantas repetições o aluno deixa na reserva). Toque numa semana para editar."} />
           <GradeSemanas semanas={semanas} onChange={setSemanas} />
           {!editar && (
-            <button onClick={() => trocarModelo(modelo, semanas.length)} className="mt-3 min-h-[44px] text-[0.75rem] text-muted underline">Restaurar o modelo original</button>
+            <button onClick={() => trocarModelo(modelo, semanas.length)} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center mt-3">Restaurar o modelo original</button>
           )}
 
           <SectionLabel>Treinos por semana</SectionLabel>
@@ -691,7 +691,7 @@ export default function GerarPlano() {
               <Chip key={n} ativo={sessoes === n} onClick={() => setSessoes(n)} aria-label={`${n} sessões por semana`}>{n}x</Chip>
             ))}
           </div>
-          <div className="text-[0.75rem] text-muted mt-2 leading-relaxed">A semana do ciclo avança quando o aluno cumpre a maior parte desses treinos. Quem falta fica na mesma semana, sem perder o ciclo.</div>
+          <TextoDestacado compacto className="mt-2" texto={"A semana do ciclo avança quando o aluno cumpre a maior parte desses treinos. Quem falta fica na mesma semana, sem perder o ciclo."} />
 
           <SectionLabel>Aumento de carga</SectionLabel>
           <div className="space-y-2" role="radiogroup" aria-label="Aumento de carga">
@@ -720,7 +720,7 @@ export default function GerarPlano() {
             {salvando ? <Spinner size={18} color="rgb(var(--c-on-marca))" /> : editar ? "Salvar periodização" : "Atribuir ao aluno"}
           </PrimaryButton>
           {temTreino && <OutlineButton onClick={() => setBuilder(true)}>Personalizar os treinos antes</OutlineButton>}
-          {editar && <button onClick={removerPeriodizacao} disabled={salvando} className="mt-4 min-h-[44px] w-full text-[0.75rem] font-bold text-coral underline">Remover a periodização (os treinos ficam)</button>}
+          {editar && <button onClick={removerPeriodizacao} disabled={salvando} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center mt-4 w-full !text-coral">Remover a periodização (os treinos ficam)</button>}
         </div>
       )}
 

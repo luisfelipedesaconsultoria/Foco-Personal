@@ -101,7 +101,7 @@ export default function Tutorial({ conteudo, voltar, abas }) {
                         <div className="mt-2.5 rounded-[12px] bg-surface2 border border-line p-3" data-testid="tutorial-mensagem">
                           <div className="text-[0.6875rem] font-extrabold uppercase tracking-wide text-muted">Mensagem pronta</div>
                           <div className="text-[0.8125rem] leading-relaxed mt-1 whitespace-pre-line">{i.mensagem}</div>
-                          <button onClick={() => copiar(i.mensagem)} className="mt-1.5 min-h-[44px] px-1 text-[0.8125rem] font-extrabold text-greenText toque">Copiar mensagem</button>
+                          <button onClick={() => copiar(i.mensagem)} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center mt-1.5 toque">Copiar mensagem</button>
                         </div>
                       )}
                       {i.rota && (

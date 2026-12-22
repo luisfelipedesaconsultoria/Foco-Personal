@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Avatar, Sheet, inputCls, PrimaryButton, OutlineButton, Spinner } from "./ui";
+import { Avatar, Sheet, inputCls, PrimaryButton, OutlineButton, Spinner, TextoDestacado } from "./ui";
 import { useAlunos, useApiPost } from "../hooks/useData";
 import { useToast } from "./Toast";
 import { ehIOS } from "../lib/pwa";
@@ -120,7 +120,7 @@ export function AcoesRapidasTreinador({ onClose }) {
           </section>
         ))}
       </div>
-      <div className="text-[0.75rem] text-muted mt-4 leading-relaxed">Atribuir treino, avaliar e cobrar já abrem com o modelo e o valor combinados com o aluno. Agenda, Atenção, presença e Financeiro estão em Hoje e no menu de baixo.</div>
+      <TextoDestacado compacto className="mt-4" texto={"Atribuir treino, avaliar e cobrar já abrem com o modelo e o valor combinados com o aluno. Agenda, Atenção, presença e Financeiro estão em Hoje e no menu de baixo."} />
     </Sheet>
   );
 }
@@ -210,7 +210,7 @@ export function AcoesRapidasAluno({ onClose, aluno }) {
           ))}
         </div>
       </div>
-      <div className="text-[0.75rem] text-muted mt-4 leading-relaxed">Para mandar um vídeo de correção, comece o treino: cada exercício tem o botão Gravar agora. A agenda e os avisos estão no topo da tela.</div>
+      <TextoDestacado compacto className="mt-4" texto={"Para mandar um vídeo de correção, comece o treino: cada exercício tem o botão Gravar agora. A agenda e os avisos estão no topo da tela."} />
     </Sheet>
   );
 }

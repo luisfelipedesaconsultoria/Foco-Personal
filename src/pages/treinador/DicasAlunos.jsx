@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { NoCampo, Titulo } from "../../components/Campo";
 import BotaoVoltar from "../../components/BotaoVoltar";
 import Interruptor from "../../components/Interruptor";
-import { Card, Chip, EmptyState, ErrorState, ListaSkeleton, OutlineButton, PrimaryButton, Sheet, Campo, inputCls } from "../../components/ui";
+import { Card, Chip, EmptyState, ErrorState, ListaSkeleton, OutlineButton, PrimaryButton, Sheet, Campo, inputCls, TextoDestacado } from "../../components/ui";
 import { useToast } from "../../components/Toast";
 import { useDicasPersonal, useAcaoDicas, useApiPost } from "../../hooks/useData";
 import { NIVEIS, OBJETIVOS } from "../../lib/perfilAluno";
@@ -53,7 +53,7 @@ function EditorDica({ dica, onClose, onSalvar, onPausar, onApagar }) {
         </div>
         <div>
           <div className="text-[0.75rem] font-extrabold tracking-wide uppercase text-muted mb-1.5">Para quem vai</div>
-          <div className="text-[0.75rem] text-muted mb-2 leading-relaxed">Marque o nível e o objetivo. Sem nada marcado, a dica vale para todos os alunos.</div>
+          <TextoDestacado compacto className="mb-2" texto={"Marque o nível e o objetivo. Sem nada marcado, a dica vale para todos os alunos."} />
           <div className="flex flex-wrap gap-2" role="group" aria-label="Nível">
             {NIVEIS.map(([v, r]) => <Chip key={v} ativo={niveis.includes(v)} onClick={() => setNiveis(alternarItem(niveis, v))} className="!min-h-[44px]">{r}</Chip>)}
           </div>
@@ -85,7 +85,7 @@ function Sugestoes({ modelos, onAdicionar, onClose }) {
   const faltam = lista.filter((m) => !m.adicionada);
   return (
     <Sheet title="Sugestões prontas" onClose={onClose}>
-      <div className="text-[0.8125rem] text-muted mb-3 leading-relaxed">Textos gerais e seguros, de treino, alimentação, rotina, comportamento e mais. Depois de adicionar, edite à vontade. Não há limite de dicas.</div>
+      <TextoDestacado compacto className="mb-3" texto={"Textos gerais e seguros, de treino, alimentação, rotina, comportamento e mais. Depois de adicionar, edite à vontade. Não há limite de dicas."} />
       <FiltroAssunto dicas={modelos} valor={assunto} onChange={(v) => { setAssunto(v); setQtd(PASSO_LISTA); }} rotulo="Filtrar sugestões por assunto" />
       <OutlineButton className="!mt-2" disabled={!faltam.length} onClick={() => onAdicionar(faltam.map((m) => m.chave))} data-testid="adicionar-todas">
         {faltam.length ? `Adicionar ${assunto ? "todas deste assunto" : "todas"} (${faltam.length})` : "Tudo já adicionado"}

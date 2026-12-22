@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Recolhe, Sheet, Campo, PrimaryButton, OutlineButton, inputCls } from "./ui";
+import { Recolhe, Sheet, Campo, PrimaryButton, OutlineButton, inputCls, TextoDestacado } from "./ui";
 import { useToast } from "./Toast";
 import { useZonasCorrida } from "../hooks/useData";
 import { corDaZona, faixaDeRitmo, faixaDeFc, origemDe, VAM_TEXTO } from "../lib/zonasCorrida";
@@ -91,7 +91,7 @@ function ReferenciaManual({ manual, onFechar, onSalvar }) {
   return (
     <Sheet title="Referência de corrida" onClose={() => (salvando ? undefined : onFechar())}>
       <div className="space-y-2.5">
-        <div className="text-[0.8125rem] text-muted leading-relaxed">Preencha só o que você tem. O que você informa vale mais que o teste; campo vazio deixa o app calcular sozinho.</div>
+        <TextoDestacado compacto texto={"Preencha só o que você tem. O que você informa vale mais que o teste; campo vazio deixa o app calcular sozinho."} />
         <Campo rotulo="VAM (km/h)">
           <input className={inputCls} inputMode="decimal" placeholder="Ex.: 15,5" aria-label="VAM em km por hora" data-testid="ref-vam" value={v.vamKmh} onChange={campo("vamKmh")} />
         </Campo>
@@ -101,7 +101,7 @@ function ReferenciaManual({ manual, onFechar, onSalvar }) {
         <Campo rotulo="FC de repouso (bpm)">
           <input className={inputCls} inputMode="numeric" placeholder="Ex.: 58" aria-label="Frequência cardíaca de repouso" data-testid="ref-fcrepouso" value={v.fcRepouso} onChange={campo("fcRepouso")} />
         </Campo>
-        <div className="text-[0.75rem] text-muted leading-relaxed">VAM é a velocidade em que o VO2 máx. é atingido (de esteira, de um teste de campo ou de um relógio). Com ela, o app calcula o ritmo das cinco zonas. A FC de repouso ajuda a estimar o VO2 quando não há teste.</div>
+        <TextoDestacado compacto texto={"VAM é a velocidade em que o VO2 máx. é atingido (de esteira, de um teste de campo ou de um relógio). Com ela, o app calcula o ritmo das cinco zonas. A FC de repouso ajuda a estimar o VO2 quando não há teste."} />
         <PrimaryButton disabled={salvando} onClick={() => enviar(v)} data-testid="ref-salvar">Salvar</PrimaryButton>
         <OutlineButton disabled={salvando} onClick={() => enviar({})} data-testid="ref-limpar">Voltar ao cálculo automático</OutlineButton>
       </div>

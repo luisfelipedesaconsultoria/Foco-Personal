@@ -141,7 +141,7 @@ export default function ComunidadeNovo() {
             </div>
           )}
           {!feito.jaTemSenha && !feito.link && (
-            <button type="button" onClick={gerarLink} disabled={gerandoLink} data-testid="gerar-link-depois" className="mt-3 min-h-[44px] text-[0.75rem] font-bold text-muted underline disabled:opacity-50">
+            <button type="button" onClick={gerarLink} disabled={gerandoLink} data-testid="gerar-link-depois" className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center mt-3 disabled:opacity-50">
               {gerandoLink ? "Gerando…" : "Prefere mandar um link em vez da senha?"}
             </button>
           )}
@@ -158,7 +158,7 @@ export default function ComunidadeNovo() {
         <OutlineButton type="button" onClick={() => navigate(`/treinador/alunos/${feito.alunoId}`)} data-testid="ver-aluno-cadastrado">
           Ver o aluno
         </OutlineButton>
-        <button type="button" onClick={outro} className="w-full mt-1 min-h-[44px] text-[0.8125rem] font-bold text-greenText" data-testid="cadastrar-outro">
+        <button type="button" onClick={outro} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center w-full mt-1" data-testid="cadastrar-outro">
           Cadastrar outro aluno
         </button>
       </div>

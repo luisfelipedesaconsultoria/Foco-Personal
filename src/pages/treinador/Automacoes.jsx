@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { NoCampo, Titulo } from "../../components/Campo";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { useAutomacoes, useApiPost } from "../../hooks/useData";
-import { Card, Chip, ErrorState, ListaSkeleton, inputCls, OutlineButton, Recolhe } from "../../components/ui";
+import { Card, Chip, ErrorState, ListaSkeleton, inputCls, OutlineButton, Recolhe, TextoDestacado } from "../../components/ui";
 import { useToast } from "../../components/Toast";
 import BotaoVoltar from "../../components/BotaoVoltar";
 import { ativarPush } from "../../lib/push";
@@ -43,8 +43,8 @@ function EditorTexto({ chave, rotulo, texto, padrao, onSalvar }) {
       <input className={inputCls} aria-label={`Título: ${rotulo}`} value={titulo} onChange={(e) => setTitulo(e.target.value)} maxLength={80} />
       <textarea className={`${inputCls} resize-none mt-2`} rows={3} aria-label={`Mensagem: ${rotulo}`} value={corpo} onChange={(e) => setCorpo(e.target.value)} maxLength={300} />
       <div className="flex items-center gap-4 mt-1">
-        <button disabled={!mudou} onClick={() => onSalvar(chave, { titulo, corpo })} className="min-h-[44px] text-[0.8125rem] font-bold text-greenText disabled:opacity-40">Salvar texto</button>
-        <button onClick={() => { setTitulo(padrao.titulo); setCorpo(padrao.corpo); onSalvar(chave, null); }} className="min-h-[44px] text-[0.8125rem] text-muted underline">Voltar ao padrão</button>
+        <button disabled={!mudou} onClick={() => onSalvar(chave, { titulo, corpo })} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center disabled:opacity-40">Salvar texto</button>
+        <button onClick={() => { setTitulo(padrao.titulo); setCorpo(padrao.corpo); onSalvar(chave, null); }} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center">Voltar ao padrão</button>
       </div>
     </div>
   );
@@ -158,7 +158,7 @@ export default function Automacoes() {
     <div className="px-[18px] pt-4 pb-4 page-enter">
       <NoCampo><BotaoVoltar onClick={() => navigate(-1)} sobreCampo>Voltar</BotaoVoltar></NoCampo>
       <Titulo>Avisos e automações</Titulo>
-      <div className="text-[0.8125rem] text-muted mt-0.5 leading-relaxed">Escolha quais push você e seus alunos recebem. Já vem ligado o que mais faz sentido: mexa só no que quiser.</div>
+      <TextoDestacado compacto className="mt-0.5" texto={"Escolha quais push você e seus alunos recebem. Já vem ligado o que mais faz sentido: mexa só no que quiser."} />
 
       {loading ? (
         <ListaSkeleton />
@@ -190,10 +190,10 @@ export default function Automacoes() {
                     )}
                     {r.id === "pagamento" && <div className="text-[0.75rem] text-muted mt-2 leading-relaxed">Para as cobranças serem criadas sozinhas todo mês, defina valor e vencimento na ficha de cada aluno e ligue "Cobrar automaticamente".</div>}
                     {r.id === "avaliacao" && <div className="text-[0.75rem] text-muted mt-2 leading-relaxed">O intervalo e o modelo de cada aluno ficam na ficha dele.</div>}
-                    {r.id === "dicas" && <button onClick={() => navigate("/treinador/dicas")} className="mt-2 min-h-[44px] text-[0.8125rem] font-bold text-greenText" data-testid="abrir-dicas-alunos">Escolher dias e dicas</button>}
+                    {r.id === "dicas" && <button onClick={() => navigate("/treinador/dicas")} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center mt-2" data-testid="abrir-dicas-alunos">Escolher dias e dicas</button>}
                     {TEXTOS_DA_REGRA[r.id] && (
                       <>
-                        <button onClick={() => setAberto(aberto === r.id ? null : r.id)} className="mt-2 min-h-[44px] text-[0.8125rem] font-bold text-greenText">
+                        <button onClick={() => setAberto(aberto === r.id ? null : r.id)} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center mt-2">
                           {aberto === r.id ? "Fechar mensagem" : "Editar mensagem"}
                         </button>
                         {aberto === r.id && (
@@ -213,7 +213,7 @@ export default function Automacoes() {
                     <div className="flex items-start justify-between gap-4">
                       <div className="min-w-0">
                         <div className="font-bold text-[0.9375rem]">Receber neste aparelho</div>
-                        <div className="text-[0.8125rem] text-muted mt-1 leading-relaxed">Os push só chegam depois de ativados. Cada aparelho recebe os avisos de uma conta só: a última que ativou.</div>
+                        <TextoDestacado compacto className="mt-1" texto={"Os push só chegam depois de ativados. Cada aparelho recebe os avisos de uma conta só: a última que ativou."} />
                       </div>
                       {avisosAparelho ? (
                         <span className="text-[0.75rem] font-bold text-greenText bg-greenDim px-2.5 py-1.5 rounded-[12px] flex-shrink-0">Ativados</span>
@@ -230,7 +230,7 @@ export default function Automacoes() {
                     <div className="flex items-start justify-between gap-4">
                       <div>
                         <div className="font-bold text-[0.9375rem]">Quem sumiu</div>
-                        <div className="text-[0.8125rem] text-muted mt-1 leading-relaxed">Todo dia às 9h, o aluno que ficou de 3 a 14 dias sem treinar recebe um lembrete. No máximo um a cada 4 dias.</div>
+                        <TextoDestacado compacto className="mt-1" texto={"Todo dia às 9h, o aluno que ficou de 3 a 14 dias sem treinar recebe um lembrete. No máximo um a cada 4 dias."} />
                       </div>
                       <Interruptor ligado={sumiu ?? !!data.sumiu?.ativo} rotulo="Lembretes para quem sumiu" desabilitado={salvando} onChange={alternarSumiu} />
                     </div>

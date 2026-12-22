@@ -10,7 +10,7 @@ import { useToast } from "../../components/Toast";
 import { textoContato, textoSemRetorno, textoRetorno } from "../../lib/atencao";
 import ListaAjustes from "../../components/periodizacao/ListaAjustes";
 import { ReposicoesDoAluno } from "../../components/Reposicao";
-import { EmptyState, Recolhe, SectionLabel, Spinner } from "../../components/ui";
+import { EmptyState, Recolhe, SectionLabel, Spinner, TextoDestacado } from "../../components/ui";
 import { whatsappUrl } from "../../lib/format";
 import { IconChevronRight, IconCheck } from "../../icons";
 
@@ -84,7 +84,7 @@ export default function Atencao() {
           {aguardando.length > 0 && (
             <>
               <SectionLabel>Esperando sua aprovação · {aguardando.length}</SectionLabel>
-              <div className="text-[0.75rem] text-muted -mt-1 mb-2.5 leading-relaxed">Cadastraram-se sozinhos com o seu código. Só entram no app depois que você aprovar.</div>
+              <TextoDestacado compacto className="-mt-1 mb-2.5" texto={"Cadastraram-se sozinhos com o seu código. Só entram no app depois que você aprovar."} />
               <div className="space-y-2.5" role="list" aria-label="Alunos esperando aprovação">
                 {aguardando.map((a) => (
                   <AprovarAluno key={a.id} aluno={a} decidir={decidirAluno} abrirFicha={() => navigate(`/treinador/alunos/${a.id}`)} />
@@ -191,7 +191,7 @@ export default function Atencao() {
           {cuidados.length > 0 && (
             <>
               <SectionLabel>Cuidar dos alunos · {cuidados.length}</SectionLabel>
-              <div className="text-[0.75rem] text-muted -mt-1 mb-2.5 leading-relaxed">Mensagens prontas para aprovar. Um toque e o aviso vai para o aluno.</div>
+              <TextoDestacado compacto className="-mt-1 mb-2.5" texto={"Mensagens prontas para aprovar. Um toque e o aviso vai para o aluno."} />
               <div role="list" aria-label="Avisos de cuidado">
                 {(verTodosCuidados ? cuidados : cuidados.slice(0, 3)).map((c) => (
                   <CartaoSugestao key={`${c.alunoId}-${c.tipo}-${c.chave}`} item={c} agir={agirCuidado} />
@@ -225,7 +225,7 @@ export default function Atencao() {
       )}
 
       {!carregando && itens.length > 0 && (
-        <button onClick={() => navigate("/treinador/ajustes")} className="mt-3 min-h-[44px] text-[0.8125rem] font-bold text-muted underline">
+        <button onClick={() => navigate("/treinador/ajustes")} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center mt-3">
           Ver todos os ajustes dos treinos
         </button>
       )}

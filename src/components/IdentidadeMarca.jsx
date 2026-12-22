@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Card } from "./ui";
+import { Card, TextoDestacado } from "./ui";
 import { useToast } from "./Toast";
 import { useApiPost } from "../hooks/useData";
 import { PALETA_MARCA, aplicarMarca, MARCA_PADRAO } from "../lib/tema";
@@ -33,7 +33,7 @@ export default function IdentidadeMarca({ corAtual, onSalvo }) {
 
   return (
     <Card>
-      <div className="text-[0.8125rem] text-muted leading-relaxed">Escolha a cor do seu app. Seus alunos veem o app inteiro nessa cor.</div>
+      <TextoDestacado compacto texto={"Escolha a cor do seu app. Seus alunos veem o app inteiro nessa cor."} />
       <div className="flex flex-wrap gap-3 mt-3.5" role="radiogroup" aria-label="Cor da marca">
         {PALETA_MARCA.map((p) => (
           <button

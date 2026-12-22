@@ -83,7 +83,7 @@ function Construtor({ inicial, onClose, onSalvo }) {
         {perguntas.map((p) => (
           <div key={p.key} className="flex items-center justify-between gap-2 min-h-[44px] text-[0.875rem]">
             <span className="break-words">{p.label} <span className="text-muted">· {NOME_TIPO[p.tipo]}</span></span>
-            <button onClick={() => setCampos((l) => l.filter((c) => c.key !== p.key))} className="min-h-[44px] px-2 text-[0.75rem] font-bold text-coral">Tirar</button>
+            <button onClick={() => setCampos((l) => l.filter((c) => c.key !== p.key))} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center !text-coral">Tirar</button>
           </div>
         ))}
         <div className="grid grid-cols-[1fr_auto] gap-2">
@@ -96,7 +96,7 @@ function Construtor({ inicial, onClose, onSalvo }) {
             </select>
           </Campo>
         </div>
-        <button onClick={adicionarPergunta} disabled={!pergunta.trim()} className="mt-1 min-h-[44px] text-[0.8125rem] font-bold text-greenText disabled:opacity-40">Adicionar pergunta</button>
+        <button onClick={adicionarPergunta} disabled={!pergunta.trim()} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center mt-1 disabled:opacity-40">Adicionar pergunta</button>
       </div>
       <div className="text-[0.8125rem] text-muted mt-3" aria-live="polite">{campos.length} {campos.length === 1 ? "item escolhido" : "itens escolhidos"}</div>
       <PrimaryButton onClick={salvar} disabled={salvando}>{salvando ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : "Salvar modelo"}</PrimaryButton>
@@ -165,11 +165,11 @@ export default function ModelosAvaliacao() {
                 </button>
                 {confirmar === m.id ? (
                   <div className="flex flex-col items-end flex-shrink-0">
-                    <button onClick={() => excluir(m)} className="min-h-[44px] text-[0.75rem] font-bold text-coral">Apagar</button>
+                    <button onClick={() => excluir(m)} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center !text-coral">Apagar</button>
                     <button onClick={() => setConfirmar(null)} className="min-h-[44px] text-[0.75rem] text-muted">Não</button>
                   </div>
                 ) : (
-                  <button onClick={() => setConfirmar(m.id)} className="min-h-[44px] px-2 text-[0.75rem] font-bold text-coral flex-shrink-0">Excluir</button>
+                  <button onClick={() => setConfirmar(m.id)} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center flex-shrink-0 !text-coral">Excluir</button>
                 )}
               </div>
             </Card>
@@ -183,7 +183,7 @@ export default function ModelosAvaliacao() {
           <Card key={m.id} className="!p-3.5">
             <div className="font-bold text-[0.9375rem]">{m.nome}</div>
             <div className="text-[0.75rem] text-muted mt-0.5 leading-snug">{m.descricao}</div>
-            <button onClick={() => setConstrutor({ inicial: { nome: `${m.nome} (meu)`, campos: m.campos } })} className="mt-1 min-h-[44px] text-[0.8125rem] font-bold text-greenText">Usar como base e personalizar</button>
+            <button onClick={() => setConstrutor({ inicial: { nome: `${m.nome} (meu)`, campos: m.campos } })} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center mt-1">Usar como base e personalizar</button>
           </Card>
         ))}
       </div>

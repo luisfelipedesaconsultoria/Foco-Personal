@@ -1,5 +1,5 @@
 import React, { useRef, useState } from "react";
-import { Card, PrimaryButton, Spinner, inputCls } from "./ui";
+import { Card, PrimaryButton, Spinner, inputCls, TextoDestacado } from "./ui";
 import FotoPerfil from "./FotoPerfil";
 import { useAuth } from "../hooks/useAuth";
 import { useToast } from "./Toast";
@@ -103,13 +103,13 @@ export default function IdentidadePersonal({ treinador }) {
         </div>
         <div className="min-w-0">
           <div className="font-bold text-[0.8125rem]">Logo da sua marca</div>
-          <div className="text-[0.75rem] text-muted leading-relaxed">PNG com fundo transparente fica melhor. Aparece em destaque nos cartões que o aluno compartilha.</div>
+          <TextoDestacado compacto texto={"PNG com fundo transparente fica melhor. Aparece em destaque nos cartões que o aluno compartilha."} />
           <div className="flex items-center gap-3 mt-0.5">
-            <button onClick={() => inputLogo.current?.click()} disabled={enviando} className="min-h-[36px] text-[0.8125rem] font-bold text-greenText inline-flex items-center gap-1.5">
+            <button onClick={() => inputLogo.current?.click()} disabled={enviando} className="f-btn-sm f-btn-s btn-3d justify-center gap-1.5">
               <IconCamera size={14} /> {logo ? "Trocar logo" : "Adicionar logo"}
             </button>
             {logo && (
-              <button onClick={tirarLogo} disabled={enviando} className="min-h-[36px] text-[0.8125rem] font-bold text-muted">
+              <button onClick={tirarLogo} disabled={enviando} className="f-btn-sm f-btn-s btn-3d justify-center">
                 Remover
               </button>
             )}

@@ -25,7 +25,7 @@ export default function SeletorMetodo({ nome, modalidade, valor, onChange }) {
         </div>
       ))}
       {outros.length > 0 && (
-        <button type="button" onClick={() => setTodos((v) => !v)} aria-expanded={todos} className="mt-2 min-h-[44px] text-[0.8125rem] font-bold text-greenText">
+        <button type="button" onClick={() => setTodos((v) => !v)} aria-expanded={todos} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center mt-2">
           {todos ? "Mostrar só os indicados" : "Mais métodos"}
         </button>
       )}

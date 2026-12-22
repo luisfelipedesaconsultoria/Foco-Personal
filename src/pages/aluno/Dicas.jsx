@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { NoCampo, Titulo } from "../../components/Campo";
 import BotaoVoltar from "../../components/BotaoVoltar";
-import { Card, EmptyState, ErrorState, ListaSkeleton } from "../../components/ui";
+import { Card, EmptyState, ErrorState, ListaSkeleton, TextoDestacado } from "../../components/ui";
 import FiltroAssunto from "../../components/FiltroAssunto";
 import MaisItens from "../../components/MaisItens";
 import { useDicasAluno } from "../../hooks/useData";
@@ -37,7 +37,7 @@ export default function Dicas() {
     <div className="px-[18px] pt-4 pb-4 page-enter" data-testid="dicas-aluno">
       <NoCampo><BotaoVoltar onClick={() => navigate("/aluno/perfil")} sobreCampo>Conta</BotaoVoltar></NoCampo>
       <Titulo>Dicas do seu personal</Titulo>
-      <div className="text-[0.8125rem] text-muted mt-0.5 leading-relaxed">Escolhidas para o seu nível e o seu objetivo. Quando chega uma nova, você recebe um aviso.</div>
+      <TextoDestacado compacto className="mt-0.5" texto={"Escolhidas para o seu nível e o seu objetivo. Quando chega uma nova, você recebe um aviso."} />
 
       {loading ? (
         <ListaSkeleton />

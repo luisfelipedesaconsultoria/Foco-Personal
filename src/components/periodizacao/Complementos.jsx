@@ -1,5 +1,5 @@
 import React from "react";
-import { Chip } from "../ui";
+import { Chip, TextoDestacado } from "../ui";
 import Interruptor from "../Interruptor";
 
 export const COMPLEMENTOS_VAZIO = { mobilidade: false, alongamento: null, cardio: null, cardioMin: 10 };
@@ -52,7 +52,7 @@ export default function Complementos({ valor, onChange, sugestao, onUsarSugestao
   const igual = sugestao && sugestao.mobilidade === v.mobilidade && (sugestao.alongamento || null) === v.alongamento && (sugestao.cardio || null) === v.cardio && (!v.cardio || sugestao.cardioMin === v.cardioMin);
   return (
     <div>
-      <div className="text-[0.8125rem] text-muted leading-relaxed">Entram em todos os treinos do programa, com vídeo. Você muda ou tira qualquer um.</div>
+      <TextoDestacado compacto texto={"Entram em todos os treinos do programa, com vídeo. Você muda ou tira qualquer um."} />
 
       {sugestao && (
         <div className="mt-3 rounded-[14px] px-3.5 py-3 bg-greenDim" role="status">

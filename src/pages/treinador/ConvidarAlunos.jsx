@@ -3,7 +3,7 @@ import { Titulo } from "../../components/Campo";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { useConvites } from "../../hooks/useConvites";
 import { useToast } from "../../components/Toast";
-import { Badge, Card, Chip, ErrorState, SectionLabel, Spinner, inputCls, rotuloCls } from "../../components/ui";
+import { Badge, Card, Chip, ErrorState, SectionLabel, Spinner, inputCls, rotuloCls, TextoDestacado } from "../../components/ui";
 import Interruptor from "../../components/Interruptor";
 import { whatsappUrl } from "../../lib/format";
 import { suave } from "../../lib/tema";
@@ -118,7 +118,7 @@ export default function ConvidarAlunos() {
     <div className="px-[18px] pt-5 pb-8 page-enter" data-testid="convidar-alunos">
       <BotaoVoltar onClick={() => navigate("/treinador/mais")}>Mais</BotaoVoltar>
       <Titulo>Convidar alunos</Titulo>
-      <div className="text-[0.8125rem] text-muted mt-1 leading-relaxed">O aluno cria a própria conta na tela de entrada do app, com o seu código. Você decide quem entra.</div>
+      <TextoDestacado compacto className="mt-1" texto={"O aluno cria a própria conta na tela de entrada do app, com o seu código. Você decide quem entra."} />
 
       <SectionLabel>Seu código</SectionLabel>
       <Card className={geral.ativo ? "" : "opacity-70"}>
@@ -169,7 +169,7 @@ export default function ConvidarAlunos() {
               </div>
             </div>
           ) : (
-            <button onClick={() => setConfirmarTroca(true)} className="min-h-[44px] text-[0.8125rem] font-bold text-muted underline">
+            <button onClick={() => setConfirmarTroca(true)} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center">
               Gerar outro código
             </button>
           )}
@@ -260,13 +260,13 @@ export default function ConvidarAlunos() {
                       <a href={whatsappUrl(cv.telefone || "", textoConvite(cv.nome || "", cv.link, marca))} target="_blank" rel="noopener noreferrer" className="min-h-[44px] px-4 rounded-[14px] bg-surface2 font-bold text-[0.8125rem] toque flex items-center">
                         Enviar de novo
                       </a>
-                      <button disabled={ocupado} onClick={() => guardar(() => c.revogar(cv.id), "Convite cancelado.")} aria-label={`Cancelar convite ${cv.codigo}`} className="min-h-[44px] px-3 text-[0.8125rem] font-bold text-muted underline">
+                      <button disabled={ocupado} onClick={() => guardar(() => c.revogar(cv.id), "Convite cancelado.")} aria-label={`Cancelar convite ${cv.codigo}`} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center">
                         Cancelar
                       </button>
                     </div>
                   )}
                   {cv.estado === "usado" && cv.alunoId && (
-                    <button onClick={() => navigate(`/treinador/alunos/${cv.alunoId}`)} className="mt-2 min-h-[44px] text-[0.8125rem] font-bold text-greenText underline">
+                    <button onClick={() => navigate(`/treinador/alunos/${cv.alunoId}`)} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center mt-2">
                       Ver o aluno
                     </button>
                   )}

@@ -32,7 +32,7 @@ function ListaInscritos({ ev, onMudou }) {
         <li key={i.alunoId} className="flex items-center gap-3 min-h-[44px]">
           <span className="flex-1 min-w-0 truncate text-[0.875rem] font-bold">{i.nome}</span>
           <span className={`text-[0.75rem] font-extrabold ${i.situacao === "confirmada" ? "text-greenText" : "text-muted"}`}>{i.situacao === "confirmada" ? "Confirmado" : "Na espera"}</span>
-          <button onClick={() => remover(i.alunoId)} disabled={ocupado === i.alunoId} aria-label={`Remover ${i.nome} da lista`} className="min-h-[44px] px-2 text-[0.75rem] font-bold text-coral disabled:opacity-50">Remover</button>
+          <button onClick={() => remover(i.alunoId)} disabled={ocupado === i.alunoId} aria-label={`Remover ${i.nome} da lista`} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center disabled:opacity-50 !text-coral">Remover</button>
         </li>
       ))}
     </ul>

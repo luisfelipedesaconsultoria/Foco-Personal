@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Card, Chip, Recolhe, Spinner } from "../ui";
+import { Card, Chip, Recolhe, Spinner, TextoDestacado } from "../ui";
 import { Sugerido, PorQue } from "../corrida/FiltrosManuais";
 import { suave } from "../../lib/tema";
 import { IconCheck } from "../../icons";
@@ -103,7 +103,7 @@ export default function MontadoDoZero({ montado, selecionado, ocupado, onEscolhe
                 </div>
                 <PorQue porque={LITERATURA.enfase.porque} fonte={LITERATURA.enfase.fonte} rotulo="O que a literatura diz" />
               </div>
-              <button type="button" disabled={ocupado} onClick={() => onAjustar({ variar: v.variar + 1 })} className="min-h-[44px] px-1 text-[0.8125rem] font-bold text-greenText underline underline-offset-2 toque" data-testid="montado-variar">Trocar os exercícios por outros equivalentes</button>
+              <button type="button" disabled={ocupado} onClick={() => onAjustar({ variar: v.variar + 1 })} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center toque" data-testid="montado-variar">Trocar os exercícios por outros equivalentes</button>
             </div>
           </Recolhe>
 
@@ -112,7 +112,7 @@ export default function MontadoDoZero({ montado, selecionado, ocupado, onEscolhe
             <div className="text-[0.75rem] text-muted mt-2 leading-snug">
               Séries por semana: {op.grupos.filter((g) => montado.volumeSemanal[g.id]).map((g) => `${g.nome.toLowerCase()} ${montado.volumeSemanal[g.id]}`).join(" · ")}.
             </div>
-            <p className="text-[0.75rem] text-muted mt-1 leading-snug">Base: mais séries por semana e treinar cada músculo duas vezes dão mais hipertrofia, numa relação graduada (Schoenfeld, Ogborn e Krieger, 2016 e 2017). Iniciante começa com menos (ACSM, 2009).</p>
+            <TextoDestacado compacto className="mt-1" texto={"Base: mais séries por semana e treinar cada músculo duas vezes dão mais hipertrofia, numa relação graduada (Schoenfeld, Ogborn e Krieger, 2016 e 2017). Iniciante começa com menos (ACSM, 2009)."} />
           </Recolhe>
 
           {montado.avisos.map((a) => <p key={a} className="text-[0.8125rem] leading-snug" style={{ color: "rgb(var(--c-atencao-texto))" }} role="note">{a}</p>)}

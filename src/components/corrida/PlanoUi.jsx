@@ -2,36 +2,7 @@ import React from "react";
 import { corDaZona, faixaDeRitmo, faixaDeFc } from "../../lib/zonasCorrida";
 import { PAPEL, TIPO_SESSAO, DIAS_LONGOS, diaDaSemana, dataCurta, km, minTexto, quantoDoBloco } from "../../lib/corridaUi";
 import { IconChevronRight } from "../../icons";
-
-// Título de um grupo de campos nas telas de corrida: barra da marca e texto forte, para o olho achar onde cada escolha começa.
-export function RotuloCampo({ children, className = "" }) {
-  return (
-    <div className={`flex items-center gap-2 text-[0.9375rem] font-extrabold leading-snug mb-2 ${className}`}>
-      <span className="w-1 h-4 rounded-full bg-green flex-shrink-0" aria-hidden="true" />
-      <span>{children}</span>
-    </div>
-  );
-}
-
-// Destaca o que importa num texto corrido: a primeira frase vira o título do trecho e os números com unidade, os dias da semana
-// e as palavras-chave do treino ficam em negrito. `ate`: quantas frases mostrar (o resto some até o aluno pedir).
-const DESTAQUE = /((?<![\p{L}\d])\d+(?:[.,]\d+)?\s?(?:km|min|bpm|%|semanas?|dias?)(?![\p{L}])|(?<![\p{L}])(?:segunda|terça|quarta|quinta|sexta|sábado|domingo|longão|ladeira)(?![\p{L}]))/giu;
-export const frases = (texto) => String(texto || "").split(/(?<=[.!?])\s+(?=[\p{Lu}])/u).filter(Boolean);
-const comDestaque = (frase) => frase.split(DESTAQUE).map((p, i) => (i % 2 ? <b key={i} className="text-ink">{p}</b> : p));
-
-export function TextoDestacado({ texto, ate = null, titulo = true, className = "" }) {
-  const todas = frases(texto);
-  if (!todas.length) return null;
-  const vistas = ate ? todas.slice(0, ate) : todas;
-  const [primeira, ...resto] = vistas;
-  const comTitulo = titulo && todas.length > 1;
-  return (
-    <div className={`space-y-1 ${className}`}>
-      <p className={comTitulo ? "text-[0.9375rem] font-bold leading-snug" : "text-[0.8125rem] leading-relaxed"}>{comTitulo ? primeira : comDestaque(primeira)}</p>
-      {resto.map((f, i) => <p key={i} className="text-[0.8125rem] leading-relaxed text-muted">{comDestaque(f)}</p>)}
-    </div>
-  );
-}
+import { TextoDestacado } from "../ui";
 
 // A orientação de um treino ("como fazer"), num quadro à parte para não se perder no meio dos números.
 export function NotaDoTreino({ nota }) {

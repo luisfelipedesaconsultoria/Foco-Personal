@@ -54,7 +54,7 @@ export default function PainelAvisos({ papel, avisos, onClose }) {
           <h2 className="font-display text-[1.125rem] font-extrabold">Avisos</h2>
           <div className="flex items-center">
             {naoLidos > 0 && (
-              <button onClick={() => marcarLidas(null)} className="min-h-[44px] px-2 text-[0.75rem] font-bold text-greenText">
+              <button onClick={() => marcarLidas(null)} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center">
                 Marcar tudo como lido
               </button>
             )}

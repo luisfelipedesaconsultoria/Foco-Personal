@@ -92,7 +92,7 @@ export default function PublicarRelatorio() {
         <div className="text-[0.75rem] text-muted mt-1">{tipo === "periodo" ? `O relatório de ${periodo?.label || "—"} já pode ser visto no app. Toque para abrir.` : `${TIPOS[tipo].corpo} Toque para abrir.`}</div>
       </Card>
       {alunoId && (
-        <button type="button" onClick={() => navigate(`/treinador/alunos/${alunoId}/relatorio`)} data-testid="publicar-ver-relatorio" className="w-full min-h-[44px] mt-3 text-[0.8125rem] font-bold text-greenText underline">
+        <button type="button" onClick={() => navigate(`/treinador/alunos/${alunoId}/relatorio`)} data-testid="publicar-ver-relatorio" className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center w-full mt-3">
           Ver o relatório de {aluno?.nome?.split(" ")[0] || "aluno"} antes de enviar
         </button>
       )}

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useTreinoSessoes, useDetalheSessao, useMarcarRevisao } from "../hooks/useData";
-import { Card, Sheet, ListaSkeleton, EmptyState, ErrorState, Badge, Recolhe } from "./ui";
+import { Card, Sheet, ListaSkeleton, EmptyState, ErrorState, Badge, Recolhe, TextoDestacado } from "./ui";
 import { Numero } from "./treino/TreinoUI";
 import { nomeLimpo, METODOS, agruparBlocos, resumoDosExtras } from "../lib/metodos";
 import { suave } from "../lib/tema";
@@ -167,7 +167,7 @@ export default function HistoricoTreino({ alunoId, versao = 0, treinador = false
               </li>
             ))}
           </ul>
-          {!treinador && <div className="text-[0.75rem] text-muted mt-2">Seu treinador foi avisado. Se a dor persistir, procure um profissional de saúde.</div>}
+          {!treinador && <TextoDestacado compacto className="mt-2" texto={"Seu treinador foi avisado. Se a dor persistir, procure um profissional de saúde."} />}
         </Card>
       )}
 

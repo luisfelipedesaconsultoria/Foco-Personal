@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Sheet, Spinner } from "./ui";
+import { Sheet, Spinner, TextoDestacado } from "./ui";
 import { useToast } from "./Toast";
 import { gerarImagem, entregarImagem, temaDoApp, FORMATOS_IMAGEM } from "../lib/cartaoImagem";
 import { IconSend } from "../icons";
@@ -82,7 +82,7 @@ function Previa({ tipo, dados, nomeArquivo, titulo, sensivel, onClose }) {
         {gerando && !url ? <Spinner size={22} /> : url ? <img src={url} alt="Prévia da imagem para compartilhar" className="w-full h-full object-contain" /> : null}
       </div>
       {erro && <div role="alert" className="text-[0.8125rem] text-coral mt-3">{erro}</div>}
-      {fotosOmitidas && <div className="text-[0.75rem] text-muted mt-3 leading-relaxed">As fotos não puderam entrar na imagem neste aparelho. O restante foi gerado normalmente.</div>}
+      {fotosOmitidas && <TextoDestacado compacto className="mt-3" texto={"As fotos não puderam entrar na imagem neste aparelho. O restante foi gerado normalmente."} />}
       {sensivel && (
         <label className="flex items-center gap-3 mt-4 min-h-[44px] text-[0.875rem] font-semibold">
           <input type="checkbox" checked={mostrar} onChange={(e) => setMostrar(e.target.checked)} className="w-5 h-5 accent-[rgb(var(--c-marca))]" />

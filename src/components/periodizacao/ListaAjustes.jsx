@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useAjustesAcoes } from "../../hooks/useData";
 import { useToast } from "../Toast";
-import { Card, Badge, Sheet, Spinner, OutlineButton } from "../ui";
+import { Card, Badge, Sheet, Spinner, OutlineButton, TextoDestacado } from "../ui";
 import { suave } from "../../lib/tema";
 
 const kg = (n) => `${String(Math.round(Number(n) * 100) / 100).replace(".", ",")} kg`;
@@ -55,7 +55,7 @@ function TrocarPorDor({ item, onClose, onTrocado }) {
       {lista === null ? (
         <div className="flex justify-center py-6"><Spinner size={20} color="rgb(var(--c-marca))" /></div>
       ) : !lista.length ? (
-        <div className="text-[0.8125rem] text-muted py-4">Não encontrei equivalentes na biblioteca. Edite o treino do aluno para escolher outro.</div>
+        <TextoDestacado compacto className="py-4" texto={"Não encontrei equivalentes na biblioteca. Edite o treino do aluno para escolher outro."} />
       ) : (
         <div className="space-y-2 mt-3">
           {lista.map((a) => (

@@ -10,7 +10,7 @@ import { SeletorMeta, MetaDestaque } from "../../components/aula/MetaUI";
 import TelaCheiaTreino from "../../components/aula/TelaCheiaTreino";
 import { EscadaZonas } from "../../components/aula/PainelBPM";
 import { rotuloMeta } from "../../lib/metas";
-import { Card, SectionLabel, Sheet, BarraProgresso, ProgressRing, PrimaryButton, OutlineButton, Spinner, Recolhe } from "../../components/ui";
+import { Card, SectionLabel, Sheet, BarraProgresso, ProgressRing, PrimaryButton, OutlineButton, Spinner, Recolhe, TextoDestacado } from "../../components/ui";
 import { calcularXP, nivelDoXP } from "../../lib/gamificacao";
 import { mmss } from "../../lib/aoVivo";
 import { suave } from "../../lib/tema";
@@ -114,7 +114,7 @@ function AulaDisponivel({ t, aluno }) {
         <Sheet title="Entrar na aula" onClose={() => setAbrindo(false)}>
           <div className="text-[0.875rem] leading-relaxed">
             <b>{t.aulaAtiva.titulo}</b>
-            <div className="text-muted text-[0.8125rem] mt-1">Seu personal vai ver sua frequência cardíaca em tempo real durante a aula. Você conecta o bracelete e confere o sinal; o tempo só começa quando a aula for iniciada. Você pode sair a qualquer momento.</div>
+            <TextoDestacado compacto className="mt-1" texto={"Seu personal vai ver sua frequência cardíaca em tempo real durante a aula. Você conecta o bracelete e confere o sinal; o tempo só começa quando a aula for iniciada. Você pode sair a qualquer momento."} />
           </div>
           <label className="flex items-start gap-2.5 mt-4 text-[0.8125rem] text-muted leading-relaxed cursor-pointer">
             <input type="checkbox" checked={aceito} onChange={(e) => setAceito(e.target.checked)} className="mt-0.5 w-5 h-5 accent-[rgb(var(--c-marca))] flex-shrink-0" />
@@ -123,7 +123,7 @@ function AulaDisponivel({ t, aluno }) {
           <PrimaryButton onClick={entrar} disabled={!aceito || t.entrando}>
             {t.entrando ? <Spinner size={18} color="rgb(var(--c-on-marca))" /> : <><IconBluetooth size={16} color="rgb(var(--c-on-marca))" /> Entrar e conectar bracelete</>}
           </PrimaryButton>
-          {!t.treino.supported && <div className="text-[0.75rem] text-muted mt-2.5 leading-relaxed">Este navegador não conecta braceletes. Use Chrome ou Edge (no iPhone, o app Bluefy).</div>}
+          {!t.treino.supported && <TextoDestacado compacto className="mt-2.5" texto={"Este navegador não conecta braceletes. Use Chrome ou Edge (no iPhone, o app Bluefy)."} />}
         </Sheet>
       )}
     </>
@@ -138,7 +138,7 @@ function IniciarTreino({ t, liberado }) {
     return (
       <Card data-testid="cardio-extra-desligado" className="text-center py-7">
         <div className="font-bold text-[0.9375rem] mb-1">Cardio por conta não liberado</div>
-        <div className="text-[0.8125rem] text-muted leading-relaxed">Seu personal deixou o cardio para a aula ao vivo e para dentro do treino. Quando ele abrir uma aula, ela aparece aqui.</div>
+        <TextoDestacado compacto texto={"Seu personal deixou o cardio para a aula ao vivo e para dentro do treino. Quando ele abrir uma aula, ela aparece aqui."} />
       </Card>
     );
   }
@@ -167,7 +167,7 @@ function IniciarTreino({ t, liberado }) {
       </div>
       <div>
         <div className="font-display font-bold text-[1.0625rem] mb-1">Cardio extra com bracelete</div>
-        <div className="text-[0.8125rem] text-muted leading-relaxed">Funciona com qualquer bracelete BLE (COOSPO, Polar, Garmin…). Primeiro você conecta e confere o sinal; o tempo só começa quando você tocar em Começar. Cada minuto nas zonas vira ponto de esforço e XP.</div>
+        <TextoDestacado compacto texto={"Funciona com qualquer bracelete BLE (COOSPO, Polar, Garmin…). Primeiro você conecta e confere o sinal; o tempo só começa quando você tocar em Começar. Cada minuto nas zonas vira ponto de esforço e XP."} />
       </div>
       {x.error && <div className="text-xs text-coral">{x.error}</div>}
       {t.gam && (
@@ -291,7 +291,7 @@ function TreinoNoAr({ t, gam }) {
         </div>
         {t.meta && <MetaDestaque tamanho="m" meta={t.meta} medido={{ calorias: x.calories, zonasSeg: x.zonasSeg }} />}
         <div className="mt-3.5"><ZonasBarra zonasSeg={x.zonasSeg} altura={10} /></div>
-        {t.naAula && <div className="text-[0.75rem] text-muted mt-3 leading-relaxed">Seu personal está vendo sua frequência cardíaca. O treino continua ligado se você abrir outras telas.</div>}
+        {t.naAula && <TextoDestacado compacto className="mt-3" texto={"Seu personal está vendo sua frequência cardíaca. O treino continua ligado se você abrir outras telas."} />}
       </div>
 
       {pausado && (
@@ -333,7 +333,7 @@ function TreinoNoAr({ t, gam }) {
               if (r) setConfirmando(false);
             }}
             disabled={t.finalizando}
-            className="w-full min-h-[44px] mt-1 text-[0.8125rem] font-bold text-muted underline disabled:opacity-50"
+            className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center w-full mt-1 disabled:opacity-50"
           >
             Foi sem querer? Finalizar sem registrar
           </button>

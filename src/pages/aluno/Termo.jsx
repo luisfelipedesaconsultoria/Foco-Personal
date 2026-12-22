@@ -128,7 +128,7 @@ export default function Termo() {
             {erro}
           </div>
         )}
-        <button type="button" onClick={async () => { await logout(); navigate("/", { replace: true }); }} className="mt-6 text-[0.75rem] text-muted underline py-2">
+        <button type="button" onClick={async () => { await logout(); navigate("/", { replace: true }); }} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center mt-6">
           Sair
         </button>
       </form>

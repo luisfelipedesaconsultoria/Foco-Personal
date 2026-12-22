@@ -58,7 +58,7 @@ export default function Caixa() {
       <div className="flex items-center justify-end">
         <Titulo>Caixa de entrada</Titulo>
         {data?.naoLidos > 0 && (
-          <button onClick={() => post("/api/caixa?acao=lidas", {}).then(refetch)} className="min-h-[44px] text-[0.75rem] font-bold text-muted underline">
+          <button onClick={() => post("/api/caixa?acao=lidas", {}).then(refetch)} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center">
             Marcar tudo como lido
           </button>
         )}

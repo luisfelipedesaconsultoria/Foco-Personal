@@ -52,7 +52,7 @@ export default function JornadaAluno() {
         <button type="button" onClick={() => navigate(proximo.rota)} className="toque inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-[12px] bg-green text-onGreen text-[0.8125rem] font-extrabold">
           Ir agora <IconArrowRight size={16} />
         </button>
-        <button type="button" onClick={adiar} className="min-h-[44px] px-3 text-[0.8125rem] font-bold text-muted">Agora não</button>
+        <button type="button" onClick={adiar} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center">Agora não</button>
       </div>
     </section>
   );

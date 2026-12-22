@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Card, PrimaryButton, OutlineButton, Spinner, inputCls } from "./ui";
+import { Card, PrimaryButton, OutlineButton, Spinner, inputCls, TextoDestacado } from "./ui";
 import { useToast } from "./Toast";
 import { useApiPost } from "../hooks/useData";
 
@@ -70,10 +70,10 @@ export default function ConfigPix({ pixAtual, onSalvo }) {
           <div className="text-[0.8125rem] font-bold mt-1 break-all">{atual.chave}</div>
           <div className="text-[0.75rem] text-muted mt-1.5 leading-relaxed">Seus alunos veem esta chave (e o QR code) ao pagar a cobrança que você registrar em Financeiro.</div>
           <div className="flex items-center gap-4 mt-3">
-            <button onClick={() => setEditando(true)} className="text-[0.75rem] font-bold text-greenText">
+            <button onClick={() => setEditando(true)} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center">
               Trocar chave
             </button>
-            <button onClick={remover} disabled={salvando} className="text-[0.75rem] font-bold text-coral disabled:opacity-50">
+            <button onClick={remover} disabled={salvando} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center disabled:opacity-50 !text-coral">
               Remover
             </button>
           </div>
@@ -81,7 +81,7 @@ export default function ConfigPix({ pixAtual, onSalvo }) {
       ) : !editando ? (
         <>
           <div className="font-bold text-[0.78125rem]">Receba pelos seus alunos via Pix</div>
-          <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">Cadastre sua chave. Cada cobrança que você registrar mostra ao aluno o QR code e o copia e cola, já com o valor.</div>
+          <TextoDestacado compacto className="mt-1" texto={"Cadastre sua chave. Cada cobrança que você registrar mostra ao aluno o QR code e o copia e cola, já com o valor."} />
           <PrimaryButton onClick={() => setEditando(true)}>Cadastrar chave Pix</PrimaryButton>
         </>
       ) : (

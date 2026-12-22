@@ -77,7 +77,7 @@ export default function EvolucaoFotos({ alunoId, modo = "aluno", aluno }) {
             </div>
           </div>
           {rodadas.length > 0 && podeRegistrar && (
-            <button onClick={registrar} disabled={ocupado} className="min-h-[40px] font-extrabold text-[0.8125rem] text-greenText flex-shrink-0 disabled:opacity-50">
+            <button onClick={registrar} disabled={ocupado} className="f-btn-sm f-btn-s btn-3d justify-center flex-shrink-0 disabled:opacity-50">
               {ocupado ? <Spinner size={14} color="rgb(var(--c-marca))" /> : "Nova rodada"}
             </button>
           )}

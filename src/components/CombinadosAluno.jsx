@@ -3,7 +3,7 @@ import { useOutletContext } from "react-router-dom";
 import { useApiPost, useAutomacoes } from "../hooks/useData";
 import { useAuth } from "../hooks/useAuth";
 import { useToast } from "./Toast";
-import { Card, Chip, inputCls } from "./ui";
+import { Card, Chip, inputCls, TextoDestacado } from "./ui";
 import LinhaModo from "./LinhaModo";
 import { ASSINATURAS, rotuloAssinatura } from "../lib/movimento";
 import { TOLERANCIAS, AVISO_HORAS, REPOR_DIAS, AVISOS_DO_ALUNO, SINAIS_ATENCAO, AVISOS_DE_CUIDADO, ACOES_DO_ASSISTENTE, PADRAO_REGRAS, rotuloTolerancia, rotuloAviso, rotuloPrazo } from "../lib/regras";
@@ -132,7 +132,7 @@ export default function CombinadosAluno({ aluno, onSalvo }) {
           </>
         )}
         {p.falta && Object.keys(p.falta).length > 1 && (
-          <button disabled={salvando} onClick={() => enviar({ falta: { avisoHoras: null, reporDias: null, semAviso: null } }, "Prazos voltam ao geral.")} className="mt-3 min-h-[44px] text-[0.8125rem] font-bold text-muted underline">Voltar os prazos ao geral</button>
+          <button disabled={salvando} onClick={() => enviar({ falta: { avisoHoras: null, reporDias: null, semAviso: null } }, "Prazos voltam ao geral.")} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center mt-3">Voltar os prazos ao geral</button>
         )}
       </Card>
 
@@ -303,12 +303,12 @@ export default function CombinadosAluno({ aluno, onSalvo }) {
             ))}
           </div>
         ) : (
-          <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">Nenhuma regra vale para este aluno. Ele não vê a seção Combinados.</div>
+          <TextoDestacado compacto className="mt-1" texto={"Nenhuma regra vale para este aluno. Ele não vê a seção Combinados."} />
         )}
       </Card>
 
       {Object.keys(p).length > 0 && (
-        <button disabled={salvando} onClick={() => enviar({ restaurar: true }, "Tudo volta ao geral para este aluno.")} className="mt-4 min-h-[44px] text-[0.8125rem] font-bold text-muted underline">Voltar tudo ao geral</button>
+        <button disabled={salvando} onClick={() => enviar({ restaurar: true }, "Tudo volta ao geral para este aluno.")} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center mt-4">Voltar tudo ao geral</button>
       )}
     </div>
   );

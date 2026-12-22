@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Titulo, NoCampo } from "../../components/Campo";
 import BotaoVoltar from "../../components/BotaoVoltar";
 import CartaoSugestao from "../../components/CartaoSugestao";
-import { EmptyState, Spinner } from "../../components/ui";
+import { EmptyState, Spinner, TextoDestacado } from "../../components/ui";
 import { useAssistente } from "../../hooks/useData";
 import { IconCheck } from "../../icons";
 
@@ -38,7 +38,7 @@ export default function Preparado() {
         </div>
       ) : (
         <>
-          <div className="text-[0.75rem] text-muted mt-3 leading-relaxed">O texto e os horários já vêm prontos do que o aluno contou e fez. Nada sai sem o seu toque, a não ser o que você deixou em “Sozinho”.</div>
+          <TextoDestacado compacto className="mt-3" texto={"O texto e os horários já vêm prontos do que o aluno contou e fez. Nada sai sem o seu toque, a não ser o que você deixou em “Sozinho”."} />
           {tipos.length > 1 && (
             <div className="f-abas-folha mt-3 mb-1" role="tablist" aria-label="Filtrar ações">
               {[["todos", "Todas", itens.length], ...tipos.map((t) => [t, ROTULO[t], itens.filter((i) => i.tipo === t).length])].map(([v, r, n]) => (
@@ -62,7 +62,7 @@ export default function Preparado() {
       {!loading && (
         <div className="mt-6 border-t border-line pt-4 flex items-center justify-between gap-3">
           <div className="text-[0.75rem] text-muted">{feitos7d > 0 ? `${plural(feitos7d, "ação feita", "ações feitas")} nos últimos 7 dias` : "Nenhuma ação feita nos últimos 7 dias"}</div>
-          <button onClick={() => navigate("/treinador/combinados")} className="min-h-[44px] px-2 text-[0.8125rem] font-bold text-greenText underline">Escolher o que o assistente faz</button>
+          <button onClick={() => navigate("/treinador/combinados")} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center">Escolher o que o assistente faz</button>
         </div>
       )}
     </div>

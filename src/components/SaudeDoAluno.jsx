@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Chip } from "./ui";
+import { Chip, TextoDestacado } from "./ui";
 import Interruptor from "./Interruptor";
 import { useToast } from "./Toast";
 import { REGIOES_CUIDADO, dataDaLiberacao } from "../lib/saude";
@@ -33,7 +33,7 @@ export default function SaudeDoAluno({ saude, anamnese, salvar }) {
       <div className="text-[0.78125rem] font-bold" style={{ color: saude.parq === "alerta" ? "rgb(var(--c-atencao-texto))" : "rgb(var(--c-marca))" }}>
         {saude.parq === "alerta" ? "Atenção: respondeu SIM em alguma pergunta do PAR-Q" : saude.parq === "sem_alerta" ? "PAR-Q sem alertas" : "PAR-Q ainda não respondido"}
       </div>
-      {saude.parq === "sem_resposta" && <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">O aluno ainda não respondeu o questionário de saúde nem aceitou o termo. Ele só entra no app depois disso.</div>}
+      {saude.parq === "sem_resposta" && <TextoDestacado compacto className="mt-1" texto={"O aluno ainda não respondeu o questionário de saúde nem aceitou o termo. Ele só entra no app depois disso."} />}
       {anamnese?.respondida && (
         <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">
           Termo aceito em {new Date(anamnese.respondidoEm).toLocaleDateString("pt-BR")}.

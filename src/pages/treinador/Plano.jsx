@@ -3,7 +3,7 @@ import { Titulo } from "../../components/Campo";
 import { useNavigate } from "react-router-dom";
 import BotaoVoltar from "../../components/BotaoVoltar";
 import { useAssinatura, useApiPost } from "../../hooks/useData";
-import { Card, PrimaryButton, ErrorState, Spinner, ListaSkeleton, Badge } from "../../components/ui";
+import { Card, PrimaryButton, ErrorState, Spinner, ListaSkeleton, Badge, TextoDestacado } from "../../components/ui";
 import { useToast } from "../../components/Toast";
 import { formatBRL } from "../../lib/format";
 import { suave } from "../../lib/tema";
@@ -146,7 +146,7 @@ export default function Plano() {
                     </li>
                   ))}
                 </ul>
-                <div className="text-[0.75rem] text-muted mt-3 leading-relaxed">Sem limite de alunos. Seus alunos nunca perdem o acesso por causa da sua assinatura.</div>
+                <TextoDestacado compacto className="mt-3" texto={"Sem limite de alunos. Seus alunos nunca perdem o acesso por causa da sua assinatura."} />
               </Card>
 
               <div className="f-secao mt-6 mb-2.5"><h2>Pagamentos</h2></div>

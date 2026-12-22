@@ -1,7 +1,6 @@
 import React, { useState } from "react";
-import { Chip, Recolhe } from "../ui";
+import { Chip, Recolhe, RotuloCampo as Rotulo, TextoDestacado } from "../ui";
 import Interruptor from "../Interruptor";
-import { RotuloCampo as Rotulo, TextoDestacado } from "./PlanoUi";
 import { ESTIMULOS, FAMILIAS, MODELOS, FILTROS } from "../../lib/corridaCatalogo";
 
 // "Por quê?": um toque abre a explicação com base científica e a fonte. Cada escolha da periodização manual tem a sua.

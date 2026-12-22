@@ -1,5 +1,5 @@
 import React, { useRef, useState } from "react";
-import { Sheet, Campo, PrimaryButton, Chip, inputCls } from "../ui";
+import { Sheet, Campo, PrimaryButton, Chip, inputCls, TextoDestacado } from "../ui";
 import { useToast } from "../Toast";
 import { hojeISO } from "../../lib/format";
 
@@ -67,7 +67,7 @@ export default function RegistrarCorrida({ sessao, onSalvar, onFechar }) {
           <div>
             <input ref={arquivoRef} type="file" accept=".fit,.gpx,.tcx" className="sr-only" aria-label="Arquivo da corrida" data-testid="corrida-arquivo" onChange={(e) => setArquivo(e.target.files && e.target.files[0] ? e.target.files[0] : null)} />
             <button type="button" onClick={() => arquivoRef.current && arquivoRef.current.click()} className="w-full min-h-[56px] rounded-[14px] border-[1.5px] border-dashed border-line text-[0.875rem] font-bold toque">{arquivo ? arquivo.name : "Escolher arquivo FIT, GPX ou TCX"}</button>
-            <p className="text-[0.75rem] text-muted leading-relaxed mt-1.5">Exporte a atividade do app do seu relógio (Garmin, Coros, Polar, Strava) e escolha o arquivo. O app lê distância, tempo, batimentos e subida.</p>
+            <TextoDestacado compacto className="mt-1.5" texto={"Exporte a atividade do app do seu relógio (Garmin, Coros, Polar, Strava) e escolha o arquivo. O app lê distância, tempo, batimentos e subida."} />
           </div>
         )}
 

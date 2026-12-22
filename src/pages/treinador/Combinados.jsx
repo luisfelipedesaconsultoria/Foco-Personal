@@ -3,7 +3,7 @@ import { Titulo } from "../../components/Campo";
 import { Link, useNavigate, useOutletContext } from "react-router-dom";
 import { useApiPost } from "../../hooks/useData";
 import { useToast } from "../../components/Toast";
-import { Card, Chip, Recolhe } from "../../components/ui";
+import { Card, Chip, Recolhe, TextoDestacado } from "../../components/ui";
 import Interruptor from "../../components/Interruptor";
 import LinhaModo from "../../components/LinhaModo";
 import { IconChevronRight, IconCheck } from "../../icons";
@@ -25,7 +25,7 @@ function Bloco({ titulo, resumo, ligado, onChange, rotulo, desabilitado, childre
       </div>
       {ligado && children && (
         <>
-          <button type="button" onClick={() => setAjustando((v) => !v)} aria-expanded={ajustando} className="mt-2 min-h-[44px] text-[0.8125rem] font-extrabold text-greenText flex items-center gap-1.5">
+          <button type="button" onClick={() => setAjustando((v) => !v)} aria-expanded={ajustando} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center mt-2 gap-1.5">
             {ajustando ? "Fechar ajustes" : "Ajustar prazos e opções"}
             <span className="flex" style={{ transform: ajustando ? "rotate(90deg)" : "none", transition: "transform .2s" }}><IconChevronRight size={14} /></span>
           </button>
@@ -205,7 +205,7 @@ export default function Combinados() {
             <Chip key={d} ativo={cobrancaRegra.vencendoDias === d} disabled={salvando} onClick={() => mudarVencendo(d)}>{d} dias</Chip>
           ))}
         </Opcoes>
-        <div className="text-[0.75rem] text-muted mt-3 leading-relaxed">O aluno vê um aviso e, passada a tolerância, o treino fica pausado até você dar baixa. A trava vale no app e no servidor.</div>
+        <TextoDestacado compacto className="mt-3" texto={"O aluno vê um aviso e, passada a tolerância, o treino fica pausado até você dar baixa. A trava vale no app e no servidor."} />
       </Bloco>
 
       <Card className="mt-3" data-testid="combinados-falta-cobrar">
@@ -227,7 +227,7 @@ export default function Combinados() {
           <Chip ativo={falta.semAviso === "perde"} disabled={salvando} onClick={() => mudarFalta({ semAviso: "perde" }, "Aviso tarde: a aula é considerada dada.")}>A aula é dada</Chip>
           <Chip ativo={falta.semAviso === "repoe"} disabled={salvando} onClick={() => mudarFalta({ semAviso: "repoe" }, "Aviso tarde: o aluno ainda pode repor.")}>Ainda pode repor</Chip>
         </Opcoes>
-        <div className="text-[0.75rem] text-muted mt-3 leading-relaxed">O aluno avisa pelo app, a aula vira reposição com prazo e você marca o novo horário. Em qualquer caso, você pode dar ou tirar a reposição de uma aula.</div>
+        <TextoDestacado compacto className="mt-3" texto={"O aluno avisa pelo app, a aula vira reposição com prazo e você marca o novo horário. Em qualquer caso, você pode dar ou tirar a reposição de uma aula."} />
       </Bloco>
 
       <Recolhe titulo="Quem aparece em Atenção" resumo={resumoSinais(atencao)} data-testid="combinados-atencao">
@@ -279,7 +279,7 @@ export default function Combinados() {
       </Recolhe>
 
       <Recolhe titulo="Avisos de cuidado" resumo="Mensagens prontas em Atenção; nada sai sem você tocar" data-testid="combinados-cuidado">
-        <div className="text-[0.75rem] text-muted leading-relaxed">Mensagens prontas que aparecem em Atenção para você aprovar e enviar em um toque. Nada sai sem você tocar.</div>
+        <TextoDestacado compacto texto={"Mensagens prontas que aparecem em Atenção para você aprovar e enviar em um toque. Nada sai sem você tocar."} />
         <div className="mt-2">
           {AVISOS_DE_CUIDADO.map((c) => (
             <LinhaLiga key={c.id} nome={c.nome} texto={c.texto} ligado={!!cuidado[c.id]} desabilitado={salvando} onChange={() => mudarCuidado({ [c.id]: !cuidado[c.id] }, cuidado[c.id] ? `${c.nome}: desligado.` : `${c.nome}: ligado.`)} />
@@ -288,8 +288,8 @@ export default function Combinados() {
       </Recolhe>
 
       <Recolhe titulo="Assistente" resumo="O que o sistema deixa pronto para você aprovar, enviar sozinho ou desligar" data-testid="combinados-assistente">
-        <div className="text-[0.75rem] text-muted leading-relaxed">O app prepara a ação a partir do que o aluno contou e fez. Em "Perguntar" ela aparece em O que o sistema preparou; em "Sozinho" (só mensagens e dicas) o app envia e avisa você. Troca de exercício, carga e saúde nunca saem sozinhas.</div>
-        <Link to="/treinador/preparado" className="mt-1 min-h-[44px] flex items-center text-[0.8125rem] font-extrabold text-greenText underline">Ver o que o sistema preparou</Link>
+        <TextoDestacado compacto texto={"O app prepara a ação a partir do que o aluno contou e fez. Em \"Perguntar\" ela aparece em O que o sistema preparou; em \"Sozinho\" (só mensagens e dicas) o app envia e avisa você. Troca de exercício, carga e saúde nunca saem sozinhas."} />
+        <Link to="/treinador/preparado" className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center mt-1">Ver o que o sistema preparou</Link>
         <div className="mt-2">
           {ACOES_DO_ASSISTENTE.map((a) => (
             <LinhaModo key={a.id} id={`assistente-${a.id}`} nome={a.nome} texto={a.texto} valor={assistente[a.id]} sozinho={a.sozinho} desabilitado={salvando} onChange={(modo) => mudarAssistente(a.id, modo, a.nome)} />
@@ -305,7 +305,7 @@ export default function Combinados() {
         </Opcoes>
         <div className="text-[0.75rem] text-muted mt-3 leading-relaxed" data-testid="movimento-texto">{(ASSINATURAS.find((a) => a.id === movimentoRegra.assinatura) || ASSINATURAS[0]).texto}</div>
         <SentirMovimento />
-        <div className="text-[0.75rem] text-muted mt-3 leading-relaxed">Vale para todos os seus alunos e para o seu próprio app. Em cada aluno, a aba Combinados deixa abrir uma exceção. Quem pede menos movimento no aparelho não vê animação em nenhuma delas.</div>
+        <TextoDestacado compacto className="mt-3" texto={"Vale para todos os seus alunos e para o seu próprio app. Em cada aluno, a aba Combinados deixa abrir uma exceção. Quem pede menos movimento no aparelho não vê animação em nenhuma delas."} />
       </Recolhe>
 
       <Recolhe titulo="Treino, aula e eventos" resumo="Troca de exercício, aumento de carga, saúde, faixas dos testes, cardio extra, pódio da turma e lista de espera" data-testid="combinados-treino">
@@ -314,7 +314,7 @@ export default function Combinados() {
           <LinhaLiga nome="Aluno troca o exercício do dia" texto="Na sessão, o aluno pode trocar um exercício por outro do mesmo músculo, só naquele dia (o programa não muda). Desligado, só você troca." ligado={!!treinoRegra.trocaExercicio} desabilitado={salvando} onChange={() => mudarTrocaExercicio(!treinoRegra.trocaExercicio)} />
         </div>
         <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-4">Aumento de carga</div>
-        <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">Vale para a sugestão que o aluno vê no treino e para os Ajustes da semana. Reduzir e trocar por dor nunca são travados.</div>
+        <TextoDestacado compacto className="mt-1" texto={"Vale para a sugestão que o aluno vê no treino e para os Ajustes da semana. Reduzir e trocar por dor nunca são travados."} />
         <Opcoes rotulo="Treinos com o exercício antes de sugerir aumento">
           {CARGA_HISTORICO.map((n) => (
             <Chip key={n} ativo={cargaRegra.historicoMinimo === n} disabled={salvando} onClick={() => mudarCarga({ historicoMinimo: n }, n === 1 ? "O app pode sugerir aumento já depois do primeiro treino." : `O app só sugere aumento depois de ${n} treinos com o exercício.`)}>{n === 1 ? "1 treino" : `${n} treinos`}</Chip>
@@ -368,7 +368,7 @@ export default function Combinados() {
         <Opcoes rotulo="Quem libera a próxima semana na corrida (planos novos)">
           {MODOS_LIBERACAO.map(([id, nome]) => <Chip key={id} ativo={liberacaoRegra.corrida === id} disabled={salvando} className="!min-h-[44px]" onClick={() => mudarLiberacao({ corrida: id }, `Planos novos de corrida: ${nome.toLowerCase()}.`)}>{nome}</Chip>)}
         </Opcoes>
-        <div className="text-[0.75rem] text-muted mt-3 leading-relaxed">“Travas inteligentes” libera sozinho, mas segura a semana de pico, a da prova, a que vem depois de dor relatada e a que vem depois de dois treinos pesados demais, e avisa você. Cada plano pode mudar isso depois, na ficha do aluno.</div>
+        <TextoDestacado compacto className="mt-3" texto={"“Travas inteligentes” libera sozinho, mas segura a semana de pico, a da prova, a que vem depois de dor relatada e a que vem depois de dois treinos pesados demais, e avisa você. Cada plano pode mudar isso depois, na ficha do aluno."} />
         <Opcoes rotulo="Aumento máximo do volume por semana (corrida)">
           {PROGRESSAO_CORRIDA.map((p) => <Chip key={p} ativo={corridaRegra.progressao === p} disabled={salvando} className="!min-h-[44px]" onClick={() => mudarCorrida({ progressao: p }, `Planos novos de corrida: até ${p}% a mais por semana.`)}>{p}%</Chip>)}
         </Opcoes>
@@ -381,11 +381,11 @@ export default function Combinados() {
       </Recolhe>
 
       <Bloco titulo="Confirmar os combinados" resumo={aceite.ativo ? "O aluno lê as regras que valem para ele e toca em “Li e concordo”" : "Desligado: o aluno só lê os combinados, sem confirmar"} ligado={!!aceite.ativo} onChange={() => mudarAceite(!aceite.ativo)} rotulo="Pedir que o aluno confirme os combinados" desabilitado={salvando}>
-        <div className="text-[0.75rem] text-muted mt-3 leading-relaxed">Fica registrado quando ele confirmou e o texto que leu. Se você mudar uma regra, o app pede de novo. Na ficha do aluno você vê quem já confirmou e pode lembrar quem não confirmou.</div>
+        <TextoDestacado compacto className="mt-3" texto={"Fica registrado quando ele confirmou e o texto que leu. Se você mudar uma regra, o app pede de novo. Na ficha do aluno você vê quem já confirmou e pode lembrar quem não confirmou."} />
       </Bloco>
 
       <Recolhe titulo="Guarda dos vídeos de correção" resumo={`Guardados por ${guarda.videosDias} dias`} data-testid="combinados-guarda">
-        <div className="text-[0.75rem] text-muted leading-relaxed">Os vídeos que os alunos enviam para você corrigir são apagados depois deste prazo. A correção e o seu comentário continuam. Vale para todos os seus alunos.</div>
+        <TextoDestacado compacto texto={"Os vídeos que os alunos enviam para você corrigir são apagados depois deste prazo. A correção e o seu comentário continuam. Vale para todos os seus alunos."} />
         <Opcoes rotulo="Guardar o vídeo por">
           {GUARDA_DIAS.map((d) => (
             <Chip key={d} ativo={guarda.videosDias === d} disabled={salvando} onClick={() => mudarGuarda(d)}>{d} dias</Chip>
@@ -399,7 +399,7 @@ export default function Combinados() {
         <Card className="flex items-center justify-between gap-3">
           <div>
             <div className="font-bold text-[0.9375rem]">Avisos automáticos</div>
-            <div className="text-[0.75rem] text-muted mt-1">Lembretes de pagamento, check-in, resumo e mais. Também dá para ligar ou desligar por aluno.</div>
+            <TextoDestacado compacto className="mt-1" texto={"Lembretes de pagamento, check-in, resumo e mais. Também dá para ligar ou desligar por aluno."} />
           </div>
           <IconChevronRight size={16} color="rgb(var(--c-muted))" />
         </Card>

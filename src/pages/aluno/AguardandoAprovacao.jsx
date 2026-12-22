@@ -105,7 +105,7 @@ export default function AguardandoAprovacao({ demoAluno }) {
             </div>
           </div>
         ) : (
-          <button onClick={() => setConfirmarApagar(true)} className="mt-4 w-full min-h-[44px] text-[0.8125rem] font-bold text-muted underline">
+          <button onClick={() => setConfirmarApagar(true)} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center mt-4 w-full">
             Desisti: apagar meu cadastro
           </button>
         )}

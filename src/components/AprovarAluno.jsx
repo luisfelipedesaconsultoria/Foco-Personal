@@ -75,7 +75,7 @@ export default function AprovarAluno({ aluno, decidir, abrirFicha }) {
               Ver ficha
             </button>
           )}
-          <button disabled={ocupado} onClick={() => setConfirmarRecusa(true)} aria-label={`Recusar ${aluno.nome}`} className="min-h-[44px] px-3 text-[0.8125rem] font-bold text-muted underline">
+          <button disabled={ocupado} onClick={() => setConfirmarRecusa(true)} aria-label={`Recusar ${aluno.nome}`} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center">
             Recusar
           </button>
         </div>

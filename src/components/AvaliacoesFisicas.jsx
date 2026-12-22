@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAvaliacoes, useAvaliacaoAcoes, useModelosAvaliacao } from "../hooks/useData";
 import { useModeloFotos, CAMPOS_FOTOS, lembrarConsentimento, comConsentimento } from "../hooks/useModeloFotos";
-import { Card, EmptyState, ErrorState, ListaSkeleton, OutlineButton, PrimaryButton, Sheet, Spinner, inputCls, Campo } from "./ui";
+import { Card, EmptyState, ErrorState, ListaSkeleton, OutlineButton, PrimaryButton, Sheet, Spinner, inputCls, Campo, TextoDestacado } from "./ui";
 import CampoFoto from "./CampoFoto";
 import { useToast } from "./Toast";
 import CompartilharImagem from "./CompartilharImagem";
@@ -290,7 +290,7 @@ function CartaoAvaliacao({ av, anterior, modo, alunoId, onComentar, onExcluir, o
         {podeExcluir &&
           (confirmar ? (
             <div className="flex items-center gap-3 flex-shrink-0">
-              <button onClick={() => onExcluir(av.id)} disabled={ocupado} className="min-h-[44px] text-[0.75rem] font-bold text-coral">
+              <button onClick={() => onExcluir(av.id)} disabled={ocupado} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center !text-coral">
                 Apagar
               </button>
               <button onClick={() => setConfirmar(false)} className="min-h-[44px] text-[0.75rem] text-muted">
@@ -375,7 +375,7 @@ function CartaoAvaliacao({ av, anterior, modo, alunoId, onComentar, onExcluir, o
       )}
 
       <div className="flex flex-wrap items-center gap-x-5">
-        <button onClick={() => navigate(modo === "treinador" ? `/treinador/alunos/${alunoId}/laudo/${av.id}` : `/aluno/laudo/${av.id}`)} className="mt-3 inline-flex items-center gap-1.5 min-h-[44px] text-[0.8125rem] font-bold text-muted">
+        <button onClick={() => navigate(modo === "treinador" ? `/treinador/alunos/${alunoId}/laudo/${av.id}` : `/aluno/laudo/${av.id}`)} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center mt-3 gap-1.5">
           <IconReport size={14} /> Laudo em PDF
         </button>
         {modo === "aluno" && (campos.length > 0 || resumo.length > 0) && (
@@ -503,11 +503,11 @@ export default function AvaliacoesFisicas({ alunoId, modo = "aluno", aluno, abri
         )}
       </div>
       {modo === "treinador" && padrao && (
-        <button onClick={() => setEscolhendo("nova")} className="mt-1 min-h-[44px] text-[0.8125rem] font-bold text-muted underline">
+        <button onClick={() => setEscolhendo("nova")} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center mt-1">
           Modelo combinado: {padrao.nome}. Usar outro
         </button>
       )}
-      {modo === "aluno" && <div className="text-[0.75rem] text-muted mt-2 leading-relaxed">Escolha um dos modelos, preencha o que tiver e salve. Seu treinador recebe um aviso e acompanha sua evolução.</div>}
+      {modo === "aluno" && <TextoDestacado compacto className="mt-2" texto={"Escolha um dos modelos, preencha o que tiver e salve. Seu treinador recebe um aviso e acompanha sua evolução."} />}
       <div className="mt-4 space-y-3">
         {loading ? (
           <ListaSkeleton />

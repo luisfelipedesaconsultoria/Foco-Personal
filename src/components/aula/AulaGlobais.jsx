@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Sheet, Confete, BarraProgresso, PrimaryButton, OutlineButton, Spinner } from "../ui";
+import { Sheet, Confete, BarraProgresso, PrimaryButton, OutlineButton, Spinner, TextoDestacado } from "../ui";
 import { CurvaFC, ZonasBarra } from "../HistoricoCardio";
 import { Podio, LinhaRanking, RankingAnimado, MedalhaPosicao, StatTile } from "./AulaUI";
 import { ChipMeta } from "./MetaUI";
@@ -246,7 +246,7 @@ export function ResultadoTreinoGlobal() {
   if (r.vazio) {
     return (
       <Sheet title="Treino finalizado" onClose={t.fecharResultado}>
-        <div className="text-[0.875rem] text-muted leading-relaxed">Não deu tempo de medir nada, então nada foi guardado. Conecte o bracelete e comece de novo quando quiser.</div>
+        <TextoDestacado compacto texto={"Não deu tempo de medir nada, então nada foi guardado. Conecte o bracelete e comece de novo quando quiser."} />
         <PrimaryButton onClick={t.fecharResultado}>Fechar</PrimaryButton>
       </Sheet>
     );

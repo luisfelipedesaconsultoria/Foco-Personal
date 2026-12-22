@@ -158,7 +158,7 @@ export default function BibliotecaExercicios({ modo = "treinador", exercicios, l
         </div>
         <div className="flex items-center gap-1">
           {nFiltros > 0 && (
-            <button onClick={limpar} className="min-h-[44px] px-2 text-[0.8125rem] font-bold text-muted underline">
+            <button onClick={limpar} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center">
               Limpar
             </button>
           )}
@@ -240,7 +240,7 @@ export default function BibliotecaExercicios({ modo = "treinador", exercicios, l
           {aberto.editavel &&
             (confirmarExcluir ? (
               <div className="mt-4 flex items-center justify-center gap-5">
-                <button onClick={excluir} disabled={salvando} className="min-h-[44px] text-[0.8125rem] font-bold text-coral">
+                <button onClick={excluir} disabled={salvando} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center !text-coral">
                   {aberto.minhaVersao ? "Confirmar: voltar ao original" : "Confirmar exclusão"}
                 </button>
                 <button onClick={() => setConfirmarExcluir(false)} className="min-h-[44px] text-[0.8125rem] text-muted">
@@ -248,7 +248,7 @@ export default function BibliotecaExercicios({ modo = "treinador", exercicios, l
                 </button>
               </div>
             ) : (
-              <button onClick={() => setConfirmarExcluir(true)} className="mt-3 w-full min-h-[44px] text-[0.8125rem] font-bold text-coral">
+              <button onClick={() => setConfirmarExcluir(true)} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center mt-3 w-full !text-coral">
                 {aberto.minhaVersao ? "Apagar minha versão e voltar ao original" : "Excluir exercício"}
               </button>
             ))}

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Chip } from "../ui";
+import { Chip, TextoDestacado } from "../ui";
 import Interruptor from "../Interruptor";
 import { BASE_CIENTIFICA, METODOS } from "../../lib/metodos";
 
@@ -38,7 +38,7 @@ export default function MetodosAvancados({ valor, onChange, sugestao, onUsarSuge
   const igual = sugestao && v.incluir === !!sugestao.incluir && v.intensidade === sugestao.intensidade && [...v.metodos].sort().join() === [...(sugestao.metodos || [])].sort().join();
   return (
     <div data-testid="metodos-avancados">
-      <div className="text-[0.8125rem] text-muted leading-relaxed">Dropset, super-set, rest-pause e outros. O app distribui nos treinos, o aluno vê como fazer cada um na hora e na semana leve eles saem. Você escolhe se entram.</div>
+      <TextoDestacado compacto texto={"Dropset, super-set, rest-pause e outros. O app distribui nos treinos, o aluno vê como fazer cada um na hora e na semana leve eles saem. Você escolhe se entram."} />
 
       {sugestao && (
         <div className="mt-3 rounded-[14px] px-3.5 py-3 bg-greenDim" role="status" data-testid="metodos-sugestao">

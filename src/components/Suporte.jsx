@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Avatar, PrimaryButton, Sheet, ListaLinhas, inputCls } from "./ui";
+import { Avatar, PrimaryButton, Sheet, ListaLinhas, inputCls, TextoDestacado } from "./ui";
 import { Linha as LinhaAparelho } from "./NesteAparelho";
 import { useToast } from "./Toast";
 import { useAuth } from "../hooks/useAuth";
@@ -62,7 +62,7 @@ export function NovoChamado({ categoria, onClose }) {
         <span className="sr-only">Mensagem para o suporte</span>
         <textarea className={`${inputCls} resize-none`} rows={7} value={texto} onChange={(e) => setTexto(e.target.value)} maxLength={2000} autoFocus data-testid="texto-chamado" />
       </label>
-      <p className="text-[0.75rem] text-muted mt-2">Complete o que falta. Sua conta, seu plano e a tela em que você estava já vão junto.</p>
+      <TextoDestacado compacto className="mt-2" texto={"Complete o que falta. Sua conta, seu plano e a tela em que você estava já vão junto."} />
       <PrimaryButton onClick={enviar} disabled={!pronto || enviando} data-testid="enviar-chamado">{enviando ? "Enviando…" : "Enviar ao suporte"}</PrimaryButton>
     </Sheet>
   );

@@ -11,7 +11,7 @@ import { marcarAluno } from "../../lib/mesa";
 import BotaoVoltar from "../BotaoVoltar";
 import { useMesaVisivel } from "../atendimento/FaixaMesa";
 import { useToast } from "../Toast";
-import { Card, OutlineButton, PrimaryButton, Sheet, Spinner } from "../ui";
+import { Card, OutlineButton, PrimaryButton, Sheet, Spinner, TextoDestacado } from "../ui";
 import CaixaInfo from "./CaixaInfo";
 import VideoCinema from "./VideoCinema";
 import { EspacoVideo, Segmentos } from "./TelaExercicio";
@@ -425,7 +425,7 @@ export default function SessaoTestes({ aluno, faixaMesa = null }) {
             );
           })()}
           <span className="font-num text-[0.75rem] text-muted flex-shrink-0" data-testid="contador-teste">{indice + 1}/{nomes.length}</span>
-          {temAlgo && !ehUltimo && <button type="button" onClick={() => setFase("revisao")} data-testid="encerrar-testes" className="min-h-[44px] px-2.5 -mr-1 text-[0.8125rem] font-extrabold text-greenText flex-shrink-0 toque">Encerrar</button>}
+          {temAlgo && !ehUltimo && <button type="button" onClick={() => setFase("revisao")} data-testid="encerrar-testes" className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center flex-shrink-0 toque">Encerrar</button>}
     </div>
   );
 
@@ -454,7 +454,7 @@ export default function SessaoTestes({ aluno, faixaMesa = null }) {
           <div className="text-[0.875rem] leading-snug mt-1">{def.como}</div>
           <div className="text-[0.6875rem] font-extrabold tracking-[0.14em] uppercase text-muted mt-3">O que o teste mostra</div>
           <div className="text-[0.8125rem] leading-snug mt-0.5 text-muted">{def.o}</div>
-          <div className="text-[0.6875rem] text-muted mt-3 leading-snug">Este exercício ainda não tem vídeo na biblioteca. Dá para anexar um na biblioteca de exercícios.</div>
+          <TextoDestacado compacto className="mt-3" texto={"Este exercício ainda não tem vídeo na biblioteca. Dá para anexar um na biblioteca de exercícios."} />
           <button type="button" onClick={() => { setGuiaAba("preparar"); setInfo(true); }} data-testid="abrir-guia" className="mt-3 min-h-[44px] w-full rounded-xl bg-surface2 border border-line text-[0.8125rem] font-extrabold toque">Abrir o guia completo do teste</button>
         </div>
       )}
@@ -551,7 +551,7 @@ export default function SessaoTestes({ aluno, faixaMesa = null }) {
       {comparando && <ComparadorExecucao nome={nome} titulo={nomeLimpo(nome)} pontos={pontos} atual={locais[nome] ? { url: locais[nome] } : null} onClose={() => setComparando(false)} />}
       {saindo && (
         <Sheet title="Sair dos testes?" onClose={() => setSaindo(false)}>
-          <p className="text-[0.875rem] text-muted leading-relaxed">O que você lançou fica guardado neste aparelho: dá para voltar à escolha e continuar. Nada foi registrado no histórico do aluno ainda.</p>
+          <TextoDestacado compacto texto={"O que você lançou fica guardado neste aparelho: dá para voltar à escolha e continuar. Nada foi registrado no histórico do aluno ainda."} />
           <PrimaryButton onClick={() => setSaindo(false)}>Continuar testando</PrimaryButton>
           {temAlgo && <OutlineButton onClick={() => { setSaindo(false); setFase("revisao"); }} data-testid="encerrar-e-registrar">Encerrar e registrar o que foi feito</OutlineButton>}
           <OutlineButton onClick={sair}>Voltar à escolha dos testes</OutlineButton>

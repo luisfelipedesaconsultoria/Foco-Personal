@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { Sheet, PrimaryButton, OutlineButton, Spinner, Chip, Badge, Recolhe, inputCls } from "./ui";
+import { Sheet, PrimaryButton, OutlineButton, Spinner, Chip, Badge, Recolhe, inputCls, TextoDestacado } from "./ui";
 import CampoNumero from "./CampoNumero";
 import SeletorMetodo from "./SeletorMetodo";
 import AntesDeAtribuir from "./AntesDeAtribuir";
@@ -324,7 +324,7 @@ export default function ProgramaBuilder({ modo = "modelo", inicial, exercicios, 
                 <CampoNumero rotulo="Descanso" sufixo="s" valor={l.descanso} onChange={(v) => mudarLinha(l.key, { descanso: v })} passo={15} max={600} opcional placeholder="auto" />
               </div>
 
-              <button onClick={() => setAberto(expandido ? null : l.key)} aria-expanded={expandido} className="mt-2.5 min-h-[40px] flex items-center gap-2 text-[0.8125rem] font-bold text-greenText">
+              <button onClick={() => setAberto(expandido ? null : l.key)} aria-expanded={expandido} className="f-btn-sm f-btn-s btn-3d justify-center mt-2.5 gap-2">
                 <IconPlay size={13} color="rgb(var(--c-marca-texto))" filled />
                 {u.chave === "reps" ? "Método" : "Estímulo"}, vídeo e observação
                 {(l.metodo || l.videoUrl || l.obs) && <Badge>{l.metodo ? METODOS[l.metodo]?.nome || "método" : l.videoUrl ? "com vídeo" : "com nota"}</Badge>}
@@ -352,7 +352,7 @@ export default function ProgramaBuilder({ modo = "modelo", inicial, exercicios, 
                   ) : l.videoUrl.trim() ? (
                     <div className="text-[0.75rem] text-muted">{linkValido(normalizarLink(l.videoUrl)) ? "Link comum: o aluno abre em outra aba." : "Cole o endereço completo do vídeo."}</div>
                   ) : l.dica ? (
-                    <div className="text-[0.75rem] text-muted">Sem vídeo. Cole um link do YouTube para o aluno assistir.</div>
+                    <TextoDestacado compacto texto={"Sem vídeo. Cole um link do YouTube para o aluno assistir."} />
                   ) : null}
                   <textarea
                     className={`${inputCls} resize-none !py-2.5 !text-[0.8125rem]`}
@@ -384,7 +384,7 @@ export default function ProgramaBuilder({ modo = "modelo", inicial, exercicios, 
           Guardar esta versão na minha biblioteca
         </label>
       )}
-      {modo === "editar-atribuido" && <div className="text-[0.75rem] text-muted mt-3 leading-relaxed">Ao salvar, o treino em andamento do aluno volta ao início. O histórico de cargas continua guardado.</div>}
+      {modo === "editar-atribuido" && <TextoDestacado compacto className="mt-3" texto={"Ao salvar, o treino em andamento do aluno volta ao início. O histórico de cargas continua guardado."} />}
 
       <PrimaryButton onClick={salvar} disabled={salvando} className="mt-4">
         {salvando ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : modo === "atribuir" ? "Atribuir ao aluno" : modo === "editar-atribuido" ? "Salvar alterações" : inicial?.id && inicial.editavel !== false ? "Salvar alterações" : "Criar modelo"}
@@ -456,7 +456,7 @@ function BancoExercicios({ exercicios, jaNoDia, onAdicionar, onVoltar, total }) 
             </button>
           );
         })}
-        {!lista.length && <div className="text-[0.8125rem] text-muted py-3">Nada encontrado. Digite o nome completo para criar um exercício novo.</div>}
+        {!lista.length && <TextoDestacado compacto className="py-3" texto={"Nada encontrado. Digite o nome completo para criar um exercício novo."} />}
       </div>
 
       <PrimaryButton onClick={onVoltar} className="mt-4">

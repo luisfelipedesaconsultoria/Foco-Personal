@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Card, PrimaryButton, OutlineButton, Sheet, inputCls, Campo } from "./ui";
+import { Card, PrimaryButton, OutlineButton, Sheet, inputCls, Campo, TextoDestacado } from "./ui";
 import { useToast } from "./Toast";
 import { useApiPost } from "../hooks/useData";
 import { useAuth } from "../hooks/useAuth";
@@ -75,7 +75,7 @@ export default function EditorVitrine({ treinador }) {
   return (
     <>
       <Card>
-        <div className="text-[0.8125rem] text-muted leading-relaxed">Sua foto, seu nome e sua frase abrem o app do aluno. A foto é a do seu perfil, acima.</div>
+        <TextoDestacado compacto texto={"Sua foto, seu nome e sua frase abrem o app do aluno. A foto é a do seu perfil, acima."} />
         <label className="block text-[0.75rem] font-extrabold tracking-wide uppercase text-muted mb-1.5 mt-3.5" htmlFor="vit-frase">Frase de apresentação</label>
         <input id="vit-frase" className={inputCls} maxLength={90} placeholder="Treino com método e constância" value={frase} onChange={(e) => setFrase(e.target.value)} />
         <div className="grid grid-cols-2 gap-2.5">

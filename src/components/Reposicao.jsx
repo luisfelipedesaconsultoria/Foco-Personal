@@ -64,7 +64,7 @@ export function PedidosRemarcacao({ className = "" }) {
                   </button>
                 ))}
               </div>
-              <button onClick={() => escolherOutro(f)} disabled={!!ocupado} className="mt-3 inline-flex items-center gap-1.5 text-[0.8125rem] font-extrabold text-greenText min-h-[40px] toque">Outro horário <IconArrowRight size={16} /></button>
+              <button onClick={() => escolherOutro(f)} disabled={!!ocupado} className="f-btn-sm f-btn-s btn-3d justify-center mt-3 gap-1.5 toque">Outro horário <IconArrowRight size={16} /></button>
             </div>
           </div>
         ))}

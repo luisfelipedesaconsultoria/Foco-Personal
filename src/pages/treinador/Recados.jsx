@@ -167,7 +167,7 @@ export default function Recados() {
                     </div>
                   </div>
                 </div>
-                <button onClick={() => apagar(r)} disabled={apagando === r.id} className="mt-2 min-h-[40px] flex items-center gap-1.5 text-[0.8125rem] font-bold text-coral disabled:opacity-50">
+                <button onClick={() => apagar(r)} disabled={apagando === r.id} className="f-btn-sm f-btn-s btn-3d justify-center mt-2 gap-1.5 disabled:opacity-50 !text-coral">
                   {apagando === r.id ? <Spinner size={14} /> : <IconTrash size={14} />} Apagar
                 </button>
               </Card>

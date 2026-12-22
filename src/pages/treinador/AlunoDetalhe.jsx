@@ -8,7 +8,7 @@ import { useAlunos, usePeriodos, useTreinoAtribuido, useTreinosTemplates, useExe
 import SaudeDoAluno from "../../components/SaudeDoAluno";
 import { resumoSaude } from "../../lib/saude";
 import { NoCampo, Titulo } from "../../components/Campo";
-import { Card, Avatar, PrimaryButton, OutlineButton, Spinner, EmptyState, ErrorState, SectionLabel, Sheet, Badge, Chip, inputCls, ListaSkeleton, Campo, ListaLinhas, LinhaLink, Recolhe } from "../../components/ui";
+import { Card, Avatar, PrimaryButton, OutlineButton, Spinner, EmptyState, ErrorState, SectionLabel, Sheet, Badge, Chip, inputCls, ListaSkeleton, Campo, ListaLinhas, LinhaLink, Recolhe, TextoDestacado } from "../../components/ui";
 import LinkConvite from "../../components/LinkConvite";
 import AcessoAluno from "../../components/AcessoAluno";
 import { useToast } from "../../components/Toast";
@@ -70,7 +70,7 @@ function AtribuirTemplate({ templates, onEscolher, abrirDeInicio = false, alunoI
               <div className="font-bold text-[0.78125rem]">{t.nome}</div>
               <div className="text-[0.75rem] text-muted mt-0.5">{resumoModelo(t)}</div>
             </div>
-            <button onClick={() => onEscolher(t)} className="min-h-[44px] px-2 text-[0.8125rem] font-bold text-greenText flex-shrink-0">
+            <button onClick={() => onEscolher(t)} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center flex-shrink-0">
               Personalizar e atribuir
             </button>
           </div>
@@ -433,12 +433,12 @@ export default function AlunoDetalhe() {
       {pendente && (
         <Card className="mt-4 !p-3.5 border-[#E8A23D]/40">
           <div className="text-[0.75rem] font-bold">Ainda não entrou no app</div>
-          <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">O aluno vira "Ativo" no primeiro acesso. Se ele perdeu o acesso, gere uma nova senha provisória e mande pelo WhatsApp. Ele também pode entrar sozinho: digita o e-mail na tela de entrada e toca em "Primeiro acesso".</div>
+          <TextoDestacado compacto className="mt-1" texto={"O aluno vira \"Ativo\" no primeiro acesso. Se ele perdeu o acesso, gere uma nova senha provisória e mande pelo WhatsApp. Ele também pode entrar sozinho: digita o e-mail na tela de entrada e toca em \"Primeiro acesso\"."} />
           <div className="flex flex-wrap items-center gap-x-5 mt-1.5">
-            <button onClick={() => handleGerarLink("senha")} disabled={gerandoLink} data-testid="reenviar-acesso" className="min-h-[44px] flex items-center gap-1.5 text-[0.75rem] font-bold text-greenText disabled:opacity-50">
+            <button onClick={() => handleGerarLink("senha")} disabled={gerandoLink} data-testid="reenviar-acesso" className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center gap-1.5 disabled:opacity-50">
               <IconSend size={14} /> Reenviar acesso
             </button>
-            <button onClick={() => setExcluirAberto(true)} data-testid="excluir-cadastro" className="min-h-[44px] text-[0.75rem] font-bold text-coral">
+            <button onClick={() => setExcluirAberto(true)} data-testid="excluir-cadastro" className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center !text-coral">
               Excluir cadastro
             </button>
           </div>
@@ -477,9 +477,9 @@ export default function AlunoDetalhe() {
       {aluno.status !== "convite_enviado" && aluno.status !== "aguardando" &&
         (aluno.status === "inativo" || confirmarInativar ? (
           <div className="mt-8">
-            {aluno.status !== "inativo" && <div className="text-[0.75rem] text-muted mb-2">O aluno perde o acesso ao app até você reativar. Confirmar?</div>}
+            {aluno.status !== "inativo" && <TextoDestacado compacto className="mb-2" texto={"O aluno perde o acesso ao app até você reativar. Confirmar?"} />}
             <div className="flex items-center gap-4">
-              <button onClick={handleStatus} disabled={mudandoStatus} className="text-[0.75rem] font-bold text-coral disabled:opacity-50">
+              <button onClick={handleStatus} disabled={mudandoStatus} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center disabled:opacity-50 !text-coral">
                 {aluno.status === "inativo" ? "Reativar aluno" : "Sim, inativar"}
               </button>
               {aluno.status !== "inativo" && (
@@ -490,7 +490,7 @@ export default function AlunoDetalhe() {
             </div>
           </div>
         ) : (
-          <button onClick={() => setConfirmarInativar(true)} className="mt-6 min-h-[44px] text-[0.75rem] font-bold text-muted underline">
+          <button onClick={() => setConfirmarInativar(true)} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center mt-6">
             Inativar aluno
           </button>
         ))}
@@ -498,7 +498,7 @@ export default function AlunoDetalhe() {
       {/* Quem ainda não entrou já tem "Excluir cadastro" no aviso lá em cima. */}
       {aluno.status !== "convite_enviado" && (
         <div className="mt-6 pt-4 border-t border-line">
-          <button onClick={() => setExcluirAberto(true)} data-testid="excluir-aluno" className="min-h-[44px] text-[0.75rem] font-bold text-coral">
+          <button onClick={() => setExcluirAberto(true)} data-testid="excluir-aluno" className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center !text-coral">
             Excluir aluno
           </button>
         </div>
@@ -548,7 +548,7 @@ export default function AlunoDetalhe() {
           <SectionLabel>Atribuir template</SectionLabel>
           <div className="text-[0.75rem] text-muted">
             Nenhum template cadastrado ainda.{" "}
-            <button onClick={() => navigate("/treinador/treinos")} className="text-greenText font-bold">
+            <button onClick={() => navigate("/treinador/treinos")} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center">
               Criar em Treinos
             </button>
           </div>
@@ -762,7 +762,7 @@ export default function AlunoDetalhe() {
                 </option>
               ))}
             </select>
-            <div className="text-[0.75rem] text-muted leading-relaxed">Idade e gênero entram no cálculo de calorias do cardio, e a idade define a FC máxima das zonas. Modalidade e nível orientam o plano gerado. A data de nascimento também serve para o aviso de aniversário.</div>
+            <TextoDestacado compacto texto={"Idade e gênero entram no cálculo de calorias do cardio, e a idade define a FC máxima das zonas. Modalidade e nível orientam o plano gerado. A data de nascimento também serve para o aviso de aniversário."} />
 
             <Campo rotulo="Tags" dica="Separadas por vírgula. Só pra sua organização.">
               <input className={inputCls} placeholder="Ex.: vip, manhã, lesão no joelho" aria-label="Tags" value={dados.tags} onChange={setD("tags")} maxLength={300} />
@@ -809,7 +809,7 @@ export default function AlunoDetalhe() {
           ) : (
             <>
               <AcessoAluno nome={aluno.nome} email={aluno.email} telefone={aluno.telefone} senha={acesso.senha} appUrl={acesso.appUrl} marca={profile?.treinador?.marca} />
-              <button type="button" onClick={() => handleGerarLink("link")} className="mt-3 min-h-[44px] text-[0.75rem] font-bold text-muted underline">
+              <button type="button" onClick={() => handleGerarLink("link")} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center mt-3">
                 Prefere mandar um link em vez da senha?
               </button>
             </>

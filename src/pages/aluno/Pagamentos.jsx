@@ -2,7 +2,7 @@ import { useNavigate } from "react-router-dom";
 import React, { useState } from "react";
 import { Titulo } from "../../components/Campo";
 import { usePagamentosAluno } from "../../hooks/useData";
-import { Card, Spinner, EmptyState, ErrorState, PrimaryButton, ListaSkeleton } from "../../components/ui";
+import { Card, Spinner, EmptyState, ErrorState, PrimaryButton, ListaSkeleton, TextoDestacado } from "../../components/ui";
 import PagarPix from "../../components/PagarPix";
 import { formatBRL, formatDateBR, hojeISO } from "../../lib/format";
 import { IconCard } from "../../icons";
@@ -47,7 +47,7 @@ export default function Pagamentos() {
               Pagar com Pix
             </PrimaryButton>
           ) : (
-            <div className="text-[0.75rem] text-muted mt-3">Seu treinador ainda não cadastrou a chave Pix. Combine a forma de pagamento com ele.</div>
+            <TextoDestacado compacto className="mt-3" texto={"Seu treinador ainda não cadastrou a chave Pix. Combine a forma de pagamento com ele."} />
           ))}
       </div>
 
@@ -75,7 +75,7 @@ export default function Pagamentos() {
                 </span>
                 {p.status === "pendente" && p.avisoPagamentoEm && <div className="text-[0.75rem] text-muted mt-0.5">Você avisou o pagamento</div>}
                 {p.status === "pago" && (
-                  <button onClick={() => navigate(`/aluno/recibo/${p.id}`)} className="block ml-auto min-h-[36px] text-[0.75rem] font-bold text-muted underline">
+                  <button onClick={() => navigate(`/aluno/recibo/${p.id}`)} className="f-btn-sm f-btn-s btn-3d justify-center flex ml-auto">
                     Recibo
                   </button>
                 )}

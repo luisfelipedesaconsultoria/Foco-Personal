@@ -94,7 +94,7 @@ export default function PlanosPagamento({ treinador }) {
             <div className="text-[0.75rem] text-muted">
               {reaisParaCentavos(p.valorTexto) ? `${formatBRL(reaisParaCentavos(p.valorTexto))} · ${nomeDoPeriodo(p.meses).toLowerCase()}` : "Informe o valor"}
             </div>
-            <button onClick={() => tirar(i)} className="min-h-[36px] text-[0.8125rem] font-bold text-muted" aria-label={`Remover o plano ${i + 1}`}>
+            <button onClick={() => tirar(i)} className="f-btn-sm f-btn-s btn-3d justify-center" aria-label={`Remover o plano ${i + 1}`}>
               Remover
             </button>
           </div>

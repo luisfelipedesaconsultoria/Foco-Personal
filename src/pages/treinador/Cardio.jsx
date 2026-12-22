@@ -8,7 +8,7 @@ import { ResumoZonas, StatTile } from "../../components/aula/AulaUI";
 import { CardParticipante, EnergiaTurma, PlacarMetas, FaixaCelebracao, CaloriasTotais } from "../../components/aula/CardsAula";
 import { NIVEIS_ENERGIA, ENERGIA_MIN, ENERGIA_MAX, totalDaEnergia, marcosDaTurma } from "../../lib/gamificacao";
 import { HistoricoAulasTreinador } from "../../components/aula/HistoricoAulas";
-import { Card, Avatar, Chip, PrimaryButton, OutlineButton, Sheet, SectionLabel, Spinner, inputCls, Campo } from "../../components/ui";
+import { Card, Avatar, Chip, PrimaryButton, OutlineButton, Sheet, SectionLabel, Spinner, inputCls, Campo, TextoDestacado } from "../../components/ui";
 import { useToast } from "../../components/Toast";
 import { suave } from "../../lib/tema";
 import { SeletorMeta } from "../../components/aula/MetaUI";
@@ -69,14 +69,14 @@ function SemAula({ a }) {
           {a.gamificacao && (
             <div className="mt-4 rounded-[14px] border border-line/70 bg-surface/70 p-3.5">
               <SeletorMeta valor={meta} onChange={setMeta} titulo="Meta da aula (opcional)" />
-              <div className="text-[0.6875rem] text-muted mt-2 leading-relaxed">Vale para todos os alunos. Cada um vê o próprio progresso e o resultado de cada um aparece no card dele depois da aula.</div>
+              <TextoDestacado compacto className="mt-2" texto={"Vale para todos os alunos. Cada um vê o próprio progresso e o resultado de cada um aparece no card dele depois da aula."} />
             </div>
           )}
           <AvisoDaAula valor={aviso} onChange={setAviso} />
           <PrimaryButton type="submit" disabled={a.iniciando || avisoInvalido(aviso)} className="!mt-4">
             {a.iniciando ? <Spinner size={18} color="rgb(var(--c-on-marca))" /> : <><IconPlay size={18} /> Abrir sala da aula</>}
           </PrimaryButton>
-          {!a.hr.supported && <div className="text-[0.75rem] text-muted mt-3 leading-relaxed">Este navegador não conecta braceletes. Os alunos ainda entram pelo app deles. Para ligar braceletes aqui use Chrome ou Edge (no iPhone, o app Bluefy).</div>}
+          {!a.hr.supported && <TextoDestacado compacto className="mt-3" texto={"Este navegador não conecta braceletes. Os alunos ainda entram pelo app deles. Para ligar braceletes aqui use Chrome ou Edge (no iPhone, o app Bluefy)."} />}
         </div>
       </form>
 
@@ -133,7 +133,7 @@ function AulaAtiva({ a }) {
             </button>
           </div>
         )}
-        <div className="text-[0.75rem] text-muted mt-2.5 leading-relaxed">Os alunos veem esta aula no app deles e entram com um toque. O código serve de apoio.</div>
+        <TextoDestacado compacto className="mt-2.5" texto={"Os alunos veem esta aula no app deles e entram com um toque. O código serve de apoio."} />
         {!aula.comecouEm && <Preparacao a={a} onIncluir={() => setAdicionando(true)} />}
         {aula.comecouEm && (
           <button onClick={() => setConfirmando(true)} data-testid="finalizar-topo" className="mt-3 w-full min-h-[44px] rounded-xl border border-[#FF3B3B]/60 text-[#FF6B6B] font-extrabold text-[0.8125rem] inline-flex items-center justify-center gap-2">
@@ -186,7 +186,7 @@ function AulaAtiva({ a }) {
         <Card className="text-center !p-6 flex flex-col items-center gap-2.5">
           <div className="w-12 h-12 rounded-[12px] bg-greenDim text-greenText flex items-center justify-center"><IconPeople size={22} /></div>
           <div className="font-bold text-[0.9375rem]">Aguardando alunos</div>
-          <div className="text-[0.78125rem] text-muted leading-relaxed">Peça para entrarem pelo app (Treino, Cardio) ou conecte um bracelete aqui embaixo. Eles aparecem no ranking assim que houver leitura.</div>
+          <TextoDestacado compacto texto={"Peça para entrarem pelo app (Treino, Cardio) ou conecte um bracelete aqui embaixo. Eles aparecem no ranking assim que houver leitura."} />
         </Card>
       ) : (
         <div data-testid="grade-alunos" style={gradeDaTurma(lista.length)}>
@@ -200,20 +200,20 @@ function AulaAtiva({ a }) {
                 p.origem === "local" ? (
                   <>
                     {p.status !== "connected" && (
-                      <button onClick={() => hr.reconectarSlot(p.id)} className="text-[0.75rem] font-extrabold text-greenText min-h-[36px] inline-flex items-center gap-1">
+                      <button onClick={() => hr.reconectarSlot(p.id)} className="f-btn-sm f-btn-s btn-3d justify-center gap-1">
                         <IconBluetooth size={12} /> {p.status === "reconnecting" ? "Reconectar agora" : "Reconectar"}
                       </button>
                     )}
                     {p.status === "idle" && (
-                      <button onClick={() => hr.connectSlot(p.id)} className="text-[0.75rem] font-bold text-muted min-h-[36px]">Trocar bracelete</button>
+                      <button onClick={() => hr.connectSlot(p.id)} className="f-btn-sm f-btn-s btn-3d justify-center">Trocar bracelete</button>
                     )}
                     {(p.quedas > 0 || p.travou > 0) && (
                       <span data-testid="quedas-bracelete" className="text-[0.6875rem] text-muted">{p.quedas > 0 ? `caiu ${p.quedas}×` : ""}{p.quedas > 0 && p.travou > 0 ? " · " : ""}{p.travou > 0 ? `travou ${p.travou}× (refeito sozinho)` : ""}</span>
                     )}
-                    <button onClick={() => a.liberarLocal(p.id)} className="text-[0.75rem] font-bold text-muted min-h-[36px]">Finalizar e salvar</button>
+                    <button onClick={() => a.liberarLocal(p.id)} className="f-btn-sm f-btn-s btn-3d justify-center">Finalizar e salvar</button>
                   </>
                 ) : (
-                  <button onClick={() => a.removerRemoto(p.alunoId)} className="text-[0.75rem] font-bold text-muted min-h-[36px]">Remover da sala</button>
+                  <button onClick={() => a.removerRemoto(p.alunoId)} className="f-btn-sm f-btn-s btn-3d justify-center">Remover da sala</button>
                 )
               }
             />
@@ -230,7 +230,7 @@ function AulaAtiva({ a }) {
               <span key={c.alunoId} className="inline-flex items-center gap-1.5 rounded-[7px] bg-surface px-3 py-1 text-[0.8125rem] font-bold">{String(c.nome).split(" ")[0]}</span>
             ))}
           </div>
-          <button onClick={() => a.chamarAlunos(a.esperando.map((c) => ({ id: c.alunoId, nome: c.nome })))} className="mt-2 min-h-[40px] text-[0.8125rem] font-extrabold text-greenText">Chamar de novo</button>
+          <button onClick={() => a.chamarAlunos(a.esperando.map((c) => ({ id: c.alunoId, nome: c.nome })))} className="f-btn-sm f-btn-s btn-3d justify-center mt-2">Chamar de novo</button>
         </div>
       )}
 
@@ -251,7 +251,7 @@ function AulaAtiva({ a }) {
       <button onClick={() => setConfirmando(true)} className="btn-3d w-full mt-3 min-h-[54px] rounded-[14px] font-extrabold text-[0.9375rem] flex items-center justify-center gap-2 text-white" style={{ background: "#E0412F", ["--sombra-botao"]: "0 4px 0 #8c2417" }}>
         <IconStop size={17} /> Finalizar e salvar a aula completa
       </button>
-      <div className="text-[0.75rem] text-muted mt-2 text-center leading-relaxed">A aula continua ligada se você abrir outras telas. Só termina quando você finalizar.</div>
+      <TextoDestacado compacto className="mt-2 text-center" texto={"A aula continua ligada se você abrir outras telas. Só termina quando você finalizar."} />
 
       {adicionando && <IncluirAlunos a={a} onClose={() => setAdicionando(false)} />}
       {ajustandoEnergia && <AjustarEnergia a={a} onClose={() => setAjustandoEnergia(false)} />}
@@ -320,7 +320,7 @@ function AjustarEnergia({ a, onClose }) {
         </ul>
       </div>
       <PrimaryButton onClick={salvar} disabled={!valido} data-testid="salvar-energia">Salvar</PrimaryButton>
-      <div className="text-[0.6875rem] text-muted mt-2 leading-relaxed text-center">Vale só para esta aula. Os pontos já feitos continuam; só a régua muda.</div>
+      <TextoDestacado compacto className="mt-2 text-center" texto={"Vale só para esta aula. Os pontos já feitos continuam; só a régua muda."} />
     </Sheet>
   );
 }
@@ -344,7 +344,7 @@ function Preparacao({ a, onIncluir }) {
   return (
     <div data-testid="preparacao" className="mt-4 rounded-[14px] border border-[#FFB020]/50 bg-[#FFB020]/10 p-3.5">
       <div className="font-bold text-[0.875rem]">Confira antes de começar</div>
-      <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">O tempo ainda não está correndo. Inclua os alunos que vão participar (ou peça para entrarem pelo app) e confira os braceletes; quando estiver tudo pronto, inicie.</div>
+      <TextoDestacado compacto className="mt-1" texto={"O tempo ainda não está correndo. Inclua os alunos que vão participar (ou peça para entrarem pelo app) e confira os braceletes; quando estiver tudo pronto, inicie."} />
       <ul className="mt-2.5 space-y-1.5 text-[0.8125rem]">
         <li className="flex items-start gap-2"><IconCheck size={15} color="rgb(var(--c-marca-texto))" className="mt-0.5 flex-shrink-0" /> {participantes.length} na sala (logados no app ou com bracelete aqui)</li>
         <li className="flex items-start gap-2"><IconHeartbeat size={15} className="mt-0.5 flex-shrink-0" /> {lendo.length} com o bracelete lendo o batimento</li>
@@ -356,7 +356,7 @@ function Preparacao({ a, onIncluir }) {
       {mostrarAviso ? (
         <AvisoDaAula valor={aviso} onChange={setAviso} rotulo="Avisar que a aula começou" ajuda="Desligado: só quem já está na sala vê o relógio começar." placeholder="Ex.: Começamos! Entre pelo app." />
       ) : (
-        <button type="button" onClick={() => { setMostrarAviso(true); setAviso({ ...AVISO_VAZIO, ativo: true, alunoIds: a.aula?.avisoPara || null }); }} data-testid="avisar-que-comecou" className="mt-2.5 min-h-[40px] text-[0.8125rem] font-extrabold text-greenText">Avisar os alunos no sininho que a aula começou</button>
+        <button type="button" onClick={() => { setMostrarAviso(true); setAviso({ ...AVISO_VAZIO, ativo: true, alunoIds: a.aula?.avisoPara || null }); }} data-testid="avisar-que-comecou" className="f-btn-sm f-btn-s btn-3d justify-center mt-2.5">Avisar os alunos no sininho que a aula começou</button>
       )}
       <PrimaryButton onClick={() => !avisoInvalido(aviso) && comecar(avisoParaEnvio(aviso))} disabled={comecando || avisoInvalido(aviso)} data-testid="iniciar-aula" className="!mt-2.5">
         {comecando ? <Spinner size={18} color="rgb(var(--c-on-marca))" /> : <><IconPlay size={18} /> Iniciar aula agora</>}
@@ -434,7 +434,7 @@ function IncluirAlunos({ a, onClose }) {
             <div className="text-[0.8125rem] text-muted py-4 text-center">{busca ? "Nenhum aluno com esse nome." : "Todos os seus alunos já estão na aula."}</div>
           ) : (
             <>
-              <button onClick={() => setEscolhidos(todos ? [] : lista.map((x) => x.id))} className="min-h-[40px] text-[0.8125rem] font-extrabold text-greenText">{todos ? "Desmarcar todos" : `Marcar todos (${lista.length})`}</button>
+              <button onClick={() => setEscolhidos(todos ? [] : lista.map((x) => x.id))} className="f-btn-sm f-btn-s btn-3d justify-center">{todos ? "Desmarcar todos" : `Marcar todos (${lista.length})`}</button>
               <div data-testid="lista-incluir" className="space-y-1.5 max-h-[38vh] overflow-y-auto">
                 {lista.map((x) => {
                   const marcado = escolhidos.includes(x.id);

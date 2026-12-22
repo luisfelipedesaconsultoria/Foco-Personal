@@ -73,11 +73,11 @@ export default function FotoPerfil({ nome, fotoUrl, tamanho = 84, onMudou, detal
         <div className="font-bold text-[0.9375rem] break-words">{nome}</div>
         {detalhe && <div className="text-[0.75rem] text-muted capitalize">{detalhe}</div>}
         <div className="flex items-center gap-3 mt-1">
-          <button onClick={() => inputRef.current?.click()} disabled={enviando} className="min-h-[36px] text-[0.8125rem] font-bold text-greenText">
+          <button onClick={() => inputRef.current?.click()} disabled={enviando} className="f-btn-sm f-btn-s btn-3d justify-center">
             {atual ? "Trocar foto" : "Adicionar foto"}
           </button>
           {atual && (
-            <button onClick={remover} disabled={enviando} className="min-h-[36px] text-[0.8125rem] font-bold text-muted">
+            <button onClick={remover} disabled={enviando} className="f-btn-sm f-btn-s btn-3d justify-center">
               Remover
             </button>
           )}

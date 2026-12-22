@@ -4,7 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useMinhaPagina, useInteressados } from "../../hooks/usePaginaPublica";
 import { useAuth } from "../../hooks/useAuth";
 import { useToast } from "../../components/Toast";
-import { Card, PrimaryButton, SectionLabel, Spinner, inputCls, Recolhe } from "../../components/ui";
+import { Card, PrimaryButton, SectionLabel, Spinner, inputCls, Recolhe, TextoDestacado } from "../../components/ui";
 import Interruptor from "../../components/Interruptor";
 import ListaInteressados from "../../components/ListaInteressados";
 import { pedeAcao } from "../../lib/paginaPublica";
@@ -162,7 +162,7 @@ export default function MinhaPagina() {
             <Linha nome="Mostrar os preços" texto="Desligado, o visitante vê só o nome do serviço e combina o valor com você." ligado={p.mostrarPrecos} onChange={() => mudar("mostrarPrecos", !p.mostrarPrecos)} />
             <Linha nome="Botão do WhatsApp" texto={p.whatsapp ? "Quem visita chama você direto." : "Informe o WhatsApp acima para usar."} ligado={p.botaoWhatsapp && !!p.whatsapp} desabilitado={!p.whatsapp} onChange={() => mudar("botaoWhatsapp", !p.botaoWhatsapp)} />
             <Linha nome={'Formulário "Quero treinar"'} texto="O visitante deixa nome e WhatsApp e você recebe um aviso na Atenção." ligado={p.formulario} onChange={() => mudar("formulario", !p.formulario)} />
-          <div className="text-[0.75rem] text-muted mt-2 leading-relaxed">Os contatos ficam guardados por 90 dias e só você os vê. O visitante precisa aceitar que você fale com ele.</div>
+          <TextoDestacado compacto className="mt-2" texto={"Os contatos ficam guardados por 90 dias e só você os vê. O visitante precisa aceitar que você fale com ele."} />
           </Recolhe>
 
           <PrimaryButton onClick={gravar} disabled={salvando || !sujo}>{salvando ? "Salvando…" : sujo ? "Salvar página" : "Tudo salvo"}</PrimaryButton>
@@ -171,7 +171,7 @@ export default function MinhaPagina() {
           {lista.data && lista.data.interessados.length ? (
             <ListaInteressados interessados={lista.data.interessados} marcar={lista.marcar} />
           ) : (
-            <div className="text-[0.8125rem] text-muted">Ninguém ainda. Quando alguém preencher o formulário da sua página, aparece aqui e na Atenção.</div>
+            <TextoDestacado compacto texto={"Ninguém ainda. Quando alguém preencher o formulário da sua página, aparece aqui e na Atenção."} />
           )}
           </Recolhe>
           <div className="mt-6 text-[0.75rem] text-muted"><Link to="/privacidade" className="underline inline-flex items-center min-h-[44px]">Política de privacidade</Link></div>
