@@ -23,8 +23,10 @@ export default function ComunidadeNovo() {
   const navigate = useNavigate();
   const { isDemo, profile } = useAuth();
   // Vindo de "Quem pediu para treinar": nome, telefone e e-mail já preenchidos.
-  const interessado = useLocation().state?.interessado || null;
-  const [form, setForm] = useState({ ...VAZIO, nome: interessado?.nome || "", email: interessado?.email || "", telefone: interessado?.telefone || "" });
+  // Vindo de "Quem ainda não é aluno" (Financeiro > Vendas): a ficha da pessoa preenche o cadastro.
+  const { interessado = null, avaliado = null } = useLocation().state || {};
+  const origem = interessado || avaliado;
+  const [form, setForm] = useState({ ...VAZIO, nome: origem?.nome || "", email: origem?.email || "", telefone: origem?.telefone || "" });
   const [erro, setErro] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [feito, setFeito] = useState(null); // { alunoId, nome, email, telefone, senhaProvisoria, appUrl, jaTemSenha, link }

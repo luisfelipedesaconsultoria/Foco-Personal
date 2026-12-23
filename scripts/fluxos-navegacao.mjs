@@ -24,12 +24,12 @@ const abrirMais = async (ev) => {
     await esperarTexto("Hoje", 12000);
     await abrirMais(ev);
     const b = await botoesDaFolha(ev);
-    const esperados = ["Atribuir treino", "Periodizar", "Avaliar", "Avisar", "Recado em vídeo", "Cobrar", "Novo aluno", "Convidar", "Aula ao vivo"];
+    const esperados = ["Atribuir treino", "Periodizar", "Avaliar", "Avisar", "Recado em vídeo", "Cobrar", "Novo aluno", "Convidar", "Aula ao vivo", "Vender aulas", "Avaliação avulsa"];
     for (const e of esperados) confere(b.some((t) => t.includes(e)), `+ tem ${e}`);
     confere(b.some((t) => t.includes("Atender aluno agora")), "+ tem o botão principal Atender aluno agora");
     for (const fora of ["Agenda", "Atenção", "Financeiro", "Presença de hoje", "Correções", "Relatório"]) confere(!b.some((t) => t === fora || t.startsWith(fora)), `+ não repete ${fora}`);
-    confere(await ev(`document.querySelectorAll('[data-testid="acoes-treinador"] section').length`) === 3, "três grupos de ações");
-    confere(await ev(`[...document.querySelectorAll('[data-testid="acoes-treinador"] section')].every((s) => s.querySelectorAll('button').length === 3)`), "três botões por grupo");
+    confere(await ev(`document.querySelectorAll('[data-testid="acoes-treinador"] section').length`) === 4, "quatro grupos de ações (o último, Vender, o personal liga e desliga)");
+    confere(await ev(`[...document.querySelectorAll('[data-testid="acoes-treinador"] section')].every((s) => s.querySelectorAll('button').length <= 3)`), "no máximo três botões por grupo");
     const alvos = await ev(`[...document.querySelectorAll('[role=dialog] button')].filter((x) => { const r = x.getBoundingClientRect(); return r.width < 44 || r.height < 44; }).length`);
     confere(alvos === 0, `todos os botões da folha têm 44 px ou mais (${alvos} pequenos)`);
     const altura = await ev(`document.querySelector('[role=dialog]').getBoundingClientRect().height`);

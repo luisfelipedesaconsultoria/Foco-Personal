@@ -32,6 +32,15 @@ export const ACOES_TREINADOR = {
         { id: "aula", rotulo: "Aula ao vivo", destino: () => "/treinador/cardio" },
       ],
     },
+    // Vendas avulsas: o personal liga ou desliga (Financeiro > Planos). Desligado, o grupo some do + (ver AcoesRapidas).
+    {
+      titulo: "Vender",
+      vendas: true,
+      acoes: [
+        { id: "vender", rotulo: "Vender aulas", destino: () => "/treinador/vender" },
+        { id: "avulsa", rotulo: "Avaliação avulsa", destino: () => "/treinador/avaliacao-avulsa" },
+      ],
+    },
   ],
 };
 

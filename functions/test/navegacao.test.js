@@ -20,12 +20,14 @@ const existe = (destino) => {
 };
 const DO_MENU_INFERIOR = ['/treinador', '/treinador/agenda', '/treinador/alunos', '/treinador/mais', '/treinador/atencao', '/aluno', '/aluno/treino', '/aluno/avaliacao?aba=avaliacoes', '/aluno/perfil'];
 
-test('o botão + do personal tem 1 principal e 3 grupos de 3 ações (treino, falar e receber, crescer), sem destino repetido nem coisa do menu inferior', async () => {
+test('o botão + do personal tem 1 principal e 3 grupos de 3 ações (treino, falar e receber, crescer) mais o grupo Vender, sem destino repetido nem coisa do menu inferior', async () => {
   const { ACOES_TREINADOR } = await mapa();
-  assert.deepEqual(ACOES_TREINADOR.grupos.map((g) => g.titulo), ['Treino e avaliação', 'Falar e receber', 'Crescer']);
+  assert.deepEqual(ACOES_TREINADOR.grupos.map((g) => g.titulo), ['Treino e avaliação', 'Falar e receber', 'Crescer', 'Vender']);
   const destinos = [];
   for (const g of ACOES_TREINADOR.grupos) {
-    assert.equal(g.acoes.length, 3, g.titulo);
+    // O grupo Vender (o personal liga e desliga em Financeiro > Planos) cresce com as vendas; os outros são sempre uma linha de 3.
+    if (g.vendas) assert.ok(g.acoes.length >= 1 && g.acoes.length <= 3, g.titulo);
+    else assert.equal(g.acoes.length, 3, g.titulo);
     for (const a of g.acoes) destinos.push(a.aluno ? a.destino('x') : a.destino());
   }
   destinos.push(ACOES_TREINADOR.principal.destino('x'));

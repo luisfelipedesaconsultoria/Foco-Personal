@@ -6,6 +6,7 @@
 //   { gamificacao: boolean }                   mostra ou esconde níveis, XP e conquistas dos alunos
 //   { nome, marca }                            o nome do personal e o da empresa/marca (aparecem para os alunos e nos cartões)
 //   { planosPagamento: [{ id?, nome, valor, meses, descricao? }] }   os planos de pagamento que ele oferece (valor em reais: 149,90)
+//   { vendasAtivas: boolean }                  liga ou desliga a área de vendas avulsas (aula avulsa, pacote de aulas)
 //   { vitrine: { frase, cref, whatsapp, destaques, painel } }   o que o aluno vê no início e o painel do personal
 //   { regras: { bloqueio: { ativo }, falta: { ativo, avisoHoras, reporDias, semAviso } } }   o padrão de regras do personal (cada aluno pode ter exceção)
 // Pode vir um campo ou os dois na mesma chamada.
@@ -39,7 +40,7 @@ module.exports = async (req, res) => {
     const auth = await verifyRequestAuth(req, supabase);
     requireRole(auth, 'treinador');
 
-    const { lembretesAuto, pix, marcaCor, toleranciaAtrasoDias, gamificacao, vitrine, regras, nome, marca, planosPagamento } = req.body || {};
+    const { lembretesAuto, pix, marcaCor, toleranciaAtrasoDias, gamificacao, vitrine, regras, nome, marca, planosPagamento, vendasAtivas } = req.body || {};
     const campos = {};
 
     if (nome !== undefined) {
@@ -86,6 +87,14 @@ module.exports = async (req, res) => {
         return;
       }
       campos.gamificacao = gamificacao;
+    }
+
+    if (vendasAtivas !== undefined) {
+      if (typeof vendasAtivas !== 'boolean') {
+        res.status(400).json({ error: 'vendasAtivas deve ser true ou false' });
+        return;
+      }
+      campos.vendas_ativas = vendasAtivas;
     }
 
     if (lembretesAuto !== undefined) {
@@ -152,7 +161,7 @@ module.exports = async (req, res) => {
     }
     const { error } = await supabase.from('treinadores').update(campos).eq('id', auth.treinadorId);
     if (error) throw error;
-    res.status(200).json({ success: true, lembretesAuto, pix: pixSalvo, marcaCor: campos.marca_cor, nome: campos.nome, marca: campos.marca, planosPagamento: planosSalvos, vitrine: vitrineSalva, regras: campos.regras });
+    res.status(200).json({ success: true, lembretesAuto, pix: pixSalvo, marcaCor: campos.marca_cor, nome: campos.nome, marca: campos.marca, planosPagamento: planosSalvos, vitrine: vitrineSalva, regras: campos.regras, vendasAtivas: campos.vendas_ativas });
   } catch (err) {
     res.status(err.status || 500).json({ error: err.message });
   }

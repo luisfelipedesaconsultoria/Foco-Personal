@@ -4,7 +4,8 @@ import { Avatar, Sheet, inputCls, PrimaryButton, OutlineButton, Spinner, TextoDe
 import { useAlunos, useApiPost } from "../hooks/useData";
 import { useToast } from "./Toast";
 import { ehIOS } from "../lib/pwa";
-import { IconCheckin, IconCard, IconCheck, IconDumbbell, IconMegaphone, IconCamera, IconHeartbeat, IconUserPlus, IconSearch, IconTrend, IconSend, IconPlay, IconPeople, IconBlocks } from "../icons";
+import { useAuth } from "../hooks/useAuth";
+import { IconCheckin, IconCard, IconCheck, IconDumbbell, IconMegaphone, IconCamera, IconHeartbeat, IconUserPlus, IconSearch, IconTrend, IconSend, IconPlay, IconPeople, IconBlocks, IconWallet } from "../icons";
 import { ACOES_TREINADOR, ACOES_ALUNO } from "../lib/navegacao";
 import { alunoAtivo } from "../lib/situacaoAluno";
 import BotaoVoltar from "./BotaoVoltar";
@@ -17,13 +18,13 @@ const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toL
 // Ícone de cada ação do mapa (src/lib/navegacao.js): o mapa diz o que existe; aqui só se escolhe o desenho.
 const ICONES = {
   novo: IconUserPlus, convidar: IconPeople, periodizar: IconBlocks, treino: IconDumbbell, avaliar: IconCheckin, aula: IconHeartbeat,
-  avisar: IconMegaphone, recado: IconCamera, cobrar: IconCard, cheguei: IconCheck, checkin: IconCheckin, falar: IconSend, evolucao: IconTrend, pagar: IconCard, cardio: IconHeartbeat,
+  avisar: IconMegaphone, recado: IconCamera, cobrar: IconCard, vender: IconWallet, avulsa: IconTrend, cheguei: IconCheck, checkin: IconCheckin, falar: IconSend, evolucao: IconTrend, pagar: IconCard, cardio: IconHeartbeat,
 };
 
 // Só o botão principal da folha tem cor de destaque (efeito Von Restorff): os demais são todos iguais.
 function Botao({ icone: Icone, rotulo, onClick }) {
   return (
-    <button onClick={onClick} className={`toque min-h-[84px] rounded-[14px] flex flex-col items-center justify-center gap-1.5 px-1 text-[0.8125rem] font-bold bg-surface2 text-ink`}>
+    <button onClick={onClick} className={`toque min-h-[76px] rounded-[14px] flex flex-col items-center justify-center gap-1.5 px-1 text-[0.8125rem] font-bold bg-surface2 text-ink`}>
       <Icone size={22} />
       <span className="leading-tight text-center">{rotulo}</span>
     </button>
@@ -55,6 +56,8 @@ export function AcoesRapidasTreinador({ onClose }) {
   const [acao, setAcao] = useState(null);
   const [busca, setBusca] = useState("");
   const [periodizando, setPeriodizando] = useState(null); // aluno escolhido em "Periodizar": o popup pergunta treinos ou corrida
+  const { profile } = useAuth();
+  const vendasAtivas = profile?.treinador?.vendasAtivas !== false;
 
   const ativos = useMemo(() => (alunos || []).filter(alunoAtivo), [alunos]);
   const recentes = useMemo(() => {
@@ -114,7 +117,7 @@ export function AcoesRapidasTreinador({ onClose }) {
         <button onClick={() => setAcao(ACOES_TREINADOR.principal.id)} className="toque w-full min-h-[68px] rounded-[14px] bg-green text-onGreen flex items-center justify-center gap-2.5 px-4 font-display font-extrabold text-[1rem]">
           <IconPlay size={20} color="rgb(var(--c-on-marca))" filled /> {ACOES_TREINADOR.principal.rotulo}
         </button>
-        {ACOES_TREINADOR.grupos.map((g) => (
+        {ACOES_TREINADOR.grupos.filter((g) => !g.vendas || vendasAtivas).map((g) => (
           <section key={g.titulo} aria-label={g.titulo}>
             <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-4 mb-2">{g.titulo}</div>
             <div className="grid grid-cols-3 gap-2.5">

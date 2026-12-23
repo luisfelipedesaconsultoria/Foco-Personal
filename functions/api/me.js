@@ -84,6 +84,7 @@ module.exports = async (req, res) => {
           fotoUrl: treinador.foto_url || null,
           logoUrl: treinador.logo_url || null,
           planosPagamento: Array.isArray(treinador.planos_pagamento) ? treinador.planos_pagamento : [],
+          vendasAtivas: treinador.vendas_ativas !== false,
           vitrine: treinador.vitrine || null,
           somenteLeitura: trialVencido(treinador),
           assinatura: situacaoAssinatura(treinador), // plano fixo: estado, dias restantes, valor, até quando vale

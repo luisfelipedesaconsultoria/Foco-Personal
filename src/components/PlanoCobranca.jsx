@@ -12,7 +12,7 @@ export default function PlanoCobranca({ aluno, onSalvo }) {
   const post = useApiPost();
   const toast = useToast();
   const { treinador } = useOutletContext() || {};
-  const catalogo = treinador?.planosPagamento || [];
+  const catalogo = (treinador?.planosPagamento || []).filter((p) => !p.tipo); // aula avulsa e pacote são vendas (aba Vendas), não plano de cobrança
   const [planoId, setPlanoId] = useState(aluno.planoPagamentoId || "");
   const [meses, setMeses] = useState(aluno.intervaloMeses || 1);
   const [valor, setValor] = useState(centavosParaCampo(aluno.mensalidadeValor));

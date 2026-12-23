@@ -271,7 +271,8 @@
     "pagina_slug",
     "planos_pagamento",
     "logo_url",
-    "codigo_aluno"
+    "codigo_aluno",
+    "vendas_ativas"
   ],
   "treino_registros": [
     "id",
@@ -595,5 +596,51 @@
     "detalhes",
     "por",
     "criado_em"
+  ],
+  "avaliados": [
+    "id",
+    "treinador_id",
+    "nome",
+    "telefone",
+    "email",
+    "nascimento",
+    "genero",
+    "observacoes",
+    "consentimento_em",
+    "aluno_id",
+    "created_at"
+  ],
+  "vendas_avulsas": [
+    "id",
+    "treinador_id",
+    "aluno_id",
+    "avaliado_id",
+    "tipo",
+    "titulo",
+    "plano_id",
+    "quantidade",
+    "valor_hora",
+    "desconto",
+    "valor_total",
+    "data",
+    "validade_em",
+    "status",
+    "pago_em",
+    "pagamento_id",
+    "ajuste_aulas",
+    "obs",
+    "created_at"
+  ],
+  "avaliacoes_avulsas": [
+    "id",
+    "treinador_id",
+    "avaliado_id",
+    "data",
+    "avaliacoes",
+    "testes",
+    "observacoes",
+    "valor",
+    "venda_id",
+    "created_at"
   ]
 }

@@ -1055,28 +1055,6 @@ export async function gerarImagem(tipo, dados, opcoes = {}) {
   }
 }
 
-// Abre o menu de compartilhar do aparelho; sem ele, baixa o arquivo. Devolve "compartilhado", "baixado" ou "cancelado".
-export async function entregarImagem(blob, nomeArquivo, titulo) {
-  const arquivo = new File([blob], nomeArquivo, { type: "image/png" });
-  if (navigator.canShare && navigator.canShare({ files: [arquivo] })) {
-    try {
-      await navigator.share({ files: [arquivo], title: titulo });
-      return "compartilhado";
-    } catch (err) {
-      if (err && err.name === "AbortError") return "cancelado";
-    }
-  }
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = nomeArquivo;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 5000);
-  return "baixado";
-}
-
 // Quem aparece no rodapé: o personal do aluno. A foto e o nome do próprio aluno também vão no card.
 export const identidadeDoAluno = (aluno) => ({
   treinador: aluno?.treinadorNome || null,

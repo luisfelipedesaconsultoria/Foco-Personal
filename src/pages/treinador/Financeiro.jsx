@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Titulo, NoCampo } from "../../components/Campo";
 import { useLocation, useNavigate, useOutletContext, useSearchParams } from "react-router-dom";
 import PlanosPagamento from "../../components/PlanosPagamento";
+import VendasAvulsas from "../../components/VendasAvulsas";
 import ConfigPix from "../../components/ConfigPix";
 import { useFinanceiro, useAlunos, useApiPost, useRegistrarContato } from "../../hooks/useData";
 import { Card, Spinner, EmptyState, ErrorState, Sheet, PrimaryButton, OutlineButton, SectionLabel, inputCls, ListaSkeleton, Campo, Chip, Recolhe } from "../../components/ui";
@@ -20,7 +21,7 @@ function referenciaDoMes() {
   return mes.charAt(0).toUpperCase() + mes.slice(1).replace(" de ", "/");
 }
 
-const ABAS_FINANCEIRO = [["cobrancas", "Cobranças"], ["planos", "Planos"], ["pix", "Pix"]];
+const ABAS_FINANCEIRO = [["cobrancas", "Cobranças"], ["vendas", "Vendas"], ["planos", "Planos"], ["pix", "Pix"]];
 
 export default function Financeiro() {
   const { data, loading, error, refetch, reload } = useFinanceiro();
@@ -31,11 +32,12 @@ export default function Financeiro() {
   const navigate = useNavigate();
   const { treinador } = useOutletContext();
   const { hash } = useLocation();
-  // Links de outras telas usam #planos/#pix (ou ?nova=1) pra cair já na aba certa aqui.
-  const [aba, setAba] = useState(() => (hash === "#planos" ? "planos" : hash === "#pix" ? "pix" : "cobrancas"));
+  // Links de outras telas usam #planos/#pix/#vendas (ou ?nova=1) pra cair já na aba certa aqui.
+  const [aba, setAba] = useState(() => (hash === "#planos" ? "planos" : hash === "#pix" ? "pix" : hash === "#vendas" ? "vendas" : "cobrancas"));
   useEffect(() => {
     if (hash === "#planos") setAba("planos");
     else if (hash === "#pix") setAba("pix");
+    else if (hash === "#vendas") setAba("vendas");
   }, [hash]);
   const [, setVersaoPix] = useState(0); // a chave Pix é guardada no próprio perfil carregado: força a tela a refletir quando muda
 
@@ -224,7 +226,7 @@ export default function Financeiro() {
       {resumo && resumo.mrr != null && <SaudeDoCaixa resumo={resumo} />}
 
       <nav aria-label="Seções do financeiro" className="f-abas-folha mb-4" role="tablist">
-        {ABAS_FINANCEIRO.map(([v, r]) => (
+        {ABAS_FINANCEIRO.filter(([v]) => v !== "vendas" || treinador?.vendasAtivas !== false).map(([v, r]) => (
           <button key={v} role="tab" aria-selected={aba === v} onClick={() => setAba(v)}>{r}</button>
         ))}
       </nav>
@@ -327,6 +329,8 @@ export default function Financeiro() {
           </div>
         </>
       )}
+
+      {aba === "vendas" && <VendasAvulsas />}
 
       {aba === "planos" && <PlanosPagamento treinador={treinador} />}
 

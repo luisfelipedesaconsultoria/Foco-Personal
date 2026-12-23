@@ -9,6 +9,7 @@ import { destinoDe } from "../lib/avisos";
 import { treinoOffline } from "../lib/treinoOffline";
 import { demoMontarTreino } from "../lib/demoTreinoMontado";
 import { demoContabilidade } from "../lib/demoContabilidade";
+import { demoVendas, demoAvaliados, demoVendasAcao, demoAvaliadoSalvar, demoAvaliadoExcluir, demoAvaliacoesAvulsas, demoAvaliacaoAvulsaCriar, demoAvaliacaoAvulsaExcluir } from "../lib/demoVendas";
 import { demoCorrida, demoDesempenhoCorrida, demoSugestaoCorrida, demoGerarCorrida, demoAtribuirCorrida, demoAcaoCorrida, demoRegistrarCorrida, demoTcxCorrida, demoRevisoes, demoRevisar } from "../lib/demoCorrida";
 import {
   demoAlunos,
@@ -504,6 +505,41 @@ export function useRegistrarPedidoDeTestes() {
 export function useContabilidade(ajustes = {}) {
   const consulta = new URLSearchParams(Object.entries(ajustes).filter(([, v]) => v !== "" && v != null)).toString();
   return useResource(demoContabilidade, async () => apiGet(`/api/contabilidade${consulta ? `?${consulta}` : ""}`), [consulta], "contabilidade");
+}
+
+// Vendas avulsas do personal (aula avulsa e pacote de aulas): a lista com o saldo de cada pacote e o resumo em dinheiro.
+export function useVendas() {
+  return useResource(demoVendas, async () => apiGet("/api/vendas"), [], "vendas");
+}
+// Quem ainda não é aluno (compra aula, pacote ou faz avaliação avulsa).
+export function useAvaliados() {
+  return useResource(demoAvaliados, async () => apiGet("/api/avaliados"), [], "avaliados");
+}
+// criar, pagar, ajustar ({ id, delta: 1 | -1 }) e excluir uma venda.
+export function useVendasAcoes() {
+  const { isDemo } = useAuth();
+  return useCallback(
+    async (acao, corpo) => (isDemo ? demoVendasAcao(acao, corpo) : apiPost(acao === "criar" ? "/api/vendas" : `/api/vendas?acao=${acao}`, corpo)),
+    [isDemo]
+  );
+}
+// Avaliações físicas feitas em quem ainda não é aluno (de onde sai o relatório em PDF).
+export function useAvaliacoesAvulsas() {
+  return useResource(demoAvaliacoesAvulsas, async () => apiGet("/api/avaliacoes-avulsas"), [], "avaliacoes-avulsas");
+}
+// criar (devolve a avaliação já calculada) e excluir.
+export function useAvaliacoesAvulsasAcoes() {
+  const { isDemo } = useAuth();
+  const criar = useCallback(async (corpo) => (isDemo ? demoAvaliacaoAvulsaCriar(corpo) : apiPost("/api/avaliacoes-avulsas", corpo)), [isDemo]);
+  const excluir = useCallback(async (id) => (isDemo ? demoAvaliacaoAvulsaExcluir(id) : apiPost("/api/avaliacoes-avulsas?acao=excluir", { id })), [isDemo]);
+  return { criar, excluir };
+}
+// salvar (cria, ou atualiza se vier id) e excluir a ficha de um avaliado.
+export function useAvaliadosAcoes() {
+  const { isDemo } = useAuth();
+  const salvar = useCallback(async (corpo) => (isDemo ? demoAvaliadoSalvar(corpo) : apiPost("/api/avaliados", corpo)), [isDemo]);
+  const excluir = useCallback(async (id) => (isDemo ? demoAvaliadoExcluir(id) : apiPost("/api/avaliados?acao=excluir", { id })), [isDemo]);
+  return { salvar, excluir };
 }
 // Zonas de corrida (ritmo e FC) e VO2 máx. estimado. Personal: passa o alunoId (e pode salvar a referência manual); aluno: sem argumento.
 export function useZonasCorrida(alunoId = null) {

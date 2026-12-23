@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Sheet, Spinner, TextoDestacado } from "./ui";
 import { useToast } from "./Toast";
-import { gerarImagem, entregarImagem, temaDoApp, FORMATOS_IMAGEM } from "../lib/cartaoImagem";
+import { gerarImagem, temaDoApp, FORMATOS_IMAGEM } from "../lib/cartaoImagem";
+import { entregarArquivo } from "../lib/entregarArquivo";
 import { IconSend } from "../icons";
 
 // Botão "Compartilhar imagem": abre uma prévia do PNG, deixa escolher o formato (feed, story, quadrado) e,
@@ -53,7 +54,7 @@ function Previa({ tipo, dados, nomeArquivo, titulo, sensivel, onClose }) {
   const enviar = async () => {
     if (!blob) return;
     try {
-      const r = await entregarImagem(blob, `${nomeArquivo}-${formato}.png`, titulo);
+      const r = await entregarArquivo(blob, `${nomeArquivo}-${formato}.png`, titulo);
       if (r === "baixado") toast("Imagem salva. Poste nas suas redes.", "ok");
       if (r !== "cancelado") onClose();
     } catch {
