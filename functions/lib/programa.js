@@ -78,11 +78,22 @@ function treinoDoDia(dia, indice) {
 }
 
 // Semana atual do programa, contada desde a atribuição (limitada ao total).
+// Sem data válida (ou no futuro) é a semana 1: nunca NaN.
 function semanaAtual(t) {
   const total = t.semanas_totais || null;
-  const desde = Math.floor((Date.now() - new Date(t.created_at).getTime()) / (7 * 24 * 3600 * 1000)) + 1;
-  const n = Math.max(1, desde);
+  const inicio = t.created_at ? new Date(t.created_at).getTime() : NaN; // new Date(null) seria 1970: não serve
+  const desde = Math.floor((Date.now() - inicio) / (7 * 24 * 3600 * 1000)) + 1;
+  const n = Number.isFinite(desde) ? Math.max(1, desde) : 1;
   return total ? Math.min(total, n) : n;
 }
 
-module.exports = { sanitizarLinha, sanitizarExercicios, sanitizarDias, treinoDoDia, semanaAtual, linkSeguro, MAX_DIAS };
+// Par que o aluno e o personal veem ("Semana 3/8"): ou os dois números válidos, ou nenhum. Nunca semanasTotais sem semanaNumero
+// (a tela escreveria "Semana null/8" ou "NaN").
+function semanaExibida(numero, total) {
+  const t = Math.floor(Number(total));
+  if (!Number.isFinite(t) || t < 1) return { semanaNumero: Number.isFinite(Number(numero)) && Number(numero) >= 1 ? Math.floor(Number(numero)) : null, semanasTotais: null };
+  const n = Math.floor(Number(numero));
+  return { semanaNumero: Number.isFinite(n) ? Math.min(Math.max(1, n), t) : 1, semanasTotais: t };
+}
+
+module.exports = { sanitizarLinha, sanitizarExercicios, sanitizarDias, treinoDoDia, semanaAtual, semanaExibida, linkSeguro, MAX_DIAS };

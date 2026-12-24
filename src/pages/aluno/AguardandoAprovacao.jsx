@@ -2,9 +2,10 @@ import React, { useEffect, useState } from "react";
 import { useAuth } from "../../hooks/useAuth";
 import { apiPost } from "../../lib/api";
 import { whatsappUrl } from "../../lib/format";
-import { MarcaPersonal, OutlineButton, PrimaryButton, Spinner } from "../../components/ui";
+import { MarcaPersonal, OutlineButton, PrimaryButton, Spinner, BotaoPequeno } from "../../components/ui";
 import { identidadeDoPerfil } from "../../lib/identidade";
 import { IconCheck } from "../../icons";
+import { aCadaComAbaVisivel } from "../../lib/relogioVisivel";
 
 // Tela do aluno que se cadastrou sozinho e espera o personal aprovar. Não mostra nada do app: o servidor também
 // recusa tudo enquanto ele espera. Confere sozinha de tempos em tempos e entra assim que o personal aprovar.
@@ -27,11 +28,11 @@ export default function AguardandoAprovacao({ demoAluno }) {
 
   useEffect(() => {
     if (demoAluno) return undefined;
-    const id = setInterval(() => conferir(false), 30000);
+    const parar = aCadaComAbaVisivel(() => conferir(false), 30000);
     const aoVoltar = () => document.visibilityState === "visible" && conferir(false);
     document.addEventListener("visibilitychange", aoVoltar);
     return () => {
-      clearInterval(id);
+      parar();
       document.removeEventListener("visibilitychange", aoVoltar);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -62,21 +63,21 @@ export default function AguardandoAprovacao({ demoAluno }) {
   return (
     <div className="min-h-screen px-[18px] py-8 page-enter max-w-[480px] mx-auto flex flex-col" data-testid="aguardando-aprovacao">
       <MarcaPersonal identidade={identidadeDoPerfil(null, { aluno: a })} size={36} />
-      <div className="mt-10 w-14 h-14 rounded-[12px] bg-greenDim text-greenText flex items-center justify-center">
+      <div className="mt-10 w-14 h-14 rounded-controle bg-marca-fraca text-marca-texto flex items-center justify-center">
         <IconCheck size={26} />
       </div>
-      <h1 className="font-display text-[1.75rem] font-bold leading-[1.1] mt-5">Cadastro enviado{primeiro ? `, ${primeiro}` : ""}</h1>
-      <p className="text-[0.9375rem] text-muted mt-3 leading-relaxed">
-        Falta só {personal} aprovar o seu acesso. Assim que ele aprovar, o app abre aqui e você já pode treinar. Pode fechar esta tela: a sua conta está criada e entra com o e-mail e a senha que você escolheu.
+      <h1 className="font-display text-numero-grande font-bold leading-[1.1] mt-5">Cadastro enviado{primeiro ? `, ${primeiro}` : ""}</h1>
+      <p className="text-corpo text-texto-2 mt-3 leading-relaxed">
+        Falta só {personal} aprovar o seu acesso. Assim que ele aprovar, o app abre aqui e você já pode treinar. Se passar de 1 dia, ele recebe um lembrete. Pode fechar esta tela: a sua conta está criada e entra com o e-mail e a senha que você escolheu.
       </p>
-      {a.email && <div className="text-[0.8125rem] text-muted mt-3">Conta: <b className="text-ink">{a.email}</b></div>}
+      {a.email && <div className="text-apoio text-texto-2 mt-3">Conta: <b className="text-texto">{a.email}</b></div>}
 
       <div className="mt-8">
         <PrimaryButton onClick={() => conferir(true)} disabled={conferindo}>
-          {conferindo ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : "Já foi aprovado? Conferir"}
+          {conferindo ? <Spinner size={16} color="rgb(var(--cor-on-marca))" /> : "Já foi aprovado? Conferir"}
         </PrimaryButton>
         {ainda && (
-          <div role="status" className="text-[0.8125rem] text-muted text-center mt-3 leading-relaxed">
+          <div role="status" className="text-apoio text-texto-2 text-center mt-3 leading-relaxed">
             Ainda não foi aprovado. Se estiver com pressa, chame {personal} pelo WhatsApp.
           </div>
         )}
@@ -85,29 +86,29 @@ export default function AguardandoAprovacao({ demoAluno }) {
             href={whatsappUrl(a.treinadorWhatsapp, `Oi! Me cadastrei no seu app (${a.email || a.nome}). Pode aprovar meu acesso?`)}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-3d w-full mt-2.5 min-h-[54px] bg-surface2 border border-line text-ink font-extrabold text-[0.8125rem] rounded-[14px] flex items-center justify-center"
+            className="btn-3d w-full mt-2.5 min-h-[54px] bg-superficie-2 border border-linha text-texto font-extrabold text-apoio rounded-cartao flex items-center justify-center"
           >
             Chamar {personal} no WhatsApp
           </a>
         )}
         <OutlineButton onClick={sair}>Sair</OutlineButton>
         {confirmarApagar ? (
-          <div className="mt-4 rounded-[14px] bg-surface2 px-4 py-4" data-testid="apagar-cadastro">
-            <div className="text-[0.8125rem] leading-relaxed">Apagar sua conta e os dados que você informou? Isso não dá para desfazer. Para voltar, será preciso se cadastrar de novo.</div>
-            {erroApagar && <div role="alert" className="text-[0.8125rem] text-coral mt-2">{erroApagar}</div>}
+          <div className="mt-4 rounded-cartao bg-superficie-2 px-4 py-4" data-testid="apagar-cadastro">
+            <div className="text-apoio leading-relaxed">Apagar sua conta e os dados que você informou? Isso não dá para desfazer. Para voltar, será preciso se cadastrar de novo.</div>
+            {erroApagar && <div role="alert" className="text-apoio text-erro mt-2">{erroApagar}</div>}
             <div className="flex gap-2 mt-3">
-              <button onClick={apagar} disabled={apagando} className="min-h-[44px] px-4 rounded-[14px] bg-coral text-bg font-extrabold text-[0.8125rem] toque disabled:opacity-60">
+              <button onClick={apagar} disabled={apagando} className="min-h-[44px] px-4 rounded-cartao bg-erro-fill text-fundo font-extrabold text-apoio toque disabled:opacity-60">
                 {apagando ? "Apagando..." : "Sim, apagar"}
               </button>
-              <button onClick={() => setConfirmarApagar(false)} disabled={apagando} className="min-h-[44px] px-4 rounded-[14px] bg-surface font-bold text-[0.8125rem] toque">
+              <button onClick={() => setConfirmarApagar(false)} disabled={apagando} className="min-h-[44px] px-4 rounded-cartao bg-superficie font-bold text-apoio toque">
                 Voltar
               </button>
             </div>
           </div>
         ) : (
-          <button onClick={() => setConfirmarApagar(true)} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center mt-4 w-full">
+          <BotaoPequeno onClick={() => setConfirmarApagar(true)} className="mt-4 w-full">
             Desisti: apagar meu cadastro
-          </button>
+          </BotaoPequeno>
         )}
       </div>
     </div>

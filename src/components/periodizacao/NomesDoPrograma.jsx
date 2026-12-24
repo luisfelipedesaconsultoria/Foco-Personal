@@ -13,7 +13,7 @@ export default function NomesDoPrograma({ programa, onPrograma, dias, onDias, or
           <input className={inputCls} value={d.nome} maxLength={80} placeholder={d.original || `Treino ${String.fromCharCode(65 + i)}`} onChange={(e) => onDias(dias.map((x, k) => (k === i ? { ...x, nome: e.target.value } : x)))} />
         </Campo>
       ))}
-      {!dias.length && <div className="text-[0.8125rem] text-muted">Escolha o treino abaixo para dar nome a cada dia.</div>}
+      {!dias.length && <div className="text-apoio text-texto-2">Escolha o treino abaixo para dar nome a cada dia.</div>}
     </div>
   );
 }

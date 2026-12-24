@@ -36,9 +36,9 @@ export default function ComparadorFotos({ avaliacoes, onClose }) {
 
   const foto = (a) => a?.fotos.find((f) => f.campo === campo);
   const seletor = (valor, onChange, rotulo) => (
-    <label className="block text-[0.75rem] font-bold text-muted">
+    <label className="block text-legenda font-bold text-texto-2">
       {rotulo}
-      <select className="w-full min-h-[44px] rounded-xl border border-line bg-surface2 px-3 text-[0.875rem] text-ink mt-1" value={valor} onChange={(e) => onChange(e.target.value)}>
+      <select className="w-full min-h-[44px] rounded-controle border border-linha bg-superficie-2 px-3 text-corpo text-texto mt-1" value={valor} onChange={(e) => onChange(e.target.value)}>
         {comFoto.map((a) => (
           <option key={a.id} value={a.id}>
             {formatarDataBR(a.data)}
@@ -61,8 +61,8 @@ export default function ComparadorFotos({ avaliacoes, onClose }) {
         {seletor(antesId, setAntesId, "Antes")}
         {seletor(depoisId, setDepoisId, "Depois")}
         {[antes, depois].map((a, i) => (
-          <div key={i} className="aspect-[3/4] rounded-[14px] bg-surface2 border border-line overflow-hidden flex items-center justify-center">
-            {foto(a)?.url ? <img src={foto(a).url} alt={`${i === 0 ? "Antes" : "Depois"}: ${foto(a).rotulo}`} className="w-full h-full object-cover" /> : <span className="text-[0.75rem] text-muted px-3 text-center">{foto(a) ? "Foto salva, sem pré-visualização" : "Sem foto nesta posição"}</span>}
+          <div key={i} className="aspect-[3/4] rounded-cartao bg-superficie-2 border border-linha overflow-hidden flex items-center justify-center">
+            {foto(a)?.url ? <img src={foto(a).url} alt={`${i === 0 ? "Antes" : "Depois"}: ${foto(a).rotulo}`} className="w-full h-full object-cover" /> : <span className="text-legenda text-texto-2 px-3 text-center">{foto(a) ? "Foto salva, sem pré-visualização" : "Sem foto nesta posição"}</span>}
           </div>
         ))}
       </div>
@@ -72,7 +72,7 @@ export default function ComparadorFotos({ avaliacoes, onClose }) {
           sensivel
           nomeArquivo="antes-e-depois"
           titulo="Antes e depois"
-          className="mt-3 inline-flex items-center gap-1.5 min-h-[44px] text-[0.8125rem] font-bold text-greenText"
+          className="mt-3 inline-flex items-center gap-1.5 min-h-[44px] text-apoio font-bold text-marca-texto"
           dados={{
             titulo: dias > 0 ? `${dias} dias de evolução` : "Minha evolução",
             antes: { data: formatarDataBR(antes.data) },
@@ -84,7 +84,7 @@ export default function ComparadorFotos({ avaliacoes, onClose }) {
           }}
         />
       )}
-      <div className="text-[0.75rem] text-muted mt-3 leading-relaxed">Para comparar de verdade: mesma posição, mesma luz e a mesma distância da câmera.</div>
+      <div className="text-legenda text-texto-2 mt-3 leading-relaxed">Para comparar de verdade: mesma posição, mesma luz e a mesma distância da câmera.</div>
     </Sheet>
   );
 }

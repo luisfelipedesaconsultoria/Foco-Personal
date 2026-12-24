@@ -20,14 +20,14 @@ async function rodarDicas({ supabase = getSupabaseAdmin(), agora = Date.now() } 
   const dow = diaDaSemana(hoje);
   const total = { dicas: 0 };
 
-  const { data: treinadores } = await supabase.from('treinadores').select('id, plano, trial_termina_em, plano_ate, automacoes');
+  const treinadores = await lerPaginas(() => supabase.from('treinadores').select('id, plano, trial_termina_em, plano_ate, automacoes'));
   for (const t of treinadores || []) {
     if (trialVencido(t)) continue;
     const cfg = configuracao(t.automacoes);
     if (!cfg.dicasDias.includes(dow)) continue;
     const dicas = await lerPaginas(() => supabase.from('dicas_personal').select('id, titulo, corpo, niveis, objetivos, ativa, created_at').eq('treinador_id', t.id).eq('ativa', true));
     if (!dicas.length) continue;
-    const { data: todos } = await supabase.from('alunos').select('id, status, nivel, objetivo, regras').eq('treinador_id', t.id);
+    const todos = await lerPaginas(() => supabase.from('alunos').select('id, status, nivel, objetivo, regras').eq('treinador_id', t.id));
     const alunos = (todos || []).filter((a) => a.status === 'ativo' && automacaoDoAluno(a, 'dicas', cfg.ativo.dicas));
     if (!alunos.length) continue;
     const envios = await emLotes(alunos.map((a) => a.id), (lote) => supabase.from('automacao_envios').select('aluno_id, chave').in('aluno_id', lote).eq('regra', 'dica'));

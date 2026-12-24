@@ -173,7 +173,8 @@
     "valor",
     "aviso_pagamento_em",
     "origem",
-    "pago_em"
+    "pago_em",
+    "aviso_recusado_em"
   ],
   "periodos": [
     "id",
@@ -252,6 +253,8 @@
     "alunos_ativos",
     "lembretes_auto",
     "assinatura_solicitada_em",
+    "assinatura_recusada_em",
+    "assinatura_avisada_em",
     "pix_chave",
     "pix_tipo",
     "pix_cidade",
@@ -642,5 +645,20 @@
     "valor",
     "venda_id",
     "created_at"
+  ],
+  "erros_sistema": [
+    "id",
+    "impressao",
+    "origem",
+    "area",
+    "mensagem",
+    "pilha",
+    "rota",
+    "papel",
+    "versao",
+    "ocorrencias",
+    "primeira_vez",
+    "ultima_vez",
+    "avisado_em"
   ]
 }

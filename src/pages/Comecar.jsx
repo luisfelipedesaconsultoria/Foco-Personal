@@ -86,8 +86,8 @@ export default function Comecar() {
   return (
     <div className="min-h-screen px-[18px] py-8 page-enter max-w-[480px] mx-auto">
       <Logo size={36} />
-      <h1 className="font-display text-[2rem] font-bold leading-[1.1] mt-6">Teste grátis por {dias} dias</h1>
-      <p className="text-[0.9375rem] text-muted mt-3 leading-relaxed">
+      <h1 className="font-display text-numero-grande font-bold leading-[1.1] mt-6">Teste grátis por {dias} dias</h1>
+      <p className="text-corpo text-texto-2 mt-3 leading-relaxed">
         Monte treinos, cadastre alunos e cobre por Pix pelo celular. Sem cartão e com tudo liberado. Quando o teste acabar, você decide se quer assinar por {formatBRL(oferta?.preco ?? 2990)} por mês.
       </p>
 
@@ -97,62 +97,62 @@ export default function Comecar() {
         </div>
       ) : !oferta ? (
         <div className="flex justify-center py-10">
-          <Spinner size={22} color="rgb(var(--c-marca))" />
+          <Spinner size={22} color="rgb(var(--cor-marca))" />
         </div>
       ) : (
         <form onSubmit={enviar} noValidate className="mt-6">
-          <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mb-2">O plano</div>
+          <div className="text-legenda font-extrabold tracking-wider uppercase text-texto-2 mb-2">O plano</div>
           <div className="space-y-2.5">
             {oferta.planos.map((p) => (
-              <div key={p.id} className="w-full rounded-[14px] border-2 border-green bg-greenDim p-4">
+              <div key={p.id} className="w-full rounded-cartao border-2 border-marca bg-marca-fraca p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <div className="font-display font-bold text-[1.0625rem]">{p.nome}</div>
-                    <div className="text-[0.8125rem] text-muted mt-1">{p.descricao}</div>
+                    <div className="font-display font-bold text-secao">{p.nome}</div>
+                    <div className="text-apoio text-texto-2 mt-1">{p.descricao}</div>
                   </div>
                   {p.preco != null && (
                     <div className="text-right flex-shrink-0">
-                      <div className="font-num text-[1.5rem] text-greenText leading-none">{formatBRL(p.preco)}</div>
-                      <div className="text-[0.75rem] text-muted mt-1">por mês</div>
+                      <div className="font-num text-titulo text-marca-texto leading-none">{formatBRL(p.preco)}</div>
+                      <div className="text-legenda text-texto-2 mt-1">por mês</div>
                     </div>
                   )}
                 </div>
                 <ul className="mt-3 space-y-1.5">
                   {p.recursos.map((r) => (
-                    <li key={r} className="flex items-start gap-2 text-[0.8125rem]">
-                      <IconCheck size={14} className="mt-0.5 flex-shrink-0 text-greenText" />
+                    <li key={r} className="flex items-start gap-2 text-apoio">
+                      <IconCheck size={14} className="mt-0.5 flex-shrink-0 text-marca-texto" />
                       {r}
                     </li>
                   ))}
                 </ul>
-                <div className="text-[0.75rem] font-bold text-muted mt-3">{p.preco != null ? `Grátis nos primeiros ${dias} dias. Depois, ${formatBRL(p.preco)} por mês, sem fidelidade.` : "Valor informado antes do fim do teste"}</div>
+                <div className="text-legenda font-bold text-texto-2 mt-3">{p.preco != null ? `Grátis nos primeiros ${dias} dias. Depois, ${formatBRL(p.preco)} por mês, sem fidelidade.` : "Valor informado antes do fim do teste"}</div>
               </div>
             ))}
           </div>
 
           <div className="f-secao mt-6 mb-1"><h2>Crie sua conta</h2></div>
 
-          <label htmlFor="cad-nome" className="block text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-3 mb-1.5">
+          <label htmlFor="cad-nome" className="block text-legenda font-extrabold tracking-wider uppercase text-texto-2 mt-3 mb-1.5">
             Seu nome
           </label>
           <input id="cad-nome" name="nome" className={inputCls} value={form.nome} onChange={set("nome")} autoComplete="name" maxLength={120} placeholder="Como seus alunos te chamam" />
 
-          <label htmlFor="cad-marca" className="block text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-4 mb-1.5">
+          <label htmlFor="cad-marca" className="block text-legenda font-extrabold tracking-wider uppercase text-texto-2 mt-4 mb-1.5">
             Nome da sua marca <span className="normal-case font-semibold">(opcional)</span>
           </label>
           <input id="cad-marca" name="marca" className={inputCls} value={form.marca} onChange={set("marca")} maxLength={120} placeholder="Ex.: Rafa Fit Consultoria" />
 
-          <label htmlFor="cad-email" className="block text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-4 mb-1.5">
+          <label htmlFor="cad-email" className="block text-legenda font-extrabold tracking-wider uppercase text-texto-2 mt-4 mb-1.5">
             E-mail
           </label>
           <input id="cad-email" name="username" type="email" className={inputCls} value={form.email} onChange={set("email")} autoComplete="username" inputMode="email" autoCapitalize="none" placeholder="seuemail@exemplo.com" />
 
-          <label htmlFor="cad-senha" className="block text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-4 mb-1.5">
+          <label htmlFor="cad-senha" className="block text-legenda font-extrabold tracking-wider uppercase text-texto-2 mt-4 mb-1.5">
             Senha
           </label>
           <div className="relative">
             <input id="cad-senha" name="password" type={verSenha ? "text" : "password"} className={`${inputCls} pr-20`} value={form.senha} onChange={set("senha")} autoComplete="new-password" placeholder="Pelo menos 8 caracteres" />
-            <button type="button" onClick={() => setVerSenha((v) => !v)} aria-label={verSenha ? "Esconder senha" : "Mostrar senha"} className="absolute right-3 top-1/2 -translate-y-1/2 text-[0.75rem] font-bold text-muted min-h-[44px]">
+            <button type="button" onClick={() => setVerSenha((v) => !v)} aria-label={verSenha ? "Esconder senha" : "Mostrar senha"} className="absolute right-3 top-1/2 -translate-y-1/2 text-legenda font-bold text-texto-2 min-h-[44px]">
               {verSenha ? "Esconder" : "Mostrar"}
             </button>
           </div>
@@ -163,11 +163,11 @@ export default function Comecar() {
             <input id="cad-site" name="site" tabIndex={-1} autoComplete="off" value={form.site} onChange={set("site")} />
           </div>
 
-          <label className="flex items-start gap-3 mt-5 text-[0.8125rem] leading-relaxed cursor-pointer">
-            <input type="checkbox" checked={aceito} onChange={(e) => setAceito(e.target.checked)} className="mt-1 w-5 h-5 accent-[rgb(var(--c-marca))] flex-shrink-0" />
+          <label className="flex items-start gap-3 mt-5 text-apoio leading-relaxed cursor-pointer">
+            <input type="checkbox" checked={aceito} onChange={(e) => setAceito(e.target.checked)} className="mt-1 w-5 h-5 accent-[rgb(var(--cor-marca))] flex-shrink-0" />
             <span>
               Li e aceito a{" "}
-              <a href="/privacidade" target="_blank" rel="noopener noreferrer" className="font-bold text-greenText underline">
+              <a href="/privacidade" target="_blank" rel="noopener noreferrer" className="font-bold text-marca-texto underline">
                 política de privacidade
               </a>
               .
@@ -175,21 +175,21 @@ export default function Comecar() {
           </label>
 
           {erro && (
-            <div role="alert" className="text-[0.8125rem] text-coral mt-3 leading-relaxed">
+            <div role="alert" className="text-apoio text-erro mt-3 leading-relaxed">
               {erro}
             </div>
           )}
 
           <PrimaryButton type="submit" disabled={enviando || !plano}>
-            {enviando ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : `Começar meu teste de ${dias} dias`}
+            {enviando ? <Spinner size={16} color="rgb(var(--cor-on-marca))" /> : `Começar meu teste de ${dias} dias`}
           </PrimaryButton>
-          <div className="text-[0.75rem] text-muted text-center mt-3">Sem cartão de crédito. Seus alunos continuam com acesso se o teste acabar.</div>
+          <div className="text-legenda text-texto-2 text-center mt-3">Sem cartão de crédito. Seus alunos continuam com acesso se o teste acabar.</div>
         </form>
       )}
 
-      <div className="text-center mt-8 text-[0.8125rem] text-muted">
+      <div className="text-center mt-8 text-apoio text-texto-2">
         Já tem conta?{" "}
-        <Link to="/" className="font-bold text-greenText underline">
+        <Link to="/" className="font-bold text-marca-texto underline">
           Entrar
         </Link>
       </div>

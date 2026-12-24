@@ -23,9 +23,12 @@ for (const tema of ["escuro", "claro"]) {
       const conta = h.querySelector('[aria-label="Menu da conta"]');
       return JSON.stringify({ marca: r(marca), conta: r(conta.firstElementChild), botoes: [...h.querySelectorAll('button')].map((b) => [b.getAttribute('aria-label'), ...r(b)]), meta: !!document.querySelector('[data-testid="frase-do-dia"]')?.innerText.match(/Meta:/) });
     })()`));
-    confere(topo.marca[0] >= 80 && topo.marca[0] === topo.marca[1] && topo.conta[0] === 44, `logo da capa grande (${topo.marca.join("×")}) e avatar do topo de 44 px (${topo.conta.join("×")})`);
+    confere(topo.marca[0] >= 80 && topo.marca[0] === topo.marca[1] && topo.conta[0] === 30, `logo da capa grande (${topo.marca.join("×")}) e avatar do topo de 30 px, com o nome Conta embaixo (${topo.conta.join("×")})`);
     confere(topo.botoes.every(([, w, h]) => w >= 44 && h >= 44), `todos os botões do topo têm 44 px ou mais (${topo.botoes.map((b) => b[0]).join(", ")})`);
     confere(!topo.meta, 'o chip "Meta: N treinos" não repete o que a frase e "Sua semana" já dizem');
+    // A rotina da semana mora em Evolução → Progresso (A1: o Início do aluno tem só quatro blocos).
+    await ev(`history.pushState({}, '', '/aluno/avaliacao'); window.dispatchEvent(new PopStateEvent('popstate'))`);
+    for (let i = 0; i < 40 && !(await ev(`!!document.querySelector('[data-testid="rotina-semana"]')`)); i++) await dormir(300);
     const rot = JSON.parse(await ev(`(() => {
       const e = document.querySelector('[data-testid="rotina-semana"]');
       const img = e?.querySelector('[data-testid="grafico-barras"]');
@@ -49,7 +52,7 @@ console.log("Aluno: Evolução (390×844)");
     await dormir(2200);
     const abas = JSON.parse(await ev(`(() => JSON.stringify([...document.querySelectorAll('.abas-campo button')].map((b) => { const r = b.getBoundingClientRect(); return { t: b.innerText, l: Math.round(r.left), r: Math.round(r.right), tw: Math.round(b.scrollWidth - b.clientWidth) }; })))()`));
     const folgas = abas.slice(1).map((a, i) => a.l - abas[i].r);
-    confere(abas.length >= 6 && folgas.every((f) => f >= 18), `as abas têm espaço entre si (menor folga: ${Math.min(...folgas)} px)`);
+    confere(abas.length >= 4 && folgas.every((f) => f >= 12), `as abas têm espaço entre si (menor folga: ${Math.min(...folgas)} px)`);
     confere(abas.every((a) => a.tw <= 1), "nenhuma aba tem texto escapando da própria caixa");
     const botao = JSON.parse(await ev(`(() => {
       const b = [...document.querySelectorAll('button')].find((x) => /card de atleta/i.test(x.getAttribute('aria-label') || x.innerText));

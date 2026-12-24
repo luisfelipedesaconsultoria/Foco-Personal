@@ -4,7 +4,9 @@ import { Logo } from "../components/ui";
 import BotaoVoltar from "../components/BotaoVoltar";
 
 // Política de privacidade pública (LGPD). Texto de partida em linguagem simples: precisa de revisão
-// jurídica e do e-mail oficial de contato antes do lançamento (ver AVALIACAO_EXECUTIVA.md).
+// jurídica e do e-mail oficial de contato antes do lançamento (ver docs/historico/AVALIACAO_EXECUTIVA.md). Cada frase abaixo descreve o que o
+// sistema faz de fato: ao mudar a exportação (functions/api/conta.js) ou a exclusão (functions/lib/excluir-aluno.js), reveja o texto.
+// PENDENTE (decisão do dono): e-mail oficial do encarregado/suporte e prazo de guarda de cobranças para fins fiscais.
 const SECOES = [
   {
     titulo: "Quem é quem",
@@ -44,8 +46,15 @@ const SECOES = [
   {
     titulo: "Seus direitos",
     texto: [
-      "Dentro do app, em Perfil, você pode baixar tudo o que guardamos sobre você e excluir sua conta e seus dados quando quiser. A exclusão apaga cadastro, avaliações, treinos, registros, cobranças, vídeos e foto, e encerra o acesso.",
+      "Dentro do app, em Perfil, você pode baixar os dados que guardamos sobre você (cadastro, saúde, treinos, registros, cobranças, mensagens, agenda e demais registros) e excluir sua conta e seus dados quando quiser. Fotos e vídeos são arquivos e não vêm dentro do arquivo baixado: o download traz a lista deles, e você pode pedi-los ao seu treinador ou ao suporte.",
       "Você também pode pedir correção de dados, informação sobre o uso deles e retirar a autorização dada no termo. Fale com o seu treinador ou com o suporte da plataforma.",
+    ],
+  },
+  {
+    titulo: "O que acontece quando você exclui",
+    texto: [
+      "A exclusão apaga cadastro, avaliações, treinos, registros, cobranças, mensagens, vídeos (os que você enviou e os recados em vídeo que o treinador gravou para você), fotos e o seu acesso.",
+      "Se algum arquivo não puder ser apagado na hora, o app avisa e a equipe da plataforma o remove em seguida. Pedidos de contato e convites feitos em seu nome pelo treinador podem ficar com ele até você pedir a remoção a ele ou ao suporte.",
     ],
   },
   {
@@ -71,15 +80,15 @@ export default function Privacidade() {
       <div className="mt-2">
         <Logo size={30} />
       </div>
-      <h1 className="font-display text-[1.625rem] font-bold mt-5">Política de privacidade</h1>
-      <p className="text-[0.8125rem] text-muted mt-2 leading-relaxed">Em linguagem simples: o que guardamos, para quê, quem vê e como você controla. Atualizada em dezembro de 2026.</p>
+      <h1 className="font-display text-titulo font-bold mt-5">Política de privacidade</h1>
+      <p className="text-apoio text-texto-2 mt-2 leading-relaxed">Em linguagem simples: o que guardamos, para quê, quem vê e como você controla. Atualizada em dezembro de 2026.</p>
 
       {SECOES.map((s) => (
         <section key={s.titulo} className="mt-6">
-          <h2 className="font-display font-bold text-[1.0625rem]">{s.titulo}</h2>
+          <h2 className="font-display font-bold text-secao">{s.titulo}</h2>
           <div className="mt-2 space-y-2.5">
             {s.texto.map((t, i) => (
-              <p key={i} className="text-[0.875rem] text-muted leading-relaxed">
+              <p key={i} className="text-corpo text-texto-2 leading-relaxed">
                 {t}
               </p>
             ))}

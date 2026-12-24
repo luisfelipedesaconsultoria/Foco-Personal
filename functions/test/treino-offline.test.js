@@ -90,8 +90,11 @@ test('envio: o que entra na fila durante o envio não se perde', async () => {
   const { criarTreinoOffline } = await carregar();
   const f = criarTreinoOffline({ storage: armazem() });
   f.adicionar('a1', ...serie('e1', 0));
+  let marcou = false;
   const r = await f.enviar('a1', async () => {
-    f.adicionar('a1', ...serie('e1', 1)); // o aluno marcou outra série enquanto a primeira ia
+    if (marcou) return;
+    marcou = true;
+    f.adicionar('a1', ...serie('e1', 1)); // o aluno marcou outra série enquanto a primeira ia (uma vez só)
   });
   assert.equal(r.enviados, 2, 'a série que chegou no meio do envio também foi enviada');
   assert.equal(f.quantos('a1'), 0);

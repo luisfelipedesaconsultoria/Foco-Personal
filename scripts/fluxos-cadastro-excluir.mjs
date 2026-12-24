@@ -44,6 +44,12 @@ console.log("Cadastrar aluno: um botão, valida os campos e entrega o acesso com
     const zap = await ev(`decodeURIComponent(document.querySelector('[data-testid="enviar-whatsapp"]').closest('a').href)`);
     confere(/wa\.me\/5511988887777\?text=/.test(zap) && /carla@exemplo\.com/.test(zap) && /K7M2-9QXA/.test(zap), "a mensagem pronta vai para o número dele, com e-mail e senha");
     await foto("aluno-cadastrado");
+    confere(/Definir a mensalidade/.test(await ev(`document.querySelector('[data-testid="proximo-passo"]')?.innerText || ""`)), "o primeiro próximo passo é definir a mensalidade");
+    confere((await ev(`document.querySelectorAll('[data-testid="proximo-passo"]').length`)) === 1, "só um próximo passo por vez");
+    await clicar(ev, '[data-testid="proximo-passo-pular"]');
+    await dormir(300);
+    confere(/Montar o primeiro treino/.test(await ev(`document.querySelector('[data-testid="proximo-passo"]')?.innerText || ""`)), "deixar para depois passa para o treino");
+    await foto("aluno-cadastrado-treino");
 
     await clicar(ev, '[data-testid="gerar-link-depois"]');
     await dormir(900);

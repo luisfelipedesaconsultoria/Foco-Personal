@@ -27,7 +27,7 @@ export const META_AVISO = {
   mensagem_aluno: { rotulo: "Mensagem", icone: IconMegaphone, acao: "Responder" },
   chat_aluno: { rotulo: "Mensagem", icone: IconMegaphone, acao: "Responder" },
   chat_treinador: { rotulo: "Mensagem", icone: IconMegaphone, acao: "Responder" },
-  video_correcao: { rotulo: "Vídeo", icone: IconVideo, acao: "Corrigir vídeo" },
+  video_correcao: { rotulo: "Vídeo para corrigir", icone: IconVideo, acao: "Corrigir vídeo" },
   assinatura: { rotulo: "Assinatura", icone: IconSettings, acao: "Ver plano" },
   resumo_semana: { rotulo: "Resumo", icone: IconReport, acao: "Abrir" },
   aluno_chegou: { rotulo: "Chegou", icone: IconCalendar, acao: "Atender agora" },

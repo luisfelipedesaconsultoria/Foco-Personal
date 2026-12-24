@@ -21,7 +21,7 @@ const REGRAS = [
   { grupo: 'evento', id: 'aula_ao_vivo', nome: 'Aula ao vivo começou', descricao: 'Quando você abre uma aula, os alunos são chamados para entrar.', padrao: true },
   { grupo: 'evento', id: 'pagamento_confirmado', nome: 'Pagamento confirmado', descricao: 'Quando você dá baixa numa mensalidade, o aluno recebe o "recebemos, obrigado".', padrao: true },
   { grupo: 'evento', id: 'avaliacao_evento', nome: 'Avaliação registrada ou comentada', descricao: 'O aluno é avisado quando você registra uma avaliação ou comenta a dele.', padrao: true },
-  { grupo: 'evento', id: 'recado', nome: 'Recado em vídeo novo', descricao: 'Quando você publica um recado em vídeo, o aluno (ou todos) recebem o aviso.', padrao: true },
+  { grupo: 'evento', id: 'recado', nome: 'Vídeo para o aluno novo', descricao: 'Quando você publica um vídeo para o aluno, o aluno (ou todos) recebem o aviso.', padrao: true },
   { grupo: 'evento', id: 'correcao_respondida', nome: 'Correção de vídeo respondida', descricao: 'O aluno é avisado quando você responde o vídeo de técnica dele.', padrao: true },
 
   { grupo: 'voce', id: 't_testes_feitos', nome: 'Aluno fez os testes pedidos', descricao: 'O aluno registrou os testes que você ou o app pediram. Um toque abre a evolução dele.', padrao: true },

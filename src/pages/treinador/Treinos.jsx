@@ -2,8 +2,8 @@ import AbasAlunos from "../../components/AbasAlunos";
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Titulo } from "../../components/Campo";
-import { useTreinosTemplates, useExercicios, useDuplicarTemplate, useApiPost, useAlunos } from "../../hooks/useData";
-import { ErrorState, Sheet, PrimaryButton, OutlineButton, inputCls, Chip, ListaSkeleton, EmptyState } from "../../components/ui";
+import { useTreinosTemplates, useExercicios, useDuplicarTemplate, useApiPost, useAlunos, useAjustesResumo } from "../../hooks/useData";
+import { ErrorState, Sheet, PrimaryButton, OutlineButton, inputCls, Chip, ListaSkeleton, EmptyState, BotaoPequeno, ListaLinhas, LinhaLink } from "../../components/ui";
 import ProgramaBuilder from "../../components/ProgramaBuilder";
 import BibliotecaExercicios from "../../components/BibliotecaExercicios";
 import FiltrosSheet, { contarFiltros } from "../../components/FiltrosSheet";
@@ -14,7 +14,7 @@ import { useToast } from "../../components/Toast";
 import { diasDoModelo, resumoModelo } from "../../lib/montarTreino";
 import { metodoVisivel, nomeLimpo, unidadeDoExercicio } from "../../lib/metodos";
 import { OBJETIVOS, rotuloModalidade, rotuloNivel, rotuloObjetivo, ordemNivel } from "../../lib/modalidades";
-import { IconDumbbell, IconPlus, IconSearch } from "../../icons";
+import { IconDumbbell, IconPlus, IconSearch, IconTrend } from "../../icons";
 
 // Modalidade e nível ficam sempre à vista; os outros filtros ficam no botão "Filtros".
 const PADRAO_MODELOS = { objetivo: "todos", duracao: "todas", origem: "todos", ordem: "az" };
@@ -44,6 +44,7 @@ export default function Treinos() {
   const { data: templates, loading: loadingT, error: errorT, refetch, reload: reloadT } = useTreinosTemplates();
   const { data: exercicios, loading: loadingE, error: errorE, refetch: refetchE, reload: reloadE } = useExercicios();
   const { data: alunos } = useAlunos();
+  const { data: ajustes } = useAjustesResumo();
   const duplicar = useDuplicarTemplate();
   const post = useApiPost();
   const toast = useToast();
@@ -151,16 +152,16 @@ export default function Treinos() {
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
       <AbasAlunos />
-      <Titulo>Treinos</Titulo>
-      <div className="flex items-center gap-2">
+      <Titulo>Biblioteca de treinos</Titulo>
+      <div className="flex flex-wrap items-center gap-2">
         <Chip ativo={aba === "modelos"} onClick={() => setAba("modelos")}>
           Programas e treinos
         </Chip>
         <Chip ativo={aba === "exercicios"} onClick={() => setAba("exercicios")}>
-          Exercícios{exercicios?.length ? ` (${exercicios.length})` : ""}
+          Biblioteca de exercícios{exercicios?.length ? ` (${exercicios.length})` : ""}
         </Chip>
         {aba === "modelos" && (
-          <button onClick={() => setBuilder({ modo: "modelo", inicial: null })} aria-label="Criar modelo de treino" className="btn-3d ml-auto w-11 h-11 rounded-[12px] bg-green text-onGreen flex items-center justify-center flex-shrink-0">
+          <button onClick={() => setBuilder({ modo: "modelo", inicial: null })} aria-label="Criar modelo de treino" className="btn-3d ml-auto w-11 h-11 rounded-controle bg-marca text-sobre-marca flex items-center justify-center flex-shrink-0">
             <IconPlus size={20} />
           </button>
         )}
@@ -176,21 +177,21 @@ export default function Treinos() {
             <FiltroModelos modalidade={modalidade} nivel={nivel} porModalidade={porModalidade} porNivel={porNivel} onModalidade={setModalidade} onNivel={setNivel} />
             <div className="flex items-center gap-2 mt-3">
               <div className="relative flex-1 min-w-0">
-                <IconSearch size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
+                <IconSearch size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-texto-2" />
                 <input className={`${inputCls} !pl-11`} placeholder="Buscar programa ou treino" aria-label="Buscar programa ou treino" value={buscaModelo} onChange={(e) => setBuscaModelo(e.target.value)} />
               </div>
-              <button onClick={() => setFiltrosModeloAberto(true)} className="min-h-[48px] px-4 rounded-[12px] border-2 border-line text-[0.8125rem] font-bold flex-shrink-0">
+              <button onClick={() => setFiltrosModeloAberto(true)} className="min-h-[48px] px-4 rounded-controle border-2 border-linha text-apoio font-bold flex-shrink-0">
                 Filtros{nFiltrosModelo ? ` (${nFiltrosModelo})` : ""}
               </button>
             </div>
             <div className="flex items-center justify-between mt-1 min-h-[36px]">
-              <div className="text-[0.8125rem] text-muted" aria-live="polite">
+              <div className="text-apoio text-texto-2" aria-live="polite">
                 {doFiltro.length} {doFiltro.length === 1 ? "modelo" : "modelos"}
               </div>
               {filtrando && (
-                <button onClick={limparFiltros} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center">
+                <BotaoPequeno onClick={limparFiltros}>
                   Limpar filtros
-                </button>
+                </BotaoPequeno>
               )}
             </div>
 
@@ -200,7 +201,7 @@ export default function Treinos() {
                 {meus.length ? (
                   <ListaModelos itens={meus} reinicia={reinicia} renderItem={linha} />
                 ) : (
-                  <button onClick={() => setBuilder({ modo: "modelo", inicial: null })} className="w-full min-h-[60px] rounded-[14px] border-2 border-dashed border-line flex items-center justify-center gap-2 text-muted font-bold text-[0.8125rem]">
+                  <button onClick={() => setBuilder({ modo: "modelo", inicial: null })} className="w-full min-h-[60px] rounded-cartao border-2 border-dashed border-linha flex items-center justify-center gap-2 text-texto-2 font-bold text-apoio">
                     <IconPlus size={18} /> Criar do zero
                   </button>
                 )}
@@ -212,6 +213,9 @@ export default function Treinos() {
                 <ListaModelos itens={prontos} reinicia={reinicia} renderItem={linha} />
               </section>
             )}
+            <ListaLinhas className="mt-5">
+              <LinhaLink icon={IconTrend} titulo="Ajustes de carga dos treinos" sub={ajustes?.pendentes ? `${ajustes.pendentes} ${ajustes.pendentes === 1 ? "sugestão espera" : "sugestões esperam"} a sua aprovação` : "O que os alunos mostraram nos treinos e o app sugere mudar"} onClick={() => navigate("/treinador/ajustes")} data-testid="treinos-ajustes" />
+            </ListaLinhas>
             {!doFiltro.length && (
               <div className="mt-4">
                 <EmptyState icon={IconDumbbell} title={templates?.length ? "Nada com esse filtro" : "Nenhum modelo ainda"} description={templates?.length ? "Tente outro nível, outra modalidade ou limpe a busca." : "Crie seu primeiro modelo de treino."} />
@@ -229,9 +233,9 @@ export default function Treinos() {
       {/* Visualização do modelo: o que é, os treinos (um por vez) e o que fazer com ele */}
       {aberto && (
         <Sheet title={aberto.nome} onClose={fechar}>
-          <div className="text-[0.8125rem] font-bold text-greenText">{contexto}</div>
-          <div className="text-[0.8125rem] text-muted mt-0.5">{resumoModelo(aberto)}</div>
-          {aberto.descricao && <p className="text-[0.875rem] text-muted leading-relaxed mt-2">{aberto.descricao}</p>}
+          <div className="text-apoio font-bold text-marca-texto">{contexto}</div>
+          <div className="text-apoio text-texto-2 mt-0.5">{resumoModelo(aberto)}</div>
+          {aberto.descricao && <p className="text-corpo text-texto-2 leading-relaxed mt-2">{aberto.descricao}</p>}
 
           {dias.length > 1 && (
             <div className="fileira mt-3 !pb-1" role="group" aria-label="Treino do programa">
@@ -244,18 +248,18 @@ export default function Treinos() {
           )}
           {diaAtual && (
             <div className="mt-3">
-              {dias.length > 1 && <div className="font-display font-bold text-[0.9375rem] mb-2">{diaAtual.nome}</div>}
+              {dias.length > 1 && <div className="font-display font-bold text-corpo mb-2">{diaAtual.nome}</div>}
               <ol className="space-y-1.5">
                 {(diaAtual.exercicios || []).map((e, i) => {
                   const u = unidadeDoExercicio(e.nome);
                   return (
-                    <li key={i} className="flex items-center gap-3 rounded-[14px] bg-surface2 px-3.5 py-2.5">
-                      <span className="w-6 h-6 rounded-[12px] bg-greenDim text-greenText text-[0.75rem] font-extrabold flex items-center justify-center flex-shrink-0">{i + 1}</span>
-                      <span className="flex-1 min-w-0 font-bold text-[0.8125rem]">
+                    <li key={i} className="flex items-center gap-3 rounded-cartao bg-superficie-2 px-3.5 py-2.5">
+                      <span className="w-6 h-6 rounded-controle bg-marca-fraca text-marca-texto text-legenda font-extrabold flex items-center justify-center flex-shrink-0">{i + 1}</span>
+                      <span className="flex-1 min-w-0 font-bold text-apoio">
                         {nomeLimpo(e.nome)}
-                        {metodoVisivel(e.metodo) && <span className="block text-[0.75rem] font-semibold text-greenText">{metodoVisivel(e.metodo).nome}</span>}
+                        {metodoVisivel(e.metodo) && <span className="block text-legenda font-semibold text-marca-texto">{metodoVisivel(e.metodo).nome}</span>}
                       </span>
-                      <span className="text-[0.8125rem] text-muted flex-shrink-0">
+                      <span className="text-apoio text-texto-2 flex-shrink-0">
                         {e.series?.length || 0} × {e.series?.[0]?.reps ?? "—"}{u.chave !== "reps" ? ` ${u.curto}` : ""}
                       </span>
                     </li>
@@ -280,17 +284,17 @@ export default function Treinos() {
           {aberto.editavel &&
             (confirmarExcluir ? (
               <div className="mt-4 flex items-center justify-center gap-5">
-                <button onClick={excluir} disabled={ocupado} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center !text-coral">
+                <BotaoPequeno onClick={excluir} disabled={ocupado}  variante="destrutivo">
                   Confirmar exclusão
-                </button>
-                <button onClick={() => setConfirmarExcluir(false)} className="min-h-[44px] text-[0.8125rem] text-muted">
+                </BotaoPequeno>
+                <button onClick={() => setConfirmarExcluir(false)} className="min-h-[44px] text-apoio text-texto-2">
                   Não
                 </button>
               </div>
             ) : (
-              <button onClick={() => setConfirmarExcluir(true)} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center mt-3 w-full !text-coral">
+              <BotaoPequeno onClick={() => setConfirmarExcluir(true)} className="mt-3 w-full" variante="destrutivo">
                 Excluir modelo
-              </button>
+              </BotaoPequeno>
             ))}
         </Sheet>
       )}

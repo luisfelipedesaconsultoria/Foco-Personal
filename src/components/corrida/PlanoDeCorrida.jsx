@@ -45,23 +45,23 @@ function SemanaDoPlano({ plano, n, editar, exportar = null, onClose }) {
       <Sheet title={`Semana ${semana.n}: ${semana.nome}`} onClose={onClose}>
         <div className="space-y-2.5" data-testid="semana-detalhe">
           {semana.explicacao && (
-            <div className="rounded-[14px] bg-surface2 px-3.5 py-3" data-testid="semana-explicacao">
-              <div className="text-[0.75rem] font-extrabold uppercase tracking-wider text-greenText mb-1.5">O que o aluno lê{semana.explicacaoEditada ? " (escrito por você)" : ""}</div>
+            <div className="rounded-cartao bg-superficie-2 px-3.5 py-3" data-testid="semana-explicacao">
+              <div className="text-legenda font-extrabold uppercase tracking-wider text-marca-texto mb-1.5">O que o aluno lê{semana.explicacaoEditada ? " (escrito por você)" : ""}</div>
               <TextoDestacado texto={semana.explicacao} />
-              <OutlineButton className="!mt-3 !bg-surface" onClick={() => setTextoAberto(true)} data-testid="editar-texto-semana">Editar o texto</OutlineButton>
+              <OutlineButton className="!mt-3 !bg-superficie" onClick={() => setTextoAberto(true)} data-testid="editar-texto-semana">Editar o texto</OutlineButton>
             </div>
           )}
           {semana.nota && (
-            <div className="rounded-[14px] bg-surface2 px-3.5 py-3" data-testid="semana-nota">
-              <div className="text-[0.75rem] font-extrabold uppercase tracking-wider text-greenText mb-1.5">Objetivo da fase</div>
+            <div className="rounded-cartao bg-superficie-2 px-3.5 py-3" data-testid="semana-nota">
+              <div className="text-legenda font-extrabold uppercase tracking-wider text-marca-texto mb-1.5">Objetivo da fase</div>
               <TextoDestacado texto={semana.nota} titulo={false} />
             </div>
           )}
           {semana.sessoes.map((s) => (
             <CartaoDeSessao key={s.data} sessao={s} rodape={(
               <div className={`grid gap-2 mt-3 ${exportar ? "grid-cols-2" : "grid-cols-1"}`}>
-                <OutlineButton className="!mt-0 !min-h-[44px] !bg-surface" onClick={() => setSessaoId(s.id)} data-testid={`editar-sessao-${s.id}`}>Editar treino{s.editada ? " (editado)" : ""}</OutlineButton>
-                {exportar && <OutlineButton className="!mt-0 !min-h-[44px] !bg-surface" onClick={() => enviarAoRelogio(s.data)} data-testid={`relogio-sessao-${s.id}`}><IconArrowDown size={16} />Enviar ao relógio</OutlineButton>}
+                <OutlineButton className="!mt-0 !min-h-[44px] !bg-superficie" onClick={() => setSessaoId(s.id)} data-testid={`editar-sessao-${s.id}`}>Editar treino{s.editada ? " (editado)" : ""}</OutlineButton>
+                {exportar && <OutlineButton className="!mt-0 !min-h-[44px] !bg-superficie" onClick={() => enviarAoRelogio(s.data)} data-testid={`relogio-sessao-${s.id}`}><IconArrowDown size={16} />Enviar ao relógio</OutlineButton>}
               </div>
             )} />
           ))}
@@ -81,11 +81,11 @@ function RascunhoDoPlano({ alunoId, onPublicar, onClose, ocupado }) {
     <>
       <Sheet title="Rascunho do plano" onClose={onClose}>
         {!r || !r.plano ? (
-          <div className="py-6 flex justify-center"><Spinner size={20} color="rgb(var(--c-marca))" /></div>
+          <div className="py-6 flex justify-center"><Spinner size={20} color="rgb(var(--cor-marca))" /></div>
         ) : (
           <div data-testid="rascunho-detalhe">
-            <div className="font-display font-bold text-[1.25rem] leading-snug">{r.provaNome.split(" (")[0]} · {r.semanasTotal} semanas</div>
-            <div className="text-[0.8125rem] text-muted">Começa em <b className="text-ink">{dataCurta(r.inicio)}</b> · prova em <b className="text-ink">{dataCurta(r.dataProva)}</b> · o aluno ainda não vê</div>
+            <div className="font-display font-bold text-numero-medio leading-snug">{r.provaNome.split(" (")[0]} · {r.semanasTotal} semanas</div>
+            <div className="text-apoio text-texto-2">Começa em <b className="text-texto">{dataCurta(r.inicio)}</b> · prova em <b className="text-texto">{dataCurta(r.dataProva)}</b> · o aluno ainda não vê</div>
             <div className="mt-3"><BarrasDoPlano semanas={r.semanas} /></div>
             <SemanasDoPlano semanas={r.semanas} aoAbrir={setSemanaAberta} />
             <PrimaryButton disabled={ocupado} onClick={onPublicar} data-testid="rascunho-publicar-sheet">Publicar para o aluno</PrimaryButton>
@@ -100,9 +100,9 @@ function RascunhoDoPlano({ alunoId, onPublicar, onClose, ocupado }) {
 // Aviso de que existe um rascunho esperando: revisar, publicar ou descartar.
 function AvisoDeRascunho({ rascunho, ocupado, onRevisar, onPublicar, onDescartar }) {
   return (
-    <div className="mt-3 rounded-[14px] bg-surface p-3.5 border-[1.5px] border-dashed" style={{ borderColor: "rgb(var(--c-marca))" }} data-testid="plano-rascunho">
-      <div className="text-[0.75rem] font-extrabold uppercase tracking-wider text-greenText">Rascunho guardado</div>
-      <div className="font-display font-bold text-[1.125rem] leading-snug mt-0.5">{rascunho.provaNome.split(" (")[0]} · {rascunho.semanasTotal} semanas</div>
+    <div className="mt-3 rounded-cartao bg-superficie p-3.5 border-[1.5px] border-dashed" style={{ borderColor: "rgb(var(--cor-marca))" }} data-testid="plano-rascunho">
+      <div className="text-legenda font-extrabold uppercase tracking-wider text-marca-texto">Rascunho guardado</div>
+      <div className="font-display font-bold text-secao leading-snug mt-0.5">{rascunho.provaNome.split(" (")[0]} · {rascunho.semanasTotal} semanas</div>
       <TextoDestacado className="mt-1" texto="O aluno ainda não vê este plano. Revise, edite o que quiser e publique quando estiver pronto." />
       <div className="grid grid-cols-2 gap-2 mt-2">
         <PrimaryButton className="!mt-0" disabled={ocupado} onClick={onPublicar} data-testid="rascunho-publicar">Publicar</PrimaryButton>
@@ -138,7 +138,7 @@ export default function PlanoDeCorrida({ alunoId }) {
     }
   };
 
-  if (loading && !v) return <div className="py-6 flex justify-center"><Spinner size={20} color="rgb(var(--c-marca))" /></div>;
+  if (loading && !v) return <div className="py-6 flex justify-center"><Spinner size={20} color="rgb(var(--cor-marca))" /></div>;
 
   const rascunho = v && v.rascunho;
   const aviso = rascunho ? (
@@ -152,7 +152,7 @@ export default function PlanoDeCorrida({ alunoId }) {
         {aviso}
         {sheetRascunho}
         <Card className="!p-4 mt-3">
-          <div className="flex items-center gap-2 font-display font-bold text-[1rem]"><IconHeartbeat size={18} color="rgb(var(--c-marca))" />Plano de corrida</div>
+          <div className="flex items-center gap-2 font-display font-bold text-corpo"><IconHeartbeat size={18} color="rgb(var(--cor-marca))" />Plano de corrida</div>
           <TextoDestacado className="mt-2" texto="Monte a periodização de uma prova (5 km a ultra) em poucos toques. O app calcula volume, fases e a zona de cada treino, e o aluno recebe no celular." />
           <PrimaryButton onClick={montar} data-testid="montar-plano-corrida">Montar plano de corrida</PrimaryButton>
         </Card>
@@ -172,29 +172,29 @@ export default function PlanoDeCorrida({ alunoId }) {
       <Card className={`!p-4 ${aviso ? "mt-3" : ""}`}>
         <div className="flex items-start gap-2">
           <div className="flex-1 min-w-0">
-            <div className="text-[0.75rem] font-extrabold uppercase tracking-wider text-muted">Plano de corrida</div>
-            <div className="font-display font-bold text-[1.25rem] leading-snug">{v.provaNome.split(" (")[0]} · semana {semana ? semana.n : 1} de {v.semanasTotal}</div>
-            <div className="text-[0.8125rem] text-muted mt-0.5">{v.encerrado ? "Plano concluído." : v.comecaEm ? `Começa em ${dataCurta(v.comecaEm)}.` : v.diasParaProva > 0 ? `Prova em ${dataCurta(v.dataProva)} · faltam ${v.diasParaProva} dias` : "Dia de prova!"}</div>
+            <div className="text-legenda font-extrabold uppercase tracking-wider text-texto-2">Plano de corrida</div>
+            <div className="font-display font-bold text-numero-medio leading-snug">{v.provaNome.split(" (")[0]} · semana {semana ? semana.n : 1} de {v.semanasTotal}</div>
+            <div className="text-apoio text-texto-2 mt-0.5">{v.encerrado ? "Plano concluído." : v.comecaEm ? `Começa em ${dataCurta(v.comecaEm)}.` : v.diasParaProva > 0 ? `Prova em ${dataCurta(v.dataProva)} · faltam ${v.diasParaProva} dias` : "Dia de prova!"}</div>
           </div>
         </div>
         <div className="mt-2.5"><BarraProgresso pct={semana ? (semana.n / v.semanasTotal) * 100 : 0} altura={6} rotulo={`Semana ${semana ? semana.n : 0} de ${v.semanasTotal} do plano`} /></div>
       </Card>
 
       {aguardando && (
-        <div className="mt-3 rounded-[14px] p-3.5" role="status" data-testid="plano-aguardando" style={{ background: "rgb(255 176 32 / 0.16)" }}>
-          <div className="text-[0.75rem] font-extrabold uppercase tracking-wider mb-1" style={{ color: "rgb(var(--c-atencao-texto))" }}>Semana {v.liberacao.proxima} espera você</div>
-          <div className="text-[0.9375rem] font-bold leading-snug" style={{ color: "rgb(var(--c-atencao-texto))" }}>{v.liberacao.texto}</div>
+        <div className="mt-3 rounded-cartao p-3.5" role="status" data-testid="plano-aguardando" style={{ background: "rgb(255 176 32 / 0.16)" }}>
+          <div className="text-legenda font-extrabold uppercase tracking-wider mb-1" style={{ color: "rgb(var(--cor-atencao-texto))" }}>Semana {v.liberacao.proxima} espera você</div>
+          <div className="text-corpo font-bold leading-snug" style={{ color: "rgb(var(--cor-atencao-texto))" }}>{v.liberacao.texto}</div>
           <PrimaryButton disabled={ocupado} onClick={() => acao({ acao: "liberar", semana: v.liberacao.proxima }, `Semana ${v.liberacao.proxima} liberada. O aluno foi avisado.`)} data-testid="liberar-proxima">Liberar semana {v.liberacao.proxima}</PrimaryButton>
         </div>
       )}
 
       {v.proposta && (
-        <div className="mt-3 rounded-[14px] bg-surface p-3.5 border-[1.5px]" style={{ borderColor: "rgb(var(--c-marca))" }} data-testid="plano-proposta">
-          <div className="text-[0.75rem] font-extrabold uppercase tracking-wider text-greenText">O plano sugere um reajuste</div>
-          <p className="text-[0.9375rem] font-bold leading-snug mt-1">{v.proposta.motivo}</p>
-          <div className="mt-2 rounded-[12px] bg-surface2 px-3 py-2 flex items-center gap-2 flex-wrap">
-            <span className="text-[0.75rem] font-extrabold uppercase tracking-wider text-muted">Semana {v.proposta.semanaDe}</span>
-            <span className="font-num text-[1.0625rem]">{km(v.proposta.deKm)} → {km(v.proposta.paraKm)}</span>
+        <div className="mt-3 rounded-cartao bg-superficie p-3.5 border-[1.5px]" style={{ borderColor: "rgb(var(--cor-marca))" }} data-testid="plano-proposta">
+          <div className="text-legenda font-extrabold uppercase tracking-wider text-marca-texto">O plano sugere um reajuste</div>
+          <p className="text-corpo font-bold leading-snug mt-1">{v.proposta.motivo}</p>
+          <div className="mt-2 rounded-controle bg-superficie-2 px-3 py-2 flex items-center gap-2 flex-wrap">
+            <span className="text-legenda font-extrabold uppercase tracking-wider text-texto-2">Semana {v.proposta.semanaDe}</span>
+            <span className="font-num text-secao">{km(v.proposta.deKm)} → {km(v.proposta.paraKm)}</span>
           </div>
           <div className="grid grid-cols-2 gap-2 mt-2">
             <PrimaryButton className="!mt-0" disabled={ocupado} onClick={() => acao({ acao: "proposta", decisao: "aprovar" }, "Reajuste aplicado.")} data-testid="proposta-aprovar">Aplicar</PrimaryButton>
@@ -206,8 +206,8 @@ export default function PlanoDeCorrida({ alunoId }) {
       {a.length > 0 && (
         <ul className="mt-3 space-y-2" aria-label="Alertas de carga">
           {a.map((x) => (
-            <li key={x.tipo} className="rounded-[14px] bg-surface2 px-3.5 py-3" style={{ boxShadow: "inset 4px 0 0 rgb(var(--c-atencao-texto))" }} data-testid={`alerta-${x.tipo}`}>
-              <div className="text-[0.75rem] font-extrabold uppercase tracking-wider mb-1" style={{ color: "rgb(var(--c-atencao-texto))" }}>Alerta de carga</div>
+            <li key={x.tipo} className="rounded-cartao bg-superficie-2 px-3.5 py-3" style={{ boxShadow: "inset 4px 0 0 rgb(var(--cor-atencao-texto))" }} data-testid={`alerta-${x.tipo}`}>
+              <div className="text-legenda font-extrabold uppercase tracking-wider mb-1" style={{ color: "rgb(var(--cor-atencao-texto))" }}>Alerta de carga</div>
               <TextoDestacado texto={x.texto} />
             </li>
           ))}
@@ -221,19 +221,19 @@ export default function PlanoDeCorrida({ alunoId }) {
 
       <Recolhe titulo="Corridas do aluno" resumo={v.historico.length ? `${v.historico.length} registradas` : "Nada registrado ainda"} semPadding className="mt-3" data-testid="plano-historico">
         {v.historico.length === 0 ? (
-          <div className="px-3.5 py-3 text-[0.8125rem] text-muted">Quando o aluno registrar uma corrida, ela aparece aqui.</div>
+          <div className="px-3.5 py-3 text-apoio text-texto-2">Quando o aluno registrar uma corrida, ela aparece aqui.</div>
         ) : (
           <ul className="p-2.5 space-y-2">
             {v.historico.map((c) => (
-              <li key={c.id} className="rounded-[12px] bg-surface2 px-3 py-2.5 min-h-[52px]">
+              <li key={c.id} className="rounded-controle bg-superficie-2 px-3 py-2.5 min-h-[52px]">
                 <div className="flex items-center gap-2">
-                  <span className="text-[0.75rem] font-extrabold uppercase tracking-wider text-greenText flex-1">{dataCurta(c.data)}</span>
+                  <span className="text-legenda font-extrabold uppercase tracking-wider text-marca-texto flex-1">{dataCurta(c.data)}</span>
                   {c.dor && <span className="f-selo risco">Com dor</span>}
                   {c.revisadaEm && <span className="f-selo ok">Revisada</span>}
                 </div>
-                <div className="text-[0.9375rem] font-bold mt-0.5">{km(c.distanciaKm)} · {duracaoSeg(c.duracaoSeg)} · {ritmoTexto(c.duracaoSeg / c.distanciaKm)}/km</div>
-                <div className="text-[0.75rem] text-muted">{[c.esforco ? `esforço ${c.esforco}` : null, c.fcMedia ? `${c.fcMedia} bpm` : null, ORIGEM[c.origem]].filter(Boolean).join(" · ")}</div>
-                {c.comentario && <div className="text-[0.8125rem] mt-1 rounded-[8px] bg-surface px-2.5 py-1.5">“{c.comentario}”</div>}
+                <div className="text-corpo font-bold mt-0.5">{km(c.distanciaKm)} · {duracaoSeg(c.duracaoSeg)} · {ritmoTexto(c.duracaoSeg / c.distanciaKm)}/km</div>
+                <div className="text-legenda text-texto-2">{[c.esforco ? `esforço ${c.esforco}` : null, c.fcMedia ? `${c.fcMedia} bpm` : null, ORIGEM[c.origem]].filter(Boolean).join(" · ")}</div>
+                {c.comentario && <div className="text-apoio mt-1 rounded-selo bg-superficie px-2.5 py-1.5">“{c.comentario}”</div>}
               </li>
             ))}
           </ul>
@@ -246,7 +246,7 @@ export default function PlanoDeCorrida({ alunoId }) {
             <RotuloCampo>Quem libera as semanas</RotuloCampo>
             <div className="space-y-1.5" role="radiogroup" aria-label="Quem libera as semanas">
               {MODOS.map(([id, rotulo, dica]) => (
-                <Chip key={id} ativo={v.modo === id} disabled={ocupado} onClick={() => v.modo !== id && acao({ acao: "configurar", modo: id }, "Regra de liberação atualizada.")} className="w-full !justify-start text-left !h-auto py-2" data-testid={`modo-${id}`}>{rotulo}<span className="block text-[0.75rem] font-normal opacity-80">{dica}</span></Chip>
+                <Chip key={id} ativo={v.modo === id} disabled={ocupado} onClick={() => v.modo !== id && acao({ acao: "configurar", modo: id }, "Regra de liberação atualizada.")} className="w-full !justify-start text-left !h-auto py-2" data-testid={`modo-${id}`}>{rotulo}<span className="block text-legenda font-normal opacity-80">{dica}</span></Chip>
               ))}
             </div>
           </div>
@@ -254,7 +254,7 @@ export default function PlanoDeCorrida({ alunoId }) {
             <RotuloCampo>Quando o plano pede ajuste</RotuloCampo>
             <div className="space-y-1.5" role="radiogroup" aria-label="Ajuste do plano">
               {AJUSTES.map(([id, rotulo, dica]) => (
-                <Chip key={id} ativo={v.ajuste === id} disabled={ocupado} onClick={() => v.ajuste !== id && acao({ acao: "configurar", ajuste: id }, "Regra de ajuste atualizada.")} className="w-full !justify-start text-left !h-auto py-2" data-testid={`ajuste-${id}`}>{rotulo}<span className="block text-[0.75rem] font-normal opacity-80">{dica}</span></Chip>
+                <Chip key={id} ativo={v.ajuste === id} disabled={ocupado} onClick={() => v.ajuste !== id && acao({ acao: "configurar", ajuste: id }, "Regra de ajuste atualizada.")} className="w-full !justify-start text-left !h-auto py-2" data-testid={`ajuste-${id}`}>{rotulo}<span className="block text-legenda font-normal opacity-80">{dica}</span></Chip>
               ))}
             </div>
           </div>

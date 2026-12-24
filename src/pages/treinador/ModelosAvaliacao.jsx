@@ -3,7 +3,7 @@ import { Titulo } from "../../components/Campo";
 import { useSearchParams } from "react-router-dom";
 import { useModelosAvaliacao, useApiPost } from "../../hooks/useData";
 import AbasAlunos from "../../components/AbasAlunos";
-import { Card, Chip, EmptyState, ErrorState, ListaSkeleton, OutlineButton, PrimaryButton, Sheet, Spinner, inputCls, Campo } from "../../components/ui";
+import { Card, Chip, EmptyState, ErrorState, ListaSkeleton, OutlineButton, PrimaryButton, Sheet, Spinner, inputCls, Campo, BotaoPequeno } from "../../components/ui";
 import { useToast } from "../../components/Toast";
 import { MODELOS, CATALOGO, INICIOS, itemDoCatalogo, tipoDoCampo } from "../../lib/avaliacoes";
 import { IconPlus, IconTrend } from "../../icons";
@@ -58,7 +58,7 @@ function Construtor({ inicial, onClose, onSalvo }) {
       </Campo>
       {!inicial?.id && (
         <div className="mt-3">
-          <div className="text-[0.75rem] font-bold uppercase tracking-wide text-muted mb-1.5">Começar de um modelo</div>
+          <div className="text-legenda font-bold uppercase tracking-wide text-texto-2 mb-1.5">Começar de um modelo</div>
           <div className="fileira">
             {INICIOS.map((i) => (
               <Chip key={i.nome} ativo={false} onClick={() => comecar(i.chaves)}>{i.nome}</Chip>
@@ -68,7 +68,7 @@ function Construtor({ inicial, onClose, onSalvo }) {
       )}
       {CATALOGO.map((g) => (
         <div key={g.grupo} className="mt-4">
-          <div className="text-[0.75rem] font-bold uppercase tracking-wide text-muted mb-1.5">{g.grupo}</div>
+          <div className="text-legenda font-bold uppercase tracking-wide text-texto-2 mb-1.5">{g.grupo}</div>
           <div className="flex flex-wrap gap-2">
             {g.itens.map((i) => (
               <Chip key={i.key} ativo={tem(i.key)} onClick={() => alternar(i)}>
@@ -79,11 +79,11 @@ function Construtor({ inicial, onClose, onSalvo }) {
         </div>
       ))}
       <div className="mt-4">
-        <div className="text-[0.75rem] font-bold uppercase tracking-wide text-muted mb-1.5">Suas perguntas</div>
+        <div className="text-legenda font-bold uppercase tracking-wide text-texto-2 mb-1.5">Suas perguntas</div>
         {perguntas.map((p) => (
-          <div key={p.key} className="flex items-center justify-between gap-2 min-h-[44px] text-[0.875rem]">
-            <span className="break-words">{p.label} <span className="text-muted">· {NOME_TIPO[p.tipo]}</span></span>
-            <button onClick={() => setCampos((l) => l.filter((c) => c.key !== p.key))} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center !text-coral">Tirar</button>
+          <div key={p.key} className="flex items-center justify-between gap-2 min-h-[44px] text-corpo">
+            <span className="break-words">{p.label} <span className="text-texto-2">· {NOME_TIPO[p.tipo]}</span></span>
+            <BotaoPequeno onClick={() => setCampos((l) => l.filter((c) => c.key !== p.key))}  variante="destrutivo">Tirar</BotaoPequeno>
           </div>
         ))}
         <div className="grid grid-cols-[1fr_auto] gap-2">
@@ -96,10 +96,10 @@ function Construtor({ inicial, onClose, onSalvo }) {
             </select>
           </Campo>
         </div>
-        <button onClick={adicionarPergunta} disabled={!pergunta.trim()} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center mt-1 disabled:opacity-40">Adicionar pergunta</button>
+        <BotaoPequeno onClick={adicionarPergunta} disabled={!pergunta.trim()} className="mt-1">Adicionar pergunta</BotaoPequeno>
       </div>
-      <div className="text-[0.8125rem] text-muted mt-3" aria-live="polite">{campos.length} {campos.length === 1 ? "item escolhido" : "itens escolhidos"}</div>
-      <PrimaryButton onClick={salvar} disabled={salvando}>{salvando ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : "Salvar modelo"}</PrimaryButton>
+      <div className="text-apoio text-texto-2 mt-3" aria-live="polite">{campos.length} {campos.length === 1 ? "item escolhido" : "itens escolhidos"}</div>
+      <PrimaryButton onClick={salvar} disabled={salvando}>{salvando ? <Spinner size={16} color="rgb(var(--cor-on-marca))" /> : "Salvar modelo"}</PrimaryButton>
       <OutlineButton onClick={onClose}>Cancelar</OutlineButton>
     </Sheet>
   );
@@ -139,10 +139,10 @@ export default function ModelosAvaliacao() {
       <AbasAlunos />
       <div className="flex items-center justify-between">
         <div>
-          <Titulo>Avaliações</Titulo>
-          <div className="text-[0.8125rem] text-muted mt-0.5">Monte o que você quer receber de cada aluno</div>
+          <Titulo>Modelos de avaliação</Titulo>
+          <div className="text-apoio text-texto-2 mt-0.5">Monte o que você quer receber de cada aluno</div>
         </div>
-        <button onClick={() => setConstrutor({ inicial: null })} aria-label="Novo modelo de avaliação" className="btn-3d w-12 h-12 rounded-[12px] bg-green text-onGreen flex items-center justify-center flex-shrink-0">
+        <button onClick={() => setConstrutor({ inicial: null })} aria-label="Novo modelo de avaliação" className="btn-3d w-12 h-12 rounded-controle bg-marca text-sobre-marca flex items-center justify-center flex-shrink-0">
           <IconPlus size={20} />
         </button>
       </div>
@@ -153,23 +153,23 @@ export default function ModelosAvaliacao() {
       ) : error && !data ? (
         <ErrorState message={error} onRetry={reload} />
       ) : !data?.length ? (
-        <EmptyState icon={IconTrend} title="Crie seu primeiro modelo" description="Só fotos, só peso e cintura, ou um check-in de bem-estar: você escolhe os itens e define para cada aluno, na ficha dele." acao={<button onClick={() => setConstrutor({ inicial: null })} className="mt-3 min-h-[44px] px-5 rounded-[12px] bg-green text-onGreen text-[0.8125rem] font-extrabold">Criar modelo</button>} />
+        <EmptyState icon={IconTrend} title="Crie seu primeiro modelo" description="Só fotos, só peso e cintura, ou um check-in de bem-estar: você escolhe os itens e define para cada aluno, na ficha dele." acao={<button onClick={() => setConstrutor({ inicial: null })} className="mt-3 min-h-[44px] px-5 rounded-controle bg-marca text-sobre-marca text-apoio font-extrabold">Criar modelo</button>} />
       ) : (
         <div className="space-y-2.5">
           {data.map((m) => (
             <Card key={m.id} className="!p-3.5">
               <div className="flex items-start gap-3">
                 <button onClick={() => setConstrutor({ inicial: m })} className="flex-1 min-w-0 text-left">
-                  <div className="font-bold text-[0.9375rem] break-words">{m.nome}</div>
-                  <div className="text-[0.75rem] text-muted mt-0.5 break-words">{m.campos.map((c) => c.label).join(" · ")}</div>
+                  <div className="font-bold text-corpo break-words">{m.nome}</div>
+                  <div className="text-legenda text-texto-2 mt-0.5 break-words">{m.campos.map((c) => c.label).join(" · ")}</div>
                 </button>
                 {confirmar === m.id ? (
                   <div className="flex flex-col items-end flex-shrink-0">
-                    <button onClick={() => excluir(m)} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center !text-coral">Apagar</button>
-                    <button onClick={() => setConfirmar(null)} className="min-h-[44px] text-[0.75rem] text-muted">Não</button>
+                    <BotaoPequeno onClick={() => excluir(m)}  variante="destrutivo">Apagar</BotaoPequeno>
+                    <button onClick={() => setConfirmar(null)} className="min-h-[44px] text-legenda text-texto-2">Não</button>
                   </div>
                 ) : (
-                  <button onClick={() => setConfirmar(m.id)} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center flex-shrink-0 !text-coral">Excluir</button>
+                  <BotaoPequeno onClick={() => setConfirmar(m.id)} className="flex-shrink-0" variante="destrutivo">Excluir</BotaoPequeno>
                 )}
               </div>
             </Card>
@@ -181,9 +181,9 @@ export default function ModelosAvaliacao() {
       <div className="space-y-2.5">
         {MODELOS.map((m) => (
           <Card key={m.id} className="!p-3.5">
-            <div className="font-bold text-[0.9375rem]">{m.nome}</div>
-            <div className="text-[0.75rem] text-muted mt-0.5 leading-snug">{m.descricao}</div>
-            <button onClick={() => setConstrutor({ inicial: { nome: `${m.nome} (meu)`, campos: m.campos } })} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center mt-1">Usar como base e personalizar</button>
+            <div className="font-bold text-corpo">{m.nome}</div>
+            <div className="text-legenda text-texto-2 mt-0.5 leading-snug">{m.descricao}</div>
+            <BotaoPequeno onClick={() => setConstrutor({ inicial: { nome: `${m.nome} (meu)`, campos: m.campos } })} className="mt-1">Usar como base e personalizar</BotaoPequeno>
           </Card>
         ))}
       </div>

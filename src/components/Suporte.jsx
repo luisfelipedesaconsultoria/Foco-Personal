@@ -22,11 +22,11 @@ export function AssuntosRapidos({ onEscolher }) {
       {CATEGORIAS.map((c) => {
         const Icone = ICONES[c.icone] || IconInfo;
         return (
-          <button key={c.id} type="button" onClick={() => onEscolher(c)} data-testid={`assunto-${c.id}`} className="toque rounded-[12px] bg-surface min-h-[76px] px-1.5 py-2.5 flex flex-col items-center justify-center gap-1.5 text-center">
-            <span className="w-8 h-8 rounded-[9px] bg-greenDim text-greenText flex items-center justify-center">
+          <button key={c.id} type="button" onClick={() => onEscolher(c)} data-testid={`assunto-${c.id}`} className="toque rounded-controle bg-superficie min-h-[76px] px-1.5 py-2.5 flex flex-col items-center justify-center gap-1.5 text-center">
+            <span className="w-8 h-8 rounded-selo bg-marca-fraca text-marca-texto flex items-center justify-center">
               <Icone size={18} duo />
             </span>
-            <span className="text-[0.75rem] font-bold leading-tight">{c.rotulo}</span>
+            <span className="text-legenda font-bold leading-tight">{c.rotulo}</span>
           </button>
         );
       })}
@@ -78,20 +78,20 @@ export function LinhaChamado({ chamado: c, papel, onClick }) {
       {papel === "admin" ? (
         <Avatar initials={nome.slice(0, 2).toUpperCase() || "PE"} size={40} />
       ) : (
-        <span className="w-10 h-10 rounded-[10px] bg-greenDim text-greenText flex items-center justify-center flex-shrink-0">
+        <span className="w-10 h-10 rounded-controle bg-marca-fraca text-marca-texto flex items-center justify-center flex-shrink-0">
           <Icone size={20} duo />
         </span>
       )}
       <span className="flex-1 min-w-0">
-        <span className={`block text-[0.9375rem] leading-snug truncate ${c.naoLido ? "font-extrabold" : "font-bold"}`}>{c.titulo}</span>
-        <span className="block text-[0.75rem] text-muted mt-0.5 truncate">{papel === "admin" ? `${nome} · ${c.previa}` : c.previa}</span>
+        <span className={`block text-corpo leading-snug truncate ${c.naoLido ? "font-extrabold" : "font-bold"}`}>{c.titulo}</span>
+        <span className="block text-legenda text-texto-2 mt-0.5 truncate">{papel === "admin" ? `${nome} · ${c.previa}` : c.previa}</span>
       </span>
       <span className="flex flex-col items-end gap-1 flex-shrink-0">
-        <span className="text-[0.6875rem] text-muted font-bold">{quando(c.atualizadoEm)}</span>
+        <span className="text-selo text-texto-2 font-bold">{quando(c.atualizadoEm)}</span>
         {tom === "novo" ? (
-          <span className="px-1.5 h-5 rounded-[6px] bg-coral text-bg text-[0.6875rem] font-extrabold flex items-center">{rotulo}</span>
+          <span className="px-1.5 h-5 rounded-selo bg-erro-fill text-fundo text-selo font-extrabold flex items-center">{rotulo}</span>
         ) : (
-          <span className="text-[0.6875rem] font-bold text-muted">{rotulo}</span>
+          <span className="text-selo font-bold text-texto-2">{rotulo}</span>
         )}
       </span>
     </button>

@@ -8,7 +8,7 @@ import { useAlunos, usePeriodos, useTreinoAtribuido, useTreinosTemplates, useExe
 import SaudeDoAluno from "../../components/SaudeDoAluno";
 import { resumoSaude } from "../../lib/saude";
 import { NoCampo, Titulo } from "../../components/Campo";
-import { Card, Avatar, PrimaryButton, OutlineButton, Spinner, EmptyState, ErrorState, SectionLabel, Sheet, Badge, Chip, inputCls, ListaSkeleton, Campo, ListaLinhas, LinhaLink, Recolhe, TextoDestacado } from "../../components/ui";
+import { Abas, Card, Avatar, PrimaryButton, OutlineButton, Spinner, EmptyState, ErrorState, SectionLabel, Sheet, Badge, Chip, inputCls, ListaSkeleton, Campo, ListaLinhas, LinhaLink, Recolhe, TextoDestacado, BotaoPequeno } from "../../components/ui";
 import LinkConvite from "../../components/LinkConvite";
 import AcessoAluno from "../../components/AcessoAluno";
 import { useToast } from "../../components/Toast";
@@ -18,7 +18,7 @@ import { apiGet } from "../../lib/api";
 import ProgramaBuilder from "../../components/ProgramaBuilder";
 import IndicadosParaAluno from "../../components/IndicadosParaAluno";
 import ResumoPeriodizacao from "../../components/periodizacao/ResumoPeriodizacao";
-import EscolherPeriodizacao from "../../components/periodizacao/EscolherPeriodizacao";
+import MontarTreino from "../../components/periodizacao/MontarTreino";
 import ProgressaoTreino from "../../components/ProgressaoTreino";
 import HistoricoTreino from "../../components/HistoricoTreino";
 import EvolucaoFotos from "../../components/EvolucaoFotos";
@@ -35,14 +35,20 @@ import PlanoDeCorrida from "../../components/corrida/PlanoDeCorrida";
 import { NascimentoEFc, RotinaSemanal, textoDaRotina } from "../../components/FichaSaude";
 import NotasDoCheckin from "../../components/NotasDoCheckin";
 import CheckinDoAluno from "../../components/CheckinDoAluno";
+import ResumoAluno from "../../components/ResumoAluno";
 import { NIVEIS, OBJETIVOS } from "../../lib/perfilAluno";
 import { idadeDe } from "../../lib/idade";
 import { resumoModelo } from "../../lib/montarTreino";
-import { whatsappUrl } from "../../lib/format";
-import { IconChevronLeft, IconDumbbell, IconBlocks, IconTrend, IconPlus, IconSend, IconPlay, IconMegaphone, IconHeartbeat } from "../../icons";
+import { formatBRL, whatsappUrl } from "../../lib/format";
+import { IconChevronLeft, IconDumbbell, IconBlocks, IconTrend, IconPlus, IconSend, IconPlay, IconMegaphone, IconHeartbeat, IconVideo, IconWallet } from "../../icons";
+import { origemDoApp } from "../../lib/endereco";
 
 // Uma ficha por assunto, em vez de uma página enorme.
-const ABAS_ALUNO = [["resumo", "Resumo"], ["treino", "Treino"], ["evolucao", "Evolução"], ["avaliacoes", "Avaliações"], ["cardio", "Cardio"], ["cobranca", "Cobrança"], ["combinados", "Combinados"]];
+// Quatro abas (D3): Avaliações viraram seção de Evolução, Cardio é parte do Treino e Combinados são as "Exceções deste aluno" do Resumo.
+// Links antigos (?aba=avaliacoes|cardio|combinados, de avisos e e-mails) continuam abrindo a aba nova.
+const ABAS_ALUNO = [["resumo", "Resumo"], ["treino", "Treino"], ["evolucao", "Evolução"], ["cobranca", "Cobrança"]];
+const ABA_ANTIGA = { avaliacoes: "evolucao", cardio: "treino", combinados: "resumo" };
+const abaValida = (v) => (ABAS_ALUNO.some(([k]) => k === v) ? v : ABA_ANTIGA[v] || null);
 const MEDIDAS_VAZIAS = { label: "", peso: "", cintura: "", gordura: "", engajamento: "", notasTreinador: "" };
 const STATUS_ROTULO = { ativo: "Ativo", convite_enviado: "Convite enviado", inativo: "Inativo", aguardando: "Aguardando aprovação" };
 
@@ -67,20 +73,20 @@ function AtribuirTemplate({ templates, onEscolher, abrirDeInicio = false, alunoI
       )}
       <div className="space-y-2">
         {visiveis.map((t) => (
-          <div key={t.id} className="rounded-[14px] bg-surface2 !p-3.5 p-3.5 flex items-center justify-between gap-2">
+          <div key={t.id} className="rounded-cartao bg-superficie-2 !p-3.5 p-3.5 flex items-center justify-between gap-2">
             <div className="min-w-0">
-              <div className="font-bold text-[0.78125rem]">{t.nome}</div>
-              <div className="text-[0.75rem] text-muted mt-0.5">{resumoModelo(t)}</div>
+              <div className="font-bold text-legenda">{t.nome}</div>
+              <div className="text-legenda text-texto-2 mt-0.5">{resumoModelo(t)}</div>
             </div>
-            <button onClick={() => onEscolher(t)} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center flex-shrink-0">
+            <BotaoPequeno onClick={() => onEscolher(t)} className="flex-shrink-0">
               Personalizar e atribuir
-            </button>
+            </BotaoPequeno>
           </div>
         ))}
-        {!achados.length && <div className="text-[0.8125rem] text-muted">Nenhum modelo com esse nome.</div>}
+        {!achados.length && <div className="text-apoio text-texto-2">Nenhum modelo com esse nome.</div>}
       </div>
       {!termo && achados.length > 5 && (
-        <button type="button" onClick={() => setTodos((v) => !v)} className="mt-3 w-full min-h-[44px] rounded-[12px] bg-surface2 text-[0.8125rem] font-extrabold toque">
+        <button type="button" onClick={() => setTodos((v) => !v)} className="mt-3 w-full min-h-[44px] rounded-controle bg-superficie-2 text-apoio font-extrabold toque">
           {todos ? "Mostrar menos" : `Ver todos os ${achados.length} modelos`}
         </button>
       )}
@@ -102,7 +108,9 @@ export default function AlunoDetalhe() {
   const toast = useToast();
   const [builder, setBuilder] = useState(null); // { modo, inicial, templateId }
   const [gerandoResumo, setGerandoResumo] = useState(false);
-  const [escolhendoPeriodizacao, setEscolhendoPeriodizacao] = useState(false);
+  // Vindo do + (?acao=treino) a decisão de montar treino já chega aberta.
+  const [escolhendoPeriodizacao, setEscolhendoPeriodizacao] = useState(() => new URLSearchParams(window.location.search).get("acao") === "treino");
+  const [modelosAbertos, setModelosAbertos] = useState(0); // muda a chave do bloco de modelos para abri-lo
   const [anamnese, setAnamnese] = useState(null);
   const saude = useSaude(alunoId);
 
@@ -137,7 +145,9 @@ export default function AlunoDetalhe() {
   const [saudeAberta, setSaudeAberta] = useState(params.get("saude") === "1"); // o aviso de saúde leva direto à ficha
   const acaoRapida = params.get("acao");
   const abaPedida = params.get("aba");
-  const [aba, setAba] = useState(() => (ABAS_ALUNO.some(([v]) => v === abaPedida) ? abaPedida : acaoRapida === "avaliar" ? "avaliacoes" : acaoRapida === "treino" ? "treino" : "resumo"));
+  const [aba, setAba] = useState(() => abaValida(abaPedida) || (acaoRapida === "avaliar" ? "evolucao" : acaoRapida === "treino" ? "treino" : "resumo"));
+  // A seção que o link antigo pedia já chega aberta.
+  const abrirAvaliacoes = abaPedida === "avaliacoes" || acaoRapida === "avaliar";
   useEffect(() => {
     if (!acaoRapida || !aluno) return;
     const t = setTimeout(() => document.getElementById(acaoRapida === "treino" ? "sec-treino" : "sec-avaliacoes")?.scrollIntoView({ behavior: "smooth", block: "start" }), 400);
@@ -148,7 +158,7 @@ export default function AlunoDetalhe() {
   // o treinador já está vendo — o React reaproveita esta mesma instância do componente (só o
   // alunoId/aba da URL mudam), então sem isto a aba pedida era ignorada se a tela já estava aberta.
   useEffect(() => {
-    if (abaPedida && ABAS_ALUNO.some(([v]) => v === abaPedida)) setAba(abaPedida);
+    if (abaValida(abaPedida)) setAba(abaValida(abaPedida));
     // Avisos antigos apontam para ?aba=mensagens: a conversa agora tem tela própria (botão Mensagens).
     if (abaPedida === "mensagens") navigate(`/treinador/alunos/${alunoId}/mensagens`, { replace: true });
   }, [abaPedida, alunoId]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -202,8 +212,8 @@ export default function AlunoDetalhe() {
     setGerandoLink(true);
     try {
       if (isDemo) {
-        setLink(modo === "link" ? `${window.location.origin}/confirmando?demo=1` : "");
-        setAcesso({ senha: modo === "senha" ? "K7M2-9QXA" : null, appUrl: window.location.origin, jaTemSenha: false });
+        setLink(modo === "link" ? `${origemDoApp()}/confirmando?demo=1` : "");
+        setAcesso({ senha: modo === "senha" ? "K7M2-9QXA" : null, appUrl: origemDoApp(), jaTemSenha: false });
         return;
       }
       const res = await post("/api/invite-student", {
@@ -214,7 +224,7 @@ export default function AlunoDetalhe() {
         acesso: modo,
       });
       setLink(res.link || "");
-      setAcesso({ senha: res.senhaProvisoria || null, appUrl: res.appUrl || window.location.origin, jaTemSenha: !!res.jaTemSenha });
+      setAcesso({ senha: res.senhaProvisoria || null, appUrl: res.appUrl || origemDoApp(), jaTemSenha: !!res.jaTemSenha });
     } catch (err) {
       toast(err.message || "Não foi possível gerar o acesso.");
       setConviteAberto(false);
@@ -363,7 +373,7 @@ export default function AlunoDetalhe() {
   if (loadingAlunos) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <Spinner size={24} color="rgb(var(--c-marca))" />
+        <Spinner size={24} color="rgb(var(--cor-marca))" />
       </div>
     );
   }
@@ -379,7 +389,7 @@ export default function AlunoDetalhe() {
   if (!aluno) {
     return (
       <div className="px-[18px] pt-6">
-        <div className="text-sm text-muted">Aluno não encontrado.</div>
+        <div className="text-sm text-texto-2">Aluno não encontrado.</div>
       </div>
     );
   }
@@ -394,7 +404,7 @@ export default function AlunoDetalhe() {
       <Titulo>{aluno.nome}</Titulo>
       <NoCampo>
         <div className="flex items-center gap-2 -ml-2.5 mt-1">
-          <button onClick={() => navigate(-1)} aria-label="Voltar" className="w-11 h-11 flex-shrink-0 flex items-center justify-center text-onGreen rounded-[12px] toque">
+          <button onClick={() => navigate(-1)} aria-label="Voltar" className="w-11 h-11 flex-shrink-0 flex items-center justify-center text-sobre-marca rounded-controle toque">
             <IconChevronLeft size={18} />
           </button>
           <div className="f-vidro f-compacto flex-1 min-w-0">
@@ -424,55 +434,58 @@ export default function AlunoDetalhe() {
         <PrimaryButton seta onClick={() => navigate(`/treinador/atendimento/${aluno.id}`)} className="!mt-4">Atender agora (presencial)</PrimaryButton>
       )}
 
-      <button onClick={() => navigate(`/treinador/alunos/${aluno.id}/mensagens`)} data-testid="abrir-mensagens" className="mt-3 w-full min-h-[52px] rounded-[14px] border-2 border-line bg-surface flex items-center justify-center gap-2.5 font-display font-extrabold text-[0.9375rem] toque relative">
+      <button onClick={() => navigate(`/treinador/alunos/${aluno.id}/mensagens`)} data-testid="abrir-mensagens" className="mt-3 w-full min-h-[52px] rounded-cartao border-2 border-linha bg-superficie flex items-center justify-center gap-2.5 font-display font-extrabold text-corpo toque relative">
         <IconMegaphone size={18} /> Mensagens
         {aluno.mensagensNaoLidas > 0 && (
-          <span data-testid="mensagens-nao-lidas" aria-label={`${aluno.mensagensNaoLidas} ${aluno.mensagensNaoLidas === 1 ? "mensagem nova" : "mensagens novas"}`} className="min-w-[24px] h-6 px-1.5 rounded-[12px] bg-coral text-bg text-[0.75rem] font-extrabold flex items-center justify-center">
+          <span data-testid="mensagens-nao-lidas" aria-label={`${aluno.mensagensNaoLidas} ${aluno.mensagensNaoLidas === 1 ? "mensagem nova" : "mensagens novas"}`} className="min-w-[24px] h-6 px-1.5 rounded-controle bg-erro-fill text-fundo text-legenda font-extrabold flex items-center justify-center">
             {aluno.mensagensNaoLidas > 9 ? "9+" : aluno.mensagensNaoLidas}
           </span>
         )}
       </button>
 
       {pendente && (
-        <Card className="mt-4 !p-3.5 border-[#E8A23D]/40">
-          <div className="text-[0.75rem] font-bold">Ainda não entrou no app</div>
+        <Card className="mt-4 !p-3.5 border-alerta/40">
+          <div className="text-legenda font-bold">Ainda não entrou no app</div>
           <TextoDestacado compacto className="mt-1" texto={"O aluno vira \"Ativo\" no primeiro acesso. Se ele perdeu o acesso, gere uma nova senha provisória e mande pelo WhatsApp. Ele também pode entrar sozinho: digita o e-mail na tela de entrada e toca em \"Primeiro acesso\"."} />
           <div className="flex flex-wrap items-center gap-x-5 mt-1.5">
-            <button onClick={() => handleGerarLink("senha")} disabled={gerandoLink} data-testid="reenviar-acesso" className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center gap-1.5 disabled:opacity-50">
+            <BotaoPequeno onClick={() => handleGerarLink("senha")} disabled={gerandoLink} data-testid="reenviar-acesso" className="gap-1.5">
               <IconSend size={14} /> Reenviar acesso
-            </button>
-            <button onClick={() => setExcluirAberto(true)} data-testid="excluir-cadastro" className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center !text-coral">
+            </BotaoPequeno>
+            <BotaoPequeno onClick={() => setExcluirAberto(true)} data-testid="excluir-cadastro"  variante="destrutivo">
               Excluir cadastro
-            </button>
+            </BotaoPequeno>
           </div>
         </Card>
       )}
 
-      <nav aria-label="Seções do aluno" className="f-abas-folha mt-5">
-        {ABAS_ALUNO.map(([v, r]) => (
-          <button key={v} type="button" aria-pressed={aba === v} onClick={() => setAba(v)}>{r}</button>
-        ))}
-      </nav>
+      <Abas abas={ABAS_ALUNO} valor={aba} onChange={setAba} rotulo="Seções do aluno" className="mt-5" />
 
       {aba === "resumo" && (
         <>
+      {aluno.status !== "aguardando" && <ResumoAluno aluno={aluno} onAba={setAba} />}
       <CheckinDoAluno alunoId={alunoId} nome={aluno.nome} />
-      <ListaLinhas className="mt-5">
-        <LinhaLink icon={IconBlocks} titulo="Montar periodização" sub="Treinos ou corrida, por semanas" onClick={() => setEscolhendoPeriodizacao(true)} data-testid="montar-periodizacao" />
+      <ListaLinhas className="mt-5" data-testid="acoes-do-aluno">
+        <LinhaLink icon={IconVideo} titulo="Vídeo para este aluno" sub="Grave ou cole um vídeo só para ele" onClick={() => navigate(`/treinador/mensagens?aba=enviar&formato=video&aluno=${alunoId}`)} data-testid="video-deste-aluno" />
+        <LinhaLink icon={IconHeartbeat} titulo="Avaliar este aluno" sub="Medidas, dobras e fotos, na aba Evolução" onClick={() => setAba("evolucao")} data-testid="avaliar-deste-aluno" />
+        <LinhaLink icon={IconWallet} titulo="Cobrar este aluno" sub="Nova cobrança com o Pix" onClick={() => navigate(`/treinador/financeiro?nova=1&aluno=${alunoId}`)} data-testid="cobrar-deste-aluno" />
         <LinhaLink icon={IconPlus} titulo="Editar dados do aluno" onClick={abrirEdicao} />
         <LinhaLink icon={IconSend} titulo="Enviar resumo da semana (WhatsApp)" onClick={handleResumo} disabled={gerandoResumo} />
-        <LinhaLink icon={IconTrend} titulo="Relatório para imprimir ou salvar em PDF" onClick={() => navigate(`/treinador/alunos/${alunoId}/relatorio`)} />
+        <LinhaLink icon={IconTrend} titulo="Relatório do aluno (PDF)" sub="Para imprimir ou salvar" onClick={() => navigate(`/treinador/alunos/${alunoId}/relatorio`)} />
       </ListaLinhas>
 
       <Recolhe titulo="Saúde e cuidados" resumo={resumoSaude(saude.data)} contagem={saude.data?.exigeLiberacao ? 1 : 0} aberto={saudeAberta} onToggle={() => setSaudeAberta((v) => !v)} data-testid="resumo-saude">
-        {saude.data ? <SaudeDoAluno saude={saude.data} anamnese={anamnese} salvar={saude.salvar} /> : <div className="text-[0.75rem] text-muted">{saude.error || "Carregando…"}</div>}
+        {saude.data ? <SaudeDoAluno saude={saude.data} anamnese={anamnese} salvar={saude.salvar} /> : <div className="text-legenda text-texto-2">{saude.error || "Carregando…"}</div>}
+      </Recolhe>
+
+      <Recolhe titulo="Exceções deste aluno" resumo="Regras diferentes do seu padrão, só para ele" defaultAberto={abaPedida === "combinados"} data-testid="resumo-excecoes">
+        <CombinadosAluno key={aluno.id} aluno={aluno} onSalvo={refetchAlunos} />
       </Recolhe>
 
       {aluno.notaPrivada && (
         <>
           <SectionLabel>Sua nota privada</SectionLabel>
           <Card className="!p-3.5">
-            <div className="text-[0.8125rem] leading-relaxed whitespace-pre-wrap">{aluno.notaPrivada}</div>
+            <div className="text-apoio leading-relaxed whitespace-pre-wrap">{aluno.notaPrivada}</div>
           </Card>
         </>
       )}
@@ -482,28 +495,28 @@ export default function AlunoDetalhe() {
           <div className="mt-8">
             {aluno.status !== "inativo" && <TextoDestacado compacto className="mb-2" texto={"O aluno perde o acesso ao app até você reativar. Confirmar?"} />}
             <div className="flex items-center gap-4">
-              <button onClick={handleStatus} disabled={mudandoStatus} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center disabled:opacity-50 !text-coral">
+              <BotaoPequeno onClick={handleStatus} disabled={mudandoStatus}  variante="destrutivo">
                 {aluno.status === "inativo" ? "Reativar aluno" : "Sim, inativar"}
-              </button>
+              </BotaoPequeno>
               {aluno.status !== "inativo" && (
-                <button onClick={() => setConfirmarInativar(false)} className="text-[0.75rem] text-muted">
+                <button onClick={() => setConfirmarInativar(false)} className="text-legenda text-texto-2">
                   Cancelar
                 </button>
               )}
             </div>
           </div>
         ) : (
-          <button onClick={() => setConfirmarInativar(true)} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center mt-6">
+          <BotaoPequeno onClick={() => setConfirmarInativar(true)} className="mt-6">
             Inativar aluno
-          </button>
+          </BotaoPequeno>
         ))}
 
       {/* Quem ainda não entrou já tem "Excluir cadastro" no aviso lá em cima. */}
       {aluno.status !== "convite_enviado" && (
-        <div className="mt-6 pt-4 border-t border-line">
-          <button onClick={() => setExcluirAberto(true)} data-testid="excluir-aluno" className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center !text-coral">
+        <div className="mt-6 pt-4 border-t border-linha">
+          <BotaoPequeno onClick={() => setExcluirAberto(true)} data-testid="excluir-aluno"  variante="destrutivo">
             Excluir aluno
-          </button>
+          </BotaoPequeno>
         </div>
       )}
 
@@ -513,16 +526,17 @@ export default function AlunoDetalhe() {
       {aba === "treino" && (
         <>
       <SectionLabel>Treino atribuído</SectionLabel>
+      {!loadingTreino && !treino && <PrimaryButton onClick={() => setEscolhendoPeriodizacao(true)} data-testid="montar-treino" className="mb-3">Montar treino</PrimaryButton>}
       {loadingTreino ? (
         <div className="flex justify-center py-6">
-          <Spinner size={20} color="rgb(var(--c-marca))" />
+          <Spinner size={20} color="rgb(var(--cor-marca))" />
         </div>
       ) : treino ? (
         <Card className="!p-3.5">
-          <div className="font-bold text-[0.8125rem]">{treino.blocoNome || treino.treinoHoje?.title}</div>
-          <div className="text-[0.75rem] text-muted mt-1">
+          <div className="font-bold text-apoio">{treino.blocoNome || treino.treinoHoje?.title}</div>
+          <div className="text-legenda text-texto-2 mt-1">
             {treino.programa && treino.programa.dias.length > 1 ? treino.programa.dias.length + " treinos · fazendo agora: " + (treino.treinoHoje?.title || "") : treino.treinoHoje?.title}
-            {treino.semanasTotais ? " · Semana " + treino.semanaNumero + "/" + treino.semanasTotais : ""}
+            {treino.semanasTotais && treino.semanaNumero ? " · Semana " + treino.semanaNumero + "/" + treino.semanasTotais : ""}
           </div>
           <OutlineButton
             onClick={() =>
@@ -539,9 +553,10 @@ export default function AlunoDetalhe() {
           >
             Editar treino deste aluno
           </OutlineButton>
+          <OutlineButton onClick={() => setEscolhendoPeriodizacao(true)} data-testid="montar-treino">Montar outro treino</OutlineButton>
         </Card>
       ) : (
-        <EmptyState icon={IconDumbbell} title="Nenhum treino atribuído" description="Atribua um template abaixo ou monte uma periodização completa." />
+        <EmptyState icon={IconDumbbell} title="Nenhum treino atribuído" description="Use o botão Montar treino: com o diagnóstico, a partir de um modelo ou do zero." />
       )}
       {!loadingTreino && treino && <ResumoPeriodizacao alunoId={alunoId} treino={treino} onMudou={refetch} />}
 
@@ -549,23 +564,36 @@ export default function AlunoDetalhe() {
       {!templates?.length ? (
         <>
           <SectionLabel>Atribuir template</SectionLabel>
-          <div className="text-[0.75rem] text-muted">
+          <div className="text-legenda text-texto-2">
             Nenhum template cadastrado ainda.{" "}
-            <button onClick={() => navigate("/treinador/treinos")} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center">
+            <BotaoPequeno onClick={() => navigate("/treinador/treinos")}>
               Criar em Treinos
-            </button>
+            </BotaoPequeno>
           </div>
         </>
       ) : (
-        <AtribuirTemplate templates={templates} alunoId={alunoId} nome={aluno?.nome} abrirDeInicio={acaoRapida === "treino"} onEscolher={(t) => setBuilder({ modo: "atribuir", inicial: t, templateId: t.id })} />
+        <AtribuirTemplate key={modelosAbertos} templates={templates} alunoId={alunoId} nome={aluno?.nome} abrirDeInicio={modelosAbertos > 0} onEscolher={(t) => setBuilder({ modo: "atribuir", inicial: t, templateId: t.id })} />
       )}
 
       <ZonasDeCorrida alunoId={alunoId} modo="treinador" />
+
+      <Recolhe titulo="Corrida e cardio" resumo="Plano de corrida, histórico e frequência cardíaca máxima" icon={IconHeartbeat} defaultAberto={abaPedida === "cardio"} data-testid="treino-cardio">
+        <PlanoDeCorrida alunoId={alunoId} />
+        <HistoricoCardio alunoId={alunoId} />
+        <FcMaxAluno key={`${aluno.id}-${aluno.fcMax}`} aluno={aluno} onSalvo={refetchAlunos} />
+      </Recolhe>
         </>
       )}
 
       {aba === "evolucao" && (
         <>
+      <OutlineButton onClick={() => navigate(`/treinador/mensagens?aba=enviar&formato=relatorio&aluno=${alunoId}`)} data-testid="enviar-relatorio">Enviar relatório ao aluno</OutlineButton>
+      <div id="sec-avaliacoes" />
+      <Recolhe titulo="Avaliações" resumo="Medidas, fotos e a avaliação combinada" defaultAberto={abrirAvaliacoes} semMargem className="mb-3" data-testid="evolucao-avaliacoes">
+        <AvaliacoesFisicas alunoId={alunoId} modo="treinador" aluno={aluno} abrirAoEntrar={acaoRapida === "avaliar"} />
+        <SectionLabel>Avaliação combinada</SectionLabel>
+        <AvaliacaoDoAluno key={`${aluno.id}-${aluno.avaliacaoModeloId}-${aluno.avaliacaoIntervaloDias}`} aluno={aluno} onSalvo={refetchAlunos} />
+      </Recolhe>
       <Recolhe titulo="Desempenho da corrida" resumo="Km por semana, ritmo e FC, plano cumprido e melhores marcas" icon={IconHeartbeat} semMargem className="mb-3" data-testid="desempenho-recolhe">
         <DesempenhoCorrida alunoId={alunoId} />
       </Recolhe>
@@ -579,16 +607,16 @@ export default function AlunoDetalhe() {
       </OutlineButton>
       {periodosRecentes.length > 0 && (
         <>
-        <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-5 mb-2">Medidas registradas</div>
+        <div className="text-legenda font-extrabold tracking-wider uppercase text-texto-2 mt-5 mb-2">Medidas registradas</div>
         <div className="space-y-2">
           {periodosRecentes.slice(0, 4).map((p) => (
             <Card key={p.id} className="!p-3.5 flex items-center gap-3">
-              <div className="w-8 h-8 rounded-[12px] bg-greenDim text-greenText flex items-center justify-center flex-shrink-0">
+              <div className="w-8 h-8 rounded-controle bg-marca-fraca text-marca-texto flex items-center justify-center flex-shrink-0">
                 <IconTrend size={14} />
               </div>
               <div>
-                <div className="font-bold text-[0.75rem]">{p.label}</div>
-                <div className="text-[0.75rem] text-muted mt-0.5">
+                <div className="font-bold text-legenda">{p.label}</div>
+                <div className="text-legenda text-texto-2 mt-0.5">
                   {fmt(p.peso, "kg")} · cintura {fmt(p.cintura, "cm")} · gordura {fmt(p.gordura, "%")}
                 </div>
               </div>
@@ -610,9 +638,9 @@ export default function AlunoDetalhe() {
           <div className="space-y-2" data-testid="checkins-do-aluno">
             {checkinsDoAluno.map((p) => (
               <Card key={p.id} className="!p-3.5">
-                <div className="font-bold text-[0.8125rem] mb-2.5">{p.label}</div>
+                <div className="font-bold text-apoio mb-2.5">{p.label}</div>
                 <NotasDoCheckin ratings={p.ratings} />
-                {p.quote && <div className="text-[0.78125rem] italic text-ink/85 leading-relaxed mt-2.5">"{p.quote}"</div>}
+                {p.quote && <div className="text-legenda italic text-texto/85 leading-relaxed mt-2.5">"{p.quote}"</div>}
               </Card>
             ))}
           </div>
@@ -640,38 +668,18 @@ export default function AlunoDetalhe() {
         </>
       )}
 
-      {aba === "avaliacoes" && (
-        <>
-      <div id="sec-avaliacoes" />
-      <SectionLabel>Avaliações registradas</SectionLabel>
-      <AvaliacoesFisicas alunoId={alunoId} modo="treinador" aluno={aluno} abrirAoEntrar={acaoRapida === "avaliar"} />
-
-      <SectionLabel>Avaliação combinada</SectionLabel>
-      <AvaliacaoDoAluno key={`${aluno.id}-${aluno.avaliacaoModeloId}-${aluno.avaliacaoIntervaloDias}`} aluno={aluno} onSalvo={refetchAlunos} />
-
-        </>
-      )}
-
-      {aba === "cardio" && (
-        <>
-      <PlanoDeCorrida alunoId={alunoId} />
-      <SectionLabel>Cardio</SectionLabel>
-      <HistoricoCardio alunoId={alunoId} />
-      <ZonasDeCorrida alunoId={alunoId} modo="treinador" />
-      <FcMaxAluno key={`${aluno.id}-${aluno.fcMax}`} aluno={aluno} onSalvo={refetchAlunos} />
-
-        </>
-      )}
-
       {aba === "cobranca" && (
         <>
+      <Card className="!p-3.5" data-testid="cobranca-resumo">
+        <div className="font-bold text-corpo">{aluno.mensalidadeValor ? `${formatBRL(aluno.mensalidadeValor)} por mês` : "Sem mensalidade combinada"}</div>
+        <div className="text-apoio text-texto-2 mt-0.5">{aluno.diaVencimento ? `Vence todo dia ${aluno.diaVencimento}. ` : ""}As cobranças, os pagamentos e os recibos dele ficam no Financeiro.</div>
+        <OutlineButton onClick={() => navigate(`/treinador/financeiro?aluno=${alunoId}`)} data-testid="cobranca-ver-financeiro">Ver no Financeiro</OutlineButton>
+      </Card>
       <SectionLabel>Plano de cobrança</SectionLabel>
       <PlanoCobranca key={`${aluno.id}-${aluno.mensalidadeValor}-${aluno.diaVencimento}-${aluno.cobrancaAuto}-${aluno.planoPagamentoId}-${aluno.intervaloMeses}`} aluno={aluno} onSalvo={refetchAlunos} />
 
         </>
       )}
-
-      {aba === "combinados" && <CombinadosAluno key={aluno.id} aluno={aluno} onSalvo={refetchAlunos} />}
 
       {medidasAberto && (
         <Sheet title="Registrar medidas" onClose={() => setMedidasAberto(false)}>
@@ -697,7 +705,7 @@ export default function AlunoDetalhe() {
               <textarea className={`${inputCls} resize-none`} rows={3} placeholder="Como o aluno está evoluindo" aria-label="Observações" value={medidas.notasTreinador} onChange={setM("notasTreinador")} maxLength={1000} />
             </Campo>
             <PrimaryButton onClick={handleSalvarMedidas} disabled={salvandoMedidas}>
-              {salvandoMedidas ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : "Salvar medidas"}
+              {salvandoMedidas ? <Spinner size={16} color="rgb(var(--cor-on-marca))" /> : "Salvar medidas"}
             </PrimaryButton>
             <OutlineButton onClick={() => setMedidasAberto(false)}>Cancelar</OutlineButton>
           </div>
@@ -756,7 +764,7 @@ export default function AlunoDetalhe() {
               <input className={inputCls} placeholder="Ex.: 62" aria-label="Meta de peso em kg" type="text" inputMode="decimal" value={dados.metaPesoKg} onChange={setD("metaPesoKg")} />
             </Campo>
             <RotinaSemanal rotina={dados.rotina} presencial={dados.tipo === "presencial"} onChange={(r) => setDados((d) => ({ ...d, rotina: r }))} />
-            <label className="block text-[0.75rem] font-extrabold tracking-wider uppercase text-muted" htmlFor="meta-semanal">Meta semanal de treinos</label>
+            <label className="block text-legenda font-extrabold tracking-wider uppercase text-texto-2" htmlFor="meta-semanal">Meta semanal de treinos</label>
             <select id="meta-semanal" className={inputCls} value={dados.metaSemanal} onChange={setD("metaSemanal")}>
               {[1, 2, 3, 4, 5, 6, 7].map((n) => (
                 <option key={n} value={n}>
@@ -774,7 +782,7 @@ export default function AlunoDetalhe() {
             </Campo>
 
             <PrimaryButton onClick={handleSalvarDados} disabled={salvandoDados}>
-              {salvandoDados ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : "Salvar dados"}
+              {salvandoDados ? <Spinner size={16} color="rgb(var(--cor-on-marca))" /> : "Salvar dados"}
             </PrimaryButton>
             <OutlineButton onClick={() => setEditando(false)}>Cancelar</OutlineButton>
           </div>
@@ -803,7 +811,7 @@ export default function AlunoDetalhe() {
           {gerandoLink || !acesso ? (
             <ListaSkeleton />
           ) : acesso.jaTemSenha ? (
-            <div data-testid="ja-tem-senha" className="text-[0.875rem] leading-relaxed">
+            <div data-testid="ja-tem-senha" className="text-corpo leading-relaxed">
               {aluno.nome.split(" ")[0]} já criou a própria senha, então ela não é trocada. Se ele esqueceu, é só tocar em "Esqueci minha senha" na tela de entrada.
             </div>
           ) : link ? (
@@ -811,29 +819,29 @@ export default function AlunoDetalhe() {
           ) : (
             <>
               <AcessoAluno nome={aluno.nome} email={aluno.email} telefone={aluno.telefone} senha={acesso.senha} appUrl={acesso.appUrl} marca={profile?.treinador?.marca} />
-              <button type="button" onClick={() => handleGerarLink("link")} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center mt-3">
+              <BotaoPequeno type="button" onClick={() => handleGerarLink("link")} className="mt-3">
                 Prefere mandar um link em vez da senha?
-              </button>
+              </BotaoPequeno>
             </>
           )}
         </Sheet>
       )}
 
-      {escolhendoPeriodizacao && <EscolherPeriodizacao alunoId={alunoId} nome={String(aluno.nome || "").split(/\s+/)[0]} modalidade={aluno.modalidade} onClose={() => setEscolhendoPeriodizacao(false)} />}
+      {escolhendoPeriodizacao && <MontarTreino alunoId={alunoId} nome={String(aluno.nome || "").split(/\s+/)[0]} modalidade={aluno.modalidade} temModelos={!!templates?.length} onModelo={() => { setModelosAbertos((n) => n + 1); setTimeout(() => document.getElementById("sec-treino-modelos")?.scrollIntoView({ behavior: "smooth", block: "start" }), 200); }} onZero={() => setBuilder({ modo: "atribuir", inicial: null, templateId: null })} onClose={() => setEscolhendoPeriodizacao(false)} />}
 
       {excluirAberto && (
         <Sheet title={pendente ? "Excluir cadastro?" : "Excluir aluno?"} onClose={fecharExcluir}>
           <div data-testid="confirmar-exclusao">
             {pendente || aluno.status === "aguardando" ? (
-              <div className="text-[0.875rem] leading-relaxed">
+              <div className="text-corpo leading-relaxed">
                 O cadastro de <b>{aluno.nome}</b> será removido. Como ele ainda não entrou no app, não há treinos nem dados para perder. O e-mail fica livre para um novo cadastro.
               </div>
             ) : (
               <>
-                <div className="text-[0.875rem] leading-relaxed">
+                <div className="text-corpo leading-relaxed">
                   <b>{aluno.nome}</b> e tudo dele serão apagados de vez: treinos feitos, avaliações, fotos, cobranças e o acesso ao app. <b>Não dá para desfazer.</b>
                 </div>
-                <div className="text-[0.8125rem] text-muted mt-2 leading-relaxed">Se você só quer pausar, use "Inativar aluno": o histórico fica guardado.</div>
+                <div className="text-apoio text-texto-2 mt-2 leading-relaxed">Se você só quer pausar, use "Inativar aluno": o histórico fica guardado.</div>
                 <Campo rotulo="Digite EXCLUIR para confirmar" className="mt-4">
                   <input className={inputCls} value={confirmaExcluir} onChange={(e) => setConfirmaExcluir(e.target.value)} autoComplete="off" autoCapitalize="characters" aria-label="Digite EXCLUIR para confirmar" />
                 </Campo>
@@ -843,7 +851,7 @@ export default function AlunoDetalhe() {
               onClick={handleExcluir}
               disabled={excluindo || (!(pendente || aluno.status === "aguardando") && confirmaExcluir.trim().toUpperCase() !== "EXCLUIR")}
               data-testid="confirmar-excluir"
-              className="btn-3d w-full mt-5 min-h-[54px] rounded-[14px] bg-coral text-bg font-extrabold text-[0.875rem] disabled:opacity-50 flex items-center justify-center gap-2"
+              className="btn-3d w-full mt-5 min-h-[54px] rounded-cartao bg-erro-fill text-fundo font-extrabold text-corpo disabled:opacity-50 flex items-center justify-center gap-2"
             >
               {excluindo ? <Spinner size={16} color="#fff" /> : pendente || aluno.status === "aguardando" ? "Excluir cadastro" : "Excluir definitivamente"}
             </button>

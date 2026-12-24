@@ -6,6 +6,7 @@
 // um objeto pronto para a tela, para a impressão em PDF e para o card de compartilhar.
 
 import { camposDaAvaliacao, tipoDoCampo, sentidoMelhora, linhasResultado, formatarDataBR } from "./avaliacoes";
+import { DIAS_ABREV_SEG } from "./format.js";
 
 const TZ = "America/Sao_Paulo";
 const num = (n) => String(n).replace(".", ",");
@@ -21,7 +22,6 @@ const inicioSemana = (dia) => {
   return somar(dia, -((d.getUTCDay() + 6) % 7));
 };
 const curto = (dia) => new Date(`${dia}T12:00:00`).toLocaleDateString("pt-BR", { day: "numeric", month: "short" }).replace(".", "");
-const ROTULOS_DIA = ["S", "T", "Q", "Q", "S", "S", "D"];
 
 export const quilos = (v) => (v >= 1000 ? `${num(arred(v / 1000, 1))} t` : `${Math.round(v)} kg`);
 export const horasMin = (min) => (min >= 60 ? `${Math.floor(min / 60)}h${String(min % 60).padStart(2, "0")}` : `${min} min`);
@@ -38,7 +38,7 @@ export function relatorioSemanal({ aluno, resumo, sessoes, progressao, agora = n
   const seg = inicioSemana(hoje);
   const dom = somar(seg, 6);
   const datas = new Set(s.datasTreinadas || []);
-  const dias = ROTULOS_DIA.map((rotulo, i) => {
+  const dias = DIAS_ABREV_SEG.map((rotulo, i) => {
     const d = somar(seg, i);
     return { rotulo, dia: d, treinou: datas.has(d), hoje: d === hoje };
   });

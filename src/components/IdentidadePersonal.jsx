@@ -1,5 +1,5 @@
 import React, { useRef, useState } from "react";
-import { Card, PrimaryButton, Spinner, inputCls, TextoDestacado } from "./ui";
+import { Card, PrimaryButton, Spinner, inputCls, TextoDestacado, BotaoPequeno } from "./ui";
 import FotoPerfil from "./FotoPerfil";
 import { useAuth } from "../hooks/useAuth";
 import { useToast } from "./Toast";
@@ -21,15 +21,20 @@ export default function IdentidadePersonal({ treinador }) {
   const [enviando, setEnviando] = useState(false);
   const inputLogo = useRef(null);
 
-  const mudou = nome.trim() !== (treinador.nome || "") || marca.trim() !== (treinador.marca || "");
+  // WhatsApp e CREF são deste lugar só: o painel do aluno e a página pública leem daqui.
+  const [whatsapp, setWhatsapp] = useState((treinador.vitrine && treinador.vitrine.whatsapp) || "");
+  const [cref, setCref] = useState((treinador.vitrine && treinador.vitrine.cref) || "");
+  const mudou = nome.trim() !== (treinador.nome || "") || marca.trim() !== (treinador.marca || "")
+    || whatsapp.trim() !== ((treinador.vitrine && treinador.vitrine.whatsapp) || "") || cref.trim() !== ((treinador.vitrine && treinador.vitrine.cref) || "");
 
   const salvar = async () => {
     if (nome.trim().length < 2) return toast("Digite seu nome (pelo menos 2 letras).");
     setSalvando(true);
     try {
-      await post("/api/config-treinador", { nome: nome.trim(), marca: marca.trim() });
+      const r = await post("/api/config-treinador", { nome: nome.trim(), marca: marca.trim(), vitrine: { ...(treinador.vitrine || {}), whatsapp: whatsapp.trim(), cref: cref.trim() } });
       treinador.nome = nome.trim();
       treinador.marca = marca.trim() || null;
+      treinador.vitrine = r?.vitrine || { ...(treinador.vitrine || {}), whatsapp: whatsapp.replace(/\D/g, ""), cref: cref.trim() };
       if (!isDemo) await refreshProfile?.();
       toast("Dados salvos. Seus alunos já veem o novo nome nos cartões.", "ok");
     } catch (err) {
@@ -82,43 +87,54 @@ export default function IdentidadePersonal({ treinador }) {
       <FotoPerfil nome={nome || treinador.nome} fotoUrl={treinador.fotoUrl} />
 
       <div className="mt-4 grid gap-2.5">
-        <label className="block text-[0.75rem] font-bold text-muted">
+        <label className="block text-legenda font-bold text-texto-2">
           Seu nome (aparece para o aluno)
           <input className={inputCls} value={nome} maxLength={80} onChange={(e) => setNome(e.target.value)} placeholder="Ex.: Ana Souza" aria-label="Seu nome" />
         </label>
-        <label className="block text-[0.75rem] font-bold text-muted">
+        <label className="block text-legenda font-bold text-texto-2">
           Empresa ou marca (opcional)
           <input className={inputCls} value={marca} maxLength={120} onChange={(e) => setMarca(e.target.value)} placeholder="Ex.: Studio Ana Souza" aria-label="Nome da empresa ou marca" />
         </label>
+        <div className="grid grid-cols-2 gap-2.5">
+          <label className="block text-legenda font-bold text-texto-2">
+            WhatsApp
+            <input className={inputCls} inputMode="tel" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} placeholder="(11) 91234-5678" aria-label="Seu WhatsApp" data-testid="perfil-whatsapp" />
+          </label>
+          <label className="block text-legenda font-bold text-texto-2">
+            CREF
+            <input className={inputCls} maxLength={40} value={cref} onChange={(e) => setCref(e.target.value)} placeholder="012345-G/SP" aria-label="Seu CREF" data-testid="perfil-cref" />
+          </label>
+        </div>
+        <div className="text-legenda text-texto-2 -mt-1 leading-relaxed">Aparecem no app do aluno (botão Falar com você) e na sua página pública. Você muda aqui e vale nos dois.</div>
       </div>
 
       <div className="mt-4 flex items-center gap-3.5">
-        <div className="relative flex-shrink-0 w-[72px] h-[72px] rounded-[14px] bg-s2 border border-line flex items-center justify-center overflow-hidden">
-          {logo ? <img src={logo} alt="Logo da marca" className="max-w-full max-h-full object-contain" /> : <span className="text-[0.6875rem] font-bold text-muted text-center px-1">Sem logo</span>}
+        <div className="relative flex-shrink-0 w-[72px] h-[72px] rounded-cartao bg-s2 border border-linha flex items-center justify-center overflow-hidden">
+          {logo ? <img src={logo} alt="Logo da marca" className="max-w-full max-h-full object-contain" /> : <span className="text-selo font-bold text-texto-2 text-center px-1">Sem logo</span>}
           {enviando && (
-            <div className="absolute inset-0 bg-bg/70 flex items-center justify-center">
+            <div className="absolute inset-0 bg-fundo/70 flex items-center justify-center">
               <Spinner size={18} />
             </div>
           )}
         </div>
         <div className="min-w-0">
-          <div className="font-bold text-[0.8125rem]">Logo da sua marca</div>
+          <div className="font-bold text-apoio">Logo da sua marca</div>
           <TextoDestacado compacto texto={"PNG com fundo transparente fica melhor. Aparece em destaque nos cartões que o aluno compartilha."} />
           <div className="flex items-center gap-3 mt-0.5">
-            <button onClick={() => inputLogo.current?.click()} disabled={enviando} className="f-btn-sm f-btn-s btn-3d justify-center gap-1.5">
+            <BotaoPequeno onClick={() => inputLogo.current?.click()} disabled={enviando} className="gap-1.5">
               <IconCamera size={14} /> {logo ? "Trocar logo" : "Adicionar logo"}
-            </button>
+            </BotaoPequeno>
             {logo && (
-              <button onClick={tirarLogo} disabled={enviando} className="f-btn-sm f-btn-s btn-3d justify-center">
+              <BotaoPequeno onClick={tirarLogo} disabled={enviando}>
                 Remover
-              </button>
+              </BotaoPequeno>
             )}
           </div>
           <input ref={inputLogo} type="file" accept="image/*" className="hidden" onChange={escolherLogo} aria-label="Escolher logo da marca" />
         </div>
       </div>
 
-      {mudou && <PrimaryButton onClick={salvar} disabled={salvando}>{salvando ? "Salvando…" : "Salvar nome e marca"}</PrimaryButton>}
+      {mudou && <PrimaryButton onClick={salvar} disabled={salvando}>{salvando ? "Salvando…" : "Salvar perfil e marca"}</PrimaryButton>}
     </Card>
   );
 }

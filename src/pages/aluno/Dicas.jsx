@@ -53,13 +53,13 @@ export default function Dicas() {
             const destaque = d.id === alvo;
             return (
               <div key={d.id} ref={destaque ? alvoRef : undefined} data-testid={destaque ? "dica-destaque" : "dica"}>
-              <Card className={destaque ? "border-[1.5px] border-green" : ""}>
+              <Card className={destaque ? "border-[1.5px] border-marca" : ""}>
                 <div className="flex items-center justify-between gap-3">
-                  <span className="text-[0.75rem] font-extrabold tracking-wide uppercase text-greenText">{rotuloCategoria(d.categoria)}</span>
-                  {d.enviadaEm && <span className="text-[0.75rem] text-muted">{quandoRecebeu(d.enviadaEm, hoje)}</span>}
+                  <span className="text-legenda font-extrabold tracking-wide uppercase text-marca-texto">{rotuloCategoria(d.categoria)}</span>
+                  {d.enviadaEm && <span className="text-legenda text-texto-2">{quandoRecebeu(d.enviadaEm, hoje)}</span>}
                 </div>
-                <div className="font-display font-bold text-[1rem] mt-1.5 leading-tight">{d.titulo}</div>
-                <div className="text-[0.875rem] mt-1.5 leading-relaxed whitespace-pre-line">{d.corpo}</div>
+                <div className="font-display font-bold text-corpo mt-1.5 leading-tight">{d.titulo}</div>
+                <div className="text-corpo mt-1.5 leading-relaxed whitespace-pre-line">{d.corpo}</div>
               </Card>
               </div>
             );

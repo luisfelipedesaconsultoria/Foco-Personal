@@ -14,7 +14,7 @@ const { trialVencido } = require('../lib/auth-server');
 const { configuracao, montar } = require('../lib/automacoes');
 const { registrarEvento } = require('../lib/eventos');
 const { automacaoDoAluno } = require('../lib/regras');
-const { emLotes } = require('../lib/atividade');
+const { emLotes, lerPaginas } = require('../lib/atividade');
 const { proximoVencimento, referenciaDe } = require('../lib/cobranca');
 
 const TZ = 'America/Sao_Paulo';
@@ -60,11 +60,11 @@ async function rodarAutomacoes({ supabase = getSupabaseAdmin(), agora = Date.now
   const semana = inicioSemana(hoje);
   const total = { cobrancasCriadas: 0, lembretesPagamento: 0, lembretesTreino: 0, bemestar: 0, resumos: 0, avaliacoes: 0 };
 
-  const { data: treinadores } = await supabase.from('treinadores').select('id, nome, plano, trial_termina_em, plano_ate, mensalidade, automacoes, planos_pagamento');
+  const treinadores = await lerPaginas(() => supabase.from('treinadores').select('id, nome, plano, trial_termina_em, plano_ate, mensalidade, automacoes, planos_pagamento'));
   for (const t of treinadores || []) {
     if (trialVencido(t)) continue;
     const cfg = configuracao(t.automacoes);
-    const { data: todos } = await supabase.from('alunos').select('id, nome, status, push_token, mensalidade_valor, dia_vencimento, cobranca_auto, plano_pagamento_id, intervalo_meses, meta_semanal, avaliacao_modelo_id, avaliacao_intervalo_dias, regras').eq('treinador_id', t.id);
+    const todos = await lerPaginas(() => supabase.from('alunos').select('id, nome, status, push_token, mensalidade_valor, dia_vencimento, cobranca_auto, plano_pagamento_id, intervalo_meses, meta_semanal, avaliacao_modelo_id, avaliacao_intervalo_dias, regras').eq('treinador_id', t.id));
     const alunos = (todos || []).filter((a) => a.status === 'ativo');
     if (!alunos.length) continue;
     const ids = alunos.map((a) => a.id);

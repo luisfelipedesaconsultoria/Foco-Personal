@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { BotaoPequeno } from "./ui";
 import { useNavigate } from "react-router-dom";
 import { useResumo, useHistoricoTreino, useAvaliacoes, useHRSessions, useCheckinDiario } from "../hooks/useData";
 import { proximoPassoAluno } from "../lib/jornadaAluno";
@@ -44,15 +45,15 @@ export default function JornadaAluno() {
     }
   };
   return (
-    <section aria-label="Próximo passo" data-testid="jornada-aluno" className="rounded-[14px] bg-surface p-4">
-      <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-greenText">Primeiros passos · {feitos} de {total}{proximo.premium ? " · incluso no seu plano" : ""}</div>
-      <div className="font-bold text-[0.9375rem] mt-1 leading-snug">{proximo.titulo}</div>
-      <div className="text-[0.8125rem] text-muted mt-1 leading-relaxed">{proximo.texto}</div>
+    <section aria-label="Próximo passo" data-testid="jornada-aluno" className="rounded-cartao bg-superficie p-4">
+      <div className="text-legenda font-extrabold tracking-wider uppercase text-marca-texto">Primeiros passos · {feitos} de {total}{proximo.premium ? " · incluso no seu plano" : ""}</div>
+      <div className="font-bold text-corpo mt-1 leading-snug">{proximo.titulo}</div>
+      <div className="text-apoio text-texto-2 mt-1 leading-relaxed">{proximo.texto}</div>
       <div className="flex items-center gap-2 mt-3">
-        <button type="button" onClick={() => navigate(proximo.rota)} className="toque inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-[12px] bg-green text-onGreen text-[0.8125rem] font-extrabold">
+        <button type="button" onClick={() => navigate(proximo.rota)} className="toque inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-controle bg-marca text-sobre-marca text-apoio font-extrabold">
           Ir agora <IconArrowRight size={16} />
         </button>
-        <button type="button" onClick={adiar} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center">Agora não</button>
+        <BotaoPequeno type="button" onClick={adiar}>Agora não</BotaoPequeno>
       </div>
     </section>
   );

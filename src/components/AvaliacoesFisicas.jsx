@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAvaliacoes, useAvaliacaoAcoes, useModelosAvaliacao } from "../hooks/useData";
 import { useModeloFotos, CAMPOS_FOTOS, lembrarConsentimento, comConsentimento } from "../hooks/useModeloFotos";
-import { Card, EmptyState, ErrorState, ListaSkeleton, OutlineButton, PrimaryButton, Sheet, Spinner, inputCls, Campo, TextoDestacado } from "./ui";
+import { Card, EmptyState, ErrorState, ListaSkeleton, OutlineButton, PrimaryButton, Sheet, Spinner, inputCls, Campo, TextoDestacado, BotaoPequeno } from "./ui";
 import CampoFoto from "./CampoFoto";
 import { useToast } from "./Toast";
 import CompartilharImagem from "./CompartilharImagem";
@@ -36,15 +36,15 @@ function EscolherModelo({ titulo, personalizados, onEscolher, onClose, opcaoQual
   const cartao = (m, extra) => (
     <button key={m.id} onClick={() => onEscolher(m)} className="w-full text-left">
       <Card className="!p-3.5 flex items-center gap-3">
-        <div className="w-10 h-10 rounded-[14px] bg-greenDim text-greenText flex items-center justify-center flex-shrink-0">
+        <div className="w-10 h-10 rounded-cartao bg-marca-fraca text-marca-texto flex items-center justify-center flex-shrink-0">
           {m.id === VIRTUAL_FOTOS || (m.campos || []).every((c) => tipoDoCampo(c) === "foto") ? <IconCamera size={18} /> : <IconTrend size={18} />}
         </div>
         <div className="min-w-0 flex-1">
-          <div className="font-bold text-[0.9375rem]">{m.nome}</div>
-          <div className="text-[0.75rem] text-muted mt-0.5 leading-snug">{resumoDoModelo(m)}</div>
-          {extra && <div className="text-[0.75rem] text-muted mt-1">{extra}</div>}
+          <div className="font-bold text-corpo">{m.nome}</div>
+          <div className="text-legenda text-texto-2 mt-0.5 leading-snug">{resumoDoModelo(m)}</div>
+          {extra && <div className="text-legenda text-texto-2 mt-1">{extra}</div>}
         </div>
-        <IconChevronRight size={15} color="rgb(var(--c-muted))" />
+        <IconChevronRight size={15} color="rgb(var(--cor-texto-2))" />
       </Card>
     </button>
   );
@@ -53,9 +53,9 @@ function EscolherModelo({ titulo, personalizados, onEscolher, onClose, opcaoQual
       <div className="space-y-2.5">
         {personalizados.length > 0 && (
           <>
-            <div className="text-[0.75rem] font-bold uppercase tracking-wide text-muted">Do seu personal</div>
+            <div className="text-legenda font-bold uppercase tracking-wide text-texto-2">Do seu personal</div>
             {personalizados.map((m) => cartao(m))}
-            <div className="text-[0.75rem] font-bold uppercase tracking-wide text-muted pt-1">Modelos prontos</div>
+            <div className="text-legenda font-bold uppercase tracking-wide text-texto-2 pt-1">Modelos prontos</div>
           </>
         )}
         {MODELOS.map((m) => cartao(m, `${m.tempo} · ${m.material}`))}
@@ -115,7 +115,9 @@ export function FormAvaliacao({ modelo, aluno, quem, onClose, onSalvar }) {
     }
     const listaFotos = campos.filter((c) => tipoDoCampo(c) === "foto" && fotos[c.key]).map((c) => ({ campo: c.key, path: fotos[c.key].path, previa: fotos[c.key].previa }));
     if (!Object.keys(medidas).length && !listaFotos.length) return setErro("Preencha pelo menos um item ou envie uma foto.");
-    if (listaFotos.length && precisaConsentir && !consentimento) return setErro("Marque a autorização para usar as fotos.");
+    // Sem a autorização, as medidas ainda são guardadas: só as fotos ficam de fora (e o aviso diz isso).
+    const semAutorizacao = listaFotos.length > 0 && precisaConsentir && !consentimento;
+    if (semAutorizacao && !Object.keys(medidas).length) return setErro("Marque a autorização para guardar as fotos.");
     if (dobras) {
       if (precisaSexo) {
         if (!valores.sexo) return setErro("Escolha o sexo para calcular o percentual de gordura.");
@@ -129,7 +131,7 @@ export function FormAvaliacao({ modelo, aluno, quem, onClose, onSalvar }) {
     }
     setSalvando(true);
     try {
-      await onSalvar({ tipo: modelo.id, data, medidas, fotos: listaFotos, consentimentoFotos: listaFotos.length && precisaConsentir ? true : undefined, observacoes: obs.trim() || undefined });
+      await onSalvar({ tipo: modelo.id, data, medidas, fotos: semAutorizacao ? [] : listaFotos, fotosSemAutorizacao: semAutorizacao, consentimentoFotos: listaFotos.length && precisaConsentir ? true : undefined, observacoes: obs.trim() || undefined });
     } catch (err) {
       setErro(err.message || "Não foi possível salvar.");
       setSalvando(false);
@@ -138,18 +140,18 @@ export function FormAvaliacao({ modelo, aluno, quem, onClose, onSalvar }) {
 
   return (
     <Sheet title={modelo.nome} onClose={onClose}>
-      <p className="text-[0.8125rem] text-muted leading-relaxed -mt-1">
+      <p className="text-apoio text-texto-2 leading-relaxed -mt-1">
         {quem === "treinador" ? `Registrando para ${aluno?.nome || "o aluno"}. ` : ""}
         {modelo.material ? `Material: ${modelo.material}.` : ""}
       </p>
       <div className="space-y-2.5 mt-3">
         <label className="block">
-          <span className="block text-[0.75rem] font-extrabold tracking-wide uppercase text-muted mb-1.5">Data da medição</span>
+          <span className="block text-legenda font-extrabold tracking-wide uppercase text-texto-2 mb-1.5">Data da medição</span>
           <input type="date" className={inputCls} value={data} max={hoje()} onChange={(e) => setData(e.target.value || hoje())} />
         </label>
         {precisaSexo && (
           <label className="block">
-            <span className="block text-[0.75rem] font-extrabold tracking-wide uppercase text-muted mb-1.5">Sexo (para o cálculo)</span>
+            <span className="block text-legenda font-extrabold tracking-wide uppercase text-texto-2 mb-1.5">Sexo (para o cálculo)</span>
             <select className={inputCls} value={valores.sexo || ""} onChange={mudar("sexo")}>
               <option value="">Escolher…</option>
               <option value="feminino">Feminino</option>
@@ -159,7 +161,7 @@ export function FormAvaliacao({ modelo, aluno, quem, onClose, onSalvar }) {
         )}
         {precisaIdade && (
           <label className="block">
-            <span className="block text-[0.75rem] font-extrabold tracking-wide uppercase text-muted mb-1.5">Idade</span>
+            <span className="block text-legenda font-extrabold tracking-wide uppercase text-texto-2 mb-1.5">Idade</span>
             <input className={inputCls} inputMode="numeric" placeholder="anos" value={valores.idade || ""} onChange={mudar("idade")} />
           </label>
         )}
@@ -169,10 +171,10 @@ export function FormAvaliacao({ modelo, aluno, quem, onClose, onSalvar }) {
           if (t === "escala")
             return (
               <div key={c.key}>
-                <div className="text-[0.75rem] font-bold text-muted mb-1">{c.label} (1 a 5)</div>
+                <div className="text-legenda font-bold text-texto-2 mb-1">{c.label} (1 a 5)</div>
                 <div className="grid grid-cols-5 gap-1.5" role="radiogroup" aria-label={c.label}>
                   {[1, 2, 3, 4, 5].map((n) => (
-                    <button key={n} type="button" role="radio" aria-checked={valores[c.key] === n} onClick={() => definir(c.key, n)} className={`min-h-[44px] rounded-xl border-2 font-extrabold ${valores[c.key] === n ? "bg-greenDim border-green text-greenText" : "border-line text-muted"}`}>
+                    <button key={n} type="button" role="radio" aria-checked={valores[c.key] === n} onClick={() => definir(c.key, n)} className={`min-h-[44px] rounded-controle border-2 font-extrabold ${valores[c.key] === n ? "bg-marca-fraca border-marca text-marca-texto" : "border-linha text-texto-2"}`}>
                       {n}
                     </button>
                   ))}
@@ -182,10 +184,10 @@ export function FormAvaliacao({ modelo, aluno, quem, onClose, onSalvar }) {
           if (t === "sim_nao")
             return (
               <div key={c.key}>
-                <div className="text-[0.75rem] font-bold text-muted mb-1">{c.label}</div>
+                <div className="text-legenda font-bold text-texto-2 mb-1">{c.label}</div>
                 <div className="grid grid-cols-2 gap-1.5" role="radiogroup" aria-label={c.label}>
                   {[[true, "Sim"], [false, "Não"]].map(([v, r]) => (
-                    <button key={r} type="button" role="radio" aria-checked={valores[c.key] === v} onClick={() => definir(c.key, v)} className={`min-h-[44px] rounded-xl border-2 font-extrabold ${valores[c.key] === v ? "bg-greenDim border-green text-greenText" : "border-line text-muted"}`}>
+                    <button key={r} type="button" role="radio" aria-checked={valores[c.key] === v} onClick={() => definir(c.key, v)} className={`min-h-[44px] rounded-controle border-2 font-extrabold ${valores[c.key] === v ? "bg-marca-fraca border-marca text-marca-texto" : "border-linha text-texto-2"}`}>
                       {r}
                     </button>
                   ))}
@@ -195,17 +197,17 @@ export function FormAvaliacao({ modelo, aluno, quem, onClose, onSalvar }) {
           if (t === "texto")
             return (
               <label key={c.key} className="block">
-                <span className="block text-[0.75rem] font-extrabold tracking-wide uppercase text-muted mb-1.5">{c.label}</span>
+                <span className="block text-legenda font-extrabold tracking-wide uppercase text-texto-2 mb-1.5">{c.label}</span>
                 <textarea className={`${inputCls} resize-none`} rows={2} maxLength={300} value={valores[c.key] ?? ""} onChange={mudar(c.key)} aria-label={c.label} />
               </label>
             );
           return (
             <label key={c.key} className="block">
-              <span className="block text-[0.75rem] font-extrabold tracking-wide uppercase text-muted mb-1.5">
+              <span className="block text-legenda font-extrabold tracking-wide uppercase text-texto-2 mb-1.5">
                 {c.label} ({c.unit}){c.obrigatorio ? " *" : ""}
               </span>
               <input className={inputCls} inputMode="decimal" placeholder={c.unit} value={valores[c.key] ?? ""} onChange={mudar(c.key)} aria-label={`${c.label} em ${c.unit}`} />
-              {c.dica && <span className="block text-[0.75rem] text-muted mt-1">{c.dica}</span>}
+              {c.dica && <span className="block text-legenda text-texto-2 mt-1">{c.dica}</span>}
             </label>
           );
         })}
@@ -215,7 +217,7 @@ export function FormAvaliacao({ modelo, aluno, quem, onClose, onSalvar }) {
       </div>
 
       {precisaConsentir && (
-        <label className="flex items-start gap-3 mt-3 text-[0.8125rem] leading-relaxed">
+        <label className="flex items-start gap-3 mt-3 text-apoio leading-relaxed">
           <input type="checkbox" className="mt-1 w-5 h-5 flex-shrink-0" checked={consentimento} onChange={(e) => setConsentimento(e.target.checked)} />
           <span>
             {quem === "treinador" ? "Confirmo que o aluno autorizou" : "Autorizo"} o uso das fotos do corpo para o acompanhamento da evolução. Só o personal vê as fotos, que ficam privadas e são apagadas junto com a conta.
@@ -224,10 +226,10 @@ export function FormAvaliacao({ modelo, aluno, quem, onClose, onSalvar }) {
       )}
 
       {linhas.length > 0 && (
-        <div className="mt-3 rounded-[14px] bg-greenDim px-4 py-3" aria-live="polite">
+        <div className="mt-3 rounded-cartao bg-marca-fraca px-4 py-3" aria-live="polite">
           {linhas.map((l) => (
-            <div key={l.rotulo} className="flex justify-between gap-3 text-[0.8125rem]">
-              <span className="text-greenText font-bold">{l.rotulo}</span>
+            <div key={l.rotulo} className="flex justify-between gap-3 text-apoio">
+              <span className="text-marca-texto font-bold">{l.rotulo}</span>
               <span className="font-bold">
                 {l.valor}
                 {l.nota ? ` · ${l.nota}` : ""}
@@ -236,9 +238,9 @@ export function FormAvaliacao({ modelo, aluno, quem, onClose, onSalvar }) {
           ))}
         </div>
       )}
-      {erro && <div role="alert" className="mt-3 text-[0.8125rem] text-coral font-bold">{erro}</div>}
+      {erro && <div role="alert" className="mt-3 text-apoio text-erro font-bold">{erro}</div>}
       <PrimaryButton onClick={enviar} disabled={salvando}>
-        {salvando ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : "Salvar avaliação"}
+        {salvando ? <Spinner size={16} color="rgb(var(--cor-on-marca))" /> : "Salvar avaliação"}
       </PrimaryButton>
       <OutlineButton onClick={onClose}>Cancelar</OutlineButton>
     </Sheet>
@@ -282,23 +284,23 @@ function CartaoAvaliacao({ av, anterior, modo, alunoId, onComentar, onExcluir, o
     <Card className="!p-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <div className="font-bold text-[0.9375rem]">{av.nomeModelo || "Avaliação"}</div>
-          <div className="text-[0.75rem] text-muted mt-0.5">
+          <div className="font-bold text-corpo">{av.nomeModelo || "Avaliação"}</div>
+          <div className="text-legenda text-texto-2 mt-0.5">
             {formatarDataBR(av.data)} · {av.origem === "aluno" ? (modo === "aluno" ? "registrada por você" : "registrada pelo aluno") : modo === "aluno" ? "registrada pelo seu treinador" : "registrada por você"}
           </div>
         </div>
         {podeExcluir &&
           (confirmar ? (
             <div className="flex items-center gap-3 flex-shrink-0">
-              <button onClick={() => onExcluir(av.id)} disabled={ocupado} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center !text-coral">
+              <BotaoPequeno onClick={() => onExcluir(av.id)} disabled={ocupado}  variante="destrutivo">
                 Apagar
-              </button>
-              <button onClick={() => setConfirmar(false)} className="min-h-[44px] text-[0.75rem] text-muted">
+              </BotaoPequeno>
+              <button onClick={() => setConfirmar(false)} className="min-h-[44px] text-legenda text-texto-2">
                 Não
               </button>
             </div>
           ) : (
-            <button onClick={() => setConfirmar(true)} aria-label="Apagar avaliação" className="w-11 h-11 -mt-2 -mr-2 flex items-center justify-center text-muted flex-shrink-0">
+            <button onClick={() => setConfirmar(true)} aria-label="Apagar avaliação" className="w-11 h-11 -mt-2 -mr-2 flex items-center justify-center text-texto-2 flex-shrink-0">
               <IconTrash size={16} />
             </button>
           ))}
@@ -308,8 +310,8 @@ function CartaoAvaliacao({ av, anterior, modo, alunoId, onComentar, onExcluir, o
         <div className="grid grid-cols-3 gap-1.5 mt-3">
           {fotos.map((f) => (
             <figure key={f.campo} className="m-0">
-              {f.url ? <img src={f.url} alt={f.rotulo} loading="lazy" className="w-full aspect-[3/4] object-cover rounded-xl border border-line" /> : <div className="w-full aspect-[3/4] rounded-xl border border-line bg-surface2 flex items-center justify-center text-[0.6875rem] text-muted text-center px-1">Foto salva, sem pré-visualização</div>}
-              <figcaption className="text-[0.6875rem] text-muted text-center mt-0.5 truncate">{f.rotulo}</figcaption>
+              {f.url ? <img src={f.url} alt={f.rotulo} loading="lazy" className="w-full aspect-[3/4] object-cover rounded-controle border border-linha" /> : <div className="w-full aspect-[3/4] rounded-controle border border-linha bg-superficie-2 flex items-center justify-center text-selo text-texto-2 text-center px-1">Foto salva, sem pré-visualização</div>}
+              <figcaption className="text-selo text-texto-2 text-center mt-0.5 truncate">{f.rotulo}</figcaption>
             </figure>
           ))}
         </div>
@@ -318,8 +320,8 @@ function CartaoAvaliacao({ av, anterior, modo, alunoId, onComentar, onExcluir, o
       {campos.length > 0 && (
         <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 mt-3">
           {campos.map((c) => (
-            <div key={c.key} className={`flex justify-between gap-2 text-[0.8125rem] ${tipoDoCampo(c) === "texto" ? "col-span-2" : ""}`}>
-              <dt className="text-muted break-words">{c.label}</dt>
+            <div key={c.key} className={`flex justify-between gap-2 text-apoio ${tipoDoCampo(c) === "texto" ? "col-span-2" : ""}`}>
+              <dt className="text-texto-2 break-words">{c.label}</dt>
               <dd className="font-bold flex-shrink-0 text-right">{valorDoCampo(c, av.medidas[c.key])}</dd>
             </div>
           ))}
@@ -327,10 +329,10 @@ function CartaoAvaliacao({ av, anterior, modo, alunoId, onComentar, onExcluir, o
       )}
 
       {resumo.length > 0 && (
-        <div className="mt-3 rounded-[14px] bg-greenDim px-3.5 py-2.5 space-y-1">
+        <div className="mt-3 rounded-cartao bg-marca-fraca px-3.5 py-2.5 space-y-1">
           {resumo.map((l) => (
-            <div key={l.rotulo} className="flex justify-between gap-3 text-[0.8125rem]">
-              <span className="text-greenText font-bold">{l.rotulo}</span>
+            <div key={l.rotulo} className="flex justify-between gap-3 text-apoio">
+              <span className="text-marca-texto font-bold">{l.rotulo}</span>
               <span className="font-bold text-right">
                 {l.valor}
                 {l.nota ? ` · ${l.nota}` : ""}
@@ -342,10 +344,10 @@ function CartaoAvaliacao({ av, anterior, modo, alunoId, onComentar, onExcluir, o
 
       {mudou.length > 0 && (
         <div className="mt-3">
-          <div className="text-[0.75rem] font-bold uppercase tracking-wide text-muted mb-1.5">Desde a avaliação anterior</div>
+          <div className="text-legenda font-bold uppercase tracking-wide text-texto-2 mb-1.5">Desde a avaliação anterior</div>
           <div className="flex flex-wrap gap-1.5">
             {mudou.map((m) => (
-              <span key={m.chave} className="text-[0.75rem] font-bold px-2.5 py-1 rounded-[12px] bg-surface2" style={{ color: m.bom === null ? "rgb(var(--c-muted))" : m.bom ? "rgb(var(--c-marca-texto))" : "rgb(var(--c-coral))" }}>
+              <span key={m.chave} className="text-legenda font-bold px-2.5 py-1 rounded-controle bg-superficie-2" style={{ color: m.bom === null ? "rgb(var(--cor-texto-2))" : m.bom ? "rgb(var(--cor-marca-texto))" : "rgb(var(--cor-erro))" }}>
                 {m.rotulo} {m.delta > 0 ? "+" : ""}
                 {num(m.delta)} {m.unidade}
               </span>
@@ -354,37 +356,37 @@ function CartaoAvaliacao({ av, anterior, modo, alunoId, onComentar, onExcluir, o
         </div>
       )}
 
-      {av.observacoes && <p className="text-[0.8125rem] text-muted mt-3 leading-relaxed">“{av.observacoes}”</p>}
+      {av.observacoes && <p className="text-apoio text-texto-2 mt-3 leading-relaxed">“{av.observacoes}”</p>}
 
       {av.comentarioTreinador ? (
-        <div className="mt-3 rounded-[14px] border border-line px-3.5 py-3">
-          <div className="text-[0.75rem] font-bold text-greenText">{modo === "aluno" ? "Seu treinador comentou" : "Seu comentário"}</div>
-          <p className="text-[0.8125rem] mt-1 leading-relaxed">{av.comentarioTreinador}</p>
+        <div className="mt-3 rounded-cartao border border-linha px-3.5 py-3">
+          <div className="text-legenda font-bold text-marca-texto">{modo === "aluno" ? "Seu treinador comentou" : "Seu comentário"}</div>
+          <p className="text-apoio mt-1 leading-relaxed">{av.comentarioTreinador}</p>
         </div>
       ) : (
-        modo === "aluno" && <div className="text-[0.75rem] text-muted mt-3">Seu treinador foi avisado e pode comentar.</div>
+        modo === "aluno" && <div className="text-legenda text-texto-2 mt-3">Seu treinador foi avisado e pode comentar.</div>
       )}
 
       {modo === "treinador" && !av.comentarioTreinador && (
         <div className="mt-3">
           <textarea className={`${inputCls} resize-none`} rows={2} placeholder="Comentar para o aluno (ele recebe um aviso)" aria-label="Comentário para o aluno" value={comentario} onChange={(e) => setComentario(e.target.value)} maxLength={600} />
-          <button disabled={!comentario.trim() || ocupado} onClick={() => onComentar(av.id, comentario.trim())} className="mt-2 min-h-[44px] px-4 rounded-[12px] bg-green text-onGreen font-extrabold text-[0.8125rem] disabled:opacity-50">
+          <button disabled={!comentario.trim() || ocupado} onClick={() => onComentar(av.id, comentario.trim())} className="mt-2 min-h-[44px] px-4 rounded-controle bg-marca text-sobre-marca font-extrabold text-apoio disabled:opacity-50">
             Enviar comentário
           </button>
         </div>
       )}
 
       <div className="flex flex-wrap items-center gap-x-5">
-        <button onClick={() => navigate(modo === "treinador" ? `/treinador/alunos/${alunoId}/laudo/${av.id}` : `/aluno/laudo/${av.id}`)} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center mt-3 gap-1.5">
+        <BotaoPequeno onClick={() => navigate(modo === "treinador" ? `/treinador/alunos/${alunoId}/laudo/${av.id}` : `/aluno/laudo/${av.id}`)} className="mt-3 gap-1.5">
           <IconReport size={14} /> Laudo em PDF
-        </button>
+        </BotaoPequeno>
         {modo === "aluno" && (campos.length > 0 || resumo.length > 0) && (
           <CompartilharImagem
             tipo="avaliacao"
             sensivel
             nomeArquivo="avaliacao"
             titulo={av.nomeModelo || "Avaliação"}
-            className="mt-3 inline-flex items-center gap-1.5 min-h-[44px] text-[0.8125rem] font-bold text-greenText"
+            className="mt-3 inline-flex items-center gap-1.5 min-h-[44px] text-apoio font-bold text-marca-texto"
             dados={{
               titulo: av.nomeModelo || "Avaliação",
               subtitulo: formatarDataBR(av.data),
@@ -446,9 +448,10 @@ export default function AvaliacoesFisicas({ alunoId, modo = "aluno", aluno, abri
   };
 
   const salvar = async (corpo) => {
-    await acoes.registrar(corpo);
-    if (corpo.consentimentoFotos) lembrarConsentimento(aluno?.id);
-    toast(corpo.fotos?.length ? "Avaliação e fotos salvas." : "Avaliação salva.", "ok");
+    const { fotosSemAutorizacao, ...dados } = corpo;
+    await acoes.registrar(dados);
+    if (dados.consentimentoFotos) lembrarConsentimento(aluno?.id);
+    toast(fotosSemAutorizacao ? "Medidas salvas. As fotos não foram guardadas porque faltou a autorização." : dados.fotos?.length ? "Avaliação e fotos salvas." : "Avaliação salva.", "ok");
     fecharForm();
     refetch();
   };
@@ -503,9 +506,9 @@ export default function AvaliacoesFisicas({ alunoId, modo = "aluno", aluno, abri
         )}
       </div>
       {modo === "treinador" && padrao && (
-        <button onClick={() => setEscolhendo("nova")} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center mt-1">
+        <BotaoPequeno onClick={() => setEscolhendo("nova")} className="mt-1">
           Modelo combinado: {padrao.nome}. Usar outro
-        </button>
+        </BotaoPequeno>
       )}
       {modo === "aluno" && <TextoDestacado compacto className="mt-2" texto={"Escolha um dos modelos, preencha o que tiver e salve. Seu treinador recebe um aviso e acompanha sua evolução."} />}
       <div className="mt-4 space-y-3">

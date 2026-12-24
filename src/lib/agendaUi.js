@@ -1,10 +1,11 @@
 // Calendário: datas (AAAA-MM-DD, no fuso do aparelho) e como cada tipo de evento aparece.
+import { hojeLocal } from "./format.js";
 import { IconDumbbell, IconHeartbeat, IconCheckin, IconWallet, IconReport, IconVideo, IconCamera, IconCalendar, IconCheck, IconTrophy, IconPeople, IconTimer, IconBolt } from "../icons";
 
 const pad = (n) => String(n).padStart(2, "0");
 export const isoDe = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 export const deIso = (iso) => new Date(`${iso}T12:00:00`);
-export const hojeLocal = () => isoDe(new Date());
+export { hojeLocal };
 export const somarDias = (iso, n) => {
   const d = deIso(iso);
   d.setDate(d.getDate() + n);
@@ -29,7 +30,6 @@ export function gradeDoMes(iso) {
 export const nomeDoMes = (iso) => deIso(iso).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
 export const diaCompleto = (iso) => deIso(iso).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
 export const horaDe = (quando) => new Date(quando).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-export const DIAS_CURTOS = ["D", "S", "T", "Q", "Q", "S", "S"];
 
 // Cada tipo: rótulo, cor do ponto e ícone. `semHora`: o horário do evento não é real (só vale o dia).
 export const TIPOS = {

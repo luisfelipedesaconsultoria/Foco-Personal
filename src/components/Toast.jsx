@@ -34,6 +34,8 @@ export function ToastProvider({ children }) {
     if (type === "feito") vibrarSucesso();
     timer.current = setTimeout(esconder, acao ? 7000 : type === "error" ? 5000 : type === "feito" ? 3500 : 2500);
   }, [esconder]);
+  // Quem abre uma folha por cima do aviso (ex.: a confirmação de descartar) pode tirá-lo: toast.esconder().
+  show.esconder = esconder;
 
   return (
     <ToastContext.Provider value={show}>
@@ -42,17 +44,17 @@ export function ToastProvider({ children }) {
         <div
           key={toast.id}
           role={toast.type === "error" ? "alert" : "status"}
-          className={`fixed left-1/2 -translate-x-1/2 bottom-24 z-[60] w-[calc(100%-36px)] max-w-[380px] rounded-[14px] border px-4 py-3 text-[0.78125rem] font-semibold ${toast.saindo ? "toast-sai" : "toast-entra"}`}
+          className={`fixed left-1/2 -translate-x-1/2 bottom-24 z-[60] w-[calc(100%-36px)] max-w-[380px] rounded-cartao border px-4 py-3 text-legenda font-semibold ${toast.saindo ? "toast-sai" : "toast-entra"}`}
           style={
             toast.type === "error"
-              ? { background: "rgb(var(--c-surface2))", borderColor: "rgb(var(--c-coral))", color: "rgb(var(--c-vermelho-texto))" }
-              : { background: "rgb(var(--c-surface2))", borderColor: "rgb(var(--c-marca))", color: "rgb(var(--c-marca-texto))" }
+              ? { background: "rgb(var(--cor-superficie-2))", borderColor: "rgb(var(--cor-erro))", color: "rgb(var(--cor-vermelho-texto))" }
+              : { background: "rgb(var(--cor-superficie-2))", borderColor: "rgb(var(--cor-marca))", color: "rgb(var(--cor-marca-texto))" }
           }
         >
           <div className="flex items-center gap-3">
             {toast.type === "feito" && (
-              <span className="selo-pop flex-shrink-0 w-7 h-7 rounded-full bg-green flex items-center justify-center" aria-hidden="true">
-                <IconCheck size={15} color="rgb(var(--c-on-marca))" />
+              <span className="selo-pop flex-shrink-0 w-7 h-7 rounded-full bg-marca flex items-center justify-center" aria-hidden="true">
+                <IconCheck size={15} color="rgb(var(--cor-on-marca))" />
               </span>
             )}
             <span className="flex-1">{toast.message}</span>
@@ -62,7 +64,7 @@ export function ToastProvider({ children }) {
                   esconder();
                   toast.acao.onClick();
                 }}
-                className="flex-shrink-0 min-h-[40px] px-3 rounded-[12px] bg-green text-onGreen font-extrabold"
+                className="flex-shrink-0 min-h-[40px] px-3 rounded-controle bg-marca text-sobre-marca font-extrabold"
               >
                 {toast.acao.rotulo}
               </button>

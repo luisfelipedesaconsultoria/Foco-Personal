@@ -18,6 +18,8 @@ const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/alunos/demo
   await esperarTexto("Automática", 12000);
   await clicarTexto("Automática");
   await dormir(600);
+  await ev(`document.querySelector('[data-testid="ajustes-avancados"] button')?.click()`);
+  await dormir(500);
 
   await clicarTexto("Calistenia");
   await dormir(300);

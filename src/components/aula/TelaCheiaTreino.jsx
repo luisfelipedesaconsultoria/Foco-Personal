@@ -1,3 +1,4 @@
+import { useSempreEscuro } from "../../hooks/useSempreEscuro";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { EscadaZonas } from "./PainelBPM";
 import { StatTile, COR_SEM_LEITURA } from "./AulaUI";
@@ -9,6 +10,7 @@ import { mmss } from "../../lib/aoVivo";
 import { manterTelaAcesa } from "../../lib/telaAcesa";
 import { suave } from "../../lib/tema";
 import { IconBattery, IconFlame, IconBolt, IconHeartbeat, IconClose } from "../../icons";
+import { CORES } from "../../lib/cores";
 
 // Tela cheia do treino individual (aluno no cardio dele, ou o bracelete de um aluno no atendimento do personal). É o MESMO
 // cartão do treino ao vivo (PainelBPM e o cartão do cardio do aluno: anel com os batimentos, zona, escada de zonas, quadros de
@@ -36,6 +38,7 @@ function useQuadrado() {
 }
 
 export default function TelaCheiaTreino({ t, gam = true, onSair: aoSair }) {
+  useSempreEscuro();
   const x = t.treino;
   // A função de sair é recriada a cada atualização da tela; sem isto, a tela cheia e a tela acesa seriam pedidas de novo a cada segundo.
   const sairRef = useRef(aoSair);
@@ -68,7 +71,7 @@ export default function TelaCheiaTreino({ t, gam = true, onSair: aoSair }) {
   const conectado = x.status === "connected" || x.status === "reconnecting";
   const reconectando = x.status === "reconnecting";
   const pausado = !conectado && x.status !== "connecting";
-  const cor = pausado ? COR_SEM_LEITURA : x.zone?.color || "rgb(var(--c-marca))";
+  const cor = pausado ? COR_SEM_LEITURA : x.zone?.color || "rgb(var(--cor-marca))";
   const batida = x.bpm && !pausado ? { animationDuration: `${Math.max(0.35, 60 / x.bpm)}s` } : undefined;
   const meta = gam ? t.meta || null : null;
   // Cabeçalho: aula ao vivo, treino do aluno ou (no atendimento do personal) o nome de quem está medindo.
@@ -81,21 +84,21 @@ export default function TelaCheiaTreino({ t, gam = true, onSair: aoSair }) {
   return (
     <div
       data-testid="tela-cheia-treino"
-      className="fixed inset-0 z-[80] text-ink overflow-hidden"
-      style={{ background: "rgb(var(--c-bg))", padding: "max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left))" }}
+      className="fixed inset-0 z-[80] text-texto overflow-hidden"
+      style={{ background: "rgb(var(--cor-fundo))", padding: "max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left))" }}
       role="dialog"
       aria-modal="true"
       aria-label="Treino em tela cheia"
     >
-      <div className="h-full rounded-[28px] border p-3 flex flex-col gap-2 overflow-hidden" style={{ borderColor: suave(cor, 55), background: suave(cor, 20) }}>
+      <div className="h-full rounded-folha border p-3 flex flex-col gap-2 overflow-hidden" style={{ borderColor: suave(cor, 55), background: suave(cor, 20) }}>
         <div className="flex items-center justify-between gap-2 flex-shrink-0">
-          <span className="inline-flex items-center gap-2 text-[0.6875rem] font-extrabold tracking-[0.16em] min-w-0 flex-1" style={{ color: pausado ? "#FFB020" : "#FF6B6B" }}>
-            <span className="ponto-ao-vivo flex-shrink-0" style={pausado ? { background: "#FFB020", animation: "none" } : undefined} />
+          <span className="inline-flex items-center gap-2 text-selo font-extrabold tracking-[0.16em] min-w-0 flex-1" style={{ color: pausado ? CORES.alerta : CORES.erro }}>
+            <span className="ponto-ao-vivo flex-shrink-0" style={pausado ? { background: CORES.alerta, animation: "none" } : undefined} />
             <span className="flex-1 min-w-0"><TextoAjustado textos={[`${cabecalho}${estado}`, `${base}${estado}`, base]} max={11} min={9} /></span>
           </span>
           <span className="inline-flex items-center gap-2 flex-shrink-0">
-            {x.battery != null && <span className="inline-flex items-center gap-1 text-[0.75rem] text-muted"><IconBattery size={14} /> {x.battery}%</span>}
-            <button onClick={onSair} aria-label="Sair da tela cheia" data-testid="sair-tela-cheia" className="w-11 h-11 rounded-[12px] border border-line text-muted flex items-center justify-center"><IconClose size={18} /></button>
+            {x.battery != null && <span className="inline-flex items-center gap-1 text-legenda text-texto-2"><IconBattery size={14} /> {x.battery}%</span>}
+            <button onClick={onSair} aria-label="Sair da tela cheia" data-testid="sair-tela-cheia" className="w-11 h-11 rounded-controle border border-linha text-texto-2 flex items-center justify-center"><IconClose size={18} /></button>
           </span>
         </div>
 
@@ -106,22 +109,22 @@ export default function TelaCheiaTreino({ t, gam = true, onSair: aoSair }) {
               <ProgressRing pct={Math.min(100, (x.pct || 0) * 100)} size={anel} stroke={Math.max(10, Math.round(anel * 0.0625))} color={cor}>
                 <div data-testid="destaque-fc" className="flex flex-col items-center">
                   <span className="font-num leading-none batida" style={{ fontSize: Math.round(anel * 0.42), color: cor, ...batida }}>{x.bpm ?? "--"}</span>
-                  <span className="text-[0.8125rem] text-muted font-semibold -mt-1">bpm</span>
-                  {!pausado && x.bpm ? <span className="text-[0.8125rem] font-extrabold mt-1" style={{ color: cor }}>{Math.round((x.pct || 0) * 100)}% da FC máx.</span> : null}
+                  <span className="text-apoio text-texto-2 font-semibold -mt-1">bpm</span>
+                  {!pausado && x.bpm ? <span className="text-apoio font-extrabold mt-1" style={{ color: cor }}>{Math.round((x.pct || 0) * 100)}% da FC máx.</span> : null}
                 </div>
               </ProgressRing>
             </div>
             {x.bpm && !pausado && x.zone ? (
-              <span className="inline-block text-[0.875rem] font-extrabold rounded-[7px] px-3.5 py-1 flex-shrink-0" style={{ color: cor, background: suave(cor, 18) }}>Zona {x.zone.zone} · {x.zone.label}</span>
+              <span className="inline-block text-corpo font-extrabold rounded-selo px-3.5 py-1 flex-shrink-0" style={{ color: cor, background: suave(cor, 18) }}>Zona {x.zone.zone} · {x.zone.label}</span>
             ) : null}
           </div>
 
           <div className="flex flex-col gap-2 flex-shrink-0 landscape:flex-1 landscape:min-w-0 landscape:justify-center">
             <EscadaZonas atual={!pausado && x.bpm && x.zone ? x.zone.zone : 0} />
             <div className={`grid gap-2 grid-cols-2 ${gam ? "landscape:grid-cols-4" : ""}`}>
-              <StatTile icone={IconFlame} valor={x.calories} rotulo="kcal" cor="#FF7A45" grande idValor="tela-cheia-kcal" />
+              <StatTile icone={IconFlame} valor={x.calories} rotulo="kcal" cor={CORES.alerta} grande idValor="tela-cheia-kcal" />
               <StatTile icone={IconHeartbeat} valor={mmss(x.elapsedSec)} rotulo="tempo" grande idValor="tela-cheia-tempo" />
-              {gam && <StatTile icone={IconFlame} valor={x.pontos} rotulo="pontos de esforço" cor="#FFB020" grande />}
+              {gam && <StatTile icone={IconFlame} valor={x.pontos} rotulo="pontos de esforço" cor={CORES.alerta} grande />}
               {gam && <StatTile icone={IconBolt} valor={x.xp} rotulo="XP deste treino" grande />}
             </div>
             {meta && <MetaDestaque tamanho="m" meta={meta} medido={{ calorias: x.calories, zonasSeg: x.zonasSeg }} />}

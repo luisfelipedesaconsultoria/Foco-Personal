@@ -114,4 +114,4 @@ export const GUIA = [
 export const NOMES_CENARIO = { pf: "Pessoa física", simples: "Simples", presumido: "Lucro Presumido" };
 
 // Cor de cada forma de trabalhar nos gráficos (as mesmas em todos).
-export const COR_CENARIO = { pf: "rgb(var(--c-coral))", simples: "rgb(var(--c-marca))", presumido: "rgb(var(--c-roxo-texto))" };
+export const COR_CENARIO = { pf: "rgb(var(--cor-erro))", simples: "rgb(var(--cor-marca))", presumido: "rgb(var(--cor-roxo-texto))" };

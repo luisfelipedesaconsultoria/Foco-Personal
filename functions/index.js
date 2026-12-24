@@ -18,34 +18,10 @@ const app = express();
 app.disable('x-powered-by');
 app.set('trust proxy', true); // atrás do Firebase Hosting/Google: req.ip é o do visitante
 
-// Limite de requisições por minuto: por sessão (últimos caracteres do token, que mudam a cada
-// login) e por IP. Em memória, por instância: não é à prova de ataque distribuído, mas barra
-// laço infinito no app e abuso simples, e o custo de função já é limitado por maxInstances.
-const janelas = new Map();
-function contar(chave, max) {
-  const agora = Date.now();
-  let j = janelas.get(chave);
-  if (!j || j.fim <= agora) {
-    j = { n: 0, fim: agora + 60 * 1000 };
-    janelas.set(chave, j);
-  }
-  j.n += 1;
-  if (janelas.size > 10000) for (const [k, v] of janelas) if (v.fim <= agora) janelas.delete(k);
-  return { ok: j.n <= max, espera: Math.max(1, Math.ceil((j.fim - agora) / 1000)) };
-}
-app.use('/api', (req, res, next) => {
-  const sessao = (req.headers.authorization || '').slice(-40);
-  const porSessao = sessao ? contar('s:' + sessao, 300) : { ok: true };
-  // Estúdio inteiro no mesmo Wi-Fi aparece como um IP só: o limite por IP de quem está logado é folgado
-  // (3000/min); sem login (nada legítimo chega aqui) é 40/min, em contagem separada.
-  const porIp = sessao ? contar('ipl:' + req.ip, 3000) : contar('ips:' + req.ip, 40);
-  if (!porSessao.ok || !porIp.ok) {
-    res.set('Retry-After', String(porSessao.espera || porIp.espera));
-    res.status(429).json({ error: 'Muitas requisições em pouco tempo. Aguarde um instante e tente de novo.' });
-    return;
-  }
-  next();
-});
+// Limite de requisições por minuto (por sessão e por IP; ver lib/limite-requisicoes.js). Só conta como logado quem passa na
+// verificação do token: um texto inventado em Authorization cai no limite sem-login.
+const { criarLimitador } = require('./lib/limite-requisicoes');
+app.use('/api', criarLimitador({ verificar: async (token) => (await require('./lib/firebase-admin').auth().verifyIdToken(token)).uid }));
 
 // Erros 5xx nunca devolvem a mensagem interna (nomes de tabela, detalhes do banco): ela vai
 // para o log do servidor e o cliente recebe um texto genérico.
@@ -136,6 +112,9 @@ app.all('/api/admin/config', require('./api/admin/config'));
 app.all('/api/admin/financeiro', require('./api/admin/financeiro'));
 app.all('/api/admin/auditoria', require('./api/admin/auditoria'));
 app.all('/api/admin/invite-treinador', require('./api/admin/invite-treinador'));
+app.all('/api/erro-cliente', require('./api/erro-cliente'));
+app.all('/api/admin/erros', require('./api/admin/erros'));
+app.all('/api/diagnostico-rede', require('./api/diagnostico-rede')); // TEMPORÁRIO: medir saltos para fixar trust proxy (ver o arquivo)
 
 // Rota desconhecida e erros de parsing sempre em JSON (o front lê `error`).
 app.use('/api', (req, res) => res.status(404).json({ error: 'Rota não encontrada' }));
@@ -161,19 +140,33 @@ async function regrasDoPlano() {
 exports.agendaPush = onSchedule(
   { schedule: 'every 15 minutes', timeZone: 'America/Sao_Paulo', region: 'southamerica-east1', secrets: [supabaseServiceRoleKey] },
   async () => {
-    await regrasDoPlano();
-    const r = await require('./jobs/agenda').rodarAgenda();
-    if (r.lembretes || r.resumos) console.log('agendaPush', JSON.stringify(r));
+    try {
+      await regrasDoPlano();
+      const r = await require('./jobs/agenda').rodarAgenda();
+      if (r.lembretes || r.resumos) console.log('agendaPush', JSON.stringify(r));
+    } catch (e) {
+      await falhaDeJob('agendaPush', e);
+    }
   }
 );
 
 // Lembretes automáticos: todo dia às 9h (Brasília), só para treinadores que ligaram a opção.
 // Cada etapa é isolada: se uma falhar (rede, banco), o erro vai para o log e as seguintes do dia ainda rodam.
+// Falha de job: log estruturado (procure "[FALHA_JOB]" nos logs), linha em erros_sistema e push para a administração.
+async function falhaDeJob(nome, e) {
+  console.error('[FALHA_JOB]', JSON.stringify({ job: nome, mensagem: e && e.message }));
+  await require('./lib/erros').registrarErro(require('./lib/supabase-admin').getSupabaseAdmin(), { origem: 'job', area: nome, mensagem: (e && e.message) || 'falha sem mensagem', pilha: e && e.stack });
+}
 async function etapa(nome, executar) {
   try {
-    console.log(nome, JSON.stringify(await executar()));
+    const resultado = await executar();
+    console.log(nome, JSON.stringify(resultado));
+    // Falha parcial (arquivo que não apagou, tabela que não limpou) é erro com aviso à administração; acúmulo é só alerta no log.
+    const sinais = require('./lib/falhas').sinaisDoJob(resultado);
+    if (sinais.acumulando.length) console.warn('[ALERTA_JOB]', JSON.stringify({ job: nome, acumulando: sinais.acumulando }));
+    if (sinais.falhas) await falhaDeJob(nome, new Error(`${sinais.falhas} item(ns) falharam nesta rodada`));
   } catch (e) {
-    console.error(nome, 'falhou:', e && e.message);
+    await falhaDeJob(nome, e);
   }
 }
 exports.lembretesDiarios = onSchedule(
@@ -184,6 +177,7 @@ exports.lembretesDiarios = onSchedule(
     await etapa('automacoesDiarias', () => require('./jobs/automacoes').rodarAutomacoes());
     await etapa('dicasDiarias', () => require('./jobs/dicas').rodarDicas());
     await etapa('assistenteDiario', () => require('./jobs/assistente').rodarAssistente());
+    await etapa('aguardandoAprovacao', () => require('./jobs/aguardando').rodarAguardando());
     await etapa('lembretesDeTestes', () => require('./jobs/testes-pedidos').rodarLembretesDeTestes());
     await etapa('assinaturasDiarias', () => require('./jobs/assinaturas').avisarAssinaturas());
     await etapa('guardaVideos', () => require('./jobs/guarda').apagarVideosAntigos());

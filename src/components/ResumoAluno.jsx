@@ -1,16 +1,14 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import { Sheet, Avatar } from "./ui";
-import { formatBRL, whatsappUrl } from "../lib/format";
+import { Card, PrimaryButton } from "./ui";
+import { formatBRL } from "../lib/format";
 import { situacao } from "../lib/situacaoAluno";
-import AprovarAluno from "./AprovarAluno";
-import { useAprovarAluno } from "../hooks/useConvites";
-import { IconCheck, IconAlert, IconChevronRight } from "../icons";
+import { IconCheck, IconAlert } from "../icons";
 
-const VERDE = "rgb(var(--c-marca-texto))";
-const ALERTA = "rgb(var(--c-atencao-texto))";
-const RUIM = "rgb(var(--c-coral))";
-const NEUTRO = "rgb(var(--c-muted))";
+const VERDE = "rgb(var(--cor-marca-texto))";
+const ALERTA = "rgb(var(--cor-atencao-texto))";
+const RUIM = "rgb(var(--cor-erro))";
+const NEUTRO = "rgb(var(--cor-texto-2))";
 
 // Cada item: { rotulo, valor, tom: 'ok' | 'atencao' | 'ruim' | 'neutro', dica? }
 export function itensDoAluno(a) {
@@ -68,7 +66,7 @@ export function proximoPasso(a, itens) {
   const pag = por("pag");
   if (pag && pag.tom === "ruim") return { texto: "Cobrar mensalidade", msg: `Oi, ${primeiro}! Tudo bem? Vi que a sua mensalidade está em aberto. Consegue me confirmar o pagamento? Qualquer dúvida estou aqui.` };
   if (a.status === "convite_enviado") return { texto: "Lembrar do convite", msg: `Oi, ${primeiro}! Mandei o convite do aplicativo de treino. Conseguiu entrar? Se precisar de ajuda me chama.` };
-  if (!a.comTreino) return { texto: "Atribuir treino", ficha: "?aba=treino" };
+  if (!a.comTreino) return { texto: "Montar treino", aba: "treino" };
   const fr = por("freq");
   if (fr && fr.tom === "ruim") return { texto: "Chamar no WhatsApp", msg: `Oi, ${primeiro}! Senti sua falta nos treinos. Está tudo bem? Se precisar ajustar o treino pra caber na sua rotina, me fala.` };
   const av = por("aval");
@@ -78,89 +76,38 @@ export function proximoPasso(a, itens) {
 
 const COR = { ok: VERDE, atencao: ALERTA, ruim: RUIM, neutro: NEUTRO };
 
-// Painel de situação do aluno: tudo o que o personal precisa para decidir em poucos segundos.
-export default function ResumoAluno({ aluno: a, onClose, onMudou }) {
+// Situação do aluno no topo do Resumo da ficha (D3): o próximo passo vem primeiro e só o que pede ação aparece em linha.
+// Quem toca no card na lista Alunos cai direto aqui (o atendimento e as mensagens já têm botão no topo da ficha); o passo que fala com o aluno abre o compositor de Mensagens (canal WhatsApp, que registra o contato).
+export default function ResumoAluno({ aluno: a, onAba }) {
   const navigate = useNavigate();
-  const decidir = useAprovarAluno(async () => {
-    if (onMudou) await onMudou();
-    onClose();
-  });
-  // Cadastrou-se sozinho e espera: o que importa é aprovar ou recusar.
-  if (a.status === "aguardando") {
-    return (
-      <Sheet title="Aluno novo" onClose={onClose}>
-        <div data-testid="resumo-aluno">
-          <AprovarAluno aluno={a} decidir={decidir} abrirFicha={() => { onClose(); navigate(`/treinador/alunos/${a.id}`); }} />
-        </div>
-      </Sheet>
-    );
-  }
   const itens = itensDoAluno(a);
   const passo = proximoPasso(a, itens);
-  const ir = (rota) => {
-    onClose();
-    navigate(rota);
-  };
-  const pendencias = itens.filter((i) => i.tom === "atencao" || i.tom === "ruim").length;
-  const zap = a.telefone ? (texto) => whatsappUrl(a.telefone, texto) : null;
-
+  const abertos = itens.filter((i) => i.tom === "atencao" || i.tom === "ruim");
+  const falar = (msg) => navigate(`/treinador/mensagens?aba=enviar&formato=aviso&aluno=${a.id}&canal=whatsapp&texto=${encodeURIComponent(msg)}`);
   return (
-    <Sheet title="Situação do aluno" onClose={onClose}>
-      <div data-testid="resumo-aluno">
-        <div className="flex items-center gap-3">
-          <Avatar initials={a.nome.slice(0, 2).toUpperCase()} src={a.fotoUrl} />
-          <div className="min-w-0 flex-1">
-            <div className="font-bold text-[1rem] break-words">{a.nome}</div>
-            <div className="text-[0.75rem] text-muted capitalize">{a.tipo}{a.status === "inativo" ? " · inativo" : ""}</div>
-          </div>
-          <span className="text-[0.75rem] font-extrabold rounded-[7px] px-3 py-1 flex-shrink-0" style={{ color: pendencias ? ALERTA : VERDE, background: `color-mix(in srgb, ${pendencias ? ALERTA : "rgb(var(--c-marca-texto))"} 14%, transparent)` }}>
-            {pendencias ? `${pendencias} ${pendencias === 1 ? "ponto" : "pontos"} de atenção` : "Tudo certo"}
-          </span>
-        </div>
-
-        <ul className="mt-4 rounded-[14px] border border-line divide-y divide-line overflow-hidden" aria-label="Situação atual">
-          {itens.map((i) => (
-            <li key={i.chave} className="flex items-start gap-3 px-3.5 py-2.5" data-tom={i.tom}>
-              <span className="w-6 h-6 rounded-[12px] flex items-center justify-center flex-shrink-0 mt-0.5" style={{ background: `color-mix(in srgb, ${COR[i.tom]} 16%, transparent)`, color: COR[i.tom] }} aria-hidden="true">
-                {i.tom === "ok" ? <IconCheck size={13} /> : i.tom === "neutro" ? <span className="w-1.5 h-1.5 rounded-full" style={{ background: COR.neutro }} /> : <IconAlert size={13} />}
-              </span>
-              <div className="min-w-0 flex-1">
-                <div className="text-[0.6875rem] font-extrabold uppercase tracking-wide text-muted">{i.rotulo}</div>
-                <div className="text-[0.875rem] font-semibold leading-snug" style={{ color: i.tom === "ruim" ? RUIM : undefined }}>{i.valor}</div>
-                {i.detalhe && <div className="text-[0.75rem] text-muted">{i.detalhe}</div>}
+    <Card className="!p-3.5 mt-4" data-testid="resumo-aluno">
+      <div className="flex items-center justify-between gap-3">
+        <div className="text-selo font-extrabold tracking-wide uppercase text-texto-2">Situação</div>
+        <span className="text-legenda font-extrabold" style={{ color: abertos.length ? ALERTA : VERDE }}>
+          {abertos.length ? `${abertos.length} ${abertos.length === 1 ? "ponto" : "pontos"} de atenção` : "Tudo certo"}
+        </span>
+      </div>
+      {abertos.length > 0 && (
+        <ul className="mt-2 divide-y divide-linha" aria-label="O que pede atenção">
+          {abertos.slice(0, 3).map((i) => (
+            <li key={i.chave} className="flex items-start gap-2.5 py-2" data-tom={i.tom}>
+              <span className="mt-0.5 flex-shrink-0" style={{ color: COR[i.tom] }} aria-hidden="true">{i.tom === "ok" ? <IconCheck size={14} /> : <IconAlert size={14} />}</span>
+              <div className="min-w-0">
+                <div className="text-selo font-extrabold uppercase tracking-wide text-texto-2">{i.rotulo}</div>
+                <div className="text-apoio font-semibold leading-snug break-words" style={{ color: i.tom === "ruim" ? RUIM : undefined }}>{i.valor}</div>
               </div>
             </li>
           ))}
         </ul>
-
-        {passo && (
-          passo.ficha ? (
-            <button onClick={() => ir(`/treinador/alunos/${a.id}${passo.ficha}`)} data-testid="proximo-passo" className="mt-4 w-full min-h-[52px] rounded-[14px] bg-green text-onGreen font-extrabold text-[0.875rem]">
-              {passo.texto}
-            </button>
-          ) : zap ? (
-            <a href={zap(passo.msg)} target="_blank" rel="noopener noreferrer" data-testid="proximo-passo" className="mt-4 w-full min-h-[52px] rounded-[14px] bg-green text-onGreen font-extrabold text-[0.875rem] flex items-center justify-center">
-              {passo.texto}
-            </a>
-          ) : null
-        )}
-
-        <div className="grid grid-cols-2 gap-2.5 mt-3">
-          {zap ? (
-            <a href={zap("")} target="_blank" rel="noopener noreferrer" className="min-h-[48px] rounded-[14px] bg-surface2 font-bold text-[0.8125rem] flex items-center justify-center toque">WhatsApp</a>
-          ) : (
-            <span className="min-h-[48px] rounded-[14px] bg-surface2/50 text-muted font-bold text-[0.8125rem] flex items-center justify-center">Sem telefone</span>
-          )}
-          {a.status !== "inativo" && a.status !== "convite_enviado" ? (
-            <button onClick={() => ir(`/treinador/atendimento/${a.id}`)} className="min-h-[48px] rounded-[14px] bg-surface2 font-bold text-[0.8125rem] toque">Atender agora</button>
-          ) : (
-            <button onClick={() => ir(`/treinador/alunos/${a.id}`)} className="min-h-[48px] rounded-[14px] bg-surface2 font-bold text-[0.8125rem] toque">Abrir ficha</button>
-          )}
-        </div>
-        <button onClick={() => ir(`/treinador/alunos/${a.id}`)} data-testid="abrir-ficha" className="mt-2.5 w-full min-h-[48px] rounded-[14px] border border-line font-bold text-[0.8125rem] flex items-center justify-center gap-1 toque">
-          Abrir ficha completa <IconChevronRight size={15} />
-        </button>
-      </div>
-    </Sheet>
+      )}
+      {passo && (
+        <PrimaryButton onClick={() => (passo.aba ? onAba?.(passo.aba) : falar(passo.msg))} data-testid="proximo-passo">{passo.texto}</PrimaryButton>
+      )}
+    </Card>
   );
 }

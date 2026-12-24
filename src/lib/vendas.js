@@ -1,7 +1,7 @@
 // Vendas avulsas, lado da tela. A conta que vale é a do servidor (functions/lib/vendas.js calcularPacote); esta é a mesma, só para o personal ver
 // o total mudar enquanto escolhe a quantidade e o desconto. functions/test/vendas.test.js confere que as duas dão o mesmo resultado.
 
-import { reaisParaCentavos, formatBRL, formatDateBR } from "./format.js";
+import { reaisParaCentavos, formatBRL, formatDateBR, plural } from "./format.js";
 
 export const QUANTIDADES_RAPIDAS = [4, 8, 10, 12, 20];
 
@@ -28,7 +28,6 @@ export function calcularPacote({ valorHora, quantidade, descontoTipo = "pct", de
   return { bruto, desconto, total: bruto - desconto };
 }
 
-const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 
 // "7 de 10 aulas · até 15/03/2027" (pacote) — a linha que mostra o saldo.
 export function textoDoSaldo(v) {

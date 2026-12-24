@@ -6,8 +6,9 @@ import "./index.css";
 import { aplicarEscala } from "./lib/escalaTexto";
 import { aplicarTema, acompanharTemaDoAparelho } from "./lib/tema";
 import { capturarInstalacao, registrarCasca } from "./lib/pwa";
+import { MODO_DEMO } from "./lib/modoDemo";
 
-if (import.meta.env.VITE_ENABLE_DEMO === "true") {
+if (MODO_DEMO) {
   const t = new URLSearchParams(window.location.search).get("tema");
   if (t === "claro" || t === "escuro") window.localStorage.setItem("tema", t);
 }

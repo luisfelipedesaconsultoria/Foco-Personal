@@ -1,9 +1,10 @@
 import { useMemo } from "react";
-import { useAlunos, useAlertas, useFinanceiro, useRevisoesVideo, useCaixa, useAjustesResumo, useCuidados } from "./useData";
+import { useAlunos, useAlertas, useFinanceiro, useRevisoesVideo, useCaixa, useAjustesResumo, useCuidados, useFaltas, useRevisoes, useChecklist } from "./useData";
 import { hojeLocal } from "../lib/agendaUi";
 import { useInteressados } from "./usePaginaPublica";
-import { montarItensAlunos, resumoAtencao, totalAtencao } from "../lib/atencao";
+import { montarItensAlunos, resumoAtencao, totalAtencao, pedidosDeRemarcacao } from "../lib/atencao";
 import { pedeAcao } from "../lib/paginaPublica";
+import { alunoAtivo } from "../lib/situacaoAluno";
 
 // Tudo o que pede o personal, calculado uma vez no layout e repartido entre Hoje, Atenção e o menu (selo).
 export function useAtencao() {
@@ -15,8 +16,13 @@ export function useAtencao() {
   const rAjustes = useAjustesResumo();
   const rCuidados = useCuidados();
   const rInteressados = useInteressados();
+  const rFaltas = useFaltas();
+  const rTreinos = useRevisoes();
+  const rCheck = useChecklist();
 
   const carregando = [rAlunos, rAlertas, rFin, rRev, rCaixa].some((r) => r.loading && r.data == null);
+  // Falha de rede sem nada guardado para mostrar: a tela diz que não conseguiu conferir, nunca "Tudo em dia" (A6).
+  const erro = !carregando && [rAlunos, rAlertas, rFin, rRev, rCaixa].find((r) => r.error && r.data == null)?.error || null;
   const novidades = rCaixa.data?.naoLidos || 0;
   const videos = (rRev.data || []).filter((r) => r.status === "pendente").length;
   // Decisões (aumento para aprovar, dor) e avisos (volta de pausa, treino parado): os dois pedem o personal.
@@ -36,7 +42,13 @@ export function useAtencao() {
   const aguardando = (rAlunos.data || []).filter((a) => a.status === "aguardando");
   // Quem pediu para treinar pela página e espera uma ação sua (novo, ou chamado há tempo sem resposta).
   const interessados = useMemo(() => (rInteressados.data?.interessados || []).filter(pedeAcao), [rInteressados.data]);
-  const base = { itensAlunos, novidades, videos, ajustes, cuidados: cuidados.length, aguardando: aguardando.length, chamados: chamados.length, interessados: interessados.length };
+  // Remarcações pedidas e treinos para revisar também são assunto de Atenção (saíram do Hoje, ver A1).
+  const remarcacoes = pedidosDeRemarcacao(rFaltas.data?.faltas).length;
+  const revisoes = rTreinos.data?.ativa ? (rTreinos.data.itens || []).length : 0;
+  // Configuração que falta (A5): aluno ativo sem mensalidade, e aluno com o treino pausado por falta de pagamento quando o personal ainda não tem Pix.
+  const semMensalidade = (rAlunos.data || []).filter((a) => alunoAtivo(a) && a.resumo?.pagamento?.estado === "sem_mensalidade");
+  const semPix = rCheck.data && rCheck.data.pix === false ? (rFin.data?.pendencias || []).filter((p) => p.acesso?.pausado) : [];
+  const base = { semMensalidade: semMensalidade.length, semPix: semPix.length > 0, itensAlunos, novidades, videos, ajustes, cuidados: cuidados.length, aguardando: aguardando.length, chamados: chamados.length, interessados: interessados.length, remarcacoes, revisoes };
 
   const refetch = () => {
     rAlunos.refetch();
@@ -47,16 +59,24 @@ export function useAtencao() {
     rAjustes.refetch();
     rCuidados.refetch();
     rInteressados.recarregar();
+    rFaltas.refetch();
+    rTreinos.refetch();
+    rCheck.refetch();
   };
 
   return {
     carregando,
+    erro,
     itensAlunos,
     chamados,
     retornos,
     novidades,
     videos,
     ajustes,
+    remarcacoes,
+    revisoes,
+    semMensalidade,
+    semPix,
     cuidados,
     aguardando,
     interessados,

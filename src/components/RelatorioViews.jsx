@@ -26,21 +26,21 @@ function DiasDaSemana({ dias }) {
             aria-pressed={d.dia === sel.dia}
             aria-label={`${diaLongo(d.dia)}: ${leitura(d)}`}
             onClick={() => setEscolhido(d.dia)}
-            className={`w-11 h-11 rounded-[12px] flex items-center justify-center text-[0.75rem] font-extrabold border-2 ${d.treinou ? "bg-green border-green text-onGreen" : d.hoje ? "border-green text-greenText" : "border-line text-muted"} ${d.dia === sel.dia ? "ring-2 ring-ink/40" : ""}`}
+            className={`w-11 h-11 rounded-controle flex items-center justify-center text-legenda font-extrabold border-2 ${d.treinou ? "bg-marca border-marca text-sobre-marca" : d.hoje ? "border-marca text-marca-texto" : "border-linha text-texto-2"} ${d.dia === sel.dia ? "ring-2 ring-texto/40" : ""}`}
           >
             {d.rotulo}
           </button>
         ))}
       </div>
-      <div className="flex items-center gap-3 mt-2 text-[0.75rem] text-muted" aria-hidden="true">
-        <span className="inline-flex items-center gap-1.5"><i className="w-2.5 h-2.5 rounded-[3px] bg-green" />Treinou</span>
-        <span className="inline-flex items-center gap-1.5"><i className="w-2.5 h-2.5 rounded-[3px] border-2 border-green" />Hoje</span>
+      <div className="flex items-center gap-3 mt-2 text-legenda text-texto-2" aria-hidden="true">
+        <span className="inline-flex items-center gap-1.5"><i className="w-2.5 h-2.5 rounded-segmento bg-marca" />Treinou</span>
+        <span className="inline-flex items-center gap-1.5"><i className="w-2.5 h-2.5 rounded-segmento border-2 border-marca" />Hoje</span>
       </div>
-      <div className="mt-1.5 text-[0.8125rem] font-bold" data-testid="dia-leitura">{diaLongo(sel.dia)}: <span className="font-normal text-muted">{leitura(sel)}</span></div>
+      <div className="mt-1.5 text-apoio font-bold" data-testid="dia-leitura">{diaLongo(sel.dia)}: <span className="font-normal text-texto-2">{leitura(sel)}</span></div>
     </div>
   );
 }
-const COMPARTILHAR = "mt-3 inline-flex items-center gap-1.5 min-h-[44px] text-[0.8125rem] font-bold text-greenText";
+const COMPARTILHAR = "mt-3 inline-flex items-center gap-1.5 min-h-[44px] text-apoio font-bold text-marca-texto";
 
 // Carrega o que os relatórios usam: resumo da semana, sessões, progressão de carga e avaliações físicas.
 export function useDadosRelatorio(alunoId) {
@@ -57,9 +57,9 @@ export function useDadosRelatorio(alunoId) {
 function Numero({ valor, legenda, apoio }) {
   return (
     <Card className="!p-3.5">
-      <div className="font-num text-[1.5rem] leading-none">{valor}</div>
-      <div className="text-[0.75rem] text-muted mt-1.5 leading-snug">{legenda}</div>
-      {apoio && <div className="text-[0.6875rem] font-bold text-greenText mt-1">{apoio}</div>}
+      <div className="font-num text-titulo leading-none">{valor}</div>
+      <div className="text-legenda text-texto-2 mt-1.5 leading-snug">{legenda}</div>
+      {apoio && <div className="text-selo font-bold text-marca-texto mt-1">{apoio}</div>}
     </Card>
   );
 }
@@ -69,7 +69,7 @@ function Bloco({ titulo, resumo, plano, defaultAberto = false, children, ...rest
   if (plano) {
     return (
       <div className="mt-5" {...rest}>
-        <div className="text-[0.75rem] font-bold uppercase tracking-wider text-muted mb-2">{titulo}</div>
+        <div className="text-legenda font-bold uppercase tracking-wider text-texto-2 mb-2">{titulo}</div>
         {children}
       </div>
     );
@@ -87,7 +87,7 @@ export function RelatorioSemanalView({ rel, aluno, plano = false, compartilhar =
   const volumeApoio = rel.volumePct === null || !rel.volumeKg ? null : rel.volumePct === 0 ? "igual à semana passada" : `${rel.volumePct > 0 ? "+" : "−"}${Math.abs(rel.volumePct)}% vs. semana passada`;
   return (
     <div data-testid="relatorio-semanal">
-      <div className="text-[0.8125rem] text-muted mb-3">Semana de {rel.rotulo}</div>
+      <div className="text-apoio text-texto-2 mb-3">Semana de {rel.rotulo}</div>
 
       <div className="grid grid-cols-2 gap-2.5">
         <Numero valor={`${rel.diasTreinados}/${rel.meta}`} legenda="dias de treino na meta" apoio={rel.metaBatida ? "meta batida" : null} />
@@ -98,12 +98,12 @@ export function RelatorioSemanalView({ rel, aluno, plano = false, compartilhar =
 
       <Card className="mt-3 !p-3.5">
         <DiasDaSemana dias={rel.dias} />
-        <ul className="mt-3 space-y-1 text-[0.8125rem] leading-relaxed" data-testid="relatorio-leitura">
+        <ul className="mt-3 space-y-1 text-apoio leading-relaxed" data-testid="relatorio-leitura">
           {rel.leitura.map((l) => (
             <li key={l}>{l}</li>
           ))}
         </ul>
-        {rel.sequencia > 0 && <div className="text-[0.75rem] text-muted mt-2">{rel.sequencia} {rel.sequencia === 1 ? "semana seguida" : "semanas seguidas"} treinando.</div>}
+        {rel.sequencia > 0 && <div className="text-legenda text-texto-2 mt-2">{rel.sequencia} {rel.sequencia === 1 ? "semana seguida" : "semanas seguidas"} treinando.</div>}
         {compartilhar && !rel.vazio && (
           <CompartilharImagem tipo="relatorio" nomeArquivo="relatorio-semanal" titulo="Meu relatório da semana" rotulo="Compartilhar minha semana" className={COMPARTILHAR} dados={{ ...cartaoSemanal(rel), identidade: identidadeDoAluno(aluno || profile?.aluno) }} />
         )}
@@ -113,12 +113,12 @@ export function RelatorioSemanalView({ rel, aluno, plano = false, compartilhar =
         <Bloco titulo="Treinos da semana" resumo={`${rel.sessoes.length} ${rel.sessoes.length === 1 ? "treino registrado" : "treinos registrados"}`} plano={plano} data-testid="relatorio-treinos">
           <div className="space-y-2.5">
             {rel.sessoes.map((s, i) => (
-              <div key={`${s.dia}-${i}`} className="text-[0.8125rem]">
+              <div key={`${s.dia}-${i}`} className="text-apoio">
                 <div className="flex items-baseline justify-between gap-3">
                   <span className="font-bold">{s.titulo}{s.presencial ? " · com o personal" : ""}</span>
-                  <span className="text-muted text-[0.75rem] flex-shrink-0">{formatarDataBR(s.dia)}</span>
+                  <span className="text-texto-2 text-legenda flex-shrink-0">{formatarDataBR(s.dia)}</span>
                 </div>
-                <div className="text-muted text-[0.75rem]">
+                <div className="text-texto-2 text-legenda">
                   {s.series}{s.previstas ? ` de ${s.previstas}` : ""} séries · {s.volumeKg ? quilos(s.volumeKg) : "sem carga"}{s.minutos ? ` · ${s.minutos} min` : ""}{s.esforco ? ` · esforço ${s.esforco}/10` : ""}{!s.concluida ? " · parcial" : ""}
                 </div>
               </div>
@@ -131,16 +131,16 @@ export function RelatorioSemanalView({ rel, aluno, plano = false, compartilhar =
         <Bloco titulo="Cargas e recordes" resumo={`${rel.cargas.length} ${rel.cargas.length === 1 ? "carga subiu" : "cargas subiram"}${rel.recordes.length ? ` · ${rel.recordes.length} ${rel.recordes.length === 1 ? "recorde" : "recordes"}` : ""}`} plano={plano} data-testid="relatorio-cargas">
           <div className="space-y-2">
             {rel.recordes.map((r) => (
-              <div key={`r-${r.nome}`} className="flex items-center justify-between gap-3 text-[0.8125rem]">
+              <div key={`r-${r.nome}`} className="flex items-center justify-between gap-3 text-apoio">
                 <span className="font-bold">{r.nome}</span>
-                <span className="text-greenText font-extrabold flex-shrink-0">recorde: {num(r.carga)} kg × {r.reps}</span>
+                <span className="text-marca-texto font-extrabold flex-shrink-0">recorde: {num(r.carga)} kg × {r.reps}</span>
               </div>
             ))}
             {rel.cargas.map((c) => (
-              <div key={c.nome} className="flex items-center justify-between gap-3 text-[0.8125rem]">
+              <div key={c.nome} className="flex items-center justify-between gap-3 text-apoio">
                 <span>{c.nome}</span>
-                <span className="text-muted flex-shrink-0">
-                  {num(c.de)} → <b className="text-ink">{num(c.para)} kg</b> <span className="text-greenText font-bold">+{num(c.delta)}</span>
+                <span className="text-texto-2 flex-shrink-0">
+                  {num(c.de)} → <b className="text-texto">{num(c.para)} kg</b> <span className="text-marca-texto font-bold">+{num(c.delta)}</span>
                 </span>
               </div>
             ))}
@@ -150,7 +150,7 @@ export function RelatorioSemanalView({ rel, aluno, plano = false, compartilhar =
 
       {rel.cardio.sessoes > 0 && (
         <Bloco titulo="Cardio" resumo={`${rel.cardio.sessoes} ${rel.cardio.sessoes === 1 ? "sessão" : "sessões"} · ${rel.cardio.kcal} kcal`} plano={plano} data-testid="relatorio-cardio">
-          <div className="text-[0.8125rem] leading-relaxed">
+          <div className="text-apoio leading-relaxed">
             {rel.cardio.sessoes} {rel.cardio.sessoes === 1 ? "sessão" : "sessões"} nos últimos 7 dias, {rel.cardio.minutos} min no total e {rel.cardio.kcal} kcal gastas.
           </div>
         </Bloco>
@@ -160,8 +160,8 @@ export function RelatorioSemanalView({ rel, aluno, plano = false, compartilhar =
         <Bloco titulo="O que o aluno comentou" resumo={`${rel.comentarios.length} ${rel.comentarios.length === 1 ? "comentário" : "comentários"} ao fechar o treino`} plano={plano}>
           <div className="space-y-2">
             {rel.comentarios.map((c, i) => (
-              <div key={i} className="text-[0.8125rem] leading-relaxed">
-                <span className="text-muted text-[0.75rem]">{c.titulo}: </span>
+              <div key={i} className="text-apoio leading-relaxed">
+                <span className="text-texto-2 text-legenda">{c.titulo}: </span>
                 {c.texto}
               </div>
             ))}
@@ -169,20 +169,20 @@ export function RelatorioSemanalView({ rel, aluno, plano = false, compartilhar =
         </Bloco>
       )}
 
-      {rel.vazio && <Card className="mt-3 !p-3.5 text-[0.8125rem] text-muted leading-relaxed">Nenhum treino registrado nesta semana ainda. Quando houver, o relatório se monta sozinho aqui.</Card>}
+      {rel.vazio && <Card className="mt-3 !p-3.5 text-apoio text-texto-2 leading-relaxed">Nenhum treino registrado nesta semana ainda. Quando houver, o relatório se monta sozinho aqui.</Card>}
     </div>
   );
 }
 
 // ---------------------------------------------------------------------------------------------------------------
 function LinhaMedida({ l }) {
-  const cor = l.bom === true ? "text-greenText" : l.bom === false ? "text-coral" : "text-muted";
+  const cor = l.bom === true ? "text-marca-texto" : l.bom === false ? "text-erro" : "text-texto-2";
   return (
-    <div className="flex items-center justify-between gap-3 py-1.5 text-[0.8125rem] border-t border-line first:border-t-0">
-      <span className="text-muted">{l.rotulo}</span>
+    <div className="flex items-center justify-between gap-3 py-1.5 text-apoio border-t border-linha first:border-t-0">
+      <span className="text-texto-2">{l.rotulo}</span>
       <span className="flex items-baseline gap-2.5 flex-shrink-0">
         {l.delta !== null && l.delta !== 0 && (
-          <span className={`text-[0.75rem] font-bold ${cor}`}>
+          <span className={`text-legenda font-bold ${cor}`}>
             {l.delta > 0 ? "▲" : "▼"} {num(Math.abs(l.delta))}
           </span>
         )}
@@ -195,11 +195,11 @@ function LinhaMedida({ l }) {
 export function RelatorioAvaliacoesView({ rel, aluno, plano = false, compartilhar = false }) {
   const { profile } = useAuth();
   const identidade = identidadeDoAluno(aluno || profile?.aluno);
-  if (rel.vazio) return <Card className="!p-3.5 text-[0.8125rem] text-muted leading-relaxed" data-testid="relatorio-avaliacoes">Nenhuma avaliação física registrada ainda. Depois da primeira, este relatório mostra as medidas e o que mudou.</Card>;
+  if (rel.vazio) return <Card className="!p-3.5 text-apoio text-texto-2 leading-relaxed" data-testid="relatorio-avaliacoes">Nenhuma avaliação física registrada ainda. Depois da primeira, este relatório mostra as medidas e o que mudou.</Card>;
   return (
     <div data-testid="relatorio-avaliacoes">
       <Card className="!p-3.5">
-        <ul className="space-y-1 text-[0.8125rem] leading-relaxed" data-testid="relatorio-leitura">
+        <ul className="space-y-1 text-apoio leading-relaxed" data-testid="relatorio-leitura">
           {rel.leitura.map((l) => (
             <li key={l}>{l}</li>
           ))}
@@ -219,10 +219,10 @@ export function RelatorioAvaliacoesView({ rel, aluno, plano = false, compartilha
           )}
           {b.resultado.length > 0 && (
             <div className="mt-2.5">
-              <div className="text-[0.6875rem] font-bold uppercase tracking-wider text-muted mb-1">Resultados calculados</div>
+              <div className="text-selo font-bold uppercase tracking-wider text-texto-2 mb-1">Resultados calculados</div>
               {b.resultado.map((r) => (
-                <div key={r.rotulo} className="flex items-center justify-between gap-3 py-1 text-[0.8125rem]">
-                  <span className="text-muted">{r.rotulo}{r.nota ? ` · ${r.nota}` : ""}</span>
+                <div key={r.rotulo} className="flex items-center justify-between gap-3 py-1 text-apoio">
+                  <span className="text-texto-2">{r.rotulo}{r.nota ? ` · ${r.nota}` : ""}</span>
                   <b className="font-extrabold flex-shrink-0">{r.valor}</b>
                 </div>
               ))}
@@ -231,8 +231,8 @@ export function RelatorioAvaliacoesView({ rel, aluno, plano = false, compartilha
           {b.escalas.length > 0 && (
             <div className="mt-2.5">
               {b.escalas.map((e) => (
-                <div key={e.rotulo} className="flex items-center justify-between gap-3 py-1 text-[0.8125rem]">
-                  <span className="text-muted">{e.rotulo}</span>
+                <div key={e.rotulo} className="flex items-center justify-between gap-3 py-1 text-apoio">
+                  <span className="text-texto-2">{e.rotulo}</span>
                   <b className="font-extrabold">{e.texto}</b>
                 </div>
               ))}
@@ -241,14 +241,14 @@ export function RelatorioAvaliacoesView({ rel, aluno, plano = false, compartilha
           {b.fotos.length > 0 && (
             <div className="mt-3 flex gap-2 flex-wrap" aria-label="Fotos da avaliação">
               {b.fotos.slice(0, 4).map((f) => (
-                <img key={f.campo} src={f.url} alt={f.rotulo} className="w-[72px] h-[96px] object-cover rounded-[10px] bg-surface2" loading="lazy" />
+                <img key={f.campo} src={f.url} alt={f.rotulo} className="w-[72px] h-[96px] object-cover rounded-controle bg-superficie-2" loading="lazy" />
               ))}
             </div>
           )}
-          {b.observacoes && <div className="text-[0.8125rem] leading-relaxed mt-3"><span className="text-muted text-[0.75rem]">Anotação: </span>{b.observacoes}</div>}
+          {b.observacoes && <div className="text-apoio leading-relaxed mt-3"><span className="text-texto-2 text-legenda">Anotação: </span>{b.observacoes}</div>}
           {b.comentario && (
-            <div className="mt-3 border-l-4 border-green pl-3 text-[0.8125rem] leading-relaxed" data-testid="relatorio-comentario">
-              <span className="text-muted text-[0.75rem] block">Comentário do personal</span>
+            <div className="mt-3 border-l-4 border-marca pl-3 text-apoio leading-relaxed" data-testid="relatorio-comentario">
+              <span className="text-texto-2 text-legenda block">Comentário do personal</span>
               {b.comentario}
             </div>
           )}
@@ -275,7 +275,7 @@ export default function RelatoriosAluno({ aluno, alunoId, abaInicial = "semanal"
     <div data-testid="relatorios-aluno">
       <div className="flex gap-2 mb-3" role="tablist" aria-label="Tipo de relatório">
         {[["semanal", "Semanal"], ["avaliacoes", "Avaliações"], ["testes", "Testes"]].map(([id, nome]) => (
-          <button key={id} role="tab" aria-selected={aba === id} onClick={() => setAba(id)} className={`flex-1 min-h-[44px] rounded-[12px] text-[0.8125rem] font-bold ${aba === id ? "bg-ink text-bg" : "bg-surface text-muted"}`}>
+          <button key={id} role="tab" aria-selected={aba === id} onClick={() => setAba(id)} className={`flex-1 min-h-[44px] rounded-controle text-apoio font-bold ${aba === id ? "bg-texto text-fundo" : "bg-superficie text-texto-2"}`}>
             {nome}
           </button>
         ))}

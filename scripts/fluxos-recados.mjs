@@ -37,14 +37,14 @@ const semRuido = (erros) => erros.filter((e) => !/favicon|Failed to load resourc
     const r = {};
     r.lista = await esperarTexto("2 de 3 viram");
     await foto("32-treinador-recados");
-    await clicarTexto("Novo recado em vídeo");
+    await clicarTexto("Novo vídeo para o aluno");
     await dormir(700);
     r.sheet = (await temTexto("Gravar agora")) && (await temTexto("Link do YouTube"));
     await foto("33-treinador-novo-recado");
     await clicarTexto("Link do YouTube", { seletor: "[aria-pressed]" });
     await ev(`(() => {
       const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
-      const t = document.querySelector('input[aria-label="Título do recado"]');
+      const t = document.querySelector('input[aria-label="Título do vídeo"]');
       set.call(t, "Teste");
       t.dispatchEvent(new Event("input", { bubbles: true }));
       const l = document.querySelector('input[aria-label="Link do YouTube"]');
@@ -54,7 +54,7 @@ const semRuido = (erros) => erros.filter((e) => !/favicon|Failed to load resourc
     await dormir(400);
     await foto("34-treinador-link-previa");
     await clicarTexto("Publicar para todos");
-    r.publicou = await esperarTexto("Recado publicado", 4000);
+    r.publicou = await esperarTexto("Vídeo publicado", 4000);
     return r;
   });
   confere("Treinador vê os recados e quantos alunos viram", saida.lista);

@@ -1,7 +1,7 @@
 // GET  /api/pagamentos — aluno vê os próprios; treinador vê pendências e os
 //      últimos pagos de todos os alunos dele.
 // POST /api/pagamentos — treinador registra uma cobrança para um aluno seu
-//      ({ alunoId, referencia, data, valor?, status? }); valor em centavos. Cobrança "pendente" bloqueia
+//      ({ alunoId, referencia, data, valor, status? }); valor obrigatório, em centavos. Cobrança "pendente" bloqueia
 //      os recursos do aluno até ser paga. Responde com o id da cobrança criada.
 // POST /api/pagamentos?acao=cancelar — treinador desfaz uma cobrança que acabou de criar ({ id }): só a manual, ainda pendente,
 //      sem aviso do aluno e nos primeiros minutos (lib/cobranca.js: podeDesfazer). Depois disso o caminho é Reabrir.
@@ -13,13 +13,16 @@
 // POST /api/pagamentos?acao=prorrogar — treinador dá mais prazo a uma cobrança pendente ({ id, dias }): empurra o vencimento
 //      (e o dia em que o app pausaria o treino do aluno) e avisa o aluno.
 // POST /api/pagamentos?acao=avisar — aluno avisa o treinador que já pagou uma
-//      cobrança pendente ({ id }). O treinador confirma a baixa.
+//      cobrança pendente ({ id }). O treinador confirma a baixa. O primeiro aviso libera o treino por até 48h (lib/bloqueio.js)
+//      enquanto o personal confere; avisar de novo não renova. Responde { success, liberado, liberadoAte }.
+// POST /api/pagamentos?acao=recusar — treinador não encontrou o pagamento que o aluno avisou ({ id }): o treino volta a pausar na
+//      hora, o aviso não libera mais aquela cobrança e o aluno é avisado. Se o dinheiro chegar depois, é só dar baixa.
 
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, assertAlunoDoTreinador, requireRole } = require('../lib/auth-server');
 const { pushTreinador, notificarAluno } = require('../lib/notificar');
 const { registrarEvento } = require('../lib/eventos');
-const { situacaoBloqueio } = require('../lib/bloqueio');
+const { situacaoBloqueio, PROVISORIO_HORAS } = require('../lib/bloqueio');
 const { hojeBR, limitesDoMes } = require('../lib/tempo');
 const { somarDias } = require('../lib/agenda');
 const { ultimasCobrancas, situacaoDaCobranca, sugerirCobrancas, podeDesfazer, PRORROGAR_MAX_DIAS } = require('../lib/cobranca');
@@ -59,17 +62,35 @@ module.exports = async (req, res) => {
         }
         const { data: cobranca, error: cobrancaError } = await supabase
           .from('pagamentos')
-          .update({ aviso_pagamento_em: new Date().toISOString() })
+          .select('*')
           .eq('id', id)
           .eq('aluno_id', auth.alunoId)
           .eq('status', 'pendente')
-          .select('referencia')
           .maybeSingle();
         if (cobrancaError) throw cobrancaError;
         if (!cobranca) {
           res.status(404).json({ error: 'Cobrança não encontrada ou já paga.' });
           return;
         }
+        if (cobranca.aviso_recusado_em) {
+          res.status(409).json({ error: 'Seu personal não encontrou esse pagamento. Fale com ele para conferir.' });
+          return;
+        }
+        const agora = Date.now();
+        // Avisar de novo não renova o prazo do desbloqueio provisório: vale o primeiro aviso.
+        const respostaDoAviso = async () => {
+          const s = await situacaoBloqueio(supabase, auth.alunoId, hojeBR(), agora);
+          const liberado = s.aguardando > 0 && !s.bloqueado;
+          const inicio = Date.parse(cobranca.aviso_pagamento_em || new Date(agora).toISOString());
+          res.status(200).json({ success: true, liberado, liberadoAte: liberado ? new Date(inicio + PROVISORIO_HORAS * 3600 * 1000).toISOString() : null });
+        };
+        if (cobranca.aviso_pagamento_em) {
+          await respostaDoAviso();
+          return;
+        }
+        const { error: avisoError } = await supabase.from('pagamentos').update({ aviso_pagamento_em: new Date(agora).toISOString() }).eq('id', cobranca.id);
+        if (avisoError) throw avisoError;
+        cobranca.aviso_pagamento_em = new Date(agora).toISOString();
         const { data: aluno } = await supabase.from('alunos').select('nome').eq('id', auth.alunoId).maybeSingle();
         // Aparece para o treinador (tipo "recebido" não entra no feed do aluno).
         await supabase.from('notificacoes').insert({
@@ -80,7 +101,7 @@ module.exports = async (req, res) => {
           tipo: 'pagamento_recebido',
         });
         await pushTreinador(supabase, auth.treinadorId, { titulo: 'Aluno avisou que pagou', corpo: `${aluno?.nome || 'Aluno'} informou o pagamento de ${cobranca.referencia}.`, caminho: '/treinador/financeiro', regra: 't_pagamento_informado' });
-        res.status(200).json({ success: true });
+        await respostaDoAviso();
         return;
       }
 
@@ -111,6 +132,31 @@ module.exports = async (req, res) => {
           await registrarEvento(supabase, 'cobranca_paga', { treinadorId: auth.treinadorId });
           // O aluno recebe a confirmação e o toque abre os pagamentos (com o recibo).
           await notificarAluno(supabase, { treinadorId: auth.treinadorId, alunoId: alvo.aluno_id, titulo: 'Pagamento confirmado', corpo: `Recebemos ${alvo.referencia || 'sua mensalidade'}. Obrigado!`, tipo: 'cobranca', caminho: '/aluno/pagamentos', regra: 'pagamento_confirmado' }).catch(() => {});
+        }
+        res.status(200).json({ success: true });
+        return;
+      }
+
+      if (req.query.acao === 'recusar') {
+        if (!body.id) {
+          res.status(400).json({ error: 'id é obrigatório' });
+          return;
+        }
+        const { data: alvo, error: alvoError } = await supabase
+          .from('pagamentos')
+          .select('*, alunos!inner(treinador_id)')
+          .eq('id', String(body.id))
+          .eq('alunos.treinador_id', auth.treinadorId)
+          .maybeSingle();
+        if (alvoError) throw alvoError;
+        if (!alvo || alvo.status !== 'pendente' || !alvo.aviso_pagamento_em) {
+          res.status(404).json({ error: 'Não há aviso de pagamento pendente nesta cobrança.' });
+          return;
+        }
+        if (!alvo.aviso_recusado_em) {
+          const { error } = await supabase.from('pagamentos').update({ aviso_recusado_em: new Date().toISOString() }).eq('id', alvo.id);
+          if (error) throw error;
+          await notificarAluno(supabase, { treinadorId: auth.treinadorId, alunoId: alvo.aluno_id, titulo: 'Pagamento não localizado', corpo: `Seu personal não encontrou o pagamento de ${alvo.referencia || 'sua mensalidade'}. Fale com ele para conferir.`, tipo: 'cobranca', caminho: '/aluno/pagamentos' }).catch(() => {});
         }
         res.status(200).json({ success: true });
         return;
@@ -181,13 +227,11 @@ module.exports = async (req, res) => {
         return;
       }
       const status = body.status === 'pago' ? 'pago' : 'pendente';
-      let valor = null;
-      if (body.valor !== undefined && body.valor !== null && body.valor !== '') {
-        valor = Math.round(Number(body.valor));
-        if (!Number.isFinite(valor) || valor < 0 || valor > 100000000) {
-          res.status(400).json({ error: 'Valor inválido.' });
-          return;
-        }
+      // Cobrança sem valor não gera Pix nem entra na conta do mês: o valor é obrigatório (centavos, maior que zero).
+      const valor = Math.round(Number(body.valor));
+      if (body.valor === undefined || body.valor === null || body.valor === '' || !Number.isFinite(valor) || valor <= 0 || valor > 100000000) {
+        res.status(400).json({ error: 'Informe o valor da cobrança.' });
+        return;
       }
       await assertAlunoDoTreinador(supabase, auth.treinadorId, body.alunoId);
       const { data: criada, error } = await supabase.from('pagamentos').insert({ aluno_id: body.alunoId, referencia, data: body.data, status, valor, origem: 'manual', pago_em: status === 'pago' ? new Date().toISOString() : null }).select('id').single();
@@ -265,7 +309,7 @@ module.exports = async (req, res) => {
       if (g.error) throw g.error;
       const pendentes = p.data || [];
       const pagos = g.data || [];
-      const mapear = (x) => ({ id: x.id, alunoId: x.aluno_id, alunoNome: x.alunos && x.alunos.nome, referencia: x.referencia, data: x.data, status: x.status, valor: x.valor, avisoPagamentoEm: x.aviso_pagamento_em });
+      const mapear = (x) => ({ id: x.id, alunoId: x.aluno_id, alunoNome: x.alunos && x.alunos.nome, referencia: x.referencia, data: x.data, status: x.status, valor: x.valor, avisoPagamentoEm: x.aviso_pagamento_em, avisoRecusadoEm: x.aviso_recusado_em || null });
       // Números do painel: recebido no mês (cobranças pagas com vencimento neste mês), a receber e atrasado.
       // O mês e o "hoje" são os de Brasília (o servidor roda em UTC e, depois das 21h, já estaria no dia seguinte).
       const { inicioMes, inicioProx } = limitesDoMes();
@@ -324,6 +368,7 @@ module.exports = async (req, res) => {
         data: p.data,
         valor: p.valor,
         avisoPagamentoEm: p.aviso_pagamento_em,
+        avisoRecusadoEm: p.aviso_recusado_em || null,
       })),
       pix: trein && trein.pix_chave ? { chave: trein.pix_chave, tipo: trein.pix_tipo, cidade: trein.pix_cidade, recebedor: trein.nome } : null,
       // O que o personal combinou com este aluno e se o treino está pausado agora (o app mostra o aviso na hora).

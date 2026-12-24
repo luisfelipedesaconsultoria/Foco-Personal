@@ -13,7 +13,7 @@ const crypto = require('crypto');
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, requireRole } = require('../lib/auth-server');
 const { avisarTreinador } = require('../lib/notificar');
-const { limparPagina, paginaPublica, limparInteresse } = require('../lib/pagina');
+const { limparPagina, comPlanos, contatoDe, paginaPublica, limparInteresse } = require('../lib/pagina');
 const { efetivas } = require('../lib/regras');
 
 const HORA_MS = 3600 * 1000;
@@ -25,7 +25,7 @@ const hashIp = (ip) => crypto.createHash('sha256').update(`${ip || ''}:foco-inte
 
 async function treinadorDaPagina(supabase, slug) {
   if (!/^[a-z0-9-]{3,40}$/.test(String(slug || ''))) return null;
-  const { data, error } = await supabase.from('treinadores').select('id, nome, marca, marca_cor, foto_url, logo_url, pix_chave, pix_tipo, pagina').eq('pagina_slug', slug).maybeSingle();
+  const { data, error } = await supabase.from('treinadores').select('id, nome, marca, marca_cor, foto_url, logo_url, pix_chave, pix_tipo, pagina, planos_pagamento, vitrine').eq('pagina_slug', slug).maybeSingle();
   if (error) throw error;
   if (!data || !data.pagina || data.pagina.ativa !== true) return null;
   return data;
@@ -122,9 +122,10 @@ module.exports = async (req, res) => {
     }
 
     if (req.method === 'GET') {
-      const { data, error } = await supabase.from('treinadores').select('pagina, pagina_slug').eq('id', auth.treinadorId).maybeSingle();
+      const { data, error } = await supabase.from('treinadores').select('pagina, pagina_slug, planos_pagamento, vitrine').eq('id', auth.treinadorId).maybeSingle();
       if (error) throw error;
-      res.status(200).json({ pagina: data && data.pagina ? data.pagina : null, slug: data ? data.pagina_slug || null : null });
+      const contato = contatoDe(data, data && data.pagina);
+      res.status(200).json({ pagina: data && data.pagina ? { ...comPlanos(data.pagina, data.planos_pagamento), ...contato } : null, slug: data ? data.pagina_slug || null : null, contato });
       return;
     }
 
@@ -135,7 +136,8 @@ module.exports = async (req, res) => {
     const body = req.body || {};
 
     if (q.acao === 'salvar') {
-      const l = limparPagina(body.pagina, auth.uid);
+      const { data: dono0 } = await supabase.from('treinadores').select('planos_pagamento, vitrine, pagina').eq('id', auth.treinadorId).maybeSingle();
+      const l = limparPagina(body.pagina, auth.uid, dono0 && dono0.planos_pagamento, contatoDe(dono0, body.pagina));
       if (l.erro) {
         res.status(400).json({ error: l.erro });
         return;

@@ -60,20 +60,36 @@ function limparVendas(v, uid) {
   };
 }
 
-// Devolve { pagina, slug } normalizados ou { erro } com a mensagem pronta para mostrar.
-function limparPagina(entrada, uid) {
+// WhatsApp e CREF moram num lugar só: Perfil e marca (treinadores.vitrine). A página pública lê de lá; só páginas antigas, que
+// guardaram o próprio contato, seguem com ele enquanto o personal não preencher o Perfil.
+function contatoDe(treinador, pagina) {
+  const v = (treinador && treinador.vitrine && typeof treinador.vitrine === 'object' ? treinador.vitrine : {}) || {};
+  const p = pagina || {};
+  return { whatsapp: String(v.whatsapp || p.whatsapp || '').replace(/\D/g, ''), cref: String(v.cref || p.cref || '').replace(/\s+/g, ' ').trim().slice(0, 40) };
+}
+
+// O preço mora num lugar só: Financeiro > Planos (D5). O serviço da página aponta para um plano recorrente (planoId) e herda o nome e o preço dele;
+// se o personal mudar o plano, a página muda junto. Serviço sem planoId (páginas antigas) segue com o que foi escrito.
+function doPlano(servico, catalogo) {
+  const plano = servico && servico.planoId ? (Array.isArray(catalogo) ? catalogo : []).find((p) => p && p.id === servico.planoId && !p.tipo) : null;
+  return plano ? { ...servico, nome: plano.nome, preco: Math.round(plano.valor) / 100 } : servico;
+}
+const comPlanos = (pagina, catalogo) => (pagina && Array.isArray(pagina.servicos) ? { ...pagina, servicos: pagina.servicos.map((s) => doPlano(s, catalogo)) } : pagina);
+
+// Devolve { pagina, slug } normalizados ou { erro } com a mensagem pronta para mostrar. `catalogo`: os planos do personal.
+function limparPagina(entrada, uid, catalogo = [], contato = null) {
   if (!entrada || typeof entrada !== 'object' || Array.isArray(entrada)) return { erro: 'Página inválida.' };
   const slug = slugDe(entrada.slug);
   const ativa = entrada.ativa === true;
   if (slug && (!SLUG_RE.test(slug) || RESERVADOS.includes(slug))) return { erro: 'Endereço inválido. Use de 3 a 40 letras, números e hífen, e escolha outro se este for reservado.' };
   if (ativa && !slug) return { erro: 'Escolha o endereço da página antes de ligá-la.' };
-  const whatsapp = soDigitos(entrada.whatsapp);
+  const whatsapp = soDigitos(contato ? contato.whatsapp : entrada.whatsapp);
   if (whatsapp && (whatsapp.length < 10 || whatsapp.length > 15)) return { erro: 'WhatsApp inválido. Use DDD e número.' };
   const lista = Array.isArray(entrada.servicos) ? entrada.servicos : [];
   if (lista.length > MAX_SERVICOS) return { erro: `Use no máximo ${MAX_SERVICOS} serviços.` };
   const servicos = [];
   for (let i = 0; i < lista.length; i++) {
-    const s = lista[i] || {};
+    const s = doPlano(lista[i] || {}, catalogo);
     const nome = texto(s.nome, 50);
     if (!nome) return { erro: 'Todo serviço precisa de um nome.' };
     const preco = precoValido(s.preco);
@@ -82,6 +98,7 @@ function limparPagina(entrada, uid) {
     if (precoDe === undefined) return { erro: 'Preço riscado inválido.' };
     servicos.push({
       id: /^[\w-]{1,24}$/.test(String(s.id || '')) ? String(s.id) : `s${i + 1}`,
+      ...(s.planoId && /^[\w-]{1,24}$/.test(String(s.planoId)) && (catalogo || []).some((p) => p && p.id === s.planoId && !p.tipo) ? { planoId: String(s.planoId) } : {}),
       nome,
       descricao: texto(s.descricao, 160),
       preco,
@@ -102,7 +119,7 @@ function limparPagina(entrada, uid) {
     slug,
     titulo: texto(entrada.titulo, 70),
     apresentacao: texto(entrada.apresentacao, 600),
-    cref: texto(entrada.cref, 40),
+    cref: texto(contato ? contato.cref : entrada.cref, 40),
     whatsapp,
     botaoWhatsapp: entrada.botaoWhatsapp !== false && !!whatsapp,
     formulario: entrada.formulario !== false,
@@ -121,7 +138,8 @@ function limparPagina(entrada, uid) {
 
 // O que o visitante vê: só campos públicos (nunca e-mail, id ou dados de cobrança do personal).
 function paginaPublica(treinador, pagina) {
-  const p = pagina || {};
+  const contato = contatoDe(treinador, pagina);
+  const p = { ...(comPlanos(pagina, treinador.planos_pagamento) || {}), ...contato, botaoWhatsapp: !!(pagina && pagina.botaoWhatsapp !== false && contato.whatsapp) };
   const v = p.vendas && p.vendas.ativo ? p.vendas : null;
   return {
     logoUrl: treinador.logo_url || null,
@@ -168,4 +186,4 @@ function limparInteresse(corpo, servicos = []) {
   return { dados: { nome, telefone, email: email || null, servico, mensagem: texto(c.mensagem, 400) || null } };
 }
 
-module.exports = { MAX_SERVICOS, RESERVADOS, MODELOS, slugDe, limparPagina, paginaPublica, limparInteresse, linkImagem };
+module.exports = { MAX_SERVICOS, RESERVADOS, MODELOS, slugDe, limparPagina, comPlanos, contatoDe, paginaPublica, limparInteresse, linkImagem };

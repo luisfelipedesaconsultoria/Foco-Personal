@@ -71,8 +71,15 @@ const luminancia = ([r, g, b]) => {
 };
 const contraste = (a, b) => { const [x, y] = [luminancia(a), luminancia(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 const ESCURO_SOBRE_MARCA = [24, 16, 2];
-// Texto sobre a cor da marca: o escuro de sempre, ou branco quando a cor ficou escura demais para ele.
-export const corSobre = (cor) => (contraste(cor, ESCURO_SOBRE_MARCA) >= 4.8 ? ESCURO_SOBRE_MARCA : [255, 255, 255]);
+export const CONTRASTE_SOBRE_MARCA = 4.8;
+// Texto sobre a cor da marca: o de maior contraste entre o escuro de sempre e o branco.
+export const corSobre = (cor) => (contraste(cor, ESCURO_SOBRE_MARCA) >= contraste(cor, [255, 255, 255]) ? ESCURO_SOBRE_MARCA : [255, 255, 255]);
+// Se nem o melhor texto chega a 4,8:1 sobre a marca (magenta, índigo, vermelho), clareia a marca em passos de 4% (no máximo 5).
+function marcaLegivel(marca) {
+  let m = marca;
+  for (let i = 0; i < 5 && contraste(m, corSobre(m)) < CONTRASTE_SOBRE_MARCA; i += 1) m = misturar(m, [255, 255, 255], 0.04);
+  return m;
+}
 
 // As cores da marca para um tema, como listas [R, G, B]. No tema claro o texto fica mais escuro (contraste).
 // Cor chapada cansa a vista: o campo e os botões usam a cor do personal levemente diluída no fundo do tema
@@ -81,7 +88,7 @@ export function calcularMarca(hex = MARCA_PADRAO, claro = false) {
   if (!/^#[0-9A-Fa-f]{6}$/.test(hex)) hex = MARCA_PADRAO;
   const base = rgb(hex);
   const fundo = claro ? [246, 243, 236] : [15, 15, 14];
-  const marca = misturar(claro ? misturar(base, [0, 0, 0], 0.1) : base, fundo, claro ? 0.1 : 0.13);
+  const marca = marcaLegivel(misturar(claro ? misturar(base, [0, 0, 0], 0.1) : base, fundo, claro ? 0.1 : 0.13));
   return {
     marca,
     sobre: corSobre(marca),
@@ -98,11 +105,11 @@ export function aplicarMarca(hex = MARCA_PADRAO) {
   marcaAtual = hex;
   const c = calcularMarca(hex, document.documentElement.getAttribute("data-tema") === "claro");
   const raiz = document.documentElement.style;
-  raiz.setProperty("--c-marca", triplo(c.marca));
-  raiz.setProperty("--c-on-marca", triplo(c.sobre));
-  raiz.setProperty("--c-marca-texto", triplo(c.texto));
-  raiz.setProperty("--c-marca-suave", triplo(c.suave));
-  raiz.setProperty("--c-marca-profunda", triplo(c.profunda));
+  raiz.setProperty("--cor-marca", triplo(c.marca));
+  raiz.setProperty("--cor-on-marca", triplo(c.sobre));
+  raiz.setProperty("--cor-marca-texto", triplo(c.texto));
+  raiz.setProperty("--cor-marca-suave", triplo(c.suave));
+  raiz.setProperty("--cor-marca-profunda", triplo(c.profunda));
 }
 
 // Cor com transparência que funciona com variáveis CSS (substitui o truque de "#hex22").

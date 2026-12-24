@@ -33,7 +33,7 @@ console.log("Aluno online: Início sem cards de treino, com a semana fixa, o dia
     confere(!(await ev(existe("cheguei"))), "o Cheguei não fica solto no Início");
     confere(/Treino de hoje/i.test(await ev(`document.querySelector('[data-testid="semana-dia"]')?.innerText || ""`)), "o dia de hoje já vem aberto com o treino do dia");
     confere((await ev(`getComputedStyle(document.querySelector('[data-testid="semana-tira"]')).position`)) === "sticky", "a semana fica fixa ao rolar");
-    confere(await ev(existe("aneis-semana")), "anéis da semana aparecem");
+    confere(await ev(existe("resumo-semana")) && !(await ev(existe("aneis-semana"))), "Sua semana é uma linha no Início (os anéis moram em Evolução)");
     confere(await ev(existe("semana-tira")), "a semana em sete dias aparece");
     confere((await ev(`document.querySelectorAll('[data-testid="semana-tira"] [data-dia]').length`)) >= 7, "são sete dias");
     await foto("aluno-online");
@@ -41,7 +41,7 @@ console.log("Aluno online: Início sem cards de treino, com a semana fixa, o dia
   confere(!erros.some(ruido), "sem erros de console");
 }
 
-console.log("Aluno presencial com atendimento hoje: o atendimento aparece no dia de hoje; personal desliga os anéis");
+console.log("Aluno presencial com atendimento hoje: o atendimento aparece no dia de hoje");
 {
   const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno&tema=escuro`, async ({ ev, esperarTexto, foto }) => {
     await esperarTexto("Olá, Rebeca", 12000);
@@ -53,7 +53,6 @@ console.log("Aluno presencial com atendimento hoje: o atendimento aparece no dia
       for (const [i, u] of urls.entries()) {
         const d = await import(u);
         d.demoAluno.tipo = "presencial";
-        d.demoAluno.vitrine = { ...(d.demoAluno.vitrine || {}), ocultos: ["aneis"] };
         d.demoAgendaCriada.push({ id: "demo-hoje-" + i, titulo: "Treino B", inicio: t.getFullYear() + "-" + p(t.getMonth() + 1) + "-" + p(t.getDate()) + "T23:30", alunoId: "demo-1", duracaoMin: 60, repete: "nenhuma", categoria: "atendimento", local: "Studio Centro", obs: null, paraTodos: false });
       }
     })()`);
@@ -64,7 +63,7 @@ console.log("Aluno presencial com atendimento hoje: o atendimento aparece no dia
     await dormir(1200);
     confere(!(await ev(existe("heroi-aluno"))), "presencial: também sem card de atendimento no Início");
     confere(/Treino B/i.test(await ev(`document.querySelector('[data-testid="semana-dia"]')?.innerText || ""`)), "o atendimento de hoje está no dia de hoje, na semana");
-    confere(!(await ev(existe("aneis-semana"))), "anéis desligados pelo personal somem");
+    confere(await ev(existe("resumo-semana")), "a linha de Sua semana continua");
     await foto("aluno-presencial");
   });
   if (erros.some(ruido)) console.log(erros.filter(ruido).slice(0, 3));
@@ -88,12 +87,12 @@ console.log("Personal: quem chegou, filtros e chat");
     confere(capa.conta[0] >= 44 && capa.conta[1] >= 44 && !capa.lateral, "o avatar do topo continua com 44 px ou mais e sem rolagem lateral");
     await foto("personal-capa");
     const heroi = await ev(`document.querySelector('[data-testid="heroi-chegou"]')?.innerText || ""`);
-    confere(/Na academia agora/i.test(heroi) && /João Pedro/i.test(heroi), "herói mostra quem chegou");
+    confere(/Na academia agora/i.test(heroi) && /Paulo Rocha/i.test(heroi), "herói mostra quem chegou");
     confere(/Atender agora/i.test(heroi), "com o botão Atender agora");
     await foto("personal-chegou");
     await ev(`document.querySelector('[data-testid="heroi-chegou"] button').click()`);
     await dormir(1200);
-    confere((await ev(`location.pathname`)).includes("/treinador/atendimento/demo-2"), "o botão abre o atendimento do aluno");
+    confere((await ev(`location.pathname`)).includes("/treinador/atendimento/demo-4"), "o botão abre o atendimento do aluno");
   });
   confere(!erros.some(ruido), "sem erros de console");
 }

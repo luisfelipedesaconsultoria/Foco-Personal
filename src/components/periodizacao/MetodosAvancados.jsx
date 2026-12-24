@@ -41,41 +41,41 @@ export default function MetodosAvancados({ valor, onChange, sugestao, onUsarSuge
       <TextoDestacado compacto texto={"Dropset, super-set, rest-pause e outros. O app distribui nos treinos, o aluno vê como fazer cada um na hora e na semana leve eles saem. Você escolhe se entram."} />
 
       {sugestao && (
-        <div className="mt-3 rounded-[14px] px-3.5 py-3 bg-greenDim" role="status" data-testid="metodos-sugestao">
-          <div className="text-[0.6875rem] font-extrabold tracking-wider uppercase text-greenText">{sugestao.incluir ? "Sugestão para este aluno" : "Para este aluno"}</div>
-          <div className="text-[0.8125rem] mt-1 leading-relaxed">{sugestao.incluir ? resumoMetodos({ incluir: true, metodos: sugestao.metodos, intensidade: sugestao.intensidade }) : "Sem métodos avançados por enquanto."}</div>
-          {sugestao.porque && <div className="text-[0.75rem] mt-1 leading-relaxed">{sugestao.porque}</div>}
-          {sugestao.aviso && <div className="text-[0.75rem] mt-1 leading-relaxed font-bold">{sugestao.aviso}</div>}
+        <div className="mt-3 rounded-cartao px-3.5 py-3 bg-marca-fraca" role="status" data-testid="metodos-sugestao">
+          <div className="text-selo font-extrabold tracking-wider uppercase text-marca-texto">{sugestao.incluir ? "Sugestão para este aluno" : "Para este aluno"}</div>
+          <div className="text-apoio mt-1 leading-relaxed">{sugestao.incluir ? resumoMetodos({ incluir: true, metodos: sugestao.metodos, intensidade: sugestao.intensidade }) : "Sem métodos avançados por enquanto."}</div>
+          {sugestao.porque && <div className="text-legenda mt-1 leading-relaxed">{sugestao.porque}</div>}
+          {sugestao.aviso && <div className="text-legenda mt-1 leading-relaxed font-bold">{sugestao.aviso}</div>}
           {!igual && (
-            <button type="button" onClick={onUsarSugestao} className="mt-2 min-h-[40px] px-4 rounded-[12px] bg-green text-onGreen text-[0.8125rem] font-extrabold">
+            <button type="button" onClick={onUsarSugestao} className="mt-2 min-h-[40px] px-4 rounded-controle bg-marca text-sobre-marca text-apoio font-extrabold">
               {sugestao.incluir ? "Usar a sugestão" : "Usar a sugestão: sem métodos"}
             </button>
           )}
-          {igual && <div className="text-[0.75rem] mt-1.5 font-bold text-greenText">Você está usando a sugestão.</div>}
+          {igual && <div className="text-legenda mt-1.5 font-bold text-marca-texto">Você está usando a sugestão.</div>}
         </div>
       )}
 
-      <div className="flex items-center gap-3 py-3 border-t border-line mt-3">
+      <div className="flex items-center gap-3 py-3 border-t border-linha mt-3">
         <div className="flex-1 min-w-0">
-          <div className="font-bold text-[0.9375rem]">Incluir métodos avançados</div>
-          <div className="text-[0.75rem] text-muted mt-0.5">Desligado, o treino fica só com a série tradicional.</div>
+          <div className="font-bold text-corpo">Incluir métodos avançados</div>
+          <div className="text-legenda text-texto-2 mt-0.5">Desligado, o treino fica só com a série tradicional.</div>
         </div>
         <Interruptor ligado={v.incluir} onChange={() => mudar({ incluir: !v.incluir })} rotulo="Incluir métodos avançados" />
       </div>
 
       {v.incluir && (
         <>
-          <div className="text-[0.6875rem] font-extrabold tracking-wider uppercase text-muted mb-1.5">Intensidade</div>
+          <div className="text-selo font-extrabold tracking-wider uppercase text-texto-2 mb-1.5">Intensidade</div>
           <div className="fileira flex-wrap gap-2" role="group" aria-label="Intensidade dos métodos">
             {INTENSIDADES.map(([k, r, d]) => (
               <Chip key={k} ativo={v.intensidade === k} onClick={() => mudar({ intensidade: k })} aria-label={`${r}: ${d}`}>{r}</Chip>
             ))}
           </div>
-          <div className="text-[0.75rem] text-muted mt-1.5">{INTENSIDADES.find(([k]) => k === v.intensidade)?.[2]} (cada bloco em sequência conta como um).</div>
+          <div className="text-legenda text-texto-2 mt-1.5">{INTENSIDADES.find(([k]) => k === v.intensidade)?.[2]} (cada bloco em sequência conta como um).</div>
 
           {ESCOLHAS_METODOS.map(([titulo, chaves]) => (
             <div key={titulo} className="mt-4">
-              <div className="text-[0.6875rem] font-extrabold tracking-wider uppercase text-muted mb-1.5">{titulo}</div>
+              <div className="text-selo font-extrabold tracking-wider uppercase text-texto-2 mb-1.5">{titulo}</div>
               <div className="fileira flex-wrap gap-2">
                 {chaves.map((m) => (
                   <Chip key={m} ativo={v.metodos.includes(m)} onClick={() => alternar(m)} data-testid={`metodo-${m}`}>{METODOS[m].nome}</Chip>
@@ -83,27 +83,27 @@ export default function MetodosAvancados({ valor, onChange, sugestao, onUsarSuge
               </div>
             </div>
           ))}
-          {!v.metodos.length && <div className="text-[0.75rem] text-coral mt-3 font-bold">Escolha pelo menos um método ou desligue a opção.</div>}
+          {!v.metodos.length && <div className="text-legenda text-erro mt-3 font-bold">Escolha pelo menos um método ou desligue a opção.</div>}
 
           {v.metodos.length > 0 && (
             <div className="mt-4 space-y-1.5">
-              <div className="text-[0.6875rem] font-extrabold tracking-wider uppercase text-muted">O que o aluno vai ver</div>
+              <div className="text-selo font-extrabold tracking-wider uppercase text-texto-2">O que o aluno vai ver</div>
               {v.metodos.map((m) => (
-                <div key={m} className="rounded-[14px] bg-surface2">
+                <div key={m} className="rounded-cartao bg-superficie-2">
                   <button type="button" onClick={() => setAberto(aberto === m ? null : m)} aria-expanded={aberto === m} className="w-full min-h-[48px] px-3.5 py-2.5 text-left flex items-center gap-2">
                     <span className="flex-1 min-w-0">
-                      <span className="block font-bold text-[0.875rem]">{METODOS[m].nome}</span>
-                      <span className="block text-[0.75rem] text-muted leading-snug">{METODOS[m].resumo}</span>
+                      <span className="block font-bold text-corpo">{METODOS[m].nome}</span>
+                      <span className="block text-legenda text-texto-2 leading-snug">{METODOS[m].resumo}</span>
                     </span>
-                    <span className="text-[0.75rem] font-extrabold text-greenText flex-shrink-0">{aberto === m ? "Fechar" : "Ver"}</span>
+                    <span className="text-legenda font-extrabold text-marca-texto flex-shrink-0">{aberto === m ? "Fechar" : "Ver"}</span>
                   </button>
                   {aberto === m && (
-                    <div className="px-3.5 pb-3 text-[0.8125rem] leading-relaxed">
+                    <div className="px-3.5 pb-3 text-apoio leading-relaxed">
                       <ol className="list-decimal pl-4 space-y-1">
                         {METODOS[m].como.map((p, i) => <li key={i}>{p}</li>)}
                       </ol>
-                      <div className="text-muted mt-2"><b className="text-ink">Quando usar:</b> {METODOS[m].quando}</div>
-                      {BASE_CIENTIFICA[m] && <div className="text-muted mt-1.5"><b className="text-ink">Base científica:</b> {BASE_CIENTIFICA[m]}</div>}
+                      <div className="text-texto-2 mt-2"><b className="text-texto">Quando usar:</b> {METODOS[m].quando}</div>
+                      {BASE_CIENTIFICA[m] && <div className="text-texto-2 mt-1.5"><b className="text-texto">Base científica:</b> {BASE_CIENTIFICA[m]}</div>}
                     </div>
                   )}
                 </div>

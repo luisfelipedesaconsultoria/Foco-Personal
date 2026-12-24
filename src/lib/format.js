@@ -36,12 +36,24 @@ export function formatDateBR(isoDate) {
   return new Date(`${String(isoDate).slice(0, 10)}T12:00:00`).toLocaleDateString("pt-BR");
 }
 
-// Data de hoje (fuso local) no formato do <input type="date">: "2026-12-05".
-export function hojeISO(somarDias = 0) {
+// Data de hoje no fuso do aparelho (nunca UTC: depois das 21h o UTC já é amanhã), no formato do <input type="date">: "2026-12-05".
+// É o único jeito de dizer "hoje" no front; somarDias desloca para trás ou para frente.
+export function hojeLocal(somarDias = 0) {
   const d = new Date();
   d.setDate(d.getDate() + somarDias);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
+
+// Dias da semana abreviados, domingo = 0 (o getDay() do JavaScript). Três letras: "S, T, Q, Q, S, S" não diz qual é qual.
+export const DIAS_ABREV = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+// Mesma lista começando na segunda, para gráficos de semana.
+export const DIAS_ABREV_SEG = [...DIAS_ABREV.slice(1), DIAS_ABREV[0]];
+
+// Plural do português: plural(1, "treino", "treinos") -> "1 treino". Único no app (nada de cópia local).
+export const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+// O verbo concorda com o número: "Falta 1 treino", "Faltam 2 treinos". `verboFaltar` quando o número vai em negrito ou noutro elemento.
+export const verboFaltar = (n) => (n === 1 ? "Falta" : "Faltam");
+export const faltaTexto = (n, um, varios) => `${verboFaltar(n)} ${plural(n, um, varios)}`;
 
 // Valor digitado em reais -> centavos. Aceita "149,90", "149.90", "1.234,56" e "R$ 1.234,56". Inválido: undefined; vazio: null.
 export function reaisParaCentavos(texto) {

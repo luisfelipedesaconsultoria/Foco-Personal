@@ -79,7 +79,6 @@ module.exports = async (req, res) => {
           alunoNome: r.alunos?.nome || null,
           exercicioNome: r.exercicio_nome,
           status: r.status,
-          analiseIA: r.analise_ia,
           temVideo: !!r.video_path,
           // O arquivo é apagado depois do prazo de guarda (o tamanho fica registrado, o caminho não).
           videoApagado: !r.video_path && !!r.video_bytes,
@@ -153,7 +152,6 @@ module.exports = async (req, res) => {
         treinador_id: auth.treinadorId,
         exercicio_nome: exercicioNome ? String(exercicioNome).slice(0, 120) : null,
         status: 'pendente',
-        analise_ia: null,
         video_path: path,
         video_bytes: bytes,
         sessao_id: await sessaoDoAluno(supabase, sessaoId, auth.alunoId),

@@ -44,8 +44,8 @@ test('publicar por link do YouTube guarda só o código e avisa os alunos ativos
   assert.equal(banco.tabelas.notificacoes.length, 2, 'feed só para ativos/convidados (não o inativo)');
   assert.equal(arquivos.pushes.length, 1, 'push só de quem tem token (Ana)');
   // O remetente que o celular mostra é o app: o nome do treinador precisa estar no texto do aviso.
-  assert.equal(arquivos.pushes[0].notification.title, 'Luis Felipe deixou um recado em vídeo 🎬');
-  assert.equal(banco.tabelas.notificacoes[0].titulo, 'Luis Felipe deixou um recado em vídeo 🎬');
+  assert.equal(arquivos.pushes[0].notification.title, 'Luis Felipe enviou um vídeo para você 🎬');
+  assert.equal(banco.tabelas.notificacoes[0].titulo, 'Luis Felipe enviou um vídeo para você 🎬');
   assert.equal(arquivos.pushes[0].webpush.notification.icon.endsWith('/icon-192.png'), true);
 });
 

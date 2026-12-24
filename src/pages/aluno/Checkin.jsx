@@ -64,11 +64,11 @@ export default function Checkin() {
 
   return (
     <div className="px-[18px] pt-6 page-enter">
-      <div className="h-[3px] bg-line rounded-full overflow-hidden mb-5">
-        <div className="h-full bg-green transition-all" style={{ width: `${progress}%` }} />
+      <div className="h-[3px] bg-linha rounded-full overflow-hidden mb-5">
+        <div className="h-full bg-marca transition-all" style={{ width: `${progress}%` }} />
       </div>
       <div className="flex items-center justify-between mb-5">
-        <button onClick={() => navigate(-1)} className="flex items-center gap-1 min-h-[44px] pr-3 text-[0.75rem] font-bold text-muted">
+        <button onClick={() => navigate(-1)} className="flex items-center gap-1 min-h-[44px] pr-3 text-legenda font-bold text-texto-2">
           <IconClose size={16} /> Fechar
         </button>
         {step > 0 && step < PASSO_FIM && (
@@ -78,22 +78,22 @@ export default function Checkin() {
 
       {step < STEPS.length && (
         <div className="page-enter min-h-[56vh] flex flex-col justify-center">
-          <div className="text-[0.75rem] font-extrabold text-greenText tracking-wide">{step + 1} de {TOTAL}</div>
-          <div className="font-display text-[1.3125rem] font-bold mt-2.5 leading-snug">{STEPS[step].title}</div>
+          <div className="text-legenda font-extrabold text-marca-texto tracking-wide">{step + 1} de {TOTAL}</div>
+          <div className="font-display text-secao font-bold mt-2.5 leading-snug">{STEPS[step].title}</div>
           <div className="flex gap-2.5 mt-7">
             {[1, 2, 3, 4, 5].map((n) => (
               <button
                 key={n}
                 onClick={() => pick(STEPS[step].field, n)}
-                className={`flex-1 aspect-square rounded-[14px] font-num text-[1.375rem] border-[1.5px] transition-all ${
-                  answers[STEPS[step].field] === n ? "bg-greenDim border-green text-greenText scale-105" : "bg-surface border-line text-ink"
+                className={`flex-1 aspect-square rounded-cartao font-num text-titulo border-[1.5px] transition-all ${
+                  answers[STEPS[step].field] === n ? "bg-marca-fraca border-marca text-marca-texto scale-105" : "bg-superficie border-linha text-texto"
                 }`}
               >
                 {n}
               </button>
             ))}
           </div>
-          <div className="flex justify-between mt-2 px-1 text-[0.6875rem] font-bold text-muted">
+          <div className="flex justify-between mt-2 px-1 text-selo font-bold text-texto-2">
             <span>Pouco</span>
             <span>Muito</span>
           </div>
@@ -102,15 +102,15 @@ export default function Checkin() {
 
       {step === PASSO_ALCOOL && (
         <div className="page-enter min-h-[56vh] flex flex-col justify-center">
-          <div className="text-[0.75rem] font-extrabold text-greenText tracking-wide">{step + 1} de {TOTAL}</div>
-          <div className="font-display text-[1.3125rem] font-bold mt-2.5 leading-snug">Neste período, você tomou bebida alcoólica?</div>
+          <div className="text-legenda font-extrabold text-marca-texto tracking-wide">{step + 1} de {TOTAL}</div>
+          <div className="font-display text-secao font-bold mt-2.5 leading-snug">Neste período, você tomou bebida alcoólica?</div>
           <div className="space-y-2.5 mt-7">
             {ALCOOL.map(([v, r]) => (
               <button
                 key={v}
                 data-testid={"checkin-alcool-" + v}
                 onClick={() => pick("alcool", v)}
-                className={"w-full min-h-[56px] rounded-[14px] px-4 text-left font-bold text-[0.9375rem] border-[1.5px] transition-all " + (answers.alcool === v ? "bg-greenDim border-green text-greenText" : "bg-surface border-line text-ink")}
+                className={"w-full min-h-[56px] rounded-cartao px-4 text-left font-bold text-corpo border-[1.5px] transition-all " + (answers.alcool === v ? "bg-marca-fraca border-marca text-marca-texto" : "bg-superficie border-linha text-texto")}
               >
                 {r}
               </button>
@@ -121,29 +121,30 @@ export default function Checkin() {
 
       {step === PASSO_TEXTO && (
         <div className="page-enter">
-          <div className="text-[0.75rem] font-extrabold text-greenText tracking-wide">{TOTAL} de {TOTAL}</div>
-          <div className="font-display text-[1.3125rem] font-bold mt-2.5 leading-snug">Quer contar algo pro seu treinador?</div>
+          <div className="text-legenda font-extrabold text-marca-texto tracking-wide">{TOTAL} de {TOTAL}</div>
+          <div className="font-display text-secao font-bold mt-2.5 leading-snug">Quer contar algo pro seu treinador?</div>
           <textarea
-            className="w-full bg-surface border border-line rounded-xl px-3.5 py-3 text-ink text-[0.8125rem] outline-none focus:border-green mt-5 resize-none"
+            className="w-full bg-superficie border border-linha rounded-controle px-3.5 py-3 text-texto text-apoio outline-none focus:border-marca mt-5 resize-none"
             rows={5}
             value={answers.texto}
             onChange={(e) => setAnswers((a) => ({ ...a, texto: e.target.value }))}
             placeholder="Como foi seu mês, o que sentiu, dificuldades..."
             aria-label="Conte algo ao seu treinador"
           />
+          <div className="text-legenda text-texto-2 mt-3 leading-relaxed" data-testid="balanco-substitui">Se você já respondeu este mês, enviar de novo substitui o balanço anterior.</div>
           <PrimaryButton onClick={submit} disabled={sending}>
-            Enviar check-in
+            Enviar balanço
           </PrimaryButton>
         </div>
       )}
 
       {step === PASSO_FIM && (
         <div className="page-enter flex flex-col items-center text-center pt-16">
-          <div className="w-16 h-16 rounded-[12px] bg-greenDim text-greenText border-2 border-green flex items-center justify-center mb-6">
+          <div className="w-16 h-16 rounded-controle bg-marca-fraca text-marca-texto border-2 border-marca flex items-center justify-center mb-6">
             <IconCheck size={26} />
           </div>
-          <div className="font-display text-[1.25rem] font-bold">Check-in enviado</div>
-          <div className="text-[0.78125rem] text-muted mt-2 leading-relaxed max-w-[260px]">
+          <div className="font-display text-numero-medio font-bold">Balanço do mês enviado</div>
+          <div className="text-legenda text-texto-2 mt-2 leading-relaxed max-w-[260px]">
             Isso já está refletido na sua Evolução e vai entrar no próximo relatório.
           </div>
           <OutlineButton onClick={() => navigate("/aluno")} className="mt-7 max-w-[200px]">

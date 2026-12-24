@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { NoCampo } from "../../components/Campo";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { useAlunos, useRecomendacao, useTreinoMontado, useSemanasDoModelo, useCatalogoPeriodizacao, useTreinosTemplates, useTreinoAtribuido, useExercicios, useApiPost, useComplementosSugeridos, useMetodosSugeridos, useSaude, useCicloDoAluno, useDiagnosticoDoAluno } from "../../hooks/useData";
-import { Card, Chip, PrimaryButton, OutlineButton, Spinner, SectionLabel, TextoDestacado } from "../../components/ui";
+import { Card, Chip, PrimaryButton, OutlineButton, Recolhe, Spinner, SectionLabel, TextoDestacado, BotaoPequeno } from "../../components/ui";
 import { useToast } from "../../components/Toast";
 import CartaoModelo from "../../components/periodizacao/CartaoModelo";
 import GradeSemanas from "../../components/periodizacao/GradeSemanas";
@@ -28,7 +28,7 @@ import { REGIOES_CUIDADO as RESTRICOES } from "../../lib/saude";
 import { NIVEIS, OBJETIVOS } from "../../lib/perfilAluno";
 import { MODOS } from "../../lib/corridaUi";
 
-const MARCA = "rgb(var(--c-marca))";
+const MARCA = "rgb(var(--cor-marca))";
 const LOCAIS = [["academia", "Academia completa"], ["maquinas", "Só máquinas"], ["casa", "Em casa"]];
 // Foco opcional do modelo: o app sobe na lista os treinos prontos com esse foco (feminino, glúteos, abdômen, peito, costas, implementos, Hyrox, endurance).
 const FOCOS = [["feminino", "Feminino"], ["gluteo", "Glúteos"], ["abdomen", "Abdômen e core"], ["peito", "Peitoral"], ["costas", "Costas"], ["implementos", "Funcional com implementos"], ["hyrox", "Hyrox"], ["endurance", "Endurance"]];
@@ -44,20 +44,23 @@ const lerPadraoComplementos = () => {
 };
 const temComplemento = (c) => !!c && (c.mobilidade || c.alongamento || c.cardio);
 const nomeDe = (lista, chave) => (lista.find(([v]) => v === chave) || [])[1] || "";
-const PASSOS = ["Modo", "Filtros", "Sugestão", "Ajustes"];
+// Três passos nomeados para quem monta: Objetivo (como montar e o que pedir) → Plano sugerido → Ajustes. Por dentro são quatro telas
+// (modo e filtros formam o Objetivo); o número do passo na barra é calculado por `passoNaBarra`.
+const PASSOS = ["Objetivo", "Plano sugerido", "Ajustes"];
+const passoNaBarra = (passo) => (passo <= 2 ? 1 : passo - 1);
 // O treino do zero existe para musculação (e as modalidades que a usam); as outras seguem pelos modelos da biblioteca.
 const MODALIDADES_DO_ZERO = ["musculacao", "ambos", "idosos", "jovens"];
 
 const Grupo = ({ titulo, children }) => (
   <div className="mt-5">
-    <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mb-2">{titulo}</div>
+    <div className="text-legenda font-extrabold tracking-wider uppercase text-texto-2 mb-2">{titulo}</div>
     <div className="fileira flex-wrap gap-2">{children}</div>
   </div>
 );
 
 const Bloco = ({ titulo, dica, children }) => (
   <section className="mt-7">
-    <div className="font-display font-bold text-[1rem]">{titulo}</div>
+    <div className="font-display font-bold text-corpo">{titulo}</div>
     {dica && <TextoDestacado compacto className="mt-0.5" texto={dica} />}
     {children}
   </section>
@@ -420,7 +423,7 @@ export default function GerarPlano() {
   if (!aluno) {
     return (
       <div className="px-[18px] pt-6">
-        <div className="text-sm text-muted">Aluno não encontrado.</div>
+        <div className="text-sm text-texto-2">Aluno não encontrado.</div>
       </div>
     );
   }
@@ -441,7 +444,7 @@ export default function GerarPlano() {
           <div className="space-y-1.5" role="radiogroup" aria-label="Quem libera as semanas">
             <Chip ativo={modoLiberacao == null} onClick={() => setModoLiberacao(null)} className="w-full text-left">Padrão das suas regras</Chip>
             {MODOS.map(([id, rotulo, dica]) => (
-              <Chip key={id} ativo={modoLiberacao === id} onClick={() => setModoLiberacao(id)} className="w-full !justify-start text-left !h-auto py-2">{rotulo}<span className="block text-[0.75rem] font-normal opacity-80">{dica}</span></Chip>
+              <Chip key={id} ativo={modoLiberacao === id} onClick={() => setModoLiberacao(id)} className="w-full !justify-start text-left !h-auto py-2">{rotulo}<span className="block text-legenda font-normal opacity-80">{dica}</span></Chip>
             ))}
           </div>
         </Secao>
@@ -471,8 +474,8 @@ export default function GerarPlano() {
         {atual?.programa?.dias?.length > 0 && (
           <button role="radio" aria-checked={treinoSel === "atual"} onClick={() => setTreinoSel("atual")} className="w-full text-left">
             <Card className="!p-3.5" style={treinoSel === "atual" ? { borderColor: suave(MARCA, 60) } : undefined}>
-              <div className="font-bold text-[0.875rem]">Manter os treinos atuais do aluno</div>
-              <div className="text-[0.75rem] text-muted mt-0.5">{atual.blocoNome} · {atual.programa.dias.length} {atual.programa.dias.length === 1 ? "treino" : "treinos"}. Só entra a periodização por cima.</div>
+              <div className="font-bold text-corpo">Manter os treinos atuais do aluno</div>
+              <div className="text-legenda text-texto-2 mt-0.5">{atual.blocoNome} · {atual.programa.dias.length} {atual.programa.dias.length === 1 ? "treino" : "treinos"}. Só entra a periodização por cima.</div>
             </Card>
           </button>
         )}
@@ -480,10 +483,10 @@ export default function GerarPlano() {
           <button key={t.id} role="radio" aria-checked={treinoSel === t.id} onClick={() => setTreinoSel(t.id)} className="w-full text-left">
             <Card className="!p-3.5" style={treinoSel === t.id ? { borderColor: suave(MARCA, 60) } : undefined}>
               <div className="flex items-center justify-between gap-2">
-                <div className="font-bold text-[0.875rem]">{t.nome}</div>
+                <div className="font-bold text-corpo">{t.nome}</div>
                 {treinoSel === t.id && <IconCheck size={16} color={MARCA} />}
               </div>
-              <div className="text-[0.75rem] text-muted mt-0.5">{t.dias} {t.dias === 1 ? "treino" : "treinos"} por semana{t.porque?.length ? ` · ${t.porque.join(" · ")}` : ""}</div>
+              <div className="text-legenda text-texto-2 mt-0.5">{t.dias} {t.dias === 1 ? "treino" : "treinos"} por semana{t.porque?.length ? ` · ${t.porque.join(" · ")}` : ""}</div>
             </Card>
           </button>
         ))}
@@ -498,7 +501,7 @@ export default function GerarPlano() {
 
       <div className="flex items-center gap-2">
         <IconBlocks size={18} color={MARCA} />
-        <div className="font-display text-[1.125rem] font-bold">Periodização · {aluno.nome}</div>
+        <div className="font-display text-secao font-bold">Periodização · {aluno.nome}</div>
       </div>
       <TextoDestacado compacto className="mt-1 mb-5" texto="Escolha o jeito de montar, filtre o que importa e receba a sugestão de periodização e treinos. Você muda o que quiser antes de atribuir." />
 
@@ -512,14 +515,14 @@ export default function GerarPlano() {
 
       {!editar && <CicloDoAluno ciclo={ciclo.data} leve={perfil.pausa} onLeve={() => mudarPerfil({ pausa: !perfil.pausa })} className="mb-4" />}
 
-      <BarraDePassos passos={PASSOS} atual={passo} />
+      <BarraDePassos passos={PASSOS} atual={passoNaBarra(passo)} />
 
       {passo === 1 && (
         <div className="space-y-3" role="radiogroup" aria-label="Como montar">
           {!editar && diag.data && (
             <button role="radio" aria-checked={false} onClick={montarComDiagnostico} disabled={buscando} className="w-full text-left" aria-label="Montar com o diagnóstico do aluno" data-testid="montar-com-diagnostico">
               <Card className="!p-4" style={{ borderColor: suave(MARCA, 60) }}>
-                <div className="font-display font-bold text-[1rem]">{buscando ? "Montando…" : "Montar com o diagnóstico"}</div>
+                <div className="font-display font-bold text-corpo">{buscando ? "Montando…" : "Montar com o diagnóstico"}</div>
                 <TextoDestacado compacto className="mt-1" texto={diag.data.respondido ? "Usa tudo que o aluno respondeu: já sai a periodização e os treinos, e você só ajusta." : "O aluno ainda não respondeu: o sistema usa alternativas seguras e avisa o que assumiu."} />
               </Card>
             </button>
@@ -530,7 +533,7 @@ export default function GerarPlano() {
           ].map(([v, t, d]) => (
             <button key={v} role="radio" aria-checked={modo === v} onClick={() => escolherModo(v)} className="w-full text-left" aria-label={`Montar de forma ${t.toLowerCase()}`}>
               <Card className="!p-4" style={modo === v ? { borderColor: suave(MARCA, 60) } : undefined}>
-                <div className="font-display font-bold text-[1rem]">{t}</div>
+                <div className="font-display font-bold text-corpo">{t}</div>
                 <TextoDestacado compacto className="mt-1" texto={d} />
               </Card>
             </button>
@@ -541,7 +544,7 @@ export default function GerarPlano() {
 
       {passo === 2 && (
         <div>
-          <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-greenText">{modo === "auto" ? "Modo automático" : "Modo manual"}</div>
+          <div className="text-legenda font-extrabold tracking-wider uppercase text-marca-texto">{modo === "auto" ? "Modo automático" : "Modo manual"}</div>
 
           <Secao id="modalidade" titulo="Modalidade" resumo={nomeDe(modalidades.map((m) => [m.chave, m.nome]), modalidade) || "Escolha"} aberto={aberta === "modalidade"} onToggle={() => alternarSecao("modalidade")} feito>
             <TextoDestacado compacto texto={"Para qual modalidade é esta periodização? O app monta a sugestão a partir dela."} />
@@ -603,21 +606,23 @@ export default function GerarPlano() {
             </Secao>
           )}
 
-          <Secao id="complementos" titulo="Mobilidade, alongamento e cardio" resumo={resumoComplementos(temComplemento(complementos) ? complementos : null)} aberto={aberta === "complementos"} onToggle={() => alternarSecao("complementos")} feito={temComplemento(complementos)}>
-            <Complementos valor={complementos} onChange={mudarComplementos} sugestao={sug} onUsarSugestao={usarSugestao} mexido={compMexido} />
-          </Secao>
+          <Recolhe titulo="Ajustes avançados (opcional)" resumo="Complementos, métodos e variáveis. O padrão já é um bom começo." data-testid="ajustes-avancados">
+            <Secao id="complementos" titulo="Mobilidade, alongamento e cardio" resumo={resumoComplementos(temComplemento(complementos) ? complementos : null)} aberto={aberta === "complementos"} onToggle={() => alternarSecao("complementos")} feito={temComplemento(complementos)}>
+              <Complementos valor={complementos} onChange={mudarComplementos} sugestao={sug} onUsarSugestao={usarSugestao} mexido={compMexido} />
+            </Secao>
 
-          <Secao id="metodos" titulo="Métodos avançados" resumo={resumoMetodos(metodosCfg)} aberto={aberta === "metodos"} onToggle={() => alternarSecao("metodos")} feito={metodosCfg.incluir && metodosCfg.metodos.length > 0}>
-            <MetodosAvancados valor={metodosCfg} onChange={mudarMetodos} sugestao={sugMetodos} onUsarSugestao={usarSugestaoMetodos} />
-          </Secao>
+            <Secao id="metodos" titulo="Métodos avançados" resumo={resumoMetodos(metodosCfg)} aberto={aberta === "metodos"} onToggle={() => alternarSecao("metodos")} feito={metodosCfg.incluir && metodosCfg.metodos.length > 0}>
+              <MetodosAvancados valor={metodosCfg} onChange={mudarMetodos} sugestao={sugMetodos} onUsarSugestao={usarSugestaoMetodos} />
+            </Secao>
 
-          <Secao id="variaveis" titulo="Variáveis" resumo={resumoVar || "Padrão do tipo"} aberto={aberta === "variaveis"} onToggle={() => alternarSecao("variaveis")} feito={!!resumoVar}>
-            <TextoDestacado compacto className="mb-1" texto={"Ajustes que valem para o ciclo todo. Tudo no padrão do tipo é um bom começo."} />
-            <Variaveis valor={variaveis} onChange={setVariaveis} />
-          </Secao>
+            <Secao id="variaveis" titulo="Variáveis" resumo={resumoVar || "Padrão do tipo"} aberto={aberta === "variaveis"} onToggle={() => alternarSecao("variaveis")} feito={!!resumoVar}>
+              <TextoDestacado compacto className="mb-1" texto={"Ajustes que valem para o ciclo todo. Tudo no padrão do tipo é um bom começo."} />
+              <Variaveis valor={variaveis} onChange={setVariaveis} />
+            </Secao>
+          </Recolhe>
 
           <PrimaryButton onClick={() => verSugestao()} disabled={buscando || (modo === "manual" && !tipo)} className="mt-6">
-            {buscando ? <Spinner size={18} color="rgb(var(--c-on-marca))" /> : modo === "auto" ? "Ver a sugestão" : "Montar com este tipo"}
+            {buscando ? <Spinner size={18} color="rgb(var(--cor-on-marca))" /> : modo === "auto" ? "Ver a sugestão" : "Montar com este tipo"}
           </PrimaryButton>
         </div>
       )}
@@ -626,15 +631,15 @@ export default function GerarPlano() {
         <div>
           <CartaoModelo modelo={modelo} motivos={modelo.chave === rec.modelo.chave ? rec.motivos : null} destaque />
           {avisos.length > 0 && (
-            <div className="mt-3 rounded-[14px] px-3.5 py-2.5 text-[0.8125rem] leading-relaxed" style={{ background: "rgba(232,162,61,0.16)" }} role="status">
+            <div className="mt-3 rounded-cartao px-3.5 py-2.5 text-apoio leading-relaxed" style={{ background: "rgba(232,162,61,0.16)" }} role="status">
               {avisos.map((a, i) => (
                 <div key={i}>{a}</div>
               ))}
             </div>
           )}
-          <div className="text-[0.75rem] text-muted mt-3 leading-relaxed">
+          <div className="text-legenda text-texto-2 mt-3 leading-relaxed">
             {resumoVar ? `Variáveis aplicadas: ${resumoVar}. ` : "Variáveis no padrão do tipo. "}
-            <button onClick={() => setPasso(2)} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center">Mudar filtros</button>
+            <BotaoPequeno onClick={() => setPasso(2)}>Mudar filtros</BotaoPequeno>
           </div>
 
           {opcoesModelos.length > 1 && (
@@ -666,7 +671,7 @@ export default function GerarPlano() {
           <RecadoAluno porque={porque} orientacao={orientacao} onPorque={(v) => { setPorque(v); setPorqueMexido(true); }} onOrientacao={setOrientacao} />
 
           <PrimaryButton onClick={atribuir} disabled={salvando || saude.data?.travado || !temTreino} className="mt-6">
-            {salvando ? <Spinner size={18} color="rgb(var(--c-on-marca))" /> : "Atribuir agora"}
+            {salvando ? <Spinner size={18} color="rgb(var(--cor-on-marca))" /> : "Atribuir agora"}
           </PrimaryButton>
           <OutlineButton onClick={() => setPasso(4)}>Ajustar as semanas antes</OutlineButton>
         </div>
@@ -680,7 +685,7 @@ export default function GerarPlano() {
           <TextoDestacado compacto className="mb-3" texto={"Cada semana ajusta o treino-base: séries a mais ou a menos, faixa de repetições e esforço (quantas repetições o aluno deixa na reserva). Toque numa semana para editar."} />
           <GradeSemanas semanas={semanas} onChange={setSemanas} />
           {!editar && (
-            <button onClick={() => trocarModelo(modelo, semanas.length)} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center mt-3">Restaurar o modelo original</button>
+            <BotaoPequeno onClick={() => trocarModelo(modelo, semanas.length)} className="mt-3">Restaurar o modelo original</BotaoPequeno>
           )}
 
           <SectionLabel>Treinos por semana</SectionLabel>
@@ -696,7 +701,7 @@ export default function GerarPlano() {
             {[["automatico", "Automático (recomendado)", "O aluno já vê a carga sugerida pelo desempenho dele. Reduzir e trocar por dor aparecem sempre para você."], ["aprovar", "Eu aprovo antes", "Aumentos de carga só aparecem para o aluno depois que você aprovar em “Ajustes da semana”."]].map(([v, t, d]) => (
               <button key={v} role="radio" aria-checked={ajuste === v} onClick={() => setAjuste(v)} className="w-full text-left">
                 <Card className="!p-3.5" style={ajuste === v ? { borderColor: suave(MARCA, 60) } : undefined}>
-                  <div className="font-bold text-[0.875rem]">{t}</div>
+                  <div className="font-bold text-corpo">{t}</div>
                   <TextoDestacado compacto className="mt-0.5" texto={d} />
                 </Card>
               </button>
@@ -707,7 +712,7 @@ export default function GerarPlano() {
             <>
               <SectionLabel>O que o aluno vai ler</SectionLabel>
               <RecadoAluno porque={porque} orientacao={orientacao} onPorque={(v) => { setPorque(v); setPorqueMexido(true); }} onOrientacao={setOrientacao} />
-              <label className="flex items-center gap-2.5 mt-5 text-[0.8125rem] min-h-[44px]">
+              <label className="flex items-center gap-2.5 mt-5 text-apoio min-h-[44px]">
                 <input type="checkbox" checked={reiniciar} onChange={(e) => setReiniciar(e.target.checked)} className="w-5 h-5" />
                 Começar um novo ciclo agora (volta para a semana 1)
               </label>
@@ -715,10 +720,10 @@ export default function GerarPlano() {
           )}
 
           <PrimaryButton onClick={atribuir} disabled={salvando || saude.data?.travado || !temTreino} className="mt-6">
-            {salvando ? <Spinner size={18} color="rgb(var(--c-on-marca))" /> : editar ? "Salvar periodização" : "Atribuir ao aluno"}
+            {salvando ? <Spinner size={18} color="rgb(var(--cor-on-marca))" /> : editar ? "Salvar periodização" : "Atribuir ao aluno"}
           </PrimaryButton>
           {temTreino && <OutlineButton onClick={() => setBuilder(true)}>Personalizar os treinos antes</OutlineButton>}
-          {editar && <button onClick={removerPeriodizacao} disabled={salvando} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center mt-4 w-full !text-coral">Remover a periodização (os treinos ficam)</button>}
+          {editar && <BotaoPequeno onClick={removerPeriodizacao} disabled={salvando} className="mt-4 w-full" variante="destrutivo">Remover a periodização (os treinos ficam)</BotaoPequeno>}
         </div>
       )}
 

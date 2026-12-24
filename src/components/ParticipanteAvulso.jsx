@@ -50,13 +50,13 @@ export default function FormAvulso({ valor, onChange }) {
           </select>
         </Campo>
       </div>
-      <div data-testid="avulso-fcmax" className="rounded-[14px] bg-surface2 px-3.5 py-2.5 text-[0.8125rem] leading-snug">
+      <div data-testid="avulso-fcmax" className="rounded-cartao bg-superficie-2 px-3.5 py-2.5 text-apoio leading-snug">
         {r.fcMaxAuto ? (
           <>
-            FC máxima: <b className="font-num text-[1.0625rem]">{r.fcMaxEfetiva}</b> bpm <span className="text-muted">{valor.fcMax ? "(a que você digitou)" : "(208 − 0,7 × idade)"}</span>. As zonas da aula usam esse valor.
+            FC máxima: <b className="font-num text-secao">{r.fcMaxEfetiva}</b> bpm <span className="text-texto-2">{valor.fcMax ? "(a que você digitou)" : "(208 − 0,7 × idade)"}</span>. As zonas da aula usam esse valor.
           </>
         ) : (
-          <span className="text-muted">Informe a idade (de 10 a 100) para o app calcular a FC máxima e acertar as zonas, os pontos e as calorias desta pessoa.</span>
+          <span className="text-texto-2">Informe a idade (de 10 a 100) para o app calcular a FC máxima e acertar as zonas, os pontos e as calorias desta pessoa.</span>
         )}
       </div>
       <div className="grid grid-cols-2 gap-2.5">
@@ -68,11 +68,11 @@ export default function FormAvulso({ valor, onChange }) {
         </Campo>
       </div>
       {(!r.fcOk || !r.pesoOk) && (
-        <div role="alert" className="text-[0.75rem] text-coral">
+        <div role="alert" className="text-legenda text-erro">
           {!r.fcOk ? "A FC máxima deve ficar entre 120 e 230 bpm." : "O peso deve ficar entre 30 e 250 kg."}
         </div>
       )}
-      <div className="text-[0.75rem] text-muted leading-relaxed">Perfil sem cadastro aparece no ranking, mas não fica no histórico de ninguém.</div>
+      <div className="text-legenda text-texto-2 leading-relaxed">Perfil sem cadastro aparece no ranking, mas não fica no histórico de ninguém.</div>
     </div>
   );
 }

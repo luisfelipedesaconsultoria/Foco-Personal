@@ -31,6 +31,7 @@ const INTERVALO_DICA_DIAS = 7;
 
 const primeiroNome = (nome) => String(nome || '').split(' ')[0];
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+const verbo = (n) => (n === 1 ? 'Falta' : 'Faltam'); // "Falta 1 semana", "Faltam 3 semanas"
 const dataBR = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 
 // ---------- 1. Acolhimento ----------
@@ -118,9 +119,9 @@ function itemMarco({ aluno, respostas, inicio, hoje }) {
   const alvo = respostas.metaTexto ? `“${respostas.metaTexto}”` : `a meta de ${dataBR(meta)}`;
   const sem = Math.max(1, Math.round(faltam / 7));
   let marco = null;
-  if (faltam <= 7) marco = { id: 'ultima', texto: `Última semana até ${alvo}. Vamos fechar com força e sem pressa: me conta como você está.`, detalhe: `Falta ${faltam === 0 ? 'hoje' : plural(faltam, 'dia', 'dias')} para a meta` };
-  else if (faltam <= 28) marco = { id: 'reta', texto: `Faltam cerca de ${plural(sem, 'semana', 'semanas')} para ${alvo}. É a reta final: vale uma reavaliação para ver o quanto você já avançou?`, detalhe: `Reta final: faltam ${plural(sem, 'semana', 'semanas')} para a meta` };
-  else if (passou * 2 >= total) marco = { id: 'meio', texto: `Você já passou da metade do caminho até ${alvo}! Faltam cerca de ${plural(sem, 'semana', 'semanas')}. Vamos manter o ritmo?`, detalhe: `Metade do caminho (${Math.round((passou / total) * 100)}%) · meta em ${dataBR(meta)}` };
+  if (faltam <= 7) marco = { id: 'ultima', texto: `Última semana até ${alvo}. Vamos fechar com força e sem pressa: me conta como você está.`, detalhe: faltam === 0 ? 'A meta é hoje' : `${verbo(faltam)} ${plural(faltam, 'dia', 'dias')} para a meta` };
+  else if (faltam <= 28) marco = { id: 'reta', texto: `${verbo(sem)} cerca de ${plural(sem, 'semana', 'semanas')} para ${alvo}. É a reta final: vale uma reavaliação para ver o quanto você já avançou?`, detalhe: `Reta final: ${verbo(sem).toLowerCase()} ${plural(sem, 'semana', 'semanas')} para a meta` };
+  else if (passou * 2 >= total) marco = { id: 'meio', texto: `Você já passou da metade do caminho até ${alvo}! ${verbo(sem)} cerca de ${plural(sem, 'semana', 'semanas')}. Vamos manter o ritmo?`, detalhe: `Metade do caminho (${Math.round((passou / total) * 100)}%) · meta em ${dataBR(meta)}` };
   if (!marco) return null;
   return {
     tipo: 'marco',

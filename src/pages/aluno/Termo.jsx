@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 import { apiGet, apiPost } from "../../lib/api";
-import { Card, PrimaryButton, MarcaPersonal, RodapeSistema, Spinner, inputCls } from "../../components/ui";
+import { Card, PrimaryButton, MarcaPersonal, RodapeSistema, Spinner, inputCls, BotaoPequeno } from "../../components/ui";
 import { identidadeDoPerfil } from "../../lib/identidade";
 
 // PAR-Q (questionário de prontidão para atividade física).
@@ -31,7 +31,7 @@ export default function Termo() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <Spinner size={24} color="rgb(var(--c-marca))" />
+        <Spinner size={24} color="rgb(var(--cor-marca))" />
       </div>
     );
   }
@@ -62,8 +62,8 @@ export default function Termo() {
   return (
     <div className="min-h-screen px-[18px] py-8 page-enter max-w-[420px] mx-auto">
       <MarcaPersonal identidade={identidadeDoPerfil(profile)} size={28} />
-      <div className="font-display text-[1.5rem] font-bold mt-5">Antes de começar</div>
-      <div className="text-[0.8125rem] text-muted mt-2 leading-relaxed">
+      <div className="font-display text-titulo font-bold mt-5">Antes de começar</div>
+      <div className="text-apoio text-texto-2 mt-2 leading-relaxed">
         Responda este questionário rápido de saúde e leia o termo. Só seu treinador tem acesso às suas respostas.
       </div>
 
@@ -72,7 +72,7 @@ export default function Termo() {
         <div className="space-y-3">
           {PERGUNTAS.map((p, i) => (
             <Card key={p.id} className="!p-3.5">
-              <div className="text-[0.8125rem] leading-relaxed">
+              <div className="text-apoio leading-relaxed">
                 {i + 1}. {p.texto}
               </div>
               <div className="flex gap-2 mt-3" role="radiogroup" aria-label={`Pergunta ${i + 1}`}>
@@ -86,7 +86,7 @@ export default function Termo() {
                     role="radio"
                     aria-checked={respostas[p.id] === o.v}
                     onClick={() => setRespostas((r) => ({ ...r, [p.id]: o.v }))}
-                    className={`flex-1 min-h-[44px] rounded-xl border text-[0.8125rem] font-bold ${respostas[p.id] === o.v ? "bg-greenDim border-green text-greenText" : "border-line text-muted"}`}
+                    className={`flex-1 min-h-[44px] rounded-controle border text-apoio font-bold ${respostas[p.id] === o.v ? "bg-marca-fraca border-marca text-marca-texto" : "border-linha text-texto-2"}`}
                   >
                     {o.rotulo}
                   </button>
@@ -96,41 +96,41 @@ export default function Termo() {
           ))}
         </div>
 
-        <label htmlFor="obs-saude" className="block text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-5 mb-1.5">
+        <label htmlFor="obs-saude" className="block text-legenda font-bold tracking-wider uppercase text-texto-2 mt-5 mb-1.5">
           Algo mais que seu treinador deva saber? (opcional)
         </label>
         <textarea id="obs-saude" className={`${inputCls} resize-none`} rows={3} maxLength={1000} value={observacoes} onChange={(e) => setObservacoes(e.target.value)} placeholder="Lesões, cirurgias, limitações…" />
 
         <div className="f-secao mt-7 mb-2.5"><h2>Termo de consentimento</h2></div>
-        <Card className="!p-3.5 text-[0.78125rem] leading-relaxed text-muted max-h-[220px] overflow-y-auto overscroll-contain">
+        <Card className="!p-3.5 text-legenda leading-relaxed text-texto-2 max-h-[220px] overflow-y-auto overscroll-contain">
           <p>
-            Autorizo o uso dos meus dados pessoais e de saúde (respostas deste questionário, medidas corporais, treinos, vídeos de execução e frequência cardíaca) <strong className="text-ink">somente</strong> para meu acompanhamento pelo meu treinador, por meio deste aplicativo.
+            Autorizo o uso dos meus dados pessoais e de saúde (respostas deste questionário, medidas corporais, treinos, vídeos de execução e frequência cardíaca) <strong className="text-texto">somente</strong> para meu acompanhamento pelo meu treinador, por meio deste aplicativo.
           </p>
           <p className="mt-2">Meus dados não serão vendidos nem usados para publicidade. Posso pedir acesso, correção ou exclusão deles ao meu treinador a qualquer momento, e retirar este consentimento deixando de usar o aplicativo.</p>
           <p className="mt-2">Este aplicativo não substitui avaliação médica. Se respondi "Sim" a alguma pergunta, entendo que devo procurar orientação médica antes de intensificar a atividade física.</p>
         </Card>
 
-        <label className="flex items-start gap-2.5 mt-3.5 text-[0.8125rem] leading-relaxed cursor-pointer">
-          <input type="checkbox" checked={aceite} onChange={(e) => setAceite(e.target.checked)} className="mt-0.5 w-5 h-5 accent-[rgb(var(--c-marca))] flex-shrink-0" />
+        <label className="flex items-start gap-2.5 mt-3.5 text-apoio leading-relaxed cursor-pointer">
+          <input type="checkbox" checked={aceite} onChange={(e) => setAceite(e.target.checked)} className="mt-0.5 w-5 h-5 accent-[rgb(var(--cor-marca))] flex-shrink-0" />
           <span>Li e concordo com o termo de consentimento.</span>
         </label>
 
-        <label htmlFor="assinatura" className="block text-[0.75rem] font-bold tracking-wider uppercase text-muted mt-4 mb-1.5">
+        <label htmlFor="assinatura" className="block text-legenda font-bold tracking-wider uppercase text-texto-2 mt-4 mb-1.5">
           Assine digitando seu nome completo
         </label>
         <input id="assinatura" className={inputCls} autoComplete="name" value={assinatura} onChange={(e) => setAssinatura(e.target.value)} placeholder="Nome e sobrenome" maxLength={120} />
 
         <PrimaryButton type="submit" disabled={salvando}>
-          {salvando ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : "Aceitar e começar"}
+          {salvando ? <Spinner size={16} color="rgb(var(--cor-on-marca))" /> : "Aceitar e começar"}
         </PrimaryButton>
         {erro && (
-          <div role="alert" className="text-[0.78125rem] text-coral mt-3 leading-relaxed">
+          <div role="alert" className="text-legenda text-erro mt-3 leading-relaxed">
             {erro}
           </div>
         )}
-        <button type="button" onClick={async () => { await logout(); navigate("/", { replace: true }); }} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center mt-6">
+        <BotaoPequeno type="button" onClick={async () => { await logout(); navigate("/", { replace: true }); }} className="mt-6">
           Sair
-        </button>
+        </BotaoPequeno>
       </form>
       <RodapeSistema className="mt-6" />
     </div>

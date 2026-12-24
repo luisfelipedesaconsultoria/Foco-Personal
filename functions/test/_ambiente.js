@@ -127,7 +127,7 @@ function criarBanco(tabelas) {
 }
 
 // ---------- ambiente: troca os módulos externos por versões de mentira ----------
-const arquivos = { semAssinatura: false, bucket: new Map(), apagados: [], pushes: [], prefixosApagados: [], usuariosApagados: [] };
+const arquivos = { falhaAoApagar: new Set(), semAssinatura: false, bucket: new Map(), apagados: [], pushes: [], prefixosApagados: [], usuariosApagados: [] };
 const estado = { usuario: null, banco: null, contas: {}, falharConta: false };
 const raiz = path.join(__dirname, '..');
 const original = Module._load;
@@ -177,7 +177,7 @@ Module._load = function (pedido, pai, ...resto) {
               return [`https://assinado.exemplo/${p}`];
             },
             setMetadata: async (m) => { arquivos.bucket.set(p, { ...(arquivos.bucket.get(p) || {}), ...m, metadata: { ...((arquivos.bucket.get(p) || {}).metadata || {}), ...(m.metadata || {}) } }); },
-            delete: async () => { arquivos.apagados.push(p); arquivos.bucket.delete(p); },
+            delete: async () => { if (arquivos.falhaAoApagar.has(p)) throw new Error('storage fora do ar'); arquivos.apagados.push(p); arquivos.bucket.delete(p); },
           }),
         }),
       }),

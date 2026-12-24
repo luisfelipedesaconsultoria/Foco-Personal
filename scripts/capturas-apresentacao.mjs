@@ -78,7 +78,7 @@ const relatar = (nome, erros) => console.log(nome, erros.filter((e) => !/favicon
     await foto("treinador-editor-video");
     await ir(ev, "/treinador/recados", 2800);
     await foto("treinador-recados");
-    await clicarTexto("Novo recado em vídeo");
+    await clicarTexto("Novo vídeo para o aluno");
     await dormir(900);
     await foto("treinador-novo-recado");
     await ir(ev, "/treinador/videos", 2500);

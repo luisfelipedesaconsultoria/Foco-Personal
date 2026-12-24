@@ -1,6 +1,8 @@
 // Nível, XP e meta semanal. Tudo é calculado dos números reais do aluno (treinos
 // feitos e sequência de semanas); nada fica guardado, então nunca "desincroniza".
 
+import { DIAS_ABREV_SEG } from "./format.js";
+
 export const NIVEIS = ["Iniciante", "Constante", "Focado", "Imparável", "Elite", "Lenda"];
 
 // XP: 100 por dia de treino, 50 por semana da sequência atual, mais o XP do cardio e das aulas ao vivo.
@@ -133,12 +135,11 @@ export function montarCartaoAtleta({ aluno, resumo, progressao, sessoes }) {
 
 // Dias da semana (segunda a domingo) com marca de "treinou" a partir da lista de datas AAAA-MM-DD.
 export function diasDaSemana(datasTreinadas = [], hoje = new Date()) {
-  const rotulos = ["S", "T", "Q", "Q", "S", "S", "D"];
   const dow = (hoje.getDay() + 6) % 7; // segunda = 0
   const segunda = new Date(hoje);
   segunda.setDate(hoje.getDate() - dow);
   const fmt = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-  return rotulos.map((rotulo, i) => {
+  return DIAS_ABREV_SEG.map((rotulo, i) => {
     const d = new Date(segunda);
     d.setDate(segunda.getDate() + i);
     return { rotulo, treinou: datasTreinadas.includes(fmt(d)), hoje: i === dow, futuro: i > dow };

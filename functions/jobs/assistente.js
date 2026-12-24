@@ -3,6 +3,7 @@
 // No máximo UMA mensagem por aluno por dia (a mais urgente) e, no fim, um resumo para o personal ver o que foi enviado.
 
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
+const { lerPaginas } = require('../lib/atividade');
 const { trialVencido } = require('../lib/auth-server');
 const { avisarTreinador } = require('../lib/notificar');
 const { carregar, executar, AUTOMATICOS } = require('../lib/assistente');
@@ -13,7 +14,7 @@ const primeiroNome = (nome) => String(nome || '').split(' ')[0];
 async function rodarAssistente({ supabase = getSupabaseAdmin(), agora = Date.now() } = {}) {
   if (!supabase) return { motivo: 'Supabase não configurado' };
   const total = { enviados: 0, treinadores: 0 };
-  const { data: treinadores } = await supabase.from('treinadores').select('id, plano, trial_termina_em, plano_ate');
+  const treinadores = await lerPaginas(() => supabase.from('treinadores').select('id, plano, trial_termina_em, plano_ate'));
   for (const t of treinadores || []) {
     if (trialVencido(t)) continue;
     try {

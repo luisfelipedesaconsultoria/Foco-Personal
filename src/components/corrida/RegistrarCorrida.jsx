@@ -1,7 +1,7 @@
 import React, { useRef, useState } from "react";
 import { Sheet, Campo, PrimaryButton, Chip, inputCls, TextoDestacado } from "../ui";
 import { useToast } from "../Toast";
-import { hojeISO } from "../../lib/format";
+import { hojeLocal } from "../../lib/format";
 
 const ESFORCOS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const ROTULO_ESFORCO = "Como foi o esforço? 1 é muito leve e 10 é o máximo.";
@@ -36,7 +36,7 @@ export default function RegistrarCorrida({ sessao, onSalvar, onFechar }) {
         if (!arquivo) throw new Error("Escolha o arquivo da corrida (FIT, GPX ou TCX).");
         await onSalvar({ arquivo: await lerBase64(arquivo), nome: arquivo.name, esforco, dor, comentario: v.comentario });
       } else {
-        await onSalvar({ data: hojeISO(), distanciaKm: num(v.distanciaKm), duracaoMin: num(v.duracaoMin), esforco, dor, comentario: v.comentario });
+        await onSalvar({ data: hojeLocal(), distanciaKm: num(v.distanciaKm), duracaoMin: num(v.duracaoMin), esforco, dor, comentario: v.comentario });
       }
       toast("Corrida registrada. Seu personal já pode ver.", "ok");
       onFechar();
@@ -66,13 +66,13 @@ export default function RegistrarCorrida({ sessao, onSalvar, onFechar }) {
         ) : (
           <div>
             <input ref={arquivoRef} type="file" accept=".fit,.gpx,.tcx" className="sr-only" aria-label="Arquivo da corrida" data-testid="corrida-arquivo" onChange={(e) => setArquivo(e.target.files && e.target.files[0] ? e.target.files[0] : null)} />
-            <button type="button" onClick={() => arquivoRef.current && arquivoRef.current.click()} className="w-full min-h-[56px] rounded-[14px] border-[1.5px] border-dashed border-line text-[0.875rem] font-bold toque">{arquivo ? arquivo.name : "Escolher arquivo FIT, GPX ou TCX"}</button>
+            <button type="button" onClick={() => arquivoRef.current && arquivoRef.current.click()} className="w-full min-h-[56px] rounded-cartao border-[1.5px] border-dashed border-linha text-corpo font-bold toque">{arquivo ? arquivo.name : "Escolher arquivo FIT, GPX ou TCX"}</button>
             <TextoDestacado compacto className="mt-1.5" texto={"Exporte a atividade do app do seu relógio (Garmin, Coros, Polar, Strava) e escolha o arquivo. O app lê distância, tempo, batimentos e subida."} />
           </div>
         )}
 
         <div>
-          <div className="text-[0.75rem] font-extrabold tracking-wide uppercase text-muted mb-1.5">Esforço (1 a 10)</div>
+          <div className="text-legenda font-extrabold tracking-wide uppercase text-texto-2 mb-1.5">Esforço (1 a 10)</div>
           <div className="grid grid-cols-5 gap-1.5" role="group" aria-label={ROTULO_ESFORCO}>
             {ESFORCOS.map((n) => (
               <Chip key={n} ativo={esforco === n} onClick={() => setEsforco(esforco === n ? null : n)} className="!px-0" aria-label={`Esforço ${n}`} data-testid={`esforco-${n}`}>{n}</Chip>
@@ -80,7 +80,7 @@ export default function RegistrarCorrida({ sessao, onSalvar, onFechar }) {
           </div>
         </div>
 
-        <button type="button" role="switch" aria-checked={dor} onClick={() => setDor((x) => !x)} data-testid="corrida-dor" className="w-full min-h-[48px] rounded-[12px] border-[1.5px] px-3.5 flex items-center justify-between text-[0.875rem] font-bold toque" style={{ borderColor: dor ? "rgb(var(--c-vermelho-texto))" : "rgb(var(--c-line))", color: dor ? "rgb(var(--c-vermelho-texto))" : undefined }}>
+        <button type="button" role="switch" aria-checked={dor} onClick={() => setDor((x) => !x)} data-testid="corrida-dor" className="w-full min-h-[48px] rounded-controle border-[1.5px] px-3.5 flex items-center justify-between text-corpo font-bold toque" style={{ borderColor: dor ? "rgb(var(--cor-vermelho-texto))" : "rgb(var(--cor-linha))", color: dor ? "rgb(var(--cor-vermelho-texto))" : undefined }}>
           <span>Senti dor durante ou depois</span>
           <span>{dor ? "Sim" : "Não"}</span>
         </button>

@@ -39,6 +39,30 @@ function acessoDoAluno(aluno, uid, opcoes = {}) {
   return { role: 'aluno', treinadorId: aluno.treinador_id, alunoId: aluno.id, uid };
 }
 
+// Teste vencido ou mês pago vencido (passada a carência) = só leitura: o treinador continua vendo tudo,
+// mas não cria nem altera nada até regularizar. Só o pedido de assinatura passa. Quem pediu para assinar ("Já paguei") fica liberado
+// por 48h até o admin conferir (lib/planos.js), a menos que o admin tenha recusado o pedido.
+async function acessoDoTreinador(supabase, treinador, uid, req) {
+  await configPlano(supabase); // as regras do plano que o admin mudou (carência) valem já nesta conta
+  let situacao = situacaoAssinatura(treinador);
+  if (situacao.provisorio) {
+    // Só quem está liberado por um pedido recente precisa desta consulta (a coluna vem da migração 0063; sem ela, ninguém foi recusado).
+    const { data: recusa } = await supabase.from('treinadores').select('assinatura_recusada_em').eq('id', treinador.id).maybeSingle();
+    if (recusa && recusa.assinatura_recusada_em) situacao = situacaoAssinatura({ ...treinador, assinatura_recusada_em: recusa.assinatura_recusada_em });
+  }
+  const somenteLeitura = situacao.somenteLeitura;
+  if (somenteLeitura && !['GET', 'HEAD', 'OPTIONS'].includes(req.method) && !ROTAS_LIVRES_EM_LEITURA.includes(req.path)) {
+    const err = new Error(
+      situacao.estado === 'vencido'
+        ? 'Sua assinatura venceu. Você pode consultar seus dados, mas para criar ou alterar é preciso renovar.'
+        : 'Seu período de teste terminou. Você pode consultar seus dados, mas para criar ou alterar é preciso assinar.'
+    );
+    err.status = 402;
+    throw err;
+  }
+  return { role: 'treinador', treinadorId: treinador.id, uid, somenteLeitura };
+}
+
 async function verifyRequestAuth(req, supabase, opcoes = {}) {
   const authHeader = req.headers.authorization || '';
   const idToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
@@ -69,26 +93,10 @@ async function verifyRequestAuth(req, supabase, opcoes = {}) {
 
   const { data: treinador } = await supabase
     .from('treinadores')
-    .select('id, plano, trial_termina_em, plano_ate, mensalidade')
+    .select('id, plano, trial_termina_em, plano_ate, mensalidade, assinatura_solicitada_em')
     .eq('firebase_uid', decoded.uid)
     .maybeSingle();
-  if (treinador) {
-    // Teste vencido ou mês pago vencido (passada a carência) = só leitura: o treinador continua vendo tudo,
-    // mas não cria nem altera nada até regularizar. Só o pedido de assinatura passa.
-    await configPlano(supabase); // as regras do plano que o admin mudou (carência) valem já nesta conta
-    const situacao = situacaoAssinatura(treinador);
-    const somenteLeitura = situacao.somenteLeitura;
-    if (somenteLeitura && !['GET', 'HEAD', 'OPTIONS'].includes(req.method) && !ROTAS_LIVRES_EM_LEITURA.includes(req.path)) {
-      const err = new Error(
-        situacao.estado === 'vencido'
-          ? 'Sua assinatura venceu. Você pode consultar seus dados, mas para criar ou alterar é preciso renovar.'
-          : 'Seu período de teste terminou. Você pode consultar seus dados, mas para criar ou alterar é preciso assinar.'
-      );
-      err.status = 402;
-      throw err;
-    }
-    return { role: 'treinador', treinadorId: treinador.id, uid: decoded.uid, somenteLeitura };
-  }
+  if (treinador) return acessoDoTreinador(supabase, treinador, decoded.uid, req);
 
   const { data: aluno } = await supabase.from('alunos').select('id, treinador_id, status').eq('firebase_uid', decoded.uid).maybeSingle();
   if (aluno) return acessoDoAluno(aluno, decoded.uid, opcoes);
@@ -129,4 +137,4 @@ function requireRole(auth, ...roles) {
   }
 }
 
-module.exports = { ROTAS_LIVRES_EM_LEITURA, acessoDoAluno, verifyRequestAuth, assertAlunoDoTreinador, comoAluno, requireRole, trialVencido };
+module.exports = { ROTAS_LIVRES_EM_LEITURA, acessoDoAluno, acessoDoTreinador, verifyRequestAuth, assertAlunoDoTreinador, comoAluno, requireRole, trialVencido };

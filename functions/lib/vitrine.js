@@ -1,9 +1,8 @@
-// Vitrine do personal: o que os alunos veem no início (frase, contato, destaques fixados)
-// e quais blocos aparecem no início do próprio personal. Tudo validado aqui: o app só mostra.
+// Vitrine do personal: o que os alunos veem no início (frase, contato, destaques fixados). Tudo validado aqui: o app só mostra.
+// O Hoje e o Início do aluno têm blocos fixos (decisão do dono, 23/12/2026): não há mais escolha de blocos do painel nem dos anéis.
 
-const BLOCOS_PAINEL = ['numeros', 'passos', 'fila', 'revisar'];
-// Blocos do Início do aluno que o personal pode desligar.
-const BLOCOS_ALUNO = ['aneis', 'respostas'];
+// O que o personal ainda pode desligar para o aluno: as respostas rápidas do chat.
+const BLOCOS_ALUNO = ['respostas'];
 const TIPOS_DESTAQUE = ['recado', 'aviso', 'link'];
 const MAX_DESTAQUES = 5;
 
@@ -29,7 +28,6 @@ function limparVitrine(entrada) {
     cref: texto(entrada.cref, 40),
     whatsapp: String(entrada.whatsapp || '').replace(/\D/g, ''),
     destaques: [],
-    painel: { ocultos: [] },
     aluno: { ocultos: [] },
   };
   if (saida.whatsapp && (saida.whatsapp.length < 10 || saida.whatsapp.length > 15)) return { erro: 'WhatsApp inválido. Use DDD e número.' };
@@ -54,8 +52,6 @@ function limparVitrine(entrada) {
     saida.destaques.push(item);
   }
 
-  const ocultos = entrada.painel && Array.isArray(entrada.painel.ocultos) ? entrada.painel.ocultos : [];
-  saida.painel.ocultos = [...new Set(ocultos.filter((b) => BLOCOS_PAINEL.includes(b)))];
   const doAluno = entrada.aluno && Array.isArray(entrada.aluno.ocultos) ? entrada.aluno.ocultos : [];
   saida.aluno.ocultos = [...new Set(doAluno.filter((b) => BLOCOS_ALUNO.includes(b)))];
   return { vitrine: saida };
@@ -73,4 +69,4 @@ function vitrineDoAluno(v) {
   };
 }
 
-module.exports = { limparVitrine, vitrineDoAluno, BLOCOS_PAINEL, BLOCOS_ALUNO, MAX_DESTAQUES };
+module.exports = { limparVitrine, vitrineDoAluno, BLOCOS_ALUNO, MAX_DESTAQUES };

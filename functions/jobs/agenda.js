@@ -86,8 +86,7 @@ async function resumoDaManha(supabase, treinadores, agora) {
 async function rodarAgenda({ agora = Date.now() } = {}) {
   const supabase = getSupabaseAdmin();
   if (!supabase) return { lembretes: 0, resumos: 0, motivo: 'Supabase não configurado' };
-  const { data: treinadores, error } = await supabase.from('treinadores').select('id, nome, plano, trial_termina_em, plano_ate, mensalidade, push_token, automacoes');
-  if (error) throw error;
+  const treinadores = await lerPaginas(() => supabase.from('treinadores').select('id, nome, plano, trial_termina_em, plano_ate, mensalidade, push_token, automacoes'));
   if (!(treinadores || []).length) return { lembretes: 0, resumos: 0 };
   return { lembretes: await lembretes(supabase, treinadores, agora), resumos: await resumoDaManha(supabase, treinadores, agora) };
 }

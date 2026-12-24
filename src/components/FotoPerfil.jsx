@@ -1,5 +1,5 @@
 import React, { useRef, useState } from "react";
-import { Avatar, Spinner } from "./ui";
+import { Avatar, Spinner, BotaoPequeno } from "./ui";
 import { useAuth } from "../hooks/useAuth";
 import { useToast } from "./Toast";
 import { enviarFoto, removerFoto } from "../lib/foto";
@@ -63,23 +63,23 @@ export default function FotoPerfil({ nome, fotoUrl, tamanho = 84, onMudou, detal
           onClick={() => inputRef.current?.click()}
           disabled={enviando}
           aria-label={atual ? "Trocar foto de perfil" : "Adicionar foto de perfil"}
-          className="absolute -bottom-1 -right-1 w-9 h-9 rounded-[12px] bg-green text-onGreen border-2 border-bg flex items-center justify-center disabled:opacity-60"
+          className="absolute -bottom-1 -right-1 w-9 h-9 rounded-controle bg-marca text-sobre-marca border-2 border-fundo flex items-center justify-center disabled:opacity-60"
         >
-          {enviando ? <Spinner size={15} color="rgb(var(--c-on-marca))" /> : <IconCamera size={16} color="rgb(var(--c-on-marca))" />}
+          {enviando ? <Spinner size={15} color="rgb(var(--cor-on-marca))" /> : <IconCamera size={16} color="rgb(var(--cor-on-marca))" />}
         </button>
         <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={escolher} aria-label="Escolher foto de perfil" />
       </div>
       <div className="min-w-0">
-        <div className="font-bold text-[0.9375rem] break-words">{nome}</div>
-        {detalhe && <div className="text-[0.75rem] text-muted capitalize">{detalhe}</div>}
+        <div className="font-bold text-corpo break-words">{nome}</div>
+        {detalhe && <div className="text-legenda text-texto-2 capitalize">{detalhe}</div>}
         <div className="flex items-center gap-3 mt-1">
-          <button onClick={() => inputRef.current?.click()} disabled={enviando} className="f-btn-sm f-btn-s btn-3d justify-center">
+          <BotaoPequeno onClick={() => inputRef.current?.click()} disabled={enviando}>
             {atual ? "Trocar foto" : "Adicionar foto"}
-          </button>
+          </BotaoPequeno>
           {atual && (
-            <button onClick={remover} disabled={enviando} className="f-btn-sm f-btn-s btn-3d justify-center">
+            <BotaoPequeno onClick={remover} disabled={enviando}>
               Remover
-            </button>
+            </BotaoPequeno>
           )}
         </div>
       </div>

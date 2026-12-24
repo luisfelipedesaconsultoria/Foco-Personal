@@ -1,7 +1,6 @@
 // Calendário de tudo que acontece e atendimentos agendados.
 // GET  /api/agenda?de=AAAA-MM-DD&ate=AAAA-MM-DD[&alunoId=]   eventos do período (até 93 dias).
 //        treinador: todos os alunos dele (ou um, com alunoId) · aluno: só os dele.
-// GET  /api/agenda?eventos=1[&de=&ate=]   só os eventos que vêm pela frente (padrão: próximos 60 dias): alimenta o início.
 // POST /api/agenda?acao=criar        (treinador) { titulo, inicio (ISO), tipo?, alunoId?, paraTodos?, local?, avisar?, duracaoMin?, repete?: 'semanal', ate?, obs? }
 //        tipo: atendimento (padrão) | aula | aula_grupo | avaliacao (pede aluno) | evento (sem aluno vale para todos) | outro.
 //        paraTodos: aparece para todos os alunos do personal (só sem aluno específico). avisar (padrão sim): manda aviso ao aluno / aos alunos.
@@ -16,7 +15,7 @@
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, assertAlunoDoTreinador, requireRole } = require('../lib/auth-server');
 const { eventosDeCorrida } = require('../lib/agenda-corrida');
-const { eventosDoPeriodo, proximosEventos, dataValida, hojeBR, diaDe, somarDias, diasEntre, TIPOS_AGENDA } = require('../lib/agenda');
+const { eventosDoPeriodo, dataValida, hojeBR, diaDe, somarDias, diasEntre, TIPOS_AGENDA } = require('../lib/agenda');
 const { notificarAluno, notificarVarios } = require('../lib/notificar');
 const { inscrever, sair, ajustarVagas, inscritosDaOcorrencia, anexarVagas } = require('../lib/vagas');
 
@@ -101,15 +100,6 @@ module.exports = async (req, res) => {
 
     if (req.method === 'GET') {
       const hoje = hojeBR();
-      if (req.query.eventos) {
-        const ini = dataValida(req.query.de) ? req.query.de : hoje;
-        const fim = dataValida(req.query.ate) ? req.query.ate : somarDias(ini, 60);
-        if (fim < ini || diasEntre(ini, fim) > 186) throw erro(400, 'Período inválido.');
-        const eventos = await proximosEventos(supabase, { papel: auth.role, treinadorId: auth.treinadorId, alunoId: auth.role === 'aluno' ? auth.alunoId : null, de: ini, ate: fim });
-        await anexarVagas(supabase, eventos, { alunoId: auth.role === 'aluno' ? auth.alunoId : null });
-        res.status(200).json({ de: ini, ate: fim, hoje, eventos });
-        return;
-      }
       if (req.query.inscritos) {
         requireRole(auth, 'treinador');
         if (!UUID.test(String(req.query.agendaId || ''))) throw erro(400, 'Evento inválido.');

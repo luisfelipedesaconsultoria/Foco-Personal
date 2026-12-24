@@ -53,12 +53,12 @@ export default function Confirmando() {
 
       {precisaEmail ? (
         <div className="w-full max-w-[340px]">
-          <div className="text-[0.8125rem] text-center mb-1 font-bold">Confirme seu e-mail</div>
-          <div className="text-[0.75rem] text-muted text-center mb-4">
+          <div className="text-apoio text-center mb-1 font-bold">Confirme seu e-mail</div>
+          <div className="text-legenda text-texto-2 text-center mb-4">
             Você abriu o link em outro aparelho. Digite o e-mail que recebeu o link para concluir o acesso.
           </div>
           <input
-            className="w-full bg-surface border border-line rounded-xl px-3.5 py-3 text-ink text-[0.8125rem] outline-none focus:border-green"
+            className="w-full bg-superficie border border-linha rounded-controle px-3.5 py-3 text-texto text-apoio outline-none focus:border-marca"
             type="email"
             autoComplete="email"
             placeholder="seuemail@exemplo.com"
@@ -67,27 +67,27 @@ export default function Confirmando() {
             aria-label="Seu e-mail"
           />
           <PrimaryButton onClick={() => concluir(email)} disabled={enviando || !email.trim()}>
-            {enviando ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : "Concluir acesso"}
+            {enviando ? <Spinner size={16} color="rgb(var(--cor-on-marca))" /> : "Concluir acesso"}
           </PrimaryButton>
           {error && (
-            <div role="alert" className="text-[0.75rem] text-coral text-center mt-3">
+            <div role="alert" className="text-legenda text-erro text-center mt-3">
               {error}
             </div>
           )}
         </div>
       ) : error ? (
         <>
-          <div role="alert" className="text-sm text-coral text-center max-w-[320px]">
+          <div role="alert" className="text-sm text-erro text-center max-w-[320px]">
             {error}
           </div>
-          <button className="text-xs text-muted underline" onClick={() => navigate("/", { replace: true })}>
+          <button className="text-xs text-texto-2 underline" onClick={() => navigate("/", { replace: true })}>
             Voltar ao login
           </button>
         </>
       ) : (
         <>
-          <Spinner size={24} color="rgb(var(--c-marca))" />
-          <div className="text-[0.78125rem] text-muted">Confirmando acesso…</div>
+          <Spinner size={24} color="rgb(var(--cor-marca))" />
+          <div className="text-legenda text-texto-2">Confirmando acesso…</div>
         </>
       )}
     </div>

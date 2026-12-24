@@ -1,12 +1,10 @@
 import React, { useState } from "react";
-import { NoCampo, Titulo } from "../../components/Campo";
 import { useNavigate } from "react-router-dom";
 import { useAlunos, usePeriodos } from "../../hooks/useData";
 import { useAuth } from "../../hooks/useAuth";
 import { apiPost } from "../../lib/api";
-import { Card, PrimaryButton } from "../../components/ui";
+import { Card, PrimaryButton, ErrorState, BotaoPequeno } from "../../components/ui";
 import { IconMegaphone } from "../../icons";
-import BotaoVoltar from "../../components/BotaoVoltar";
 
 // Cada relatório tem a sua função: o semanal mostra como foi a semana de treino; o de avaliações compara as medidas.
 const TIPOS = {
@@ -18,8 +16,9 @@ const TIPOS = {
 export default function PublicarRelatorio() {
   const navigate = useNavigate();
   const { isDemo } = useAuth();
-  const { data: alunos } = useAlunos();
-  const [alunoId, setAlunoId] = useState("");
+  const { data: alunos, error: erroAlunos, refetch: refazerAlunos } = useAlunos();
+  // Vindo da Evolução do aluno (?aluno=ID): já deixa o aluno escolhido.
+  const [alunoId, setAlunoId] = useState(() => new URLSearchParams(window.location.search).get("aluno") || "");
   const [feedback, setFeedback] = useState("");
   const [tipo, setTipo] = useState("semanal");
   const [sending, setSending] = useState(false);
@@ -52,9 +51,8 @@ export default function PublicarRelatorio() {
   };
 
   return (
-    <div className="px-[18px] pt-6 pb-6 page-enter">
-      <NoCampo><BotaoVoltar onClick={() => navigate(-1)} sobreCampo>Voltar</BotaoVoltar></NoCampo>
-      <Titulo>Publicar relatório</Titulo>
+    <div className="pb-6" data-testid="enviar-relatorio">
+      {erroAlunos && alunos == null && <ErrorState message={`Não consegui carregar seus alunos. ${erroAlunos}`} onRetry={refazerAlunos} />}
 
       <Field label="Aluno">
         <select className={inputCls} value={alunoId} onChange={(e) => { setAlunoId(e.target.value); setPeriodoId(""); }}>
@@ -68,12 +66,12 @@ export default function PublicarRelatorio() {
       <Field label="Qual relatório">
         <div className="flex gap-2" role="radiogroup" aria-label="Qual relatório">
           {Object.entries(TIPOS).map(([id, t]) => (
-            <button key={id} type="button" role="radio" aria-checked={tipo === id} onClick={() => setTipo(id)} data-testid={`publicar-${id}`} className={`flex-1 min-h-[44px] rounded-[12px] text-[0.8125rem] font-bold ${tipo === id ? "bg-ink text-bg" : "bg-surface text-muted"}`}>
+            <button key={id} type="button" role="radio" aria-checked={tipo === id} onClick={() => setTipo(id)} data-testid={`publicar-${id}`} className={`flex-1 min-h-[44px] rounded-controle text-apoio font-bold ${tipo === id ? "bg-texto text-fundo" : "bg-superficie text-texto-2"}`}>
               {t.nome}
             </button>
           ))}
         </div>
-        <div className="text-[0.75rem] text-muted mt-2 leading-relaxed">{TIPOS[tipo].funcao}</div>
+        <div className="text-legenda text-texto-2 mt-2 leading-relaxed">{TIPOS[tipo].funcao}</div>
       </Field>
 
       {tipo === "periodo" && (
@@ -87,30 +85,30 @@ export default function PublicarRelatorio() {
       )}
 
       <Card featured className="mt-4 !p-4">
-        <div className="text-[0.75rem] font-extrabold tracking-wide text-greenText">PUSH AUTOMÁTICO</div>
-        <div className="font-display font-bold text-[1rem] mt-1.5">{TIPOS[tipo].titulo}</div>
-        <div className="text-[0.75rem] text-muted mt-1">{tipo === "periodo" ? `O relatório de ${periodo?.label || "—"} já pode ser visto no app. Toque para abrir.` : `${TIPOS[tipo].corpo} Toque para abrir.`}</div>
+        <div className="text-legenda font-extrabold tracking-wide text-marca-texto">PUSH AUTOMÁTICO</div>
+        <div className="font-display font-bold text-corpo mt-1.5">{TIPOS[tipo].titulo}</div>
+        <div className="text-legenda text-texto-2 mt-1">{tipo === "periodo" ? `O relatório de ${periodo?.label || "—"} já pode ser visto no app. Toque para abrir.` : `${TIPOS[tipo].corpo} Toque para abrir.`}</div>
       </Card>
       {alunoId && (
-        <button type="button" onClick={() => navigate(`/treinador/alunos/${alunoId}/relatorio`)} data-testid="publicar-ver-relatorio" className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center w-full mt-3">
+        <BotaoPequeno type="button" onClick={() => navigate(`/treinador/alunos/${alunoId}/relatorio`)} data-testid="publicar-ver-relatorio" className="w-full mt-3">
           Ver o relatório de {aluno?.nome?.split(" ")[0] || "aluno"} antes de enviar
-        </button>
+        </BotaoPequeno>
       )}
 
       <PrimaryButton onClick={publicar} disabled={sending}>
-        <IconMegaphone size={16} color="rgb(var(--c-on-marca))" /> Publicar e notificar
+        <IconMegaphone size={16} color="rgb(var(--cor-on-marca))" /> Publicar e notificar
       </PrimaryButton>
-      {feedback && <div className="text-[0.75rem] text-muted mt-3">{feedback}</div>}
+      {feedback && <div className="text-legenda text-texto-2 mt-3">{feedback}</div>}
     </div>
   );
 }
 
-const inputCls = "w-full bg-surface border border-line rounded-xl px-3.5 py-3 text-ink text-[0.8125rem] outline-none focus:border-green";
+const inputCls = "w-full bg-superficie border border-linha rounded-controle px-3.5 py-3 text-texto text-apoio outline-none focus:border-marca";
 
 function Field({ label, children }) {
   return (
     <label className="block mb-3.5">
-      <span className="block text-[0.75rem] font-extrabold tracking-wide uppercase text-muted mb-1.5">{label}</span>
+      <span className="block text-legenda font-extrabold tracking-wide uppercase text-texto-2 mb-1.5">{label}</span>
       {children}
     </label>
   );

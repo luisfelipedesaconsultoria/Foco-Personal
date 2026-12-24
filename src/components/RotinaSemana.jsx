@@ -7,9 +7,9 @@ import { GraficoBarras } from "./Grafico";
 // personal (últimos 7 dias): as médias e as leituras ("sono baixo", "melhorou") vêm prontas do servidor (functions/lib/rotina.js).
 // Toque num dia para ler as três notas e se houve dor. Dia sem check-in fica só com a linha de base; sem nenhum, mostra o convite.
 const SERIES = [
-  { id: "energia", rotulo: "Energia", cor: "rgb(var(--c-marca))" },
-  { id: "sono", rotulo: "Sono", cor: "rgb(var(--c-azul-texto))" },
-  { id: "humor", rotulo: "Humor", cor: "rgb(var(--c-laranja-texto))" },
+  { id: "energia", rotulo: "Energia", cor: "rgb(var(--cor-marca))" },
+  { id: "sono", rotulo: "Sono", cor: "rgb(var(--cor-azul-texto))" },
+  { id: "humor", rotulo: "Humor", cor: "rgb(var(--cor-laranja-texto))" },
 ];
 const diaLongo = (data) => new Date(`${data}T12:00:00`).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "short" }).replace(".", "");
 
@@ -23,20 +23,20 @@ export default function RotinaSemana({ dias, registros, medias: mediasRecebidas,
     ? `Rotina ${periodo}: ${feitos} ${feitos === 1 ? "check-in" : "check-ins"}. Médias de 1 a 5: ${SERIES.filter((s) => medias[s.id] != null).map((s) => `${s.rotulo.toLowerCase()} ${formatarNota(medias[s.id])}`).join(", ")}.`
     : `Rotina ${periodo}: nenhum check-in ainda.`;
   return (
-    <div data-testid="rotina-semana" className={semBorda ? "" : "mt-5 pt-4 border-t border-line"}>
+    <div data-testid="rotina-semana" className={semBorda ? "" : "mt-5 pt-4 border-t border-linha"}>
       <div className="flex items-center justify-between gap-2 mb-2.5 min-h-[44px]">
         <div className="min-w-0">
-          <span className="rotulo-atleta text-muted">{titulo}</span>
-          {feitos > 0 && <span className="block text-[0.75rem] text-muted font-semibold">notas de 1 a 5</span>}
+          <span className="rotulo-atleta text-texto-2">{titulo}</span>
+          {feitos > 0 && <span className="block text-legenda text-texto-2 font-semibold">notas de 1 a 5</span>}
         </div>
         {onFazer && (
-          <button type="button" data-testid="checkin-rapido-abrir" onClick={onFazer} className="min-h-[44px] px-4 rounded-[14px] text-[0.8125rem] font-extrabold flex-shrink-0 bg-green text-onGreen">
+          <button type="button" data-testid="checkin-rapido-abrir" onClick={onFazer} className="min-h-[44px] px-4 rounded-cartao text-apoio font-extrabold flex-shrink-0 bg-marca text-sobre-marca">
             {feitoHoje ? "Atualizar hoje" : "Check-in de hoje"}
           </button>
         )}
       </div>
       {feitos === 0 ? (
-        <div role="img" aria-label={descricao} className="text-[0.8125rem] text-muted leading-relaxed">
+        <div role="img" aria-label={descricao} className="text-apoio text-texto-2 leading-relaxed">
           {vazio}
         </div>
       ) : (
@@ -64,9 +64,9 @@ export default function RotinaSemana({ dias, registros, medias: mediasRecebidas,
           />
           <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2" aria-hidden="true">
             {SERIES.map((s) => (
-              <span key={s.id} className="inline-flex items-center gap-1.5 text-[0.75rem] font-bold">
-                <i className="w-2.5 h-2.5 rounded-[3px]" style={{ background: s.cor }} />
-                <span className="text-muted">{s.rotulo}</span> {formatarNota(medias[s.id])}
+              <span key={s.id} className="inline-flex items-center gap-1.5 text-legenda font-bold">
+                <i className="w-2.5 h-2.5 rounded-segmento" style={{ background: s.cor }} />
+                <span className="text-texto-2">{s.rotulo}</span> {formatarNota(medias[s.id])}
               </span>
             ))}
           </div>
@@ -75,7 +75,7 @@ export default function RotinaSemana({ dias, registros, medias: mediasRecebidas,
       {leituras.length > 0 && (
         <ul data-testid="rotina-leituras" className="mt-3 space-y-1.5">
           {leituras.map((l) => (
-            <li key={l.id} data-nivel={l.nivel} className={`text-[0.8125rem] leading-snug font-semibold ${l.nivel === "atencao" ? "text-coral" : "text-greenText"}`}>
+            <li key={l.id} data-nivel={l.nivel} className={`text-apoio leading-snug font-semibold ${l.nivel === "atencao" ? "text-alerta" : "text-marca-texto"}`}>
               {textoDaLeitura(l, quem)}
             </li>
           ))}

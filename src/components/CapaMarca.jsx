@@ -10,7 +10,7 @@ export default function CapaMarca({ identidade, rotulo, subtitulo }) {
       <div className="min-w-0 flex-1">
         <div className="rotulo-atleta opacity-80 truncate">{rotulo}</div>
         <div className="capa-nome font-display" data-testid="capa-nome">{identidade.nome}</div>
-        {subtitulo && <div className="text-[0.8125rem] font-semibold opacity-85 mt-1 truncate" data-testid="capa-subtitulo">{subtitulo}</div>}
+        {subtitulo && <div className="text-apoio font-semibold opacity-85 mt-1 truncate" data-testid="capa-subtitulo">{subtitulo}</div>}
       </div>
     </section>
   );

@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { idadeDe, hojeISO } from "../lib/idade";
+import { idadeDe } from "../lib/idade";
+import { hojeLocal } from "../lib/format";
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import { apiGet, apiPost } from "../lib/api";
@@ -122,8 +123,8 @@ export default function CadastroAluno() {
   return (
     <div className="min-h-screen px-[18px] py-8 page-enter max-w-[480px] mx-auto" data-testid="cadastro-aluno">
       <Logo size={36} />
-      <h1 className="font-display text-[2rem] font-bold leading-[1.1] mt-6">{dono?.porEmail ? "Concluir meu cadastro" : "Criar minha conta de aluno"}</h1>
-      <p className="text-[0.9375rem] text-muted mt-3 leading-relaxed">
+      <h1 className="font-display text-numero-grande font-bold leading-[1.1] mt-6">{dono?.porEmail ? "Concluir meu cadastro" : "Criar minha conta de aluno"}</h1>
+      <p className="text-corpo text-texto-2 mt-3 leading-relaxed">
         {dono?.porEmail ? "Seu personal já cadastrou você. Confirme seu WhatsApp e crie a sua senha para entrar." : "Use o código que o seu personal te mandou. Com ele sua conta fica ligada ao treino dele."}
       </p>
 
@@ -136,13 +137,13 @@ export default function CadastroAluno() {
           noValidate
           className="mt-6"
         >
-          <label htmlFor="cad-codigo" className="block text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mb-1.5">
+          <label htmlFor="cad-codigo" className="block text-legenda font-extrabold tracking-wider uppercase text-texto-2 mb-1.5">
             Código do personal
           </label>
           <input
             id="cad-codigo"
             name="codigo"
-            className={`${inputCls} font-num text-[1.5rem] tracking-[0.18em] uppercase text-center`}
+            className={`${inputCls} font-num text-titulo tracking-[0.18em] uppercase text-center`}
             value={codigo}
             onChange={(e) => setCodigo(limpar(e.target.value).slice(0, 8))}
             autoComplete="off"
@@ -153,60 +154,60 @@ export default function CadastroAluno() {
             aria-describedby={erroCodigo ? "erro-codigo" : undefined}
           />
           {erroCodigo && (
-            <div id="erro-codigo" role="alert" className="text-[0.8125rem] text-coral mt-3 leading-relaxed">
+            <div id="erro-codigo" role="alert" className="text-apoio text-erro mt-3 leading-relaxed">
               {erroCodigo}
             </div>
           )}
           <PrimaryButton type="submit" disabled={conferindo || codigo.length < 7}>
-            {conferindo ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : "Continuar"}
+            {conferindo ? <Spinner size={16} color="rgb(var(--cor-on-marca))" /> : "Continuar"}
           </PrimaryButton>
-          <div className="text-[0.75rem] text-muted text-center mt-3 leading-relaxed">Ainda não tem o código? Peça ao seu personal: ele fica em “Convidar alunos” no app dele.</div>
+          <div className="text-legenda text-texto-2 text-center mt-3 leading-relaxed">Ainda não tem o código? Peça ao seu personal: ele fica em “Convidar alunos” no app dele.</div>
         </form>
       ) : (
         <form onSubmit={enviar} noValidate className="mt-6">
-          <div className="rounded-[14px] border-2 border-green bg-greenDim p-4 flex items-center gap-3" data-testid="personal-do-codigo">
+          <div className="rounded-cartao border-2 border-marca bg-marca-fraca p-4 flex items-center gap-3" data-testid="personal-do-codigo">
             <Avatar initials={String(p.nome || "?").slice(0, 2).toUpperCase()} src={p.fotoUrl} size={44} />
             <div className="min-w-0 flex-1">
-              <div className="text-[0.75rem] font-extrabold uppercase tracking-wide text-muted">Você vai treinar com</div>
-              <div className="font-display font-bold text-[1.0625rem] break-words">{p.marca || p.nome}</div>
-              {p.marca && <div className="text-[0.8125rem] text-muted break-words">{p.nome}</div>}
+              <div className="text-legenda font-extrabold uppercase tracking-wide text-texto-2">Você vai treinar com</div>
+              <div className="font-display font-bold text-secao break-words">{p.marca || p.nome}</div>
+              {p.marca && <div className="text-apoio text-texto-2 break-words">{p.nome}</div>}
             </div>
-            <button type="button" onClick={() => (dono.porEmail ? navigate("/", { replace: true }) : (setDono(null), setErro("")))} className="text-[0.75rem] font-bold text-greenText underline min-h-[44px] px-1 flex-shrink-0">
+            <button type="button" onClick={() => (dono.porEmail ? navigate("/", { replace: true }) : (setDono(null), setErro("")))} className="text-legenda font-bold text-marca-texto underline min-h-[44px] px-1 flex-shrink-0">
               {dono.porEmail ? "Voltar" : "Trocar"}
             </button>
           </div>
 
           {!dono.porEmail && (
             <>
-              <label htmlFor="cad-nome" className="block text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-5 mb-1.5">
+              <label htmlFor="cad-nome" className="block text-legenda font-extrabold tracking-wider uppercase text-texto-2 mt-5 mb-1.5">
                 Seu nome
               </label>
               <input id="cad-nome" name="nome" className={inputCls} value={form.nome} onChange={set("nome")} autoComplete="name" maxLength={80} placeholder="Nome e sobrenome" />
             </>
           )}
 
-          <label htmlFor="cad-tel" className={`block text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mb-1.5 ${dono.porEmail ? "mt-5" : "mt-4"}`}>
+          <label htmlFor="cad-tel" className={`block text-legenda font-extrabold tracking-wider uppercase text-texto-2 mb-1.5 ${dono.porEmail ? "mt-5" : "mt-4"}`}>
             WhatsApp
           </label>
           <input id="cad-tel" name="telefone" type="tel" className={inputCls} value={form.telefone} onChange={set("telefone")} autoComplete="tel" inputMode="tel" placeholder="(11) 91234-5678" />
 
           {!dono.porEmail && (
             <>
-              <div id="cad-formato-rotulo" className="block text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-4 mb-1.5">
+              <div id="cad-formato-rotulo" className="block text-legenda font-extrabold tracking-wider uppercase text-texto-2 mt-4 mb-1.5">
                 Como você quer treinar
               </div>
               <SeletorFormato valor={form.formato} onChange={(v) => setForm((f) => ({ ...f, formato: v }))} rotulo="Como você quer treinar" />
-              <div className="text-[0.6875rem] text-muted mt-1.5 leading-relaxed">Seu personal confirma ou ajusta quando aprovar o seu cadastro.</div>
+              <div className="text-selo text-texto-2 mt-1.5 leading-relaxed">Seu personal confirma ou ajusta quando aprovar o seu cadastro.</div>
             </>
           )}
 
-          <label htmlFor="cad-nasc" className="block text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-4 mb-1.5">
+          <label htmlFor="cad-nasc" className="block text-legenda font-extrabold tracking-wider uppercase text-texto-2 mt-4 mb-1.5">
             Data de nascimento
           </label>
-          <input id="cad-nasc" name="dataNascimento" type="date" className={inputCls} value={form.dataNascimento} onChange={set("dataNascimento")} autoComplete="bday" min="1920-01-01" max={hojeISO()} />
-          <div className="text-[0.6875rem] text-muted mt-1.5 leading-relaxed">Opcional. Ajuda o seu personal a calcular suas zonas de batimento e a cuidar do seu treino.</div>
+          <input id="cad-nasc" name="dataNascimento" type="date" className={inputCls} value={form.dataNascimento} onChange={set("dataNascimento")} autoComplete="bday" min="1920-01-01" max={hojeLocal()} />
+          <div className="text-selo text-texto-2 mt-1.5 leading-relaxed">Opcional. Ajuda o seu personal a calcular suas zonas de batimento e a cuidar do seu treino.</div>
 
-          <label htmlFor="cad-genero" className="block text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-4 mb-1.5">
+          <label htmlFor="cad-genero" className="block text-legenda font-extrabold tracking-wider uppercase text-texto-2 mt-4 mb-1.5">
             Sexo
           </label>
           <select id="cad-genero" name="genero" className={inputCls} value={form.genero} onChange={set("genero")}>
@@ -214,19 +215,19 @@ export default function CadastroAluno() {
             <option value="feminino">Feminino</option>
             <option value="masculino">Masculino</option>
           </select>
-          <div className="text-[0.6875rem] text-muted mt-1.5 leading-relaxed">Opcional. Entra só no cálculo das calorias gastas no cardio.</div>
+          <div className="text-selo text-texto-2 mt-1.5 leading-relaxed">Opcional. Entra só no cálculo das calorias gastas no cardio.</div>
 
-          <label htmlFor="cad-email" className="block text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-4 mb-1.5">
+          <label htmlFor="cad-email" className="block text-legenda font-extrabold tracking-wider uppercase text-texto-2 mt-4 mb-1.5">
             E-mail
           </label>
           <input id="cad-email" name="username" type="email" className={`${inputCls} ${dono.porEmail ? "opacity-70" : ""}`} value={form.email} onChange={set("email")} readOnly={!!dono.porEmail} autoComplete="username" inputMode="email" autoCapitalize="none" placeholder="voce@exemplo.com" />
 
-          <label htmlFor="cad-senha" className="block text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-4 mb-1.5">
+          <label htmlFor="cad-senha" className="block text-legenda font-extrabold tracking-wider uppercase text-texto-2 mt-4 mb-1.5">
             Crie uma senha
           </label>
           <div className="relative">
             <input id="cad-senha" name="password" type={verSenha ? "text" : "password"} className={`${inputCls} pr-20`} value={form.senha} onChange={set("senha")} autoComplete="new-password" placeholder="Pelo menos 8 caracteres" />
-            <button type="button" onClick={() => setVerSenha((v) => !v)} aria-label={verSenha ? "Esconder senha" : "Mostrar senha"} className="absolute right-3 top-1/2 -translate-y-1/2 text-[0.75rem] font-bold text-greenText min-h-[44px] px-2">
+            <button type="button" onClick={() => setVerSenha((v) => !v)} aria-label={verSenha ? "Esconder senha" : "Mostrar senha"} className="absolute right-3 top-1/2 -translate-y-1/2 text-legenda font-bold text-marca-texto min-h-[44px] px-2">
               {verSenha ? "Esconder" : "Mostrar"}
             </button>
           </div>
@@ -237,11 +238,11 @@ export default function CadastroAluno() {
             <input id="cad-site" name="site" tabIndex={-1} autoComplete="off" value={form.site} onChange={set("site")} />
           </div>
 
-          <label className="flex items-start gap-3 mt-5 text-[0.8125rem] leading-relaxed cursor-pointer">
-            <input type="checkbox" checked={aceito} onChange={(e) => setAceito(e.target.checked)} className="mt-1 w-5 h-5 accent-[rgb(var(--c-marca))] flex-shrink-0" />
+          <label className="flex items-start gap-3 mt-5 text-apoio leading-relaxed cursor-pointer">
+            <input type="checkbox" checked={aceito} onChange={(e) => setAceito(e.target.checked)} className="mt-1 w-5 h-5 accent-[rgb(var(--cor-marca))] flex-shrink-0" />
             <span>
               Li e aceito a{" "}
-              <a href="/privacidade" target="_blank" rel="noopener noreferrer" className="font-bold text-greenText underline">
+              <a href="/privacidade" target="_blank" rel="noopener noreferrer" className="font-bold text-marca-texto underline">
                 política de privacidade
               </a>
               .
@@ -249,24 +250,24 @@ export default function CadastroAluno() {
           </label>
 
           {erro && (
-            <div role="alert" className="text-[0.8125rem] text-coral mt-3 leading-relaxed">
+            <div role="alert" className="text-apoio text-erro mt-3 leading-relaxed">
               {erro}
             </div>
           )}
 
           <PrimaryButton type="submit" disabled={enviando}>
-            {enviando ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : dono.porEmail ? "Concluir cadastro" : "Criar minha conta"}
+            {enviando ? <Spinner size={16} color="rgb(var(--cor-on-marca))" /> : dono.porEmail ? "Concluir cadastro" : "Criar minha conta"}
           </PrimaryButton>
-          <div className="text-[0.75rem] text-muted text-center mt-3 leading-relaxed">
+          <div className="text-legenda text-texto-2 text-center mt-3 leading-relaxed">
             {dono.porEmail ? "Use o mesmo WhatsApp que o seu personal tem. Você entra na hora, sem esperar aprovação." : dono.individual ? "Este convite é só seu e vale uma vez." : "Seu personal pode precisar aprovar o seu acesso antes de você entrar."}
             {!dono.porEmail && <div className="mt-1">Se ele já te cadastrou, use o mesmo e-mail e WhatsApp que ele tem: sua ficha é concluída aqui.</div>}
           </div>
         </form>
       )}
 
-      <div className="text-center mt-8 text-[0.8125rem] text-muted">
+      <div className="text-center mt-8 text-apoio text-texto-2">
         Já tem conta?{" "}
-        <Link to="/" className="font-bold text-greenText underline">
+        <Link to="/" className="font-bold text-marca-texto underline">
           Entrar
         </Link>
       </div>

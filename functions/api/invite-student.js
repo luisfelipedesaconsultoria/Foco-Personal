@@ -27,6 +27,7 @@ const { verifyRequestAuth } = require('../lib/auth-server');
 const { registrarEvento } = require('../lib/eventos');
 const { dataDeNascimento, idadeDe } = require('../lib/idade');
 const { validarRotina, sincronizarRotina } = require('../lib/rotina');
+const { validarTelefone } = require('../lib/telefone');
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MODALIDADES = ['musculacao', 'corrida', 'ambos'];
@@ -77,6 +78,11 @@ module.exports = async (req, res) => {
   }
   if (modalidade && !MODALIDADES.includes(modalidade)) {
     res.status(400).json({ error: 'Modalidade inválida.' });
+    return;
+  }
+  const tel = validarTelefone(telefone);
+  if (tel.erro) {
+    res.status(400).json({ error: tel.erro });
     return;
   }
 
@@ -153,7 +159,7 @@ module.exports = async (req, res) => {
 
     const campos = {
       nome: String(nome).trim(),
-      telefone: telefone ? String(telefone).trim().slice(0, 30) : null,
+      telefone: tel.telefone,
       tipo: tipo === 'Presencial' ? 'presencial' : 'consultoria',
       modalidade: modalidade || null,
       firebase_uid: user.uid,

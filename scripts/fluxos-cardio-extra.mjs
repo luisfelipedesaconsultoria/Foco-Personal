@@ -16,7 +16,7 @@ const interruptor = (ev, rotulo) => ev(`document.querySelector('button[role="swi
 
 console.log("Aluno (390×844): três portas para o cardio e a tela explica o cardio extra");
 {
-  const { erros } = await sessao(`${base}?demo=aluno&tema=escuro`, async ({ ev, esperarTexto, temTexto, foto }) => {
+  const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno/avaliacao&tema=escuro`, async ({ ev, esperarTexto, temTexto, foto }) => {
     await esperarTexto("Sua semana", 12000);
     await dormir(500);
     confere(await ev(`!!document.querySelector('[data-testid="semana-cardio"]')`), "o bloco de cardio da semana é um botão");
@@ -35,9 +35,6 @@ console.log("Aluno (390×844): três portas para o cardio e a tela explica o car
 
     await ev(`history.pushState({}, "", "/aluno"); window.dispatchEvent(new PopStateEvent("popstate"))`);
     await dormir(900);
-    await ev(`document.querySelector('button[aria-label="Ações rápidas"]').click()`);
-    await dormir(600);
-    confere(await temTexto("Cardio e aula"), "o botão + tem Cardio e aula");
 
     await ev(`history.pushState({}, "", "/aluno/cardio"); window.dispatchEvent(new PopStateEvent("popstate"))`);
     await dormir(900);

@@ -67,7 +67,7 @@ console.log("Personal (390×844): Evolução > Testes traz a faixa e o aviso de 
   const { erros } = await sessao(`${base}?demo=treinador&ir=${encodeURIComponent("/treinador/alunos/demo-1?aba=evolucao")}&tema=claro`, async ({ ev, esperarTexto, temTexto, foto }) => {
     await esperarTexto("Evolução", 12000);
     await dormir(800);
-    const achou = await ev(`(() => { const b = [...document.querySelectorAll('button')].find((x) => /^Testes/.test(x.innerText.trim())); if (b) { b.click(); return true; } return false; })()`);
+    const achou = await ev(`(() => { const b = [...document.querySelectorAll('button')].find((x) => /^Testes físicos/.test(x.innerText.trim())); if (b) { b.click(); return true; } return false; })()`);
     await dormir(1000);
     confere(achou || (await temTexto("Salto vertical")), "abre os testes do aluno");
     confere(await ev(`!!document.querySelector('[data-testid="nota-referencias"]')`), "o resumo explica que só alguns testes têm tabela oficial");

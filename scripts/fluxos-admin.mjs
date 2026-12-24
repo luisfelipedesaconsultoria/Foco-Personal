@@ -63,11 +63,13 @@ if (!SECAO || SECAO === "estorno") {
   console.log("Admin: ficha do treinador e estorno");
   const { erros } = await sessao(`${base}?demo=admin&ir=/admin/treinadores&tema=claro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
     confere(await esperarTexto("Treinadores", 12000), "lista abre");
-    await clicarTexto("GO ON Digital Fit");
+    await clicarTexto("Studio Vértice");
     await dormir(800);
     confere(await temTexto("plano padrão R$ 29,90"), "mostra o preço padrão vindo das configurações");
-    confere(await temTexto("Pagamentos"), "ficha tem os pagamentos");
-    confere(await temTexto("Estornar este pagamento"), "o mais recente pode ser estornado");
+    confere(await temTexto("Pagamentos deste treinador"), "ficha leva aos pagamentos");
+    await clicarTexto("Pagamentos deste treinador");
+    await dormir(1000);
+    confere(await esperarTexto("Estornar este pagamento", 8000), "o mais recente pode ser estornado");
     await clicarTexto("Estornar este pagamento");
     await dormir(400);
     await clicarTexto("Confirmar estorno");

@@ -137,12 +137,17 @@ for (const tema of ["escuro", "claro"]) {
   const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador&tema=escuro`, async ({ ev, esperarTexto, foto }) => {
     await esperarTexto("Hoje", 12000);
     await ev(`document.querySelector('button[aria-label="Ações rápidas"]').click()`);
-    confere(await esperarTexto("Vender aulas", 6000), "o botão + tem o atalho Vender aulas");
+    await dormir(500);
     const t = await ev(`document.querySelector('[data-testid="acoes-treinador"]').innerText`);
-    confere(/vender/i.test(t) && /crescer/i.test(t), "o grupo Vender aparece depois dos outros");
-    await foto("vendas-mais-botao");
-    await ev(`[...document.querySelectorAll('[data-testid="acoes-treinador"] button')].find((b) => b.innerText.includes('Vender aulas')).click()`);
-    confere(await esperarTexto("Quanto vai cobrar", 4000) || await esperarTexto("Para quem", 6000), "tocar em Vender aulas abre a tela de vender");
+    confere(/Vender/.test(t) && !/Vender aulas/.test(t), "o botão + tem o verbo Vender (ligado por padrão), e a Nova venda continua no Financeiro");
+    await ev(`document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }))`);
+    await dormir(400);
+    await ev(`history.pushState({}, "", "/treinador/financeiro#vendas"); window.dispatchEvent(new PopStateEvent("popstate"))`);
+    await dormir(1500);
+    confere(await esperarTexto("Nova venda", 6000), "a Nova venda mora nas Vendas avulsas do Financeiro");
+    await foto("vendas-financeiro");
+    await ev(`document.querySelector('[data-testid="vendas-nova"]').click()`);
+    confere(await esperarTexto("Vender aulas", 6000), "Nova venda abre a tela de vender");
   }, { altura: 844 });
   confere(!erros.some(ruido), "(+) sem erros de console");
 }

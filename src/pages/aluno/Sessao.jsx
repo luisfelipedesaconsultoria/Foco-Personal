@@ -1,10 +1,11 @@
+import { useSempreEscuro } from "../../hooks/useSempreEscuro";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { useTreinoAtribuido, useMarcarSerie, useConcluirExercicio, useHistoricoTreino, useReiniciarTreino, useProximoDia, useTrocarDia, usePagamentos, useSessaoTreino, useApiPost, useExerciciosParaTroca, useSincronizarTreino, useFilaTreino } from "../../hooks/useData";
+import { useTreinoAtribuido, useMarcarSerie, useConcluirExercicio, useHistoricoTreino, useReiniciarTreino, useProximoDia, useTrocarDia, usePagamentosAluno, useSessaoTreino, useApiPost, useExerciciosParaTroca, useSincronizarTreino, useFilaTreino } from "../../hooks/useData";
 import { ehFalhaDeRede } from "../../lib/treinoOffline";
 import { useAuth } from "../../hooks/useAuth";
 import { useToast } from "../../components/Toast";
-import { BarraProgresso, PrimaryButton, OutlineButton, Spinner, Confete, Sheet, ErrorState, inputCls, TextoDestacado } from "../../components/ui";
+import { BarraProgresso, PrimaryButton, OutlineButton, Spinner, Sheet, ErrorState, inputCls, TextoDestacado, BotaoPequeno } from "../../components/ui";
 import VideoExercicio from "../../components/VideoExercicio";
 import { descansoPadrao } from "../../components/Descanso";
 import { Contador, SerieChips, MetodoChip, MetodoSheet, FeedbackSheet, GravarTecnica, TelaDescanso, EscalaEsforco, Numero } from "../../components/treino/TreinoUI";
@@ -16,7 +17,6 @@ import CardioNoTreino from "../../components/treino/CardioNoTreino";
 import TelaExercicio from "../../components/treino/TelaExercicio";
 import { useTreinoAluno } from "../../context/TreinoAluno";
 import { ChipMeta } from "../../components/aula/MetaUI";
-import { hojeISO } from "../../lib/format";
 import CompartilharImagem from "../../components/CompartilharImagem";
 import Contagem from "../../components/Contagem";
 import { identidadeDoAluno } from "../../lib/cartaoImagem";
@@ -24,8 +24,9 @@ import { marcarAluno } from "../../lib/mesa";
 import { suave } from "../../lib/tema";
 import { IconClose, IconCheck, IconDumbbell, IconBolt, IconFlame, IconHeartbeat, IconTrophy, IconStop, IconChevronRight } from "../../icons";
 import BlockedScreen from "./BlockedScreen";
+import { CORES } from "../../lib/cores";
 
-const MARCA = "rgb(var(--c-marca))";
+const MARCA = "rgb(var(--cor-marca))";
 const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 const duracaoCurta = (s) => (s >= 3600 ? `${Math.floor(s / 3600)} h ${String(Math.round((s % 3600) / 60)).padStart(2, "0")}` : `${Math.max(1, Math.round(s / 60))} min`);
 const ROTULO_UNIDADE = { reps: "Repetições", min: "Minutos", s: "Segundos", m: "Metros" };
@@ -37,16 +38,16 @@ function ListaTroca({ titulo, subtitulo, itens, trocando, onEscolher }) {
     <section>
       {titulo && (
         <div className="mb-2 px-0.5">
-          <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted">{titulo}</div>
-          {subtitulo && <div className="text-[0.75rem] text-muted mt-0.5">{subtitulo}</div>}
+          <div className="text-legenda font-extrabold tracking-wider uppercase text-texto-2">{titulo}</div>
+          {subtitulo && <div className="text-legenda text-texto-2 mt-0.5">{subtitulo}</div>}
         </div>
       )}
       <div className="space-y-1.5">
         {itens.map(({ e, motivo }) => (
-          <button key={e.id} onClick={() => onEscolher(e)} disabled={!!trocando} className="w-full flex items-center justify-between gap-3 min-h-[52px] rounded-[14px] bg-surface2 px-3.5 py-2 text-left disabled:opacity-60 toque">
+          <button key={e.id} onClick={() => onEscolher(e)} disabled={!!trocando} className="w-full flex items-center justify-between gap-3 min-h-[52px] rounded-cartao bg-superficie-2 px-3.5 py-2 text-left disabled:opacity-60 toque">
             <span className="min-w-0">
-              <span className="block font-bold text-[0.875rem] break-words">{nomeLimpo(e.nome)}</span>
-              {motivo && <span className="block text-[0.75rem] text-muted break-words">{motivo}</span>}
+              <span className="block font-bold text-corpo break-words">{nomeLimpo(e.nome)}</span>
+              {motivo && <span className="block text-legenda text-texto-2 break-words">{motivo}</span>}
             </span>
             {trocando === e.id && <Spinner size={16} />}
           </button>
@@ -81,7 +82,7 @@ function TrocarExercicio({ ex, hoje = [], comoAluno = false, onClose, onTrocado 
   };
   return (
     <Sheet title="Trocar exercício de hoje" onClose={onClose}>
-      <div className="text-[0.8125rem] text-muted -mt-2 mb-3 leading-relaxed">No lugar de <b>{nomeLimpo(ex.nome)}</b>. As séries ficam como estão e {comoAluno ? "o seu programa" : "o programa do aluno"} não muda.</div>
+      <div className="text-apoio text-texto-2 -mt-2 mb-3 leading-relaxed">No lugar de <b>{nomeLimpo(ex.nome)}</b>. As séries ficam como estão e {comoAluno ? "o seu programa" : "o programa do aluno"} não muda.</div>
       <input className={inputCls} placeholder="Buscar outro exercício ou músculo" aria-label="Buscar exercício" value={busca} onChange={(e) => setBusca(e.target.value)} autoFocus />
       <div className="mt-3 max-h-[52vh] overflow-y-auto space-y-4">
         {loading && !lista ? <div className="py-6 flex justify-center"><Spinner size={20} color={MARCA} /></div> : null}
@@ -94,7 +95,7 @@ function TrocarExercicio({ ex, hoje = [], comoAluno = false, onClose, onTrocado 
             {!loading && !sugestoes.diretos.length && !sugestoes.musculo.length && <TextoDestacado compacto className="py-3" texto={"Não achei um substituto direto para este exercício. Busque pelo nome ou pelo músculo."} />}
           </>
         )}
-        {termo && !loading && !achados.length && <div className="text-[0.8125rem] text-muted py-3">Nenhum exercício encontrado.</div>}
+        {termo && !loading && !achados.length && <div className="text-apoio text-texto-2 py-3">Nenhum exercício encontrado.</div>}
       </div>
     </Sheet>
   );
@@ -102,6 +103,7 @@ function TrocarExercicio({ ex, hoje = [], comoAluno = false, onClose, onTrocado 
 
 // `atendimento` ({ alunoId, nome }): o personal está atendendo o aluno presencialmente e lança o treino no próprio celular.
 export default function Sessao({ atendimento = null, faixaMesa = null }) {
+  useSempreEscuro();
   const navigate = useNavigate();
   const casa = atendimento ? `/treinador/atendimento/${atendimento.alunoId}` : "/aluno";
   // O menu onde se escolhe o treino do dia: a aba Treino do atendimento, ou a tela Treino do aluno.
@@ -113,7 +115,7 @@ export default function Sessao({ atendimento = null, faixaMesa = null }) {
   const podeTrocar = !!atendimento || !!(isDemo ? demoAluno : profile?.aluno)?.regras?.treino?.trocaExercicio;
   const { data: treino, loading, error: erroTreino, refetch, reload } = useTreinoAtribuido();
   const { data: historico } = useHistoricoTreino();
-  const { data: pagamentos } = usePagamentos();
+  const { data: dadosPagamento } = usePagamentosAluno();
   const marcarSerie = useMarcarSerie();
   const sincronizar = useSincronizarTreino();
   // Sem sinal no meio do treino: o que o aluno marca fica guardado no aparelho e segue sozinho quando a rede volta.
@@ -315,8 +317,8 @@ export default function Sessao({ atendimento = null, faixaMesa = null }) {
       return { ...v, [id]: { ...v[id], [campo]: campo === "carga" && novo === 0 ? null : novo } };
     });
 
-  const hoje = hojeISO();
-  const bloqueado = !isDemo && !atendimento && (pagamentos || []).some((p) => p.status === "pendente" && String(p.data).slice(0, 10) < hoje);
+  // Quem decide se o treino está pausado é o servidor (tolerância, regra desligada e desbloqueio provisório): o mesmo campo que o Início usa.
+  const bloqueado = !isDemo && !atendimento && dadosPagamento?.bloqueio?.bloqueado === true;
 
   const vibrar = (padrao) => {
     try {
@@ -635,11 +637,11 @@ export default function Sessao({ atendimento = null, faixaMesa = null }) {
 
   const confirmacaoDescarte = descartando && (
     <Sheet title={descartando.id ? "Desfazer este registro?" : "Descartar sem registrar?"} onClose={() => !descartandoOcupado && setDescartando(null)}>
-      <div className="text-[0.875rem] leading-relaxed">
+      <div className="text-corpo leading-relaxed">
         {descartando.id ? "O treino que acabou de ser salvo será apagado do histórico." : "Este treino não será registrado."} As séries, as cargas, o tempo e os feedbacks dele saem do histórico{atendimento ? " do aluno" : ""} e o dia volta ao começo. Isso não pode ser desfeito.
       </div>
       <PrimaryButton onClick={() => descartarTreino(descartando.id)} disabled={descartandoOcupado}>
-        {descartandoOcupado ? <Spinner size={18} color="rgb(var(--c-on-marca))" /> : "Sim, descartar"}
+        {descartandoOcupado ? <Spinner size={18} color="rgb(var(--cor-on-marca))" /> : "Sim, descartar"}
       </PrimaryButton>
       <OutlineButton onClick={() => setDescartando(null)} disabled={descartandoOcupado}>Voltar</OutlineButton>
     </Sheet>
@@ -669,10 +671,10 @@ export default function Sessao({ atendimento = null, faixaMesa = null }) {
   if (!exercicios.length) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center px-7 text-center max-w-[420px] mx-auto">
-        <div className="w-16 h-16 rounded-[12px] bg-greenDim text-greenText flex items-center justify-center">
+        <div className="w-16 h-16 rounded-controle bg-marca-fraca text-marca-texto flex items-center justify-center">
           <IconDumbbell size={28} />
         </div>
-        <div className="font-display font-bold text-[1.25rem] mt-4">Ainda não há treino para fazer</div>
+        <div className="font-display font-bold text-numero-medio mt-4">Ainda não há treino para fazer</div>
         <TextoDestacado compacto className="mt-2" texto={"Seu treinador ainda não montou sua rotina. Assim que ele montar, é só voltar aqui."} />
         <PrimaryButton onClick={() => navigate(casa)} className="max-w-[260px]">
           Voltar ao início
@@ -688,15 +690,15 @@ export default function Sessao({ atendimento = null, faixaMesa = null }) {
     if (terminou && !fezAlgo.current && !resultado) {
       return (
         <div className="min-h-screen flex flex-col items-center justify-center px-6 text-center max-w-[420px] mx-auto">
-          <div className="w-24 h-24 rounded-[12px] bg-green text-onGreen flex items-center justify-center pop">
-            <IconCheck size={46} color="rgb(var(--c-on-marca))" />
+          <div className="w-24 h-24 rounded-controle bg-marca text-sobre-marca flex items-center justify-center pop">
+            <IconCheck size={46} color="rgb(var(--cor-on-marca))" />
           </div>
-          <div className="font-display font-bold text-[1.75rem] mt-6">Treino de hoje já feito</div>
+          <div className="font-display font-bold text-numero-grande mt-6">Treino de hoje já feito</div>
           <TextoDestacado compacto className="mt-2" texto={"Você já fechou todos os exercícios. Quer repetir ou seguir para o próximo?"} />
           <div className="w-full mt-8">
             {proximo && (
               <PrimaryButton onClick={() => recomecar(proximoDia)} disabled={avancando}>
-                {avancando ? <Spinner size={18} color="rgb(var(--c-on-marca))" /> : `Próximo treino: ${String(proximo.nome).split(" · ")[0]}`}
+                {avancando ? <Spinner size={18} color="rgb(var(--cor-on-marca))" /> : `Próximo treino: ${String(proximo.nome).split(" · ")[0]}`}
               </PrimaryButton>
             )}
             <OutlineButton onClick={() => recomecar(reiniciarTreino, "Nova sessão pronta. Bom treino!")} disabled={reiniciando}>Treinar de novo</OutlineButton>
@@ -711,33 +713,32 @@ export default function Sessao({ atendimento = null, faixaMesa = null }) {
     return (
       <div className="min-h-screen max-w-[420px] mx-auto px-[18px] pt-[calc(1.5rem+env(safe-area-inset-top))] pb-[calc(2rem+env(safe-area-inset-bottom))] flex flex-col page-enter">
         {confirmacaoDescarte}
-        {resultado && concluida && <Confete />}
         <div className="text-center">
-          <div className="w-20 h-20 mx-auto rounded-[12px] flex items-center justify-center pop" style={{ background: concluida ? MARCA : suave("#FFB020", 25), boxShadow: `0 12px 36px -14px ${concluida ? MARCA : "#FFB020"}` }}>
-            {concluida ? <IconTrophy size={38} color="rgb(var(--c-on-marca))" /> : <IconStop size={30} color="#FFB020" />}
+          <div className="w-20 h-20 mx-auto rounded-controle flex items-center justify-center pop" style={{ background: concluida ? MARCA : suave(CORES.alerta, 25), boxShadow: `0 12px 36px -14px ${concluida ? MARCA : CORES.alerta}` }}>
+            {concluida ? <IconTrophy size={38} color="rgb(var(--cor-on-marca))" /> : <IconStop size={30} color={CORES.alerta} />}
           </div>
-          <h1 className="font-display font-bold text-[1.625rem] mt-4">{resultado ? (concluida ? "Treino concluído!" : "Treino salvo") : concluida ? "Treino terminado!" : "Encerrar o treino?"}</h1>
-          <div className="text-[0.9375rem] text-muted mt-1.5 leading-relaxed">
+          <h1 className="font-display font-bold text-titulo mt-4">{resultado ? (concluida ? "Treino concluído!" : "Treino salvo") : concluida ? "Treino terminado!" : "Encerrar o treino?"}</h1>
+          <div className="text-corpo text-texto-2 mt-1.5 leading-relaxed">
             {resultado ? (concluida ? "Mais um dia entregue. É assim que o resultado aparece." : "O que você fez ficou guardado no seu histórico e no do seu treinador.") : concluida ? "Conte como foi o esforço e salve no seu histórico." : "O que você já fez fica salvo. Os exercícios que faltam ficam de fora."}
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-2.5 mt-6">
           <Numero icone={IconDumbbell} valor={<Contagem para={sessaoFinal?.seriesFeitas ?? r.series} ativo={!!resultado} />} rotulo={`séries de ${sessaoFinal?.seriesPrevistas ?? r.previstas}`} />
-          <Numero icone={IconFlame} valor={(sessaoFinal?.volumeKg ?? r.volume) ? <Contagem para={Math.round(sessaoFinal?.volumeKg ?? r.volume)} ativo={!!resultado} formato={(n) => Math.round(n).toLocaleString("pt-BR")} /> : "—"} rotulo="kg levantados" cor="#FF7A45" />
-          <Numero icone={IconHeartbeat} valor={duracaoCurta(sessaoFinal?.duracaoSeg ?? decorrido)} rotulo="de treino" cor="#FF6B6B" />
-          <Numero icone={IconBolt} valor={resultado ? <Contagem para={sessaoFinal?.xp ?? 0} formato={(n) => `+${n}`} /> : `${r.exercicios}/${r.exerciciosPrevistos}`} rotulo={resultado ? "XP ganhos" : "exercícios feitos"} cor="#FFB020" />
+          <Numero icone={IconFlame} valor={(sessaoFinal?.volumeKg ?? r.volume) ? <Contagem para={Math.round(sessaoFinal?.volumeKg ?? r.volume)} ativo={!!resultado} formato={(n) => Math.round(n).toLocaleString("pt-BR")} /> : "—"} rotulo="kg levantados" cor={CORES.alerta} />
+          <Numero icone={IconHeartbeat} valor={duracaoCurta(sessaoFinal?.duracaoSeg ?? decorrido)} rotulo="de treino" cor={CORES.erro} />
+          <Numero icone={IconBolt} valor={resultado ? <Contagem para={sessaoFinal?.xp ?? 0} formato={(n) => `+${n}`} /> : `${r.exercicios}/${r.exerciciosPrevistos}`} rotulo={resultado ? "XP ganhos" : "exercícios feitos"} cor={CORES.alerta} />
         </div>
 
         {resultado && cardioFim?.sessao && (
-          <div data-testid="cardio-do-treino" className="rounded-[14px] border border-line bg-surface2/60 px-3.5 py-3 mt-3">
-            <div className="flex items-center gap-2 font-extrabold text-[0.8125rem]"><IconHeartbeat size={15} color="#FF6B6B" /> Medido pelo bracelete neste treino</div>
+          <div data-testid="cardio-do-treino" className="rounded-cartao border border-linha bg-superficie-2/60 px-3.5 py-3 mt-3">
+            <div className="flex items-center gap-2 font-extrabold text-apoio"><IconHeartbeat size={15} color={CORES.erro} /> Medido pelo bracelete neste treino</div>
             <div className="grid grid-cols-3 gap-2 mt-2 text-center">
-              <div><div className="font-num text-[1.25rem]" style={{ color: "#FF7A45" }}>{cardioFim.sessao.calories ?? 0}</div><div className="text-[0.6875rem] text-muted">kcal</div></div>
-              <div><div className="font-num text-[1.25rem]">{cardioFim.sessao.avgBpm ?? "—"}</div><div className="text-[0.6875rem] text-muted">bpm médio</div></div>
-              <div><div className="font-num text-[1.25rem]">{cardioFim.sessao.maxBpm ?? "—"}</div><div className="text-[0.6875rem] text-muted">bpm máximo</div></div>
+              <div><div className="font-num text-numero-medio" style={{ color: CORES.alerta }}>{cardioFim.sessao.calories ?? 0}</div><div className="text-selo text-texto-2">kcal</div></div>
+              <div><div className="font-num text-numero-medio">{cardioFim.sessao.avgBpm ?? "—"}</div><div className="text-selo text-texto-2">bpm médio</div></div>
+              <div><div className="font-num text-numero-medio">{cardioFim.sessao.maxBpm ?? "—"}</div><div className="text-selo text-texto-2">bpm máximo</div></div>
             </div>
-            <div className="text-[0.75rem] text-muted mt-2">
+            <div className="text-legenda text-texto-2 mt-2">
               {cardioFim.sessao.pontos} pts de esforço
               {cardioFim.sessao.medidoXp ? " · +" + cardioFim.sessao.medidoXp + " XP por treino medido" : ""}
               {cardioFim.sessao.xp ? " · " + cardioFim.sessao.xp + " XP do cardio" : ""}
@@ -746,11 +747,11 @@ export default function Sessao({ atendimento = null, faixaMesa = null }) {
           </div>
         )}
         {resultado && cardioFim?.pendente && (
-          <div role="alert" className="rounded-[14px] border border-coral/50 px-3.5 py-3 mt-3 text-[0.8125rem] leading-relaxed text-coral">O treino foi salvo, mas a medição do bracelete ainda não. Ela continua guardada: abra o menu Cardio e finalize por lá.</div>
+          <div role="alert" className="rounded-cartao border border-erro/50 px-3.5 py-3 mt-3 text-apoio leading-relaxed text-erro">O treino foi salvo, mas a medição do bracelete ainda não. Ela continua guardada: abra o menu Cardio e finalize por lá.</div>
         )}
 
         {r.parciais.length > 0 && (
-          <div className="rounded-[14px] border border-line bg-surface2/60 px-3.5 py-3 mt-3 text-[0.8125rem] leading-relaxed">
+          <div className="rounded-cartao border border-linha bg-superficie-2/60 px-3.5 py-3 mt-3 text-apoio leading-relaxed">
             <span className="font-extrabold">Encerrados antes do fim: </span>
             {r.parciais.map((e) => `${nomeLimpo(e.nome)} (${nFeitas(e)}/${e.series.length})`).join(", ")}
           </div>
@@ -760,13 +761,13 @@ export default function Sessao({ atendimento = null, faixaMesa = null }) {
           <>
             <div className="f-secao mt-6 mb-2.5"><h2>Como foi o esforço do treino?</h2></div>
             <EscalaEsforco valor={esforco} onChange={setEsforco} />
-            <textarea className={`${inputCls} resize-none mt-4 !py-3 !text-[0.875rem]`} rows={2} placeholder="Quer deixar um recado para o seu treinador? (opcional)" aria-label="Comentário sobre o treino" value={comentario} onChange={(e) => setComentario(e.target.value)} maxLength={500} />
+            <textarea className={`${inputCls} resize-none mt-4 !py-3 !text-corpo`} rows={2} placeholder="Quer deixar um recado para o seu treinador? (opcional)" aria-label="Comentário sobre o treino" value={comentario} onChange={(e) => setComentario(e.target.value)} maxLength={500} />
             <div className="mt-auto pt-6">
               <PrimaryButton onClick={salvarTreino} disabled={salvandoFim} className="!min-h-[58px]">
-                {salvandoFim ? <Spinner size={20} color="rgb(var(--c-on-marca))" /> : <><IconCheck size={19} color="rgb(var(--c-on-marca))" /> Salvar treino</>}
+                {salvandoFim ? <Spinner size={20} color="rgb(var(--cor-on-marca))" /> : <><IconCheck size={19} color="rgb(var(--cor-on-marca))" /> Salvar treino</>}
               </PrimaryButton>
               {encerrandoAgora && !terminou && <OutlineButton onClick={() => setEncerrandoAgora(false)}>Voltar ao treino</OutlineButton>}
-              <button onClick={() => setDescartando({})} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center w-full mt-1">Foi sem querer? Descartar sem registrar</button>
+              <BotaoPequeno onClick={() => setDescartando({})} className="w-full mt-1">Foi sem querer? Descartar sem registrar</BotaoPequeno>
             </div>
           </>
         ) : (
@@ -805,11 +806,11 @@ export default function Sessao({ atendimento = null, faixaMesa = null }) {
             )}
             {proximo && (
               <PrimaryButton onClick={() => recomecar(proximoDia, "Próximo treino pronto. Bom treino!")} disabled={avancando}>
-                {avancando ? <Spinner size={18} color="rgb(var(--c-on-marca))" /> : `Próximo treino: ${String(proximo.nome).split(" · ")[0]}`}
+                {avancando ? <Spinner size={18} color="rgb(var(--cor-on-marca))" /> : `Próximo treino: ${String(proximo.nome).split(" · ")[0]}`}
               </PrimaryButton>
             )}
             {proximo ? <OutlineButton onClick={() => navigate(casa, { replace: true })}>Voltar ao início</OutlineButton> : <PrimaryButton onClick={() => navigate(casa, { replace: true })}>Voltar ao início</PrimaryButton>}
-            {sessaoFinal?.id && <button onClick={() => setDescartando({ id: sessaoFinal.id })} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center w-full mt-1">Foi sem querer? Desfazer o registro</button>}
+            {sessaoFinal?.id && <BotaoPequeno onClick={() => setDescartando({ id: sessaoFinal.id })} className="w-full mt-1">Foi sem querer? Desfazer o registro</BotaoPequeno>}
             <OutlineButton onClick={() => recomecar(reiniciarTreino, "Nova sessão pronta. Bom treino!")} disabled={reiniciando}>
               {reiniciando ? <Spinner size={16} /> : "Treinar de novo"}
             </OutlineButton>
@@ -917,12 +918,12 @@ export default function Sessao({ atendimento = null, faixaMesa = null }) {
                             setFocoId(e.id);
                             setRoteiro(false);
                           }}
-                          className={`w-full flex items-center gap-3 rounded-[14px] border-2 px-3.5 py-3 text-left ${atual ? "border-green bg-greenDim" : "border-line"} ${fechado ? "opacity-70" : ""}`}
+                          className={`w-full flex items-center gap-3 rounded-cartao border-2 px-3.5 py-3 text-left ${atual ? "border-marca bg-marca-fraca" : "border-linha"} ${fechado ? "opacity-70" : ""}`}
                         >
-                          <span className={`w-7 h-7 rounded-[12px] flex items-center justify-center text-[0.75rem] font-extrabold flex-shrink-0 ${fechado ? "bg-green text-onGreen" : "bg-surface2 text-muted"}`}>{fechado ? <IconCheck size={13} color="rgb(var(--c-on-marca))" /> : i + 1}</span>
+                          <span className={`w-7 h-7 rounded-controle flex items-center justify-center text-legenda font-extrabold flex-shrink-0 ${fechado ? "bg-marca text-sobre-marca" : "bg-superficie-2 text-texto-2"}`}>{fechado ? <IconCheck size={13} color="rgb(var(--cor-on-marca))" /> : i + 1}</span>
                           <span className="flex-1 min-w-0">
-                            <span className="block font-bold text-[0.875rem] break-words">{nomeLimpo(e.nome)}</span>
-                            <span className="block text-[0.75rem] text-muted">
+                            <span className="block font-bold text-corpo break-words">{nomeLimpo(e.nome)}</span>
+                            <span className="block text-legenda text-texto-2">
                               {nFeitas(e)}/{e.series.length} séries{parcialDe(e) ? " · encerrado antes" : ""}
                               {!b.bloco && metodoVisivel(e.metodo) ? ` · ${metodoVisivel(e.metodo).nome}` : ""}
                             </span>
@@ -938,7 +939,7 @@ export default function Sessao({ atendimento = null, faixaMesa = null }) {
               const aberto = b.itens.find((e) => !encerrado(e));
               const feitoTodo = !aberto;
               return (
-                <section key={b.id} aria-label={`Bloco ${bi + 1}: ${METODOS[b.metodo]?.nome || "bloco"}`} className="rounded-[14px] border-2 p-2.5" style={{ borderColor: suave(MARCA, 55), background: suave(MARCA, 8) }}>
+                <section key={b.id} aria-label={`Bloco ${bi + 1}: ${METODOS[b.metodo]?.nome || "bloco"}`} className="rounded-cartao border-2 p-2.5" style={{ borderColor: suave(MARCA, 55), background: suave(MARCA, 8) }}>
                   <button
                     disabled={feitoTodo}
                     onClick={() => {
@@ -948,10 +949,10 @@ export default function Sessao({ atendimento = null, faixaMesa = null }) {
                     }}
                     className="w-full flex items-center justify-between gap-2 px-1.5 pb-2.5 pt-0.5 text-left"
                   >
-                    <span className="inline-flex items-center gap-2 text-[0.6875rem] font-extrabold tracking-[0.12em] uppercase" style={{ color: "rgb(var(--c-marca-texto))" }}>
+                    <span className="inline-flex items-center gap-2 text-selo font-extrabold tracking-[0.12em] uppercase" style={{ color: "rgb(var(--cor-marca-texto))" }}>
                       <IconBolt size={14} /> Bloco · {METODOS[b.metodo]?.nome || "em sequência"}
                     </span>
-                    <span className="text-[0.75rem] font-bold text-muted">{b.itens.length} exercícios · {b.rodadas} {b.rodadas === 1 ? "rodada" : "rodadas"}</span>
+                    <span className="text-legenda font-bold text-texto-2">{b.itens.length} exercícios · {b.rodadas} {b.rodadas === 1 ? "rodada" : "rodadas"}</span>
                   </button>
                   {lista}
                 </section>
@@ -964,7 +965,7 @@ export default function Sessao({ atendimento = null, faixaMesa = null }) {
 
       {saindo && (
         <Sheet title="Sair do treino?" onClose={() => setSaindo(false)}>
-          <div className="text-[0.875rem] text-muted leading-relaxed">
+          <div className="text-corpo text-texto-2 leading-relaxed">
             {feitas} de {totalSeries} séries feitas · {mmss(decorrido)}. O que você já marcou está salvo.
           </div>
           <PrimaryButton onClick={() => navigate(menuTreino)}>Continuar depois</PrimaryButton>
@@ -994,15 +995,15 @@ export default function Sessao({ atendimento = null, faixaMesa = null }) {
           >
             Sair sem registrar nada
           </OutlineButton>
-          <button onClick={() => setSaindo(false)} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center w-full mt-1">
+          <BotaoPequeno onClick={() => setSaindo(false)} className="w-full mt-1">
             Voltar ao exercício
-          </button>
+          </BotaoPequeno>
         </Sheet>
       )}
 
       {escolhendo && (
         <Sheet title="Escolher o treino" onClose={() => !avancando && setEscolhendo(false)}>
-          <div className="text-[0.8125rem] text-muted leading-relaxed">
+          <div className="text-apoio text-texto-2 leading-relaxed">
             {feitas > 0 ? `O que você já marcou (${feitas} séries) fica salvo no histórico. ` : ""}Qualquer treino vale em qualquer dia.
           </div>
           <div className="space-y-2 mt-3" data-testid="escolher-treino">
@@ -1017,12 +1018,12 @@ export default function Sessao({ atendimento = null, faixaMesa = null }) {
                     await recomecar(() => trocarDia(i), `Treino ${letra} aberto.`);
                     setEscolhendo(false);
                   }}
-                  className="w-full min-h-[52px] rounded-[14px] border border-line bg-surface2/60 px-3.5 py-2.5 text-left flex items-center gap-3 toque disabled:opacity-60"
+                  className="w-full min-h-[52px] rounded-cartao border border-linha bg-superficie-2/60 px-3.5 py-2.5 text-left flex items-center gap-3 toque disabled:opacity-60"
                 >
-                  <span className="w-9 h-9 rounded-xl bg-surface flex items-center justify-center font-display font-bold flex-shrink-0">{letra.length <= 3 ? letra : i + 1}</span>
+                  <span className="w-9 h-9 rounded-controle bg-superficie flex items-center justify-center font-display font-bold flex-shrink-0">{letra.length <= 3 ? letra : i + 1}</span>
                   <span className="min-w-0 flex-1">
-                    <span className="block font-bold text-[0.875rem] break-words">{resto.length ? resto.join(" · ") : d.nome}</span>
-                    <span className="block text-[0.75rem] text-muted">{d.qtd ?? d.exercicios?.length ?? 0} exercícios{i === diaAtual ? " · o de agora" : ""}</span>
+                    <span className="block font-bold text-corpo break-words">{resto.length ? resto.join(" · ") : d.nome}</span>
+                    <span className="block text-legenda text-texto-2">{d.qtd ?? d.exercicios?.length ?? 0} exercícios{i === diaAtual ? " · o de agora" : ""}</span>
                   </span>
                 </button>
               );

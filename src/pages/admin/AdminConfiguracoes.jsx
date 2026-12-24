@@ -85,7 +85,7 @@ export default function AdminConfiguracoes() {
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
       <Titulo>Configurações</Titulo>
-      <div className="text-[0.75rem] text-muted mt-0.5">Padrões da plataforma</div>
+      <div className="text-legenda text-texto-2 mt-0.5">Padrões da plataforma</div>
 
       <SectionLabel>Minha foto</SectionLabel>
       <Card>
@@ -94,10 +94,10 @@ export default function AdminConfiguracoes() {
 
       <SectionLabel>Plano dos treinadores</SectionLabel>
       <Card className="!p-3.5">
-        <div className="font-bold text-[0.78125rem]">
+        <div className="font-bold text-legenda">
           {config?.plano ? `${precoDoPlano({ valor: config.plano.preco })} por mês, tudo liberado` : "Carregando"}
         </div>
-        <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">
+        <div className="text-legenda text-texto-2 mt-1 leading-relaxed">
           {config?.plano ? `Teste grátis de ${config.plano.trialDias} dias para quem se cadastra. ` : ""}Depois do teste, ou do mês pago, o painel fica só para consulta (com {config?.plano?.carenciaDias ?? 5} dias de carência na renovação). Os alunos nunca perdem acesso por isso.
         </div>
         <div className="grid grid-cols-3 gap-2 mt-3">
@@ -111,11 +111,11 @@ export default function AdminConfiguracoes() {
             <input className={inputCls} inputMode="numeric" value={carenciaDias} onChange={(e) => setCarenciaDias(e.target.value.replace(/\D/g, ""))} disabled={carregando} />
           </Campo>
         </div>
-        <div className="text-[0.6875rem] text-muted mt-2 leading-relaxed">
+        <div className="text-selo text-texto-2 mt-2 leading-relaxed">
           O preço vale para quem não tem valor combinado e para os cadastros novos; quem já tem mensalidade combinada continua com a dela. Teste: só para quem se cadastra sozinho.
         </div>
         <PrimaryButton onClick={() => salvarPlano(false)} disabled={salvandoPlano || carregando}>
-          {salvandoPlano ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : "Salvar regras do plano"}
+          {salvandoPlano ? <Spinner size={16} color="rgb(var(--cor-on-marca))" /> : "Salvar regras do plano"}
         </PrimaryButton>
         <OutlineButton onClick={() => salvarPlano(true)} disabled={salvandoPlano || carregando}>
           Voltar ao padrão
@@ -124,13 +124,13 @@ export default function AdminConfiguracoes() {
 
       <SectionLabel>Chave Pix para receber a assinatura</SectionLabel>
       <Card className="!p-3.5">
-        <div className="text-[0.75rem] text-muted leading-relaxed">Aparece para o treinador na tela "Plano e assinatura", com botão de copiar. Confira antes de salvar: um erro manda o dinheiro para outra pessoa.</div>
+        <div className="text-legenda text-texto-2 leading-relaxed">Aparece para o treinador na tela "Plano e assinatura", com botão de copiar. Confira antes de salvar: um erro manda o dinheiro para outra pessoa.</div>
         <label htmlFor="pix-plataforma" className="sr-only">
           Chave Pix da plataforma
         </label>
         <input id="pix-plataforma" className={`${inputCls} mt-3`} placeholder="CPF, CNPJ, e-mail, telefone ou chave aleatória" maxLength={140} value={pix} onChange={(e) => setPix(e.target.value)} disabled={carregando} />
         <PrimaryButton onClick={salvarPix} disabled={salvando || carregando}>
-          {salvando ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : "Salvar chave Pix"}
+          {salvando ? <Spinner size={16} color="rgb(var(--cor-on-marca))" /> : "Salvar chave Pix"}
         </PrimaryButton>
       </Card>
 

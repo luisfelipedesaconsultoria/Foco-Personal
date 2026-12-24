@@ -45,10 +45,10 @@ function ModelosDaPlataforma() {
     <div>
       <div className="flex gap-2 mt-4">
         <div className="relative flex-1">
-          <IconSearch size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
+          <IconSearch size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-texto-2" />
           <input className={`${inputCls} !pl-11`} placeholder="Buscar modelo" aria-label="Buscar modelo" value={busca} onChange={(e) => setBusca(e.target.value)} />
         </div>
-        <button onClick={() => setBuilder({ inicial: null })} aria-label="Novo modelo da plataforma" className="btn-3d w-12 h-12 rounded-[12px] bg-green text-onGreen flex items-center justify-center flex-shrink-0 self-center">
+        <button onClick={() => setBuilder({ inicial: null })} aria-label="Novo modelo da plataforma" className="btn-3d w-12 h-12 rounded-controle bg-marca text-sobre-marca flex items-center justify-center flex-shrink-0 self-center">
           <IconPlus size={20} />
         </button>
       </div>
@@ -62,7 +62,7 @@ function ModelosDaPlataforma() {
           <Chip key={v} ativo={modalidade === v} onClick={() => setModalidade(v)}>{r}</Chip>
         ))}
       </div>
-      <div className="text-[0.8125rem] text-muted mt-3" aria-live="polite">
+      <div className="text-apoio text-texto-2 mt-3" aria-live="polite">
         {lista.length} {lista.length === 1 ? "modelo" : "modelos"}
       </div>
 
@@ -80,21 +80,21 @@ function ModelosDaPlataforma() {
             <Card key={t.id} className="!p-3.5">
               <div className="flex items-start gap-3">
                 <button onClick={() => setBuilder({ inicial: t })} className="min-w-0 flex-1 text-left">
-                  <div className="font-bold text-[0.9375rem] break-words">{t.nome}</div>
-                  <div className="text-[0.75rem] text-muted mt-0.5">{resumoModelo(t)} · usado {t.usos || 0}×</div>
+                  <div className="font-bold text-corpo break-words">{t.nome}</div>
+                  <div className="text-legenda text-texto-2 mt-0.5">{resumoModelo(t)} · usado {t.usos || 0}×</div>
                   <div className="flex flex-wrap gap-1.5 mt-2">
                     {t.modalidade && <Badge>{MODALIDADE[t.modalidade] || t.modalidade}</Badge>}
-                    {t.nivel && <Badge color="rgb(var(--c-muted))" bg="rgb(var(--c-surface2))">{NIVEL[t.nivel] || t.nivel}</Badge>}
-                    <Badge color="rgb(var(--c-muted))" bg="rgb(var(--c-surface2))">{diasDoModelo(t).length} {diasDoModelo(t).length === 1 ? "dia" : "dias"}</Badge>
+                    {t.nivel && <Badge color="rgb(var(--cor-texto-2))" bg="rgb(var(--cor-superficie-2))">{NIVEL[t.nivel] || t.nivel}</Badge>}
+                    <Badge color="rgb(var(--cor-texto-2))" bg="rgb(var(--cor-superficie-2))">{diasDoModelo(t).length} {diasDoModelo(t).length === 1 ? "dia" : "dias"}</Badge>
                   </div>
                 </button>
                 {confirmar === t.id ? (
                   <div className="flex flex-col items-end flex-shrink-0">
-                    <button onClick={() => excluir(t)} className="min-h-[44px] text-[0.75rem] font-bold text-coral">Apagar</button>
-                    <button onClick={() => setConfirmar(null)} className="min-h-[44px] text-[0.75rem] text-muted">Não</button>
+                    <button onClick={() => excluir(t)} className="min-h-[44px] text-legenda font-bold text-erro">Apagar</button>
+                    <button onClick={() => setConfirmar(null)} className="min-h-[44px] text-legenda text-texto-2">Não</button>
                   </div>
                 ) : (
-                  <button onClick={() => setConfirmar(t.id)} className="min-h-[44px] px-2 text-[0.75rem] font-bold text-coral flex-shrink-0">Excluir</button>
+                  <button onClick={() => setConfirmar(t.id)} className="min-h-[44px] px-2 text-legenda font-bold text-erro flex-shrink-0">Excluir</button>
                 )}
               </div>
             </Card>
@@ -127,7 +127,7 @@ export default function AdminBiblioteca() {
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
       <Titulo>Biblioteca</Titulo>
-      <div className="text-[0.75rem] text-muted mt-0.5">Exercícios e modelos compartilhados com todos os treinadores. Os treinadores não podem apagar o que você cadastra aqui.</div>
+      <div className="text-legenda text-texto-2 mt-0.5">Exercícios e modelos compartilhados com todos os treinadores. Os treinadores não podem apagar o que você cadastra aqui.</div>
       <div className="flex gap-2 mt-4">
         <Chip ativo={aba === "exercicios"} onClick={() => setAba("exercicios")}>Exercícios{exercicios?.length ? ` (${exercicios.length})` : ""}</Chip>
         <Chip ativo={aba === "modelos"} onClick={() => setAba("modelos")}>Modelos de treino</Chip>

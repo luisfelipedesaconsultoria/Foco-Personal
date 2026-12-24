@@ -26,9 +26,13 @@ async function banco() {
   return { m, db: m.getDatabase(firebaseApp) };
 }
 
-function traduzir(err) {
+// `criadaEm` (ms) deixa separar duas causas da mesma recusa: sala expirada (passou das 3 horas) e falta de permissão.
+export const salaExpirou = (criadaEm, agora = Date.now()) => Number.isFinite(criadaEm) && agora - criadaEm > SALA_DURACAO_MIN * 60000;
+
+function traduzir(err, criadaEm) {
   if (err?.code === "PERMISSION_DENIED" || /permission_denied/i.test(err?.message || "")) {
-    return new Error("Sem permissão: o código está errado, a sala já foi encerrada ou ela não é do seu treinador.");
+    if (salaExpirou(criadaEm)) return new Error("A sala desta aula expirou (cada sala dura 3 horas). Peça ao seu personal para abrir uma nova.");
+    return new Error("Sem permissão para entrar nesta sala. Confira se você está na conta de aluno do seu personal. Se estiver, peça a ele para abrir a sala de novo.");
   }
   return new Error("Não foi possível falar com a sala ao vivo. Verifique a conexão.");
 }
@@ -73,7 +77,7 @@ export async function removerParticipante(treinadorId, codigo, alunoId) {
 
 // Entra na sala e devolve { enviar(dados), sair() }. Falha com mensagem clara
 // se o código estiver errado ou a sala tiver expirado (a regra recusa a escrita).
-export async function entrarNaSala({ treinadorId, codigo, alunoId, nome, fcMax }) {
+export async function entrarNaSala({ treinadorId, codigo, alunoId, nome, fcMax, criadaEm }) {
   const { m, db } = await banco();
   const ref = m.ref(db, `salas/${treinadorId}/${codigo}/participantes/${alunoId}`);
   const base = { nome: String(nome || "Aluno").slice(0, 60), iniciais: String(nome || "AL").slice(0, 2).toUpperCase(), fcMax: fcMax || undefined };
@@ -84,7 +88,7 @@ export async function entrarNaSala({ treinadorId, codigo, alunoId, nome, fcMax }
     await m.set(ref, limpar({ ...base, bpm: 30, ts: Date.now(), fonte: "entrada" }));
     m.onDisconnect(ref).remove(); // quedou a conexão: sai da sala sozinho
   } catch (err) {
-    throw traduzir(err);
+    throw traduzir(err, criadaEm);
   }
 
   return {

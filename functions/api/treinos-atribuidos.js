@@ -22,7 +22,7 @@ const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, assertAlunoDoTreinador, comoAluno, requireRole } = require('../lib/auth-server');
 const { notificarAluno, avisarTreinador } = require('../lib/notificar');
 const { exigirAcesso, estaBloqueado } = require('../lib/bloqueio');
-const { sanitizarDias, treinoDoDia, semanaAtual, linkSeguro } = require('../lib/programa');
+const { sanitizarDias, treinoDoDia, semanaAtual, semanaExibida, linkSeguro } = require('../lib/programa');
 const { registrarEvento } = require('../lib/eventos');
 const { abrirSessao, sessaoAberta, fecharSessao, gravarFeedback } = require('../lib/sessoes');
 const P = require('../lib/periodizacao');
@@ -169,8 +169,10 @@ function toClient(t, { completo = false, fila = null } = {}) {
     id: t.id,
     blocoNome: t.bloco_nome,
     // Com periodização, a semana é a do ciclo (avança por treino feito); sem ela, conta o calendário desde a atribuição.
-    semanaNumero: prog ? (prog.periodizacao && fila && fila.estado ? Math.min(fila.estado.indice + 1, fila.estado.total) : semanaAtual(t)) : t.semana_numero,
-    semanasTotais: prog && prog.periodizacao && prog.periodizacao.semanas ? prog.periodizacao.semanas.length : t.semanas_totais,
+    ...semanaExibida(
+      prog ? (prog.periodizacao && fila && fila.estado ? Math.min(fila.estado.indice + 1, fila.estado.total) : semanaAtual(t)) : t.semana_numero,
+      prog && prog.periodizacao && prog.periodizacao.semanas ? prog.periodizacao.semanas.length : t.semanas_totais,
+    ),
     planoSemana: t.plano_semana || [],
     treinoHoje: t.treino_hoje || {},
     programa: prog

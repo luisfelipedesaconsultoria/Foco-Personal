@@ -36,7 +36,7 @@ test('vagas: confirma até o limite, o resto entra na espera, e o aluno vê a pr
   assert.deepEqual(situacoes(t), { [A1]: 'confirmada', [A2]: 'confirmada', [A3]: 'espera' });
 
   estado.usuario = aluno(A3);
-  const r = await chamar(agenda, 'GET', { eventos: '1' });
+  const r = await chamar(agenda, 'GET', { de: dia(8).slice(0, 10), ate: dia(12).slice(0, 10) });
   const ev = r.corpo.eventos.find((e) => e.agendaId === 'ev1');
   assert.deepEqual([ev.vagas, ev.confirmados, ev.naEspera], [2, 2, 1]);
   assert.deepEqual(ev.minha, { situacao: 'espera', posicao: 1 });

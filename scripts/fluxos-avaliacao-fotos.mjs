@@ -29,7 +29,7 @@ console.log("Treinador: ficha do aluno");
     await esperarTexto("Rebeca", 12000);
     confere(!(await temTexto("Histórico de avaliações")) && !(await temTexto("Registrar medidas")), "Resumo não repete medidas e histórico (ficam em Evolução)");
 
-    await clicarTexto("Evolução", { seletor: "[aria-pressed]" });
+    await clicarTexto("Evolução", { seletor: "[role=tab]" });
     await dormir(1500);
     await abrirRecolhidos();
     confere(await temTexto("Corpo: peso e medidas"), "Evolução tem o corpo (peso, cintura, gordura)");
@@ -56,9 +56,9 @@ console.log("Treinador: ficha do aluno");
     await ev(`[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Cancelar')?.click()`);
     await dormir(300);
 
-    await clicarTexto("Avaliações", { seletor: "[aria-pressed]" });
+    await ev(`document.querySelector('[data-testid="evolucao-avaliacoes"] button').click()`);
     await dormir(1200);
-    confere(await temTexto("Avaliações registradas"), "aba Avaliações é o registro e o histórico");
+    confere(await temTexto("Registrar avaliação"), "a seção Avaliações é o registro e o histórico");
     confere(!(await temTexto("Acompanhamento por fotos")) && !(await temTexto("Comparar fotos (antes e depois)")), "sem cartão de fotos repetido nas Avaliações");
     confere((await temTexto("Registrar avaliação")) && (await temTexto("Pedir ao aluno")), "registrar e pedir (uma vez só)");
     await clicarTexto("Registrar avaliação");
@@ -77,10 +77,9 @@ console.log("Aluno");
     confere((await ev(`document.querySelectorAll('img[alt="Frente"]').length`)) >= 2, "o aluno vê as fotos que enviou e as do treinador");
     confere((await temTexto("Comparar antes e depois")) && (await temTexto("Nova rodada")), "comparar e enviar novas fotos");
     await foto("fotos-evolucao-aluno");
-    await clicarTexto("Avaliações", { seletor: "[role=tab]" });
+    await ev(`document.querySelector('[data-testid="evolucao-avaliacoes"] button').click()`);
     await dormir(1200);
-    confere(!(await temTexto("Comparar antes e depois")), "a aba Avaliações não repete as fotos");
-    confere(await temTexto("Nova avaliação"), "a aba Avaliações registra avaliações");
+    confere(await temTexto("Nova avaliação"), "a seção Avaliações (na aba Corpo) registra avaliações");
   });
   confere(!erros.some(ruido), "sem erros de console");
 }

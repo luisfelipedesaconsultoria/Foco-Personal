@@ -31,7 +31,7 @@ export default function AvaliacaoDoAluno({ aluno, onSalvo }) {
 
   return (
     <Card className="!p-4">
-      <label className="block text-[0.75rem] font-bold text-muted">
+      <label className="block text-legenda font-bold text-texto-2">
         Modelo de avaliação deste aluno
         <select className={inputCls} value={modelo} onChange={(e) => setModelo(e.target.value)} aria-label="Modelo de avaliação do aluno">
           <option value="">Escolher na hora</option>
@@ -45,7 +45,7 @@ export default function AvaliacaoDoAluno({ aluno, onSalvo }) {
           </optgroup>
         </select>
       </label>
-      <label className="block text-[0.75rem] font-bold text-muted mt-3">
+      <label className="block text-legenda font-bold text-texto-2 mt-3">
         Pedir ao aluno automaticamente
         <select className={inputCls} value={intervalo} onChange={(e) => setIntervalo(e.target.value)} aria-label="Intervalo entre avaliações">
           {INTERVALOS.map(([v, r]) => <option key={v} value={v}>{r}</option>)}

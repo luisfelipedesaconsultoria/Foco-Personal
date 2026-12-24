@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { BotaoPequeno } from "./ui";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAgenda, useResumo, useHRSessions, useTreinoAtribuido } from "../hooks/useData";
 import { hojeLocal, horaDe, aparenciaDe, diaCompleto } from "../lib/agendaUi";
 import { ArcoSegmentado, Blocos } from "./Medidores";
@@ -7,8 +8,8 @@ import RotinaSemana from "./RotinaSemana";
 import CheckinRapido from "./CheckinRapido";
 import { diasDaSemana } from "../lib/checkinDiario";
 import { IconDumbbell, IconPin, IconTimer, IconHeartbeat, IconArrowRight, IconCheck, IconChevronRight } from "../icons";
+import { plural, verboFaltar } from "../lib/format";
 
-const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 
 // O atendimento de hoje (presencial) ou, sem ele, o treino do dia: o que importa agora, usado pela frase do campo.
 function useAgora(aluno) {
@@ -43,8 +44,8 @@ export function useInicioPronto() {
 export function EsqueletoInicio() {
   return (
     <div className="space-y-6" role="status" aria-label="Carregando o seu dia" data-testid="esqueleto-inicio">
-      <div className="h-[64px] rounded-[18px] bg-surface animate-pulse" />
-      <div className="h-[150px] rounded-[18px] bg-surface animate-pulse" />
+      <div className="h-[64px] rounded-cartao bg-superficie animate-pulse" />
+      <div className="h-[150px] rounded-cartao bg-superficie animate-pulse" />
     </div>
   );
 }
@@ -60,9 +61,9 @@ export function FraseDoDia({ aluno }) {
   if (proximo) {
     frase = <>Seu atendimento{personal ? ` com ${personal}` : ""} é <b>hoje às {horaDe(proximo.quando)}</b>.</>;
   } else if (treino) {
-    frase = faltam > 0 ? <>Hoje é dia de <b>{nomeTreino}</b>. Faltam <b>{plural(faltam, "treino", "treinos")}</b> para fechar a semana.</> : <>Hoje é dia de <b>{nomeTreino}</b>. <b>Meta da semana batida.</b></>;
+    frase = faltam > 0 ? <>Hoje é dia de <b>{nomeTreino}</b>. {verboFaltar(faltam)} <b>{plural(faltam, "treino", "treinos")}</b> para fechar a semana.</> : <>Hoje é dia de <b>{nomeTreino}</b>. <b>Meta da semana batida.</b></>;
   } else {
-    frase = faltam > 0 ? <>Faltam <b>{plural(faltam, "treino", "treinos")}</b> para fechar a semana.</> : <><b>Meta da semana batida.</b> Aproveite o descanso.</>;
+    frase = faltam > 0 ? <>{verboFaltar(faltam)} <b>{plural(faltam, "treino", "treinos")}</b> para fechar a semana.</> : <><b>Meta da semana batida.</b> Aproveite o descanso.</>;
   }
   // A meta já está na frase e em "Sua semana": o topo só ganha chips quando há atendimento (onde e quanto tempo).
   const onde = proximo && (proximo.local || proximo.detalhe);
@@ -81,7 +82,7 @@ export function FraseDoDia({ aluno }) {
 
 // "Sua semana": treinos feitos contra a meta (arco com um segmento por treino), minutos de cardio (um bloco a cada 10 minutos)
 // e a rotina da semana (o check-in diário: energia, sono e humor, feito aqui mesmo ou pelo personal na chegada). O personal pode desligar (Meu painel).
-export function AneisSemana({ aluno }) {
+export function AneisSemana({ aluno, emEvolucao = false }) {
   const navigate = useNavigate();
   const { data: cardio } = useHRSessions();
   const { resumo, meta, feitos } = useMetaSemana(aluno);
@@ -90,23 +91,29 @@ export function AneisSemana({ aluno }) {
   const blocos = Math.min(20, Math.max(1, Math.round(metaMin / 10)));
   const hoje = hojeLocal();
   const [salvo, setSalvo] = useState(null); // check-in diário devolvido pelo servidor depois do check-in rápido
-  const [fazendo, setFazendo] = useState(false);
+  // O + do aluno ("Como você está hoje") chega aqui com ?checkin=1 e abre a folha direto.
+  const [params, setParams] = useSearchParams();
+  const [fazendo, setFazendo] = useState(params.get("checkin") === "1");
+  const fecharCheckin = () => {
+    setFazendo(false);
+    if (params.get("checkin")) setParams({}, { replace: true });
+  };
   const checkins = salvo || resumo?.semana?.checkins;
   return (
     <section data-testid="aneis-semana" aria-label="Sua semana">
       <div className="flex items-baseline justify-between mb-3">
-        <h2 className="text-[1.0625rem] font-extrabold">Sua semana</h2>
-        <button onClick={() => navigate("/aluno/avaliacao")} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center toque">Detalhes</button>
+        <h2 className="text-secao font-extrabold">Sua semana</h2>
+        {!emEvolucao && <BotaoPequeno onClick={() => navigate("/aluno/avaliacao")} className="toque">Detalhes</BotaoPequeno>}
       </div>
       <div className="flex items-center gap-5">
         <ArcoSegmentado total={meta} feitos={feitos} size={108} rotulo={`Treinos: ${feitos} de ${meta}`}>
-          <span className="numeral text-[2.25rem]">{feitos}</span>
-          <span className="text-[0.6875rem] text-muted mt-0.5">de {meta}</span>
-          <span className="rotulo-atleta text-muted text-[0.6875rem] mt-1">treinos</span>
+          <span className="numeral text-display">{feitos}</span>
+          <span className="text-selo text-texto-2 mt-0.5">de {meta}</span>
+          <span className="rotulo-atleta text-texto-2 text-selo mt-1">treinos</span>
         </ArcoSegmentado>
         <button onClick={() => navigate("/aluno/cardio")} data-testid="semana-cardio" aria-label={`Cardio: ${minutos} de ${metaMin} minutos. Toque para treinar cardio`} className="flex-1 min-w-0 text-left toque min-h-[44px]">
-          <div className="flex items-center gap-1.5 text-[0.75rem] font-bold text-muted"><IconHeartbeat size={15} /> Cardio <span className="text-greenText font-extrabold ml-auto">{aluno?.regras?.cardio?.extra === false ? "Aula ao vivo" : "Treinar"} ›</span></div>
-          <div className="mt-1"><span className="numeral text-[1.75rem]">{minutos}</span> <span className="text-[0.75rem] text-muted font-bold">de {metaMin} min</span></div>
+          <div className="flex items-center gap-1.5 text-legenda font-bold text-texto-2"><IconHeartbeat size={15} /> Cardio <span className="text-marca-texto font-extrabold ml-auto">{aluno?.regras?.cardio?.extra === false ? "Aula ao vivo" : "Treinar"} ›</span></div>
+          <div className="mt-1"><span className="numeral text-numero-grande">{minutos}</span> <span className="text-legenda text-texto-2 font-bold">de {metaMin} min</span></div>
           <Blocos total={blocos} feitos={Math.min(blocos, Math.floor(minutos / 10))} className="mt-2" rotulo={`Cardio: ${minutos} de ${metaMin} minutos`} />
         </button>
       </div>
@@ -119,8 +126,23 @@ export function AneisSemana({ aluno }) {
         onFazer={() => setFazendo(true)}
         feitoHoje={!!checkins?.hoje}
       />
-      {fazendo && <CheckinRapido inicial={(checkins?.dias || []).find((d) => d.data === hoje)} onClose={() => setFazendo(false)} onSalvo={setSalvo} />}
+      {fazendo && <CheckinRapido inicial={(checkins?.dias || []).find((d) => d.data === hoje)} onClose={fecharCheckin} onSalvo={setSalvo} />}
     </section>
+  );
+}
+
+// "Sua semana" no Início em uma linha (treinos e cardio), que abre a Evolução, onde moram os anéis, a rotina e o check-in.
+export function ResumoSemana({ aluno }) {
+  const navigate = useNavigate();
+  const { data: cardio } = useHRSessions();
+  const { resumo, meta, feitos } = useMetaSemana(aluno);
+  const minutos = Math.round(cardio?.semana?.minutosAtivos ?? resumo?.semana?.cardioMinutos ?? 0);
+  const metaMin = cardio?.semana?.meta || 150;
+  return (
+    <button onClick={() => navigate("/aluno/avaliacao")} data-testid="resumo-semana" className="w-full flex items-center gap-3 min-h-[52px] text-left toque">
+      <span className="flex-1 min-w-0 text-apoio"><b className="font-extrabold">Sua semana</b> <span className="text-texto-2">· {feitos} de {meta} treinos · {minutos} de {metaMin} min de cardio</span></span>
+      <IconChevronRight size={15} color="rgb(var(--cor-texto-2))" />
+    </button>
   );
 }
 
@@ -143,7 +165,7 @@ export function SemanaTira({ aluno }) {
   const linha = "w-full flex items-center gap-3 min-h-[52px] py-2 text-left toque";
   return (
     <>
-      <div data-testid="semana-tira" className="sticky top-0 z-20 -mx-[18px] px-[18px] py-2 -my-2 bg-bg">
+      <div data-testid="semana-tira" className="sticky top-0 z-20 -mx-[18px] px-[18px] py-2 -my-2 bg-fundo">
       <div role="group" aria-label={`Sua semana. ${texto}`} className="flex gap-1.5">
         {dias.map(({ data: d, rotulo }) => {
           const feito = treinadas.has(d);
@@ -152,25 +174,25 @@ export function SemanaTira({ aluno }) {
           const tem = (agenda?.eventos || []).some((e) => e.dia === d && e.tipo !== "pagamento");
           const nome = diaCompleto(d);
           return (
-            <button key={d} type="button" data-dia={d} aria-pressed={aberto === d} aria-label={`${nome}${feito ? ", treino feito" : ""}${tem ? ", tem programação" : ""}`} onClick={() => setAberto(aberto === d ? null : d)} className={`toque flex-1 h-[64px] rounded-[12px] flex flex-col items-center justify-center gap-0.5 ${ehHoje ? "bg-green text-onGreen" : "bg-surface"} ${futuro && aberto !== d ? "opacity-70" : ""} ${aberto === d ? "ring-2 ring-green ring-offset-1 ring-offset-bg" : ""}`}>
-              <span className={`text-[0.6875rem] font-extrabold tracking-[0.06em] ${ehHoje ? "opacity-80" : "text-muted"}`}>{rotulo}</span>
-              <span className="numeral text-[1.125rem]">{Number(d.slice(8, 10))}</span>
-              <span className={`foco-ponto ${feito ? (ehHoje ? "" : "text-green") : tem ? "opacity-60" : "opacity-20"}`} aria-hidden="true" />
+            <button key={d} type="button" data-dia={d} aria-pressed={aberto === d} aria-label={`${nome}${feito ? ", treino feito" : ""}${tem ? ", tem programação" : ""}`} onClick={() => setAberto(aberto === d ? null : d)} className={`toque flex-1 h-[64px] rounded-controle flex flex-col items-center justify-center gap-0.5 ${ehHoje ? "bg-marca text-sobre-marca" : "bg-superficie"} ${futuro && aberto !== d ? "opacity-70" : ""} ${aberto === d ? "ring-2 ring-marca ring-offset-1 ring-offset-fundo" : ""}`}>
+              <span className={`text-selo font-extrabold tracking-[0.06em] ${ehHoje ? "opacity-80" : "text-texto-2"}`}>{rotulo}</span>
+              <span className="numeral text-secao">{Number(d.slice(8, 10))}</span>
+              <span className={`foco-ponto ${feito ? (ehHoje ? "" : "text-marca") : tem ? "opacity-60" : "opacity-20"}`} aria-hidden="true" />
             </button>
           );
         })}
       </div>
       </div>
       {aberto && (
-        <section className="-mt-2 rounded-[16px] bg-surface px-3.5 py-1.5 page-enter" aria-label={`Programação de ${diaCompleto(aberto)}`} data-testid="semana-dia">
-          <div className="pt-2 text-[0.75rem] font-extrabold uppercase tracking-wider text-muted">{aberto === hoje ? "Hoje" : diaCompleto(aberto)}</div>
-          <ul className="divide-y divide-line">
+        <section className="-mt-2 rounded-cartao bg-superficie px-3.5 py-1.5 page-enter" aria-label={`Programação de ${diaCompleto(aberto)}`} data-testid="semana-dia">
+          <div className="pt-2 text-legenda font-extrabold uppercase tracking-wider text-texto-2">{aberto === hoje ? "Hoje" : diaCompleto(aberto)}</div>
+          <ul className="divide-y divide-linha">
             {comTreinoDeHoje ? (
               <li>
                 <button type="button" onClick={() => navigate("/aluno/treino")} className={linha}>
-                  <IconDumbbell size={19} color="rgb(var(--c-marca-texto))" />
-                  <span className="flex-1 min-w-0"><b className="block text-[0.9375rem] break-words">{treino.treinoHoje.title}</b><span className="block text-[0.75rem] text-muted">Treino de hoje · {plural(treino.treinoHoje.exercicios.length, "exercício", "exercícios")}</span></span>
-                  <IconChevronRight size={15} color="rgb(var(--c-muted))" />
+                  <IconDumbbell size={19} color="rgb(var(--cor-marca-texto))" />
+                  <span className="flex-1 min-w-0"><b className="block text-corpo break-words">{treino.treinoHoje.title}</b><span className="block text-legenda text-texto-2">Treino de hoje · {plural(treino.treinoHoje.exercicios.length, "exercício", "exercícios")}</span></span>
+                  <IconChevronRight size={15} color="rgb(var(--cor-texto-2))" />
                 </button>
               </li>
             ) : null}
@@ -181,14 +203,14 @@ export function SemanaTira({ aluno }) {
                 <li key={e.id}>
                   <button type="button" onClick={() => e.destino && navigate(e.destino)} className={linha}>
                     <span style={{ color: t.cor }} className="flex-shrink-0"><Icone size={19} /></span>
-                    <span className="flex-1 min-w-0"><b className="block text-[0.9375rem] break-words">{e.titulo}</b><span className="block text-[0.75rem] text-muted truncate">{[t.rotulo, !t.semHora && e.quando ? horaDe(e.quando) : null, e.detalhe].filter(Boolean).join(" · ")}</span></span>
-                    {e.feita || e.tipo === "treino" || e.tipo === "cardio" ? <IconCheck size={16} color="rgb(var(--c-marca-texto))" /> : <IconChevronRight size={15} color="rgb(var(--c-muted))" />}
+                    <span className="flex-1 min-w-0"><b className="block text-corpo break-words">{e.titulo}</b><span className="block text-legenda text-texto-2 truncate">{[t.rotulo, !t.semHora && e.quando ? horaDe(e.quando) : null, e.detalhe].filter(Boolean).join(" · ")}</span></span>
+                    {e.feita || e.tipo === "treino" || e.tipo === "cardio" ? <IconCheck size={16} color="rgb(var(--cor-marca-texto))" /> : <IconChevronRight size={15} color="rgb(var(--cor-texto-2))" />}
                   </button>
                 </li>
               );
             })}
             {!comTreinoDeHoje && !eventos.length ? (
-              <li className="py-3 text-[0.8125rem] text-muted leading-relaxed">{treinadas.has(aberto) ? "Treino feito neste dia." : aberto < hoje ? "Nada registrado neste dia." : "Nada programado para este dia. Descanso também faz parte do plano."}</li>
+              <li className="py-3 text-apoio text-texto-2 leading-relaxed">{treinadas.has(aberto) ? "Treino feito neste dia." : aberto < hoje ? "Nada registrado neste dia." : "Nada programado para este dia. Descanso também faz parte do plano."}</li>
             ) : null}
           </ul>
         </section>
@@ -200,13 +222,13 @@ export function SemanaTira({ aluno }) {
 // Aviso do personal com barra lateral e uma ação à direita (sem caixa).
 export function AvisoDoPersonal({ titulo, texto, acao, onClick, ...rest }) {
   return (
-    <button onClick={onClick} className="w-full text-left flex items-center gap-3 border-l-[3px] border-green pl-4 pr-1 py-1 toque" {...rest}>
+    <button onClick={onClick} className="w-full text-left flex items-center gap-3 border-l-[3px] border-marca pl-4 pr-1 py-1 toque" {...rest}>
       <span className="flex-1 min-w-0">
-        <span className="block rotulo-atleta text-muted">Do seu personal</span>
-        <span className="block font-bold text-[0.9375rem] mt-1 leading-snug">{titulo}</span>
-        {texto && <span className="block text-[0.75rem] text-muted truncate mt-0.5">{texto}</span>}
+        <span className="block rotulo-atleta text-texto-2">Do seu personal</span>
+        <span className="block font-bold text-corpo mt-1 leading-snug">{titulo}</span>
+        {texto && <span className="block text-legenda text-texto-2 truncate mt-0.5">{texto}</span>}
       </span>
-      <span className="inline-flex items-center gap-1 text-[0.8125rem] font-extrabold text-greenText flex-shrink-0">{acao} <IconArrowRight size={16} /></span>
+      <span className="inline-flex items-center gap-1 text-apoio font-extrabold text-marca-texto flex-shrink-0">{acao} <IconArrowRight size={16} /></span>
     </button>
   );
 }

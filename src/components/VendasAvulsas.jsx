@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Badge, Card, EmptyState, ErrorState, ListaSkeleton, OutlineButton, PrimaryButton, Recolhe, RotuloCampo, Sheet } from "./ui";
+import { Badge, Card, EmptyState, ErrorState, ListaSkeleton, OutlineButton, PrimaryButton, Recolhe, RotuloCampo, Sheet, BotaoPequeno } from "./ui";
 import { useToast } from "./Toast";
 import { useAvaliados, useAvaliadosAcoes, useVendas, useVendasAcoes } from "../hooks/useData";
 import { formatBRL, formatDateBR } from "../lib/format";
@@ -8,14 +8,14 @@ import { textoDoSaldo } from "../lib/vendas";
 import { IconPlus, IconWallet } from "../icons";
 
 const VISIVEIS = 6;
-const COR_PAGO = ["rgb(var(--c-sucesso-texto))", "rgb(var(--c-marca) / 0.14)"];
-const COR_ABERTO = ["rgb(var(--c-atencao-texto))", "rgb(var(--c-atencao-texto) / 0.14)"];
+const COR_PAGO = ["rgb(var(--cor-sucesso-texto))", "rgb(var(--cor-marca) / 0.14)"];
+const COR_ABERTO = ["rgb(var(--cor-atencao-texto))", "rgb(var(--cor-atencao-texto) / 0.14)"];
 
 function Numero({ rotulo, valor, testid }) {
   return (
     <div className="min-w-0">
-      <div className="text-[0.6875rem] font-bold uppercase tracking-wide text-muted">{rotulo}</div>
-      <div className="font-num text-[1.25rem] leading-tight mt-1 break-words" data-testid={testid}>{valor}</div>
+      <div className="text-selo font-bold uppercase tracking-wide text-texto-2">{rotulo}</div>
+      <div className="font-num text-numero-medio leading-tight mt-1 break-words" data-testid={testid}>{valor}</div>
     </div>
   );
 }
@@ -24,13 +24,13 @@ function Numero({ rotulo, valor, testid }) {
 function LinhaVenda({ v, onClick }) {
   const [cor, fundo] = v.status === "pago" ? COR_PAGO : COR_ABERTO;
   return (
-    <button onClick={onClick} className="toque w-full min-h-[60px] rounded-[14px] bg-surface2 px-3.5 py-2.5 text-left flex items-center justify-between gap-3" data-testid="venda-linha">
+    <button onClick={onClick} className="toque w-full min-h-[60px] rounded-cartao bg-superficie-2 px-3.5 py-2.5 text-left flex items-center justify-between gap-3" data-testid="venda-linha">
       <span className="min-w-0">
-        <span className="block font-bold text-[0.9375rem] break-words">{v.pessoa.nome}</span>
-        <span className="block text-[0.75rem] text-muted mt-0.5 break-words">{[v.titulo, textoDoSaldo(v)].filter(Boolean).join(" · ")}</span>
+        <span className="block font-bold text-corpo break-words">{v.pessoa.nome}</span>
+        <span className="block text-legenda text-texto-2 mt-0.5 break-words">{[v.titulo, textoDoSaldo(v)].filter(Boolean).join(" · ")}</span>
       </span>
       <span className="text-right flex-shrink-0">
-        <span className="block font-num text-[0.9375rem]">{formatBRL(v.valorTotal)}</span>
+        <span className="block font-num text-corpo">{formatBRL(v.valorTotal)}</span>
         <span className="block mt-1"><Badge color={cor} bg={fundo}>{v.status === "pago" ? "Recebido" : "A receber"}</Badge></span>
       </span>
     </button>
@@ -71,14 +71,14 @@ function DetalheVenda({ v, onClose, onMudou }) {
     <Sheet title={v.titulo} onClose={onClose}>
       <dl className="grid gap-2" data-testid="venda-detalhe">
         {linhas.map(([r, t]) => (
-          <div key={r} className="flex items-start justify-between gap-4 text-[0.875rem]">
-            <dt className="text-muted flex-shrink-0">{r}</dt>
+          <div key={r} className="flex items-start justify-between gap-4 text-corpo">
+            <dt className="text-texto-2 flex-shrink-0">{r}</dt>
             <dd className="font-bold text-right break-words">{t}</dd>
           </div>
         ))}
       </dl>
       {v.tipo === "pacote" && (
-        <div className="text-[0.75rem] text-muted mt-3 leading-relaxed">
+        <div className="text-legenda text-texto-2 mt-3 leading-relaxed">
           Cada dia de aula dá baixa sozinho: atendimento registrado por você ou presença marcada, a partir do dia da venda. Para uma aula que o sistema não viu, use o botão abaixo.
         </div>
       )}
@@ -117,17 +117,17 @@ function Avaliados({ lista, onMudou }) {
   };
   return (
     <Recolhe titulo="Quem ainda não é aluno" resumo={lista.length ? `${lista.length} ${lista.length === 1 ? "pessoa" : "pessoas"}` : "Ninguém ainda"} data-testid="vendas-avaliados">
-      {lista.length === 0 && <div className="text-[0.8125rem] text-muted leading-relaxed">As pessoas a quem você vender uma aula ou fizer uma avaliação avulsa ficam aqui, sem precisar ser alunos.</div>}
+      {lista.length === 0 && <div className="text-apoio text-texto-2 leading-relaxed">As pessoas a quem você vender uma aula ou fizer uma avaliação avulsa ficam aqui, sem precisar ser alunos.</div>}
       <div className="grid gap-2">
         {lista.map((a) => (
-          <div key={a.id} className="rounded-[14px] bg-surface2 px-3.5 py-2.5" data-testid="avaliado-linha">
-            <div className="font-bold text-[0.9375rem] break-words">{a.nome}</div>
-            <div className="text-[0.75rem] text-muted mt-0.5">{[a.telefone, a.consentimento ? "Autorizou o uso dos dados" : "Sem autorização registrada"].filter(Boolean).join(" · ")}</div>
+          <div key={a.id} className="rounded-cartao bg-superficie-2 px-3.5 py-2.5" data-testid="avaliado-linha">
+            <div className="font-bold text-corpo break-words">{a.nome}</div>
+            <div className="text-legenda text-texto-2 mt-0.5">{[a.telefone, a.consentimento ? "Autorizou o uso dos dados" : "Sem autorização registrada"].filter(Boolean).join(" · ")}</div>
             <div className="flex flex-wrap gap-2 mt-2">
-              <button onClick={() => navigate(`/treinador/vender?avaliado=${a.id}`)} className="f-btn-sm f-btn-s btn-3d justify-center" aria-label={`Vender para ${a.nome}`}>Vender</button>
-              <button onClick={() => navigate(`/treinador/avaliacao-avulsa?avaliado=${a.id}`)} className="f-btn-sm f-btn-s btn-3d justify-center" aria-label={`Avaliar ${a.nome}`}>Avaliar</button>
-              <button onClick={() => navigate("/treinador/alunos/novo", { state: { avaliado: { nome: a.nome, email: a.email, telefone: a.telefone } } })} className="f-btn-sm f-btn-s btn-3d justify-center" aria-label={`Cadastrar ${a.nome} como aluno`}>Virar aluno</button>
-              <button onClick={() => apagar(a)} className="f-btn-sm f-btn-s btn-3d justify-center" aria-label={`Apagar a ficha de ${a.nome}`}>{apagando === a.id ? "Toque de novo" : "Apagar ficha"}</button>
+              <BotaoPequeno onClick={() => navigate(`/treinador/vender?avaliado=${a.id}`)}  aria-label={`Vender para ${a.nome}`}>Vender</BotaoPequeno>
+              <BotaoPequeno onClick={() => navigate(`/treinador/avaliacao-avulsa?avaliado=${a.id}`)}  aria-label={`Avaliar ${a.nome}`}>Avaliar</BotaoPequeno>
+              <BotaoPequeno onClick={() => navigate("/treinador/alunos/novo", { state: { avaliado: { nome: a.nome, email: a.email, telefone: a.telefone } } })}  aria-label={`Cadastrar ${a.nome} como aluno`}>Virar aluno</BotaoPequeno>
+              <BotaoPequeno onClick={() => apagar(a)}  aria-label={`Apagar a ficha de ${a.nome}`}>{apagando === a.id ? "Toque de novo" : "Apagar ficha"}</BotaoPequeno>
             </div>
           </div>
         ))}
@@ -165,6 +165,7 @@ export default function VendasAvulsas() {
           <Numero rotulo="Aulas restantes" valor={String(resumo.aulasRestantes)} testid="vendas-aulas-restantes" />
         </div>
         <PrimaryButton onClick={() => navigate("/treinador/vender")} className="mt-4" data-testid="vendas-nova"><IconPlus size={16} /> Nova venda</PrimaryButton>
+        <OutlineButton onClick={() => navigate("/treinador/avaliacao-avulsa")} data-testid="vendas-avaliacao-avulsa">Avaliação avulsa</OutlineButton>
       </Card>
 
       <div className="mt-4">
@@ -174,7 +175,7 @@ export default function VendasAvulsas() {
           <div className="grid gap-2" data-testid="vendas-lista">
             {mostrar.map((v) => <LinhaVenda key={v.id} v={v} onClick={() => setAberta(v.id)} />)}
             {vendas.length > VISIVEIS && (
-              <button onClick={() => setTodas((t) => !t)} className="min-h-[44px] text-[0.8125rem] font-bold text-greenText">
+              <button onClick={() => setTodas((t) => !t)} className="min-h-[44px] text-apoio font-bold text-marca-texto">
                 {todas ? "Mostrar menos" : `Ver todas (${vendas.length})`}
               </button>
             )}

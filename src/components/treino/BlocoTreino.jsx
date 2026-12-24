@@ -5,7 +5,7 @@ import { youtubeId, miniatura, embedLoop } from "../../lib/youtube";
 import { suave } from "../../lib/tema";
 import { IconCheck, IconPlay, IconDumbbell } from "../../icons";
 
-const MARCA = "rgb(var(--c-marca))";
+const MARCA = "rgb(var(--cor-marca))";
 const ROTULO = { reps: "Repetições", min: "Minutos", s: "Segundos", m: "Metros" };
 
 const kgTxt = (n) => String(Math.round(Number(n) * 100) / 100).replace(".", ",");
@@ -19,18 +19,18 @@ const quandoTxt = (iso) => {
 
 // Sugestão de carga para hoje, com o motivo: subir, manter, reduzir (pelo que o aluno marcou nos treinos) ou, com dor, avisar o personal.
 const SUGESTAO = {
-  subir: { texto: (kgn) => `Hoje tente ${kgn} kg`, cor: "text-greenText", fundo: "bg-greenDim" },
-  manter: { texto: (kgn) => `Mantenha ${kgn} kg`, cor: "text-muted", fundo: "bg-surface" },
-  reduzir: { texto: (kgn) => `Hoje use ${kgn} kg (um pouco menos)`, cor: "", fundo: "", estilo: { color: "rgb(var(--c-atencao-texto))", background: "rgba(232,162,61,0.16)" } },
-  trocar: { texto: (kgn) => `Dor: vá com ${kgn} kg e avise seu personal`, cor: "", fundo: "", estilo: { color: "rgb(var(--c-vermelho-texto))", background: "rgba(229,72,77,0.14)" } },
+  subir: { texto: (kgn) => `Hoje tente ${kgn} kg`, cor: "text-marca-texto", fundo: "bg-marca-fraca" },
+  manter: { texto: (kgn) => `Mantenha ${kgn} kg`, cor: "text-texto-2", fundo: "bg-superficie" },
+  reduzir: { texto: (kgn) => `Hoje use ${kgn} kg (um pouco menos)`, cor: "", fundo: "", estilo: { color: "rgb(var(--cor-atencao-texto))", background: "rgba(232,162,61,0.16)" } },
+  trocar: { texto: (kgn) => `Dor: vá com ${kgn} kg e avise seu personal`, cor: "", fundo: "", estilo: { color: "rgb(var(--cor-vermelho-texto))", background: "rgba(229,72,77,0.14)" } },
 };
 
 function Sugestao({ sugestao, compacto }) {
   const s = SUGESTAO[sugestao.acao] || SUGESTAO.subir;
   return (
     <div className="mt-1">
-      <span className={`inline-block rounded-[7px] px-2.5 py-0.5 text-[0.75rem] font-extrabold ${s.fundo} ${s.cor}`} style={s.estilo}>{s.texto(kgTxt(sugestao.cargaSugerida))}</span>
-      {!compacto && sugestao.motivo && <div className="text-[0.75rem] text-muted mt-1 leading-snug">{sugestao.motivo}</div>}
+      <span className={`inline-block rounded-selo px-2.5 py-0.5 text-legenda font-extrabold ${s.fundo} ${s.cor}`} style={s.estilo}>{s.texto(kgTxt(sugestao.cargaSugerida))}</span>
+      {!compacto && sugestao.motivo && <div className="text-legenda text-texto-2 mt-1 leading-snug">{sugestao.motivo}</div>}
     </div>
   );
 }
@@ -42,19 +42,19 @@ export function UltimaVez({ ultima, rodada, sugestao, compacto = false }) {
   const s = ultima.series[rodada] || ultima.series[ultima.series.length - 1];
   const partes = ultima.series.map((x) => `${x.reps ?? "—"}${x.carga != null ? `×${kgTxt(x.carga)}` : ""}`).join("  ·  ");
   return (
-    <div className={`rounded-xl bg-surface2 px-3 ${compacto ? "py-1.5" : "py-2"} text-[0.8125rem] leading-snug`} aria-label="Última vez neste exercício">
+    <div className={`rounded-controle bg-superficie-2 px-3 ${compacto ? "py-1.5" : "py-2"} text-apoio leading-snug`} aria-label="Última vez neste exercício">
       <div className="flex items-baseline justify-between gap-2">
-        <span className="font-extrabold text-greenText">
+        <span className="font-extrabold text-marca-texto">
           Última vez{ultima.quando ? ` · ${quandoTxt(ultima.quando)}` : ""}
         </span>
-        {ultima.melhor && <span className="text-[0.75rem] font-bold text-muted">melhor {kgTxt(ultima.melhor.carga)} kg</span>}
+        {ultima.melhor && <span className="text-legenda font-bold text-texto-2">melhor {kgTxt(ultima.melhor.carga)} kg</span>}
       </div>
       {s && s.carga != null && (
         <div className="font-bold mt-0.5">
-          {kgTxt(s.carga)} kg <span className="text-muted font-semibold">× {s.reps ?? "—"} (série {(s.serie ?? rodada) + 1})</span>
+          {kgTxt(s.carga)} kg <span className="text-texto-2 font-semibold">× {s.reps ?? "—"} (série {(s.serie ?? rodada) + 1})</span>
         </div>
       )}
-      {!compacto && <div className="text-muted text-[0.75rem] mt-0.5">{partes}</div>}
+      {!compacto && <div className="text-texto-2 text-legenda mt-0.5">{partes}</div>}
       {sugestao && <Sugestao sugestao={sugestao} compacto={compacto} />}
     </div>
   );
@@ -83,7 +83,7 @@ export default function BlocoTreino({ bloco, indice, total, rodada, ativoId, onA
     itemAtivo && !serieFeita(itemAtivo, rodada) && (itemAtivo.series || [])[rodada] ? (
       <div className={classe} aria-label={`Registrar ${nomeLimpo(itemAtivo.nome)}`}>
         {(itemAtivo.faixa || itemAtivo.rir != null) && (
-          <div className="mb-2 text-[0.8125rem] font-extrabold" style={{ color: "rgb(var(--c-marca-texto))" }}>
+          <div className="mb-2 text-apoio font-extrabold" style={{ color: "rgb(var(--cor-marca-texto))" }}>
             {itemAtivo.faixa ? `Meta: ${itemAtivo.faixa[0] === itemAtivo.faixa[1] ? itemAtivo.faixa[0] : `${itemAtivo.faixa[0]}–${itemAtivo.faixa[1]}`} repetições` : ""}
             {itemAtivo.faixa && itemAtivo.rir != null ? " · " : ""}
             {itemAtivo.rir != null ? (itemAtivo.rir === 0 ? "até a falha" : `deixe ${itemAtivo.rir} na reserva`) : ""}
@@ -95,8 +95,8 @@ export default function BlocoTreino({ bloco, indice, total, rodada, ativoId, onA
           {!unAtivo.sem_carga && <Contador compacto rotulo="Carga" valor={vAtivo.carga} unidade="kg" placeholder="0" onMenos={onAjustar(itemAtivo.id, "carga", -1, 2.5, 0)} onMais={onAjustar(itemAtivo.id, "carga", 1, 2.5, 0)} />}
         </div>
         {itemAtivo.obs && (
-          <div className="mt-3 rounded-[14px] bg-surface2 px-3.5 py-2.5 text-[0.8125rem] leading-relaxed">
-            <span className="font-extrabold text-greenText">Recado do treinador: </span>
+          <div className="mt-3 rounded-cartao bg-superficie-2 px-3.5 py-2.5 text-apoio leading-relaxed">
+            <span className="font-extrabold text-marca-texto">Recado do treinador: </span>
             {itemAtivo.obs}
           </div>
         )}
@@ -106,25 +106,25 @@ export default function BlocoTreino({ bloco, indice, total, rodada, ativoId, onA
 
   return (
     <>
-      <div className="mt-4 rounded-[28px] border p-4 relative overflow-hidden" style={{ borderColor: suave(MARCA, 45), background: `${suave(MARCA, 16)}` }}>
+      <div className="mt-4 rounded-folha border p-4 relative overflow-hidden" style={{ borderColor: suave(MARCA, 45), background: `${suave(MARCA, 16)}` }}>
         <div className="flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-2 text-[0.6875rem] font-extrabold tracking-[0.14em] uppercase" style={{ color: "rgb(var(--c-marca-texto))" }}>
+          <span className="inline-flex items-center gap-2 text-selo font-extrabold tracking-[0.14em] uppercase" style={{ color: "rgb(var(--cor-marca-texto))" }}>
             <span className="ponto-ao-vivo" /> {m?.nome || "Bloco"} · {n} exercícios · bloco {indice} de {total}
           </span>
-          <span className="font-num text-[0.9375rem] text-muted" aria-label="Tempo de treino">{tempo}</span>
+          <span className="font-num text-corpo text-texto-2" aria-label="Tempo de treino">{tempo}</span>
         </div>
-        <h1 className="font-display font-bold text-[1.625rem] leading-tight mt-2">
+        <h1 className="font-display font-bold text-titulo leading-tight mt-2">
           Rodada {Math.min(rodada + 1, rodadas)} de {rodadas}
         </h1>
-        <div className="text-[0.8125rem] text-muted mt-1 leading-relaxed">
+        <div className="text-apoio text-texto-2 mt-1 leading-relaxed">
           {m?.resumo || `${bloco.itens.length} exercícios em sequência.`}
         </div>
         <div className="flex items-center gap-2 mt-3">
           <MetodoChip chave={bloco.metodo} onClick={() => onMetodo(bloco.metodo)} />
-          <span className="text-[0.75rem] font-bold text-muted">{feitasTotal}/{seriesTotal} séries</span>
+          <span className="text-legenda font-bold text-texto-2">{feitasTotal}/{seriesTotal} séries</span>
         </div>
-        <div className="mt-3 h-2 rounded-full bg-surface2 overflow-hidden" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label="Progresso do bloco">
-          <div className="h-full rounded-full bg-green transition-all duration-300" style={{ width: `${pct}%` }} />
+        <div className="mt-3 h-2 rounded-full bg-superficie-2 overflow-hidden" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label="Progresso do bloco">
+          <div className="h-full rounded-full bg-marca transition-all duration-300" style={{ width: `${pct}%` }} />
         </div>
       </div>
 
@@ -142,7 +142,7 @@ export default function BlocoTreino({ bloco, indice, total, rodada, ativoId, onA
           const tocando = tocandoId === e.id && vid;
           const podeEscolher = !fechado && !feitoAgora;
           return (
-            <li key={e.id} className={`rounded-[14px] border-2 overflow-hidden ${ativo ? "bg-surface shadow-card" : "bg-surface2/60"} ${fechado ? "opacity-60" : ""}`} style={{ borderColor: ativo ? MARCA : "rgb(var(--c-line))" }} aria-current={ativo ? "step" : undefined}>
+            <li key={e.id} className={`rounded-cartao border-2 overflow-hidden ${ativo ? "bg-superficie" : "bg-superficie-2/60"} ${fechado ? "opacity-60" : ""}`} style={{ borderColor: ativo ? MARCA : "rgb(var(--cor-linha))" }} aria-current={ativo ? "step" : undefined}>
               <div className="relative bg-black" style={{ aspectRatio: razao }}>
                 {tocando ? (
                   <iframe className="absolute inset-0 w-full h-full" src={embedLoop(vid)} title={`Vídeo: ${nomeLimpo(e.nome)}`} allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
@@ -150,31 +150,31 @@ export default function BlocoTreino({ bloco, indice, total, rodada, ativoId, onA
                   <button onClick={() => { setTocandoId(e.id); if (podeEscolher) onAtivar(e.id); }} aria-label={`Assistir ao vídeo: ${nomeLimpo(e.nome)}`} className="absolute inset-0 w-full h-full">
                     <img src={miniatura(vid)} alt="" loading="lazy" className="w-full h-full object-cover opacity-90" />
                     <span className="absolute inset-0 flex items-center justify-center bg-black/25">
-                      <span className="w-11 h-11 rounded-[12px] bg-green text-onGreen flex items-center justify-center">
-                        <IconPlay size={18} color="rgb(var(--c-on-marca))" filled />
+                      <span className="w-11 h-11 rounded-controle bg-marca text-sobre-marca flex items-center justify-center">
+                        <IconPlay size={18} color="rgb(var(--cor-on-marca))" filled />
                       </span>
                     </span>
                   </button>
                 ) : (
-                  <div className="absolute inset-0 flex items-center justify-center bg-surface2 text-muted">
+                  <div className="absolute inset-0 flex items-center justify-center bg-superficie-2 text-texto-2">
                     <IconDumbbell size={26} />
                   </div>
                 )}
-                <span className={`absolute top-2 left-2 w-8 h-8 rounded-[12px] flex items-center justify-center text-[0.875rem] font-extrabold pointer-events-none ${feitoAgora || fechado || ativo ? "bg-green text-onGreen" : "bg-black/60 text-white"}`}>
-                  {feitoAgora || fechado ? <IconCheck size={15} color="rgb(var(--c-on-marca))" /> : String.fromCharCode(65 + k)}
+                <span className={`absolute top-2 left-2 w-8 h-8 rounded-controle flex items-center justify-center text-corpo font-extrabold pointer-events-none ${feitoAgora || fechado || ativo ? "bg-marca text-sobre-marca" : "bg-black/60 text-white"}`}>
+                  {feitoAgora || fechado ? <IconCheck size={15} color="rgb(var(--cor-on-marca))" /> : String.fromCharCode(65 + k)}
                 </span>
               </div>
               <button onClick={() => podeEscolher && onAtivar(e.id)} disabled={!podeEscolher} className="block w-full text-left px-3 py-2.5 min-h-[44px]">
-                <span className="block font-bold text-[0.875rem] leading-tight">{nomeLimpo(e.nome)}</span>
-                <span className="block text-[0.75rem] text-muted mt-0.5">{fechado ? "Exercício encerrado" : feitoAgora ? `Feito: ${feitoAgora.reps ?? "—"} ${un.curto}${feitoAgora.carga ? ` · ${kgTxt(feitoAgora.carga)} kg` : ""}` : prescrito}</span>
+                <span className="block font-bold text-corpo leading-tight">{nomeLimpo(e.nome)}</span>
+                <span className="block text-legenda text-texto-2 mt-0.5">{fechado ? "Exercício encerrado" : feitoAgora ? `Feito: ${feitoAgora.reps ?? "—"} ${un.curto}${feitoAgora.carga ? ` · ${kgTxt(feitoAgora.carga)} kg` : ""}` : prescrito}</span>
                 {!fechado && !feitoAgora && ult && ult.carga != null && (
-                  <span className="block text-[0.75rem] font-bold mt-1" style={{ color: "rgb(var(--c-marca-texto))" }}>
+                  <span className="block text-legenda font-bold mt-1" style={{ color: "rgb(var(--cor-marca-texto))" }}>
                     Última vez: {kgTxt(ult.carga)} kg × {ult.reps ?? "—"}
                   </span>
                 )}
                 <span className="flex items-center gap-1 mt-2" aria-label="Rodadas deste exercício">
                   {(e.series || []).map((_, i) => (
-                    <span key={i} className={`h-1.5 flex-1 rounded-full ${serieFeita(e, i) ? "bg-green" : i === rodada && !fechado ? "bg-green/40" : "bg-line"}`} />
+                    <span key={i} className={`h-1.5 flex-1 rounded-full ${serieFeita(e, i) ? "bg-marca" : i === rodada && !fechado ? "bg-marca/40" : "bg-linha"}`} />
                   ))}
                 </span>
               </button>
@@ -184,7 +184,7 @@ export default function BlocoTreino({ bloco, indice, total, rodada, ativoId, onA
         })}
       </ol>
 
-      {!dentro && painel("mt-3 rounded-[14px] border-2 p-3.5 bg-surface shadow-card border-green")}
+      {!dentro && painel("mt-3 rounded-cartao border-2 p-3.5 bg-superficie border-marca")}
     </>
   );
 }

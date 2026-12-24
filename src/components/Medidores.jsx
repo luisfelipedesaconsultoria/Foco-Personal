@@ -7,7 +7,7 @@ const GRAUS = Math.PI / 180;
 const ponto = (cx, cy, r, graus) => [cx + r * Math.cos(graus * GRAUS), cy + r * Math.sin(graus * GRAUS)];
 
 // Arco de 270° dividido em `total` segmentos; os `feitos` primeiros acendem. No centro vai o que a tela quiser.
-export function ArcoSegmentado({ total = 3, feitos = 0, size = 104, espessura = 11, cor = "rgb(var(--c-marca))", children, rotulo }) {
+export function ArcoSegmentado({ total = 3, feitos = 0, size = 104, espessura = 11, cor = "rgb(var(--cor-marca))", children, rotulo }) {
   const n = Math.min(14, Math.max(1, Math.round(total)));
   const cx = size / 2;
   const r = (size - espessura) / 2;
@@ -26,7 +26,7 @@ export function ArcoSegmentado({ total = 3, feitos = 0, size = 104, espessura = 
     <div className="relative flex-shrink-0" style={{ width: size, height: size }} role="img" aria-label={rotulo}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
         {segmentos.map((s, i) => (
-          <path key={i} d={s.d} fill="none" strokeWidth={espessura} strokeLinecap="butt" stroke={s.on ? cor : "rgb(var(--c-ink) / 0.12)"} />
+          <path key={i} d={s.d} fill="none" strokeWidth={espessura} strokeLinecap="butt" stroke={s.on ? cor : "rgb(var(--cor-texto) / 0.12)"} />
         ))}
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">{children}</div>

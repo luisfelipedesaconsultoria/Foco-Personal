@@ -4,7 +4,8 @@ import { useAuth } from "../../hooks/useAuth";
 import { usePagamentosAluno, useFilaTreino } from "../../hooks/useData";
 import { aplicarAssinatura, assinaturaDe } from "../../lib/movimento";
 import { demoAluno } from "../../lib/demoData";
-import { hojeISO } from "../../lib/format";
+import { hojeLocal } from "../../lib/format";
+import { EVENTO_PAGAMENTO } from "../../lib/bloqueio";
 import BottomNav from "../../components/BottomNav";
 import { AcoesRapidasAluno } from "../../components/AcoesRapidas";
 import TopBar from "../../components/TopBar";
@@ -48,7 +49,12 @@ export default function AlunoLayout() {
   const [rapidas, setRapidas] = useState(false);
   useEffect(() => precarregar("aluno"), []);
   useFilaTreino(); // o que o aluno marcou sem sinal segue para o servidor assim que a rede volta, em qualquer tela do app
-  const { data: dadosPagamento, loading } = usePagamentosAluno();
+  const { data: dadosPagamento, loading, refetch: recarregarPagamentos } = usePagamentosAluno();
+  // O aluno avisou que pagou (tela Pagamentos): o treino é liberado na hora, sem esperar a próxima abertura do app.
+  useEffect(() => {
+    window.addEventListener(EVENTO_PAGAMENTO, recarregarPagamentos);
+    return () => window.removeEventListener(EVENTO_PAGAMENTO, recarregarPagamentos);
+  }, [recarregarPagamentos]);
   const pagamentos = dadosPagamento?.pagamentos;
   const treino = useTreinoAluno();
 
@@ -60,11 +66,16 @@ export default function AlunoLayout() {
     return () => aplicarAssinatura(null);
   }, [assinatura]);
   // Só bloqueia cobrança vencida além da tolerância que o personal escolheu (0 = no dia seguinte), e só se ele usa o bloqueio
-  // para este aluno. A resposta do servidor manda; sem ela, a conta é feita aqui com as regras do perfil.
-  const hoje = hojeISO();
+  // para este aluno, e nunca quem avisou que pagou e está dentro do prazo provisório. Quem decide é o servidor (campo `bloqueio`);
+  // a conta feita aqui só vale enquanto ele não respondeu.
+  const hoje = hojeLocal();
   const regra = dadosPagamento?.bloqueio || aluno?.regras?.bloqueio || { ativo: true, toleranciaDias: aluno?.toleranciaAtrasoDias || 0 };
   const tolerancia = regra.toleranciaDias || 0;
-  const bloqueadoAgora = !isDemo && regra.ativo !== false && (pagamentos || []).some((p) => p.status === "pendente" && somarDias(p.data, tolerancia) < hoje);
+  const bloqueadoAgora =
+    !isDemo &&
+    (typeof dadosPagamento?.bloqueio?.bloqueado === "boolean"
+      ? dadosPagamento.bloqueio.bloqueado
+      : regra.ativo !== false && (pagamentos || []).some((p) => p.status === "pendente" && somarDias(p.data, tolerancia) < hoje));
   const isBlocked = isDemo ? false : loading && !dadosPagamento ? lerBloqueioGuardado(aluno?.id) : bloqueadoAgora;
   useEffect(() => {
     if (isDemo || !aluno?.id || !dadosPagamento) return;
@@ -78,7 +89,7 @@ export default function AlunoLayout() {
   if (!aluno) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <Spinner size={24} color="rgb(var(--c-marca))" />
+        <Spinner size={24} color="rgb(var(--cor-marca))" />
       </div>
     );
   }
@@ -89,12 +100,12 @@ export default function AlunoLayout() {
   };
 
   return (
-    <div className="min-h-screen bg-bg pb-[calc(5.5rem+env(safe-area-inset-bottom))] max-w-[420px] mx-auto relative md:border-x md:border-line">
+    <div className="min-h-screen bg-fundo pb-[calc(5.5rem+env(safe-area-inset-bottom))] max-w-[420px] md:max-w-[480px] mx-auto relative" data-densidade="aluno">
       <CampoLayout topo={<TopBar papel="aluno" aluno={aluno} onSair={handleLogout} />}>
-        <AbaCarregando><Outlet context={{ aluno, isBlocked }} /></AbaCarregando>
+        <AbaCarregando area="aluno"><Outlet context={{ aluno, isBlocked, abrirAcao: setRapidas }} /></AbaCarregando>
       </CampoLayout>
-      <BottomNav items={NAV_ITEMS} centro={{ rotulo: "Ações rápidas", onClick: () => setRapidas(true), indicador: !!treino?.noAr }} />
-      {rapidas && <AcoesRapidasAluno aluno={aluno} onClose={() => setRapidas(false)} />}
+      <BottomNav items={NAV_ITEMS} largura="max-w-[420px] md:max-w-[480px]" centro={{ rotulo: "Ações rápidas", onClick: () => setRapidas(true), indicador: !!treino?.noAr }} />
+      {rapidas && <AcoesRapidasAluno aluno={aluno} inicial={typeof rapidas === "string" ? rapidas : null} onClose={() => setRapidas(false)} />}
       <AulaGlobaisAluno />
     </div>
   );

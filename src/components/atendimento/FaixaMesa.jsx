@@ -129,14 +129,14 @@ function EscolherAlunos({ ativo, onClose, onConfirmar }) {
     const on = marcados.includes(a.id);
     const travado = !on && cheio;
     return (
-      <button type="button" onClick={() => alternar(a.id)} disabled={travado} aria-pressed={on} data-testid={`escolher-${a.id}`} className={`w-full flex items-center gap-3 min-h-[60px] px-3 rounded-[14px] border-[1.5px] text-left text-ink ${on ? "border-green bg-greenDim" : "border-line bg-surface"} ${travado ? "opacity-45" : ""}`}>
+      <button type="button" onClick={() => alternar(a.id)} disabled={travado} aria-pressed={on} data-testid={`escolher-${a.id}`} className={`w-full flex items-center gap-3 min-h-[60px] px-3 rounded-cartao border-[1.5px] text-left text-texto ${on ? "border-marca bg-marca-fraca" : "border-linha bg-superficie"} ${travado ? "opacity-45" : ""}`}>
         <Avatar initials={iniciais(a.nome)} size={40} src={a.fotoUrl} />
         <span className="min-w-0 flex-1">
-          <span className="block font-bold text-[0.9375rem] leading-snug truncate">{a.nome}</span>
-          {sub && <span className="block text-[0.75rem] text-muted truncate">{sub}</span>}
+          <span className="block font-bold text-corpo leading-snug truncate">{a.nome}</span>
+          {sub && <span className="block text-legenda text-texto-2 truncate">{sub}</span>}
         </span>
-        {hora && <span className="text-[0.75rem] font-extrabold text-muted flex-shrink-0">{hora}</span>}
-        <span className={`w-7 h-7 rounded-[9px] flex items-center justify-center flex-shrink-0 border-2 ${on ? "bg-green border-green text-onGreen" : "border-line text-transparent"}`}><IconCheck size={15} /></span>
+        {hora && <span className="text-legenda font-extrabold text-texto-2 flex-shrink-0">{hora}</span>}
+        <span className={`w-7 h-7 rounded-selo flex items-center justify-center flex-shrink-0 border-2 ${on ? "bg-marca border-marca text-sobre-marca" : "border-linha text-transparent"}`}><IconCheck size={15} /></span>
       </button>
     );
   };
@@ -145,25 +145,25 @@ function EscolherAlunos({ ativo, onClose, onConfirmar }) {
   return (
     <Sheet title="Quem está com você agora" onClose={onClose}>
       <div data-testid="escolher-alunos">
-        <p className="text-[0.8125rem] text-muted leading-snug -mt-2 mb-3">Marque quem você atende ao mesmo tempo (até {MESA_MAX}). Eles viram botões no topo e você troca de aluno com um toque.</p>
-        <label className="flex items-center gap-2 min-h-[48px] rounded-[14px] bg-surface2 border border-line px-3.5">
+        <p className="text-apoio text-texto-2 leading-snug -mt-2 mb-3">Marque quem você atende ao mesmo tempo (até {MESA_MAX}). Eles viram botões no topo e você troca de aluno com um toque.</p>
+        <label className="flex items-center gap-2 min-h-[48px] rounded-cartao bg-superficie-2 border border-linha px-3.5">
           <IconSearch size={16} />
-          <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar aluno" aria-label="Buscar aluno" className="bg-transparent flex-1 min-w-0 outline-none text-[0.9375rem]" />
+          <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar aluno" aria-label="Buscar aluno" className="bg-transparent flex-1 min-w-0 outline-none text-corpo" />
         </label>
         {agendados.length > 0 && !q && (
           <>
-            <div className="text-[0.6875rem] font-extrabold tracking-[0.14em] uppercase text-muted mt-4 mb-2">Agendados para hoje</div>
+            <div className="text-selo font-extrabold tracking-[0.14em] uppercase text-texto-2 mt-4 mb-2">Agendados para hoje</div>
             <div className="space-y-2">{agendados.map((x) => { const a = alunos.find((y) => y.id === x.id); return a ? <Linha key={x.id} a={a} sub={subDe(a)} hora={x.hora} /> : null; })}</div>
           </>
         )}
         {outros.length > 0 && (
           <>
-            <div className="text-[0.6875rem] font-extrabold tracking-[0.14em] uppercase text-muted mt-4 mb-2">{agendados.length > 0 && !q ? "Outros alunos" : "Alunos"}</div>
+            <div className="text-selo font-extrabold tracking-[0.14em] uppercase text-texto-2 mt-4 mb-2">{agendados.length > 0 && !q ? "Outros alunos" : "Alunos"}</div>
             <div className="space-y-2">{outros.map((a) => <Linha key={a.id} a={a} sub={subDe(a)} />)}</div>
           </>
         )}
-        {q && !outros.length && !agendados.some((x) => passa(alunos.find((y) => y.id === x.id) || {})) && <div className="text-[0.875rem] text-muted text-center py-6">Nenhum aluno com esse nome.</div>}
-        {cheio && <div className="text-[0.75rem] text-muted mt-3" role="status">Máximo de {MESA_MAX} alunos ao mesmo tempo. Desmarque alguém para incluir outro.</div>}
+        {q && !outros.length && !agendados.some((x) => passa(alunos.find((y) => y.id === x.id) || {})) && <div className="text-corpo text-texto-2 text-center py-6">Nenhum aluno com esse nome.</div>}
+        {cheio && <div className="text-legenda text-texto-2 mt-3" role="status">Máximo de {MESA_MAX} alunos ao mesmo tempo. Desmarque alguém para incluir outro.</div>}
         <PrimaryButton onClick={() => onConfirmar(marcados)} disabled={!marcados.length} data-testid="atender-mesa" className="!mt-4">
           {marcados.length === 0 ? "Escolha pelo menos 1 aluno" : marcados.length === 1 ? "Atender 1 aluno" : `Atender ${marcados.length} alunos`}
         </PrimaryButton>

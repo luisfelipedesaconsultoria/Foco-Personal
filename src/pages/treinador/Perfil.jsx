@@ -24,25 +24,25 @@ export default function Perfil() {
 
   return (
     <div className="px-[18px] pt-6 pb-4 page-enter">
-      <Titulo>Perfil</Titulo>
+      <Titulo>Perfil e marca</Titulo>
 
       <Link to="/treinador/plano" className="block mt-4">
         <Card className="flex items-center justify-between gap-3">
           <div>
-            <div className="font-bold text-[0.78125rem]">Plano e assinatura</div>
-            <div className="text-[0.75rem] text-muted mt-1">{treinador.assinatura ? textoPlano(treinador.assinatura) : `Plano Foco Personal · ${precoDoPlano()} por mês`}</div>
+            <div className="font-bold text-legenda">Plano e assinatura</div>
+            <div className="text-legenda text-texto-2 mt-1">{treinador.assinatura ? textoPlano(treinador.assinatura) : `Plano Foco Personal · ${precoDoPlano()} por mês`}</div>
           </div>
-          <span className="text-greenText font-bold text-[0.8125rem]">Ver</span>
+          <span className="text-marca-texto font-bold text-apoio">Ver</span>
         </Card>
       </Link>
 
       <Link to="/treinador/contabilidade" className="block mt-3" data-testid="perfil-contabilidade">
         <Card className="flex items-center justify-between gap-3">
           <div>
-            <div className="font-bold text-[0.78125rem]">Contabilidade</div>
-            <div className="text-[0.75rem] text-muted mt-1">Quanto sobra da sua renda: pessoa física, Simples e CNPJ</div>
+            <div className="font-bold text-legenda">Contabilidade</div>
+            <div className="text-legenda text-texto-2 mt-1">Quanto sobra da sua renda: pessoa física, Simples e CNPJ</div>
           </div>
-          <span className="text-greenText font-bold text-[0.8125rem]">Ver</span>
+          <span className="text-marca-texto font-bold text-apoio">Ver</span>
         </Card>
       </Link>
 
@@ -54,14 +54,14 @@ export default function Perfil() {
         <div className="p-2"><IdentidadeMarca corAtual={treinador.marcaCor} onSalvo={(hex) => { treinador.marcaCor = hex; }} /></div>
       </Recolhe>
 
-      <Recolhe titulo="Meu painel e vitrine do aluno" resumo="Destaques e o que aparece no início" data-testid="perfil-vitrine" semPadding>
+      <Recolhe titulo="Meu painel e vitrine do aluno" resumo="Frase, destaques e chat" data-testid="perfil-vitrine" semPadding>
         <div className="p-2"><EditorVitrine treinador={treinador} /></div>
       </Recolhe>
 
       <Recolhe titulo="Conta" resumo="Redefinir senha" data-testid="perfil-conta">
         <RedefinirSenha />
       </Recolhe>
-      <RodapeSistema className="mt-8 mb-2" />
+      <RodapeSistema className="mt-8 mb-2" comVersao />
     </div>
   );
 }

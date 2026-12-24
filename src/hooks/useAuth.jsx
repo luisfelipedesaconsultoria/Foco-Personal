@@ -14,36 +14,21 @@ import { auth, FIREBASE_CONFIGURED } from "../lib/firebase";
 import { apiGet, apiPost } from "../lib/api";
 import { invalidar as esquecerLeituras } from "../lib/cacheDados";
 import { aplicarMarca } from "../lib/tema";
+import { origemDoApp } from "../lib/endereco";
+import { lerDemoSalvo, guardarDemo } from "../lib/modoDemo";
+import { definirContextoDeErro } from "../lib/erros";
+import { lerPerfilDo, guardarPerfilNo, esquecerPerfilDo } from "../lib/perfilGuardado";
 
 const AuthContext = createContext(null);
 
 const MSG_GENERICA = "Não foi possível entrar agora. Tente de novo em instantes.";
 
-// Último perfil carregado, guardado no aparelho. Ao abrir o app com a sessão salva, a pessoa cai direto na
-// área dela (sem esperar a API acordar nem passar pela tela de login) e o perfil novo chega por trás.
-const CHAVE_PERFIL = "perfil:cache:v1";
-function lerPerfilGuardado(uid) {
-  try {
-    const c = JSON.parse(window.localStorage.getItem(CHAVE_PERFIL) || "null");
-    return c && c.uid === uid && c.perfil && c.perfil.role ? c.perfil : null;
-  } catch {
-    return null;
-  }
-}
-function guardarPerfil(uid, perfil) {
-  try {
-    window.localStorage.setItem(CHAVE_PERFIL, JSON.stringify({ uid, perfil }));
-  } catch {
-    /* sem armazenamento: só perde a abertura rápida */
-  }
-}
-function esquecerPerfil() {
-  try {
-    window.localStorage.removeItem(CHAVE_PERFIL);
-  } catch {
-    /* sem armazenamento */
-  }
-}
+// Último perfil carregado, guardado no aparelho (só o mínimo, por 7 dias: ver lib/perfilGuardado.js). Ao abrir o app com a
+// sessão salva, a pessoa cai direto na área dela (sem esperar a API acordar nem passar pela tela de login) e o perfil novo
+// chega por trás.
+const lerPerfilGuardado = (uid) => lerPerfilDo(window.localStorage, uid);
+const guardarPerfil = (uid, perfil) => guardarPerfilNo(window.localStorage, uid, perfil);
+const esquecerPerfil = () => esquecerPerfilDo(window.localStorage);
 
 // Traduz os erros do Firebase ao concluir o link mágico.
 function mensagemErroLink(err) {
@@ -91,7 +76,7 @@ export function AuthProvider({ children }) {
   const [senhaCriada, setSenhaCriada] = useState(false);
   const [profile, setProfile] = useState(null); // { role, treinador?, aluno? }
   const [loading, setLoading] = useState(true);
-  const [demoRole, setDemoRole] = useState(null); // "treinador" | "aluno" | null
+  const [demoRole, setDemoRole] = useState(lerDemoSalvo); // "treinador" | "aluno" | "admin" | null (a aba lembra, ver lib/modoDemo.js)
   const [authError, setAuthError] = useState("");
   // Evita buscar /api/me duas vezes para o mesmo login (listener + conclusão do link).
   const emAndamento = useRef({ uid: null, promise: null });
@@ -207,7 +192,7 @@ export function AuthProvider({ children }) {
   const sendMagicLink = useCallback(async (email) => {
     if (!FIREBASE_CONFIGURED) throw new Error("Firebase ainda não configurado.");
     setAuthError("");
-    await sendSignInLinkToEmail(auth, email, { url: `${window.location.origin}/confirmando`, handleCodeInApp: true });
+    await sendSignInLinkToEmail(auth, email, { url: `${origemDoApp()}/confirmando`, handleCodeInApp: true });
     window.localStorage.setItem("loginEmail", email);
   }, []);
 
@@ -259,7 +244,7 @@ export function AuthProvider({ children }) {
   const resetPassword = useCallback(async (email) => {
     if (!FIREBASE_CONFIGURED) throw new Error("Firebase ainda não configurado.");
     try {
-      await sendPasswordResetEmail(auth, email.trim(), { url: `${window.location.origin}/` });
+      await sendPasswordResetEmail(auth, email.trim(), { url: `${origemDoApp()}/` });
     } catch (err) {
       if (err?.code === "auth/invalid-email") throw new Error("Digite um e-mail válido.");
       if (err?.code === "auth/network-request-failed") throw new Error("Sem conexão. Verifique sua internet e tente de novo.");
@@ -325,10 +310,14 @@ export function AuthProvider({ children }) {
     return r;
   }, [loadProfile]);
 
-  const enterDemo = useCallback((role) => setDemoRole(role), []);
+  const enterDemo = useCallback((role) => {
+    guardarDemo(role);
+    setDemoRole(role);
+  }, []);
 
   const logout = useCallback(async () => {
     setDemoRole(null);
+    guardarDemo(null);
     esquecerPerfil();
     esquecerLeituras(); // as listas guardadas na memória eram do usuário que está saindo
     if (FIREBASE_CONFIGURED) {
@@ -344,8 +333,15 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     aplicarMarca(marcaCor || undefined);
   }, [marcaCor]);
+  // Guarda só o nome da marca (nada pessoal) para a tela de entrada falar do personal conhecido neste aparelho.
+  const marcaNome = profile?.treinador?.marca || profile?.aluno?.marca || null;
+  useEffect(() => {
+    if (!marcaNome || demoRole) return;
+    try { window.localStorage.setItem("marcaDoAparelho", marcaNome); } catch { /* sem armazenamento: a entrada fica sem a marca */ }
+  }, [marcaNome, demoRole]);
 
   const role = demoRole || profile?.role || null;
+  definirContextoDeErro({ papel: role }); // a captura de erros leva o papel (nunca o nome nem o e-mail)
 
   return (
     <AuthContext.Provider

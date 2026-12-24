@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useAgendaAcoes, useInscritosEvento } from "../hooks/useData";
 import { useToast } from "./Toast";
-import { BarraProgresso, PrimaryButton, OutlineButton, Spinner, inputCls, Campo } from "./ui";
+import { BarraProgresso, PrimaryButton, OutlineButton, Spinner, inputCls, Campo, BotaoPequeno } from "./ui";
 import { textoVagas, acaoDeVagas } from "../lib/agendaUi";
 
 // Quem está dentro e quem espera, para o personal. Cada linha pode ser removida (a vaga vai para o próximo da espera).
@@ -25,14 +25,14 @@ function ListaInscritos({ ev, onMudou }) {
   };
   const lista = data?.inscritos || [];
   if (loading && !data) return <div className="py-3 flex justify-center"><Spinner size={18} /></div>;
-  if (!lista.length) return <div className="text-[0.8125rem] text-muted mt-2">Ninguém se inscreveu ainda.</div>;
+  if (!lista.length) return <div className="text-apoio text-texto-2 mt-2">Ninguém se inscreveu ainda.</div>;
   return (
-    <ul className="mt-2 divide-y divide-line" data-testid="vagas-inscritos">
+    <ul className="mt-2 divide-y divide-linha" data-testid="vagas-inscritos">
       {lista.map((i) => (
         <li key={i.alunoId} className="flex items-center gap-3 min-h-[44px]">
-          <span className="flex-1 min-w-0 truncate text-[0.875rem] font-bold">{i.nome}</span>
-          <span className={`text-[0.75rem] font-extrabold ${i.situacao === "confirmada" ? "text-greenText" : "text-muted"}`}>{i.situacao === "confirmada" ? "Confirmado" : "Na espera"}</span>
-          <button onClick={() => remover(i.alunoId)} disabled={ocupado === i.alunoId} aria-label={`Remover ${i.nome} da lista`} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center disabled:opacity-50 !text-coral">Remover</button>
+          <span className="flex-1 min-w-0 truncate text-corpo font-bold">{i.nome}</span>
+          <span className={`text-legenda font-extrabold ${i.situacao === "confirmada" ? "text-marca-texto" : "text-texto-2"}`}>{i.situacao === "confirmada" ? "Confirmado" : "Na espera"}</span>
+          <BotaoPequeno onClick={() => remover(i.alunoId)} disabled={ocupado === i.alunoId} aria-label={`Remover ${i.nome} da lista`}  variante="destrutivo">Remover</BotaoPequeno>
         </li>
       ))}
     </ul>
@@ -64,13 +64,13 @@ export default function VagasDoEvento({ ev, ehTreinador, onMudou }) {
     const n = vagas.trim() === "" ? null : Number(vagas);
     const valido = n === null || (Number.isInteger(n) && n >= 1 && n <= 500);
     return (
-      <div className="rounded-[14px] bg-surface2 px-4 py-3 mt-2" data-testid="vagas-evento">
-        <div className="flex justify-between font-bold text-[0.875rem]">
+      <div className="rounded-cartao bg-superficie-2 px-4 py-3 mt-2" data-testid="vagas-evento">
+        <div className="flex justify-between font-bold text-corpo">
           <span>Vagas</span>
           <span data-testid="vagas-contagem">{textoVagas(ev) || "Sem limite"}</span>
         </div>
         {ev.vagas ? <div className="mt-2"><BarraProgresso pct={Math.min(100, ((ev.confirmados || 0) / ev.vagas) * 100)} altura={6} rotulo="Vagas preenchidas" /></div> : null}
-        {ev.vagas ? <ListaInscritos ev={ev} onMudou={onMudou} /> : <div className="text-[0.75rem] text-muted mt-1.5 leading-relaxed">Defina um limite para o aluno se inscrever pelo app. Passou do limite, ele entra na lista de espera.</div>}
+        {ev.vagas ? <ListaInscritos ev={ev} onMudou={onMudou} /> : <div className="text-legenda text-texto-2 mt-1.5 leading-relaxed">Defina um limite para o aluno se inscrever pelo app. Passou do limite, ele entra na lista de espera.</div>}
         <Campo rotulo="Limite de vagas" dica="Deixe vazio para tirar o limite.">
           <input className={inputCls} inputMode="numeric" value={vagas} maxLength={3} placeholder="Sem limite" aria-label="Limite de vagas" data-testid="vagas-limite" onChange={(e) => setVagas(e.target.value.replace(/\D/g, ""))} />
         </Campo>
@@ -82,13 +82,13 @@ export default function VagasDoEvento({ ev, ehTreinador, onMudou }) {
   const a = acaoDeVagas(ev);
   return (
     <>
-      <div className="rounded-[14px] bg-surface2 px-4 py-3 mt-2" data-testid="vagas-evento">
-        <div className="flex justify-between font-bold text-[0.875rem]">
+      <div className="rounded-cartao bg-superficie-2 px-4 py-3 mt-2" data-testid="vagas-evento">
+        <div className="flex justify-between font-bold text-corpo">
           <span>Vagas</span>
           <span data-testid="vagas-contagem">{textoVagas(ev)}</span>
         </div>
         <div className="mt-2"><BarraProgresso pct={Math.min(100, ((ev.confirmados || 0) / ev.vagas) * 100)} altura={6} rotulo="Vagas preenchidas" /></div>
-        {a && <div className="text-[0.8125rem] text-muted mt-2 leading-relaxed" data-testid="vagas-texto">{a.texto}</div>}
+        {a && <div className="text-apoio text-texto-2 mt-2 leading-relaxed" data-testid="vagas-texto">{a.texto}</div>}
       </div>
       {a && a.tipo === "entrar" && (
         <PrimaryButton disabled={ocupado} data-testid="vagas-entrar" onClick={() => rodar("inscrever", { agendaId: ev.agendaId, ocorrencia: ev.quando }, (r) => (r?.situacao === "espera" ? "Você entrou na lista de espera." : "Vaga garantida!"))}>{a.rotulo}</PrimaryButton>

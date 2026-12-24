@@ -117,7 +117,7 @@ const contraste = (a, b) => {
     confere(menores === 0, `nenhum campo de texto abaixo de 16px na tela do chat (${menores})`);
 
     // Aviso legível no tema claro: as cores do erro e do aviso de sucesso contra o fundo do aviso.
-    const v = await ev(`(() => { const s = getComputedStyle(document.documentElement); return { f: s.getPropertyValue('--c-surface2').trim(), erro: s.getPropertyValue('--c-vermelho-texto').trim(), ok: s.getPropertyValue('--c-marca-texto').trim() }; })()`);
+    const v = await ev(`(() => { const s = getComputedStyle(document.documentElement); return { f: s.getPropertyValue('--cor-superficie-2').trim(), erro: s.getPropertyValue('--cor-vermelho-texto').trim(), ok: s.getPropertyValue('--cor-marca-texto').trim() }; })()`);
     confere(contraste(v.erro, v.f) >= 4.5, `aviso de erro no tema claro: contraste ${contraste(v.erro, v.f).toFixed(2)} (mínimo 4,5)`);
     confere(contraste(v.ok, v.f) >= 4.5, `aviso de sucesso no tema claro: contraste ${contraste(v.ok, v.f).toFixed(2)} (mínimo 4,5)`);
 

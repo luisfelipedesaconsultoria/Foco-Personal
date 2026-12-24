@@ -9,6 +9,7 @@
 // O aviso aparece na caixa de entrada do treinador e vai por push, se ele ativou. Os alunos nunca recebem estes avisos.
 
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
+const { lerPaginas } = require('../lib/atividade');
 const { pushTreinador, pushAdmin } = require('../lib/notificar');
 const { resumoDiarioAdmin } = require('../lib/admin-painel');
 const { situacaoAssinatura, PRECO_MENSAL, CARENCIA_DIAS } = require('../lib/planos');
@@ -22,7 +23,7 @@ function avisoDaSituacao(s) {
   switch (s.estado) {
     case 'trial':
       if (s.diasRestantes != null && s.diasRestantes <= 2 && s.trialTerminaEm)
-        return { regra: 'trial_acabando', chave: dia(s.trialTerminaEm), titulo: 'Seu teste está acabando', corpo: `Faltam ${Math.max(s.diasRestantes, 0)} dia(s). Assine por ${preco}/mês para continuar cadastrando alunos e montando treinos.` };
+        return { regra: 'trial_acabando', chave: dia(s.trialTerminaEm), titulo: 'Seu teste está acabando', corpo: `${Math.max(s.diasRestantes, 0) === 1 ? 'Falta 1 dia' : `Faltam ${Math.max(s.diasRestantes, 0)} dias`}. Assine por ${preco}/mês para continuar cadastrando alunos e montando treinos.` };
       return null;
     case 'trial_vencido':
       return { regra: 'trial_vencido', chave: dia(s.trialTerminaEm), titulo: 'Seu teste terminou', corpo: `O painel ficou só para consulta. Assine por ${preco}/mês para voltar a cadastrar e alterar. Seus alunos continuam com acesso.` };
@@ -42,7 +43,7 @@ function avisoDaSituacao(s) {
 async function avisarAssinaturas({ supabase = getSupabaseAdmin(), agora = Date.now() } = {}) {
   if (!supabase) return { motivo: 'Supabase não configurado' };
   const total = { avisos: 0 };
-  const { data: treinadores } = await supabase.from('treinadores').select('id, plano, trial_termina_em, plano_ate, mensalidade, assinatura_solicitada_em');
+  const treinadores = await lerPaginas(() => supabase.from('treinadores').select('id, plano, trial_termina_em, plano_ate, mensalidade, assinatura_solicitada_em'));
   const itens = [];
   for (const t of treinadores || []) {
     const situacao = situacaoAssinatura(t, agora);

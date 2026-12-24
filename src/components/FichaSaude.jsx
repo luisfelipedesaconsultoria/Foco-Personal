@@ -1,6 +1,7 @@
 import React from "react";
 import { Campo, inputCls } from "./ui";
-import { idadeDe, fcMaxPorIdade, hojeISO } from "../lib/idade";
+import { idadeDe, fcMaxPorIdade } from "../lib/idade";
+import { hojeLocal } from "../lib/format";
 
 // Pedaços de formulário compartilhados pelo cadastro do aluno e pela edição dos dados dele.
 
@@ -12,18 +13,18 @@ export function NascimentoEFc({ nascimento, onNascimento, fcMax, onFcMax }) {
   return (
     <div data-testid="nascimento-fc">
       <Campo rotulo="Data de nascimento" dica="Com a data, a idade e a FC máxima do aluno ficam sempre certas, sem digitar.">
-        <input className={inputCls} type="date" name="dataNascimento" aria-label="Data de nascimento" value={nascimento || ""} onChange={(e) => onNascimento(e.target.value)} min="1920-01-01" max={hojeISO()} />
+        <input className={inputCls} type="date" name="dataNascimento" aria-label="Data de nascimento" value={nascimento || ""} onChange={(e) => onNascimento(e.target.value)} min="1920-01-01" max={hojeLocal()} />
       </Campo>
       {idade !== null && (
-        <div data-testid="idade-calculada" className="mt-2 rounded-[14px] bg-surface2 px-4 py-3 flex items-center justify-between gap-3">
+        <div data-testid="idade-calculada" className="mt-2 rounded-cartao bg-superficie-2 px-4 py-3 flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <div className="text-[0.6875rem] font-extrabold tracking-wide uppercase text-muted">Idade</div>
-            <div className="font-num text-[1.25rem] leading-tight">{idade} anos</div>
+            <div className="text-selo font-extrabold tracking-wide uppercase text-texto-2">Idade</div>
+            <div className="font-num text-numero-medio leading-tight">{idade} anos</div>
           </div>
           <div className="text-right min-w-0">
-            <div className="text-[0.6875rem] font-extrabold tracking-wide uppercase text-muted">FC máxima</div>
-            <div className="font-num text-[1.25rem] leading-tight" data-testid="fc-max-auto">
-              {fcMax ? fcMax : auto} <span className="text-[0.75rem] text-muted font-sans">bpm{fcMax ? "" : " (estimada)"}</span>
+            <div className="text-selo font-extrabold tracking-wide uppercase text-texto-2">FC máxima</div>
+            <div className="font-num text-numero-medio leading-tight" data-testid="fc-max-auto">
+              {fcMax ? fcMax : auto} <span className="text-legenda text-texto-2 font-sans">bpm{fcMax ? "" : " (estimada)"}</span>
             </div>
           </div>
         </div>
@@ -68,12 +69,12 @@ export function RotinaSemanal({ rotina, onChange, presencial }) {
 
   return (
     <div data-testid="rotina-semanal">
-      <div className="text-[0.75rem] font-extrabold tracking-wide uppercase text-muted mb-1.5">Dias de treino</div>
+      <div className="text-legenda font-extrabold tracking-wide uppercase text-texto-2 mb-1.5">Horários combinados</div>
       <div className="grid grid-cols-7 gap-1.5" role="group" aria-label="Dias da semana em que o aluno treina">
         {DIAS_DA_SEMANA.map((d) => {
           const ativo = !!doDia(d.dia);
           return (
-            <button key={d.dia} type="button" onClick={() => alternar(d.dia)} aria-pressed={ativo} aria-label={d.nome} data-testid={`rotina-dia-${d.dia}`} className={`min-h-[48px] rounded-[14px] border-2 text-[0.75rem] font-extrabold toque ${ativo ? "bg-green border-green text-onGreen" : "border-line text-muted bg-surface"}`}>
+            <button key={d.dia} type="button" onClick={() => alternar(d.dia)} aria-pressed={ativo} aria-label={d.nome} data-testid={`rotina-dia-${d.dia}`} className={`min-h-[48px] rounded-cartao border-2 text-legenda font-extrabold toque ${ativo ? "bg-marca border-marca text-sobre-marca" : "border-linha text-texto-2 bg-superficie"}`}>
               {d.curto}
             </button>
           );
@@ -84,15 +85,15 @@ export function RotinaSemanal({ rotina, onChange, presencial }) {
           {ordenada.map((r) => {
             const d = DIAS_DA_SEMANA.find((x) => x.dia === r.dia);
             return (
-              <div key={r.dia} className="flex items-center gap-3 rounded-[14px] bg-surface2 px-4 py-2.5">
-                <span className="flex-1 text-[0.875rem] font-bold capitalize">{d.nome}</span>
-                <input type="time" className="min-h-[44px] rounded-xl border-2 border-line bg-surface px-3 text-[0.9375rem] text-ink outline-none focus:border-green" aria-label={`Horário de ${d.nome}`} data-testid={`rotina-hora-${r.dia}`} value={r.hora || ""} onChange={(e) => mudarHora(r.dia, e.target.value)} />
+              <div key={r.dia} className="flex items-center gap-3 rounded-cartao bg-superficie-2 px-4 py-2.5">
+                <span className="flex-1 text-corpo font-bold capitalize">{d.nome}</span>
+                <input type="time" className="min-h-[44px] rounded-controle border-2 border-linha bg-superficie px-3 text-corpo text-texto outline-none focus:border-marca" aria-label={`Horário de ${d.nome}`} data-testid={`rotina-hora-${r.dia}`} value={r.hora || ""} onChange={(e) => mudarHora(r.dia, e.target.value)} />
               </div>
             );
           })}
         </div>
       )}
-      <div className="text-[0.6875rem] text-muted mt-2 leading-relaxed">
+      <div className="text-selo text-texto-2 mt-2 leading-relaxed">
         {ordenada.length === 0
           ? presencial
             ? "Toque nos dias em que ele vem treinar. Cada dia vira um atendimento toda semana na sua agenda."

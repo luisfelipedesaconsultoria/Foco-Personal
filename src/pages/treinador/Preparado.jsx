@@ -3,11 +3,11 @@ import { useNavigate } from "react-router-dom";
 import { Titulo, NoCampo } from "../../components/Campo";
 import BotaoVoltar from "../../components/BotaoVoltar";
 import CartaoSugestao from "../../components/CartaoSugestao";
-import { EmptyState, Spinner, TextoDestacado } from "../../components/ui";
+import { Abas, EmptyState, Spinner, TextoDestacado, BotaoPequeno } from "../../components/ui";
 import { useAssistente } from "../../hooks/useData";
 import { IconCheck } from "../../icons";
+import { plural } from "../../lib/format";
 
-const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 const ORDEM = ["abandono", "renovar", "marco", "acolhimento", "agenda", "dicas"];
 const ROTULO = { abandono: "Retomada", renovar: "Ciclo", marco: "Meta", acolhimento: "Novos", agenda: "Agenda", dicas: "Dicas" };
 
@@ -27,11 +27,11 @@ export default function Preparado() {
       <BotaoVoltar onClick={() => navigate("/treinador/atencao")}>Atenção</BotaoVoltar>
       <Titulo>O que o sistema já preparou</Titulo>
       <NoCampo>
-        <p className="frase !text-[1.25rem] order-2 mt-1 mb-1">{itens.length > 0 ? `${plural(itens.length, "ação pronta", "ações prontas")} para você.` : "Nada esperando por você."}</p>
+        <p className="frase !text-numero-medio order-2 mt-1 mb-1">{itens.length > 0 ? `${plural(itens.length, "ação pronta", "ações prontas")} para você.` : "Nada esperando por você."}</p>
       </NoCampo>
 
       {loading ? (
-        <div className="flex justify-center py-12" aria-busy="true" aria-label="Carregando"><Spinner size={24} color="rgb(var(--c-marca))" /></div>
+        <div className="flex justify-center py-12" aria-busy="true" aria-label="Carregando"><Spinner size={24} color="rgb(var(--cor-marca))" /></div>
       ) : itens.length === 0 ? (
         <div className="mt-6">
           <EmptyState icon={IconCheck} title="Tudo em dia" description="Quando um aluno novo chegar, estiver abaixo do ritmo, chegar a um marco da meta ou terminar o ciclo, a ação aparece aqui já pronta." />
@@ -40,11 +40,7 @@ export default function Preparado() {
         <>
           <TextoDestacado compacto className="mt-3" texto={"O texto e os horários já vêm prontos do que o aluno contou e fez. Nada sai sem o seu toque, a não ser o que você deixou em “Sozinho”."} />
           {tipos.length > 1 && (
-            <div className="f-abas-folha mt-3 mb-1" role="tablist" aria-label="Filtrar ações">
-              {[["todos", "Todas", itens.length], ...tipos.map((t) => [t, ROTULO[t], itens.filter((i) => i.tipo === t).length])].map(([v, r, n]) => (
-                <button key={v} role="tab" aria-selected={recorte === v} onClick={() => { setRecorte(v); setVerTodos(false); }}>{r}<sup>{n}</sup></button>
-              ))}
-            </div>
+            <Abas abas={[["todos", "Todas", itens.length], ...tipos.map((t) => [t, ROTULO[t], itens.filter((i) => i.tipo === t).length])]} valor={recorte} onChange={(v) => { setRecorte(v); setVerTodos(false); }} rotulo="Filtrar ações" className="mt-3 mb-1" />
           )}
           <div role="list" aria-label="Ações preparadas" data-testid="lista-preparado">
             {mostrados.map((i) => (
@@ -52,7 +48,7 @@ export default function Preparado() {
             ))}
           </div>
           {lista.length > 3 && (
-            <button type="button" onClick={() => setVerTodos((v) => !v)} aria-expanded={verTodos} className="mt-2 w-full min-h-[48px] rounded-[14px] bg-surface text-[0.8125rem] font-extrabold toque">
+            <button type="button" onClick={() => setVerTodos((v) => !v)} aria-expanded={verTodos} className="mt-2 w-full min-h-[48px] rounded-cartao bg-superficie text-apoio font-extrabold toque">
               {verTodos ? "Mostrar só as 3 primeiras" : `Ver as outras ${lista.length - 3}`}
             </button>
           )}
@@ -60,9 +56,9 @@ export default function Preparado() {
       )}
 
       {!loading && (
-        <div className="mt-6 border-t border-line pt-4 flex items-center justify-between gap-3">
-          <div className="text-[0.75rem] text-muted">{feitos7d > 0 ? `${plural(feitos7d, "ação feita", "ações feitas")} nos últimos 7 dias` : "Nenhuma ação feita nos últimos 7 dias"}</div>
-          <button onClick={() => navigate("/treinador/combinados")} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center">Escolher o que o assistente faz</button>
+        <div className="mt-6 border-t border-linha pt-4 flex items-center justify-between gap-3">
+          <div className="text-legenda text-texto-2">{feitos7d > 0 ? `${plural(feitos7d, "ação feita", "ações feitas")} nos últimos 7 dias` : "Nenhuma ação feita nos últimos 7 dias"}</div>
+          <BotaoPequeno onClick={() => navigate("/treinador/combinados")}>Escolher o que o assistente faz</BotaoPequeno>
         </div>
       )}
     </div>

@@ -9,36 +9,38 @@ import { useAprovarAluno } from "../../hooks/useConvites";
 import { useToast } from "../../components/Toast";
 import { textoContato, textoSemRetorno, textoRetorno } from "../../lib/atencao";
 import ListaAjustes from "../../components/periodizacao/ListaAjustes";
-import { ReposicoesDoAluno } from "../../components/Reposicao";
-import { EmptyState, Recolhe, SectionLabel, Spinner, TextoDestacado } from "../../components/ui";
-import { whatsappUrl } from "../../lib/format";
+import { ReposicoesDoAluno, PedidosRemarcacao } from "../../components/Reposicao";
+import TreinosParaRevisar from "../../components/TreinosParaRevisar";
+import PendenciasConfig from "../../components/PendenciasConfig";
+import CartaoRetencao from "../../components/CartaoRetencao";
+import { Abas, EmptyState, ErrorState, Recolhe, SectionLabel, Spinner, TextoDestacado, BotaoPequeno } from "../../components/ui";
+import { whatsappUrl, plural } from "../../lib/format";
 import { IconChevronRight, IconCheck } from "../../icons";
 
-const COR = { pagamento: "rgb(var(--c-coral))", sumiu: "rgb(var(--c-coral))", faltas: "rgb(var(--c-coral))", queda: "rgb(var(--c-atencao-texto))", reposicao: "rgb(var(--c-roxo-texto))", sem_checkin: "rgb(var(--c-atencao-texto))", saude: "rgb(var(--c-atencao-texto))", ciclo: "rgb(var(--c-atencao-texto))", checkin_diario: "rgb(var(--c-atencao-texto))", sem_contato: "rgb(var(--c-muted))", convite_parado: "rgb(var(--c-atencao-texto))", sem_treino: "rgb(var(--c-muted))" };
-const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+const COR = { pagamento: "rgb(var(--cor-erro))", sumiu: "rgb(var(--cor-erro))", faltas: "rgb(var(--cor-erro))", queda: "rgb(var(--cor-atencao-texto))", reposicao: "rgb(var(--cor-roxo-texto))", sem_checkin: "rgb(var(--cor-atencao-texto))", saude: "rgb(var(--cor-atencao-texto))", ciclo: "rgb(var(--cor-atencao-texto))", checkin_diario: "rgb(var(--cor-atencao-texto))", sem_contato: "rgb(var(--cor-texto-2))", convite_parado: "rgb(var(--cor-atencao-texto))", sem_treino: "rgb(var(--cor-texto-2))" };
 
 function Linha({ titulo, detalhe, onClick }) {
   return (
     <button onClick={onClick} className="w-full flex items-center gap-3 min-h-[56px] text-left toque">
       <span className="flex-1 min-w-0">
-        <span className="block text-[0.9375rem] font-bold break-words">{titulo}</span>
-        <span className="block text-[0.75rem] text-muted mt-0.5 truncate">{detalhe}</span>
+        <span className="block text-corpo font-bold break-words">{titulo}</span>
+        <span className="block text-legenda text-texto-2 mt-0.5 truncate">{detalhe}</span>
       </span>
-      <IconChevronRight size={16} color="rgb(var(--c-muted))" />
+      <IconChevronRight size={16} color="rgb(var(--cor-texto-2))" />
     </button>
   );
 }
 
 // Atenção: uma pergunta só, "quem precisa de mim hoje?". Cada aluno com o motivo em uma frase e a mensagem pronta.
 export default function Atencao() {
-  const { atencao } = useOutletContext();
+  const { atencao, treinador } = useOutletContext();
   const navigate = useNavigate();
   const registrarContato = useRegistrarContato();
   const post = useApiPost();
   const toast = useToast();
   const { data: aj, refetch: refetchAjustes } = useAjustes();
   const preparado = useAssistente();
-  const { interessados: novosContatos = [], todosInteressados = [], marcarInteressado, itensAlunos, novidades, videos, carregando, cuidados = [], agirCuidado, aguardando = [], recarregarAlunos, chamados = [], retornos = [] } = atencao;
+  const { interessados: novosContatos = [], todosInteressados = [], marcarInteressado, itensAlunos, novidades, videos, carregando, cuidados = [], agirCuidado, aguardando = [], recarregarAlunos, chamados = [], retornos = [], remarcacoes = 0, revisoes = 0, semMensalidade = [], semPix = [] } = atencao;
   const decidirAluno = useAprovarAluno(recarregarAlunos);
   const [reposicao, setReposicao] = useState(null);
   const [verTodosAlunos, setVerTodosAlunos] = useState(false);
@@ -47,7 +49,7 @@ export default function Atencao() {
   const itens = aj?.itens || [];
   const pendentes = itens.filter((i) => i.status === "pendente" || i.status === "aviso");
   const resolvidos = itens.filter((i) => i.status === "automatico" || i.status === "aprovado");
-  const vazio = !carregando && !itensAlunos.length && !novidades && !videos && !pendentes.length && !cuidados.length && !novosContatos.length && !aguardando.length && !chamados.length && !retornos.length;
+  const vazio = !carregando && !itensAlunos.length && !novidades && !videos && !pendentes.length && !cuidados.length && !novosContatos.length && !aguardando.length && !chamados.length && !retornos.length && !remarcacoes && !revisoes && !semMensalidade.length && !semPix.length;
 
   // Aluno sem treino que ainda não respondeu: um toque e ele recebe o aviso para responder o diagnóstico.
   const pedirDiagnostico = (a) =>
@@ -64,17 +66,31 @@ export default function Atencao() {
     <div className="px-[18px] pt-6 pb-8 page-enter">
       <Titulo>Atenção</Titulo>
       <NoCampo>
-        <p className="frase !text-[1.25rem] order-2 mt-1 mb-1">{itensAlunos.length > 0 ? `${plural(itensAlunos.length, "aluno precisa", "alunos precisam")} de você hoje.` : "Quem precisa de você hoje."}</p>
+        <div className="text-apoio opacity-80 order-1 mt-0.5" data-testid="atencao-subtitulo">Retenção e pendências</div>
+        <p className="frase !text-numero-medio order-2 mt-1 mb-1">{itensAlunos.length > 0 ? `${plural(itensAlunos.length, "aluno precisa", "alunos precisam")} de você hoje.` : "Quem precisa de você hoje."}</p>
       </NoCampo>
 
+      {!carregando && !atencao.erro && <CartaoRetencao alunos={atencao.alunos} />}
+
+      {!carregando && (
+        <div className="flex flex-col gap-[22px] mt-4 empty:hidden">
+          <PedidosRemarcacao />
+          <TreinosParaRevisar />
+        </div>
+      )}
+
+      {!carregando && <div className="mt-2"><PendenciasConfig atencao={atencao} treinador={treinador} /></div>}
+
       {preparado.itens.length > 0 && (
-        <div className="divide-y divide-line border-y border-line mt-3" data-testid="atencao-preparado">
+        <div className="divide-y divide-linha border-y border-linha mt-3" data-testid="atencao-preparado">
           <Linha titulo={`O sistema já preparou ${plural(preparado.itens.length, "ação", "ações")}`} detalhe="Mensagens, encaixes e ciclos prontos: um toque em cada" onClick={() => navigate("/treinador/preparado")} />
         </div>
       )}
 
       {carregando ? (
-        <div className="flex justify-center py-12" aria-busy="true" aria-label="Carregando"><Spinner size={24} color="rgb(var(--c-marca))" /></div>
+        <div className="flex justify-center py-12" aria-busy="true" aria-label="Carregando"><Spinner size={24} color="rgb(var(--cor-marca))" /></div>
+      ) : atencao.erro ? (
+        <ErrorState message={atencao.erro} onRetry={recarregar} />
       ) : vazio ? (
         <div className="mt-6">
           <EmptyState icon={IconCheck} title="Tudo em dia" description="Nenhum aluno, cobrança ou resposta esperando por você agora. Quando alguém precisar de uma conversa, aparece aqui." />
@@ -105,11 +121,7 @@ export default function Atencao() {
             return (
               <>
                 <div className="f-secao mt-6"><h2>Alunos para chamar · {itensAlunos.length}</h2></div>
-                <div className="f-abas-folha mb-1" role="tablist" aria-label="Filtrar alunos para chamar">
-                  {[["todos", "Todos", itensAlunos.length], ["presencial", "Presencial", nPres], ["online", "Online", nOn]].map(([v, r, n]) => (
-                    <button key={v} role="tab" aria-selected={recorte === v} onClick={() => setRecorte(v)}>{r}<sup>{n}</sup></button>
-                  ))}
-                </div>
+                <Abas abas={[["todos", "Todos", itensAlunos.length], ["presencial", "Presencial", nPres], ["online", "Online", nOn]]} valor={recorte} onChange={setRecorte} rotulo="Filtrar alunos para chamar" className="mb-1" />
                 <div role="list" aria-label="Alunos para chamar">
                   {(verTodosAlunos ? lista : lista.slice(0, 4)).map((a) => {
                     const tom = ["pagamento", "sumiu", "faltas"].includes(a.principal.tipo) ? "risco" : a.principal.tipo === "sem_treino" ? "info" : "atn";
@@ -122,26 +134,26 @@ export default function Atencao() {
                           <span className={`f-selo ${tom}`} style={{ margin: "6px 0 4px" }}>{a.rotulo}</span>
                           {a.motivos.map((m) => (<span key={m.tipo} className="s">{m.texto}</span>))}
                           {a.chamadoDias !== undefined ? (
-                            <span className="s !text-[0.6875rem]" data-testid="sem-retorno">{textoSemRetorno(a.chamadoDias)}</span>
+                            <span className="s !text-selo" data-testid="sem-retorno">{textoSemRetorno(a.chamadoDias)}</span>
                           ) : (
-                            a.contatoDias !== undefined && <span className="s !text-[0.6875rem]">{textoContato(a.contatoDias)}</span>
+                            a.contatoDias !== undefined && <span className="s !text-selo">{textoContato(a.contatoDias)}</span>
                           )}
                           <div className="flex flex-wrap gap-2 mt-3">
-                            <a href={whatsappUrl(a.telefone, a.mensagem)} target="_blank" rel="noopener noreferrer" onClick={() => registrarContato(a.alunoId, "whatsapp", a.principal.tipo).then(() => atencao.refetch()).catch(() => {})} aria-label={`Enviar aviso para ${a.nome}`} className="f-btn-sm f-btn-p toque">
+                            <BotaoPequeno como="a" variante="primario" href={whatsappUrl(a.telefone, a.mensagem)} target="_blank" rel="noopener noreferrer" onClick={() => registrarContato(a.alunoId, "whatsapp", a.principal.tipo).then(() => atencao.refetch()).catch(() => {})} aria-label={`Enviar aviso para ${a.nome}`} className="toque">
                               Enviar aviso
-                            </a>
+                            </BotaoPequeno>
                             {a.motivos.some((m) => m.tipo === "reposicao") && (
-                              <button onClick={() => setReposicao(a)} className="f-btn-sm f-btn-s toque" aria-label={`Marcar reposição de ${a.nome}`}>Marcar reposição</button>
+                              <BotaoPequeno onClick={() => setReposicao(a)} className="toque" aria-label={`Marcar reposição de ${a.nome}`}>Marcar reposição</BotaoPequeno>
                             )}
                             {a.motivos.some((m) => m.tipo === "ciclo") && (
-                              <button onClick={() => navigate(`/treinador/alunos/${a.alunoId}/gerar-plano?renovar=1`)} className="f-btn-sm f-btn-s toque" aria-label={`Renovar o ciclo de ${a.nome}`} data-testid="renovar-ciclo">Renovar ciclo</button>
+                              <BotaoPequeno onClick={() => navigate(`/treinador/alunos/${a.alunoId}/gerar-plano?renovar=1`)} className="toque" aria-label={`Renovar o ciclo de ${a.nome}`} data-testid="renovar-ciclo">Renovar ciclo</BotaoPequeno>
                             )}
                             {a.motivos.some((m) => m.tipo === "sem_treino") && (a.principal.diagnostico ? (
-                              <button onClick={() => navigate(`/treinador/alunos/${a.alunoId}/gerar-plano?auto=1`)} className="f-btn-sm f-btn-s toque" aria-label={`Montar o treino de ${a.nome} com o diagnóstico`} data-testid="montar-com-diagnostico">Montar com o diagnóstico</button>
+                              <BotaoPequeno onClick={() => navigate(`/treinador/alunos/${a.alunoId}/gerar-plano?auto=1`)} className="toque" aria-label={`Montar o treino de ${a.nome} com o diagnóstico`} data-testid="montar-com-diagnostico">Montar com o diagnóstico</BotaoPequeno>
                             ) : (
-                              <button onClick={() => pedirDiagnostico(a)} className="f-btn-sm f-btn-s toque" aria-label={`Pedir o diagnóstico a ${a.nome}`} data-testid="pedir-diagnostico">Pedir diagnóstico</button>
+                              <BotaoPequeno onClick={() => pedirDiagnostico(a)} className="toque" aria-label={`Pedir o diagnóstico a ${a.nome}`} data-testid="pedir-diagnostico">Pedir diagnóstico</BotaoPequeno>
                             ))}
-                            <button onClick={() => navigate(`/treinador/alunos/${a.alunoId}`)} className="f-btn-sm f-btn-s toque" aria-label={`Ver ${a.nome}`}>Ver aluno</button>
+                            <BotaoPequeno onClick={() => navigate(`/treinador/alunos/${a.alunoId}`)} className="toque" aria-label={`Ver ${a.nome}`}>Ver aluno</BotaoPequeno>
                           </div>
                         </div>
                       </div>
@@ -149,7 +161,7 @@ export default function Atencao() {
                   })}
                 </div>
                 {lista.length > 4 && (
-                  <button type="button" onClick={() => setVerTodosAlunos((v) => !v)} aria-expanded={verTodosAlunos} data-testid="atencao-ver-todos" className="mt-2 w-full min-h-[48px] rounded-[14px] bg-surface text-[0.8125rem] font-extrabold toque">
+                  <button type="button" onClick={() => setVerTodosAlunos((v) => !v)} aria-expanded={verTodosAlunos} data-testid="atencao-ver-todos" className="mt-2 w-full min-h-[48px] rounded-cartao bg-superficie text-apoio font-extrabold toque">
                     {verTodosAlunos ? "Mostrar só os 4 primeiros" : `Ver os outros ${lista.length - 4}`}
                   </button>
                 )}
@@ -166,9 +178,9 @@ export default function Atencao() {
                     <div className="g">
                       <b>{a.nome}</b>
                       {a.motivos.map((m) => (<span key={m.tipo} className="s">{m.texto}</span>))}
-                      <span className="s !text-[0.6875rem]">{a.chamadoDias === 0 ? "Chamado hoje" : `Chamado há ${plural(a.chamadoDias, "dia", "dias")}`}</span>
+                      <span className="s !text-selo">{a.chamadoDias === 0 ? "Chamado hoje" : `Chamado há ${plural(a.chamadoDias, "dia", "dias")}`}</span>
                       <div className="mt-3">
-                        <button onClick={() => navigate(`/treinador/alunos/${a.alunoId}`)} className="f-btn-sm f-btn-s toque" aria-label={`Ver ${a.nome}`}>Ver aluno</button>
+                        <BotaoPequeno onClick={() => navigate(`/treinador/alunos/${a.alunoId}`)} className="toque" aria-label={`Ver ${a.nome}`}>Ver aluno</BotaoPequeno>
                       </div>
                     </div>
                   </div>
@@ -180,7 +192,7 @@ export default function Atencao() {
           {retornos.length > 0 && (
             <>
               <SectionLabel>Voltaram depois do seu contato · {retornos.length}</SectionLabel>
-              <div className="divide-y divide-line border-y border-line" role="list" aria-label="Alunos que voltaram" data-testid="atencao-retornos">
+              <div className="divide-y divide-linha border-y border-linha" role="list" aria-label="Alunos que voltaram" data-testid="atencao-retornos">
                 {retornos.map((r) => (
                   <Linha key={r.alunoId} titulo={r.nome} detalhe={textoRetorno(r)} onClick={() => navigate(`/treinador/alunos/${r.alunoId}`)} />
                 ))}
@@ -198,7 +210,7 @@ export default function Atencao() {
                 ))}
               </div>
               {cuidados.length > 3 && (
-                <button type="button" onClick={() => setVerTodosCuidados((v) => !v)} aria-expanded={verTodosCuidados} className="mt-2 w-full min-h-[48px] rounded-[14px] bg-surface text-[0.8125rem] font-extrabold toque">
+                <button type="button" onClick={() => setVerTodosCuidados((v) => !v)} aria-expanded={verTodosCuidados} className="mt-2 w-full min-h-[48px] rounded-cartao bg-superficie text-apoio font-extrabold toque">
                   {verTodosCuidados ? "Mostrar só os 3 primeiros" : `Ver os outros ${cuidados.length - 3}`}
                 </button>
               )}
@@ -208,7 +220,7 @@ export default function Atencao() {
           {(novidades > 0 || videos > 0) && (
             <>
               <SectionLabel>Esperando sua resposta</SectionLabel>
-              <div className="divide-y divide-line border-y border-line">
+              <div className="divide-y divide-linha border-y border-linha">
                 {videos > 0 && <Linha titulo={plural(videos, "vídeo para corrigir", "vídeos para corrigir")} detalhe="O aluno espera sua resposta" onClick={() => navigate("/treinador/videos")} />}
                 {novidades > 0 && <Linha titulo={plural(novidades, "novidade dos alunos", "novidades dos alunos")} detalhe="Check-ins, avaliações, mensagens e pagamentos informados" onClick={() => navigate("/treinador/caixa")} />}
               </div>
@@ -225,22 +237,23 @@ export default function Atencao() {
       )}
 
       {!carregando && itens.length > 0 && (
-        <button onClick={() => navigate("/treinador/ajustes")} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center mt-3">
+        <BotaoPequeno onClick={() => navigate("/treinador/ajustes")} className="mt-3">
           Ver todos os ajustes dos treinos
-        </button>
+        </BotaoPequeno>
       )}
 
       {!carregando && resolvidos.length > 0 && (
-        <div className="mt-6 border-t border-line pt-4">
+        <div className="mt-6 border-t border-linha pt-4">
           <div className="flex items-center gap-3">
-            <span className="w-9 h-9 rounded-[12px] bg-greenDim text-greenText flex items-center justify-center flex-shrink-0"><IconCheck size={17} /></span>
+            <span className="w-9 h-9 rounded-controle bg-marca-fraca text-marca-texto flex items-center justify-center flex-shrink-0"><IconCheck size={17} /></span>
             <div className="min-w-0">
-              <div className="font-bold text-[0.875rem]">O app resolveu sozinho</div>
-              <div className="text-[0.75rem] text-muted mt-0.5">{plural(resolvidos.length, "ajuste de carga já liberado ao aluno", "ajustes de carga já liberados aos alunos")}</div>
+              <div className="font-bold text-corpo">O app resolveu sozinho</div>
+              <div className="text-legenda text-texto-2 mt-0.5">{plural(resolvidos.length, "ajuste de carga já liberado ao aluno", "ajustes de carga já liberados aos alunos")}</div>
             </div>
           </div>
         </div>
       )}
+      {!carregando && <div className="mt-2"><PendenciasConfig atencao={atencao} treinador={treinador} parte="sugestoes" /></div>}
       {reposicao && <ReposicoesDoAluno alunoId={reposicao.alunoId} nome={reposicao.nome} onClose={() => setReposicao(null)} onMudou={recarregar} />}
     </div>
   );

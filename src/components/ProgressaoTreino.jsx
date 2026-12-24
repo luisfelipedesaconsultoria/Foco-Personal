@@ -7,12 +7,13 @@ import { formatarDataBR } from "../lib/avaliacoes";
 import CompartilharImagem from "./CompartilharImagem";
 import { identidadeDoAluno } from "../lib/cartaoImagem";
 import { useAuth } from "../hooks/useAuth";
+import { CORES } from "../lib/cores";
 
 const TENDENCIA = {
-  subindo: { texto: "Subindo", cor: "rgb(var(--c-marca-texto))" },
-  estavel: { texto: "Estável", cor: "rgb(var(--c-muted))" },
-  caindo: { texto: "Caindo", cor: "rgb(var(--c-coral))" },
-  novo: { texto: "Novo", cor: "rgb(var(--c-muted))" },
+  subindo: { texto: "Subindo", cor: "rgb(var(--cor-marca-texto))" },
+  estavel: { texto: "Estável", cor: "rgb(var(--cor-texto-2))" },
+  caindo: { texto: "Caindo", cor: "rgb(var(--cor-atencao-texto))" },
+  novo: { texto: "Novo", cor: "rgb(var(--cor-texto-2))" },
 };
 
 const kg = (n) => `${String(Math.round(n * 10) / 10).replace(".", ",")} kg`;
@@ -21,9 +22,9 @@ const diaSemana = (iso) => formatarDataBR(iso).slice(0, 5);
 
 function Numero({ valor, rotulo }) {
   return (
-    <div className="flex-1 min-w-0 rounded-[14px] border border-line bg-surface p-3 text-left">
-      <div className="font-num text-[1.375rem] leading-none truncate">{valor}</div>
-      <div className="text-[0.75rem] text-muted mt-1.5 leading-tight">{rotulo}</div>
+    <div className="flex-1 min-w-0 rounded-cartao border border-linha bg-superficie p-3 text-left">
+      <div className="font-num text-titulo leading-none truncate">{valor}</div>
+      <div className="text-legenda text-texto-2 mt-1.5 leading-tight">{rotulo}</div>
     </div>
   );
 }
@@ -35,7 +36,7 @@ function BarrasSemanas({ semanas }) {
     <div className="flex items-end gap-1.5 h-28" role="img" aria-label="Volume de treino das últimas 12 semanas">
       {semanas.map((s, i) => (
         <div key={s.inicio} className="flex-1 flex flex-col items-center justify-end h-full gap-1">
-          <div className="w-full rounded-t-md" style={{ height: `${Math.max(s.volumeKg ? 6 : 2, (s.volumeKg / max) * 100)}%`, background: i === semanas.length - 1 ? "rgb(var(--c-marca))" : "rgb(var(--c-marca) / 0.35)" }} title={`${diaSemana(s.inicio)}: ${s.dias} dia(s), ${kg(s.volumeKg)}`} />
+          <div className="w-full rounded-t-selo" style={{ height: `${Math.max(s.volumeKg ? 6 : 2, (s.volumeKg / max) * 100)}%`, background: i === semanas.length - 1 ? "rgb(var(--cor-marca))" : "rgb(var(--cor-marca) / 0.35)" }} title={`${diaSemana(s.inicio)}: ${s.dias} dia(s), ${kg(s.volumeKg)}`} />
         </div>
       ))}
     </div>
@@ -76,12 +77,12 @@ export default function ProgressaoTreino({ alunoId }) {
 
       {recordesRecentes?.length > 0 && (
         <Card className="mt-3 !p-3.5">
-          <div className="flex items-center gap-2 font-bold text-[0.875rem]">
-            <IconFlame size={16} color="#FF8A3D" /> Recordes nas últimas 2 semanas
+          <div className="flex items-center gap-2 font-bold text-corpo">
+            <IconFlame size={16} color={CORES.alerta} /> Recordes nas últimas 2 semanas
           </div>
           <ul className="mt-2 space-y-1.5">
             {recordesRecentes.map((r) => (
-              <li key={r.nome} className="flex justify-between gap-3 text-[0.8125rem]">
+              <li key={r.nome} className="flex justify-between gap-3 text-apoio">
                 <span className="break-words">{r.nome}</span>
                 <span className="font-bold flex-shrink-0 flex items-center gap-1">
                   {kg(r.carga)} × {r.reps}
@@ -91,7 +92,7 @@ export default function ProgressaoTreino({ alunoId }) {
                       nomeArquivo="recorde"
                       titulo="Novo recorde"
                       rotulo=""
-                      className="w-11 h-11 -my-3 -mr-2 inline-flex items-center justify-center text-greenText"
+                      className="w-11 h-11 -my-3 -mr-2 inline-flex items-center justify-center text-marca-texto"
                       dados={{ titulo: "Bati meu recorde", exercicio: r.nome, valor: String(Math.round(r.carga * 10) / 10).replace(".", ","), unidade: "kg", detalhe: `${r.reps} ${r.reps === 1 ? "repetição" : "repetições"}`, identidade: identidadeDoAluno(profile?.aluno) }}
                     />
                   )}
@@ -105,7 +106,7 @@ export default function ProgressaoTreino({ alunoId }) {
       <div className="f-secao mt-5 mb-2"><h2>Volume por semana</h2></div>
       <Card className="!p-3.5">
         <BarrasSemanas semanas={semanas} />
-        <div className="flex justify-between text-[0.75rem] text-muted mt-1.5">
+        <div className="flex justify-between text-legenda text-texto-2 mt-1.5">
           <span>{diaSemana(semanas[0].inicio)}</span>
           <span>semana atual</span>
         </div>
@@ -126,48 +127,48 @@ export default function ProgressaoTreino({ alunoId }) {
             <button key={e.nome} onClick={() => setAberto(e)} className="w-full text-left">
               <Card className="!p-3.5 flex items-center gap-3">
                 <div className="min-w-0 flex-1">
-                  <div className="font-bold text-[0.875rem] break-words">{e.nome}</div>
-                  <div className="text-[0.75rem] text-muted mt-0.5">
+                  <div className="font-bold text-corpo break-words">{e.nome}</div>
+                  <div className="text-legenda text-texto-2 mt-0.5">
                     Recorde {kg(e.recorde.carga)} × {e.recorde.reps} · {e.vezes} {e.vezes === 1 ? "treino" : "treinos"}
                   </div>
                 </div>
                 <div className="text-right flex-shrink-0">
-                  <div className="font-bold text-[0.8125rem]" style={{ color: t.cor }}>
+                  <div className="font-bold text-apoio" style={{ color: t.cor }}>
                     {e.variacaoPct === null ? t.texto : `${e.variacaoPct > 0 ? "+" : ""}${String(e.variacaoPct).replace(".", ",")}%`}
                   </div>
-                  <div className="text-[0.75rem] text-muted">{e.variacaoPct === null ? "1 sessão" : t.texto}</div>
+                  <div className="text-legenda text-texto-2">{e.variacaoPct === null ? "1 sessão" : t.texto}</div>
                 </div>
-                <IconChevronRight size={15} color="rgb(var(--c-muted))" />
+                <IconChevronRight size={15} color="rgb(var(--cor-texto-2))" />
               </Card>
             </button>
           );
         })}
-        {!lista.length && <div className="text-[0.8125rem] text-muted py-4 text-center">Nenhum exercício nesse filtro.</div>}
+        {!lista.length && <div className="text-apoio text-texto-2 py-4 text-center">Nenhum exercício nesse filtro.</div>}
       </div>
 
       {aberto && (
         <Sheet title={aberto.nome} onClose={() => setAberto(null)}>
-          <div className="rotulo-atleta text-muted mb-1">Carga estimada para 1 repetição</div>
+          <div className="rotulo-atleta text-texto-2 mb-1">Carga estimada para 1 repetição</div>
           <GraficoLinha serie="Carga estimada" unidade=" kg" melhorQuando="alto" pontos={aberto.sessoes.map((s) => ({ x: formatarDataBR(s.dia).slice(0, 5), y: s.e1rm || s.carga, t: Date.parse(s.dia) }))} descricao={`Carga estimada para 1 repetição em ${aberto.sessoes.length} treinos. Toque ou use as setas para ver cada treino.`} />
-          <div className="text-[0.75rem] text-muted mt-2 leading-relaxed">
+          <div className="text-legenda text-texto-2 mt-2 leading-relaxed">
             Primeiro registro: {kg(aberto.primeira.carga)} × {aberto.primeira.reps} em {formatarDataBR(aberto.primeira.dia)}. Recorde: {kg(aberto.recorde.carga)} × {aberto.recorde.reps} em {formatarDataBR(aberto.recorde.dia)}.
           </div>
           <div className="f-secao mt-4 mb-2"><h2>Últimos treinos</h2></div>
-          <ul className="divide-y divide-line">
+          <ul className="divide-y divide-linha">
             {aberto.sessoes
               .slice()
               .reverse()
               .map((s) => (
-                <li key={s.dia} className="flex justify-between py-2.5 text-[0.8125rem]">
-                  <span className="text-muted">{formatarDataBR(s.dia).slice(0, 5)}</span>
+                <li key={s.dia} className="flex justify-between py-2.5 text-apoio">
+                  <span className="text-texto-2">{formatarDataBR(s.dia).slice(0, 5)}</span>
                   <span className="font-bold">
                     {kg(s.carga)} × {s.reps}
                   </span>
-                  <span className="text-muted w-24 text-right">{s.e1rm ? `1RM ≈ ${kg(s.e1rm)}` : "—"}</span>
+                  <span className="text-texto-2 w-24 text-right">{s.e1rm ? `1RM ≈ ${kg(s.e1rm)}` : "—"}</span>
                 </li>
               ))}
           </ul>
-          <div className="text-[0.75rem] text-muted mt-3 leading-relaxed">1RM é a carga máxima estimada para uma repetição, calculada a partir da melhor série de cada dia.</div>
+          <div className="text-legenda text-texto-2 mt-3 leading-relaxed">1RM é a carga máxima estimada para uma repetição, calculada a partir da melhor série de cada dia.</div>
         </Sheet>
       )}
     </div>

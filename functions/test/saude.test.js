@@ -90,7 +90,7 @@ test('fichaDoAluno: devolve a situação e sugere a região onde a dor se repeti
   await assert.rejects(salvarFicha(db, { alunoId: 'a1', treinadorId: 't1', corpo: { regioes: ['x'] } }), (e) => e.status === 400);
 });
 
-test('radar: o sinal "saude" só aparece com a regra ligada, PAR-Q com alerta e sem liberação', async () => {
+test('radar: o sinal "saude" vem ligado por padrão, mas só para PAR-Q com alerta e sem liberação; o personal pode desligar', async () => {
   const outro = { ...ALUNO, id: 'a2', nome: 'Bia Lima', saude: { liberacao: { em: '2026-12-01', nota: '' } } };
   const semAlerta = { ...ALUNO, id: 'a3', nome: 'Caio Reis' };
   const tabelas = {
@@ -98,8 +98,8 @@ test('radar: o sinal "saude" só aparece com a regra ligada, PAR-Q com alerta e 
     anamneses: [{ aluno_id: 'a1', termo_aceito: true, alerta: true }, { aluno_id: 'a2', termo_aceito: true, alerta: true }, { aluno_id: 'a3', termo_aceito: true, alerta: false }],
     contatos: [], notificacoes: [], automacao_envios: [], agenda_faltas: [], treino_sessoes: [],
   };
-  const desligado = await sinaisDoRadar(banco(tabelas), { treinador: TREINADOR, alunos: tabelas.alunos });
-  assert.equal(desligado.alertas.filter((a) => a.tipo === 'saude').length, 0, 'desligado por padrão');
-  const ligado = await sinaisDoRadar(banco(tabelas), { treinador: { ...TREINADOR, regras: { atencao: { saude: true } } }, alunos: tabelas.alunos });
+  const desligado = await sinaisDoRadar(banco(tabelas), { treinador: { ...TREINADOR, regras: { atencao: { saude: false } } }, alunos: tabelas.alunos });
+  assert.equal(desligado.alertas.filter((a) => a.tipo === 'saude').length, 0, 'o personal desliga');
+  const ligado = await sinaisDoRadar(banco(tabelas), { treinador: TREINADOR, alunos: tabelas.alunos });
   assert.deepEqual(ligado.alertas.filter((a) => a.tipo === 'saude').map((a) => a.alunoId), ['a1'], 'a2 tem liberação e a3 não tem alerta');
 });

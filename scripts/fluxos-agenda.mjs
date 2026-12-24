@@ -12,23 +12,18 @@ const confere = (ok, msg) => {
 const ruido = (e) => !/favicon|Failed to load resource|net::ERR|googleapis|gstatic|ytimg|youtube/i.test(e);
 const caminho = (ev) => ev(`location.pathname + location.search`);
 
-console.log("Personal: menu curto, números do financeiro e ações rápidas");
+console.log("Personal: menu curto, Hoje enxuto e ações rápidas");
 {
   const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
     await esperarTexto("Olá", 12000);
     await dormir(800);
     const menu = await ev(`[...document.querySelectorAll('nav[aria-label="Menu principal"] a')].map((a) => a.innerText.trim()).join("|")`);
     confere(/Agenda/.test(menu) && /Mais/.test(menu) && !/Financeiro/.test(menu), `menu de baixo é Hoje, Agenda, Alunos e Mais (${menu.replace(/\n/g, " ")})`);
-    confere((await temTexto("recebido neste mês")) && (await temTexto("Agenda de hoje")) && (await temTexto("Presença de hoje")), "início tem os números do financeiro, Agenda de hoje e Presença de hoje");
+    confere((await temTexto("Agenda de hoje")) && (await temTexto("Presença de hoje")) && !(await temTexto("recebido neste mês")), "o Hoje tem Agenda de hoje e Presença de hoje (os números do dinheiro ficam no Financeiro, ver A1)");
     await foto("inicio-personal");
-    await clicarTexto("recebido neste mês");
-    await dormir(1200);
-    confere((await caminho(ev)).startsWith("/treinador/financeiro"), "os números levam ao Financeiro");
-    await ev(`history.back()`);
-    await dormir(900);
     await ev(`document.querySelector('button[aria-label="Ações rápidas"]').click()`);
     await dormir(500);
-    confere((await temTexto("Atribuir treino")) && (await temTexto("Convidar")) && (await temTexto("Cobrar")) && !(await ev(`!![...document.querySelectorAll('[role=dialog] button')].find((b) => b.innerText.trim() === "Agenda")`)), "ações rápidas só têm verbos (sem Agenda, que já é aba)");
+    confere((await temTexto("Montar ou atribuir treino")) && (await temTexto("Avisar")) && (await temTexto("Cobrar")) && !(await ev(`!![...document.querySelectorAll('[role=dialog] button')].find((b) => b.innerText.trim() === "Agenda")`)), "ações rápidas só têm verbos (sem Agenda, que já é aba)");
   });
   if (erros.some(ruido)) console.log(erros.filter(ruido).slice(0, 4));
   confere(!erros.some(ruido), "sem erros de console");
@@ -137,7 +132,7 @@ console.log("Aluno: agenda e blocos em cards");
   const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno/agenda&tema=escuro`, async ({ ev, esperarTexto, temTexto, foto }) => {
     confere(await esperarTexto("Agenda", 12000), "agenda do aluno abre");
     await dormir(700);
-    confere(!(await ev(`!!document.querySelector('button.bg-green')?.innerText.includes('Marcar')`)), "aluno não marca atendimento");
+    confere(!(await ev(`!!document.querySelector('button.bg-marca')?.innerText.includes('Marcar')`)), "aluno não marca atendimento");
     confere(await ev(`!!document.querySelector('header button[aria-label="Agenda"]')`), "ícone da agenda no topo");
     await foto("agenda-aluno");
   });

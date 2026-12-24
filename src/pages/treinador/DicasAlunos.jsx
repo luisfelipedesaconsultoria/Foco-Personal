@@ -1,7 +1,4 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { NoCampo, Titulo } from "../../components/Campo";
-import BotaoVoltar from "../../components/BotaoVoltar";
 import Interruptor from "../../components/Interruptor";
 import { Card, Chip, EmptyState, ErrorState, ListaSkeleton, OutlineButton, PrimaryButton, Sheet, Campo, inputCls, TextoDestacado } from "../../components/ui";
 import { useToast } from "../../components/Toast";
@@ -46,13 +43,13 @@ function EditorDica({ dica, onClose, onSalvar, onPausar, onApagar }) {
           <textarea className={`${inputCls} resize-none`} rows={5} value={corpo} onChange={(e) => setCorpo(e.target.value)} maxLength={600} placeholder="Escreva a dica em poucas linhas." />
         </Campo>
         <div>
-          <div className="text-[0.75rem] font-extrabold tracking-wide uppercase text-muted mb-1.5">Assunto</div>
+          <div className="text-legenda font-extrabold tracking-wide uppercase text-texto-2 mb-1.5">Assunto</div>
           <div className="flex flex-wrap gap-2">
             {CATEGORIAS.map(([v, r]) => <Chip key={v} ativo={categoria === v} onClick={() => setCategoria(v)} className="!min-h-[44px]">{r}</Chip>)}
           </div>
         </div>
         <div>
-          <div className="text-[0.75rem] font-extrabold tracking-wide uppercase text-muted mb-1.5">Para quem vai</div>
+          <div className="text-legenda font-extrabold tracking-wide uppercase text-texto-2 mb-1.5">Para quem vai</div>
           <TextoDestacado compacto className="mb-2" texto={"Marque o nível e o objetivo. Sem nada marcado, a dica vale para todos os alunos."} />
           <div className="flex flex-wrap gap-2" role="group" aria-label="Nível">
             {NIVEIS.map(([v, r]) => <Chip key={v} ativo={niveis.includes(v)} onClick={() => setNiveis(alternarItem(niveis, v))} className="!min-h-[44px]">{r}</Chip>)}
@@ -67,7 +64,7 @@ function EditorDica({ dica, onClose, onSalvar, onPausar, onApagar }) {
         <div className="flex gap-2">
           <OutlineButton onClick={() => onPausar(dica)}>{dica.ativa ? "Pausar dica" : "Reativar dica"}</OutlineButton>
           {confirmaApagar ? (
-            <OutlineButton onClick={() => onApagar(dica)} data-testid="confirmar-apagar-dica" className="!text-coral">Apagar mesmo</OutlineButton>
+            <OutlineButton onClick={() => onApagar(dica)} data-testid="confirmar-apagar-dica" className="!text-erro">Apagar mesmo</OutlineButton>
           ) : (
             <OutlineButton onClick={() => setConfirmaApagar(true)}>Apagar</OutlineButton>
           )}
@@ -90,15 +87,15 @@ function Sugestoes({ modelos, onAdicionar, onClose }) {
       <OutlineButton className="!mt-2" disabled={!faltam.length} onClick={() => onAdicionar(faltam.map((m) => m.chave))} data-testid="adicionar-todas">
         {faltam.length ? `Adicionar ${assunto ? "todas deste assunto" : "todas"} (${faltam.length})` : "Tudo já adicionado"}
       </OutlineButton>
-      <ul className="divide-y divide-line mt-2" data-testid="lista-sugestoes">
+      <ul className="divide-y divide-linha mt-2" data-testid="lista-sugestoes">
         {lista.slice(0, qtd).map((m) => (
           <li key={m.chave} className="py-3 flex items-start gap-3">
             <div className="min-w-0 flex-1">
-              <div className="font-bold text-[0.9375rem] leading-tight">{m.titulo}</div>
-              <div className="text-[0.6875rem] font-bold text-muted mt-0.5">{rotuloCategoria(m.categoria)} · {publicoDaDica(m)}</div>
-              <div className="text-[0.8125rem] text-muted mt-1 leading-relaxed">{m.corpo}</div>
+              <div className="font-bold text-corpo leading-tight">{m.titulo}</div>
+              <div className="text-selo font-bold text-texto-2 mt-0.5">{rotuloCategoria(m.categoria)} · {publicoDaDica(m)}</div>
+              <div className="text-apoio text-texto-2 mt-1 leading-relaxed">{m.corpo}</div>
             </div>
-            <button onClick={() => onAdicionar([m.chave])} disabled={m.adicionada} aria-label={m.adicionada ? `${m.titulo}: já adicionada` : `Adicionar ${m.titulo}`} className={`min-h-[44px] px-3.5 rounded-[12px] text-[0.8125rem] font-extrabold flex-shrink-0 ${m.adicionada ? "text-muted" : "bg-greenDim text-greenText"}`}>
+            <button onClick={() => onAdicionar([m.chave])} disabled={m.adicionada} aria-label={m.adicionada ? `${m.titulo}: já adicionada` : `Adicionar ${m.titulo}`} className={`min-h-[44px] px-3.5 rounded-controle text-apoio font-extrabold flex-shrink-0 ${m.adicionada ? "text-texto-2" : "bg-marca-fraca text-marca-texto"}`}>
               {m.adicionada ? "Adicionada" : "Adicionar"}
             </button>
           </li>
@@ -112,7 +109,6 @@ function Sugestoes({ modelos, onAdicionar, onClose }) {
 // Dicas para alunos: o personal escreve (ou escolhe sugestões prontas), diz para qual nível e objetivo cada dica vale, liga o envio
 // e escolhe os dias da semana. O aluno recebe um aviso por dia marcado e lê todas em Conta > Dicas do seu personal.
 export default function DicasAlunos() {
-  const navigate = useNavigate();
   const toast = useToast();
   const { data, loading, error, reload, refetch } = useDicasPersonal();
   const agir = useAcaoDicas();
@@ -181,10 +177,8 @@ export default function DicasAlunos() {
   const visiveis = data ? filtrarPorAssunto(data.dicas, assunto) : [];
 
   return (
-    <div className="px-[18px] pt-4 pb-4 page-enter" data-testid="dicas-alunos">
-      <NoCampo><BotaoVoltar onClick={() => navigate("/treinador/comunicar")} sobreCampo>Comunicar</BotaoVoltar></NoCampo>
-      <Titulo>Dicas para alunos</Titulo>
-      <div className="text-[0.8125rem] text-muted mt-0.5 leading-relaxed">Suas dicas, entregues nos dias que você escolher, para o nível e o objetivo de cada aluno.</div>
+    <div className="pb-4" data-testid="dicas-alunos">
+      <div className="text-apoio text-texto-2 mt-0.5 leading-relaxed">Suas dicas, entregues nos dias que você escolher, para o nível e o objetivo de cada aluno.</div>
 
       {loading ? (
         <ListaSkeleton />
@@ -195,15 +189,15 @@ export default function DicasAlunos() {
           <Card className="!p-4 mt-4" data-testid="dicas-envio">
             <div className="flex items-center gap-3">
               <div className="min-w-0 flex-1">
-                <div className="font-bold text-[0.9375rem]">Enviar dicas aos alunos</div>
-                <div className="text-[0.75rem] text-muted mt-0.5 leading-relaxed">{ligado ? "Cada aluno recebe uma dica por dia marcado, às 9h." : "Desligado: ninguém recebe aviso, mas os alunos já leem as dicas em Conta."}</div>
+                <div className="font-bold text-corpo">Enviar dicas aos alunos</div>
+                <div className="text-legenda text-texto-2 mt-0.5 leading-relaxed">{ligado ? "Cada aluno recebe uma dica por dia marcado, às 9h." : "Desligado: ninguém recebe aviso, mas os alunos já leem as dicas em Conta."}</div>
               </div>
               <Interruptor ligado={!!ligado} rotulo="Enviar dicas aos alunos" onChange={alternarEnvio} />
             </div>
             {ligado && (
               <div className="flex justify-between gap-1 mt-3" role="group" aria-label="Dias da semana em que as dicas saem">
                 {DIAS_SEMANA.map(([d, curto, nome]) => (
-                  <button key={d} type="button" aria-pressed={dias.includes(d)} aria-label={nome} onClick={() => alternarDia(d)} className={`w-11 h-11 flex-shrink-0 rounded-[12px] border-[1.5px] text-[0.75rem] font-extrabold ${dias.includes(d) ? "bg-green border-green text-onGreen" : "border-line text-muted bg-surface"}`}>
+                  <button key={d} type="button" aria-pressed={dias.includes(d)} aria-label={nome} onClick={() => alternarDia(d)} className={`w-11 h-11 flex-shrink-0 rounded-controle border-[1.5px] text-legenda font-extrabold ${dias.includes(d) ? "bg-marca border-marca text-sobre-marca" : "border-linha text-texto-2 bg-superficie"}`}>
                     {curto}
                   </button>
                 ))}
@@ -212,7 +206,7 @@ export default function DicasAlunos() {
           </Card>
 
           {semPerfil > 0 && data.dicas.some((d) => d.niveis.length || d.objetivos.length) && (
-            <div className="text-[0.75rem] text-muted mt-3 leading-relaxed" data-testid="dicas-sem-perfil">
+            <div className="text-legenda text-texto-2 mt-3 leading-relaxed" data-testid="dicas-sem-perfil">
               {semPerfil} de {data.alunosAtivos} alunos estão sem nível ou objetivo na ficha: eles só recebem dicas para todos. Preencha em Editar dados, na ficha do aluno.
             </div>
           )}
@@ -226,14 +220,14 @@ export default function DicasAlunos() {
           <FiltroAssunto dicas={data.dicas} valor={assunto} onChange={(v) => { setAssunto(v); setQtd(PASSO_LISTA); }} />
           {data.dicas.length ? (
             <>
-            <Card className="!py-1 divide-y divide-line mt-2" data-testid="lista-dicas">
+            <Card className="!py-1 divide-y divide-linha mt-2" data-testid="lista-dicas">
               {visiveis.slice(0, qtd).map((d) => (
                 <button key={d.id} onClick={() => setEditando(d)} className={`w-full min-h-[64px] py-3 text-left flex items-center gap-3 toque ${d.ativa ? "" : "opacity-60"}`} aria-label={`Editar a dica ${d.titulo}`}>
                   <span className="min-w-0 flex-1">
-                    <span className="block font-bold text-[0.9375rem] leading-tight">{d.titulo}</span>
-                    <span className="block text-[0.75rem] text-muted mt-0.5">{rotuloCategoria(d.categoria)} · {publicoDaDica(d)} · {alunosDaDica(d.alcance)}</span>
+                    <span className="block font-bold text-corpo leading-tight">{d.titulo}</span>
+                    <span className="block text-legenda text-texto-2 mt-0.5">{rotuloCategoria(d.categoria)} · {publicoDaDica(d)} · {alunosDaDica(d.alcance)}</span>
                   </span>
-                  {!d.ativa && <span className="text-[0.6875rem] font-extrabold text-muted bg-surface2 px-2 py-1 rounded-[8px] flex-shrink-0">Pausada</span>}
+                  {!d.ativa && <span className="text-selo font-extrabold text-texto-2 bg-superficie-2 px-2 py-1 rounded-selo flex-shrink-0">Pausada</span>}
                 </button>
               ))}
             </Card>

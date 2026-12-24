@@ -127,20 +127,20 @@ console.log("Aluno: Treino leva ao plano de corrida");
 
 console.log("Personal: Para revisar (um toque marca; outro abre)");
 {
-  const { erros } = await sessao(`${base}?demo=treinador&ir=${encodeURIComponent("/treinador")}&tema=escuro`, async ({ ev, esperarTexto, foto }) => {
-    confere(await esperarTexto("Para revisar", 12000), "o Início mostra a fila de treinos para revisar");
+  const { erros } = await sessao(`${base}?demo=treinador&ir=${encodeURIComponent("/treinador/atencao")}&tema=escuro`, async ({ ev, esperarTexto, foto }) => {
+    confere(await esperarTexto("Para revisar", 12000), "a Atenção mostra a fila de treinos para revisar");
     const totalDaFila = async () => Number(((await ev(texto("para-revisar"))).match(/Para revisar · (\d+)/) || [])[1] || 0); // a lista mostra só 2 linhas: o que cai é o total do título
     const antes = await totalDaFila();
     confere(antes >= 1, `há treinos na fila (${antes})`);
     confere(/Dor/.test(await ev(texto("para-revisar"))), "a dor relatada aparece como sinal");
-    await foto("revisar-inicio");
+    await foto("revisar-atencao");
     const m = JSON.parse(await ev(medidas('[data-testid="para-revisar"]')));
     confere(!m.lateral && m.pequenos.length === 0, `alvos ≥ 40 px (${JSON.stringify(m.pequenos)})`);
     await ev(`document.querySelector('[data-testid^="revisei-"]:not([data-testid="revisei-todos"])').click()`);
     await dormir(700);
     const sumiu = !(await ev(existe("para-revisar")));
     confere(sumiu || (await totalDaFila()) === antes - 1, "o ✓ tira a linha da fila sem abrir nada");
-    confere(await ev(`location.pathname === '/treinador'`), "e continua no Início");
+    confere(await ev(`location.pathname === '/treinador/atencao'`), "e continua na Atenção");
     if (await ev(existe("para-revisar"))) {
       await ev(`document.querySelector('[data-testid^="revisar-"] button').click()`);
       await dormir(1500);
@@ -244,7 +244,7 @@ console.log("Aluno: semana funcional e Começar treino com escolha");
     await dormir(800);
     confere(await ev(`document.querySelectorAll('[data-testid="semana-tira"] button[data-dia]').length === 7`), "os sete dias são botões");
     confere(await ev(existe("semana-dia")), "o dia de hoje já vem aberto");
-    const hoje = await ev(`document.querySelector('[data-testid="semana-tira"] button.bg-green')?.getAttribute('data-dia')`);
+    const hoje = await ev(`document.querySelector('[data-testid="semana-tira"] button.bg-marca')?.getAttribute('data-dia')`);
     const outro = await ev(`[...document.querySelectorAll('[data-testid="semana-tira"] button[data-dia]')].find((b) => b.getAttribute('data-dia') !== "${hoje}")?.getAttribute('data-dia')`);
     await ev(`document.querySelector('[data-testid="semana-tira"] button[data-dia="${outro}"]').click()`);
     await dormir(500);
@@ -258,20 +258,10 @@ console.log("Aluno: semana funcional e Começar treino com escolha");
     confere(!(await ev(existe("heroi-aluno"))), "o card do treino não fica mais na tela inicial: só a semana com o dia aberto");
     const m = JSON.parse(await ev(medidas("main")));
     confere(!m.lateral && m.pequenos.length === 0, `sem rolagem lateral e alvos ≥ 40 px (${JSON.stringify(m.pequenos)})`);
+    // O + do aluno só tem verbos (Chegada, Como você está hoje, Falar com meu personal): o treino começa pela aba Treino e pelo card do dia.
     await ev(`document.querySelector('button[aria-label="Ações rápidas"]')?.click()`);
     await dormir(600);
-    if (await ev(existe("comecar-treino-abrir"))) {
-      await ev(clicar("comecar-treino-abrir"));
-      await dormir(900);
-      confere(await ev(existe("comecar-escolha")), "Começar treino abre a janela de escolha");
-      confere(await ev(existe("comecar-corrida")) && (await ev(existe("comecar-treino"))), "com a corrida e o treino entre as opções");
-      await foto("comecar-treino");
-      await ev(clicar("comecar-corrida"));
-      await dormir(1200);
-      confere(await ev(`location.pathname === '/aluno/corrida'`), "escolher a corrida leva ao plano de corrida");
-    } else {
-      confere(false, "o botão + abriu as ações rápidas");
-    }
+    confere(!(await ev(existe("comecar-treino-abrir"))), "o + do aluno não tem mais a janela Começar treino");
   }, { altura: 844 });
   confere(!erros.some(ruido), "sem erros de console");
 }

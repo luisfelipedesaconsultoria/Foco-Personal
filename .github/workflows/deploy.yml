@@ -1,0 +1,62 @@
+# Publica no Firebase (functions + hosting) e confere o resultado. NASCE DESLIGADO: só roda quando alguém aperta "Run workflow".
+#
+# Para publicar sozinho depois do CI verde na main, troque o bloco `on:` pelo de baixo (comentado) e cadastre os segredos.
+# Antes de ligar, leia docs/runbook-deploy-e-rollback.md: a ordem é migração -> functions -> hosting, e migração
+# é aplicada à mão no Supabase (este fluxo NÃO mexe no banco).
+#
+# Segredos do repositório (Settings -> Secrets and variables -> Actions):
+#   FIREBASE_SERVICE_ACCOUNT  JSON de uma conta de serviço do projeto foco-personal-app com o mínimo de permissão
+#                             (Firebase Hosting Admin, Cloud Functions Admin, Service Account User). Nunca use chave pessoal.
+name: Publicar
+
+on:
+  workflow_dispatch:
+# on:
+#   workflow_run:
+#     workflows: [CI]
+#     types: [completed]
+#     branches: [main]
+
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    # Com `workflow_run`, só publica se o CI passou.
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            functions/package-lock.json
+      - name: Testes do servidor
+        working-directory: functions
+        run: |
+          npm ci
+          npm test
+      - name: Compilar o app
+        run: |
+          npm ci
+          npm run build
+      - name: Entrar no Firebase
+        run: |
+          echo '${{ secrets.FIREBASE_SERVICE_ACCOUNT }}' > "$RUNNER_TEMP/firebase-sa.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/firebase-sa.json" >> "$GITHUB_ENV"
+      - name: Publicar functions e hosting
+        env:
+          FUNCTIONS_DISCOVERY_TIMEOUT: "60"
+        run: npx firebase-tools deploy --only functions,hosting --force --project foco-personal-app
+      - name: Teste pós-deploy (versão no ar, página e API)
+        run: node scripts/smoke-pos-deploy.mjs "$(git rev-parse --short HEAD)"
+      - name: Apagar a credencial
+        if: always()
+        run: rm -f "$RUNNER_TEMP/firebase-sa.json"

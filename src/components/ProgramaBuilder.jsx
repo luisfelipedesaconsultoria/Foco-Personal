@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from "react";
-import { Sheet, PrimaryButton, OutlineButton, Spinner, Chip, Badge, Recolhe, inputCls, TextoDestacado } from "./ui";
+import React, { useMemo, useRef, useState } from "react";
+import { Sheet, PrimaryButton, OutlineButton, Spinner, Chip, Badge, Recolhe, inputCls, TextoDestacado, BotaoPequeno } from "./ui";
 import CampoNumero from "./CampoNumero";
 import SeletorMetodo from "./SeletorMetodo";
 import AntesDeAtribuir from "./AntesDeAtribuir";
@@ -120,7 +120,18 @@ export default function ProgramaBuilder({ modo = "modelo", inicial, exercicios, 
 
   const mudarDia = (patch) => setDias((ds) => ds.map((d, i) => (i === idxDia ? { ...d, ...patch } : d)));
   const mudarLinha = (key, patch) => mudarDia({ linhas: dia.linhas.map((l) => (l.key === key ? { ...l, ...patch } : l)) });
-  const removerLinha = (key) => mudarDia({ linhas: dia.linhas.filter((l) => l.key !== key) });
+  // Remover tira na hora, mas o aviso oferece Desfazer (7 s): o exercício volta para a mesma posição do mesmo treino.
+  const removerLinha = (key) => {
+    const pos = dia.linhas.findIndex((l) => l.key === key);
+    if (pos < 0) return;
+    const linha = dia.linhas[pos];
+    const diaKey = dia.key;
+    mudarDia({ linhas: dia.linhas.filter((l) => l.key !== key) });
+    toast(`${linha.nome} removido.`, "ok", {
+      rotulo: "Desfazer",
+      onClick: () => setDias((ds) => ds.map((d) => (d.key === diaKey && !d.linhas.some((l) => l.key === key) ? { ...d, linhas: [...d.linhas.slice(0, pos), linha, ...d.linhas.slice(pos)] } : d))),
+    });
+  };
   const moverLinha = (i, delta) => {
     const j = i + delta;
     if (j < 0 || j >= dia.linhas.length) return;
@@ -152,8 +163,31 @@ export default function ProgramaBuilder({ modo = "modelo", inicial, exercicios, 
   };
   const removerDia = () => {
     if (dias.length <= 1) return;
-    setDias((ds) => ds.filter((_, i) => i !== idxDia));
-    setDiaSel(Math.max(0, idxDia - 1));
+    const removido = dia;
+    const pos = idxDia;
+    setDias((ds) => ds.filter((_, i) => i !== pos));
+    setDiaSel(Math.max(0, pos - 1));
+    toast(`${removido.nome} removido do programa.`, "ok", {
+      rotulo: "Desfazer",
+      onClick: () => {
+        setDias((ds) => (ds.some((d) => d.key === removido.key) || ds.length >= 7 ? ds : [...ds.slice(0, pos), removido, ...ds.slice(pos)]));
+        setDiaSel(pos);
+      },
+    });
+  };
+
+  // Cancelar com alterações não descarta em silêncio: pergunta antes. A foto do que estava no editor é tirada na primeira montagem.
+  const estadoAtual = () => JSON.stringify({ nome, modalidade, nivel, objetivo, semanas, descricao, dias });
+  const base = useRef(null);
+  if (base.current === null) base.current = estadoAtual();
+  const [confirmandoSaida, setConfirmandoSaida] = useState(false);
+  const tentarFechar = () => {
+    if (salvando) return;
+    if (estadoAtual() !== base.current) {
+      toast.esconder?.(); // o "Desfazer" não fica por cima dos botões da confirmação
+      setConfirmandoSaida(true);
+    }
+    else onClose();
   };
 
   const salvar = async () => {
@@ -191,11 +225,13 @@ export default function ProgramaBuilder({ modo = "modelo", inicial, exercicios, 
           toast("Treino do aluno atualizado.", "ok");
         } else {
           await post("/api/treinos-atribuidos", { ...corpo, templateId });
+          let modeloSalvo = true;
           if (guardar) {
-            await post("/api/treinos-templates", { ...comumModelo, modalidade, nivel: nivel || null, objetivo: objetivo || null, semanas: semanasNum > 0 ? semanasNum : null }).catch(() => {});
+            modeloSalvo = await post("/api/treinos-templates", { ...comumModelo, modalidade, nivel: nivel || null, objetivo: objetivo || null, semanas: semanasNum > 0 ? semanasNum : null }).then(() => true, () => false);
           }
           const alvo = (alunos || []).find((a) => a.id === alunoSel)?.nome;
           toast(`Treino atribuído${alvo ? ` a ${alvo}` : ""}. Ele já aparece no app do aluno.`, "feito");
+          if (!modeloSalvo) toast("O treino foi atribuído, mas o modelo não foi guardado na sua biblioteca. Salve de novo pelo treino do aluno.");
         }
       }
       onSaved?.();
@@ -207,6 +243,16 @@ export default function ProgramaBuilder({ modo = "modelo", inicial, exercicios, 
   };
 
   const titulo = modo === "atribuir" ? "Atribuir treino" : modo === "editar-atribuido" ? "Editar treino do aluno" : inicial?.id && inicial.editavel !== false ? "Editar modelo" : "Novo modelo";
+
+  if (confirmandoSaida) {
+    return (
+      <Sheet title="Descartar as alterações?" onClose={() => setConfirmandoSaida(false)}>
+        <p className="text-corpo text-texto-2 leading-relaxed">Você mudou este treino e ainda não salvou. Se sair agora, o que foi alterado se perde.</p>
+        <PrimaryButton onClick={() => setConfirmandoSaida(false)} className="mt-4">Voltar e continuar editando</PrimaryButton>
+        <BotaoPequeno onClick={onClose} className="mt-3 w-full" variante="destrutivo">Descartar alterações</BotaoPequeno>
+      </Sheet>
+    );
+  }
 
   if (vendoBanco) {
     return (
@@ -220,7 +266,7 @@ export default function ProgramaBuilder({ modo = "modelo", inicial, exercicios, 
   const resumoDetalhes = [modo === "modelo" && objetivo ? rotuloObjetivo(objetivo) : "", semanas ? `${semanas} semanas` : "", descricao.trim() ? "com observação" : ""].filter(Boolean).join(" · ");
 
   return (
-    <Sheet title={titulo} onClose={onClose}>
+    <Sheet title={titulo} onClose={tentarFechar}>
       <div className="space-y-2.5">
         {modo === "atribuir" && !alunoId && (
           <select className={inputCls} aria-label="Aluno" value={alunoSel} onChange={(e) => setAlunoSel(e.target.value)}>
@@ -243,16 +289,16 @@ export default function ProgramaBuilder({ modo = "modelo", inicial, exercicios, 
               </Chip>
             ))}
           </div>
-          <div className="grid grid-cols-4 gap-1 mt-2 p-1 rounded-[14px] bg-surface2" role="group" aria-label="Nível">
+          <div className="grid grid-cols-4 gap-1 mt-2 p-1 rounded-cartao bg-superficie-2" role="group" aria-label="Nível">
             {[["", "Todos"], ...NIVEIS].map(([v, rotulo]) => (
-              <button key={v} type="button" aria-pressed={nivel === v} onClick={() => setNivel(v)} className={`min-h-[44px] rounded-[10px] text-[0.75rem] font-bold px-1 transition-colors ${nivel === v ? "bg-green text-onGreen" : "text-muted"}`}>
+              <button key={v} type="button" aria-pressed={nivel === v} onClick={() => setNivel(v)} className={`min-h-[44px] rounded-controle text-legenda font-bold px-1 transition-colors ${nivel === v ? "bg-marca text-sobre-marca" : "text-texto-2"}`}>
                 {rotulo}
               </button>
             ))}
           </div>
         </>
       )}
-      <Recolhe titulo="Mais detalhes" resumo={resumoDetalhes || (modo === "modelo" ? "Objetivo, duração e observação" : "Duração e observação")} className="!bg-surface2">
+      <Recolhe titulo="Mais detalhes" resumo={resumoDetalhes || (modo === "modelo" ? "Objetivo, duração e observação" : "Duração e observação")} className="!bg-superficie-2">
         <div className="space-y-3">
           {modo === "modelo" && (
             <select className={inputCls} aria-label="Objetivo" value={objetivo} onChange={(e) => setObjetivo(e.target.value)}>
@@ -277,18 +323,18 @@ export default function ProgramaBuilder({ modo = "modelo", inicial, exercicios, 
             {rotuloDia(d.nome)}
           </Chip>
         ))}
-        <button onClick={adicionarDia} aria-label="Adicionar treino ao programa" className="flex-shrink-0 min-h-[40px] px-3.5 rounded-[12px] border-2 border-dashed border-green text-greenText text-[0.8125rem] font-bold flex items-center gap-1">
+        <button onClick={adicionarDia} aria-label="Adicionar treino ao programa" className="flex-shrink-0 min-h-[40px] px-3.5 rounded-controle border-2 border-dashed border-marca text-marca-texto text-apoio font-bold flex items-center gap-1">
           <IconPlus size={14} /> Treino
         </button>
       </div>
 
       <div className="flex items-center gap-2 mt-3">
         <input className={`${inputCls} flex-1 !py-2.5`} placeholder="Nome deste treino (ex.: A · Peito e tríceps)" aria-label="Nome deste treino" value={dia.nome} onChange={(e) => mudarDia({ nome: e.target.value })} maxLength={80} />
-        <button onClick={duplicarDia} aria-label="Duplicar este treino" className="w-11 h-11 rounded-xl border-2 border-line text-muted flex items-center justify-center flex-shrink-0">
+        <button onClick={duplicarDia} aria-label="Duplicar este treino" className="w-11 h-11 rounded-controle border-2 border-linha text-texto-2 flex items-center justify-center flex-shrink-0">
           <IconCopy size={16} />
         </button>
         {dias.length > 1 && (
-          <button onClick={removerDia} aria-label="Remover este treino do programa" className="w-11 h-11 rounded-xl border-2 border-line text-coral flex items-center justify-center flex-shrink-0">
+          <button onClick={removerDia} aria-label="Remover este treino do programa" className="w-11 h-11 rounded-controle border-2 border-linha text-erro flex items-center justify-center flex-shrink-0">
             <IconTrash size={16} />
           </button>
         )}
@@ -296,24 +342,24 @@ export default function ProgramaBuilder({ modo = "modelo", inicial, exercicios, 
 
       {/* Exercícios do dia */}
       <div className="f-secao mt-5 mb-2"><h2>Exercícios ({dia.linhas.length})</h2></div>
-      {!dia.linhas.length && <div className="text-[0.8125rem] text-muted mb-2">Toque em "Adicionar exercício" para escolher do banco ou digitar o seu.</div>}
+      {!dia.linhas.length && <div className="text-apoio text-texto-2 mb-2">Toque em "Adicionar exercício" para escolher do banco ou digitar o seu.</div>}
       <div className="space-y-2.5">
         {dia.linhas.map((l, i) => {
           const id = youtubeId(l.videoUrl);
           const expandido = aberto === l.key;
           const u = unidadeDoExercicio(l.nome);
           return (
-            <div key={l.key} className="rounded-[14px] border-2 border-line p-3 bg-surface">
+            <div key={l.key} className="rounded-cartao border-2 border-linha p-3 bg-superficie">
               <div className="flex items-center gap-1.5">
-                <span className="w-6 h-6 rounded-[12px] bg-greenDim text-greenText text-[0.75rem] font-extrabold flex items-center justify-center flex-shrink-0">{i + 1}</span>
-                <div className="flex-1 min-w-0 font-bold text-[0.875rem] break-words">{nomeLimpo(l.nome)}</div>
-                <button onClick={() => moverLinha(i, -1)} disabled={i === 0} aria-label={`Subir ${l.nome}`} className="w-11 h-11 flex items-center justify-center text-muted disabled:opacity-30">
+                <span className="w-6 h-6 rounded-controle bg-marca-fraca text-marca-texto text-legenda font-extrabold flex items-center justify-center flex-shrink-0">{i + 1}</span>
+                <div className="flex-1 min-w-0 font-bold text-corpo break-words">{nomeLimpo(l.nome)}</div>
+                <button onClick={() => moverLinha(i, -1)} disabled={i === 0} aria-label={`Subir ${l.nome}`} className="w-11 h-11 flex items-center justify-center text-texto-2 disabled:opacity-30">
                   <IconArrowUp size={15} />
                 </button>
-                <button onClick={() => moverLinha(i, 1)} disabled={i === dia.linhas.length - 1} aria-label={`Descer ${l.nome}`} className="w-11 h-11 flex items-center justify-center text-muted disabled:opacity-30">
+                <button onClick={() => moverLinha(i, 1)} disabled={i === dia.linhas.length - 1} aria-label={`Descer ${l.nome}`} className="w-11 h-11 flex items-center justify-center text-texto-2 disabled:opacity-30">
                   <IconArrowDown size={15} />
                 </button>
-                <button onClick={() => removerLinha(l.key)} aria-label={`Remover ${l.nome}`} className="w-11 h-11 flex items-center justify-center text-coral">
+                <button onClick={() => removerLinha(l.key)} aria-label={`Remover ${l.nome}`} className="w-11 h-11 flex items-center justify-center text-erro">
                   <IconClose size={15} />
                 </button>
               </div>
@@ -324,16 +370,16 @@ export default function ProgramaBuilder({ modo = "modelo", inicial, exercicios, 
                 <CampoNumero rotulo="Descanso" sufixo="s" valor={l.descanso} onChange={(v) => mudarLinha(l.key, { descanso: v })} passo={15} max={600} opcional placeholder="auto" />
               </div>
 
-              <button onClick={() => setAberto(expandido ? null : l.key)} aria-expanded={expandido} className="f-btn-sm f-btn-s btn-3d justify-center mt-2.5 gap-2">
-                <IconPlay size={13} color="rgb(var(--c-marca-texto))" filled />
+              <BotaoPequeno onClick={() => setAberto(expandido ? null : l.key)} aria-expanded={expandido} className="mt-2.5 gap-2">
+                <IconPlay size={13} color="rgb(var(--cor-marca-texto))" filled />
                 {u.chave === "reps" ? "Método" : "Estímulo"}, vídeo e observação
                 {(l.metodo || l.videoUrl || l.obs) && <Badge>{l.metodo ? METODOS[l.metodo]?.nome || "método" : l.videoUrl ? "com vídeo" : "com nota"}</Badge>}
-              </button>
+              </BotaoPequeno>
               {expandido && (
                 <div className="mt-1.5 space-y-2">
                   <SeletorMetodo nome={l.nome} modalidade={modalidade} valor={l.metodo} onChange={(v) => mudarLinha(l.key, { metodo: v })} />
                   <input
-                    className={`${inputCls} !py-2.5 !text-[0.8125rem]`}
+                    className={`${inputCls} !py-2.5 !text-apoio`}
                     type="url"
                     inputMode="url"
                     placeholder="Link do vídeo (YouTube)"
@@ -344,18 +390,18 @@ export default function ProgramaBuilder({ modo = "modelo", inicial, exercicios, 
                   />
                   {id ? (
                     <div className="flex items-center gap-3">
-                      <img src={miniatura(id)} alt="" className="w-28 aspect-video object-cover rounded-lg border border-line" loading="lazy" />
-                      <span className="text-[0.75rem] text-greenText font-bold flex items-center gap-1">
+                      <img src={miniatura(id)} alt="" className="w-28 aspect-video object-cover rounded-selo border border-linha" loading="lazy" />
+                      <span className="text-legenda text-marca-texto font-bold flex items-center gap-1">
                         <IconCheck size={12} /> Vídeo do YouTube reconhecido
                       </span>
                     </div>
                   ) : l.videoUrl.trim() ? (
-                    <div className="text-[0.75rem] text-muted">{linkValido(normalizarLink(l.videoUrl)) ? "Link comum: o aluno abre em outra aba." : "Cole o endereço completo do vídeo."}</div>
+                    <div className="text-legenda text-texto-2">{linkValido(normalizarLink(l.videoUrl)) ? "Link comum: o aluno abre em outra aba." : "Cole o endereço completo do vídeo."}</div>
                   ) : l.dica ? (
                     <TextoDestacado compacto texto={"Sem vídeo. Cole um link do YouTube para o aluno assistir."} />
                   ) : null}
                   <textarea
-                    className={`${inputCls} resize-none !py-2.5 !text-[0.8125rem]`}
+                    className={`${inputCls} resize-none !py-2.5 !text-apoio`}
                     rows={2}
                     placeholder="Observação para o aluno (ex.: descida em 3 segundos)"
                     aria-label={`Observação de ${l.nome}`}
@@ -379,17 +425,17 @@ export default function ProgramaBuilder({ modo = "modelo", inicial, exercicios, 
       )}
 
       {modo === "atribuir" && (
-        <label className="flex items-center gap-2.5 mt-4 text-[0.8125rem] text-muted min-h-[44px]">
-          <input type="checkbox" checked={guardar} onChange={(e) => setGuardar(e.target.checked)} className="w-5 h-5 accent-[rgb(var(--c-marca))]" />
+        <label className="flex items-center gap-2.5 mt-4 text-apoio text-texto-2 min-h-[44px]">
+          <input type="checkbox" checked={guardar} onChange={(e) => setGuardar(e.target.checked)} className="w-5 h-5 accent-[rgb(var(--cor-marca))]" />
           Guardar esta versão na minha biblioteca
         </label>
       )}
       {modo === "editar-atribuido" && <TextoDestacado compacto className="mt-3" texto={"Ao salvar, o treino em andamento do aluno volta ao início. O histórico de cargas continua guardado."} />}
 
       <PrimaryButton onClick={salvar} disabled={salvando} className="mt-4">
-        {salvando ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : modo === "atribuir" ? "Atribuir ao aluno" : modo === "editar-atribuido" ? "Salvar alterações" : inicial?.id && inicial.editavel !== false ? "Salvar alterações" : "Criar modelo"}
+        {salvando ? <Spinner size={16} color="rgb(var(--cor-on-marca))" /> : modo === "atribuir" ? "Atribuir ao aluno" : modo === "editar-atribuido" ? "Salvar alterações" : inicial?.id && inicial.editavel !== false ? "Salvar alterações" : "Criar modelo"}
       </PrimaryButton>
-      <OutlineButton onClick={onClose}>Cancelar</OutlineButton>
+      <OutlineButton onClick={tentarFechar}>Cancelar</OutlineButton>
     </Sheet>
   );
 }
@@ -411,7 +457,7 @@ function BancoExercicios({ exercicios, jaNoDia, onAdicionar, onVoltar, total }) 
   return (
     <>
       <div className="relative">
-        <IconSearch size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
+        <IconSearch size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-texto-2" />
         <input className={`${inputCls} !pl-11`} placeholder="Buscar exercício" aria-label="Buscar exercício" value={busca} onChange={(e) => setBusca(e.target.value)} autoFocus />
       </div>
       <div className="fileira mt-3">
@@ -437,7 +483,7 @@ function BancoExercicios({ exercicios, jaNoDia, onAdicionar, onVoltar, total }) 
       )}
 
       {termo && !exato && (
-        <button onClick={() => { onAdicionar({ nome: busca.trim() }); setBusca(""); }} className="w-full mt-3 text-left rounded-[14px] border-2 border-dashed border-green px-4 py-3 text-[0.875rem] font-bold text-greenText">
+        <button onClick={() => { onAdicionar({ nome: busca.trim() }); setBusca(""); }} className="w-full mt-3 text-left rounded-cartao border-2 border-dashed border-marca px-4 py-3 text-corpo font-bold text-marca-texto">
           + Adicionar "{busca.trim()}" como exercício novo
         </button>
       )}
@@ -446,13 +492,13 @@ function BancoExercicios({ exercicios, jaNoDia, onAdicionar, onVoltar, total }) 
         {lista.map((e) => {
           const adicionado = jaNoDia.includes(e.nome);
           return (
-            <button key={e.id} onClick={() => onAdicionar(e)} className="w-full flex items-center gap-3 rounded-[14px] bg-surface2 px-3.5 py-3 text-left active:scale-[0.99] transition-transform">
+            <button key={e.id} onClick={() => onAdicionar(e)} className="w-full flex items-center gap-3 rounded-cartao bg-superficie-2 px-3.5 py-3 text-left active:scale-[0.99] transition-transform">
               <div className="min-w-0 flex-1">
-                <div className="font-bold text-[0.875rem] break-words">{e.nome}</div>
-                <div className="text-[0.75rem] text-muted truncate">{e.grupoMuscular || "Sem grupo"}{e.equipamento ? ` · ${e.equipamento}` : ""}{e.meu ? " · meu" : ""}</div>
+                <div className="font-bold text-corpo break-words">{e.nome}</div>
+                <div className="text-legenda text-texto-2 truncate">{e.grupoMuscular || "Sem grupo"}{e.equipamento ? ` · ${e.equipamento}` : ""}{e.meu ? " · meu" : ""}</div>
               </div>
-              {e.videoUrl && <IconPlay size={13} color="rgb(var(--c-marca-texto))" filled aria-label="Tem vídeo" />}
-              {adicionado ? <IconCheck size={16} color="rgb(var(--c-marca-texto))" /> : <IconPlus size={16} />}
+              {e.videoUrl && <IconPlay size={13} color="rgb(var(--cor-marca-texto))" filled aria-label="Tem vídeo" />}
+              {adicionado ? <IconCheck size={16} color="rgb(var(--cor-marca-texto))" /> : <IconPlus size={16} />}
             </button>
           );
         })}

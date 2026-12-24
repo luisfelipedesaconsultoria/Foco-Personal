@@ -1,14 +1,14 @@
 // Rotina (check-in do dia: energia, sono e humor de 1 a 5, dor). O cálculo vem do servidor (functions/lib/rotina.js);
 // aqui ficam só os rótulos, os textos e a montagem dos dias que o gráfico mostra.
 import { somarDias } from "./agendaUi";
+import { DIAS_ABREV } from "./format";
 
 export const NIVEIS_NOTA = ["Péssimo", "Ruim", "Normal", "Bom", "Ótimo"];
-const LETRAS = ["D", "S", "T", "Q", "Q", "S", "S"]; // domingo = 0
 
 // 1 casa decimal em português ("4,3"); sem dado, travessão.
 export const formatarNota = (v) => (v == null ? "—" : v.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
 
-const dia = (data, hoje) => ({ data, rotulo: LETRAS[new Date(`${data}T12:00:00`).getDay()], hoje: data === hoje });
+const dia = (data, hoje) => ({ data, rotulo: DIAS_ABREV[new Date(`${data}T12:00:00`).getDay()], hoje: data === hoje });
 
 // Segunda a domingo da semana de `hoje` (AAAA-MM-DD): o gráfico do Início do aluno.
 export function diasDaSemana(hoje) {

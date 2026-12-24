@@ -200,3 +200,34 @@ test('pré-cadastro pelo plano: marca o pedido, avisa o personal e só mostra o 
   const r2 = await chamar(api, 'POST', { slug: 'ana-fit' }, pedido({ preCadastro: true, servico: 'm1', telefone: '(11) 97777-6666' }));
   assert.equal(r2.corpo.pix, null);
 });
+
+test('o preço mora no Financeiro: o serviço aponta para um plano e herda o nome e o preço, e a página acompanha quando o plano muda', async () => {
+  const planos = [{ id: 'p1', nome: 'Mensal', valor: 15000, meses: 1 }, { id: 'p2', nome: 'Aula avulsa', valor: 9000, meses: 1, tipo: 'aula' }];
+  const l = limparPagina(pagina({ mostrarPrecos: true, servicos: [{ nome: 'escrito à mão', preco: 1, planoId: 'p1' }, { nome: 'Outro', preco: 5, planoId: 'p2' }, { nome: 'Antigo', preco: 20 }] }), 'u1', planos);
+  assert.equal(l.pagina.servicos[0].nome, 'Mensal');
+  assert.equal(l.pagina.servicos[0].preco, 150);
+  assert.equal(l.pagina.servicos[0].planoId, 'p1');
+  assert.equal(l.pagina.servicos[1].planoId, undefined, 'produto avulso não vira serviço da página');
+  assert.equal(l.pagina.servicos[1].preco, 5);
+  assert.equal(l.pagina.servicos[2].preco, 20, 'página antiga segue com o que foi escrito');
+  const t = { nome: 'Ana', pagina: l.pagina, planos_pagamento: [{ id: 'p1', nome: 'Mensal Plus', valor: 18000, meses: 1 }] };
+  const publica = require('../lib/pagina').paginaPublica(t, t.pagina);
+  assert.equal(publica.servicos[0].nome, 'Mensal Plus');
+  assert.equal(publica.servicos[0].preco, 180);
+});
+
+test('WhatsApp e CREF moram no Perfil (vitrine): a página pública lê de lá, e a página antiga segue com o contato que guardou', () => {
+  const { paginaPublica, contatoDe } = require('../lib/pagina');
+  const base = { ativa: true, slug: 'ana-fit', botaoWhatsapp: true, formulario: true, servicos: [], whatsapp: '11911112222', cref: 'antigo' };
+  const novo = { nome: 'Ana', vitrine: { whatsapp: '(11) 95555-4444', cref: '012345-G/SP' }, pagina: base };
+  assert.deepEqual(contatoDe(novo, base), { whatsapp: '11955554444', cref: '012345-G/SP' }, 'o Perfil manda');
+  const publica = paginaPublica(novo, base);
+  assert.equal(publica.whatsapp, '11955554444');
+  assert.equal(publica.cref, '012345-G/SP');
+  const antigo = { nome: 'Bia', vitrine: {}, pagina: base };
+  assert.equal(paginaPublica(antigo, base).whatsapp, '11911112222', 'sem Perfil preenchido, vale o contato antigo da página');
+  const semNada = paginaPublica({ nome: 'Cai', pagina: { ...base, whatsapp: '', cref: '' } }, { ...base, whatsapp: '', cref: '' });
+  assert.equal(semNada.whatsapp, '', 'sem contato nenhum, o botão do WhatsApp some');
+  const salvo = limparPagina(pagina({ whatsapp: '', cref: '' }), 'u1', [], contatoDe(novo, {}));
+  assert.equal(salvo.pagina.whatsapp, '11955554444', 'ao salvar a página, o contato vem do Perfil');
+});

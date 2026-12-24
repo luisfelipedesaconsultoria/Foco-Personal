@@ -8,19 +8,16 @@ let falhas = 0;
 const confere = (ok, msg) => { console.log(`  ${ok ? "ok " : "FALHOU"} ${msg}`); if (!ok) falhas += 1; };
 const ruido = (e) => !/favicon|Failed to load resource|net::ERR|googleapis|gstatic|ytimg|youtube/i.test(e);
 
-console.log("Personal: retenção e avisos de cuidado novos");
+console.log("Personal: retenção (cartão no topo da Atenção) e avisos de cuidado");
 {
-  const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/retencao&tema=escuro`, async ({ ev, esperarTexto, temTexto, clicarTexto, foto }) => {
-    confere(await esperarTexto("treinaram nos últimos 6 dias", 12000), "a tela de Retenção abre com o percentual");
+  const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/atencao&tema=escuro`, async ({ ev, esperarTexto, temTexto, foto }) => {
+    confere(await esperarTexto("treinaram", 12000), "o cartão de Retenção abre no alto da Atenção com o percentual");
     const pct = await ev(`document.querySelector('[data-testid="retencao-pct"]')?.innerText`);
     confere(/^\d+%$/.test(String(pct).trim()), `percentual válido (${pct})`);
-    confere((await temTexto("Em dia")) && (await temTexto("Esfriando")) && (await temTexto("Em risco")) && (await temTexto("Ainda não treinou")), "mostra as quatro situações");
-    confere(await ev(`!!document.querySelector('[role="img"][aria-label^="Alunos por situação"]')`), "a barra tem descrição para leitor de tela");
+    confere(await ev(`!!document.querySelector('[data-testid="retencao"] [role="img"][aria-label^="Alunos por situação"]')`), "a barra tem descrição para leitor de tela");
     confere(!(await ev(`/\\bNaN\\b/.test(document.body.innerText)`)), "sem NaN na tela");
+    confere(!(await ev(`!![...document.querySelectorAll('nav a, nav button')].find((x) => /^Retenção$/.test(x.innerText.trim()))`)), "Retenção não é mais uma tela nem item de menu");
     await foto("retencao");
-    await clicarTexto("Ver quem chamar e a mensagem pronta");
-    await dormir(900);
-    confere((await ev(`location.pathname`)) === "/treinador/atencao", "leva para Atenção, onde está a mensagem pronta");
     await esperarTexto("Cuidar dos alunos", 8000);
     confere((await temTexto("Resumo do mês")) && (await temTexto("9 treinos em novembro")), "Atenção mostra o resumo do mês para aprovar");
     confere((await temTexto("Hora de reaplicar os testes")) && (await temTexto("Último teste há 9 semanas")), "Atenção mostra a hora de reaplicar os testes");
@@ -30,12 +27,12 @@ console.log("Personal: retenção e avisos de cuidado novos");
   confere(!erros.some(ruido), "sem erros de console");
 }
 
-console.log("Personal: Retenção aparece em Mais e as regras novas aparecem em Regras e combinados");
+console.log("Personal: o endereço antigo /treinador/retencao leva para a Atenção e as regras dos avisos ficam em Regras");
 {
-  const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/mais&tema=escuro`, async ({ ev, esperarTexto, temTexto, clicarTexto }) => {
-    await esperarTexto("Seu negócio", 12000);
-    confere(await temTexto("Retenção"), "Mais > Seu negócio tem Retenção");
-    await ev(`history.pushState({}, "", "/treinador/combinados"); window.dispatchEvent(new PopStateEvent("popstate"))`);
+  const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/retencao&tema=escuro`, async ({ ev, esperarTexto, temTexto, clicarTexto }) => {
+    await esperarTexto("treinaram", 12000);
+    confere((await ev(`location.pathname`)) === "/treinador/atencao", "o link antigo de Retenção abre a Atenção");
+    await ev(`history.pushState({}, "", "/treinador/regras"); window.dispatchEvent(new PopStateEvent("popstate"))`);
     await dormir(1200);
     await clicarTexto("Avisos de cuidado");
     await dormir(500);

@@ -8,6 +8,7 @@ import { apiGet } from "../../lib/api";
 import { mmss } from "../../lib/aoVivo";
 import { MEDALHAS } from "../../lib/gamificacao";
 import { IconHeartbeat, IconPeople, IconFlame, IconTrophy, IconChevronRight } from "../../icons";
+import { CORES } from "../../lib/cores";
 
 const quando = (iso) => new Date(iso).toLocaleString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 
@@ -45,7 +46,7 @@ export function HistoricoAulasTreinador({ versao }) {
         <div className="grid grid-cols-3 gap-2.5">
           <StatTile icone={IconHeartbeat} valor={semana.aulas} rotulo="aulas · semana" />
           <StatTile icone={IconPeople} valor={semana.presencas} rotulo="presenças" />
-          <StatTile icone={IconFlame} valor={semana.calorias} rotulo="kcal da turma" cor="#FF7A45" />
+          <StatTile icone={IconFlame} valor={semana.calorias} rotulo="kcal da turma" cor={CORES.alerta} />
         </div>
       )}
       <div className="space-y-2.5 mt-3">
@@ -57,22 +58,22 @@ export function HistoricoAulasTreinador({ versao }) {
               <Card className="!p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <div className="font-display font-bold text-[0.9375rem] break-words">{a.titulo}</div>
-                    <div className="text-[0.75rem] text-muted mt-0.5 capitalize">{quando(a.iniciadaEm)} · {mmss(a.duracaoSeg)}</div>
+                    <div className="font-display font-bold text-corpo break-words">{a.titulo}</div>
+                    <div className="text-legenda text-texto-2 mt-0.5 capitalize">{quando(a.iniciadaEm)} · {mmss(a.duracaoSeg)}</div>
                   </div>
-                  <IconChevronRight size={16} color="rgb(var(--c-muted))" />
+                  <IconChevronRight size={16} color="rgb(var(--cor-texto-2))" />
                 </div>
-                <div className="flex items-center gap-4 mt-2.5 text-[0.75rem] text-muted font-semibold">
+                <div className="flex items-center gap-4 mt-2.5 text-legenda text-texto-2 font-semibold">
                   <span className="inline-flex items-center gap-1"><IconPeople size={13} /> {a.participantes}</span>
-                  <span className="inline-flex items-center gap-1" style={{ color: "rgb(var(--c-laranja-texto))" }}><IconFlame size={13} /> <b className="text-ink">{a.calorias}</b> kcal</span>
-                  <span><b className="text-greenText">{a.xp}</b> XP</span>
+                  <span className="inline-flex items-center gap-1" style={{ color: "rgb(var(--cor-laranja-texto))" }}><IconFlame size={13} /> <b className="text-texto">{a.calorias}</b> kcal</span>
+                  <span><b className="text-marca-texto">{a.xp}</b> XP</span>
                 </div>
                 {a.top?.length > 0 && (
                   <div className="flex flex-wrap gap-1.5 mt-3">
                     {a.top.map((t) => (
-                      <span key={t.alunoId} className="inline-flex items-center gap-1.5 text-[0.75rem] font-bold rounded-[12px] pl-1 pr-2.5 py-1" style={{ background: "rgb(var(--c-surface2))" }}>
+                      <span key={t.alunoId} className="inline-flex items-center gap-1.5 text-legenda font-bold rounded-controle pl-1 pr-2.5 py-1" style={{ background: "rgb(var(--cor-superficie-2))" }}>
                         <MedalhaPosicao posicao={t.posicao} size={18} />
-                        {primeiroNome(t.nome)} <span className="text-muted font-semibold">{t.xp}</span>
+                        {primeiroNome(t.nome)} <span className="text-texto-2 font-semibold">{t.xp}</span>
                       </span>
                     ))}
                   </div>
@@ -92,25 +93,25 @@ export function HistoricoAulasAluno({ versao }) {
   const { data, loading } = useAulas(versao, "aluno");
   if (loading) return <ListaSkeleton linhas={2} />;
   const aulas = data?.aulas || [];
-  if (!aulas.length) return <Card className="!p-3.5 text-[0.75rem] text-muted text-center">Você ainda não fez nenhuma aula ao vivo. Quando seu personal abrir uma, ela aparece aqui para você entrar.</Card>;
+  if (!aulas.length) return <Card className="!p-3.5 text-legenda text-texto-2 text-center">Você ainda não fez nenhuma aula ao vivo. Quando seu personal abrir uma, ela aparece aqui para você entrar.</Card>;
   return (
     <div className="space-y-2">
       {aulas.map((a) => (
         <Card key={a.id} className="!p-3.5 flex items-center gap-3">
           {a.participantes >= 3 ? (
-            <span className="w-11 h-11 rounded-[14px] flex flex-col items-center justify-center flex-shrink-0" style={{ background: MEDALHAS[a.posicao] ? `${MEDALHAS[a.posicao]}33` : "rgb(var(--c-surface2))" }}>
-              <span className="font-num text-[1.375rem] leading-none" style={{ color: MEDALHAS[a.posicao] || "rgb(var(--c-ink))" }}>{a.posicao}º</span>
+            <span className="w-11 h-11 rounded-cartao flex flex-col items-center justify-center flex-shrink-0" style={{ background: MEDALHAS[a.posicao] ? `${MEDALHAS[a.posicao]}33` : "rgb(var(--cor-superficie-2))" }}>
+              <span className="font-num text-titulo leading-none" style={{ color: MEDALHAS[a.posicao] || "rgb(var(--cor-texto))" }}>{a.posicao}º</span>
             </span>
           ) : (
-            <span className="w-11 h-11 rounded-[14px] bg-greenDim text-greenText flex items-center justify-center flex-shrink-0"><IconHeartbeat size={20} /></span>
+            <span className="w-11 h-11 rounded-cartao bg-marca-fraca text-marca-texto flex items-center justify-center flex-shrink-0"><IconHeartbeat size={20} /></span>
           )}
           <div className="flex-1 min-w-0">
-            <div className="font-bold text-[0.8125rem] break-words">{a.titulo}</div>
-            <div className="text-[0.75rem] text-muted mt-0.5 capitalize">{quando(a.iniciadaEm)} · {a.calorias} kcal</div>
+            <div className="font-bold text-apoio break-words">{a.titulo}</div>
+            <div className="text-legenda text-texto-2 mt-0.5 capitalize">{quando(a.iniciadaEm)} · {a.calorias} kcal</div>
           </div>
           <div className="text-right flex-shrink-0">
-            <div className="font-num text-[1.25rem] leading-none text-greenText">+{a.xp}</div>
-            <div className="text-[0.6875rem] font-bold text-muted">XP · {a.posicao}º de {a.participantes}</div>
+            <div className="font-num text-numero-medio leading-none text-marca-texto">+{a.xp}</div>
+            <div className="text-selo font-bold text-texto-2">XP · {a.posicao}º de {a.participantes}</div>
           </div>
         </Card>
       ))}

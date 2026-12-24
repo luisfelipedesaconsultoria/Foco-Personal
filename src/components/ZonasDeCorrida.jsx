@@ -26,36 +26,36 @@ export default function ZonasDeCorrida({ alunoId = null, modo = "aluno", default
     <Recolhe titulo="Zonas de corrida" resumo={resumo} icon={IconHeartbeat} defaultAberto={defaultAberto} semPadding className={className} data-testid="zonas-corrida">
       <div className="px-3.5 pb-3.5 pt-2">
         {data.vo2 ? (
-          <div className="rounded-[12px] px-3 py-2.5 mb-2" style={{ background: "rgb(var(--c-marca) / 0.16)" }} data-testid="zonas-vo2">
+          <div className="rounded-controle px-3 py-2.5 mb-2" style={{ background: "rgb(var(--cor-marca) / 0.16)" }} data-testid="zonas-vo2">
             <div className="flex items-baseline gap-2">
-              <span className="font-num text-[1.75rem] leading-none">{String(data.vo2.valor).replace(".", ",")}</span>
-              <span className="text-[0.75rem] text-muted">ml/kg/min · VO2 máx. estimado</span>
+              <span className="font-num text-numero-grande leading-none">{String(data.vo2.valor).replace(".", ",")}</span>
+              <span className="text-legenda text-texto-2">ml/kg/min · VO2 máx. estimado</span>
             </div>
-            <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">{origemDe(data.vo2)}{data.outras.length ? ` · outros métodos: ${data.outras.map((o) => `${String(o.valor).replace(".", ",")} (${o.detalhe.toLowerCase()})`).join("; ")}` : ""}</div>
+            <div className="text-legenda text-texto-2 mt-1 leading-relaxed">{origemDe(data.vo2)}{data.outras.length ? ` · outros métodos: ${data.outras.map((o) => `${String(o.valor).replace(".", ",")} (${o.detalhe.toLowerCase()})`).join("; ")}` : ""}</div>
           </div>
         ) : (
-          <div className="text-[0.8125rem] text-muted mb-2 leading-relaxed" data-testid="zonas-sem-teste">
+          <div className="text-apoio text-texto-2 mb-2 leading-relaxed" data-testid="zonas-sem-teste">
             {treinador ? "Sem VAM nem VO2 ainda. Faça o teste de Cooper (12 min) com o aluno, ou informe a VAM e o VO2 máx. que você já tem." : "Seu personal ainda não tem um teste de corrida seu. Com o teste de Cooper, o ritmo de cada zona aparece aqui."}
           </div>
         )}
 
-        <ul className="divide-y divide-line" aria-label="Zonas de corrida de Z1 a Z5">
+        <ul className="divide-y divide-linha" aria-label="Zonas de corrida de Z1 a Z5">
           {data.zonas.map((z) => (
             <li key={z.zona} className="py-2 flex items-center gap-3" data-testid={`zona-${z.zona}`}>
-              <span className="w-10 h-10 rounded-[10px] flex items-center justify-center font-num text-[1.125rem] flex-shrink-0" style={{ background: corDaZona(z.zona), color: "#0b0f0c" }} aria-hidden="true">Z{z.zona}</span>
+              <span className="w-10 h-10 rounded-controle flex items-center justify-center font-num text-secao flex-shrink-0" style={{ background: corDaZona(z.zona), color: "#0b0f0c" }} aria-hidden="true">Z{z.zona}</span>
               <div className="min-w-0 flex-1">
-                <div className="font-bold text-[0.875rem] leading-snug">Z{z.zona} · {z.nome}</div>
-                <div className="text-[0.75rem] text-muted leading-snug">{z.apelido}</div>
+                <div className="font-bold text-corpo leading-snug">Z{z.zona} · {z.nome}</div>
+                <div className="text-legenda text-texto-2 leading-snug">{z.apelido}</div>
               </div>
-              <div className="text-right flex-shrink-0 text-[0.8125rem] leading-snug">
+              <div className="text-right flex-shrink-0 text-apoio leading-snug">
                 <div className="font-bold" data-testid={`zona-${z.zona}-ritmo`}>{faixaDeRitmo(z.ritmo) || "ritmo: falta a VAM"}</div>
-                <div className="text-muted" data-testid={`zona-${z.zona}-fc`}>{faixaDeFc(z.fc) || "FC: falta a idade"}</div>
+                <div className="text-texto-2" data-testid={`zona-${z.zona}-fc`}>{faixaDeFc(z.fc) || "FC: falta a idade"}</div>
               </div>
             </li>
           ))}
         </ul>
 
-        <div className="text-[0.75rem] text-muted mt-2 leading-relaxed">
+        <div className="text-legenda text-texto-2 mt-2 leading-relaxed">
           {data.fc.max ? `Batimentos pela FC máxima de ${data.fc.max} bpm (${data.fc.origem === "medida" ? "medida" : "estimada pela idade"}). ` : ""}
           {data.vam ? `Ritmo pela VAM de ${VAM_TEXTO(data.vam.kmh)}: ${origemDe(data.vam)}. ` : ""}
           É uma estimativa para guiar o treino; dor, calor e cansaço mudam o ritmo do dia.
@@ -65,7 +65,7 @@ export default function ZonasDeCorrida({ alunoId = null, modo = "aluno", default
           <div className="mt-2 space-y-1.5">
             <PrimaryButton onClick={() => navigate(`/atendimento/${alunoId}/testes`, { state: { nomes: [COOPER] } })} data-testid="zonas-fazer-teste">Fazer o teste de Cooper agora</PrimaryButton>
             <OutlineButton onClick={() => setEditando(true)} data-testid="zonas-editar">Informar VAM, VO2 ou FC de repouso</OutlineButton>
-            {data.manual && (data.manual.vamKmh || data.manual.vo2Max || data.manual.fcRepouso) ? <div className="text-[0.75rem] text-muted leading-relaxed">Você informou: {[data.manual.vamKmh && `VAM ${VAM_TEXTO(data.manual.vamKmh)}`, data.manual.vo2Max && `VO2 ${String(data.manual.vo2Max).replace(".", ",")}`, data.manual.fcRepouso && `FC de repouso ${data.manual.fcRepouso} bpm`].filter(Boolean).join(" · ")}. O que você informa vale mais que o teste.</div> : null}
+            {data.manual && (data.manual.vamKmh || data.manual.vo2Max || data.manual.fcRepouso) ? <div className="text-legenda text-texto-2 leading-relaxed">Você informou: {[data.manual.vamKmh && `VAM ${VAM_TEXTO(data.manual.vamKmh)}`, data.manual.vo2Max && `VO2 ${String(data.manual.vo2Max).replace(".", ",")}`, data.manual.fcRepouso && `FC de repouso ${data.manual.fcRepouso} bpm`].filter(Boolean).join(" · ")}. O que você informa vale mais que o teste.</div> : null}
           </div>
         )}
       </div>

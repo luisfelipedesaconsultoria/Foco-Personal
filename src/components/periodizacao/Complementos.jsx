@@ -32,9 +32,9 @@ export function complementosDosDias(dias) {
 }
 
 const Linha = ({ titulo, motivo, children }) => (
-  <div className="py-3 border-t border-line first:border-t-0">
+  <div className="py-3 border-t border-linha first:border-t-0">
     <div className="flex items-center gap-3">
-      <div className="font-bold text-[0.9375rem] flex-1 min-w-0">{titulo}</div>
+      <div className="font-bold text-corpo flex-1 min-w-0">{titulo}</div>
       {children?.direita}
     </div>
     {children?.abaixo}
@@ -55,14 +55,14 @@ export default function Complementos({ valor, onChange, sugestao, onUsarSugestao
       <TextoDestacado compacto texto={"Entram em todos os treinos do programa, com vídeo. Você muda ou tira qualquer um."} />
 
       {sugestao && (
-        <div className="mt-3 rounded-[14px] px-3.5 py-3 bg-greenDim" role="status">
-          <div className="text-[0.6875rem] font-extrabold tracking-wider uppercase text-greenText">Sugestão para este aluno</div>
-          <div className="text-[0.8125rem] mt-1 leading-relaxed">{resumoComplementos({ ...sugestao, alongamento: sugestao.alongamento || null })}</div>
-          {sugestao.dores?.length > 0 && <div className="text-[0.75rem] mt-1 leading-relaxed">Dor relatada pelo aluno nos treinos: {sugestao.dores.join(", ")}.</div>}
+        <div className="mt-3 rounded-cartao px-3.5 py-3 bg-marca-fraca" role="status">
+          <div className="text-selo font-extrabold tracking-wider uppercase text-marca-texto">Sugestão para este aluno</div>
+          <div className="text-apoio mt-1 leading-relaxed">{resumoComplementos({ ...sugestao, alongamento: sugestao.alongamento || null })}</div>
+          {sugestao.dores?.length > 0 && <div className="text-legenda mt-1 leading-relaxed">Dor relatada pelo aluno nos treinos: {sugestao.dores.join(", ")}.</div>}
           {!igual && (
-            <button type="button" onClick={onUsarSugestao} className="mt-2 min-h-[40px] px-4 rounded-[12px] bg-green text-onGreen text-[0.8125rem] font-extrabold">Usar a sugestão</button>
+            <button type="button" onClick={onUsarSugestao} className="mt-2 min-h-[40px] px-4 rounded-controle bg-marca text-sobre-marca text-apoio font-extrabold">Usar a sugestão</button>
           )}
-          {igual && mexido !== undefined && <div className="text-[0.75rem] mt-1.5 font-bold text-greenText">Você está usando a sugestão.</div>}
+          {igual && mexido !== undefined && <div className="text-legenda mt-1.5 font-bold text-marca-texto">Você está usando a sugestão.</div>}
         </div>
       )}
 
@@ -89,7 +89,7 @@ export default function Complementos({ valor, onChange, sugestao, onUsarSugestao
               </div>
               {v.cardio && (
                 <div className="mt-2.5">
-                  <div className="text-[0.6875rem] font-extrabold tracking-wider uppercase text-muted mb-1.5">Duração</div>
+                  <div className="text-selo font-extrabold tracking-wider uppercase text-texto-2 mb-1.5">Duração</div>
                   <div className="fileira flex-wrap gap-2" role="group" aria-label="Minutos de cardio">
                     {MINUTOS.map((m) => (
                       <Chip key={m} ativo={v.cardioMin === m} onClick={() => mudar({ cardioMin: m })} aria-label={`${m} minutos`}>{m} min</Chip>

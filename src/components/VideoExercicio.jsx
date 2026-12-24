@@ -21,7 +21,7 @@ export default function VideoExercicio({ url, titulo = "exercício", onPlay, aut
       ? { width: encaixar.largura, height: encaixar.altura }
       : vertical ? { aspectRatio: "9 / 16", height: "min(46vh, 400px)", margin: "0 auto" } : undefined;
     return (
-      <div className={`relative overflow-hidden bg-black border border-line rounded-[14px] ${vertical || encaixar ? "" : "w-full aspect-video"}`} style={quadro}>
+      <div className={`relative overflow-hidden bg-black border border-linha rounded-cartao ${vertical || encaixar ? "" : "w-full aspect-video"}`} style={quadro}>
         {tocando ? (
           <iframe
             key={id}
@@ -36,15 +36,15 @@ export default function VideoExercicio({ url, titulo = "exercício", onPlay, aut
           <button onClick={() => { setTocando(true); onPlay?.(); }} aria-label={`Assistir ao vídeo: ${titulo}`} className="absolute inset-0 w-full h-full group">
             <img src={miniatura(id)} alt="" loading="lazy" className="w-full h-full object-cover opacity-90" />
             <span className="absolute inset-0 flex items-center justify-center bg-black/25">
-              <span className="w-16 h-16 rounded-[12px] bg-green text-onGreen flex items-center justify-center group-active:scale-95 transition-transform">
-                <IconPlay size={26} color="rgb(var(--c-on-marca))" filled />
+              <span className="w-16 h-16 rounded-controle bg-marca text-sobre-marca flex items-center justify-center group-active:scale-95 transition-transform">
+                <IconPlay size={26} color="rgb(var(--cor-on-marca))" filled />
               </span>
             </span>
           </button>
         )}
         {palco && tocando && (
           <button onClick={onAmpliar} aria-label={`Ampliar o vídeo: ${titulo}`} data-testid="ampliar-video" className="absolute inset-0 w-full h-full flex items-start justify-end p-2">
-            <span className="inline-flex items-center justify-center w-9 h-9 rounded-[12px] bg-black/65 text-white"><IconExpand size={16} color="#fff" /></span>
+            <span className="inline-flex items-center justify-center w-9 h-9 rounded-controle bg-black/65 text-white"><IconExpand size={16} color="#fff" /></span>
           </button>
         )}
       </div>
@@ -53,7 +53,7 @@ export default function VideoExercicio({ url, titulo = "exercício", onPlay, aut
 
   if (linkValido(url)) {
     return (
-      <a href={url} target="_blank" rel="noopener noreferrer" className="block w-full rounded-[14px] border-2 border-line px-4 py-3.5 text-center text-[0.875rem] font-bold text-greenText">
+      <a href={url} target="_blank" rel="noopener noreferrer" className="block w-full rounded-cartao border-2 border-linha px-4 py-3.5 text-center text-corpo font-bold text-marca-texto">
         Abrir vídeo em outra aba
       </a>
     );

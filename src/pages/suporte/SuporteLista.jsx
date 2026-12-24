@@ -72,7 +72,7 @@ export default function SuporteLista({ papel }) {
     <div className="px-[18px] pt-4 pb-8 page-enter" data-testid="suporte-lista">
       {papel === "treinador" && <BotaoVoltar onClick={() => navigate("/treinador/mais")}>Mais</BotaoVoltar>}
       <Titulo>Suporte</Titulo>
-      <div className="text-[0.8125rem] text-muted mt-1">{papel === "admin" ? "Chamados dos personais, os que esperam você primeiro." : "Fale direto com a administração do Foco Personal."}</div>
+      <div className="text-apoio text-texto-2 mt-1">{papel === "admin" ? "Chamados dos personais, os que esperam você primeiro." : "Fale direto com a administração do Foco Personal."}</div>
       {loading && !data ? (
         <div className="mt-4"><ListaSkeleton linhas={3} /></div>
       ) : error && !data ? (

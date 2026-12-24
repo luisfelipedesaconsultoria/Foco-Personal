@@ -12,11 +12,12 @@ const LOTE = 100;
 const PAGINA = 1000;
 const MAX_PAGINAS = 50; // trava de segurança: 50 mil linhas por lote
 
-// Lê uma consulta inteira, página por página. `montar()` devolve a consulta (de uma tabela com coluna id).
-async function lerPaginas(montar) {
+// Lê uma consulta inteira, página por página. `montar()` devolve a consulta (de uma tabela com coluna id; em tabela sem id,
+// `ordem` diz a coluna que dá a ordem estável).
+async function lerPaginas(montar, { ordem = 'id' } = {}) {
   const linhas = [];
   for (let p = 0; p < MAX_PAGINAS; p += 1) {
-    const r = await montar().order('id', { ascending: true }).range(p * PAGINA, (p + 1) * PAGINA - 1);
+    const r = await montar().order(ordem, { ascending: true }).range(p * PAGINA, (p + 1) * PAGINA - 1);
     if (r.error) throw r.error;
     const dados = r.data || [];
     linhas.push(...dados);

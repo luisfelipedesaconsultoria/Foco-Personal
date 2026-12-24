@@ -5,7 +5,7 @@ const base = "http://localhost:5199/";
 const alvos = [
   ["/treinador/financeiro", 'button[aria-label="Nova cobrança"]', "popup-cobranca", "Financeiro"],
   ["/treinador/agenda", null, "popup-agenda", "Marcar"],
-  ["/treinador/recados", 'button[aria-label="Novo recado em vídeo"]', "popup-recado", "Recados"],
+  ["/treinador/recados", 'button[aria-label="Novo vídeo para o aluno"]', "popup-recado", "Recados"],
   ["/treinador/avaliacoes", 'button[aria-label="Novo modelo de avaliação"]', "popup-modelo", "Modelos"],
 ];
 for (const [rota, seletor, nome, espera] of alvos) {

@@ -302,22 +302,25 @@ test('evento de um aluno só aparece só para ele e pode ficar sem aviso', async
   assert.equal((await chamar(agenda, 'GET', { de, ate })).corpo.eventos.filter((e) => e.tipo === 'evento').length, 0);
 });
 
-test('próximos eventos: leve, só eventos, com o destino de cada papel', async () => {
+test('eventos no período: o aluno vê os de todos, o atendimento de outro não, e cada papel recebe o seu destino', async () => {
   const t = preparar();
   ativos(t);
   estado.usuario = treinador();
   await chamar(agenda, 'POST', { acao: 'criar' }, { titulo: 'Workshop de mobilidade', inicio: diaFuturo(3), tipo: 'evento', avisar: false });
   await chamar(agenda, 'POST', { acao: 'criar' }, { titulo: 'Atendimento Ana', inicio: diaFuturo(1), alunoId: U1, avisar: false });
-  let r = await chamar(agenda, 'GET', { eventos: '1' });
+  const de = hojeBR();
+  const ate = somarDias(hojeBR(), 10);
+  const soEventos = (r) => r.corpo.eventos.filter((e) => e.tipo === 'evento');
+  let r = await chamar(agenda, 'GET', { de, ate });
   assert.equal(r.codigo, 200);
-  assert.deepEqual(r.corpo.eventos.map((e) => e.titulo), ['Workshop de mobilidade'], 'atendimento não entra');
-  assert.equal(r.corpo.eventos[0].destino, '/treinador/agenda');
+  assert.deepEqual(soEventos(r).map((e) => e.titulo), ['Workshop de mobilidade']);
+  assert.equal(soEventos(r)[0].destino, '/treinador/agenda');
   estado.usuario = aluno(U2);
-  r = await chamar(agenda, 'GET', { eventos: '1' });
-  assert.deepEqual(r.corpo.eventos.map((e) => e.titulo), ['Workshop de mobilidade']);
+  r = await chamar(agenda, 'GET', { de, ate });
+  assert.deepEqual(r.corpo.eventos.map((e) => e.titulo), ['Workshop de mobilidade'], 'o atendimento da Ana não aparece para outro aluno');
   assert.equal(r.corpo.eventos[0].destino, '/aluno/agenda');
   estado.usuario = aluno(U1);
-  assert.equal((await chamar(agenda, 'GET', { eventos: '1', de: '2020-01-01', ate: '2020-01-02' })).corpo.eventos.length, 0);
+  assert.equal(soEventos(await chamar(agenda, 'GET', { de: '2020-01-01', ate: '2020-01-02' })).length, 0);
 });
 
 test('destino do que foi marcado: avaliação abre a avaliação do aluno, aula em grupo abre a aula', async () => {

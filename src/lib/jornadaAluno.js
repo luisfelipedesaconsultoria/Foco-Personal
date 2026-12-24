@@ -4,7 +4,7 @@
 // `dados`: { treinou, checkins, avaliacoes, cardio } com as contagens que as telas já carregam · `semCardio` (iPhone não tem a sala de cardio).
 export const PASSOS_ALUNO = [
   { id: "treino", titulo: "Faça o seu primeiro treino", texto: "Toque em Começar treino: cada exercício tem vídeo e o app anota as cargas.", rota: "/aluno/treino", feito: (d) => d.treinou > 0 },
-  { id: "checkin", titulo: "Conte como você está hoje", texto: "Energia, sono e humor em 15 segundos: o seu personal ajusta o treino com isso.", rota: "/aluno/checkin", feito: (d) => d.checkins > 0 },
+  { id: "checkin", titulo: "Conte como você está hoje", texto: "Energia, sono e humor em 15 segundos: o seu personal ajusta o treino com isso.", rota: "/aluno?checkin=1", feito: (d) => d.checkins > 0 },
   { id: "fotos", titulo: "Registre o seu ponto de partida", texto: "Medidas e fotos para ver a sua evolução e a prova do progresso depois.", rota: "/aluno/avaliacao", feito: (d) => d.avaliacoes > 0 },
   { id: "cardio", titulo: "Conheça o cardio e as aulas ao vivo", texto: "Zonas de frequência, calorias e a turma ao vivo, com o bracelete ou só pelo app.", rota: "/aluno/cardio", feito: (d) => d.cardio > 0, premium: true },
 ];

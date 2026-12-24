@@ -1,10 +1,8 @@
 import React, { useState } from "react";
-import { NoCampo, Titulo } from "../../components/Campo";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { useAutomacoes, useApiPost } from "../../hooks/useData";
-import { Card, Chip, ErrorState, ListaSkeleton, inputCls, OutlineButton, Recolhe, TextoDestacado } from "../../components/ui";
+import { Card, Chip, ErrorState, ListaSkeleton, inputCls, OutlineButton, Recolhe, TextoDestacado, BotaoPequeno } from "../../components/ui";
 import { useToast } from "../../components/Toast";
-import BotaoVoltar from "../../components/BotaoVoltar";
 import { ativarPush } from "../../lib/push";
 import { useAuth } from "../../hooks/useAuth";
 
@@ -27,7 +25,7 @@ const ROTULO_ANTECEDENCIA = { 30: "30 min antes", 60: "1 hora antes", 120: "2 ho
 
 function Interruptor({ ligado, onChange, rotulo, desabilitado }) {
   return (
-    <button role="switch" aria-checked={ligado} aria-label={rotulo} onClick={onChange} disabled={desabilitado} className={`relative w-12 h-7 rounded-full flex-shrink-0 transition-colors disabled:opacity-50 ${ligado ? "bg-green" : "bg-line"}`}>
+    <button role="switch" aria-checked={ligado} aria-label={rotulo} onClick={onChange} disabled={desabilitado} className={`relative w-12 h-7 rounded-full flex-shrink-0 transition-colors disabled:opacity-50 ${ligado ? "bg-marca" : "bg-linha"}`}>
       <span className={`absolute top-0.5 w-6 h-6 rounded-full bg-white transition-all ${ligado ? "left-[22px]" : "left-0.5"}`} />
     </button>
   );
@@ -39,12 +37,12 @@ function EditorTexto({ chave, rotulo, texto, padrao, onSalvar }) {
   const mudou = titulo !== texto.titulo || corpo !== texto.corpo;
   return (
     <div className="mt-3">
-      <div className="text-[0.75rem] font-bold text-muted mb-1">{rotulo}</div>
+      <div className="text-legenda font-bold text-texto-2 mb-1">{rotulo}</div>
       <input className={inputCls} aria-label={`Título: ${rotulo}`} value={titulo} onChange={(e) => setTitulo(e.target.value)} maxLength={80} />
       <textarea className={`${inputCls} resize-none mt-2`} rows={3} aria-label={`Mensagem: ${rotulo}`} value={corpo} onChange={(e) => setCorpo(e.target.value)} maxLength={300} />
       <div className="flex items-center gap-4 mt-1">
-        <button disabled={!mudou} onClick={() => onSalvar(chave, { titulo, corpo })} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center disabled:opacity-40">Salvar texto</button>
-        <button onClick={() => { setTitulo(padrao.titulo); setCorpo(padrao.corpo); onSalvar(chave, null); }} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center">Voltar ao padrão</button>
+        <BotaoPequeno disabled={!mudou} onClick={() => onSalvar(chave, { titulo, corpo })}>Salvar texto</BotaoPequeno>
+        <BotaoPequeno onClick={() => { setTitulo(padrao.titulo); setCorpo(padrao.corpo); onSalvar(chave, null); }}>Voltar ao padrão</BotaoPequeno>
       </div>
     </div>
   );
@@ -155,9 +153,7 @@ export default function Automacoes() {
   };
 
   return (
-    <div className="px-[18px] pt-4 pb-4 page-enter">
-      <NoCampo><BotaoVoltar onClick={() => navigate(-1)} sobreCampo>Voltar</BotaoVoltar></NoCampo>
-      <Titulo>Avisos e automações</Titulo>
+    <div className="pb-4" data-testid="avisos-automaticos">
       <TextoDestacado compacto className="mt-0.5" texto={"Escolha quais push você e seus alunos recebem. Já vem ligado o que mais faz sentido: mexa só no que quiser."} />
 
       {loading ? (
@@ -170,12 +166,12 @@ export default function Automacoes() {
             <Recolhe key={g.id} titulo={g.titulo} resumo={g.detalhe} aria-label={g.titulo} data-testid={`automacoes-${g.id}`}>
               <div className="space-y-2.5">
                 {data.regras.filter((r) => r.grupo === g.id).map((r) => (
-                  <Card key={r.id} className="!p-4 !bg-surface2">
+                  <Card key={r.id} className="!p-4 !bg-superficie-2">
                     <div className="flex items-start justify-between gap-4">
                       <div className="min-w-0">
-                        <div className="font-bold text-[0.9375rem]">{r.nome}</div>
-                        <div className="text-[0.8125rem] text-muted mt-1 leading-relaxed">{r.descricao}</div>
-                        {!r.padrao && <div className="text-[0.6875rem] font-bold text-muted mt-1.5">Vem desligado por padrão</div>}
+                        <div className="font-bold text-corpo">{r.nome}</div>
+                        <div className="text-apoio text-texto-2 mt-1 leading-relaxed">{r.descricao}</div>
+                        {!r.padrao && <div className="text-selo font-bold text-texto-2 mt-1.5">Vem desligado por padrão</div>}
                       </div>
                       <Interruptor ligado={ligado(r)} rotulo={r.nome} desabilitado={salvando} onChange={() => alternar(r)} />
                     </div>
@@ -188,20 +184,20 @@ export default function Automacoes() {
                         ))}
                       </div>
                     )}
-                    {r.id === "pagamento" && <div className="text-[0.75rem] text-muted mt-2 leading-relaxed">Para as cobranças serem criadas sozinhas todo mês, defina valor e vencimento na ficha de cada aluno e ligue "Cobrar automaticamente".</div>}
-                    {r.id === "avaliacao" && <div className="text-[0.75rem] text-muted mt-2 leading-relaxed">O intervalo e o modelo de cada aluno ficam na ficha dele.</div>}
-                    {r.id === "dicas" && <button onClick={() => navigate("/treinador/dicas")} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center mt-2" data-testid="abrir-dicas-alunos">Escolher dias e dicas</button>}
+                    {r.id === "pagamento" && <div className="text-legenda text-texto-2 mt-2 leading-relaxed">Para as cobranças serem criadas sozinhas todo mês, defina valor e vencimento na ficha de cada aluno e ligue "Cobrar automaticamente".</div>}
+                    {r.id === "avaliacao" && <div className="text-legenda text-texto-2 mt-2 leading-relaxed">O intervalo e o modelo de cada aluno ficam na ficha dele.</div>}
+                    {r.id === "dicas" && <BotaoPequeno onClick={() => navigate("/treinador/mensagens?aba=enviar&formato=dica")} className="mt-2" data-testid="abrir-dicas-alunos">Escolher dias e dicas</BotaoPequeno>}
                     {TEXTOS_DA_REGRA[r.id] && (
                       <>
-                        <button onClick={() => setAberto(aberto === r.id ? null : r.id)} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center mt-2">
+                        <BotaoPequeno onClick={() => setAberto(aberto === r.id ? null : r.id)} className="mt-2">
                           {aberto === r.id ? "Fechar mensagem" : "Editar mensagem"}
-                        </button>
+                        </BotaoPequeno>
                         {aberto === r.id && (
                           <div>
                             {TEXTOS_DA_REGRA[r.id].map(([chave, rotulo]) => (
                               <EditorTexto key={chave + JSON.stringify(data.textos[chave])} chave={chave} rotulo={rotulo} texto={data.textos[chave]} padrao={data.padroes[chave]} onSalvar={(k, t) => salvar({ textos: { [k]: t } }, t ? "Texto salvo." : "Texto padrão restaurado.")} />
                             ))}
-                            <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">Marcadores que o app preenche: {"{nome}"}, {"{valor}"}, {"{data}"}, {"{treino}"}, {"{treinos}"}, {"{meta}"}.</div>
+                            <div className="text-legenda text-texto-2 mt-1 leading-relaxed">Marcadores que o app preenche: {"{nome}"}, {"{valor}"}, {"{data}"}, {"{treino}"}, {"{treinos}"}, {"{meta}"}.</div>
                           </div>
                         )}
                       </>
@@ -209,27 +205,40 @@ export default function Automacoes() {
                   </Card>
                 ))}
                 {g.id === "voce" && (
-                  <Card className="!p-4 !bg-surface2" data-testid="avisos-aparelho">
+                  <Card className="!p-4 !bg-superficie-2" data-testid="avisos-aparelho">
                     <div className="flex items-start justify-between gap-4">
                       <div className="min-w-0">
-                        <div className="font-bold text-[0.9375rem]">Receber neste aparelho</div>
+                        <div className="font-bold text-corpo">Receber neste aparelho</div>
                         <TextoDestacado compacto className="mt-1" texto={"Os push só chegam depois de ativados. Cada aparelho recebe os avisos de uma conta só: a última que ativou."} />
                       </div>
                       {avisosAparelho ? (
-                        <span className="text-[0.75rem] font-bold text-greenText bg-greenDim px-2.5 py-1.5 rounded-[12px] flex-shrink-0">Ativados</span>
+                        <span className="text-legenda font-bold text-marca-texto bg-marca-fraca px-2.5 py-1.5 rounded-controle flex-shrink-0">Ativados</span>
                       ) : (
-                        <button onClick={ativarAvisos} disabled={ativando} className="bg-green text-onGreen font-extrabold text-[0.75rem] px-3.5 min-h-[44px] rounded-[12px] flex-shrink-0 disabled:opacity-60">
+                        <button onClick={ativarAvisos} disabled={ativando} className="bg-marca text-sobre-marca font-extrabold text-legenda px-3.5 min-h-[44px] rounded-controle flex-shrink-0 disabled:opacity-60">
                           {ativando ? "Ativando…" : "Ativar"}
                         </button>
                       )}
                     </div>
                   </Card>
                 )}
+                {g.id === "auto" && data.alunosComPush && data.alunosComPush.total > 0 && (
+                  <Card className="!p-4 !bg-superficie-2" data-testid="alunos-com-push">
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="min-w-0">
+                        <div className="font-bold text-corpo">{data.alunosComPush.comAviso} de {data.alunosComPush.total} alunos com avisos ativados</div>
+                        <TextoDestacado compacto className="mt-1" texto={data.alunosComPush.comAviso < data.alunosComPush.total ? "Quem não ativou só vê o aviso dentro do app: o push não chega. Peça para abrir o app e tocar em Ativar avisos no Perfil." : "Todos os alunos ativos recebem os avisos no celular."} />
+                      </div>
+                      {data.alunosComPush.comAviso < data.alunosComPush.total && (
+                        <BotaoPequeno onClick={() => navigate("/treinador/convidar")} className="flex-shrink-0">Convidar</BotaoPequeno>
+                      )}
+                    </div>
+                  </Card>
+                )}
                 {g.id === "auto" && (
-                  <Card className="!p-4 !bg-surface2">
+                  <Card className="!p-4 !bg-superficie-2">
                     <div className="flex items-start justify-between gap-4">
                       <div>
-                        <div className="font-bold text-[0.9375rem]">Quem sumiu</div>
+                        <div className="font-bold text-corpo">Quem sumiu</div>
                         <TextoDestacado compacto className="mt-1" texto={"Todo dia às 9h, o aluno que ficou de 3 a 14 dias sem treinar recebe um lembrete. No máximo um a cada 4 dias."} />
                       </div>
                       <Interruptor ligado={sumiu ?? !!data.sumiu?.ativo} rotulo="Lembretes para quem sumiu" desabilitado={salvando} onChange={alternarSumiu} />

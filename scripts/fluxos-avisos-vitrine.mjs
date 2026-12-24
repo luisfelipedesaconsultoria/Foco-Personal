@@ -17,7 +17,7 @@ console.log("Aluno: início com a vitrine e sino em painel");
   const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno&tema=escuro`, async ({ abrirRecolhidos, ev, clicarTexto, esperarTexto, temTexto, foto }) => {
     confere(await esperarTexto("Seu personal", 12000) && (await ev(`!!document.querySelector('a[aria-label^="Falar com"]')`)), "vitrine do personal com botão de contato");
     confere(!(await temTexto("Começar treino")) && !(await temTexto("Continuar treino")), "sem card de treino no início");
-    confere((await temTexto("Semana de teste de carga")) && (await temTexto("Agenda das aulas")), "destaques fixados aparecem");
+    confere(await ev(`/fixado pelo seu personal/i.test(document.body.innerText)`), "o destaque fixado do personal aparece (só um por vez, ver A1)");
     await foto("vitrine-aluno");
 
     await ev(`document.querySelector('button[aria-label^="Avisos"]').click()`);
@@ -60,7 +60,7 @@ console.log("Aluno: imagem para compartilhar");
   if (erros.some(ruido)) console.log(erros.filter(ruido).slice(0, 4));
 }
 
-console.log("Treinador: sino, painel configurável e editor da vitrine");
+console.log("Treinador: sino e editor da vitrine");
 {
   const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador&tema=escuro`, async ({ abrirRecolhidos, ev, clicarTexto, esperarTexto, temTexto, foto }) => {
     confere(await esperarTexto("por você", 12000), "início do personal com a Atenção no topo");
@@ -85,12 +85,9 @@ console.log("Treinador: sino, painel configurável e editor da vitrine");
     await ev(`document.querySelector('[role=dialog] [aria-label="Fechar"]').click()`);
     await dormir(300);
 
-    await ev(`[...document.querySelectorAll('[role=switch]')].find((b) => b.getAttribute('aria-label') === 'Atenção no topo').click()`);
+    confere(!(await ev(`[...document.querySelectorAll('[role=switch]')].some((b) => /Atenção no topo|Anéis/.test(b.getAttribute('aria-label') || ''))`)), "o editor não tem mais interruptor de blocos do Hoje nem dos anéis");
     await clicarTexto("Salvar painel");
     await dormir(700);
-    await ev(`history.pushState({}, "", "/treinador"); window.dispatchEvent(new PopStateEvent("popstate"))`);
-    await dormir(1500);
-    confere(!(await ev(`!!document.querySelector('[data-testid="topo-atencao"]')`)), "bloco escondido some do início do personal");
   });
   if (erros.some(ruido)) console.log(erros.filter(ruido).slice(0, 4));
   confere(!erros.some(ruido), "sem erros de console");

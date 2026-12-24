@@ -58,27 +58,27 @@ export default function AdaptarTreino({ alunoId, dias, regioes, trocas, onTrocas
   return (
     <Card className="!p-3.5 mt-4" data-testid="adaptar-treino">
       <div className="flex items-center gap-2.5">
-        <span className="w-9 h-9 rounded-[10px] bg-greenDim text-greenText flex items-center justify-center flex-shrink-0">
-          {carregando ? <Spinner size={16} color="rgb(var(--c-marca))" /> : <IconHeartbeat size={18} duo />}
+        <span className="w-9 h-9 rounded-controle bg-marca-fraca text-marca-texto flex items-center justify-center flex-shrink-0">
+          {carregando ? <Spinner size={16} color="rgb(var(--cor-marca))" /> : <IconHeartbeat size={18} duo />}
         </span>
         <div className="min-w-0">
-          <div className="font-extrabold text-[0.9375rem] leading-snug">Adaptar aos cuidados</div>
-          <div className="text-[0.75rem] text-muted mt-0.5" role="status" data-testid="adaptar-resumo">{resumo}</div>
+          <div className="font-extrabold text-corpo leading-snug">Adaptar aos cuidados</div>
+          <div className="text-legenda text-texto-2 mt-0.5" role="status" data-testid="adaptar-resumo">{resumo}</div>
         </div>
       </div>
       {lista.length > 0 && (
-        <ul className="mt-3 divide-y divide-line">
+        <ul className="mt-3 divide-y divide-linha">
           {lista.map((t) => {
             const feita = !!trocas[chaveTroca(t.dia, t.indice)];
             return (
               <li key={chaveTroca(t.dia, t.indice)} className="py-2.5 flex items-center gap-3" data-testid="troca">
-                <div className="min-w-0 flex-1 text-[0.8125rem] leading-snug">
-                  <div className={feita ? "text-muted line-through" : "font-bold"}>{t.de}</div>
-                  {t.por ? <div className="font-bold" style={{ color: "rgb(var(--c-green-text))" }}>→ {t.por.nome}</div> : <div className="text-muted">Sem alternativa segura no catálogo: troque à mão.</div>}
-                  <div className="text-[0.75rem] text-muted mt-0.5">Treino {t.dia + 1} · {t.motivo}</div>
+                <div className="min-w-0 flex-1 text-apoio leading-snug">
+                  <div className={feita ? "text-texto-2 line-through" : "font-bold"}>{t.de}</div>
+                  {t.por ? <div className="font-bold" style={{ color: "rgb(var(--cor-green-text))" }}>→ {t.por.nome}</div> : <div className="text-texto-2">Sem alternativa segura no catálogo: troque à mão.</div>}
+                  <div className="text-legenda text-texto-2 mt-0.5">Treino {t.dia + 1} · {t.motivo}</div>
                 </div>
                 {t.por && (
-                  <button type="button" onClick={() => alternar(t)} aria-pressed={feita} aria-label={`${feita ? "Desfazer a troca de" : "Trocar"} ${t.de}`} className={`flex-shrink-0 min-h-[44px] min-w-[72px] px-3 rounded-[12px] text-[0.8125rem] font-extrabold toque flex items-center justify-center gap-1 ${feita ? "bg-green text-onGreen" : "bg-surface2 text-ink"}`}>
+                  <button type="button" onClick={() => alternar(t)} aria-pressed={feita} aria-label={`${feita ? "Desfazer a troca de" : "Trocar"} ${t.de}`} className={`flex-shrink-0 min-h-[44px] min-w-[72px] px-3 rounded-controle text-apoio font-extrabold toque flex items-center justify-center gap-1 ${feita ? "bg-marca text-sobre-marca" : "bg-superficie-2 text-texto"}`}>
                     {feita ? <><IconCheck size={14} /> Trocado</> : "Trocar"}
                   </button>
                 )}

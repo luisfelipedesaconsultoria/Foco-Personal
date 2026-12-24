@@ -5,7 +5,7 @@ import { useToast } from "./Toast";
 import { ritmoTexto } from "../lib/zonasCorrida";
 import { IconCheck, IconChevronRight, IconDumbbell, IconHeartbeat } from "../icons";
 
-const SINAL = { dor: ["Dor", "rgb(var(--c-vermelho-texto))"], esforco: ["Esforço alto", "rgb(var(--c-atencao-texto))"], parcial: ["Parou antes", "rgb(var(--c-atencao-texto))"] };
+const SINAL = { dor: ["Dor", "rgb(var(--cor-vermelho-texto))"], esforco: ["Esforço alto", "rgb(var(--cor-atencao-texto))"], parcial: ["Parou antes", "rgb(var(--cor-atencao-texto))"] };
 const VISIVEIS = 2;
 
 // "há 5 h", "ontem", "há 3 dias".
@@ -56,32 +56,32 @@ export default function TreinosParaRevisar() {
           <button type="button" onClick={() => agir({ todos: true }, () => toast("Tudo marcado como revisado.", "ok"))} disabled={ocupado} data-testid="revisei-todos" className="min-h-[44px] -my-3 toque">Revisei todos</button>
         )}
       </div>
-      <ul className="rounded-[14px] bg-surface overflow-hidden mt-2 divide-y divide-line">
+      <ul className="rounded-cartao bg-superficie overflow-hidden mt-2 divide-y divide-linha">
         {lista.map((i) => (
           <li key={`${i.tipo}-${i.id}`} className="flex items-stretch" data-testid={`revisar-${i.id}`}>
             <button type="button" onClick={() => abrir(i)} disabled={ocupado} className="flex-1 min-w-0 flex items-center gap-3 pl-3.5 py-2.5 min-h-[56px] text-left toque" aria-label={`Abrir ${i.tipo === "corrida" ? "a corrida" : "o treino"} de ${i.nome}`}>
-              <span className="w-9 h-9 rounded-[10px] bg-greenDim text-greenText flex items-center justify-center flex-shrink-0" aria-hidden="true">
+              <span className="w-9 h-9 rounded-controle bg-marca-fraca text-marca-texto flex items-center justify-center flex-shrink-0" aria-hidden="true">
                 {i.tipo === "corrida" ? <IconHeartbeat size={18} duo /> : <IconDumbbell size={18} duo />}
               </span>
               <span className="flex-1 min-w-0">
-                <span className="block text-[0.875rem] leading-snug break-words"><b>{i.nome}</b> · {i.titulo} <span className="text-muted">· {haQuanto(i.quando)}</span></span>
-                <span className="block text-[0.75rem] text-muted leading-snug">{resumoDe(i)}</span>
+                <span className="block text-corpo leading-snug break-words"><b>{i.nome}</b> · {i.titulo} <span className="text-texto-2">· {haQuanto(i.quando)}</span></span>
+                <span className="block text-legenda text-texto-2 leading-snug">{resumoDe(i)}</span>
                 {i.sinais.length > 0 && (
                   <span className="flex flex-wrap gap-x-2.5 mt-0.5">
-                    {i.sinais.map((s) => <span key={s} className="text-[0.75rem] font-extrabold" style={{ color: SINAL[s][1] }}>{SINAL[s][0]}</span>)}
+                    {i.sinais.map((s) => <span key={s} className="text-legenda font-extrabold" style={{ color: SINAL[s][1] }}>{SINAL[s][0]}</span>)}
                   </span>
                 )}
               </span>
-              <IconChevronRight size={14} color="rgb(var(--c-muted))" />
+              <IconChevronRight size={14} color="rgb(var(--cor-texto-2))" />
             </button>
-            <button type="button" onClick={() => agir({ itens: [{ tipo: i.tipo, id: i.id }] })} disabled={ocupado} aria-label={`Marcar como revisado: ${i.nome}`} data-testid={`revisei-${i.id}`} className="w-[56px] flex-shrink-0 flex items-center justify-center text-greenText toque border-l border-line">
+            <button type="button" onClick={() => agir({ itens: [{ tipo: i.tipo, id: i.id }] })} disabled={ocupado} aria-label={`Marcar como revisado: ${i.nome}`} data-testid={`revisei-${i.id}`} className="w-[56px] flex-shrink-0 flex items-center justify-center text-marca-texto toque border-l border-linha">
               <IconCheck size={20} />
             </button>
           </li>
         ))}
       </ul>
       {data.itens.length > VISIVEIS && (
-        <button type="button" onClick={() => setTodos((v) => !v)} aria-expanded={todos} className="w-full min-h-[44px] text-[0.8125rem] font-extrabold toque">{todos ? "Mostrar menos" : `Ver mais ${data.itens.length - VISIVEIS}`}</button>
+        <button type="button" onClick={() => setTodos((v) => !v)} aria-expanded={todos} className="w-full min-h-[44px] text-apoio font-extrabold toque">{todos ? "Mostrar menos" : `Ver mais ${data.itens.length - VISIVEIS}`}</button>
       )}
     </section>
   );

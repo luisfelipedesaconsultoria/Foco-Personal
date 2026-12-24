@@ -38,19 +38,19 @@ function PlayerArquivo({ recadoId, titulo, onPlay }) {
   };
 
   if (url) {
-    return <video className="w-full aspect-video rounded-[14px] bg-black border border-line" src={url} controls autoPlay playsInline preload="metadata" aria-label={`Vídeo: ${titulo}`} />;
+    return <video className="w-full aspect-video rounded-cartao bg-black border border-linha" src={url} controls autoPlay playsInline preload="metadata" aria-label={`Vídeo: ${titulo}`} />;
   }
   return (
     <>
-      <button onClick={abrir} disabled={carregando} aria-label={`Assistir ao recado: ${titulo}`} className="relative w-full aspect-video rounded-[14px] overflow-hidden border border-line bg-black group">
-        <span className="absolute inset-0" style={{ background: "linear-gradient(135deg, rgb(var(--c-marca) / 0.55), rgb(0 0 0 / 0.9))" }} />
+      <button onClick={abrir} disabled={carregando} aria-label={`Assistir ao recado: ${titulo}`} className="relative w-full aspect-video rounded-cartao overflow-hidden border border-linha bg-black group">
+        <span className="absolute inset-0" style={{ background: "rgb(0 0 0 / 0.7)" }} />
         <span className="absolute inset-0 flex items-center justify-center">
-          <span className="w-16 h-16 rounded-[12px] bg-green text-onGreen flex items-center justify-center group-active:scale-95 transition-transform">
-            {carregando ? <Spinner size={22} color="rgb(var(--c-on-marca))" /> : <IconPlay size={26} color="rgb(var(--c-on-marca))" filled />}
+          <span className="w-16 h-16 rounded-controle bg-marca text-sobre-marca flex items-center justify-center group-active:scale-95 transition-transform">
+            {carregando ? <Spinner size={22} color="rgb(var(--cor-on-marca))" /> : <IconPlay size={26} color="rgb(var(--cor-on-marca))" filled />}
           </span>
         </span>
       </button>
-      {erro && <div className="text-[0.8125rem] text-coral mt-2">{erro}</div>}
+      {erro && <div className="text-apoio text-erro mt-2">{erro}</div>}
     </>
   );
 }
@@ -86,14 +86,14 @@ export default function RecadoCard() {
   return (
     <section
       aria-label="Recado do seu treinador"
-      className="mt-4 rounded-[28px] border border-line p-4 shadow-card"
-      style={{ background: `${suave("rgb(var(--c-marca))", 26)}` }}
+      className="mt-4 rounded-folha border border-linha p-4"
+      style={{ background: `${suave("rgb(var(--cor-marca))", 26)}` }}
     >
       <div className="flex items-center gap-2 mb-3">
-        <span className="text-[0.75rem] font-extrabold tracking-wider uppercase px-2.5 py-1 rounded-[12px] bg-surface/80 text-ink">Do seu treinador</span>
-        {novo && <span className="text-[0.75rem] font-extrabold px-2.5 py-1 rounded-[6px] bg-green text-onGreen">Novo</span>}
-        {r.pessoal && <span className="text-[0.75rem] font-bold px-2.5 py-1 rounded-[12px] bg-surface/80 text-greenText">Para você</span>}
-        <span className="text-[0.75rem] text-muted ml-auto">{quando(r.criadoEm)}</span>
+        <span className="text-legenda font-extrabold tracking-wider uppercase px-2.5 py-1 rounded-controle bg-superficie/80 text-texto">Do seu treinador</span>
+        {novo && <span className="text-legenda font-extrabold px-2.5 py-1 rounded-selo bg-marca text-sobre-marca">Novo</span>}
+        {r.pessoal && <span className="text-legenda font-bold px-2.5 py-1 rounded-controle bg-superficie/80 text-marca-texto">Para você</span>}
+        <span className="text-legenda text-texto-2 ml-auto">{quando(r.criadoEm)}</span>
       </div>
 
       {/* key: ao trocar de recado o player volta ao estado inicial */}
@@ -103,18 +103,18 @@ export default function RecadoCard() {
         <PlayerArquivo key={r.id} recadoId={r.id} titulo={r.titulo} onPlay={aoAssistir} />
       ) : null}
 
-      <h2 className="font-display font-bold text-[1.125rem] leading-tight mt-3.5">{r.titulo}</h2>
-      {r.mensagem && <p className="text-[0.875rem] text-muted leading-relaxed mt-1.5">{r.mensagem}</p>}
+      <h2 className="font-display font-bold text-secao leading-tight mt-3.5">{r.titulo}</h2>
+      {r.mensagem && <p className="text-corpo text-texto-2 leading-relaxed mt-1.5">{r.mensagem}</p>}
 
       {lista.length > 1 && (
         <div className="mt-3.5">
-          <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mb-2">Outros recados</div>
+          <div className="text-legenda font-extrabold tracking-wider uppercase text-texto-2 mb-2">Outros recados</div>
           <div className="fileira">
             {lista.map((x, i) =>
               i === indice ? null : (
-                <button key={x.id} onClick={() => setIndice(i)} className="flex-shrink-0 max-w-[200px] text-left rounded-[14px] border border-line bg-surface px-3.5 py-2.5 min-h-[44px]">
-                  <span className="block text-[0.8125rem] font-bold break-words">{x.titulo}</span>
-                  <span className="block text-[0.75rem] text-muted">{quando(x.criadoEm)}{!x.visto && !vistosAgora[x.id] ? " · novo" : ""}</span>
+                <button key={x.id} onClick={() => setIndice(i)} className="flex-shrink-0 max-w-[200px] text-left rounded-cartao border border-linha bg-superficie px-3.5 py-2.5 min-h-[44px]">
+                  <span className="block text-apoio font-bold break-words">{x.titulo}</span>
+                  <span className="block text-legenda text-texto-2">{quando(x.criadoEm)}{!x.visto && !vistosAgora[x.id] ? " · novo" : ""}</span>
                 </button>
               )
             )}

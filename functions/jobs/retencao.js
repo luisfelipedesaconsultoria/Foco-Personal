@@ -6,6 +6,7 @@
 // Apaga em lotes e limita o trabalho por rodada para nunca estourar o tempo da função.
 
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
+const { registrarFalha } = require('../lib/falhas');
 
 const DIA_MS = 24 * 3600 * 1000;
 const AVISOS_LIDOS_DIAS = 180;
@@ -28,13 +29,28 @@ async function apagarEmLotes(montarBusca, tabela, supabase) {
   return apagados;
 }
 
+// Cada tabela é limpa por conta própria: se uma falhar, a outra roda do mesmo jeito. Quem falhou volta em `erros`, e uma tabela que
+// bateu o teto da rodada volta em `acumulando` (o dreno de hoje não deu conta do que venceu: precisa de olho, sem urgência).
+async function limpar(resultado, nome, tabela, montarBusca, supabase) {
+  try {
+    const apagados = await apagarEmLotes(montarBusca, tabela, supabase);
+    resultado[nome] = apagados;
+    if (apagados >= LOTE * MAX_LOTES) resultado.acumulando.push(tabela);
+  } catch (err) {
+    resultado[nome] = 0;
+    resultado.erros.push(tabela);
+    registrarFalha('retencao', err, { tabela });
+  }
+}
+
 async function limparAntigos({ supabase = getSupabaseAdmin(), agora = Date.now() } = {}) {
-  if (!supabase) return { avisos: 0, envios: 0 };
+  if (!supabase) return { avisos: 0, envios: 0, erros: [], acumulando: [] };
   const limiteAvisos = new Date(agora - AVISOS_LIDOS_DIAS * DIA_MS).toISOString();
   const limiteEnvios = new Date(agora - ENVIOS_DIAS * DIA_MS).toISOString();
-  const avisos = await apagarEmLotes(() => supabase.from('notificacoes').select('id').eq('lido', true).lt('enviado_em', limiteAvisos), 'notificacoes', supabase);
-  const envios = await apagarEmLotes(() => supabase.from('automacao_envios').select('id').lt('enviado_em', limiteEnvios), 'automacao_envios', supabase);
-  return { avisos, envios };
+  const resultado = { avisos: 0, envios: 0, erros: [], acumulando: [] };
+  await limpar(resultado, 'avisos', 'notificacoes', () => supabase.from('notificacoes').select('id').eq('lido', true).lt('enviado_em', limiteAvisos), supabase);
+  await limpar(resultado, 'envios', 'automacao_envios', () => supabase.from('automacao_envios').select('id').lt('enviado_em', limiteEnvios), supabase);
+  return resultado;
 }
 
 // Tentativas de cadastro e erros de código por endereço (tabela tentativas_codigo): só valem pela última hora; guarda 2 dias de folga.

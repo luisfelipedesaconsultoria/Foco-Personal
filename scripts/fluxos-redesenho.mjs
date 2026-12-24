@@ -23,10 +23,10 @@ const ruido = (e) => !/favicon|Failed to load resource|net::ERR|googleapis|gstat
     confere(await esperarTexto("Seu personal", 12000) && (await ev(`!!document.querySelector('a[aria-label^="Falar com"]')`)), "início mostra a vitrine do personal com o botão de contato");
     confere(!(await temTexto("Continuar treino")) && !(await temTexto("Começar treino")), "o card de treino saiu do início");
     confere(await temTexto("Olá,"), "saudação no campo do topo");
-    confere((await temTexto("Luis")) && (await temTexto("Felipe")) && (await temTexto("Seu personal")), "vitrine mostra o nome do personal");
+    confere((await temTexto("Marcos")) && (await temTexto("Teixeira")) && (await temTexto("Seu personal")), "vitrine mostra o nome do personal");
     confere((await temTexto("Treino com método e constância")) && (await temTexto("CREF 012345")), "vitrine mostra a frase e o CREF");
-    confere((await temTexto("Semana de teste de carga")) && (await temTexto("Agenda das aulas")), "destaques fixados pelo personal aparecem");
-    confere(await ev(`!!document.querySelector('header img, header [class*="rounded-[12px]"]')`), "foto ou iniciais do personal na barra");
+    confere(await ev(`/fixado pelo seu personal/i.test(document.body.innerText)`), "o destaque fixado do personal aparece (só um por vez, ver A1)");
+    confere(await ev(`!!document.querySelector('header img, header [data-testid="capa-marca"]')`), "foto ou iniciais do personal na barra");
     confere((await rotulosNav(ev)) === "Início|Treino|Evolução|Conta", `menu do aluno: ${await rotulosNav(ev)}`);
     confere(await ev(`!!document.querySelector('button[aria-label="Ações rápidas"]')`), "botão central de ações rápidas");
     confere(!(await ev(`/\bXP\b|Nível \d|Conquistas/.test(document.body.innerText)`)), "início sem gamificação de treino");
@@ -36,7 +36,7 @@ const ruido = (e) => !/favicon|Failed to load resource|net::ERR|googleapis|gstat
 
     await ev(`document.querySelector('button[aria-label="Ações rápidas"]').click()`);
     await dormir(600);
-    for (const a of ["Começar treino", "Cheguei", "Check-in", "Já paguei", "Fotos e evolução", "Falar com meu personal"]) confere(await temTexto(a), `ação rápida: ${a}`);
+    for (const a of ["Cheguei", "Como você está hoje", "Falar com meu personal", "Começar treino", "Gravar vídeo de técnica"]) confere(await temTexto(a), `ação rápida: ${a}`);
     await foto("redesenho-aluno-rapidas");
     await clicarTexto("Falar com meu personal");
     await dormir(500);
@@ -76,7 +76,7 @@ const ruido = (e) => !/favicon|Failed to load resource|net::ERR|googleapis|gstat
   const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador&tema=claro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
     confere(await esperarTexto("por você", 12000), "início Hoje com a Atenção no topo");
     confere(await temTexto("Olá,"), "saudação no campo do topo");
-    confere((await rotulosNav(ev)) === "Hoje|Agenda|Alunos|Mais", `menu do personal: ${await rotulosNav(ev)}`);
+    confere((await rotulosNav(ev)) === "Hoje|Atenção|Agenda|Alunos|Mais", `menu do personal: ${await rotulosNav(ev)}`);
     confere(await ev(`!!document.querySelector('nav[aria-label="Menu principal"] button[aria-label="Ações rápidas"]')`), "botão central (+) no meio do menu");
     confere(!(await temTexto("Ferramentas")) && !(await temTexto("Sala de cardio")), "início sem grade de ferramentas");
     const linhas = await ev(`document.querySelectorAll("main .divide-y > div").length`);
@@ -85,7 +85,7 @@ const ruido = (e) => !/favicon|Failed to load resource|net::ERR|googleapis|gstat
 
     await ev(`document.querySelector('button[aria-label="Ações rápidas"]').click()`);
     await dormir(600);
-    for (const a of ["Avaliar", "Cobrar", "Atribuir treino", "Periodizar", "Avisar", "Recado em vídeo", "Novo aluno", "Convidar", "Aula ao vivo"]) confere(await temTexto(a), `ação rápida: ${a}`);
+    for (const a of ["Atender agora", "Avaliar aluno", "Cobrar", "Montar ou atribuir treino", "Avisar", "Vídeo para o aluno", "Vender"]) confere(await temTexto(a), `ação rápida: ${a}`);
     await clicarTexto("Cobrar", { seletor: "button" });
     await dormir(500);
     confere(await temTexto("para quem?") && (await temTexto("Recentes")), "ação com aluno pergunta 'para quem?' com recentes");
@@ -95,7 +95,8 @@ const ruido = (e) => !/favicon|Failed to load resource|net::ERR|googleapis|gstat
     await esc(ev);
 
     await ir(ev, "/treinador/comunicar");
-    for (const a of ["Caixa de entrada", "Correções de execução", "Avisar alunos", "Recado em vídeo", "Relatório do período"]) confere(await temTexto(a), `Comunicar: ${a}`);
+    confere((await ev(`location.pathname`)) === "/treinador/mensagens", "o endereço antigo de Comunicar leva a Mensagens e avisos");
+    for (const a of ["Receber", "Enviar", "Automático"]) confere(await temTexto(a), `Mensagens e avisos: ${a}`);
     await foto("redesenho-comunicar");
     await ir(ev, "/treinador/caixa");
     confere(await temTexto("Avaliação nova") || (await temTexto("avisou que pagou")), "caixa de entrada lista o que os alunos fizeram");
@@ -105,6 +106,7 @@ const ruido = (e) => !/favicon|Failed to load resource|net::ERR|googleapis|gstat
     await esc(ev);
 
     await ir(ev, "/treinador/automacoes");
+    confere((await ev(`location.pathname + location.search`)) === "/treinador/regras?aba=avisos", "o endereço antigo de Automações leva a Regras e avisos automáticos");
     for (const a of ["Lembretes de pagamento", "Lembrete do treino", "Check-in da semana", "Resumo da semana", "Avaliação periódica", "Quem sumiu"]) confere(await temTexto(a), `automação: ${a}`);
     await clicarTexto("Editar mensagem", { seletor: "button" });
     await dormir(400);
@@ -112,7 +114,7 @@ const ruido = (e) => !/favicon|Failed to load resource|net::ERR|googleapis|gstat
     await foto("redesenho-automacoes");
 
     await ir(ev, "/treinador/alunos");
-    confere((await temTexto("Treinos")) && (await temTexto("Avaliações")), "abas Alunos, Treinos e Avaliações");
+    confere((await temTexto("Presencial")) && (await temTexto("Online")) && (await temTexto("Precisa de atenção")), "Alunos tem os filtros Todos, Presencial, Online e Precisa de atenção");
     await ir(ev, "/treinador/modelos");
     confere(await temTexto("Meus modelos") && (await temTexto("Modelos prontos")), "página de modelos de avaliação");
     await clicarTexto("Novo modelo de avaliação", { seletor: "button" });
@@ -132,22 +134,26 @@ const ruido = (e) => !/favicon|Failed to load resource|net::ERR|googleapis|gstat
     await foto("redesenho-recibo");
 
     await ir(ev, "/treinador/alunos/demo-1", 3000);
-    for (const aba of ["Resumo", "Treino", "Evolução", "Avaliações", "Cardio", "Cobrança"]) confere(await temTexto(aba), `ficha em abas: ${aba}`);
-    await clicarTexto("Cobrança", { seletor: "nav button[aria-pressed]" });
+    for (const aba of ["Resumo", "Treino", "Evolução", "Cobrança"]) confere(await temTexto(aba), `ficha em abas: ${aba}`);
+    await clicarTexto("Cobrança", { seletor: "[role=tab]" });
     await dormir(500);
     confere(await temTexto("Cobrar automaticamente") && (await temTexto("Mensalidade (R$)")), "aba Cobrança: plano do aluno");
-    await clicarTexto("Cardio", { seletor: "nav button[aria-pressed]" });
+    await clicarTexto("Treino", { seletor: "[role=tab]" });
     await dormir(500);
-    confere((await temTexto("Minutos ativos na semana")) && (await temTexto("FC máxima do aluno")), "aba Cardio: histórico e FC máxima");
-    await clicarTexto("Avaliações", { seletor: "nav button[aria-pressed]" });
+    await ev(`document.querySelector('[data-testid^="treino-cardi"] button')?.click()`);
+    await dormir(600);
+    confere((await temTexto("Minutos ativos na semana")) && (await temTexto("FC máxima do aluno")), "Corrida e cardio (aba Treino): histórico e FC máxima");
+    await clicarTexto("Evolução", { seletor: "[role=tab]" });
     await dormir(500);
-    confere(await temTexto("Modelo de avaliação deste aluno") && (await temTexto("Pedir ao aluno automaticamente")), "aba Avaliações: modelo e intervalo combinados");
+    await ev(`document.querySelector('[data-testid="evolucao-avaliacoes"] button')?.click()`);
+    await dormir(600);
+    confere(await temTexto("Modelo de avaliação deste aluno") && (await temTexto("Pedir ao aluno automaticamente")), "Avaliações (aba Evolução): modelo e intervalo combinados");
     await clicarTexto("Laudo em PDF", { seletor: "button" });
     await dormir(1500);
     confere(await temTexto("Laudo de avaliação física") && (await temTexto("Salvar em PDF")), "laudo da avaliação");
     await foto("redesenho-laudo");
     await ir(ev, "/treinador/perfil");
-    confere(await temTexto("Perfil"), "perfil e configurações seguem acessíveis");
+    confere(await temTexto("Perfil e marca"), "perfil e marca seguem acessíveis");
   });
   confere(!erros.some(ruido), "sem erros de console");
 }

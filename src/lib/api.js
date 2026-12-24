@@ -1,6 +1,7 @@
 import { auth } from "./firebase";
 import { atenderAluno, soltarAtendimento, alunoEmAtendimento as alunoAtendido } from "./atendimento";
 import { invalidar as esquecerLeituras } from "./cacheDados";
+import { apiBase, urlDaApi } from "./ambienteApp";
 
 // Atendimento presencial: enquanto o personal atende um aluno no celular dele, as chamadas levam o aluno no
 // cabeçalho X-Aluno-Id e o servidor trata treino, sessão e séries como do aluno (só vale para aluno do personal).
@@ -34,7 +35,7 @@ async function pedir(path, opcoes, limiteMs) {
   const controle = new AbortController();
   const relogio = setTimeout(() => controle.abort(), limiteMs);
   try {
-    return await fetch(path, { ...opcoes, signal: controle.signal });
+    return await fetch(urlDaApi(path, apiBase()), { ...opcoes, signal: controle.signal });
   } catch (err) {
     const e = new Error(err && err.name === "AbortError" ? "A conexão demorou demais. Tente de novo." : "Sem conexão com a internet. Confira o sinal e tente de novo.");
     e.status = 0;

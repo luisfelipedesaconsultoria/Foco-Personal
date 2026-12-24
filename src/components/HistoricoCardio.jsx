@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useHRSessions, useApiPost } from "../hooks/useData";
 import { useToast } from "./Toast";
-import { Card, ProgressRing, Sheet, ListaSkeleton, Recolhe } from "./ui";
+import { Card, ProgressRing, Sheet, ListaSkeleton, Recolhe, BotaoPequeno } from "./ui";
 import { HR_ZONES } from "../lib/calorieCalc";
 import { formatDuration } from "../lib/format";
 import { ChipMeta } from "./aula/MetaUI";
@@ -10,9 +10,9 @@ import { GraficoLinha } from "./Grafico";
 // Tempo em cada zona como uma barra única (cada pedaço na cor da zona).
 export function ZonasBarra({ zonasSeg, altura = 10 }) {
   const total = (zonasSeg || []).reduce((a, b) => a + b, 0);
-  if (!total) return <div className="text-[0.75rem] text-muted">Sem tempo nas zonas (FC abaixo de 50% da máxima).</div>;
+  if (!total) return <div className="text-legenda text-texto-2">Sem tempo nas zonas (FC abaixo de 50% da máxima).</div>;
   return (
-    <div className="flex w-full rounded-[12px] overflow-hidden" style={{ height: altura }} role="img" aria-label={`Tempo por zona: ${zonasSeg.map((s, i) => `Z${i + 1} ${Math.round(s / 60)} min`).join(", ")}`}>
+    <div className="flex w-full rounded-controle overflow-hidden" style={{ height: altura }} role="img" aria-label={`Tempo por zona: ${zonasSeg.map((s, i) => `Z${i + 1} ${Math.round(s / 60)} min`).join(", ")}`}>
       {zonasSeg.map((s, i) => (s > 0 ? <div key={i} style={{ width: `${(s / total) * 100}%`, background: HR_ZONES[i].color }} /> : null))}
     </div>
   );
@@ -48,26 +48,26 @@ export function ResumoSessao({ s, onClose, titulo = "Resumo da sessão" }) {
   return (
     <Sheet title={titulo} onClose={onClose}>
       <div className="grid grid-cols-3 gap-2 text-center">
-        <div className="rounded-[14px] bg-surface2 py-3"><div className="font-num text-[1.25rem]">{s.avgBpm ?? "—"}</div><div className="text-[0.75rem] text-muted">bpm médio</div></div>
-        <div className="rounded-[14px] bg-surface2 py-3"><div className="font-num text-[1.25rem]">{s.maxBpm ?? "—"}</div><div className="text-[0.75rem] text-muted">bpm máximo</div></div>
-        <div className="rounded-[14px] bg-surface2 py-3"><div className="font-num text-[1.25rem]">{s.calorias ?? 0}</div><div className="text-[0.75rem] text-muted">kcal</div></div>
+        <div className="rounded-cartao bg-superficie-2 py-3"><div className="font-num text-numero-medio">{s.avgBpm ?? "—"}</div><div className="text-legenda text-texto-2">bpm médio</div></div>
+        <div className="rounded-cartao bg-superficie-2 py-3"><div className="font-num text-numero-medio">{s.maxBpm ?? "—"}</div><div className="text-legenda text-texto-2">bpm máximo</div></div>
+        <div className="rounded-cartao bg-superficie-2 py-3"><div className="font-num text-numero-medio">{s.calorias ?? 0}</div><div className="text-legenda text-texto-2">kcal</div></div>
       </div>
-      <div className="text-[0.8125rem] text-muted mt-2">{formatDuration(s.duracaoSeg)} de treino{s.esforco != null ? ` · ${s.esforco} pontos de esforço` : ""}{s.xp != null ? ` · ${s.xp} XP` : ""}{s.aulaTitulo ? ` · aula ${s.aulaTitulo}` : ""}{s.treinoSessaoId ? " · medido durante o treino de musculação" : ""}</div>
+      <div className="text-apoio text-texto-2 mt-2">{formatDuration(s.duracaoSeg)} de treino{s.esforco != null ? ` · ${s.esforco} pontos de esforço` : ""}{s.xp != null ? ` · ${s.xp} XP` : ""}{s.aulaTitulo ? ` · aula ${s.aulaTitulo}` : ""}{s.treinoSessaoId ? " · medido durante o treino de musculação" : ""}</div>
       {s.meta && <div className="mt-2"><ChipMeta meta={s.meta} /></div>}
       <div className="mt-4"><CurvaFC serie={s.serie} fcMax={s.fcMax} duracaoSeg={s.duracaoSeg} /></div>
       {s.zonasSeg && (
         <div className="mt-4">
-          <div className="text-[0.75rem] font-bold uppercase tracking-wide text-muted mb-2">Tempo em cada zona</div>
+          <div className="text-legenda font-bold uppercase tracking-wide text-texto-2 mb-2">Tempo em cada zona</div>
           <ZonasBarra zonasSeg={s.zonasSeg} altura={14} />
           <ul className="mt-3 space-y-1.5">
             {HR_ZONES.map((z, i) => (
-              <li key={z.zone} className="flex items-center justify-between text-[0.8125rem]">
+              <li key={z.zone} className="flex items-center justify-between text-apoio">
                 <span className="flex items-center gap-2"><span className="w-2.5 h-2.5 rounded-full" style={{ background: z.color }} />Z{z.zone} · {z.label}</span>
                 <span className="font-bold">{formatDuration(s.zonasSeg[i])}</span>
               </li>
             ))}
           </ul>
-          {s.fcMax && <div className="text-[0.75rem] text-muted mt-2">Zonas calculadas com FC máxima de {s.fcMax} bpm. Z1 vai de 50 a 60% e Z5 passa de 90%.</div>}
+          {s.fcMax && <div className="text-legenda text-texto-2 mt-2">Zonas calculadas com FC máxima de {s.fcMax} bpm. Z1 vai de 50 a 60% e Z5 passa de 90%.</div>}
         </div>
       )}
     </Sheet>
@@ -104,22 +104,22 @@ export default function HistoricoCardio({ alunoId, gamificacao = true, recolher 
   const lista = (
     <div className={`space-y-2 ${recolher ? "" : "mt-3"}`} data-testid="historico-sessoes">
       {!sessoes.length ? (
-        <Card className="!p-3.5 text-[0.75rem] text-muted text-center">Nenhuma sessão registrada ainda.</Card>
+        <Card className="!p-3.5 text-legenda text-texto-2 text-center">Nenhuma sessão registrada ainda.</Card>
       ) : (
         sessoes.map((s) => (
           <button key={s.id} onClick={() => setAberta(s)} className="w-full text-left">
             <Card className="!p-3.5">
               <div className="flex items-center justify-between">
                 <div>
-                  <div className="font-bold text-[0.78125rem]">{quando(s.createdAt)} · {s.aulaTitulo || (s.modo === "turma" ? "Aula em grupo" : s.treinoSessaoId ? "No treino" : "Cardio extra")}</div>
-                  <div className="text-[0.75rem] text-muted mt-0.5">
+                  <div className="font-bold text-legenda">{quando(s.createdAt)} · {s.aulaTitulo || (s.modo === "turma" ? "Aula em grupo" : s.treinoSessaoId ? "No treino" : "Cardio extra")}</div>
+                  <div className="text-legenda text-texto-2 mt-0.5">
                     {s.calorias ?? 0} kcal · {formatDuration(s.duracaoSeg)}{s.esforco != null ? ` · ${s.esforco} pts` : ""}
-                    {gamificacao && s.xp != null ? <span className="text-greenText font-bold"> · +{s.xp} XP</span> : null}
+                    {gamificacao && s.xp != null ? <span className="text-marca-texto font-bold"> · +{s.xp} XP</span> : null}
                     {s.posicao && s.participantes >= 3 ? ` · ${s.posicao}º de ${s.participantes}` : ""}
                   </div>
                   {gamificacao && s.meta && <div className="mt-1"><ChipMeta meta={s.meta} /></div>}
                 </div>
-                <div className="font-num text-[0.9375rem]">{s.avgBpm ?? "—"} bpm</div>
+                <div className="font-num text-corpo">{s.avgBpm ?? "—"} bpm</div>
               </div>
               {s.zonasSeg && <div className="mt-2"><ZonasBarra zonasSeg={s.zonasSeg} /></div>}
             </Card>
@@ -134,18 +134,18 @@ export default function HistoricoCardio({ alunoId, gamificacao = true, recolher 
       {semana && (
         <Card className="flex items-center gap-4">
           <ProgressRing pct={Math.min(100, Math.round((semana.minutosAtivos / semana.meta) * 100))} size={88}>
-            <span className="font-num text-[1.25rem] leading-none">{semana.minutosAtivos}</span>
-            <span className="text-[0.6875rem] text-muted font-semibold">min</span>
+            <span className="font-num text-numero-medio leading-none">{semana.minutosAtivos}</span>
+            <span className="text-selo text-texto-2 font-semibold">min</span>
           </ProgressRing>
           <div>
-            <div className="font-bold text-[0.9375rem]">Minutos ativos na semana</div>
-            <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">Meta de {semana.meta} min. Cada minuto acima de 50% da FC máxima vale 1; nas zonas 4 e 5 vale 2. Sem bracelete, conta o tempo todo. {semana.sessoes} {semana.sessoes === 1 ? "sessão" : "sessões"} · {semana.esforco} pontos de esforço.</div>
+            <div className="font-bold text-corpo">Minutos ativos na semana</div>
+            <div className="text-legenda text-texto-2 mt-1 leading-relaxed">Meta de {semana.meta} min. Cada minuto acima de 50% da FC máxima vale 1; nas zonas 4 e 5 vale 2. Sem bracelete, conta o tempo todo. {semana.sessoes} {semana.sessoes === 1 ? "sessão" : "sessões"} · {semana.esforco} pontos de esforço.</div>
           </div>
         </Card>
       )}
       {badges.length > 0 && (
         <div className="flex flex-wrap gap-1.5 mt-3" aria-label="Conquistas de cardio">
-          {badges.map((b) => <span key={b} className="text-[0.75rem] font-bold px-2.5 py-1 rounded-[12px] bg-greenDim text-greenText">{b}</span>)}
+          {badges.map((b) => <span key={b} className="text-legenda font-bold px-2.5 py-1 rounded-controle bg-marca-fraca text-marca-texto">{b}</span>)}
         </div>
       )}
       {recolher && sessoes.length > 0 ? (
@@ -182,12 +182,12 @@ export function FcMaxAluno({ aluno, onSalvo }) {
   };
   return (
     <Card className="!p-3.5 mt-3">
-      <label className="block text-[0.75rem] font-bold text-muted">
+      <label className="block text-legenda font-bold text-texto-2">
         FC máxima do aluno (bpm)
-        <input className="w-full min-h-[44px] rounded-xl border border-line bg-surface2 px-3 text-[0.9375rem] text-ink mt-1" inputMode="numeric" placeholder={`Estimada: ${estimada}`} value={valor} onChange={(e) => setValor(e.target.value.replace(/\D/g, "").slice(0, 3))} aria-label="FC máxima em batimentos por minuto" />
+        <input className="w-full min-h-[44px] rounded-controle border border-linha bg-superficie-2 px-3 text-corpo text-texto mt-1" inputMode="numeric" placeholder={`Estimada: ${estimada}`} value={valor} onChange={(e) => setValor(e.target.value.replace(/\D/g, "").slice(0, 3))} aria-label="FC máxima em batimentos por minuto" />
       </label>
-      <div className="text-[0.75rem] text-muted mt-1.5 leading-relaxed">Define as zonas de cardio dele. Sem valor, o app calcula pela idade: 208 − 0,7 × idade = {estimada} bpm{aluno.idade ? ` (${aluno.idade} anos)` : ""}.</div>
-      <button onClick={salvar} disabled={salvando} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center mt-1 disabled:opacity-50">Salvar FC máxima</button>
+      <div className="text-legenda text-texto-2 mt-1.5 leading-relaxed">Define as zonas de cardio dele. Sem valor, o app calcula pela idade: 208 − 0,7 × idade = {estimada} bpm{aluno.idade ? ` (${aluno.idade} anos)` : ""}.</div>
+      <BotaoPequeno onClick={salvar} disabled={salvando} className="mt-1">Salvar FC máxima</BotaoPequeno>
     </Card>
   );
 }

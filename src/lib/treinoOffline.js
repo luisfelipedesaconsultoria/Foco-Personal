@@ -63,7 +63,9 @@ export function criarTreinoOffline({ storage = armazenamentoPadrao(), agora = ()
     if (!dono) return;
     const chave = (i) => `${i.tipo}|${i.corpo?.exercicioId}|${i.tipo === "serie" ? i.corpo?.serieIndex : ""}`;
     const novo = { tipo, caminho, corpo, em: agora() };
-    const lista = itens(dono).filter((i) => chave(i) !== chave(novo));
+    // Parte da fila gravada, sem podar os vencidos: quem poda (e avisa o aluno) é o envio.
+    const bruta = ler(chaveFila(dono));
+    const lista = (Array.isArray(bruta) ? bruta : []).filter((i) => i && typeof i.caminho === "string" && chave(i) !== chave(novo));
     lista.push(novo);
     gravar(chaveFila(dono), lista.slice(-MAX_ITENS));
     avisar();
@@ -75,14 +77,23 @@ export function criarTreinoOffline({ storage = armazenamentoPadrao(), agora = ()
     avisar();
   };
 
+  // Itens que passaram de 12 h na fila (o treino de outro dia): saem sozinhos, e quem chama precisa avisar o aluno.
+  const vencidos = (dono) => {
+    const bruta = dono ? ler(chaveFila(dono)) : null;
+    return Array.isArray(bruta) ? bruta.length - itens(dono).length : 0;
+  };
+
   // Envia na ordem. Parou a rede: para no item que falhou e mantém ele e os seguintes. Erro do pedido: descarta o item e segue.
   // Duas chamadas ao mesmo tempo (volta do sinal + relógio) compartilham o mesmo envio.
-  const enviar = (dono, enviarUm) => {
+  // `aoPerder({ recusados, vencidos })` roda uma vez, no fim, se algo que o aluno marcou não chegou ao servidor: nada some sem aviso.
+  const enviar = (dono, enviarUm, aoPerder = null) => {
     if (!dono) return Promise.resolve({ enviados: 0, descartados: 0, restantes: 0 });
     if (emVoo.has(dono)) return emVoo.get(dono);
     const p = (async () => {
       let enviados = 0;
       let descartados = 0;
+      const expirados = vencidos(dono);
+      if (expirados) gravar(chaveFila(dono), itens(dono)); // poda uma vez; o aviso sai no fim
       for (;;) {
         const lista = itens(dono);
         if (!lista.length) break;
@@ -98,6 +109,9 @@ export function criarTreinoOffline({ storage = armazenamentoPadrao(), agora = ()
         const resto = itens(dono).filter((i) => !(i.em === primeiro.em && i.tipo === primeiro.tipo && i.caminho === primeiro.caminho && JSON.stringify(i.corpo) === JSON.stringify(primeiro.corpo)));
         gravar(chaveFila(dono), resto);
         avisar();
+      }
+      if (aoPerder && (descartados || expirados)) {
+        try { aoPerder({ recusados: descartados, vencidos: expirados }); } catch { /* o aviso nunca derruba o envio */ }
       }
       return { enviados, descartados, restantes: quantos(dono) };
     })().finally(() => emVoo.delete(dono));

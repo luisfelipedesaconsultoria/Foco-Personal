@@ -6,9 +6,9 @@ import { IconTarget } from "../icons";
 
 const ORIGEM = { aluno: "Aluno respondeu", ficha: "Sua ficha", assumido: "Assumido" };
 const TRIAGEM = {
-  verde: { rotulo: "Saúde: sem alertas", ponto: "rgb(var(--c-marca))", fundo: "rgb(var(--c-marca) / 0.14)" },
+  verde: { rotulo: "Saúde: sem alertas", ponto: "rgb(var(--cor-marca))", fundo: "rgb(var(--cor-marca) / 0.14)" },
   amarelo: { rotulo: "Saúde: observar", ponto: "rgb(232, 162, 61)", fundo: "rgba(232,162,61,0.16)" },
-  vermelho: { rotulo: "Saúde: pedir a liberação médica", ponto: "rgb(var(--c-coral))", fundo: "rgb(var(--c-coral) / 0.16)" },
+  vermelho: { rotulo: "Saúde: pedir a liberação médica", ponto: "rgb(var(--cor-erro))", fundo: "rgb(var(--cor-erro) / 0.16)" },
 };
 const dataBR = (iso) => new Date(iso).toLocaleDateString("pt-BR");
 
@@ -60,28 +60,28 @@ export default function DiagnosticoDoAluno({ diag, aberto, onToggle, semAlertaPa
   return (
     <Recolhe icon={IconTarget} titulo="Diagnóstico do aluno" resumo={resumo} contagem={atencao + (data.triagem && data.triagem.nivel !== "verde" ? 1 : 0)} aberto={aberto} onToggle={onToggle} semMargem data-testid="diagnostico-do-aluno">
       {tri && (
-        <div className="rounded-[12px] px-3 py-2.5 mb-3" style={{ background: tri.fundo }} data-testid="triagem" data-nivel={data.triagem.nivel}>
-          <div className="flex items-center gap-2 text-[0.8125rem] font-extrabold">
+        <div className="rounded-controle px-3 py-2.5 mb-3" style={{ background: tri.fundo }} data-testid="triagem" data-nivel={data.triagem.nivel}>
+          <div className="flex items-center gap-2 text-apoio font-extrabold">
             <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ background: tri.ponto }} aria-hidden="true" />
             {tri.rotulo}
           </div>
-          {data.triagem.motivos.length > 0 && <ul className="mt-1.5 text-[0.8125rem] leading-relaxed list-disc pl-5">{data.triagem.motivos.map((m, i) => <li key={i}>{m}</li>)}</ul>}
+          {data.triagem.motivos.length > 0 && <ul className="mt-1.5 text-apoio leading-relaxed list-disc pl-5">{data.triagem.motivos.map((m, i) => <li key={i}>{m}</li>)}</ul>}
           {data.triagem.nivel === "vermelho" && <OutlineButton onClick={pedirLiberacaoAgora} disabled={pedindoLib} className="mt-2" data-testid="pedir-liberacao">{pedindoLib ? "Enviando…" : "Pedir a liberação médica ao aluno"}</OutlineButton>}
         </div>
       )}
       {avisos.length > 0 && (
-        <div className="rounded-[12px] px-3 py-2.5 text-[0.8125rem] leading-relaxed space-y-1.5" style={{ background: "rgba(232,162,61,0.16)" }} role="status">
+        <div className="rounded-controle px-3 py-2.5 text-apoio leading-relaxed space-y-1.5" style={{ background: "rgba(232,162,61,0.16)" }} role="status">
           {avisos.map((a, i) => <div key={i}>{a.texto}</div>)}
         </div>
       )}
       {lacunas.length > 0 && (
         <div className="mt-3">
-          <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted">Em branco: o que o sistema assumiu</div>
+          <div className="text-legenda font-extrabold tracking-wider uppercase text-texto-2">Em branco: o que o sistema assumiu</div>
           <ul className="mt-1.5 space-y-2.5">
             {lacunas.map((i) => (
-              <li key={i.id} className="text-[0.8125rem] leading-relaxed">
+              <li key={i.id} className="text-apoio leading-relaxed">
                 <span className="font-bold">{ASSUNTOS[i.id] || i.id}: {textoDoItem(i)}</span>
-                <span className="block text-muted">{i.lacuna.alternativa}</span>
+                <span className="block text-texto-2">{i.lacuna.alternativa}</span>
               </li>
             ))}
           </ul>
@@ -89,15 +89,15 @@ export default function DiagnosticoDoAluno({ diag, aberto, onToggle, semAlertaPa
       )}
       {respondidos.length > 0 && (
         <div className="mt-3">
-          <button type="button" onClick={() => setVerUsados((v) => !v)} aria-expanded={verUsados} className="w-full min-h-[44px] flex items-center justify-between text-[0.75rem] font-extrabold tracking-wider uppercase text-muted toque" data-testid="ver-usados">
+          <button type="button" onClick={() => setVerUsados((v) => !v)} aria-expanded={verUsados} className="w-full min-h-[44px] flex items-center justify-between text-legenda font-extrabold tracking-wider uppercase text-texto-2 toque" data-testid="ver-usados">
             <span>Usado na sugestão · {respondidos.length}</span>
             <span aria-hidden="true">{verUsados ? "−" : "+"}</span>
           </button>
           {verUsados && <dl className="space-y-1">
             {respondidos.map((i) => (
-              <div key={i.id} className="flex items-baseline justify-between gap-3 text-[0.8125rem]">
-                <dt className="text-muted flex-shrink-0">{ASSUNTOS[i.id] || i.id}</dt>
-                <dd className="font-bold text-right min-w-0">{textoDoItem(i)}{i.uso === "conferir" ? " (confira)" : ""}<span className="block text-[0.6875rem] font-normal text-muted">{ORIGEM[i.origem]}</span></dd>
+              <div key={i.id} className="flex items-baseline justify-between gap-3 text-apoio">
+                <dt className="text-texto-2 flex-shrink-0">{ASSUNTOS[i.id] || i.id}</dt>
+                <dd className="font-bold text-right min-w-0">{textoDoItem(i)}{i.uso === "conferir" ? " (confira)" : ""}<span className="block text-selo font-normal text-texto-2">{ORIGEM[i.origem]}</span></dd>
               </div>
             ))}
           </dl>}

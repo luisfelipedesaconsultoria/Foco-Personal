@@ -18,9 +18,9 @@ Agenda → **Marcar** pergunta primeiro o que será marcado:
 - Itens antigos viram `atendimento` e continuam iguais.
 - O lembrete antes do horário (job `agendaPush`) e o resumo da manhã do personal passam a usar o nome do tipo; eventos entram no resumo à parte.
 
-## Eventos no início
+## Onde os eventos aparecem
 
-`GET /api/agenda?eventos=1` devolve só os eventos dos próximos 60 dias (consulta leve). O cartão **Próximos eventos** aparece em Hoje (personal) e em Início (aluno) e some quando não há evento.
+Os eventos ficam na Agenda (aba Eventos), para o personal e para o aluno. Desde o corte do Hoje e do Início em 4 blocos (23/12/2026) não há mais o cartão **Próximos eventos** nessas duas telas.
 
 ## Tutorial
 

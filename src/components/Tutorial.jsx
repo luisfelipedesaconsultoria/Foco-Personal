@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Card, EmptyState, inputCls } from "./ui";
+import { Abas, Card, EmptyState, inputCls, BotaoPequeno } from "./ui";
 import { IconChevronRight, IconSearch, IconInfo } from "../icons";
 import BotaoVoltar from "./BotaoVoltar";
 import { useToast } from "./Toast";
@@ -46,19 +46,15 @@ export default function Tutorial({ conteudo, voltar, abas }) {
       {voltar && (
         <BotaoVoltar onClick={() => navigate(voltar.to)}>{voltar.rotulo}</BotaoVoltar>
       )}
-      <h1 className="font-display text-[1.625rem] font-bold leading-tight">{conteudo.titulo}</h1>
-      <div className="text-[0.8125rem] text-muted mt-1 leading-relaxed">{conteudo.intro}</div>
+      <h1 className="font-display text-titulo font-bold leading-tight">{conteudo.titulo}</h1>
+      <div className="text-apoio text-texto-2 mt-1 leading-relaxed">{conteudo.intro}</div>
 
       {abas && (
-        <nav aria-label="Guias do tutorial" className="f-abas-folha mt-4" role="tablist">
-          {abas.lista.map(([v, r]) => (
-            <button key={v} role="tab" aria-selected={abas.atual === v} onClick={() => abas.trocar(v)} data-testid={`tutorial-aba-${v}`}>{r}</button>
-          ))}
-        </nav>
+        <Abas abas={abas.lista} valor={abas.atual} onChange={abas.trocar} rotulo="Guias do tutorial" testidPrefixo="tutorial-aba-" className="mt-4" />
       )}
 
       <div className="relative mt-4">
-        <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted pointer-events-none"><IconSearch size={16} /></span>
+        <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-texto-2 pointer-events-none"><IconSearch size={16} /></span>
         <input className={`${inputCls} !pl-10`} placeholder="Buscar (ex.: evento, Pix)" aria-label="Buscar no tutorial" value={busca} onChange={(e) => setBusca(e.target.value)} />
       </div>
 
@@ -69,43 +65,43 @@ export default function Tutorial({ conteudo, voltar, abas }) {
             <Card key={g.id} className="!p-0 overflow-hidden" data-testid={`tutorial-grupo-${g.id}`}>
               <button onClick={() => alternar(g.id)} aria-expanded={aberto} className="w-full flex items-center gap-3 min-h-[60px] px-4 text-left toque">
                 <span className="flex-1 min-w-0">
-                  <span className="block font-display font-bold text-[1.0625rem] leading-tight">{g.titulo}</span>
-                  <span className="block text-[0.75rem] text-muted truncate">{g.resumo}</span>
+                  <span className="block font-display font-bold text-secao leading-tight">{g.titulo}</span>
+                  <span className="block text-legenda text-texto-2 truncate">{g.resumo}</span>
                 </span>
-                <span className="text-[0.6875rem] font-extrabold text-muted flex-shrink-0">{g.itens.length}</span>
-                <span className={`flex-shrink-0 transition-transform ${aberto ? "rotate-90" : ""}`}><IconChevronRight size={16} color="rgb(var(--c-muted))" /></span>
+                <span className="text-selo font-extrabold text-texto-2 flex-shrink-0">{g.itens.length}</span>
+                <span className={`flex-shrink-0 transition-transform ${aberto ? "rotate-90" : ""}`}><IconChevronRight size={16} color="rgb(var(--cor-texto-2))" /></span>
               </button>
               {aberto && (
-                <ul className="border-t border-line">
+                <ul className="border-t border-linha">
                   {g.itens.map((i) => (
-                    <li key={i.nome} className="px-4 py-3.5 border-b border-line last:border-b-0" data-testid="tutorial-item">
-                      <div className="font-bold text-[0.9375rem] leading-tight">{i.nome}</div>
-                      <div className="text-[0.8125rem] text-muted mt-1 leading-relaxed">{i.para}</div>
+                    <li key={i.nome} className="px-4 py-3.5 border-b border-linha last:border-b-0" data-testid="tutorial-item">
+                      <div className="font-bold text-corpo leading-tight">{i.nome}</div>
+                      <div className="text-apoio text-texto-2 mt-1 leading-relaxed">{i.para}</div>
                       {i.como?.length > 0 && (
                         <ul className="mt-2 space-y-1">
                           {i.como.map((c) => (
-                            <li key={c} className="flex gap-2 text-[0.8125rem] leading-relaxed">
-                              <span className="mt-[7px] w-1.5 h-1.5 rounded-[12px] bg-green flex-shrink-0" aria-hidden="true" />
+                            <li key={c} className="flex gap-2 text-apoio leading-relaxed">
+                              <span className="mt-[7px] w-1.5 h-1.5 rounded-controle bg-marca flex-shrink-0" aria-hidden="true" />
                               <span className="min-w-0">{c}</span>
                             </li>
                           ))}
                         </ul>
                       )}
                       {i.ganho && (
-                        <div className="mt-2.5 rounded-[12px] bg-greenDim px-3 py-2 text-[0.8125rem] leading-relaxed" data-testid="tutorial-ganho">
-                          <span className="font-extrabold text-greenText">Como rende: </span>
+                        <div className="mt-2.5 rounded-controle bg-marca-fraca px-3 py-2 text-apoio leading-relaxed" data-testid="tutorial-ganho">
+                          <span className="font-extrabold text-marca-texto">Como rende: </span>
                           <span className="text-text">{i.ganho}</span>
                         </div>
                       )}
                       {i.mensagem && (
-                        <div className="mt-2.5 rounded-[12px] bg-surface2 border border-line p-3" data-testid="tutorial-mensagem">
-                          <div className="text-[0.6875rem] font-extrabold uppercase tracking-wide text-muted">Mensagem pronta</div>
-                          <div className="text-[0.8125rem] leading-relaxed mt-1 whitespace-pre-line">{i.mensagem}</div>
-                          <button onClick={() => copiar(i.mensagem)} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center mt-1.5 toque">Copiar mensagem</button>
+                        <div className="mt-2.5 rounded-controle bg-superficie-2 border border-linha p-3" data-testid="tutorial-mensagem">
+                          <div className="text-selo font-extrabold uppercase tracking-wide text-texto-2">Mensagem pronta</div>
+                          <div className="text-apoio leading-relaxed mt-1 whitespace-pre-line">{i.mensagem}</div>
+                          <BotaoPequeno onClick={() => copiar(i.mensagem)} className="mt-1.5 toque">Copiar mensagem</BotaoPequeno>
                         </div>
                       )}
                       {i.rota && (
-                        <button onClick={() => navigate(i.rota)} className="mt-2.5 min-h-[40px] px-4 rounded-[12px] bg-greenDim text-greenText text-[0.8125rem] font-extrabold inline-flex items-center gap-1.5 toque">
+                        <button onClick={() => navigate(i.rota)} className="mt-2.5 min-h-[40px] px-4 rounded-controle bg-marca-fraca text-marca-texto text-apoio font-extrabold inline-flex items-center gap-1.5 toque">
                           Abrir <IconChevronRight size={13} />
                         </button>
                       )}

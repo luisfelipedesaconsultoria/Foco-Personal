@@ -35,7 +35,9 @@ console.log("Visitante: tela de entrada e cadastro com o código");
 {
   const { erros } = await sessao(`${base}?tema=claro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
     await esperarTexto("Sou aluno", 12000);
-    confere(await ev(`document.querySelector('[data-testid="criar-conta-aluno"]')?.getAttribute('href') === '/cadastro-aluno'`), "a tela de entrada tem o botão para o aluno criar a conta");
+    await ev(`document.querySelector('[data-testid="primeira-vez"]')?.click()`);
+    await dormir(500);
+    confere(await ev(`document.querySelector('[data-testid="criar-conta-aluno"]')?.getAttribute('href') === '/cadastro-aluno'`), "a folha Primeira vez aqui? tem o botão para o aluno criar a conta com o código");
     await foto("cadastro-0-login");
 
     await ev(simular);
@@ -128,10 +130,10 @@ console.log("Personal: convidar, aprovar e filtrar");
     await foto("aprovar-1-atencao");
 
     // filtro na lista de alunos
-    await ir(ev, "/treinador/alunos");
+    await ir(ev, "/treinador/alunos?filtro=aguardando");
     await esperarTexto("Buscar por nome", 8000);
-    for (let i = 0; i < 20 && !(await ev(`[...document.querySelectorAll('button')].some((b) => /Aguardando aprovação/.test(b.innerText))`)); i++) await dormir(250);
-    confere(await ev(`[...document.querySelectorAll('button')].some((b) => /Aguardando aprovação/.test(b.innerText))`), "Alunos tem o filtro Aguardando aprovação");
+    for (let i = 0; i < 20 && !(await temTexto("Paula Aguiar")); i++) await dormir(250);
+    confere((await temTexto("Paula Aguiar")) && (await temTexto("Aguardando")), "Alunos mostra quem espera aprovação dentro do filtro Precisa de atenção");
     confere(!(await ev(`[...document.querySelectorAll('[aria-label^="Paula Aguiar"]')].length`)), "e ele não ganha o botão de presença");
     await foto("aprovar-2-alunos");
 
@@ -149,12 +151,10 @@ console.log("Personal: convidar, aprovar e filtrar");
     await foto("aprovar-3-depois");
 
     // Convidar alunos
-    await ir(ev, "/treinador");
-    await esperarTexto("Hoje", 8000);
-    await ev(`document.querySelector('button[aria-label="Ações rápidas"]').click()`);
-    await dormir(500);
-    await clicarTexto("Convidar", { seletor: "[role=dialog] button" });
-    confere(await esperarTexto("Seu código", 8000), "Convidar alunos abre");
+    await ir(ev, "/treinador/convidar");
+    confere(await esperarTexto("Cadastrar aluno e enviar o acesso", 8000), "Convidar alunos abre com o caminho padrão à vista");
+    await ev(`document.querySelector('[data-testid="outras-formas"] button').click()`);
+    confere(await esperarTexto("Seu código", 8000), "Outras formas de convidar mostra o código");
     confere((await ev(`document.querySelector('[data-testid="codigo-geral"]')?.innerText`)) === "K7M4QX2", "mostra o código do personal");
     await dormir(600);
     confere(await ev(`!!document.querySelector('[data-testid="qr-codigo"]')`), "e o QR code do link");
@@ -192,8 +192,9 @@ console.log("Personal: convidar, aprovar e filtrar");
     confere(await ev(`document.documentElement.scrollWidth <= window.innerWidth + 1`), "sem rolagem horizontal");
 
     // Combinados aponta para cá
-    await ir(ev, "/treinador/combinados");
-    confere(await esperarTexto("Aluno novo se cadastra sozinho?", 6000), "Regras e combinados aponta para Convidar alunos");
+    await ir(ev, "/treinador/regras");
+    await esperarTexto("Regras e avisos automáticos", 6000);
+    confere(!(await temTexto("Aluno novo se cadastra sozinho?")), "as escolhas do código moram só em Convidar alunos (as Regras não repetem)");
 
     // contato da página pública vira convite
     await ir(ev, "/treinador/atencao");

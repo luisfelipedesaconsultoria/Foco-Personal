@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Avatar, Confete } from "../ui";
+import { Avatar } from "../ui";
 import { ZonasBarra } from "../HistoricoCardio";
 import { HR_ZONES } from "../../lib/calorieCalc";
 import { MEDALHAS } from "../../lib/gamificacao";
@@ -7,12 +7,13 @@ import { suave } from "../../lib/tema";
 import { ChipMeta } from "./MetaUI";
 import TextoAjustado from "../TextoAjustado";
 import { IconTrophy } from "../../icons";
+import { CORES } from "../../lib/cores";
 
 // Os cartões do aluno ao vivo e a energia da turma moraram aqui: agora estão em ./CardsAula.
 export const iniciaisDe = (nome) => String(nome || "").trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join("").toUpperCase() || "?";
 // Cor do cartão quando ainda não há leitura (aguardando, sem sinal ou reconectando): um azul-violeta vivo, no lugar do cinza,
 // para o texto e os números continuarem fáceis de ler.
-export const COR_SEM_LEITURA = "#7C8CFF";
+export const COR_SEM_LEITURA = CORES.info;
 export const primeiroNome = (nome) => String(nome || "").trim().split(/\s+/)[0] || "Aluno";
 
 // Número da posição no ranking: ouro, prata e bronze nos três primeiros.
@@ -20,8 +21,8 @@ export function MedalhaPosicao({ posicao, size = 24, className = "" }) {
   const cor = MEDALHAS[posicao];
   return (
     <span
-      className={`inline-flex items-center justify-center rounded-[12px] font-num leading-none flex-shrink-0 ${cor ? "" : "bg-surface2 text-muted border border-line"} ${className}`}
-      style={{ width: size, height: size, fontSize: Math.max(11, size * 0.58), ...(cor ? { background: cor, color: "#1b1400", boxShadow: `0 0 0 2px rgb(var(--c-surface)), 0 2px 8px ${suave(cor, 60)}` } : {}) }}
+      className={`inline-flex items-center justify-center rounded-controle font-num leading-none flex-shrink-0 ${cor ? "" : "bg-superficie-2 text-texto-2 border border-linha"} ${className}`}
+      style={{ width: size, height: size, fontSize: Math.max(11, size * 0.58), ...(cor ? { background: cor, color: "#1b1400", boxShadow: `0 0 0 2px rgb(var(--cor-superficie)), 0 2px 8px ${suave(cor, 60)}` } : {}) }}
       aria-label={`${posicao}º lugar`}
     >
       {posicao}
@@ -29,14 +30,14 @@ export function MedalhaPosicao({ posicao, size = 24, className = "" }) {
   );
 }
 
-export function StatTile({ icone: Icone, valor, rotulo, cor = "rgb(var(--c-marca-texto))", grande = false, idValor }) {
+export function StatTile({ icone: Icone, valor, rotulo, cor = "rgb(var(--cor-marca-texto))", grande = false, idValor }) {
   return (
-    <div className="rounded-[14px] bg-surface2/80 border border-line/70 px-3 py-2.5 min-w-0">
+    <div className="rounded-cartao bg-superficie-2/80 border border-linha/70 px-3 py-2.5 min-w-0">
       <div className="flex items-center gap-1.5" style={{ color: cor }}>
         {Icone && <Icone size={grande ? 16 : 13} />}
-        <span data-testid={idValor} className={`font-num leading-none text-ink ${grande ? "text-[2rem]" : "text-[1.375rem]"}`}>{valor}</span>
+        <span data-testid={idValor} className={`font-num leading-none text-texto ${grande ? "text-numero-grande" : "text-titulo"}`}>{valor}</span>
       </div>
-      <div className={`text-muted font-semibold mt-1 break-words ${grande ? "text-[0.8125rem]" : "text-[0.6875rem]"}`}>{rotulo}</div>
+      <div className={`text-texto-2 font-semibold mt-1 break-words ${grande ? "text-apoio" : "text-selo"}`}>{rotulo}</div>
     </div>
   );
 }
@@ -47,10 +48,10 @@ export function ResumoZonas({ lista, grande = false }) {
   const total = ativos.length || 1;
   return (
     <div aria-label="Alunos por zona">
-      <div className={`flex w-full rounded-full overflow-hidden bg-surface2 ${grande ? "h-3" : "h-2"}`} role="img" aria-label="Distribuição dos alunos por zona">
+      <div className={`flex w-full rounded-full overflow-hidden bg-superficie-2 ${grande ? "h-3" : "h-2"}`} role="img" aria-label="Distribuição dos alunos por zona">
         {HR_ZONES.map((z) => {
           const n = ativos.filter((p) => p.zona?.zone === z.zone).length;
-          return n ? <div key={z.zone} style={{ width: `${(n / total) * 100}%`, background: z.color }} className="transition-all duration-700" /> : null;
+          return n ? <div key={z.zone} style={{ width: `${(n / total) * 100}%`, background: z.color }} className="transition-all duration-folha" /> : null;
         })}
       </div>
       {/* Sempre em uma linha só: as seis etiquetas dividem a largura e encolhem junto com a tela. */}
@@ -58,12 +59,12 @@ export function ResumoZonas({ lista, grande = false }) {
         {HR_ZONES.map((z) => {
           const n = ativos.filter((p) => p.zona?.zone === z.zone).length;
           return (
-            <span key={z.zone} className={`flex-1 min-w-0 text-center whitespace-nowrap font-bold rounded-[12px] flex items-center justify-center ${grande ? "px-2 py-1.5" : "px-1 py-1"}`} style={{ color: z.color, background: suave(z.color, 14), opacity: n ? 1 : 0.4, fontSize: grande ? "clamp(0.8125rem, 1.5vw, 1.0625rem)" : "0.6875rem" }}>
+            <span key={z.zone} className={`flex-1 min-w-0 text-center whitespace-nowrap font-bold rounded-controle flex items-center justify-center ${grande ? "px-2 py-1.5" : "px-1 py-1"}`} style={{ color: z.color, background: suave(z.color, 14), opacity: n ? 1 : 0.4, fontSize: grande ? "clamp(0.8125rem, 1.5vw, 1.0625rem)" : "0.6875rem" }}>
               Z{z.zone}·{n}
             </span>
           );
         })}
-        <span className={`flex-[2] min-w-0 text-center font-bold rounded-[12px] bg-surface2 text-muted flex items-center justify-center ${grande ? "px-2 py-1.5" : "px-1 py-1"}`}>
+        <span className={`flex-[2] min-w-0 text-center font-bold rounded-controle bg-superficie-2 text-texto-2 flex items-center justify-center ${grande ? "px-2 py-1.5" : "px-1 py-1"}`}>
           <TextoAjustado textos={[`Sem sinal·${lista.length - ativos.length}`, `S/ sinal·${lista.length - ativos.length}`, `S/S·${lista.length - ativos.length}`]} max={grande ? 17 : 11} min={8.5} className="text-center w-full" />
         </span>
       </div>
@@ -89,13 +90,13 @@ export function Podio({ ranking, grande = false }) {
               {n === 1 && <IconTrophy size={grande ? 34 : 24} color={MEDALHAS[1]} />}
               <Avatar initials={iniciaisDe(r.nome)} src={r.fotoUrl} size={n === 1 ? (grande ? 84 : 58) : grande ? 68 : 46} color={MEDALHAS[n]} />
               <TextoAjustado textos={[primeiroNome(r.nome), iniciaisDe(r.nome)]} max={grande ? 18 : 12} min={9} className="font-bold w-full text-center mt-1.5" />
-              <div className={`font-extrabold text-greenText ${grande ? "text-[1rem]" : "text-[0.6875rem]"}`}>{r.xp} XP</div>
+              <div className={`font-extrabold text-marca-texto ${grande ? "text-corpo" : "text-selo"}`}>{r.xp} XP</div>
             </>
           ) : (
             <div style={{ height: grande ? 90 : 60 }} />
           )}
           <div
-            className="w-full rounded-t-2xl mt-2 flex items-start justify-center pt-1.5 font-num"
+            className="w-full rounded-t-cartao mt-2 flex items-start justify-center pt-1.5 font-num"
             style={{ height: alt * (grande ? 1.6 : 1), background: `${MEDALHAS[n]}`, color: "#1b1400", fontSize: grande ? 34 : 22, opacity: r ? 1 : 0.25 }}
           >
             {n}
@@ -109,20 +110,20 @@ export function Podio({ ranking, grande = false }) {
 // Linha do ranking final de uma aula. `destaque`: o campeão da aula ganha moldura dourada.
 export function LinhaRanking({ r, destaque = false }) {
   return (
-    <li className="flex items-center gap-3 rounded-[14px] border px-3 py-2.5" style={destaque ? { borderColor: suave("#FFD23F", 70), background: `${suave("#FFD23F", 20)}` } : { borderColor: "rgb(var(--c-line) / 0.6)", background: "rgb(var(--c-surface2) / 0.7)" }}>
+    <li className="flex items-center gap-3 rounded-cartao border px-3 py-2.5" style={destaque ? { borderColor: suave(CORES.marcaTexto, 70), background: `${suave(CORES.marcaTexto, 20)}` } : { borderColor: "rgb(var(--cor-linha) / 0.6)", background: "rgb(var(--cor-superficie-2) / 0.7)" }}>
       <MedalhaPosicao posicao={r.posicao} size={28} />
       <Avatar initials={iniciaisDe(r.nome)} src={r.fotoUrl} size={36} />
       <div className="flex-1 min-w-0">
-        <div className="font-bold text-[0.875rem] break-words">{r.nome}</div>
-        <div className="text-[0.6875rem] text-muted break-words">
+        <div className="font-bold text-corpo break-words">{r.nome}</div>
+        <div className="text-selo text-texto-2 break-words">
           {r.calorias || 0} kcal · {Math.round((r.duracaoSeg || 0) / 60)} min{r.mediaBpm ? ` · ${r.mediaBpm} bpm médio` : ""}
         </div>
         {r.zonasSeg && <div className="mt-1.5"><ZonasBarra zonasSeg={r.zonasSeg} altura={5} /></div>}
         {r.meta && <div className="mt-1.5"><ChipMeta meta={r.meta} /></div>}
       </div>
       <div className="text-right flex-shrink-0">
-        <div className="font-num text-[1.375rem] leading-none text-greenText">{r.xp}</div>
-        <div className="text-[0.6875rem] font-bold text-muted">XP</div>
+        <div className="font-num text-titulo leading-none text-marca-texto">{r.xp}</div>
+        <div className="text-selo font-bold text-texto-2">XP</div>
       </div>
     </li>
   );
@@ -215,18 +216,17 @@ export function RankingAnimado({ ranking }) {
   if (!n) return null;
   return (
     <div data-testid="ranking-animado" onClick={pularAnimacao} className="select-none">
-      {terminou && <Confete quantidade={70} />}
       <div className="text-center min-h-[34px]">
         {apurando ? (
-          <div data-testid="apurando" className="inline-flex items-center gap-2 font-display font-bold text-[1rem] text-muted">
+          <div data-testid="apurando" className="inline-flex items-center gap-2 font-display font-bold text-corpo text-texto-2">
             <IconTrophy size={20} color={MEDALHAS[1]} /> Apurando o ranking da aula…
           </div>
         ) : terminou ? (
-          <div data-testid="campeao-da-aula" className="pop font-display font-bold text-[1.0625rem]" style={{ color: "#FFD23F" }}>
+          <div data-testid="campeao-da-aula" className="pop font-display font-bold text-secao" style={{ color: CORES.marcaTexto }}>
             {primeiroNome(campeao.nome)} foi o destaque da aula · {campeao.xp} XP
           </div>
         ) : (
-          <div className="text-[0.8125rem] text-muted font-semibold">Quem fica em {n - revelados}º lugar?</div>
+          <div className="text-apoio text-texto-2 font-semibold">Quem fica em {n - revelados}º lugar?</div>
         )}
       </div>
 
@@ -240,13 +240,13 @@ export function RankingAnimado({ ranking }) {
           return visivel ? (
             <LinhaAnimada key={r.alunoId} r={r} destaque={terminou && i === 0} />
           ) : (
-            <div key={r.alunoId} className="rounded-[14px] border border-dashed border-line/60 h-[58px] flex items-center justify-center text-muted font-num text-[1.125rem]" aria-hidden="true">
+            <div key={r.alunoId} className="rounded-cartao border border-dashed border-linha/60 h-[58px] flex items-center justify-center text-texto-2 font-num text-secao" aria-hidden="true">
               {apurando ? "" : "?"}
             </div>
           );
         })}
       </div>
-      {!terminou && !apurando && <div className="text-center text-[0.6875rem] text-muted mt-2">Toque para pular a animação.</div>}
+      {!terminou && !apurando && <div className="text-center text-selo text-texto-2 mt-2">Toque para pular a animação.</div>}
     </div>
   );
 }

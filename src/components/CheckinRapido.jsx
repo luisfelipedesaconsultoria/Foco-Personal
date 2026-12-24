@@ -41,7 +41,7 @@ export default function CheckinRapido({ inicial, onClose, onSalvo }) {
         <EscalaNota rotulo="Humor" valor={humor} onChange={setHumor} />
         <CampoDor dor={dor} onDor={setDor} local={dorLocal} onLocal={setDorLocal} dica="Seu personal é avisado." />
         <PrimaryButton onClick={salvar} disabled={!algo || salvando} className="!mt-1">
-          {salvando ? <Spinner size={18} color="rgb(var(--c-on-marca))" /> : "Salvar check-in"}
+          {salvando ? <Spinner size={18} color="rgb(var(--cor-on-marca))" /> : "Salvar check-in"}
         </PrimaryButton>
       </div>
     </Sheet>

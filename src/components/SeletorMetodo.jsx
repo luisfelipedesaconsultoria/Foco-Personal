@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Chip } from "./ui";
+import { Chip, BotaoPequeno } from "./ui";
 import { METODOS, METODOS_BLOCO, gruposParaExercicio } from "../lib/metodos";
 
 // Escolha do método (ou do estímulo, nos exercícios de cardio) em botões, com os que servem ao exercício primeiro:
@@ -16,7 +16,7 @@ export default function SeletorMetodo({ nome, modalidade, valor, onChange }) {
       </div>
       {grupos.map(([id, titulo, chaves]) => (
         <div key={id} className="mt-2.5">
-          <div className="text-[0.75rem] font-extrabold uppercase tracking-wide text-muted mb-1.5">{titulo}</div>
+          <div className="text-legenda font-extrabold uppercase tracking-wide text-texto-2 mb-1.5">{titulo}</div>
           <div className="flex flex-wrap gap-1.5" role="group" aria-label={titulo}>
             {chaves.map((chave) => (
               <Chip key={chave} ativo={atual === chave} onClick={() => onChange(chave)}>{METODOS[chave].nome}</Chip>
@@ -25,13 +25,13 @@ export default function SeletorMetodo({ nome, modalidade, valor, onChange }) {
         </div>
       ))}
       {outros.length > 0 && (
-        <button type="button" onClick={() => setTodos((v) => !v)} aria-expanded={todos} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center mt-2">
+        <BotaoPequeno type="button" onClick={() => setTodos((v) => !v)} aria-expanded={todos} className="mt-2">
           {todos ? "Mostrar só os indicados" : "Mais métodos"}
-        </button>
+        </BotaoPequeno>
       )}
-      {atual !== "normal" && METODOS[atual] && <div className="text-[0.75rem] text-muted leading-relaxed mt-1">{METODOS[atual].resumo} O aluno vê a explicação completa na hora do treino.</div>}
+      {atual !== "normal" && METODOS[atual] && <div className="text-legenda text-texto-2 leading-relaxed mt-1">{METODOS[atual].resumo} O aluno vê a explicação completa na hora do treino.</div>}
       {atual !== "normal" && METODOS_BLOCO[atual] && (
-        <div className="text-[0.75rem] leading-relaxed rounded-xl bg-surface2 px-3 py-2 mt-2">
+        <div className="text-legenda leading-relaxed rounded-controle bg-superficie-2 px-3 py-2 mt-2">
           <b>Bloco em sequência.</b> Marque o mesmo método nos exercícios seguidos ({METODOS_BLOCO[atual] === 2 ? "de 2 em 2" : METODOS_BLOCO[atual] === 3 ? "de 3 em 3" : "todos os seguidos"}). O aluno vê o bloco inteiro numa tela só e faz uma rodada de cada vez; o número de séries de cada exercício é o número de rodadas.
         </div>
       )}

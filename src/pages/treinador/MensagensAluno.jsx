@@ -17,12 +17,12 @@ export default function MensagensAluno() {
   if (loading && !alunos) {
     return (
       <div className="min-h-[50vh] flex items-center justify-center">
-        <Spinner size={24} color="rgb(var(--c-marca))" />
+        <Spinner size={24} color="rgb(var(--cor-marca))" />
       </div>
     );
   }
   if (!aluno) {
-    return <div className="px-[18px] pt-6 text-sm text-muted">Aluno não encontrado.</div>;
+    return <div className="px-[18px] pt-6 text-sm text-texto-2">Aluno não encontrado.</div>;
   }
 
   return (
@@ -32,7 +32,7 @@ export default function MensagensAluno() {
         <Avatar initials={aluno.nome.slice(0, 2).toUpperCase()} src={aluno.fotoUrl} size={44} />
         <div className="min-w-0">
           <Titulo>Mensagens</Titulo>
-          <div className="text-[0.8125rem] text-muted break-words">Conversa com {aluno.nome}</div>
+          <div className="text-apoio text-texto-2 break-words">Conversa com {aluno.nome}</div>
         </div>
       </div>
       <Chat key={alunoId} alunoId={alunoId} meuPapel="treinador" />

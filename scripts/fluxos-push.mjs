@@ -14,8 +14,8 @@ const marcado = (ev, rotulo) => ev(`document.querySelector('button[role=switch][
 
 console.log("Personal: escolher os push");
 {
-  const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/automacoes&tema=escuro`, async ({ ev, clicarTexto, abrirRecolhidos, esperarTexto, temTexto, foto }) => {
-    confere(await esperarTexto("Avisos e automações", 12000), "tela abre com o novo nome");
+  const { erros } = await sessao(`${base}?demo=treinador&ir=${encodeURIComponent("/treinador/regras?aba=avisos")}&tema=escuro`, async ({ ev, clicarTexto, abrirRecolhidos, esperarTexto, temTexto, foto }) => {
+    confere(await esperarTexto("Regras e avisos automáticos", 12000), "tela abre com o novo nome");
     await dormir(700);
     await abrirRecolhidos();
     confere((await temTexto("Chegam para você")) && (await temTexto("Avisos na hora para o aluno")) && (await temTexto("O app manda sozinho para o aluno")), "três grupos de avisos");
@@ -49,7 +49,7 @@ console.log("Aluno: Cheguei");
     confere((await temTexto("Presença de hoje marcada")) && (await temTexto("Seu personal foi avisado")), "presença marcada e aviso confirmado");
     await ev(`document.querySelector('button[aria-label="Ações rápidas"]').click()`);
     await dormir(500);
-    confere(await temTexto("Cheguei"), "Cheguei também nas ações rápidas");
+    confere(await temTexto("Cheguei"), "Chegada também nas ações rápidas");
   });
   if (erros.some(ruido)) console.log(erros.filter(ruido).slice(0, 4));
   confere(!erros.some(ruido), "sem erros de console");

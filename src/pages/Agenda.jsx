@@ -1,34 +1,36 @@
 import React, { useMemo, useState } from "react";
 import { Titulo } from "../components/Campo";
 import { useNavigate, useOutletContext } from "react-router-dom";
-import { useAgenda, useAgendaAcoes, useAlunos, useApiPost, useFaltasAcoes } from "../hooks/useData";
+import { useAgenda, useAgendaAcoes, useAlunos, useFaltasAcoes } from "../hooks/useData";
 import { FormReposicao } from "../components/Reposicao";
 import Cheguei from "../components/Cheguei";
 import { useToast } from "../components/Toast";
-import { Card, Avatar, Chip, Sheet, PrimaryButton, OutlineButton, EmptyState, ErrorState, Spinner, inputCls, Campo } from "../components/ui";
-import { TIPOS, CATEGORIAS, ORDEM_CATEGORIAS, PUBLICOS, IDEIAS_DE_EVENTO, aparenciaDe, textoVagas, FILTROS_AGENDA, DIAS_CURTOS, gradeDoMes, hojeLocal, nomeDoMes, primeiroDoMes, somarMeses, diaCompleto, horaDe, deIso } from "../lib/agendaUi";
+import { Card, Avatar, Chip, Sheet, PrimaryButton, OutlineButton, EmptyState, ErrorState, Spinner, inputCls, Campo, BotaoPequeno } from "../components/ui";
+import { TIPOS, CATEGORIAS, ORDEM_CATEGORIAS, PUBLICOS, IDEIAS_DE_EVENTO, aparenciaDe, textoVagas, FILTROS_AGENDA, gradeDoMes, hojeLocal, nomeDoMes, primeiroDoMes, somarMeses, diaCompleto, horaDe, deIso } from "../lib/agendaUi";
 import { IconChevronLeft, IconChevronRight, IconPlus, IconCalendar, IconPlay, IconCheck, IconCheckin } from "../icons";
 import { alunoAtivo } from "../lib/situacaoAluno";
 import VagasDoEvento from "../components/VagasDoEvento";
+import { DIAS_ABREV } from "../lib/format";
+import { ACOES_TREINADOR } from "../lib/navegacao";
 
 const iniciais = (nome) => String(nome || "").trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join("").toUpperCase() || "?";
 
 // Chave de ligar e desligar, no mesmo estilo dos ajustes.
 function Chave({ ligado, onChange, titulo, detalhe, testid }) {
   return (
-    <button onClick={() => onChange(!ligado)} role="switch" aria-checked={ligado} data-testid={testid} className="mt-3 w-full min-h-[52px] rounded-[14px] bg-surface2 px-4 flex items-center justify-between text-left">
+    <button onClick={() => onChange(!ligado)} role="switch" aria-checked={ligado} data-testid={testid} className="mt-3 w-full min-h-[52px] rounded-cartao bg-superficie-2 px-4 flex items-center justify-between text-left">
       <span>
-        <span className="block font-bold text-[0.9375rem]">{titulo}</span>
-        <span className="block text-[0.75rem] text-muted">{detalhe}</span>
+        <span className="block font-bold text-corpo">{titulo}</span>
+        <span className="block text-legenda text-texto-2">{detalhe}</span>
       </span>
-      <span className={`w-12 h-7 rounded-[12px] p-0.5 flex-shrink-0 transition-colors ${ligado ? "bg-green" : "bg-line"}`}>
-        <span className={`block w-6 h-6 rounded-[12px] bg-white transition-transform ${ligado ? "translate-x-5" : ""}`} />
+      <span className={`w-12 h-7 rounded-controle p-0.5 flex-shrink-0 transition-colors ${ligado ? "bg-marca" : "bg-linha"}`}>
+        <span className={`block w-6 h-6 rounded-controle bg-white transition-transform ${ligado ? "translate-x-5" : ""}`} />
       </span>
     </button>
   );
 }
 
-const rotuloCampo = "block text-[0.75rem] font-extrabold tracking-wide uppercase text-muted mb-1.5";
+const rotuloCampo = "block text-legenda font-extrabold tracking-wide uppercase text-texto-2 mb-1.5";
 
 // Passo 2: só o que aquele tipo pede (aluno, título, dia, hora, duração, local, repetição, observação, aviso).
 function FormMarcar({ tipo, dia, onTrocar, onSalvo }) {
@@ -88,14 +90,14 @@ function FormMarcar({ tipo, dia, onTrocar, onSalvo }) {
   return (
     <div data-testid={`marcar-form-${tipo}`}>
       <div className="flex items-center gap-3 -mt-1 mb-3">
-        <span className="w-10 h-10 rounded-[14px] flex items-center justify-center flex-shrink-0" style={{ background: `${c.cor}26`, color: c.cor }}>
+        <span className="w-10 h-10 rounded-cartao flex items-center justify-center flex-shrink-0" style={{ background: `${c.cor}26`, color: c.cor }}>
           <Icone size={19} />
         </span>
         <span className="flex-1 min-w-0">
-          <span className="block font-bold text-[0.9375rem]">{c.rotulo}</span>
-          <span className="block text-[0.75rem] text-muted truncate">{c.detalhe}</span>
+          <span className="block font-bold text-corpo">{c.rotulo}</span>
+          <span className="block text-legenda text-texto-2 truncate">{c.detalhe}</span>
         </span>
-        <button onClick={onTrocar} data-testid="marcar-trocar-tipo" className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center">Trocar</button>
+        <BotaoPequeno onClick={onTrocar} data-testid="marcar-trocar-tipo">Trocar</BotaoPequeno>
       </div>
 
       {c.publicos.length > 1 && (
@@ -123,7 +125,7 @@ function FormMarcar({ tipo, dia, onTrocar, onSalvo }) {
       <label className={`${rotuloCampo} mt-3`}>{precisaTitulo ? (tipo === "evento" ? "Nome do evento" : "Título") : "Título"}</label>
       <input className={inputCls} value={titulo} maxLength={80} placeholder={tituloAuto || (tipo === "evento" ? "Ex.: Corrida em grupo" : "Ex.: Reunião com o nutricionista")} onChange={(e) => setTitulo(e.target.value)} aria-label="Título" />
       {tipo === "evento" && (
-        <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-1 px-1 mt-2" role="group" aria-label="Ideias de evento">
+        <div className="flex gap-2 overflow-x-auto no-scrollbar faixa-rola -mx-1 px-1 mt-2" role="group" aria-label="Ideias de evento">
           {IDEIAS_DE_EVENTO.map((i) => (
             <Chip key={i} ativo={titulo === i} onClick={() => setTitulo(i)}>{i}</Chip>
           ))}
@@ -171,7 +173,7 @@ function FormMarcar({ tipo, dia, onTrocar, onSalvo }) {
       )}
 
       <PrimaryButton onClick={salvar} disabled={salvando} data-testid="marcar-salvar">
-        {salvando ? <Spinner size={18} color="rgb(var(--c-on-marca))" /> : `Marcar ${c.rotulo.toLowerCase()}`}
+        {salvando ? <Spinner size={18} color="rgb(var(--cor-on-marca))" /> : `Marcar ${c.rotulo.toLowerCase()}`}
       </PrimaryButton>
     </div>
   );
@@ -189,12 +191,12 @@ function MarcarSheet({ dia, onClose, onSalvo }) {
             const c = CATEGORIAS[k];
             const Icone = c.icone;
             return (
-              <button key={k} onClick={() => setTipo(k)} data-testid={`marcar-${k}`} className="rounded-[14px] border border-line bg-surface p-3 text-left min-h-[104px] toque flex flex-col gap-1.5">
-                <span className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: `${c.cor}26`, color: c.cor }}>
+              <button key={k} onClick={() => setTipo(k)} data-testid={`marcar-${k}`} className="rounded-cartao border border-linha bg-superficie p-3 text-left min-h-[104px] toque flex flex-col gap-1.5">
+                <span className="w-9 h-9 rounded-controle flex items-center justify-center" style={{ background: `${c.cor}26`, color: c.cor }}>
                   <Icone size={18} />
                 </span>
-                <span className="block font-bold text-[0.9375rem] leading-tight">{c.rotulo}</span>
-                <span className="block text-[0.75rem] text-muted leading-snug">{c.detalhe}</span>
+                <span className="block font-bold text-corpo leading-tight">{c.rotulo}</span>
+                <span className="block text-legenda text-texto-2 leading-snug">{c.detalhe}</span>
               </button>
             );
           })}
@@ -225,11 +227,11 @@ function DetalheEvento({ ev, ehTreinador, onClose, onMudou }) {
   return (
     <Sheet title={ev.titulo} onClose={onClose}>
       <div data-testid="detalhe-evento">
-        <div className="text-[0.875rem] text-muted -mt-2 mb-3 first-letter:uppercase">{diaCompleto(ev.dia)} · {horaDe(ev.quando)}{ev.duracaoMin ? ` · ${ev.duracaoMin >= 120 ? `${ev.duracaoMin / 60} h` : `${ev.duracaoMin} min`}` : ""}</div>
-        {ev.local && <div className="rounded-[14px] bg-surface2 px-4 py-3 text-[0.875rem]"><b>Local:</b> {ev.local}</div>}
-        {ev.obs && <div className="rounded-[14px] bg-surface2 px-4 py-3 text-[0.875rem] leading-relaxed mt-2">{ev.obs}</div>}
+        <div className="text-corpo text-texto-2 -mt-2 mb-3 first-letter:uppercase">{diaCompleto(ev.dia)} · {horaDe(ev.quando)}{ev.duracaoMin ? ` · ${ev.duracaoMin >= 120 ? `${ev.duracaoMin / 60} h` : `${ev.duracaoMin} min`}` : ""}</div>
+        {ev.local && <div className="rounded-cartao bg-superficie-2 px-4 py-3 text-corpo"><b>Local:</b> {ev.local}</div>}
+        {ev.obs && <div className="rounded-cartao bg-superficie-2 px-4 py-3 text-corpo leading-relaxed mt-2">{ev.obs}</div>}
         <VagasDoEvento ev={ev} ehTreinador={ehTreinador} onMudou={onMudou} />
-        {ehTreinador && <div className="text-[0.75rem] text-muted mt-3">{ev.paraTodos ? "Para todos os seus alunos." : ev.nome ? `Só para ${ev.nome}.` : "Só na sua agenda."}</div>}
+        {ehTreinador && <div className="text-legenda text-texto-2 mt-3">{ev.paraTodos ? "Para todos os seus alunos." : ev.nome ? `Só para ${ev.nome}.` : "Só na sua agenda."}</div>}
         {ehTreinador && (
           <OutlineButton disabled={ocupado} onClick={apagar}>Apagar evento</OutlineButton>
         )}
@@ -283,15 +285,15 @@ function FaltaDoAluno({ ev, regra, onClose, onMudou }) {
   };
   return (
     <Sheet title={ev.titulo} onClose={onClose}>
-      <div className="text-[0.875rem] text-muted -mt-2 mb-3">{diaCompleto(ev.dia)} · {horaDe(ev.quando)}{ev.duracaoMin ? ` · ${ev.duracaoMin} min` : ""}</div>
+      <div className="text-corpo text-texto-2 -mt-2 mb-3">{diaCompleto(ev.dia)} · {horaDe(ev.quando)}{ev.duracaoMin ? ` · ${ev.duracaoMin} min` : ""}</div>
       {f ? (
-        <div className="rounded-[14px] bg-surface2 px-4 py-3 text-[0.875rem] leading-relaxed">
+        <div className="rounded-cartao bg-superficie-2 px-4 py-3 text-corpo leading-relaxed">
           <b>Você avisou que não vai.</b>{" "}
           {f.estado === "aberta" ? `A aula virou reposição: combine o novo horário com seu personal até ${f.reposicaoAte ? `${f.reposicaoAte.slice(8, 10)}/${f.reposicaoAte.slice(5, 7)}` : "o prazo"}.` : f.estado === "reposta" ? "A reposição já está marcada." : f.estado === "vencida" ? "O prazo da reposição terminou. Fale com seu personal." : "Esta aula é considerada dada."}
         </div>
       ) : regra?.ativo && futuro ? (
         <>
-          <div className="rounded-[14px] bg-surface2 px-4 py-3 text-[0.8125rem] leading-relaxed text-muted">
+          <div className="rounded-cartao bg-superficie-2 px-4 py-3 text-apoio leading-relaxed text-texto-2">
             {aTempo ? `Avisando agora, a aula vira reposição e você tem até ${prazo} para repor.` : regra.semAviso === "repoe" ? `Você está avisando em cima da hora (o combinado é ${regra.avisoHoras <= 0 ? "antes do horário" : `${regra.avisoHoras} h antes`}), mas seu personal ainda deixa repor até ${prazo}.` : `Você está avisando em cima da hora (o combinado é ${regra.avisoHoras <= 0 ? "antes do horário" : `${regra.avisoHoras} h antes`}). Por isso a aula é considerada dada.`}
           </div>
           <Campo rotulo="Motivo" dica="Opcional.">
@@ -306,13 +308,13 @@ function FaltaDoAluno({ ev, regra, onClose, onMudou }) {
             <div className="grid grid-cols-[1fr_1fr_auto] gap-2 mt-2.5">
               <input type="date" className={inputCls} aria-label="Outro dia" value={outroDia} onChange={(e) => setOutroDia(e.target.value)} />
               <input type="time" className={inputCls} aria-label="Outra hora" value={outraHora} onChange={(e) => setOutraHora(e.target.value)} />
-              <button type="button" onClick={adicionarOutro} className="min-h-[52px] px-4 rounded-[14px] bg-surface2 font-bold text-[0.8125rem] toque">Incluir</button>
+              <button type="button" onClick={adicionarOutro} className="min-h-[52px] px-4 rounded-cartao bg-superficie-2 font-bold text-apoio toque">Incluir</button>
             </div>
           </Campo>
-          <PrimaryButton onClick={faltar} disabled={ocupado}>{ocupado ? <Spinner size={18} color="rgb(var(--c-on-marca))" /> : sugestoes.length ? "Pedir para remarcar" : "Não vou poder ir"}</PrimaryButton>
+          <PrimaryButton onClick={faltar} disabled={ocupado}>{ocupado ? <Spinner size={18} color="rgb(var(--cor-on-marca))" /> : sugestoes.length ? "Pedir para remarcar" : "Não vou poder ir"}</PrimaryButton>
         </>
       ) : (
-        <div className="text-[0.8125rem] text-muted">Para remarcar ou cancelar, fale com seu personal.</div>
+        <div className="text-apoio text-texto-2">Para remarcar ou cancelar, fale com seu personal.</div>
       )}
     </Sheet>
   );
@@ -339,7 +341,7 @@ function FaltaDoPersonal({ ev, onClose, onMudou }) {
   const base = { agendaId: ev.agendaId, ocorrencia: ev.quando };
   return (
     <>
-      <div className="mt-4 text-[0.75rem] font-extrabold tracking-wider uppercase text-muted">Falta e reposição</div>
+      <div className="mt-4 text-legenda font-extrabold tracking-wider uppercase text-texto-2">Falta e reposição</div>
       {!f ? (
         <>
           <OutlineButton disabled={ocupado} onClick={() => rodar("registrar", { ...base, tipo: "sem_aviso" }, "Falta registrada.")}>Aluno faltou</OutlineButton>
@@ -347,7 +349,7 @@ function FaltaDoPersonal({ ev, onClose, onMudou }) {
         </>
       ) : (
         <>
-          <div className="text-[0.8125rem] text-muted mt-2 leading-relaxed">
+          <div className="text-apoio text-texto-2 mt-2 leading-relaxed">
             {f.marca === "desmarcou" ? "O aluno desmarcou a tempo." : "Falta sem aviso a tempo."}{" "}
             {f.estado === "aberta" ? `Pode repor até ${f.reposicaoAte.slice(8, 10)}/${f.reposicaoAte.slice(5, 7)}.` : f.estado === "reposta" ? "Reposição já marcada." : f.estado === "vencida" ? "O prazo da reposição terminou." : "A aula é considerada dada."}
           </div>
@@ -389,7 +391,7 @@ function AcoesAtendimento({ ev, onClose, onMudou }) {
   };
   return (
     <Sheet title={ev.titulo} onClose={onClose}>
-      <div className="text-[0.875rem] text-muted -mt-2 mb-3">
+      <div className="text-corpo text-texto-2 -mt-2 mb-3">
         {CATEGORIAS[categoria]?.rotulo ? `${CATEGORIAS[categoria].rotulo} · ` : ""}
         {ev.nome ? `${ev.nome} · ` : ""}
         {horaDe(ev.quando)}
@@ -398,18 +400,21 @@ function AcoesAtendimento({ ev, onClose, onMudou }) {
       </div>
       {categoria === "avaliacao" && ev.alunoId && (
         <PrimaryButton onClick={() => { onClose(); navigate(`/treinador/alunos/${ev.alunoId}?aba=avaliacoes`); }}>
-          <IconCheckin size={16} color="rgb(var(--c-on-marca))" /> Fazer a avaliação agora
+          <IconCheckin size={16} color="rgb(var(--cor-on-marca))" /> Fazer a avaliação agora
         </PrimaryButton>
       )}
       {categoria === "aula_grupo" && (
         <PrimaryButton onClick={() => { onClose(); navigate("/treinador/cardio"); }}>
-          <IconPlay size={16} color="rgb(var(--c-on-marca))" filled /> Abrir a aula ao vivo
+          <IconPlay size={16} color="rgb(var(--cor-on-marca))" filled /> Abrir a aula ao vivo
         </PrimaryButton>
       )}
       {ev.alunoId && categoria !== "avaliacao" && categoria !== "aula_grupo" && (
-        <PrimaryButton onClick={() => { onClose(); navigate(`/treinador/atendimento/${ev.alunoId}`); }}>
-          <IconPlay size={16} color="rgb(var(--c-on-marca))" filled /> Atender agora
-        </PrimaryButton>
+        <>
+          <PrimaryButton onClick={() => { onClose(); navigate(`/treinador/atendimento/${ev.alunoId}`); }}>
+            <IconPlay size={16} color="rgb(var(--cor-on-marca))" filled /> Atender agora
+          </PrimaryButton>
+          <div className="text-apoio text-texto-2 text-center -mt-1">{ACOES_TREINADOR.principal.detalhe}</div>
+        </>
       )}
       {!serie && (
         <OutlineButton disabled={ocupado} onClick={() => rodar("atualizar", { id: ev.agendaId, status: "feito" }, "Marcado como feito.")}>
@@ -436,13 +441,13 @@ function SeletorAluno({ valor, onChange }) {
       {aberto && (
         <Sheet title="Ver a agenda de" onClose={() => setAberto(false)}>
           <div className="space-y-1.5">
-            <button onClick={() => { onChange(null); setAberto(false); }} className={`w-full min-h-[52px] rounded-[14px] px-4 text-left font-bold text-[0.9375rem] ${!valor ? "bg-greenDim text-greenText" : "bg-surface2"}`}>
+            <button onClick={() => { onChange(null); setAberto(false); }} className={`w-full min-h-[52px] rounded-cartao px-4 text-left font-bold text-corpo ${!valor ? "bg-marca-fraca text-marca-texto" : "bg-superficie-2"}`}>
               Todos os alunos
             </button>
             {(alunos || []).filter(alunoAtivo).map((a) => (
-              <button key={a.id} onClick={() => { onChange(a.id); setAberto(false); }} className={`w-full flex items-center gap-3 min-h-[52px] rounded-[14px] px-3.5 text-left ${valor === a.id ? "bg-greenDim text-greenText" : "bg-surface2"}`}>
+              <button key={a.id} onClick={() => { onChange(a.id); setAberto(false); }} className={`w-full flex items-center gap-3 min-h-[52px] rounded-cartao px-3.5 text-left ${valor === a.id ? "bg-marca-fraca text-marca-texto" : "bg-superficie-2"}`}>
                 <Avatar initials={iniciais(a.nome)} src={a.fotoUrl} size={34} />
-                <span className="font-bold text-[0.9375rem] break-words">{a.nome}</span>
+                <span className="font-bold text-corpo break-words">{a.nome}</span>
               </button>
             ))}
           </div>
@@ -483,7 +488,14 @@ export default function Agenda({ papel = "treinador" }) {
   const resumo = useMemo(() => {
     const c = {};
     for (const e of data?.eventos || []) if (e.dia.slice(0, 7) === mes.slice(0, 7)) c[e.tipo] = (c[e.tipo] || 0) + 1;
-    return [["treino", "treinos"], ["corrida", "corridas"], ["agendado", "atendimentos"], ["evento", "eventos"], ["avaliacao", "avaliações"], ["pagamento", "cobranças"]].filter(([t]) => c[t]).map(([t, r]) => `${c[t]} ${c[t] === 1 ? (r.endsWith("ões") ? `${r.slice(0, -3)}ão` : r.slice(0, -1)) : r}`).join(" · ");
+    return [["treino", "treinos"], ["corrida", "corridas"], ["agendado", "atendimentos"], ["evento", "eventos"], ["avaliacao", "avaliações"]].filter(([t]) => c[t]).map(([t, r]) => `${c[t]} ${c[t] === 1 ? (r.endsWith("ões") ? `${r.slice(0, -3)}ão` : r.slice(0, -1)) : r}`).join(" · ");
+  }, [data, mes]);
+
+  // Legenda dos pontinhos: só os tipos que aparecem neste mês.
+  const tiposDoMes = useMemo(() => {
+    const vistos = new Set();
+    for (const e of data?.eventos || []) if (e.dia.slice(0, 7) === mes.slice(0, 7)) vistos.add(e.tipo);
+    return Object.keys(TIPOS).filter((t) => vistos.has(t));
   }, [data, mes]);
 
   const irMes = (n) => {
@@ -507,27 +519,31 @@ export default function Agenda({ papel = "treinador" }) {
       <div className="flex items-center justify-end gap-3">
         <Titulo>Agenda</Titulo>
         {ehTreinador && (
-          <PrimaryButton onClick={() => setMarcando(true)} className="!mt-0 !w-auto px-4 !min-h-[44px] !text-[0.8125rem]">
-            <IconPlus size={16} color="rgb(var(--c-on-marca))" /> Marcar
-          </PrimaryButton>
+          <>
+            {/* A aula ao vivo mora na Agenda (D1): quando está no ar, também aparece no Hoje e acende o + */}
+            <BotaoPequeno type="button" onClick={() => navigate("/treinador/cardio")} data-testid="agenda-aula-ao-vivo">Aula ao vivo</BotaoPequeno>
+            <PrimaryButton onClick={() => setMarcando(true)} className="!mt-0 !w-auto px-4 !min-h-[44px] !text-apoio">
+              <IconPlus size={16} color="rgb(var(--cor-on-marca))" /> Marcar
+            </PrimaryButton>
+          </>
         )}
       </div>
 
       {!ehTreinador && <Cheguei />}
 
       <div className="flex items-center justify-between mt-4">
-        <button onClick={() => irMes(-1)} aria-label="Mês anterior" className="w-11 h-11 rounded-[12px] bg-surface2 flex items-center justify-center toque">
+        <button onClick={() => irMes(-1)} aria-label="Mês anterior" className="w-11 h-11 rounded-controle bg-superficie-2 flex items-center justify-center toque">
           <IconChevronLeft size={18} />
         </button>
-        <button onClick={irHoje} className="min-h-[44px] px-3 font-display font-bold text-[1.0625rem] first-letter:uppercase toque" aria-label="Voltar para hoje">
+        <button onClick={irHoje} className="min-h-[44px] px-3 font-display font-bold text-secao first-letter:uppercase toque" aria-label="Voltar para hoje">
           {nomeDoMes(mes)}
         </button>
-        <button onClick={() => irMes(1)} aria-label="Próximo mês" className="w-11 h-11 rounded-[12px] bg-surface2 flex items-center justify-center toque">
+        <button onClick={() => irMes(1)} aria-label="Próximo mês" className="w-11 h-11 rounded-controle bg-superficie-2 flex items-center justify-center toque">
           <IconChevronRight size={18} />
         </button>
       </div>
 
-      <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-[18px] px-[18px] mt-3 pb-1" role="group" aria-label="Filtrar a agenda">
+      <div className="flex gap-2 overflow-x-auto no-scrollbar faixa-rola -mx-[18px] px-[18px] mt-3 pb-1" role="group" aria-label="Filtrar a agenda">
         {ehTreinador && <SeletorAluno valor={alunoFiltro} onChange={setAlunoFiltro} />}
         {FILTROS_AGENDA.map((f) => (
           <Chip key={f.valor} ativo={filtro === f.valor} onClick={() => setFiltro(f.valor)}>{f.rotulo}</Chip>
@@ -536,8 +552,8 @@ export default function Agenda({ papel = "treinador" }) {
 
       <Card className="!p-2.5 mt-3" aria-busy={loading}>
         <div className="grid grid-cols-7 text-center mb-1" aria-hidden="true">
-          {DIAS_CURTOS.map((d, i) => (
-            <div key={i} className="text-[0.6875rem] font-extrabold text-muted py-1">{d}</div>
+          {DIAS_ABREV.map((d, i) => (
+            <div key={i} className="text-selo font-extrabold text-texto-2 py-1">{d}</div>
           ))}
         </div>
         <div className="grid grid-cols-7 gap-y-1" role="grid" aria-label={`Calendário de ${nomeDoMes(mes)}`}>
@@ -557,30 +573,39 @@ export default function Agenda({ papel = "treinador" }) {
                 }}
                 aria-label={`${diaCompleto(d)}${eventos.length ? `, ${eventos.length} ${eventos.length === 1 ? "evento" : "eventos"}` : ""}`}
                 aria-pressed={selecionado}
-                className={`relative min-h-[48px] mx-0.5 rounded-xl flex flex-col items-center justify-center toque ${selecionado ? "bg-green text-onGreen" : ehHoje ? "ring-2 ring-green/70" : ""} ${dentro ? "" : "opacity-35"}`}
+                className={`relative min-h-[48px] mx-0.5 rounded-controle flex flex-col items-center justify-center toque ${selecionado ? "bg-marca text-sobre-marca" : ehHoje ? "ring-2 ring-marca/70" : ""} ${dentro ? "" : "opacity-35"}`}
               >
-                <span className={`font-num text-[0.9375rem] leading-none ${selecionado ? "" : ehHoje ? "text-greenText" : ""}`}>{Number(d.slice(8, 10))}</span>
+                <span className={`font-num text-corpo leading-none ${selecionado ? "" : ehHoje ? "text-marca-texto" : ""}`}>{Number(d.slice(8, 10))}</span>
                 <span className="flex gap-[3px] mt-1.5 h-[6px]">
                   {tipos.slice(0, 4).map((t) => (
-                    <i key={t} className="block w-[6px] h-[6px] rounded-[1px]" style={{ background: selecionado ? "rgb(var(--c-on-marca))" : TIPOS[t]?.cor }} />
+                    <i key={t} className="block w-[6px] h-[6px] rounded-segmento" style={{ background: selecionado ? "rgb(var(--cor-on-marca))" : TIPOS[t]?.cor }} />
                   ))}
                 </span>
               </button>
             );
           })}
         </div>
+        {tiposDoMes.length > 0 && (
+          <div className="flex flex-wrap gap-x-3.5 gap-y-1 mt-3 px-1" data-testid="legenda-calendario" aria-label="Legenda dos pontinhos do calendário">
+            {tiposDoMes.map((t) => (
+              <span key={t} className="inline-flex items-center gap-1.5 text-legenda text-texto-2 font-semibold">
+                <i className="block w-[6px] h-[6px] rounded-segmento" style={{ background: TIPOS[t].cor }} />{TIPOS[t].rotulo}
+              </span>
+            ))}
+          </div>
+        )}
       </Card>
-      {resumo && <div className="text-[0.75rem] text-muted mt-2 px-1">{resumo} em {nomeDoMes(mes).split(" ")[0]}</div>}
+      {resumo && <div className="text-legenda text-texto-2 mt-2 px-1">{resumo} em {nomeDoMes(mes).split(" ")[0]}</div>}
 
       <div className="flex items-baseline justify-between mt-5 mb-2">
-        <div className="font-display font-bold text-[1.0625rem] first-letter:uppercase">{dia === hoje ? "Hoje" : diaCompleto(dia)}</div>
-        {dia === hoje && <div className="text-[0.75rem] text-muted first-letter:uppercase">{deIso(dia).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}</div>}
+        <div className="font-display font-bold text-secao first-letter:uppercase">{dia === hoje ? "Hoje" : diaCompleto(dia)}</div>
+        {dia === hoje && <div className="text-legenda text-texto-2 first-letter:uppercase">{deIso(dia).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}</div>}
       </div>
 
       {error && !data ? (
         <ErrorState message={error} onRetry={reload} />
       ) : loading && !data ? (
-        <div className="space-y-2" aria-busy="true">{[0, 1, 2].map((i) => <div key={i} className="h-[64px] rounded-[14px] bg-surface animate-pulse" />)}</div>
+        <div className="space-y-2" aria-busy="true">{[0, 1, 2].map((i) => <div key={i} className="h-[64px] rounded-cartao bg-superficie animate-pulse" />)}</div>
       ) : doDia.length ? (
         <ul>
           {doDia.map((e) => {
@@ -588,16 +613,16 @@ export default function Agenda({ papel = "treinador" }) {
             const Icone = t.icone;
             return (
               <li key={e.id}>
-                <button onClick={() => abrir(e)} className={`w-full flex items-center gap-3 min-h-[64px] border-b border-line py-2.5 text-left toque ${e.falta && e.falta.estado !== "aberta" ? "opacity-70" : ""}`}>
-                  <span className="w-10 h-10 rounded-[12px] flex items-center justify-center flex-shrink-0" style={{ background: `${t.cor}26`, color: t.cor }}>
+                <button onClick={() => abrir(e)} className={`w-full flex items-center gap-3 min-h-[64px] border-b border-linha py-2.5 text-left toque ${e.falta && e.falta.estado !== "aberta" ? "opacity-70" : ""}`}>
+                  <span className="w-10 h-10 rounded-controle flex items-center justify-center flex-shrink-0" style={{ background: `${t.cor}26`, color: t.cor }}>
                     <Icone size={19} />
                   </span>
                   <span className="flex-1 min-w-0">
-                    <span className="block font-bold text-[0.9375rem] break-words">{ehTreinador && e.nome ? `${e.nome} · ` : ""}{e.titulo}</span>
-                    <span className="block text-[0.75rem] text-muted truncate">{[t.rotulo, e.detalhe, textoVagas(e)].filter(Boolean).join(" · ")}</span>
+                    <span className="block font-bold text-corpo break-words">{ehTreinador && e.nome ? `${e.nome} · ` : ""}{e.titulo}</span>
+                    <span className="block text-legenda text-texto-2 truncate">{[t.rotulo, e.detalhe, textoVagas(e)].filter(Boolean).join(" · ")}</span>
                   </span>
-                  {!t.semHora && <span className="font-num text-[0.8125rem] text-muted flex-shrink-0">{horaDe(e.quando)}</span>}
-                  <IconChevronRight size={15} color="rgb(var(--c-muted))" />
+                  {!t.semHora && <span className="font-num text-apoio text-texto-2 flex-shrink-0">{horaDe(e.quando)}</span>}
+                  <IconChevronRight size={15} color="rgb(var(--cor-texto-2))" />
                 </button>
               </li>
             );
@@ -608,7 +633,7 @@ export default function Agenda({ papel = "treinador" }) {
           icon={IconCalendar}
           title="Nada neste dia"
           description={ehTreinador ? "Marque um atendimento, uma aula, uma avaliação ou um evento, ou escolha outro dia no calendário." : "Quando seu personal marcar um atendimento, ele aparece aqui."}
-          acao={ehTreinador ? <button onClick={() => setMarcando(true)} className="mt-3 min-h-[44px] px-5 rounded-[12px] bg-green text-onGreen text-[0.8125rem] font-extrabold">Marcar na agenda</button> : null}
+          acao={ehTreinador ? <button onClick={() => setMarcando(true)} className="mt-3 min-h-[44px] px-5 rounded-controle bg-marca text-sobre-marca text-apoio font-extrabold">Marcar na agenda</button> : null}
         />
       )}
 

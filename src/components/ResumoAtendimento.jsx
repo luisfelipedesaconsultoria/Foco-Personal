@@ -69,7 +69,7 @@ export default function ResumoAtendimento({ aluno, onClose }) {
 
   return (
     <Sheet title="Enviar resumo ao aluno" onClose={() => onClose(false)}>
-      <div className="text-[0.8125rem] text-muted -mt-2 mb-3">A mensagem vai para o chat de {String(aluno.nome).split(" ")[0]}. Você pode ajustar o texto antes de enviar.</div>
+      <div className="text-apoio text-texto-2 -mt-2 mb-3">A mensagem vai para o chat de {String(aluno.nome).split(" ")[0]}. Você pode ajustar o texto antes de enviar.</div>
       {linhas.length > 0 && (
         <div className="flex gap-2 mb-3">
           <Chip ativo={comTreino} onClick={mexer(() => setComTreino((v) => !v))} data-testid="resumo-com-treino">Incluir o que foi feito ({linhas.length})</Chip>
@@ -90,7 +90,7 @@ export default function ResumoAtendimento({ aluno, onClose }) {
         <textarea className={`${inputCls} resize-none`} rows={8} maxLength={1800} aria-label="Mensagem do resumo" data-testid="resumo-texto" value={texto} onChange={(e) => setEditado(e.target.value)} />
       </Campo>
       <PrimaryButton onClick={mandar} disabled={ocupado || !texto.trim()} data-testid="resumo-enviar">
-        {ocupado ? <Spinner size={18} color="rgb(var(--c-on-marca))" /> : "Enviar resumo"}
+        {ocupado ? <Spinner size={18} color="rgb(var(--cor-on-marca))" /> : "Enviar resumo"}
       </PrimaryButton>
     </Sheet>
   );

@@ -120,16 +120,10 @@ console.log("Personal (390×844): tela só com os testes escolhidos");
   confere(!erros.some(ruido), "sem erros de console");
 }
 
-console.log("Aluno (390×844): início e Evolução > Testes");
+console.log("Aluno (390×844): Evolução > Testes");
 {
-  const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno&tema=claro`, async ({ ev, esperarTexto, temTexto, foto }) => {
-    confere(await esperarTexto("Seus testes", 12000), "o início do aluno mostra o destaque dos testes");
-    confere(await ev(`!!document.querySelector('[data-testid="destaque-testes"]')`), "cartão de destaque presente");
-    await foto("aluno-inicio-testes");
-    await ev(`document.querySelector('[data-testid="destaque-testes"]').scrollIntoView()`);
-    await dormir(400);
-    await foto("aluno-inicio-testes");
-    await ev(`document.querySelector('[data-testid="destaque-testes"] button').click()`);
+  const { erros } = await sessao(`${base}?demo=aluno&ir=${encodeURIComponent("/aluno/avaliacao?aba=testes")}&tema=claro`, async ({ ev, esperarTexto, temTexto, foto }) => {
+    await esperarTexto("Evolução", 12000);
     await dormir(1500);
     confere(await ev(`!!document.querySelector('[data-testid="painel-testes"]')`), "abre Evolução > Testes");
     confere(await ev(`document.querySelectorAll('[data-testid^="resultado-"]').length > 0`), "mostra os resultados com gráfico");

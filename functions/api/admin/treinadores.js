@@ -14,6 +14,7 @@ const { painelAdmin } = require('../../lib/admin-painel');
 const { situacaoAssinatura, somarMeses, referenciaDoMes } = require('../../lib/planos');
 const { configPlano } = require('../../lib/config-plataforma');
 const { registrarAuditoria } = require('../../lib/auditoria');
+const { pushTreinador } = require('../../lib/notificar');
 
 const DIA_MS = 24 * 60 * 60 * 1000;
 const reais = (c) => `R$ ${(c / 100).toFixed(2).replace('.', ',')}`;
@@ -49,6 +50,7 @@ async function listar(supabase, res) {
     diasRestantes: s.diasRestantes,
     mensalidade: t.mensalidade,
     assinaturaSolicitadaEm: t.assinatura_solicitada_em,
+    assinaturaRecusada: !!t.assinatura_recusada_em,
     planoEscolhido: t.plano_escolhido || null,
     origem: t.origem || 'convite',
     totalAlunos: contagemPorTreinador[t.id]?.total || 0,
@@ -84,7 +86,7 @@ async function listar(supabase, res) {
 }
 
 async function atualizar(supabase, req, res, auth) {
-  const { id, plano, mensalidade, estenderTrialDias, registrarPagamento, valor: valorPago, meses } = req.body || {};
+  const { id, plano, mensalidade, estenderTrialDias, registrarPagamento, recusarPedido, valor: valorPago, meses } = req.body || {};
   if (!id) {
     res.status(400).json({ error: 'id é obrigatório' });
     return;
@@ -93,6 +95,24 @@ async function atualizar(supabase, req, res, auth) {
   if (atualError) throw atualError;
   if (!atual) {
     res.status(404).json({ error: 'Treinador não encontrado' });
+    return;
+  }
+
+  // Não encontrou o pagamento do pedido: o painel do treinador volta a só consulta e ele é avisado. Se o dinheiro chegar, é só registrar o pagamento.
+  if (recusarPedido === true) {
+    const { data: pedido } = await supabase.from('treinadores').select('assinatura_solicitada_em, assinatura_recusada_em').eq('id', id).maybeSingle();
+    if (!pedido || !pedido.assinatura_solicitada_em) {
+      res.status(404).json({ error: 'Este treinador não tem pedido de assinatura aberto.' });
+      return;
+    }
+    if (!pedido.assinatura_recusada_em) {
+      const { error } = await supabase.from('treinadores').update({ assinatura_recusada_em: new Date().toISOString() }).eq('id', id);
+      if (error) throw error;
+      const nome = atual.marca || atual.nome;
+      await pushTreinador(supabase, id, { titulo: 'Pagamento não localizado', corpo: 'Não encontramos o pagamento da sua assinatura. Confira o Pix ou fale com o suporte.', caminho: '/treinador/plano' }).catch(() => {});
+      await registrarAuditoria(supabase, { acao: 'pedido', alvoId: id, alvoNome: nome, resumo: `Pedido de assinatura de ${nome} recusado: pagamento não localizado`, por: auth.email });
+    }
+    res.status(200).json({ success: true });
     return;
   }
 
@@ -132,6 +152,8 @@ async function atualizar(supabase, req, res, auth) {
   if (campos.plano === 'ativo') {
     campos.trial_termina_em = null;
     campos.assinatura_solicitada_em = null; // pedido atendido
+    campos.assinatura_recusada_em = null;
+    campos.assinatura_avisada_em = null;
     campos.plano_ate = null;
   }
   if (campos.plano === 'trial') campos.plano_ate = null;
@@ -157,6 +179,8 @@ async function atualizar(supabase, req, res, auth) {
     campos.plano_ate = ate.toISOString();
     campos.trial_termina_em = null;
     campos.assinatura_solicitada_em = null;
+    campos.assinatura_recusada_em = null;
+    campos.assinatura_avisada_em = null;
     if (campos.mensalidade === undefined && atual.mensalidade == null) campos.mensalidade = cfg.preco;
     pagamento = { treinador_id: id, valor, referencia: qtd === 1 ? referenciaDoMes(inicio) : `${referenciaDoMes(inicio)} +${qtd} meses`, periodo_ate: ate.toISOString(), origem: 'manual' };
   }

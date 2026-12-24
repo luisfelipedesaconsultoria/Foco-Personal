@@ -7,8 +7,8 @@ export default function BarraDePassos({ passos, atual, className = "mb-5" }) {
     <div className={`flex items-center gap-2 ${className}`} aria-label={`Passo ${atual} de ${passos.length}`}>
       {passos.map((p, i) => (
         <div key={p} className="flex-1">
-          <div className="h-1.5 rounded-full" style={{ background: i + 1 <= atual ? "rgb(var(--c-marca))" : "rgb(var(--c-line))" }} />
-          <div className={`text-[0.6875rem] font-extrabold tracking-wider uppercase mt-1.5 ${i + 1 === atual ? "text-greenText" : "text-muted"}`}>{p}</div>
+          <div className="h-1.5 rounded-full" style={{ background: i + 1 <= atual ? "rgb(var(--cor-marca))" : "rgb(var(--cor-linha))" }} />
+          <div className={`text-selo font-extrabold tracking-wider uppercase mt-1.5 ${i + 1 === atual ? "text-marca-texto" : "text-texto-2"}`}>{p}</div>
         </div>
       ))}
     </div>

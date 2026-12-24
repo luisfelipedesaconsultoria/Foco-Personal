@@ -3,7 +3,7 @@ import { useOutletContext } from "react-router-dom";
 import { useApiPost, useAutomacoes } from "../hooks/useData";
 import { useAuth } from "../hooks/useAuth";
 import { useToast } from "./Toast";
-import { Card, Chip, inputCls, TextoDestacado } from "./ui";
+import { Card, Chip, inputCls, TextoDestacado, BotaoPequeno } from "./ui";
 import LinhaModo from "./LinhaModo";
 import { ASSINATURAS, rotuloAssinatura } from "../lib/movimento";
 import { TOLERANCIAS, AVISO_HORAS, REPOR_DIAS, AVISOS_DO_ALUNO, SINAIS_ATENCAO, AVISOS_DE_CUIDADO, ACOES_DO_ASSISTENTE, PADRAO_REGRAS, rotuloTolerancia, rotuloAviso, rotuloPrazo } from "../lib/regras";
@@ -25,8 +25,8 @@ function TresEstados({ rotulo, valor, geral, onChange, desabilitado }) {
 function LinhaTres({ id, nome, valor, geral, onChange, desabilitado }) {
   return (
     <div className="flex items-center justify-between gap-3">
-      <label htmlFor={id} className="text-[0.8125rem] font-bold flex-1 min-w-0">{nome}</label>
-      <select id={id} className={`${inputCls} !w-auto !min-h-[44px] !py-2 text-[0.8125rem]`} disabled={desabilitado} value={String(valor)} onChange={(e) => onChange(e.target.value === "geral" ? null : e.target.value === "true")}>
+      <label htmlFor={id} className="text-apoio font-bold flex-1 min-w-0">{nome}</label>
+      <select id={id} className={`${inputCls} !w-auto !min-h-[44px] !py-2 text-apoio`} disabled={desabilitado} value={String(valor)} onChange={(e) => onChange(e.target.value === "geral" ? null : e.target.value === "true")}>
         <option value="geral">Como no geral ({geral ? "ligado" : "desligado"})</option>
         <option value="true">Ligado</option>
         <option value="false">Desligado</option>
@@ -38,7 +38,7 @@ function LinhaTres({ id, nome, valor, geral, onChange, desabilitado }) {
 function Grupo({ rotulo, children }) {
   return (
     <div className="mt-4">
-      <div className="text-[0.75rem] font-bold text-muted mb-2">{rotulo}</div>
+      <div className="text-legenda font-bold text-texto-2 mb-2">{rotulo}</div>
       <div className="flex gap-2 flex-wrap" role="group" aria-label={rotulo}>{children}</div>
     </div>
   );
@@ -84,13 +84,13 @@ export default function CombinadosAluno({ aluno, onSalvo }) {
 
   return (
     <div>
-      <div className="text-[0.8125rem] text-muted leading-relaxed">
+      <div className="text-apoio text-texto-2 leading-relaxed">
         Aqui você escolhe o que vale só para {aluno.nome.split(" ")[0]}. Onde não houver escolha, vale o geral, definido em Mais → Regras e combinados.
       </div>
 
       <Card className="mt-3">
-        <div className="font-bold text-[0.9375rem]">Mensalidade em atraso</div>
-        <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">{bloq.ativo ? `O treino pausa ${bloq.toleranciaDias > 0 ? `${bloq.toleranciaDias} dias depois` : "no dia seguinte ao"} vencimento.` : "Nada trava por atraso para este aluno."}</div>
+        <div className="font-bold text-corpo">Mensalidade em atraso</div>
+        <div className="text-legenda text-texto-2 mt-1 leading-relaxed">{bloq.ativo ? `O treino pausa ${bloq.toleranciaDias > 0 ? `${bloq.toleranciaDias} dias depois` : "no dia seguinte ao"} vencimento.` : "Nada trava por atraso para este aluno."}</div>
         <TresEstados rotulo="Bloqueio por atraso para este aluno" valor={typeof p.bloqueio?.ativo === "boolean" ? p.bloqueio.ativo : null} geral={geralBloqueio} onChange={(v) => enviar({ bloqueio: { ativo: v } }, v === null ? "Segue o geral." : v ? "Bloqueio ligado só para ele." : "Bloqueio desligado para ele.")} desabilitado={salvando} />
         {bloq.ativo && (
           <Grupo rotulo="Tolerância depois do vencimento">
@@ -102,14 +102,19 @@ export default function CombinadosAluno({ aluno, onSalvo }) {
             )}
           </Grupo>
         )}
+        {bloq.ativo && (
+          <div className="mt-3">
+            <LinhaTres id="bloqueio-provisorio" nome="Treina até conferir, se avisar que pagou" valor={typeof p.bloqueio?.provisorio === "boolean" ? p.bloqueio.provisorio : "geral"} geral={treinador?.regras?.bloqueio?.provisorio ?? true} desabilitado={salvando} onChange={(x) => enviar({ bloqueio: { provisorio: x } }, x === null ? "Aviso de pagamento: segue o geral." : x ? "Quem avisar que pagou treina até você conferir." : "O aviso de pagamento não libera o treino dele.")} />
+          </div>
+        )}
         <div className="mt-3">
           <LinhaTres id="cobranca-sugerir" nome="Aparece em Falta cobrar" valor={propria("cobranca", "sugerirMes")} geral={geralDe("cobranca", "sugerirMes")} desabilitado={salvando} onChange={(x) => enviar({ cobranca: { sugerirMes: x } }, x === null ? "Falta cobrar: segue o geral." : x ? "Falta cobrar: ele aparece quando faltar a cobrança." : "Falta cobrar: ele não aparece.")} />
         </div>
       </Card>
 
       <Card className="mt-3">
-        <div className="font-bold text-[0.9375rem]">Faltas e reposição</div>
-        <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">
+        <div className="font-bold text-corpo">Faltas e reposição</div>
+        <div className="text-legenda text-texto-2 mt-1 leading-relaxed">
           {falta.ativo ? `O aluno avisa pelo app até ${rotuloAviso(falta.avisoHoras).toLowerCase()}, repõe em até ${falta.reporDias} dias.` : "Sem aviso de falta pelo app para este aluno."}
         </div>
         <TresEstados rotulo="Faltas e reposição para este aluno" valor={typeof p.falta?.ativo === "boolean" ? p.falta.ativo : null} geral={geralFalta} onChange={(v) => enviar({ falta: { ativo: v } }, v === null ? "Segue o geral." : v ? "Faltas e reposição ligadas para ele." : "Faltas e reposição desligadas para ele.")} desabilitado={salvando} />
@@ -132,25 +137,25 @@ export default function CombinadosAluno({ aluno, onSalvo }) {
           </>
         )}
         {p.falta && Object.keys(p.falta).length > 1 && (
-          <button disabled={salvando} onClick={() => enviar({ falta: { avisoHoras: null, reporDias: null, semAviso: null } }, "Prazos voltam ao geral.")} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center mt-3">Voltar os prazos ao geral</button>
+          <BotaoPequeno disabled={salvando} onClick={() => enviar({ falta: { avisoHoras: null, reporDias: null, semAviso: null } }, "Prazos voltam ao geral.")} className="mt-3">Voltar os prazos ao geral</BotaoPequeno>
         )}
       </Card>
 
       <Card className="mt-3">
-        <div className="font-bold text-[0.9375rem]">Níveis, XP e conquistas</div>
+        <div className="font-bold text-corpo">Níveis, XP e conquistas</div>
         <TresEstados rotulo="Níveis e conquistas para este aluno" valor={typeof p.gamificacao === "boolean" ? p.gamificacao : null} geral={geralGamificacao} onChange={(v) => enviar({ gamificacao: v }, v === null ? "Segue o geral." : v ? "Níveis e conquistas ligados para ele." : "Níveis e conquistas desligados para ele.")} desabilitado={salvando} />
       </Card>
 
       <Card className="mt-3">
-        <div className="font-bold text-[0.9375rem]">Avisos automáticos para ele</div>
-        <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">Cada aviso pode seguir o geral, ficar ligado só para ele ou desligado só para ele.</div>
+        <div className="font-bold text-corpo">Avisos automáticos para ele</div>
+        <div className="text-legenda text-texto-2 mt-1 leading-relaxed">Cada aviso pode seguir o geral, ficar ligado só para ele ou desligado só para ele.</div>
         <div className="mt-3 space-y-2.5">
           {AVISOS_DO_ALUNO.map(({ id, nome }) => {
             const v = p.automacoes && typeof p.automacoes[id] === "boolean" ? p.automacoes[id] : "geral";
             return (
               <div key={id} className="flex items-center justify-between gap-3">
-                <label htmlFor={`aviso-${id}`} className="text-[0.8125rem] font-bold flex-1 min-w-0">{nome}</label>
-                <select id={`aviso-${id}`} className={`${inputCls} !w-auto !min-h-[44px] !py-2 text-[0.8125rem]`} disabled={salvando} value={String(v)} onChange={(e) => {
+                <label htmlFor={`aviso-${id}`} className="text-apoio font-bold flex-1 min-w-0">{nome}</label>
+                <select id={`aviso-${id}`} className={`${inputCls} !w-auto !min-h-[44px] !py-2 text-apoio`} disabled={salvando} value={String(v)} onChange={(e) => {
                   const x = e.target.value === "geral" ? null : e.target.value === "true";
                   enviar({ automacoes: { [id]: x } }, x === null ? `${nome}: segue o geral.` : x ? `${nome}: ligado só para ele.` : `${nome}: desligado para ele.`);
                 }}>
@@ -165,8 +170,8 @@ export default function CombinadosAluno({ aluno, onSalvo }) {
       </Card>
 
       <Card className="mt-3">
-        <div className="font-bold text-[0.9375rem]">Lista Atenção para ele</div>
-        <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">Quais sinais colocam {aluno.nome.split(" ")[0]} na lista. Sumiu, mensalidade e reposição aparecem sempre.</div>
+        <div className="font-bold text-corpo">Lista Atenção para ele</div>
+        <div className="text-legenda text-texto-2 mt-1 leading-relaxed">Quais sinais colocam {aluno.nome.split(" ")[0]} na lista. Sumiu, mensalidade e reposição aparecem sempre.</div>
         <div className="mt-3 space-y-2.5">
           {SINAIS_ATENCAO.map(({ id, nome }) => (
             <LinhaTres key={id} id={`sinal-${id}`} nome={nome} valor={propria("atencao", id)} geral={geralDe("atencao", id)} desabilitado={salvando} onChange={(x) => enviar({ atencao: { [id]: x } }, x === null ? `${nome}: segue o geral.` : x ? `${nome}: ligado só para ele.` : `${nome}: desligado para ele.`)} />
@@ -175,8 +180,8 @@ export default function CombinadosAluno({ aluno, onSalvo }) {
       </Card>
 
       <Card className="mt-3">
-        <div className="font-bold text-[0.9375rem]">Avisos de cuidado</div>
-        <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">Quais sugestões de mensagem aparecem para {aluno.nome.split(" ")[0]}. {aluno.dataNascimento ? "" : "Para o aniversário, informe a data de nascimento em Editar dados."}</div>
+        <div className="font-bold text-corpo">Avisos de cuidado</div>
+        <div className="text-legenda text-texto-2 mt-1 leading-relaxed">Quais sugestões de mensagem aparecem para {aluno.nome.split(" ")[0]}. {aluno.dataNascimento ? "" : "Para o aniversário, informe a data de nascimento em Editar dados."}</div>
         <div className="mt-3 space-y-2.5">
           {AVISOS_DE_CUIDADO.map(({ id, nome }) => (
             <LinhaTres key={id} id={`cuidado-${id}`} nome={nome} valor={propria("cuidado", id)} geral={geralDe("cuidado", id)} desabilitado={salvando} onChange={(x) => enviar({ cuidado: { [id]: x } }, x === null ? `${nome}: segue o geral.` : x ? `${nome}: ligado só para ele.` : `${nome}: desligado para ele.`)} />
@@ -185,8 +190,8 @@ export default function CombinadosAluno({ aluno, onSalvo }) {
       </Card>
 
       <Card className="mt-3">
-        <div className="font-bold text-[0.9375rem]">Assistente</div>
-        <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">O que o sistema prepara para você sobre {aluno.nome.split(" ")[0]}: perguntar, enviar sozinho ou desligar.</div>
+        <div className="font-bold text-corpo">Assistente</div>
+        <div className="text-legenda text-texto-2 mt-1 leading-relaxed">O que o sistema prepara para você sobre {aluno.nome.split(" ")[0]}: perguntar, enviar sozinho ou desligar.</div>
         <div className="mt-1">
           {ACOES_DO_ASSISTENTE.map(({ id, nome, sozinho }) => (
             <LinhaModo key={id} id={`assistente-${id}`} nome={nome} valor={typeof p.assistente?.[id] === "string" ? p.assistente[id] : null} geral={geralDe("assistente", id)} sozinho={sozinho} desabilitado={salvando} onChange={(x) => enviar({ assistente: { [id]: x } }, x === null ? `${nome}: segue o geral.` : `${nome}: ${x === "sozinho" ? "o app envia sozinho" : x === "perguntar" ? "pergunta a você" : "desligado"} para ele.`)} />
@@ -195,21 +200,21 @@ export default function CombinadosAluno({ aluno, onSalvo }) {
       </Card>
 
       <Card className="mt-3">
-        <div className="font-bold text-[0.9375rem]">Treino</div>
+        <div className="font-bold text-corpo">Treino</div>
         <div className="mt-3">
           <LinhaTres id="treino-troca" nome="Troca o exercício do dia" valor={propria("treino", "trocaExercicio")} geral={geralDe("treino", "trocaExercicio")} desabilitado={salvando} onChange={(x) => enviar({ treino: { trocaExercicio: x } }, x === null ? "Troca de exercício: segue o geral." : x ? "Troca de exercício: ele pode trocar." : "Troca de exercício: só você troca.")} />
         </div>
       </Card>
 
       <Card className="mt-3">
-        <div className="font-bold text-[0.9375rem]">Saúde</div>
+        <div className="font-bold text-corpo">Saúde</div>
         <div className="mt-3">
           <LinhaTres id="saude-travar" nome="Exigir liberação médica para periodizar" valor={propria("saude", "travar")} geral={geralDe("saude", "travar")} desabilitado={salvando} onChange={(x) => enviar({ saude: { travar: x } }, x === null ? "Liberação médica: segue o geral." : x ? "Liberação médica: exigida para ele." : "Liberação médica: não exigida para ele.")} />
         </div>
       </Card>
 
       <Card className="mt-3">
-        <div className="font-bold text-[0.9375rem]">Treinos revisados</div>
+        <div className="font-bold text-corpo">Treinos revisados</div>
         <div className="mt-3">
           <LinhaTres id="revisao-ativa" nome="Treinos dele aparecem para você revisar" valor={propria("revisao", "ativa")} geral={geralDe("revisao", "ativa")} desabilitado={salvando} onChange={(x) => enviar({ revisao: { ativa: x } }, x === null ? "Revisão dos treinos: segue o geral." : x ? "Os treinos dele entram na sua fila de revisão." : "Os treinos dele não entram na sua fila.")} />
         </div>
@@ -219,7 +224,7 @@ export default function CombinadosAluno({ aluno, onSalvo }) {
       </Card>
 
       <Card className="mt-3">
-        <div className="font-bold text-[0.9375rem]">Testes físicos</div>
+        <div className="font-bold text-corpo">Testes físicos</div>
         <div className="mt-3">
           <LinhaTres id="testes-faixa" nome="Vê a faixa da tabela oficial" valor={propria("testes", "classificacao")} geral={geralDe("testes", "classificacao")} desabilitado={salvando} onChange={(x) => enviar({ testes: { classificacao: x } }, x === null ? "Faixa dos testes: segue o geral." : x ? "Faixa dos testes: ele vê." : "Faixa dos testes: só você vê.")} />
         </div>
@@ -232,8 +237,8 @@ export default function CombinadosAluno({ aluno, onSalvo }) {
       </Card>
 
       <Card className="mt-3">
-        <div className="font-bold text-[0.9375rem]">Movimento do app</div>
-        <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">O jeito do app responder para {aluno.nome.split(" ")[0]}: {rotuloAssinatura(ef.movimento?.assinatura).toLowerCase()}.</div>
+        <div className="font-bold text-corpo">Movimento do app</div>
+        <div className="text-legenda text-texto-2 mt-1 leading-relaxed">O jeito do app responder para {aluno.nome.split(" ")[0]}: {rotuloAssinatura(ef.movimento?.assinatura).toLowerCase()}.</div>
         <Grupo rotulo="Assinatura de movimento">
           <Chip ativo={!p.movimento?.assinatura} disabled={salvando} className="!min-h-[44px]" onClick={() => enviar({ movimento: { assinatura: null } }, "Movimento: segue o geral.")}>{`Como no geral (${rotuloAssinatura(geralDe("movimento", "assinatura")).toLowerCase()})`}</Chip>
           {ASSINATURAS.map((a) => (
@@ -243,8 +248,8 @@ export default function CombinadosAluno({ aluno, onSalvo }) {
       </Card>
 
       <Card className="mt-3">
-        <div className="font-bold text-[0.9375rem]">Cardio e aula ao vivo</div>
-        <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">O cardio que {aluno.nome.split(" ")[0]} faz por conta e o que ele vê no fim da aula.</div>
+        <div className="font-bold text-corpo">Cardio e aula ao vivo</div>
+        <div className="text-legenda text-texto-2 mt-1 leading-relaxed">O cardio que {aluno.nome.split(" ")[0]} faz por conta e o que ele vê no fim da aula.</div>
         <div className="mt-3">
           <LinhaTres id="cardio-extra" nome="Cardio extra" valor={propria("cardio", "extra")} geral={geralDe("cardio", "extra")} desabilitado={salvando} onChange={(x) => enviar({ cardio: { extra: x } }, x === null ? "Cardio extra: segue o geral." : x ? "Cardio extra: ele pode treinar por conta." : "Cardio extra: só na aula ou no treino.")} />
         </div>
@@ -257,8 +262,8 @@ export default function CombinadosAluno({ aluno, onSalvo }) {
       </Card>
 
       <Card className="mt-3">
-        <div className="font-bold text-[0.9375rem]">Confirmação dos combinados</div>
-        <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">
+        <div className="font-bold text-corpo">Confirmação dos combinados</div>
+        <div className="text-legenda text-texto-2 mt-1 leading-relaxed">
           {!(r.combinados || []).length
             ? "Nenhuma regra vale para este aluno: não há o que confirmar."
             : aceite.aceito
@@ -284,7 +289,7 @@ export default function CombinadosAluno({ aluno, onSalvo }) {
                 setSalvando(false);
               }
             }}
-            className="mt-3 min-h-[44px] px-4 rounded-[14px] bg-surface2 font-bold text-[0.8125rem] toque"
+            className="mt-3 min-h-[44px] px-4 rounded-cartao bg-superficie-2 font-bold text-apoio toque"
           >
             Lembrar de confirmar
           </button>
@@ -292,13 +297,13 @@ export default function CombinadosAluno({ aluno, onSalvo }) {
       </Card>
 
       <Card className="mt-3">
-        <div className="font-bold text-[0.9375rem]">O que {aluno.nome.split(" ")[0]} lê em “Combinados”</div>
+        <div className="font-bold text-corpo">O que {aluno.nome.split(" ")[0]} lê em “Combinados”</div>
         {(r.combinados || []).length ? (
           <div className="mt-2 space-y-3">
             {r.combinados.map((c) => (
               <div key={c.id}>
-                <div className="text-[0.8125rem] font-bold">{c.titulo}</div>
-                <div className="text-[0.75rem] text-muted mt-0.5 leading-relaxed">{c.texto}</div>
+                <div className="text-apoio font-bold">{c.titulo}</div>
+                <div className="text-legenda text-texto-2 mt-0.5 leading-relaxed">{c.texto}</div>
               </div>
             ))}
           </div>
@@ -308,7 +313,7 @@ export default function CombinadosAluno({ aluno, onSalvo }) {
       </Card>
 
       {Object.keys(p).length > 0 && (
-        <button disabled={salvando} onClick={() => enviar({ restaurar: true }, "Tudo volta ao geral para este aluno.")} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center mt-4">Voltar tudo ao geral</button>
+        <BotaoPequeno disabled={salvando} onClick={() => enviar({ restaurar: true }, "Tudo volta ao geral para este aluno.")} className="mt-4">Voltar tudo ao geral</BotaoPequeno>
       )}
     </div>
   );

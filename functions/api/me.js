@@ -1,6 +1,7 @@
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, trialVencido } = require('../lib/auth-server');
 const admin = require('../lib/firebase-admin');
+const { contatoDe } = require('../lib/pagina');
 const { registrarEvento } = require('../lib/eventos');
 const { situacaoAssinatura } = require('../lib/planos');
 const { vitrineDoAluno } = require('../lib/vitrine');
@@ -100,8 +101,8 @@ module.exports = async (req, res) => {
 
     // Cadastrou sozinho e espera o personal aprovar: só o necessário para a tela de espera, nada do resto do app.
     if (auth.aguardando) {
-      const { data: t } = await supabase.from('treinadores').select('nome, marca, marca_cor, foto_url, logo_url, pagina').eq('id', aluno.treinador_id).maybeSingle();
-      const zap = t && t.pagina && typeof t.pagina === 'object' ? String(t.pagina.whatsapp || '').replace(/\D/g, '') : '';
+      const { data: t } = await supabase.from('treinadores').select('nome, marca, marca_cor, foto_url, logo_url, pagina, vitrine').eq('id', aluno.treinador_id).maybeSingle();
+      const zap = t ? contatoDe(t, t.pagina).whatsapp : '';
       res.status(200).json({
         role: 'aluno',
         aguardando: true,

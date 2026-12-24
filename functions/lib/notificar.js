@@ -7,6 +7,7 @@ const admin = require('./firebase-admin');
 const { destinoPadrao, destinoSeguro } = require('./destinos');
 const { regraAtiva } = require('./automacoes');
 const { automacaoDoAluno } = require('./regras');
+const { contar, registrarFalha } = require('./falhas');
 
 const TOKEN_INVALIDO = ['messaging/registration-token-not-registered', 'messaging/invalid-registration-token'];
 
@@ -51,7 +52,10 @@ async function notificarAluno(supabase, { treinadorId, alunoId, titulo, corpo, t
     return { enviado: true };
   } catch (err) {
     if (TOKEN_INVALIDO.includes(err.code)) {
+      contar('push-token-invalido');
       await supabase.from('alunos').update({ push_token: null }).eq('id', aluno.id).eq('push_token', aluno.push_token);
+    } else {
+      registrarFalha('push-aluno', err);
     }
     return { enviado: false };
   }
@@ -70,12 +74,15 @@ async function pushTreinador(supabase, treinadorId, { titulo, corpo, caminho = '
       return { enviado: true };
     } catch (err) {
       if (TOKEN_INVALIDO.includes(err.code)) {
+        contar('push-token-invalido');
         await supabase.from('treinadores').update({ push_token: null }).eq('id', t.id).eq('push_token', t.push_token);
+      } else {
+        registrarFalha('push-treinador', err);
       }
       return { enviado: false };
     }
   } catch (err) {
-    console.error('Falha no push do treinador', err.code || err.message);
+    registrarFalha('push-treinador', err);
     return { enviado: false };
   }
 }
@@ -83,7 +90,7 @@ async function pushTreinador(supabase, treinadorId, { titulo, corpo, caminho = '
 // Avisa vários alunos de uma vez (feed + push). Uma única inserção no feed e o push
 // em lotes de até 500 (limite do FCM). Best-effort no push, como em notificarAluno.
 async function notificarVarios(supabase, { treinadorId, alunos, titulo, corpo, tipo = 'aviso', caminho, regra }) {
-  if (!alunos || !alunos.length) return { avisados: 0, push: 0 };
+  if (!alunos || !alunos.length) return { avisados: 0, push: 0, falhas: 0 };
   const destino = destinoSeguro('aluno', caminho) || destinoPadrao('aluno', tipo);
   const webpush = webpushPara('aluno', destino);
   const linhas = alunos.map((a) => ({ treinador_id: treinadorId, aluno_id: a.id, audience: a.nome, titulo, corpo, tipo, destino }));
@@ -92,13 +99,20 @@ async function notificarVarios(supabase, { treinadorId, alunos, titulo, corpo, t
   }
 
   let push = 0;
-  if (!(await regraLigada(supabase, treinadorId, regra))) return { avisados: alunos.length, push: 0, desligado: true };
+  let falhas = 0;
+  if (!(await regraLigada(supabase, treinadorId, regra))) return { avisados: alunos.length, push: 0, falhas: 0, desligado: true };
   const comToken = alunos.filter((a) => a.push_token);
   for (let i = 0; i < comToken.length; i += 500) {
     const lote = comToken.slice(i, i + 500);
     try {
       const r = await admin.messaging().sendEach(lote.map((a) => ({ notification: { title: titulo, body: corpo }, data: { para: 'aluno', destino }, webpush, token: a.push_token })));
       push += r.successCount;
+      const recusados = r.responses.filter((resp) => !resp.success && !(resp.error && TOKEN_INVALIDO.includes(resp.error.code)));
+      if (recusados.length) {
+        falhas += recusados.length;
+        registrarFalha('push-lote', recusados[0].error, { recusados: recusados.length, lote: lote.length });
+      }
+      contar('push-token-invalido', r.responses.filter((resp) => !resp.success && resp.error && TOKEN_INVALIDO.includes(resp.error.code)).length);
       await Promise.all(
         r.responses.map((resp, j) =>
           !resp.success && resp.error && TOKEN_INVALIDO.includes(resp.error.code)
@@ -107,10 +121,11 @@ async function notificarVarios(supabase, { treinadorId, alunos, titulo, corpo, t
         )
       );
     } catch (err) {
-      console.error('Falha no push em lote', err.code || err.message);
+      falhas += lote.length;
+      registrarFalha('push-lote', err, { lote: lote.length });
     }
   }
-  return { avisados: alunos.length, push };
+  return { avisados: alunos.length, push, falhas };
 }
 
 // Aviso novo para o treinador (caixa de entrada + push), só se ele deixou essa regra ligada. Para eventos que antes
@@ -134,7 +149,7 @@ async function pushAdmin(supabase, { titulo, corpo, caminho = '/admin/suporte' }
     if (invalidos.length) await supabase.from('admin_aparelhos').delete().in('token', invalidos);
     return { enviado: r.successCount > 0, aparelhos: tokens.length };
   } catch (err) {
-    console.error('Falha no push da administração', err.code || err.message);
+    registrarFalha('push-admin', err);
     return { enviado: false };
   }
 }

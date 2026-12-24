@@ -29,11 +29,11 @@ export default function RelatorioAluno() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <Spinner size={24} color="rgb(var(--c-marca))" />
+        <Spinner size={24} color="rgb(var(--cor-marca))" />
       </div>
     );
   }
-  if (!aluno) return <div className="px-[18px] pt-6 text-sm text-muted">Aluno não encontrado.</div>;
+  if (!aluno) return <div className="px-[18px] pt-6 text-sm text-texto-2">Aluno não encontrado.</div>;
 
   const lista = periodos || [];
 
@@ -43,47 +43,47 @@ export default function RelatorioAluno() {
         <NoCampo><BotaoVoltar onClick={() => navigate(-1)} sobreCampo>Voltar</BotaoVoltar></NoCampo>
       </div>
 
-      <div className="border-b border-line pb-3">
+      <div className="border-b border-linha pb-3">
         <div className="flex items-center gap-3">
-          <img src="/logo.png" alt="Foco" width="40" height="40" className="rounded-[12px] flex-shrink-0" />
-          <div className="text-[0.75rem] uppercase tracking-wider text-muted">{treinador?.marca || treinador?.nome || "Foco Personal"}</div>
+          <img src="/logo.png" alt="Foco" width="40" height="40" className="rounded-controle flex-shrink-0" />
+          <div className="text-legenda uppercase tracking-wider text-texto-2">{treinador?.marca || treinador?.nome || "Foco Personal"}</div>
         </div>
-        <div className="font-display text-[1.375rem] font-bold mt-1">Relatório de acompanhamento</div>
-        <div className="text-[0.8125rem] mt-1">
+        <div className="font-display text-titulo font-bold mt-1">Relatório de acompanhamento</div>
+        <div className="text-apoio mt-1">
           {aluno.nome} · {aluno.tipo} · emitido em {new Date().toLocaleDateString("pt-BR")}
         </div>
       </div>
 
-      {dados.carregando && <div className="mt-6 flex justify-center nao-imprimir"><Spinner size={20} color="rgb(var(--c-marca))" /></div>}
+      {dados.carregando && <div className="mt-6 flex justify-center nao-imprimir"><Spinner size={20} color="rgb(var(--cor-marca))" /></div>}
 
       <div className="mt-5" data-testid="relatorio-parte-semanal">
-        <div className="font-display text-[1.125rem] font-bold mb-2">Relatório semanal</div>
+        <div className="font-display text-secao font-bold mb-2">Relatório semanal</div>
         {semanal && <RelatorioSemanalView rel={semanal} aluno={aluno} plano />}
       </div>
 
       <div className="mt-6" data-testid="relatorio-parte-avaliacoes">
-        <div className="font-display text-[1.125rem] font-bold mb-2">Relatório de avaliações</div>
+        <div className="font-display text-secao font-bold mb-2">Relatório de avaliações</div>
         <RelatorioAvaliacoesView rel={avaliacoes} aluno={aluno} plano />
       </div>
 
       <div className="mt-6" data-testid="relatorio-parte-testes">
-        <div className="font-display text-[1.125rem] font-bold mb-2">Testes físicos</div>
+        <div className="font-display text-secao font-bold mb-2">Testes físicos</div>
         <PainelTestes alunoId={alunoId} modo="treinador" />
       </div>
 
       <div className="mt-5">
-        <div className="font-display text-[1.125rem] font-bold mb-2">Histórico por período</div>
+        <div className="font-display text-secao font-bold mb-2">Histórico por período</div>
         <GraficoMedidas periodos={lista} />
       </div>
 
       <div className="mt-5">
-        <div className="text-[0.75rem] font-bold uppercase tracking-wider text-muted mb-2">Períodos fechados</div>
+        <div className="text-legenda font-bold uppercase tracking-wider text-texto-2 mb-2">Períodos fechados</div>
         {!lista.length ? (
-          <div className="text-[0.8125rem] text-muted">Nenhum período fechado.</div>
+          <div className="text-apoio text-texto-2">Nenhum período fechado.</div>
         ) : (
-          <table className="w-full text-[0.78125rem] border-collapse">
+          <table className="w-full text-legenda border-collapse">
             <thead>
-              <tr className="text-left text-muted">
+              <tr className="text-left text-texto-2">
                 <th className="py-1.5 pr-2 font-bold">Período</th>
                 <th className="py-1.5 pr-2 font-bold">Peso</th>
                 <th className="py-1.5 pr-2 font-bold">Cintura</th>
@@ -93,7 +93,7 @@ export default function RelatorioAluno() {
             </thead>
             <tbody>
               {[...lista].reverse().map((p) => (
-                <tr key={p.id} className="border-t border-line">
+                <tr key={p.id} className="border-t border-linha">
                   <td className="py-1.5 pr-2">{p.label}</td>
                   <td className="py-1.5 pr-2">{celula(p.peso, " kg")}</td>
                   <td className="py-1.5 pr-2">{celula(p.cintura, " cm")}</td>
@@ -108,7 +108,7 @@ export default function RelatorioAluno() {
 
       <div className="nao-imprimir mt-6">
         <OutlineButton onClick={() => window.print()}>Imprimir ou salvar em PDF</OutlineButton>
-        <div className="text-[0.75rem] text-muted mt-2 leading-relaxed">Na janela de impressão escolha "Salvar como PDF".</div>
+        <div className="text-legenda text-texto-2 mt-2 leading-relaxed">Na janela de impressão escolha "Salvar como PDF".</div>
       </div>
     </div>
   );

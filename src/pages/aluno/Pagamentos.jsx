@@ -2,9 +2,10 @@ import { useNavigate } from "react-router-dom";
 import React, { useState } from "react";
 import { Titulo } from "../../components/Campo";
 import { usePagamentosAluno } from "../../hooks/useData";
-import { Card, Spinner, EmptyState, ErrorState, PrimaryButton, ListaSkeleton, TextoDestacado } from "../../components/ui";
+import { Card, Spinner, EmptyState, ErrorState, PrimaryButton, ListaSkeleton, TextoDestacado, BotaoPequeno } from "../../components/ui";
 import PagarPix from "../../components/PagarPix";
-import { formatBRL, formatDateBR, hojeISO } from "../../lib/format";
+import { formatBRL, formatDateBR, hojeLocal } from "../../lib/format";
+import { EVENTO_PAGAMENTO } from "../../lib/bloqueio";
 import { IconCard } from "../../icons";
 
 export default function Pagamentos() {
@@ -14,7 +15,7 @@ export default function Pagamentos() {
 
   const pagamentos = data?.pagamentos;
   const pix = data?.pix;
-  const hoje = hojeISO();
+  const hoje = hojeLocal();
   const venceu = (p) => String(p.data).slice(0, 10) < hoje;
 
   const pendentes = (pagamentos || []).filter((p) => p.status === "pendente");
@@ -28,27 +29,31 @@ export default function Pagamentos() {
 
       <div
         className="relative pl-4 py-1"
-        style={{ borderLeft: `3px solid ${emAtraso ? "rgb(var(--c-coral))" : "rgb(var(--c-marca))"}` }}
+        style={{ borderLeft: `3px solid ${emAtraso ? "rgb(var(--cor-erro))" : "rgb(var(--cor-marca))"}` }}
       >
-        <div className="rotulo-atleta" style={{ color: emAtraso ? "rgb(var(--c-coral))" : "rgb(var(--c-marca-texto))" }}>
+        <div className="rotulo-atleta" style={{ color: emAtraso ? "rgb(var(--cor-erro))" : "rgb(var(--cor-marca-texto))" }}>
           Status
         </div>
-        <div className="titulo-atleta text-[2rem] mt-1">{emAtraso ? "Em atraso" : "Em dia"}</div>
-        <div className="text-[0.75rem] text-muted mt-1.5">
+        <div className="titulo-atleta text-numero-grande mt-1">{emAtraso ? "Em atraso" : "Em dia"}</div>
+        <div className="text-legenda text-texto-2 mt-1.5">
           {emAtraso
             ? `${emAtraso.referencia} venceu em ${formatDateBR(emAtraso.data)}. Regularize pra manter acesso completo.`
             : aVencer
               ? `${aVencer.referencia} vence em ${formatDateBR(aVencer.data)}${aVencer.valor ? ` · ${formatBRL(aVencer.valor)}` : ""}.`
               : "Sua mensalidade está em dia."}
         </div>
-        {proxima &&
-          (pix ? (
+        {proxima && proxima.avisoRecusadoEm && <TextoDestacado compacto className="mt-3" texto={"Seu treinador não encontrou o pagamento que você avisou. Fale com ele para conferir."} />}
+        {proxima && !proxima.avisoRecusadoEm && proxima.avisoPagamentoEm && (
+          <TextoDestacado compacto className="mt-3" texto={data?.bloqueio?.aguardando > 0 ? "Você avisou o pagamento. Seu treino está liberado até seu treinador conferir." : "Você avisou o pagamento. Aguardando seu treinador conferir."} />
+        )}
+        {proxima && !proxima.avisoRecusadoEm && !proxima.avisoPagamentoEm && (
+          <>
             <PrimaryButton onClick={() => setPagando(proxima)} className="!mt-4">
-              Pagar com Pix
+              {pix ? "Pagar mensalidade com Pix" : "Pagar mensalidade"}
             </PrimaryButton>
-          ) : (
-            <TextoDestacado compacto className="mt-3" texto={"Seu treinador ainda não cadastrou a chave Pix. Combine a forma de pagamento com ele."} />
-          ))}
+            {!pix && <TextoDestacado compacto className="mt-3" texto={"Seu treinador ainda não cadastrou a chave Pix. Combine a forma de pagamento com ele; quando pagar, é só avisar aqui."} />}
+          </>
+        )}
       </div>
 
       <div className="f-secao mt-6 mb-2.5"><h2>Histórico</h2></div>
@@ -63,21 +68,21 @@ export default function Pagamentos() {
           {pagamentos.map((p) => (
             <div key={p.id} className="f-linha justify-between gap-3">
               <div className="min-w-0">
-                <div className="font-bold text-[0.78125rem]">{p.referencia}</div>
-                <div className="text-[0.75rem] text-muted mt-0.5">
+                <div className="font-bold text-legenda">{p.referencia}</div>
+                <div className="text-legenda text-texto-2 mt-0.5">
                   {formatDateBR(p.data)}
                   {p.valor ? ` · ${formatBRL(p.valor)}` : ""}
                 </div>
               </div>
               <div className="text-right flex-shrink-0">
-                <span className={`text-[0.75rem] font-extrabold ${p.status === "pago" ? "text-greenText" : venceu(p) ? "text-coral" : "text-[#E8A23D]"}`}>
+                <span className={`text-legenda font-extrabold ${p.status === "pago" ? "text-marca-texto" : venceu(p) ? "text-erro" : "text-alerta"}`}>
                   {p.status === "pago" ? "Pago" : venceu(p) ? "Em atraso" : "A vencer"}
                 </span>
-                {p.status === "pendente" && p.avisoPagamentoEm && <div className="text-[0.75rem] text-muted mt-0.5">Você avisou o pagamento</div>}
+                {p.status === "pendente" && p.avisoPagamentoEm && <div className="text-legenda text-texto-2 mt-0.5">Você avisou o pagamento</div>}
                 {p.status === "pago" && (
-                  <button onClick={() => navigate(`/aluno/recibo/${p.id}`)} className="f-btn-sm f-btn-s btn-3d justify-center flex ml-auto">
+                  <BotaoPequeno onClick={() => navigate(`/aluno/recibo/${p.id}`)} className="flex ml-auto">
                     Recibo
-                  </button>
+                  </BotaoPequeno>
                 )}
               </div>
             </div>
@@ -85,7 +90,7 @@ export default function Pagamentos() {
         </div>
       )}
 
-      {pagando && pix && (
+      {pagando && (
         <PagarPix
           cobranca={pagando}
           pix={pix}
@@ -93,6 +98,7 @@ export default function Pagamentos() {
           onAvisado={() => {
             setPagando(null);
             refetch();
+            window.dispatchEvent(new Event(EVENTO_PAGAMENTO));
           }}
         />
       )}

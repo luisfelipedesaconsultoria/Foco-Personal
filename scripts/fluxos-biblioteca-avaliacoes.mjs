@@ -20,7 +20,7 @@ const contagem = (ev) => ev(`(document.body.innerText.match(/(\\d+) exerc[ií]ci
   console.log("Aluno");
   const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno/avaliacao&tema=claro`, async ({ abrirRecolhidos, ev, clicarTexto, esperarTexto, temTexto, foto }) => {
     confere(await esperarTexto("Evolução"), "tela Evolução abre");
-    for (const aba of ["Progresso", "Corpo", "Treinos", "Avaliações"]) confere(await temTexto(aba), `aba ${aba}`);
+    for (const aba of ["Progresso", "Corpo", "Treinos", "Conquistas"]) confere(await temTexto(aba), `aba ${aba}`);
 
     await clicarTexto("Treinos", { seletor: "button" });
     await dormir(800);
@@ -34,7 +34,9 @@ const contagem = (ev) => ev(`(document.body.innerText.match(/(\\d+) exerc[ií]ci
     await ev(`document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }))`);
     await dormir(400);
 
-    await clicarTexto("Avaliações", { seletor: "button" });
+    await clicarTexto("Corpo", { seletor: "button" });
+    await dormir(800);
+    await ev(`document.querySelector('[data-testid="evolucao-avaliacoes"] button').click()`);
     await dormir(800);
     confere(await temTexto("Seu treinador comentou"), "comentário do treinador aparece");
     confere(await temTexto("Desde a avaliação anterior"), "mudança desde a anterior");
@@ -61,15 +63,18 @@ const contagem = (ev) => ev(`(document.body.innerText.match(/(\\d+) exerc[ií]ci
     confere(await temTexto("registrada por você"), "nova avaliação aparece na lista");
 
     // Dobras: sexo vem do cadastro (feminino), então só os campos dela aparecem.
+    await ev(`(() => { const b = document.querySelector('[data-testid="evolucao-avaliacoes"] button'); if (b && b.getAttribute('aria-expanded') === 'false') b.click(); })()`);
+    await dormir(500);
     await clicarTexto("Nova avaliação", { seletor: "button" });
     await dormir(500);
     await clicarTexto("Dobras cutâneas", { seletor: "button" });
     await dormir(500);
-    confere(await temTexto("Tríceps") && !(await temTexto("Peitoral")), "dobras mostram só os campos do sexo do cadastro");
+    // (leitura direta: temTexto abriria os blocos recolhidos da página por trás da folha e a fecharia)
+    confere(await ev(`document.body.innerText.includes("TRÍCEPS") && !document.body.innerText.toUpperCase().includes("PEITORAL")`), "dobras mostram só os campos do sexo do cadastro");
     await digitar(ev, "Tríceps em mm", "15");
     await digitar(ev, "Supra-ilíaca em mm", "15");
     await digitar(ev, "Coxa em mm", "25");
-    await dormir(300);
+    await dormir(800);
     confere(await temTexto("Gordura corporal"), "gordura calculada na prévia");
     await ev(`document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }))`);
   });
@@ -164,13 +169,13 @@ const contagem = (ev) => ev(`(document.body.innerText.match(/(\\d+) exerc[ií]ci
     confere(await temTexto("Full body (iniciante)") && !(await temTexto("ABC · Hipertrofia")), "filtro de nível aplica");
 
     await ir(ev, "/treinador/alunos/demo-1", 3000);
-    await clicarTexto("Evolução", { seletor: "nav button[aria-pressed]" });
+    await clicarTexto("Evolução", { seletor: "[role=tab]" });
     await dormir(700);
     await abrirRecolhidos();
     confere(await temTexto("Progressão de treino") || (await temTexto("dias de treino registrados")), "ficha do aluno: progressão");
     confere(await temTexto("Recordes nas últimas 2 semanas"), "ficha do aluno: recordes");
     await foto("ficha-aluno-progresso");
-    await clicarTexto("Avaliações", { seletor: "nav button[aria-pressed]" });
+    await abrirRecolhidos("Avaliações");
     await dormir(700);
     confere(await temTexto("Pedir ao aluno"), "ficha do aluno: pedir avaliação");
     confere(await temTexto("Registrar avaliação"), "ficha do aluno: registrar avaliação");

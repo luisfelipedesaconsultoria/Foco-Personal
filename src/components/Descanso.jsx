@@ -64,12 +64,12 @@ export default function Descanso({ inicio }) {
     <div
       role="timer"
       aria-live="off"
-      className="fixed left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-[396px] z-30 rounded-[14px] border px-4 py-3 flex items-center gap-3"
-      style={{ bottom: "calc(5.2rem + env(safe-area-inset-bottom))", background: "rgb(var(--c-surface))", borderColor: terminou ? "rgb(var(--c-marca))" : "rgb(var(--c-line))", boxShadow: terminou ? "0 0 24px rgb(var(--c-marca) / 0.35)" : "none" }}
+      className="fixed left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-[396px] z-30 rounded-cartao border px-4 py-3 flex items-center gap-3"
+      style={{ bottom: "calc(5.2rem + env(safe-area-inset-bottom))", background: "rgb(var(--cor-superficie))", borderColor: terminou ? "rgb(var(--cor-marca))" : "rgb(var(--cor-linha))", boxShadow: terminou ? "0 0 24px rgb(var(--cor-marca) / 0.35)" : "none" }}
     >
       <div className="flex-1">
-        <div className="text-[0.75rem] text-muted font-bold">{terminou ? "Descanso terminou" : "Descansando"}</div>
-        <div className="font-num text-[2.125rem] leading-none" style={{ color: terminou ? "rgb(var(--c-marca))" : "rgb(var(--c-ink))" }}>
+        <div className="text-legenda text-texto-2 font-bold">{terminou ? "Descanso terminou" : "Descansando"}</div>
+        <div className="font-num text-display leading-none" style={{ color: terminou ? "rgb(var(--cor-marca))" : "rgb(var(--cor-texto))" }}>
           {terminou ? "Bora!" : mmss}
         </div>
       </div>
@@ -79,7 +79,7 @@ export default function Descanso({ inicio }) {
             key={d}
             onClick={() => escolher(d)}
             aria-pressed={d === duracao}
-            className={`min-w-[44px] min-h-[44px] rounded-xl text-[0.75rem] font-bold border ${d === duracao ? "bg-greenDim border-green text-greenText" : "border-line text-muted"}`}
+            className={`min-w-[44px] min-h-[44px] rounded-controle text-legenda font-bold border ${d === duracao ? "bg-marca-fraca border-marca text-marca-texto" : "border-linha text-texto-2"}`}
           >
             {d}s
           </button>

@@ -10,9 +10,9 @@ import { GUIA, NOMES_CENARIO, COR_CENARIO } from "../../lib/contabilidadeGuia";
 import { IconWallet, IconReport, IconShield, IconTrend, IconInfo, IconList } from "../../icons";
 
 const ICONE = { pf: IconWallet, riscos: IconShield, tecnico: IconInfo, mei: IconInfo, simples: IconTrend, presumido: IconReport, reforma: IconTrend, dicas: IconList };
-const COR_IMPOSTO = "rgb(var(--c-coral))";
-const COR_SOBRA = "rgb(var(--c-marca))";
-const COR_NEUTRA = "rgb(var(--c-azul-texto))";
+const COR_IMPOSTO = "rgb(var(--cor-erro))";
+const COR_SOBRA = "rgb(var(--cor-marca))";
+const COR_NEUTRA = "rgb(var(--cor-azul-texto))";
 
 // Valores aproximados: arredondados de 10 em 10 reais (de 100 em 100 acima de R$ 10 mil). É uma estimativa para dar noção, não um cálculo de contador.
 const reais = (v) => {
@@ -31,8 +31,8 @@ function Pontos({ lista }) {
   return (
     <ul className="mt-3 space-y-2">
       {lista.map((p) => (
-        <li key={p} className="flex gap-2 text-[0.8125rem] leading-relaxed text-muted">
-          <span className="w-1.5 h-1.5 rounded-full bg-green flex-shrink-0 mt-[7px]" aria-hidden="true" />
+        <li key={p} className="flex gap-2 text-apoio leading-relaxed text-texto-2">
+          <span className="w-1.5 h-1.5 rounded-full bg-marca flex-shrink-0 mt-[7px]" aria-hidden="true" />
           <span>{p}</span>
         </li>
       ))}
@@ -54,8 +54,8 @@ const nomeCenario = (c) => NOMES_CENARIO[c.id] || c.nome;
 // O aviso mais importante da tela: nada aqui substitui um contador. Curto no simulador, completo no fim.
 function Aviso({ className = "", completo = false }) {
   return (
-    <div className={`flex gap-2 rounded-xl border px-3 py-2.5 text-[0.75rem] leading-relaxed ${className}`} style={{ borderColor: "rgb(var(--c-atencao-texto) / 0.4)", background: "rgb(var(--c-atencao-texto) / 0.12)" }} role="note" data-testid={completo ? "contab-aviso" : "contab-aviso-curto"}>
-      <IconInfo className="w-4 h-4 flex-shrink-0 mt-0.5" style={{ color: "rgb(var(--c-atencao-texto))" }} aria-hidden="true" />
+    <div className={`flex gap-2 rounded-controle border px-3 py-2.5 text-legenda leading-relaxed ${className}`} style={{ borderColor: "rgb(var(--cor-atencao-texto) / 0.4)", background: "rgb(var(--cor-atencao-texto) / 0.12)" }} role="note" data-testid={completo ? "contab-aviso" : "contab-aviso-curto"}>
+      <IconInfo className="w-4 h-4 flex-shrink-0 mt-0.5" style={{ color: "rgb(var(--cor-atencao-texto))" }} aria-hidden="true" />
       <span>
         {completo
           ? "Os valores desta tela são aproximados e servem só para dar uma noção. Nada aqui substitui a consulta a um contador: ele conhece o seu caso, a sua cidade e as regras em vigor. A reforma de 2027 ainda pode ser regulamentada e mudar."
@@ -93,9 +93,9 @@ function Premissas({ ajustes, aplicar }) {
             <Chip ativo={campos.inss === "normal"} onClick={() => setCampos((c) => ({ ...c, inss: "normal" }))}>Normal (20%)</Chip>
             <Chip ativo={campos.inss === "simplificado"} onClick={() => setCampos((c) => ({ ...c, inss: "simplificado" }))}>Simplificado (11%)</Chip>
           </div>
-          <div className="text-[0.6875rem] text-muted mt-1.5 leading-relaxed">O simplificado dá direito só à aposentadoria por idade.</div>
+          <div className="text-selo text-texto-2 mt-1.5 leading-relaxed">O simplificado dá direito só à aposentadoria por idade.</div>
         </div>
-        {isDemo && <div className="text-[0.75rem] text-muted leading-relaxed">No modo demonstração as contas usam os valores padrão.</div>}
+        {isDemo && <div className="text-legenda text-texto-2 leading-relaxed">No modo demonstração as contas usam os valores padrão.</div>}
         <PrimaryButton onClick={() => aplicar({ ...campos })} data-testid="contab-aplicar">Recalcular</PrimaryButton>
       </div>
     </Recolhe>
@@ -242,8 +242,8 @@ export default function Contabilidade() {
         <Aviso className="mt-3" />
         <div className="flex items-end justify-between gap-3 mt-3">
           <div>
-            <div className="text-[0.75rem] text-muted">Renda por mês na simulação</div>
-            <div className="font-num text-[1.75rem] leading-none text-greenText mt-1" data-testid="contab-renda">{reais(ponto.receita)}</div>
+            <div className="text-legenda text-texto-2">Renda por mês na simulação</div>
+            <div className="font-num text-numero-grande leading-none text-marca-texto mt-1" data-testid="contab-renda">{reais(ponto.receita)}</div>
           </div>
           {idxReal >= 0 && (
             <Chip ativo={idx === idxReal} onClick={() => setEscolha(idxReal)} data-testid="contab-minha-renda">Minha renda no app</Chip>
@@ -256,7 +256,7 @@ export default function Contabilidade() {
           step={1}
           value={idx}
           onChange={(e) => setEscolha(Number(e.target.value))}
-          className="w-full h-11 accent-[rgb(var(--c-marca))] mt-1"
+          className="w-full h-11 accent-[rgb(var(--cor-marca))] mt-1"
           aria-label={`Renda mensal simulada: ${reais(ponto.receita)}`}
           aria-valuetext={reais(ponto.receita)}
           data-testid="contab-slider"
@@ -270,17 +270,17 @@ export default function Contabilidade() {
           descricao={`Com ${reais(ponto.receita)} por mês: ${disponiveis.map((c) => `${nomeCenario(c)}, imposto e encargos ${reais(c.total)} e sobra ${reais(c.liquido)}`).join("; ")}.`}
         />
         {d.rendaReal?.mesesComRenda > 0 ? (
-          <div className="text-[0.75rem] text-muted mt-3 leading-relaxed">
+          <div className="text-legenda text-texto-2 mt-3 leading-relaxed">
             Sua média no app: {reais(d.rendaReal.mediaMensal)} por mês, em {d.rendaReal.mesesComRenda} {d.rendaReal.mesesComRenda === 1 ? "mês" : "meses"} com mensalidade paga.
           </div>
         ) : (
-          <div className="text-[0.75rem] text-muted mt-3 leading-relaxed">Quando houver mensalidades pagas no Financeiro, a sua renda do app aparece aqui.</div>
+          <div className="text-legenda text-texto-2 mt-3 leading-relaxed">Quando houver mensalidades pagas no Financeiro, a sua renda do app aparece aqui.</div>
         )}
       </Card>
 
       <Card className="mt-3" data-testid="contab-carga">
         <RotuloCampo>Quanto do que você recebe vai embora</RotuloCampo>
-        <div className="text-[0.75rem] text-muted mb-2 leading-relaxed">Imposto e encargos em % da renda, em cada forma de trabalhar. Toque numa coluna para ver os números.</div>
+        <div className="text-legenda text-texto-2 mb-2 leading-relaxed">Imposto e encargos em % da renda, em cada forma de trabalhar. Toque numa coluna para ver os números.</div>
         <GraficoBarras
           colunas={colunasCarga}
           unidade="%"
@@ -309,8 +309,8 @@ export default function Contabilidade() {
       <Recolhe titulo="Para saber mais" resumo={`Fontes oficiais, vistas em ${new Date(`${ref.atualizadoEm}T12:00:00`).toLocaleDateString("pt-BR")}`} icon={IconList} data-testid="contab-fontes">
         <ul className="space-y-1">
           {ref.fontes.map((f) => (
-            <li key={f.id} className="text-[0.8125rem] leading-relaxed">
-              <a href={f.url} target="_blank" rel="noreferrer" className="block min-h-[44px] py-2 font-bold text-greenText underline underline-offset-2">{f.titulo}</a>
+            <li key={f.id} className="text-apoio leading-relaxed">
+              <a href={f.url} target="_blank" rel="noreferrer" className="block min-h-[44px] py-2 font-bold text-marca-texto underline underline-offset-2">{f.titulo}</a>
             </li>
           ))}
         </ul>

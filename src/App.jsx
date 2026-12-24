@@ -1,9 +1,14 @@
 import React, { Suspense, lazy, useEffect, useState } from "react";
-import { Routes, Route, Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { Routes, Route, Navigate, Outlet, useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import { AuthProvider, useAuth } from "./hooks/useAuth";
 import { Spinner } from "./components/ui";
 import { ToastProvider, useToast } from "./components/Toast";
-import { getMessaging, onMessage } from "firebase/messaging";
+import { VERSAO, haVersaoNova, emTelaOcupada } from "./lib/versao";
+import { aCadaComAbaVisivel } from "./lib/relogioVisivel";
+import { criarMemoriaDeRolagem, restaurarRolagem } from "./lib/rolagem";
+import { MODO_DEMO } from "./lib/modoDemo";
+import ErrorBoundary from "./components/ErrorBoundary";
+import { instalarCapturaDeErros } from "./lib/erros";
 import { firebaseApp, FIREBASE_CONFIGURED } from "./lib/firebase";
 import { caminhoInterno } from "./lib/avisos";
 import { TreinoAlunoProvider } from "./context/TreinoAluno";
@@ -15,7 +20,10 @@ import Login from "./pages/Login";
 import Confirmando from "./pages/Confirmando";
 import DefinirSenha from "./pages/DefinirSenha";
 const Termo = lazy(() => import("./pages/aluno/Termo"));
+// Vitrine de componentes: só existe no servidor de desenvolvimento (some do pacote publicado).
+const Componentes = import.meta.env.DEV ? lazy(() => import("./pages/dev/Componentes")) : null;
 const BoasVindas = lazy(() => import("./pages/BoasVindas"));
+const DemoEntrada = lazy(() => import("./pages/DemoEntrada"));
 const Privacidade = lazy(() => import("./pages/Privacidade"));
 const Comecar = lazy(() => import("./pages/Comecar"));
 const CadastroAluno = lazy(() => import("./pages/CadastroAluno"));
@@ -27,6 +35,7 @@ const AlunoLayout = lazy(() => import("./pages/aluno/AlunoLayout"));
 const Feed = lazy(() => import("./pages/aluno/Feed"));
 const Avisos = lazy(() => import("./pages/aluno/Avisos"));
 const DicasAluno = lazy(() => import("./pages/aluno/Dicas"));
+const MeusVideos = lazy(() => import("./pages/aluno/MeusVideos"));
 const DiagnosticoAluno = lazy(() => import("./pages/aluno/Diagnostico"));
 const TestesPedidos = lazy(() => import("./pages/aluno/Testes"));
 const Avaliacao = lazy(() => import("./pages/aluno/Avaliacao"));
@@ -36,7 +45,6 @@ const Cardio = lazy(() => import("./pages/aluno/Cardio"));
 const CorridaAluno = lazy(() => import("./pages/aluno/Corrida"));
 const Treino = lazy(() => import("./pages/aluno/Treino"));
 const Sessao = lazy(() => import("./pages/aluno/Sessao"));
-const TreinoExercicio = lazy(() => import("./pages/aluno/TreinoExercicio"));
 const Pagamentos = lazy(() => import("./pages/aluno/Pagamentos"));
 const Mensagens = lazy(() => import("./pages/aluno/Mensagens"));
 const PerfilAluno = lazy(() => import("./pages/aluno/Perfil"));
@@ -52,29 +60,21 @@ const PaginaPlano = lazy(() => import("./components/vendas/PaginaPlano"));
 const CardioTreinador = lazy(() => import("./pages/treinador/Cardio"));
 const Treinos = lazy(() => import("./pages/treinador/Treinos"));
 const AlunoDetalhe = lazy(() => import("./pages/treinador/AlunoDetalhe"));
+const MensagensEAvisos = lazy(() => import("./pages/treinador/MensagensEAvisos"));
+const Regras = lazy(() => import("./pages/treinador/Regras"));
 const MensagensAluno = lazy(() => import("./pages/treinador/MensagensAluno"));
 const SuporteLista = lazy(() => import("./pages/suporte/SuporteLista"));
 const SuporteChamado = lazy(() => import("./pages/suporte/SuporteChamado"));
 const GerarPlano = lazy(() => import("./pages/treinador/GerarPlano"));
 const GerarCorrida = lazy(() => import("./pages/treinador/GerarCorrida"));
 const RelatorioAluno = lazy(() => import("./pages/treinador/RelatorioAluno"));
-const Videos = lazy(() => import("./pages/treinador/Videos"));
-const Recados = lazy(() => import("./pages/treinador/Recados"));
 const Financeiro = lazy(() => import("./pages/treinador/Financeiro"));
-const Notificacao = lazy(() => import("./pages/treinador/Notificacao"));
-const Comunicar = lazy(() => import("./pages/treinador/Comunicar"));
-const DicasAlunos = lazy(() => import("./pages/treinador/DicasAlunos"));
-const Caixa = lazy(() => import("./pages/treinador/Caixa"));
-const Automacoes = lazy(() => import("./pages/treinador/Automacoes"));
-const Combinados = lazy(() => import("./pages/treinador/Combinados"));
-const Retencao = lazy(() => import("./pages/treinador/Retencao"));
 const ConvidarAlunos = lazy(() => import("./pages/treinador/ConvidarAlunos"));
 const Plano = lazy(() => import("./pages/treinador/Plano"));
 const Contabilidade = lazy(() => import("./pages/treinador/Contabilidade"));
 const Vender = lazy(() => import("./pages/treinador/Vender"));
 const AvaliacaoAvulsa = lazy(() => import("./pages/treinador/AvaliacaoAvulsa"));
 const ModelosAvaliacao = lazy(() => import("./pages/treinador/ModelosAvaliacao"));
-const PublicarRelatorio = lazy(() => import("./pages/treinador/PublicarRelatorio"));
 const PerfilTreinador = lazy(() => import("./pages/treinador/Perfil"));
 const Atendimento = lazy(() => import("./pages/treinador/Atendimento"));
 const Agenda = lazy(() => import("./pages/Agenda"));
@@ -96,13 +96,23 @@ const AdminMais = lazy(() => import("./pages/admin/AdminMais"));
 const AdminRegistro = lazy(() => import("./pages/admin/AdminRegistro"));
 const AdminTutorial = lazy(() => import("./pages/admin/AdminTutorial"));
 
+// Rotas antigas (links de push, e-mails e atalhos salvos) continuam abrindo: levam ao novo lugar e mantêm os parâmetros que vieram junto.
+function Para({ to }) {
+  const { search } = useLocation();
+  const [caminho, destino = ""] = to.split("?");
+  const p = new URLSearchParams(destino);
+  new URLSearchParams(search).forEach((v, k) => { if (!p.has(k)) p.set(k, v); });
+  const q = p.toString();
+  return <Navigate to={q ? `${caminho}?${q}` : caminho} replace />;
+}
+
 function RequireRole({ role, children }) {
   const { role: currentRole, loading, precisaDefinirSenha, profile, isDemo } = useAuth();
   const { pathname, search } = useLocation();
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <Spinner size={24} color="rgb(var(--c-marca))" />
+        <Spinner size={24} color="rgb(var(--cor-marca))" />
       </div>
     );
   }
@@ -118,13 +128,39 @@ function RequireRole({ role, children }) {
   return children;
 }
 
-// Ao trocar de tela a página volta ao topo (antes a nova tela abria na posição
-// de rolagem da anterior).
+// Tela nova abre no topo (antes abria na posição de rolagem da anterior). Voltar (botão do aparelho ou voltar do app) retoma o ponto
+// em que a pessoa estava, mesmo que a lista ainda esteja carregando.
 function ScrollToTop() {
-  const { pathname } = useLocation();
+  const { pathname, key } = useLocation();
+  const tipo = useNavigationType();
+  const memoria = React.useRef(criarMemoriaDeRolagem());
+  const atual = React.useRef({ chave: key, y: 0, pathname });
   React.useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [pathname]);
+    const aoRolar = () => { atual.current.y = window.scrollY; };
+    window.addEventListener("scroll", aoRolar, { passive: true });
+    return () => window.removeEventListener("scroll", aoRolar);
+  }, []);
+  React.useLayoutEffect(() => {
+    const anterior = atual.current;
+    if (anterior.chave === key) return undefined;
+    memoria.current.guardar(anterior.chave, anterior.y);
+    atual.current = { chave: key, y: 0, pathname };
+    const alvo = tipo === "POP" ? memoria.current.ler(key) : null;
+    if (alvo != null && alvo > 0) {
+      const cancelar = restaurarRolagem({ alvo, rolar: (y) => { window.scrollTo(0, y); return window.scrollY; } });
+      const parar = () => cancelar();
+      window.addEventListener("touchstart", parar, { once: true, passive: true });
+      window.addEventListener("wheel", parar, { once: true, passive: true });
+      return () => {
+        parar();
+        window.removeEventListener("touchstart", parar);
+        window.removeEventListener("wheel", parar);
+      };
+    }
+    // Trocar só a aba (?aba=) na mesma tela não rola; tela diferente abre no topo.
+    if (anterior.pathname !== pathname || tipo === "POP") window.scrollTo(0, 0);
+    return undefined;
+  }, [key, pathname, tipo]);
   return null;
 }
 
@@ -133,7 +169,7 @@ function ScrollToTop() {
 function TelaCarregando() {
   return (
     <div className="min-h-screen flex items-center justify-center">
-      <Spinner size={24} color="rgb(var(--c-marca))" />
+      <Spinner size={24} color="rgb(var(--cor-marca))" />
     </div>
   );
 }
@@ -161,7 +197,7 @@ function AvisoContaErrada() {
     window.location.assign("/");
   };
   return (
-    <div role="alert" className="fixed top-0 inset-x-0 z-[80] bg-ink text-white px-4 py-3 text-[0.8125rem] leading-snug flex items-center gap-3 shadow-lg">
+    <div role="alert" className="fixed top-0 inset-x-0 z-[80] bg-texto text-white px-4 py-3 text-apoio leading-snug flex items-center gap-3 shadow-flutuante">
       <div className="flex-1">Esse aviso era para a conta de {NOME_PAPEL[para]}, mas este aparelho está na conta de {NOME_PAPEL[role]}.</div>
       <button onClick={sair} className="font-extrabold underline flex-shrink-0 min-h-[44px]">Trocar de conta</button>
       <button onClick={() => { window.sessionStorage.removeItem("aviso:para"); setPara(null); }} aria-label="Fechar" className="min-h-[44px] px-2 flex-shrink-0">✕</button>
@@ -185,18 +221,24 @@ function OuvirPush() {
   }, [navigate]);
   React.useEffect(() => {
     if (!FIREBASE_CONFIGURED || typeof Notification === "undefined" || Notification.permission !== "granted") return undefined;
+    // O módulo de mensagens só é baixado quando há permissão de aviso (quem nunca ativou não paga esse peso na abertura).
     let parar = () => {};
-    try {
+    let saiu = false;
+    import("firebase/messaging").then(({ getMessaging, onMessage }) => {
+      if (saiu) return;
       parar = onMessage(getMessaging(firebaseApp), (payload) => {
         const n = payload.notification || {};
         const destino = caminhoInterno(payload.data && payload.data.destino, RAIZES_DE_AVISO);
         window.dispatchEvent(new Event("avisos:novo"));
         toast([n.title, n.body].filter(Boolean).join(": ") || "Novo aviso", "ok", destino ? { rotulo: "Abrir", onClick: () => navigate(destino) } : null);
       });
-    } catch {
+    }).catch(() => {
       /* sem suporte a mensagens neste navegador */
-    }
-    return () => parar();
+    });
+    return () => {
+      saiu = true;
+      parar();
+    };
   }, [navigate, toast]);
   return null;
 }
@@ -211,8 +253,8 @@ function SessaoComBarra() {
   );
 }
 
-// Só no modo demonstração (sem Firebase ou VITE_ENABLE_DEMO): telas que precisam de login real para aparecer.
-const MODO_DEMO = !FIREBASE_CONFIGURED || import.meta.env.VITE_ENABLE_DEMO === "true";
+// Demonstração pública (lib/modoDemo.js): telas que precisam de login real para aparecer.
+
 
 // Contexto do bracelete do aluno atendido, montado uma vez para todas as telas do personal. Só trabalha dentro de um atendimento
 // (/treinador/atendimento/:id ou /atendimento/:id/treino); nas outras telas fica parado.
@@ -244,19 +286,57 @@ function BraceleteDoAtendimento() {
   );
 }
 
+// Versão nova publicada: ao voltar ao app (e de meia em meia hora) confere /versao.json e OFERECE atualizar. Nunca recarrega sozinho
+// e espera quando a pessoa está no meio de um treino, aula ou atendimento.
+function AvisoVersaoNova() {
+  const toast = useToast();
+  const { pathname } = useLocation();
+  const caminho = React.useRef(pathname);
+  caminho.current = pathname;
+  React.useEffect(() => {
+    if (!import.meta.env.PROD) return undefined;
+    let avisada = false;
+    const conferir = async () => {
+      if (avisada || document.visibilityState !== "visible" || emTelaOcupada(caminho.current)) return;
+      try {
+        const r = await fetch(`/versao.json?_=${Date.now()}`, { cache: "no-store" });
+        if (!r.ok) return;
+        if (haVersaoNova(VERSAO, await r.json())) {
+          avisada = true;
+          toast("Há uma versão nova do app.", "ok", { rotulo: "Atualizar", onClick: () => window.location.reload() });
+        }
+      } catch {
+        /* sem rede: confere na próxima */
+      }
+    };
+    const aoVoltar = () => conferir();
+    document.addEventListener("visibilitychange", aoVoltar);
+    const pararRelogio = aCadaComAbaVisivel(conferir, 30 * 60 * 1000);
+    navigator.serviceWorker?.getRegistration?.().then((reg) => reg && reg.update().catch(() => {}));
+    return () => {
+      document.removeEventListener("visibilitychange", aoVoltar);
+      pararRelogio();
+    };
+  }, [toast]);
+  return null;
+}
+
 function AppRoutes() {
   return (
     <Suspense fallback={<TelaCarregando />}>
     <ScrollToTop />
     <AvisoContaErrada />
     <OuvirPush />
+    <AvisoVersaoNova />
     <Routes>
       <Route path="/" element={<Login />} />
       <Route path="/confirmando" element={<Confirmando />} />
       <Route path="/definir-senha" element={<DefinirSenha />} />
       <Route path="/termo" element={<Termo />} />
       <Route path="/boas-vindas" element={<BoasVindas />} />
+      <Route path="/demo" element={<DemoEntrada />} />
       <Route path="/privacidade" element={<Privacidade />} />
+      {Componentes && <Route path="/dev/componentes" element={<Componentes />} />}
       <Route path="/comecar" element={<Comecar />} />
       <Route path="/cadastro-aluno" element={<CadastroAluno />} />
       {MODO_DEMO && <Route path="/demo-aguardando" element={<AguardandoAprovacao demoAluno={{ nome: "Paula Mendes", email: "paula@exemplo.com", marca: "Ana Fit", treinadorNome: "Ana Souza", treinadorWhatsapp: "11912345678" }} />} />}
@@ -285,6 +365,7 @@ function AppRoutes() {
         <Route index element={<Feed />} />
         <Route path="avisos" element={<Avisos />} />
         <Route path="dicas" element={<DicasAluno />} />
+        <Route path="videos" element={<MeusVideos />} />
         <Route path="diagnostico" element={<DiagnosticoAluno />} />
         <Route path="testes" element={<TestesPedidos />} />
         <Route path="recibo/:id" element={<Recibo />} />
@@ -295,7 +376,6 @@ function AppRoutes() {
         <Route path="cardio" element={<Cardio />} />
         <Route path="corrida" element={<CorridaAluno />} />
         <Route path="treino" element={<Treino />} />
-        <Route path="treino/exercicio/:exercicioId" element={<TreinoExercicio />} />
         <Route path="pagamentos" element={<Pagamentos />} />
         <Route path="mensagens" element={<Mensagens />} />
         <Route path="agenda" element={<Agenda papel="aluno" />} />
@@ -356,6 +436,8 @@ function AppRoutes() {
         <Route path="atencao" element={<Atencao />} />
         <Route path="preparado" element={<Preparado />} />
         <Route path="mais" element={<Mais />} />
+        <Route path="mensagens" element={<MensagensEAvisos />} />
+        <Route path="regras" element={<Regras />} />
         <Route path="suporte" element={<SuporteLista papel="treinador" />} />
         <Route path="suporte/:id" element={<SuporteChamado papel="treinador" />} />
         <Route path="tutorial" element={<TutorialTreinador />} />
@@ -363,24 +445,24 @@ function AppRoutes() {
         <Route path="alunos/:alunoId/gerar-corrida" element={<GerarCorrida />} />
         <Route path="alunos/:alunoId/relatorio" element={<RelatorioAluno />} />
         <Route path="alunos/:alunoId/laudo/:id" element={<Laudo />} />
-        <Route path="videos" element={<Videos />} />
-        <Route path="recados" element={<Recados />} />
+        <Route path="videos" element={<Para to="/treinador/mensagens?tipo=videos" />} />
+        <Route path="recados" element={<Para to="/treinador/mensagens?aba=enviar&formato=video" />} />
         <Route path="financeiro" element={<Financeiro />} />
-        <Route path="notificacao" element={<Notificacao />} />
-        <Route path="comunicar" element={<Comunicar />} />
-        <Route path="dicas" element={<DicasAlunos />} />
+        <Route path="notificacao" element={<Para to="/treinador/mensagens?aba=enviar&formato=aviso" />} />
+        <Route path="comunicar" element={<Para to="/treinador/mensagens" />} />
+        <Route path="dicas" element={<Para to="/treinador/mensagens?aba=enviar&formato=dica" />} />
         <Route path="recibo/:id" element={<Recibo />} />
-        <Route path="caixa" element={<Caixa />} />
-        <Route path="automacoes" element={<Automacoes />} />
-        <Route path="combinados" element={<Combinados />} />
-        <Route path="retencao" element={<Retencao />} />
+        <Route path="caixa" element={<Para to="/treinador/mensagens" />} />
+        <Route path="automacoes" element={<Para to="/treinador/regras?aba=avisos" />} />
+        <Route path="combinados" element={<Para to="/treinador/regras" />} />
+        <Route path="retencao" element={<Navigate to="/treinador/atencao" replace />} />
         <Route path="convidar" element={<ConvidarAlunos />} />
         <Route path="plano" element={<Plano />} />
         <Route path="contabilidade" element={<Contabilidade />} />
         <Route path="vender" element={<Vender />} />
         <Route path="avaliacao-avulsa" element={<AvaliacaoAvulsa />} />
         <Route path="modelos" element={<ModelosAvaliacao />} />
-        <Route path="publicar-relatorio" element={<PublicarRelatorio />} />
+        <Route path="publicar-relatorio" element={<Para to="/treinador/mensagens?aba=enviar&formato=relatorio" />} />
         <Route path="perfil" element={<PerfilTreinador />} />
       </Route>
       </Route>
@@ -411,31 +493,11 @@ function AppRoutes() {
   );
 }
 
-// Evita a tela em branco quando algum componente quebra: mostra uma saída.
-class ErrorBoundary extends React.Component {
-  state = { erro: false, atualizou: false };
-  static getDerivedStateFromError(erro) {
-    // Depois de uma versão nova, uma aba que já estava aberta pede um arquivo antigo que não existe mais: não é defeito, só falta recarregar.
-    const msg = String((erro && erro.message) || "");
-    return { erro: true, atualizou: /dynamically imported module|Importing a module script failed|Loading chunk|Unexpected token '<'/i.test(msg) };
-  }
-  render() {
-    if (!this.state.erro) return this.props.children;
-    return (
-      <div className="min-h-screen flex flex-col items-center justify-center gap-4 px-7 text-center">
-        <div className="font-display font-bold text-lg">{this.state.atualizou ? "O app foi atualizado" : "Algo deu errado"}</div>
-        <div className="text-[0.78125rem] text-muted">{this.state.atualizou ? "Toque em recarregar para abrir a versão nova." : "Tente recarregar a página. Se continuar, avise seu treinador."}</div>
-        <button onClick={() => window.location.assign("/")} className="bg-green text-onGreen font-extrabold text-[0.8125rem] px-6 py-3 rounded-[14px]">
-          Recarregar
-        </button>
-      </div>
-    );
-  }
-}
+instalarCapturaDeErros();
 
 export default function App() {
   return (
-    <ErrorBoundary>
+    <ErrorBoundary area="app">
       <AuthProvider>
         <ToastProvider>
           <AppRoutes />

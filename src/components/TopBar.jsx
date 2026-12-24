@@ -14,19 +14,26 @@ import CapaMarca from "./CapaMarca";
 
 const ROTULO_PAPEL = { aluno: "Aluno", treinador: "Treinador", admin: "Administração" };
 
+// Os ícones do topo levam o nome escrito embaixo (o desenho sozinho não ensina o que o botão faz).
+const BOTAO_TOPO = "relative min-w-[48px] h-12 px-1 flex flex-col items-center justify-center gap-1 text-sobre-marca rounded-controle toque";
+
 // Sino com contador. Abre um painel flutuante sobre a tela atual: cada aviso leva direto ao assunto.
 // Aluno: o feed do personal. Treinador: o que os alunos fizeram e espera resposta.
 function Sino() {
   const [aberto, setAberto] = useState(false);
   const { pathname } = useLocation();
   const avisos = useAvisos();
-  const contagem = avisos.naoLidos;
+  // Na Atenção o número já está no menu: o sino não repete (D1).
+  const contagem = avisos.papel === "treinador" && pathname.startsWith("/treinador/atencao") ? 0 : avisos.naoLidos;
   useEffect(() => setAberto(false), [pathname]);
   return (
     <>
-      <button onClick={() => setAberto(true)} aria-haspopup="dialog" aria-label={contagem > 0 ? `Avisos, ${contagem} novos` : "Avisos"} className="relative w-11 h-11 flex items-center justify-center text-onGreen rounded-[12px]">
-        <IconBell size={20} />
-        {contagem > 0 && <span key={contagem} className="selo-pop absolute top-1.5 right-1 min-w-[17px] h-[17px] px-1 rounded-[5px] bg-onGreen text-green text-[0.6875rem] font-extrabold flex items-center justify-center">{contagem > 9 ? "9+" : contagem}</span>}
+      <button onClick={() => setAberto(true)} aria-haspopup="dialog" aria-label={contagem > 0 ? `Avisos, ${contagem} novos` : "Avisos"} className={BOTAO_TOPO}>
+        <span className="relative flex items-center justify-center h-6">
+          <IconBell size={20} />
+          {contagem > 0 && <span key={contagem} className="selo-pop absolute -top-1 -right-2.5 min-w-[17px] h-[17px] px-1 rounded-segmento bg-sobre-marca text-marca text-selo font-extrabold flex items-center justify-center">{contagem > 9 ? "9+" : contagem}</span>}
+        </span>
+        <span className="text-selo font-bold leading-none" aria-hidden="true">Avisos</span>
       </button>
       {aberto && <PainelAvisos papel={avisos.papel} avisos={avisos} onClose={() => setAberto(false)} />}
     </>
@@ -39,9 +46,10 @@ export default function TopBar({ papel, onSair, treinador, aluno }) {
   const [aberto, setAberto] = useState(false);
   const [escala, setEscala] = useState(escalaAtual);
   const [modoTema, setModoTema] = useState(modoSalvo);
-  const { firebaseUser, profile } = useAuth();
+  const { firebaseUser, profile, isDemo } = useAuth();
   const navigate = useNavigate();
-  const nome = profile?.treinador?.nome || profile?.aluno?.nome || ROTULO_PAPEL[papel] || "Foco";
+  const nomeDaPessoa = profile?.treinador?.nome || treinador?.nome || profile?.aluno?.nome || aluno?.nome || "";
+  const nome = nomeDaPessoa || ROTULO_PAPEL[papel] || "Foco";
   const fotoUrl = profile?.treinador?.fotoUrl || profile?.aluno?.fotoUrl || profile?.admin?.fotoUrl || null;
   const { pathname } = useLocation();
   const inicio = ehInicio(pathname);
@@ -69,8 +77,8 @@ export default function TopBar({ papel, onSair, treinador, aluno }) {
           <div className="min-w-0 flex-1">
             {inicio ? (
               <>
-                <div className="font-extrabold text-[1.0625rem] leading-tight truncate">Olá, {primeiro}</div>
-                <div className="text-[0.75rem] opacity-80 mt-0.5 first-letter:uppercase truncate">{dia}</div>
+                <div className="font-extrabold text-secao leading-tight truncate">{nomeDaPessoa ? `Olá, ${primeiro}` : "Olá"}</div>
+                <div className="text-legenda opacity-80 mt-0.5 first-letter:uppercase truncate">{dia}</div>
               </>
             ) : (
               <div className="rotulo-atleta opacity-80 truncate" data-testid="identidade-topo">{ident?.nome || (papel === "admin" ? "Foco Personal · Administração" : "Foco Personal")}</div>
@@ -80,13 +88,15 @@ export default function TopBar({ papel, onSair, treinador, aluno }) {
           </div>
           <div className="flex items-center flex-shrink-0">
             {papel === "aluno" && (
-              <button onClick={() => navigate("/aluno/agenda")} aria-label="Agenda" className="w-11 h-11 flex items-center justify-center text-onGreen rounded-[12px] toque">
-                <IconCalendar size={20} />
+              <button onClick={() => navigate("/aluno/agenda")} aria-label="Agenda" className={BOTAO_TOPO}>
+                <span className="flex items-center justify-center h-6"><IconCalendar size={20} /></span>
+                <span className="text-selo font-bold leading-none" aria-hidden="true">Agenda</span>
               </button>
             )}
             {(papel === "aluno" || papel === "treinador") && <Sino />}
-            <button onClick={() => setAberto(true)} aria-label="Menu da conta" aria-haspopup="dialog" className="flex-shrink-0 rounded-[12px] toque">
-              <Avatar initials={iniciais} src={fotoUrl} size={44} sobreCampo />
+            <button onClick={() => setAberto(true)} aria-label="Menu da conta" aria-haspopup="dialog" className={`${BOTAO_TOPO} flex-shrink-0`}>
+              <Avatar initials={iniciais} src={fotoUrl} size={30} sobreCampo />
+              <span className="text-selo font-bold leading-none" aria-hidden="true">Conta</span>
             </button>
           </div>
         </div>
@@ -99,9 +109,9 @@ export default function TopBar({ papel, onSair, treinador, aluno }) {
 
       {aberto && (
         <Sheet title="Minha conta" onClose={() => setAberto(false)}>
-          {firebaseUser?.email && <div className="text-[0.75rem] text-muted mb-4 break-all">{firebaseUser.email}</div>}
+          {firebaseUser?.email && <div className="text-legenda text-texto-2 mb-4 break-all">{firebaseUser.email}</div>}
 
-          <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mb-2">Aparência</div>
+          <div className="text-legenda font-bold tracking-wider uppercase text-texto-2 mb-2">Aparência</div>
           <div className="grid grid-cols-3 gap-2 mb-5" role="radiogroup" aria-label="Tema">
             {MODOS_TEMA.map((m) => (
               <button
@@ -112,14 +122,14 @@ export default function TopBar({ papel, onSair, treinador, aluno }) {
                   salvarTema(m.valor);
                   setModoTema(m.valor);
                 }}
-                className={`min-h-[44px] rounded-xl border-2 text-[0.75rem] font-bold ${modoTema === m.valor ? "bg-greenDim border-green text-greenText" : "border-line text-muted"}`}
+                className={`min-h-[44px] rounded-controle border-2 text-legenda font-bold ${modoTema === m.valor ? "bg-marca-fraca border-marca text-marca-texto" : "border-linha text-texto-2"}`}
               >
                 {m.rotulo}
               </button>
             ))}
           </div>
 
-          <div className="text-[0.75rem] font-bold tracking-wider uppercase text-muted mb-2">Tamanho do texto</div>
+          <div className="text-legenda font-bold tracking-wider uppercase text-texto-2 mb-2">Tamanho do texto</div>
           <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Tamanho do texto">
             {ESCALAS.map((e) => (
               <button
@@ -127,22 +137,23 @@ export default function TopBar({ papel, onSair, treinador, aluno }) {
                 role="radio"
                 aria-checked={escala === e.valor}
                 onClick={() => escolher(e.valor)}
-                className={`min-h-[44px] rounded-xl border text-[0.75rem] font-bold ${escala === e.valor ? "bg-greenDim border-green text-greenText" : "border-line text-muted"}`}
+                className={`min-h-[44px] rounded-controle border text-legenda font-bold ${escala === e.valor ? "bg-marca-fraca border-marca text-marca-texto" : "border-linha text-texto-2"}`}
               >
                 {e.rotulo}
               </button>
             ))}
           </div>
 
-          {papel === "treinador" && (
+          {isDemo && (
             <div className="mt-5">
-              <OutlineButton onClick={() => { setAberto(false); navigate("/treinador/perfil"); }}>Perfil e configurações</OutlineButton>
+              <OutlineButton onClick={() => window.location.reload()} data-testid="reiniciar-demo">Reiniciar demonstração</OutlineButton>
+              <p className="text-legenda text-texto-2 mt-1.5 leading-snug">Volta os dados de exemplo ao começo. Você continua na demonstração.</p>
             </div>
           )}
           <div className="mt-5">
             <OutlineButton onClick={onSair}>Sair da conta</OutlineButton>
           </div>
-          <RodapeSistema className="mt-6 pt-4 border-t border-line" />
+          <RodapeSistema className="mt-6 pt-4 border-t border-linha" />
         </Sheet>
       )}
     </>

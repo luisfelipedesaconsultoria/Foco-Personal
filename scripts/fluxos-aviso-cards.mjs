@@ -28,11 +28,14 @@ console.log("Aviso da aula: opcional, com texto e escolha de alunos");
 {
   const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/cardio&tema=claro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
     await esperarTexto("Abrir sala da aula", 12000);
-    confere(await temTexto("Avisar os alunos no sininho"), "o formulário da aula tem a opção de avisar no sininho");
-    confere(!(await ev(`!!document.querySelector('[data-testid="texto-do-aviso"]')`)), "começa desligado: sem texto nem lista de alunos");
+    confere(await temTexto("Avisar os alunos agora?"), "o formulário da aula pergunta Avisar os alunos agora?");
+    confere(await ev(`!!document.querySelector('[data-testid="texto-do-aviso"]')`), "começa ligado (padrão da pergunta): aparece o campo de texto do aviso");
     await ev(`document.querySelector('[data-testid="aviso-da-aula"] [role="switch"]').click()`);
     await dormir(400);
-    confere(await ev(`!!document.querySelector('[data-testid="texto-do-aviso"]')`), "ligado, aparece o campo de texto do aviso");
+    confere(!(await ev(`!!document.querySelector('[data-testid="texto-do-aviso"]')`)), "desligado, some o texto e a lista (a sala abre em silêncio, bom para testar)");
+    await ev(`document.querySelector('[data-testid="aviso-da-aula"] [role="switch"]').click()`);
+    await dormir(400);
+    confere(await ev(`!!document.querySelector('[data-testid="texto-do-aviso"]')`), "ligado de novo, volta o campo de texto do aviso");
     await ev(`(() => { const t = document.querySelector('[data-testid="texto-do-aviso"]'); Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set.call(t, "Traga uma toalha"); t.dispatchEvent(new Event("input", { bubbles: true })); })()`);
     await ev(`document.querySelector('[data-testid="aviso-escolher"]').click()`);
     await dormir(800);

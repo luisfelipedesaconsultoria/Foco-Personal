@@ -113,16 +113,14 @@ for (const tema of ["escuro", "claro"]) {
   confere(!erros.some(ruido), `(${tema}) sem erros de console`);
 }
 
-// o atalho no botão +
+// o atalho nas Vendas avulsas do Financeiro (saiu do botão +, que só tem verbos do dia a dia)
 {
-  const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador&tema=escuro`, async ({ ev, esperarTexto }) => {
-    await esperarTexto("Hoje", 12000);
-    await ev(`document.querySelector('button[aria-label="Ações rápidas"]').click()`);
-    confere(await esperarTexto("Avaliação avulsa", 6000), "o botão + tem o atalho Avaliação avulsa");
-    await ev(`[...document.querySelectorAll('[data-testid="acoes-treinador"] button')].find((b) => b.innerText.includes('Avaliação avulsa')).click()`);
+  const { erros } = await sessao(`${base}?demo=treinador&ir=${encodeURIComponent("/treinador/financeiro#vendas")}&tema=escuro`, async ({ ev, esperarTexto }) => {
+    confere(await esperarTexto("Avaliação avulsa", 12000), "as Vendas avulsas do Financeiro têm o atalho Avaliação avulsa");
+    await ev(`document.querySelector('[data-testid="vendas-avaliacao-avulsa"]').click()`);
     confere(await esperarTexto("Quem será avaliado", 6000), "tocar em Avaliação avulsa abre a tela");
   }, { altura: 844 });
-  confere(!erros.some(ruido), "(+) sem erros de console");
+  confere(!erros.some(ruido), "(Financeiro) sem erros de console");
 }
 
 console.log(falhas ? `\n${falhas} falha(s)` : "\nTudo certo");

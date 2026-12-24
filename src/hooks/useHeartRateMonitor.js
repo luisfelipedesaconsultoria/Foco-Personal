@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { HeartRateMonitor, isBluetoothSupported } from "../lib/bluetoothHeartRate";
+import { criarSensorFC, suportaSensorFC, aoReceberFC } from "../lib/sensorFC";
 import { estimateMaxHR, getHRZone, caloriesPerMinute, kJtoKcal } from "../lib/calorieCalc";
 import { somarNaZona } from "../lib/aoVivo";
 
@@ -11,7 +11,7 @@ const ESPERA_RECONEXAO_MS = 3000;
 // Se o bracelete cair, tenta voltar sozinho (12 vezes, de 3 em 3 s) sem perder o que já foi medido.
 // `reconectar` volta ao mesmo bracelete na hora, sem abrir a lista do Bluetooth; `connect({ manterDados: true })` troca de bracelete.
 export function useHeartRateMonitor({ weightKg, age, gender, fcMax }) {
-  const supported = isBluetoothSupported();
+  const supported = suportaSensorFC();
   const [status, setStatus] = useState("idle"); // idle | connecting | connected | reconnecting | error
   const [deviceName, setDeviceName] = useState(null);
   const [bpm, setBpm] = useState(null);
@@ -85,8 +85,8 @@ export function useHeartRateMonitor({ weightKg, age, gender, fcMax }) {
     segIniRef.current = null;
   };
 
-  const aoLeitura = useCallback((e) => {
-    const { heartRate, energyExpended } = e.detail;
+  const aoLeitura = useCallback((leitura) => {
+    const { heartRate, energyExpended } = leitura;
     const { weightKg: peso, age: idade, gender: genero, maxHR: fc } = perfilRef.current;
     const now = Date.now();
     if (!contandoRef.current) {
@@ -157,7 +157,7 @@ export function useHeartRateMonitor({ weightKg, age, gender, fcMax }) {
       manualRef.current = false;
       try {
         monitorRef.current?.disconnect();
-        const monitor = new HeartRateMonitor();
+        const monitor = criarSensorFC();
         monitorRef.current = monitor;
         if (!manterDados) resetar();
         if (aguardar) {
@@ -166,7 +166,7 @@ export function useHeartRateMonitor({ weightKg, age, gender, fcMax }) {
         }
         lastSampleAtRef.current = Date.now();
 
-        monitor.addEventListener("heartrate", aoLeitura);
+        aoReceberFC(monitor, aoLeitura);
         monitor.addEventListener("battery", (e) => setBattery(e.detail.level));
         monitor.addEventListener("disconnected", () => {
           if (manualRef.current || monitorRef.current !== monitor) return;

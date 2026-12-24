@@ -29,9 +29,9 @@ const dia = (iso) => new Date(iso).toLocaleDateString("pt-BR", { day: "2-digit",
 function Miniatura({ video, ativo }) {
   const id = youtubeId(video);
   return (
-    <span className="relative w-12 h-12 rounded-[10px] overflow-hidden bg-surface2 flex-shrink-0 flex items-center justify-center border border-line" aria-hidden="true">
+    <span className="relative w-12 h-12 rounded-controle overflow-hidden bg-superficie-2 flex-shrink-0 flex items-center justify-center border border-linha" aria-hidden="true">
       {id ? <img src={miniatura(id)} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover" /> : null}
-      <span className={`relative w-5 h-5 rounded-full flex items-center justify-center ${id ? "bg-black/55" : ""}`}>{id ? <IconPlay size={9} color="#fff" filled /> : <span className="text-muted text-[0.6875rem] font-extrabold">{ativo ? "" : "·"}</span>}</span>
+      <span className={`relative w-5 h-5 rounded-full flex items-center justify-center ${id ? "bg-black/55" : ""}`}>{id ? <IconPlay size={9} color="#fff" filled /> : <span className="text-texto-2 text-selo font-extrabold">{ativo ? "" : "·"}</span>}</span>
     </span>
   );
 }
@@ -44,17 +44,17 @@ function Linha({ nome, ex, marcado, ultimo, def, onToggle, faltando, adaptado })
       aria-checked={marcado}
       onClick={onToggle}
       data-testid={`teste-escolher-${nome}`}
-      className={`w-full flex items-center gap-3 px-3 py-2 min-h-[64px] rounded-[14px] border-[1.5px] text-left toque ${marcado ? "border-green bg-greenDim" : "border-line bg-surface"} ${faltando ? "opacity-80" : ""}`}
+      className={`w-full flex items-center gap-3 px-3 py-2 min-h-[64px] rounded-cartao border-[1.5px] text-left toque ${marcado ? "border-marca bg-marca-fraca" : "border-linha bg-superficie"} ${faltando ? "opacity-80" : ""}`}
     >
       <Miniatura video={ex?.videoUrl} ativo={marcado} />
       <span className="min-w-0 flex-1">
-        <span className="block font-bold text-[0.9375rem] leading-snug line-clamp-2">{nomeLimpo(nome)}</span>
-        <span className="block text-[0.75rem] text-muted leading-snug truncate">
+        <span className="block font-bold text-corpo leading-snug line-clamp-2">{nomeLimpo(nome)}</span>
+        <span className="block text-legenda text-texto-2 leading-snug truncate">
           {faltando ? "Ainda não está na sua biblioteca · toque para criar" : `${adaptado ? "Adaptado · " : ""}${descricaoMedida(def)}${ultimo ? ` · último ${textoResultado(def, ultimo.v)} (${dia(ultimo.data)})` : " · primeira vez"}`}
         </span>
       </span>
-      <span className={`w-7 h-7 rounded-[9px] flex items-center justify-center flex-shrink-0 border-2 ${marcado ? "bg-green border-green text-onGreen" : "border-line text-transparent"}`}>
-        {faltando ? <IconPlus size={14} color="rgb(var(--c-muted))" /> : <IconCheck size={15} />}
+      <span className={`w-7 h-7 rounded-selo flex items-center justify-center flex-shrink-0 border-2 ${marcado ? "bg-marca border-marca text-sobre-marca" : "border-linha text-transparent"}`}>
+        {faltando ? <IconPlus size={14} color="rgb(var(--cor-texto-2))" /> : <IconCheck size={15} />}
       </span>
     </button>
   );
@@ -68,14 +68,14 @@ function Bateria({ b, completa, onToggle }) {
       onClick={onToggle}
       aria-pressed={completa}
       data-testid={`bateria-${b.id}`}
-      className={`flex-shrink-0 w-[10.5rem] min-h-[76px] rounded-[14px] border-[1.5px] px-3 py-2 text-left toque ${completa ? "border-green bg-greenDim" : "border-line bg-surface"}`}
+      className={`flex-shrink-0 w-[10.5rem] min-h-[76px] rounded-cartao border-[1.5px] px-3 py-2 text-left toque ${completa ? "border-marca bg-marca-fraca" : "border-linha bg-superficie"}`}
     >
       <span className="flex items-center gap-1.5">
-        <span className="font-extrabold text-[0.875rem] leading-tight flex-1 min-w-0 line-clamp-1">{b.nome}</span>
+        <span className="font-extrabold text-corpo leading-tight flex-1 min-w-0 line-clamp-1">{b.nome}</span>
         {completa && <IconCheck size={14} />}
       </span>
-      <span className="block text-[0.75rem] text-muted leading-snug mt-0.5 line-clamp-2">{b.detalhe}</span>
-      <span className="block text-[0.6875rem] font-extrabold text-greenText mt-1">{completa ? "Toque para tirar" : `${b.testes.length} testes`}</span>
+      <span className="block text-legenda text-texto-2 leading-snug mt-0.5 line-clamp-2">{b.detalhe}</span>
+      <span className="block text-selo font-extrabold text-marca-texto mt-1">{completa ? "Toque para tirar" : `${b.testes.length} testes`}</span>
     </button>
   );
 }
@@ -88,11 +88,11 @@ function ChipAdaptado({ rotulo, ativo, onToggle, teste }) {
       onClick={onToggle}
       aria-pressed={ativo}
       data-testid={`adaptado-${teste}`}
-      className={`w-full min-h-[44px] flex items-center gap-2 px-3 rounded-[12px] border-[1.5px] text-left text-[0.8125rem] font-bold toque ${ativo ? "border-green bg-greenDim text-greenText" : "border-line bg-surface2 text-muted"}`}
+      className={`w-full min-h-[44px] flex items-center gap-2 px-3 rounded-controle border-[1.5px] text-left text-apoio font-bold toque ${ativo ? "border-marca bg-marca-fraca text-marca-texto" : "border-linha bg-superficie-2 text-texto-2"}`}
     >
       <IconSwap size={14} />
       <span className="min-w-0 flex-1 truncate">{rotulo}</span>
-      <span className="text-[0.75rem] font-extrabold flex-shrink-0">{ativo ? "Marcado" : "Usar"}</span>
+      <span className="text-legenda font-extrabold flex-shrink-0">{ativo ? "Marcado" : "Usar"}</span>
     </button>
   );
 }
@@ -197,11 +197,11 @@ export default function TestesDeCarga({ aluno }) {
 
   return (
     <div data-testid="testes-de-carga">
-      <div className="font-extrabold text-[1.0625rem]">Quais testes fazer com {primeiro}?</div>
+      <div className="font-extrabold text-secao">Quais testes fazer com {primeiro}?</div>
       <AvisoSaude saude={saude.data} alunoId={aluno.id} nome={aluno.nome} className="mt-3" />
 
       <div className="relative mt-3">
-        <IconSearch size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
+        <IconSearch size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-texto-2" />
         <input className={`${inputCls} !mt-0 !pl-11`} placeholder="Buscar na biblioteca de exercícios" aria-label="Buscar exercício na biblioteca" value={busca} onChange={(e) => setBusca(e.target.value)} data-testid="busca-teste" />
       </div>
 
@@ -212,27 +212,27 @@ export default function TestesDeCarga({ aluno }) {
               const Icone = ICONE_PUBLICO[id];
               const ativo = publico === id;
               return (
-                <button key={id} type="button" role="tab" aria-selected={ativo} onClick={() => { setPublico(id); setAvisoBateria(""); }} data-testid={id === "sugeridos" ? "aba-teste-sugeridos" : `publico-teste-${id}`} className={`flex-shrink-0 min-h-[40px] px-3.5 rounded-[12px] border-[1.5px] text-[0.8125rem] font-bold whitespace-nowrap inline-flex items-center gap-1.5 ${ativo ? "bg-green border-green text-onGreen" : "border-line text-muted bg-surface"}`}>
+                <button key={id} type="button" role="tab" aria-selected={ativo} onClick={() => { setPublico(id); setAvisoBateria(""); }} data-testid={id === "sugeridos" ? "aba-teste-sugeridos" : `publico-teste-${id}`} className={`flex-shrink-0 min-h-[40px] px-3.5 rounded-controle border-[1.5px] text-apoio font-bold whitespace-nowrap inline-flex items-center gap-1.5 ${ativo ? "bg-marca border-marca text-sobre-marca" : "border-linha text-texto-2 bg-superficie"}`}>
                   <Icone size={14} /> {rotulo}
                 </button>
               );
             })}
           </div>
-          {detalhePublico && <div className="text-[0.75rem] text-muted mt-1.5 leading-snug" data-testid="detalhe-publico">{detalhePublico}</div>}
+          {detalhePublico && <div className="text-legenda text-texto-2 mt-1.5 leading-snug" data-testid="detalhe-publico">{detalhePublico}</div>}
           {baterias.length > 0 && (
             <div className="mt-2.5">
-              <div className="text-[0.6875rem] font-extrabold tracking-[0.12em] uppercase text-muted mb-1.5">Baterias prontas</div>
+              <div className="text-selo font-extrabold tracking-[0.12em] uppercase text-texto-2 mb-1.5">Baterias prontas</div>
               <div className="fileira" data-testid="baterias">
                 {baterias.map((b) => (
                   <Bateria key={b.id} b={b} completa={b.testes.filter((n) => biblioteca.has(n)).length > 0 && b.testes.filter((n) => biblioteca.has(n)).every((n) => marcados.includes(n))} onToggle={() => alternarBateria(b)} />
                 ))}
               </div>
-              {avisoBateria && <div className="text-[0.75rem] text-muted mt-1.5 leading-snug" data-testid="aviso-bateria">{avisoBateria}</div>}
+              {avisoBateria && <div className="text-legenda text-texto-2 mt-1.5 leading-snug" data-testid="aviso-bateria">{avisoBateria}</div>}
             </div>
           )}
           <div className="fileira mt-2.5" role="group" aria-label="Tipo de teste">
             {GRUPOS.map((g) => (
-              <button key={g.id} type="button" aria-pressed={grupo === g.id} onClick={() => escolherGrupo(g.id)} data-testid={`aba-teste-${g.id}`} className={`flex-shrink-0 min-h-[40px] px-3.5 rounded-[12px] border-[1.5px] text-[0.8125rem] font-bold whitespace-nowrap ${grupo === g.id ? "bg-greenDim border-green text-greenText" : "border-line text-muted bg-surface"}`}>
+              <button key={g.id} type="button" aria-pressed={grupo === g.id} onClick={() => escolherGrupo(g.id)} data-testid={`aba-teste-${g.id}`} className={`flex-shrink-0 min-h-[40px] px-3.5 rounded-controle border-[1.5px] text-apoio font-bold whitespace-nowrap ${grupo === g.id ? "bg-marca-fraca border-marca text-marca-texto" : "border-linha text-texto-2 bg-superficie"}`}>
                 {g.curto}
               </button>
             ))}
@@ -244,7 +244,7 @@ export default function TestesDeCarga({ aluno }) {
         {carregandoEx && !exercicios ? (
           <ListaSkeleton linhas={4} />
         ) : erroEx && !exercicios ? (
-          <Card className="text-[0.8125rem] text-muted">Não foi possível abrir a biblioteca de exercícios agora. Tente de novo em instantes.</Card>
+          <Card className="text-apoio text-texto-2">Não foi possível abrir a biblioteca de exercícios agora. Tente de novo em instantes.</Card>
         ) : lista.length ? (
           lista.map((n) => {
             const adaptados = adaptadosDe(n);
@@ -259,22 +259,22 @@ export default function TestesDeCarga({ aluno }) {
           })
         ) : (
           <Card className="text-center !p-5">
-            <div className="font-bold text-[0.9375rem]">Nenhum exercício com “{busca.trim()}”</div>
+            <div className="font-bold text-corpo">Nenhum exercício com “{busca.trim()}”</div>
             <TextoDestacado compacto className="mt-1" texto={"Todo teste usa um exercício da biblioteca. Crie esse exercício lá e volte: ele já entra marcado."} />
           </Card>
         )}
       </div>
 
-      <button type="button" onClick={() => criarNaBiblioteca(busca.trim())} data-testid="criar-na-biblioteca" className="mt-3 w-full min-h-[48px] rounded-[14px] border-[1.5px] border-dashed border-line text-[0.8125rem] font-extrabold text-greenText flex items-center justify-center gap-2 toque">
+      <button type="button" onClick={() => criarNaBiblioteca(busca.trim())} data-testid="criar-na-biblioteca" className="mt-3 w-full min-h-[48px] rounded-cartao border-[1.5px] border-dashed border-linha text-apoio font-extrabold text-marca-texto flex items-center justify-center gap-2 toque">
         <IconPlus size={15} /> {busca.trim() ? `Criar “${busca.trim().slice(0, 40)}” na biblioteca` : "Não achou? Criar exercício na biblioteca"}
       </button>
 
       {/* O botão acompanha a rolagem, acima do menu, para não precisar descer até o fim da lista. */}
-      <div className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 mt-4 -mx-1 px-1 pb-1 pt-2 bg-gradient-to-t from-[rgb(var(--c-bg))] via-[rgb(var(--c-bg))] to-transparent">
+      <div className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 mt-4 -mx-1 px-1 pb-1 pt-2 bg-fundo border-t border-linha">
         <PrimaryButton seta onClick={comecar} disabled={!marcados.length} data-testid="comecar-testes" className="!mt-0 !min-h-[54px]">
           {marcados.length ? `Começar testes (${marcados.length})` : "Escolha ao menos um teste"}
         </PrimaryButton>
-        {marcados.length >= MAX_TESTES && <div ref={aviso} className="text-[0.75rem] text-muted text-center mt-1">Máximo de {MAX_TESTES} testes por rodada.</div>}
+        {marcados.length >= MAX_TESTES && <div ref={aviso} className="text-legenda text-texto-2 text-center mt-1">Máximo de {MAX_TESTES} testes por rodada.</div>}
       </div>
     </div>
   );

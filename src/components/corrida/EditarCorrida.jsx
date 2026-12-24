@@ -1,9 +1,9 @@
 import React, { useState } from "react";
-import { Sheet, Chip, PrimaryButton, OutlineButton, Recolhe, RotuloCampo as Rotulo, TextoDestacado } from "../ui";
+import { Sheet, Chip, PrimaryButton, OutlineButton, Recolhe, RotuloCampo as Rotulo, TextoDestacado, BotaoPequeno } from "../ui";
 import { ESTIMULOS, TROCAVEIS, ehFixa } from "../../lib/corridaCatalogo";
 import { DIAS_CURTOS, DIAS_LONGOS } from "../../lib/corridaUi";
 
-const CAMPO = "w-full rounded-[12px] border-[1.5px] border-line bg-surface px-3 text-[0.9375rem]";
+const CAMPO = "w-full rounded-controle border-[1.5px] border-linha bg-superficie px-3 text-corpo";
 const nomeDe = (id) => (ESTIMULOS.find((e) => e.id === id) || {}).nome || id;
 
 // Quem edita guarda e fecha: o chamador faz a chamada ao servidor (`salvar(corpo)`) e mostra o aviso.
@@ -29,11 +29,11 @@ export function EditarSemana({ semana, salvar, onClose }) {
     <Sheet title={`Texto da semana ${semana.n}`} onClose={onClose}>
       <div className="space-y-3" data-testid="editar-semana">
         <TextoDestacado texto="O aluno lê isto no topo da semana, como se fosse você falando. Pode reescrever do seu jeito." />
-        <label className="block text-[0.8125rem] font-bold">Explicação da semana
+        <label className="block text-apoio font-bold">Explicação da semana
           <textarea value={texto} onChange={(e) => setTexto(e.target.value)} rows={7} maxLength={1200} className={`${CAMPO} mt-1 py-2.5 leading-relaxed`} aria-label="Explicação da semana" data-testid="semana-texto" />
-          <span className="block text-[0.75rem] text-muted font-normal mt-0.5">{texto.length} de 1200 letras</span>
+          <span className="block text-legenda text-texto-2 font-normal mt-0.5">{texto.length} de 1200 letras</span>
         </label>
-        <label className="block text-[0.8125rem] font-bold">Nota curta da fase
+        <label className="block text-apoio font-bold">Nota curta da fase
           <input value={nota} onChange={(e) => setNota(e.target.value)} maxLength={300} className={`${CAMPO} mt-1 min-h-[44px]`} aria-label="Nota da semana" />
         </label>
         <PrimaryButton disabled={ocupado} onClick={() => enviar({ acao: "editar_semana", semana: semana.n, explicacao: texto, nota })} data-testid="semana-salvar">Salvar</PrimaryButton>
@@ -69,21 +69,21 @@ export function EditarSessao({ semana, sessao, salvar, onClose }) {
             <div className="flex flex-wrap gap-1.5" role="group" aria-label="Trocar o estímulo">
               {TROCAVEIS.map((id) => <Chip key={id} ativo={sessao.tipo === id} disabled={ocupado} onClick={() => enviar({ ...base, trocarPara: id })} data-testid={`trocar-${id}`}>{nomeDe(id)}</Chip>)}
             </div>
-            <p className="text-[0.8125rem] text-muted mt-2 leading-snug">O treino novo <b className="text-ink">mantém o dia</b> e usa a distância e as zonas do aluno.</p>
+            <p className="text-apoio text-texto-2 mt-2 leading-snug">O treino novo <b className="text-texto">mantém o dia</b> e usa a distância e as zonas do aluno.</p>
           </div>
         )}
         <div>
           <Rotulo>Dia da semana</Rotulo>
           <div className="grid grid-cols-7 gap-1" role="group" aria-label="Dia do treino">
-            {[1, 2, 3, 4, 5, 6, 7].map((d) => <Chip key={d} ativo={sessao.dia === d} disabled={ocupado} onClick={() => d !== sessao.dia && enviar({ ...base, dia: d })} className="!px-0 !rounded-[10px] capitalize" aria-label={DIAS_LONGOS[d]}>{DIAS_CURTOS[d]}</Chip>)}
+            {[1, 2, 3, 4, 5, 6, 7].map((d) => <Chip key={d} ativo={sessao.dia === d} disabled={ocupado} onClick={() => d !== sessao.dia && enviar({ ...base, dia: d })} className="!px-0 !rounded-controle capitalize" aria-label={DIAS_LONGOS[d]}>{DIAS_CURTOS[d]}</Chip>)}
           </div>
-          <p className="text-[0.8125rem] text-muted mt-2 leading-snug">Se o dia já tem treino, <b className="text-ink">os dois trocam de lugar</b>.</p>
+          <p className="text-apoio text-texto-2 mt-2 leading-snug">Se o dia já tem treino, <b className="text-texto">os dois trocam de lugar</b>.</p>
         </div>
         <div>
           <Rotulo>Distância total</Rotulo>
           <div className="flex gap-2">
             <input className={`${CAMPO} min-h-[44px] flex-1`} inputMode="decimal" value={km} onChange={(e) => setKm(e.target.value)} aria-label="Distância em quilômetros" data-testid="sessao-km" />
-            <button type="button" disabled={ocupado} onClick={() => enviar({ ...base, distanciaKm: km.replace(",", ".") })} className="f-btn-sm f-btn-p btn-3d min-h-[44px] justify-center px-5 disabled:opacity-50" data-testid="sessao-km-salvar">Aplicar</button>
+            <BotaoPequeno type="button" disabled={ocupado} onClick={() => enviar({ ...base, distanciaKm: km.replace(",", ".") })} className="px-5" variante="primario" data-testid="sessao-km-salvar">Aplicar</BotaoPequeno>
           </div>
         </div>
         <div>
@@ -96,9 +96,9 @@ export function EditarSessao({ semana, sessao, salvar, onClose }) {
             <ul className="space-y-3">
               {blocos.map((b, i) => (
                 <li key={i} data-testid="editar-bloco">
-                  <div className="text-[0.9375rem] font-bold mb-1.5">Bloco {i + 1} · {descricao(b)}</div>
+                  <div className="text-corpo font-bold mb-1.5">Bloco {i + 1} · {descricao(b)}</div>
                   <div className="grid grid-cols-5 gap-1" role="group" aria-label={`Zona do bloco ${i + 1}`}>
-                    {[1, 2, 3, 4, 5].map((z) => <Chip key={z} ativo={b.zona === z} onClick={() => mudarBloco(i, { zona: z })} className="!px-0 !rounded-[10px]" aria-label={`Zona ${z}`}>Z{z}</Chip>)}
+                    {[1, 2, 3, 4, 5].map((z) => <Chip key={z} ativo={b.zona === z} onClick={() => mudarBloco(i, { zona: z })} className="!px-0 !rounded-controle" aria-label={`Zona ${z}`}>Z{z}</Chip>)}
                   </div>
                 </li>
               ))}

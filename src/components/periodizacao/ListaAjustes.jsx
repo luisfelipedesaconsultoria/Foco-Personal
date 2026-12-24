@@ -7,18 +7,18 @@ import { suave } from "../../lib/tema";
 const kg = (n) => `${String(Math.round(Number(n) * 100) / 100).replace(".", ",")} kg`;
 
 const ROTULO = {
-  subir: { texto: "Subir carga", cor: "rgb(var(--c-sucesso-texto))" },
-  reduzir: { texto: "Reduzir carga", cor: "rgb(var(--c-atencao-texto))" },
-  trocar: { texto: "Dor: trocar exercício", cor: "rgb(var(--c-vermelho-texto))" },
-  atrasado: { texto: "Treino parado", cor: "rgb(var(--c-atencao-texto))" },
-  retorno: { texto: "Voltando de pausa", cor: "rgb(var(--c-muted))" },
+  subir: { texto: "Subir carga", cor: "rgb(var(--cor-sucesso-texto))" },
+  reduzir: { texto: "Reduzir carga", cor: "rgb(var(--cor-atencao-texto))" },
+  trocar: { texto: "Dor: trocar exercício", cor: "rgb(var(--cor-vermelho-texto))" },
+  atrasado: { texto: "Treino parado", cor: "rgb(var(--cor-atencao-texto))" },
+  retorno: { texto: "Voltando de pausa", cor: "rgb(var(--cor-texto-2))" },
 };
 
 const STATUS = {
   pendente: null,
-  aprovado: { texto: "Aprovado", cor: "rgb(var(--c-sucesso-texto))" },
-  automatico: { texto: "O aluno já vê", cor: "rgb(var(--c-muted))" },
-  aviso: { texto: "Aviso", cor: "rgb(var(--c-muted))" },
+  aprovado: { texto: "Aprovado", cor: "rgb(var(--cor-sucesso-texto))" },
+  automatico: { texto: "O aluno já vê", cor: "rgb(var(--cor-texto-2))" },
+  aviso: { texto: "Aviso", cor: "rgb(var(--cor-texto-2))" },
 };
 
 // Escolhe o exercício que entra no lugar de um que machuca: mesmo grupo muscular, composto antes de isolado.
@@ -53,15 +53,15 @@ function TrocarPorDor({ item, onClose, onTrocado }) {
     <Sheet title={`Trocar ${item.exercicio}`} onClose={() => !ocupado && onClose()}>
       <TextoDestacado texto={`A troca vale em todos os treinos do programa de ${item.alunoNome}. O aluno é avisado. Exercícios do mesmo grupo muscular:`} />
       {lista === null ? (
-        <div className="flex justify-center py-6"><Spinner size={20} color="rgb(var(--c-marca))" /></div>
+        <div className="flex justify-center py-6"><Spinner size={20} color="rgb(var(--cor-marca))" /></div>
       ) : !lista.length ? (
         <TextoDestacado compacto className="py-4" texto={"Não encontrei equivalentes na biblioteca. Edite o treino do aluno para escolher outro."} />
       ) : (
         <div className="space-y-2 mt-3">
           {lista.map((a) => (
-            <button key={a.nome} disabled={ocupado} onClick={() => trocar(a)} className="w-full text-left rounded-[12px] bg-surface2 px-4 py-3 toque disabled:opacity-60" aria-label={`Trocar por ${a.nome}`}>
-              <div className="font-bold text-[0.875rem]">{a.nome}</div>
-              <div className="text-[0.75rem] text-muted mt-0.5">{[a.categoria, a.equipamento].filter(Boolean).join(" · ")}</div>
+            <button key={a.nome} disabled={ocupado} onClick={() => trocar(a)} className="w-full text-left rounded-controle bg-superficie-2 px-4 py-3 toque disabled:opacity-60" aria-label={`Trocar por ${a.nome}`}>
+              <div className="font-bold text-corpo">{a.nome}</div>
+              <div className="text-legenda text-texto-2 mt-0.5">{[a.categoria, a.equipamento].filter(Boolean).join(" · ")}</div>
             </button>
           ))}
         </div>
@@ -103,32 +103,32 @@ export default function ListaAjustes({ itens, recarregar, mostrarAluno = true })
           <div key={cardKey} role="listitem" className="f-linha !block" style={i.status === "pendente" ? { borderLeft: `3px solid ${r.cor}`, paddingLeft: 12 } : undefined}>
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                {mostrarAluno && <div className="font-bold text-[0.8125rem] break-words">{i.alunoNome}</div>}
-                {carga && <div className="font-num text-[0.875rem] font-extrabold mt-0.5">{carga}</div>}
+                {mostrarAluno && <div className="font-bold text-apoio break-words">{i.alunoNome}</div>}
+                {carga && <div className="font-num text-corpo font-extrabold mt-0.5">{carga}</div>}
               </div>
               <div className="flex flex-col items-end gap-1 flex-shrink-0">
                 <Badge color={r.cor} bg={suave(r.cor, 16)}>{r.texto}</Badge>
-                {st && <span className="text-[0.6875rem] font-bold" style={{ color: st.cor }}>{st.texto}</span>}
+                {st && <span className="text-selo font-bold" style={{ color: st.cor }}>{st.texto}</span>}
               </div>
             </div>
             <TextoDestacado compacto className="mt-1.5" texto={i.motivo} />
             <div className="flex flex-wrap gap-2 mt-3">
               {i.acao === "subir" && i.status === "pendente" && (
-                <button disabled={busy} onClick={() => rodar(cardKey, () => acoes.aprovar({ alunoId: i.alunoId, exercicio: i.exercicio, carga: i.para, quando: i.quando }), `${kg(i.para)} liberado para ${i.alunoNome}.`)} className="min-h-[44px] px-4 rounded-[12px] bg-green text-onGreen font-extrabold text-[0.8125rem] toque disabled:opacity-60" aria-label={`Aprovar ${i.exercicio} para ${i.alunoNome}`}>
+                <button disabled={busy} onClick={() => rodar(cardKey, () => acoes.aprovar({ alunoId: i.alunoId, exercicio: i.exercicio, carga: i.para, quando: i.quando }), `${kg(i.para)} liberado para ${i.alunoNome}.`)} className="min-h-[44px] px-4 rounded-controle bg-marca text-sobre-marca font-extrabold text-apoio toque disabled:opacity-60" aria-label={`Aprovar ${i.exercicio} para ${i.alunoNome}`}>
                   Aprovar {kg(i.para)}
                 </button>
               )}
               {i.acao === "trocar" && (
-                <button disabled={busy} onClick={() => setTrocando(i)} className="min-h-[44px] px-4 rounded-[12px] bg-green text-onGreen font-extrabold text-[0.8125rem] toque disabled:opacity-60" aria-label={`Trocar ${i.exercicio} de ${i.alunoNome}`}>
+                <button disabled={busy} onClick={() => setTrocando(i)} className="min-h-[44px] px-4 rounded-controle bg-marca text-sobre-marca font-extrabold text-apoio toque disabled:opacity-60" aria-label={`Trocar ${i.exercicio} de ${i.alunoNome}`}>
                   Trocar exercício
                 </button>
               )}
               {i.status !== "aprovado" && i.status !== "automatico" && (
-                <button disabled={busy} onClick={() => rodar(cardKey, () => acoes.dispensar({ alunoId: i.alunoId, chave: i.chave }))} className="min-h-[44px] px-4 rounded-[12px] bg-surface2 font-bold text-[0.8125rem] toque disabled:opacity-60" aria-label={`Dispensar aviso de ${i.alunoNome}`}>
+                <button disabled={busy} onClick={() => rodar(cardKey, () => acoes.dispensar({ alunoId: i.alunoId, chave: i.chave }))} className="min-h-[44px] px-4 rounded-controle bg-superficie-2 font-bold text-apoio toque disabled:opacity-60" aria-label={`Dispensar aviso de ${i.alunoNome}`}>
                   {i.acao === "retorno" || i.acao === "reduzir" ? "Entendi" : "Dispensar"}
                 </button>
               )}
-              {busy && <Spinner size={16} color="rgb(var(--c-marca))" />}
+              {busy && <Spinner size={16} color="rgb(var(--cor-marca))" />}
             </div>
           </div>
         );

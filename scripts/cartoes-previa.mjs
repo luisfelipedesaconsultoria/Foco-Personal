@@ -13,7 +13,7 @@ const nomes = ["Rebeca Vaz", "João Pedro", "Marina Costa", "Bruno Lima", "Ana S
 const FOTO = "/icon-512.png"; // uma imagem local faz o papel da foto do aluno
 const ranking = (n) => nomes.slice(0, n).map((nome, i) => ({ nome, posicao: i + 1, xp: 180 - i * 11, calorias: 420 - i * 17, mediaBpm: 150 - i, duracaoSeg: 3000, metaAtingida: i % 2 === 0 }));
 const zonas = [180, 420, 900, 780, 240];
-const personal = { treinador: "Luis Felipe", marca: "Goon Digital", fotoUrl: FOTO, logoUrl: null };
+const personal = { treinador: "Marcos Teixeira", marca: "Studio Vértice", fotoUrl: FOTO, logoUrl: null };
 const base = { identidade: { ...personal, aluno: { nome: "Rebeca Vaz", fotoUrl: FOTO } } };
 const casos = {
   atleta: { tipo: "atleta", dados: { ...base, nome: "Rebeca Vaz", ovr: 78, tier: "ouro", tag: "ATL", nivelNumero: 7, nivelNome: "Consistente", xp: 3420, stats: [{ sigla: "CON", valor: 88 }, { sigla: "FOR", valor: 72 }, { sigla: "RES", valor: 65 }, { sigla: "INT", valor: 70 }, { sigla: "DIS", valor: 91 }, { sigla: "EVO", valor: 58 }], fotos: [FOTO] } },

@@ -6,6 +6,8 @@ import { calcularXP, nivelDoXP, diasDaSemana, montarCartaoAtleta } from "../lib/
 import CompartilharImagem from "./CompartilharImagem";
 import { identidadeDoAluno } from "../lib/cartaoImagem";
 import { IconFlame, IconCheck } from "../icons";
+import { CORES } from "../lib/cores";
+import { faltaTexto, verboFaltar } from "../lib/format";
 
 // Conquistas calculadas dos números do aluno (nada fica guardado: se o dado mudar, a conquista acompanha).
 function conquistas(r) {
@@ -46,7 +48,7 @@ export default function Conquistas() {
   };
   const dadosAtleta = { ...montarCartaoAtleta({ aluno, resumo, progressao, sessoes }), identidade: identidadeDoAluno(aluno) };
 
-  if (!gamificacao) return <Card className="text-[0.8125rem] text-muted leading-relaxed">Seu personal desligou níveis e conquistas. Sua evolução continua nas outras abas.</Card>;
+  if (!gamificacao) return <Card className="text-apoio text-texto-2 leading-relaxed">Seu personal desligou níveis e conquistas. Sua evolução continua nas outras abas.</Card>;
 
   return (
     <div className="space-y-3">
@@ -58,7 +60,7 @@ export default function Conquistas() {
             nomeArquivo="card-de-atleta"
             titulo="Meu card de atleta"
             rotulo="Gerar meu card de atleta"
-            className="w-full flex items-center justify-center gap-2.5 rounded-[14px] bg-green text-onGreen px-5 min-h-[56px] font-display font-extrabold text-[1rem] toque"
+            className="w-full flex items-center justify-center gap-2.5 rounded-cartao bg-marca text-sobre-marca px-5 min-h-[56px] font-display font-extrabold text-corpo toque"
           />
         )}
 
@@ -66,11 +68,11 @@ export default function Conquistas() {
         {s && (
           <Card>
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 font-display font-bold text-[1rem]">
-                <IconFlame size={18} color="#FF7A45" />
+              <div className="flex items-center gap-2 font-display font-bold text-corpo">
+                <IconFlame size={18} color={CORES.alerta} />
                 {resumo.semanasSeguidas > 0 ? `${resumo.semanasSeguidas} ${resumo.semanasSeguidas === 1 ? "semana" : "semanas"} seguidas` : "Comece sua sequência"}
               </div>
-              <div className="text-[0.8125rem] font-bold text-muted">
+              <div className="text-apoio font-bold text-texto-2">
                 {s.diasTreinados}/{meta} dias
               </div>
             </div>
@@ -78,20 +80,20 @@ export default function Conquistas() {
               {dias.map((d, i) => (
                 <div key={i} className="flex flex-col items-center gap-1.5">
                   <div
-                    className={`w-9 h-9 rounded-[12px] flex items-center justify-center text-[0.75rem] font-extrabold border-2 ${
-                      d.treinou ? "bg-green border-green text-onGreen" : d.hoje ? "border-green text-greenText" : "border-line text-muted"
+                    className={`w-9 h-9 rounded-controle flex items-center justify-center text-legenda font-extrabold border-2 ${
+                      d.treinou ? "bg-marca border-marca text-sobre-marca" : d.hoje ? "border-marca text-marca-texto" : "border-linha text-texto-2"
                     }`}
                   >
-                    {d.treinou ? <IconCheck size={15} color="rgb(var(--c-on-marca))" /> : d.rotulo}
+                    {d.treinou ? <IconCheck size={15} color="rgb(var(--cor-on-marca))" /> : d.rotulo}
                   </div>
                 </div>
               ))}
             </div>
-            <div className="text-[0.8125rem] text-muted mt-3 leading-relaxed">
-              {faltamDias === 0 ? "Meta da semana batida. Cada treino extra conta." : `Faltam ${faltamDias} ${faltamDias === 1 ? "dia" : "dias"} para bater a meta desta semana.`}
+            <div className="text-apoio text-texto-2 mt-3 leading-relaxed">
+              {faltamDias === 0 ? "Meta da semana batida. Cada treino extra conta." : `${faltaTexto(faltamDias, "dia", "dias")} para bater a meta desta semana.`}
             </div>
             {(s.diasTreinados > 0 || resumo.semanasSeguidas > 0) && (
-              <CompartilharImagem tipo="semana" dados={dadosSemana} nomeArquivo="minha-semana" titulo="Minha semana de treino" rotulo="Compartilhar minha semana" className="mt-3 inline-flex items-center gap-1.5 min-h-[44px] text-[0.8125rem] font-bold text-greenText" />
+              <CompartilharImagem tipo="semana" dados={dadosSemana} nomeArquivo="minha-semana" titulo="Minha semana de treino" rotulo="Compartilhar minha semana" className="mt-3 inline-flex items-center gap-1.5 min-h-[44px] text-apoio font-bold text-marca-texto" />
             )}
           </Card>
         )}
@@ -100,19 +102,19 @@ export default function Conquistas() {
         {resumo && (
           <Card>
             <div className="flex items-center justify-between">
-              <div className="font-display font-bold text-[1rem]">
-                Nível {nivel.numero} <span className="text-muted font-semibold">· {nivel.nome}</span>
+              <div className="font-display font-bold text-corpo">
+                Nível {nivel.numero} <span className="text-texto-2 font-semibold">· {nivel.nome}</span>
               </div>
-              <div className="text-[0.8125rem] font-bold text-greenText">{nivel.xp} XP</div>
+              <div className="text-apoio font-bold text-marca-texto">{nivel.xp} XP</div>
             </div>
             <div className="mt-2.5">
               <BarraProgresso pct={nivel.pct} rotulo="Progresso para o próximo nível" />
             </div>
-            <div className="text-[0.75rem] text-muted mt-2">Faltam {nivel.faltam} XP para o próximo nível. Cada dia de treino vale 100 XP.</div>
+            <div className="text-legenda text-texto-2 mt-2">{verboFaltar(nivel.faltam)} {nivel.faltam} XP para o próximo nível. Cada dia de treino vale 100 XP.</div>
             {badges.length > 0 && (
               <div className="flex flex-wrap gap-1.5 mt-3" aria-label="Conquistas">
                 {badges.map((b) => (
-                  <span key={b} className="inline-flex items-center gap-1 text-[0.75rem] font-bold px-2.5 py-1 rounded-[12px] bg-greenDim text-greenText">
+                  <span key={b} className="inline-flex items-center gap-1 text-legenda font-bold px-2.5 py-1 rounded-controle bg-marca-fraca text-marca-texto">
                     <IconCheck size={11} /> {b}
                   </span>
                 ))}

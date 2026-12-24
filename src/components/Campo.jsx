@@ -2,6 +2,7 @@ import React, { createContext, useContext, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLocation } from "react-router-dom";
 import { caminho } from "../lib/relevo";
+import { Abas } from "./ui";
 
 // Padrão Foco: o topo de cada tela é um CAMPO na cor do personal, com curvas de nível sutis (o "relevo"), e o conteúdo
 // sobe numa FOLHA por cima. As telas põem o título (ou a frase do dia) no campo com <NoCampo>; fora do layout, o
@@ -76,13 +77,7 @@ function Folha({ children, className = "" }) {
 export function AbasCampo({ abas, valor, onChange, rotulo = "Seções" }) {
   return (
     <NoCampo>
-      <div role="tablist" aria-label={rotulo} className="abas-campo mt-2">
-        {abas.map(([v, r]) => (
-          <button key={v} type="button" role="tab" aria-selected={valor === v} onClick={() => onChange(v)}>
-            {r}
-          </button>
-        ))}
-      </div>
+      <Abas abas={abas} valor={valor} onChange={onChange} rotulo={rotulo} onde="campo" />
     </NoCampo>
   );
 }

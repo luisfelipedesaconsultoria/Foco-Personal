@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Card, PrimaryButton, inputCls } from "./ui";
+import { Card, PrimaryButton, inputCls, BotaoPequeno } from "./ui";
 import Interruptor from "./Interruptor";
 import { useToast } from "./Toast";
 import { useApiPost } from "../hooks/useData";
@@ -90,7 +90,7 @@ export default function PlanosPagamento({ treinador }) {
     <div className="grid gap-2.5">
       {planos.length === 0 && (
         <Card className="!p-4">
-          <div className="text-[0.8125rem] text-muted leading-relaxed">
+          <div className="text-apoio text-texto-2 leading-relaxed">
             Crie os planos que você oferece (Mensal, Trimestral...) e os produtos avulsos (aula avulsa, pacote de aulas). Aceita valores com centavos, como 149,90.
           </div>
         </Card>
@@ -98,22 +98,22 @@ export default function PlanosPagamento({ treinador }) {
       {planos.map((p, i) => (
         <Card key={p.id} className="!p-4" data-testid="plano-linha">
           <div className="grid grid-cols-2 gap-2.5">
-            <label className="block text-[0.75rem] font-bold text-muted col-span-2">
+            <label className="block text-legenda font-bold text-texto-2 col-span-2">
               Tipo
               <select className={inputCls} value={p.tipo} onChange={(e) => mudar(i, "tipo", e.target.value)} aria-label={`Tipo do plano ${i + 1}`} data-testid="plano-tipo">
                 {TIPOS.map(([v, r]) => <option key={v} value={v}>{r}</option>)}
               </select>
             </label>
-            <label className="block text-[0.75rem] font-bold text-muted col-span-2">
+            <label className="block text-legenda font-bold text-texto-2 col-span-2">
               Nome do plano
               <input className={inputCls} value={p.nome} maxLength={40} placeholder={p.tipo === "aula" ? "Ex.: Aula avulsa" : p.tipo === "pacote" ? "Ex.: Pacote de aulas" : "Ex.: Trimestral"} onChange={(e) => mudar(i, "nome", e.target.value)} aria-label={`Nome do plano ${i + 1}`} />
             </label>
-            <label className="block text-[0.75rem] font-bold text-muted">
+            <label className="block text-legenda font-bold text-texto-2">
               {p.tipo === "aula" ? "Valor da aula (R$)" : p.tipo === "pacote" ? "Valor da hora (R$)" : "Valor (R$)"}
               <input className={inputCls} inputMode="decimal" placeholder="149,90" value={p.valorTexto} onChange={(e) => mudar(i, "valorTexto", e.target.value)} aria-label={`Valor do plano ${i + 1} em reais`} />
             </label>
             {!p.tipo && (
-              <label className="block text-[0.75rem] font-bold text-muted">
+              <label className="block text-legenda font-bold text-texto-2">
                 Cobrar
                 <select className={inputCls} value={p.meses} onChange={(e) => mudar(i, "meses", Number(e.target.value))} aria-label={`Periodicidade do plano ${i + 1}`}>
                   {PERIODOS.map((x) => (
@@ -125,22 +125,22 @@ export default function PlanosPagamento({ treinador }) {
               </label>
             )}
             {p.tipo === "pacote" && (
-              <label className="block text-[0.75rem] font-bold text-muted">
+              <label className="block text-legenda font-bold text-texto-2">
                 Validade (dias)
                 <input className={inputCls} inputMode="numeric" placeholder="Ex.: 90" value={p.validadeTexto} onChange={(e) => mudar(i, "validadeTexto", e.target.value.replace(/\D/g, "").slice(0, 3))} aria-label={`Validade do pacote ${i + 1} em dias`} />
               </label>
             )}
           </div>
           <div className="flex items-center justify-between mt-2 gap-3">
-            <div className="text-[0.75rem] text-muted">{resumo(p)}</div>
-            <button onClick={() => tirar(i)} className="f-btn-sm f-btn-s btn-3d justify-center flex-shrink-0" aria-label={`Remover o plano ${i + 1}`}>
+            <div className="text-legenda text-texto-2">{resumo(p)}</div>
+            <BotaoPequeno onClick={() => tirar(i)} className="flex-shrink-0" aria-label={`Remover o plano ${i + 1}`}>
               Remover
-            </button>
+            </BotaoPequeno>
           </div>
         </Card>
       ))}
       {planos.length < 12 && (
-        <button onClick={novo} className="w-full min-h-[48px] rounded-[14px] border border-dashed border-line text-[0.8125rem] font-bold text-greenText">
+        <button onClick={novo} className="w-full min-h-[48px] rounded-cartao border border-dashed border-linha text-apoio font-bold text-marca-texto">
           + Novo plano
         </button>
       )}
@@ -149,8 +149,8 @@ export default function PlanosPagamento({ treinador }) {
       <Card className="!p-4 mt-1" data-testid="planos-vendas-regra">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <div className="font-bold text-[0.875rem]">Vender aulas avulsas e pacotes</div>
-            <div className="text-[0.75rem] text-muted mt-0.5 leading-relaxed">Liga a aba Vendas e o atalho no botão +. Desligado, o que você já vendeu continua guardado.</div>
+            <div className="font-bold text-corpo">Vender aulas avulsas e pacotes</div>
+            <div className="text-legenda text-texto-2 mt-0.5 leading-relaxed">Liga a aba Vendas e o atalho no botão +. Desligado, o que você já vendeu continua guardado.</div>
           </div>
           <Interruptor ligado={vendas} onChange={alternarVendas} rotulo="Vender aulas avulsas e pacotes" />
         </div>

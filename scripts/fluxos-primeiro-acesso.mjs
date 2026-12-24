@@ -13,6 +13,12 @@ const confere = (ok, msg) => {
 const ruido = (e) => !/favicon|Failed to load resource|net::ERR|googleapis|gstatic|ytimg|youtube|auth\//i.test(e);
 const definir = (ev, seletor, valor) =>
   ev(`(() => { const el = document.querySelector(${JSON.stringify(seletor)}); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, ${JSON.stringify(valor)}); el.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`);
+// "Primeira vez aqui?" abre uma folha; o caminho do pré-cadastro é o primeiro botão dela.
+const abrirPrimeiroAcesso = async (ev) => {
+  await clicar(ev, '[data-testid="primeira-vez"]');
+  await dormir(450);
+  await clicar(ev, '[data-testid="primeiro-acesso"]');
+};
 const clicar = (ev, seletor) => ev(`(() => { const el = document.querySelector(${JSON.stringify(seletor)}); if (!el) return false; el.click(); return true; })()`);
 
 const simular = `(() => {
@@ -35,24 +41,24 @@ const simular = `(() => {
 console.log("Entrada pelo site: e-mail com pré-cadastro → concluir o cadastro sem código");
 {
   const { erros } = await sessao(`${base}?tema=escuro`, async ({ ev, esperarTexto, temTexto, foto }) => {
-    await esperarTexto("Primeiro acesso", 12000);
+    await esperarTexto("Primeira vez aqui?", 12000);
     await ev(simular);
-    confere(await ev(`!!document.querySelector('[data-testid="primeiro-acesso"]')`), "a tela de entrada tem 'Primeiro acesso'");
+    confere(await ev(`!!document.querySelector('[data-testid="primeira-vez"]')`), "a tela de entrada tem 'Primeira vez aqui?'");
 
     // sem e-mail
-    await clicar(ev, '[data-testid="primeiro-acesso"]');
+    await abrirPrimeiroAcesso(ev);
     await dormir(300);
     confere(await temTexto("Digite seu e-mail acima"), "sem e-mail, pede para digitar");
 
     // e-mail sem pré-cadastro
     await definir(ev, "#login-email", "ninguem@exemplo.com");
-    await clicar(ev, '[data-testid="primeiro-acesso"]');
+    await abrirPrimeiroAcesso(ev);
     await dormir(500);
     confere(await temTexto("Não encontramos um pré-cadastro"), "e-mail sem pré-cadastro: avisa e manda pedir o código");
 
     // e-mail com pré-cadastro: lido ao tocar em Primeiro acesso
     await definir(ev, "#login-email", "convidada@exemplo.com");
-    await clicar(ev, '[data-testid="primeiro-acesso"]');
+    await abrirPrimeiroAcesso(ev);
     await dormir(500);
     confere(await ev(`!!document.querySelector('[data-testid="pre-cadastro-achado"]')`), "achou o pré-cadastro e mostra o aviso");
     confere((await temTexto("Encontramos seu cadastro")) && (await temTexto("Ana Fit")), "mostra o personal que cadastrou");
@@ -102,7 +108,7 @@ console.log("Entrada pelo site: e-mail com pré-cadastro → concluir o cadastro
 console.log("Login que falha também oferece concluir (quem ainda não criou a senha)");
 {
   const { erros } = await sessao(`${base}?tema=escuro`, async ({ ev, esperarTexto, temTexto }) => {
-    await esperarTexto("Primeiro acesso", 12000);
+    await esperarTexto("Primeira vez aqui?", 12000);
     await ev(simular);
     await definir(ev, "#login-email", "convidada@exemplo.com");
     await definir(ev, "#login-senha", "qualquer-senha-1");

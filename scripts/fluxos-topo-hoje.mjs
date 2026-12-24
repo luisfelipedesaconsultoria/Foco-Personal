@@ -29,16 +29,16 @@ for (const tema of ["escuro", "claro"]) {
     confere(m.abaixo && m.altA < 40 && m.altB >= 44 && m.altB < 56, `(${tema}) cada informação cabe em uma linha só e o toque tem 44 px ou mais (${Math.round(m.altA)} e ${Math.round(m.altB)} px)`);
     confere(!m.faixaDeBaixo, `(${tema}) a faixa de Atenção do fim da tela não existe mais`);
     const total = Number((m.atencao.match(/^(\d+)/) || [])[1]);
-    const chips = await ev(`document.querySelector('[data-testid="frase-do-dia"] .f-vidro')?.innerText || ''`);
-    const paraChamar = Number((chips.match(/(\d+) alunos? para chamar/) || [])[1]);
-    confere(paraChamar > 0 && paraChamar <= total, `(${tema}) o quadro de baixo diz quantos alunos chamar, dentro do total de assuntos ("${chips.replace(/\s+/g, " ")}")`);
+    confere(total > 0, `(${tema}) o topo tem só as duas linhas (sem o quadro de horas e alunos para chamar, que repetia a Atenção)`);
+    confere(!(await ev(`!!document.querySelector('[data-testid="frase-do-dia"] .f-vidro')`)), `(${tema}) sem quadro repetido`);
     await foto(`topo-hoje-${tema}`);
     if (tema === "escuro") {
       await ev(`document.querySelector('[data-testid="topo-atencao"]').click()`);
       await dormir(1200);
       confere((await ev(`location.pathname`)).startsWith("/treinador/atencao"), "tocar na linha da Atenção abre a tela Atenção");
       const n = await ev(`[...document.querySelectorAll('h2')].map((h) => h.innerText).join(' | ')`);
-      confere(new RegExp(`Alunos para chamar · ${paraChamar}\\b`, "i").test(n), `a tela Atenção lista os mesmos ${paraChamar} alunos (${n.replace(/\s+/g, " ").slice(0, 90)})`);
+      const paraChamar = Number((n.match(/Alunos para chamar · (\d+)/i) || [])[1]);
+      confere(paraChamar > 0 && paraChamar <= total, `a tela Atenção lista ${paraChamar} alunos para chamar, dentro do total do selo (${n.replace(/\s+/g, " ").slice(0, 120)})`);
     }
   }, { altura: 844 });
   confere(!erros.some(ruido), `(${tema}) sem erros de console`);

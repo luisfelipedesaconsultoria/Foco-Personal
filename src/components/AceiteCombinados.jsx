@@ -32,13 +32,13 @@ function FaixaInterna() {
     <Link
       to="/aluno/perfil"
       data-testid="faixa-aceite"
-      className="flex items-center justify-between gap-3 rounded-[14px] border border-line/40 bg-surface px-4 py-3.5 shadow-card"
+      className="flex items-center justify-between gap-3 rounded-cartao border border-linha/40 bg-superficie px-4 py-3.5"
     >
       <div className="min-w-0">
-        <div className="font-bold text-[0.78125rem]">{data.desatualizado ? "Os combinados mudaram" : "Confirme os combinados"}</div>
-        <div className="text-[0.75rem] text-muted leading-snug">Leia o que combinou com seu personal e toque em “Li e concordo”.</div>
+        <div className="font-bold text-legenda">{data.desatualizado ? "Os combinados mudaram" : "Confirme os combinados"}</div>
+        <div className="text-legenda text-texto-2 leading-snug">Leia o que combinou com seu personal e toque em “Li e concordo”.</div>
       </div>
-      <IconChevronRight size={16} color="rgb(var(--c-muted))" />
+      <IconChevronRight size={16} color="rgb(var(--cor-texto-2))" />
     </Link>
   );
 }
@@ -58,8 +58,8 @@ function Lista({ lista, children, resumo, pendente, aberto, onToggle }) {
       <div className="space-y-3" aria-label="Combinados com seu personal">
         {lista.map((c) => (
           <div key={c.id}>
-            <div className="font-bold text-[0.78125rem]">{c.titulo}</div>
-            <div className="text-[0.75rem] text-muted mt-0.5 leading-relaxed">{c.texto}</div>
+            <div className="font-bold text-legenda">{c.titulo}</div>
+            <div className="text-legenda text-texto-2 mt-0.5 leading-relaxed">{c.texto}</div>
           </div>
         ))}
         {children}
@@ -95,14 +95,14 @@ function ComAceite({ lista }) {
   return (
     <Lista lista={itens} pendente={pendente} aberto={aberto} onToggle={() => setManual(!aberto)} resumo={!data?.exigido ? undefined : pendente ? "Falta você confirmar os combinados" : `Confirmado${data.em ? ` em ${dataCurta(data.em)}` : ""}`}>
       {data?.exigido && (
-        <div className="pt-3 border-t border-line" data-testid="bloco-aceite">
+        <div className="pt-3 border-t border-linha" data-testid="bloco-aceite">
           {data.aceito && !data.pendente ? (
-            <div className="flex items-center gap-2 text-[0.75rem] text-greenText font-bold">
+            <div className="flex items-center gap-2 text-legenda text-marca-texto font-bold">
               <IconCheck size={14} /> Confirmado{data.em ? ` em ${dataCurta(data.em)}` : ""}
             </div>
           ) : (
             <>
-              {data.desatualizado && <div className="text-[0.75rem] text-muted mb-2">Seu personal atualizou os combinados desde a sua última confirmação.</div>}
+              {data.desatualizado && <div className="text-legenda text-texto-2 mb-2">Seu personal atualizou os combinados desde a sua última confirmação.</div>}
               <PrimaryButton onClick={confirmar} disabled={enviando}>
                 {enviando ? <Spinner size={15} /> : null} Li e concordo
               </PrimaryButton>

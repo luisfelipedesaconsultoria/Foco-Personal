@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Badge, Card, Chip, EmptyState, ErrorState, ListaSkeleton, OutlineButton, PrimaryButton, Sheet, Spinner, inputCls, Campo } from "./ui";
+import { Badge, Card, Chip, EmptyState, ErrorState, ListaSkeleton, OutlineButton, PrimaryButton, Sheet, Spinner, inputCls, Campo, BotaoPequeno } from "./ui";
 import VideoExercicio from "./VideoExercicio";
 import FiltrosSheet, { contarFiltros } from "./FiltrosSheet";
 import { useApiPost } from "../hooks/useData";
@@ -129,10 +129,10 @@ export default function BibliotecaExercicios({ modo = "treinador", exercicios, l
     <div>
       <div className="flex gap-2 mt-4">
         <div className="relative flex-1">
-          <IconSearch size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
+          <IconSearch size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-texto-2" />
           <input className={`${inputCls} !pl-11`} placeholder="Buscar por nome, músculo ou equipamento" aria-label="Buscar exercício" value={busca} onChange={(e) => setBusca(e.target.value)} />
         </div>
-        <button onClick={() => abrirForm(null)} aria-label="Novo exercício" className="btn-3d w-12 h-12 rounded-[12px] bg-green text-onGreen flex items-center justify-center flex-shrink-0 self-center">
+        <button onClick={() => abrirForm(null)} aria-label="Novo exercício" className="btn-3d w-12 h-12 rounded-controle bg-marca text-sobre-marca flex items-center justify-center flex-shrink-0 self-center">
           <IconPlus size={20} />
         </button>
       </div>
@@ -153,16 +153,16 @@ export default function BibliotecaExercicios({ modo = "treinador", exercicios, l
       </div>
 
       <div className="flex items-center justify-between mt-3">
-        <div className="text-[0.8125rem] text-muted" aria-live="polite">
+        <div className="text-apoio text-texto-2" aria-live="polite">
           {filtrados.length} {filtrados.length === 1 ? "exercício" : "exercícios"}
         </div>
         <div className="flex items-center gap-1">
           {nFiltros > 0 && (
-            <button onClick={limpar} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center">
+            <BotaoPequeno onClick={limpar}>
               Limpar
-            </button>
+            </BotaoPequeno>
           )}
-          <button onClick={() => setFiltrosAberto(true)} className="min-h-[44px] px-4 rounded-[12px] border-2 border-line text-[0.8125rem] font-bold">
+          <button onClick={() => setFiltrosAberto(true)} className="min-h-[44px] px-4 rounded-controle border-2 border-linha text-apoio font-bold">
             Filtros{contarFiltros(filtros, PADRAO) ? ` (${contarFiltros(filtros, PADRAO)})` : ""}
           </button>
         </div>
@@ -178,7 +178,7 @@ export default function BibliotecaExercicios({ modo = "treinador", exercicios, l
             icon={IconDumbbell}
             title={lista.length ? "Nada com esses filtros" : "Nenhum exercício ainda"}
             description={lista.length ? "Tire algum filtro ou busque por outro nome." : "Cadastre o primeiro no botão +."}
-            acao={lista.length ? <button onClick={limpar} className="mt-3 min-h-[44px] px-5 rounded-[12px] border-2 border-green text-[0.8125rem] font-bold text-greenText">Limpar filtros</button> : null}
+            acao={lista.length ? <button onClick={limpar} className="mt-3 min-h-[44px] px-5 rounded-controle border-2 border-marca text-apoio font-bold text-marca-texto">Limpar filtros</button> : null}
           />
         </div>
       ) : (
@@ -189,21 +189,21 @@ export default function BibliotecaExercicios({ modo = "treinador", exercicios, l
               <button key={e.id} onClick={() => setAberto(e)} className="w-full text-left">
                 <Card className="!p-3 flex items-center gap-3 active:scale-[0.99] transition-transform">
                   {id ? (
-                    <img src={miniatura(id)} alt="" loading="lazy" className="w-16 aspect-video object-cover rounded-lg flex-shrink-0 border border-line" />
+                    <img src={miniatura(id)} alt="" loading="lazy" className="w-16 aspect-video object-cover rounded-selo flex-shrink-0 border border-linha" />
                   ) : (
-                    <div className="w-16 aspect-video rounded-lg bg-surface2 text-muted flex flex-col items-center justify-center gap-0.5 flex-shrink-0 border border-line border-dashed">
+                    <div className="w-16 aspect-video rounded-selo bg-superficie-2 text-texto-2 flex flex-col items-center justify-center gap-0.5 flex-shrink-0 border border-linha border-dashed">
                       <IconDumbbell size={15} />
-                      <span className="text-[0.6875rem] font-bold leading-none">Sem vídeo</span>
+                      <span className="text-selo font-bold leading-none">Sem vídeo</span>
                     </div>
                   )}
                   <div className="min-w-0 flex-1">
-                    <div className="font-bold text-[0.9375rem] break-words">{e.nome}</div>
-                    <div className="text-[0.75rem] text-muted mt-0.5 truncate">
+                    <div className="font-bold text-corpo break-words">{e.nome}</div>
+                    <div className="text-legenda text-texto-2 mt-0.5 truncate">
                       {e.grupoMuscular || "Sem grupo"} · {e.equipamento || e.categoria || "Sem categoria"}
                     </div>
                   </div>
                   {e.meu && <Badge>{e.minhaVersao ? "Minha versão" : "Meu"}</Badge>}
-                  {e.videoUrl && <IconPlay size={14} color="rgb(var(--c-marca-texto))" filled />}
+                  {e.videoUrl && <IconPlay size={14} color="rgb(var(--cor-marca-texto))" filled />}
                 </Card>
               </button>
             );
@@ -217,8 +217,8 @@ export default function BibliotecaExercicios({ modo = "treinador", exercicios, l
         <Sheet title={aberto.nome} onClose={fechar}>
           <div className="flex flex-wrap gap-2">
             {aberto.grupoMuscular && <Badge>{aberto.grupoMuscular}</Badge>}
-            {aberto.equipamento && <Badge color="rgb(var(--c-muted))" bg="rgb(var(--c-surface2))">{aberto.equipamento}</Badge>}
-            {aberto.categoria && <Badge color="rgb(var(--c-muted))" bg="rgb(var(--c-surface2))">{aberto.categoria}</Badge>}
+            {aberto.equipamento && <Badge color="rgb(var(--cor-texto-2))" bg="rgb(var(--cor-superficie-2))">{aberto.equipamento}</Badge>}
+            {aberto.categoria && <Badge color="rgb(var(--cor-texto-2))" bg="rgb(var(--cor-superficie-2))">{aberto.categoria}</Badge>}
             {aberto.meu && <Badge>{aberto.minhaVersao ? "Minha versão" : "Meu exercício"}</Badge>}
           </div>
           {aberto.videoUrl && (
@@ -226,39 +226,39 @@ export default function BibliotecaExercicios({ modo = "treinador", exercicios, l
               <VideoExercicio url={aberto.videoUrl} titulo={aberto.nome} />
             </div>
           )}
-          <p className="text-[0.9375rem] leading-relaxed mt-4">{aberto.explicacao || "Sem descrição cadastrada."}</p>
+          <p className="text-corpo leading-relaxed mt-4">{aberto.explicacao || "Sem descrição cadastrada."}</p>
 
           {aberto.editavel ? (
             <OutlineButton onClick={() => abrirForm(aberto)}>Editar exercício e vídeo</OutlineButton>
           ) : (
             <>
               <OutlineButton onClick={() => abrirForm(aberto)}>Editar (fica como minha versão)</OutlineButton>
-              <div className="text-[0.75rem] text-muted text-center mt-2 leading-relaxed">O exercício da plataforma não muda: você fica com a sua versão em Meus exercícios.</div>
+              <div className="text-legenda text-texto-2 text-center mt-2 leading-relaxed">O exercício da plataforma não muda: você fica com a sua versão em Meus exercícios.</div>
             </>
           )}
 
           {aberto.editavel &&
             (confirmarExcluir ? (
               <div className="mt-4 flex items-center justify-center gap-5">
-                <button onClick={excluir} disabled={salvando} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center !text-coral">
+                <BotaoPequeno onClick={excluir} disabled={salvando}  variante="destrutivo">
                   {aberto.minhaVersao ? "Confirmar: voltar ao original" : "Confirmar exclusão"}
-                </button>
-                <button onClick={() => setConfirmarExcluir(false)} className="min-h-[44px] text-[0.8125rem] text-muted">
+                </BotaoPequeno>
+                <button onClick={() => setConfirmarExcluir(false)} className="min-h-[44px] text-apoio text-texto-2">
                   Não
                 </button>
               </div>
             ) : (
-              <button onClick={() => setConfirmarExcluir(true)} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center mt-3 w-full !text-coral">
+              <BotaoPequeno onClick={() => setConfirmarExcluir(true)} className="mt-3 w-full" variante="destrutivo">
                 {aberto.minhaVersao ? "Apagar minha versão e voltar ao original" : "Excluir exercício"}
-              </button>
+              </BotaoPequeno>
             ))}
-          {!aberto.editavel && !souAdmin && <div className="text-[0.75rem] text-muted text-center mt-2">Exercícios da plataforma não podem ser apagados.</div>}
+          {!aberto.editavel && !souAdmin && <div className="text-legenda text-texto-2 text-center mt-2">Exercícios da plataforma não podem ser apagados.</div>}
         </Sheet>
       )}
 
       {form && (
         <Sheet title={form.id ? "Editar exercício" : souAdmin ? "Novo exercício da plataforma" : "Novo exercício"} onClose={() => setForm(null)}>
-          {!souAdmin && !form.id && <div className="text-[0.75rem] text-muted -mt-1 mb-3 leading-relaxed">Vai para Meus exercícios: só você e seus alunos veem.</div>}
+          {!souAdmin && !form.id && <div className="text-legenda text-texto-2 -mt-1 mb-3 leading-relaxed">Vai para Meus exercícios: só você e seus alunos veem.</div>}
           <div className="space-y-2.5">
             <Campo rotulo="Nome">
               <input className={inputCls} placeholder="Ex.: Supino reto" aria-label="Nome do exercício" value={form.nome} onChange={set("nome")} maxLength={120} />
@@ -293,15 +293,15 @@ export default function BibliotecaExercicios({ modo = "treinador", exercicios, l
             </Campo>
             {idVideo && (
               <div className="flex items-center gap-3">
-                <img src={miniatura(idVideo)} alt="" className="w-28 aspect-video object-cover rounded-lg border border-line" />
-                <span className="text-[0.75rem] text-greenText font-bold">Vídeo do YouTube reconhecido</span>
+                <img src={miniatura(idVideo)} alt="" className="w-28 aspect-video object-cover rounded-selo border border-linha" />
+                <span className="text-legenda text-marca-texto font-bold">Vídeo do YouTube reconhecido</span>
               </div>
             )}
             <Campo rotulo="Como executar" dica="Opcional. O aluno lê este texto junto do vídeo.">
               <textarea className={`${inputCls} resize-none`} rows={3} placeholder="Posição inicial, movimento e o que evitar" aria-label="Explicação" value={form.explicacao} onChange={set("explicacao")} maxLength={600} />
             </Campo>
             <PrimaryButton onClick={salvar} disabled={salvando}>
-              {salvando ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : "Salvar exercício"}
+              {salvando ? <Spinner size={16} color="rgb(var(--cor-on-marca))" /> : "Salvar exercício"}
             </PrimaryButton>
             <OutlineButton onClick={() => setForm(null)}>Cancelar</OutlineButton>
           </div>

@@ -54,10 +54,10 @@ export default function CurvaPeso({ periodos, metaKg }) {
   ];
   return (
     <div data-testid="curva-peso">
-      <div className="rotulo-atleta text-muted">Peso</div>
+      <div className="rotulo-atleta text-texto-2">Peso</div>
       <div className="flex items-end gap-3 mt-1.5 flex-wrap">
-        <span className="numeral text-[4rem]">{texto(atual.peso)}<span className="text-[1.25rem] text-muted font-bold ml-1.5">kg</span></span>
-        <span className={`inline-flex items-center gap-1.5 h-7 px-2.5 mb-2 rounded-[7px] text-[0.75rem] font-extrabold whitespace-nowrap ${maisPerto ? "bg-greenDim text-greenText" : "bg-coral/15 text-coral"}`}>
+        <span className="numeral text-[4rem]">{texto(atual.peso)}<span className="text-numero-medio text-texto-2 font-bold ml-1.5">kg</span></span>
+        <span className={`inline-flex items-center gap-1.5 h-7 px-2.5 mb-2 rounded-selo text-legenda font-extrabold whitespace-nowrap ${maisPerto ? "bg-marca-fraca text-marca-texto" : "bg-erro-fill/15 text-erro"}`}>
           <span className="foco-ponto" aria-hidden="true" /> {delta > 0 ? "▲" : "▼"} {texto(Math.abs(delta))} kg desde o início
         </span>
       </div>
@@ -71,8 +71,8 @@ export default function CurvaPeso({ periodos, metaKg }) {
           descricao={`Peso de ${texto(inicio.peso)} kg para ${texto(atual.peso)} kg${previsao ? `. ${previsao}` : ""}. Toque ou use as setas para ver cada registro.`}
         />
       </div>
-      {previsao && <div data-testid="previsao-peso" className="text-[0.8125rem] font-extrabold mt-2" style={{ color: "rgb(var(--c-sucesso-texto))" }}>{previsao}</div>}
-      {meta == null && <div className="text-[0.75rem] text-muted mt-2">Combine uma meta de peso com seu personal para ver a projeção até ela.</div>}
+      {previsao && <div data-testid="previsao-peso" className="text-apoio font-extrabold mt-2" style={{ color: "rgb(var(--cor-sucesso-texto))" }}>{previsao}</div>}
+      {meta == null && <div className="text-legenda text-texto-2 mt-2">Combine uma meta de peso com seu personal para ver a projeção até ela.</div>}
     </div>
   );
 }

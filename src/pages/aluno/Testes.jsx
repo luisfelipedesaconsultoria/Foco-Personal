@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { NoCampo, Titulo } from "../../components/Campo";
 import BotaoVoltar from "../../components/BotaoVoltar";
 import GuiaDoTeste, { decorrido } from "../../components/treino/GuiaDoTeste";
-import { Card, ErrorState, ListaSkeleton, OutlineButton, PrimaryButton, TextoDestacado } from "../../components/ui";
+import { Card, ErrorState, ListaSkeleton, OutlineButton, PrimaryButton, TextoDestacado, BotaoPequeno } from "../../components/ui";
 import { useToast } from "../../components/Toast";
 import { useRegistrarPedidoDeTestes, useTestesPedidosAluno } from "../../hooks/useData";
 import { nomeLimpo } from "../../lib/metodos";
@@ -71,7 +71,7 @@ export default function TestesPedidos() {
       ) : error && !data ? (
         <ErrorState message={error} onRetry={reload} />
       ) : !pedido ? (
-        <Card className="mt-5 text-[0.875rem] text-muted" data-testid="testes-vazio">Nenhum teste esperando por você. Quando seu personal pedir, ele aparece aqui.</Card>
+        <Card className="mt-5 text-corpo text-texto-2" data-testid="testes-vazio">Nenhum teste esperando por você. Quando seu personal pedir, ele aparece aqui.</Card>
       ) : (
         <>
           <div className="mt-4 space-y-2.5">
@@ -82,10 +82,10 @@ export default function TestesPedidos() {
                 <Card key={t.nome} className={pulado ? "opacity-60" : ""} data-testid={`teste-${t.nome}`}>
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <div className="font-bold text-[0.9375rem] leading-snug">{nomeLimpo(t.nome)}</div>
-                      <div className="text-[0.75rem] text-muted mt-0.5 leading-relaxed">{t.motivo}</div>
+                      <div className="font-bold text-corpo leading-snug">{nomeLimpo(t.nome)}</div>
+                      <div className="text-legenda text-texto-2 mt-0.5 leading-relaxed">{t.motivo}</div>
                     </div>
-                    <span className="text-[0.6875rem] font-extrabold uppercase tracking-wider text-muted flex-shrink-0 mt-0.5">{PRIORIDADE[t.prioridade]}</span>
+                    <span className="text-selo font-extrabold uppercase tracking-wider text-texto-2 flex-shrink-0 mt-0.5">{PRIORIDADE[t.prioridade]}</span>
                   </div>
                   <div className="flex items-center gap-2 mt-3">
                     <input
@@ -96,17 +96,17 @@ export default function TestesPedidos() {
                       onChange={(e) => setValores((x) => ({ ...x, [t.nome]: e.target.value.replace(/[^0-9,.]/g, "").slice(0, 8) }))}
                       placeholder={un}
                       aria-label={`Resultado de ${nomeLimpo(t.nome)} em ${un}`}
-                      className="flex-1 min-w-0 min-h-[48px] rounded-[12px] bg-surface2 border border-line px-3 text-[1rem] font-bold"
+                      className="flex-1 min-w-0 min-h-[48px] rounded-controle bg-superficie-2 border border-linha px-3 text-corpo font-bold"
                       data-testid={`resultado-${t.nome}`}
                     />
-                    <button type="button" onClick={() => abrirGuia(t.nome)} className="min-h-[48px] px-3 rounded-[12px] border border-line bg-surface text-[0.8125rem] font-bold toque" data-testid={`guia-${t.nome}`}>Ver o guia</button>
+                    <button type="button" onClick={() => abrirGuia(t.nome)} className="min-h-[48px] px-3 rounded-controle border border-linha bg-superficie text-apoio font-bold toque" data-testid={`guia-${t.nome}`}>Ver o guia</button>
                   </div>
-                  <button type="button" onClick={() => setPulados((p) => (pulado ? p.filter((x) => x !== t.nome) : [...p, t.nome]))} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center mt-1 toque" data-testid={`pular-${t.nome}`}>{pulado ? "Desfazer" : "Não consigo fazer este"}</button>
+                  <BotaoPequeno type="button" onClick={() => setPulados((p) => (pulado ? p.filter((x) => x !== t.nome) : [...p, t.nome]))} className="mt-1 toque" data-testid={`pular-${t.nome}`}>{pulado ? "Desfazer" : "Não consigo fazer este"}</BotaoPequeno>
                 </Card>
               );
             })}
             {resolvidos.map((t) => (
-              <div key={t.nome} className="flex items-center gap-2 px-1 min-h-[44px] text-[0.8125rem] text-muted">
+              <div key={t.nome} className="flex items-center gap-2 px-1 min-h-[44px] text-apoio text-texto-2">
                 <IconCheck size={16} />
                 <span>{nomeLimpo(t.nome)} · {t.estado === "feito" ? "feito" : "pulado"}</span>
               </div>

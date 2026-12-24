@@ -17,7 +17,7 @@ console.log("Personal: Hoje, Atenção e Mais");
 {
   const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador&tema=escuro`, async ({ abrirRecolhidos, ev, clicarTexto, esperarTexto, temTexto, foto }) => {
     await esperarTexto("de você", 12000);
-    confere((await rotulosNav(ev)) === "Hoje|Agenda|Alunos|Mais", `menu: ${await rotulosNav(ev)}`);
+    confere((await rotulosNav(ev)) === "Hoje|Atenção|Agenda|Alunos|Mais", `menu: ${await rotulosNav(ev)}`);
     confere(await ev(`!!document.querySelector('nav[aria-label="Menu principal"] button[aria-label="Ações rápidas"]')`), "botão central (+) continua no meio");
     confere((await temTexto("Agenda de hoje")) && (await temTexto("Presença de hoje")), "Hoje mostra agenda e presença");
     confere(!(await temTexto("Ajustes da semana")) && !(await temTexto("Precisa de você")), "Hoje não repete a lista nem o card de ajustes");
@@ -39,10 +39,10 @@ console.log("Personal: Hoje, Atenção e Mais");
     await dormir(1000);
     confere((await caminho(ev)) === "/treinador/mais", "Mais abre");
     // Quatro blocos sempre à vista, sem recolher; o que já tem casa própria não se repete.
-    for (const t of ["Atrair alunos", "Entregar e reter", "Receber", "Sua conta", "Financeiro", "Retenção", "Sua página pública", "Comunicar", "Regras e combinados", "Avisos e automações", "Perfil e plano", "Tutorial"]) confere(await temTexto(t), `Mais: ${t}`);
+    for (const t of ["Crescer", "Entregar e reter", "Receber", "Sua conta", "Financeiro", "Sua página pública", "Convidar alunos", "Mensagens, vídeos e avisos", "Regras e avisos automáticos", "Contabilidade", "Perfil, marca e plano", "Suporte", "Ajuda"]) confere(await temTexto(t), `Mais: ${t}`);
     const linhas = await ev(`document.querySelectorAll('[data-testid^="mais-"] button').length`);
-    confere(linhas === 10, `Mais tem 10 entradas (tem ${linhas})`);
-    confere(!(await temTexto("Convidar alunos")), "Convidar fica no botão +, não repete em Mais");
+    confere(linhas === 9, `Mais tem 9 entradas (tem ${linhas})`);
+    confere(await temTexto("Convidar alunos"), "Convidar alunos mora em Mais (Crescer), não no +");
     confere(!(await temTexto("Biblioteca de treinos")) && !(await temTexto("Modelos de avaliação")) && !(await temTexto("Aula ao vivo")), "Mais não repete Treinos, Avaliações nem Aula ao vivo");
     await foto("mais-nova");
     // Treinos é aba de Alunos: a barra de baixo marca Alunos, não Mais.

@@ -3,7 +3,8 @@ import { useNavigate, useOutletContext, useSearchParams } from "react-router-dom
 import { Titulo } from "../../components/Campo";
 import BotaoVoltar from "../../components/BotaoVoltar";
 import Interruptor from "../../components/Interruptor";
-import { Campo, Card, Chip, Recolhe, PrimaryButton, RotuloCampo, inputCls } from "../../components/ui";
+import { Campo, Card, Chip, Recolhe, PrimaryButton, RotuloCampo, ErrorState, TextoDestacado, BotaoPequeno, inputCls } from "../../components/ui";
+import { vendasLigadas } from "../../lib/regras";
 import { useAlunos, useAvaliados, useAvaliadosAcoes, useVendasAcoes } from "../../hooks/useData";
 import { useToast } from "../../components/Toast";
 import { calcularPacote, QUANTIDADES_RAPIDAS, textoDaConta } from "../../lib/vendas";
@@ -19,7 +20,7 @@ export default function Vender() {
   const toast = useToast();
   const { treinador } = useOutletContext();
   const [params] = useSearchParams();
-  const { data: alunos } = useAlunos();
+  const { data: alunos, error: erroAlunos, refetch: refazerAlunos } = useAlunos();
   const { data: avaliadosData } = useAvaliados();
   const vender = useVendasAcoes();
   const { salvar: salvarAvaliado } = useAvaliadosAcoes();
@@ -92,6 +93,13 @@ export default function Vender() {
     <div className="px-[18px] pt-6 pb-8 page-enter" data-testid="vender">
       <BotaoVoltar onClick={() => navigate("/treinador/financeiro#vendas")}>Financeiro</BotaoVoltar>
       <Titulo>Vender aulas</Titulo>
+      {!vendasLigadas(treinador?.regras) && (
+        <div className="mt-3" data-testid="vender-desligado">
+          <TextoDestacado compacto texto={"Vender está desligado nas suas regras. Ligue para o botão Vender voltar a ficar disponível no botão +."} />
+          <BotaoPequeno onClick={() => navigate("/treinador/regras")} className="mt-2">Ligar em Regras</BotaoPequeno>
+        </div>
+      )}
+      {erroAlunos && alunos == null && <ErrorState message={`Não consegui carregar seus alunos. ${erroAlunos}`} onRetry={refazerAlunos} />}
 
       <div className="flex gap-2 mt-4" role="group" aria-label="O que você está vendendo">
         {TIPOS.map(([v, r]) => (
@@ -184,15 +192,15 @@ export default function Vender() {
       <Card featured className="mt-3" data-testid="vender-total">
         <RotuloCampo>Total</RotuloCampo>
         {conta.erro ? (
-          <div className="text-[0.875rem] text-muted leading-relaxed">{conta.erro}</div>
+          <div className="text-corpo text-texto-2 leading-relaxed">{conta.erro}</div>
         ) : (
           <>
-            <div className="font-num text-[2rem] leading-none text-greenText" data-testid="vender-total-valor">{formatBRL(conta.total)}</div>
-            <div className="text-[0.8125rem] text-muted mt-2 leading-relaxed">{textoDaConta(conta, tipo === "aula" ? 1 : Number(quantidade), valorHora)}</div>
+            <div className="font-num text-numero-grande leading-none text-marca-texto" data-testid="vender-total-valor">{formatBRL(conta.total)}</div>
+            <div className="text-apoio text-texto-2 mt-2 leading-relaxed">{textoDaConta(conta, tipo === "aula" ? 1 : Number(quantidade), valorHora)}</div>
           </>
         )}
         <div className="flex items-center justify-between gap-3 mt-4">
-          <div className="text-[0.875rem] font-bold">Já recebi</div>
+          <div className="text-corpo font-bold">Já recebi</div>
           <Interruptor ligado={pago} onChange={() => setPago((p) => !p)} rotulo="Já recebi este valor" />
         </div>
       </Card>

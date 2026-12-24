@@ -17,10 +17,10 @@ const num = (v) => Number(String(v).replace(",", "."));
 
 for (const tema of ["escuro", "claro"]) {
   console.log(`Aluno: check-in rápido no Início (${tema}, 390×844)`);
-  const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno&tema=${tema}`, async ({ ev, foto }) => {
-    await dormir(2200);
+  const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno/avaliacao&tema=${tema}`, async ({ ev, foto }) => {
+    for (let i = 0; i < 40 && !(await ev(`!!document.querySelector('[data-testid="rotina-semana"]')`)); i++) await dormir(300);
     await ev(`document.querySelector('[data-testid="rotina-semana"]').scrollIntoView({ block: 'center' })`);
-    const antes = JSON.parse(await ev(`JSON.stringify({ botao: document.querySelector('[data-testid="checkin-rapido-abrir"]')?.innerText, alt: Math.round(document.querySelector('[data-testid="checkin-rapido-abrir"]')?.getBoundingClientRect().height), leituras: document.querySelector('[data-testid="rotina-leituras"]')?.innerText || '', aria: document.querySelector('[data-testid="rotina-semana"] [role=img]').getAttribute('aria-label') })`));
+    const antes = JSON.parse(await ev(`JSON.stringify({ botao: document.querySelector('[data-testid="checkin-rapido-abrir"]')?.innerText, alt: Math.round(document.querySelector('[data-testid="checkin-rapido-abrir"]')?.getBoundingClientRect().height), leituras: document.querySelector('[data-testid="rotina-leituras"]')?.innerText || '', aria: document.querySelector('[data-testid="rotina-semana"] [role=group]').getAttribute('aria-label') })`));
     confere(/Atualizar hoje/.test(antes.botao) && antes.alt >= 44, `o botão do check-in aparece (${antes.botao}, ${antes.alt}px)`);
     confere(/dor em 2 dias/i.test(antes.leituras) && /humor subiu/i.test(antes.leituras), `o gráfico traz avisos para o aluno ("${antes.leituras.replace(/\s+/g, " ").slice(0, 110)}")`);
     await foto(`checkin-diario-inicio-${tema}`);
@@ -42,7 +42,7 @@ for (const tema of ["escuro", "claro"]) {
     await ev(`[...document.querySelectorAll('[data-testid="checkin-rapido"] button')].find((b) => /Salvar check-in/.test(b.innerText)).click()`);
     await dormir(900);
     confere(!(await ev(`!!document.querySelector('[data-testid="checkin-rapido"]')`)), "salvou e a folha fechou");
-    const depois = JSON.parse(await ev(`(() => { const hoje = document.querySelector('[data-testid="rotina-semana"] [data-dia]:last-child'); return JSON.stringify({ aria: document.querySelector('[data-testid="rotina-semana"] [role=img]').getAttribute('aria-label'), lateral: document.documentElement.scrollWidth > innerWidth }); })()`));
+    const depois = JSON.parse(await ev(`(() => { const hoje = document.querySelector('[data-testid="rotina-semana"] [data-dia]:last-child'); return JSON.stringify({ aria: document.querySelector('[data-testid="rotina-semana"] [role=group]').getAttribute('aria-label'), lateral: document.documentElement.scrollWidth > innerWidth }); })()`));
     confere(/check-ins?\./.test(depois.aria) && !depois.lateral, `o gráfico foi atualizado (${depois.aria})`);
     const barras = JSON.parse(await ev(`JSON.stringify([...document.querySelectorAll('[data-testid="rotina-semana"] [data-dia] i[data-serie]')].map((b) => parseFloat(b.style.height)).filter((h) => !Number.isFinite(h) || h > 100))`));
     confere(barras.length === 0, "nenhuma barra inválida ou acima da escala");
@@ -56,12 +56,12 @@ for (const tema of ["escuro", "claro"]) {
 console.log("Personal: rotina do aluno na ficha (390×844)");
 {
   const { erros } = await sessao(`${base}?demo=treinador&ir=${encodeURIComponent("/treinador/alunos/demo-1")}&tema=escuro`, async ({ ev, foto, esperarTexto }) => {
-    await esperarTexto("Rotina · últimos 7 dias", 12000);
+    await esperarTexto("Como ele está · últimos 7 dias", 12000);
     await dormir(600);
-    const r = JSON.parse(await ev(`(() => { const s = document.querySelector('[data-testid="checkin-do-aluno"]'); if (!s) return JSON.stringify(null); const b = s.getBoundingClientRect(); return JSON.stringify({ topo: Math.round(b.top), alt: Math.round(b.height), aria: s.querySelector('[role=img]')?.getAttribute('aria-label') || '', leituras: s.querySelector('[data-testid="rotina-leituras"]')?.innerText || '', ultimo: s.querySelector('[data-testid="rotina-ultimo"]')?.innerText || '', botaoDoAluno: !!s.querySelector('[data-testid="checkin-rapido-abrir"]'), lateral: document.documentElement.scrollWidth > innerWidth }); })()`));
+    const r = JSON.parse(await ev(`(() => { const s = document.querySelector('[data-testid="checkin-do-aluno"]'); if (!s) return JSON.stringify(null); const b = s.getBoundingClientRect(); return JSON.stringify({ topo: Math.round(b.top), alt: Math.round(b.height), aria: s.querySelector('[role=group]')?.getAttribute('aria-label') || '', leituras: s.querySelector('[data-testid="rotina-leituras"]')?.innerText || '', ultimo: s.querySelector('[data-testid="rotina-ultimo"]')?.innerText || '', botaoDoAluno: !!s.querySelector('[data-testid="checkin-rapido-abrir"]'), lateral: document.documentElement.scrollWidth > innerWidth }); })()`));
     confere(!!r, "a ficha mostra o cartão do check-in diário no Resumo");
     if (r) {
-      confere(r.topo < 520, `ele fica no alto da tela (${r.topo}px do topo, ${r.alt}px de altura)`);
+      confere(r.topo < 700, `ele aparece já na primeira tela, logo abaixo do resumo do aluno (${r.topo}px do topo, ${r.alt}px de altura)`);
       confere(/últimos 7 dias/.test(r.aria) && /Médias de 1 a 5/.test(r.aria), `o gráfico descreve os valores (${r.aria})`);
       confere(/Dor marcada em 2 dias/.test(r.leituras) && /Humor subiu/.test(r.leituras), `os avisos falam do aluno, não com ele ("${r.leituras.replace(/\s+/g, " ").slice(0, 100)}")`);
       confere(/Último check-in/.test(r.ultimo), `mostra o último check-in ("${r.ultimo.replace(/\s+/g, " ").slice(0, 90)}")`);

@@ -19,7 +19,7 @@ const ler = (p) => fs.readFileSync(p, 'utf8');
 const rel = (p) => path.relative(repo, p).replace(/\\/g, '/');
 
 // Rotas que atendem sem login. Cada uma tem a sua própria defesa (limite por IP, campo-isca, código aleatório).
-const PUBLICAS = new Set(['api/cadastro-aluno.js', 'api/cadastro-treinador.js']);
+const PUBLICAS = new Set(['api/cadastro-aluno.js', 'api/cadastro-treinador.js', 'api/erro-cliente.js']);
 
 test('toda rota da API confere o login (verifyRequestAuth), menos as públicas explícitas', () => {
   const sem = arquivos(path.join(raiz, 'api'), '.js')

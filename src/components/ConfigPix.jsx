@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Card, PrimaryButton, OutlineButton, Spinner, inputCls, TextoDestacado } from "./ui";
+import { Card, PrimaryButton, OutlineButton, Spinner, inputCls, TextoDestacado, BotaoPequeno } from "./ui";
 import { useToast } from "./Toast";
 import { useApiPost } from "../hooks/useData";
 
@@ -66,21 +66,21 @@ export default function ConfigPix({ pixAtual, onSalvo }) {
     <Card>
       {atual && !editando ? (
         <>
-          <div className="text-[0.75rem] font-extrabold tracking-wide uppercase text-muted">Chave Pix ativa · {ROTULO[atual.tipo] || "Pix"}</div>
-          <div className="text-[0.8125rem] font-bold mt-1 break-all">{atual.chave}</div>
-          <div className="text-[0.75rem] text-muted mt-1.5 leading-relaxed">Seus alunos veem esta chave (e o QR code) ao pagar a cobrança que você registrar em Financeiro.</div>
+          <div className="text-legenda font-extrabold tracking-wide uppercase text-texto-2">Chave Pix ativa · {ROTULO[atual.tipo] || "Pix"}</div>
+          <div className="text-apoio font-bold mt-1 break-all">{atual.chave}</div>
+          <div className="text-legenda text-texto-2 mt-1.5 leading-relaxed">Seus alunos veem esta chave (e o QR code) ao pagar a cobrança que você registrar em Financeiro.</div>
           <div className="flex items-center gap-4 mt-3">
-            <button onClick={() => setEditando(true)} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center">
+            <BotaoPequeno onClick={() => setEditando(true)}>
               Trocar chave
-            </button>
-            <button onClick={remover} disabled={salvando} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center disabled:opacity-50 !text-coral">
+            </BotaoPequeno>
+            <BotaoPequeno onClick={remover} disabled={salvando}  variante="destrutivo">
               Remover
-            </button>
+            </BotaoPequeno>
           </div>
         </>
       ) : !editando ? (
         <>
-          <div className="font-bold text-[0.78125rem]">Receba pelos seus alunos via Pix</div>
+          <div className="font-bold text-legenda">Receba pelos seus alunos via Pix</div>
           <TextoDestacado compacto className="mt-1" texto={"Cadastre sua chave. Cada cobrança que você registrar mostra ao aluno o QR code e o copia e cola, já com o valor."} />
           <PrimaryButton onClick={() => setEditando(true)}>Cadastrar chave Pix</PrimaryButton>
         </>
@@ -95,9 +95,9 @@ export default function ConfigPix({ pixAtual, onSalvo }) {
           </select>
           <input className={inputCls} placeholder={dica} aria-label="Chave Pix" autoComplete="off" autoCapitalize="none" value={chave} onChange={(e) => setChave(e.target.value)} />
           <input className={inputCls} placeholder="Cidade (opcional, até 15 letras)" aria-label="Cidade" maxLength={15} value={cidade} onChange={(e) => setCidade(e.target.value)} />
-          <div className="text-[0.75rem] text-muted leading-relaxed">Confira com atenção: os pagamentos dos seus alunos vão direto para esta chave.</div>
+          <div className="text-legenda text-texto-2 leading-relaxed">Confira com atenção: os pagamentos dos seus alunos vão direto para esta chave.</div>
           <PrimaryButton onClick={salvar} disabled={salvando}>
-            {salvando ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : "Salvar chave Pix"}
+            {salvando ? <Spinner size={16} color="rgb(var(--cor-on-marca))" /> : "Salvar chave Pix"}
           </PrimaryButton>
           <OutlineButton onClick={() => setEditando(false)}>Cancelar</OutlineButton>
         </div>

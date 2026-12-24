@@ -9,15 +9,15 @@ import { IconBell, IconCheck, IconGrid } from "../icons";
 export function Linha({ icon: Icon, titulo, sub, feito, rotulo, onClick, ocupado }) {
   return (
     <div className="flex items-center gap-3 px-3.5 py-3 min-h-[56px]">
-      <span className="w-10 h-10 rounded-[10px] bg-greenDim text-greenText flex items-center justify-center flex-shrink-0">
+      <span className="w-10 h-10 rounded-controle bg-marca-fraca text-marca-texto flex items-center justify-center flex-shrink-0">
         {feito ? <IconCheck size={20} duo /> : <Icon size={20} duo />}
       </span>
       <span className="flex-1 min-w-0">
-        <span className="block font-bold text-[0.9375rem] leading-snug">{titulo}</span>
-        <span className="block text-[0.75rem] text-muted mt-0.5">{sub}</span>
+        <span className="block font-bold text-corpo leading-snug">{titulo}</span>
+        <span className="block text-legenda text-texto-2 mt-0.5">{sub}</span>
       </span>
       {onClick && !feito && (
-        <button type="button" onClick={onClick} disabled={ocupado} className="bg-green text-onGreen font-extrabold text-[0.75rem] px-3.5 min-h-[44px] rounded-[10px] flex-shrink-0 disabled:opacity-60">
+        <button type="button" onClick={onClick} disabled={ocupado} className="bg-marca text-sobre-marca font-extrabold text-legenda px-3.5 min-h-[44px] rounded-controle flex-shrink-0 disabled:opacity-60">
           {ocupado ? <Spinner size={15} /> : rotulo}
         </button>
       )}
@@ -76,7 +76,7 @@ export default function NesteAparelho({ aluno }) {
       <Linha
         icon={IconBell}
         titulo="Avisos no celular"
-        sub={avisos ? "Ativados neste aparelho" : bloqueado ? "Bloqueados no navegador: libere nas configurações do site" : "Receba o treino e os recados do seu personal"}
+        sub={avisos ? "Ativados neste aparelho" : bloqueado ? "Bloqueados: libere nas configurações do site" : "Receba treino e recados"}
         feito={avisos}
         rotulo="Ativar"
         onClick={bloqueado ? undefined : ativar}

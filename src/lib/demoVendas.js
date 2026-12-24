@@ -1,5 +1,5 @@
 // Modo demonstração das vendas avulsas: uma lista na memória (aparece na hora o que o personal registra, recebe ou ajusta; some ao recarregar).
-import { hojeISO } from "./format.js";
+import { hojeLocal } from "./format.js";
 import { calcularPacote } from "./vendas.js";
 import { previa } from "./avaliacoes";
 import { demoAlunos } from "./demoData";
@@ -13,15 +13,15 @@ const AVALIADOS = [
 ];
 
 const VENDAS = [
-  { id: "dv-1", tipo: "pacote", titulo: "Pacote de 10 aulas", pessoa: { tipo: "aluno", id: "demo-2", nome: nomeDe("demo-2") }, quantidade: 10, valorHora: 12000, desconto: 12000, valorTotal: 108000, data: hojeISO(-12), validadeEm: hojeISO(78), status: "pago", pagoEm: new Date().toISOString(), usadas: 4, obs: null },
-  { id: "dv-2", tipo: "pacote", titulo: "Pacote de 4 aulas", pessoa: { tipo: "avaliado", id: "dav-1", nome: "Marcos Lima" }, quantidade: 4, valorHora: 13000, desconto: 0, valorTotal: 52000, data: hojeISO(-5), validadeEm: hojeISO(25), status: "pendente", pagoEm: null, usadas: 1, obs: null },
-  { id: "dv-3", tipo: "aula", titulo: "Aula avulsa", pessoa: { tipo: "aluno", id: "demo-4", nome: nomeDe("demo-4") }, quantidade: 1, valorHora: 15000, desconto: 0, valorTotal: 15000, data: hojeISO(-2), validadeEm: null, status: "pago", pagoEm: new Date().toISOString(), usadas: null, obs: null },
+  { id: "dv-1", tipo: "pacote", titulo: "Pacote de 10 aulas", pessoa: { tipo: "aluno", id: "demo-2", nome: nomeDe("demo-2") }, quantidade: 10, valorHora: 12000, desconto: 12000, valorTotal: 108000, data: hojeLocal(-12), validadeEm: hojeLocal(78), status: "pago", pagoEm: new Date().toISOString(), usadas: 4, obs: null },
+  { id: "dv-2", tipo: "pacote", titulo: "Pacote de 4 aulas", pessoa: { tipo: "avaliado", id: "dav-1", nome: "Marcos Lima" }, quantidade: 4, valorHora: 13000, desconto: 0, valorTotal: 52000, data: hojeLocal(-5), validadeEm: hojeLocal(25), status: "pendente", pagoEm: null, usadas: 1, obs: null },
+  { id: "dv-3", tipo: "aula", titulo: "Aula avulsa", pessoa: { tipo: "aluno", id: "demo-4", nome: nomeDe("demo-4") }, quantidade: 1, valorHora: 15000, desconto: 0, valorTotal: 15000, data: hojeLocal(-2), validadeEm: null, status: "pago", pagoEm: new Date().toISOString(), usadas: null, obs: null },
 ];
 
 const comSaldo = (v) => {
   if (v.tipo !== "pacote") return { ...v, saldo: null, situacao: null };
   const saldo = Math.max(0, v.quantidade - v.usadas);
-  return { ...v, saldo, situacao: saldo === 0 ? "acabou" : v.validadeEm && v.validadeEm < hojeISO() ? "vencido" : "aberto" };
+  return { ...v, saldo, situacao: saldo === 0 ? "acabou" : v.validadeEm && v.validadeEm < hojeLocal() ? "vencido" : "aberto" };
 };
 
 export function demoVendas() {
@@ -59,8 +59,8 @@ export function demoVendasAcao(acao, c) {
       valorHora: conta.bruto / quantidade,
       desconto: conta.desconto,
       valorTotal: conta.total,
-      data: hojeISO(),
-      validadeEm: c.tipo === "pacote" && c.validadeDias ? hojeISO(Number(c.validadeDias)) : null,
+      data: hojeLocal(),
+      validadeEm: c.tipo === "pacote" && c.validadeDias ? hojeLocal(Number(c.validadeDias)) : null,
       status: c.pago ? "pago" : "pendente",
       pagoEm: c.pago ? new Date().toISOString() : null,
       usadas: c.tipo === "pacote" ? 0 : null,
@@ -96,7 +96,7 @@ const AVALIACOES = [
   {
     id: "dap-1",
     avaliado: { id: "dav-1", nome: "Marcos Lima", telefone: "(11) 98888-7777", email: null, nascimento: "1988-04-12", genero: "masculino" },
-    data: hojeISO(-6),
+    data: hojeLocal(-6),
     avaliacoes: [{ tipo: "basica", medidas: { peso: 82, altura: 178, cintura: 91 }, resultado: { imc: 25.9, classificacaoImc: "Sobrepeso", relacaoCinturaAltura: 0.51, riscoCintura: "Atenção: 0,50 ou mais" } }],
     testes: [{ nome: "Flexão de braço", texto: "28 reps" }, { nome: "Prancha abdominal (segundos)", texto: "75 s" }],
     observacoes: "Começar com 3 treinos por semana.",
@@ -119,7 +119,7 @@ export function demoAvaliacaoAvulsaCriar(c) {
   const nova = {
     id: `dap-novo-${++seq}`,
     avaliado: { id: avaliado.id, nome: avaliado.nome, telefone: avaliado.telefone, email: avaliado.email, nascimento: avaliado.nascimento, genero: avaliado.genero },
-    data: hojeISO(),
+    data: hojeLocal(),
     avaliacoes: (c.avaliacoes || []).map((a) => ({ tipo: a.tipo, medidas: a.medidas, resultado: previa(a.tipo, a.medidas, { genero: avaliado.genero, idade }) })),
     testes: c.testes || [],
     observacoes: c.observacoes || null,

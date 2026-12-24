@@ -30,12 +30,12 @@ export default function SeletorTipo({ modelos = [], familias = [], valor, onChan
     <div>
       {permitirAuto && (
         <button type="button" role="radio" aria-checked={valor === null} onClick={() => { onChange(null); setAberta(null); }} className="w-full text-left">
-          <div className={`rounded-[14px] border-2 px-4 py-3 flex items-center gap-3 ${valor === null ? "border-green bg-greenDim" : "border-line"}`}>
+          <div className={`rounded-cartao border-2 px-4 py-3 flex items-center gap-3 ${valor === null ? "border-marca bg-marca-fraca" : "border-linha"}`}>
             <div className="min-w-0 flex-1">
-              <div className="font-bold text-[0.875rem]">Deixar o app escolher</div>
+              <div className="font-bold text-corpo">Deixar o app escolher</div>
               <TextoDestacado compacto className="mt-0.5" texto={"Pelo perfil, a modalidade e as variáveis. Ele explica o motivo."} />
             </div>
-            {valor === null && <IconCheck size={16} color="rgb(var(--c-marca))" />}
+            {valor === null && <IconCheck size={16} color="rgb(var(--cor-marca))" />}
           </div>
         </button>
       )}
@@ -47,24 +47,24 @@ export default function SeletorTipo({ modelos = [], familias = [], valor, onChan
           return (
             <div key={g.nome || "todos"}>
               <button type="button" onClick={() => setAberta(aberto ? null : g.nome)} aria-expanded={aberto} className="w-full text-left toque">
-                <div className={`rounded-[14px] border-2 px-4 min-h-[56px] py-2.5 flex items-center gap-3 ${dentro ? "border-green" : "border-line"} bg-surface2`}>
+                <div className={`rounded-cartao border-2 px-4 min-h-[56px] py-2.5 flex items-center gap-3 ${dentro ? "border-marca" : "border-linha"} bg-superficie-2`}>
                   <div className="min-w-0 flex-1">
-                    <div className="font-bold text-[0.9375rem]">{g.nome || "Tipos"}</div>
-                    <div className="text-[0.75rem] text-muted truncate">{dentro ? nomeCurto(dentro) : `${g.itens.length} ${g.itens.length === 1 ? "tipo" : "tipos"}${combinam ? ` · ${combinam} combina${combinam === 1 ? "" : "m"} com o aluno` : ""}`}</div>
+                    <div className="font-bold text-corpo">{g.nome || "Tipos"}</div>
+                    <div className="text-legenda text-texto-2 truncate">{dentro ? nomeCurto(dentro) : `${g.itens.length} ${g.itens.length === 1 ? "tipo" : "tipos"}${combinam ? ` · ${combinam} combina${combinam === 1 ? "" : "m"} com o aluno` : ""}`}</div>
                   </div>
-                  {dentro && <IconCheck size={16} color="rgb(var(--c-marca))" />}
-                  <span className="flex-shrink-0 flex" style={{ transform: aberto ? "rotate(90deg)" : "none", transition: "transform .2s" }}><IconChevronRight size={15} color="rgb(var(--c-muted))" /></span>
+                  {dentro && <IconCheck size={16} color="rgb(var(--cor-marca))" />}
+                  <span className="flex-shrink-0 flex" style={{ transform: aberto ? "rotate(90deg)" : "none", transition: "transform .2s" }}><IconChevronRight size={15} color="rgb(var(--cor-texto-2))" /></span>
                 </div>
               </button>
               {aberto && (
-                <div className="mt-1.5 ml-2 pl-3 border-l-2 border-line space-y-1.5 page-enter" role="radiogroup" aria-label={g.nome}>
+                <div className="mt-1.5 ml-2 pl-3 border-l-2 border-linha space-y-1.5 page-enter" role="radiogroup" aria-label={g.nome}>
                   {g.itens.map((m) => {
                     const ativo = valor === m.chave;
                     const combina = compatibilidade(m, perfil).combina;
                     return (
-                      <button key={m.chave} type="button" role="radio" aria-checked={ativo} onClick={() => onChange(m.chave)} className={`w-full text-left rounded-xl px-3.5 min-h-[48px] py-2 flex items-center gap-2.5 text-[0.875rem] font-bold ${ativo ? "bg-green text-onGreen" : "bg-surface2"}`} aria-label={`${nomeCurto(m)}${combina ? ", combina com o perfil" : ""}`}>
+                      <button key={m.chave} type="button" role="radio" aria-checked={ativo} onClick={() => onChange(m.chave)} className={`w-full text-left rounded-controle px-3.5 min-h-[48px] py-2 flex items-center gap-2.5 text-corpo font-bold ${ativo ? "bg-marca text-sobre-marca" : "bg-superficie-2"}`} aria-label={`${nomeCurto(m)}${combina ? ", combina com o perfil" : ""}`}>
                         <span className="flex-1 min-w-0">{nomeCurto(m)}</span>
-                        {combina && <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: ativo ? "currentColor" : "rgb(var(--c-marca))" }} />}
+                        {combina && <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: ativo ? "currentColor" : "rgb(var(--cor-marca))" }} />}
                       </button>
                     );
                   })}

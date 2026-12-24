@@ -1,8 +1,9 @@
 import React, { useState } from "react";
 import { useFaltas, useFaltasAcoes } from "../hooks/useData";
 import { useToast } from "./Toast";
-import { Card, Avatar, Chip, Sheet, PrimaryButton, OutlineButton, Spinner, ErrorState, inputCls } from "./ui";
+import { Card, Avatar, Chip, Sheet, PrimaryButton, OutlineButton, Spinner, ErrorState, inputCls, BotaoPequeno } from "./ui";
 import { hojeLocal, somarDias, horaDe } from "../lib/agendaUi";
+import { pedidosDeRemarcacao } from "../lib/atencao";
 import { IconArrowRight } from "../icons";
 
 const dm = (iso) => `${String(iso).slice(8, 10)}/${String(iso).slice(5, 7)}`;
@@ -20,7 +21,7 @@ export function PedidosRemarcacao({ className = "" }) {
   const [ocupado, setOcupado] = useState(null);
   const [resolvidos, setResolvidos] = useState(() => new Set());
   const [outro, setOutro] = useState(null);
-  const pedidos = (data?.faltas || []).filter((f) => !resolvidos.has(f.id) && f.origem === "aluno" && f.estado !== "reposta" && (f.sugestoes || []).length > 0);
+  const pedidos = pedidosDeRemarcacao(data?.faltas, resolvidos);
   if (!pedidos.length) return null;
 
   // Avisou em cima da hora ou o prazo passou: o personal está aceitando, então a aula passa a dar direito à reposição.
@@ -60,11 +61,11 @@ export function PedidosRemarcacao({ className = "" }) {
               <div className="flex flex-wrap gap-2 mt-3">
                 {f.sugestoes.map((s, k) => (
                   <button key={s} onClick={() => aceitar(f, s)} disabled={!!ocupado} aria-label={`Aceitar ${horarioTexto(s)}`} data-testid="aceitar-sugestao" className={`f-tecla !h-10 toque disabled:opacity-60 ${k === 0 ? "on" : ""}`}>
-                    {ocupado === f.id + s ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : horarioTexto(s)}
+                    {ocupado === f.id + s ? <Spinner size={16} color="rgb(var(--cor-on-marca))" /> : horarioTexto(s)}
                   </button>
                 ))}
               </div>
-              <button onClick={() => escolherOutro(f)} disabled={!!ocupado} className="f-btn-sm f-btn-s btn-3d justify-center mt-3 gap-1.5 toque">Outro horário <IconArrowRight size={16} /></button>
+              <BotaoPequeno onClick={() => escolherOutro(f)} disabled={!!ocupado} className="mt-3 gap-1.5 toque">Outro horário <IconArrowRight size={16} /></BotaoPequeno>
             </div>
           </div>
         ))}
@@ -100,28 +101,28 @@ export function FormReposicao({ falta, onClose, onFeito }) {
 
   return (
     <Sheet title="Marcar reposição" onClose={onClose}>
-      <div className="text-[0.875rem] text-muted -mt-2 mb-3">
+      <div className="text-corpo text-texto-2 -mt-2 mb-3">
         {falta.alunoNome ? `${falta.alunoNome} · ` : ""}aula de {quandoTexto(falta.ocorrencia)}
         {falta.reposicaoAte ? ` · repor até ${dm(falta.reposicaoAte)}` : ""}
       </div>
       <div className="grid grid-cols-2 gap-2.5">
         <div>
-          <label className="block text-[0.75rem] font-extrabold tracking-wide uppercase text-muted mb-1.5" htmlFor="rep-dia">Dia</label>
+          <label className="block text-legenda font-extrabold tracking-wide uppercase text-texto-2 mb-1.5" htmlFor="rep-dia">Dia</label>
           <input id="rep-dia" type="date" className={inputCls} value={dia} onChange={(e) => { setDia(e.target.value); setForaDoPrazo(false); }} />
         </div>
         <div>
-          <label className="block text-[0.75rem] font-extrabold tracking-wide uppercase text-muted mb-1.5" htmlFor="rep-hora">Hora</label>
+          <label className="block text-legenda font-extrabold tracking-wide uppercase text-texto-2 mb-1.5" htmlFor="rep-hora">Hora</label>
           <input id="rep-hora" type="time" className={inputCls} value={hora} onChange={(e) => setHora(e.target.value)} />
         </div>
       </div>
-      <label className="block text-[0.75rem] font-extrabold tracking-wide uppercase text-muted mb-1.5 mt-3">Duração</label>
+      <label className="block text-legenda font-extrabold tracking-wide uppercase text-texto-2 mb-1.5 mt-3">Duração</label>
       <div className="flex gap-2">
         {[30, 45, 60, 90].map((m) => (
           <Chip key={m} ativo={duracao === m} onClick={() => setDuracao(m)}>{m} min</Chip>
         ))}
       </div>
       <PrimaryButton onClick={() => marcar(false)} disabled={ocupado}>
-        {ocupado ? <Spinner size={18} color="rgb(var(--c-on-marca))" /> : "Marcar reposição"}
+        {ocupado ? <Spinner size={18} color="rgb(var(--cor-on-marca))" /> : "Marcar reposição"}
       </PrimaryButton>
       {foraDoPrazo && <OutlineButton disabled={ocupado} onClick={() => marcar(true)}>Marcar mesmo fora do prazo</OutlineButton>}
     </Sheet>
@@ -139,21 +140,21 @@ export function ReposicoesDoAluno({ alunoId, nome, onClose, onMudou }) {
         {error && !data ? (
           <ErrorState message={error} onRetry={reload} />
         ) : loading && !data ? (
-          <div className="flex justify-center py-6"><Spinner size={22} color="rgb(var(--c-marca))" /></div>
+          <div className="flex justify-center py-6"><Spinner size={22} color="rgb(var(--cor-marca))" /></div>
         ) : abertas.length ? (
           <ul className="space-y-2">
             {abertas.map((f) => (
-              <li key={f.id} className="rounded-[14px] bg-surface2 px-3.5 py-3 flex items-center gap-3">
+              <li key={f.id} className="rounded-cartao bg-superficie-2 px-3.5 py-3 flex items-center gap-3">
                 <span className="flex-1 min-w-0">
-                  <span className="block font-bold text-[0.9375rem] break-words">{f.titulo} · {quandoTexto(f.ocorrencia)}</span>
-                  <span className="block text-[0.75rem] text-muted">{f.tipo === "avisada" ? "Avisou a tempo" : "Aviso tarde"} · repor até {dm(f.reposicaoAte)}</span>
+                  <span className="block font-bold text-corpo break-words">{f.titulo} · {quandoTexto(f.ocorrencia)}</span>
+                  <span className="block text-legenda text-texto-2">{f.tipo === "avisada" ? "Avisou a tempo" : "Aviso tarde"} · repor até {dm(f.reposicaoAte)}</span>
                 </span>
-                <button onClick={() => setMarcando(f)} className="min-h-[44px] px-4 rounded-[14px] bg-green text-onGreen font-extrabold text-[0.8125rem] toque" aria-label={`Marcar reposição de ${quandoTexto(f.ocorrencia)}`}>Marcar</button>
+                <button onClick={() => setMarcando(f)} className="min-h-[44px] px-4 rounded-cartao bg-marca text-sobre-marca font-extrabold text-apoio toque" aria-label={`Marcar reposição de ${quandoTexto(f.ocorrencia)}`}>Marcar</button>
               </li>
             ))}
           </ul>
         ) : (
-          <div className="text-[0.875rem] text-muted py-4">Nenhuma reposição em aberto.</div>
+          <div className="text-corpo text-texto-2 py-4">Nenhuma reposição em aberto.</div>
         )}
       </Sheet>
       {marcando && <FormReposicao falta={marcando} onClose={() => setMarcando(null)} onFeito={() => { setMarcando(null); refetch(); onMudou && onMudou(); }} />}

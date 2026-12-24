@@ -36,10 +36,10 @@ export default function ExtrasDoSistema({ alunoId, perfil, complementos, onCompl
 
   return (
     <div className="mt-3" data-testid="extras-do-sistema">
-      <Recolhe titulo="Mobilidade, alongamento e cardio" resumo={resumoComplementos(temComplemento(complementos) ? complementos : null)} semMargem className="!bg-surface">
+      <Recolhe titulo="Mobilidade, alongamento e cardio" resumo={resumoComplementos(temComplemento(complementos) ? complementos : null)} semMargem className="!bg-superficie">
         <Complementos valor={complementos} onChange={mudarComp} sugestao={sugComp} onUsarSugestao={usarComp} mexido={mexidoComp} />
       </Recolhe>
-      <Recolhe titulo="Métodos avançados" resumo={resumoMetodos(metodos)} className="!bg-surface">
+      <Recolhe titulo="Métodos avançados" resumo={resumoMetodos(metodos)} className="!bg-superficie">
         <MetodosAvancados valor={metodos} onChange={onMetodos} sugestao={sugMet} onUsarSugestao={usarMet} />
       </Recolhe>
     </div>

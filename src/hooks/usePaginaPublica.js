@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { apiGet, apiPost } from "../lib/api";
 import { useAuth } from "./useAuth";
 import { PAGINA_VAZIA, slugDe } from "../lib/paginaPublica";
+import { apiBase, urlDaApi } from "../lib/ambienteApp";
 
 // Demonstração: tudo em memória, sem servidor.
 const demo = {
@@ -80,7 +81,7 @@ export function useInteressados() {
 
 // Visitante (sem login): lê a página e envia o contato. Não manda credencial nenhuma.
 export async function lerPaginaPublica(slug) {
-  const res = await fetch(`/api/pagina-publica?slug=${encodeURIComponent(slug)}`);
+  const res = await fetch(urlDaApi(`/api/pagina-publica?slug=${encodeURIComponent(slug)}`, apiBase()));
   const corpo = await res.json().catch(() => ({}));
   if (!res.ok) {
     const e = new Error(corpo.error || "Página não encontrada.");
@@ -91,7 +92,7 @@ export async function lerPaginaPublica(slug) {
 }
 
 export async function enviarInteresse(slug, dados) {
-  const res = await fetch(`/api/pagina-publica?slug=${encodeURIComponent(slug)}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(dados) });
+  const res = await fetch(urlDaApi(`/api/pagina-publica?slug=${encodeURIComponent(slug)}`, apiBase()), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(dados) });
   const corpo = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(corpo.error || "Não foi possível enviar agora.");
   return corpo;

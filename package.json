@@ -6,7 +6,12 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "test:front": "node --test src/lib/",
+    "travas": "node scripts/travas-design.mjs",
+    "orcamento": "node scripts/orcamento-bundle.mjs",
+    "lint": "eslint src scripts vite.config.js",
     "preview": "vite preview",
+    "predeploy": "node scripts/migracoes.mjs --deploy",
     "deploy": "vite build && firebase deploy --only hosting,functions"
   },
   "dependencies": {
@@ -19,8 +24,12 @@
     "react-router-dom": "^7.18.7"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
     "@vitejs/plugin-react": "^4.3.1",
     "autoprefixer": "^10.4.19",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "globals": "^17.15.1",
     "postcss": "^8.4.38",
     "tailwindcss": "^3.4.4",
     "vite": "^5.3.1"

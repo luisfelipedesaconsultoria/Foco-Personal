@@ -52,18 +52,18 @@ export default function Avisos() {
           {itens.map((n) => (
             <Card key={n.id}>
               <div className="flex items-center justify-between">
-                <span className="text-[0.75rem] font-extrabold tracking-wide uppercase text-greenText">{metaAviso(n.tipo).rotulo}</span>
-                <span className="text-[0.75rem] text-muted">{timeAgo(n.enviadoEm)}</span>
+                <span className="text-legenda font-extrabold tracking-wide uppercase text-marca-texto">{metaAviso(n.tipo).rotulo}</span>
+                <span className="text-legenda text-texto-2">{timeAgo(n.enviadoEm)}</span>
               </div>
-              <div className="font-display font-bold text-[0.9375rem] mt-1.5">{n.titulo}</div>
-              <div className="text-[0.78125rem] text-muted mt-1 leading-relaxed">{n.corpo}</div>
-              <button onClick={() => navigate(n.destino)} className="mt-3 min-h-[44px] px-4 rounded-[12px] bg-green text-onGreen font-extrabold text-[0.8125rem] inline-flex items-center gap-1">
+              <div className="font-display font-bold text-corpo mt-1.5">{n.titulo}</div>
+              <div className="text-legenda text-texto-2 mt-1 leading-relaxed">{n.corpo}</div>
+              <button onClick={() => navigate(n.destino)} className="mt-3 min-h-[44px] px-4 rounded-controle bg-marca text-sobre-marca font-extrabold text-apoio inline-flex items-center gap-1">
                 {metaAviso(n.tipo).acao}
                 <IconChevronRight size={13} />
               </button>
               {n.tipo === "conquista" && (
-                <button onClick={() => handleCurtir(n.id)} aria-label={n.curtiPorMim ? "Remover curtida" : "Curtir"} aria-pressed={!!n.curtiPorMim} className={`flex items-center gap-1.5 mt-1 min-h-[44px] min-w-[44px] text-[0.75rem] font-semibold ${n.curtiPorMim ? "text-greenText" : "text-muted"}`}>
-                  <IconFlame size={16} color={n.curtiPorMim ? "rgb(var(--c-marca))" : "currentColor"} />
+                <button onClick={() => handleCurtir(n.id)} aria-label={n.curtiPorMim ? "Remover curtida" : "Curtir"} aria-pressed={!!n.curtiPorMim} className={`flex items-center gap-1.5 mt-1 min-h-[44px] min-w-[44px] text-legenda font-semibold ${n.curtiPorMim ? "text-marca-texto" : "text-texto-2"}`}>
+                  <IconFlame size={16} color={n.curtiPorMim ? "rgb(var(--cor-marca))" : "currentColor"} />
                   {n.curtidas || 0}
                 </button>
               )}

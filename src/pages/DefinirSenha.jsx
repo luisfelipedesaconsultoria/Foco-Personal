@@ -20,7 +20,7 @@ export default function DefinirSenha() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <Spinner size={24} color="rgb(var(--c-marca))" />
+        <Spinner size={24} color="rgb(var(--cor-marca))" />
       </div>
     );
   }
@@ -60,18 +60,18 @@ export default function DefinirSenha() {
     <div className="min-h-screen flex items-center px-7 page-enter">
       <form onSubmit={handleSalvar} className="w-full max-w-[420px] mx-auto" noValidate>
         <Logo size={30} />
-        <div className="font-display text-[1.625rem] font-bold mt-5">Crie sua senha</div>
-        <div className="text-[0.78125rem] text-muted mt-2 leading-relaxed">
+        <div className="font-display text-titulo font-bold mt-5">Crie sua senha</div>
+        <div className="text-legenda text-texto-2 mt-2 leading-relaxed">
           {profile?.senhaProvisoria
             ? "Você entrou com a senha provisória que o seu personal mandou. Crie agora a sua própria senha: nas próximas vezes você entra só com o e-mail e ela."
             : "Você entrou pelo link de acesso. Defina uma senha para entrar nas próximas vezes só com e-mail e senha."}
         </div>
 
-        <div className="text-[0.75rem] text-muted mt-5">
-          Conta: <span className="text-ink font-bold">{firebaseUser.email}</span>
+        <div className="text-legenda text-texto-2 mt-5">
+          Conta: <span className="text-texto font-bold">{firebaseUser.email}</span>
         </div>
 
-        <label htmlFor="nova-senha" className="block text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-5 mb-1.5">
+        <label htmlFor="nova-senha" className="block text-legenda font-extrabold tracking-wider uppercase text-texto-2 mt-5 mb-1.5">
           Nova senha
         </label>
         <div className="relative">
@@ -84,12 +84,12 @@ export default function DefinirSenha() {
             onChange={(e) => setSenha(e.target.value)}
             placeholder={`Pelo menos ${MIN} caracteres`}
           />
-          <button type="button" onClick={() => setVer((v) => !v)} aria-label={ver ? "Esconder senha" : "Mostrar senha"} className="absolute right-3 top-1/2 -translate-y-1/2 text-[0.75rem] font-bold text-muted">
+          <button type="button" onClick={() => setVer((v) => !v)} aria-label={ver ? "Esconder senha" : "Mostrar senha"} className="absolute right-3 top-1/2 -translate-y-1/2 text-legenda font-bold text-texto-2">
             {ver ? "Esconder" : "Mostrar"}
           </button>
         </div>
 
-        <label htmlFor="confirma-senha" className="block text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-4 mb-1.5">
+        <label htmlFor="confirma-senha" className="block text-legenda font-extrabold tracking-wider uppercase text-texto-2 mt-4 mb-1.5">
           Repita a senha
         </label>
         <input
@@ -103,16 +103,16 @@ export default function DefinirSenha() {
         />
 
         <PrimaryButton type="submit" disabled={salvando}>
-          {salvando ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : "Salvar e entrar"}
+          {salvando ? <Spinner size={16} color="rgb(var(--cor-on-marca))" /> : "Salvar e entrar"}
         </PrimaryButton>
 
         {erro && (
-          <div role="alert" className="text-[0.75rem] text-coral mt-3 leading-relaxed">
+          <div role="alert" className="text-legenda text-erro mt-3 leading-relaxed">
             {erro}
           </div>
         )}
 
-        <button type="button" onClick={handleSair} className="mt-6 text-[0.75rem] text-muted underline">
+        <button type="button" onClick={handleSair} className="mt-6 text-legenda text-texto-2 underline">
           Sair
         </button>
       </form>

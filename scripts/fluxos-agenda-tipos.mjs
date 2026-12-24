@@ -76,17 +76,12 @@ console.log("Personal: marcar por tipo");
   confere(erros.filter(ruido).length === 0, `sem erros de console${erros.filter(ruido).length ? ": " + erros.filter(ruido)[0] : ""}`);
 }
 
-console.log("Personal: evento no início e no calendário");
+console.log("Personal: evento no calendário");
 {
-  const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador&tema=escuro`, async ({ ev, esperarTexto, temTexto, clicarTexto, foto }) => {
-    confere(await esperarTexto("Olá", 12000), "início do personal abre");
+  const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/agenda&tema=escuro`, async ({ ev, esperarTexto, temTexto, clicarTexto, foto }) => {
+    confere(await esperarTexto("Agenda", 12000), "agenda do personal abre");
     await dormir(800);
-    confere(await existe(ev, "proximos-eventos"), "início mostra os próximos eventos");
-    confere(await temTexto("Corrida em grupo"), "com o evento de exemplo");
-    await foto("inicio-eventos-personal");
-    await ev(`document.querySelector('[data-testid="proximo-evento"]').click()`);
-    await dormir(1200);
-    confere((await ev(`location.pathname`)) === "/treinador/agenda", "tocar no evento abre a agenda");
+    confere(!(await existe(ev, "proximos-eventos")), "o Hoje não tem mais o cartão de eventos (eles moram na Agenda)");
     await clicarTexto("Eventos");
     await dormir(400);
     await ev(`[...document.querySelectorAll('[role=gridcell]')].find((c) => c.querySelectorAll('i').length > 0)?.click()`);
@@ -99,16 +94,12 @@ console.log("Personal: evento no início e no calendário");
   confere(erros.filter(ruido).length === 0, `sem erros de console${erros.filter(ruido).length ? ": " + erros.filter(ruido)[0] : ""}`);
 }
 
-console.log("Aluno: evento no início e na agenda");
+console.log("Aluno: evento na agenda");
 {
-  const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno&tema=escuro`, async ({ ev, esperarTexto, temTexto, clicarTexto, foto }) => {
-    confere(await esperarTexto("Olá", 12000), "início do aluno abre");
+  const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno/agenda&tema=escuro`, async ({ ev, esperarTexto, temTexto, clicarTexto, foto }) => {
+    confere(await esperarTexto("Agenda", 12000), "agenda do aluno abre");
     await dormir(800);
-    confere((await existe(ev, "proximos-eventos")) && (await temTexto("Corrida em grupo")), "o aluno vê o evento do personal no início");
-    await foto("inicio-eventos-aluno");
-    await ev(`document.querySelector('[data-testid="proximo-evento"]').click()`);
-    await dormir(1200);
-    confere((await ev(`location.pathname`)) === "/aluno/agenda", "tocar abre a agenda do aluno");
+    confere(!(await existe(ev, "proximos-eventos")), "o Início do aluno não tem mais o cartão de eventos");
     await clicarTexto("Eventos");
     await dormir(400);
     await ev(`[...document.querySelectorAll('[role=gridcell]')].find((c) => c.querySelectorAll('i').length > 0)?.click()`);

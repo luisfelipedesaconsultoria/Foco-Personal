@@ -1,92 +1,24 @@
 import React, { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Titulo } from "../../components/Campo";
-import { useAdminTreinadores, useAdminPagamentos, useAdminConfig, useInviteTreinador, useApiPost } from "../../hooks/useData";
-import { Badge, PrimaryButton, OutlineButton, EmptyState, ErrorState, Sheet, Spinner, inputCls, ListaSkeleton, Campo, Recolhe } from "../../components/ui";
+import { useAdminTreinadores, useAdminConfig, useInviteTreinador, useApiPost } from "../../hooks/useData";
+import { Badge, PrimaryButton, OutlineButton, EmptyState, ErrorState, Sheet, Spinner, inputCls, ListaSkeleton, Campo, LinhaLink } from "../../components/ui";
 import LinkConvite from "../../components/LinkConvite";
 import { useToast } from "../../components/Toast";
-import { formatBRL, diasAte } from "../../lib/format";
+import { formatBRL, diasAte, plural } from "../../lib/format";
 import { precoDoPlano } from "../../lib/plataforma";
-import { IconPeople, IconPlus } from "../../icons";
-
-// Pagamentos de um treinador. O mais recente que ainda vale pode ser estornado (com o motivo): o vencimento volta ao do pagamento anterior.
-function PagamentosDoTreinador({ treinadorId, onEstornado }) {
-  const { data: pagamentos, loading } = useAdminPagamentos(treinadorId);
-  const post = useApiPost();
-  const toast = useToast();
-  const [estornando, setEstornando] = useState(null);
-  const [motivo, setMotivo] = useState("");
-  const [enviando, setEnviando] = useState(false);
-  const lista = pagamentos || [];
-  const maisRecente = lista.filter((p) => !p.estornado).sort((a, b) => new Date(b.periodoAte) - new Date(a.periodoAte))[0];
-
-  const confirmar = async () => {
-    if (motivo.trim().length < 3) {
-      toast("Conte o motivo do estorno.");
-      return;
-    }
-    setEnviando(true);
-    try {
-      await post("/api/admin/financeiro?acao=estornar", { pagamentoId: estornando, motivo: motivo.trim() });
-      toast("Pagamento estornado. O vencimento do plano foi ajustado.", "ok");
-      onEstornado();
-    } catch (err) {
-      toast(err.message || "Não foi possível estornar.");
-    } finally {
-      setEnviando(false);
-    }
-  };
-
-  return (
-    <Recolhe titulo="Pagamentos" resumo={loading ? "Carregando" : lista.length ? `${lista.length} registrados` : "Nenhum ainda"} className="!mt-4">
-      {!lista.length ? (
-        <div className="text-[0.8125rem] text-muted">Quando você registrar o primeiro pagamento, ele aparece aqui.</div>
-      ) : (
-        <div data-testid="admin-pagamentos-treinador">
-          {lista.slice(0, 6).map((p) => (
-            <div key={p.id} className="py-2 border-b border-line last:border-0">
-              <div className="flex items-center justify-between gap-3">
-                <span className="min-w-0">
-                  <span className="block font-bold text-[0.8125rem]">{p.referencia}</span>
-                  <span className="block text-[0.75rem] text-muted">{dataBR(p.pagoEm)} · vale até {dataBR(p.periodoAte)}</span>
-                </span>
-                <span className={`numeral text-[1.125rem] flex-shrink-0 ${p.estornado ? "line-through text-muted" : ""}`}>{formatBRL(p.valor)}</span>
-              </div>
-              {p.estornado && <div className="text-[0.75rem] text-muted mt-1">Estornado: {p.estornoMotivo}</div>}
-              {maisRecente && p.id === maisRecente.id && estornando !== p.id && (
-                <button type="button" onClick={() => { setEstornando(p.id); setMotivo(""); }} className="min-h-[44px] text-[0.8125rem] font-bold text-coral">
-                  Estornar este pagamento
-                </button>
-              )}
-              {estornando === p.id && (
-                <div className="mt-2">
-                  <input className={inputCls} aria-label="Motivo do estorno" placeholder="Motivo (ex.: digitei meses a mais)" maxLength={140} value={motivo} onChange={(e) => setMotivo(e.target.value)} />
-                  <div className="grid grid-cols-2 gap-2 mt-2">
-                    <OutlineButton onClick={() => setEstornando(null)} disabled={enviando} className="!mt-0">Cancelar</OutlineButton>
-                    <PrimaryButton onClick={confirmar} disabled={enviando} className="!mt-0">
-                      {enviando ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : "Confirmar estorno"}
-                    </PrimaryButton>
-                  </div>
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-      )}
-    </Recolhe>
-  );
-}
+import { IconPeople, IconPlus, IconWallet } from "../../icons";
 
 const FORM_VAZIO = { nome: "", email: "", marca: "", mensalidade: "" };
 
-const plural = (n) => `${n} dia${n === 1 ? "" : "s"}`;
+const dias = (n) => plural(n, "dia", "dias");
 const dataBR = (iso) => new Date(iso).toLocaleDateString("pt-BR");
 const COR_ESTADO = {
-  ativo: ["rgb(var(--c-marca-texto))", "rgb(var(--c-marca) / 0.14)", "Ativo"],
-  em_atraso: ["rgb(var(--c-atencao-texto))", "rgba(232,162,61,0.14)", "Em atraso"],
-  vencido: ["rgb(var(--c-laranja-texto))", "rgba(255,122,69,0.14)", "Vencido"],
-  trial: ["rgb(var(--c-atencao-texto))", "rgba(232,162,61,0.14)", "Trial"],
-  trial_vencido: ["rgb(var(--c-laranja-texto))", "rgba(255,122,69,0.14)", "Trial vencido"],
+  ativo: ["rgb(var(--cor-marca-texto))", "rgb(var(--cor-marca) / 0.14)", "Ativo"],
+  em_atraso: ["rgb(var(--cor-atencao-texto))", "rgba(232,162,61,0.14)", "Em atraso"],
+  vencido: ["rgb(var(--cor-laranja-texto))", "rgba(255,122,69,0.14)", "Vencido"],
+  trial: ["rgb(var(--cor-atencao-texto))", "rgba(232,162,61,0.14)", "Trial"],
+  trial_vencido: ["rgb(var(--cor-laranja-texto))", "rgba(255,122,69,0.14)", "Trial vencido"],
 };
 
 function textoTrial(t) {
@@ -94,7 +26,7 @@ function textoTrial(t) {
     const valor = t.mensalidade != null ? `${formatBRL(t.mensalidade)}/mês` : "Plano ativo";
     if (!t.planoAte) return `${valor} · sem vencimento`;
     const dv = diasAte(t.planoAte);
-    if (dv != null && dv < 0) return `Venceu há ${plural(-dv)} · ${valor}`;
+    if (dv != null && dv < 0) return `Venceu há ${dias(-dv)} · ${valor}`;
     return `Pago até ${dataBR(t.planoAte)} · ${valor}`;
   }
   const d = diasAte(t.trialTerminaEm);
@@ -105,6 +37,7 @@ function textoTrial(t) {
 }
 
 export default function AdminTreinadores() {
+  const navigate = useNavigate();
   const { data: treinadores, loading, error, refetch, reload } = useAdminTreinadores();
   const inviteTreinador = useInviteTreinador();
   const post = useApiPost();
@@ -243,7 +176,7 @@ export default function AdminTreinadores() {
         <button
           onClick={() => setOpen(true)}
           aria-label="Novo treinador"
-          className="w-9 h-9 rounded-[12px] bg-green text-onGreen flex items-center justify-center flex-shrink-0 mr-8"
+          className="w-9 h-9 rounded-controle bg-marca text-sobre-marca flex items-center justify-center flex-shrink-0 mr-8"
         >
           <IconPlus size={17} />
         </button>
@@ -270,22 +203,22 @@ export default function AdminTreinadores() {
                 className="f-linha !block cursor-pointer toque"
               >
                 <div className="flex items-center justify-between">
-                  <div className="font-bold text-[0.84375rem]">{t.nome}</div>
+                  <div className="font-bold text-apoio">{t.nome}</div>
                   <Badge color={cor} bg={fundo}>
                     {rotulo}
                   </Badge>
                 </div>
-                <div className="text-[0.75rem] text-muted mt-1">{t.marca || t.email}</div>
+                <div className="text-legenda text-texto-2 mt-1">{t.marca || t.email}</div>
                 {t.assinaturaSolicitadaEm && (
-                  <div className="text-[0.75rem] font-bold mt-1.5" style={{ color: "rgb(var(--c-marca))" }}>
-                    Pediu para assinar em {new Date(t.assinaturaSolicitadaEm).toLocaleDateString("pt-BR")}
+                  <div className="text-legenda font-bold mt-1.5" style={{ color: "rgb(var(--cor-marca))" }}>
+                    Pediu para assinar em {new Date(t.assinaturaSolicitadaEm).toLocaleDateString("pt-BR")}{t.assinaturaRecusada ? " · você recusou" : " · liberado por 2 dias até você conferir"}
                   </div>
                 )}
-                <div className="flex items-center justify-between text-[0.75rem] text-muted mt-2">
+                <div className="flex items-center justify-between text-legenda text-texto-2 mt-2">
                   <span>
                     {t.alunosAtivos} de {t.totalAlunos} alunos ativos
                   </span>
-                  <span className={vencido ? "text-coral font-bold" : ""}>{textoTrial(t)}</span>
+                  <span className={vencido ? "text-erro font-bold" : ""}>{textoTrial(t)}</span>
                 </div>
               </div>
             );
@@ -312,7 +245,7 @@ export default function AdminTreinadores() {
                 <input className={inputCls} placeholder="Ex.: 29,90" aria-label="Mensalidade em reais" type="number" inputMode="decimal" value={form.mensalidade} onChange={(e) => setForm({ ...form, mensalidade: e.target.value })} />
               </Campo>
               <PrimaryButton onClick={handleCriar} disabled={sending}>
-                {sending ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : "Cadastrar e gerar link"}
+                {sending ? <Spinner size={16} color="rgb(var(--cor-on-marca))" /> : "Cadastrar e gerar link"}
               </PrimaryButton>
             </div>
           )}
@@ -325,11 +258,11 @@ export default function AdminTreinadores() {
             <LinkConvite link={linkReenvio} nome={gerenciando.nome} papel="treinador" />
           ) : (
             <div>
-              <div className="text-[0.75rem] text-muted mb-3">
+              <div className="text-legenda text-texto-2 mb-3">
                 {gerenciando.email} · {textoTrial(gerenciando)}
               </div>
 
-              <label className="text-[0.75rem] font-extrabold tracking-wide uppercase text-muted block mb-1.5" htmlFor="mensalidade-edit">
+              <label className="text-legenda font-extrabold tracking-wide uppercase text-texto-2 block mb-1.5" htmlFor="mensalidade-edit">
                 Mensalidade (R$) <span className="normal-case font-semibold">· plano padrão {precoDoPlano(config?.plano ? { valor: config.plano.preco } : undefined)}</span>
               </label>
               <input
@@ -344,7 +277,7 @@ export default function AdminTreinadores() {
               />
 
               <PrimaryButton onClick={() => handleRegistrarPagamento(1)} disabled={salvando}>
-                {salvando ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : "Registrar pagamento: +1 mês"}
+                {salvando ? <Spinner size={16} color="rgb(var(--cor-on-marca))" /> : "Registrar pagamento: +1 mês"}
               </PrimaryButton>
               <div className="grid grid-cols-2 gap-2 mt-2">
                 <OutlineButton onClick={() => handleRegistrarPagamento(3)} disabled={salvando} className="!mt-0">
@@ -354,7 +287,12 @@ export default function AdminTreinadores() {
                   +12 meses
                 </OutlineButton>
               </div>
-              <div className="text-[0.75rem] text-muted mt-2 leading-relaxed">O mês é somado ao fim do período já pago (ou a partir de hoje, se venceu). O pagamento fica no histórico do treinador.</div>
+              <div className="text-legenda text-texto-2 mt-2 leading-relaxed">O mês é somado ao fim do período já pago (ou a partir de hoje, se venceu). O pagamento fica no histórico do treinador.</div>
+              {gerenciando.assinaturaSolicitadaEm && !gerenciando.assinaturaRecusada && (
+                <OutlineButton onClick={() => atualizar({ recusarPedido: true }, "Pedido recusado. O painel do treinador voltou a só consulta e ele foi avisado.")} disabled={salvando} className="!mt-3 !text-erro">
+                  Não recebi o pagamento
+                </OutlineButton>
+              )}
 
               {gerenciando.plano === "trial" ? (
                 <>
@@ -381,7 +319,7 @@ export default function AdminTreinadores() {
                 </>
               )}
 
-              <PagamentosDoTreinador treinadorId={gerenciando.id} onEstornado={() => { refetch(); fecharGerenciar(); }} />
+              <LinhaLink icon={IconWallet} titulo="Pagamentos deste treinador" sub="Histórico e estorno ficam no Faturamento" onClick={() => navigate(`/admin/faturamento?treinador=${encodeURIComponent(gerenciando.id)}`)} data-testid="admin-pagamentos-link" />
 
               <OutlineButton onClick={handleReenviar} disabled={salvando} className="!mt-5">
                 Gerar novo link de acesso

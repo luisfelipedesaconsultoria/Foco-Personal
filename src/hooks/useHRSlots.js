@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { HeartRateMonitor, isBluetoothSupported } from "../lib/bluetoothHeartRate";
+import { criarSensorFC, suportaSensorFC, aoReceberFC } from "../lib/sensorFC";
 import { estimateMaxHR, getHRZone, caloriesPerMinute, kJtoKcal } from "../lib/calorieCalc";
 import { somarNaZona } from "../lib/aoVivo";
 
@@ -31,7 +31,7 @@ const novoSlot = (id, dados) => ({
 // Cada bracelete guarda o tempo em cada zona (para pontos e XP ao vivo), a curva da FC e as calorias, e volta
 // sozinho se a conexão cair. A medição fica no hook até `finalizarSlot` devolver o resumo.
 export function useHRSlots() {
-  const supported = isBluetoothSupported();
+  const supported = suportaSensorFC();
   const [slots, setSlots] = useState([]);
   const slotsRef = useRef([]);
   slotsRef.current = slots;
@@ -131,8 +131,8 @@ export function useHRSlots() {
   };
 
   const aoLeitura = useCallback(
-    (id, st, e) => {
-      const { heartRate, energyExpended, contactSupported, contactDetected } = e.detail;
+    (id, st, leitura) => {
+      const { heartRate, energyExpended, contactSupported, contactDetected } = leitura;
       st.recebeu = true;
       st.lastRecvAt = Date.now();
       // Bracelete que manda 0 (ou avisa que não toca a pele) não está lendo: não entra na medição e o personal vê o motivo.
@@ -259,10 +259,10 @@ export function useHRSlots() {
       updateSlot(id, { status: "connecting", error: null, aguardando: !!st.aguardar });
       try {
         st.monitor?.disconnect();
-        const monitor = new HeartRateMonitor();
+        const monitor = criarSensorFC();
         st.monitor = monitor;
         st.lastSampleAt = Date.now();
-        monitor.addEventListener("heartrate", (e) => aoLeitura(id, st, e));
+        aoReceberFC(monitor, (leitura) => aoLeitura(id, st, leitura));
         monitor.addEventListener("battery", (e) => updateSlot(id, { battery: e.detail.level }));
         monitor.addEventListener("disconnected", () => {
           if (st.manual || st.monitor !== monitor) return;

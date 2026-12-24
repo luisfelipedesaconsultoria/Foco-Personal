@@ -1,5 +1,5 @@
 import AbasAlunos from "../../components/AbasAlunos";
-import ResumoAluno, { itensDoAluno } from "../../components/ResumoAluno";
+import { itensDoAluno } from "../../components/ResumoAluno";
 import { situacao, alunoAtivo } from "../../lib/situacaoAluno";
 import React, { useMemo, useState } from "react";
 import { Titulo, NoCampo } from "../../components/Campo";
@@ -9,23 +9,24 @@ import { useAlunos, usePresenca } from "../../hooks/useData";
 import { useToast } from "../../components/Toast";
 import CompartilharImagem from "../../components/CompartilharImagem";
 import { hojeLocal, somarDias, deIso } from "../../lib/agendaUi";
-import { Card, Avatar, PrimaryButton, EmptyState, ErrorState, ListaSkeleton, Chip, inputCls } from "../../components/ui";
+import { Abas, Card, Avatar, PrimaryButton, EmptyState, ErrorState, ListaSkeleton, Chip, inputCls } from "../../components/ui";
 import { IconPlus, IconPeople, IconSearch, IconCheck, IconChevronLeft, IconChevronRight } from "../../icons";
 
 const semAcento = (t) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 export { situacao };
 
+// Quatro filtros e uma busca (D3). Inativos ficam recolhidos no fim da lista; "Todos" mostra só quem está em atividade.
+// Os filtros antigos da URL (em risco, sem treino, convite, aguardando) abrem "Precisa de atenção".
+const PRECISA = ["aguardando", "risco", "sem-treino", "convite"];
 const FILTROS = [
-  { valor: "todos", rotulo: "Todos", vale: () => true },
-  { valor: "presencial", rotulo: "Presencial", vale: (s, a) => a.tipo !== "consultoria" && s.chave !== "aguardando" },
-  { valor: "online", rotulo: "Online", vale: (s, a) => a.tipo === "consultoria" && s.chave !== "aguardando" },
-  { valor: "aguardando", rotulo: "Aguardando aprovação", vale: (s) => s.chave === "aguardando" },
-  { valor: "risco", rotulo: "Em risco", vale: (s) => s.chave === "risco" },
-  { valor: "sem-treino", rotulo: "Sem treino", vale: (s) => s.chave === "sem-treino" },
-  { valor: "convite", rotulo: "Convite pendente", vale: (s) => s.chave === "convite" },
+  { valor: "todos", rotulo: "Todos", vale: (s) => s.chave !== "inativo" },
+  { valor: "presencial", rotulo: "Presencial", vale: (s, a) => a.tipo !== "consultoria" && s.chave !== "aguardando" && s.chave !== "inativo" },
+  { valor: "online", rotulo: "Online", vale: (s, a) => a.tipo === "consultoria" && s.chave !== "aguardando" && s.chave !== "inativo" },
+  { valor: "atencao", rotulo: "Precisa de atenção", vale: (s) => PRECISA.includes(s.chave) },
   { valor: "inativo", rotulo: "Inativos", vale: (s) => s.chave === "inativo" },
 ];
+const filtroDaUrl = (v) => (PRECISA.includes(v) ? "atencao" : FILTROS.some((f) => f.valor === v) ? v : "todos");
 
 const ORIGEM_CURTA = { atendimento: "atendimento", treino: "treino", aula: "aula", cardio: "cardio", chegada: "chegou", manual: "marcado" };
 
@@ -46,8 +47,7 @@ export default function Comunidade() {
   const [params, setParams] = useSearchParams();
   const { data: alunos, loading, error, reload } = useAlunos();
   const [busca, setBusca] = useState("");
-  const [aberto, setAberto] = useState(null); // aluno cujo resumo está aberto
-  const filtro = FILTROS.some((f) => f.valor === params.get("filtro")) ? params.get("filtro") : "todos";
+  const filtro = filtroDaUrl(params.get("filtro"));
 
   const linhas = useMemo(() => (alunos || []).map((a) => ({ a, s: situacao(a) })), [alunos]);
   const contagem = useMemo(() => Object.fromEntries(FILTROS.map((f) => [f.valor, linhas.filter((l) => f.vale(l.s, l.a)).length])), [linhas]);
@@ -88,14 +88,14 @@ export default function Comunidade() {
 
   // Selo da linha: o estado do aluno numa palavra, como na projeção.
   const selo = (s) => ({ "em-dia": ["ok", "Em dia"], risco: ["risco", `${s.texto.replace("Sem treinar há ", "")} sem treinar`], "sem-treino": ["info", "Sem treino"], nunca: ["", "Não treinou"], convite: ["atn", "Convite enviado"], aguardando: ["atn", "Aguardando"], inativo: ["", "Inativo"] }[s.chave] || ["", s.texto]);
-  const abasFiltro = FILTROS.filter((x) => x.valor === "todos" || contagem[x.valor] > 0 || filtro === x.valor);
+  const abasFiltro = FILTROS.filter((x) => x.valor !== "inativo");
 
   return (
     <div className="px-[18px] pt-5 pb-4 page-enter">
       <Titulo>Alunos</Titulo>
       <NoCampo>
         <div className="order-2 flex justify-end -mt-[3.1rem] mb-2 relative z-10">
-          <button onClick={() => navigate("/treinador/alunos/novo")} className="w-[42px] h-[42px] rounded-[12px] flex items-center justify-center toque" style={{ background: "rgb(var(--c-on-marca) / 0.13)" }}>
+          <button onClick={() => navigate("/treinador/alunos/novo")} className="w-[42px] h-[42px] rounded-controle flex items-center justify-center toque" style={{ background: "rgb(var(--cor-on-marca) / 0.13)" }}>
             <IconPlus size={22} /><span className="sr-only">Cadastrar aluno</span>
           </button>
         </div>
@@ -109,23 +109,17 @@ export default function Comunidade() {
       <AbasAlunos />
 
       {(alunos?.length || 0) > 0 && (
-        <div className="f-abas-folha" role="tablist" aria-label="Filtrar alunos">
-          {abasFiltro.map((x) => (
-            <button key={x.valor} role="tab" aria-selected={filtro === x.valor} onClick={() => escolher(x.valor)}>
-              {x.rotulo}<sup>{contagem[x.valor]}</sup>
-            </button>
-          ))}
-        </div>
+        <Abas abas={abasFiltro.map((x) => [x.valor, x.rotulo, contagem[x.valor]])} valor={filtro} onChange={escolher} rotulo="Filtrar alunos" />
       )}
 
       {(alunos?.length || 0) > 0 && (
         <div className="mt-3 f-linha !py-2 !border-0" aria-label="Presença do dia">
-          <button onClick={() => setDia((d) => somarDias(d, -1))} aria-label="Dia anterior" className="w-10 h-10 rounded-[12px] bg-surface flex items-center justify-center flex-shrink-0 toque"><IconChevronLeft size={16} /></button>
+          <button onClick={() => setDia((d) => somarDias(d, -1))} aria-label="Dia anterior" className="w-10 h-10 rounded-controle bg-superficie flex items-center justify-center flex-shrink-0 toque"><IconChevronLeft size={16} /></button>
           <div className="g text-center">
             <b className="capitalize">Presença · {rotuloDoDia(dia, hoje)}</b>
             <span className="s">{presentes.length === 0 ? "Toque no quadrado de quem treinou" : `${presentes.length} ${presentes.length === 1 ? "aluno treinou" : "alunos treinaram"}`}</span>
           </div>
-          <button onClick={() => setDia((d) => (d < hoje ? somarDias(d, 1) : d))} disabled={dia >= hoje} aria-label="Próximo dia" className="w-10 h-10 rounded-[12px] bg-surface flex items-center justify-center flex-shrink-0 toque disabled:opacity-40"><IconChevronRight size={16} /></button>
+          <button onClick={() => setDia((d) => (d < hoje ? somarDias(d, 1) : d))} disabled={dia >= hoje} aria-label="Próximo dia" className="w-10 h-10 rounded-controle bg-superficie flex items-center justify-center flex-shrink-0 toque disabled:opacity-40"><IconChevronRight size={16} /></button>
         </div>
       )}
       {presentes.length > 0 && (
@@ -143,7 +137,7 @@ export default function Comunidade() {
             title="Nenhum aluno cadastrado"
             description="Cadastre o primeiro: basta nome e WhatsApp. O app gera o link de acesso para você mandar."
             acao={
-              <button onClick={() => navigate("/treinador/alunos/novo")} className="mt-3 min-h-[44px] px-5 rounded-[14px] bg-green text-onGreen text-[0.8125rem] font-extrabold">
+              <button onClick={() => navigate("/treinador/alunos/novo")} className="mt-3 min-h-[44px] px-5 rounded-cartao bg-marca text-sobre-marca text-apoio font-extrabold">
                 Cadastrar aluno
               </button>
             }
@@ -162,8 +156,8 @@ export default function Comunidade() {
                   key={a.id}
                   role="button"
                   tabIndex={0}
-                  onClick={() => setAberto(a.id)}
-                  onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && setAberto(a.id)}
+                  onClick={() => navigate(`/treinador/alunos/${a.id}`)}
+                  onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && navigate(`/treinador/alunos/${a.id}`)}
                   className="f-linha cursor-pointer toque"
                 >
                   <span className="f-av">
@@ -178,23 +172,27 @@ export default function Comunidade() {
                   <span className={`f-selo ${tom}`} data-testid="situacao" title={s.texto}>{rotulo}</span>
                   {alunoAtivo(a) && (
                     <button onClick={(e) => marcarPresenca(a, e)} aria-pressed={!!p} aria-label={p ? `${a.nome} presente (${ORIGEM_CURTA[p.origem] || "automático"}). ${p.manual ? "Toque para desmarcar." : ""}` : `Marcar presença de ${a.nome}`} className="flex flex-col items-center gap-0.5 min-w-[44px] flex-shrink-0 toque">
-                      <span className={`w-10 h-10 rounded-[12px] border-2 flex items-center justify-center transition-colors ${p ? "bg-green border-green" : "border-line bg-surface"}`}>
-                        {p && <IconCheck size={18} color="rgb(var(--c-on-marca))" />}
+                      <span className={`w-10 h-10 rounded-controle border-2 flex items-center justify-center transition-colors ${p ? "bg-marca border-marca" : "border-linha bg-superficie"}`}>
+                        {p && <IconCheck size={18} color="rgb(var(--cor-on-marca))" />}
                       </span>
-                      <span className="text-[0.6875rem] font-bold text-muted leading-none h-3">{p ? ORIGEM_CURTA[p.origem] : ""}</span>
+                      <span className="text-selo font-bold text-texto-2 leading-none h-3">{p ? ORIGEM_CURTA[p.origem] : ""}</span>
                     </button>
                   )}
                 </div>
               );
             })}
-            <div className="flex gap-[18px] text-[0.72rem] font-bold text-muted mt-3">
-              <span className="flex items-center gap-[7px]"><i className="w-[11px] h-[11px] rounded-[3px]" style={{ background: "rgb(var(--c-marca))" }} />presencial</span>
-              <span className="flex items-center gap-[7px]"><i className="w-[11px] h-[11px] rounded-[3px]" style={{ border: "2px solid rgb(var(--c-marca-texto))" }} />online</span>
+            <div className="flex gap-[18px] text-selo font-bold text-texto-2 mt-3">
+              <span className="flex items-center gap-[7px]"><i className="w-[11px] h-[11px] rounded-segmento" style={{ background: "rgb(var(--cor-marca))" }} />presencial</span>
+              <span className="flex items-center gap-[7px]"><i className="w-[11px] h-[11px] rounded-segmento" style={{ border: "2px solid rgb(var(--cor-marca-texto))" }} />online</span>
             </div>
           </div>
         )}
       </div>
-      {aberto && alunos?.find((x) => x.id === aberto) && <ResumoAluno aluno={alunos.find((x) => x.id === aberto)} onClose={() => setAberto(null)} onMudou={reload} />}
+      {(alunos?.length || 0) > 0 && contagem.inativo > 0 && (
+        <button onClick={() => escolher(filtro === "inativo" ? "todos" : "inativo")} aria-pressed={filtro === "inativo"} data-testid="ver-inativos" className="mt-4 w-full min-h-[48px] rounded-cartao bg-superficie text-apoio font-extrabold toque">
+          {filtro === "inativo" ? "Voltar para os alunos ativos" : `Ver inativos (${contagem.inativo})`}
+        </button>
+      )}
     </div>
   );
 }
@@ -208,7 +206,7 @@ function Pendencias({ aluno }) {
   return (
     <div className="flex flex-wrap gap-1 mt-1" data-testid="pendencias">
       {itens.slice(0, 3).map((i) => (
-        <span key={i.chave} className="text-[0.6875rem] font-extrabold rounded-[6px] px-2 py-0.5" style={{ color: i.tom === "ruim" ? "rgb(var(--c-coral))" : "rgb(var(--c-atencao-texto))", background: `color-mix(in srgb, ${i.tom === "ruim" ? "rgb(var(--c-coral))" : "rgb(var(--c-atencao-texto))"} 14%, transparent)` }}>
+        <span key={i.chave} className="text-selo font-extrabold rounded-selo px-2 py-0.5" style={{ color: i.tom === "ruim" ? "rgb(var(--cor-erro))" : "rgb(var(--cor-atencao-texto))", background: `color-mix(in srgb, ${i.tom === "ruim" ? "rgb(var(--cor-erro))" : "rgb(var(--cor-atencao-texto))"} 14%, transparent)` }}>
           {i.chave === "pag" && i.tom === "ruim" ? "Atrasada" : i.chave === "aval" ? (aluno.resumo?.avaliacao?.feita ? "Refazer avaliação" : "Sem avaliação") : i.chave === "pag" ? "Vence logo" : rotulos[i.chave]}
         </span>
       ))}

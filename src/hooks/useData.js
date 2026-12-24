@@ -2,11 +2,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "./useAuth";
 import { sugerirMetodosDemo } from "../lib/metodosSugestao";
 import { apiGet, apiPost } from "../lib/api";
-import { hojeISO } from "../lib/format";
+import { hojeLocal } from "../lib/format";
 import { chaveDe, geracaoAtual, guardar, ler } from "../lib/cacheDados";
 import { donoAtual, RECURSOS } from "../lib/recursos";
 import { destinoDe } from "../lib/avisos";
 import { treinoOffline } from "../lib/treinoOffline";
+import { relatarErro } from "../lib/erros";
+import { useToast } from "../components/Toast";
 import { demoMontarTreino } from "../lib/demoTreinoMontado";
 import { demoContabilidade } from "../lib/demoContabilidade";
 import { demoVendas, demoAvaliados, demoVendasAcao, demoAvaliadoSalvar, demoAvaliadoExcluir, demoAvaliacoesAvulsas, demoAvaliacaoAvulsaCriar, demoAvaliacaoAvulsaExcluir } from "../lib/demoVendas";
@@ -35,10 +37,10 @@ import {
   demoAdminFinanceiro,
   demoAdminPagamentos,
   demoAdminRegistro,
+  demoAdminErros,
   demoAssinatura,
   demoExercicios,
   demoTreinosTemplates,
-  demoTreinoAtribuido,
   demoRevisoesVideo,
   demoTreinoAtual,
   demoHistoricoTreino,
@@ -68,7 +70,6 @@ import {
   demoVagasAplicar,
   demoVagasEditar,
   demoInscritos,
-  demoProximosEventos,
   demoMensagens,
   demoSuporte,
   DEMO_TREINADOR_ID,
@@ -85,6 +86,7 @@ import {
 } from "../lib/demoData";
 import { previa, modeloPorId as modeloPorIdDemo } from "../lib/avaliacoes";
 import { treinoComMobilidadeEmCircuito } from "../lib/metodos";
+import { aCadaComAbaVisivel } from "../lib/relogioVisivel";
 import { demoCheckinDiario, demoSalvarCheckinDiario, DEMO_CATALOGO, demoComplementos, demoRecomendar, demoSemanasDoModelo, demoAjustes, demoAjustesAplicar, demoAlternativas, demoVersaoCurta } from "../lib/demoData";
 
 // `nome` (opcional) liga a leitura à memória de src/lib/cacheDados.js: na segunda visita a tela mostra o que já viu e confirma
@@ -180,7 +182,7 @@ export function useAvaliacaoAcoes(alunoId, origem = "aluno") {
     registrar: useCallback(
       async ({ tipo, data, medidas, observacoes, fotos, consentimentoFotos }) => {
         if (isDemo) {
-          const nova = { id: "av" + Date.now(), alunoId: alunoId || "demo-1", tipo, data: data || hojeISO(), medidas, resultado: previa(tipo, medidas, { genero: "feminino", idade: 29 }), observacoes: observacoes || null, origem, nomeModelo: (demoModelosAvaliacao.find((m) => m.id === tipo) || modeloPorIdDemo(tipo) || {}).nome, esquema: (demoModelosAvaliacao.find((m) => m.id === tipo) || {}).campos || null, fotos: (fotos || []).map((f) => ({ campo: f.campo, rotulo: f.campo, url: f.previa || null })), comentarioTreinador: null, comentadoEm: null, criadoEm: new Date().toISOString() };
+          const nova = { id: "av" + Date.now(), alunoId: alunoId || "demo-1", tipo, data: data || hojeLocal(), medidas, resultado: previa(tipo, medidas, { genero: "feminino", idade: 29 }), observacoes: observacoes || null, origem, nomeModelo: (demoModelosAvaliacao.find((m) => m.id === tipo) || modeloPorIdDemo(tipo) || {}).nome, esquema: (demoModelosAvaliacao.find((m) => m.id === tipo) || {}).campos || null, fotos: (fotos || []).map((f) => ({ campo: f.campo, rotulo: f.campo, url: f.previa || null })), comentarioTreinador: null, comentadoEm: null, criadoEm: new Date().toISOString() };
           listaAvaliacoesDemo().push(nova);
           return { avaliacao: nova };
         }
@@ -297,8 +299,7 @@ export function useSuporteResumo() {
   const { refetch } = r;
   useEffect(() => {
     if (isDemo) return undefined;
-    const t = setInterval(() => document.visibilityState === "visible" && refetch(), 60000);
-    return () => clearInterval(t);
+    return aCadaComAbaVisivel(refetch, 60000);
   }, [isDemo, refetch]);
   return r;
 }
@@ -318,8 +319,7 @@ export function useSuporteChamado(id) {
   const { refetch } = r;
   useEffect(() => {
     if (isDemo) return undefined;
-    const t = setInterval(() => document.visibilityState === "visible" && refetch(), 8000);
-    return () => clearInterval(t);
+    return aCadaComAbaVisivel(refetch, 8000);
   }, [isDemo, refetch]);
   return r;
 }
@@ -680,6 +680,11 @@ export function useAdminRegistro() {
   return useResource(demoAdminRegistro, async () => (await apiGet("/api/admin/auditoria")).registros, []);
 }
 
+// Erros do app e falhas de tarefas automáticas (admin).
+export function useAdminErros() {
+  return useResource(demoAdminErros, async () => (await apiGet("/api/admin/erros")).erros, []);
+}
+
 export function useNotificacoes() {
   return useResource(demoNotificacoes, async () => (await apiGet("/api/notificacoes")).notificacoes, []);
 }
@@ -723,7 +728,7 @@ export function usePagamentosAluno() {
 export function useResumo() {
   const rec = RECURSOS.resumo();
   return useResource(
-    { semana: { diasTreinados: 2, datasTreinadas: [hojeISO(-1), hojeISO(-2)], series: 18, volumeKg: 5400, cardioSessoes: 1, cardioKcal: 320, cardioMinutos: 35, checkins: demoCheckinDiario(), diasSemanaAnterior: 3, volumeAnteriorKg: 5100 }, semanasSeguidas: 3, totalSessoes: 14, totalSessoes120d: 14, cardioXp: 297, peso: { atual: 78.4, anterior: 79.1 } },
+    { semana: { diasTreinados: 2, datasTreinadas: [hojeLocal(-1), hojeLocal(-2)], series: 18, volumeKg: 5400, cardioSessoes: 1, cardioKcal: 320, cardioMinutos: 35, checkins: demoCheckinDiario(), diasSemanaAnterior: 3, volumeAnteriorKg: 5100 }, semanasSeguidas: 3, totalSessoes: 14, totalSessoes120d: 14, cardioXp: 297, peso: { atual: 78.4, anterior: 79.1 } },
     rec.busca,
     rec.deps,
     rec.nome
@@ -733,7 +738,7 @@ export function useResumo() {
 // O mesmo resumo da semana, de um aluno qualquer (o treinador passa o alunoId; o aluno, nada).
 export function useResumoDe(alunoId) {
   return useResource(
-    { semana: { diasTreinados: 2, datasTreinadas: [hojeISO(-1), hojeISO(-2)], series: 18, volumeKg: 5400, cardioSessoes: 1, cardioKcal: 320, cardioMinutos: 35, diasSemanaAnterior: 3, volumeAnteriorKg: 5100 }, semanasSeguidas: 3, totalSessoes: 14, totalSessoes120d: 14, cardioXp: 297, peso: { atual: 78.4, anterior: 79.1 } },
+    { semana: { diasTreinados: 2, datasTreinadas: [hojeLocal(-1), hojeLocal(-2)], series: 18, volumeKg: 5400, cardioSessoes: 1, cardioKcal: 320, cardioMinutos: 35, diasSemanaAnterior: 3, volumeAnteriorKg: 5100 }, semanasSeguidas: 3, totalSessoes: 14, totalSessoes120d: 14, cardioXp: 297, peso: { atual: 78.4, anterior: 79.1 } },
     async () => apiGet(`/api/resumo${alunoId ? `?alunoId=${alunoId}` : ""}`),
     [alunoId]
   );
@@ -742,7 +747,7 @@ export function useResumoDe(alunoId) {
 // Primeiros passos do treinador (calculado no servidor).
 export function useChecklist() {
   return useResource(
-    { identidade: false, pix: false, alunos: 0, convitesPendentes: 0, treinoAtribuido: false, cobranca: false },
+    { identidade: false, pix: false, alunos: 0, convitesPendentes: 0, treinoAtribuido: false, cobranca: false, avaliacao: false, video: false },
     async () => apiGet("/api/checklist"),
     []
   );
@@ -873,11 +878,11 @@ export function useTreinoAtribuido(alunoId) {
     async () => {
       try {
         const treino = treinoComMobilidadeEmCircuito((await apiGet(`/api/treinos-atribuidos${alunoId ? `?alunoId=${alunoId}` : ""}`)).treino);
-        if (dono) treinoOffline.guardarTreino(dono, treino, hojeISO());
+        if (dono) treinoOffline.guardarTreino(dono, treino, hojeLocal());
         return treino;
       } catch (err) {
         // Sem rede no meio do treino (ou ao reabrir o app): usa a foto da última leitura em vez de uma tela de erro.
-        const foto = dono && err?.status === 0 ? treinoOffline.lerTreino(dono, hojeISO()) : null;
+        const foto = dono && err?.status === 0 ? treinoOffline.lerTreino(dono, hojeLocal()) : null;
         if (foto) return foto;
         throw err;
       }
@@ -897,13 +902,22 @@ export function useFilaTreino() {
     atualizar();
     return treinoOffline.observar(atualizar);
   }, [dono]);
+  const toast = useToast();
   const enviar = useCallback(
     () =>
-      treinoOffline.enviar(dono, async (item) => {
-        if (isDemo) return semRedeNaDemo();
-        return apiPost(item.caminho, item.corpo);
-      }),
-    [dono, isDemo]
+      treinoOffline.enviar(
+        dono,
+        async (item) => {
+          if (isDemo) return semRedeNaDemo();
+          return apiPost(item.caminho, item.corpo);
+        },
+        ({ recusados, vencidos }) => {
+          const n = recusados + vencidos;
+          toast(n === 1 ? "Uma marcação do seu treino não pôde ser salva. Confira o histórico e refaça se faltar." : `${n} marcações do seu treino não puderam ser salvas. Confira o histórico e refaça se faltar.`);
+          relatarErro(new Error(`fila de treino: ${recusados} recusada(s) pelo servidor, ${vencidos} vencida(s)`), { origem: "fila", area: "treino" });
+        }
+      ),
+    [dono, isDemo, toast]
   );
   // Envia ao abrir, quando o sinal volta e a cada 20 s enquanto houver algo guardado.
   useEffect(() => {
@@ -911,12 +925,10 @@ export function useFilaTreino() {
     if (treinoOffline.quantos(dono)) enviar();
     const aoVoltar = () => enviar();
     window.addEventListener("online", aoVoltar);
-    const relogio = setInterval(() => {
-      if (treinoOffline.quantos(dono)) enviar();
-    }, 20000);
+    const parar = aCadaComAbaVisivel(() => { if (treinoOffline.quantos(dono)) enviar(); }, 20000);
     return () => {
       window.removeEventListener("online", aoVoltar);
-      clearInterval(relogio);
+      parar();
     };
   }, [dono, enviar]);
   return {
@@ -1161,11 +1173,6 @@ export function useApiPost() {
 export function useAgenda(de, ate, alunoId = null, papel = "treinador") {
   const rec = RECURSOS.agenda(de, ate, alunoId, papel);
   return useResource(() => demoAgenda(de, ate, alunoId, papel), rec.busca, rec.deps, rec.nome);
-}
-
-// Eventos que vêm pela frente (tela de início do personal e do aluno).
-export function useProximosEventos(papel = "treinador") {
-  return useResource(() => demoProximosEventos(papel), async () => apiGet("/api/agenda?eventos=1"), [papel]);
 }
 
 // Quem está inscrito (e quem espera) em um evento com vagas. Só o personal.

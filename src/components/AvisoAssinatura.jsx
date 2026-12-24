@@ -1,8 +1,10 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { formatBRL } from "../lib/format";
+import { formatBRL, plural } from "../lib/format";
+import { CORES } from "../lib/cores";
+import { suave } from "../lib/tema";
 
-const plural = (n) => `${n} dia${n === 1 ? "" : "s"}`;
+const dias = (n) => plural(n, "dia", "dias");
 
 // Qual aviso a assinatura pede agora (ou null se está tudo certo). Vem de `treinador.assinatura` (GET /api/me).
 function aviso(a) {
@@ -11,12 +13,12 @@ function aviso(a) {
   switch (a.estado) {
     case "trial":
       if (d == null || d > 3) return null;
-      return { urgente: false, titulo: d <= 0 ? "Seu teste termina hoje" : `Seu teste termina em ${plural(d)}`, texto: `Assine por ${preco} por mês para continuar cadastrando alunos e montando treinos sem interrupção.`, acao: "Ver plano" };
+      return { urgente: false, titulo: d <= 0 ? "Seu teste termina hoje" : `Seu teste termina em ${dias(d)}`, texto: `Assine por ${preco} por mês para continuar cadastrando alunos e montando treinos sem interrupção.`, acao: "Ver plano" };
     case "trial_vencido":
       return { urgente: true, titulo: "Seu período de teste terminou", texto: "Você pode consultar tudo, mas não cadastrar nem alterar nada até assinar. Seus alunos continuam com acesso normal.", acao: "Assinar agora" };
     case "ativo":
       if (d == null || d > 5) return null;
-      return { urgente: false, titulo: d <= 0 ? "Sua assinatura vence hoje" : `Sua assinatura vence em ${plural(d)}`, texto: `Renove por ${preco} para não interromper.`, acao: "Renovar" };
+      return { urgente: false, titulo: d <= 0 ? "Sua assinatura vence hoje" : `Sua assinatura vence em ${dias(d)}`, texto: `Renove por ${preco} para não interromper.`, acao: "Renovar" };
     case "em_atraso":
       return { urgente: false, titulo: "Sua assinatura venceu", texto: "Você está na carência: tudo continua liberado por alguns dias. Renove para não ficar só com a consulta.", acao: "Renovar" };
     case "vencido":
@@ -35,15 +37,15 @@ export default function AvisoAssinatura({ treinador }) {
   if (!a) return null;
   const av = aviso(a);
   if (!av) return null;
-  const cor = av.urgente ? "#FF7A45" : "#E8A23D";
+  const cor = av.urgente ? CORES.erro : CORES.alerta;
 
   return (
-    <div role={av.urgente ? "alert" : "status"} className="mx-[18px] mt-4 rounded-[14px] border p-3.5" style={{ borderColor: `${cor}66`, background: `${cor}14` }}>
-      <div className="font-bold text-[0.78125rem]" style={{ color: cor }}>
+    <div role={av.urgente ? "alert" : "status"} className="mx-[18px] mt-4 rounded-cartao border p-3.5" style={{ borderColor: suave(cor, 40), background: suave(cor, 8) }}>
+      <div className="font-bold text-legenda" style={{ color: cor }}>
         {av.titulo}
       </div>
-      <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">{av.texto}</div>
-      <Link to="/treinador/plano" className="inline-block mt-2.5 text-[0.75rem] font-extrabold rounded-[12px] px-4 py-2" style={{ background: cor, color: "rgb(var(--c-surface2))" }}>
+      <div className="text-legenda text-texto-2 mt-1 leading-relaxed">{av.texto}</div>
+      <Link to="/treinador/plano" className="inline-block mt-2.5 text-legenda font-extrabold rounded-controle px-4 py-2" style={{ background: cor, color: "rgb(var(--cor-superficie-2))" }}>
         {av.acao}
       </Link>
     </div>

@@ -16,9 +16,9 @@ const texto = (ev, id) => ev(`document.querySelector('[data-testid="${id}"]')?.i
 const preencher = (ev, rotulo, valor) =>
   ev(`(() => { const el = document.querySelector('[aria-label="${rotulo}"]'); if (!el) return false; Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, ${JSON.stringify(valor)}); el.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`);
 
-// Do início até o detalhe da Corrida em grupo.
-async function abrirEvento({ ev, clicarTexto }) {
-  await ev(`document.querySelector('[data-testid="proximo-evento"]').click()`);
+// Da Agenda até o detalhe da Corrida em grupo (o Início do aluno não traz mais o próximo evento, ver A1).
+async function abrirEvento({ ev, clicarTexto }, rota = "/aluno/agenda") {
+  await ev(`history.pushState({}, '', '${rota}'); window.dispatchEvent(new PopStateEvent('popstate'))`);
   await dormir(1200);
   await clicarTexto("Eventos");
   await dormir(400);
@@ -67,7 +67,7 @@ console.log("Personal: ver a lista, remover alguém e mudar o limite");
     const { ev, esperarTexto, temTexto, clicarTexto, foto } = s;
     await esperarTexto("Olá", 12000);
     await dormir(800);
-    await abrirEvento(s);
+    await abrirEvento(s, "/treinador/agenda");
     confere((await texto(ev, "vagas-contagem")).includes("3 de 3 vagas"), "o personal vê as vagas preenchidas");
     confere((await temTexto("Paulo Reis")) && (await temTexto("Lia Souza")) && (await temTexto("Na espera")), "e quem está confirmado e quem espera, com nome");
     await foto("vagas-personal");

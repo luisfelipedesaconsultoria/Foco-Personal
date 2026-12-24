@@ -1,7 +1,7 @@
 // Lista as colunas de banco que o código da API usa (heurística por texto), no formato
 // [{ t: tabela, c: coluna }], para conferir contra o banco real:
 //   node scripts/colunas-usadas.mjs > colunas.json
-// e depois comparar com information_schema.columns (ver ANALISE_PRODUTO.md, seção de segurança).
+// e depois comparar com information_schema.columns (ver docs/historico/ANALISE_PRODUTO.md, seção de segurança).
 // Colunas de objetos montados fora da consulta (ex.: `...campos`) não são detectadas aqui.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";

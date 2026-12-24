@@ -5,11 +5,16 @@
 //  - ativo:   o admin registra o pagamento do mês (+1 mês em `plano_ate`). Passando de `plano_ate` o plano
 //             entra em atraso por CARENCIA_DIAS (tudo continua liberado, com aviso) e depois fica só para consulta;
 //  - `plano_ate` nulo em plano 'ativo' = sem vencimento (cortesia combinada pelo admin).
+//  - provisório: quem pede para assinar ("Já paguei") não fica só em consulta esperando a conferência: o pedido libera o painel por
+//             PROVISORIO_HORAS. O admin confere e dá baixa; se não achar o pagamento, recusa o pedido e o painel volta a só consulta.
 // Seus alunos nunca perdem acesso por causa da assinatura do treinador.
 
 const TRIAL_DIAS = 7;
 const PRECO_MENSAL = 2990; // centavos
 const CARENCIA_DIAS = 5;
+const PROVISORIO_HORAS = 48;
+const REAVISO_HORAS = 24; // o admin é avisado de novo do mesmo pedido no mínimo depois disto
+const HORA_MS = 60 * 60 * 1000;
 const DIA_MS = 24 * 60 * 60 * 1000;
 
 // Regras que o admin mudou no app (preço e carência). Quem lê a configuração (lib/config-plataforma.js) as deixa aqui, e então toda
@@ -58,6 +63,14 @@ const referenciaDoMes = (data) => `${MESES[new Date(data).getUTCMonth()]}/${new 
 //   diasRestantes: dias até o fim do teste ou do mês pago (negativo = já passou); null = sem prazo.
 // `cfg` (opcional) traz as regras que o admin mudou no app: { preco, carenciaDias } (ver lib/config-plataforma.js).
 function situacaoAssinatura(t, agora = Date.now(), cfg = null) {
+  const s = situacaoBase(t, agora, cfg);
+  if (!s.somenteLeitura || !t || !t.assinatura_solicitada_em || t.assinatura_recusada_em) return s;
+  const pedido = Date.parse(t.assinatura_solicitada_em);
+  if (Number.isNaN(pedido) || agora - pedido >= PROVISORIO_HORAS * HORA_MS) return s;
+  return { ...s, somenteLeitura: false, provisorio: true, provisorioAte: new Date(pedido + PROVISORIO_HORAS * HORA_MS).toISOString() };
+}
+
+function situacaoBase(t, agora, cfg) {
   const regras = cfg || regrasDoAdmin;
   const preco = regras && regras.preco != null ? regras.preco : PRECO_MENSAL;
   const carencia = regras && regras.carenciaDias != null ? regras.carenciaDias : CARENCIA_DIAS;
@@ -81,4 +94,4 @@ function situacaoAssinatura(t, agora = Date.now(), cfg = null) {
   return { ...base, estado: 'trial', diasRestantes: dias, somenteLeitura: false };
 }
 
-module.exports = { TRIAL_DIAS, PRECO_MENSAL, CARENCIA_DIAS, PLANOS, idsValidos, somarMeses, referenciaDoMes, situacaoAssinatura, definirRegrasDoPlano };
+module.exports = { TRIAL_DIAS, PRECO_MENSAL, CARENCIA_DIAS, PROVISORIO_HORAS, REAVISO_HORAS, PLANOS, idsValidos, somarMeses, referenciaDoMes, situacaoAssinatura, definirRegrasDoPlano };

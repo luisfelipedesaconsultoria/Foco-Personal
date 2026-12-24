@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { youtubeId, ehVertical, embedCinema, comandoYT, ouvirYT, linkValido } from "../../lib/youtube";
 import { IconClose, IconPlay, IconPause } from "../../icons";
+import { Spinner } from "../ui";
 
 // Modo cinema: o vídeo do exercício em tela cheia, do tamanho máximo que cabe, com controles do próprio app.
 // Por que existe: o player do YouTube esconde os botões quando o quadro é pequeno (Shorts na tela do treino) e a tela
@@ -16,7 +17,7 @@ function Botao({ rotulo, onClick, children, ativo = false, grande = false }) {
     <button
       onClick={onClick}
       aria-label={rotulo}
-      className={`flex flex-col items-center justify-center gap-0.5 rounded-[14px] font-extrabold text-[0.6875rem] min-w-[64px] ${grande ? "h-[64px] w-[88px] bg-green text-onGreen" : `h-[56px] border border-white/15 ${ativo ? "bg-white/25 text-white" : "bg-white/10 text-white"}`}`}
+      className={`flex flex-col items-center justify-center gap-0.5 rounded-cartao font-extrabold text-selo min-w-[64px] ${grande ? "h-[64px] w-[88px] bg-marca text-sobre-marca" : `h-[56px] border border-white/15 ${ativo ? "bg-white/25 text-white" : "bg-white/10 text-white"}`}`}
     >
       {children}
       {!grande && <span className="leading-none">{rotulo}</span>}
@@ -30,6 +31,7 @@ export default function VideoCinema({ url, titulo, onFechar }) {
   const palco = useRef(null);
   const frame = useRef(null);
   const [caixa, setCaixa] = useState(null);
+  const [carregou, setCarregou] = useState(false); // até o player abrir, o quadro mostra "Carregando", não um retângulo preto vazio
   const [tocando, setTocando] = useState(true);
   const [mudo, setMudo] = useState(true);
   const [vel, setVel] = useState(1);
@@ -113,12 +115,12 @@ export default function VideoCinema({ url, titulo, onFechar }) {
   return (
     <div role="dialog" aria-modal="true" aria-label={`Vídeo: ${titulo}`} data-testid="video-cinema" className="fixed inset-0 z-[70] bg-black text-white flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
       <div className="flex items-center gap-1 px-2 h-[52px] flex-shrink-0">
-        <button onClick={onFechar} aria-label="Fechar o vídeo" data-testid="cinema-fechar" className="w-12 h-12 flex items-center justify-center rounded-[12px] bg-white/10">
+        <button onClick={onFechar} aria-label="Fechar o vídeo" data-testid="cinema-fechar" className="w-12 h-12 flex items-center justify-center rounded-controle bg-white/10">
           <IconClose size={22} color="#fff" />
         </button>
-        <div className="flex-1 min-w-0 px-2 text-[0.875rem] font-bold truncate">{titulo}</div>
+        <div className="flex-1 min-w-0 px-2 text-corpo font-bold truncate">{titulo}</div>
         {aberto && (
-          <a href={aberto} target="_blank" rel="noopener noreferrer" className="text-[0.75rem] font-bold text-white/70 px-3 min-h-[44px] flex items-center">
+          <a href={aberto} target="_blank" rel="noopener noreferrer" className="text-legenda font-bold text-white/70 px-3 min-h-[44px] flex items-center">
             Abrir no YouTube
           </a>
         )}
@@ -126,7 +128,7 @@ export default function VideoCinema({ url, titulo, onFechar }) {
 
       <div ref={palco} className="flex-1 min-h-0 flex items-center justify-center px-2">
         {id && caixa && (
-          <div className="relative overflow-hidden bg-black rounded-[14px]" style={{ width: caixa.largura, height: caixa.altura }}>
+          <div className="relative overflow-hidden bg-black rounded-cartao" style={{ width: caixa.largura, height: caixa.altura }}>
             <iframe
               ref={frame}
               key={id}
@@ -135,32 +137,38 @@ export default function VideoCinema({ url, titulo, onFechar }) {
               title={`Vídeo: ${titulo}`}
               allow="autoplay; encrypted-media; picture-in-picture"
               referrerPolicy="strict-origin-when-cross-origin"
-              onLoad={() => ouvirYT(frame.current)}
+              onLoad={() => { setCarregou(true); ouvirYT(frame.current); }}
             />
+            {!carregou && (
+              <div role="status" data-testid="video-carregando" className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-superficie text-texto-2 pointer-events-none">
+                <Spinner size={22} color="rgb(var(--cor-marca))" />
+                <span className="text-apoio font-semibold">Carregando o vídeo…</span>
+              </div>
+            )}
             {/* O toque no vídeo reproduz/pausa (o iframe sozinho engoliria o toque). */}
             <button onClick={alternar} aria-label={tocando ? "Pausar" : "Reproduzir"} className="absolute inset-0 w-full h-full flex items-center justify-center">
               {!tocando && (
-                <span className="w-16 h-16 rounded-[14px] bg-black/55 flex items-center justify-center"><IconPlay size={28} color="#fff" filled /></span>
+                <span className="w-16 h-16 rounded-cartao bg-black/55 flex items-center justify-center"><IconPlay size={28} color="#fff" filled /></span>
               )}
             </button>
           </div>
         )}
-        {!id && aberto && <a href={aberto} target="_blank" rel="noopener noreferrer" className="rounded-[14px] bg-green text-onGreen font-extrabold px-5 py-3">Abrir vídeo em outra aba</a>}
+        {!id && aberto && <a href={aberto} target="_blank" rel="noopener noreferrer" className="rounded-cartao bg-marca text-sobre-marca font-extrabold px-5 py-3">Abrir vídeo em outra aba</a>}
       </div>
 
       <div className="flex-shrink-0 px-4 pt-2 pb-3">
         <button onClick={irPara} aria-label="Barra de progresso do vídeo" className="block w-full h-6 relative">
           <span className="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-[5px] rounded-full bg-white/20 overflow-hidden">
-            <span className="block h-full bg-green" style={{ width: `${pct}%` }} />
+            <span className="block h-full bg-marca" style={{ width: `${pct}%` }} />
           </span>
         </button>
         <div className="flex items-center justify-center gap-3 mt-1.5">
-          <Botao rotulo="Reiniciar" onClick={reiniciar}><span className="text-[1.25rem] leading-none" aria-hidden="true">↺</span></Botao>
+          <Botao rotulo="Reiniciar" onClick={reiniciar}><span className="text-numero-medio leading-none" aria-hidden="true">↺</span></Botao>
           <Botao rotulo={tocando ? "Pausar" : "Reproduzir"} onClick={alternar} grande>
-            {tocando ? <IconPause size={28} color="rgb(var(--c-on-marca))" /> : <IconPlay size={28} color="rgb(var(--c-on-marca))" filled />}
+            {tocando ? <IconPause size={28} color="rgb(var(--cor-on-marca))" /> : <IconPlay size={28} color="rgb(var(--cor-on-marca))" filled />}
           </Botao>
-          <Botao rotulo="Velocidade" onClick={trocarVel} ativo={vel !== 1}><span className="font-num text-[1.125rem] leading-none">{rotuloVel(vel)}</span></Botao>
-          <Botao rotulo="Som" onClick={trocarSom} ativo={!mudo}><span className="font-num text-[1.125rem] leading-none">{mudo ? "OFF" : "ON"}</span></Botao>
+          <Botao rotulo="Velocidade" onClick={trocarVel} ativo={vel !== 1}><span className="font-num text-secao leading-none">{rotuloVel(vel)}</span></Botao>
+          <Botao rotulo="Som" onClick={trocarSom} ativo={!mudo}><span className="font-num text-secao leading-none">{mudo ? "OFF" : "ON"}</span></Botao>
         </div>
       </div>
     </div>

@@ -96,12 +96,12 @@ test('vitrine: valida, limpa e só mostra ao aluno o que está ativo', () => {
       { tipo: 'aviso', titulo: 'Semana de teste', texto: 'Traga a garrafa', ativo: false },
       { tipo: 'link', titulo: 'Agenda', url: 'agenda.exemplo.com/luis', rotulo: 'Marcar' },
     ],
-    painel: { ocultos: ['fila', 'inventado'] },
+    painel: { ocultos: ['fila'] },
   });
   assert.equal(ok.vitrine.frase, 'Treino com método');
   assert.equal(ok.vitrine.whatsapp, '11912345678');
   assert.equal(ok.vitrine.destaques[2].url, 'https://agenda.exemplo.com/luis');
-  assert.deepEqual(ok.vitrine.painel.ocultos, ['fila']);
+  assert.equal(ok.vitrine.painel, undefined, 'não existe mais escolha de blocos do painel');
   assert.equal(vitrineDoAluno(ok.vitrine).destaques.length, 2, 'destaque desligado não vai para o aluno');
   assert.equal(vitrineDoAluno(ok.vitrine).painel, undefined, 'o painel é só do personal');
 
@@ -159,10 +159,10 @@ test('o push e o feed levam ao mesmo destino', async () => {
   assert.equal(arquivos.pushes[arquivos.pushes.length - 1].data.destino, '/treinador', 'destino de outra área cai no início do personal');
 });
 
-test('vitrine: o personal desliga blocos do início do aluno e só valem os conhecidos', () => {
-  const ok = limparVitrine({ frase: 'x', aluno: { ocultos: ['aneis', 'aneis', 'respostas', 'inventado'] } });
-  assert.deepEqual(ok.vitrine.aluno.ocultos, ['aneis', 'respostas']);
-  assert.deepEqual(vitrineDoAluno(ok.vitrine).ocultos, ['aneis', 'respostas']);
+test('vitrine: o personal desliga o que ainda é opcional para o aluno e só valem os conhecidos', () => {
+  const ok = limparVitrine({ frase: 'x', aluno: { ocultos: ['aneis', 'respostas', 'respostas', 'inventado'] } });
+  assert.deepEqual(ok.vitrine.aluno.ocultos, ['respostas'], 'os anéis deixaram de ser opcionais');
+  assert.deepEqual(vitrineDoAluno(ok.vitrine).ocultos, ['respostas']);
   assert.deepEqual(limparVitrine({ frase: 'x' }).vitrine.aluno.ocultos, [], 'sem escolha, tudo aparece');
   assert.deepEqual(vitrineDoAluno(null).ocultos, []);
   assert.deepEqual(vitrineDoAluno({ frase: 'x' }).ocultos, [], 'vitrine antiga, sem o campo, mostra tudo');

@@ -12,10 +12,10 @@ const confere = (ok, msg) => {
 const ruido = (e) => !/favicon|Failed to load resource|net::ERR|googleapis|gstatic|ytimg|youtube/i.test(e);
 const existe = (id) => `!!document.querySelector('[data-testid="${id}"]')`;
 
-console.log("Personal: pedidos de remarcação no Início");
+console.log("Personal: pedidos de remarcação na Atenção");
 {
-  const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador&tema=escuro`, async ({ ev, esperarTexto, foto }) => {
-    await esperarTexto("Olá,", 12000);
+  const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/atencao&tema=escuro`, async ({ ev, esperarTexto, foto }) => {
+    await esperarTexto("Atenção", 12000);
     await dormir(1500);
     confere(await ev(existe("pedidos-remarcacao")), "o cartão de pedidos aparece");
     const n = await ev(`document.querySelectorAll('[data-testid="aceitar-sugestao"]').length`);

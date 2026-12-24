@@ -1,20 +1,37 @@
 // Bloqueio por atraso, decidido no servidor. Valem as regras do aluno (exceção dele ou padrão do personal):
 // se o bloqueio está desligado, nada trava; se está ligado, uma cobrança pendente vencida além da tolerância pausa o treino.
-// O app do aluno também calcula (para mostrar a tela de aviso na hora); aqui é a garantia de que não dá para contornar.
+// Quem pagou e avisou não fica trancado esperando o personal conferir: o aviso libera o treino por PROVISORIO_HORAS, a contar do primeiro aviso
+// (avisar de novo não renova). Se o personal recusa o aviso ("não recebi"), volta a pausar na hora e o aviso não libera mais aquela cobrança.
+// A decisão é só do servidor: o app do aluno mostra o que vem daqui (campo `bloqueio` de /api/pagamentos), em todas as telas.
 
 const { efetivas } = require('./regras');
 const { hojeBR, somarDias } = require('./agenda');
 
-// { bloqueado, ativo, toleranciaDias, cobrancas: [{ id, referencia, data }] } de um aluno.
-async function situacaoBloqueio(supabase, alunoId, hoje = hojeBR()) {
+const PROVISORIO_HORAS = 48;
+const HORA_MS = 60 * 60 * 1000;
+
+// Esta cobrança vencida está coberta por um aviso de pagamento ainda dentro do prazo e não recusado?
+function emProvisorio(p, agora = Date.now()) {
+  if (!p.aviso_pagamento_em || p.aviso_recusado_em) return false;
+  const aviso = Date.parse(p.aviso_pagamento_em);
+  return !Number.isNaN(aviso) && agora - aviso < PROVISORIO_HORAS * HORA_MS;
+}
+
+// { bloqueado, ativo, toleranciaDias, provisorio, aguardando, cobrancas: [{ id, referencia, data }] } de um aluno.
+//   provisorio: o personal liberou o aviso provisório (regra); aguardando: cobranças vencidas liberadas por um aviso, à espera da conferência.
+async function situacaoBloqueio(supabase, alunoId, hoje = hojeBR(), agora = Date.now()) {
   const { data: aluno } = await supabase.from('alunos').select('id, treinador_id, regras').eq('id', alunoId).maybeSingle();
-  if (!aluno) return { bloqueado: false, ativo: false, toleranciaDias: 0, cobrancas: [] };
+  if (!aluno) return { bloqueado: false, ativo: false, toleranciaDias: 0, provisorio: false, aguardando: 0, cobrancas: [] };
   const { data: treinador } = await supabase.from('treinadores').select('id, regras, tolerancia_atraso_dias, gamificacao').eq('id', aluno.treinador_id).maybeSingle();
   const { bloqueio } = efetivas(treinador, aluno);
-  if (!bloqueio.ativo) return { bloqueado: false, ativo: false, toleranciaDias: bloqueio.toleranciaDias, cobrancas: [] };
-  const { data: pend } = await supabase.from('pagamentos').select('id, referencia, data').eq('aluno_id', alunoId).eq('status', 'pendente');
+  const base = { toleranciaDias: bloqueio.toleranciaDias, provisorio: bloqueio.provisorio };
+  if (!bloqueio.ativo) return { bloqueado: false, ativo: false, ...base, aguardando: 0, cobrancas: [] };
+  // select('*'): a coluna aviso_recusado_em vem da migração 0062; sem ela, o aviso só vale como "ainda não recusado".
+  const { data: pend } = await supabase.from('pagamentos').select('*').eq('aluno_id', alunoId).eq('status', 'pendente');
   const vencidas = (pend || []).filter((p) => somarDias(String(p.data).slice(0, 10), bloqueio.toleranciaDias) < hoje);
-  return { bloqueado: vencidas.length > 0, ativo: true, toleranciaDias: bloqueio.toleranciaDias, cobrancas: vencidas.map((p) => ({ id: p.id, referencia: p.referencia, data: String(p.data).slice(0, 10) })) };
+  const liberadas = bloqueio.provisorio ? vencidas.filter((p) => emProvisorio(p, agora)) : [];
+  const travando = vencidas.filter((p) => !liberadas.includes(p));
+  return { bloqueado: travando.length > 0, ativo: true, ...base, aguardando: liberadas.length, cobrancas: travando.map((p) => ({ id: p.id, referencia: p.referencia, data: String(p.data).slice(0, 10) })) };
 }
 
 // Barra o aluno com mensalidade vencida (402). O personal agindo em nome do aluno (atendimento presencial) nunca é barrado.
@@ -40,4 +57,4 @@ async function estaBloqueado(supabase, auth) {
   }
 }
 
-module.exports = { situacaoBloqueio, exigirAcesso, estaBloqueado };
+module.exports = { situacaoBloqueio, exigirAcesso, estaBloqueado, emProvisorio, PROVISORIO_HORAS };

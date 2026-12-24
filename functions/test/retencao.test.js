@@ -32,7 +32,7 @@ function preparar(extra = {}) {
 test('apaga só aviso LIDO com mais de 180 dias e envio com mais de 500', async () => {
   const t = preparar();
   const r = await limparAntigos({ supabase: estado.banco, agora: AGORA });
-  assert.deepEqual(r, { avisos: 1, envios: 1 });
+  assert.deepEqual(r, { avisos: 1, envios: 1, erros: [], acumulando: [] });
   assert.deepEqual(t.notificacoes.map((n) => n.id).sort(), ['n-limite', 'n-recente-lida', 'n-velha-nao-lida']);
   assert.deepEqual(t.automacao_envios.map((e) => e.id).sort(), [2, 3]);
 });
@@ -46,7 +46,7 @@ test('não toca no histórico do aluno (séries de treino)', async () => {
 test('rodar de novo não apaga mais nada', async () => {
   preparar();
   await limparAntigos({ supabase: estado.banco, agora: AGORA });
-  assert.deepEqual(await limparAntigos({ supabase: estado.banco, agora: AGORA }), { avisos: 0, envios: 0 });
+  assert.deepEqual(await limparAntigos({ supabase: estado.banco, agora: AGORA }), { avisos: 0, envios: 0, erros: [], acumulando: [] });
 });
 
 test('muito volume: apaga em lotes até o limite por rodada e continua no dia seguinte', async () => {
@@ -55,4 +55,20 @@ test('muito volume: apaga em lotes até o limite por rodada e continua no dia se
   const r = await limparAntigos({ supabase: estado.banco, agora: AGORA });
   assert.equal(r.envios, 1200);
   assert.equal(t.automacao_envios.length, 0);
+});
+
+test('uma tabela que falha não pula a outra: a limpeza segue e a falha volta em `erros`', async () => {
+  const t = preparar();
+  const base = estado.banco;
+  const quebrado = {
+    from: (tabela) =>
+      tabela === 'notificacoes'
+        ? { select: () => ({ eq: () => ({ lt: () => ({ limit: async () => ({ data: null, error: new Error('banco fora') }) }) }) }) }
+        : base.from(tabela),
+  };
+  const r = await limparAntigos({ supabase: quebrado, agora: AGORA });
+  assert.deepEqual(r.erros, ['notificacoes']);
+  assert.equal(r.avisos, 0);
+  assert.equal(r.envios, 1, 'os envios antigos foram apagados mesmo com a outra tabela fora');
+  assert.equal(t.automacao_envios.length, 2);
 });

@@ -7,6 +7,7 @@ import { Chip, ErrorState, ListaSkeleton, OutlineButton, PrimaryButton, inputCls
 import { useToast } from "../../components/Toast";
 import { useDiagnosticoAluno, useSalvarDiagnostico } from "../../hooks/useData";
 import { PASSOS, progresso } from "../../lib/diagnostico";
+import { hojeLocal } from "../../lib/format";
 
 const vazio = (v) => v === undefined || v === null || v === "" || (Array.isArray(v) && !v.length);
 
@@ -21,7 +22,7 @@ function alternarVarios(atual, v) {
 function Pergunta({ p, valor, onChange }) {
   return (
     <section className="mt-5" data-testid={`pergunta-${p.id}`}>
-      <div className="font-display font-bold text-[1rem] leading-snug">{p.titulo}</div>
+      <div className="font-display font-bold text-corpo leading-snug">{p.titulo}</div>
       {p.tipo === "texto" && (
         p.max > 150 ? (
           <textarea className={`${inputCls} resize-none mt-2`} rows={3} maxLength={p.max} value={valor || ""} placeholder={p.marcador} aria-label={p.titulo} onChange={(e) => onChange(e.target.value)} />
@@ -29,7 +30,7 @@ function Pergunta({ p, valor, onChange }) {
           <input className={`${inputCls} mt-2`} maxLength={p.max} value={valor || ""} placeholder={p.marcador} aria-label={p.titulo} onChange={(e) => onChange(e.target.value)} />
         )
       )}
-      {p.tipo === "data" && <input type="date" className={`${inputCls} mt-2`} value={valor || ""} min={new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10)} aria-label={p.titulo} onChange={(e) => onChange(e.target.value)} />}
+      {p.tipo === "data" && <input type="date" className={`${inputCls} mt-2`} value={valor || ""} min={hojeLocal(14)} aria-label={p.titulo} onChange={(e) => onChange(e.target.value)} />}
       {(p.tipo === "um" || p.tipo === "varios") && (
         <div className="flex flex-wrap gap-2 mt-2.5" role="group" aria-label={p.titulo}>
           {p.opcoes.map(([v, r]) => {
@@ -102,7 +103,7 @@ export default function Diagnostico() {
     <div className="px-[18px] pt-4 pb-4 page-enter" data-testid="diagnostico-aluno">
       <NoCampo><BotaoVoltar onClick={sair} sobreCampo>{primeira ? "Responder depois" : "Conta"}</BotaoVoltar></NoCampo>
       <Titulo>Seu perfil de treino</Titulo>
-      <div className="text-[0.8125rem] text-muted mt-0.5 leading-relaxed">{primeira ? "Dois minutos para seu personal montar um treino sob medida. " : "Atualize quando algo mudar. "}Pode pular qualquer pergunta.</div>
+      <div className="text-apoio text-texto-2 mt-0.5 leading-relaxed">{primeira ? "Dois minutos para seu personal montar um treino sob medida. " : "Atualize quando algo mudar. "}Pode pular qualquer pergunta.</div>
 
       {loading ? (
         <ListaSkeleton />
@@ -111,9 +112,9 @@ export default function Diagnostico() {
       ) : (
         <>
           <div className="mt-5"><BarraDePassos passos={passos.map((p) => p.titulo.replace(/^Sua? /, "").replace(/^Seu /, ""))} atual={passo} className="mb-1" /></div>
-          <div className="text-[0.75rem] text-muted mt-3" data-testid="diagnostico-progresso">{feitas} de {total} perguntas respondidas</div>
-          <div className="font-display font-bold text-[1.25rem] mt-4">{atual.titulo}</div>
-          <div className="text-[0.8125rem] text-muted mt-0.5">{atual.dica}</div>
+          <div className="text-legenda text-texto-2 mt-3" data-testid="diagnostico-progresso">{feitas} de {total} perguntas respondidas</div>
+          <div className="font-display font-bold text-numero-medio mt-4">{atual.titulo}</div>
+          <div className="text-apoio text-texto-2 mt-0.5">{atual.dica}</div>
           {perguntas.map((p) => <Pergunta key={p.id} p={p} valor={respostas[p.id]} onChange={mudar(p.id)} />)}
 
           <div className="mt-7">
@@ -123,6 +124,7 @@ export default function Diagnostico() {
               <PrimaryButton onClick={() => setPasso(passo + 1)} data-testid="diagnostico-continuar">Continuar</PrimaryButton>
             )}
             {passo > 1 && <OutlineButton onClick={() => setPasso(passo - 1)}>Voltar</OutlineButton>}
+            {primeira && passo === 1 && <OutlineButton onClick={sair} data-testid="diagnostico-depois">Responder depois</OutlineButton>}
           </div>
         </>
       )}

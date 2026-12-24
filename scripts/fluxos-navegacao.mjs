@@ -24,24 +24,22 @@ const abrirMais = async (ev) => {
     await esperarTexto("Hoje", 12000);
     await abrirMais(ev);
     const b = await botoesDaFolha(ev);
-    const esperados = ["Atribuir treino", "Periodizar", "Avaliar", "Avisar", "Recado em vídeo", "Cobrar", "Novo aluno", "Convidar", "Aula ao vivo", "Vender aulas", "Avaliação avulsa"];
+    const esperados = ["Montar ou atribuir treino", "Avaliar aluno", "Vídeo para o aluno", "Avisar", "Cobrar", "Vender"];
     for (const e of esperados) confere(b.some((t) => t.includes(e)), `+ tem ${e}`);
-    confere(b.some((t) => t.includes("Atender aluno agora")), "+ tem o botão principal Atender aluno agora");
-    for (const fora of ["Agenda", "Atenção", "Financeiro", "Presença de hoje", "Correções", "Relatório"]) confere(!b.some((t) => t === fora || t.startsWith(fora)), `+ não repete ${fora}`);
-    confere(await ev(`document.querySelectorAll('[data-testid="acoes-treinador"] section').length`) === 4, "quatro grupos de ações (o último, Vender, o personal liga e desliga)");
+    confere(b.some((t) => t.includes("Atender agora")), "+ tem o botão principal Atender agora");
+    for (const fora of ["Agenda", "Atenção", "Financeiro", "Presença de hoje", "Correções", "Relatório", "Convidar", "Novo aluno", "Aula ao vivo", "Recado em vídeo", "Periodizar", "Montar periodização"]) confere(!b.some((t) => t === fora || t.startsWith(fora)), `+ não repete ${fora}`);
+    confere(await ev(`document.querySelectorAll('[data-testid="acoes-treinador"] section').length`) === 3, "três grupos de ações (Treino e avaliação, Falar com o aluno, Receber) abaixo do botão principal");
     confere(await ev(`[...document.querySelectorAll('[data-testid="acoes-treinador"] section')].every((s) => s.querySelectorAll('button').length <= 3)`), "no máximo três botões por grupo");
     const alvos = await ev(`[...document.querySelectorAll('[role=dialog] button')].filter((x) => { const r = x.getBoundingClientRect(); return r.width < 44 || r.height < 44; }).length`);
     confere(alvos === 0, `todos os botões da folha têm 44 px ou mais (${alvos} pequenos)`);
     const altura = await ev(`document.querySelector('[role=dialog]').getBoundingClientRect().height`);
     confere(altura <= 844 * 0.9, `a folha cabe na tela (${Math.round(altura)}px)`);
     await foto("navegacao-treinador-mais");
-    await ev(`[...document.querySelectorAll('[role=dialog] button')].find((x) => x.innerText.includes('Convidar')).click()`);
-    confere(await esperarTexto("Seu código", 8000), "Convidar abre a tela de código e QR");
     await ev(`history.pushState({}, "", "/treinador/mais"); window.dispatchEvent(new PopStateEvent("popstate"))`);
     await dormir(1200);
     const ordem = await ev(`[...document.querySelectorAll('[data-testid^="mais-"] h2')].map((h) => h.innerText.trim()).join("|")`);
-    confere(ordem === "Atrair alunos|Entregar e reter|Receber|Sua conta", `Mais segue o funil do negócio (${ordem})`);
-    confere(!(await temTexto("Convidar alunos")), "Mais não repete o que está no +");
+    confere(ordem === "Crescer|Entregar e reter|Receber|Sua conta", `Mais segue o funil do negócio (${ordem})`);
+    confere(await temTexto("Convidar alunos"), "Convidar alunos mora em Mais (Crescer), não no +");
     await foto("navegacao-treinador-mais-tela");
   });
   confere(!erros.some(ruido), "sem erros de console");
@@ -49,9 +47,9 @@ const abrirMais = async (ev) => {
 
 // ---------- Aluno ----------
 {
-  console.log("Aluno: botão + e primeiros passos");
-  const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno&tema=claro`, async ({ ev, esperarTexto, temTexto, foto }) => {
-    await esperarTexto("Seu personal", 12000);
+  console.log("Aluno: botão + e primeiros passos (em Evolução)");
+  const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno/avaliacao&tema=claro`, async ({ ev, esperarTexto, temTexto, foto }) => {
+    await esperarTexto("Sua semana", 12000);
     await dormir(800);
     const passo = await ev(`document.querySelector('[data-testid="jornada-aluno"]')?.innerText || ''`);
     if (passo) {
@@ -67,9 +65,9 @@ const abrirMais = async (ev) => {
     }
     await abrirMais(ev);
     const b = await botoesDaFolha(ev);
-    for (const e of ["Começar treino", "Cheguei", "Check-in", "Falar com meu personal", "Fotos e evolução", "Já paguei", "Cardio e aula"]) confere(b.some((t) => t.includes(e)), `+ do aluno tem ${e}`);
+    for (const e of ["Começar treino", "Gravar vídeo de técnica", "Cheguei", "Como você está hoje", "Falar com meu personal"]) confere(b.some((t) => t.includes(e)), `+ do aluno tem ${e}`);
     for (const fora of ["Agenda", "Vídeo para correção", "Enviar fotos", "Avaliação"]) confere(!b.some((t) => t === fora), `+ do aluno não repete ${fora}`);
-    confere(b.length <= 7, `+ do aluno tem no máximo 7 botões (${b.length})`);
+    confere(b.length <= 6, `+ do aluno tem no máximo 5 verbos (${b.length} botões)`);
     await foto("navegacao-aluno-mais");
   });
   confere(!erros.some(ruido), "sem erros de console");
@@ -78,10 +76,17 @@ const abrirMais = async (ev) => {
 // ---------- Login ----------
 {
   console.log("Login");
+  // a animação só roda na abertura a frio (sessionStorage.splashVisto): o fluxo simula essa abertura.
   const { erros } = await sessao(`${base}login?tema=escuro`, async ({ ev, esperarTexto, temTexto, foto }) => {
-    confere(await esperarTexto("Novo por aqui?", 12000), "login com o bloco Novo por aqui?");
-    confere((await temTexto("Sou aluno")) && (await temTexto("Sou personal")), "duas portas de entrada: Sou aluno e Sou personal");
-    confere(await ev(`document.querySelector('[data-testid="criar-conta-aluno"]')?.getAttribute('href') === '/cadastro-aluno'`), "Sou aluno leva ao cadastro");
+    await ev(`sessionStorage.removeItem("splashVisto"); location.reload()`);
+    await dormir(1500);
+    confere(await esperarTexto("Primeira vez aqui?", 12000), "login com o bloco Primeira vez aqui?");
+    confere((await temTexto("Primeira vez aqui?")) && (await temTexto("Sou personal")), "duas portas de entrada: Primeira vez aqui? e Sou personal");
+    await ev(`document.querySelector('[data-testid="primeira-vez"]').click()`);
+    await dormir(500);
+    confere(await ev(`document.querySelector('[data-testid="criar-conta-aluno"]')?.getAttribute('href') === '/cadastro-aluno'`), "a folha Primeira vez leva ao cadastro com código");
+    await ev(`document.querySelector('[role=dialog] button[aria-label*="echar"]')?.click()`);
+    await dormir(300);
     confere(await ev(`document.querySelector('a[href="/comecar"]') !== null`), "Sou personal leva ao teste grátis");
     confere(await ev(`!!document.querySelector('.logo-entra')`), "a marca entra com movimento");
     confere(await ev(`getComputedStyle(document.querySelector('.logo-entra')).animationName !== 'none'`), "a animação de entrada está ativa");
@@ -96,7 +101,7 @@ const abrirMais = async (ev) => {
 {
   console.log("Movimento reduzido");
   const { erros } = await sessao(`${base}login?tema=claro`, async ({ ev, esperarTexto }) => {
-    await esperarTexto("Novo por aqui?", 12000);
+    await esperarTexto("Primeira vez aqui?", 12000);
     const regra = await ev(`[...document.styleSheets].flatMap((s) => { try { return [...s.cssRules]; } catch { return []; } }).some((r) => r.media && /prefers-reduced-motion/.test(r.media.mediaText) && /logo-entra/.test(r.cssText))`);
     confere(regra, "o CSS desliga a entrada animada para quem pede menos movimento");
   });

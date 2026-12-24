@@ -34,15 +34,15 @@ export default function LiberacaoDaSemana({ alunoId, per, onMudou }) {
   return (
     <div className="mt-3" data-testid="liberacao-musculacao">
       {per.aguardando && !per.fim && per.proximaSemana && (
-        <div className="rounded-[14px] p-3.5 mb-2" role="status" style={{ background: "rgb(255 176 32 / 0.16)" }} data-testid="semana-segurada">
-          <div className="text-[0.875rem] font-bold leading-snug" style={{ color: "rgb(var(--c-atencao-texto))" }}>{MOTIVO[per.motivoAguardo] || MOTIVO.personal}</div>
+        <div className="rounded-cartao p-3.5 mb-2" role="status" style={{ background: "rgb(255 176 32 / 0.16)" }} data-testid="semana-segurada">
+          <div className="text-corpo font-bold leading-snug" style={{ color: "rgb(var(--cor-atencao-texto))" }}>{MOTIVO[per.motivoAguardo] || MOTIVO.personal}</div>
           <PrimaryButton className="!min-h-[48px]" disabled={ocupado} onClick={() => agir("liberar-semana", { semana: per.proximaSemana }, `Semana ${per.proximaSemana} liberada. O aluno foi avisado.`)} data-testid="liberar-semana">Liberar semana {per.proximaSemana}</PrimaryButton>
         </div>
       )}
       <Recolhe titulo="Quem libera as semanas" resumo={(MODOS.find(([id]) => id === modo) || [])[1] || ""} data-testid="liberacao-modo">
         <div className="space-y-1.5" role="radiogroup" aria-label="Quem libera as semanas">
           {MODOS.map(([id, rotulo, dica]) => (
-            <Chip key={id} ativo={modo === id} disabled={ocupado} onClick={() => modo !== id && agir("modo-liberacao", { modo: id }, "Regra de liberação atualizada.")} className="w-full !justify-start text-left !h-auto py-2" data-testid={`liberacao-${id}`}>{rotulo}<span className="block text-[0.75rem] font-normal opacity-80">{dica}</span></Chip>
+            <Chip key={id} ativo={modo === id} disabled={ocupado} onClick={() => modo !== id && agir("modo-liberacao", { modo: id }, "Regra de liberação atualizada.")} className="w-full !justify-start text-left !h-auto py-2" data-testid={`liberacao-${id}`}>{rotulo}<span className="block text-legenda font-normal opacity-80">{dica}</span></Chip>
           ))}
         </div>
       </Recolhe>

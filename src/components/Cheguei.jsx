@@ -29,9 +29,9 @@ export default function Cheguei({ variante = "cheio", className = "" }) {
       onClick={chegar}
       disabled={ocupado || feito}
       data-testid="cheguei"
-      className={`btn-3d w-full rounded-[14px] flex items-center justify-center gap-2.5 font-extrabold bg-green text-onGreen disabled:opacity-80 ${heroi ? "min-h-[54px] text-[0.9375rem]" : "mt-4 min-h-[60px] font-display text-[1.0625rem]"} ${className}`}
+      className={`btn-3d w-full rounded-cartao flex items-center justify-center gap-2.5 font-extrabold bg-marca text-sobre-marca disabled:opacity-80 ${heroi ? "min-h-[54px] text-corpo" : "mt-4 min-h-[60px] font-display text-secao"} ${className}`}
     >
-      {ocupado ? <Spinner size={20} color="rgb(var(--c-on-marca))" /> : <>{heroi && !feito ? <IconPin size={20} /> : <IconCheck size={20} />} {feito ? "Presença de hoje marcada" : heroi ? "Cheguei" : "Cheguei para o treino"}</>}
+      {ocupado ? <Spinner size={20} color="rgb(var(--cor-on-marca))" /> : <>{heroi && !feito ? <IconPin size={20} /> : <IconCheck size={20} />} {feito ? "Presença de hoje marcada" : heroi ? "Cheguei" : "Cheguei para o treino"}</>}
     </button>
   );
 }

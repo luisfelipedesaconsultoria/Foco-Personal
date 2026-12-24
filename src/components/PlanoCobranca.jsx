@@ -50,7 +50,7 @@ export default function PlanoCobranca({ aluno, onSalvo }) {
   return (
     <Card className="!p-4">
       {catalogo.length > 0 && (
-        <label className="block text-[0.75rem] font-bold text-muted mb-2.5">
+        <label className="block text-legenda font-bold text-texto-2 mb-2.5">
           Plano de pagamento
           <select className={inputCls} value={planoId} onChange={(e) => escolherPlano(e.target.value)} aria-label="Plano de pagamento do aluno">
             <option value="">Valor combinado (sem plano)</option>
@@ -63,16 +63,16 @@ export default function PlanoCobranca({ aluno, onSalvo }) {
         </label>
       )}
       <div className="grid grid-cols-2 gap-2.5">
-        <label className="block text-[0.75rem] font-bold text-muted">
+        <label className="block text-legenda font-bold text-texto-2">
           {meses > 1 ? "Valor da cobrança (R$)" : "Mensalidade (R$)"}
           <input className={inputCls} inputMode="decimal" placeholder="150,00" value={valor} onChange={(e) => setValor(e.target.value)} aria-label="Valor da mensalidade em reais" />
         </label>
-        <label className="block text-[0.75rem] font-bold text-muted">
+        <label className="block text-legenda font-bold text-texto-2">
           Vence todo dia
           <input className={inputCls} inputMode="numeric" placeholder="10" value={dia} onChange={(e) => setDia(e.target.value.replace(/\D/g, "").slice(0, 2))} aria-label="Dia do vencimento" />
         </label>
       </div>
-      <label className="block text-[0.75rem] font-bold text-muted mt-2.5">
+      <label className="block text-legenda font-bold text-texto-2 mt-2.5">
         Cobrar
         <select className={inputCls} value={meses} onChange={(e) => setMeses(Number(e.target.value))} aria-label="Periodicidade da cobrança">
           {PERIODOS.map((x) => (
@@ -84,14 +84,14 @@ export default function PlanoCobranca({ aluno, onSalvo }) {
       </label>
       <div className="flex items-center justify-between gap-4 mt-3">
         <div>
-          <div className="font-bold text-[0.875rem]">Cobrar automaticamente</div>
-          <div className="text-[0.75rem] text-muted mt-0.5 leading-relaxed">O app cria a cobrança 5 dias antes do vencimento (de cada período do plano) e avisa o aluno.</div>
+          <div className="font-bold text-corpo">Cobrar automaticamente</div>
+          <div className="text-legenda text-texto-2 mt-0.5 leading-relaxed">O app cria a cobrança 5 dias antes do vencimento (de cada período do plano) e avisa o aluno.</div>
         </div>
-        <button role="switch" aria-checked={auto} aria-label="Cobrar automaticamente" onClick={() => setAuto((v) => !v)} className={`relative w-11 h-6 rounded-full flex-shrink-0 transition-colors ${auto ? "bg-green" : "bg-line"}`}>
+        <button role="switch" aria-checked={auto} aria-label="Cobrar automaticamente" onClick={() => setAuto((v) => !v)} className={`relative w-11 h-6 rounded-full flex-shrink-0 transition-colors ${auto ? "bg-marca" : "bg-linha"}`}>
           <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white transition-all ${auto ? "left-[22px]" : "left-0.5"}`} />
         </button>
       </div>
-      {centavos != null && Number.isFinite(centavos) && <div className="text-[0.75rem] text-muted mt-2">{formatBRL(centavos)}{meses > 1 ? ` a cada ${meses} meses` : ""}{dia ? ` · vence dia ${dia}` : ""}</div>}
+      {centavos != null && Number.isFinite(centavos) && <div className="text-legenda text-texto-2 mt-2">{formatBRL(centavos)}{meses > 1 ? ` a cada ${meses} meses` : ""}{dia ? ` · vence dia ${dia}` : ""}</div>}
       <PrimaryButton onClick={salvar} disabled={salvando}>Salvar plano</PrimaryButton>
     </Card>
   );

@@ -1,13 +1,11 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Titulo, NoCampo } from "../../components/Campo";
 import { Blocos } from "../../components/Medidores";
-import { useNavigate, useOutletContext } from "react-router-dom";
+import { useNavigate, useOutletContext, useSearchParams } from "react-router-dom";
 import { useCorrida, useTreinoAtribuido, useReiniciarTreino, useTrocarDia, useProximoDia, useSincronizarTreino, useVersaoCurta } from "../../hooks/useData";
 import { useToast } from "../../components/Toast";
-import { Spinner, EmptyState, ErrorState, PrimaryButton, OutlineButton, Sheet, ListaLinhas, LinhaLink, TextoDestacado } from "../../components/ui";
+import { Spinner, EmptyState, ErrorState, PrimaryButton, OutlineButton, Sheet, ListaLinhas, LinhaLink, TextoDestacado, BotaoPequeno } from "../../components/ui";
 import { metodoVisivel, nomeLimpo, unidadeDoExercicio, agruparBlocos } from "../../lib/metodos";
-import { youtubeId, miniatura } from "../../lib/youtube";
-import { suave } from "../../lib/tema";
 import CartaoSemana from "../../components/periodizacao/CartaoSemana";
 import { IconDumbbell, IconTrend, IconPlay, IconCheck, IconBolt, IconHeartbeat } from "../../icons";
 import BlockedScreen from "./BlockedScreen";
@@ -15,7 +13,7 @@ import CardioNoTreino from "../../components/treino/CardioNoTreino";
 import ZonasDeCorrida from "../../components/ZonasDeCorrida";
 import { useTreinoAluno } from "../../context/TreinoAluno";
 
-const MARCA = "rgb(var(--c-marca))";
+const MARCA = "rgb(var(--cor-marca))";
 
 // "Feito hoje", "feito ontem", "feito há 3 dias" (dias do calendário, no fuso do aparelho).
 function feitoHa(iso) {
@@ -43,6 +41,21 @@ export default function Treino() {
   const [trocarPara, setTrocarPara] = useState(null); // dia que o aluno quer fazer, esperando confirmação
   const [opcoes, setOpcoes] = useState(false); // folha "Mais opções": o que é raro fica atrás de um toque
   const avancou = useRef(false);
+  const [params, setParams] = useSearchParams();
+  const comecou = useRef(false);
+
+  // "Começar treino" do botão +: abre a sessão direto, igual ao botão principal desta tela. Sem treino para fazer, só fica aqui.
+  useEffect(() => {
+    if (params.get("comecar") !== "1" || comecou.current || loading || isBlocked) return;
+    comecou.current = true;
+    if (treino?.treinoHoje?.exercicios?.length) {
+      if (braceleteAluno?.treino?.aguardando && !braceleteAluno.naAula) braceleteAluno.comecarTreino();
+      navigate("/sessao", { replace: true });
+    } else {
+      setParams({}, { replace: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params, loading, isBlocked, treino]);
 
   // O treino de hoje ficou velho: o de ontem já foi feito (começa o próximo da fila) ou virou a semana da periodização.
   useEffect(() => {
@@ -126,7 +139,7 @@ export default function Treino() {
     executar(acao, mensagem);
   };
 
-  const subtitulo = treino?.blocoNome ? `${treino.blocoNome}${treino.semanasTotais ? ` · Semana ${treino.semanaNumero}/${treino.semanasTotais}` : ""}` : "Seu plano de hoje";
+  const subtitulo = treino?.blocoNome ? `${treino.blocoNome}${treino.semanasTotais && treino.semanaNumero ? ` · Semana ${treino.semanaNumero}/${treino.semanasTotais}` : ""}` : "Seu plano de hoje";
   const temTreino = !(error && !treino) && !!treino && exercicios.length > 0;
   const grupos = agruparBlocos(exercicios);
   const emBloco = new Set(grupos.filter((g) => g.bloco && g.itens.length > 1).flatMap((g) => g.itens.map((x) => x.id)));
@@ -136,32 +149,32 @@ export default function Treino() {
     <div className="px-[18px] pt-5 pb-4 page-enter">
       <Titulo grande={temTreino} className={temTreino ? "!text-[2.5rem] !leading-[0.95]" : ""}>{temTreino ? treino.treinoHoje.title : "Treino"}</Titulo>
       <NoCampo>
-        <div className="text-[0.8125rem] font-bold opacity-80 truncate" data-testid="treino-subtitulo">{temTreino && multiDia ? `Treino ${diaAtual + 1} de ${dias.length} · ` : ""}{subtitulo}</div>
+        <div className="text-apoio font-bold opacity-80 truncate" data-testid="treino-subtitulo">{temTreino && multiDia ? `Treino ${diaAtual + 1} de ${dias.length} · ` : ""}{subtitulo}</div>
       </NoCampo>
       {temTreino && (
         <NoCampo>
           <div className="order-2 mt-4">
             <Blocos total={exercicios.length} feitos={concluidos} rotulo={`${concluidos} de ${exercicios.length} exercícios feitos (${pct}%)`} />
-            <div className="text-[0.78rem] font-bold mt-2 opacity-75">{concluidos} de {exercicios.length} exercícios · {totalSeries} séries · cerca de {minutos} min{seriesFeitas > 0 && !terminou ? ` · ${seriesFeitas} feitas` : ""}</div>
+            <div className="text-legenda font-bold mt-2 opacity-75">{concluidos} de {exercicios.length} exercícios · {totalSeries} séries · cerca de {minutos} min{seriesFeitas > 0 && !terminou ? ` · ${seriesFeitas} feitas` : ""}</div>
           </div>
         </NoCampo>
       )}
 
 
       {(multiDia || treino?.programa?.periodizacao?.resumo) && (
-        <div className="mt-4 rounded-[14px] bg-surface overflow-hidden" data-testid="plano-do-aluno">
+        <div className="mt-4 rounded-cartao bg-superficie overflow-hidden" data-testid="plano-do-aluno">
           {multiDia && (
             <div className="px-4 pt-3 pb-1">
-              <div className="f-secao !mb-0"><h2 className="!text-[0.9375rem]">Seus treinos</h2></div>
+              <div className="f-secao !mb-0"><h2 className="!text-corpo">Seus treinos</h2></div>
               {dias.map((d, i) => {
                 const sugerido = (treino?.programa?.sugerido ?? diaAtual) === i;
                 const emAndamento = i === diaAtual && seriesFeitas > 0 && !terminou;
                 const [letra, ...resto] = String(d.nome).split(" · ");
                 return (
                   <button key={d.id || i} onClick={() => irParaDia(i)} disabled={ocupado} className="f-linha !py-2 !gap-3 w-full text-left disabled:opacity-60 toque">
-                    <span className={`f-av !w-9 !h-9 !text-[0.9375rem] ${sugerido ? "!bg-green !text-onGreen" : ""}`}>{letra.length <= 3 ? letra : i + 1}</span>
+                    <span className={`f-av !w-9 !h-9 !text-corpo ${sugerido ? "!bg-marca !text-sobre-marca" : ""}`}>{letra.length <= 3 ? letra : i + 1}</span>
                     <span className="g">
-                      <b className="!text-[0.875rem]">{resto.length ? resto.join(" · ") : d.nome}</b>
+                      <b className="!text-corpo">{resto.length ? resto.join(" · ") : d.nome}</b>
                       <span className="s">{d.qtd ?? d.exercicios?.length ?? 0} exercícios · {emAndamento ? "em andamento" : feitoHa(d.feitoEm)}</span>
                     </span>
                     {sugerido && <span className="f-selo ok">Sugerido</span>}
@@ -171,12 +184,12 @@ export default function Treino() {
               })}
             </div>
           )}
-          <div className={multiDia ? "border-t border-line" : ""}>
+          <div className={multiDia ? "border-t border-linha" : ""}>
             <CartaoSemana periodizacao={treino?.programa?.periodizacao} descricao={treino?.programa?.descricao} compacto />
           </div>
         </div>
       )}
-      {treino?.programa?.descricao && !treino?.programa?.periodizacao?.resumo && <div className="mt-2 text-[0.75rem] text-muted leading-snug line-clamp-2">{treino.programa.descricao}</div>}
+      {treino?.programa?.descricao && !treino?.programa?.periodizacao?.resumo && <div className="mt-2 text-legenda text-texto-2 leading-snug line-clamp-2">{treino.programa.descricao}</div>}
 
       {error && !treino ? (
         <div className="mt-6">
@@ -188,7 +201,10 @@ export default function Treino() {
         </div>
       ) : (
         <>
-          <div className="f-secao mt-4"><h2>Exercícios de hoje</h2></div>
+          <div className="f-secao mt-4">
+            <h2>Exercícios de hoje</h2>
+            {temOpcoes && <button type="button" onClick={() => setOpcoes(true)} data-testid="treino-mais-opcoes" className="min-h-[44px] px-2 -my-2.5 toque">Mais opções do treino</button>}
+          </div>
           <div data-testid="lista-exercicios">
             {exercicios.map((ex, k) => {
               const bloco = grupos.find((b) => b.bloco && b.itens.length > 1 && b.itens[0].id === ex.id);
@@ -201,12 +217,12 @@ export default function Treino() {
               return (
                 <React.Fragment key={ex.id}>
                 {bloco && (
-                  <div className="flex items-center gap-2 pt-3 text-[0.6875rem] font-extrabold tracking-wider uppercase" style={{ color: "rgb(var(--c-atencao-texto))" }}>
+                  <div className="flex items-center gap-2 pt-3 text-selo font-extrabold tracking-wider uppercase" style={{ color: "rgb(var(--cor-atencao-texto))" }}>
                     <IconBolt size={12} /> {metodoVisivel(bloco.metodo)?.nome} · {bloco.itens.length} exercícios em sequência · {bloco.rodadas} {bloco.rodadas === 1 ? "rodada" : "rodadas"}
                   </div>
                 )}
                 <button onClick={() => navigate(`/sessao?ex=${encodeURIComponent(ex.id)}`)} className={`f-ex toque ${atual ? "on" : ""} ${emBloco.has(ex.id) ? "bi" : ""} ${ex.concluido ? "opacity-60" : ""}`}>
-                  <span className="n">{ex.concluido ? <IconCheck size={22} color="rgb(var(--c-marca-texto))" /> : String(k + 1).padStart(2, "0")}</span>
+                  <span className="n">{ex.concluido ? <IconCheck size={22} color="rgb(var(--cor-marca-texto))" /> : String(k + 1).padStart(2, "0")}</span>
                   <span className="g">
                     <b>{nomeLimpo(ex.nome)}</b>
                     <span className="s">
@@ -215,7 +231,7 @@ export default function Treino() {
                     </span>
                   </span>
                   <span className="carga">
-                    <span className="numeral text-[1.375rem]">{carga || "—"}{carga ? <small className="!inline ml-[3px] !text-[0.75rem]">kg</small> : null}</span>
+                    <span className="numeral text-titulo">{carga || "—"}{carga ? <small className="!inline ml-[3px] !text-legenda">kg</small> : null}</span>
                     <small>{carga ? "carga do plano" : "peso do corpo"}</small>
                   </span>
                 </button>
@@ -226,10 +242,10 @@ export default function Treino() {
 
           {terminou && (
             <div className="mt-4 text-center">
-              <div className="text-[0.8125rem] font-bold text-greenText">Treino concluído!</div>
+              <div className="text-apoio font-bold text-marca-texto">Treino concluído!</div>
               {multiDia && (
                 <PrimaryButton onClick={() => executar(proximoDia, "Próximo treino pronto. Bom treino!")} disabled={ocupado}>
-                  {ocupado ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : `Próximo: ${String(dias[(diaAtual + 1) % dias.length].nome).split(" · ")[0]}`}
+                  {ocupado ? <Spinner size={16} color="rgb(var(--cor-on-marca))" /> : `Próximo: ${String(dias[(diaAtual + 1) % dias.length].nome).split(" · ")[0]}`}
                 </PrimaryButton>
               )}
             </div>
@@ -243,24 +259,29 @@ export default function Treino() {
 
           {!terminou && <CardioNoTreino antes />}
           {treino.treinoHoje.curto ? (
-            <div className="mt-2.5 flex items-center justify-between gap-2 text-[0.75rem]">
-              <span className="font-extrabold" style={{ color: "rgb(var(--c-marca-texto))" }}>Versão curta de hoje (cerca de 20 min)</span>
-              <button onClick={() => executar(() => trocarDia(diaAtual), "Treino completo de volta.")} disabled={ocupado} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center">Voltar ao completo</button>
+            <div className="mt-2.5 flex items-center justify-between gap-2 text-legenda">
+              <span className="font-extrabold" style={{ color: "rgb(var(--cor-marca-texto))" }}>Versão curta de hoje (cerca de 20 min)</span>
+              <BotaoPequeno onClick={() => executar(() => trocarDia(diaAtual), "Treino completo de volta.")} disabled={ocupado}>Voltar ao completo</BotaoPequeno>
             </div>
           ) : null}
-          {temOpcoes && (
-            <button onClick={() => setOpcoes(true)} data-testid="treino-mais-opcoes" className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center w-full toque">Mais opções do treino</button>
-          )}
         </>
       )}
 
       <ZonasDeCorrida modo="aluno" />
 
-      <ListaLinhas className="mt-4">
+      {corrida?.ativo && (
+        <ListaLinhas className="mt-4">
         {corrida?.ativo && <LinhaLink icon={IconHeartbeat} titulo="Plano de corrida" sub={`${corrida.provaNome.split(" (")[0]} · semana ${corrida.semanaAtual ? corrida.semanaAtual.n : 1} de ${corrida.semanasTotal}`} onClick={() => navigate("/aluno/corrida")} data-testid="treino-corrida" />}
-        <LinhaLink icon={IconHeartbeat} titulo="Cardio" sub={aluno?.regras?.cardio?.extra === false ? "Aula ao vivo e bracelete dentro do treino" : "Treino extra com bracelete e aula ao vivo"} onClick={() => navigate("/aluno/cardio")} data-testid="treino-cardio" />
-        <LinhaLink icon={IconTrend} titulo="Histórico e cargas" sub="Últimos treinos, ritmo da semana e progressão" onClick={() => navigate("/aluno/avaliacao?aba=treinos")} data-testid="treino-historico" />
-      </ListaLinhas>
+        </ListaLinhas>
+      )}
+      <div className="grid grid-cols-2 gap-2.5 mt-3">
+        <BotaoPequeno type="button" onClick={() => navigate("/aluno/cardio")} data-testid="treino-cardio" className="min-h-[48px] gap-2 toque">
+          <IconHeartbeat size={16} /> Cardio e aula ao vivo
+        </BotaoPequeno>
+        <BotaoPequeno type="button" onClick={() => navigate("/aluno/avaliacao?aba=treinos")} data-testid="treino-historico" className="min-h-[48px] gap-2 toque">
+          <IconTrend size={16} /> Histórico e cargas
+        </BotaoPequeno>
+      </div>
 
       {opcoes && (
         <Sheet title="Mais opções do treino" onClose={() => setOpcoes(false)}>
@@ -273,7 +294,7 @@ export default function Treino() {
           {emAndamento && (
             <>
               <OutlineButton onClick={() => escolher(reiniciarTreino, "Nova sessão pronta. Bom treino!")} disabled={ocupado}>Recomeçar o treino do zero</OutlineButton>
-              <div className="text-[0.75rem] text-muted mt-1 mb-3 leading-snug">Zera as séries de hoje e começa de novo.</div>
+              <div className="text-legenda text-texto-2 mt-1 mb-3 leading-snug">Zera as séries de hoje e começa de novo.</div>
             </>
           )}
           {terminou && (
@@ -286,7 +307,7 @@ export default function Treino() {
 
       {trocarPara != null && (
         <Sheet title="Trocar de treino?" onClose={() => setTrocarPara(null)}>
-          <div className="text-[0.875rem] leading-relaxed">
+          <div className="text-corpo leading-relaxed">
             Você já fez {seriesFeitas} {seriesFeitas === 1 ? "série" : "séries"} do treino de hoje. Ao trocar, o que foi feito fica salvo no histórico e este treino é encerrado.
           </div>
           <PrimaryButton onClick={() => irParaDia(trocarPara, true)}>Trocar e começar</PrimaryButton>

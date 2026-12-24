@@ -1,3 +1,4 @@
+import { useSempreEscuro } from "../../hooks/useSempreEscuro";
 import React, { useEffect } from "react";
 import useCaixa from "../../lib/useCaixa";
 import TextoAjustado, { variantesDoNome } from "../TextoAjustado";
@@ -10,6 +11,8 @@ import { marcosDaTurma, marcoDaTurma } from "../../lib/gamificacao";
 import { avaliarMeta, etapaDaMeta, rotuloMeta, valorFormatado, TIPOS_META, META_XP } from "../../lib/metas";
 import { suave } from "../../lib/tema";
 import { IconFlame, IconTrophy, IconCheck, IconClose } from "../../icons";
+import { CORES } from "../../lib/cores";
+import { faltaTexto } from "../../lib/format";
 
 // Telão do celular (em pé e deitado): TUDO cabe na tela, sem rolagem e sem texto cortado com "...".
 // A tela mede o espaço que sobra e reparte: o placar ocupa o mínimo, os alunos dividem o resto e cada cartão ajusta as fontes ao
@@ -18,7 +21,7 @@ import { IconFlame, IconTrophy, IconCheck, IconClose } from "../../icons";
 //   Em pé   placar em três blocos no topo, zonas e os alunos em grade.
 //   Deitado placar à esquerda, alunos à direita.
 
-const OURO = "#FFD23F";
+const OURO = CORES.marcaTexto;
 const lim = (min, v, max) => Math.max(min, Math.min(max, v));
 const T = TextoAjustado;
 
@@ -40,14 +43,14 @@ export function melhorGrade(n, W, H, gap = 8, refW = 170, refH = 140) {
 function BarraZonas({ zonasSeg, altura }) {
   const total = (zonasSeg || []).reduce((x, y) => x + y, 0);
   return (
-    <div className="flex w-full rounded-[12px] overflow-hidden bg-surface2" style={{ height: altura }} role="img" aria-label="Tempo por zona">
+    <div className="flex w-full rounded-controle overflow-hidden bg-superficie-2" style={{ height: altura }} role="img" aria-label="Tempo por zona">
       {total ? zonasSeg.map((s, i) => (s > 0 ? <div key={i} style={{ width: `${(s / total) * 100}%`, background: HR_ZONES[i].color }} /> : null)) : null}
     </div>
   );
 }
 
-const corDoCartao = (p) => (p.alerta ? "#FF3B3B" : p.zona?.color || COR_SEM_LEITURA);
-const corTexto = (p, cor) => (p.alerta ? cor : `color-mix(in srgb, ${cor} 70%, rgb(var(--c-ink)))`);
+const corDoCartao = (p) => (p.alerta ? CORES.erro : p.zona?.color || COR_SEM_LEITURA);
+const corTexto = (p, cor) => (p.alerta ? cor : `color-mix(in srgb, ${cor} 70%, rgb(var(--cor-texto)))`);
 const batida = (p) => (p.bpm && !p.semSinal ? { animationDuration: `${Math.max(0.35, 60 / p.bpm)}s` } : undefined);
 const semLeitura = (p) => (p.status === "reconnecting" ? ["Reconectando o bracelete", "Reconectando", "Sem sinal"] : [p.erro, p.aguardando ? "Sem leitura ainda" : "Sem sinal", "Sem sinal", "S/ sinal"].filter(Boolean));
 
@@ -62,7 +65,7 @@ const DESTAQUE_META = {
 function destaqueDoCartao(p, meta) {
   const av = meta ? avaliarMeta(meta, { calorias: p.calorias, zonasSeg: p.zonasSeg }) : null;
   if (!av) {
-    return { av: null, rotulo: ["CALORIAS", "KCAL"], valor: String(p.calorias || 0), apoio: [`${p.pontos} pts`, `${p.pontos}`], cor: "#FF9A6C", bateu: false };
+    return { av: null, rotulo: ["CALORIAS", "KCAL"], valor: String(p.calorias || 0), apoio: [`${p.pontos} pts`, `${p.pontos}`], cor: CORES.alerta, bateu: false };
   }
   const d = DESTAQUE_META[meta.tipo];
   const etapa = etapaDaMeta(av.pct);
@@ -80,8 +83,8 @@ function destaqueDoCartao(p, meta) {
 
 function BarraMeta({ av, bateu, etapa, altura }) {
   return (
-    <div className="rounded-[12px] overflow-hidden bg-surface2" style={{ height: altura }} role="progressbar" aria-valuenow={av.pct} aria-valuemin={0} aria-valuemax={100} aria-label="Progresso da meta">
-      <div className="h-full rounded-full transition-all duration-700" style={{ width: `${av.pct}%`, background: bateu ? "#FFB020" : `${etapa.cor}` }} />
+    <div className="rounded-controle overflow-hidden bg-superficie-2" style={{ height: altura }} role="progressbar" aria-valuenow={av.pct} aria-valuemin={0} aria-valuemax={100} aria-label="Progresso da meta">
+      <div className="h-full rounded-full transition-all duration-folha" style={{ width: `${av.pct}%`, background: bateu ? CORES.alerta : `${etapa.cor}` }} />
     </div>
   );
 }
@@ -99,12 +102,12 @@ function CartaoMicro({ p, w, h, meta }) {
       data-testid="card-aluno"
       data-tamanho="micro"
       data-meta-batida={d.bateu ? "sim" : undefined}
-      className={`relative rounded-xl border overflow-hidden flex-shrink-0 ${p.alerta ? "animate-pulse" : ""}`}
-      style={{ width: w, height: h, borderColor: p.alerta ? "#FF3B3B" : d.bateu ? OURO : suave(cor, p.semSinal ? 40 : 50), background: `${suave(cor, p.semSinal ? 24 : 20)}` }}
+      className={`relative rounded-controle border overflow-hidden flex-shrink-0 ${p.alerta ? "animate-pulse" : ""}`}
+      style={{ width: w, height: h, borderColor: p.alerta ? CORES.erro : d.bateu ? OURO : suave(cor, p.semSinal ? 40 : 50), background: `${suave(cor, p.semSinal ? 24 : 20)}` }}
     >
       <div className="h-full flex flex-col" style={{ padding: 5, gap: 2 }}>
         <div className="flex items-center gap-1" style={{ height: 15 }}>
-          <span className="rounded-[12px] flex-shrink-0" style={{ width: 7, height: 7, background: cor }} />
+          <span className="rounded-controle flex-shrink-0" style={{ width: 7, height: 7, background: cor }} />
           <div className="flex-1 min-w-0"><T textos={variantesDoNome(p.nome)} max={11.5} min={9.5} className="font-display font-bold" /></div>
           {d.bateu ? (
             <span data-testid="selo-meta-batida" className="pop flex-shrink-0 inline-flex" style={{ color: OURO }} aria-label="Meta batida"><IconTrophy size={13} /></span>
@@ -115,11 +118,11 @@ function CartaoMicro({ p, w, h, meta }) {
         <div className="flex-1 min-h-0 grid items-center" style={{ gridTemplateColumns: "1fr 1fr", gap: 4 }}>
           <div className="min-w-0">
             <T textos={[p.semSinal ? "--" : String(p.bpm)]} max={fNum} min={12} className={`font-num leading-none tabular-nums ${p.semSinal ? "" : "batida"}`} style={{ color: corTxt, ...batida(p) }} />
-            <T textos={["bpm", "FC"]} max={10} min={8.5} className="text-muted font-semibold" />
+            <T textos={["bpm", "FC"]} max={10} min={8.5} className="text-texto-2 font-semibold" />
           </div>
           <div className="min-w-0 text-right">
             <T textos={[d.valor]} max={fNum} min={12} className="font-num leading-none tabular-nums text-right" style={{ color: d.cor }} />
-            <T textos={d.av ? (d.bateu ? ["Meta batida", "OK"] : [`/ ${meta.alvo} ${DESTAQUE_META[meta.tipo].un}`, `/ ${meta.alvo}`]) : ["kcal"]} max={10} min={8.5} className="text-muted font-semibold text-right" />
+            <T textos={d.av ? (d.bateu ? ["Meta batida", "OK"] : [`/ ${meta.alvo} ${DESTAQUE_META[meta.tipo].un}`, `/ ${meta.alvo}`]) : ["kcal"]} max={10} min={8.5} className="text-texto-2 font-semibold text-right" />
           </div>
         </div>
         <BarraZonas zonasSeg={p.zonasSeg} altura={4} />
@@ -154,11 +157,11 @@ export function CartaoTelao({ p, w, h, meta }) {
       data-testid="card-aluno"
       data-tamanho="m"
       data-meta-batida={d.bateu ? "sim" : undefined}
-      className={`relative rounded-[14px] border overflow-hidden flex-shrink-0 ${p.alerta ? "animate-pulse" : ""}`}
+      className={`relative rounded-cartao border overflow-hidden flex-shrink-0 ${p.alerta ? "animate-pulse" : ""}`}
       style={{
         width: w,
         height: h,
-        borderColor: p.alerta ? "#FF3B3B" : d.bateu ? OURO : suave(cor, p.semSinal ? 40 : 50),
+        borderColor: p.alerta ? CORES.erro : d.bateu ? OURO : suave(cor, p.semSinal ? 40 : 50),
         background: `${suave(cor, p.semSinal ? 24 : 20)}`,
       }}
     >
@@ -173,13 +176,13 @@ export function CartaoTelao({ p, w, h, meta }) {
           <div className="min-w-0 flex-1">
             <T textos={variantesDoNome(p.nome)} max={fNome} min={10.5} className="font-display font-bold" />
             {p.semSinal ? (
-              <T textos={semLeitura(p)} max={fPeq + 1} min={9} className="text-muted" />
+              <T textos={semLeitura(p)} max={fPeq + 1} min={9} className="text-texto-2" />
             ) : (
               <T textos={[`Z${p.zona.zone} · ${p.zona.label}`, `Z${p.zona.zone}`]} max={fPeq + 1} min={9} className="font-extrabold" style={{ color: corTxt }} />
             )}
           </div>
           {d.bateu && (
-            <span data-testid="selo-meta-batida" className="pop flex-shrink-0 rounded-[12px] inline-flex items-center justify-center" style={{ width: anel * 0.6, height: anel * 0.6, background: OURO, color: "#1b1400" }} aria-label="Meta batida">
+            <span data-testid="selo-meta-batida" className="pop flex-shrink-0 rounded-controle inline-flex items-center justify-center" style={{ width: anel * 0.6, height: anel * 0.6, background: OURO, color: "#1b1400" }} aria-label="Meta batida">
               <IconTrophy size={Math.round(anel * 0.38)} />
             </span>
           )}
@@ -188,14 +191,14 @@ export function CartaoTelao({ p, w, h, meta }) {
         {/* Os dois números grandes: frequência cardíaca e a meta escolhida. */}
         <div className="flex-1 min-h-0 grid items-center" style={{ gridTemplateColumns: "1.1fr 1fr", gap: 6 }}>
           <div className="min-w-0" data-testid="destaque-fc">
-            <T textos={["FREQ. CARDÍACA", "FC"]} max={fPeq} min={8.5} className="font-extrabold tracking-wide text-muted" />
+            <T textos={["FREQ. CARDÍACA", "FC"]} max={fPeq} min={8.5} className="font-extrabold tracking-wide text-texto-2" />
             <T textos={[p.semSinal ? "--" : String(p.bpm)]} max={fNum} min={14} className={`font-num leading-none tabular-nums ${p.semSinal ? "" : "batida"}`} style={{ color: corTxt, ...batida(p) }} />
-            <T textos={pct == null ? ["bpm"] : [`bpm · ${pct}% da FC máx.`, `bpm · ${pct}%`, `${pct}%`]} max={fPeq} min={8.5} className="font-semibold text-muted" />
+            <T textos={pct == null ? ["bpm"] : [`bpm · ${pct}% da FC máx.`, `bpm · ${pct}%`, `${pct}%`]} max={fPeq} min={8.5} className="font-semibold text-texto-2" />
           </div>
           <div className="min-w-0 text-right" data-testid="meta-destaque" data-etapa={d.av ? (d.bateu ? "batida" : String(Math.floor(d.av.pct / 25) * 25)) : undefined}>
             <T textos={d.rotulo} max={fPeq} min={8.5} className="font-extrabold tracking-wide text-right" style={{ color: d.cor }} />
             <T textos={[d.valor]} max={fNum} min={14} className="font-num leading-none tabular-nums text-right" style={{ color: d.cor }} />
-            <T textos={d.apoio} max={fPeq} min={8.5} className="font-semibold text-muted text-right" />
+            <T textos={d.apoio} max={fPeq} min={8.5} className="font-semibold text-texto-2 text-right" />
           </div>
         </div>
 
@@ -211,7 +214,7 @@ export function CartaoTelao({ p, w, h, meta }) {
             ]}
             max={fPeq}
             min={8.5}
-            className={`font-semibold ${p.alerta ? "text-[#FF3B3B] font-extrabold" : "text-muted"}`}
+            className={`font-semibold ${p.alerta ? "text-erro font-extrabold" : "text-texto-2"}`}
           />
         )}
       </div>
@@ -229,28 +232,28 @@ function Energia({ a, modo = "tile", k = 1 }) {
   const m = marcoDaTurma(pontos, marcos);
   const borda = m.completa ? suave(OURO, 70) : "rgb(255 122 69 / 0.4)";
   const nomeMarco = m.atual ? m.atual.nome : "Esquentando";
-  const prox = m.proximo ? [`Faltam ${m.proximo.pts - pontos} pts para “${m.proximo.nome}”`, `Faltam ${m.proximo.pts - pontos} pts · ${m.proximo.nome}`, `Faltam ${m.proximo.pts - pontos} pts`, `${m.proximo.pts - pontos} pts`] : ["Todos os marcos conquistados", "Marcos completos", "Completo"];
+  const resta = m.proximo ? m.proximo.pts - pontos : 0;
+  const prox = m.proximo ? [`${faltaTexto(resta, "pt", "pts")} para “${m.proximo.nome}”`, `${faltaTexto(resta, "pt", "pts")} · ${m.proximo.nome}`, faltaTexto(resta, "pt", "pts"), `${resta} ${resta === 1 ? "pt" : "pts"}`] : ["Todos os marcos conquistados", "Marcos completos", "Completo"];
   const barra = (alt) => (
-    <div className="relative w-full rounded-[12px] overflow-hidden bg-surface2" style={{ height: alt }} role="progressbar" aria-valuenow={Math.round(m.pctTotal)} aria-valuemin={0} aria-valuemax={100} aria-label="Progresso da energia da turma">
-      <div className="h-full rounded-full transition-all duration-700 relative overflow-hidden" style={{ width: `${m.pctTotal}%`, background: m.completa ? "#FFB020" : "#FF7A45" }}>
-        <div className="absolute inset-0 brilho-xp" />
+    <div className="relative w-full rounded-controle overflow-hidden bg-superficie-2" style={{ height: alt }} role="progressbar" aria-valuenow={Math.round(m.pctTotal)} aria-valuemin={0} aria-valuemax={100} aria-label="Progresso da energia da turma">
+      <div className="h-full rounded-full transition-all duration-folha relative overflow-hidden" style={{ width: `${m.pctTotal}%`, background: m.completa ? CORES.marcaTexto : CORES.alerta }}>
       </div>
       {marcos.slice(0, -1).map((x) => (
-        <span key={x.pts} aria-hidden="true" className="absolute top-0 bottom-0 w-px" style={{ left: `${(x.pts / m.total) * 100}%`, background: "rgb(var(--c-bg) / 0.6)" }} />
+        <span key={x.pts} aria-hidden="true" className="absolute top-0 bottom-0 w-px" style={{ left: `${(x.pts / m.total) * 100}%`, background: "rgb(var(--cor-fundo) / 0.6)" }} />
       ))}
     </div>
   );
   const marco = (fs) => (
-    <span data-testid="marco-da-turma" className="font-extrabold rounded-[12px] flex-shrink-0 whitespace-nowrap" style={{ fontSize: fs, padding: `${fs * 0.15}px ${fs * 0.6}px`, background: m.completa ? suave(OURO, 24) : "rgb(255 122 69 / 0.18)", color: m.completa ? OURO : "#FFB089" }}>
+    <span data-testid="marco-da-turma" className="font-extrabold rounded-controle flex-shrink-0 whitespace-nowrap" style={{ fontSize: fs, padding: `${fs * 0.15}px ${fs * 0.6}px`, background: m.completa ? suave(OURO, 24) : "rgb(255 122 69 / 0.18)", color: m.completa ? OURO : CORES.alerta }}>
       {nomeMarco}
     </span>
   );
   if (modo === "linha") {
     return (
-      <div data-testid="energia-turma" data-completa={m.completa ? "sim" : undefined} className="rounded-xl border flex items-center gap-2 px-2.5 min-w-0 overflow-hidden" style={{ minHeight: 34, borderColor: borda, background: fundoLaranja }}>
-        <IconFlame size={14} color="#FF9A6C" />
-        <span className="font-num text-[1.0625rem] leading-none tabular-nums">{pontos}</span>
-        <span className="text-[0.6875rem] text-muted font-semibold whitespace-nowrap">/{m.total}</span>
+      <div data-testid="energia-turma" data-completa={m.completa ? "sim" : undefined} className="rounded-controle border flex items-center gap-2 px-2.5 min-w-0 overflow-hidden" style={{ minHeight: 34, borderColor: borda, background: fundoLaranja }}>
+        <IconFlame size={14} color={CORES.alerta} />
+        <span className="font-num text-secao leading-none tabular-nums">{pontos}</span>
+        <span className="text-selo text-texto-2 font-semibold whitespace-nowrap">/{m.total}</span>
         <div className="flex-1 min-w-[28px]">{barra(7)}</div>
         {marco(10)}
         <span data-testid="proximo-marco" className="sr-only">{prox[0]}</span>
@@ -258,18 +261,18 @@ function Energia({ a, modo = "tile", k = 1 }) {
     );
   }
   return (
-    <div data-testid="energia-turma" data-completa={m.completa ? "sim" : undefined} className="rounded-xl border h-full min-w-0 overflow-hidden flex flex-col justify-between" style={{ borderColor: borda, background: fundoLaranja, padding: `${6 * k}px ${10 * k}px` }}>
+    <div data-testid="energia-turma" data-completa={m.completa ? "sim" : undefined} className="rounded-controle border h-full min-w-0 overflow-hidden flex flex-col justify-between" style={{ borderColor: borda, background: fundoLaranja, padding: `${6 * k}px ${10 * k}px` }}>
       <div className="flex items-center justify-between gap-1.5">
-        <span className="inline-flex flex-shrink-0" style={{ color: "#FF9A6C" }}><IconFlame size={Math.round(13 * k)} /></span>
-        <div className="flex-1 min-w-0"><T textos={["Energia da turma", "Energia"]} max={11 * k} min={9.5} className="font-display font-bold" style={{ color: "#FF9A6C" }} /></div>
+        <span className="inline-flex flex-shrink-0" style={{ color: CORES.alerta }}><IconFlame size={Math.round(13 * k)} /></span>
+        <div className="flex-1 min-w-0"><T textos={["Energia da turma", "Energia"]} max={11 * k} min={9.5} className="font-display font-bold" style={{ color: CORES.alerta }} /></div>
         {marco(9.5 * k)}
       </div>
       <div className="grid items-baseline gap-1" style={{ gridTemplateColumns: "auto 1fr" }}>
-        <span className="font-num leading-none tabular-nums text-ink" style={{ fontSize: 28 * k }}>{pontos}</span>
-        <T textos={[`/ ${m.total} pts`, `/ ${m.total}`]} max={10.5 * k} min={9} className="text-muted font-semibold" />
+        <span className="font-num leading-none tabular-nums text-texto" style={{ fontSize: 28 * k }}>{pontos}</span>
+        <T textos={[`/ ${m.total} pts`, `/ ${m.total}`]} max={10.5 * k} min={9} className="text-texto-2 font-semibold" />
       </div>
       <div>{barra(Math.round(6 * k))}</div>
-      <T textos={prox} max={10 * k} min={8.5} className="text-muted font-semibold" />
+      <T textos={prox} max={10 * k} min={8.5} className="text-texto-2 font-semibold" />
       <span data-testid="proximo-marco" className="sr-only">{prox[0]}</span>
     </div>
   );
@@ -281,24 +284,24 @@ function Calorias({ a, modo = "tile", k = 1 }) {
   const n = lista.length;
   if (modo === "linha") {
     return (
-      <div data-testid="calorias-totais" className="rounded-xl border flex items-center gap-1.5 px-2.5 min-w-0 overflow-hidden" style={{ minHeight: 34, borderColor: "rgb(255 122 69 / 0.4)", background: fundoLaranja }}>
-        <IconFlame size={14} color="#FF9A6C" />
-        <span data-testid="calorias-total-valor" className="font-num text-[1.0625rem] leading-none tabular-nums">{total}</span>
-        <span className="text-[0.6875rem] text-muted font-bold">kcal</span>
+      <div data-testid="calorias-totais" className="rounded-controle border flex items-center gap-1.5 px-2.5 min-w-0 overflow-hidden" style={{ minHeight: 34, borderColor: "rgb(255 122 69 / 0.4)", background: fundoLaranja }}>
+        <IconFlame size={14} color={CORES.alerta} />
+        <span data-testid="calorias-total-valor" className="font-num text-secao leading-none tabular-nums">{total}</span>
+        <span className="text-selo text-texto-2 font-bold">kcal</span>
       </div>
     );
   }
   return (
-    <div data-testid="calorias-totais" className="rounded-xl border h-full min-w-0 overflow-hidden flex flex-col justify-between" style={{ borderColor: "rgb(255 122 69 / 0.4)", background: fundoLaranja, padding: `${6 * k}px ${10 * k}px` }}>
+    <div data-testid="calorias-totais" className="rounded-controle border h-full min-w-0 overflow-hidden flex flex-col justify-between" style={{ borderColor: "rgb(255 122 69 / 0.4)", background: fundoLaranja, padding: `${6 * k}px ${10 * k}px` }}>
       <div className="flex items-center gap-1">
-        <span className="inline-flex flex-shrink-0" style={{ color: "#FF9A6C" }}><IconFlame size={Math.round(13 * k)} /></span>
-        <div className="flex-1 min-w-0"><T textos={["Calorias da turma", "Calorias", "Kcal"]} max={11 * k} min={9.5} className="font-display font-bold" style={{ color: "#FF9A6C" }} /></div>
+        <span className="inline-flex flex-shrink-0" style={{ color: CORES.alerta }}><IconFlame size={Math.round(13 * k)} /></span>
+        <div className="flex-1 min-w-0"><T textos={["Calorias da turma", "Calorias", "Kcal"]} max={11 * k} min={9.5} className="font-display font-bold" style={{ color: CORES.alerta }} /></div>
       </div>
       <div className="grid items-baseline gap-1" style={{ gridTemplateColumns: "1fr auto" }}>
-        <T textos={[String(total)]} max={28 * k} min={14} className="font-num leading-none tabular-nums text-ink" />
-        <span className="text-muted font-bold" style={{ fontSize: 11 * k }}>kcal</span>
+        <T textos={[String(total)]} max={28 * k} min={14} className="font-num leading-none tabular-nums text-texto" />
+        <span className="text-texto-2 font-bold" style={{ fontSize: 11 * k }}>kcal</span>
       </div>
-      <T textos={[`${n} ${n === 1 ? "aluno" : "alunos"}${n > 1 ? ` · média ${Math.round(total / n)}` : ""}`, `${n} ${n === 1 ? "aluno" : "alunos"}`, `${n} al.`]} max={10 * k} min={8.5} className="text-muted font-semibold" />
+      <T textos={[`${n} ${n === 1 ? "aluno" : "alunos"}${n > 1 ? ` · média ${Math.round(total / n)}` : ""}`, `${n} ${n === 1 ? "aluno" : "alunos"}`, `${n} al.`]} max={10 * k} min={8.5} className="text-texto-2 font-semibold" />
     </div>
   );
 }
@@ -314,31 +317,31 @@ function MetaTurma({ a, meta, modo = "tile", k = 1 }) {
   const barras = (alt) => (
     <div className="grid gap-1 w-full" style={{ gridTemplateColumns: `repeat(${Math.max(1, Math.min(itens.length, 10))}, minmax(0, 1fr))` }}>
       {itens.map((i) => (
-        <div key={i.id} className="rounded-[12px] overflow-hidden bg-surface2" style={{ height: alt }}>
-          <div className="h-full rounded-full transition-all duration-700" style={{ width: `${i.av.pct}%`, background: i.av.atingida ? "#FFB020" : "rgb(var(--c-marca))" }} />
+        <div key={i.id} className="rounded-controle overflow-hidden bg-superficie-2" style={{ height: alt }}>
+          <div className="h-full rounded-full transition-all duration-folha" style={{ width: `${i.av.pct}%`, background: i.av.atingida ? CORES.alerta : "rgb(var(--cor-marca))" }} />
         </div>
       ))}
     </div>
   );
   if (modo === "linha") {
     return (
-      <div data-testid="placar-metas" data-completa={todos ? "sim" : undefined} className="rounded-xl border flex items-center gap-1.5 px-2.5 min-w-0 overflow-hidden" style={{ minHeight: 34, borderColor: borda, background: fundo }}>
+      <div data-testid="placar-metas" data-completa={todos ? "sim" : undefined} className="rounded-controle border flex items-center gap-1.5 px-2.5 min-w-0 overflow-hidden" style={{ minHeight: 34, borderColor: borda, background: fundo }}>
         {todos ? <IconCheck size={14} color={OURO} /> : <IconTrophy size={14} color={OURO} />}
-        <span className="text-[0.6875rem] font-bold" style={{ color: OURO }}>Meta</span>
-        <span data-testid="metas-batidas" className="font-num text-[1.0625rem] leading-none tabular-nums" style={{ color: todos ? OURO : undefined }}>{bateram}/{itens.length}</span>
+        <span className="text-selo font-bold" style={{ color: OURO }}>Meta</span>
+        <span data-testid="metas-batidas" className="font-num text-secao leading-none tabular-nums" style={{ color: todos ? OURO : undefined }}>{bateram}/{itens.length}</span>
         <div className="flex-1 min-w-[16px]">{barras(5)}</div>
       </div>
     );
   }
   return (
-    <div data-testid="placar-metas" data-completa={todos ? "sim" : undefined} className="rounded-xl border h-full min-w-0 overflow-hidden flex flex-col justify-between" style={{ borderColor: borda, background: fundo, padding: `${6 * k}px ${10 * k}px` }}>
+    <div data-testid="placar-metas" data-completa={todos ? "sim" : undefined} className="rounded-controle border h-full min-w-0 overflow-hidden flex flex-col justify-between" style={{ borderColor: borda, background: fundo, padding: `${6 * k}px ${10 * k}px` }}>
       <div className="flex items-center gap-1">
         <span className="inline-flex flex-shrink-0" style={{ color: OURO }}>{todos ? <IconCheck size={Math.round(13 * k)} /> : <IconTrophy size={Math.round(13 * k)} />}</span>
         <div className="flex-1 min-w-0"><T textos={[`Meta · ${rotuloCurto}`, `Meta · ${meta.alvo} ${un}`, `Meta ${meta.alvo} ${un}`, "Meta"]} max={11 * k} min={9.5} className="font-display font-bold" style={{ color: OURO }} /></div>
       </div>
       <div className="grid items-baseline gap-1" style={{ gridTemplateColumns: "auto 1fr" }}>
         <span data-testid="metas-batidas" className="font-num leading-none tabular-nums" style={{ fontSize: 28 * k, color: todos ? OURO : undefined }}>{bateram}/{itens.length}</span>
-        <T textos={["bateram", "bat."]} max={10.5 * k} min={8.5} className="text-muted font-semibold" />
+        <T textos={["bateram", "bat."]} max={10.5 * k} min={8.5} className="text-texto-2 font-semibold" />
       </div>
       <div>{barras(Math.round(5 * k))}</div>
     </div>
@@ -351,24 +354,24 @@ function Zonas({ lista, k = 1 }) {
   const fs = 10 * k;
   const semSinal = lista.length - ativos.length;
   return (
-    <div className="rounded-xl border border-line bg-surface min-w-0" style={{ padding: `${5 * k}px ${8 * k}px` }}>
+    <div className="rounded-controle border border-linha bg-superficie min-w-0" style={{ padding: `${5 * k}px ${8 * k}px` }}>
       <div aria-label="Alunos por zona">
-        <div className="flex w-full rounded-[12px] overflow-hidden bg-surface2" style={{ height: Math.round(5 * k) }} role="img" aria-label="Distribuição dos alunos por zona">
+        <div className="flex w-full rounded-controle overflow-hidden bg-superficie-2" style={{ height: Math.round(5 * k) }} role="img" aria-label="Distribuição dos alunos por zona">
           {HR_ZONES.map((z) => {
             const n = ativos.filter((p) => p.zona?.zone === z.zone).length;
-            return n ? <div key={z.zone} style={{ width: `${(n / total) * 100}%`, background: z.color }} className="transition-all duration-700" /> : null;
+            return n ? <div key={z.zone} style={{ width: `${(n / total) * 100}%`, background: z.color }} className="transition-all duration-folha" /> : null;
           })}
         </div>
         <div className="flex flex-nowrap items-center gap-1" style={{ marginTop: 4 * k }}>
           {HR_ZONES.map((z) => {
             const n = ativos.filter((p) => p.zona?.zone === z.zone).length;
             return (
-              <span key={z.zone} className="flex-1 min-w-0 text-center font-bold rounded-[12px]" style={{ color: z.color, background: suave(z.color, 14), opacity: n ? 1 : 0.4, padding: `${2 * k}px 0` }}>
+              <span key={z.zone} className="flex-1 min-w-0 text-center font-bold rounded-controle" style={{ color: z.color, background: suave(z.color, 14), opacity: n ? 1 : 0.4, padding: `${2 * k}px 0` }}>
                 <T textos={[`Z${z.zone}·${n}`]} max={fs} min={8.5} className="text-center" />
               </span>
             );
           })}
-          <span className="flex-[1.6] min-w-0 text-center font-bold rounded-[12px] bg-surface2 text-muted" style={{ padding: `${2 * k}px 0` }}>
+          <span className="flex-[1.6] min-w-0 text-center font-bold rounded-controle bg-superficie-2 text-texto-2" style={{ padding: `${2 * k}px 0` }}>
             <T textos={[`Sem sinal·${semSinal}`, `S/ sinal·${semSinal}`, `S/S·${semSinal}`]} max={fs} min={8.5} className="text-center" />
           </span>
         </div>
@@ -425,20 +428,20 @@ function AreaCartoes({ lista, meta, gap = 8 }) {
 // ---------- Cabeçalho ----------
 
 function Cabecalho({ a, comecou, onSair }) {
-  const codigo = a.aula.roomCode ? <span className="text-muted tracking-widest font-bold"> · {a.aula.roomCode}</span> : null;
+  const codigo = a.aula.roomCode ? <span className="text-texto-2 tracking-widest font-bold"> · {a.aula.roomCode}</span> : null;
   return (
     <div className="flex items-center justify-between gap-2 flex-shrink-0">
       <div className="flex-1 min-w-0">
         {comecou ? (
-          <span className="inline-flex items-center gap-1.5 text-[0.6875rem] font-extrabold tracking-[0.16em] text-[#FF6B6B]"><span className="ponto-ao-vivo" /> AO VIVO{codigo}</span>
+          <span className="inline-flex items-center gap-1.5 text-selo font-extrabold tracking-[0.16em] text-erro"><span className="ponto-ao-vivo" /> AO VIVO{codigo}</span>
         ) : (
-          <span data-testid="telao-preparacao" className="inline-flex items-center gap-1.5 text-[0.6875rem] font-extrabold tracking-[0.16em] text-[#FFB020]"><span className="ponto-ao-vivo" style={{ background: "#FFB020", animation: "none" }} /> SALA DE PREPARAÇÃO{codigo}</span>
+          <span data-testid="telao-preparacao" className="inline-flex items-center gap-1.5 text-selo font-extrabold tracking-[0.16em] text-alerta"><span className="ponto-ao-vivo" style={{ background: CORES.alerta, animation: "none" }} /> SALA DE PREPARAÇÃO{codigo}</span>
         )}
         <T textos={[a.aula.titulo]} max={16} min={12} quebrar className="font-display font-bold" />
       </div>
       <div className="flex items-center gap-2 flex-shrink-0">
-        <div className="font-num leading-none tabular-nums text-[1.875rem]">{comecou ? mmss(a.elapsedSec) : "--:--"}</div>
-        <button onClick={onSair} aria-label="Sair do telão" className="w-8 h-8 rounded-[12px] border border-line text-muted flex items-center justify-center flex-shrink-0"><IconClose size={16} /></button>
+        <div className="font-num leading-none tabular-nums text-numero-grande">{comecou ? mmss(a.elapsedSec) : "--:--"}</div>
+        <button onClick={onSair} aria-label="Sair do telão" className="w-8 h-8 rounded-controle border border-linha text-texto-2 flex items-center justify-center flex-shrink-0"><IconClose size={16} /></button>
       </div>
     </div>
   );
@@ -470,6 +473,7 @@ function Deitado({ a, lista, meta }) {
 }
 
 export default function TelaoCompacto({ a, onSair, deitado }) {
+  useSempreEscuro();
   // A página por trás não pode rolar junto quando o dedo desliza sobre o telão.
   useEffect(() => {
     const antes = document.body.style.overflow;
@@ -485,15 +489,15 @@ export default function TelaoCompacto({ a, onSair, deitado }) {
     <div
       data-testid="telao"
       data-formato={deitado ? "deitado" : "em-pe"}
-      className="fixed inset-0 z-[70] flex flex-col gap-2 text-ink overflow-hidden"
-      style={{ background: "rgb(var(--c-bg))", padding: "max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left))" }}
+      className="fixed inset-0 z-[70] flex flex-col gap-2 text-texto overflow-hidden"
+      style={{ background: "rgb(var(--cor-fundo))", padding: "max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left))" }}
       role="dialog"
       aria-modal="true"
       aria-label="Telão da aula"
     >
       <FaixaCelebracao eventos={a.celebracoes} />
       <Cabecalho a={a} comecou={comecou} onSair={onSair} />
-      {!comecou && <div className="rounded-xl border border-[#FFB020]/50 bg-[#FFB020]/10 px-3 py-1.5 text-[0.6875rem] font-semibold leading-snug flex-shrink-0">A aula ainda não começou: só o batimento aparece. Pontos, calorias e tempo contam a partir do comando de iniciar.</div>}
+      {!comecou && <div className="rounded-controle border border-alerta/50 bg-alerta/10 px-3 py-1.5 text-selo font-semibold leading-snug flex-shrink-0">A aula ainda não começou: só o batimento aparece. Pontos, calorias e tempo contam a partir do comando de iniciar.</div>}
       <Corpo a={a} lista={a.participantes} meta={meta} />
     </div>
   );

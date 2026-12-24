@@ -8,10 +8,12 @@ const ACOES = {
   plano: 'Plano alterado',
   mensalidade: 'Mensalidade alterada',
   trial: 'Teste estendido',
+  pedido: 'Pedido de assinatura recusado',
   convite: 'Treinador cadastrado',
   link: 'Link de acesso gerado',
   config_pix: 'Chave Pix alterada',
   config_plano: 'Regras do plano alteradas',
+  exclusao_pendente: 'Exclusão de conta com arquivo ou login pendente',
 };
 
 const LIMITE_PADRAO = 100;

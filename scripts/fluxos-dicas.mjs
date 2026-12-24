@@ -21,11 +21,10 @@ const medidas = (raiz) => `JSON.stringify({ lateral: document.documentElement.sc
 
 for (const tema of ["escuro", "claro"]) {
   console.log(`Personal: Dicas para alunos (${tema}, 390×844)`);
-  const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/comunicar&tema=${tema}`, async ({ ev, esperarTexto, temTexto, clicarTexto, foto }) => {
-    confere(await esperarTexto("Dicas para alunos", 12000), "Comunicar tem o atalho Dicas para alunos");
-    await clicarTexto("Dicas para alunos");
-    await dormir(900);
-    confere((await ev(`location.pathname`)) === "/treinador/dicas", "abre a tela de dicas");
+  const { erros } = await sessao(`${base}?demo=treinador&ir=${encodeURIComponent('/treinador/mensagens?aba=enviar&formato=dica')}&tema=${tema}`, async ({ ev, esperarTexto, temTexto, clicarTexto, foto }) => {
+    confere(await esperarTexto("Suas dicas", 12000), "Mensagens e avisos > Enviar > Dica abre a lista de dicas");
+    await dormir(600);
+    confere((await ev(`location.pathname`)) === "/treinador/mensagens", "as dicas moram em Mensagens e avisos");
     confere(await temTexto("Suas dicas · 5"), "lista as 5 dicas de exemplo");
     const m = JSON.parse(await ev(medidas("[data-testid=dicas-alunos]")));
     confere(!m.lateral && m.pequenos.length === 0, `sem rolagem lateral e com alvos de 44px (${m.telas} telas; pequenos: ${JSON.stringify(m.pequenos)})`);
@@ -119,8 +118,8 @@ for (const tema of ["escuro", "claro"]) {
 
 console.log("Personal: Avisos e automações leva às dicas");
 {
-  const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/automacoes&tema=escuro`, async ({ ev, esperarTexto }) => {
-    await esperarTexto("Avisos e automações", 12000);
+  const { erros } = await sessao(`${base}?demo=treinador&ir=${encodeURIComponent('/treinador/regras?aba=avisos')}&tema=escuro`, async ({ ev, esperarTexto }) => {
+    await esperarTexto("Avisos automáticos", 12000);
     await dormir(600);
     await ev(`[...document.querySelectorAll('[data-testid^="automacoes-"] button')].find((b) => /Automáticos|automáticos|Lembretes/.test(b.innerText))?.click()`);
     await dormir(400);
@@ -130,7 +129,7 @@ console.log("Personal: Avisos e automações leva às dicas");
     confere(await ev(`!!document.querySelector('[data-testid="abrir-dicas-alunos"]')`), "a regra Dicas do personal tem o botão Escolher dias e dicas");
     await ev(clicar("abrir-dicas-alunos"));
     await dormir(700);
-    confere((await ev(`location.pathname`)) === "/treinador/dicas", "o botão leva à tela das dicas");
+    confere((await ev(`location.pathname + location.search`)) === "/treinador/mensagens?aba=enviar&formato=dica", "o botão leva às dicas, dentro de Mensagens e avisos");
   });
   confere(!erros.some(ruido), "sem erros de console");
 }

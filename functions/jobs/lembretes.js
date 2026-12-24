@@ -8,7 +8,7 @@
 
 const admin = require('../lib/firebase-admin');
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
-const { ultimaAtividade } = require('../lib/atividade');
+const { ultimaAtividade, lerPaginas } = require('../lib/atividade');
 const { webpushPara } = require('../lib/notificar');
 
 // Tocar no lembrete abre o treino do aluno.
@@ -25,18 +25,18 @@ async function rodarLembretes() {
   const supabase = getSupabaseAdmin();
   if (!supabase) return { enviados: 0, motivo: 'Supabase não configurado' };
 
-  const { data: treinadores } = await supabase.from('treinadores').select('id, nome, plano, trial_termina_em, plano_ate, mensalidade').eq('lembretes_auto', true);
+  const treinadores = await lerPaginas(() => supabase.from('treinadores').select('id, nome, plano, trial_termina_em, plano_ate, mensalidade').eq('lembretes_auto', true));
   let enviados = 0;
 
   for (const t of treinadores || []) {
     // Treinador com trial vencido está em modo só leitura: não dispara avisos.
     if (trialVencido(t)) continue;
-    const { data: alunos } = await supabase
+    const alunos = await lerPaginas(() => supabase
       .from('alunos')
       .select('id, nome, push_token, created_at')
       .eq('treinador_id', t.id)
       .eq('status', 'ativo')
-      .not('push_token', 'is', null);
+      .not('push_token', 'is', null));
     if (!alunos?.length) continue;
 
     const ids = alunos.map((a) => a.id);

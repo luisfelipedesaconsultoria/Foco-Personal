@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { apiGet, apiPost } from "../lib/api";
 import { useAuth } from "./useAuth";
+import { origemDoApp } from "../lib/endereco";
 
 // Códigos para o aluno se cadastrar sozinho (tela "Convidar alunos"). No modo demonstração tudo fica em memória.
 const demo = {
@@ -10,7 +11,7 @@ const demo = {
   convites: [],
 };
 
-const linkDe = (codigo) => `${typeof window !== "undefined" ? window.location.origin : ""}/cadastro-aluno?codigo=${codigo}`;
+const linkDe = (codigo) => `${origemDoApp()}/cadastro-aluno?codigo=${codigo}`;
 const copiaDemo = () => ({ geral: { ...demo.geral, link: linkDe(demo.geral.codigo) }, aprovacao: demo.aprovacao, diagnostico: demo.diagnostico, convites: demo.convites.map((c) => ({ ...c })) });
 
 export function useConvites() {

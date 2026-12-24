@@ -9,7 +9,7 @@ export default function FiltrosSheet({ titulo = "Filtros", grupos, valores, padr
       <div className="space-y-5">
         {grupos.map((g) => (
           <div key={g.chave}>
-            <div className="text-[0.75rem] font-bold uppercase tracking-wide text-muted mb-2">{g.titulo}</div>
+            <div className="text-legenda font-bold uppercase tracking-wide text-texto-2 mb-2">{g.titulo}</div>
             <div className="flex flex-wrap gap-2">
               {g.opcoes.map(([valor, rotulo]) => (
                 <Chip key={String(valor)} ativo={valores[g.chave] === valor} onClick={() => onChange({ ...valores, [g.chave]: valor })}>

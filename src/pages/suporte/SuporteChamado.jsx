@@ -28,9 +28,9 @@ export default function SuporteChamado({ papel }) {
     }
   };
 
-  if (loading && !data) return <div className="min-h-[50vh] flex items-center justify-center"><Spinner size={24} color="rgb(var(--c-marca))" /></div>;
+  if (loading && !data) return <div className="min-h-[50vh] flex items-center justify-center"><Spinner size={24} color="rgb(var(--cor-marca))" /></div>;
   if (error && !data) return <div className="px-[18px] pt-4"><ErrorState message={error} onRetry={reload} /></div>;
-  if (!c) return <div className="px-[18px] pt-6 text-sm text-muted">Chamado não encontrado.</div>;
+  if (!c) return <div className="px-[18px] pt-6 text-sm text-texto-2">Chamado não encontrado.</div>;
 
   const { rotulo, tom } = situacaoRotulo(papel, c.situacao);
   const resolvido = c.situacao === "resolvido";
@@ -41,13 +41,13 @@ export default function SuporteChamado({ papel }) {
       <BotaoVoltar onClick={() => navigate(raiz, { replace: true })}>Suporte</BotaoVoltar>
       <Titulo>{categoriaDe(c.categoria).rotulo}</Titulo>
       <div className="mt-1 mb-3">
-        <div className="font-bold text-[0.9375rem] leading-snug break-words">{c.titulo}</div>
-        <div className="text-[0.75rem] text-muted mt-0.5">
+        <div className="font-bold text-corpo leading-snug break-words">{c.titulo}</div>
+        <div className="text-legenda text-texto-2 mt-0.5">
           {papel === "admin" && c.treinador ? `${c.treinador.nome}${c.treinador.marca ? ` · ${c.treinador.marca}` : ""} · ` : ""}
-          <span className={tom === "novo" ? "font-extrabold text-ink" : ""} data-testid="situacao-chamado">{rotulo}</span>
+          <span className={tom === "novo" ? "font-extrabold text-texto" : ""} data-testid="situacao-chamado">{rotulo}</span>
         </div>
         {linhas.length > 0 && (
-          <div className="text-[0.75rem] text-muted mt-1" data-testid="contexto-chamado">{linhas.map(([k, v]) => `${k}: ${v}`).join(" · ")}</div>
+          <div className="text-legenda text-texto-2 mt-1" data-testid="contexto-chamado">{linhas.map(([k, v]) => `${k}: ${v}`).join(" · ")}</div>
         )}
       </div>
 

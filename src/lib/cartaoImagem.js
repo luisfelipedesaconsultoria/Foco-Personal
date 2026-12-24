@@ -17,6 +17,7 @@
 //   agenda      { dia, alunos: [{ nome }] }   fotos = foto de cada aluno, na mesma ordem; identidade = o personal
 
 import { HR_ZONES } from "./calorieCalc";
+import { faltaTexto } from "./format";
 import { caminho } from "./relevo";
 import { calcularMarca, marcaEmUso } from "./tema";
 
@@ -660,7 +661,7 @@ const CARTOES = {
       quadro(ctx, P, c.x, c.y, c.w, hq);
       rotulo(ctx, P, "Meta da semana", c.x + 36, c.y + 54);
       numero(ctx, `${d.diasSemana}/${d.meta}`, c.x + 36, c.y + 128, 84, P.destaque);
-      txt(ctx, d.diasSemana >= d.meta ? "Meta batida" : `Faltam ${Math.max(0, d.meta - d.diasSemana)}`, c.x + c.w - 36, c.y + 60, { px: 28, peso: 700, cor: P.mudo, al: "right" });
+      txt(ctx, d.diasSemana >= d.meta ? "Meta batida" : faltaTexto(Math.max(0, d.meta - d.diasSemana), "dia", "dias"), c.x + c.w - 36, c.y + 60, { px: 28, peso: 700, cor: P.mudo, al: "right" });
       barra(ctx, P, c.x + c.w * 0.42, c.y + 100, c.w * 0.58 - 36, 22, pct, P.marca);
       c.y += hq + 20;
       if (c.base - c.y > 150) grade(c, [[d.totalSessoes ?? 0, "treinos no total"], [d.semanasSeguidas ?? 0, d.semanasSeguidas === 1 ? "semana seguida" : "semanas seguidas"]], { alt: 140, px: 64 });

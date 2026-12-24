@@ -18,6 +18,7 @@ const { ultimaAtividade } = require('../lib/atividade');
 const { situacaoDosAlunos } = require('../lib/situacao-alunos');
 const { validarDoAluno, efetivas, combinados, situacaoAceite } = require('../lib/regras');
 const { notificarAluno } = require('../lib/notificar');
+const { validarTelefone } = require('../lib/telefone');
 const { dataDeNascimento, idadeDe, idadeAtual, fcMaxDoAluno } = require('../lib/idade');
 const { validarRotina, sincronizarRotina } = require('../lib/rotina');
 
@@ -35,9 +36,9 @@ function validarEdicao(body) {
     campos.nome = nome;
   }
   if (body.telefone !== undefined) {
-    const tel = String(body.telefone || '').trim();
-    if (tel.length > 30) return { erro: 'Telefone inválido.' };
-    campos.telefone = tel || null;
+    const tel = validarTelefone(body.telefone);
+    if (tel.erro) return { erro: tel.erro };
+    campos.telefone = tel.telefone;
   }
   if (body.tipo !== undefined) {
     if (!['presencial', 'consultoria'].includes(body.tipo)) return { erro: 'Tipo de atendimento inválido.' };
@@ -208,9 +209,9 @@ module.exports = async (req, res) => {
           res.status(404).json({ error: 'Aluno não encontrado' });
           return;
         }
-        await apagarAluno({ admin, supabase, aluno: a });
+        const { pendencias } = await apagarAluno({ admin, supabase, aluno: a });
         await registrarEvento(supabase, 'conta_excluida', { treinadorId: auth.treinadorId });
-        res.status(200).json({ success: true });
+        res.status(200).json({ success: true, pendencias: pendencias.length });
         return;
       }
 

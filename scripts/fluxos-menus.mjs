@@ -22,7 +22,7 @@ console.log("Personal: Perfil, Comunicar, Automações e menu da conta sem repet
     await esperarTexto("Do aluno para você", 8000);
     confere(!(await temTexto("No automático")) && !(await temTexto("Avisos e automações")), "Comunicar não repete Avisos e automações");
     await ev(`history.pushState({}, "", "/treinador/automacoes"); window.dispatchEvent(new PopStateEvent("popstate"))`);
-    await esperarTexto("Avisos e automações", 8000);
+    await esperarTexto("Regras e avisos automáticos", 8000);
     await clicarTexto("Chegam para você");
     await dormir(500);
     confere((await ev(`!!document.querySelector('[data-testid="avisos-aparelho"]')`)) && (await temTexto("Receber neste aparelho")), "Automações tem o ativar os avisos neste aparelho");
@@ -39,8 +39,8 @@ console.log("Aluno: Conta em quatro blocos");
 {
   const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno/perfil&tema=escuro`, async ({ ev, esperarTexto, temTexto, clicarTexto, foto }) => {
     await esperarTexto("Com seu personal", 12000);
-    for (const t of ["Com seu personal", "Mensagens", "Meus pagamentos", "Combinados com seu personal", "Neste aparelho", "Avisos no celular", "Como usar o app", "Senha, privacidade e seus dados", "Sair da conta"]) confere(await temTexto(t), `Conta: ${t}`);
-    confere(await ev(`!!document.querySelector('[data-testid="abrir-mensagens"] span[class*="bg-coral"]')`), "Mensagens mostra o selo de não lidas");
+    for (const t of ["Com seu personal", "Mensagens", "Pagar mensalidade", "Buscar função", "Combinados com seu personal", "Neste aparelho", "Avisos no celular", "Como usar o app", "Senha, privacidade e seus dados", "Sair da conta"]) confere(await temTexto(t), `Conta: ${t}`);
+    confere(await ev(`!!document.querySelector('[data-testid="abrir-mensagens"] span[class*="bg-erro-fill"]')`), "Mensagens mostra o selo de não lidas");
     confere(await ev(`!!document.querySelector('[data-testid="bloco-aceite"]')`), "combinados abrem sozinhos quando falta confirmar");
     const alt = await ev(`document.documentElement.scrollHeight`);
     confere(alt <= 844 * 1.7, `Conta cabe em até 1,7 tela (${alt}px)`);
@@ -59,7 +59,7 @@ console.log("Aluno: Falar com meu personal abre a conversa; a aula ao vivo tem u
     await esperarTexto("Início", 12000);
     await ev(`document.querySelector('button[aria-label="Ações rápidas"]').click()`);
     await dormir(600);
-    confere(await temTexto("Cardio e aula") && !(await temTexto("Treino ao vivo")), "ação rápida se chama Cardio e aula");
+    confere(await temTexto("Cheguei") && !(await temTexto("Treino ao vivo")), "o + do aluno tem Cheguei e não tem Treino ao vivo");
     await clicarTexto("Falar com meu personal");
     await dormir(500);
     confere(await ev(`!!document.querySelector('[data-testid="abrir-conversa"]')`), "Falar com meu personal oferece abrir a conversa");

@@ -11,6 +11,8 @@
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth } = require('../lib/auth-server');
 
+const PLATAFORMAS = ['web', 'ios', 'android'];
+
 module.exports = async (req, res) => {
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'Method not allowed' });
@@ -60,9 +62,15 @@ module.exports = async (req, res) => {
       return;
     }
 
-    const { token } = req.body || {};
+    const { token, plataforma } = req.body || {};
     if (typeof token !== 'string' || !token || token.length > 4096) {
       res.status(400).json({ error: 'token é obrigatório' });
+      return;
+    }
+    // De onde veio o token: navegador (web) ou app nativo. Só as três palavras valem; o que faltar é "web" (app antigo).
+    // Ainda não há coluna para guardar (mudança de banco só com autorização); a validação já fica pronta para o app nativo.
+    if (plataforma !== undefined && !PLATAFORMAS.includes(plataforma)) {
+      res.status(400).json({ error: 'plataforma deve ser web, ios ou android' });
       return;
     }
 

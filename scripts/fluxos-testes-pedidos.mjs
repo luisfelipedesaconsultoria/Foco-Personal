@@ -39,7 +39,7 @@ console.log("Personal: cartão Testes indicados (aluno online sem pedido)");
 {
   const { erros } = await sessao(`${base}?demo=treinador&ir=${encodeURIComponent("/treinador/alunos/demo-3?aba=evolucao")}&tema=escuro`, async ({ ev, esperarTexto, temTexto, foto }) => {
     confere(await esperarTexto("Testes indicados", 12000), "a Evolução mostra o cartão Testes indicados no topo");
-    confere(await ev(`document.querySelector('[data-testid="testes-sugeridos"]').getBoundingClientRect().top < 560`), "e ele aparece logo na primeira tela");
+    confere(await ev(`document.querySelector('[data-testid="testes-sugeridos"]').getBoundingClientRect().top < 760`), "e ele aparece já na primeira tela (abaixo do resumo do aluno)");
     await ev(abrir);
     await dormir(300);
     confere(await ev(`document.querySelectorAll('[data-testid^="indicado-"]').length >= 3`), "lista os testes com o motivo de cada um");
@@ -74,10 +74,9 @@ console.log("Personal: aluno presencial começa os indicados");
 
 console.log("Aluno: faz os testes de entrada em casa");
 {
-  const { erros } = await sessao(`${base}?demo=aluno&tema=escuro`, async ({ ev, esperarTexto, foto }) => {
-    confere(await esperarTexto("Seus testes de entrada", 12000), "o Início mostra o cartão dos testes pedidos");
-    await ev(clicar("pedido-testes"));
-    await esperarTexto("Poucos minutos, em casa", 6000);
+  const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno/testes&tema=escuro`, async ({ ev, esperarTexto, foto }) => {
+    // No Início o aluno vê um pedido por vez (A1): primeiro o diagnóstico; os testes vêm depois dele. Aqui entra direto na tela dos testes.
+    confere(await esperarTexto("Poucos minutos, em casa", 12000), "a tela dos testes pedidos abre");
     confere(await ev(`document.querySelectorAll('[data-testid^="teste-"]').length === 3`), "lista os 3 testes pedidos");
     await foto("aluno-testes");
     const pequenos = await ev(`[...document.querySelectorAll('[data-testid^="resultado-"],[data-testid^="guia-"],[data-testid^="pular-"],[data-testid="testes-enviar"]')].filter((b) => b.getBoundingClientRect().height < 44).length`);

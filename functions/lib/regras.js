@@ -4,7 +4,7 @@
 // A tolerância de atraso do padrão do personal continua na coluna treinadores.tolerancia_atraso_dias (já existia).
 //
 // Formato guardado:
-//   { aula: { podioAoAluno }, treino: { trocaExercicio }, bloqueio: { ativo, toleranciaDias* }, falta: { ativo, avisoHoras, reporDias, semAviso },
+//   { aula: { podioAoAluno }, treino: { trocaExercicio }, bloqueio: { ativo, provisorio, toleranciaDias* }, falta: { ativo, avisoHoras, reporDias, semAviso },
 //     agenda: { filaDeEspera }, testes: { classificacao }, cardio: { extra, zonasAluno }, cobranca: { vencendoDias }, atencao: { faltas, queda, checkin, faltasQtd, checkinDias, contato, contatoDias, saude, ciclo, cicloAderencia, checkinDiario, espera }, saude: { travar }, carga: { historicoMinimo, tetoSalto }, cuidado: { aniversario, retorno, parabens, mensal, reteste },
 //     revisao: { ativa, aluno, janelaDias }, liberacao: { musculacao, corrida }, corrida: { progressao, distribuicao, ajuste },
 //     movimento: { assinatura }, aceite: { ativo }, gamificacao*, automacoes*: { [id]: boolean } }          (* só no aluno; no personal a gamificação é a coluna própria)
@@ -16,9 +16,9 @@ const REPOR_DIAS = [7, 14, 30, 60];
 const SEM_AVISO = ['perde', 'repoe'];
 const TOLERANCIA_MAX = 30;
 
-// bloqueio.ativo vem ligado porque é o que o app já fazia; falta e reposição é função nova e vem desligada.
+// bloqueio.ativo vem ligado porque é o que o app já fazia; bloqueio.provisorio (quem avisa que pagou treina por até 48h até o personal conferir) vem ligado para ninguém pagante ficar trancado; falta e reposição é função nova e vem desligada.
 const PADRAO = {
-  bloqueio: { ativo: true },
+  bloqueio: { ativo: true, provisorio: true },
   falta: { ativo: false, avisoHoras: 12, reporDias: 14, semAviso: 'perde' },
 };
 
@@ -57,8 +57,8 @@ const GRUPOS = {
     // Aluno sem nenhum contato (aviso do app, check-in, mensagem ou conversa registrada) há alguns dias. Vem desligado: é opcional.
     contato: { bool: true, padrao: false, erro: 'Sinal de falta de contato: informe ligado ou desligado.' },
     contatoDias: { opcoes: CHECKIN_DIAS, padrao: 7, erro: 'Prazo sem contato inválido.' },
-    // Aluno com alerta no questionário de saúde (PAR-Q) e sem liberação médica registrada. Vem desligado: é opcional.
-    saude: { bool: true, padrao: false, erro: 'Sinal de saúde pendente: informe ligado ou desligado.' },
+    // Aluno com alerta no questionário de saúde (PAR-Q) e sem liberação médica registrada. Vem ligado (D6): é só um aviso na Atenção; travar a periodização é outra regra (saude.travar), que continua desligada.
+    saude: { bool: true, padrao: true, erro: 'Sinal de saúde pendente: informe ligado ou desligado.' },
     // Ciclo da periodização que terminou: o app calcula a aderência e já sugere se o próximo ciclo progride ou recomeça mais leve.
     ciclo: { bool: true, padrao: true, erro: 'Sinal de ciclo terminado: informe ligado ou desligado.' },
     cicloAderencia: { opcoes: CICLO_ADERENCIA, padrao: 70, erro: 'Aderência mínima para progredir inválida.' },
@@ -81,6 +81,10 @@ const GRUPOS = {
   },
   guarda: {
     videosDias: { opcoes: GUARDA_DIAS, padrao: 90, erro: 'Prazo de guarda dos vídeos inválido.' },
+  },
+  // Vender aula avulsa e pacote de aulas: função do personal, vem ligada. Desligada, o Vender continua no + e na busca, apagado, com o caminho para ligar.
+  vendas: {
+    ativo: { bool: true, padrao: true, erro: 'Vender aulas e pacotes: informe ligado ou desligado.' },
   },
   // Treino: o aluno pode trocar sozinho o exercício de hoje por outro do mesmo músculo (só hoje; o programa não muda).
   treino: {
@@ -169,6 +173,8 @@ const GRUPOS = {
   },
 };
 const valorValido = (def, v) => (def.bool ? typeof v === 'boolean' : def.opcoes.includes(v));
+// Regras que só existem no padrão do personal (não há exceção por aluno).
+const SO_DO_PERSONAL = new Set(['vendas']);
 const PADRAO_GRUPOS = Object.fromEntries(Object.entries(GRUPOS).map(([g, campos]) => [g, Object.fromEntries(Object.entries(campos).map(([k, d]) => [k, d.padrao]))]));
 
 const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
@@ -196,6 +202,7 @@ function efetivas(treinador, aluno) {
     bloqueio: {
       ativo: primeiro(ehBool(ab.ativo) ? ab.ativo : null, ehBool(tb.ativo) ? tb.ativo : null, PADRAO.bloqueio.ativo),
       toleranciaDias: ehTolerancia(ab.toleranciaDias) ? ab.toleranciaDias : tolPersonal,
+      provisorio: primeiro(ehBool(ab.provisorio) ? ab.provisorio : null, ehBool(tb.provisorio) ? tb.provisorio : null, PADRAO.bloqueio.provisorio),
     },
     falta: {
       ativo: primeiro(ehBool(af.ativo) ? af.ativo : null, ehBool(tf.ativo) ? tf.ativo : null, PADRAO.falta.ativo),
@@ -208,19 +215,19 @@ function efetivas(treinador, aluno) {
   };
   for (const [g, campos] of Object.entries(GRUPOS)) {
     const tg = obj(t[g]);
-    const ag = obj(a[g]);
+    const ag = SO_DO_PERSONAL.has(g) ? {} : obj(a[g]); // o que é do negócio do personal não tem exceção por aluno
     ef[g] = {};
     for (const [k, def] of Object.entries(campos)) {
       ef[g][k] = valorValido(def, ag[k]) ? ag[k] : valorValido(def, tg[k]) ? tg[k] : def.padrao;
     }
   }
   ef.personalizado = {
-    bloqueio: ehBool(ab.ativo) || ehTolerancia(ab.toleranciaDias),
+    bloqueio: ehBool(ab.ativo) || ehBool(ab.provisorio) || ehTolerancia(ab.toleranciaDias),
     falta: Object.keys(af).some((k) => af[k] !== undefined && af[k] !== null),
     gamificacao: ehBool(a.gamificacao),
     automacoes: Object.keys(automacoes),
   };
-  for (const [g, campos] of Object.entries(GRUPOS)) ef.personalizado[g] = Object.keys(campos).some((k) => valorValido(campos[k], obj(a[g])[k]));
+  for (const [g, campos] of Object.entries(GRUPOS)) if (!SO_DO_PERSONAL.has(g)) ef.personalizado[g] = Object.keys(campos).some((k) => valorValido(campos[k], obj(a[g])[k]));
   return ef;
 }
 
@@ -237,7 +244,8 @@ function validarDoPersonal(atual, body) {
   if (b.bloqueio !== undefined) {
     const x = obj(b.bloqueio);
     if (x.ativo !== undefined && !ehBool(x.ativo)) return { erro: 'Bloqueio: informe ligado ou desligado.' };
-    novo.bloqueio = { ...obj(novo.bloqueio), ...(x.ativo !== undefined ? { ativo: x.ativo } : {}) };
+    if (x.provisorio !== undefined && !ehBool(x.provisorio)) return { erro: 'Liberação provisória: informe ligada ou desligada.' };
+    novo.bloqueio = { ...obj(novo.bloqueio), ...(x.ativo !== undefined ? { ativo: x.ativo } : {}), ...(x.provisorio !== undefined ? { provisorio: x.provisorio } : {}) };
   }
   if (b.falta !== undefined) {
     const r = lerFalta(b.falta, false);
@@ -306,12 +314,16 @@ function validarDoAluno(atual, body) {
       if (x.ativo !== null && !ehBool(x.ativo)) return { erro: 'Bloqueio: informe ligado, desligado ou o padrão.' };
       g.ativo = x.ativo;
     }
+    if (x.provisorio !== undefined) {
+      if (x.provisorio !== null && !ehBool(x.provisorio)) return { erro: 'Liberação provisória: informe ligada, desligada ou o padrão.' };
+      g.provisorio = x.provisorio;
+    }
     if (x.toleranciaDias !== undefined) {
       if (x.toleranciaDias !== null && !ehTolerancia(x.toleranciaDias)) return { erro: `A tolerância deve ficar entre 0 e ${TOLERANCIA_MAX} dias.` };
       g.toleranciaDias = x.toleranciaDias;
     }
     novo.bloqueio = g;
-    limpar('bloqueio', ['ativo', 'toleranciaDias']);
+    limpar('bloqueio', ['ativo', 'provisorio', 'toleranciaDias']);
   }
   if (b.falta !== undefined) {
     const r = lerFalta(b.falta, true);
@@ -320,7 +332,7 @@ function validarDoAluno(atual, body) {
     limpar('falta', ['ativo', 'avisoHoras', 'reporDias', 'semAviso']);
   }
   for (const g of Object.keys(GRUPOS)) {
-    if (b[g] === undefined) continue;
+    if (b[g] === undefined || SO_DO_PERSONAL.has(g)) continue;
     const r = lerGrupo(g, b[g], true);
     if (r.erro) return r;
     novo[g] = { ...obj(novo[g]), ...r.valor };
@@ -356,9 +368,9 @@ function combinados(ef) {
     lista.push({
       id: 'bloqueio',
       titulo: 'Mensalidade',
-      texto: t > 0
+      texto: (t > 0
         ? `Se a mensalidade passar do vencimento, você tem ${t} ${t === 1 ? 'dia' : 'dias'} de tolerância. Depois disso o treino fica pausado até o pagamento ser confirmado.`
-        : 'Se a mensalidade passar do vencimento, o treino fica pausado até o pagamento ser confirmado.',
+        : 'Se a mensalidade passar do vencimento, o treino fica pausado até o pagamento ser confirmado.') + (ef.bloqueio.provisorio ? ' Se você avisar que pagou, o treino fica liberado por 2 dias até seu personal conferir.' : ''),
     });
   }
   if (ef.falta.ativo) {

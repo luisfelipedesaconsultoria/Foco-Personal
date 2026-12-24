@@ -46,14 +46,18 @@ export function resumoFalta(f) {
   return `Aviso ${rotuloAviso(f.avisoHoras).toLowerCase()} · repor em até ${f.reporDias} dias · ${f.semAviso === "repoe" ? "aviso tarde ainda repõe" : "aviso tarde perde a aula"}`;
 }
 
+// Vender aula avulsa e pacote: vem ligado; o personal pode desligar em Regras e combinados.
+export const vendasLigadas = (regras) => !regras || !regras.vendas || regras.vendas.ativo !== false;
+
 // Valores do padrão do app, usados quando o personal ainda não escolheu nada (iguais aos do servidor).
 export const PADRAO_REGRAS = {
-  bloqueio: { ativo: true, toleranciaDias: 0 },
+  bloqueio: { ativo: true, toleranciaDias: 0, provisorio: true },
   falta: { ativo: false, avisoHoras: 12, reporDias: 14, semAviso: "perde" },
-  atencao: { faltas: true, queda: true, checkin: true, faltasQtd: 2, checkinDias: 14, contato: false, contatoDias: 7, saude: false, ciclo: true, cicloAderencia: 70, checkinDiario: true, espera: 3, interessado: 5 },
+  atencao: { faltas: true, queda: true, checkin: true, faltasQtd: 2, checkinDias: 14, contato: false, contatoDias: 7, saude: true, ciclo: true, cicloAderencia: 70, checkinDiario: true, espera: 3, interessado: 5 },
   cuidado: { aniversario: true, retorno: true, parabens: true, mensal: true, reteste: true },
   aceite: { ativo: false },
   guarda: { videosDias: 90 },
+  vendas: { ativo: true },
   aula: { podioAoAluno: false },
   cardio: { extra: true, zonasAluno: true },
   cobranca: { vencendoDias: 7, sugerirMes: true },

@@ -6,7 +6,9 @@
 // Só os vídeos enviados pelo aluno entram aqui. Recados em vídeo do personal são dele e ele apaga quando quiser.
 
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
+const { lerPaginas } = require('../lib/atividade');
 const { efetivas, PADRAO_GRUPOS } = require('../lib/regras');
+const { registrarFalha } = require('../lib/falhas');
 
 const DIA_MS = 24 * 3600 * 1000;
 const LOTE = 200;
@@ -31,11 +33,11 @@ async function apagarVideosAntigos({ supabase = getSupabaseAdmin(), apagar, agor
   if (!supabase) return { apagados: 0, motivo: 'Supabase não configurado' };
   const excluir = apagar || arquivoDoStorage();
 
-  const { data: treinadores, error } = await supabase.from('treinadores').select('id, regras');
-  if (error) throw error;
+  const treinadores = await lerPaginas(() => supabase.from('treinadores').select('id, regras'));
 
   let apagados = 0;
   let falhas = 0;
+  const acumulando = [];
   for (const t of treinadores || []) {
     const dias = efetivas(t, { regras: {} }).guarda?.videosDias || PADRAO_GRUPOS.guarda.videosDias;
     const limite = new Date(agora - dias * DIA_MS).toISOString();
@@ -46,6 +48,8 @@ async function apagarVideosAntigos({ supabase = getSupabaseAdmin(), apagar, agor
       .not('video_path', 'is', null)
       .lt('enviado_em', limite)
       .limit(LOTE);
+    // Lote cheio: pode haver mais vencidos do que o dreno de hoje dá conta (a fila só cresce se isso se repetir).
+    if ((antigos || []).length >= LOTE) acumulando.push(t.id);
     for (const r of antigos || []) {
       try {
         await excluir(r.video_path);
@@ -55,11 +59,11 @@ async function apagarVideosAntigos({ supabase = getSupabaseAdmin(), apagar, agor
       } catch (err) {
         // Um arquivo com problema não impede os outros; tenta de novo amanhã.
         falhas += 1;
-        console.warn('guarda de vídeos: não apagou', r.id, err && err.message);
+        registrarFalha('exclusao-arquivo', err, { revisao: r.id });
       }
     }
   }
-  return { apagados, falhas };
+  return { apagados, falhas, acumulando: acumulando.length ? ['revisoes_video'] : [] };
 }
 
 module.exports = { apagarVideosAntigos };

@@ -19,11 +19,11 @@ const irParaDia = (ev, n) =>
 console.log("Personal: Regras e combinados (padrão para todos)");
 {
   const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/mais&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
-    await esperarTexto("Regras e combinados", 12000);
-    confere(await temTexto("Regras e combinados"), "Mais mostra o atalho Regras e combinados");
-    await clicarTexto("Regras e combinados", { seletor: "button" });
+    await esperarTexto("Regras e avisos automáticos", 12000);
+    confere(await temTexto("Regras e avisos automáticos"), "Mais mostra o atalho Regras e avisos automáticos");
+    await clicarTexto("Regras e avisos automáticos", { seletor: "button" });
     await dormir(1200);
-    confere((await caminho(ev)) === "/treinador/combinados", "abre a tela de regras");
+    confere((await caminho(ev)) === "/treinador/regras", "abre a tela de regras");
     for (const t of ["Mensalidade em atraso", "Faltas e reposição", "Níveis, XP e conquistas", "Avisos automáticos", "você decide quais valem"]) confere(await temTexto(t), `tela: ${t}`);
     await foto("regras-personal");
 

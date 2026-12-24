@@ -4,12 +4,15 @@ export function estimateMaxHR(age) {
   return Math.round(208 - 0.7 * a);
 }
 
+// Escala de cor das zonas (Padrão Foco v3): azul, verde-água, lima, laranja, vermelho — cinco tons que se distinguem entre si, também
+// para quem tem daltonismo. A zona nunca aparece só em cor: sempre com "Z1…Z5" e o nome. Texto sobre a cor da zona: ZONA_TEXTO_SOBRE.
+export const ZONA_TEXTO_SOBRE = "#181002";
 export const HR_ZONES = [
   { zone: 1, label: "Recuperação", min: 0, max: 60, color: "#4C9AFF" },
-  { zone: 2, label: "Leve", min: 60, max: 70, color: "#31E17A" },
-  { zone: 3, label: "Moderada", min: 70, max: 80, color: "#8FF0B8" },
-  { zone: 4, label: "Intensa", min: 80, max: 90, color: "#FF7A45" },
-  { zone: 5, label: "Máxima", min: 90, max: 999, color: "#FF3B3B" },
+  { zone: 2, label: "Leve", min: 60, max: 70, color: "#2FBF8F" },
+  { zone: 3, label: "Moderada", min: 70, max: 80, color: "#B6E63C" },
+  { zone: 4, label: "Intensa", min: 80, max: 90, color: "#FF9F1C" },
+  { zone: 5, label: "Máxima", min: 90, max: 999, color: "#FF5A4E" },
 ];
 
 export function getHRZone(bpm, maxHR) {

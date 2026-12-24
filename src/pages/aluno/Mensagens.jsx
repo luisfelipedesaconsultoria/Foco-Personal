@@ -20,8 +20,8 @@ export default function Mensagens() {
           <span className="f-av flex-shrink-0">{iniciais || "P"}</span>
           <div className="min-w-0">
             <h1 className="sr-only">Mensagens</h1>
-            <div className="font-extrabold text-[1rem] leading-tight truncate">{nome}</div>
-            <div className="text-[0.75rem] font-semibold opacity-75">Seu personal · mensagens</div>
+            <div className="font-extrabold text-corpo leading-tight truncate">{nome}</div>
+            <div className="text-legenda font-semibold opacity-75">Seu personal · mensagens</div>
           </div>
         </div>
       </NoCampo>

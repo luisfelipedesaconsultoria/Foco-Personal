@@ -17,7 +17,7 @@ function Base({ size = 22, color = "currentColor", strokeWidth = 2, className, d
       strokeLinejoin="miter"
       className={className}
       aria-hidden="true"
-      style={duo ? { "--foco": "rgb(var(--c-marca))" } : undefined}
+      style={duo ? { "--foco": "rgb(var(--cor-marca))" } : undefined}
     >
       {children}
     </svg>

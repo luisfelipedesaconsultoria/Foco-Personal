@@ -1,26 +1,22 @@
 import React, { useRef, useState } from "react";
-import { NoCampo, Titulo } from "../../components/Campo";
-import { useNavigate } from "react-router-dom";
 import { useRecados, useAlunos, useApiPost } from "../../hooks/useData";
 import { useAuth } from "../../hooks/useAuth";
 import { useToast } from "../../components/Toast";
-import { Card, Badge, Sheet, PrimaryButton, OutlineButton, EmptyState, ErrorState, ListaSkeleton, Spinner, Chip, inputCls, Campo } from "../../components/ui";
+import { Card, Badge, Sheet, PrimaryButton, OutlineButton, EmptyState, ErrorState, ListaSkeleton, Spinner, Chip, inputCls, Campo, BotaoPequeno } from "../../components/ui";
 import VideoExercicio from "../../components/VideoExercicio";
 import { uploadVideo, MAX_RECADO_MB } from "../../lib/uploadVideo";
 import { apiGet } from "../../lib/api";
 import { youtubeId, miniatura, normalizarLink } from "../../lib/youtube";
 import { IconPlus, IconVideo, IconCamera, IconTrash, IconPlay } from "../../icons";
 import { alunoAtivo } from "../../lib/situacaoAluno";
-import BotaoVoltar from "../../components/BotaoVoltar";
 
 const tamanho = (bytes) => (bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.round(bytes / 1024)} KB`);
 const dataBR = (iso) => new Date(iso).toLocaleDateString("pt-BR");
 
-// Recado em vídeo: o treinador grava (ou envia / cola um link do YouTube) e o vídeo
+// Vídeo para o aluno: o treinador grava (ou envia / cola um link do YouTube) e o vídeo
 // aparece como card na tela inicial dos alunos. Serve para boas-vindas, explicar o
-// programa, corrigir uma técnica ou motivar.
+// programa, corrigir uma técnica ou motivar. É o formato "Vídeo para o aluno" do Enviar (Mensagens, vídeos e avisos).
 export default function Recados() {
-  const navigate = useNavigate();
   const post = useApiPost();
   const toast = useToast();
   const { isDemo } = useAuth();
@@ -29,11 +25,13 @@ export default function Recados() {
   const camRef = useRef(null);
   const galeriaRef = useRef(null);
 
-  const [novo, setNovo] = useState(() => new URLSearchParams(window.location.search).get("novo") === "1");
+  // Vindo do botão + ou da ficha do aluno (?aluno=ID), a folha já abre com o aluno escolhido: o atalho "Vídeo para este aluno" nunca pergunta de novo.
+  const aoAbrir = new URLSearchParams(window.location.search);
+  const [novo, setNovo] = useState(() => aoAbrir.get("novo") === "1" || !!aoAbrir.get("aluno"));
   const [modo, setModo] = useState("gravar"); // gravar | youtube
   const [titulo, setTitulo] = useState("");
   const [mensagem, setMensagem] = useState("");
-  const [destino, setDestino] = useState(""); // "" = todos os alunos
+  const [destino, setDestino] = useState(() => aoAbrir.get("aluno") || ""); // "" = todos os alunos
   const [arquivo, setArquivo] = useState(null);
   const [previa, setPrevia] = useState(null);
   const [link, setLink] = useState("");
@@ -76,7 +74,7 @@ export default function Recados() {
   };
 
   const publicar = async () => {
-    if (!titulo.trim()) return toast("Dê um título ao recado.");
+    if (!titulo.trim()) return toast("Dê um título ao vídeo.");
     if (modo === "gravar" && !arquivo) return toast("Grave ou escolha um vídeo.");
     if (modo === "youtube" && !idLink) return toast("Cole um link do YouTube.");
     setEnviando(true);
@@ -86,12 +84,12 @@ export default function Recados() {
       if (modo === "youtube") corpo.youtubeUrl = normalizarLink(link);
       else corpo.videoPath = isDemo ? "recados/demo/demo.mp4" : await uploadVideo(arquivo, setProgresso, { pasta: "recados", maxMb: MAX_RECADO_MB });
       await post("/api/recados", corpo);
-      toast(destino ? "Recado enviado para o aluno." : "Recado publicado para todos os alunos.", "ok");
+      toast(destino ? "Vídeo enviado para o aluno." : "Vídeo publicado para todos os alunos.", "ok");
       setNovo(false);
       limpar();
       refetch();
     } catch (err) {
-      toast(err.message || "Não foi possível publicar o recado.");
+      toast(err.message || "Não foi possível publicar o vídeo.");
     } finally {
       setEnviando(false);
     }
@@ -101,7 +99,7 @@ export default function Recados() {
     setApagando(r.id);
     try {
       await post(`/api/recados?acao=excluir&id=${encodeURIComponent(r.id)}`, {});
-      toast("Recado apagado.", "ok");
+      toast("Vídeo apagado.", "ok");
       refetch();
     } catch (err) {
       toast(err.message || "Não foi possível apagar.");
@@ -111,19 +109,18 @@ export default function Recados() {
   };
 
   return (
-    <div className="px-[18px] pt-6 pb-4 page-enter">
-      <NoCampo><BotaoVoltar onClick={() => navigate(-1)} sobreCampo>Voltar</BotaoVoltar></NoCampo>
+    <div className="pb-4" data-testid="enviar-video">
       <div className="flex items-center justify-between">
         <div>
-          <Titulo>Recado em vídeo</Titulo>
-          <div className="text-[0.8125rem] text-muted mt-0.5">Aparece como card na tela inicial do aluno</div>
+          <div className="font-bold text-corpo">Vídeo para o aluno</div>
+          <div className="text-apoio text-texto-2 mt-0.5">Aparece como card na tela inicial do aluno</div>
         </div>
-        <button onClick={() => setNovo(true)} aria-label="Novo recado em vídeo" className="btn-3d w-12 h-12 rounded-[12px] bg-green text-onGreen flex items-center justify-center flex-shrink-0">
+        <button onClick={() => setNovo(true)} aria-label="Novo vídeo para o aluno" className="btn-3d w-12 h-12 rounded-controle bg-marca text-sobre-marca flex items-center justify-center flex-shrink-0">
           <IconPlus size={20} />
         </button>
       </div>
 
-      <div className="mt-4 rounded-[14px] bg-surface2 px-4 py-3 text-[0.8125rem] text-muted leading-relaxed">
+      <div className="mt-4 rounded-cartao bg-superficie-2 px-4 py-3 text-apoio text-texto-2 leading-relaxed">
         Use para dar boas-vindas, explicar o programa, corrigir uma técnica ou motivar. Pode ser para todos ou para um aluno só. O aluno é avisado e você vê quem já assistiu.
       </div>
 
@@ -135,11 +132,11 @@ export default function Recados() {
         <div className="mt-5">
           <EmptyState
             icon={IconVideo}
-            title="Nenhum recado ainda"
+            title="Nenhum vídeo enviado ainda"
             description="Grave um vídeo curto de boas-vindas. É o primeiro contato que o aluno vê ao abrir o app."
             acao={
               <PrimaryButton onClick={() => setNovo(true)} className="max-w-[260px] mx-auto">
-                Gravar meu primeiro recado
+                Gravar meu primeiro vídeo
               </PrimaryButton>
             }
           />
@@ -151,15 +148,15 @@ export default function Recados() {
             return (
               <Card key={r.id} className="!p-3">
                 <div className="flex gap-3">
-                  <button onClick={() => setAssistindo(r)} aria-label={`Assistir: ${r.titulo}`} className="relative w-28 aspect-video rounded-xl overflow-hidden border border-line bg-black flex-shrink-0">
-                    {id ? <img src={miniatura(id)} alt="" loading="lazy" className="w-full h-full object-cover" /> : <span className="absolute inset-0" style={{ background: "linear-gradient(135deg, rgb(var(--c-marca) / 0.55), rgb(0 0 0 / 0.9))" }} />}
+                  <button onClick={() => setAssistindo(r)} aria-label={`Assistir: ${r.titulo}`} className="relative w-28 aspect-video rounded-controle overflow-hidden border border-linha bg-black flex-shrink-0">
+                    {id ? <img src={miniatura(id)} alt="" loading="lazy" className="w-full h-full object-cover" /> : <span className="absolute inset-0" style={{ background: "rgb(0 0 0 / 0.7)" }} />}
                     <span className="absolute inset-0 flex items-center justify-center bg-black/20">
                       <IconPlay size={20} color="#fff" filled />
                     </span>
                   </button>
                   <div className="min-w-0 flex-1">
-                    <div className="font-bold text-[0.9375rem] leading-tight break-words">{r.titulo}</div>
-                    <div className="text-[0.75rem] text-muted mt-1">
+                    <div className="font-bold text-corpo leading-tight break-words">{r.titulo}</div>
+                    <div className="text-legenda text-texto-2 mt-1">
                       {dataBR(r.criadoEm)} · {r.alunoId ? `Para ${r.alunoNome || "um aluno"}` : "Todos os alunos"}
                     </div>
                     <div className="mt-1.5">
@@ -167,22 +164,22 @@ export default function Recados() {
                     </div>
                   </div>
                 </div>
-                <button onClick={() => apagar(r)} disabled={apagando === r.id} className="f-btn-sm f-btn-s btn-3d justify-center mt-2 gap-1.5 disabled:opacity-50 !text-coral">
+                <BotaoPequeno onClick={() => apagar(r)} disabled={apagando === r.id} className="mt-2 gap-1.5" variante="destrutivo">
                   {apagando === r.id ? <Spinner size={14} /> : <IconTrash size={14} />} Apagar
-                </button>
+                </BotaoPequeno>
               </Card>
             );
           })}
         </div>
       )}
 
-      {/* Assistir um recado já publicado */}
+      {/* Assistir um vídeo já publicado */}
       {assistindo && <AssistirRecado recado={assistindo} onClose={() => setAssistindo(null)} />}
 
-      {/* Novo recado */}
+      {/* Novo vídeo para o aluno */}
       {novo && (
         <Sheet
-          title="Novo recado em vídeo"
+          title="Novo vídeo para o aluno"
           onClose={() => {
             if (enviando) return;
             setNovo(false);
@@ -191,10 +188,10 @@ export default function Recados() {
         >
           <div className="space-y-2.5">
             <Campo rotulo="Título">
-              <input className={inputCls} placeholder="Ex.: Bem-vindo! Como vamos trabalhar" aria-label="Título do recado" value={titulo} onChange={(e) => setTitulo(e.target.value)} maxLength={120} />
+              <input className={inputCls} placeholder="Ex.: Bem-vindo! Como vamos trabalhar" aria-label="Título do vídeo" value={titulo} onChange={(e) => setTitulo(e.target.value)} maxLength={120} />
             </Campo>
-            <Campo rotulo="Mensagem" dica="Opcional. Um texto curto que acompanha o recado.">
-              <textarea className={`${inputCls} resize-none`} rows={2} placeholder="Escreva uma mensagem curta" aria-label="Mensagem do recado" value={mensagem} onChange={(e) => setMensagem(e.target.value)} maxLength={600} />
+            <Campo rotulo="Mensagem" dica="Opcional. Um texto curto que acompanha o vídeo.">
+              <textarea className={`${inputCls} resize-none`} rows={2} placeholder="Escreva uma mensagem curta" aria-label="Mensagem do vídeo" value={mensagem} onChange={(e) => setMensagem(e.target.value)} maxLength={600} />
             </Campo>
             <Campo rotulo="Para quem">
               <select className={inputCls} aria-label="Para quem" value={destino} onChange={(e) => setDestino(e.target.value)}>
@@ -223,13 +220,13 @@ export default function Recados() {
               <input ref={galeriaRef} type="file" accept="video/*" className="hidden" onChange={escolher} aria-label="Escolher vídeo da galeria" />
               {previa ? (
                 <>
-                  <video src={previa} controls playsInline className="w-full aspect-video rounded-[14px] bg-black border border-line" />
-                  <div className="text-[0.75rem] text-muted mt-1.5">
+                  <video src={previa} controls playsInline className="w-full aspect-video rounded-cartao bg-black border border-linha" />
+                  <div className="text-legenda text-texto-2 mt-1.5">
                     {arquivo?.name} · {tamanho(arquivo?.size || 0)}
                   </div>
                 </>
               ) : (
-                <div className="rounded-[14px] border-2 border-dashed border-line p-5 text-center text-[0.8125rem] text-muted leading-relaxed">Grave agora com a câmera do celular ou escolha um vídeo da galeria. Até {MAX_RECADO_MB} MB. Vídeos curtos (1 a 2 minutos) funcionam melhor.</div>
+                <div className="rounded-cartao border-2 border-dashed border-linha p-5 text-center text-apoio text-texto-2 leading-relaxed">Grave agora com a câmera do celular ou escolha um vídeo da galeria. Até {MAX_RECADO_MB} MB. Vídeos curtos (1 a 2 minutos) funcionam melhor.</div>
               )}
               <div className="grid grid-cols-2 gap-2">
                 <OutlineButton onClick={() => camRef.current?.click()} disabled={enviando}>
@@ -245,17 +242,17 @@ export default function Recados() {
               <Campo rotulo="Link do vídeo do YouTube">
                 <input className={inputCls} type="url" inputMode="url" placeholder="https://www.youtube.com/watch?v=…" aria-label="Link do YouTube" value={link} onChange={(e) => setLink(e.target.value)} maxLength={300} />
               </Campo>
-              {idLink ? <VideoExercicio url={normalizarLink(link)} titulo="Prévia do recado" /> : link.trim() ? <div className="text-[0.8125rem] text-coral">Esse link não parece ser do YouTube.</div> : <div className="text-[0.75rem] text-muted">Dica: suba o vídeo no seu canal como "não listado" e cole o link aqui.</div>}
+              {idLink ? <VideoExercicio url={normalizarLink(link)} titulo="Prévia do vídeo" /> : link.trim() ? <div className="text-apoio text-erro">Esse link não parece ser do YouTube.</div> : <div className="text-legenda text-texto-2">Dica: suba o vídeo no seu canal como "não listado" e cole o link aqui.</div>}
             </div>
           )}
 
           {enviando && (
-            <div className="h-1.5 bg-line rounded-full overflow-hidden mt-3" role="progressbar" aria-valuenow={progresso} aria-valuemin={0} aria-valuemax={100}>
-              <div className="h-full bg-green transition-all" style={{ width: `${modo === "gravar" ? progresso : 100}%` }} />
+            <div className="h-1.5 bg-linha rounded-full overflow-hidden mt-3" role="progressbar" aria-valuenow={progresso} aria-valuemin={0} aria-valuemax={100}>
+              <div className="h-full bg-marca transition-all" style={{ width: `${modo === "gravar" ? progresso : 100}%` }} />
             </div>
           )}
           <PrimaryButton onClick={publicar} disabled={enviando} className="mt-4">
-            {enviando ? <><Spinner size={16} color="rgb(var(--c-on-marca))" /> {modo === "gravar" ? `Enviando… ${progresso}%` : "Publicando…"}</> : destino ? "Enviar ao aluno" : "Publicar para todos"}
+            {enviando ? <><Spinner size={16} color="rgb(var(--cor-on-marca))" /> {modo === "gravar" ? `Enviando… ${progresso}%` : "Publicando…"}</> : destino ? "Enviar ao aluno" : "Publicar para todos"}
           </PrimaryButton>
           <OutlineButton
             onClick={() => {
@@ -272,7 +269,7 @@ export default function Recados() {
   );
 }
 
-// Prévia do recado publicado (YouTube direto; arquivo pede o link temporário à API).
+// Prévia do vídeo publicado (YouTube direto; arquivo pede o link temporário à API).
 function AssistirRecado({ recado, onClose }) {
   const [url, setUrl] = useState(null);
   const [erro, setErro] = useState("");
@@ -297,14 +294,14 @@ function AssistirRecado({ recado, onClose }) {
       {youtubeId(recado.youtubeUrl) ? (
         <VideoExercicio url={recado.youtubeUrl} titulo={recado.titulo} />
       ) : url ? (
-        <video src={url} controls autoPlay playsInline className="w-full aspect-video rounded-[14px] bg-black border border-line" />
+        <video src={url} controls autoPlay playsInline className="w-full aspect-video rounded-cartao bg-black border border-linha" />
       ) : (
         <OutlineButton onClick={abrir} disabled={carregando}>
           {carregando ? <Spinner size={16} /> : <IconPlay size={14} filled />} Assistir ao vídeo gravado
         </OutlineButton>
       )}
-      {erro && <div className="text-[0.8125rem] text-coral mt-2">{erro}</div>}
-      {recado.mensagem && <p className="text-[0.9375rem] leading-relaxed mt-4">{recado.mensagem}</p>}
+      {erro && <div className="text-apoio text-erro mt-2">{erro}</div>}
+      {recado.mensagem && <p className="text-corpo leading-relaxed mt-4">{recado.mensagem}</p>}
     </Sheet>
   );
 }

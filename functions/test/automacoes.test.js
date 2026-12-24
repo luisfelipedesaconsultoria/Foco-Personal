@@ -1,7 +1,7 @@
 // Automações e cobrança recorrente, recibos e exportação, mensagens do aluno e plano do aluno.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { criarBanco, estado, chamar, arquivos } = require('./_ambiente');
+const { criarBanco, cortarEm, estado, chamar, arquivos } = require('./_ambiente');
 const automacoesApi = require('../api/automacoes');
 const pagamentos = require('../api/pagamentos');
 const mensagem = require('../api/mensagem-aluno');
@@ -246,4 +246,14 @@ test('plano do aluno: mensalidade, vencimento, cobrança automática, FC máxima
   assert.equal((await at({ mensalidadeValor: null, diaVencimento: null, fcMax: null })).codigo, 200);
   assert.equal(a.mensalidade_valor, null);
   assert.equal((await chamar(alunosApi, 'POST', { acao: 'atualizar' }, { alunoId: 'a2', mensalidadeValor: 1 })).codigo, 404, 'aluno de outro treinador');
+});
+
+test('GET /api/automacoes diz quantos alunos ativos têm push ativado (inclusive acima de 1000)', async () => {
+  const alunos = Array.from({ length: 1100 }, (_, i) => ({ id: `a${i}`, treinador_id: 't1', status: 'ativo', push_token: i % 2 ? 'tok' : null }));
+  alunos.push({ id: 'x1', treinador_id: 't1', status: 'inativo', push_token: 'tok' }, { id: 'x2', treinador_id: 't2', status: 'ativo', push_token: 'tok' });
+  estado.usuario = { role: 'treinador', uid: 'u-t1', treinadorId: 't1' };
+  estado.banco = cortarEm(criarBanco({ treinadores: [{ id: 't1', nome: 'Ana', automacoes: null, lembretes_auto: false }], alunos }));
+  const r = await chamar(automacoesApi, 'GET');
+  assert.equal(r.codigo, 200);
+  assert.deepEqual(r.corpo.alunosComPush, { comAviso: 550, total: 1100 });
 });

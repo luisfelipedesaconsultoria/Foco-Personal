@@ -1,23 +1,22 @@
 import React, { useEffect, useState } from "react";
-import { NoCampo, Titulo } from "../../components/Campo";
-import { useNavigate, useSearchParams } from "react-router-dom";
-import { useAlunos } from "../../hooks/useData";
+import { useSearchParams } from "react-router-dom";
+import { useAlunos, useRegistrarContato } from "../../hooks/useData";
 import { useAuth } from "../../hooks/useAuth";
 import { apiPost } from "../../lib/api";
-import { Card, PrimaryButton, OutlineButton } from "../../components/ui";
-import BotaoVoltar from "../../components/BotaoVoltar";
+import { Card, Chip, PrimaryButton, ConfirmarSheet, ErrorState } from "../../components/ui";
+import { whatsappUrl } from "../../lib/format";
 
 const TEMPLATES = {
   motiv: { title: "Segunda de partida", body: "Sua semana começa agora. Mantenha a rotina.", destino: "/aluno/treino" },
   pag: { title: "Lembrete de pagamento", body: "Sua mensalidade vence em breve.", destino: "/aluno/pagamentos" },
-  valid: { title: "Validação semanal", body: "Como foi sua semana? Toque para responder.", destino: "/aluno/checkin" },
+  valid: { title: "Balanço do mês", body: "Como foi o seu período? Toque para responder.", destino: "/aluno/checkin" },
 };
 
 // Para onde o toque no aviso leva o aluno.
 const DESTINOS = [
   ["/aluno", "Início"],
   ["/aluno/treino", "Meu treino"],
-  ["/aluno/checkin", "Check-in da semana"],
+  ["/aluno/checkin", "Balanço do mês"],
   ["/aluno/avaliacao?aba=avaliacoes", "Avaliações"],
   ["/aluno/avaliacao", "Evolução"],
   ["/aluno/pagamentos", "Pagamentos"],
@@ -26,10 +25,14 @@ const DESTINOS = [
 
 const AUDIENCES = ["Todos os alunos", "Somente presencial", "Somente consultoria online", "especifico"];
 
+// Formato "Aviso" do Enviar (Mensagens, vídeos e avisos). Para um aluno só, o canal é escolha do personal dentro do compositor: no app (push + feed)
+// ou no WhatsApp, e o que vai pelo WhatsApp também fica registrado como contato (aparece no "último contato" da Atenção).
 export default function Notificacao() {
-  const navigate = useNavigate();
   const { isDemo } = useAuth();
-  const { data: alunos } = useAlunos();
+  const registrarContato = useRegistrarContato();
+  // O passo "falar com o aluno" da ficha chega aqui já com o canal e o texto (?canal=whatsapp&texto=...).
+  const [canal, setCanal] = useState(() => (new URLSearchParams(window.location.search).get("canal") === "whatsapp" ? "whatsapp" : "app"));
+  const { data: alunos, error: erroAlunos, refetch: refazerAlunos } = useAlunos();
   const [audience, setAudience] = useState(AUDIENCES[0]);
   const [alunoEspecifico, setAlunoEspecifico] = useState(null);
   const [params] = useSearchParams();
@@ -43,7 +46,7 @@ export default function Notificacao() {
     }
   }, [params, alunos]);
   const [title, setTitle] = useState("");
-  const [body, setBody] = useState("");
+  const [body, setBody] = useState(() => new URLSearchParams(window.location.search).get("texto") || "");
   const [feedback, setFeedback] = useState("");
   const [destino, setDestino] = useState("/aluno");
   const [confirming, setConfirming] = useState(false);
@@ -59,6 +62,19 @@ export default function Notificacao() {
   };
 
   const audienceLabel = () => (audience === "especifico" ? alunoEspecifico?.nome || "nenhum aluno selecionado" : audience);
+
+  const porWhatsApp = audience === "especifico" && canal === "whatsapp";
+  const abrirWhatsApp = async () => {
+    if (!alunoEspecifico) return setFeedback("Escolha um aluno.");
+    if (!body.trim()) return setFeedback("Escreva a mensagem.");
+    window.open(whatsappUrl(alunoEspecifico.telefone, `${title.trim() ? `${title.trim()}\n` : ""}${body.trim()}`), "_blank", "noopener,noreferrer");
+    try {
+      await registrarContato(alunoEspecifico.id, "whatsapp", "mensagem");
+      setFeedback("WhatsApp aberto. O contato ficou registrado.");
+    } catch {
+      setFeedback("WhatsApp aberto, mas não consegui registrar o contato.");
+    }
+  };
 
   const requestSend = () => {
     if (!title.trim() || !body.trim()) {
@@ -94,9 +110,8 @@ export default function Notificacao() {
   };
 
   return (
-    <div className="px-[18px] pt-6 pb-6 page-enter relative">
-      <NoCampo><BotaoVoltar onClick={() => navigate(-1)} sobreCampo>Voltar</BotaoVoltar></NoCampo>
-      <Titulo>Avisar alunos</Titulo>
+    <div className="pb-6 relative" data-testid="enviar-aviso">
+      {erroAlunos && alunos == null && <ErrorState message={`Não consegui carregar seus alunos. ${erroAlunos}`} onRetry={refazerAlunos} />}
 
       <Field label="Destinatários">
         <select className={inputCls} value={audience} onChange={(e) => setAudience(e.target.value)}>
@@ -107,13 +122,13 @@ export default function Notificacao() {
         </select>
       </Field>
       {audience === "especifico" && (
-        <div className="bg-surface border border-line rounded-xl p-1.5 mb-3.5">
+        <div className="bg-superficie border border-linha rounded-controle p-1.5 mb-3.5">
           {(alunos || []).map((a) => (
             <button
               key={a.id}
               onClick={() => setAlunoEspecifico(a)}
-              className={`w-full text-left px-2.5 py-2.5 rounded-lg text-[0.78125rem] flex justify-between ${
-                alunoEspecifico?.id === a.id ? "bg-greenDim text-greenText font-bold" : ""
+              className={`w-full text-left px-2.5 py-2.5 rounded-selo text-legenda flex justify-between ${
+                alunoEspecifico?.id === a.id ? "bg-marca-fraca text-marca-texto font-bold" : ""
               }`}
             >
               {a.nome}
@@ -121,6 +136,16 @@ export default function Notificacao() {
             </button>
           ))}
         </div>
+      )}
+
+      {audience === "especifico" && (
+        <Field label="Canal">
+          <div className="flex gap-2" role="group" aria-label="Canal do aviso">
+            <Chip ativo={canal === "app"} onClick={() => setCanal("app")} data-testid="canal-app">No app</Chip>
+            <Chip ativo={canal === "whatsapp"} onClick={() => setCanal("whatsapp")} data-testid="canal-whatsapp">WhatsApp</Chip>
+          </div>
+          {canal === "whatsapp" && !alunoEspecifico?.telefone && alunoEspecifico && <span className="block text-legenda text-texto-2 mt-1.5">Este aluno não tem telefone cadastrado.</span>}
+        </Field>
       )}
 
       <Field label="Modelo">
@@ -148,36 +173,32 @@ export default function Notificacao() {
 
       <Field label="Pré-visualização — como o aluno vê">
         <Card featured className="!p-4">
-          <div className="text-[0.75rem] font-extrabold tracking-wide text-greenText">PRÓXIMO AVISO</div>
-          <div className="font-display font-bold text-[1.0625rem] mt-1.5">{title || "Título aparece aqui"}</div>
-          <div className="text-[0.75rem] text-muted mt-1">{body || "A mensagem aparece aqui conforme você digita."}</div>
+          <div className="text-legenda font-extrabold tracking-wide text-marca-texto">PRÓXIMO AVISO</div>
+          <div className="font-display font-bold text-secao mt-1.5">{title || "Título aparece aqui"}</div>
+          <div className="text-legenda text-texto-2 mt-1">{body || "A mensagem aparece aqui conforme você digita."}</div>
         </Card>
       </Field>
 
-      <PrimaryButton onClick={requestSend} disabled={sending}>Enviar agora</PrimaryButton>
-      <OutlineButton onClick={() => navigate("/treinador")}>Cancelar</OutlineButton>
-      {feedback && <div className="text-[0.75rem] text-muted mt-3">{feedback}</div>}
+      {porWhatsApp ? (
+        <PrimaryButton onClick={abrirWhatsApp} disabled={!alunoEspecifico?.telefone} data-testid="enviar-whatsapp">Abrir no WhatsApp</PrimaryButton>
+      ) : (
+        <PrimaryButton onClick={requestSend} disabled={sending}>Enviar agora</PrimaryButton>
+      )}
+      {feedback && <div className="text-legenda text-texto-2 mt-3">{feedback}</div>}
 
       {confirming && (
-        <div className="fixed inset-0 bg-black/75 z-50 flex items-end justify-center">
-          <div className="w-full max-w-[420px] bg-surface border border-line border-b-0 rounded-t-[22px] p-6 text-center sheet-enter">
-            <div className="font-display font-bold text-[1.0625rem]">Confirmar envio</div>
-            <div className="text-[0.78125rem] text-muted mt-2">Isso vai enviar agora para {audienceLabel()}. Confirma?</div>
-            <PrimaryButton onClick={dispatch}>Confirmar e enviar</PrimaryButton>
-            <OutlineButton onClick={() => setConfirming(false)}>Cancelar</OutlineButton>
-          </div>
-        </div>
+        <ConfirmarSheet titulo="Confirmar envio" texto={`Isso vai enviar agora para ${audienceLabel()}. Confirma?`} confirmar="Confirmar e enviar" onConfirmar={dispatch} onCancelar={() => setConfirming(false)} />
       )}
     </div>
   );
 }
 
-const inputCls = "w-full bg-surface border border-line rounded-xl px-3.5 py-3 text-ink text-[0.8125rem] outline-none focus:border-green resize-none";
+const inputCls = "w-full bg-superficie border border-linha rounded-controle px-3.5 py-3 text-texto text-apoio outline-none focus:border-marca resize-none";
 
 function Field({ label, children }) {
   return (
     <label className="block mb-3.5">
-      <span className="block text-[0.75rem] font-extrabold tracking-wide uppercase text-muted mb-1.5">{label}</span>
+      <span className="block text-legenda font-extrabold tracking-wide uppercase text-texto-2 mb-1.5">{label}</span>
       {children}
     </label>
   );

@@ -19,7 +19,7 @@ export default function GraficoMedidas({ periodos, metaKg = null }) {
       .filter((p) => p[m.chave] != null && Number.isFinite(Number(p[m.chave])) && Number.isFinite(Date.parse(p.createdAt)))
       .map((p) => ({ x: dataCurta(p.createdAt), y: Number(p[m.chave]), t: Date.parse(p.createdAt) })),
   })).filter((s) => s.pontos.length >= 2);
-  if (!series.length) return <div className="text-[0.8125rem] text-muted" data-testid="medidas-vazio">Registre o peso e as medidas pelo menos duas vezes para ver a evolução.</div>;
+  if (!series.length) return <div className="text-apoio text-texto-2" data-testid="medidas-vazio">Registre o peso e as medidas pelo menos duas vezes para ver a evolução.</div>;
   const atual = series.find((s) => s.chave === escolhida) || series[0];
   const primeiro = atual.pontos[0].y;
   const ultimo = atual.pontos[atual.pontos.length - 1].y;
@@ -31,8 +31,8 @@ export default function GraficoMedidas({ periodos, metaKg = null }) {
         ))}
       </div>
       <div className="flex items-baseline gap-2 mt-3">
-        <span className="numeral text-[2rem]">{numeroBr(ultimo)}<span className="text-[0.9375rem] text-muted font-bold ml-1">{atual.unidade.trim()}</span></span>
-        <span className="text-[0.8125rem] font-bold text-muted">{ultimo === primeiro ? "igual ao primeiro registro" : `${ultimo > primeiro ? "+" : "−"}${numeroBr(Math.abs(ultimo - primeiro))}${atual.unidade} desde o primeiro`}</span>
+        <span className="numeral text-numero-grande">{numeroBr(ultimo)}<span className="text-corpo text-texto-2 font-bold ml-1">{atual.unidade.trim()}</span></span>
+        <span className="text-apoio font-bold text-texto-2">{ultimo === primeiro ? "igual ao primeiro registro" : `${ultimo > primeiro ? "+" : "−"}${numeroBr(Math.abs(ultimo - primeiro))}${atual.unidade} desde o primeiro`}</span>
       </div>
       <GraficoLinha pontos={atual.pontos} serie={atual.rotulo} unidade={atual.unidade} melhorQuando="baixo" meta={atual.chave === "peso" && metaKg != null ? { valor: Number(metaKg), rotulo: `Meta ${numeroBr(metaKg)} kg` } : null} />
     </div>

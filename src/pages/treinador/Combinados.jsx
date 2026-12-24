@@ -1,15 +1,13 @@
 import React, { useState } from "react";
-import { Titulo } from "../../components/Campo";
-import { Link, useNavigate, useOutletContext } from "react-router-dom";
+import { Link, useOutletContext } from "react-router-dom";
 import { useApiPost } from "../../hooks/useData";
 import { useToast } from "../../components/Toast";
-import { Card, Chip, Recolhe, TextoDestacado } from "../../components/ui";
+import { Card, Chip, Recolhe, TextoDestacado, BotaoPequeno } from "../../components/ui";
 import Interruptor from "../../components/Interruptor";
 import LinhaModo from "../../components/LinhaModo";
 import { IconChevronRight, IconCheck } from "../../icons";
 import { ASSINATURAS, aplicarAssinatura, rotuloAssinatura, vibrarSucesso } from "../../lib/movimento";
 import { TOLERANCIAS, AVISO_HORAS, REPOR_DIAS, FALTAS_QTD, CHECKIN_DIAS, CICLO_ADERENCIA, ESPERA_DIAS, INTERESSADO_DIAS, VENCENDO_DIAS, CARGA_HISTORICO, CARGA_TETO, GUARDA_DIAS, SINAIS_ATENCAO, AVISOS_DE_CUIDADO, ACOES_DO_ASSISTENTE, PADRAO_REGRAS, rotuloTolerancia, rotuloAviso, rotuloPrazo, resumoBloqueio, resumoFalta, resumoSinais, REVISAO_DIAS, MODOS_LIBERACAO, PROGRESSAO_CORRIDA, DISTRIBUICOES_CORRIDA, AJUSTES_CORRIDA } from "../../lib/regras";
-import BotaoVoltar from "../../components/BotaoVoltar";
 
 // Cartão com o interruptor da regra. As opções (prazos, tolerâncias) só aparecem ao tocar em "Ajustar".
 function Bloco({ titulo, resumo, ligado, onChange, rotulo, desabilitado, children }) {
@@ -18,17 +16,17 @@ function Bloco({ titulo, resumo, ligado, onChange, rotulo, desabilitado, childre
     <Card className="mt-3">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <div className="font-bold text-[0.9375rem]">{titulo}</div>
-          <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">{resumo}</div>
+          <div className="font-bold text-corpo">{titulo}</div>
+          <div className="text-legenda text-texto-2 mt-1 leading-relaxed">{resumo}</div>
         </div>
         <Interruptor ligado={ligado} onChange={onChange} rotulo={rotulo} desabilitado={desabilitado} />
       </div>
       {ligado && children && (
         <>
-          <button type="button" onClick={() => setAjustando((v) => !v)} aria-expanded={ajustando} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center mt-2 gap-1.5">
+          <BotaoPequeno type="button" onClick={() => setAjustando((v) => !v)} aria-expanded={ajustando} className="mt-2 gap-1.5">
             {ajustando ? "Fechar ajustes" : "Ajustar prazos e opções"}
             <span className="flex" style={{ transform: ajustando ? "rotate(90deg)" : "none", transition: "transform .2s" }}><IconChevronRight size={14} /></span>
-          </button>
+          </BotaoPequeno>
           {ajustando && <div className="page-enter">{children}</div>}
         </>
       )}
@@ -41,11 +39,11 @@ const rotuloModo = (id) => (MODOS_LIBERACAO.find(([v]) => v === id) || [])[1] ||
 // Uma regra de liga/desliga dentro de um cartão, com o texto do que ela faz.
 function LinhaLiga({ nome, texto, ligado, onChange, desabilitado, children }) {
   return (
-    <div className="py-3 border-t border-line first:border-t-0">
+    <div className="py-3 border-t border-linha first:border-t-0">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <div className="font-bold text-[0.875rem]">{nome}</div>
-          <div className="text-[0.75rem] text-muted mt-0.5 leading-relaxed">{texto}</div>
+          <div className="font-bold text-corpo">{nome}</div>
+          <div className="text-legenda text-texto-2 mt-0.5 leading-relaxed">{texto}</div>
         </div>
         <Interruptor ligado={ligado} onChange={onChange} rotulo={nome} desabilitado={desabilitado} />
       </div>
@@ -63,11 +61,11 @@ function SentirMovimento() {
   };
   return (
     <div className="mt-4 flex items-center gap-3">
-      <button type="button" onClick={sentir} data-testid="sentir-movimento" className="min-h-[44px] px-4 rounded-[12px] border border-line font-extrabold text-[0.8125rem] toque">Sentir agora</button>
+      <button type="button" onClick={sentir} data-testid="sentir-movimento" className="min-h-[44px] px-4 rounded-controle border border-linha font-extrabold text-apoio toque">Sentir agora</button>
       <span className="w-9 h-9 flex items-center justify-center" aria-hidden="true">
         {vez > 0 && (
-          <span key={vez} className="selo-pop w-8 h-8 rounded-full bg-green flex items-center justify-center" data-testid="sentir-selo">
-            <IconCheck size={17} color="rgb(var(--c-on-marca))" />
+          <span key={vez} className="selo-pop w-8 h-8 rounded-full bg-marca flex items-center justify-center" data-testid="sentir-selo">
+            <IconCheck size={17} color="rgb(var(--cor-on-marca))" />
           </span>
         )}
       </span>
@@ -78,7 +76,7 @@ function SentirMovimento() {
 function Opcoes({ rotulo, children }) {
   return (
     <div className="mt-4">
-      <div className="text-[0.75rem] font-bold text-muted mb-2">{rotulo}</div>
+      <div className="text-legenda font-bold text-texto-2 mb-2">{rotulo}</div>
       <div className="flex gap-2 flex-wrap" role="group" aria-label={rotulo}>{children}</div>
     </div>
   );
@@ -86,7 +84,6 @@ function Opcoes({ rotulo, children }) {
 
 // Regras e combinados do personal: o padrão para todos os alunos. Cada aluno pode ter uma exceção na ficha dele.
 export default function Combinados() {
-  const navigate = useNavigate();
   const { treinador } = useOutletContext();
   const post = useApiPost();
   const toast = useToast();
@@ -99,6 +96,7 @@ export default function Combinados() {
   const [assistente, setAssistente] = useState({ ...PADRAO_REGRAS.assistente, ...(base.assistente || {}) });
   const [aceite, setAceite] = useState({ ...PADRAO_REGRAS.aceite, ...(base.aceite || {}) });
   const [guarda, setGuarda] = useState({ ...PADRAO_REGRAS.guarda, ...(base.guarda || {}) });
+  const [vendasRegra, setVendasRegra] = useState({ ...PADRAO_REGRAS.vendas, ...(base.vendas || {}) });
   const [aulaRegra, setAulaRegra] = useState({ ...PADRAO_REGRAS.aula, ...(base.aula || {}) });
   const [cardioRegra, setCardioRegra] = useState({ ...PADRAO_REGRAS.cardio, ...(base.cardio || {}) });
   const [movimentoRegra, setMovimentoRegra] = useState({ ...PADRAO_REGRAS.movimento, ...(base.movimento || {}) });
@@ -131,6 +129,10 @@ export default function Combinados() {
   const alternarBloqueio = () => {
     const ativo = !bloqueio.ativo;
     salvar({ regras: { bloqueio: { ativo } } }, () => { setBloqueio((b) => ({ ...b, ativo })); guardar({ bloqueio: { ...bloqueio, ativo } }); }, ativo ? "Bloqueio por atraso ligado." : "Bloqueio por atraso desligado. Ninguém perde o acesso por atraso.");
+  };
+  const alternarProvisorio = () => {
+    const provisorio = !bloqueio.provisorio;
+    salvar({ regras: { bloqueio: { provisorio } } }, () => { setBloqueio((b) => ({ ...b, provisorio })); guardar({ bloqueio: { ...bloqueio, provisorio } }); }, provisorio ? "Quem avisar que pagou treina por até 2 dias até você conferir." : "O aviso de pagamento não libera mais o treino: só a sua baixa.");
   };
   const escolherTolerancia = (dias) =>
     salvar({ toleranciaAtrasoDias: dias }, () => { setBloqueio((b) => ({ ...b, toleranciaDias: dias })); treinador.toleranciaAtrasoDias = dias; }, dias === 0 ? "O treino pausa no dia seguinte ao vencimento." : `O treino só pausa ${dias} dias depois do vencimento.`);
@@ -175,6 +177,8 @@ export default function Combinados() {
   const mudarClassificacao = (classificacao) => mudarTestes({ classificacao }, classificacao ? "O aluno vê onde cada teste cai na tabela oficial." : "O aluno vê só a evolução dele. As faixas ficam com você.");
   const mudarGuarda = (videosDias) =>
     salvar({ regras: { guarda: { videosDias } } }, () => { setGuarda({ videosDias }); guardar({ guarda: { videosDias } }); }, `Vídeos de correção guardados por ${videosDias} dias.`);
+  const mudarVendas = (ativo) =>
+    salvar({ regras: { vendas: { ativo } } }, () => { setVendasRegra({ ativo }); guardar({ vendas: { ativo } }); }, ativo ? "Vender ligado: aula avulsa e pacote voltam ao botão + e à busca." : "Vender desligado. Ele continua no botão +, apagado, com o caminho para ligar.");
   const mudarAceite = (ativo) =>
     salvar({ regras: { aceite: { ativo } } }, () => { setAceite({ ativo }); guardar({ aceite: { ativo } }); }, ativo ? "Os alunos vão ser convidados a confirmar os combinados." : "Os alunos não precisam confirmar os combinados.");
 
@@ -184,13 +188,8 @@ export default function Combinados() {
   };
 
   return (
-    <div className="px-[18px] pt-5 pb-8 page-enter">
-      <BotaoVoltar onClick={() => navigate("/treinador/mais")}>Mais</BotaoVoltar>
-      <Titulo>Regras e combinados</Titulo>
-      <button onClick={() => navigate("/treinador/convidar")} className="mt-3 w-full min-h-[48px] rounded-[14px] border border-line bg-surface px-3.5 text-left text-[0.8125rem] toque">
-        <b>Aluno novo se cadastra sozinho?</b> <span className="text-muted">O código e a aprovação ficam em Convidar alunos.</span>
-      </button>
-      <div className="text-[0.8125rem] text-muted mt-3 leading-relaxed">
+    <div className="pb-8" data-testid="regras-combinados">
+      <div className="text-apoio text-texto-2 leading-relaxed">
         O app oferece as funções; você decide quais valem. Isto é o padrão para todos os seus alunos. Para um aluno específico, abra a ficha dele em <b>Combinados</b>.
       </div>
 
@@ -205,6 +204,7 @@ export default function Combinados() {
             <Chip key={d} ativo={cobrancaRegra.vencendoDias === d} disabled={salvando} onClick={() => mudarVencendo(d)}>{d} dias</Chip>
           ))}
         </Opcoes>
+        <LinhaLiga nome="Quem avisar que pagou treina até você conferir" texto="Ao tocar em Já paguei, o aluno volta a treinar por até 2 dias. Se você não encontrar o Pix, recusa o aviso no Financeiro e o treino pausa de novo." ligado={bloqueio.provisorio !== false} desabilitado={salvando} onChange={alternarProvisorio} />
         <TextoDestacado compacto className="mt-3" texto={"O aluno vê um aviso e, passada a tolerância, o treino fica pausado até você dar baixa. A trava vale no app e no servidor."} />
       </Bloco>
 
@@ -231,7 +231,7 @@ export default function Combinados() {
       </Bloco>
 
       <Recolhe titulo="Quem aparece em Atenção" resumo={resumoSinais(atencao)} data-testid="combinados-atencao">
-        <div className="text-[0.75rem] text-muted leading-relaxed">Alunos que sumiram, convites parados, mensalidades e reposições aparecem sempre.</div>
+        <div className="text-legenda text-texto-2 leading-relaxed">Alunos que sumiram, convites parados, mensalidades e reposições aparecem sempre.</div>
         <div className="mt-2">
           {SINAIS_ATENCAO.map((sinal) => (
             <LinhaLiga key={sinal.id} nome={sinal.nome} texto={sinal.texto} ligado={!!atencao[sinal.id]} desabilitado={salvando} onChange={() => mudarAtencao({ [sinal.id]: !atencao[sinal.id] }, atencao[sinal.id] ? `${sinal.nome}: desligado.` : `${sinal.nome}: ligado.`)}>
@@ -289,7 +289,7 @@ export default function Combinados() {
 
       <Recolhe titulo="Assistente" resumo="O que o sistema deixa pronto para você aprovar, enviar sozinho ou desligar" data-testid="combinados-assistente">
         <TextoDestacado compacto texto={"O app prepara a ação a partir do que o aluno contou e fez. Em \"Perguntar\" ela aparece em O que o sistema preparou; em \"Sozinho\" (só mensagens e dicas) o app envia e avisa você. Troca de exercício, carga e saúde nunca saem sozinhas."} />
-        <Link to="/treinador/preparado" className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center mt-1">Ver o que o sistema preparou</Link>
+        <BotaoPequeno como={Link} to="/treinador/preparado" className="mt-1">Ver o que o sistema preparou</BotaoPequeno>
         <div className="mt-2">
           {ACOES_DO_ASSISTENTE.map((a) => (
             <LinhaModo key={a.id} id={`assistente-${a.id}`} nome={a.nome} texto={a.texto} valor={assistente[a.id]} sozinho={a.sozinho} desabilitado={salvando} onChange={(modo) => mudarAssistente(a.id, modo, a.nome)} />
@@ -303,17 +303,17 @@ export default function Combinados() {
             <Chip key={a.id} ativo={movimentoRegra.assinatura === a.id} disabled={salvando} className="!min-h-[44px]" onClick={() => mudarAssinatura(a.id)}>{a.nome}</Chip>
           ))}
         </Opcoes>
-        <div className="text-[0.75rem] text-muted mt-3 leading-relaxed" data-testid="movimento-texto">{(ASSINATURAS.find((a) => a.id === movimentoRegra.assinatura) || ASSINATURAS[0]).texto}</div>
+        <div className="text-legenda text-texto-2 mt-3 leading-relaxed" data-testid="movimento-texto">{(ASSINATURAS.find((a) => a.id === movimentoRegra.assinatura) || ASSINATURAS[0]).texto}</div>
         <SentirMovimento />
         <TextoDestacado compacto className="mt-3" texto={"Vale para todos os seus alunos e para o seu próprio app. Em cada aluno, a aba Combinados deixa abrir uma exceção. Quem pede menos movimento no aparelho não vê animação em nenhuma delas."} />
       </Recolhe>
 
       <Recolhe titulo="Treino, aula e eventos" resumo="Troca de exercício, aumento de carga, saúde, faixas dos testes, cardio extra, pódio da turma e lista de espera" data-testid="combinados-treino">
-        <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted">Treino</div>
+        <div className="text-legenda font-extrabold tracking-wider uppercase text-texto-2">Treino</div>
         <div className="mt-1">
           <LinhaLiga nome="Aluno troca o exercício do dia" texto="Na sessão, o aluno pode trocar um exercício por outro do mesmo músculo, só naquele dia (o programa não muda). Desligado, só você troca." ligado={!!treinoRegra.trocaExercicio} desabilitado={salvando} onChange={() => mudarTrocaExercicio(!treinoRegra.trocaExercicio)} />
         </div>
-        <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-4">Aumento de carga</div>
+        <div className="text-legenda font-extrabold tracking-wider uppercase text-texto-2 mt-4">Aumento de carga</div>
         <TextoDestacado compacto className="mt-1" texto={"Vale para a sugestão que o aluno vê no treino e para os Ajustes da semana. Reduzir e trocar por dor nunca são travados."} />
         <Opcoes rotulo="Treinos com o exercício antes de sugerir aumento">
           {CARGA_HISTORICO.map((n) => (
@@ -325,11 +325,11 @@ export default function Combinados() {
             <Chip key={n} ativo={cargaRegra.tetoSalto === n} disabled={salvando} onClick={() => mudarCarga({ tetoSalto: n }, n === 0 ? "Sem teto: o app sugere o aumento que calcular." : `O aumento sugerido nunca passa de ${n}% da carga atual.`)}>{n === 0 ? "Sem teto" : `${n}%`}</Chip>
           ))}
         </Opcoes>
-        <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-4">Saúde do aluno</div>
+        <div className="text-legenda font-extrabold tracking-wider uppercase text-texto-2 mt-4">Saúde do aluno</div>
         <div className="mt-1">
           <LinhaLiga nome="Exigir liberação médica para periodizar" texto="Se o questionário de saúde (PAR-Q) do aluno tem alerta, você só monta a periodização depois de registrar a liberação médica na ficha dele. Desligado, o app só avisa." ligado={!!saudeRegra.travar} desabilitado={salvando} onChange={() => mudarTravaSaude(!saudeRegra.travar)} />
         </div>
-        <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-4">Testes físicos</div>
+        <div className="text-legenda font-extrabold tracking-wider uppercase text-texto-2 mt-4">Testes físicos</div>
         <div className="mt-1">
           <LinhaLiga nome="Aluno vê a faixa da tabela oficial" texto="Nos testes que têm tabela publicada (Cooper, flexão, sentar e levantar), o aluno vê em que faixa do grupo dele o resultado caiu, com a fonte. Teste sem tabela oficial só compara o aluno com ele mesmo. Desligado, a faixa fica só com você." ligado={!!testesRegra.classificacao} desabilitado={salvando} onChange={() => mudarClassificacao(!testesRegra.classificacao)} />
         </div>
@@ -339,7 +339,7 @@ export default function Combinados() {
         <div className="mt-1">
           <LinhaLiga nome="Pedir os testes sozinho ao aluno online" texto="Quando o aluno de consultoria online responde a anamnese, o app já pede os testes simples e seguros que ele faz em casa e avisa você quando ele registrar. Desligado, o pedido espera o seu toque em Enviar. Menor de idade sempre espera você." ligado={!!testesRegra.pedirAuto} desabilitado={salvando || !testesRegra.sugerir} onChange={() => mudarTestes({ pedirAuto: !testesRegra.pedirAuto }, !testesRegra.pedirAuto ? "O pedido sai sozinho para o aluno online." : "O pedido espera o seu toque em Enviar.")} />
         </div>
-        <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-4">Cardio e aula ao vivo</div>
+        <div className="text-legenda font-extrabold tracking-wider uppercase text-texto-2 mt-4">Cardio e aula ao vivo</div>
         <div className="mt-1">
           <LinhaLiga nome="Cardio extra do aluno" texto="O aluno treina cardio por conta no menu Cardio, com o bracelete. Conta nos dias seguidos dele e você recebe o resultado (tempo, zona, meta) se deixar o aviso ligado em Avisos e automações. Desligado, o menu some para o aluno." ligado={!!cardioRegra.extra} desabilitado={salvando} onChange={() => mudarCardioExtra(!cardioRegra.extra)} />
         </div>
@@ -349,7 +349,7 @@ export default function Combinados() {
         <div className="mt-1">
           <LinhaLiga nome="Pódio da turma para o aluno" texto="No fim da aula, o aluno vê os três primeiros (primeiro nome, foto e XP), além da própria posição. Desligado, ele vê só a posição dele. Você sempre vê o ranking completo." ligado={!!aulaRegra.podioAoAluno} desabilitado={salvando} onChange={() => mudarPodio(!aulaRegra.podioAoAluno)} />
         </div>
-        <div className="text-[0.75rem] font-extrabold tracking-wider uppercase text-muted mt-4">Eventos</div>
+        <div className="text-legenda font-extrabold tracking-wider uppercase text-texto-2 mt-4">Eventos</div>
         <div className="mt-1">
           <LinhaLiga nome="Lista de espera nos eventos" texto="Em um evento com vagas, quem chega depois de lotar entra na lista de espera e é confirmado quando alguém desiste. Desligado, o aluno recebe “turma cheia”. As vagas você define ao marcar o evento." ligado={!!agendaRegra.filaDeEspera} desabilitado={salvando} onChange={() => mudarFila(!agendaRegra.filaDeEspera)} />
         </div>
@@ -384,6 +384,8 @@ export default function Combinados() {
         <TextoDestacado compacto className="mt-3" texto={"Fica registrado quando ele confirmou e o texto que leu. Se você mudar uma regra, o app pede de novo. Na ficha do aluno você vê quem já confirmou e pode lembrar quem não confirmou."} />
       </Bloco>
 
+      <Bloco titulo="Vender aula avulsa e pacote" resumo={vendasRegra.ativo ? "Ligado: aula avulsa e pacote de aulas com saldo, no botão + e no Financeiro" : "Desligado: o Vender fica apagado no botão +, com o caminho para ligar de novo"} ligado={!!vendasRegra.ativo} onChange={() => mudarVendas(!vendasRegra.ativo)} rotulo="Vender aula avulsa e pacote" desabilitado={salvando} />
+
       <Recolhe titulo="Guarda dos vídeos de correção" resumo={`Guardados por ${guarda.videosDias} dias`} data-testid="combinados-guarda">
         <TextoDestacado compacto texto={"Os vídeos que os alunos enviam para você corrigir são apagados depois deste prazo. A correção e o seu comentário continuam. Vale para todos os seus alunos."} />
         <Opcoes rotulo="Guardar o vídeo por">
@@ -398,10 +400,10 @@ export default function Combinados() {
       <Link to="/treinador/automacoes" className="block mt-3">
         <Card className="flex items-center justify-between gap-3">
           <div>
-            <div className="font-bold text-[0.9375rem]">Avisos automáticos</div>
+            <div className="font-bold text-corpo">Avisos automáticos</div>
             <TextoDestacado compacto className="mt-1" texto={"Lembretes de pagamento, check-in, resumo e mais. Também dá para ligar ou desligar por aluno."} />
           </div>
-          <IconChevronRight size={16} color="rgb(var(--c-muted))" />
+          <IconChevronRight size={16} color="rgb(var(--cor-texto-2))" />
         </Card>
       </Link>
     </div>

@@ -5,11 +5,11 @@ import PlanosPagamento from "../../components/PlanosPagamento";
 import VendasAvulsas from "../../components/VendasAvulsas";
 import ConfigPix from "../../components/ConfigPix";
 import { useFinanceiro, useAlunos, useApiPost, useRegistrarContato } from "../../hooks/useData";
-import { Card, Spinner, EmptyState, ErrorState, Sheet, PrimaryButton, OutlineButton, SectionLabel, inputCls, ListaSkeleton, Campo, Chip, Recolhe } from "../../components/ui";
+import { Abas, Dinheiro, Card, Spinner, EmptyState, ErrorState, Sheet, PrimaryButton, OutlineButton, SectionLabel, inputCls, ListaSkeleton, Campo, Chip, Recolhe, BotaoPequeno } from "../../components/ui";
 import DecisaoCobranca from "../../components/DecisaoCobranca";
 import { agruparCobrancas, resumoDaLinha } from "../../lib/cobranca";
 import { useToast } from "../../components/Toast";
-import { formatBRL, formatDateBR, hojeISO, reaisParaCentavos, centavosParaCampo } from "../../lib/format";
+import { formatBRL, formatDateBR, hojeLocal, reaisParaCentavos, centavosParaCampo } from "../../lib/format";
 import { apiGet } from "../../lib/api";
 import { montarCSV, baixarArquivo, reaisCSV } from "../../lib/csv";
 import { useAuth } from "../../hooks/useAuth";
@@ -72,25 +72,28 @@ export default function Financeiro() {
   };
 
   const resumo = data?.resumo;
-  const pendencias = data?.pendencias || [];
+  // Vindo da ficha do aluno (?aluno=ID, sem nova=1): a lista mostra só as cobranças dele, com um jeito de voltar a ver todas.
+  const [params, setParams] = useSearchParams();
+  const filtroAluno = params.get("nova") ? null : params.get("aluno");
+  const doAluno = (l) => (filtroAluno ? l.filter((x) => x.alunoId === filtroAluno) : l);
+  const pendencias = doAluno(data?.pendencias || []);
   const telefoneDe = (alunoId) => (alunos || []).find((a) => a.id === alunoId)?.telefone;
-  const pagos = data?.pagos || [];
-  const faltaCobrar = (data?.semCobranca?.itens || []).filter((s) => !feitos.includes(s.alunoId));
+  const pagos = doAluno(data?.pagos || []);
+  const faltaCobrar = doAluno(data?.semCobranca?.itens || []).filter((s) => !feitos.includes(s.alunoId));
   const faltaTotal = Math.max(0, (data?.semCobranca?.total || 0) - (data?.semCobranca?.itens?.length || 0) + faltaCobrar.length);
   const alunosAtivos = (alunos || []).filter(alunoAtivo);
 
   const abrir = () => {
-    setForm({ alunoId: "", referencia: referenciaDoMes(), data: hojeISO(5), valor: treinador?.mensalidadeAluno ? centavosParaCampo(treinador.mensalidadeAluno) : "" });
+    setForm({ alunoId: "", referencia: referenciaDoMes(), data: hojeLocal(5), valor: treinador?.mensalidadeAluno ? centavosParaCampo(treinador.mensalidadeAluno) : "" });
     setAberto(true);
   };
 
   // Vindo das ações rápidas (?nova=1&aluno=ID): abre a nova cobrança já com o aluno escolhido.
-  const [params, setParams] = useSearchParams();
   useEffect(() => {
     if (!params.get("nova") || !alunos) return;
     const alunoId = params.get("aluno") || "";
     const al = alunos.find((x) => x.id === alunoId);
-    setForm({ alunoId, referencia: referenciaDoMes(), data: hojeISO(5), valor: al?.mensalidadeValor != null ? centavosParaCampo(al.mensalidadeValor) : treinador?.mensalidadeAluno ? centavosParaCampo(treinador.mensalidadeAluno) : "" });
+    setForm({ alunoId, referencia: referenciaDoMes(), data: hojeLocal(5), valor: al?.mensalidadeValor != null ? centavosParaCampo(al.mensalidadeValor) : treinador?.mensalidadeAluno ? centavosParaCampo(treinador.mensalidadeAluno) : "" });
     setAberto(true);
     setAba("cobrancas");
     setParams({}, { replace: true });
@@ -109,13 +112,12 @@ export default function Financeiro() {
     setSalvando(true);
     try {
       const centavosForm = reaisParaCentavos(form.valor);
-      const reais = centavosForm === null || centavosForm === undefined ? centavosForm : centavosForm / 100;
-      if (reais !== null && (!Number.isFinite(reais) || reais < 0)) {
-        toast("Valor inválido.");
+      if (!Number.isFinite(centavosForm) || centavosForm <= 0) {
+        toast("Informe o valor da cobrança.");
         setSalvando(false);
         return;
       }
-      await post("/api/pagamentos", { alunoId: form.alunoId, referencia: form.referencia.trim(), data: form.data, valor: reais === null ? null : Math.round(reais * 100) });
+      await post("/api/pagamentos", { alunoId: form.alunoId, referencia: form.referencia.trim(), data: form.data, valor: centavosForm });
       toast("Cobrança registrada. O aluno vê no app.", "feito");
       setAberto(false);
       refetch();
@@ -135,6 +137,21 @@ export default function Financeiro() {
       refetch();
     } catch (err) {
       toast(err.message || "Não foi possível atualizar a cobrança.");
+    } finally {
+      setMarcando(null);
+    }
+  };
+
+  // Não encontrou o Pix que o aluno avisou: o treino dele volta a pausar na hora e ele é avisado.
+  const recusar = async (p) => {
+    setMarcando(p.id);
+    try {
+      await post("/api/pagamentos?acao=recusar", { id: p.id });
+      toast("Aviso recusado. O treino do aluno voltou a pausar e ele foi avisado.", "ok");
+      setDecidindo(null);
+      refetch();
+    } catch (err) {
+      toast(err.message || "Não foi possível recusar o aviso.");
     } finally {
       setMarcando(null);
     }
@@ -189,12 +206,12 @@ export default function Financeiro() {
   const linhas = (itens) => itens.map((p) => (
     <div key={p.id} className="f-linha !items-start justify-between gap-3">
       <div className="min-w-0">
-        <div className="font-bold text-[0.78125rem] break-words">{p.alunoNome}</div>
-        <div className="text-[0.75rem] text-muted mt-0.5">{p.referencia}{p.valor ? ` · ${formatBRL(p.valor)}` : ""}</div>
-        <div className={`text-[0.75rem] font-bold mt-0.5 ${p.grupo === "atrasada" ? "text-coral" : "text-muted"}`}>{resumoDaLinha(p)}</div>
-        {p.avisoPagamentoEm && <div className="text-[0.75rem] font-bold text-greenText mt-0.5">Aluno avisou que pagou. Confira no Pix.</div>}
+        <div className="font-bold text-legenda break-words">{p.alunoNome}</div>
+        <div className="text-legenda text-texto-2 mt-0.5">{p.referencia}{p.valor ? ` · ${formatBRL(p.valor)}` : ""}</div>
+        <div className={`text-legenda font-bold mt-0.5 ${p.grupo === "atrasada" ? "text-erro" : "text-texto-2"}`}>{resumoDaLinha(p)}</div>
+        {p.avisoPagamentoEm && !p.avisoRecusadoEm && <div className="text-legenda font-bold text-marca-texto mt-0.5">Aluno avisou que pagou. Confira no Pix.</div>}
       </div>
-      <button onClick={() => setDecidindo(p)} data-testid={`decidir-${p.id}`} aria-label={`Decidir a cobrança de ${p.alunoNome}`} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center flex-shrink-0 toque">Decidir ›</button>
+      <BotaoPequeno onClick={() => setDecidindo(p)} data-testid={`decidir-${p.id}`} aria-label={`Decidir a cobrança de ${p.alunoNome}`} className="flex-shrink-0 toque">Decidir ›</BotaoPequeno>
     </div>
   ));
 
@@ -203,43 +220,54 @@ export default function Financeiro() {
       <Titulo>Financeiro</Titulo>
       <NoCampo>
         <div className="order-2 flex justify-end -mt-[3.1rem] mb-2 relative z-10">
-          <button onClick={abrir} aria-label="Nova cobrança" className="w-[42px] h-[42px] rounded-[12px] flex items-center justify-center toque" style={{ background: "rgb(var(--c-on-marca) / 0.13)" }}>
+          <button onClick={abrir} aria-label="Nova cobrança" className="w-[42px] h-[42px] rounded-controle flex items-center justify-center toque" style={{ background: "rgb(var(--cor-on-marca) / 0.13)" }}>
             <IconPlus size={22} />
           </button>
         </div>
       </NoCampo>
 
       {resumo && (
-        <div className="f-kpis mb-5">
-          <div><div className="numeral text-[1.5rem] truncate text-greenText">{formatBRL(resumo.recebidoMes)}</div><small>Recebido neste mês</small></div>
-          <div><div className="numeral text-[1.5rem] truncate">{formatBRL(resumo.aReceber)}</div><small>A receber</small></div>
-          <div><div className={`numeral text-[1.5rem] truncate ${resumo.atrasado > 0 ? "text-coral" : ""}`}>{formatBRL(resumo.atrasado)}</div><small>{resumo.qtdAtrasadas > 0 ? `Atrasado (${resumo.qtdAtrasadas})` : "Atrasado"}</small></div>
+        <div className="mb-5" data-testid="financeiro-heroi">
+          <div className="text-legenda text-texto-2 font-bold">Recebido neste mês</div>
+          <Dinheiro valor={resumo.recebidoMes} className="block text-display mt-1" />
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-3 text-apoio">
+            <span className="text-texto-2">A receber <Dinheiro valor={resumo.aReceber} className="text-corpo text-texto" /></span>
+            {resumo.atrasado > 0 ? (
+              <span className="inline-flex items-center gap-1.5 rounded-selo bg-erro-fill/15 px-2.5 py-1 text-legenda font-extrabold text-erro whitespace-nowrap">
+                {resumo.qtdAtrasadas > 0 ? `Atrasado (${resumo.qtdAtrasadas})` : "Atrasado"} <Dinheiro valor={resumo.atrasado} className="text-apoio text-texto" />
+              </span>
+            ) : (
+              <span className="text-texto-2">Atrasado <Dinheiro valor={0} className="text-corpo text-texto" /></span>
+            )}
+          </div>
         </div>
       )}
 
       {resumo?.previstoMes > 0 && (
-        <div className="text-[0.8125rem] text-muted -mt-1 mb-4 px-1">
-          Previsto para este mês: <span className="font-bold text-ink">{formatBRL(resumo.previstoMes)}</span>
+        <div className="text-apoio text-texto-2 -mt-1 mb-4 px-1">
+          Previsto para este mês: <Dinheiro valor={resumo.previstoMes} className="text-apoio text-texto" />
         </div>
       )}
 
       {resumo && resumo.mrr != null && <SaudeDoCaixa resumo={resumo} />}
 
-      <nav aria-label="Seções do financeiro" className="f-abas-folha mb-4" role="tablist">
-        {ABAS_FINANCEIRO.filter(([v]) => v !== "vendas" || treinador?.vendasAtivas !== false).map(([v, r]) => (
-          <button key={v} role="tab" aria-selected={aba === v} onClick={() => setAba(v)}>{r}</button>
-        ))}
-      </nav>
+      <Abas abas={ABAS_FINANCEIRO.filter(([v]) => v !== "vendas" || treinador?.vendasAtivas !== false)} valor={aba} onChange={setAba} rotulo="Seções do financeiro" className="mb-4" />
 
       {aba === "cobrancas" && (
         <>
+          {filtroAluno && (
+            <div className="flex items-center justify-between gap-3 mb-3 rounded-cartao bg-superficie px-3.5 py-2.5" data-testid="filtro-aluno">
+              <span className="text-apoio">Só de <b>{(alunos || []).find((a) => a.id === filtroAluno)?.nome || "este aluno"}</b></span>
+              <BotaoPequeno onClick={() => setParams({}, { replace: true })}>Ver todos</BotaoPequeno>
+            </div>
+          )}
           {!treinador?.pix?.chave && (
             <Card className="mb-4 !p-3.5">
-              <div className="text-[0.75rem] font-bold">Cadastre sua chave Pix</div>
-              <div className="text-[0.75rem] text-muted mt-1 leading-relaxed">Sem ela o aluno não vê QR code nem copia e cola para pagar.</div>
-              <button onClick={() => setAba("pix")} className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center mt-1">
+              <div className="text-legenda font-bold">Cadastre sua chave Pix</div>
+              <div className="text-legenda text-texto-2 mt-1 leading-relaxed">Sem ela o aluno não vê QR code nem copia e cola para pagar.</div>
+              <BotaoPequeno onClick={() => setAba("pix")} className="mt-1">
                 Cadastrar na aba Pix
-              </button>
+              </BotaoPequeno>
             </Card>
           )}
 
@@ -255,15 +283,15 @@ export default function Financeiro() {
                 {faltaCobrar.map((s) => (
                   <div key={s.alunoId} className="f-linha justify-between gap-3">
                     <div className="min-w-0">
-                      <div className="font-bold text-[0.78125rem] break-words">{s.alunoNome}</div>
-                      <div className="text-[0.75rem] text-muted mt-0.5">{s.referencia} · vence {formatDateBR(s.data)}</div>
+                      <div className="font-bold text-legenda break-words">{s.alunoNome}</div>
+                      <div className="text-legenda text-texto-2 mt-0.5">{s.referencia} · vence {formatDateBR(s.data)}</div>
                     </div>
                     <button
                       onClick={() => cobrarJa(s)}
                       disabled={cobrando === s.alunoId}
                       data-testid={`cobrar-ja-${s.alunoId}`}
                       aria-label={`Cobrar ${formatBRL(s.valor)} de ${s.alunoNome}`}
-                      className="min-h-[44px] px-3.5 rounded-[12px] border border-line font-extrabold text-[0.8125rem] text-greenText flex-shrink-0 toque disabled:opacity-50"
+                      className="min-h-[44px] px-3.5 rounded-controle border border-linha font-extrabold text-apoio text-marca-texto flex-shrink-0 toque disabled:opacity-50"
                     >
                       Cobrar {formatBRL(s.valor)}
                     </button>
@@ -288,9 +316,9 @@ export default function Financeiro() {
                 </Recolhe>
               ) : (
                 <section key={g.id} data-testid={`cobranca-${g.id}`} aria-label={g.titulo} className="mt-3">
-                  <div className="flex items-baseline justify-between text-[0.75rem] font-extrabold tracking-wider uppercase text-muted">
+                  <div className="flex items-baseline justify-between text-legenda font-extrabold tracking-wider uppercase text-texto-2">
                     <span>{g.titulo} ({g.itens.length})</span>
-                    <span className={g.id === "atrasada" ? "text-coral" : ""}>{formatBRL(g.total)}</span>
+                    <Dinheiro valor={g.total} className="text-apoio text-texto" />
                   </div>
                   {linhas(g.itens)}
                 </section>
@@ -305,18 +333,18 @@ export default function Financeiro() {
                 {pagos.map((p) => (
                   <div key={p.id} className="f-linha justify-between gap-3">
                     <div className="min-w-0">
-                      <div className="font-bold text-[0.78125rem] break-words">{p.alunoNome}</div>
-                      <div className="text-[0.75rem] text-muted mt-0.5">
+                      <div className="font-bold text-legenda break-words">{p.alunoNome}</div>
+                      <div className="text-legenda text-texto-2 mt-0.5">
                         {p.referencia} · {formatDateBR(p.data)}
                       </div>
                     </div>
                     <div className="flex flex-col items-end flex-shrink-0">
-                      <button onClick={() => navigate(`/treinador/recibo/${p.id}`)} className="f-btn-sm f-btn-s btn-3d justify-center">
+                      <BotaoPequeno onClick={() => navigate(`/treinador/recibo/${p.id}`)}>
                         Recibo
-                      </button>
-                      <button onClick={() => marcar(p.id, "pendente")} disabled={marcando === p.id} className="f-btn-sm f-btn-s btn-3d justify-center disabled:opacity-50">
+                      </BotaoPequeno>
+                      <BotaoPequeno onClick={() => marcar(p.id, "pendente")} disabled={marcando === p.id}>
                         Reabrir
-                      </button>
+                      </BotaoPequeno>
                     </div>
                   </div>
                 ))}
@@ -325,7 +353,7 @@ export default function Financeiro() {
           )}
 
           <div className="mt-6">
-            <OutlineButton onClick={() => { const h = hojeISO(); setExportando({ de: h.slice(0, 8) + "01", ate: h }); }}>Exportar para o contador (planilha)</OutlineButton>
+            <OutlineButton onClick={() => { const h = hojeLocal(); setExportando({ de: h.slice(0, 8) + "01", ate: h }); }}>Exportar para o contador (planilha)</OutlineButton>
           </div>
         </>
       )}
@@ -344,18 +372,19 @@ export default function Financeiro() {
           onPago={() => marcar(decidindo.id, "pago")}
           onCobrar={() => cobrar(decidindo)}
           onPrazo={(dias) => prorrogar(decidindo, dias)}
+          onRecusar={() => recusar(decidindo)}
           onClose={() => setDecidindo(null)}
         />
       )}
 
       {exportando && (
         <Sheet title="Exportar cobranças" onClose={() => setExportando(null)}>
-          <div className="text-[0.8125rem] text-muted -mt-1 mb-3 leading-relaxed">Planilha (CSV, abre no Excel) com todas as cobranças que vencem no período: aluno, valor, situação e data do pagamento.</div>
+          <div className="text-apoio text-texto-2 -mt-1 mb-3 leading-relaxed">Planilha (CSV, abre no Excel) com todas as cobranças que vencem no período: aluno, valor, situação e data do pagamento.</div>
           <div className="grid grid-cols-2 gap-2.5">
-            <label className="block text-[0.75rem] font-bold text-muted">De<input type="date" className={inputCls} value={exportando.de} onChange={(e) => setExportando({ ...exportando, de: e.target.value })} /></label>
-            <label className="block text-[0.75rem] font-bold text-muted">Até<input type="date" className={inputCls} value={exportando.ate} onChange={(e) => setExportando({ ...exportando, ate: e.target.value })} /></label>
+            <label className="block text-legenda font-bold text-texto-2">De<input type="date" className={inputCls} value={exportando.de} onChange={(e) => setExportando({ ...exportando, de: e.target.value })} /></label>
+            <label className="block text-legenda font-bold text-texto-2">Até<input type="date" className={inputCls} value={exportando.ate} onChange={(e) => setExportando({ ...exportando, ate: e.target.value })} /></label>
           </div>
-          <PrimaryButton onClick={exportar} disabled={gerando || !exportando.de || !exportando.ate}>{gerando ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : "Baixar planilha"}</PrimaryButton>
+          <PrimaryButton onClick={exportar} disabled={gerando || !exportando.de || !exportando.ate}>{gerando ? <Spinner size={16} color="rgb(var(--cor-on-marca))" /> : "Baixar planilha"}</PrimaryButton>
         </Sheet>
       )}
 
@@ -390,8 +419,13 @@ export default function Financeiro() {
             <Campo rotulo="Vencimento">
               <input id="venc" className={inputCls} type="date" value={form.data} onChange={(e) => setForm({ ...form, data: e.target.value })} />
             </Campo>
+            <div data-testid="previa-cobranca" className="rounded-cartao bg-superficie-2 px-3.5 py-3">
+              <div className="text-selo font-extrabold tracking-wide uppercase text-texto-2">O aluno recebe</div>
+              <div className="font-bold text-corpo mt-1">{form.referencia.trim() || "Referência"}{reaisParaCentavos(form.valor) > 0 ? ` · ${formatBRL(reaisParaCentavos(form.valor))}` : ""}</div>
+              <div className="text-apoio text-texto-2 mt-0.5">{form.data ? `Vence em ${formatDateBR(form.data)}. ` : ""}Ele vê no app o Pix para pagar e avisa com um toque quando pagar.</div>
+            </div>
             <PrimaryButton onClick={criar} disabled={salvando}>
-              {salvando ? <Spinner size={16} color="rgb(var(--c-on-marca))" /> : "Registrar cobrança"}
+              {salvando ? <Spinner size={16} color="rgb(var(--cor-on-marca))" /> : "Registrar cobrança"}
             </PrimaryButton>
             <OutlineButton onClick={() => setAberto(false)}>Cancelar</OutlineButton>
           </div>
@@ -402,6 +436,32 @@ export default function Financeiro() {
 }
 
 // Painel curto do que o personal precisa para decidir no financeiro: recorrência, comparação, o que vem aí e onde está o vazamento.
+// Colunas do caixa na cor da marca: mês passado, este mês (cheia) e o previsto (contorno). O valor vai dentro do gráfico e o
+// rótulo de texto descreve tudo para leitor de tela. Sem nenhum valor, não desenha nada.
+function ColunasCaixa({ anterior, atual, previsto }) {
+  const colunas = [["Mês passado", anterior || 0, false], ["Este mês", atual || 0, false], ...(previsto > 0 ? [["Previsto", previsto, true]] : [])];
+  const maior = Math.max(...colunas.map((c) => c[1]));
+  if (!(maior > 0)) return null;
+  const rotulo = colunas.map((c) => `${c[0]}: ${formatBRL(c[1])}`).join("; ");
+  const W = 300, H = 110, base = 92, larg = 56, passo = W / colunas.length;
+  return (
+    <svg role="img" aria-label={`Caixa em colunas. ${rotulo}`} viewBox={`0 0 ${W} ${H}`} className="w-full px-3.5 mt-1 mb-2" style={{ maxHeight: 130 }} data-testid="colunas-caixa">
+      <line x1="0" x2={W} y1={base} y2={base} stroke="rgb(var(--cor-linha))" strokeWidth="1" />
+      {colunas.map(([nome, v, contorno], i) => {
+        const h = Math.max(2, Math.round((v / maior) * 62));
+        const x = passo * i + (passo - larg) / 2;
+        return (
+          <g key={nome}>
+            <rect x={x} y={base - h} width={larg} height={h} rx="4" fill={contorno ? "none" : "rgb(var(--cor-marca))"} stroke="rgb(var(--cor-marca))" strokeWidth={contorno ? 1.5 : 0} />
+            <text x={x + larg / 2} y={base - h - 6} textAnchor="middle" fontSize="11" fontWeight="800" fill="rgb(var(--cor-texto))">{formatBRL(v).replace(/\s| /g, " ")}</text>
+            <text x={x + larg / 2} y={base + 14} textAnchor="middle" fontSize="11" fontWeight="700" fill="rgb(var(--cor-texto-2))">{nome}</text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
 function SaudeDoCaixa({ resumo: r }) {
   const dif = r.recebidoMesAnterior > 0 ? Math.round(((r.recebidoMes - r.recebidoMesAnterior) / r.recebidoMesAnterior) * 100) : null;
   const linhas = [
@@ -412,14 +472,15 @@ function SaudeDoCaixa({ resumo: r }) {
   if (r.alunosSemMensalidade > 0) linhas.push({ rotulo: "Sem mensalidade definida", valor: String(r.alunosSemMensalidade), nota: "Alunos ativos que não geram cobrança", tom: "atencao" });
   return (
     <Recolhe titulo="Saúde do caixa" resumo={`Recorrente ${formatBRL(r.mrr)}${r.alunosAtrasados > 0 ? ` · inadimplência ${r.inadimplenciaPct}%` : ""}`} semPadding className="mb-4" data-testid="saude-caixa">
+      <ColunasCaixa anterior={r.recebidoMesAnterior} atual={r.recebidoMes} previsto={r.previstoMes} />
       <ul className="px-3.5 pb-1.5">
         {linhas.map((l) => (
           <li key={l.rotulo} className="f-linha !items-start">
             <div className="g">
-              <b className="!text-[0.875rem]">{l.rotulo}</b>
-              {l.nota && <span className={`s ${l.tom === "ruim" ? "!text-coral" : ""}`}>{l.nota}</span>}
+              <b className="!text-corpo">{l.rotulo}</b>
+              {l.nota && <span className={`s ${l.tom === "ruim" ? "!text-erro" : ""}`}>{l.nota}</span>}
             </div>
-            <div className={`numeral text-[1.25rem] flex-shrink-0 ${l.tom === "ruim" ? "text-coral" : ""}`}>{l.valor}</div>
+            <div className="numeral text-numero-medio flex-shrink-0">{l.valor}</div>
           </li>
         ))}
       </ul>

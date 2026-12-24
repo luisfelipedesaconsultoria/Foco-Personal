@@ -29,3 +29,18 @@ jobs:
         run: |
           npm ci
           npm run build
+      - name: Orçamento do pacote de abertura (falha se passar do teto; o relatório vai como artefato)
+        run: npm run orcamento
+      - name: Guardar o relatório do orçamento
+        uses: actions/upload-artifact@v4
+        with:
+          name: orcamento-bundle
+          path: dist/orcamento-bundle.json
+      - name: ESLint (variável inexistente, Hook fora de lugar)
+        run: npm run lint
+      - name: Testes do front (cores da marca, idade, cache, treino sem sinal, Pix, CSV)
+        run: npm run test:front
+      - name: Livro de migrações (numeração e registro)
+        run: node scripts/migracoes.mjs
+      - name: Travas do Padrão Foco v3 (sem hex solto, tamanho/raio em colchetes, degradê, sombra grande, emoji)
+        run: node scripts/travas-design.mjs

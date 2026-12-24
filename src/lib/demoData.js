@@ -2,10 +2,10 @@
 // usuário escolhe "Continuar em modo demonstração" no login. Nenhuma chamada
 // de API acontece nesse modo.
 
-export const demoTreinador = { id: "demo-treinador", logoUrl: null, planosPagamento: [{ id: "mensal", nome: "Mensal", valor: 14990, meses: 1, descricao: "" }, { id: "trimestral", nome: "Trimestral", valor: 39900, meses: 3, descricao: "" }, { id: "aula-avulsa", nome: "Aula avulsa", valor: 15000, meses: 1, descricao: "", tipo: "aula" }, { id: "pacote-aulas", nome: "Pacote de aulas", valor: 12000, meses: 1, descricao: "", tipo: "pacote", validadeDias: 90 }], nome: "Luis Felipe", marca: "GO ON Digital Fit", brandColor: "rgb(var(--c-marca))", vitrine: null, toleranciaAtrasoDias: 0, gamificacao: true, regras: { bloqueio: { ativo: true, toleranciaDias: 0 }, falta: { ativo: true, avisoHoras: 24, reporDias: 14, semAviso: "perde" } } };
+export const demoTreinador = { id: "demo-treinador", logoUrl: null, planosPagamento: [{ id: "mensal", nome: "Mensal", valor: 14990, meses: 1, descricao: "" }, { id: "trimestral", nome: "Trimestral", valor: 39900, meses: 3, descricao: "" }, { id: "aula-avulsa", nome: "Aula avulsa", valor: 15000, meses: 1, descricao: "", tipo: "aula" }, { id: "pacote-aulas", nome: "Pacote de aulas", valor: 12000, meses: 1, descricao: "", tipo: "pacote", validadeDias: 90 }], nome: "Marcos Teixeira", marca: "Studio Vértice", brandColor: "rgb(var(--cor-marca))", vitrine: null, toleranciaAtrasoDias: 0, gamificacao: true, regras: { bloqueio: { ativo: true, toleranciaDias: 0 }, falta: { ativo: true, avisoHoras: 24, reporDias: 14, semAviso: "perde" } } };
 
 export const demoAlunos = [
-  { id: "demo-1", treinadorId: "demo-treinador", nome: "Rebeca Vaz", tipo: "consultoria", status: "ativo", nivel: "iniciante", objetivo: "emagrecimento", idade: 29, fcMaxAuto: 188, fcMaxEfetiva: 188, rotina: [{ dia: 2, hora: null }, { dia: 4, hora: null }, { dia: 6, hora: null }], pesoKg: 68, metaPesoKg: 90, genero: "feminino", diasSemTreinar: 0, comTreino: true, gamificacao: true, toleranciaAtrasoDias: 0, treinadorNome: "Luis Felipe" },
+  { id: "demo-1", treinadorId: "demo-treinador", nome: "Rebeca Vaz", tipo: "consultoria", status: "ativo", nivel: "iniciante", objetivo: "emagrecimento", idade: 29, fcMaxAuto: 188, fcMaxEfetiva: 188, rotina: [{ dia: 2, hora: null }, { dia: 4, hora: null }, { dia: 6, hora: null }], pesoKg: 68, metaPesoKg: 90, genero: "feminino", diasSemTreinar: 0, comTreino: true, gamificacao: true, toleranciaAtrasoDias: 0, treinadorNome: "Marcos Teixeira" },
   { id: "demo-2", treinadorId: "demo-treinador", nome: "João Pedro", tipo: "presencial", status: "ativo", nivel: "avancado", objetivo: "hipertrofia", idade: 34, dataNascimento: "1992-04-18", fcMaxAuto: 184, fcMaxEfetiva: 184, rotina: [{ dia: 1, hora: "18:00" }, { dia: 3, hora: "18:00" }, { dia: 5, hora: "07:00" }], mensagensNaoLidas: 2, pesoKg: 82, genero: "masculino", diasSemTreinar: 9, comTreino: true },
   { id: "demo-3", treinadorId: "demo-treinador", nome: "Marina Costa", tipo: "consultoria", status: "ativo", idade: 26, pesoKg: 60, genero: "feminino", diasSemTreinar: null, comTreino: false },
   { id: "demo-4", treinadorId: "demo-treinador", nome: "Paulo Rocha", tipo: "presencial", status: "ativo", nivel: "intermediario", objetivo: "forca", idade: 41, pesoKg: 82, genero: "masculino", diasSemTreinar: 3, comTreino: true },
@@ -32,9 +32,8 @@ export const demoVitrine = {
     { id: "d2", tipo: "aviso", ativo: true, titulo: "Semana de teste de carga", texto: "Na quinta vamos testar 8 repetições máximas. Traga a ficha." },
     { id: "d3", tipo: "link", ativo: true, titulo: "Agenda das aulas", texto: "Marque seu horário da semana.", url: "https://exemplo.com/agenda", rotulo: "Marcar" },
   ],
-  painel: { ocultos: [] },
 };
-export const demoAluno = { ...demoAlunos[0], treinadorNome: "Luis Felipe", treinadorFotoUrl: null, marca: "GO ON Digital Fit", vitrine: demoVitrine };
+export const demoAluno = { ...demoAlunos[0], treinadorNome: "Marcos Teixeira", treinadorFotoUrl: null, marca: "Studio Vértice", vitrine: demoVitrine };
 
 // Regras e combinados (modo demonstração): o personal usa bloqueio por atraso e faltas com reposição.
 const demoEfetivas = {
@@ -53,7 +52,8 @@ const demoCombinados = [
   { id: "bloqueio", titulo: "Mensalidade", texto: "Se a mensalidade passar do vencimento, o treino fica pausado até o pagamento ser confirmado." },
   { id: "falta", titulo: "Faltas e reposição", texto: "Se não puder ir, avise pelo app 1 dia antes: a aula vira reposição, e você marca com seu personal em até 14 dias. Avisando em cima da hora ou faltando sem avisar, a aula é considerada dada." },
 ];
-for (const a of demoAlunos) a.regras = { proprias: {}, efetivas: demoEfetivas, combinados: demoCombinados, aceite: { exigido: true, aceito: false, pendente: true, desatualizado: false, em: null } };
+// Só a Rebeca (a conta de aluno da demonstração) tem o aceite pendente, para dar para ver o fluxo; os demais já confirmaram.
+for (const [i, a] of demoAlunos.entries()) a.regras = { proprias: {}, efetivas: demoEfetivas, combinados: demoCombinados, aceite: i === 0 ? { exigido: true, aceito: false, pendente: true, desatualizado: false, em: null } : { exigido: true, aceito: true, pendente: false, desatualizado: false, em: new Date(Date.now() - (20 + i) * 86400000).toISOString() } };
 demoAlunos[0].dataNascimento = "1996-08-14";
 demoAluno.regras = { bloqueio: demoEfetivas.bloqueio, falta: demoEfetivas.falta, treino: { trocaExercicio: true }, cardio: { extra: true }, movimento: { assinatura: "firme" } };
 demoAluno.combinados = demoCombinados;
@@ -75,7 +75,9 @@ export const demoNotificacoes = [
   { id: "n3", titulo: "Validação semanal", corpo: "Como foi sua semana? Toque para responder.", tipo: "checkin", enviadoEm: haHoras(90), lido: false, curtidas: 2 },
 ];
 
+const diaRel = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
 export const demoPagamentos = [
+  { id: "pg0", referencia: "Mensalidade — dezembro", status: "pendente", data: diaRel(3), valor: 18000 },
   { id: "pg1", referencia: "Mensalidade — agosto", status: "pago", data: "2026-08-12" },
   { id: "pg2", referencia: "Mensalidade — julho", status: "pago", data: "2026-07-12" },
   { id: "pg3", referencia: "Mensalidade — junho", status: "pago", data: "2026-06-12" },
@@ -145,7 +147,6 @@ export const demoFaltas = {
 };
 
 // Cobranças em aberto, com as datas contadas a partir de hoje e a decisão que o servidor calcula (grupo, quando o treino pausa, cobrado há N dias).
-const diaRel = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
 export const demoPendencias = [
   { id: "pd1", alunoId: "demo-2", alunoNome: "João Pedro", referencia: "Mensalidade — dezembro", data: diaRel(-5), valor: 15000, grupo: "atrasada", atrasoDias: 5, venceEmDias: 0, acesso: { ativo: true, pausado: true, pausaEm: diaRel(-4) }, cobradoHa: 2 },
   { id: "pd2", alunoId: "demo-3", alunoNome: "Marina Costa", referencia: "Mensalidade — dezembro", data: diaRel(-1), valor: 18000, grupo: "atrasada", atrasoDias: 1, venceEmDias: 0, acesso: { ativo: true, pausado: false, pausaEm: diaRel(0) }, cobradoHa: null },
@@ -168,7 +169,7 @@ export const demoHRSessions = {
 // --- Unificação com o GO-ON: admin da plataforma + prescrição de treino ---
 
 export const demoTreinadoresAdmin = [
-  { id: "t1", nome: "Luis Felipe", marca: "GO ON Digital Fit", email: "luis@goon.com", plano: "ativo", estado: "ativo", trialTerminaEm: null, planoAte: "2027-01-02T12:00:00Z", mensalidade: 2990, totalAlunos: 42, alunosAtivos: 38, createdAt: "2026-02-10T00:00:00Z" },
+  { id: "t1", nome: "Marcos Teixeira", marca: "Studio Vértice", email: "marcos@studiovertice.exemplo", plano: "ativo", estado: "ativo", trialTerminaEm: null, planoAte: "2027-01-02T12:00:00Z", mensalidade: 2990, totalAlunos: 42, alunosAtivos: 38, createdAt: "2026-02-10T00:00:00Z" },
   { id: "t2", nome: "Camila Rocha", marca: "Camila Treina", email: "camila@camila.com", plano: "trial", estado: "trial", trialTerminaEm: "2026-12-10T00:00:00Z", planoAte: null, mensalidade: 2990, totalAlunos: 6, alunosAtivos: 5, createdAt: "2026-11-20T00:00:00Z" },
   { id: "t3", nome: "Dani Costa", marca: "Studio Dani", email: "dani@studiodani.com", plano: "ativo", estado: "em_atraso", trialTerminaEm: null, planoAte: new Date(Date.now() - 3 * 86400000).toISOString(), mensalidade: 2990, totalAlunos: 14, alunosAtivos: 11, createdAt: "2026-08-05T00:00:00Z" },
 ];
@@ -177,12 +178,14 @@ export const demoTreinadoresAdmin = [
 export const demoAssinatura = {
   plano: { id: "foco", nome: "Foco Personal", recursos: ["Alunos ilimitados, programas A/B/C e biblioteca com vídeos", "Cobrança por Pix com lembretes automáticos e recibos", "Avaliação física personalizada, com fotos e laudo", "Avisos no celular do aluno, recado em vídeo e correção de execução", "Sala de cardio ao vivo com zonas de frequência"] },
   estado: "ativo",
-  diasRestantes: 28,
+  diasRestantes: 4, // faltando poucos dias: a tela mostra como pagar (Pix com o valor) e o pedido de renovação
   somenteLeitura: false,
   valor: 2990,
   trialTerminaEm: null,
-  planoAte: "2027-01-02T12:00:00Z",
+  planoAte: new Date(Date.now() + 4 * 86400000).toISOString(),
   solicitada: false,
+  recusada: false,
+  avisadaEm: null,
   pix: { chave: "pagamentos@focopersonal.exemplo" },
   pagamentos: [
     { id: "ap2", valor: 2990, referencia: "dez/2026", periodoAte: "2027-01-02T12:00:00Z", pagoEm: "2026-12-02T12:00:00Z" },
@@ -220,8 +223,8 @@ export const demoAdminConfig = {
 };
 
 const demoPagamentosAdmin = [
-  { id: "ap3", treinadorId: "t1", treinador: "GO ON Digital Fit", valor: 2990, referencia: "dez/2026", periodoAte: emDias(12), origem: "manual", pagoEm: emDias(-18), estornado: false, estornoMotivo: null, estornadoEm: null },
-  { id: "ap2", treinadorId: "t1", treinador: "GO ON Digital Fit", valor: 2990, referencia: "nov/2026", periodoAte: emDias(-18), origem: "manual", pagoEm: emDias(-48), estornado: false, estornoMotivo: null, estornadoEm: null },
+  { id: "ap3", treinadorId: "t1", treinador: "Studio Vértice", valor: 2990, referencia: "dez/2026", periodoAte: emDias(12), origem: "manual", pagoEm: emDias(-18), estornado: false, estornoMotivo: null, estornadoEm: null },
+  { id: "ap2", treinadorId: "t1", treinador: "Studio Vértice", valor: 2990, referencia: "nov/2026", periodoAte: emDias(-18), origem: "manual", pagoEm: emDias(-48), estornado: false, estornoMotivo: null, estornadoEm: null },
   { id: "ap1", treinadorId: "t3", treinador: "Studio Dani", valor: 35880, referencia: "out/2026 +12 meses", periodoAte: emDias(-3), origem: "manual", pagoEm: emDias(-70), estornado: true, estornoMotivo: "Digitei +12 por engano", estornadoEm: emDias(-69) },
 ];
 
@@ -238,7 +241,7 @@ export const demoAdminFinanceiro = () => {
       recebidoMes: 2990,
       recebidoMesAnterior: 2990,
       serie,
-      vencem30: [{ id: "t1", nome: "GO ON Digital Fit", valor: 2990, planoAte: emDias(12), dias: 12 }],
+      vencem30: [{ id: "t1", nome: "Studio Vértice", valor: 2990, planoAte: emDias(12), dias: 12 }],
       vencem30Total: 2990,
       atrasados: [{ id: "t3", nome: "Studio Dani", valor: 2990, planoAte: emDias(-3), estado: "em_atraso", diasAtraso: 3 }],
       emAbertoTotal: 2990,
@@ -251,8 +254,14 @@ export const demoAdminFinanceiro = () => {
 
 export const demoAdminPagamentos = (treinadorId) => demoPagamentosAdmin.filter((p) => p.treinadorId === treinadorId);
 
+// Erros do app e falhas de tarefas automáticas (captura própria, sem dado pessoal).
+export const demoAdminErros = [
+  { id: "e2", origem: "job", area: "lembretesDiarios", mensagem: "Tempo esgotado ao ler os alunos", rota: null, papel: null, versao: "3ab12cd", ocorrencias: 1, primeiraVez: emDias(-1), ultimaVez: emDias(-1) },
+  { id: "e1", origem: "cliente", area: "treinador", mensagem: "Cannot read properties of undefined (reading 'nome')", rota: "/treinador/alunos/:id", papel: "treinador", versao: "3ab12cd", ocorrencias: 4, primeiraVez: emDias(-3), ultimaVez: emDias(-2) },
+];
+
 export const demoAdminRegistro = [
-  { id: "r4", acao: "pagamento", rotulo: "Pagamento registrado", alvoId: "t1", alvoNome: "GO ON Digital Fit", resumo: "Pagamento de R$ 29,90 (dez/2026) de GO ON Digital Fit; plano vale até 02/01/2027", por: "admin@focopersonal.exemplo", em: emDias(-18) },
+  { id: "r4", acao: "pagamento", rotulo: "Pagamento registrado", alvoId: "t1", alvoNome: "Studio Vértice", resumo: "Pagamento de R$ 29,90 (dez/2026) de Studio Vértice; plano vale até 02/01/2027", por: "admin@focopersonal.exemplo", em: emDias(-18) },
   { id: "r3", acao: "config_plano", rotulo: "Regras do plano alteradas", alvoId: null, alvoNome: null, resumo: "Regras do plano: carência 3 → 5 dias", por: "admin@focopersonal.exemplo", em: emDias(-30) },
   { id: "r2", acao: "estorno", rotulo: "Pagamento estornado", alvoId: "t3", alvoNome: "Studio Dani", resumo: "Estorno de R$ 358,80 (out/2026 +12 meses) de Studio Dani; plano passa a vencer em 24/10/2026. Motivo: Digitei +12 por engano", por: "admin@focopersonal.exemplo", em: emDias(-69) },
   { id: "r1", acao: "convite", rotulo: "Treinador cadastrado", alvoId: "t3", alvoNome: "Studio Dani", resumo: "Treinador Studio Dani cadastrado (teste de 14 dias)", por: "admin@focopersonal.exemplo", em: emDias(-90) },
@@ -373,8 +382,6 @@ export function demoTrocarDia(indice) {
   return { success: true, treino: demoTreinoAtual() };
 }
 
-export const demoTreinoAtribuido = demoTreinoAtual();
-
 // "Última vez" de cada exercício, para o modo demonstração mostrar a carga anterior na tela de treino.
 const haDias = (n) => new Date(Date.now() - n * 86400000).toISOString();
 export const demoHistoricoTreino = {
@@ -397,13 +404,15 @@ export const demoHistoricoTreino = {
 export const demoRecados = {
   totalAlunos: 3,
   recados: [
-    { id: "rc1", titulo: "Bem-vindo! Como vamos trabalhar", mensagem: "Assista antes do primeiro treino: explico como o app funciona e o que espero de você nas próximas semanas.", youtubeUrl: "https://www.youtube.com/watch?v=pCPyqW60Wuk", temArquivo: false, pessoal: false, alunoId: null, alunoNome: null, criadoEm: "2026-12-01T12:00:00Z", visto: false, vistos: 2 },
-    { id: "rc2", titulo: "Ajuste na sua execução do agachamento", mensagem: "Olha esse detalhe do joelho.", youtubeUrl: "https://www.youtube.com/watch?v=GgJ_ylhf_ao", temArquivo: false, pessoal: true, alunoId: "demo-1", alunoNome: "Rebeca Vaz", criadoEm: "2026-11-28T12:00:00Z", visto: true, vistos: 1 },
+    { id: "rc1", titulo: "Bem-vindo! Como vamos trabalhar", mensagem: "Assista antes do primeiro treino: explico como o app funciona e o que espero de você nas próximas semanas.", youtubeUrl: null, temArquivo: true, pessoal: false, alunoId: null, alunoNome: null, criadoEm: "2026-12-01T12:00:00Z", visto: false, vistos: 2 },
+    { id: "rc2", titulo: "Ajuste na sua execução do agachamento", mensagem: "Olha esse detalhe do joelho.", youtubeUrl: null, temArquivo: true, pessoal: true, alunoId: "demo-1", alunoNome: "Rebeca Vaz", criadoEm: "2026-11-28T12:00:00Z", visto: true, vistos: 1 },
   ],
 };
 
 export const demoRevisoesVideo = [
-  { id: "rv1", alunoId: "demo-2", alunoNome: "João Pedro", exercicioNome: "Agachamento livre", status: "pendente", analiseIA: "Análise em processamento...", enviadoEm: "2026-11-28T14:00:00Z" },
+  { id: "rv1", alunoId: "demo-2", alunoNome: "João Pedro", exercicioNome: "Agachamento livre", status: "pendente", temVideo: true, enviadoEm: "2026-11-28T14:00:00Z" },
+  { id: "rv2", alunoId: "demo-2", alunoNome: "João Pedro", exercicioNome: "Supino reto", status: "repetir", temVideo: true, comentario: "Desça a barra até o peito, sem rebater. Grave de novo com o celular de lado.", enviadoEm: "2026-11-24T09:30:00Z", resolvidoEm: "2026-11-24T18:00:00Z" },
+  { id: "rv3", alunoId: "demo-2", alunoNome: "João Pedro", exercicioNome: "Levantamento terra", status: "aprovado", temVideo: true, comentario: "Coluna neutra e bom ritmo. Pode subir a carga.", enviadoEm: "2026-11-18T12:00:00Z", resolvidoEm: "2026-11-18T20:00:00Z" },
 ];
 
 // --- Avaliações físicas e progressão (modo demonstração) ---
@@ -545,6 +554,7 @@ demoExercicios.forEach((e, i) => {
 );
 
 export const demoAutomacoes = {
+  alunosComPush: { comAviso: 5, total: 8 },
   regras: [
     { grupo: "voce", id: "t_chegou", nome: "Aluno chegou", descricao: 'Quando o aluno toca em "Cheguei" no app: você sabe que ele está aí e a presença do dia já fica marcada.', ativo: true, padrao: true },
     { grupo: "voce", id: "t_falta", nome: "Aluno vai faltar", descricao: "Quando o aluno avisa pelo app que não vai a um atendimento (só para quem usa a regra de falta e reposição).", ativo: true, padrao: true },
@@ -568,7 +578,7 @@ export const demoAutomacoes = {
     { grupo: "evento", id: "pagamento_confirmado", nome: "Pagamento confirmado", descricao: 'Quando você dá baixa numa mensalidade, o aluno recebe o "recebemos, obrigado".', ativo: true, padrao: true },
     { grupo: "evento", id: "avaliacao_evento", nome: "Avaliação registrada ou comentada", descricao: "O aluno é avisado quando você registra uma avaliação ou comenta a dele.", ativo: true, padrao: true },
     { grupo: "evento", id: "testes_pedido", nome: "Testes pedidos ao aluno", descricao: "Quando o app ou você pede os testes de entrada ao aluno online, ele é avisado e abre o guia de cada teste.", padrao: true },
-    { grupo: "evento", id: "recado", nome: "Recado em vídeo novo", descricao: "Quando você publica um recado em vídeo, o aluno (ou todos) recebem o aviso.", ativo: true, padrao: true },
+    { grupo: "evento", id: "recado", nome: "Vídeo para o aluno novo", descricao: "Quando você publica um vídeo para o aluno, o aluno (ou todos) recebem o aviso.", ativo: true, padrao: true },
     { grupo: "evento", id: "correcao_respondida", nome: "Correção de vídeo respondida", descricao: "O aluno é avisado quando você responde o vídeo de técnica dele.", ativo: true, padrao: true },
     { grupo: "auto", id: "dicas", nome: "Dicas do personal", descricao: "Nos dias que você escolher, cada aluno recebe uma dica sua, escolhida pelo nível e pelo objetivo dele. Ele lê todas em Conta > Dicas do seu personal.", ativo: true, padrao: false },
     { grupo: "auto", id: "testes_lembrete", nome: "Lembrete dos testes pedidos", descricao: "Se o aluno online não fez os testes pedidos, ele recebe um lembrete 3 e 7 dias depois (nunca mais que isso).", padrao: true },
@@ -816,21 +826,12 @@ export function demoAgenda(de, ate, alunoId = null, papel = "treinador") {
   return { de, ate, hoje, eventos: demoAnexarVagas(filtrado.sort((x, y) => (x.quando < y.quando ? -1 : 1)), papel) };
 }
 
-// Os eventos dos próximos 60 dias (início do personal e do aluno).
-export function demoProximosEventos(papel = "treinador") {
-  const ini = new Date();
-  const fim = new Date();
-  fim.setDate(fim.getDate() + 60);
-  const r = demoAgenda(demoIso(ini), demoIso(fim), null, papel);
-  return { de: r.de, ate: r.ate, hoje: r.hoje, eventos: r.eventos.filter((e) => e.tipo === "evento") };
-}
-
 export function demoPresenca(dia) {
   const hoje = demoIso(new Date());
   const presentes = [];
   if (dia <= hoje && (dia === hoje || Number(dia.slice(8, 10)) % 2 === 1)) presentes.push({ alunoId: "demo-1", origem: "treino", origens: ["treino"], manual: false, quando: new Date(`${dia}T07:30:00`).toISOString() });
-  // Hoje o João Pedro apertou "Cheguei" há poucos minutos: o Início do personal mostra "Na academia agora".
-  if (dia === hoje) presentes.push({ alunoId: "demo-2", origem: "chegada", origens: ["chegada"], manual: true, quando: new Date(Date.now() - 8 * 60000).toISOString() });
+  // Hoje o Paulo Rocha apertou "Cheguei" há poucos minutos: o Início do personal mostra "Na academia agora".
+  if (dia === hoje) presentes.push({ alunoId: "demo-4", origem: "chegada", origens: ["chegada"], manual: true, quando: new Date(Date.now() - 8 * 60000).toISOString() });
   else if (dia <= hoje && Number(dia.slice(8, 10)) % 4 === 0) presentes.push({ alunoId: "demo-2", origem: "atendimento", origens: ["atendimento"], manual: false, quando: new Date(`${dia}T19:00:00`).toISOString() });
   for (const [id, marcado] of Object.entries(demoManuais[dia] || {})) {
     if (!marcado) continue;

@@ -68,7 +68,7 @@ console.log("Personal: dispensar até esvaziar e voltar sem nada");
     confere(await esperarTexto("Nada esperando por você", 4000), "sem ações, o painel diz que está tudo em dia");
     confere(await temTexto("Escolher o que o assistente faz"), "e leva às regras");
     await ev(`[...document.querySelectorAll('button')].find((b) => b.innerText.includes('Escolher o que o assistente faz')).click()`);
-    confere(await esperarTexto("Regras e combinados", 6000), "Escolher o que o assistente faz abre Regras e combinados");
+    confere(await esperarTexto("Regras e avisos automáticos", 6000), "Escolher o que o assistente faz abre Regras e avisos automáticos");
   }, { altura: 844 });
   confere(!erros.some(ruido), "sem erros de console");
 }

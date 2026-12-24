@@ -4,6 +4,7 @@ import { useHeartRateMonitor } from "../hooks/useHeartRateMonitor";
 import { useToast } from "../components/Toast";
 import { apiGet, apiPost } from "../lib/api";
 import { manterTelaAcesa } from "../lib/telaAcesa";
+import { aCadaComAbaVisivel } from "../lib/relogioVisivel";
 import { entrarNaSala } from "../lib/salaAoVivo";
 import { estimateMaxHR, getHRZone } from "../lib/calorieCalc";
 import { calcularXP, nivelDoXP, xpAoVivo } from "../lib/gamificacao";
@@ -102,11 +103,11 @@ export function TreinoAlunoProvider({ children, atendimento = null, somenteAtend
   useEffect(() => {
     if (isDemo || atendimento || !aluno?.id) return undefined;
     atualizar();
-    const t = setInterval(atualizar, sala ? (fonte.aguardando ? POLL_PREPARO_MS : POLL_ATIVA_MS) : POLL_OCIOSO_MS);
+    const parar = aCadaComAbaVisivel(atualizar, sala ? (fonte.aguardando ? POLL_PREPARO_MS : POLL_ATIVA_MS) : POLL_OCIOSO_MS);
     const aoVoltar = () => document.visibilityState === "visible" && atualizar();
     document.addEventListener("visibilitychange", aoVoltar);
     return () => {
-      clearInterval(t);
+      parar();
       document.removeEventListener("visibilitychange", aoVoltar);
     };
   }, [isDemo, aluno?.id, sala, fonte.aguardando, atualizar]);
@@ -206,7 +207,7 @@ export function TreinoAlunoProvider({ children, atendimento = null, somenteAtend
       if (isDemo) {
         salaRef.current = { enviar() {}, sair: async () => {} };
       } else if (aulaAtiva.roomCode) {
-        salaRef.current = await entrarNaSala({ treinadorId: aluno.treinadorId, codigo: aulaAtiva.roomCode, alunoId: aluno.id, nome: aluno.nome, fcMax: aluno.fcMax || estimateMaxHR(aluno.idade) });
+        salaRef.current = await entrarNaSala({ treinadorId: aluno.treinadorId, codigo: aulaAtiva.roomCode, alunoId: aluno.id, nome: aluno.nome, fcMax: aluno.fcMax || estimateMaxHR(aluno.idade), criadaEm: aulaAtiva.iniciadaEm ? Date.parse(aulaAtiva.iniciadaEm) : undefined });
       } else {
         salaRef.current = { enviar() {}, sair: async () => {} }; // aula sem sala: a sessão ainda conta na aula
       }

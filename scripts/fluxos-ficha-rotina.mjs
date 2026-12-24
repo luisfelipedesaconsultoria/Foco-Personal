@@ -26,7 +26,10 @@ console.log("Cadastrar aluno: nascimento com idade e FC máxima na hora, e a rot
 {
   const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/alunos/novo&tema=escuro`, async ({ ev, esperarTexto, temTexto, foto }) => {
     confere(await esperarTexto("Cadastrar aluno", 12000), "abre a tela Cadastrar aluno");
-    confere(await ev(`!!document.querySelector('[data-testid="nascimento-fc"]')`), "tem a data de nascimento");
+    confere(!(await ev(`!!document.querySelector('[data-testid="nascimento-fc"]')`)), "a data de nascimento fica recolhida em Mais detalhes");
+    await ev(`document.querySelector('[data-testid="mais-detalhes"] button').click()`);
+    await dormir(300);
+    confere(await ev(`!!document.querySelector('[data-testid="nascimento-fc"]')`), "tem a data de nascimento (em Mais detalhes)");
     confere(await ev(`!!document.querySelector('[data-testid="rotina-semanal"]')`), "tem os dias de treino");
     confere(!(await ev(`!!document.querySelector('[data-testid="idade-calculada"]')`)), "sem data, não mostra idade");
 
@@ -74,7 +77,7 @@ console.log("Perfil do aluno: idade, FC máxima, rotina, botão Mensagens e edi�
     const botao = await texto(ev, '[data-testid="abrir-mensagens"]');
     confere(/Mensagens/.test(botao), "tem o botão Mensagens no perfil");
     confere((await texto(ev, '[data-testid="mensagens-nao-lidas"]')).trim() === "2", "com a contagem de mensagens novas (2)");
-    const abas = await ev(`Array.from(document.querySelectorAll('nav[aria-label="Seções do aluno"] button')).map((b) => b.innerText.trim()).join('|')`);
+    const abas = await ev(`Array.from(document.querySelectorAll('[role="tablist"][aria-label="Seções do aluno"] [role="tab"]')).map((b) => b.innerText.trim()).join('|')`);
     confere(!/Mensagens/.test(abas) && /Resumo/.test(abas), `Mensagens saiu das abas (${abas})`);
     await foto("perfil-mensagens");
 
@@ -154,9 +157,9 @@ console.log("Check-in do mês (aluno): alimentação e bebida alcoólica");
     await clicar(ev, '[data-testid="checkin-alcool-pouco"]');
     await dormir(500);
     confere(await temTexto("6 de 6"), "depois vem o campo livre (6 de 6)");
-    await ev(`(() => { const b = Array.from(document.querySelectorAll('button')).find((x) => /enviar check-in/i.test(x.innerText)); b && b.click(); return !!b; })()`);
+    await ev(`(() => { const b = Array.from(document.querySelectorAll('button')).find((x) => /enviar balanço/i.test(x.innerText)); b && b.click(); return !!b; })()`);
     await dormir(700);
-    confere(await temTexto("Check-in enviado"), "envia");
+    confere(await temTexto("Balanço do mês enviado"), "envia");
   });
   confere(erros.filter(ruido).length === 0, `sem erros de console${erros.filter(ruido).length ? ": " + erros.filter(ruido)[0] : ""}`);
 }

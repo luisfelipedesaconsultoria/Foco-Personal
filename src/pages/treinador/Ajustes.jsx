@@ -38,10 +38,10 @@ export default function Ajustes() {
     <div className="px-[18px] pt-6 pb-8 page-enter">
       <NoCampo><BotaoVoltar onClick={() => navigate(-1)} sobreCampo>Voltar</BotaoVoltar></NoCampo>
       <Titulo>Ajustes da semana</Titulo>
-      <div className="text-[0.8125rem] text-muted mt-1 leading-relaxed">O que os alunos mostraram nos treinos e o app sugere mudar: carga, dor, treino parado e volta de pausa.</div>
+      <div className="text-apoio text-texto-2 mt-1 leading-relaxed">O que os alunos mostraram nos treinos e o app sugere mudar: carga, dor, treino parado e volta de pausa.</div>
 
       {loading ? (
-        <div className="flex justify-center py-12"><Spinner size={24} color="rgb(var(--c-marca))" /></div>
+        <div className="flex justify-center py-12"><Spinner size={24} color="rgb(var(--cor-marca))" /></div>
       ) : error && !data ? (
         <ErrorState message={error} onRetry={reload} />
       ) : !itens.length ? (
@@ -52,7 +52,7 @@ export default function Ajustes() {
         <>
           {aumentos.length > 0 && (
             <PrimaryButton onClick={aprovarTodos} disabled={aprovando} className="mt-5">
-              {aprovando ? <Spinner size={18} color="rgb(var(--c-on-marca))" /> : `Aprovar todos os aumentos (${aumentos.length})`}
+              {aprovando ? <Spinner size={18} color="rgb(var(--cor-on-marca))" /> : `Aprovar todos os aumentos (${aumentos.length})`}
             </PrimaryButton>
           )}
           {precisam.length > 0 && <div className="f-secao mt-6 mb-2.5"><h2>Precisam de você · {precisam.length}</h2></div>}

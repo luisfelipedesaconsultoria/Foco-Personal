@@ -1,3 +1,4 @@
+import { origemDoApp } from "./endereco";
 // Página pública do personal: endereço, preço e mensagem de contato.
 
 export const SERVICOS_MAX = 6;
@@ -12,7 +13,7 @@ export const slugDe = (v) =>
     .replace(/^-+|-+$/g, "")
     .slice(0, 40);
 
-export const urlDaPagina = (slug, origem = typeof window !== "undefined" ? window.location.origin : "") => `${origem}/t/${slug}`;
+export const urlDaPagina = (slug, origem = origemDoApp()) => `${origem}/t/${slug}`;
 
 const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 export const rotuloPreco = (p) => (p == null ? "" : p === 0 ? "Grátis" : brl.format(p));

@@ -11,7 +11,7 @@ import { marcarAluno } from "../../lib/mesa";
 import BotaoVoltar from "../BotaoVoltar";
 import { useMesaVisivel } from "../atendimento/FaixaMesa";
 import { useToast } from "../Toast";
-import { Card, OutlineButton, PrimaryButton, Sheet, Spinner, TextoDestacado } from "../ui";
+import { Card, OutlineButton, PrimaryButton, Sheet, Spinner, TextoDestacado, BotaoPequeno } from "../ui";
 import CaixaInfo from "./CaixaInfo";
 import VideoCinema from "./VideoCinema";
 import { EspacoVideo, Segmentos } from "./TelaExercicio";
@@ -71,15 +71,15 @@ function Entrada({ rotulo, valor, onChange, unidade, passo = 1, placeholder = "0
     onChange(String(novo).replace(".", ","));
   };
   return (
-    <div className="flex-1 min-w-0 rounded-[14px] bg-surface2 border border-line px-2.5 pt-2 pb-2.5">
-      <div className="text-[0.6875rem] font-extrabold tracking-[0.16em] uppercase text-muted">{rotulo}</div>
+    <div className="flex-1 min-w-0 rounded-cartao bg-superficie-2 border border-linha px-2.5 pt-2 pb-2.5">
+      <div className="text-selo font-extrabold tracking-[0.16em] uppercase text-texto-2">{rotulo}</div>
       <div className="flex items-baseline justify-center gap-1.5 h-[46px] [@media(max-height:690px)]:h-[40px]">
-        <input inputMode="decimal" autoComplete="off" value={valor} onChange={(e) => onChange(e.target.value.replace(/[^0-9,.]/g, "").slice(0, 8))} placeholder={placeholder} aria-label={rotulo} data-testid={testid} className="entrada-grande w-full min-w-0 bg-transparent text-center font-display leading-none outline-none placeholder:text-ink/25" style={numFonte} />
-        {unidade && <span className="text-[0.8125rem] font-bold text-muted flex-shrink-0">{unidade}</span>}
+        <input inputMode="decimal" autoComplete="off" value={valor} onChange={(e) => onChange(e.target.value.replace(/[^0-9,.]/g, "").slice(0, 8))} placeholder={placeholder} aria-label={rotulo} data-testid={testid} className="entrada-grande w-full min-w-0 bg-transparent text-center font-display leading-none outline-none placeholder:text-texto/25" style={numFonte} />
+        {unidade && <span className="text-apoio font-bold text-texto-2 flex-shrink-0">{unidade}</span>}
       </div>
       <div className="flex gap-2 mt-1">
-        <button type="button" onClick={() => ajustar(-passo)} aria-label={`Diminuir ${rotulo}`} className="flex-1 h-[44px] [@media(max-height:690px)]:h-[40px] rounded-xl bg-surface border border-line text-[1.375rem] font-bold toque">−</button>
-        <button type="button" onClick={() => ajustar(passo)} aria-label={`Aumentar ${rotulo}`} className="flex-1 h-[44px] [@media(max-height:690px)]:h-[40px] rounded-xl bg-surface border border-line text-[1.375rem] font-bold toque">+</button>
+        <button type="button" onClick={() => ajustar(-passo)} aria-label={`Diminuir ${rotulo}`} className="flex-1 h-[44px] [@media(max-height:690px)]:h-[40px] rounded-controle bg-superficie border border-linha text-titulo font-bold toque">−</button>
+        <button type="button" onClick={() => ajustar(passo)} aria-label={`Aumentar ${rotulo}`} className="flex-1 h-[44px] [@media(max-height:690px)]:h-[40px] rounded-controle bg-superficie border border-linha text-titulo font-bold toque">+</button>
       </div>
     </div>
   );
@@ -216,7 +216,7 @@ export default function SessaoTestes({ aluno, faixaMesa = null }) {
     mudar(n, (x) => ({ ...x, video: null }));
   };
 
-  if (!nome || !def) return <div className="min-h-[100dvh] flex items-center justify-center"><Spinner size={24} color="rgb(var(--c-marca))" /></div>;
+  if (!nome || !def) return <div className="min-h-[100dvh] flex items-center justify-center"><Spinner size={24} color="rgb(var(--cor-marca))" /></div>;
 
   const primeiro = String(aluno.nome).split(" ")[0];
   const validos = nomes.filter((n) => resumoDe(n).atual != null);
@@ -279,14 +279,14 @@ export default function SessaoTestes({ aluno, faixaMesa = null }) {
     const melhoraram = comparaveis.filter((x) => x.mudanca.melhorou === true).length;
     return (
       <div className="min-h-[100dvh] max-w-[420px] mx-auto px-[18px] pt-[calc(1.5rem+env(safe-area-inset-top))] pb-[calc(1.5rem+env(safe-area-inset-bottom))] page-enter" data-testid="testes-salvos">
-        <div className="w-14 h-14 rounded-[16px] bg-greenDim text-greenText mx-auto flex items-center justify-center"><IconCheck size={26} /></div>
-        <h1 className="font-display uppercase text-center text-[1.75rem] leading-tight mt-3" style={numFonte}>Resultado de {primeiro}</h1>
-        <p className="text-center text-[0.8125rem] text-muted mt-1 leading-relaxed" data-testid="resumo-final">
+        <div className="w-14 h-14 rounded-cartao bg-marca-fraca text-marca-texto mx-auto flex items-center justify-center"><IconCheck size={26} /></div>
+        <h1 className="font-display uppercase text-center text-numero-grande leading-tight mt-3" style={numFonte}>Resultado de {primeiro}</h1>
+        <p className="text-center text-apoio text-texto-2 mt-1 leading-relaxed" data-testid="resumo-final">
           {feito.length} {feito.length === 1 ? "teste registrado" : "testes registrados"}
           {comparados > 0 ? ` · ${melhoraram} de ${comparados} ${comparados === 1 ? "melhorou" : "melhoraram"}` : feito.length ? " · ponto de partida para as próximas medições" : ""}.{feito.length > 0 && ` ${primeiro} recebeu um aviso e vê tudo em Evolução > Testes.`}
         </p>
         {(sobra.parciais > 0 || sobra.vazios > 0) && (
-          <p className="text-center text-[0.8125rem] text-muted mt-1 leading-relaxed" data-testid="resumo-encerrado-antes">
+          <p className="text-center text-apoio text-texto-2 mt-1 leading-relaxed" data-testid="resumo-encerrado-antes">
             Encerrado antes do fim.{sobra.parciais > 0 && ` ${sobra.parciais} ${sobra.parciais === 1 ? "teste sem resultado completo teve" : "testes sem resultado completo tiveram"} o que foi anotado guardado no histórico.`}{sobra.vazios > 0 && ` ${sobra.vazios} ${sobra.vazios === 1 ? "não foi feito" : "não foram feitos"} e ${sobra.vazios === 1 ? "ficou" : "ficaram"} de fora.`}
           </p>
         )}
@@ -297,16 +297,16 @@ export default function SessaoTestes({ aluno, faixaMesa = null }) {
               <Card key={x.nome} className="!p-3" data-testid={`final-${x.nome}`}>
                 <div className="flex items-center gap-3">
                   <div className="min-w-0 flex-1">
-                    <div className="font-bold text-[0.875rem] leading-snug">{nomeLimpo(x.nome)}</div>
-                    <div className="text-[0.75rem] text-muted">{x.anterior ? `Antes: ${textoResultado(x.def, x.anterior.v)} (${dia(x.anterior.data)})` : "Primeira medição: ponto de partida"}</div>
+                    <div className="font-bold text-corpo leading-snug">{nomeLimpo(x.nome)}</div>
+                    <div className="text-legenda text-texto-2">{x.anterior ? `Antes: ${textoResultado(x.def, x.anterior.v)} (${dia(x.anterior.data)})` : "Primeira medição: ponto de partida"}</div>
                   </div>
                   <div className="text-right flex-shrink-0">
-                    <div className="font-display text-[1.25rem] leading-none" style={numFonte}>{textoResultado(x.def, x.atual)}</div>
+                    <div className="font-display text-numero-medio leading-none" style={numFonte}>{textoResultado(x.def, x.atual)}</div>
                     <div className="mt-1 flex justify-end"><Variacao mudanca={x.mudanca} /></div>
                   </div>
                 </div>
                 {ref && (
-                  <div className="mt-2 border-t border-line pt-2">
+                  <div className="mt-2 border-t border-linha pt-2">
                     <ReferenciaTeste r={ref} modo="treinador" compacto />
                   </div>
                 )}
@@ -315,7 +315,7 @@ export default function SessaoTestes({ aluno, faixaMesa = null }) {
           })}
         </div>
         {refsFeito.data && !refsFeito.data.oculto && refsFeito.data.liberadoAoAluno === false && refsFeito.data.itens.some((i) => i.aplicavel) && (
-          <p className="text-[0.75rem] text-muted mt-3 leading-snug text-center">As faixas ficam só com você: {primeiro} não as vê (Combinados &gt; Testes).</p>
+          <p className="text-legenda text-texto-2 mt-3 leading-snug text-center">As faixas ficam só com você: {primeiro} não as vê (Combinados &gt; Testes).</p>
         )}
         {feito.some((x) => /Cooper|Corrida de (2\.000|5 km)|Yo-Yo/.test(x.nome)) && <ZonasDeCorrida alunoId={aluno.id} modo="treinador" semVazio defaultAberto className="!mt-4" />}
         <PrimaryButton onClick={() => navigate(`/treinador/alunos/${aluno.id}?aba=evolucao`)} data-testid="ver-evolucao-aluno">Ver a evolução do aluno</PrimaryButton>
@@ -330,8 +330,8 @@ export default function SessaoTestes({ aluno, faixaMesa = null }) {
     return (
       <div className="min-h-[100dvh] max-w-[420px] mx-auto px-[18px] pt-[calc(0.75rem+env(safe-area-inset-top))] pb-[calc(1.5rem+env(safe-area-inset-bottom))] page-enter" data-testid="revisao-testes">
         <BotaoVoltar onClick={() => setFase("testando")}>Voltar aos testes</BotaoVoltar>
-        <h1 className="font-display uppercase text-[1.75rem] leading-tight" style={numFonte}>Revise e registre</h1>
-        <p className="text-[0.8125rem] text-muted mt-0.5" data-testid="resumo-revisao">
+        <h1 className="font-display uppercase text-numero-grande leading-tight" style={numFonte}>Revise e registre</h1>
+        <p className="text-apoio text-texto-2 mt-0.5" data-testid="resumo-revisao">
           {validos.length} de {nomes.length} {nomes.length === 1 ? "teste com resultado" : "testes com resultado"}
           {parciais.length > 0 && ` · ${parciais.length} só com anotação`}{vazios > 0 && ` · ${vazios} não ${vazios === 1 ? "feito" : "feitos"}`}. {primeiro} vê os resultados na tela do aluno.
         </p>
@@ -344,32 +344,32 @@ export default function SessaoTestes({ aluno, faixaMesa = null }) {
               <Card key={n} className={`!p-3 ${r.atual == null && !parcial ? "opacity-70" : ""}`} data-testid={`revisao-${n}`} data-estado={r.atual != null ? "completo" : parcial ? "parcial" : "vazio"}>
                 <div className="flex items-center gap-3">
                   <div className="min-w-0 flex-1">
-                    <div className="font-bold text-[0.875rem] leading-snug">{nomeLimpo(n)}</div>
-                    <div className="text-[0.75rem] text-muted">
+                    <div className="font-bold text-corpo leading-snug">{nomeLimpo(n)}</div>
+                    <div className="text-legenda text-texto-2">
                       {r.atual == null ? (parcial ? "Resultado incompleto: o que foi anotado será guardado" : "Não feito: não será registrado") : r.series.map((s) => textoSerie(r.def, s)).join(" · ")}
                       {dd.execucao ? ` · execução ${dd.execucao}/5` : ""}{dd.video && r.atual != null ? " · com vídeo" : ""}
                       {dd.video && r.atual == null ? " · o vídeo só é guardado junto com um resultado" : ""}
                     </div>
                   </div>
                   <div className="text-right flex-shrink-0">
-                    {r.atual != null && <div className="font-display text-[1.25rem] leading-none" style={numFonte}>{textoResultado(r.def, r.atual)}</div>}
+                    {r.atual != null && <div className="font-display text-numero-medio leading-none" style={numFonte}>{textoResultado(r.def, r.atual)}</div>}
                     {r.mudanca && <div className="mt-1 flex justify-end"><Variacao mudanca={r.mudanca} /></div>}
                   </div>
                 </div>
                 <div className="flex gap-2 mt-2">
-                  <button type="button" onClick={() => { setIndice(i); setFase("testando"); }} className="flex-1 min-h-[40px] rounded-xl bg-surface2 text-[0.8125rem] font-extrabold toque">Editar</button>
-                  <button type="button" onClick={() => setNomes((l) => l.filter((x) => x !== n))} className="min-h-[40px] px-4 rounded-xl bg-surface2 text-[0.8125rem] font-bold text-muted toque" aria-label={`Tirar ${nomeLimpo(n)}`}>Tirar</button>
+                  <button type="button" onClick={() => { setIndice(i); setFase("testando"); }} className="flex-1 min-h-[40px] rounded-controle bg-superficie-2 text-apoio font-extrabold toque">Editar</button>
+                  <button type="button" onClick={() => setNomes((l) => l.filter((x) => x !== n))} className="min-h-[40px] px-4 rounded-controle bg-superficie-2 text-apoio font-bold text-texto-2 toque" aria-label={`Tirar ${nomeLimpo(n)}`}>Tirar</button>
                 </div>
               </Card>
             );
           })}
         </div>
-        <textarea className="w-full mt-3 rounded-[14px] bg-surface2 border border-line p-3 text-[0.9375rem] resize-none" rows={2} placeholder="Observação geral (opcional)" aria-label="Observação geral dos testes" maxLength={300} value={observacao} onChange={(e) => setObservacao(e.target.value)} />
+        <textarea className="w-full mt-3 rounded-cartao bg-superficie-2 border border-linha p-3 text-corpo resize-none" rows={2} placeholder="Observação geral (opcional)" aria-label="Observação geral dos testes" maxLength={300} value={observacao} onChange={(e) => setObservacao(e.target.value)} />
         <PrimaryButton seta onClick={salvar} disabled={salvando || enviandoAlgum || !temAlgo} data-testid="salvar-testes">
-          {salvando ? <Spinner size={18} color="rgb(var(--c-on-marca))" /> : enviandoAlgum ? "Enviando vídeo…" : validos.length ? `Registrar ${validos.length} ${validos.length === 1 ? "teste" : "testes"}${parciais.length ? ` e ${parciais.length} ${parciais.length === 1 ? "anotação" : "anotações"}` : ""}` : `Guardar ${parciais.length} ${parciais.length === 1 ? "anotação" : "anotações"}`}
+          {salvando ? <Spinner size={18} color="rgb(var(--cor-on-marca))" /> : enviandoAlgum ? "Enviando vídeo…" : validos.length ? `Registrar ${validos.length} ${validos.length === 1 ? "teste" : "testes"}${parciais.length ? ` e ${parciais.length} ${parciais.length === 1 ? "anotação" : "anotações"}` : ""}` : `Guardar ${parciais.length} ${parciais.length === 1 ? "anotação" : "anotações"}`}
         </PrimaryButton>
-        {!temAlgo && <div className="text-[0.75rem] text-muted text-center mt-2">Preencha o resultado ou anote algo de pelo menos um teste.</div>}
-        {temAlgo && vazios > 0 && <div className="text-[0.75rem] text-muted text-center mt-2">Dá para encerrar sem os {vazios} que {vazios === 1 ? "não foi feito" : "não foram feitos"}: eles ficam de fora do histórico.</div>}
+        {!temAlgo && <div className="text-legenda text-texto-2 text-center mt-2">Preencha o resultado ou anote algo de pelo menos um teste.</div>}
+        {temAlgo && vazios > 0 && <div className="text-legenda text-texto-2 text-center mt-2">Dá para encerrar sem os {vazios} que {vazios === 1 ? "não foi feito" : "não foram feitos"}: eles ficam de fora do histórico.</div>}
       </div>
     );
   }
@@ -395,16 +395,16 @@ export default function SessaoTestes({ aluno, faixaMesa = null }) {
 
   const lateralNode = vertical ? (
     <>
-      <div className="rounded-xl bg-surface2 px-3 py-2 text-left">
-        <div className="text-[0.6875rem] font-extrabold tracking-[0.14em] uppercase" style={{ color: "rgb(var(--c-marca-texto))" }}>Última vez</div>
-        <div className="font-num text-[1.0625rem] leading-tight mt-0.5">{textoUltimo || "Primeira vez"}</div>
-        <div className="text-[0.6875rem] text-muted mt-0.5 leading-snug">{descricaoMedida(def)}</div>
+      <div className="rounded-controle bg-superficie-2 px-3 py-2 text-left">
+        <div className="text-selo font-extrabold tracking-[0.14em] uppercase" style={{ color: "rgb(var(--cor-marca-texto))" }}>Última vez</div>
+        <div className="font-num text-secao leading-tight mt-0.5">{textoUltimo || "Primeira vez"}</div>
+        <div className="text-selo text-texto-2 mt-0.5 leading-snug">{descricaoMedida(def)}</div>
       </div>
-      <button type="button" onClick={() => { setGuiaAba("preparar"); setInfo(true); }} className="rounded-xl bg-surface2 px-3 py-2 text-left">
-        <div className="text-[0.6875rem] font-extrabold tracking-[0.14em] uppercase" style={{ color: "rgb(var(--c-marca-texto))" }}>Guia do teste</div>
-        <div className="text-[0.75rem] font-semibold text-muted leading-snug mt-0.5" style={{ display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: 4, overflow: "hidden" }}>{def.como}</div>
+      <button type="button" onClick={() => { setGuiaAba("preparar"); setInfo(true); }} className="rounded-controle bg-superficie-2 px-3 py-2 text-left">
+        <div className="text-selo font-extrabold tracking-[0.14em] uppercase" style={{ color: "rgb(var(--cor-marca-texto))" }}>Guia do teste</div>
+        <div className="text-legenda font-semibold text-texto-2 leading-snug mt-0.5" style={{ display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: 4, overflow: "hidden" }}>{def.como}</div>
       </button>
-      <button type="button" onClick={() => setCinema(true)} data-testid="ampliar-lateral" className="min-h-[44px] rounded-xl bg-surface2 border border-line flex items-center justify-center gap-2 text-[0.8125rem] font-bold toque flex-shrink-0">
+      <button type="button" onClick={() => setCinema(true)} data-testid="ampliar-lateral" className="min-h-[44px] rounded-controle bg-superficie-2 border border-linha flex items-center justify-center gap-2 text-apoio font-bold toque flex-shrink-0">
         <IconExpand size={15} /> Ampliar vídeo
       </button>
     </>
@@ -419,43 +419,43 @@ export default function SessaoTestes({ aluno, faixaMesa = null }) {
             const seg = decorrido(cron);
             const mostra = alvo?.tipo === "regressiva" ? Math.max(0, alvo.segundos - seg) : seg;
             return (
-              <button type="button" onClick={() => { const i = nomes.indexOf(cron.nome); if (i >= 0) setIndice(i); setGuiaAba("aplicar"); setInfo(true); }} aria-label={`Relógio do teste ${nomeLimpo(cron.nome)}: ${mmss(mostra)}`} data-testid="relogio-mini" className="flex-shrink-0 inline-flex items-center gap-1 h-8 px-2.5 rounded-[10px] bg-greenDim text-greenText font-num text-[0.8125rem] font-extrabold">
+              <button type="button" onClick={() => { const i = nomes.indexOf(cron.nome); if (i >= 0) setIndice(i); setGuiaAba("aplicar"); setInfo(true); }} aria-label={`Relógio do teste ${nomeLimpo(cron.nome)}: ${mmss(mostra)}`} data-testid="relogio-mini" className="flex-shrink-0 inline-flex items-center gap-1 h-8 px-2.5 rounded-controle bg-marca-fraca text-marca-texto font-num text-apoio font-extrabold">
                 <IconTimer size={13} /> {mmss(mostra)}
               </button>
             );
           })()}
-          <span className="font-num text-[0.75rem] text-muted flex-shrink-0" data-testid="contador-teste">{indice + 1}/{nomes.length}</span>
-          {temAlgo && !ehUltimo && <button type="button" onClick={() => setFase("revisao")} data-testid="encerrar-testes" className="f-btn-sm f-btn-s btn-3d min-h-[44px] justify-center flex-shrink-0 toque">Encerrar</button>}
+          <span className="font-num text-legenda text-texto-2 flex-shrink-0" data-testid="contador-teste">{indice + 1}/{nomes.length}</span>
+          {temAlgo && !ehUltimo && <BotaoPequeno type="button" onClick={() => setFase("revisao")} data-testid="encerrar-testes" className="flex-shrink-0 toque">Encerrar</BotaoPequeno>}
     </div>
   );
 
   return (
     <div data-tela-teste className="h-[100dvh] max-w-[420px] mx-auto px-4 pt-[calc(0.5rem+env(safe-area-inset-top))] pb-[calc(0.75rem+env(safe-area-inset-bottom))] flex flex-col overflow-hidden page-enter">
       <div className="flex items-center gap-2 flex-shrink-0">
-        <button type="button" onClick={() => setSaindo(true)} aria-label="Sair dos testes" className="w-11 h-11 -ml-2 flex items-center justify-center text-muted rounded-[12px] flex-shrink-0"><IconClose size={22} /></button>
+        <button type="button" onClick={() => setSaindo(true)} aria-label="Sair dos testes" className="w-11 h-11 -ml-2 flex items-center justify-center text-texto-2 rounded-controle flex-shrink-0"><IconClose size={22} /></button>
         {/* Com vários alunos na mesa, os botões deles dividem a primeira linha com o X; o progresso desce para a segunda. */}
         {comFaixa ? <div className="flex-1 min-w-0 pr-1">{faixaMesa}</div> : progresso}
       </div>
       {comFaixa && <div className="flex items-center flex-shrink-0 -mt-1 mb-1">{progresso}</div>}
 
       <div className="flex-shrink-0 mt-0.5">
-        <div className="text-[0.6875rem] font-extrabold tracking-[0.16em] uppercase flex items-center gap-1.5" style={{ color: "rgb(var(--c-marca-texto))" }}>
+        <div className="text-selo font-extrabold tracking-[0.16em] uppercase flex items-center gap-1.5" style={{ color: "rgb(var(--cor-marca-texto))" }}>
           <span className="ponto-ao-vivo" /><span className="truncate">Teste {indice + 1} de {nomes.length}{grupo ? ` · ${grupo.curto}` : ""}</span>
         </div>
-        <div className="text-[0.75rem] font-extrabold text-greenText mt-0.5 break-words">Atendimento · {aluno.nome}</div>
+        <div className="text-legenda font-extrabold text-marca-texto mt-0.5 break-words">Atendimento · {aluno.nome}</div>
         <h1 className="font-display uppercase leading-[1.02] mt-1 break-words" style={{ ...numFonte, fontSize: nomeLimpo(nome).length > 34 ? "1.2rem" : nomeLimpo(nome).length > 22 ? "1.45rem" : "1.7rem" }} data-testid="titulo-teste">{nomeLimpo(nome)}</h1>
       </div>
 
       {url ? (
         <EspacoVideo key={nome} url={url} titulo={nomeLimpo(nome)} onAbrir={() => setCinema(true)} lateral={lateralNode} onLateral={setLateral} />
       ) : (
-        <div className="relative flex-1 min-h-[48px] my-2.5 [@media(max-height:690px)]:my-1 rounded-[14px] border border-dashed border-line px-3.5 py-3 overflow-hidden" data-testid="sem-video">
-          <div className="text-[0.6875rem] font-extrabold tracking-[0.14em] uppercase" style={{ color: "rgb(var(--c-marca-texto))" }}>Como aplicar</div>
-          <div className="text-[0.875rem] leading-snug mt-1">{def.como}</div>
-          <div className="text-[0.6875rem] font-extrabold tracking-[0.14em] uppercase text-muted mt-3">O que o teste mostra</div>
-          <div className="text-[0.8125rem] leading-snug mt-0.5 text-muted">{def.o}</div>
+        <div className="relative flex-1 min-h-[48px] my-2.5 [@media(max-height:690px)]:my-1 rounded-cartao border border-dashed border-linha px-3.5 py-3 overflow-hidden" data-testid="sem-video">
+          <div className="text-selo font-extrabold tracking-[0.14em] uppercase" style={{ color: "rgb(var(--cor-marca-texto))" }}>Como aplicar</div>
+          <div className="text-corpo leading-snug mt-1">{def.como}</div>
+          <div className="text-selo font-extrabold tracking-[0.14em] uppercase text-texto-2 mt-3">O que o teste mostra</div>
+          <div className="text-apoio leading-snug mt-0.5 text-texto-2">{def.o}</div>
           <TextoDestacado compacto className="mt-3" texto={"Este exercício ainda não tem vídeo na biblioteca. Dá para anexar um na biblioteca de exercícios."} />
-          <button type="button" onClick={() => { setGuiaAba("preparar"); setInfo(true); }} data-testid="abrir-guia" className="mt-3 min-h-[44px] w-full rounded-xl bg-surface2 border border-line text-[0.8125rem] font-extrabold toque">Abrir o guia completo do teste</button>
+          <button type="button" onClick={() => { setGuiaAba("preparar"); setInfo(true); }} data-testid="abrir-guia" className="mt-3 min-h-[44px] w-full rounded-controle bg-superficie-2 border border-linha text-apoio font-extrabold toque">Abrir o guia completo do teste</button>
         </div>
       )}
 
@@ -468,16 +468,16 @@ export default function SessaoTestes({ aluno, faixaMesa = null }) {
       <div className="flex-shrink-0 mt-2">
         <div className="flex items-center gap-1.5 mb-1.5" role="tablist" aria-label={`${rotuloTent}s`}>
           {d.tent.map((t, i) => (
-            <button key={i} type="button" role="tab" aria-selected={i === tentativa} onClick={() => setTentativa(i)} className={`h-9 min-w-[40px] px-2.5 rounded-[10px] border-[1.5px] text-[0.75rem] font-extrabold ${i === tentativa ? "bg-green border-green text-onGreen" : "border-line bg-surface text-muted"}`}>{i + 1}</button>
+            <button key={i} type="button" role="tab" aria-selected={i === tentativa} onClick={() => setTentativa(i)} className={`h-9 min-w-[40px] px-2.5 rounded-controle border-[1.5px] text-legenda font-extrabold ${i === tentativa ? "bg-marca border-marca text-sobre-marca" : "border-linha bg-superficie text-texto-2"}`}>{i + 1}</button>
           ))}
           {d.tent.length < MAX_TENTATIVAS && (
-            <button type="button" onClick={() => { mudar(nome, (x) => ({ ...x, tent: [...x.tent, { ...x.tent[x.tent.length - 1] }] })); setTentativa(d.tent.length); }} className="h-9 px-2.5 rounded-[10px] border-[1.5px] border-dashed border-line text-[0.75rem] font-extrabold text-greenText" data-testid="mais-tentativa">+ {rotuloTent.toLowerCase()}</button>
+            <button type="button" onClick={() => { mudar(nome, (x) => ({ ...x, tent: [...x.tent, { ...x.tent[x.tent.length - 1] }] })); setTentativa(d.tent.length); }} className="h-9 px-2.5 rounded-controle border-[1.5px] border-dashed border-linha text-legenda font-extrabold text-marca-texto" data-testid="mais-tentativa">+ {rotuloTent.toLowerCase()}</button>
           )}
           {guiaDoTeste(def).tempo && (
-            <button type="button" onClick={() => { setGuiaAba("aplicar"); setInfo(true); }} aria-label="Abrir o relógio do teste" data-testid="abrir-relogio" className="h-9 w-9 rounded-[10px] border-[1.5px] border-line bg-surface text-greenText flex items-center justify-center flex-shrink-0"><IconTimer size={15} /></button>
+            <button type="button" onClick={() => { setGuiaAba("aplicar"); setInfo(true); }} aria-label="Abrir o relógio do teste" data-testid="abrir-relogio" className="h-9 w-9 rounded-controle border-[1.5px] border-linha bg-superficie text-marca-texto flex items-center justify-center flex-shrink-0"><IconTimer size={15} /></button>
           )}
-          <span className="ml-auto text-[0.75rem] font-extrabold text-right truncate min-w-0" style={{ color: temResultado ? "rgb(var(--c-marca-texto))" : undefined }} data-testid="resultado-atual">
-            {temResultado ? <>{def.medida === "carga" ? "1RM est. " : d.tent.length > 1 ? "Melhor " : ""}{textoResultado(def, r.atual)}</> : <span className="text-muted">{dicaDeMelhora(def)}</span>}
+          <span className="ml-auto text-legenda font-extrabold text-right truncate min-w-0" style={{ color: temResultado ? "rgb(var(--cor-marca-texto))" : undefined }} data-testid="resultado-atual">
+            {temResultado ? <>{def.medida === "carga" ? "1RM est. " : d.tent.length > 1 ? "Melhor " : ""}{textoResultado(def, r.atual)}</> : <span className="text-texto-2">{dicaDeMelhora(def)}</span>}
           </span>
         </div>
         {def.medida === "carga" ? (
@@ -494,20 +494,20 @@ export default function SessaoTestes({ aluno, faixaMesa = null }) {
 
       {/* execução (nota do personal) e observação */}
       <div className="flex items-center gap-2 flex-shrink-0 mt-2">
-        <span className="text-[0.6875rem] font-extrabold tracking-[0.16em] uppercase text-muted w-[62px] flex-shrink-0">Execução</span>
+        <span className="text-selo font-extrabold tracking-[0.16em] uppercase text-texto-2 w-[62px] flex-shrink-0">Execução</span>
         <div className="flex-1 grid grid-cols-5 gap-1.5" role="radiogroup" aria-label="Nota de execução do teste">
           {[1, 2, 3, 4, 5].map((n) => (
-            <button key={n} type="button" role="radio" aria-checked={d.execucao === n} aria-label={`Execução ${n} de 5`} onClick={() => mudar(nome, (x) => ({ ...x, execucao: x.execucao === n ? null : n }))} className={`h-[38px] rounded-xl border-[1.5px] text-[0.875rem] font-extrabold ${d.execucao === n ? "bg-green border-green text-onGreen" : "border-line bg-surface text-muted"}`}>{n}</button>
+            <button key={n} type="button" role="radio" aria-checked={d.execucao === n} aria-label={`Execução ${n} de 5`} onClick={() => mudar(nome, (x) => ({ ...x, execucao: x.execucao === n ? null : n }))} className={`h-[38px] rounded-controle border-[1.5px] text-corpo font-extrabold ${d.execucao === n ? "bg-marca border-marca text-sobre-marca" : "border-linha bg-superficie text-texto-2"}`}>{n}</button>
           ))}
         </div>
-        <button type="button" onClick={() => setGravando(true)} aria-label={d.video ? "Execução gravada. Toque para ver ou trocar" : "Gravar a execução em vídeo"} data-testid="abrir-gravar-execucao" className={`relative w-[38px] h-[38px] rounded-xl border-[1.5px] flex items-center justify-center flex-shrink-0 ${d.video ? "border-green text-greenText bg-greenDim" : "border-line text-muted bg-surface"}`}>
-          {envios[nome]?.enviando ? <Spinner size={14} color="rgb(var(--c-marca))" /> : <IconCamera size={16} />}
+        <button type="button" onClick={() => setGravando(true)} aria-label={d.video ? "Execução gravada. Toque para ver ou trocar" : "Gravar a execução em vídeo"} data-testid="abrir-gravar-execucao" className={`relative w-[38px] h-[38px] rounded-controle border-[1.5px] flex items-center justify-center flex-shrink-0 ${d.video ? "border-marca text-marca-texto bg-marca-fraca" : "border-linha text-texto-2 bg-superficie"}`}>
+          {envios[nome]?.enviando ? <Spinner size={14} color="rgb(var(--cor-marca))" /> : <IconCamera size={16} />}
         </button>
-        <button type="button" onClick={() => setObsAberta(true)} aria-label="Observação do teste" className={`w-[38px] h-[38px] rounded-xl border-[1.5px] flex items-center justify-center flex-shrink-0 ${d.comentario ? "border-green text-greenText bg-greenDim" : "border-line text-muted bg-surface"}`}><IconInfo size={16} /></button>
+        <button type="button" onClick={() => setObsAberta(true)} aria-label="Observação do teste" className={`w-[38px] h-[38px] rounded-controle border-[1.5px] flex items-center justify-center flex-shrink-0 ${d.comentario ? "border-marca text-marca-texto bg-marca-fraca" : "border-linha text-texto-2 bg-superficie"}`}><IconInfo size={16} /></button>
       </div>
 
       <div className="flex gap-2 flex-shrink-0 mt-2.5">
-        <button type="button" onClick={() => setIndice((i) => Math.max(0, i - 1))} disabled={indice === 0} aria-label="Teste anterior" className="w-[56px] min-h-[54px] [@media(max-height:690px)]:min-h-[50px] rounded-[14px] bg-surface2 border border-line flex items-center justify-center disabled:opacity-35 toque"><IconChevronLeft size={20} /></button>
+        <button type="button" onClick={() => setIndice((i) => Math.max(0, i - 1))} disabled={indice === 0} aria-label="Teste anterior" className="w-[56px] min-h-[54px] [@media(max-height:690px)]:min-h-[50px] rounded-cartao bg-superficie-2 border border-linha flex items-center justify-center disabled:opacity-35 toque"><IconChevronLeft size={20} /></button>
         <PrimaryButton seta onClick={() => (ehUltimo ? setFase("revisao") : setIndice((i) => i + 1))} data-testid="proximo-teste" className="!mt-0 flex-1 !min-h-[54px] [@media(max-height:690px)]:!min-h-[50px]">
           <span className="truncate min-w-0">{ehUltimo ? "Revisar e registrar" : temResultado ? "Próximo teste" : "Pular para o próximo"}</span>
         </PrimaryButton>
@@ -532,7 +532,7 @@ export default function SessaoTestes({ aluno, faixaMesa = null }) {
       )}
       {obsAberta && (
         <Sheet title="Observação do teste" onClose={() => setObsAberta(false)}>
-          <textarea className="w-full rounded-[14px] bg-surface2 border border-line p-3 text-[0.9375rem] resize-none" rows={3} maxLength={200} autoFocus placeholder="Ex.: amplitude, ritmo, compensação" aria-label="Observação do teste" value={d.comentario} onChange={(e) => mudar(nome, (x) => ({ ...x, comentario: e.target.value }))} />
+          <textarea className="w-full rounded-cartao bg-superficie-2 border border-linha p-3 text-corpo resize-none" rows={3} maxLength={200} autoFocus placeholder="Ex.: amplitude, ritmo, compensação" aria-label="Observação do teste" value={d.comentario} onChange={(e) => mudar(nome, (x) => ({ ...x, comentario: e.target.value }))} />
           <PrimaryButton onClick={() => setObsAberta(false)}>Pronto</PrimaryButton>
         </Sheet>
       )}

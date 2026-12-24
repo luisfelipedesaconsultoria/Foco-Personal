@@ -42,7 +42,7 @@ function preparar({ trein = {}, alunoExtra = {}, extra = {} } = {}) {
 
 test('regras: sem escolha vale o padrão do app; o aluno pode ter exceção; sem exceção segue o personal', () => {
   const ef = efetivas({ regras: {}, tolerancia_atraso_dias: 3, gamificacao: true }, { regras: {} });
-  assert.deepEqual(ef.bloqueio, { ativo: true, toleranciaDias: 3 }, 'bloqueio já valia: continua ligado, com a tolerância do personal');
+  assert.deepEqual(ef.bloqueio, { ativo: true, toleranciaDias: 3, provisorio: true }, 'bloqueio já valia: continua ligado, com a tolerância do personal e a liberação provisória ligada');
   assert.equal(ef.falta.ativo, false, 'falta e reposição é função nova: vem desligada');
   assert.deepEqual([ef.falta.avisoHoras, ef.falta.reporDias, ef.falta.semAviso], [12, 14, 'perde']);
 
@@ -53,7 +53,7 @@ test('regras: sem escolha vale o padrão do app; o aluno pode ter exceção; sem
   assert.equal(seguindo.gamificacao, false);
 
   const excecao = efetivas(personal, { regras: { bloqueio: { ativo: true, toleranciaDias: 7 }, falta: { avisoHoras: 2 }, gamificacao: true } });
-  assert.deepEqual(excecao.bloqueio, { ativo: true, toleranciaDias: 7 });
+  assert.deepEqual(excecao.bloqueio, { ativo: true, toleranciaDias: 7, provisorio: true });
   assert.deepEqual(excecao.falta, { ativo: true, avisoHoras: 2, reporDias: 30, semAviso: 'repoe' }, 'o que não tem exceção continua o do personal');
   assert.equal(excecao.gamificacao, true);
   assert.deepEqual(excecao.personalizado, { bloqueio: true, falta: true, gamificacao: true, automacoes: [], atencao: false, cuidado: false, aceite: false, guarda: false, treino: false, aula: false, cadastro: false, agenda: false, saude: false, carga: false, testes: false, cardio: false, cobranca: false, assistente: false, movimento: false, revisao: false, liberacao: false, corrida: false });
@@ -491,4 +491,15 @@ test('meta de peso: o personal define, o aluno recebe e valores absurdos são re
   const limpa = await chamar(alunosApi, 'POST', { acao: 'atualizar' }, { alunoId: 'a1', metaPesoKg: '' });
   assert.equal(limpa.codigo, 200);
   assert.equal(estado.banco.tabelas.alunos[0].meta_peso_kg, null);
+});
+
+test('vender (aula avulsa e pacote): padrão ligado, o personal desliga e o aluno não tem exceção própria', () => {
+  assert.equal(efetivas({ regras: {} }, null).vendas.ativo, true, 'padrão ligado');
+  const desligado = validarDoPersonal({}, { vendas: { ativo: false } });
+  assert.deepEqual(desligado.valor.vendas, { ativo: false });
+  assert.equal(efetivas({ regras: desligado.valor }, null).vendas.ativo, false);
+  assert.ok(validarDoPersonal({}, { vendas: { ativo: 'talvez' } }).erro, 'só aceita ligado ou desligado');
+  // Venda é do negócio do personal: uma exceção gravada no aluno não vale.
+  assert.equal(validarDoAluno({}, { vendas: { ativo: false } }).valor.vendas, undefined);
+  assert.equal(efetivas({ regras: {} }, { regras: { vendas: { ativo: false } } }).vendas.ativo, true);
 });

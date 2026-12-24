@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useMensagens, useEnviarMensagem, useMarcarMensagensLidas, useSuporteMensagens, useResponderChamado, useLerChamado } from "../hooks/useData";
 import { RESPOSTAS_PRONTAS } from "../lib/suporte";
+import { aCadaComAbaVisivel } from "../lib/relogioVisivel";
 import { Spinner, EmptyState, ErrorState, inputCls } from "./ui";
 import { useToast } from "./Toast";
 import { IconSend, IconMegaphone } from "../icons";
@@ -70,10 +71,7 @@ export default function Chat({ alunoId, meuPapel, respostasRapidas = true, canal
 
   // Atualiza sozinho. Chegou mensagem do outro lado com a conversa aberta: já conta como lida.
   useEffect(() => {
-    const t = setInterval(() => {
-      if (document.visibilityState === "visible") refetch();
-    }, INTERVALO_MS);
-    return () => clearInterval(t);
+    return aCadaComAbaVisivel(refetch, INTERVALO_MS);
   }, [refetch]);
   const ultimaDoOutro = (data || []).filter((m) => m.remetente !== meuPapel).length;
   useEffect(() => {
@@ -119,7 +117,7 @@ export default function Chat({ alunoId, meuPapel, respostasRapidas = true, canal
       <div className="flex flex-col gap-3 min-h-[140px]">
         {loading ? (
           <div className="flex justify-center py-8">
-            <Spinner size={20} color="rgb(var(--c-marca))" />
+            <Spinner size={20} color="rgb(var(--cor-marca))" />
           </div>
         ) : error && !data ? (
           <ErrorState message={error} onRetry={reload} />
@@ -131,19 +129,19 @@ export default function Chat({ alunoId, meuPapel, respostasRapidas = true, canal
             const novoDia = i === 0 || rotuloDia(conversa[i - 1].enviadoEm) !== rotuloDia(m.enviadoEm);
             const falhou = m.estado === "falhou";
             const provisoria = !!m.estado;
-            const bolha = `max-w-[80%] px-3.5 py-[11px] text-[0.9rem] leading-[1.35] ${meu ? "ml-auto bg-green text-onGreen font-semibold rounded-[16px_16px_4px_16px]" : "bg-surface2 rounded-[16px_16px_16px_4px]"}`;
+            const bolha = `max-w-[80%] px-3.5 py-[11px] text-corpo leading-[1.35] ${meu ? "ml-auto bg-marca text-sobre-marca font-semibold rounded-cartao rounded-br-segmento" : "bg-superficie-2 rounded-cartao rounded-bl-segmento"}`;
             return (
               <React.Fragment key={m.id}>
-                {novoDia && <div className="text-center text-[0.6875rem] font-extrabold tracking-[0.12em] uppercase text-muted">{rotuloDia(m.enviadoEm)}</div>}
+                {novoDia && <div className="text-center text-selo font-extrabold tracking-[0.12em] uppercase text-texto-2">{rotuloDia(m.enviadoEm)}</div>}
                 {falhou ? (
-                  <button type="button" onClick={() => tentarDeNovo(m)} data-testid="mensagem-falhou" className="max-w-[80%] px-3.5 py-[11px] text-[0.9rem] leading-[1.35] ml-auto text-left toque min-h-[44px] bg-surface2 text-ink border-2 border-coral rounded-[16px_16px_4px_16px]">
+                  <button type="button" onClick={() => tentarDeNovo(m)} data-testid="mensagem-falhou" className="max-w-[80%] px-3.5 py-[11px] text-corpo leading-[1.35] ml-auto text-left toque min-h-[44px] bg-superficie-2 text-texto border-2 border-erro rounded-cartao rounded-br-segmento">
                     <div className="whitespace-pre-wrap break-words">{m.texto}</div>
-                    <small className="block text-[0.6875rem] font-extrabold text-coral mt-1">Não enviada · toque para tentar de novo</small>
+                    <small className="block text-selo font-extrabold text-erro mt-1">Não enviada · toque para tentar de novo</small>
                   </button>
                 ) : (
                   <div className={`${bolha} ${provisoria ? "opacity-70" : ""}`} data-testid={provisoria ? "mensagem-enviando" : undefined}>
                     <div className="whitespace-pre-wrap break-words">{m.texto}</div>
-                    <small className="block text-[0.6875rem] font-bold opacity-75 mt-1">{provisoria ? "enviando…" : hora(m.enviadoEm)}</small>
+                    <small className="block text-selo font-bold opacity-75 mt-1">{provisoria ? "enviando…" : hora(m.enviadoEm)}</small>
                   </div>
                 )}
               </React.Fragment>
@@ -178,7 +176,7 @@ export default function Chat({ alunoId, meuPapel, respostasRapidas = true, canal
             }
           }}
         />
-        <button onClick={handleEnviar} disabled={!texto.trim()} aria-label="Enviar mensagem" className="min-h-[48px] min-w-[48px] rounded-[12px] bg-green text-onGreen flex items-center justify-center disabled:opacity-50 flex-shrink-0">
+        <button onClick={handleEnviar} disabled={!texto.trim()} aria-label="Enviar mensagem" className="min-h-[48px] min-w-[48px] rounded-controle bg-marca text-sobre-marca flex items-center justify-center disabled:opacity-50 flex-shrink-0">
           <IconSend size={17} />
         </button>
       </div>

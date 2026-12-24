@@ -48,9 +48,9 @@ console.log("Aluno: desempenho da corrida na Evolução, com gráficos interativ
   confere(!erros.some(ruido), "sem erros de console");
 }
 
-console.log("Aluno: Início, rotina do check-in com leitura por toque");
+console.log("Aluno: Evolução, rotina do check-in com leitura por toque");
 {
-  const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno&tema=escuro`, async ({ ev, esperarTexto, foto }) => {
+  const { erros } = await sessao(`${base}?demo=aluno&ir=/aluno/avaliacao&tema=escuro`, async ({ ev, esperarTexto, foto }) => {
     await esperarTexto("Rotina", 12000);
     await dormir(800);
     const antes = await ev(leitura('[data-testid="grafico-barras"]'));
@@ -64,14 +64,14 @@ console.log("Aluno: Início, rotina do check-in com leitura por toque");
   confere(!erros.some(ruido), "sem erros de console");
 }
 
-console.log("Personal: Periodizar abre a escolha entre treinos e corrida");
+console.log("Personal: Montar treino abre a folha com a periodização de treinos e de corrida");
 {
-  const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/alunos/demo-1&tema=escuro`, async ({ ev, esperarTexto, foto }) => {
-    await esperarTexto("Montar periodização", 12000);
-    await ev(`document.querySelector('[data-testid="montar-periodizacao"]').click()`);
+  const { erros } = await sessao(`${base}?demo=treinador&ir=${encodeURIComponent("/treinador/alunos/demo-1?aba=treino")}&tema=escuro`, async ({ ev, esperarTexto, foto }) => {
+    await esperarTexto("Montar outro treino", 12000);
+    await ev(`document.querySelector('[data-testid="montar-treino"]').click()`);
     await dormir(500);
-    confere(await ev(existe("escolher-periodizacao")), "o botão abre o popup");
-    confere((await ev(existe("periodizar-treinos"))) && (await ev(existe("periodizar-corrida"))), "com as duas escolhas: treinos e corrida");
+    confere(await ev(existe("montar-opcoes")), "Montar treino abre a folha de opções");
+    confere((await ev(existe("periodizar-treinos"))) && (await ev(existe("periodizar-corrida"))), "com as duas periodizações: por filtros de treino e plano de corrida");
     await foto("periodizar-popup");
     await ev(`document.querySelector('[data-testid="periodizar-corrida"]').click()`);
     await dormir(800);
@@ -80,9 +80,9 @@ console.log("Personal: Periodizar abre a escolha entre treinos e corrida");
   confere(!erros.some(ruido), "sem erros de console");
 }
 {
-  const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/alunos/demo-1&tema=escuro`, async ({ ev, esperarTexto }) => {
-    await esperarTexto("Montar periodização", 12000);
-    await ev(`document.querySelector('[data-testid="montar-periodizacao"]').click()`);
+  const { erros } = await sessao(`${base}?demo=treinador&ir=${encodeURIComponent("/treinador/alunos/demo-1?aba=treino")}&tema=escuro`, async ({ ev, esperarTexto }) => {
+    await esperarTexto("Montar outro treino", 12000);
+    await ev(`document.querySelector('[data-testid="montar-treino"]').click()`);
     await dormir(400);
     await ev(`document.querySelector('[data-testid="periodizar-treinos"]').click()`);
     await dormir(800);
@@ -91,18 +91,18 @@ console.log("Personal: Periodizar abre a escolha entre treinos e corrida");
   confere(!erros.some(ruido), "sem erros de console");
 }
 
-console.log("Personal: Periodizar também pelo botão +");
+console.log("Personal: Montar treino pelo botão + abre a mesma folha na ficha do aluno");
 {
   const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador&tema=escuro`, async ({ ev, esperarTexto }) => {
     await esperarTexto("Olá,", 12000);
     await dormir(600);
     await ev(`document.querySelector('button[aria-label="Ações rápidas"]').click()`);
     await dormir(500);
-    await ev(`[...document.querySelectorAll('[data-testid="acoes-treinador"] button')].find((b) => b.innerText.trim() === 'Periodizar').click()`);
+    await ev(`[...document.querySelectorAll('[data-testid="acoes-treinador"] button')].find((b) => b.innerText.trim() === 'Montar ou atribuir treino').click()`);
     await dormir(500);
-    await ev(`document.querySelector('.sheet-enter button.bg-surface2, [role=dialog] button.bg-surface2').click()`);
+    await ev(`document.querySelector('[data-testid="escolher-aluno"] button').click()`);
     await dormir(700);
-    confere(await ev(existe("escolher-periodizacao")), "escolher o aluno abre a pergunta: treinos ou corrida");
+    confere(await ev(existe("montar-opcoes")), "escolher o aluno abre a ficha já com a folha Montar treino");
   });
   confere(!erros.some(ruido), "sem erros de console");
 }
