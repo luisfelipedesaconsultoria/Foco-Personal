@@ -8,7 +8,7 @@ Checklist de cada migração nova: tabela com `enable row level security` e `rev
 
 As migrações 0001 a 0052 foram aplicadas à mão no SQL Editor antes deste livro existir: a data exata não foi guardada e consta como `antes do livro`.
 
-Tabelas do sistema anterior (GO-ON), o expurgo e a tabela de erros do app (`erros_sistema.sql`, ainda sem número nem autorização do dono): `supabase/aguardando-autorizacao/`, fora desta pasta de propósito. O código funciona sem a tabela de erros: a captura não grava e a aba Erros do admin avisa que ainda não foi ativada.
+Tabelas do sistema anterior (GO-ON), o expurgo (a tabela de erros do app, `erros_sistema`, virou a migração 0064 em 24/12/2026): `supabase/aguardando-autorizacao/`, fora desta pasta de propósito. O código funciona sem a tabela de erros: a captura não grava e a aba Erros do admin avisa que ainda não foi ativada.
 
 | N | Arquivo | Estado | Aplicada em |
 |---|---|---|---|
@@ -75,3 +75,4 @@ Tabelas do sistema anterior (GO-ON), o expurgo e a tabela de erros do app (`erro
 | 0061 | 0061_avaliacoes_avulsas.sql | aplicada | 2026-12-23 |
 | 0062 | 0062_aviso_recusado.sql | aplicada | 2026-12-23 |
 | 0063 | 0063_assinatura_provisoria.sql | aplicada | 2026-12-23 |
+| 0064 | 0064_erros_sistema.sql | aplicada | 2026-12-24 |

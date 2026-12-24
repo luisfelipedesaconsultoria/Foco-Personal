@@ -534,7 +534,7 @@ export function Avatar({ initials, size = 36, color = "rgb(var(--cor-marca-texto
       style={{
         width: size,
         height: size,
-        fontSize: size * 0.36,
+        fontSize: Math.max(11, size * 0.36), // piso de 11 px também nas iniciais do avatar pequeno (30 px do topo)
         borderRadius: Math.round(size * 0.27),
         fontFamily: "Archivo, Figtree, sans-serif",
         ...(sobreCampo ? { background: "rgb(var(--cor-on-marca) / 0.16)", color: "rgb(var(--cor-on-marca))" } : { background: suave(color, 14), color }),

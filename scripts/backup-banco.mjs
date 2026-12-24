@@ -13,7 +13,7 @@
 //   - se SUPABASE_DB_URL estiver definida e houver pg_dump no PATH: dump-completo.sql (schema + índices + RLS + permissões + dados).
 //   NÃO copia por este caminho: hashes de senha do Auth (a API não entrega) nem arquivos de Storage.
 // Para sem salvar nada se: alguma tabela falhar, a contagem lida não bater com a contagem do banco, o número de tabelas/colunas não for o
-// esperado (62/662, medido no catálogo em 23/12/2026; use --aceitar-schema-novo se o schema mudou de propósito) ou o resultado vier vazio.
+// esperado (63/678, medido no catálogo em 24/12/2026, depois da 0064; use --aceitar-schema-novo se o schema mudou de propósito) ou o resultado vier vazio.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -22,7 +22,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const ESPERADO = { tabelas: 62, colunas: 662 };
+const ESPERADO = { tabelas: 63, colunas: 678 };
 const aceitarSchemaNovo = process.argv.includes("--aceitar-schema-novo");
 const falha = (m) => {
   console.error(`FALHOU: ${m}\nNada foi salvo.`);

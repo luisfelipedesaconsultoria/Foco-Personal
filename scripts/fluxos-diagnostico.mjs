@@ -87,7 +87,7 @@ for (const tema of ["escuro", "claro"]) {
   const { erros } = await sessao(`${base}?demo=treinador&ir=${encodeURIComponent("/treinador/alunos/demo-1/gerar-plano?auto=1")}&tema=${tema}`, async ({ ev, esperarTexto, temTexto, foto }) => {
     confere(await esperarTexto("Diagnóstico do aluno", 15000), "o aviso abre a montagem com o painel do diagnóstico");
     await dormir(1200);
-    confere(await ev(`!!document.querySelector('[aria-label="Passo 3 de 4"]')`), "cai direto na sugestão (passo 3), sem passar pelos filtros");
+    confere(await ev(`!!document.querySelector('[aria-label="Passo 2 de 3"]')`), "cai direto na sugestão (passo 3), sem passar pelos filtros");
     confere(await temTexto("Atribuir agora"), "o botão Atribuir já está à mão");
     confere(await temTexto('"burpee"'), "o exercício que o aluno quer evitar vira aviso para conferir");
     confere(await temTexto("Casamento"), "a meta com data aparece no aviso");
@@ -108,7 +108,7 @@ console.log("Personal: aluno que deixou em branco (alternativas) e pedido do dia
     confere(await temTexto("ainda não respondeu"), "diz que o aluno ainda não respondeu e que usa alternativas seguras");
     await ev(clicar("montar-com-diagnostico"));
     await dormir(1500);
-    confere(await ev(`!!document.querySelector('[aria-label="Passo 3 de 4"]')`), "mesmo sem respostas a sugestão sai pronta");
+    confere(await ev(`!!document.querySelector('[aria-label="Passo 2 de 3"]')`), "mesmo sem respostas a sugestão sai pronta");
     confere(await temTexto("O aluno ainda não respondeu o diagnóstico"), "avisa o personal que o aluno não respondeu");
     confere(await temTexto("Em branco: o que o sistema assumiu") && await temTexto("Comecei como iniciante"), "cada lacuna traz o que foi assumido e a alternativa");
     await foto("diagnostico-em-branco");

@@ -10,20 +10,13 @@ Legenda de quem destrava: **[Você]** decisão ou autorização sua · **[Consol
 
 ## 1. Autorizações que travam o que já está pronto
 
-### 1.1 Commit e envio ao GitHub — [Você]
+### 1.1 Commit — RESOLVIDO (24/12/2026)
 
-- **O que é:** ~430 arquivos alterados e novos só no seu computador desde o commit `fb7ba73`. O carimbo do app no ar ainda mostra `fb7ba73`, embora o código publicado seja bem mais novo (lotes A, D, E).
-- **Risco de esperar:** se o disco ou a máquina falhar, o trabalho de semanas se perde. O histórico do repositório não bate com o que está em produção.
-- **O que eu preciso:** sua ordem explícita ("pode commitar") e se quer um commit só ou separado por lote (A, D, E, F).
-- **Cuidados que já tomo:** adiciono arquivo por arquivo; nunca `.firebase/` nem `functions/.env`; mensagem em português com a assinatura de coautoria.
+- Commit único `02d220a` (lotes A, D, E e F, corpo dividido por lote), enviado ao GitHub. Daqui para frente, um commit ao fim de cada lote, sempre compilando, com push.
 
-### 1.2 Migração 0064: tabela de erros do sistema — [Você] + backup
+### 1.2 Migração 0064: tabela de erros do sistema — RESOLVIDA (24/12/2026)
 
-- **Arquivo:** `supabase/aguardando-autorizacao/erros_sistema.sql`.
-- **O que faz:** cria a tabela `erros_sistema` (uma linha por tipo de erro, com contagem de repetições; sem dado pessoal, RLS ligado, nenhum privilégio para `anon`/`authenticated`). É o destino do endpoint próprio de erros que você escolheu no lugar do Sentry (A6).
-- **Situação hoje:** o endpoint `/api/erro-cliente` e a tela do administrador já estão no ar, mas sem a tabela o servidor não consegue guardar: ele só registra "Erro não registrado" no log da função. **Ou seja, hoje erro de cliente e de job não fica guardado nem aparece no painel.**
-- **O que eu preciso:** autorização escrita **e** backup manual rodado e conferido imediatamente antes (fora do repositório, contagem batendo, `git status` limpo), no mesmo padrão de 23/12. Depois eu aplico, confiro colunas e RLS no banco real e registro em `supabase/MIGRACOES.md`.
-- **Tamanho:** pequeno (uma tabela nova, só aditivo).
+- Backup conferido (`C:\Users\rcard\backups-foco\backup-foco-20261224-1502`, 62 tabelas e 2557 linhas, bate com o banco) e migração aplicada. Conferido no banco real: 13 colunas, RLS ligado, nenhum privilégio para `anon`/`authenticated`, nenhuma policy. O painel de erros do administrador agora guarda os erros de cliente e de job.
 
 ### 1.3 Expurgo das 12 tabelas do sistema antigo (GO-ON) — [Você] + [Console] + backup
 
@@ -175,19 +168,17 @@ Tudo isto é **meu**; está registrado para você poder discordar.
 ## 6. Verificações de ar que dependem de gente
 
 - A cada lote entregue o documento pede "Muse, verifica ao vivo": percorrer demo e conta real tela por tela, em escuro e claro, no endereço oficial. Eu faço o smoke automático (página inicial, login, `/versao.json` com carimbo novo, rota interna recarregada sem 404, demo visível, `/api/me` sem login devolvendo 401), mas **a conferência com conta real e com dado real é de vocês**.
-- Monitoramento contínuo de CI, deploy e dos alertas de erro/job: só faz sentido depois da migração 0064 (sem ela o painel de erros fica vazio) e depois de você definir os limiares.
+- Monitoramento contínuo de CI, deploy e dos alertas de erro/job: só falta você definir os limiares (a migração 0064 já está aplicada).
 
 ---
 
 ## 7. Resumo: o que eu preciso de você, em ordem de urgência
 
-1. **Autorizar o commit** (1.1). Risco de perda.
-2. **Backup + autorizar a 0064** (1.2). Sem ela você está sem visibilidade de erro.
-3. **Medir `trust proxy`** (1.4). Dois números.
-4. **Decidir a ordem da fila** (4.1, 4.2, 4.3), principalmente se o logo entra antes do lançamento e se as peças 1 e 2 do valor percebido entram em janeiro.
-5. **Mandar as fotos e depoimentos reais** (4.2), ou autorizar o placeholder.
-6. **Gateway Pix e prazo do provisório** (2.1); **preço/trial** (2.2); **tema** (2.3); **presets** (2.4).
-7. **PITR e restauração testada** (2.5), antes de qualquer personal pagante.
-8. **Consoles de segurança** (seção 3) e **alertas de orçamento** (2.9).
-9. **Revisão jurídica** (2.7) e **teste em aparelho** (2.8).
-10. **Expurgo do GO-ON** (1.3), depois de cópia fria e conferência.
+1. **Medir `trust proxy`** (1.4). Dois números.
+2. **Decidir a ordem da fila** (4.1, 4.2, 4.3), principalmente se o logo entra antes do lançamento e se as peças 1 e 2 do valor percebido entram em janeiro.
+3. **Mandar as fotos e depoimentos reais** (4.2), ou autorizar o placeholder.
+4. **Gateway Pix e prazo do provisório** (2.1); **preço/trial** (2.2); **tema** (2.3); **presets** (2.4).
+5. **PITR e restauração testada** (2.5), antes de qualquer personal pagante.
+6. **Consoles de segurança** (seção 3) e **alertas de orçamento** (2.9).
+7. **Revisão jurídica** (2.7) e **teste em aparelho** (2.8).
+8. **Expurgo do GO-ON** (1.3), depois de cópia fria e conferência.

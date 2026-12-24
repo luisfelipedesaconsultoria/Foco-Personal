@@ -1,4 +1,4 @@
--- NÃO APLICAR SEM AUTORIZAÇÃO DO DONO. Para ativar: mover para supabase/migrations/ com o próximo número livre e registrar em supabase/MIGRACOES.md.
+-- Aplicada em 24/12/2026 com a autorização do dono, depois do backup conferido (62 tabelas, 2557 linhas).
 -- Captura de erros do app e dos jobs (A6, decisão do dono: endpoint próprio, sem Sentry por enquanto).
 -- Uma linha por "impressão" (mesmo erro na mesma rota): conta as repetições em vez de guardar cada ocorrência.
 -- Sem dado pessoal: o servidor tira e-mail, telefone, token e query string antes de gravar; nunca guarda dado de saúde ou pagamento.

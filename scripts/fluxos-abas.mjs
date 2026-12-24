@@ -28,7 +28,9 @@ for (const tema of ["escuro", "claro"]) {
   for (const [papel, rota, nome] of alvos) {
     console.log(`${nome} (${tema})`);
     await sessao(`${base}?demo=${papel}&ir=${rota}&tema=${tema}`, async ({ ev, foto }) => {
-      await dormir(1500);
+      // Espera as abas aparecerem (o servidor de desenvolvimento compila a tela na primeira visita; sem isso o teste dependia da velocidade da máquina).
+      for (let i = 0; i < 40 && !(await ev(`!!document.querySelector('.f-abas-folha, .abas-campo')`)); i++) await dormir(250);
+      await dormir(300);
       const m = await ev(medir);
       confere(!!m && m.n >= 3, `${m?.n ?? 0} abas encontradas`);
       if (m) {
