@@ -173,7 +173,7 @@ export const demoHRSessions = {
   ],
 };
 
-// --- Unificação com o GO-ON: admin da plataforma + prescrição de treino ---
+// --- Admin da plataforma + prescrição de treino ---
 
 export const demoTreinadoresAdmin = [
   { id: "t1", nome: "Marcos Teixeira", marca: "Studio Vértice", email: "marcos@studiovertice.exemplo", plano: "ativo", estado: "ativo", trialTerminaEm: null, planoAte: "2027-01-02T12:00:00Z", mensalidade: 2990, totalAlunos: 42, alunosAtivos: 38, createdAt: "2026-02-10T00:00:00Z" },
