@@ -562,8 +562,13 @@ svg.contornos { position: absolute; inset: 0; width: 100%; height: 100%; fill: n
 .frase b { font-weight: 800; box-shadow: inset 0 -0.36em 0 rgb(var(--cor-on-marca) / 0.16); }
 .frase.frase-compacta { font-size: 1.125rem; line-height: 1.25; letter-spacing: -0.01em; }
 /* Capa da marca (Início do aluno e do personal): faixa larga no campo, logo grande e o nome da empresa. */
-.capa-marca { display: flex; align-items: center; gap: 14px; padding: 8px 14px 8px 8px; border-radius: var(--raio-folha); background: rgb(var(--cor-on-marca) / 0.12); box-shadow: inset 0 0 0 1px rgb(var(--cor-on-marca) / 0.18); }
-.capa-nome { font-stretch: 72%; font-weight: 800; text-transform: uppercase; font-size: 1.75rem; line-height: 1.02; margin-top: 2px; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+/* Marca do personal no topo do Início: uma linha contida (logo de 32 px e nome), sem caixa e sem contorno. As curvas de nível do campo só aparecem
+   na faixa de baixo, onde não há texto: nenhuma linha passa por trás de letra. */
+.capa-marca { display: flex; align-items: center; gap: 10px; min-height: 40px; }
+.campo:has(.capa-marca) > svg.contornos { -webkit-mask-image: linear-gradient(to bottom, transparent 58%, #000 82%); mask-image: linear-gradient(to bottom, transparent 58%, #000 82%); }
+.capa-nome { font-stretch: 72%; font-weight: 800; text-transform: uppercase; font-size: 1.0625rem; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+/* "Hoje": a próxima marcação da agenda se destaca pelo traço escuro, não por uma segunda faixa na cor da marca. */
+.hoje-agenda .h.on .b { border-color: rgb(var(--cor-texto)); }
 /* Título de tela dentro do campo. */
 .campo h1 { color: rgb(var(--cor-on-marca)); font-size: 2.125rem; }
 /* Abas sublinhadas dentro do campo. */

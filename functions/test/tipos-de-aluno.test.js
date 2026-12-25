@@ -77,7 +77,7 @@ test('presença: consultoria e avulso só têm presença no dia de uma aula avul
   assert.equal(t.presencas.filter((p) => p.aluno_id === C).length, 0);
 
   // com uma aula avulsa marcada para hoje, a consultoria entra na lógica presencial só nesse dia
-  t.agenda.push(compromisso(C, 'aula', 2 * 3600 * 1000));
+  t.agenda.push(compromisso(C, 'aula', 0));
   estado.usuario = aluno(C);
   assert.equal((await chamar(presenca, 'POST', { acao: 'cheguei' }, {})).codigo, 200);
 });

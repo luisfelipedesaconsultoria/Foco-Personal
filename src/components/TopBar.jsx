@@ -78,10 +78,10 @@ export default function TopBar({ papel, onSair, treinador, aluno }) {
             {inicio ? (
               <>
                 <div className="font-extrabold text-secao leading-tight truncate">{nomeDaPessoa ? `Olá, ${primeiro}` : "Olá"}</div>
-                <div className="text-legenda opacity-80 mt-0.5 first-letter:uppercase truncate">{dia}</div>
+                <div className="text-legenda font-semibold mt-0.5 first-letter:uppercase truncate">{dia}</div>
               </>
             ) : (
-              <div className="rotulo-atleta opacity-80 truncate" data-testid="identidade-topo">{ident?.nome || (papel === "admin" ? "Foco Personal · Administração" : "Foco Personal")}</div>
+              <div className="rotulo-atleta truncate" data-testid="identidade-topo">{ident?.nome || (papel === "admin" ? "Foco Personal · Administração" : "Foco Personal")}</div>
             )}
             {/* Fica sempre montado: é onde o título da tela entra (portal) e não pode sumir antes da tela sair. */}
             <div ref={registrarTitulo} className="topo-titulo" />
@@ -101,8 +101,8 @@ export default function TopBar({ papel, onSair, treinador, aluno }) {
           </div>
         </div>
         {comCapa && (
-          <div className="px-[18px] mt-2">
-            <CapaMarca identidade={ident} rotulo={papel === "aluno" ? "Seu personal" : "Sua marca"} subtitulo={subtituloCapa} />
+          <div className="px-[18px] mt-1">
+            <CapaMarca identidade={ident} subtitulo={papel === "aluno" ? subtituloCapa : null} />
           </div>
         )}
       </header>

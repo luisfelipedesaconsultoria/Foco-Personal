@@ -26,7 +26,7 @@ console.log("Aluno online: Início sem cards de treino, com a semana fixa, o dia
       return JSON.stringify({ existe: !!c, larguraCapa: c ? r(c)[0] : 0, tile: tile ? r(tile) : [0, 0], conta: conta ? r(conta) : [0, 0], nome: c?.querySelector('[data-testid="capa-nome"]')?.innerText || '', lateral: document.documentElement.scrollWidth > innerWidth });
     })()`));
     confere(capa.existe && capa.nome.length > 0, "a capa mostra o nome da marca (" + capa.nome + ")");
-    confere(capa.larguraCapa >= 330 && capa.tile[0] >= 80 && capa.tile[0] === capa.tile[1], "a capa ocupa a largura e o logo é grande (" + capa.larguraCapa + " px de faixa, logo " + capa.tile.join("×") + ")");
+    confere(capa.tile[0] >= 28 && capa.tile[0] <= 40 && capa.tile[0] === capa.tile[1], "a marca é contida: uma linha com o logo pequeno (logo " + capa.tile.join("×") + ")");
     confere(capa.conta[0] >= 44 && capa.conta[1] >= 44 && !capa.lateral, "o avatar do topo continua com 44 px ou mais e sem rolagem lateral");
     await foto("aluno-capa");
     confere(!(await ev(existe("heroi-aluno"))), "o card de treino/atendimento saiu da tela inicial");
@@ -83,7 +83,7 @@ console.log("Personal: quem chegou, filtros e chat");
       return JSON.stringify({ existe: !!c, larguraCapa: c ? r(c)[0] : 0, tile: tile ? r(tile) : [0, 0], conta: conta ? r(conta) : [0, 0], nome: c?.querySelector('[data-testid="capa-nome"]')?.innerText || '', lateral: document.documentElement.scrollWidth > innerWidth });
     })()`));
     confere(capa.existe && capa.nome.length > 0, "a capa mostra o nome da marca (" + capa.nome + ")");
-    confere(capa.larguraCapa >= 330 && capa.tile[0] >= 80 && capa.tile[0] === capa.tile[1], "a capa ocupa a largura e o logo é grande (" + capa.larguraCapa + " px de faixa, logo " + capa.tile.join("×") + ")");
+    confere(capa.tile[0] >= 28 && capa.tile[0] <= 40 && capa.tile[0] === capa.tile[1], "a marca é contida: uma linha com o logo pequeno (logo " + capa.tile.join("×") + ")");
     confere(capa.conta[0] >= 44 && capa.conta[1] >= 44 && !capa.lateral, "o avatar do topo continua com 44 px ou mais e sem rolagem lateral");
     await foto("personal-capa");
     const heroi = await ev(`document.querySelector('[data-testid="heroi-chegou"]')?.innerText || ""`);

@@ -23,7 +23,7 @@ for (const tema of ["escuro", "claro"]) {
       const conta = h.querySelector('[aria-label="Menu da conta"]');
       return JSON.stringify({ marca: r(marca), conta: r(conta.firstElementChild), botoes: [...h.querySelectorAll('button')].map((b) => [b.getAttribute('aria-label'), ...r(b)]), meta: !!document.querySelector('[data-testid="frase-do-dia"]')?.innerText.match(/Meta:/) });
     })()`));
-    confere(topo.marca[0] >= 80 && topo.marca[0] === topo.marca[1] && topo.conta[0] === 30, `logo da capa grande (${topo.marca.join("×")}) e avatar do topo de 30 px, com o nome Conta embaixo (${topo.conta.join("×")})`);
+    confere(topo.marca[0] >= 28 && topo.marca[0] <= 40 && topo.marca[0] === topo.marca[1] && topo.conta[0] === 30, `marca contida (${topo.marca.join("×")}) e avatar do topo de 30 px, com o nome Conta embaixo (${topo.conta.join("×")})`);
     confere(topo.botoes.every(([, w, h]) => w >= 44 && h >= 44), `todos os botões do topo têm 44 px ou mais (${topo.botoes.map((b) => b[0]).join(", ")})`);
     confere(!topo.meta, 'o chip "Meta: N treinos" não repete o que a frase e "Sua semana" já dizem');
     // A rotina da semana mora em Evolução → Progresso (A1: o Início do aluno tem só quatro blocos).
