@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "test:front": "node --test src/lib/",
+    "test:front": "node --test \"src/lib/**/*.test.js\"",
     "travas": "node scripts/travas-design.mjs",
     "orcamento": "node scripts/orcamento-bundle.mjs",
     "lint": "eslint src scripts vite.config.js",
