@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-label="Foco Personal: o personal de braços cruzados e o aluno com o braço erguido, dentro de um anel com linha de batimento">
+  <title>Foco Personal</title>
+  <!-- RASCUNHO para aprovação do dono. Cores por variável: --marca (o dourado do personal; vira a cor do treinador), --aluno (branco quente), --campo (grafite). -->
+  <g id="anel" fill="none" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--marca,#F2B90C)">
+    <path d="M239.4 579.4 A280 280 0 1 1 580 564.5" stroke-width="5"/>
+    <path d="M580 564.5 H606 L618 522 L636 610 L652 548 L662 564.5 H728" stroke-width="5"/>
+  </g>
+  <!-- aluno: branco quente, atrás do personal -->
+  <g id="aluno" style="fill:var(--aluno,#F6EEDC);stroke:var(--aluno,#F6EEDC)">
+    <circle cx="498" cy="270" r="52" stroke="none"/>
+    <path d="M330 318 Q400 312 452 330 L452 372 Q400 354 330 356 Z" stroke="none"/>
+    <path d="M452 336 Q452 326 476 326 H530 Q556 326 560 346 L566 470 H452 Z" stroke="none"/>
+    <path d="M456 466 H566 L578 566 H540 L510 494 L490 566 H452 Z" stroke="none"/>
+    <path d="M550 352 C596 348 616 322 610 276" fill="none" stroke-width="34" stroke-linecap="round"/>
+    <circle cx="610" cy="256" r="24" stroke="none"/>
+  </g>
+  <!-- personal: dourado, à frente, braços cruzados -->
+  <g id="personal" style="fill:var(--marca,#F2B90C)">
+    <circle cx="290" cy="256" r="60"/>
+    <path d="M166 394 C166 346 204 328 250 328 H332 C382 328 414 350 414 394 C414 432 394 454 354 460 H224 C182 454 166 432 166 394 Z"/>
+    <path d="M230 452 H354 L370 566 H326 L296 480 L270 566 H220 Z"/>
+    <g fill="none" stroke-width="5" stroke-linecap="round" style="stroke:var(--campo,#16140F)">
+      <path d="M184 394 C226 412 278 412 332 380"/>
+      <path d="M396 396 C352 414 292 414 238 380"/>
+      <path d="M232 322 C262 336 322 336 352 322"/>
+    </g>
+  </g>
+  <!-- FOCO: dourado, itálico forte, à frente do aluno (desenhado em linhas, sem depender de fonte) -->
+  <g id="foco" transform="translate(206 584) scale(1.04 .8) skewX(-14)" fill-rule="evenodd" style="fill:var(--marca,#F2B90C)">
+    <path d="M0 0 H70 V22 H26 V40 H62 V60 H26 V100 H0 Z"/>
+    <path transform="translate(82 0)" d="M14 0 H66 Q80 0 80 14 V86 Q80 100 66 100 H14 Q0 100 0 86 V14 Q0 0 14 0 Z M28 24 V76 H52 V24 Z"/>
+    <path transform="translate(174 0)" d="M14 0 H80 V24 H28 V76 H80 V100 H14 Q0 100 0 86 V14 Q0 0 14 0 Z"/>
+    <path transform="translate(266 0)" d="M14 0 H66 Q80 0 80 14 V86 Q80 100 66 100 H14 Q0 100 0 86 V14 Q0 0 14 0 Z M28 24 V76 H52 V24 Z"/>
+  </g>
+  <!-- PERSONAL: branco quente, espaçado -->
+  <g id="personal-texto" fill="none" stroke-width="4.5" stroke-linecap="butt" stroke-linejoin="miter" style="stroke:var(--aluno,#F6EEDC)" transform="translate(246 688)">
+    <path d="M3 28 V0 H16 Q26 0 26 8 Q26 16 16 16 H3"/>
+    <path transform="translate(40 0)" d="M24 0 H3 V28 H24 M3 14 H20"/>
+    <path transform="translate(80 0)" d="M3 28 V0 H16 Q26 0 26 8 Q26 16 16 16 H3 M15 16 L25 28"/>
+    <path transform="translate(120 0)" d="M24 4 Q20 0 13 0 Q3 0 3 7 Q3 13 13 14 Q24 15 24 21 Q24 28 13 28 Q5 28 2 24"/>
+    <path transform="translate(160 0)" d="M13 0 Q26 0 26 14 Q26 28 13 28 Q0 28 0 14 Q0 0 13 0 Z"/>
+    <path transform="translate(200 0)" d="M3 28 V0 L23 28 V0"/>
+    <path transform="translate(240 0)" d="M1 28 L13 0 L25 28 M6 18 H20"/>
+    <path transform="translate(280 0)" d="M3 0 V28 H24"/>
+  </g>
+  <path d="M330 742 H470" fill="none" stroke-width="2" stroke-linecap="round" style="stroke:var(--marca,#F2B90C)"/>
+</svg>

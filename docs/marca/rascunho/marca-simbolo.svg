@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Foco Personal, símbolo">
+  <title>Foco Personal, símbolo</title>
+  <!-- RASCUNHO do símbolo simplificado (ícone do app, favicon, avatar; abaixo de 24 px): anel, duas cabeças e os ombros. Sem nome e sem ECG detalhado. -->
+  <circle cx="256" cy="256" r="214" fill="none" stroke-width="14" style="stroke:var(--marca,#F2B90C)"/>
+  <g style="fill:var(--aluno,#F6EEDC)">
+    <circle cx="322" cy="196" r="46"/>
+    <path d="M254 340 Q254 262 322 262 Q390 262 390 340 V382 H254 Z"/>
+  </g>
+  <g style="fill:var(--marca,#F2B90C)">
+    <circle cx="204" cy="188" r="54"/>
+    <path d="M116 386 Q116 258 204 258 Q292 258 292 386 V398 H116 Z"/>
+  </g>
+</svg>
