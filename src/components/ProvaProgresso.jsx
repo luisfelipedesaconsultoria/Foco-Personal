@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import { useProgresso, useAvisarProgresso } from "../hooks/useData";
-import { useToast } from "./Toast";
+import { useNavigate } from "react-router-dom";
+import { useProgresso } from "../hooks/useData";
 import { Card, Chip, EmptyState, ErrorState, Spinner } from "./ui";
 import { useAuth } from "../hooks/useAuth";
 import CompartilharImagem from "./CompartilharImagem";
@@ -66,11 +66,9 @@ function FotosLadoALado({ fotos }) {
 // Sai do que o app já guarda (avaliações, evolução do corpo e séries de treino): ninguém monta nada à mão.
 export default function ProvaProgresso({ alunoId, modo = "aluno", nome, onRegistrar }) {
   const { data, loading, error, reload } = useProgresso(alunoId);
-  const avisar = useAvisarProgresso();
-  const toast = useToast();
+  const navigate = useNavigate();
   const { profile } = useAuth();
   const [janela, setJanela] = useState("inicio");
-  const [avisando, setAvisando] = useState(false);
   const ehAluno = modo === "aluno";
 
   if (loading && !data) {
@@ -111,18 +109,6 @@ export default function ProvaProgresso({ alunoId, modo = "aluno", nome, onRegist
   }
 
   const c = janela === "ultima" && data.ultima ? data.ultima : data.inicio;
-  const enviarAviso = async () => {
-    setAvisando(true);
-    try {
-      await avisar(alunoId);
-      toast(`Aviso enviado${nome ? ` para ${nome.split(" ")[0]}` : ""}.`, "ok");
-    } catch (err) {
-      toast(err.message || "Não foi possível avisar.");
-    } finally {
-      setAvisando(false);
-    }
-  };
-
   return (
     <div>
       {data.ultima && (
@@ -198,8 +184,8 @@ export default function ProvaProgresso({ alunoId, modo = "aluno", nome, onRegist
       )}
 
       {!ehAluno && (
-        <button onClick={enviarAviso} disabled={avisando} className="mt-5 min-h-[48px] w-full rounded-cartao bg-marca text-sobre-marca font-extrabold text-corpo toque disabled:opacity-60">
-          Avisar {nome ? nome.split(" ")[0] : "o aluno"} que a evolução está pronta
+        <button onClick={() => navigate(`/treinador/alunos/${alunoId}/resultados`)} data-testid="revisar-resultados" className="mt-5 min-h-[48px] w-full rounded-cartao bg-marca text-sobre-marca font-extrabold text-corpo toque">
+          Revisar e enviar o relatório de {nome ? nome.split(" ")[0] : "resultados"}
         </button>
       )}
     </div>

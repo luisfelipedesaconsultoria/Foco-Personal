@@ -69,3 +69,16 @@ test('saúde: as regiões de cuidado são as mesmas', async () => {
   const ids = (x) => (Array.isArray(x) ? x.map((r) => r.id || r[0] || r.chave) : Object.keys(x)).sort();
   assert.deepEqual(ids(f.REGIOES_CUIDADO), ids(s.REGIOES));
 });
+
+test('tipo do aluno: a tabela da tela é a mesma do servidor (tipos, sinais, avisos, ações e compromissos)', async () => {
+  const f = await front('tipoAluno.js');
+  const s = require('../lib/tipo-aluno');
+  for (const nome of ['TIPOS', 'TIPO_PADRAO', 'ROTULOS', 'MODOS', 'COMPROMISSOS_DO_TIPO', 'SINAIS', 'AUTOMACOES_QUE_NAO_SE_APLICAM', 'PLANO_PARA', 'ACOES_DO_TIPO', 'RAZOES']) assert.deepEqual(f[nome], s[nome], nome);
+  for (const tipo of [...s.TIPOS, 'x', null, undefined]) {
+    assert.equal(f.tipoDe({ tipo }), s.tipoDe({ tipo }));
+    assert.equal(f.presencaLivre(tipo), s.presencaLivre(tipo));
+    assert.equal(f.temMensalidade(tipo), s.temMensalidade(tipo));
+    for (const ag of ['atendimento', 'sessao', 'aula', 'aula_grupo', 'evento', undefined]) assert.equal(f.modoDoCompromisso(tipo, ag), s.modoDoCompromisso(tipo, ag), `${tipo}/${ag}`);
+    for (const ac of Object.keys(s.ACOES_DO_TIPO)) assert.equal(f.acaoDoTipo(ac, tipo), s.acaoDoTipo(ac, tipo));
+  }
+});

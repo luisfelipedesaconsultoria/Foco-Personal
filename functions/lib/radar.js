@@ -102,7 +102,7 @@ async function sinaisDoRadar(supabase, { treinador, alunos, agora = Date.now() }
   }
 
   // Check-in da semana: só cobra de quem recebe o pedido (aviso ligado para ele).
-  const cobraCheckin = ativos.filter((a) => ef.get(a.id).atencao.checkin && automacaoDoAluno(a, 'bemestar', cfg.ativo.bemestar));
+  const cobraCheckin = ativos.filter((a) => ef.get(a.id).atencao.checkin && automacaoDoAluno(a, 'bemestar', cfg.ativo.bemestar, treinador.regras));
   if (cobraCheckin.length) {
     const desde = new Date(agora - 90 * DIA_MS).toISOString();
     const { data: recebidos } = await supabase.from('notificacoes').select('aluno_id, enviado_em').eq('treinador_id', treinador.id).eq('tipo', 'checkin_recebido').gte('enviado_em', desde);

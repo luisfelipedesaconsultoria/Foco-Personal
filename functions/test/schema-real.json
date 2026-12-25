@@ -660,5 +660,15 @@
     "primeira_vez",
     "ultima_vez",
     "avisado_em"
+  ],
+  "aluno_tipo_historico": [
+    "id",
+    "treinador_id",
+    "aluno_id",
+    "tipo_anterior",
+    "tipo_novo",
+    "origem",
+    "motivo",
+    "em"
   ]
 }

@@ -23,7 +23,7 @@ const DESTINOS = [
   ["/aluno/cardio", "Aula ao vivo"],
 ];
 
-const AUDIENCES = ["Todos os alunos", "Somente presencial", "Somente consultoria online", "especifico"];
+const AUDIENCES = ["Todos os alunos", "Somente presencial", "Somente consultoria online", "Somente avulso", "especifico"];
 
 // Formato "Aviso" do Enviar (Mensagens, vídeos e avisos). Para um aluno só, o canal é escolha do personal dentro do compositor: no app (push + feed)
 // ou no WhatsApp, e o que vai pelo WhatsApp também fica registrado como contato (aparece no "último contato" da Atenção).
@@ -118,6 +118,7 @@ export default function Notificacao() {
           <option value="Todos os alunos">Todos os alunos</option>
           <option value="Somente presencial">Somente presencial</option>
           <option value="Somente consultoria online">Somente consultoria online</option>
+          <option value="Somente avulso">Somente avulso</option>
           <option value="especifico">Aluno específico</option>
         </select>
       </Field>

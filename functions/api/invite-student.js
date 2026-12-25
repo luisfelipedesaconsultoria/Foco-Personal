@@ -28,6 +28,7 @@ const { registrarEvento } = require('../lib/eventos');
 const { dataDeNascimento, idadeDe } = require('../lib/idade');
 const { validarRotina, sincronizarRotina } = require('../lib/rotina');
 const { validarTelefone } = require('../lib/telefone');
+const { registrarTipo } = require('../lib/mudar-tipo');
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MODALIDADES = ['musculacao', 'corrida', 'ambos'];
@@ -160,7 +161,7 @@ module.exports = async (req, res) => {
     const campos = {
       nome: String(nome).trim(),
       telefone: tel.telefone,
-      tipo: tipo === 'Presencial' ? 'presencial' : 'consultoria',
+      tipo: tipo === 'Presencial' ? 'presencial' : tipo === 'Avulso' ? 'avulso' : 'consultoria',
       modalidade: modalidade || null,
       firebase_uid: user.uid,
       ...extras,
@@ -181,6 +182,7 @@ module.exports = async (req, res) => {
       const { data: novo, error } = await supabase.from('alunos').insert({ ...campos, treinador_id: treinadorId, email, status: 'convite_enviado' }).select('id').single();
       if (error) throw error;
       alunoId = novo.id;
+      await registrarTipo(supabase, { treinadorId, alunoId, novo: campos.tipo, origem: 'cadastro', motivo: 'Tipo escolhido no convite' });
     }
 
     // Presencial com rotina: os atendimentos semanais já entram na agenda do personal.

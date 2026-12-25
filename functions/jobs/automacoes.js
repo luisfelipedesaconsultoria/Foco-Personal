@@ -14,6 +14,7 @@ const { trialVencido } = require('../lib/auth-server');
 const { configuracao, montar } = require('../lib/automacoes');
 const { registrarEvento } = require('../lib/eventos');
 const { automacaoDoAluno } = require('../lib/regras');
+const { temMensalidade } = require('../lib/tipo-aluno');
 const { emLotes, lerPaginas } = require('../lib/atividade');
 const { proximoVencimento, referenciaDe } = require('../lib/cobranca');
 
@@ -60,21 +61,21 @@ async function rodarAutomacoes({ supabase = getSupabaseAdmin(), agora = Date.now
   const semana = inicioSemana(hoje);
   const total = { cobrancasCriadas: 0, lembretesPagamento: 0, lembretesTreino: 0, bemestar: 0, resumos: 0, avaliacoes: 0 };
 
-  const treinadores = await lerPaginas(() => supabase.from('treinadores').select('id, nome, plano, trial_termina_em, plano_ate, mensalidade, automacoes, planos_pagamento'));
+  const treinadores = await lerPaginas(() => supabase.from('treinadores').select('id, nome, plano, trial_termina_em, plano_ate, mensalidade, automacoes, planos_pagamento, regras'));
   for (const t of treinadores || []) {
     if (trialVencido(t)) continue;
     const cfg = configuracao(t.automacoes);
-    const todos = await lerPaginas(() => supabase.from('alunos').select('id, nome, status, push_token, mensalidade_valor, dia_vencimento, cobranca_auto, plano_pagamento_id, intervalo_meses, meta_semanal, avaliacao_modelo_id, avaliacao_intervalo_dias, regras').eq('treinador_id', t.id));
+    const todos = await lerPaginas(() => supabase.from('alunos').select('id, nome, status, push_token, mensalidade_valor, dia_vencimento, cobranca_auto, plano_pagamento_id, intervalo_meses, meta_semanal, avaliacao_modelo_id, avaliacao_intervalo_dias, regras, tipo').eq('treinador_id', t.id));
     const alunos = (todos || []).filter((a) => a.status === 'ativo');
     if (!alunos.length) continue;
     const ids = alunos.map((a) => a.id);
     const avisadosHoje = new Set();
     // Cada aviso vale para o aluno se o personal deixou ligado para ele (exceção do aluno) ou, sem exceção, ligado para todos.
-    const liga = (a, id) => automacaoDoAluno(a, id, cfg.ativo[id]);
+    const liga = (a, id) => automacaoDoAluno(a, id, cfg.ativo[id], t.regras);
 
     // 1) Cobrança recorrente: cria a do próximo vencimento quando faltam 5 dias ou menos.
     for (const a of alunos) {
-      if (!a.cobranca_auto || a.mensalidade_valor == null || !a.dia_vencimento) continue;
+      if (!a.cobranca_auto || a.mensalidade_valor == null || !a.dia_vencimento || !temMensalidade(a.tipo)) continue; // avulso não tem mensalidade
       let venc = proximoVencimento(hoje, a.dia_vencimento);
       const meses = a.intervalo_meses || 1;
       if (meses > 1) {

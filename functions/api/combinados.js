@@ -12,11 +12,11 @@ const { notificarAluno } = require('../lib/notificar');
 const erro = (status, msg) => Object.assign(new Error(msg), { status });
 
 async function situacao(supabase, alunoId) {
-  const { data: aluno } = await supabase.from('alunos').select('id, nome, treinador_id, regras, combinados_aceite').eq('id', alunoId).maybeSingle();
+  const { data: aluno } = await supabase.from('alunos').select('id, nome, treinador_id, tipo, regras, combinados_aceite').eq('id', alunoId).maybeSingle();
   if (!aluno) throw erro(404, 'Aluno não encontrado');
   const { data: trein } = await supabase.from('treinadores').select('regras, tolerancia_atraso_dias, gamificacao').eq('id', aluno.treinador_id).maybeSingle();
   const ef = efetivas(trein, aluno);
-  return { aluno, itens: combinados(ef), ...situacaoAceite(ef, aluno) };
+  return { aluno, itens: combinados(ef, aluno.tipo), ...situacaoAceite(ef, aluno) };
 }
 
 module.exports = async (req, res) => {

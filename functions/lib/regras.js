@@ -4,12 +4,15 @@
 // A tolerância de atraso do padrão do personal continua na coluna treinadores.tolerancia_atraso_dias (já existia).
 //
 // Formato guardado:
+// Por tipo de aluno (presencial, consultoria, avulso): treinadores.regras.porTipo[tipo] tem o mesmo formato de uma exceção de aluno e vale entre
+// o padrão do personal e a exceção do aluno (a ordem é: exceção do aluno > regra do tipo > padrão do personal > padrão do app).
 //   { aula: { podioAoAluno }, treino: { trocaExercicio }, bloqueio: { ativo, provisorio, toleranciaDias* }, falta: { ativo, avisoHoras, reporDias, semAviso },
 //     agenda: { filaDeEspera }, testes: { classificacao }, cardio: { extra, zonasAluno }, cobranca: { vencendoDias }, atencao: { faltas, queda, checkin, faltasQtd, checkinDias, contato, contatoDias, saude, ciclo, cicloAderencia, checkinDiario, espera }, saude: { travar }, carga: { historicoMinimo, tetoSalto }, cuidado: { aniversario, retorno, parabens, mensal, reteste },
 //     revisao: { ativa, aluno, janelaDias }, liberacao: { musculacao, corrida }, corrida: { progressao, distribuicao, ajuste },
 //     movimento: { assinatura }, aceite: { ativo }, gamificacao*, automacoes*: { [id]: boolean } }          (* só no aluno; no personal a gamificação é a coluna própria)
 
 const { REGRAS } = require('./automacoes');
+const { tipoDe, TIPOS, automacaoSeAplica } = require('./tipo-aluno');
 
 const AVISO_HORAS = [0, 2, 6, 12, 24, 48];
 const REPOR_DIAS = [7, 14, 30, 60];
@@ -182,15 +185,28 @@ const primeiro = (...vals) => vals.find((v) => v !== undefined && v !== null);
 const ehBool = (v) => typeof v === 'boolean';
 const ehTolerancia = (v) => Number.isInteger(v) && v >= 0 && v <= TOLERANCIA_MAX;
 
-// Regras que valem de fato para um aluno: o que ele tem de exceção, senão o padrão do personal, senão o padrão do app.
+// Sobrepõe a regra do tipo ao padrão do personal, grupo a grupo (o que o tipo não diz, segue o padrão do personal).
+function sobreporTipo(t, camada) {
+  const c = obj(camada);
+  const saida = { ...t };
+  for (const [k, v] of Object.entries(c)) {
+    if (k === 'automacoes' || k === 'gamificacao') continue;
+    saida[k] = v && typeof v === 'object' && !Array.isArray(v) ? { ...obj(t[k]), ...v } : v;
+  }
+  return saida;
+}
+
+// Regras que valem de fato para um aluno: o que ele tem de exceção, senão a regra do tipo dele, senão o padrão do personal, senão o padrão do app.
 function efetivas(treinador, aluno) {
-  const t = obj(treinador && treinador.regras);
+  const geral = obj(treinador && treinador.regras);
+  const camadaDoTipo = obj(obj(geral.porTipo)[tipoDe(aluno)]);
+  const t = sobreporTipo(geral, camadaDoTipo);
   const a = obj(aluno && aluno.regras);
   const tb = obj(t.bloqueio);
   const ab = obj(a.bloqueio);
   const tf = obj(t.falta);
   const af = obj(a.falta);
-  const tolPersonal = treinador && ehTolerancia(Number(treinador.tolerancia_atraso_dias)) ? Number(treinador.tolerancia_atraso_dias) : 0;
+  const tolPersonal = ehTolerancia(tb.toleranciaDias) && ehTolerancia(camadaDoTipo.bloqueio && camadaDoTipo.bloqueio.toleranciaDias) ? tb.toleranciaDias : treinador && ehTolerancia(Number(treinador.tolerancia_atraso_dias)) ? Number(treinador.tolerancia_atraso_dias) : 0;
   const escolher = (chave, valido, padrao) => {
     const v = primeiro(valido(af[chave]) ? af[chave] : null, valido(tf[chave]) ? tf[chave] : null);
     return v === null || v === undefined ? padrao : v;
@@ -210,7 +226,7 @@ function efetivas(treinador, aluno) {
       reporDias: escolher('reporDias', (v) => REPOR_DIAS.includes(v), PADRAO.falta.reporDias),
       semAviso: escolher('semAviso', (v) => SEM_AVISO.includes(v), PADRAO.falta.semAviso),
     },
-    gamificacao: primeiro(ehBool(a.gamificacao) ? a.gamificacao : null, treinador ? treinador.gamificacao !== false : true),
+    gamificacao: primeiro(ehBool(a.gamificacao) ? a.gamificacao : null, ehBool(camadaDoTipo.gamificacao) ? camadaDoTipo.gamificacao : null, treinador ? treinador.gamificacao !== false : true),
     automacoes, // só as exceções deste aluno; o resto segue o que o personal escolheu em Automações
   };
   for (const [g, campos] of Object.entries(GRUPOS)) {
@@ -231,10 +247,14 @@ function efetivas(treinador, aluno) {
   return ef;
 }
 
-// Uma automação para este aluno: a exceção dele, senão o que o personal escolheu (`padraoDoPersonal`).
-function automacaoDoAluno(aluno, id, padraoDoPersonal) {
+// Uma automação para este aluno: o que não se aplica ao tipo dele fica desligado; senão a exceção dele, senão a regra do tipo
+// (`regrasDoPersonal.porTipo`, quando quem chama passa), senão o que o personal escolheu (`padraoDoPersonal`).
+function automacaoDoAluno(aluno, id, padraoDoPersonal, regrasDoPersonal) {
+  if (aluno && aluno.tipo && !automacaoSeAplica(aluno.tipo, id)) return false;
   const v = obj(obj(aluno && aluno.regras).automacoes)[id];
-  return ehBool(v) ? v : padraoDoPersonal;
+  if (ehBool(v)) return v;
+  const doTipo = obj(obj(obj(obj(regrasDoPersonal).porTipo)[tipoDe(aluno)]).automacoes)[id];
+  return ehBool(doTipo) ? doTipo : padraoDoPersonal;
 }
 
 // Valida e junta o que o personal mandou no padrão dele. Devolve { valor } ou { erro }.
@@ -257,6 +277,20 @@ function validarDoPersonal(atual, body) {
     const r = lerGrupo(g, b[g], false);
     if (r.erro) return r;
     novo[g] = { ...obj(novo[g]), ...r.valor };
+  }
+  // Regras por tipo: cada tipo recebe um objeto no formato de exceção de aluno (null devolve a regra ao padrão do personal).
+  if (b.porTipo !== undefined) {
+    const x = obj(b.porTipo);
+    const porTipo = { ...obj(novo.porTipo) };
+    for (const [tipo, corpo] of Object.entries(x)) {
+      if (!TIPOS.includes(tipo)) return { erro: 'Tipo de aluno inválido.' };
+      const r = corpo === null ? { valor: {} } : validarDoAluno(porTipo[tipo], corpo);
+      if (r.erro) return r;
+      if (Object.keys(r.valor).length) porTipo[tipo] = r.valor;
+      else delete porTipo[tipo];
+    }
+    if (Object.keys(porTipo).length) novo.porTipo = porTipo;
+    else delete novo.porTipo;
   }
   return { valor: novo };
 }
@@ -360,10 +394,12 @@ function validarDoAluno(atual, body) {
 
 const horasTexto = (h) => (h <= 0 ? 'antes do horário marcado' : h % 24 === 0 ? `${h / 24} ${h === 24 ? 'dia' : 'dias'} antes` : `${h} horas antes`);
 
-// O que o aluno enxerga: só as regras que estão valendo para ele, em português simples.
-function combinados(ef) {
+// O que o aluno enxerga: só as regras que estão valendo para ele, em português simples. O que não se aplica ao tipo dele não aparece:
+// avulso não tem mensalidade; consultoria não tem falta e reposição (a não ser que o personal use a regra só numa aula avulsa, que o aluno vê na própria aula).
+function combinados(ef, tipo) {
   const lista = [];
-  if (ef.bloqueio.ativo) {
+  const t = tipo ? tipoDe({ tipo }) : 'presencial';
+  if (ef.bloqueio.ativo && t !== 'avulso') {
     const t = ef.bloqueio.toleranciaDias;
     lista.push({
       id: 'bloqueio',
@@ -373,7 +409,7 @@ function combinados(ef) {
         : 'Se a mensalidade passar do vencimento, o treino fica pausado até o pagamento ser confirmado.') + (ef.bloqueio.provisorio ? ' Se você avisar que pagou, o treino fica liberado por 2 dias até seu personal conferir.' : ''),
     });
   }
-  if (ef.falta.ativo) {
+  if (ef.falta.ativo && t !== 'consultoria') {
     const f = ef.falta;
     lista.push({
       id: 'falta',
@@ -393,7 +429,7 @@ function hashCombinados(lista) {
 
 // Aceite dos combinados: o personal pede (aceite.ativo) e o aluno confirma. Mudou uma regra, o aceite antigo deixa de valer.
 function situacaoAceite(ef, aluno) {
-  const lista = combinados(ef);
+  const lista = combinados(ef, aluno && aluno.tipo);
   const hash = hashCombinados(lista);
   const exigido = !!(ef.aceite && ef.aceite.ativo) && lista.length > 0;
   const ac = obj(aluno && aluno.combinados_aceite);

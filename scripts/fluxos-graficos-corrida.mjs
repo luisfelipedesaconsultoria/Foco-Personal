@@ -135,11 +135,11 @@ console.log("Personal: desempenho da corrida na ficha e histórico do cardio rec
   confere(!erros.some(ruido), "sem erros de console");
 }
 
-console.log("Personal: cadastro do aluno escolhe presencial, consultoria de musculação ou de corrida");
+console.log("Personal: cadastro do aluno escolhe presencial, consultoria de musculação, de corrida ou avulso");
 {
   const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/alunos/novo&tema=escuro`, async ({ ev, esperarTexto, foto }) => {
     await esperarTexto("Como o aluno treina", 12000);
-    confere((await ev(`document.querySelectorAll('[data-testid="seletor-formato"] [role=radio]').length`)) === 3, "três opções");
+    confere((await ev(`document.querySelectorAll('[data-testid="seletor-formato"] [role=radio]').length`)) === 4, "quatro opções: presencial, consultoria de musculação, de corrida e avulso");
     confere((await ev(`document.querySelector('[data-formato="consultoria_musculacao"]').getAttribute('aria-checked')`)) === "true", "consultoria de musculação vem marcada (o padrão de antes)");
     await ev(`document.querySelector('[data-formato="consultoria_corrida"]').click()`);
     await dormir(200);

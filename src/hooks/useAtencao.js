@@ -46,7 +46,7 @@ export function useAtencao() {
   const remarcacoes = pedidosDeRemarcacao(rFaltas.data?.faltas).length;
   const revisoes = rTreinos.data?.ativa ? (rTreinos.data.itens || []).length : 0;
   // Configuração que falta (A5): aluno ativo sem mensalidade, e aluno com o treino pausado por falta de pagamento quando o personal ainda não tem Pix.
-  const semMensalidade = (rAlunos.data || []).filter((a) => alunoAtivo(a) && a.resumo?.pagamento?.estado === "sem_mensalidade");
+  const semMensalidade = (rAlunos.data || []).filter((a) => alunoAtivo(a) && a.tipo !== "avulso" && a.resumo?.pagamento?.estado === "sem_mensalidade");
   const semPix = rCheck.data && rCheck.data.pix === false ? (rFin.data?.pendencias || []).filter((p) => p.acesso?.pausado) : [];
   const base = { semMensalidade: semMensalidade.length, semPix: semPix.length > 0, itensAlunos, novidades, videos, ajustes, cuidados: cuidados.length, aguardando: aguardando.length, chamados: chamados.length, interessados: interessados.length, remarcacoes, revisoes };
 

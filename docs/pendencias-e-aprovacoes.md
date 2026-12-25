@@ -106,7 +106,19 @@ Estado em 24/12/2026: todos **pendentes**.
 
 ---
 
-## 4. A fila que você aprovou e que eu **ainda não implementei**
+## 4. A fila que você aprovou (situação em 24/12/2026, depois dos Blocos 2 a 5)
+
+| Bloco | Situação |
+|---|---|
+| 2. Decisões fechadas | **Feito.** Uma só ocorrência de "Iniciar aula" no monitor ao vivo; tema automático no app com a página de venda sempre escura. |
+| 3. Tipos de aluno (presencial, consultoria, avulso) | **Feito no código e na demonstração**, com a migração `0065` escrita e **ainda não aplicada**: depende do seu "pode aplicar" e do backup conferido logo antes. |
+| 4. Jornada visível e Relatório de resultados | **Feito** (sem migração: o que o personal aprovou fica registrado como aviso ao aluno). **Proposta, Manual do aluno e Termos ficaram para depois do lançamento**, como combinado. |
+| 5. Logo | **Rascunho em SVG pronto para a sua aprovação** (`docs/marca/rascunho/`). **Nada foi aplicado no app**, até você aprovar. |
+| 6. Descobribilidade | **Já entregue no Lote E**; só conferida. |
+
+Sobre o que sobra do texto abaixo: 4.1 virou "aguardando a sua aprovação do rascunho"; 4.2 segue dependendo de foto e depoimento reais (sem foto, a página mostra o selo com as iniciais do personal, e depoimento só aparece com a autorização registrada); 4.3 tem as peças 1 e 2 feitas e as peças 3, 4 e 5 registradas como pós-lançamento.
+
+**Detalhe de cada peça (texto de antes dos blocos):**
 
 O Lote F só trouxe para o código o que é barato e seguro. Estes três blocos entram pela sua ordem e pelo critério de proteção de janeiro: **se uma peça ameaçar o lançamento, eu paro antes de começar, aviso com custo e ela vira pós-lançamento por escrito.** O que já entrou é só a **documentação** (regras no `docs/design-system.md` e resumo no `CLAUDE.md`).
 

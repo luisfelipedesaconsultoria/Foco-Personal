@@ -15,6 +15,8 @@ import ProvaProgresso from "../../components/ProvaProgresso";
 import PainelTestes from "../../components/treino/ResultadosTestes";
 import { AneisSemana } from "../../components/InicioAluno";
 import JornadaAluno from "../../components/JornadaAluno";
+import JornadaVisivel from "../../components/JornadaVisivel";
+import { useResultadosEnviados } from "../../hooks/useResultados";
 import { IconTrend, IconReport, IconVideo } from "../../icons";
 
 // Medida ainda não registrada aparece como "—", nunca "NaN" nem "kg" solto.
@@ -48,6 +50,7 @@ export default function Avaliacao() {
   const [secao, setSecao] = useState(() => (SECOES.includes(pedida) ? pedida : params.get("nova") ? "avaliacoes" : null));
   const trocar = (v) => setParams(v === "progresso" ? {} : { aba: v }, { replace: true });
   const abrirAvaliacoes = () => { setSecao("avaliacoes"); trocar("corpo"); };
+  const resultadosEnviados = useResultadosEnviados();
   const sec = (chave) => ({ aberto: secao === chave, onToggle: () => setSecao((s) => (s === chave ? null : chave)) });
 
   return (
@@ -59,8 +62,10 @@ export default function Avaliacao() {
           {/* Saíram do Início (A1): a semana completa com a rotina e o check-in, e o próximo passo da jornada. */}
           <div className="mb-6"><AneisSemana aluno={aluno} emEvolucao /></div>
           <JornadaAluno />
+          <JornadaVisivel quem="aluno" className="mb-5" />
           <ProvaProgresso alunoId={aluno.id} modo="aluno" onRegistrar={abrirAvaliacoes} />
           <ListaLinhas className="mt-5">
+            {resultadosEnviados && <LinhaLink icon={IconReport} titulo="Meu relatório de resultados" sub={`Aprovado pelo seu personal em ${new Date(resultadosEnviados.enviadoEm).toLocaleDateString("pt-BR")}`} onClick={() => navigate("/aluno/resultados")} data-testid="abrir-meus-resultados" />}
             <LinhaLink icon={IconVideo} titulo="Meus vídeos" sub="Vídeos de técnica que você mandou e a resposta do personal" onClick={() => navigate("/aluno/videos")} data-testid="abrir-meus-videos" />
           </ListaLinhas>
         </>

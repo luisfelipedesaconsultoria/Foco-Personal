@@ -1275,11 +1275,6 @@ export function useProgresso(alunoId) {
   return useResource(demoProgresso, async () => apiGet(`/api/progresso${alunoId ? `?alunoId=${alunoId}` : ""}`), [alunoId]);
 }
 
-export function useAvisarProgresso() {
-  const { isDemo } = useAuth();
-  return useCallback(async (alunoId) => (isDemo ? { success: true } : apiPost("/api/progresso?acao=avisar", { alunoId })), [isDemo]);
-}
-
 // Aceite dos combinados. Aluno: lê e confirma. Personal: vê se o aluno confirmou e pede que confirme.
 let aceiteDemo = null;
 export function useAceiteCombinados(alunoId = null) {

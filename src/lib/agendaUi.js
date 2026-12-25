@@ -51,6 +51,7 @@ export const TIPOS = {
 // "aluno" (um aluno), "todos" (todos os alunos dele) ou "ninguem" (só na agenda do personal).
 export const CATEGORIAS = {
   atendimento: { rotulo: "Atendimento", detalhe: "Treino com o personal, com um aluno", cor: "#7F77DD", icone: IconDumbbell, publicos: ["aluno", "ninguem"], duracoes: [30, 45, 60, 90], semanal: true, local: false },
+  sessao: { rotulo: "Sessão de consultoria", detalhe: "Encontro online com um aluno de consultoria", cor: "#2FB59A", icone: IconVideo, publicos: ["aluno"], duracoes: [30, 45, 60, 90], semanal: true, local: false },
   aula: { rotulo: "Aula avulsa", detalhe: "Uma aula única, fora da rotina do aluno", cor: "#F2B705", icone: IconTimer, publicos: ["aluno", "ninguem"], duracoes: [30, 45, 60, 90], semanal: false, local: true },
   aula_grupo: { rotulo: "Aula em grupo", detalhe: "Turma, com aula ao vivo e cardio", cor: "#FF7A45", icone: IconPeople, publicos: ["todos", "ninguem"], duracoes: [30, 45, 60, 90], semanal: true, local: true },
   avaliacao: { rotulo: "Avaliação física", detalhe: "Medidas, fotos e cardio de um aluno", cor: "#378ADD", icone: IconCheckin, publicos: ["aluno"], duracoes: [30, 45, 60, 90], semanal: false, local: true },
@@ -66,7 +67,7 @@ export function acaoDeVagas(e, agora = Date.now()) {
   if (e.minha?.situacao === "espera") return { tipo: "sair", rotulo: "Sair da lista de espera", texto: `Você está na lista de espera (posição ${e.minha.posicao || 1}). Se abrir uma vaga, você é confirmado e recebe um aviso.` };
   return (e.confirmados || 0) >= e.vagas ? { tipo: "entrar", rotulo: "Entrar na lista de espera", texto: "A turma está cheia. Entre na lista de espera: se alguém desistir, você é o próximo." } : { tipo: "entrar", rotulo: "Quero participar", texto: "Garanta a sua vaga." };
 }
-export const ORDEM_CATEGORIAS = ["atendimento", "aula", "aula_grupo", "avaliacao", "evento", "outro"];
+export const ORDEM_CATEGORIAS = ["atendimento", "sessao", "aula", "aula_grupo", "avaliacao", "evento", "outro"];
 export const PUBLICOS = { aluno: "Um aluno", todos: "Todos os alunos", ninguem: "Só eu" };
 export const IDEIAS_DE_EVENTO = ["Corrida em grupo", "Aula aberta", "Workshop", "Confraternização", "Treino ao ar livre", "Desafio do mês"];
 

@@ -36,6 +36,12 @@ function linkImagem(url, uid) {
   return new RegExp(`^https://firebasestorage\\.googleapis\\.com/v0/b/[a-z0-9._-]+/o/avatars%2F${uid}%2F`).test(url) ? url : null;
 }
 
+// Carimbo da autorização: a data que o personal registrou, se for válida e não for do futuro; senão, agora.
+function dataValida(em) {
+  const t = Date.parse(em);
+  return Number.isFinite(t) && t <= Date.now() + 60000 ? new Date(t).toISOString() : new Date().toISOString();
+}
+
 function limparVendas(v, uid) {
   if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
   return {
@@ -51,6 +57,8 @@ function limparVendas(v, uid) {
     beneficios: cortar(v.beneficios, 6).map((b) => ({ titulo: texto(b && b.titulo, 40), texto: texto(b && b.texto, 150) })).filter((b) => b.titulo),
     resultados: cortar(v.resultados, 4).map((r) => ({ numero: texto(r && r.numero, 10), rotulo: texto(r && r.rotulo, 40) })).filter((r) => r.numero && r.rotulo),
     depoimentos: cortar(v.depoimentos, 4).map((d) => ({ nome: texto(d && d.nome, 40), texto: texto(d && d.texto, 260), resultado: texto(d && d.resultado, 40) })).filter((d) => d.nome && d.texto),
+    // Depoimento só vai ao ar com a autorização de quem falou, registrada com a data (o texto fica guardado mesmo sem ela).
+    autorizacaoDepoimentos: v.autorizacaoDepoimentos && v.autorizacaoDepoimentos.ok === true ? { ok: true, em: dataValida(v.autorizacaoDepoimentos.em) } : null,
     garantia: texto(v.garantia, 220),
     urgencia: texto(v.urgencia, 100),
     bonus: texto(v.bonus, 120),
@@ -143,7 +151,8 @@ function paginaPublica(treinador, pagina) {
   const v = p.vendas && p.vendas.ativo ? p.vendas : null;
   return {
     logoUrl: treinador.logo_url || null,
-    vendas: v ? { ...v } : null,
+    // Sem autorização registrada, os depoimentos não saem na página pública.
+    vendas: v ? { ...v, depoimentos: v.autorizacaoDepoimentos && v.autorizacaoDepoimentos.ok ? v.depoimentos : [], autorizacaoDepoimentos: undefined } : null,
     slug: p.slug,
     nome: treinador.nome || null,
     marca: treinador.marca || null,

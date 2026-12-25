@@ -5,6 +5,7 @@ import { useToast } from "../../components/Toast";
 import { Card, Chip, Recolhe, TextoDestacado, BotaoPequeno } from "../../components/ui";
 import Interruptor from "../../components/Interruptor";
 import LinhaModo from "../../components/LinhaModo";
+import RegrasPorTipo from "../../components/RegrasPorTipo";
 import { IconChevronRight, IconCheck } from "../../icons";
 import { ASSINATURAS, aplicarAssinatura, rotuloAssinatura, vibrarSucesso } from "../../lib/movimento";
 import { TOLERANCIAS, AVISO_HORAS, REPOR_DIAS, FALTAS_QTD, CHECKIN_DIAS, CICLO_ADERENCIA, ESPERA_DIAS, INTERESSADO_DIAS, VENCENDO_DIAS, CARGA_HISTORICO, CARGA_TETO, GUARDA_DIAS, SINAIS_ATENCAO, AVISOS_DE_CUIDADO, ACOES_DO_ASSISTENTE, PADRAO_REGRAS, rotuloTolerancia, rotuloAviso, rotuloPrazo, resumoBloqueio, resumoFalta, resumoSinais, REVISAO_DIAS, MODOS_LIBERACAO, PROGRESSAO_CORRIDA, DISTRIBUICOES_CORRIDA, AJUSTES_CORRIDA } from "../../lib/regras";
@@ -192,6 +193,10 @@ export default function Combinados() {
       <div className="text-apoio text-texto-2 leading-relaxed">
         O app oferece as funções; você decide quais valem. Isto é o padrão para todos os seus alunos. Para um aluno específico, abra a ficha dele em <b>Combinados</b>.
       </div>
+
+      <Recolhe titulo="Regras por tipo de aluno" resumo="Presencial, consultoria e avulso podem ter regras diferentes do padrão" data-testid="resumo-regras-por-tipo">
+        <RegrasPorTipo treinador={treinador} />
+      </Recolhe>
 
       <Bloco titulo="Mensalidade em atraso" resumo={resumoBloqueio(bloqueio)} ligado={bloqueio.ativo} onChange={alternarBloqueio} rotulo="Pausar o treino quando a mensalidade atrasar" desabilitado={salvando}>
         <Opcoes rotulo="Tolerância depois do vencimento">

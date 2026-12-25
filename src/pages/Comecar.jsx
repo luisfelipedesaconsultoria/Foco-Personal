@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { sendEmailVerification } from "firebase/auth";
 import { useAuth } from "../hooks/useAuth";
+import { useSempreEscuro } from "../hooks/useSempreEscuro";
 import { apiGet, apiPost } from "../lib/api";
 import { auth } from "../lib/firebase";
 import { formatBRL } from "../lib/format";
@@ -13,6 +14,7 @@ const DESTINO = { admin: "/admin", treinador: "/treinador", aluno: "/aluno" };
 // Cadastro público do personal trainer: escolhe o plano, cria a conta e começa o teste grátis, sem convite
 // e sem cartão. Endereço para divulgar: /comecar (ou /comecar?plano=completo).
 export default function Comecar() {
+  useSempreEscuro(); // decisão de 24/12/2026: o app segue o tema do aparelho; só a página de venda é sempre escura
   const { signInWithPassword, loading, role } = useAuth();
   const navigate = useNavigate();
   const [params] = useSearchParams();

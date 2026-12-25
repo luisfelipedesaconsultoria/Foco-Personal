@@ -24,7 +24,7 @@ const TABELAS = {
   diagnosticos_aluno: 'aluno_id', checkins_diarios: 'id',
   mensagens: 'id', treino_sessoes: 'id', treino_feedbacks: 'id', revisoes_sessao: 'id', agenda: 'id', presencas: 'id', agenda_faltas: 'id',
   agenda_inscricoes: 'id', contatos: 'id', testes_pedidos: 'id', corrida_referencia: 'aluno_id', planos_corrida: 'id', corridas_registradas: 'id',
-  recados_video: 'id', vendas_avulsas: 'id', automacao_envios: 'id', convites_aluno: 'id', avaliados: 'id',
+  recados_video: 'id', vendas_avulsas: 'id', automacao_envios: 'id', convites_aluno: 'id', avaliados: 'id', aluno_tipo_historico: 'id',
 };
 // Tabelas com aluno_id que ficam de fora da exportação, e por quê.
 const EXCLUIDAS = {

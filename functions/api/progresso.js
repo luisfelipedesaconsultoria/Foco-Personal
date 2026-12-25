@@ -1,7 +1,8 @@
 // GET /api/progresso[?alunoId=] — a prova de progresso: o que mudou desde o primeiro registro e desde o último
 // (medidas, cargas, foto antes e depois, frase de destaque). O aluno vê a própria; o treinador, a de um aluno dele.
 // Tudo sai do que já existe (avaliações, evolução do corpo e séries de treino).
-// POST /api/progresso?acao=avisar — o treinador manda ao aluno o aviso "veja sua evolução" ({ alunoId }).
+// POST /api/progresso?acao=aprovar — o treinador revisou o relatório de resultados e aprova o envio em 1 toque ({ alunoId }):
+//   o aluno recebe o aviso (sino e push) com a frase de destaque e abre o relatório em /aluno/resultados.
 
 const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, assertAlunoDoTreinador, requireRole } = require('../lib/auth-server');
@@ -32,12 +33,16 @@ module.exports = async (req, res) => {
 
     if (req.method === 'POST') {
       requireRole(auth, 'treinador');
-      if (req.query.acao !== 'avisar') throw erro(400, 'Ação inválida.');
+      if (req.query.acao !== 'aprovar') throw erro(400, 'Ação inválida.');
       const alunoId = req.body && req.body.alunoId;
       if (!alunoId) throw erro(400, 'alunoId é obrigatório');
       await assertAlunoDoTreinador(supabase, auth.treinadorId, alunoId);
-      await notificarAluno(supabase, { treinadorId: auth.treinadorId, alunoId, titulo: 'Veja sua evolução', corpo: 'Seu treinador separou o que mudou desde que você começou. Toque para ver.', tipo: 'progresso', caminho: '/aluno/avaliacao?aba=progresso', regra: 'avaliacao_evento' });
-      await supabase.from('contatos').insert({ treinador_id: auth.treinadorId, aluno_id: alunoId, canal: 'app', motivo: 'progresso' });
+      const p = await progressoDoAluno(supabase, alunoId);
+      if (!p.possui) throw erro(409, 'Ainda não há avaliação nem treino para montar o relatório de resultados.');
+      // A frase de destaque é a do próprio relatório: o aviso e a página dizem a mesma coisa.
+      const destaque = (p.inicio || p.ultima || {}).destaque || 'Seu ponto de partida está registrado.';
+      await notificarAluno(supabase, { treinadorId: auth.treinadorId, alunoId, titulo: 'Seu relatório de resultados está pronto', corpo: `${destaque} Toque para ver o relatório.`.slice(0, 500), tipo: 'relatorio', caminho: '/aluno/resultados', regra: 'avaliacao_evento' });
+      await supabase.from('contatos').insert({ treinador_id: auth.treinadorId, aluno_id: alunoId, canal: 'app', motivo: 'resultados' });
       res.status(200).json({ success: true });
       return;
     }

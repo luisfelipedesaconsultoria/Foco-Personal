@@ -6,6 +6,7 @@ import { useToast } from "./Toast";
 import { IconCheckin, IconCard, IconCheck, IconDumbbell, IconMegaphone, IconSend, IconPlay, IconVideo, IconWallet, IconCamera } from "../icons";
 import { ACOES_TREINADOR, ACOES_ALUNO } from "../lib/navegacao";
 import { vendasLigadas } from "../lib/regras";
+import { acaoDoTipo, tipoDe, RAZOES, ROTULOS } from "../lib/tipoAluno";
 import BotaoVoltar from "./BotaoVoltar";
 import EscolherAluno from "./EscolherAluno";
 import { GravarTecnica } from "./treino/TreinoUI";
@@ -27,10 +28,24 @@ function Botao({ icone: Icone, rotulo, onClick, desligado = false, ...rest }) {
 // perguntam "Para quem?" mostrando primeiro os recentes. `regras`: o que o personal ligou ou desligou (Vender).
 export function AcoesRapidasTreinador({ onClose, regras = null }) {
   const navigate = useNavigate();
+  const toast = useToast();
   const [acao, setAcao] = useState(null);
   const ir = (rota) => {
     onClose();
     navigate(rota);
+  };
+  // O aluno escolhido decide o destino: atender e cobrar só valem como o tipo dele permite (lib/tipoAluno.js).
+  const escolhido = (a, al) => {
+    const tipo = tipoDe(al);
+    if (a.id === "atender" && !acaoDoTipo("presenca", tipo) && !al.aulaHoje) {
+      toast(`${String(al.nome).split(" ")[0]} é aluno de ${ROTULOS[tipo].toLowerCase()}. ${RAZOES.presenca}`);
+      return;
+    }
+    if (a.id === "cobrar" && !acaoDoTipo("mensalidade", tipo)) {
+      ir(`/treinador/vender?aluno=${al.id}`);
+      return;
+    }
+    ir(a.destino(al.id));
   };
   const TODAS = [ACOES_TREINADOR.principal, ...ACOES_TREINADOR.grupos.flatMap((g) => g.acoes)];
   const ACOES = Object.fromEntries(TODAS.map((a) => [a.id, a]));
@@ -40,7 +55,7 @@ export function AcoesRapidasTreinador({ onClose, regras = null }) {
     const a = ACOES[acao];
     return (
       <Sheet title={`${a.rotulo}: para quem?`} onClose={onClose}>
-        <EscolherAluno onVoltar={() => setAcao(null)} onEscolher={(al) => ir(a.destino(al.id))} geral={a.geral ? { rotulo: "Para todos os alunos", onClick: () => ir(a.geral) } : null} />
+        <EscolherAluno onVoltar={() => setAcao(null)} onEscolher={(al) => escolhido(a, al)} geral={a.geral ? { rotulo: "Para todos os alunos", onClick: () => ir(a.geral) } : null} />
       </Sheet>
     );
   }
@@ -181,7 +196,9 @@ export function AcoesRapidasAluno({ onClose, aluno, inicial = null }) {
   if (falando) return <FalarComPersonal onClose={onClose} onVoltar={() => setFalando(false)} onConversa={() => ir("/aluno/mensagens")} nomeTreinador={aluno?.treinadorNome} />;
 
   const age = { cheguei, falar: () => setFalando(true), tecnica: () => setGravando(true) };
-  const [principal, ...demais] = ACOES_ALUNO.acoes;
+  const [principal, ...todas] = ACOES_ALUNO.acoes;
+  // "Cheguei" só para quem tem presença: aluno presencial ou o dia de uma aula avulsa contratada.
+  const demais = todas.filter((a) => a.id !== "cheguei" || acaoDoTipo("presenca", aluno?.tipo) || aluno?.aulaHoje);
   return (
     <Sheet title="Ações rápidas" onClose={onClose}>
       <div className="escalonar" data-testid="acoes-aluno">

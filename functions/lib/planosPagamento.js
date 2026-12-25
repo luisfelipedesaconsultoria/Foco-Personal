@@ -8,6 +8,7 @@
 const INTERVALOS = [1, 2, 3, 4, 6, 12]; // meses
 const MAX_PLANOS = 12;
 const TIPOS_AVULSOS = ['aula', 'pacote'];
+const { PLANO_PARA, planoParaValido } = require('./tipo-aluno');
 const VALIDADE_MAX_DIAS = 730;
 const VALOR_MAX = 100000000; // centavos
 
@@ -60,10 +61,13 @@ function limparPlanos(entrada) {
       validadeDias = Math.round(Number(p.validadeDias));
       if (!Number.isFinite(validadeDias) || validadeDias < 1 || validadeDias > VALIDADE_MAX_DIAS) return { erro: `A validade do plano "${nome}" fica entre 1 e ${VALIDADE_MAX_DIAS} dias.` };
     }
+    // Mensalidade presencial e mensalidade de consultoria são produtos distintos; sem escolha, o plano vale para os dois.
+    const para = tipo || p.para === undefined || p.para === null || p.para === '' ? 'todos' : p.para;
+    if (!planoParaValido(para)) return { erro: `Escolha para quem vale o plano "${nome}": ${PLANO_PARA.join(', ')}.` };
     let id = /^[\w-]{1,24}$/.test(String(p.id || '')) ? String(p.id) : idDoPlano(i, usados);
     if (usados.has(id)) id = idDoPlano(i, usados);
     usados.add(id);
-    planos.push({ id, nome, valor, meses, descricao: texto(p.descricao, 100), ...(tipo ? { tipo } : {}), ...(validadeDias ? { validadeDias } : {}) });
+    planos.push({ id, nome, valor, meses, descricao: texto(p.descricao, 100), ...(tipo ? { tipo } : para !== 'todos' ? { para } : {}), ...(validadeDias ? { validadeDias } : {}) });
   }
   return { planos };
 }

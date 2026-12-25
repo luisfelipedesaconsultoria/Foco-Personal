@@ -8,6 +8,9 @@ const { vitrineDoAluno } = require('../lib/vitrine');
 const { provisoriaFoiTrocada } = require('../lib/senha-provisoria');
 const { efetivas, combinados, situacaoAceite } = require('../lib/regras');
 const { idadeAtual, fcMaxDoAluno } = require('../lib/idade');
+const { presencaLivre } = require('../lib/tipo-aluno');
+const { aulaContratadaNoDia } = require('../lib/aula-contratada');
+const { hojeBR } = require('../lib/tempo');
 const TERMO_VERSAO = 1; // mantenha igual a api/anamnese.js
 
 module.exports = async (req, res) => {
@@ -135,6 +138,15 @@ module.exports = async (req, res) => {
       }
     }
     const regras = efetivas(trein, aluno);
+    // Consultoria e avulso só têm "Cheguei" e presença no dia de uma aula avulsa contratada.
+    let aulaHoje = false;
+    if (!presencaLivre(aluno.tipo)) {
+      try {
+        aulaHoje = (await aulaContratadaNoDia(supabase, { treinadorId: aluno.treinador_id, alunoId: aluno.id, dia: hojeBR() })).contratada;
+      } catch (err) {
+        console.warn('Aula contratada de hoje indisponível:', err.message);
+      }
+    }
     res.status(200).json({
       role: 'aluno',
       temSenha, claimsAtualizadas,
@@ -144,6 +156,7 @@ module.exports = async (req, res) => {
         nome: aluno.nome,
         email: aluno.email,
         tipo: aluno.tipo,
+        aulaHoje,
         status: aluno.status,
         idade: idadeAtual(aluno), // da data de nascimento, quando o personal cadastrou
         pesoKg: aluno.peso_kg,
@@ -165,7 +178,7 @@ module.exports = async (req, res) => {
         toleranciaAtrasoDias: regras.bloqueio.toleranciaDias,
         gamificacao: regras.gamificacao,
         regras: { bloqueio: regras.bloqueio, falta: regras.falta, treino: regras.treino, cardio: regras.cardio, movimento: regras.movimento },
-        combinados: combinados(regras),
+        combinados: combinados(regras, aluno.tipo),
         aceiteCombinados: (({ hash, ...resto }) => resto)(situacaoAceite(regras, aluno)),
         termoAceito: !!(termo && termo.termo_aceito && termo.termo_versao >= TERMO_VERSAO),
       },

@@ -15,6 +15,7 @@ import PendenciasConfig from "../../components/PendenciasConfig";
 import CartaoRetencao from "../../components/CartaoRetencao";
 import { Abas, EmptyState, ErrorState, Recolhe, SectionLabel, Spinner, TextoDestacado, BotaoPequeno } from "../../components/ui";
 import { whatsappUrl, plural } from "../../lib/format";
+import { ROTULOS } from "../../lib/tipoAluno";
 import { IconChevronRight, IconCheck } from "../../icons";
 
 const COR = { pagamento: "rgb(var(--cor-erro))", sumiu: "rgb(var(--cor-erro))", faltas: "rgb(var(--cor-erro))", queda: "rgb(var(--cor-atencao-texto))", reposicao: "rgb(var(--cor-roxo-texto))", sem_checkin: "rgb(var(--cor-atencao-texto))", saude: "rgb(var(--cor-atencao-texto))", ciclo: "rgb(var(--cor-atencao-texto))", checkin_diario: "rgb(var(--cor-atencao-texto))", sem_contato: "rgb(var(--cor-texto-2))", convite_parado: "rgb(var(--cor-atencao-texto))", sem_treino: "rgb(var(--cor-texto-2))" };
@@ -115,22 +116,21 @@ export default function Atencao() {
             </>
           )}
           {itensAlunos.length > 0 && (() => {
-            const nPres = itensAlunos.filter((x) => x.modalidade !== "online").length;
-            const nOn = itensAlunos.filter((x) => x.modalidade === "online").length;
-            const lista = itensAlunos.filter((x) => recorte === "todos" || (recorte === "online" ? x.modalidade === "online" : x.modalidade !== "online"));
+            const nDe = (t) => itensAlunos.filter((x) => x.modalidade === t).length;
+            const lista = itensAlunos.filter((x) => recorte === "todos" || x.modalidade === recorte);
             return (
               <>
                 <div className="f-secao mt-6"><h2>Alunos para chamar · {itensAlunos.length}</h2></div>
-                <Abas abas={[["todos", "Todos", itensAlunos.length], ["presencial", "Presencial", nPres], ["online", "Online", nOn]]} valor={recorte} onChange={setRecorte} rotulo="Filtrar alunos para chamar" className="mb-1" />
+                <Abas abas={[["todos", "Todos", itensAlunos.length], ["presencial", "Presencial", nDe("presencial")], ["consultoria", "Consultoria", nDe("consultoria")], ["avulso", "Avulso", nDe("avulso")]]} valor={recorte} onChange={setRecorte} rotulo="Filtrar alunos para chamar" className="mb-1" />
                 <div role="list" aria-label="Alunos para chamar">
                   {(verTodosAlunos ? lista : lista.slice(0, 4)).map((a) => {
                     const tom = ["pagamento", "sumiu", "faltas"].includes(a.principal.tipo) ? "risco" : a.principal.tipo === "sem_treino" ? "info" : "atn";
                     return (
                       <div key={a.alunoId} role="listitem" className="f-linha !items-start">
-                        <span className="f-av">{String(a.nome).slice(0, 2).toUpperCase()}{a.modalidade && <i className={`md ${a.modalidade === "online" ? "on" : ""}`} aria-hidden="true" />}</span>
+                        <span className="f-av">{String(a.nome).slice(0, 2).toUpperCase()}{a.modalidade && <i className={`md ${a.modalidade !== "presencial" ? "on" : ""}`} aria-hidden="true" />}</span>
                         <div className="g">
                           <b>{a.nome}</b>
-                          {a.modalidade && <span className="sr-only" data-testid="modalidade">{a.modalidade === "online" ? "Online" : "Presencial"}</span>}
+                          {a.modalidade && <span className="sr-only" data-testid="modalidade">{ROTULOS[a.modalidade]}</span>}
                           <span className={`f-selo ${tom}`} style={{ margin: "6px 0 4px" }}>{a.rotulo}</span>
                           {a.motivos.map((m) => (<span key={m.tipo} className="s">{m.texto}</span>))}
                           {a.chamadoDias !== undefined ? (

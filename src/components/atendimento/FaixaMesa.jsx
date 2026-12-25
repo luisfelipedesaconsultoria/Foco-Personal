@@ -140,7 +140,7 @@ function EscolherAlunos({ ativo, onClose, onConfirmar }) {
       </button>
     );
   };
-  const subDe = (a) => [a.tipo === "presencial" ? "Presencial" : a.tipo === "consultoria" ? "Consultoria" : null, a.comTreino === false ? "sem treino ativo" : null].filter(Boolean).join(" · ");
+  const subDe = (a) => [a.tipo === "presencial" ? "Presencial" : a.tipo === "consultoria" ? "Consultoria" : a.tipo === "avulso" ? "Avulso" : null, a.comTreino === false ? "sem treino ativo" : null].filter(Boolean).join(" · ");
 
   return (
     <Sheet title="Quem está com você agora" onClose={onClose}>

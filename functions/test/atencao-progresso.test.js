@@ -479,18 +479,21 @@ test('progresso (API): o aluno vê o dele, o treinador o de um aluno dele, com l
   assert.equal(t.avaliacoes.length, 3);
 });
 
-test('progresso (API): o treinador manda o aviso "veja sua evolução" e isso conta como contato', async () => {
-  const t = preparar();
+test('progresso (API): o treinador aprova o relatório de resultados e isso conta como contato', async () => {
+  const t = preparar({ extra: { avaliacoes: [
+    { id: 'v1', aluno_id: 'a1', tipo: 'p', data: diaHa(80), medidas: { peso: 80, cintura: 95 }, resultado: {}, fotos: [], origem: 'treinador' },
+    { id: 'v2', aluno_id: 'a1', tipo: 'p', data: diaHa(1), medidas: { peso: 77, cintura: 90 }, resultado: {}, fotos: [], origem: 'treinador' },
+  ] } });
   estado.usuario = treinador();
-  const r = await chamar(progresso, 'POST', { acao: 'avisar' }, { alunoId: 'a1' });
+  const r = await chamar(progresso, 'POST', { acao: 'aprovar' }, { alunoId: 'a1' });
   assert.equal(r.codigo, 200);
   assert.equal(arquivos.pushes.length, 1);
-  assert.match(arquivos.pushes[0].data.destino, /aba=progresso/);
-  assert.equal(t.contatos.at(-1).motivo, 'progresso');
-  assert.notEqual((await chamar(progresso, 'POST', { acao: 'avisar' }, { alunoId: 'x1' })).codigo, 200);
+  assert.match(arquivos.pushes[0].data.destino, /aluno\/resultados/);
+  assert.equal(t.contatos.at(-1).motivo, 'resultados');
+  assert.notEqual((await chamar(progresso, 'POST', { acao: 'aprovar' }, { alunoId: 'x1' })).codigo, 200);
   assert.equal((await chamar(progresso, 'POST', { acao: 'outra' }, { alunoId: 'a1' })).codigo, 400);
   estado.usuario = aluno();
-  assert.equal((await chamar(progresso, 'POST', { acao: 'avisar' }, { alunoId: 'a1' })).codigo, 403);
+  assert.equal((await chamar(progresso, 'POST', { acao: 'aprovar' }, { alunoId: 'a1' })).codigo, 403);
 });
 
 // ---------- aceite dos combinados ----------

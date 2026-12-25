@@ -114,7 +114,7 @@ const ruido = (e) => !/favicon|Failed to load resource|net::ERR|googleapis|gstat
     await foto("redesenho-automacoes");
 
     await ir(ev, "/treinador/alunos");
-    confere((await temTexto("Presencial")) && (await temTexto("Online")) && (await temTexto("Precisa de atenção")), "Alunos tem os filtros Todos, Presencial, Online e Precisa de atenção");
+    confere((await temTexto("Presencial")) && (await temTexto("Consultoria")) && (await temTexto("Avulso")) && (await temTexto("Precisa de atenção")), "Alunos tem os filtros Todos, Presencial, Consultoria, Avulso e Precisa de atenção");
     await ir(ev, "/treinador/modelos");
     confere(await temTexto("Meus modelos") && (await temTexto("Modelos prontos")), "página de modelos de avaliação");
     await clicarTexto("Novo modelo de avaliação", { seletor: "button" });

@@ -14,6 +14,7 @@ const { hojeBR, somarDias, diaDe } = require('../lib/agenda');
 const { efetivas } = require('../lib/regras');
 const { ocorrenciaExiste, classificar, estadoDaFalta, limparSugestoes } = require('../lib/faltas');
 const { notificarAluno, avisarTreinador } = require('../lib/notificar');
+const { modoDoCompromisso, modoTemReposicao } = require('../lib/tipo-aluno');
 
 const erro = (status, msg) => Object.assign(new Error(msg), { status });
 const ID = /^[A-Za-z0-9_-]{1,60}$/;
@@ -25,11 +26,16 @@ const primeiroNome = (n) => String(n || '').trim().split(/\s+/)[0] || 'O aluno';
 
 // A regra de falta que vale para este aluno (a dele, senão a padrão do personal).
 async function regraDeFalta(supabase, alunoId) {
-  const { data: aluno } = await supabase.from('alunos').select('id, nome, treinador_id, regras').eq('id', alunoId).maybeSingle();
+  const { data: aluno } = await supabase.from('alunos').select('id, nome, treinador_id, tipo, regras').eq('id', alunoId).maybeSingle();
   if (!aluno) throw erro(404, 'Aluno não encontrado.');
   const { data: t } = await supabase.from('treinadores').select('id, regras, tolerancia_atraso_dias, gamificacao').eq('id', aluno.treinador_id).maybeSingle();
   return { aluno, regra: efetivas(t, aluno).falta };
 }
+
+// Como este compromisso trata a falta, pelo tipo do aluno e o tipo do item da agenda (lib/tipo-aluno.js). Sem regra própria, vale a presencial de sempre.
+const modoDaFalta = (aluno, item) => modoDoCompromisso(aluno.tipo, item.tipo) || 'presencial';
+// Falta de sessão de consultoria: só avisa e remarca. Sem prazo de reposição, sem crédito, sem regra de aviso do aluno.
+const SEM_CREDITO = (c) => ({ ...c, reposicaoAte: null });
 
 function formatar(f, agenda, nomes, hoje) {
   return {
@@ -103,16 +109,17 @@ module.exports = async (req, res) => {
       requireRole(auth, 'aluno');
       if (!ID.test(String(b.agendaId || ''))) throw erro(400, 'Atendimento inválido.');
       const { aluno, regra } = await regraDeFalta(supabase, auth.alunoId);
-      if (!regra.ativo) throw erro(403, 'Seu personal não usa o aviso de falta pelo app. Fale com ele.');
-      const { data: item } = await supabase.from('agenda').select('id, titulo, inicio, repete, ate, aluno_id, treinador_id, status').eq('id', b.agendaId).eq('aluno_id', auth.alunoId).maybeSingle();
+      const { data: item } = await supabase.from('agenda').select('id, titulo, inicio, repete, ate, aluno_id, treinador_id, status, tipo').eq('id', b.agendaId).eq('aluno_id', auth.alunoId).maybeSingle();
       if (!item || item.status === 'cancelado') throw erro(404, 'Atendimento não encontrado.');
+      const modo = modoDaFalta(aluno, item);
+      if (modoTemReposicao(modo) && !regra.ativo) throw erro(403, 'Seu personal não usa o aviso de falta pelo app. Fale com ele.');
       if (!ocorrenciaExiste(item, b.ocorrencia)) throw erro(400, 'Esse horário não existe neste atendimento.');
       const quando = new Date(Date.parse(b.ocorrencia)).toISOString();
       if (Date.parse(quando) <= Date.now()) throw erro(400, 'O horário já passou. Fale com seu personal.');
       const { data: ja } = await supabase.from('agenda_faltas').select('id').eq('agenda_id', item.id).eq('ocorrencia', quando).maybeSingle();
       if (ja) throw erro(409, 'Você já avisou sobre este horário.');
 
-      const c = classificar(regra, quando);
+      const c = modoTemReposicao(modo) ? classificar(regra, quando) : SEM_CREDITO(classificar({ ...regra, avisoHoras: 0 }, quando));
       const motivo = b.motivo ? String(b.motivo).trim().slice(0, 200) : null;
       const { sugestoes, erro: erroSugestoes } = limparSugestoes(b.sugestoes);
       if (erroSugestoes) throw erro(400, erroSugestoes);
@@ -126,12 +133,12 @@ module.exports = async (req, res) => {
       await avisarTreinador(supabase, item.treinador_id, {
         regra: 't_falta',
         alunoId: auth.alunoId,
-        titulo: 'Aluno vai faltar',
-        corpo: `${primeiroNome(aluno.nome)} avisou que não vai em ${dataBR(dia)} às ${horaBR(quando)}${c.tipo === 'avisada' ? '' : ' (em cima da hora)'}${motivo ? `: ${motivo}` : '.'}${sugestoes.length ? ` Sugere ${sugestoes.map((s) => `${dataBR(diaDe(s))} às ${horaBR(s)}`).join(' ou ')}.` : ''}`,
+        titulo: modo === 'sessao' ? 'Aluno pede para remarcar a sessão' : 'Aluno vai faltar',
+        corpo: `${primeiroNome(aluno.nome)} avisou que não vai ${modo === 'sessao' ? 'à sessão' : ''} em ${dataBR(dia)} às ${horaBR(quando)}${c.tipo === 'avisada' ? '' : ' (em cima da hora)'}${motivo ? `: ${motivo}` : '.'}${sugestoes.length ? ` Sugere ${sugestoes.map((s) => `${dataBR(diaDe(s))} às ${horaBR(s)}`).join(' ou ')}.` : ''}`,
         tipo: 'aluno_faltou',
         caminho: '/treinador/atencao',
       }).catch(() => {});
-      res.status(200).json({ success: true, id: nova && nova.id, tipo: c.tipo, reposicaoAte: c.reposicaoAte });
+      res.status(200).json({ success: true, id: nova && nova.id, tipo: c.tipo, reposicaoAte: c.reposicaoAte, modo });
       return;
     }
 
@@ -140,17 +147,18 @@ module.exports = async (req, res) => {
 
     if (acao === 'registrar') {
       if (!ID.test(String(b.agendaId || ''))) throw erro(400, 'Atendimento inválido.');
-      const { data: item } = await supabase.from('agenda').select('id, titulo, inicio, repete, ate, aluno_id, treinador_id, status').eq('id', b.agendaId).eq('treinador_id', auth.treinadorId).maybeSingle();
+      const { data: item } = await supabase.from('agenda').select('id, titulo, inicio, repete, ate, aluno_id, treinador_id, status, tipo').eq('id', b.agendaId).eq('treinador_id', auth.treinadorId).maybeSingle();
       if (!item || item.status === 'cancelado') throw erro(404, 'Atendimento não encontrado.');
       if (!item.aluno_id) throw erro(400, 'Este atendimento não tem aluno.');
       if (!ocorrenciaExiste(item, b.ocorrencia)) throw erro(400, 'Esse horário não existe neste atendimento.');
       if (b.tipo !== undefined && !['avisada', 'sem_aviso'].includes(b.tipo)) throw erro(400, 'Tipo de falta inválido.');
-      const { regra } = await regraDeFalta(supabase, item.aluno_id);
-      if (!regra.ativo) throw erro(403, 'Ligue “Faltas e reposição” para este aluno em Combinados antes de registrar faltas.');
+      const { aluno: alunoDaFalta, regra } = await regraDeFalta(supabase, item.aluno_id);
+      const modo = modoDaFalta(alunoDaFalta, item);
+      if (modoTemReposicao(modo) && !regra.ativo) throw erro(403, 'Ligue “Faltas e reposição” para este aluno em Combinados antes de registrar faltas.');
       const quando = new Date(Date.parse(b.ocorrencia)).toISOString();
       const { data: ja } = await supabase.from('agenda_faltas').select('id').eq('agenda_id', item.id).eq('ocorrencia', quando).maybeSingle();
       if (ja) throw erro(409, 'Esta aula já tem falta registrada.');
-      const c = classificar(regra, quando, Date.now(), b.tipo || 'sem_aviso');
+      const c = modoTemReposicao(modo) ? classificar(regra, quando, Date.now(), b.tipo || 'sem_aviso') : SEM_CREDITO(classificar(regra, quando, Date.now(), b.tipo || 'sem_aviso'));
       const motivo = b.motivo ? String(b.motivo).trim().slice(0, 200) : null;
       const { data: nova, error } = await supabase
         .from('agenda_faltas')
@@ -158,8 +166,8 @@ module.exports = async (req, res) => {
         .select('id')
         .single();
       if (error) throw error;
-      const corpo = c.reposicaoAte ? `Sua aula de ${dataBR(diaDe(quando))} virou reposição: marque com seu personal até ${dataBR(c.reposicaoAte)}.` : `A aula de ${dataBR(diaDe(quando))} foi registrada como falta.`;
-      await notificarAluno(supabase, { treinadorId: auth.treinadorId, alunoId: item.aluno_id, titulo: c.reposicaoAte ? 'Reposição disponível' : 'Falta registrada', corpo, tipo: 'aula', caminho: '/aluno/agenda', regra: 'agenda_marcou' }).catch(() => {});
+      const corpo = modo === 'sessao' ? `A sessão de ${dataBR(diaDe(quando))} não aconteceu. Combine uma nova data com seu personal.` : c.reposicaoAte ? `Sua aula de ${dataBR(diaDe(quando))} virou reposição: marque com seu personal até ${dataBR(c.reposicaoAte)}.` : `A aula de ${dataBR(diaDe(quando))} foi registrada como falta.`;
+      await notificarAluno(supabase, { treinadorId: auth.treinadorId, alunoId: item.aluno_id, titulo: modo === 'sessao' ? 'Sessão para remarcar' : c.reposicaoAte ? 'Reposição disponível' : 'Falta registrada', corpo, tipo: 'aula', caminho: '/aluno/agenda', regra: 'agenda_marcou' }).catch(() => {});
       res.status(200).json({ success: true, id: nova && nova.id, tipo: c.tipo, reposicaoAte: c.reposicaoAte });
       return;
     }
@@ -180,7 +188,9 @@ module.exports = async (req, res) => {
       if (f.reposicao_agenda_id) throw erro(409, 'Esta aula já foi reposta.');
       let campos;
       if (b.reposicao) {
-        const { regra } = await regraDeFalta(supabase, f.aluno_id);
+        const { aluno: dono, regra } = await regraDeFalta(supabase, f.aluno_id);
+        const { data: orig } = await supabase.from('agenda').select('tipo').eq('id', f.agenda_id).maybeSingle();
+        if (!modoTemReposicao(modoDaFalta(dono, orig || {}))) throw erro(400, 'Sessão de consultoria não tem reposição: marque uma nova sessão na agenda.');
         let ate = somarDias(diaDe(f.ocorrencia), regra.reporDias);
         if (ate < hoje) ate = somarDias(hoje, regra.reporDias); // o prazo já tinha passado: conta a partir de hoje
         campos = { reposicao_ate: ate, dispensada: false };

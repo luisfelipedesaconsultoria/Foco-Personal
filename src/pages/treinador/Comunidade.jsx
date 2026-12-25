@@ -8,6 +8,8 @@ import { useNavigate, useOutletContext, useSearchParams } from "react-router-dom
 import { useAlunos, usePresenca } from "../../hooks/useData";
 import { useToast } from "../../components/Toast";
 import CompartilharImagem from "../../components/CompartilharImagem";
+import { MudarTipoEmLote } from "../../components/TipoDoAluno";
+import { tipoDe, ROTULOS, acaoDoTipo } from "../../lib/tipoAluno";
 import { hojeLocal, somarDias, deIso } from "../../lib/agendaUi";
 import { Abas, Card, Avatar, PrimaryButton, EmptyState, ErrorState, ListaSkeleton, Chip, inputCls } from "../../components/ui";
 import { IconPlus, IconPeople, IconSearch, IconCheck, IconChevronLeft, IconChevronRight } from "../../icons";
@@ -16,17 +18,19 @@ const semAcento = (t) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, ""
 
 export { situacao };
 
-// Quatro filtros e uma busca (D3). Inativos ficam recolhidos no fim da lista; "Todos" mostra só quem está em atividade.
+// Cinco filtros (um por tipo de aluno, mais "precisa de atenção") e uma busca (D3). Inativos ficam recolhidos no fim da lista; "Todos" mostra só quem está em atividade.
 // Os filtros antigos da URL (em risco, sem treino, convite, aguardando) abrem "Precisa de atenção".
-const PRECISA = ["aguardando", "risco", "sem-treino", "convite"];
+const PRECISA = ["aguardando", "risco", "sem-treino", "convite", "saldo-baixo"];
+const ativoDoTipo = (tipo) => (s, a) => tipoDe(a) === tipo && s.chave !== "aguardando" && s.chave !== "inativo";
 const FILTROS = [
   { valor: "todos", rotulo: "Todos", vale: (s) => s.chave !== "inativo" },
-  { valor: "presencial", rotulo: "Presencial", vale: (s, a) => a.tipo !== "consultoria" && s.chave !== "aguardando" && s.chave !== "inativo" },
-  { valor: "online", rotulo: "Online", vale: (s, a) => a.tipo === "consultoria" && s.chave !== "aguardando" && s.chave !== "inativo" },
+  { valor: "presencial", rotulo: "Presencial", vale: ativoDoTipo("presencial") },
+  { valor: "consultoria", rotulo: "Consultoria", vale: ativoDoTipo("consultoria") },
+  { valor: "avulso", rotulo: "Avulso", vale: ativoDoTipo("avulso") },
   { valor: "atencao", rotulo: "Precisa de atenção", vale: (s) => PRECISA.includes(s.chave) },
   { valor: "inativo", rotulo: "Inativos", vale: (s) => s.chave === "inativo" },
 ];
-const filtroDaUrl = (v) => (PRECISA.includes(v) ? "atencao" : FILTROS.some((f) => f.valor === v) ? v : "todos");
+const filtroDaUrl = (v) => (PRECISA.includes(v) ? "atencao" : v === "online" ? "consultoria" : FILTROS.some((f) => f.valor === v) ? v : "todos");
 
 const ORIGEM_CURTA = { atendimento: "atendimento", treino: "treino", aula: "aula", cardio: "cardio", chegada: "chegou", manual: "marcado" };
 
@@ -47,6 +51,7 @@ export default function Comunidade() {
   const [params, setParams] = useSearchParams();
   const { data: alunos, loading, error, reload } = useAlunos();
   const [busca, setBusca] = useState("");
+  const [loteAberto, setLoteAberto] = useState(false);
   const filtro = filtroDaUrl(params.get("filtro"));
 
   const linhas = useMemo(() => (alunos || []).map((a) => ({ a, s: situacao(a) })), [alunos]);
@@ -87,7 +92,7 @@ export default function Comunidade() {
   const escolher = (valor) => setParams(valor === "todos" ? {} : { filtro: valor }, { replace: true });
 
   // Selo da linha: o estado do aluno numa palavra, como na projeção.
-  const selo = (s) => ({ "em-dia": ["ok", "Em dia"], risco: ["risco", `${s.texto.replace("Sem treinar há ", "")} sem treinar`], "sem-treino": ["info", "Sem treino"], nunca: ["", "Não treinou"], convite: ["atn", "Convite enviado"], aguardando: ["atn", "Aguardando"], inativo: ["", "Inativo"] }[s.chave] || ["", s.texto]);
+  const selo = (s) => ({ "em-dia": ["ok", "Em dia"], avulso: ["", s.texto], "saldo-baixo": ["atn", s.texto], risco: ["risco", `${s.texto.replace("Sem treinar há ", "")} sem treinar`], "sem-treino": ["info", "Sem treino"], nunca: ["", "Não treinou"], convite: ["atn", "Convite enviado"], aguardando: ["atn", "Aguardando"], inativo: ["", "Inativo"] }[s.chave] || ["", s.texto]);
   const abasFiltro = FILTROS.filter((x) => x.valor !== "inativo");
 
   return (
@@ -148,7 +153,8 @@ export default function Comunidade() {
           <div className="md:grid md:grid-cols-2 md:gap-x-8">
             {visiveis.map(({ a, s }) => {
               const [tom, rotulo] = selo(s);
-              const online = a.tipo === "consultoria";
+              const tipo = tipoDe(a);
+              const online = tipo === "consultoria";
               const rotina = a.rotina?.length ? textoDaRotina(a.rotina) : "";
               const p = presenca.mapa[a.id];
               return (
@@ -166,11 +172,11 @@ export default function Comunidade() {
                   </span>
                   <div className="g">
                     <b>{a.nome}</b>
-                    <span className="s truncate"><span data-testid="modalidade">{online ? "Online" : "Presencial"}</span>{rotina ? ` · ${rotina}` : ""}</span>
+                    <span className="s truncate"><span data-testid="modalidade">{ROTULOS[tipo]}</span>{rotina && acaoDoTipo("rotina", tipo) ? ` · ${rotina}` : ""}</span>
                     <Pendencias aluno={a} />
                   </div>
                   <span className={`f-selo ${tom}`} data-testid="situacao" title={s.texto}>{rotulo}</span>
-                  {alunoAtivo(a) && (
+                  {alunoAtivo(a) && (acaoDoTipo("presenca", tipo) || a.aulaHoje || p) && (
                     <button onClick={(e) => marcarPresenca(a, e)} aria-pressed={!!p} aria-label={p ? `${a.nome} presente (${ORIGEM_CURTA[p.origem] || "automático"}). ${p.manual ? "Toque para desmarcar." : ""}` : `Marcar presença de ${a.nome}`} className="flex flex-col items-center gap-0.5 min-w-[44px] flex-shrink-0 toque">
                       <span className={`w-10 h-10 rounded-controle border-2 flex items-center justify-center transition-colors ${p ? "bg-marca border-marca" : "border-linha bg-superficie"}`}>
                         {p && <IconCheck size={18} color="rgb(var(--cor-on-marca))" />}
@@ -183,11 +189,17 @@ export default function Comunidade() {
             })}
             <div className="flex gap-[18px] text-selo font-bold text-texto-2 mt-3">
               <span className="flex items-center gap-[7px]"><i className="w-[11px] h-[11px] rounded-segmento" style={{ background: "rgb(var(--cor-marca))" }} />presencial</span>
-              <span className="flex items-center gap-[7px]"><i className="w-[11px] h-[11px] rounded-segmento" style={{ border: "2px solid rgb(var(--cor-marca-texto))" }} />online</span>
+              <span className="flex items-center gap-[7px]"><i className="w-[11px] h-[11px] rounded-segmento" style={{ border: "2px solid rgb(var(--cor-marca-texto))" }} />consultoria e avulso</span>
             </div>
           </div>
         )}
       </div>
+      {(alunos?.length || 0) > 1 && (
+        <button onClick={() => setLoteAberto(true)} data-testid="mudar-tipo-lote" className="mt-4 w-full min-h-[48px] rounded-cartao bg-superficie text-apoio font-extrabold toque">
+          Mudar o tipo de vários alunos
+        </button>
+      )}
+      {loteAberto && <MudarTipoEmLote alunos={alunos} onClose={() => setLoteAberto(false)} onMudou={reload} />}
       {(alunos?.length || 0) > 0 && contagem.inativo > 0 && (
         <button onClick={() => escolher(filtro === "inativo" ? "todos" : "inativo")} aria-pressed={filtro === "inativo"} data-testid="ver-inativos" className="mt-4 w-full min-h-[48px] rounded-cartao bg-superficie text-apoio font-extrabold toque">
           {filtro === "inativo" ? "Voltar para os alunos ativos" : `Ver inativos (${contagem.inativo})`}

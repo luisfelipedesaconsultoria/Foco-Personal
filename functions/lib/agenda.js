@@ -231,6 +231,7 @@ async function eventosDoPeriodo(supabase, { papel, treinadorId, alunoId = null, 
 // O que o personal pode marcar na agenda. Cada tipo diz se pede aluno ('sim' obrigatório, 'opcional') e se pode valer para todos.
 const TIPOS_AGENDA = {
   atendimento: { rotulo: 'Atendimento', aluno: 'opcional', paraTodos: false },
+  sessao: { rotulo: 'Sessão de consultoria', aluno: 'sim', paraTodos: false },
   aula: { rotulo: 'Aula avulsa', aluno: 'opcional', paraTodos: false },
   aula_grupo: { rotulo: 'Aula em grupo', aluno: 'opcional', paraTodos: true },
   avaliacao: { rotulo: 'Avaliação física', aluno: 'sim', paraTodos: false },

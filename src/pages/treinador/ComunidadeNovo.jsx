@@ -13,7 +13,7 @@ import { idadeDe } from "../../lib/idade";
 import { IconCheck } from "../../icons";
 import BotaoVoltar from "../../components/BotaoVoltar";
 import SeletorFormato from "../../components/SeletorFormato";
-import { formatoDe } from "../../lib/formatoAtendimento";
+import { formatoDe, tipoDoConvite, tipoDeConvite } from "../../lib/formatoAtendimento";
 import { origemDoApp } from "../../lib/endereco";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -61,7 +61,7 @@ export default function ComunidadeNovo() {
       nome: form.nome.trim(),
       email: form.email.trim().toLowerCase(),
       telefone: form.telefone.trim(),
-      tipo: formatoDe(form.formato).tipo === "presencial" ? "Presencial" : "Consultoria online",
+      tipo: tipoDoConvite(formatoDe(form.formato).tipo),
       ...(formatoDe(form.formato).modalidade ? { modalidade: formatoDe(form.formato).modalidade } : {}),
       acesso,
       gerarLink: acesso === "link",
@@ -72,7 +72,7 @@ export default function ComunidadeNovo() {
     if (isDemo) {
       const { demoAlunos } = await import("../../lib/demoData");
       if (!demoAlunos.some((a) => a.email === dados.email)) {
-        demoAlunos.push({ id: `demo-novo-${Date.now()}`, treinadorId: "demo-treinador", nome: dados.nome, email: dados.email, telefone: dados.telefone || null, tipo: dados.tipo === "Presencial" ? "presencial" : "consultoria", modalidade: dados.modalidade || null, status: "convite_enviado", comTreino: false, diasSemTreinar: null, genero: dados.genero || null, dataNascimento: dados.dataNascimento || null, idade: dados.dataNascimento ? idadeDe(dados.dataNascimento) : null, rotina: dados.rotina || [], metaSemanal: dados.rotina?.length || 3 });
+        demoAlunos.push({ id: `demo-novo-${Date.now()}`, treinadorId: "demo-treinador", nome: dados.nome, email: dados.email, telefone: dados.telefone || null, tipo: tipoDeConvite(dados.tipo), modalidade: dados.modalidade || null, status: "convite_enviado", comTreino: false, diasSemTreinar: null, genero: dados.genero || null, dataNascimento: dados.dataNascimento || null, idade: dados.dataNascimento ? idadeDe(dados.dataNascimento) : null, rotina: dados.rotina || [], metaSemanal: dados.rotina?.length || 3 });
       }
       const id = demoAlunos.find((a) => a.email === dados.email).id;
       return { alunoId: id, link: acesso === "link" ? `${origemDoApp()}/confirmando?demo=1` : null, senhaProvisoria: acesso === "senha" ? "K7M2-9QXA" : null, jaTemSenha: false, appUrl: origemDoApp() };
@@ -260,9 +260,11 @@ export default function ComunidadeNovo() {
           </Campo>
           <NascimentoEFc nascimento={form.dataNascimento} onNascimento={(v) => setForm((f) => ({ ...f, dataNascimento: v }))} />
         </Recolhe>
-        <div className="mb-1">
-          <RotinaSemanal rotina={form.rotina} presencial={form.formato === "presencial"} onChange={(r) => setForm((f) => ({ ...f, rotina: r }))} />
-        </div>
+        {form.formato !== "avulso" && (
+          <div className="mb-1">
+            <RotinaSemanal rotina={form.rotina} presencial={form.formato === "presencial"} onChange={(r) => setForm((f) => ({ ...f, rotina: r }))} />
+          </div>
+        )}
 
         {erro && (
           <div role="alert" className="text-apoio text-erro mt-3 leading-relaxed" data-testid="erro-cadastro">

@@ -9,13 +9,14 @@ const { trialVencido } = require('../lib/auth-server');
 const { expandirAgenda, hojeBR, somarDias, diaDe } = require('../lib/agenda');
 const { regraAtiva, antecedenciaMin } = require('../lib/automacoes');
 const { automacaoDoAluno } = require('../lib/regras');
+const { modoDoCompromisso } = require('../lib/tipo-aluno');
 const { notificarAluno, pushTreinador } = require('../lib/notificar');
 const { emLotes, lerPaginas } = require('../lib/atividade');
 
 const MIN_MS = 60 * 1000;
 const hhmm = (iso) => new Date(Date.parse(iso) - 3 * 60 * MIN_MS).toISOString().slice(11, 16);
 // Como o lembrete chama o que está marcado.
-const SEU = { atendimento: 'Seu atendimento', aula: 'Sua aula', aula_grupo: 'Sua aula', avaliacao: 'Sua avaliação física', evento: 'O evento', outro: 'Seu compromisso' };
+const SEU = { atendimento: 'Seu atendimento', sessao: 'Sua sessão', aula: 'Sua aula', aula_grupo: 'Sua aula', avaliacao: 'Sua avaliação física', evento: 'O evento', outro: 'Seu compromisso' };
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 
 async function lembretes(supabase, treinadores, agora) {
@@ -31,7 +32,7 @@ async function lembretes(supabase, treinadores, agora) {
   const regrasAluno = new Map();
   const desmarcadas = new Set();
   if (idsAluno.length) {
-    const als = await emLotes(idsAluno, (lote) => supabase.from('alunos').select('id, regras').in('id', lote));
+    const als = await emLotes(idsAluno, (lote) => supabase.from('alunos').select('id, regras, tipo').in('id', lote));
     for (const a of als) regrasAluno.set(a.id, a);
     const fs = await emLotes(idsAluno, (lote) => supabase.from('agenda_faltas').select('agenda_id, ocorrencia').in('aluno_id', lote));
     for (const f of fs) desmarcadas.add(`${f.agenda_id}@${new Date(f.ocorrencia).toISOString()}`);
@@ -40,7 +41,7 @@ async function lembretes(supabase, treinadores, agora) {
     const it = o.item;
     const t = porTreinador.get(it.treinador_id);
     if (!t || trialVencido(t) || desmarcadas.has(`${it.id}@${new Date(o.quando).toISOString()}`)) continue;
-    if (!automacaoDoAluno(regrasAluno.get(it.aluno_id), 'agenda_lembrete', regraAtiva(t.automacoes, 'agenda_lembrete'))) continue;
+    if (!automacaoDoAluno(regrasAluno.get(it.aluno_id), 'agenda_lembrete', regraAtiva(t.automacoes, 'agenda_lembrete'), t.regras)) continue;
     const falta = Date.parse(o.quando) - agora;
     if (falta <= 0 || falta > antecedenciaMin(t.automacoes) * MIN_MS) continue; // ainda não é hora, ou já passou
     const chave = `${it.id}@${o.quando}`;
@@ -48,7 +49,7 @@ async function lembretes(supabase, treinadores, agora) {
     if (jaAvisado && jaAvisado.length) continue;
     const { error: e1 } = await supabase.from('automacao_envios').insert({ treinador_id: t.id, aluno_id: it.aluno_id, regra: 'agenda_lembrete', chave });
     if (e1) continue; // já avisado (ou falha ao registrar: melhor não repetir aviso)
-    await notificarAluno(supabase, { treinadorId: t.id, alunoId: it.aluno_id, titulo: `${it.titulo} às ${hhmm(o.quando)}`, corpo: `${SEU[it.tipo] || SEU.atendimento} começa em ${Math.max(1, Math.round(falta / MIN_MS))} min. Até já!`, tipo: 'aula', caminho: '/aluno/agenda' });
+    await notificarAluno(supabase, { treinadorId: t.id, alunoId: it.aluno_id, titulo: `${it.titulo} às ${hhmm(o.quando)}`, corpo: `${(modoDoCompromisso((regrasAluno.get(it.aluno_id) || {}).tipo, it.tipo) === 'sessao' ? SEU.sessao : SEU[it.tipo]) || SEU.atendimento} começa em ${Math.max(1, Math.round(falta / MIN_MS))} min. Até já!`, tipo: 'aula', caminho: '/aluno/agenda' });
     enviados += 1;
   }
   return enviados;
@@ -86,7 +87,7 @@ async function resumoDaManha(supabase, treinadores, agora) {
 async function rodarAgenda({ agora = Date.now() } = {}) {
   const supabase = getSupabaseAdmin();
   if (!supabase) return { lembretes: 0, resumos: 0, motivo: 'Supabase não configurado' };
-  const treinadores = await lerPaginas(() => supabase.from('treinadores').select('id, nome, plano, trial_termina_em, plano_ate, mensalidade, push_token, automacoes'));
+  const treinadores = await lerPaginas(() => supabase.from('treinadores').select('id, nome, plano, trial_termina_em, plano_ate, mensalidade, push_token, automacoes, regras'));
   if (!(treinadores || []).length) return { lembretes: 0, resumos: 0 };
   return { lembretes: await lembretes(supabase, treinadores, agora), resumos: await resumoDaManha(supabase, treinadores, agora) };
 }

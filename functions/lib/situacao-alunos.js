@@ -20,6 +20,8 @@ function montarResumo(alunos, pendentes, ultimaAvaliacao, hoje) {
       pagamento = atraso > 0
         ? { estado: 'atrasado', atrasoDias: atraso, pendentes: pend.length, avisou: pend.some((p) => !!p.aviso_pagamento_em) }
         : { estado: 'a_vencer', venceEmDias: -atraso, pendentes: pend.length, avisou: pend.some((p) => !!p.aviso_pagamento_em) };
+    } else if (a.tipo === 'avulso') {
+      pagamento = { estado: 'nao_se_aplica' }; // paga por aula ou pacote, não tem mensalidade
     } else if (a.mensalidade_valor != null || a.cobranca_auto) {
       pagamento = { estado: 'em_dia' };
     } else {

@@ -24,7 +24,7 @@ const TIPOS = [["", "Plano com cobrança recorrente"], ["aula", "Aula avulsa"], 
 export default function PlanosPagamento({ treinador }) {
   const post = useApiPost();
   const toast = useToast();
-  const [planos, setPlanos] = useState(() => (treinador.planosPagamento || []).map((p) => ({ ...p, tipo: p.tipo || "", valorTexto: centavosParaCampo(p.valor), validadeTexto: p.validadeDias ? String(p.validadeDias) : "" })));
+  const [planos, setPlanos] = useState(() => (treinador.planosPagamento || []).map((p) => ({ ...p, tipo: p.tipo || "", para: p.para || "todos", valorTexto: centavosParaCampo(p.valor), validadeTexto: p.validadeDias ? String(p.validadeDias) : "" })));
   const [salvando, setSalvando] = useState(false);
   const [sujo, setSujo] = useState(false);
   const [vendas, setVendas] = useState(treinador.vendasAtivas !== false);
@@ -34,7 +34,7 @@ export default function PlanosPagamento({ treinador }) {
     setSujo(true);
   };
   const novo = () => {
-    setPlanos((l) => [...l, { id: `n${Date.now().toString(36)}`, nome: "", tipo: "", valorTexto: "", validadeTexto: "", meses: 1, descricao: "", novo: true }]);
+    setPlanos((l) => [...l, { id: `n${Date.now().toString(36)}`, nome: "", tipo: "", para: "todos", valorTexto: "", validadeTexto: "", meses: 1, descricao: "", novo: true }]);
     setSujo(true);
   };
   const tirar = (i) => {
@@ -48,14 +48,14 @@ export default function PlanosPagamento({ treinador }) {
       const centavos = reaisParaCentavos(p.valorTexto);
       if (p.nome.trim().length < 2) return toast("Dê um nome a cada plano (ex.: Mensal).");
       if (centavos === null || centavos === undefined || centavos <= 0) return toast(`Valor inválido no plano "${p.nome.trim()}". Use o formato 149,90.`);
-      lista.push({ id: p.novo ? undefined : p.id, nome: p.nome.trim(), valor: centavos, meses: p.tipo ? 1 : p.meses, descricao: (p.descricao || "").trim(), ...(p.tipo ? { tipo: p.tipo } : {}), ...(p.tipo === "pacote" && p.validadeTexto ? { validadeDias: p.validadeTexto } : {}) });
+      lista.push({ id: p.novo ? undefined : p.id, nome: p.nome.trim(), valor: centavos, meses: p.tipo ? 1 : p.meses, descricao: (p.descricao || "").trim(), ...(p.tipo ? { tipo: p.tipo } : p.para && p.para !== "todos" ? { para: p.para } : {}), ...(p.tipo === "pacote" && p.validadeTexto ? { validadeDias: p.validadeTexto } : {}) });
     }
     setSalvando(true);
     try {
       const r = await post("/api/config-treinador", { planosPagamento: lista });
       const salvos = r?.planosPagamento || lista.map((p, i) => ({ ...p, id: planos[i].id }));
       treinador.planosPagamento = salvos;
-      setPlanos(salvos.map((p) => ({ ...p, tipo: p.tipo || "", valorTexto: centavosParaCampo(p.valor), validadeTexto: p.validadeDias ? String(p.validadeDias) : "" })));
+      setPlanos(salvos.map((p) => ({ ...p, tipo: p.tipo || "", para: p.para || "todos", valorTexto: centavosParaCampo(p.valor), validadeTexto: p.validadeDias ? String(p.validadeDias) : "" })));
       setSujo(false);
       toast("Planos salvos. Escolha o plano de cada aluno na ficha dele, em Cobrança.", "ok");
     } catch (err) {
@@ -83,7 +83,7 @@ export default function PlanosPagamento({ treinador }) {
     if (!centavos) return "Informe o valor";
     if (p.tipo === "aula") return `${formatBRL(centavos)} por aula`;
     if (p.tipo === "pacote") return `${formatBRL(centavos)} a hora · a quantidade é escolhida na venda`;
-    return `${formatBRL(centavos)} · ${nomeDoPeriodo(p.meses).toLowerCase()}`;
+    return `${formatBRL(centavos)} · ${nomeDoPeriodo(p.meses).toLowerCase()}${p.para === "presencial" ? " · presencial" : p.para === "consultoria" ? " · consultoria" : ""}`;
   };
 
   return (
@@ -121,6 +121,16 @@ export default function PlanosPagamento({ treinador }) {
                       {x.meses === 1 ? "Todo mês" : `A cada ${x.meses} meses`}
                     </option>
                   ))}
+                </select>
+              </label>
+            )}
+            {!p.tipo && (
+              <label className="block text-legenda font-bold text-texto-2 col-span-2">
+                Vale para
+                <select className={inputCls} value={p.para} onChange={(e) => mudar(i, "para", e.target.value)} aria-label={`Para quem vale o plano ${i + 1}`} data-testid="plano-para">
+                  <option value="todos">Aluno presencial e de consultoria</option>
+                  <option value="presencial">Só aluno presencial</option>
+                  <option value="consultoria">Só aluno de consultoria</option>
                 </select>
               </label>
             )}

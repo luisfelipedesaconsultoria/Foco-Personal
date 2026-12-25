@@ -17,7 +17,7 @@ function quando(iso) {
 // `decidir(alunoId, "aprovar" | "recusar", tipo?)` é quem fala com o servidor.
 export default function AprovarAluno({ aluno, decidir, abrirFicha }) {
   const toast = useToast();
-  const [tipo, setTipo] = useState(aluno.tipo === "presencial" ? "presencial" : "consultoria");
+  const [tipo, setTipo] = useState(["presencial", "avulso"].includes(aluno.tipo) ? aluno.tipo : "consultoria");
   const [ocupado, setOcupado] = useState(false);
   const [confirmarRecusa, setConfirmarRecusa] = useState(false);
   const primeiro = String(aluno.nome || "").split(" ")[0];
@@ -48,6 +48,7 @@ export default function AprovarAluno({ aluno, decidir, abrirFicha }) {
       <div className="flex gap-2" role="group" aria-label={`Atendimento de ${aluno.nome}`}>
         <Chip ativo={tipo === "consultoria"} onClick={() => setTipo("consultoria")}>Consultoria</Chip>
         <Chip ativo={tipo === "presencial"} onClick={() => setTipo("presencial")}>Presencial</Chip>
+        <Chip ativo={tipo === "avulso"} onClick={() => setTipo("avulso")}>Avulso</Chip>
       </div>
 
       {confirmarRecusa ? (

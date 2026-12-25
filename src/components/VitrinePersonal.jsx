@@ -1,8 +1,9 @@
 import React, { useState } from "react";
 import { whatsappUrl } from "../lib/format";
 import { IconMegaphone } from "../icons";
+import { MarcaTile } from "./ui";
 
-// Contato do personal no fim do início do aluno: foto (ou a logo), nome, marca e CREF, e o botão de falar com ele.
+// Contato do personal no fim do início do aluno: foto (ou as iniciais dele, enquanto não há foto real), nome, marca e CREF, e o botão de falar com ele.
 // A apresentação dele (marca, frase) mora aqui, como a linha de contato, e não como um bloco de abertura.
 export default function VitrinePersonal({ aluno }) {
   const [fotoFalhou, setFotoFalhou] = useState(false);
@@ -15,9 +16,13 @@ export default function VitrinePersonal({ aluno }) {
 
   return (
     <section aria-label={`Seu personal: ${nome}`} className="flex items-center gap-3.5 rounded-cartao bg-superficie p-3">
-      <div className="w-[52px] h-[52px] rounded-cartao overflow-hidden flex-shrink-0 bg-white flex items-center justify-center">
-        {foto ? <img src={foto} alt="" onError={() => setFotoFalhou(true)} className="w-full h-full object-cover" draggable={false} /> : <img src="/logo.png" alt="" className="w-[84%] h-[84%] object-contain" draggable={false} />}
-      </div>
+      {foto ? (
+        <div className="w-[52px] h-[52px] rounded-cartao overflow-hidden flex-shrink-0">
+          <img src={foto} alt="" onError={() => setFotoFalhou(true)} className="w-full h-full object-cover" draggable={false} />
+        </div>
+      ) : (
+        <MarcaTile nome={nome} size={52} />
+      )}
       <div className="min-w-0 flex-1">
         <div className="rotulo-atleta text-texto-2 text-selo">Seu personal</div>
         <div className="font-extrabold text-corpo leading-tight break-words">{nome}</div>

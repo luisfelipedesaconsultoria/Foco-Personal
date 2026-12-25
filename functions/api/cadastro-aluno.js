@@ -25,6 +25,7 @@ const { temSenhaDefinitiva } = require('../lib/senha-provisoria');
 const { idadeDe } = require('../lib/idade');
 const { passouDoLimite } = require('../lib/limite-endereco');
 const { FORMATOS } = require('../lib/formato-atendimento');
+const { registrarTipo } = require('../lib/mudar-tipo');
 const { validarCadastro, resolverCodigo, normalizarCodigo, formatoDoCodigo, regraDoCadastro, ERROS_POR_HORA, HORA_MS } = require('../lib/cadastro-aluno');
 
 const MAX_POR_HORA = 8; // tentativas de cadastro por endereço (o limite fica na tabela: ver lib/limite-endereco.js)
@@ -276,6 +277,7 @@ const handler = async (req, res) => {
       .select('id')
       .single();
     if (error) throw error;
+    await registrarTipo(supabase, { treinadorId: treinador.id, alunoId: novo.id, novo: formato ? FORMATOS[formato].tipo : 'consultoria', origem: 'cadastro', motivo: aguardando ? 'Escolhido pelo aluno no cadastro' : 'Tipo do convite' });
 
     // Papel e vínculo no token. Quem espera aprovação NÃO recebe o papel de aluno: não entra na sala de aula do personal.
     try {

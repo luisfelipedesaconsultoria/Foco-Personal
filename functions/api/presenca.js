@@ -10,6 +10,17 @@ const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, assertAlunoDoTreinador, requireRole } = require('../lib/auth-server');
 const { avisarTreinador } = require('../lib/notificar');
 const { presencasDoDia, dataValida, hojeBR } = require('../lib/agenda');
+const { tipoDe, presencaLivre } = require('../lib/tipo-aluno');
+const { aulaContratadaNoDia } = require('../lib/aula-contratada');
+
+// Presença só existe para o aluno presencial ou no dia de uma aula avulsa contratada (consultoria e avulso).
+async function podeTerPresenca(supabase, { treinadorId, alunoId, tipo, dia }) {
+  if (presencaLivre(tipo)) return true;
+  return (await aulaContratadaNoDia(supabase, { treinadorId, alunoId, dia })).contratada;
+}
+const MENSAGEM_SEM_AULA = 'Presença vale para quem treina presencial ou no dia de uma aula avulsa contratada.';
+// O que conta como presença de quem NÃO é presencial: aula marcada, chegada ou marcação do personal. Treino feito em casa não é presença.
+const ORIGENS_EXPLICITAS = ['atendimento', 'aula', 'chegada', 'manual'];
 
 const erro = (status, msg) => Object.assign(new Error(msg), { status });
 const UUID = /^[A-Za-z0-9_-]{1,60}$/; // formato do id; quem não é do personal cai no 404 da conferência de dono
@@ -32,6 +43,8 @@ module.exports = async (req, res) => {
     // O aluno avisa que chegou: a presença de hoje fica marcada e o personal sabe que ele está lá.
     if (req.method === 'POST' && req.query.acao === 'cheguei') {
       requireRole(auth, 'aluno');
+      const { data: eu } = await supabase.from('alunos').select('tipo').eq('id', auth.alunoId).maybeSingle();
+      if (!(await podeTerPresenca(supabase, { treinadorId: auth.treinadorId, alunoId: auth.alunoId, tipo: eu && eu.tipo, dia: hoje }))) throw erro(403, MENSAGEM_SEM_AULA);
       const { data: ja, error: e0 } = await supabase.from('presencas').select('id').eq('aluno_id', auth.alunoId).eq('dia', hoje).maybeSingle();
       if (e0) throw e0;
       if (ja) {
@@ -53,10 +66,14 @@ module.exports = async (req, res) => {
     if (req.method === 'GET') {
       const dia = req.query.dia || hoje;
       if (!dataValida(dia)) throw erro(400, 'Dia inválido.');
-      const { data: alunos, error } = await supabase.from('alunos').select('id').eq('treinador_id', auth.treinadorId);
+      const { data: alunos, error } = await supabase.from('alunos').select('id, tipo').eq('treinador_id', auth.treinadorId);
       if (error) throw error;
       const mapa = await presencasDoDia(supabase, auth.treinadorId, dia, (alunos || []).map((a) => a.id));
-      res.status(200).json({ dia, hoje, presentes: Object.entries(mapa).map(([alunoId, p]) => ({ alunoId, ...p })) });
+      const tipos = new Map((alunos || []).map((a) => [a.id, tipoDe(a)]));
+      const presentes = Object.entries(mapa)
+        .map(([alunoId, p]) => ({ alunoId, ...p }))
+        .filter((p) => tipos.get(p.alunoId) === 'presencial' || p.origens.some((o) => ORIGENS_EXPLICITAS.includes(o)));
+      res.status(200).json({ dia, hoje, presentes });
       return;
     }
 
@@ -67,6 +84,10 @@ module.exports = async (req, res) => {
     if (!UUID.test(String(b.alunoId || ''))) throw erro(400, 'Aluno inválido.');
     if (typeof b.presente !== 'boolean') throw erro(400, 'Diga se o aluno esteve presente.');
     await assertAlunoDoTreinador(supabase, auth.treinadorId, b.alunoId);
+    if (b.presente) {
+      const { data: quem } = await supabase.from('alunos').select('tipo').eq('id', b.alunoId).maybeSingle();
+      if (!(await podeTerPresenca(supabase, { treinadorId: auth.treinadorId, alunoId: b.alunoId, tipo: quem && quem.tipo, dia }))) throw erro(403, MENSAGEM_SEM_AULA);
+    }
 
     const { data: existente, error: e1 } = await supabase.from('presencas').select('id').eq('aluno_id', b.alunoId).eq('dia', dia).maybeSingle();
     if (e1) throw e1;

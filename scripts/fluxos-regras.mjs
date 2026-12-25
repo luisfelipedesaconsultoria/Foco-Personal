@@ -119,9 +119,10 @@ console.log("Aluno: combinados e aviso de falta");
     }
     await irParaDia(ev, achou);
     await dormir(700);
-    await clicarTexto("Atendimento", { seletor: "li button" });
+    await clicarTexto("Sessão de consultoria", { seletor: "li button" });
     await esperarTexto("Não vou poder ir", 3000);
-    confere(await temTexto("Avisando agora, a aula vira reposição"), "mostra o que acontece antes de avisar");
+    // A demonstração do aluno é de consultoria: a sessão não gera reposição (o texto de aula com reposição, do presencial, é conferido nos testes do servidor e no fluxo de tipos de aluno).
+    confere(await temTexto("não tem prazo de reposição"), "mostra o que acontece antes de avisar");
     await foto("agenda-falta-aluno");
     await clicarTexto("Não vou poder ir", { seletor: "[role=dialog] button" });
     await dormir(700);

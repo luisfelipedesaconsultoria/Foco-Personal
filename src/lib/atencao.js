@@ -3,12 +3,13 @@
 
 import { textoDaLeitura } from "./checkinDiario";
 import { hojeLocal, plural } from "./format.js";
+import { tipoDe } from "./tipoAluno.js";
 
 const DIA_MS = 24 * 60 * 60 * 1000;
 
 // Mais urgente primeiro: dinheiro e quem sumiu pedem conversa; convite parado e aluno sem treino são rotina.
-const PESO = { pagamento: 0, sumiu: 1, faltas: 2, ciclo: 2.5, queda: 3, checkin_diario: 3.5, reposicao: 4, sem_checkin: 5, saude: 6, sem_contato: 7, convite_parado: 8, sem_treino: 9 };
-const ROTULO = { pagamento: "Pagamento", sumiu: "Sumiu", faltas: "Faltas", queda: "Treina menos", reposicao: "Reposição", sem_checkin: "Check-in", saude: "Saúde", ciclo: "Ciclo terminou", checkin_diario: "Check-in diário", sem_contato: "Sem contato", convite_parado: "Convite", sem_treino: "Sem treino" };
+const PESO = { pagamento: 0, sumiu: 1, faltas: 2, ciclo: 2.5, queda: 3, checkin_diario: 3.5, reposicao: 4, saldo: 4.5, sem_checkin: 5, saude: 6, sem_contato: 7, convite_parado: 8, sem_treino: 9 };
+const ROTULO = { pagamento: "Pagamento", sumiu: "Sumiu", faltas: "Faltas", queda: "Treina menos", reposicao: "Reposição", saldo: "Saldo de aulas", sem_checkin: "Check-in", saude: "Saúde", ciclo: "Ciclo terminou", checkin_diario: "Check-in diário", sem_contato: "Sem contato", convite_parado: "Convite", sem_treino: "Sem treino" };
 const URGENTES = ["pagamento", "sumiu", "faltas"];
 
 const primeiroNome = (nome) => String(nome || "").split(" ")[0];
@@ -28,7 +29,8 @@ export const textoContato = (dias) => (dias === null || dias === undefined ? "Se
 
 
 function textoMotivo(m) {
-  if (m.tipo === "pagamento") return `Mensalidade atrasada há ${plural(m.dias, "dia", "dias")}`;
+  if (m.tipo === "pagamento") return m.avulso ? `Pagamento pendente há ${plural(m.dias, "dia", "dias")}` : `Mensalidade atrasada há ${plural(m.dias, "dia", "dias")}`;
+  if (m.tipo === "saldo") return m.situacao === "acabou" ? `Pacote acabou há ${plural(m.dias, "dia", "dias")}` : `${plural(m.saldo, "aula", "aulas")} de saldo${m.dias != null ? ` · vence em ${plural(m.dias, "dia", "dias")}` : ""}`;
   if (m.tipo === "sumiu") return `Sem atividade há ${plural(m.dias, "dia", "dias")}`;
   if (m.tipo === "faltas") return `${m.qtd} faltas nas últimas 3 semanas`;
   if (m.tipo === "queda") return `Treinou ${plural(m.agora, "dia", "dias")} nas últimas 2 semanas, contra ${m.antes} nas 2 anteriores`;
@@ -47,6 +49,8 @@ function textoMotivo(m) {
 function mensagemPara(item) {
   const nome = primeiroNome(item.nome);
   const tipo = item.principal.tipo;
+  if (tipo === "saldo") return `Oi, ${nome}! Seu pacote de aulas está acabando. Quer renovar para continuar treinando? Me diz o melhor dia e eu já deixo reservado.`;
+  if (tipo === "pagamento" && item.principal.avulso) return `Oi, ${nome}! Tem um pagamento de aula em aberto. Consegue acertar pelo Pix no app? Qualquer dúvida, me chama.`;
   if (tipo === "pagamento") return `Oi, ${nome}! Sua mensalidade está em aberto. Consegue acertar pelo Pix no app? Qualquer dúvida, me chama.`;
   if (tipo === "sumiu") return `Oi, ${nome}! Notei que faz alguns dias que você não treina. Está tudo bem? Posso ajustar algo no seu plano pra ficar mais fácil?`;
   if (tipo === "faltas") return `Oi, ${nome}! Vi que você faltou algumas vezes nas últimas semanas. Aconteceu alguma coisa? Podemos ajustar os horários pra ficar mais fácil pra você.`;
@@ -67,7 +71,7 @@ function mensagemPara(item) {
 export function montarItensAlunos({ alertas = [], pendencias = [], alunos = [], hojeIso }) {
   const hoje = hojeIso || hojeLocal();
   const telefones = new Map((alunos || []).map((a) => [a.id, a.telefone]));
-  const modalidades = new Map((alunos || []).map((a) => [a.id, a.tipo === "consultoria" ? "online" : "presencial"]));
+  const modalidades = new Map((alunos || []).map((a) => [a.id, tipoDe(a)]));
   const porAluno = new Map();
   const pegar = (alunoId, nome, telefone) => {
     if (!porAluno.has(alunoId)) porAluno.set(alunoId, { alunoId, nome, telefone: telefone || telefones.get(alunoId) || null, modalidade: modalidades.get(alunoId) || null, motivos: [] });
@@ -76,7 +80,7 @@ export function montarItensAlunos({ alertas = [], pendencias = [], alunos = [], 
 
   for (const a of alertas || []) {
     const item = pegar(a.alunoId, a.nome, a.telefone);
-    item.motivos.push({ tipo: a.tipo, dias: a.dias || 0, ...(a.creditos ? { creditos: a.creditos } : {}), ...(a.diagnostico !== undefined ? { diagnostico: a.diagnostico } : {}), ...(a.qtd ? { qtd: a.qtd } : {}), ...(a.antes !== undefined ? { antes: a.antes, agora: a.agora } : {}), ...(a.aguardando ? { aguardando: true } : {}), ...(a.chamadoDias !== undefined ? { chamadoDias: a.chamadoDias } : {}), ...(a.leituras ? { leituras: a.leituras } : {}), ...(a.tipo === "ciclo" ? { aderencia: a.aderencia, feitas: a.feitas, previstas: a.previstas, semanas: a.semanas, decisao: a.decisao } : {}) });
+    item.motivos.push({ tipo: a.tipo, dias: a.dias ?? (a.tipo === "saldo" ? null : 0), ...(a.tipo === "saldo" ? { saldo: a.saldo, situacao: a.situacao } : {}), ...(a.creditos ? { creditos: a.creditos } : {}), ...(a.diagnostico !== undefined ? { diagnostico: a.diagnostico } : {}), ...(a.qtd ? { qtd: a.qtd } : {}), ...(a.antes !== undefined ? { antes: a.antes, agora: a.agora } : {}), ...(a.aguardando ? { aguardando: true } : {}), ...(a.chamadoDias !== undefined ? { chamadoDias: a.chamadoDias } : {}), ...(a.leituras ? { leituras: a.leituras } : {}), ...(a.tipo === "ciclo" ? { aderencia: a.aderencia, feitas: a.feitas, previstas: a.previstas, semanas: a.semanas, decisao: a.decisao } : {}) });
     if (a.contatoDias !== undefined) item.contatoDias = a.contatoDias;
   }
   // Cobrança vencida: uma linha por aluno, pela mais antiga.
@@ -89,7 +93,7 @@ export function montarItensAlunos({ alertas = [], pendencias = [], alunos = [], 
   }
   for (const [alunoId, { dias, nome }] of atrasoPorAluno) {
     const item = pegar(alunoId, nome);
-    item.motivos.push({ tipo: "pagamento", dias });
+    item.motivos.push({ tipo: "pagamento", dias, ...(item.modalidade === "avulso" ? { avulso: true } : {}) });
   }
 
   const itens = [];

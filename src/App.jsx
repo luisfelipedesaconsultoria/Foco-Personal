@@ -68,6 +68,8 @@ const SuporteChamado = lazy(() => import("./pages/suporte/SuporteChamado"));
 const GerarPlano = lazy(() => import("./pages/treinador/GerarPlano"));
 const GerarCorrida = lazy(() => import("./pages/treinador/GerarCorrida"));
 const RelatorioAluno = lazy(() => import("./pages/treinador/RelatorioAluno"));
+const ResultadosPersonal = lazy(() => import("./pages/treinador/Resultados"));
+const ResultadosAluno = lazy(() => import("./pages/aluno/Resultados"));
 const Financeiro = lazy(() => import("./pages/treinador/Financeiro"));
 const ConvidarAlunos = lazy(() => import("./pages/treinador/ConvidarAlunos"));
 const Plano = lazy(() => import("./pages/treinador/Plano"));
@@ -372,6 +374,7 @@ function AppRoutes() {
         <Route path="laudo/:id" element={<Laudo />} />
         <Route path="avaliacao" element={<Avaliacao />} />
         <Route path="avaliacao/relatorio/:periodoId" element={<Relatorio />} />
+        <Route path="resultados" element={<ResultadosAluno />} />
         <Route path="checkin" element={<Checkin />} />
         <Route path="cardio" element={<Cardio />} />
         <Route path="corrida" element={<CorridaAluno />} />
@@ -444,6 +447,7 @@ function AppRoutes() {
         <Route path="alunos/:alunoId/gerar-plano" element={<GerarPlano />} />
         <Route path="alunos/:alunoId/gerar-corrida" element={<GerarCorrida />} />
         <Route path="alunos/:alunoId/relatorio" element={<RelatorioAluno />} />
+        <Route path="alunos/:alunoId/resultados" element={<ResultadosPersonal />} />
         <Route path="alunos/:alunoId/laudo/:id" element={<Laudo />} />
         <Route path="videos" element={<Para to="/treinador/mensagens?tipo=videos" />} />
         <Route path="recados" element={<Para to="/treinador/mensagens?aba=enviar&formato=video" />} />

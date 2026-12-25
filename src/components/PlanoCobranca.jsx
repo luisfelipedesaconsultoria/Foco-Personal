@@ -1,3 +1,4 @@
+import { planoServeAoTipo } from "../lib/tipoAluno";
 import React, { useState } from "react";
 import { Card, PrimaryButton, inputCls } from "./ui";
 import { useApiPost } from "../hooks/useData";
@@ -12,7 +13,7 @@ export default function PlanoCobranca({ aluno, onSalvo }) {
   const post = useApiPost();
   const toast = useToast();
   const { treinador } = useOutletContext() || {};
-  const catalogo = (treinador?.planosPagamento || []).filter((p) => !p.tipo); // aula avulsa e pacote são vendas (aba Vendas), não plano de cobrança
+  const catalogo = (treinador?.planosPagamento || []).filter((p) => !p.tipo && planoServeAoTipo(p, aluno.tipo)); // aula avulsa e pacote são vendas (aba Vendas), não plano de cobrança
   const [planoId, setPlanoId] = useState(aluno.planoPagamentoId || "");
   const [meses, setMeses] = useState(aluno.intervaloMeses || 1);
   const [valor, setValor] = useState(centavosParaCampo(aluno.mensalidadeValor));

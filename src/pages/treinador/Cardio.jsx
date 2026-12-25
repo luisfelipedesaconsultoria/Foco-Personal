@@ -180,10 +180,7 @@ function AulaAtiva({ a }) {
       </div>
       {!aula.comecouEm && (
         <div data-testid="aviso-nao-comecou" className="mb-3 rounded-cartao border border-alerta/50 bg-alerta/10 p-3.5">
-          <div className="text-apoio leading-relaxed"><b>A aula ainda não começou.</b> Por isso os braceletes só mostram o batimento: pontos, calorias e tempo ficam em zero até o comando de iniciar.</div>
-          <PrimaryButton onClick={() => a.comecar()} disabled={a.comecando} className="!mt-2.5 !min-h-[48px]">
-            {a.comecando ? <Spinner size={16} color="rgb(var(--cor-on-marca))" /> : <><IconPlay size={16} /> Iniciar aula agora</>}
-          </PrimaryButton>
+          <div className="text-apoio leading-relaxed"><b>A aula ainda não começou.</b> Por isso os braceletes só mostram o batimento: pontos, calorias e tempo ficam em zero até o comando de iniciar, no alto desta tela.</div>
         </div>
       )}
       {participantes.length === 0 ? (

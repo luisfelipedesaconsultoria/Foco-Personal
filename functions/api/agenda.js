@@ -16,6 +16,14 @@ const { getSupabaseAdmin } = require('../lib/supabase-admin');
 const { verifyRequestAuth, assertAlunoDoTreinador, requireRole } = require('../lib/auth-server');
 const { eventosDeCorrida } = require('../lib/agenda-corrida');
 const { eventosDoPeriodo, dataValida, hojeBR, diaDe, somarDias, diasEntre, TIPOS_AGENDA } = require('../lib/agenda');
+const { tipoDe, compromissosDoTipo } = require('../lib/tipo-aluno');
+
+// Cada tipo de aluno tem os seus compromissos: atendimento é do presencial, sessão é da consultoria e aula avulsa é de qualquer um.
+const MENSAGEM_COMPROMISSO = {
+  consultoria: { atendimento: 'Aluno de consultoria não tem atendimento presencial: marque uma sessão (ou uma aula avulsa, se ele comprou).' },
+  avulso: { atendimento: 'Aluno avulso compra aulas: marque uma aula avulsa.', sessao: 'Sessão é de aluno de consultoria. Para aluno avulso marque uma aula avulsa.' },
+  presencial: { sessao: 'Sessão é de aluno de consultoria. Para aluno presencial marque um atendimento.' },
+};
 const { notificarAluno, notificarVarios } = require('../lib/notificar');
 const { inscrever, sair, ajustarVagas, inscritosDaOcorrencia, anexarVagas } = require('../lib/vagas');
 
@@ -70,6 +78,7 @@ function lerCampos(b, { parcial = false } = {}) {
 // Título do aviso para quem recebe, de acordo com o que foi marcado.
 const AVISO_DO_TIPO = {
   atendimento: 'Atendimento marcado',
+  sessao: 'Sessão de consultoria marcada',
   aula: 'Aula marcada',
   aula_grupo: 'Aula em grupo marcada',
   avaliacao: 'Avaliação física marcada',
@@ -172,6 +181,11 @@ module.exports = async (req, res) => {
         if (!UUID.test(String(b.alunoId))) throw erro(400, 'Aluno inválido.');
         await assertAlunoDoTreinador(supabase, auth.treinadorId, b.alunoId);
         campos.aluno_id = b.alunoId;
+        if (tipo === 'atendimento' || tipo === 'sessao' || tipo === 'aula') {
+          const { data: dono } = await supabase.from('alunos').select('tipo').eq('id', b.alunoId).maybeSingle();
+          const tipoAluno = tipoDe(dono);
+          if (!compromissosDoTipo(tipoAluno).includes(tipo)) throw erro(400, (MENSAGEM_COMPROMISSO[tipoAluno] || {})[tipo] || 'Este compromisso não vale para o tipo do aluno.');
+        }
       } else if (regra.aluno === 'sim') {
         throw erro(400, `Escolha o aluno: ${regra.rotulo.toLowerCase()} é sempre de um aluno.`);
       }

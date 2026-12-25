@@ -169,6 +169,19 @@ export default function EditorVendas({ p, mudar }) {
         <div className="text-legenda text-texto-2 mb-3.5 leading-relaxed">Só aparece o que você preencher: nada é inventado. Use números e depoimentos reais, com autorização de quem falou.</div>
         <ListaEmLinhas rotulo="Números (valor | descrição)" dica="Ex.: 120 | alunos atendidos" valor={v.resultados} aoMudar={(x) => set("resultados", x.slice(0, 4))} paraTexto={(r) => `${r.numero} | ${r.rotulo}`} deTexto={(l) => { const [n, ...r] = partes(l); return n && r.length ? { numero: n.slice(0, 10), rotulo: r.join(" | ").slice(0, 40) } : null; }} placeholder={"120 | alunos atendidos\n8 anos | de experiência"} linhas={3} />
         <ListaEmLinhas rotulo="Depoimentos (Nome | resultado | texto)" dica="Ex.: Carla | -9 kg em 4 meses | Nunca consegui manter treino até começar aqui." valor={v.depoimentos} aoMudar={(x) => set("depoimentos", x.slice(0, 4))} paraTexto={(d) => `${d.nome} | ${d.resultado} | ${d.texto}`} deTexto={(l) => { const [n, r, ...t] = partes(l); return n && r !== undefined && t.length ? { nome: n.slice(0, 40), resultado: r.slice(0, 40), texto: t.join(" | ").slice(0, 260) } : null; }} placeholder="" linhas={4} />
+        {v.depoimentos.length > 0 && (
+          <div className="flex items-start justify-between gap-4 mb-3.5 rounded-cartao bg-superficie-2 px-3.5 py-3" data-testid="autorizacao-depoimentos">
+            <div className="min-w-0">
+              <div className="font-bold text-corpo">Tenho a autorização de cada pessoa</div>
+              <div className="text-legenda text-texto-2 mt-0.5 leading-relaxed">
+                {v.autorizacaoDepoimentos?.ok
+                  ? `Autorização registrada em ${new Date(v.autorizacaoDepoimentos.em).toLocaleDateString("pt-BR")}. Os depoimentos aparecem na página.`
+                  : "Sem isso os depoimentos ficam guardados, mas não aparecem na página. Guarde a autorização (mensagem ou termo) de quem falou."}
+              </div>
+            </div>
+            <Interruptor ligado={!!v.autorizacaoDepoimentos?.ok} onChange={() => set("autorizacaoDepoimentos", v.autorizacaoDepoimentos?.ok ? null : { ok: true, em: new Date().toISOString() })} rotulo="Tenho a autorização de cada pessoa para publicar os depoimentos" />
+          </div>
+        )}
         <Campo rotulo="Garantia (opcional)" dica="Só escreva se você realmente oferece. Ex.: Se em 7 dias não gostar, devolvo o valor."><input className={inputCls} value={v.garantia} maxLength={220} onChange={(e) => set("garantia", e.target.value)} aria-label="Garantia" /></Campo>
         <Campo rotulo="Urgência / vagas (opcional)" dica="Use só se for verdade. Ex.: Apenas 5 vagas abertas neste mês."><input className={inputCls} value={v.urgencia} maxLength={100} onChange={(e) => set("urgencia", e.target.value)} aria-label="Urgência" /></Campo>
         <Campo rotulo="Bônus (opcional)"><input className={inputCls} value={v.bonus} maxLength={120} onChange={(e) => set("bonus", e.target.value)} placeholder="Ex.: Guia de alimentação grátis para quem entrar esta semana" aria-label="Bônus" /></Campo>

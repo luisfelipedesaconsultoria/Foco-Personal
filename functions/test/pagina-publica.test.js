@@ -159,7 +159,8 @@ test('página de vendas: valida modelo, cores, imagens só da pasta do personal 
   assert.deepEqual(v.galeria, [URL_OK], 'link de fora é descartado');
   assert.deepEqual(v.dores, ['a', 'b']);
   assert.equal(v.resultados.length, 1);
-  assert.equal(v.depoimentos.length, 1);
+  assert.equal(v.depoimentos.length, 1, 'o texto fica guardado');
+  assert.equal(v.autorizacaoDepoimentos, null, 'sem autorização registrada');
   assert.equal(r.pagina.mostrarPrecos, true, 'página de vendas mostra os preços');
   // imagem de outra pasta não passa
   assert.equal(limparPagina(pagina({ vendas: vendas({ capa: URL_OK }) }), 'u-outro').pagina.vendas.capa, null);
@@ -230,4 +231,19 @@ test('WhatsApp e CREF moram no Perfil (vitrine): a página pública lê de lá, 
   assert.equal(semNada.whatsapp, '', 'sem contato nenhum, o botão do WhatsApp some');
   const salvo = limparPagina(pagina({ whatsapp: '', cref: '' }), 'u1', [], contatoDe(novo, {}));
   assert.equal(salvo.pagina.whatsapp, '11955554444', 'ao salvar a página, o contato vem do Perfil');
+});
+
+test('depoimentos só aparecem na página pública com a autorização registrada (com data)', () => {
+  const { paginaPublica } = require('../lib/pagina');
+  const sem = limparPagina(pagina({ vendas: vendas() }), 'u-t1').pagina;
+  const t = { nome: 'Marcos', planos_pagamento: [], vitrine: {} };
+  assert.deepEqual(paginaPublica(t, sem).vendas.depoimentos, [], 'sem autorização, nada é publicado');
+  const com = limparPagina(pagina({ vendas: vendas({ autorizacaoDepoimentos: { ok: true, em: '2026-12-01T10:00:00.000Z' } }) }), 'u-t1').pagina;
+  assert.deepEqual(com.vendas.autorizacaoDepoimentos, { ok: true, em: '2026-12-01T10:00:00.000Z' });
+  assert.equal(paginaPublica(t, com).vendas.depoimentos.length, 1, 'com autorização, aparece');
+  assert.equal(paginaPublica(t, com).vendas.autorizacaoDepoimentos, undefined, 'o carimbo não vai para o visitante');
+  const futuro = limparPagina(pagina({ vendas: vendas({ autorizacaoDepoimentos: { ok: true, em: '2099-01-01T00:00:00.000Z' } }) }), 'u-t1').pagina;
+  assert.ok(Date.parse(futuro.vendas.autorizacaoDepoimentos.em) <= Date.now() + 61000, 'data do futuro vira agora');
+  const nao = limparPagina(pagina({ vendas: vendas({ autorizacaoDepoimentos: { ok: false } }) }), 'u-t1').pagina;
+  assert.equal(nao.vendas.autorizacaoDepoimentos, null);
 });

@@ -12,6 +12,10 @@ import { alunoAtivo } from "../lib/situacaoAluno";
 import VagasDoEvento from "../components/VagasDoEvento";
 import { DIAS_ABREV } from "../lib/format";
 import { ACOES_TREINADOR } from "../lib/navegacao";
+import { acaoDoTipo, compromissosDoTipo, modoDoCompromisso, tipoDe, ROTULOS } from "../lib/tipoAluno";
+
+// Sessão de consultoria (ou atendimento antigo de aluno de consultoria): avisa e remarca, sem prazo nem crédito de reposição.
+const ehSessao = (tipoAluno, categoria) => modoDoCompromisso(tipoAluno, categoria || "atendimento") === "sessao";
 
 const iniciais = (nome) => String(nome || "").trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join("").toUpperCase() || "?";
 
@@ -50,7 +54,9 @@ function FormMarcar({ tipo, dia, onTrocar, onSalvo }) {
   const [vagas, setVagas] = useState("");
   const [avisar, setAvisar] = useState(true);
   const [salvando, setSalvando] = useState(false);
-  const ativos = (alunos || []).filter(alunoAtivo);
+  // Cada compromisso é de um tipo de aluno: atendimento é do presencial, sessão é da consultoria, aula avulsa é de qualquer um.
+  const porTipo = ["atendimento", "sessao", "aula"].includes(tipo);
+  const ativos = (alunos || []).filter(alunoAtivo).filter((a) => !porTipo || compromissosDoTipo(tipoDe(a)).includes(tipo));
   const nome = ativos.find((a) => a.id === alunoId)?.nome;
   const primeiro = nome ? nome.split(" ")[0] : "";
   const tituloAuto = tipo === "evento" || tipo === "outro" ? "" : primeiro && publico === "aluno" ? `${c.rotulo} · ${primeiro}` : c.rotulo;
@@ -116,9 +122,10 @@ function FormMarcar({ tipo, dia, onTrocar, onSalvo }) {
           <select className={inputCls} value={alunoId} onChange={(e) => setAlunoId(e.target.value)} aria-label="Aluno">
             <option value="">Escolha o aluno</option>
             {ativos.map((a) => (
-              <option key={a.id} value={a.id}>{a.nome}</option>
+              <option key={a.id} value={a.id}>{a.nome}{tipo === "aula" ? ` · ${ROTULOS[tipoDe(a)]}` : ""}</option>
             ))}
           </select>
+          {porTipo && tipo !== "aula" && <div className="text-legenda text-texto-2 mt-1.5 leading-snug" data-testid="aviso-tipo-compromisso">{tipo === "sessao" ? "Só aparecem alunos de consultoria. Para aluno presencial, marque um atendimento." : "Só aparecem alunos presenciais. Para aluno de consultoria, marque uma sessão."}</div>}
         </>
       )}
 
@@ -241,7 +248,7 @@ function DetalheEvento({ ev, ehTreinador, onClose, onMudou }) {
 }
 
 // O aluno avisa que não vai a um atendimento (só se o personal usa a regra de falta para ele) ou vê o que já combinou.
-function FaltaDoAluno({ ev, regra, onClose, onMudou }) {
+function FaltaDoAluno({ ev, regra, tipoAluno, onClose, onMudou }) {
   const acoes = useFaltasAcoes();
   const toast = useToast();
   const [motivo, setMotivo] = useState("");
@@ -272,11 +279,13 @@ function FaltaDoAluno({ ev, regra, onClose, onMudou }) {
     return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
   })();
   const f = ev.falta;
+  // Sessão de consultoria: o aluno só avisa e remarca com o personal, sem prazo nem crédito de reposição.
+  const sessao = ehSessao(tipoAluno, ev.categoria);
   const faltar = async () => {
     setOcupado(true);
     try {
       const r = await acoes("faltar", { agendaId: ev.agendaId, ocorrencia: ev.quando, motivo: motivo.trim() || undefined, ...(sugestoes.length ? { sugestoes } : {}) });
-      toast(sugestoes.length ? "Pedido enviado. Seu personal escolhe um dos horários." : r?.reposicaoAte ? "Aviso enviado. Combine a reposição com seu personal." : "Aviso enviado ao seu personal.", "ok");
+      toast(sugestoes.length ? "Pedido enviado. Seu personal escolhe um dos horários." : sessao ? "Aviso enviado. Combine a nova data com seu personal." : r?.reposicaoAte ? "Aviso enviado. Combine a reposição com seu personal." : "Aviso enviado ao seu personal.", "ok");
       onMudou();
     } catch (err) {
       toast(err.message || "Não foi possível avisar agora.");
@@ -289,12 +298,12 @@ function FaltaDoAluno({ ev, regra, onClose, onMudou }) {
       {f ? (
         <div className="rounded-cartao bg-superficie-2 px-4 py-3 text-corpo leading-relaxed">
           <b>Você avisou que não vai.</b>{" "}
-          {f.estado === "aberta" ? `A aula virou reposição: combine o novo horário com seu personal até ${f.reposicaoAte ? `${f.reposicaoAte.slice(8, 10)}/${f.reposicaoAte.slice(5, 7)}` : "o prazo"}.` : f.estado === "reposta" ? "A reposição já está marcada." : f.estado === "vencida" ? "O prazo da reposição terminou. Fale com seu personal." : "Esta aula é considerada dada."}
+          {sessao ? "Combine a nova data da sessão com seu personal." : f.estado === "aberta" ? `A aula virou reposição: combine o novo horário com seu personal até ${f.reposicaoAte ? `${f.reposicaoAte.slice(8, 10)}/${f.reposicaoAte.slice(5, 7)}` : "o prazo"}.` : f.estado === "reposta" ? "A reposição já está marcada." : f.estado === "vencida" ? "O prazo da reposição terminou. Fale com seu personal." : "Esta aula é considerada dada."}
         </div>
-      ) : regra?.ativo && futuro ? (
+      ) : (sessao || regra?.ativo) && futuro ? (
         <>
           <div className="rounded-cartao bg-superficie-2 px-4 py-3 text-apoio leading-relaxed text-texto-2">
-            {aTempo ? `Avisando agora, a aula vira reposição e você tem até ${prazo} para repor.` : regra.semAviso === "repoe" ? `Você está avisando em cima da hora (o combinado é ${regra.avisoHoras <= 0 ? "antes do horário" : `${regra.avisoHoras} h antes`}), mas seu personal ainda deixa repor até ${prazo}.` : `Você está avisando em cima da hora (o combinado é ${regra.avisoHoras <= 0 ? "antes do horário" : `${regra.avisoHoras} h antes`}). Por isso a aula é considerada dada.`}
+            {sessao ? "Sem problema: você avisa e combina uma nova data com seu personal. Sessão de consultoria não tem prazo de reposição." : aTempo ? `Avisando agora, a aula vira reposição e você tem até ${prazo} para repor.` : regra.semAviso === "repoe" ? `Você está avisando em cima da hora (o combinado é ${regra.avisoHoras <= 0 ? "antes do horário" : `${regra.avisoHoras} h antes`}), mas seu personal ainda deixa repor até ${prazo}.` : `Você está avisando em cima da hora (o combinado é ${regra.avisoHoras <= 0 ? "antes do horário" : `${regra.avisoHoras} h antes`}). Por isso a aula é considerada dada.`}
           </div>
           <Campo rotulo="Motivo" dica="Opcional.">
             <textarea className={`${inputCls} resize-none`} rows={2} maxLength={200} placeholder="Por que não vai acontecer" aria-label="Motivo" value={motivo} onChange={(e) => setMotivo(e.target.value)} />
@@ -321,7 +330,7 @@ function FaltaDoAluno({ ev, regra, onClose, onMudou }) {
 }
 
 // O personal registra a falta de um atendimento, dá ou tira a reposição e marca o novo horário.
-function FaltaDoPersonal({ ev, onClose, onMudou }) {
+function FaltaDoPersonal({ ev, sessao = false, onClose, onMudou }) {
   const acoes = useFaltasAcoes();
   const toast = useToast();
   const [ocupado, setOcupado] = useState(false);
@@ -341,23 +350,23 @@ function FaltaDoPersonal({ ev, onClose, onMudou }) {
   const base = { agendaId: ev.agendaId, ocorrencia: ev.quando };
   return (
     <>
-      <div className="mt-4 text-legenda font-extrabold tracking-wider uppercase text-texto-2">Falta e reposição</div>
+      <div className="mt-4 text-legenda font-extrabold tracking-wider uppercase text-texto-2">{sessao ? "Falta e remarcação" : "Falta e reposição"}</div>
       {!f ? (
         <>
           <OutlineButton disabled={ocupado} onClick={() => rodar("registrar", { ...base, tipo: "sem_aviso" }, "Falta registrada.")}>Aluno faltou</OutlineButton>
-          <OutlineButton disabled={ocupado} onClick={() => rodar("registrar", { ...base, tipo: "avisada" }, "Registrado: o aluno avisou. A aula virou reposição.")}>Aluno avisou que não vem</OutlineButton>
+          <OutlineButton disabled={ocupado} onClick={() => rodar("registrar", { ...base, tipo: "avisada" }, sessao ? "Registrado: o aluno avisou. Marque uma nova sessão." : "Registrado: o aluno avisou. A aula virou reposição.")}>Aluno avisou que não vem</OutlineButton>
         </>
       ) : (
         <>
           <div className="text-apoio text-texto-2 mt-2 leading-relaxed">
             {f.marca === "desmarcou" ? "O aluno desmarcou a tempo." : "Falta sem aviso a tempo."}{" "}
-            {f.estado === "aberta" ? `Pode repor até ${f.reposicaoAte.slice(8, 10)}/${f.reposicaoAte.slice(5, 7)}.` : f.estado === "reposta" ? "Reposição já marcada." : f.estado === "vencida" ? "O prazo da reposição terminou." : "A aula é considerada dada."}
+            {sessao ? "Marque uma nova sessão na agenda." : f.estado === "aberta" ? `Pode repor até ${f.reposicaoAte.slice(8, 10)}/${f.reposicaoAte.slice(5, 7)}.` : f.estado === "reposta" ? "Reposição já marcada." : f.estado === "vencida" ? "O prazo da reposição terminou." : "A aula é considerada dada."}
           </div>
-          {f.estado === "aberta" && <PrimaryButton onClick={() => setRepondo(true)} disabled={ocupado}>Marcar reposição</PrimaryButton>}
-          {(f.estado === "sem_reposicao" || f.estado === "vencida") && (
+          {!sessao && f.estado === "aberta" && <PrimaryButton onClick={() => setRepondo(true)} disabled={ocupado}>Marcar reposição</PrimaryButton>}
+          {!sessao && (f.estado === "sem_reposicao" || f.estado === "vencida") && (
             <OutlineButton disabled={ocupado} onClick={() => rodar("ajustar", { id: f.id, reposicao: true }, "Reposição liberada.")}>Liberar reposição</OutlineButton>
           )}
-          {f.estado === "aberta" && (
+          {!sessao && f.estado === "aberta" && (
             <OutlineButton disabled={ocupado} onClick={() => rodar("ajustar", { id: f.id, reposicao: false }, "A aula passa a ser considerada dada.")}>Cobrar a aula (sem reposição)</OutlineButton>
           )}
           {f.estado !== "reposta" && <OutlineButton disabled={ocupado} onClick={() => rodar("desfazer", { id: f.id }, "Registro apagado.")}>Desfazer o registro</OutlineButton>}
@@ -374,10 +383,12 @@ function AcoesAtendimento({ ev, onClose, onMudou }) {
   const acoes = useAgendaAcoes();
   const toast = useToast();
   const { data: alunosLista } = useAlunos();
-  const usaFalta = !!(alunosLista || []).find((a) => a.id === ev.alunoId)?.regras?.efetivas?.falta?.ativo;
   const [ocupado, setOcupado] = useState(false);
   const serie = ev.repete === "semanal";
   const categoria = ev.categoria || "atendimento";
+  const dono = (alunosLista || []).find((a) => a.id === ev.alunoId);
+  const sessao = ehSessao(dono?.tipo, categoria);
+  const usaFalta = sessao || !!dono?.regras?.efetivas?.falta?.ativo;
   const rodar = async (acao, corpo, msg) => {
     setOcupado(true);
     try {
@@ -408,7 +419,7 @@ function AcoesAtendimento({ ev, onClose, onMudou }) {
           <IconPlay size={16} color="rgb(var(--cor-on-marca))" filled /> Abrir a aula ao vivo
         </PrimaryButton>
       )}
-      {ev.alunoId && categoria !== "avaliacao" && categoria !== "aula_grupo" && (
+      {ev.alunoId && categoria !== "avaliacao" && categoria !== "aula_grupo" && !sessao && (
         <>
           <PrimaryButton onClick={() => { onClose(); navigate(`/treinador/atendimento/${ev.alunoId}`); }}>
             <IconPlay size={16} color="rgb(var(--cor-on-marca))" filled /> Atender agora
@@ -421,9 +432,9 @@ function AcoesAtendimento({ ev, onClose, onMudou }) {
           <IconCheck size={16} /> Marcar como feito
         </OutlineButton>
       )}
-      {ev.alunoId && (usaFalta || ev.falta) && <FaltaDoPersonal ev={ev} onClose={onClose} onMudou={onMudou} />}
-      <OutlineButton disabled={ocupado} onClick={() => rodar("excluir", { id: ev.agendaId }, serie ? "Série apagada." : categoria === "atendimento" ? "Atendimento apagado." : "Apagado da agenda.")}>
-        {serie ? "Apagar a série inteira" : categoria === "atendimento" ? "Apagar atendimento" : "Apagar da agenda"}
+      {ev.alunoId && (usaFalta || ev.falta) && <FaltaDoPersonal ev={ev} sessao={sessao} onClose={onClose} onMudou={onMudou} />}
+      <OutlineButton disabled={ocupado} onClick={() => rodar("excluir", { id: ev.agendaId }, serie ? "Série apagada." : categoria === "atendimento" && !sessao ? "Atendimento apagado." : sessao ? "Sessão apagada." : "Apagado da agenda.")}>
+        {serie ? "Apagar a série inteira" : categoria === "atendimento" && !sessao ? "Apagar atendimento" : sessao ? "Apagar sessão" : "Apagar da agenda"}
       </OutlineButton>
     </Sheet>
   );
@@ -510,7 +521,7 @@ export default function Agenda({ papel = "treinador" }) {
 
   const abrir = (e) => {
     if (e.tipo === "evento") return setAcaoEv(e);
-    if (e.tipo === "agendado" && e.agendaId && (ehTreinador || alunoLogado?.regras?.falta?.ativo || e.falta)) return setAcaoEv(e);
+    if (e.tipo === "agendado" && e.agendaId && (ehTreinador || alunoLogado?.regras?.falta?.ativo || e.falta || ehSessao(alunoLogado?.tipo, e.categoria))) return setAcaoEv(e);
     if (e.destino) navigate(e.destino);
   };
 
@@ -529,7 +540,7 @@ export default function Agenda({ papel = "treinador" }) {
         )}
       </div>
 
-      {!ehTreinador && <Cheguei />}
+      {!ehTreinador && (acaoDoTipo("presenca", alunoLogado?.tipo) || alunoLogado?.aulaHoje) && <Cheguei />}
 
       <div className="flex items-center justify-between mt-4">
         <button onClick={() => irMes(-1)} aria-label="Mês anterior" className="w-11 h-11 rounded-controle bg-superficie-2 flex items-center justify-center toque">
@@ -640,7 +651,7 @@ export default function Agenda({ papel = "treinador" }) {
       {marcando && <MarcarSheet dia={dia} onClose={() => setMarcando(false)} onSalvo={() => { setMarcando(false); refetch(); }} />}
       {acaoEv?.tipo === "evento" && <DetalheEvento ev={(data?.eventos || []).find((x) => x.id === acaoEv.id) || acaoEv} ehTreinador={ehTreinador} onClose={() => setAcaoEv(null)} onMudou={(fecha = true) => { if (fecha) setAcaoEv(null); refetch(true); }} />}
       {acaoEv && acaoEv.tipo !== "evento" && ehTreinador && <AcoesAtendimento ev={acaoEv} onClose={() => setAcaoEv(null)} onMudou={() => { setAcaoEv(null); refetch(); }} />}
-      {acaoEv && acaoEv.tipo !== "evento" && !ehTreinador && <FaltaDoAluno ev={acaoEv} regra={alunoLogado?.regras?.falta} onClose={() => setAcaoEv(null)} onMudou={() => { setAcaoEv(null); refetch(); }} />}
+      {acaoEv && acaoEv.tipo !== "evento" && !ehTreinador && <FaltaDoAluno ev={acaoEv} regra={alunoLogado?.regras?.falta} tipoAluno={alunoLogado?.tipo} onClose={() => setAcaoEv(null)} onMudou={() => { setAcaoEv(null); refetch(); }} />}
     </div>
   );
 }

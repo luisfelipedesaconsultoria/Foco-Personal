@@ -27,6 +27,7 @@ import PlanoCobranca from "../../components/PlanoCobranca";
 import CombinadosAluno from "../../components/CombinadosAluno";
 import AvaliacaoDoAluno from "../../components/AvaliacaoDoAluno";
 import ProvaProgresso from "../../components/ProvaProgresso";
+import JornadaVisivel from "../../components/JornadaVisivel";
 import PainelTestes from "../../components/treino/ResultadosTestes";
 import TestesSugeridos from "../../components/TestesSugeridos";
 import ZonasDeCorrida from "../../components/ZonasDeCorrida";
@@ -40,8 +41,11 @@ import { NIVEIS, OBJETIVOS } from "../../lib/perfilAluno";
 import { idadeDe } from "../../lib/idade";
 import { resumoModelo } from "../../lib/montarTreino";
 import { formatBRL, whatsappUrl } from "../../lib/format";
-import { IconChevronLeft, IconDumbbell, IconBlocks, IconTrend, IconPlus, IconSend, IconPlay, IconMegaphone, IconHeartbeat, IconVideo, IconWallet } from "../../icons";
+import { IconChevronLeft, IconDumbbell, IconBlocks, IconTrend, IconPlus, IconSend, IconPlay, IconMegaphone, IconHeartbeat, IconVideo, IconWallet, IconReport } from "../../icons";
 import { origemDoApp } from "../../lib/endereco";
+import { tipoDoConvite } from "../../lib/formatoAtendimento";
+import { tipoDe, ROTULOS, acaoDoTipo } from "../../lib/tipoAluno";
+import TipoDoAlunoSheet from "../../components/TipoDoAluno";
 
 // Uma ficha por assunto, em vez de uma página enorme.
 // Quatro abas (D3): Avaliações viraram seção de Evolução, Cardio é parte do Treino e Combinados são as "Exceções deste aluno" do Resumo.
@@ -135,6 +139,7 @@ export default function AlunoDetalhe() {
   const [excluindo, setExcluindo] = useState(false);
 
   const [editando, setEditando] = useState(false);
+  const [tipoAberto, setTipoAberto] = useState(false);
   const [dados, setDados] = useState({});
   const [salvandoDados, setSalvandoDados] = useState(false);
 
@@ -220,7 +225,7 @@ export default function AlunoDetalhe() {
         nome: aluno.nome,
         email: aluno.email,
         telefone: aluno.telefone,
-        tipo: aluno.tipo === "presencial" ? "Presencial" : "Consultoria online",
+        tipo: tipoDoConvite(aluno.tipo),
         acesso: modo,
       });
       setLink(res.link || "");
@@ -409,7 +414,7 @@ export default function AlunoDetalhe() {
           </button>
           <div className="f-vidro f-compacto flex-1 min-w-0">
             <span>{STATUS_ROTULO[aluno.status] || aluno.status}</span>
-            <span><span className="capitalize">{aluno.tipo}</span>{aluno.idade ? " · " + aluno.idade + " anos" : ""}</span>
+            <span data-testid="tipo-do-aluno">{ROTULOS[tipoDe(aluno)]}{aluno.idade ? " · " + aluno.idade + " anos" : ""}</span>
             {aluno.fcMaxEfetiva ? <span>FC máx. {aluno.fcMaxEfetiva} bpm</span> : null}
             {aluno.rotina?.length > 0 && <span data-testid="rotina-do-aluno">{textoDaRotina(aluno.rotina)}</span>}
           </div>
@@ -430,8 +435,10 @@ export default function AlunoDetalhe() {
         </div>
       )}
 
-      {alunoAtivo(aluno) && (
-        <PrimaryButton seta onClick={() => navigate(`/treinador/atendimento/${aluno.id}`)} className="!mt-4">Atender agora (presencial)</PrimaryButton>
+      {alunoAtivo(aluno) && (acaoDoTipo("presenca", aluno.tipo) || aluno.aulaHoje) && (
+        <PrimaryButton seta onClick={() => navigate(`/treinador/atendimento/${aluno.id}`)} className="!mt-4" data-testid="atender-agora">
+          {acaoDoTipo("presenca", aluno.tipo) ? "Atender agora (presencial)" : "Atender a aula de hoje"}
+        </PrimaryButton>
       )}
 
       <button onClick={() => navigate(`/treinador/alunos/${aluno.id}/mensagens`)} data-testid="abrir-mensagens" className="mt-3 w-full min-h-[52px] rounded-cartao border-2 border-linha bg-superficie flex items-center justify-center gap-2.5 font-display font-extrabold text-corpo toque relative">
@@ -467,7 +474,12 @@ export default function AlunoDetalhe() {
       <ListaLinhas className="mt-5" data-testid="acoes-do-aluno">
         <LinhaLink icon={IconVideo} titulo="Vídeo para este aluno" sub="Grave ou cole um vídeo só para ele" onClick={() => navigate(`/treinador/mensagens?aba=enviar&formato=video&aluno=${alunoId}`)} data-testid="video-deste-aluno" />
         <LinhaLink icon={IconHeartbeat} titulo="Avaliar este aluno" sub="Medidas, dobras e fotos, na aba Evolução" onClick={() => setAba("evolucao")} data-testid="avaliar-deste-aluno" />
-        <LinhaLink icon={IconWallet} titulo="Cobrar este aluno" sub="Nova cobrança com o Pix" onClick={() => navigate(`/treinador/financeiro?nova=1&aluno=${alunoId}`)} data-testid="cobrar-deste-aluno" />
+        {acaoDoTipo("mensalidade", aluno.tipo) ? (
+          <LinhaLink icon={IconWallet} titulo="Cobrar este aluno" sub="Nova cobrança com o Pix" onClick={() => navigate(`/treinador/financeiro?nova=1&aluno=${alunoId}`)} data-testid="cobrar-deste-aluno" />
+        ) : (
+          <LinhaLink icon={IconWallet} titulo="Vender aula ou pacote" sub={aluno.saldoAulas != null ? `Saldo: ${aluno.saldoAulas} ${aluno.saldoAulas === 1 ? "aula" : "aulas"}` : "Aluno avulso paga por aula ou pacote"} onClick={() => navigate(`/treinador/vender?aluno=${alunoId}`)} data-testid="vender-deste-aluno" />
+        )}
+        <LinhaLink icon={IconBlocks} titulo={`Tipo: ${ROTULOS[tipoDe(aluno)]}`} sub="Mudar o tipo e ver o histórico" onClick={() => setTipoAberto(true)} data-testid="abrir-tipo-aluno" />
         <LinhaLink icon={IconPlus} titulo="Editar dados do aluno" onClick={abrirEdicao} />
         <LinhaLink icon={IconSend} titulo="Enviar resumo da semana (WhatsApp)" onClick={handleResumo} disabled={gerandoResumo} />
         <LinhaLink icon={IconTrend} titulo="Relatório do aluno (PDF)" sub="Para imprimir ou salvar" onClick={() => navigate(`/treinador/alunos/${alunoId}/relatorio`)} />
@@ -587,7 +599,11 @@ export default function AlunoDetalhe() {
 
       {aba === "evolucao" && (
         <>
-      <OutlineButton onClick={() => navigate(`/treinador/mensagens?aba=enviar&formato=relatorio&aluno=${alunoId}`)} data-testid="enviar-relatorio">Enviar relatório ao aluno</OutlineButton>
+      <JornadaVisivel alunoId={alunoId} nome={aluno.nome} quem="personal" className="mb-3" />
+      <ListaLinhas className="mb-3">
+        <LinhaLink icon={IconReport} titulo="Relatório de resultados" sub="Uma página pronta: confira e aprove em 1 toque" onClick={() => navigate(`/treinador/alunos/${alunoId}/resultados`)} data-testid="abrir-resultados" />
+      </ListaLinhas>
+      <OutlineButton onClick={() => navigate(`/treinador/mensagens?aba=enviar&formato=relatorio&aluno=${alunoId}`)} data-testid="enviar-relatorio">Enviar relatório semanal ou de avaliações</OutlineButton>
       <div id="sec-avaliacoes" />
       <Recolhe titulo="Avaliações" resumo="Medidas, fotos e a avaliação combinada" defaultAberto={abrirAvaliacoes} semMargem className="mb-3" data-testid="evolucao-avaliacoes">
         <AvaliacoesFisicas alunoId={alunoId} modo="treinador" aluno={aluno} abrirAoEntrar={acaoRapida === "avaliar"} />
@@ -670,6 +686,8 @@ export default function AlunoDetalhe() {
 
       {aba === "cobranca" && (
         <>
+      {acaoDoTipo("mensalidade", aluno.tipo) ? (
+        <>
       <Card className="!p-3.5" data-testid="cobranca-resumo">
         <div className="font-bold text-corpo">{aluno.mensalidadeValor ? `${formatBRL(aluno.mensalidadeValor)} por mês` : "Sem mensalidade combinada"}</div>
         <div className="text-apoio text-texto-2 mt-0.5">{aluno.diaVencimento ? `Vence todo dia ${aluno.diaVencimento}. ` : ""}As cobranças, os pagamentos e os recibos dele ficam no Financeiro.</div>
@@ -677,9 +695,20 @@ export default function AlunoDetalhe() {
       </Card>
       <SectionLabel>Plano de cobrança</SectionLabel>
       <PlanoCobranca key={`${aluno.id}-${aluno.mensalidadeValor}-${aluno.diaVencimento}-${aluno.cobrancaAuto}-${aluno.planoPagamentoId}-${aluno.intervaloMeses}`} aluno={aluno} onSalvo={refetchAlunos} />
+        </>
+      ) : (
+      <Card className="!p-3.5" data-testid="cobranca-avulso">
+        <div className="font-bold text-corpo">{aluno.saldoAulas != null ? `${aluno.saldoAulas} ${aluno.saldoAulas === 1 ? "aula" : "aulas"} de saldo` : "Sem pacote aberto"}</div>
+        <div className="text-apoio text-texto-2 mt-0.5">Aluno avulso não tem mensalidade: ele paga por aula ou por pacote. As vendas e os recibos dele ficam no Financeiro.</div>
+        <PrimaryButton onClick={() => navigate(`/treinador/vender?aluno=${alunoId}`)} data-testid="cobranca-vender">Vender aula ou pacote</PrimaryButton>
+        <OutlineButton onClick={() => navigate(`/treinador/financeiro?aluno=${alunoId}`)} data-testid="cobranca-ver-financeiro">Ver no Financeiro</OutlineButton>
+      </Card>
+      )}
 
         </>
       )}
+
+      {tipoAberto && <TipoDoAlunoSheet aluno={aluno} onClose={() => setTipoAberto(false)} onMudou={refetchAlunos} />}
 
       {medidasAberto && (
         <Sheet title="Registrar medidas" onClose={() => setMedidasAberto(false)}>
@@ -725,6 +754,7 @@ export default function AlunoDetalhe() {
               <select className={inputCls} aria-label="Tipo de atendimento" value={dados.tipo} onChange={setD("tipo")}>
                 <option value="consultoria">Consultoria online</option>
                 <option value="presencial">Presencial</option>
+                <option value="avulso">Avulso (aula ou pacote)</option>
               </select>
             </Campo>
             <Campo rotulo="Modalidade">
@@ -763,7 +793,7 @@ export default function AlunoDetalhe() {
             <Campo rotulo="Meta de peso (kg)" dica="Opcional. Com ela, o aluno vê na Evolução a projeção até a meta.">
               <input className={inputCls} placeholder="Ex.: 62" aria-label="Meta de peso em kg" type="text" inputMode="decimal" value={dados.metaPesoKg} onChange={setD("metaPesoKg")} />
             </Campo>
-            <RotinaSemanal rotina={dados.rotina} presencial={dados.tipo === "presencial"} onChange={(r) => setDados((d) => ({ ...d, rotina: r }))} />
+            {dados.tipo !== "avulso" && <RotinaSemanal rotina={dados.rotina} presencial={dados.tipo === "presencial"} onChange={(r) => setDados((d) => ({ ...d, rotina: r }))} />}
             <label className="block text-legenda font-extrabold tracking-wider uppercase text-texto-2" htmlFor="meta-semanal">Meta semanal de treinos</label>
             <select id="meta-semanal" className={inputCls} value={dados.metaSemanal} onChange={setD("metaSemanal")}>
               {[1, 2, 3, 4, 5, 6, 7].map((n) => (

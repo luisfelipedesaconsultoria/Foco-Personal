@@ -172,7 +172,10 @@ export default function PaginaVendas({ pagina, slug }) {
       <Secao>
         <Rotulo>{modelo === "acolher" ? "Quem vai cuidar de você" : "Por que eu faço isso"}</Rotulo>
         <div className="mt-4 flex gap-4 items-start">
-          {pagina.fotoUrl && modelo !== "acolher" && <img src={pagina.fotoUrl} alt="" className="w-20 h-20 object-cover flex-shrink-0" style={{ borderRadius: modelo === "elite" ? 4 : 999, border: `2px solid ${c.principal}` }} />}
+          {/* Sem foto real do personal, um selo com as iniciais (nunca uma foto de banco de imagens nem uma figura inventada). */}
+          {modelo !== "acolher" && (pagina.fotoUrl
+            ? <img src={pagina.fotoUrl} alt="" className="w-20 h-20 object-cover flex-shrink-0" style={{ borderRadius: modelo === "elite" ? 4 : 999, border: `2px solid ${c.principal}` }} />
+            : <span aria-hidden="true" data-testid="selo-sem-foto" className="w-20 h-20 flex-shrink-0 flex items-center justify-center font-extrabold" style={{ borderRadius: modelo === "elite" ? 4 : 999, border: `2px solid ${c.principal}`, color: c.principal, fontSize: "1.6rem", fontFamily: '"Archivo", "Figtree", sans-serif' }}>{String(pagina.nome || "").trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join("").toUpperCase() || "F"}</span>)}
           <div>
             <h2 style={titulo({ fontSize: "1.55rem" })}>{pagina.nome}</h2>
             {pagina.cref && <div className="text-legenda mt-1 font-bold" style={{ color: c.suave }}>CREF {pagina.cref}</div>}

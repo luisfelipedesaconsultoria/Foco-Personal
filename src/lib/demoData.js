@@ -9,6 +9,7 @@ export const demoAlunos = [
   { id: "demo-2", treinadorId: "demo-treinador", nome: "João Pedro", tipo: "presencial", status: "ativo", nivel: "avancado", objetivo: "hipertrofia", idade: 34, dataNascimento: "1992-04-18", fcMaxAuto: 184, fcMaxEfetiva: 184, rotina: [{ dia: 1, hora: "18:00" }, { dia: 3, hora: "18:00" }, { dia: 5, hora: "07:00" }], mensagensNaoLidas: 2, pesoKg: 82, genero: "masculino", diasSemTreinar: 9, comTreino: true },
   { id: "demo-3", treinadorId: "demo-treinador", nome: "Marina Costa", tipo: "consultoria", status: "ativo", idade: 26, pesoKg: 60, genero: "feminino", diasSemTreinar: null, comTreino: false },
   { id: "demo-4", treinadorId: "demo-treinador", nome: "Paulo Rocha", tipo: "presencial", status: "ativo", nivel: "intermediario", objetivo: "forca", idade: 41, pesoKg: 82, genero: "masculino", diasSemTreinar: 3, comTreino: true },
+  { id: "demo-5", treinadorId: "demo-treinador", nome: "Sofia Lima", tipo: "avulso", status: "ativo", idade: 33, pesoKg: 64, genero: "feminino", diasSemTreinar: 4, comTreino: false, saldoAulas: 1, aulaHoje: true, email: "sofia@exemplo.com", telefone: "11955550000" },
 ];
 
 demoAlunos[0].tags = ["vip", "manhã"];
@@ -23,6 +24,10 @@ demoAlunos[0].resumo = { pagamento: { estado: "em_dia" }, avaliacao: { feita: tr
 demoAlunos[1].resumo = { pagamento: { estado: "atrasado", atrasoDias: 5, pendentes: 1, avisou: false }, avaliacao: { feita: false, ultimaEm: null, dias: null, intervaloDias: 30, vencida: true } };
 demoAlunos[2].resumo = { pagamento: { estado: "sem_mensalidade" }, avaliacao: { feita: false, ultimaEm: null, dias: null, intervaloDias: null, vencida: false } };
 demoAlunos[3].resumo = { pagamento: { estado: "sem_mensalidade" }, avaliacao: { feita: false, ultimaEm: null, dias: null, intervaloDias: null, vencida: false } };
+// Rebeca é de consultoria e tem uma aula avulsa contratada hoje: só nessa aula ela entra na lógica presencial (presença, falta, reposição).
+demoAlunos[0].aulaHoje = true;
+// Sofia (avulso) não tem mensalidade: o resumo dela não cobra nem acusa "sem mensalidade".
+demoAlunos[4].resumo = { pagamento: { estado: "nao_se_aplica" }, avaliacao: { feita: false, ultimaEm: null, dias: null, intervaloDias: null, vencida: false } };
 export const demoVitrine = {
   frase: "Treino com método e constância",
   cref: "CREF 012345-G/SP",
@@ -69,6 +74,7 @@ export const demoPeriodos = [
 const haHoras = (h) => new Date(Date.now() - h * 3600 * 1000).toISOString();
 export const demoNotificacoes = [
   { id: "n0", titulo: "Seu personal pediu as fotos de acompanhamento", corpo: "Frente, lado e costas. Leva 2 minutos.", tipo: "avaliacao_pedida", enviadoEm: haHoras(1), lido: false, curtidas: 0 },
+  { id: "n5", titulo: "Seu relatório de resultados está pronto", corpo: "Sua carga no Agachamento livre subiu 50%: de 60 kg para 90 kg. Toque para ver o relatório.", tipo: "relatorio", destino: "/aluno/resultados", enviadoEm: haHoras(20), lido: false, curtidas: 0 },
   { id: "n4", titulo: "Mensalidade vence amanhã", corpo: "R$ 150,00 · Mensalidade. Pague com Pix pelo app.", tipo: "cobranca", enviadoEm: haHoras(3), lido: false, curtidas: 0 },
   { id: "n1", titulo: "Segunda de partida", corpo: "Sua semana começa agora. Mantenha a rotina.", tipo: "aviso", enviadoEm: haHoras(30), lido: false, curtidas: 4 },
   { id: "n2", titulo: "4 semanas seguidas em dia", corpo: "Constância acima da média da consultoria — segue assim.", tipo: "conquista", enviadoEm: haHoras(60), lido: true, curtidas: 9 },
@@ -94,6 +100,7 @@ export const demoAlertas = [
   { alunoId: "demo-3", nome: "Marina Costa", telefone: "11988880000", tipo: "sem_treino", dias: null, diagnostico: false, contatoDias: null },
   { alunoId: "demo-4", nome: "Paulo Rocha", telefone: "11966660000", tipo: "queda", dias: 14, antes: 6, agora: 2, contatoDias: 6 },
   { alunoId: "demo-1", nome: "Rebeca Vaz", telefone: "11977770000", tipo: "reposicao", dias: 11, creditos: 1, contatoDias: 2 },
+  { alunoId: "demo-5", nome: "Sofia Lima", telefone: "11955550000", tipo: "saldo", dias: 12, saldo: 1, situacao: "acabando", contatoDias: null },
 ];
 
 // Ciclo fechado na demonstração: quem o personal chama (Enviar aviso) passa a "aguardando retorno" e a lista mostra a diferença na hora.
@@ -143,7 +150,7 @@ const demoFaltaPrazo = (() => {
 export const demoFaltas = {
   hoje: new Date().toISOString().slice(0, 10),
   abertas: 1,
-  faltas: [{ id: "demo-f1", alunoId: "demo-1", alunoNome: "Rebeca Vaz", agendaId: "ag3", titulo: "Atendimento", ocorrencia: new Date(`${demoFaltaDia}T10:00:00`).toISOString(), tipo: "avisada", origem: "aluno", motivo: "Viagem a trabalho", reposicaoAte: demoFaltaPrazo, reposicaoAgendaId: null, estado: "aberta", sugestoes: [new Date(Date.now() + 2 * 86400000).toISOString(), new Date(Date.now() + 3 * 86400000).toISOString()] }],
+  faltas: [{ id: "demo-f1", alunoId: "demo-1", alunoNome: "Rebeca Vaz", agendaId: "ag3", titulo: "Aula avulsa", ocorrencia: new Date(`${demoFaltaDia}T10:00:00`).toISOString(), tipo: "avisada", origem: "aluno", motivo: "Viagem a trabalho", reposicaoAte: demoFaltaPrazo, reposicaoAgendaId: null, estado: "aberta", sugestoes: [new Date(Date.now() + 2 * 86400000).toISOString(), new Date(Date.now() + 3 * 86400000).toISOString()] }],
 };
 
 // Cobranças em aberto, com as datas contadas a partir de hoje e a decisão que o servidor calcula (grupo, quando o treino pausa, cobrado há N dias).
@@ -811,8 +818,9 @@ export function demoAgenda(de, ate, alunoId = null, papel = "treinador") {
     if (dia <= hoje && n % 4 === 0) juntar("treino", `${dia}b`, dia, "19:00", "demo-2", "B · Costas e bíceps", "10/12 séries · 47 min · com o personal");
     if (n === 10) juntar("pagamento", dia, dia, "09:00", "demo-1", dia < hoje ? "Mensalidade paga" : "Mensalidade", dia < hoje ? "pago · R$ 150,00" : "a vencer · R$ 150,00");
     if (n === 5) juntar("avaliacao", dia, dia, "12:00", "demo-1", "Avaliação", "Completa");
-    if (sem === 1 || sem === 3) juntar("agendado", `ag1-${dia}`, dia, "08:00", "demo-1", "Atendimento", "toda semana", { agendaId: "ag1", duracaoMin: 60, repete: "semanal", status: "agendado" });
-    if (dia === demoFaltaDia) juntar("agendado", `ag3-${dia}`, dia, "10:00", "demo-1", "Atendimento", `aluno desmarcou · repor até ${demoFaltaPrazo.slice(8, 10)}/${demoFaltaPrazo.slice(5, 7)}`, { agendaId: "ag3", duracaoMin: 60, repete: "nenhuma", status: "agendado", falta: { id: "demo-f1", marca: "desmarcou", estado: "aberta", reposicaoAte: demoFaltaPrazo } });
+    if (sem === 1 || sem === 3) juntar("agendado", `ag1-${dia}`, dia, "08:00", "demo-1", "Sessão de consultoria", "toda semana", { agendaId: "ag1", duracaoMin: 60, repete: "semanal", status: "agendado", categoria: "sessao" });
+    if (dia === demoFaltaDia) juntar("agendado", `ag3-${dia}`, dia, "10:00", "demo-1", "Aula avulsa", `aluno desmarcou · repor até ${demoFaltaPrazo.slice(8, 10)}/${demoFaltaPrazo.slice(5, 7)}`, { agendaId: "ag3", duracaoMin: 60, repete: "nenhuma", status: "agendado", categoria: "aula", falta: { id: "demo-f1", marca: "desmarcou", estado: "aberta", reposicaoAte: demoFaltaPrazo } });
+    if (dia === hoje) juntar("agendado", `ag5-${dia}`, dia, "18:00", "demo-5", "Aula avulsa", "1 aula do pacote", { agendaId: "ag5", duracaoMin: 60, repete: "nenhuma", status: "agendado", categoria: "aula" });
     if (sem === 5) juntar("agendado", `ag2-${dia}`, dia, "18:00", "demo-2", "Atendimento", "toda semana", { agendaId: "ag2", duracaoMin: 60, repete: "semanal", status: "agendado" });
     if (dia === demoEventoDia) juntar("evento", `ev1-${dia}`, dia, "07:00", null, "Corrida em grupo", "Parque Ibirapuera", { agendaId: "ev1", duracaoMin: 90, repete: "nenhuma", status: "agendado", categoria: "evento", local: "Parque Ibirapuera", obs: "Traga água e tênis de corrida. Chegue 10 minutos antes.", paraTodos: true });
     for (const [id, alunoMarcado] of Object.entries(demoManuais[dia] || {})) if (alunoMarcado) juntar("presenca", `${dia}${id}`, dia, "12:00", id, "Presença marcada", null);

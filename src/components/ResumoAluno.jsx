@@ -28,7 +28,11 @@ export function itensDoAluno(a) {
   // Plano / mensalidade
   const valorPlano = a.mensalidadeValor != null ? `${formatBRL(a.mensalidadeValor)}${a.diaVencimento ? ` · dia ${a.diaVencimento}` : ""}` : null;
   const p = r && r.pagamento;
-  if (p && p.estado === "atrasado") {
+  if (a.tipo === "avulso" && !(p && (p.estado === "atrasado" || p.estado === "a_vencer"))) {
+    // Avulso não tem mensalidade: o que vale é o saldo de aulas do pacote.
+    const n = a.saldoAulas;
+    itens.push({ chave: "saldo", rotulo: "Saldo de aulas", valor: n == null ? "Sem pacote aberto" : n === 0 ? "Acabou" : `${n} ${n === 1 ? "aula" : "aulas"}`, tom: n == null ? "neutro" : n <= 1 ? "atencao" : "ok" });
+  } else if (p && p.estado === "atrasado") {
     itens.push({ chave: "pag", rotulo: "Mensalidade", valor: `Atrasada há ${p.atrasoDias} ${p.atrasoDias === 1 ? "dia" : "dias"}${p.avisou ? " · aluno avisou que pagou" : ""}`, tom: "ruim", detalhe: valorPlano });
   } else if (p && p.estado === "a_vencer") {
     itens.push({ chave: "pag", rotulo: "Mensalidade", valor: p.venceEmDias === 0 ? "Vence hoje" : `Vence em ${p.venceEmDias} ${p.venceEmDias === 1 ? "dia" : "dias"}${p.avisou ? " · aluno avisou que pagou" : ""}`, tom: "atencao", detalhe: valorPlano });

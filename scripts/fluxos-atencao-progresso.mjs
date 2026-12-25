@@ -68,7 +68,7 @@ console.log("Personal: exceções do aluno e prova de progresso");
     await esperarTexto("Desde o início", 12000);
     confere(await ev(`!!document.querySelector('[data-testid="destaque-progresso"]')`), "frase de destaque da evolução");
     confere((await temTexto("Cargas")) || (await temTexto("Supino")), "cargas na prova de progresso");
-    confere(await temTexto("Avisar Rebeca que a evolução está pronta"), "botão de avisar o aluno");
+    confere(await temTexto("Revisar e enviar o relatório de Rebeca"), "botão que leva ao relatório de resultados (a revisão antes de enviar)");
     await foto("progresso-personal");
   });
   confere(!erros.some(ruido), "sem erros de console");

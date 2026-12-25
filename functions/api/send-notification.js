@@ -12,7 +12,7 @@ const { verifyRequestAuth } = require('../lib/auth-server');
 const { webpushPara } = require('../lib/notificar');
 const { destinoSeguro, destinoPadrao } = require('../lib/destinos');
 
-const GRUPOS = ['Todos os alunos', 'Somente presencial', 'Somente consultoria online'];
+const GRUPOS = ['Todos os alunos', 'Somente presencial', 'Somente consultoria online', 'Somente avulso'];
 const TIPOS = ['aviso', 'conquista', 'checkin', 'relatorio'];
 const TOKEN_INVALIDO = ['messaging/registration-token-not-registered', 'messaging/invalid-registration-token'];
 
@@ -56,6 +56,7 @@ module.exports = async (req, res) => {
     } else if (GRUPOS.includes(audience)) {
       if (audience === 'Somente presencial') query = query.eq('tipo', 'presencial');
       if (audience === 'Somente consultoria online') query = query.eq('tipo', 'consultoria');
+      if (audience === 'Somente avulso') query = query.eq('tipo', 'avulso');
     } else {
       res.status(400).json({ error: 'Destinatários inválidos' });
       return;
