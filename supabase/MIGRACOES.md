@@ -76,3 +76,4 @@ Tabelas do sistema anterior (GO-ON), o expurgo (a tabela de erros do app, `erros
 | 0062 | 0062_aviso_recusado.sql | aplicada | 2026-12-23 |
 | 0063 | 0063_assinatura_provisoria.sql | aplicada | 2026-12-23 |
 | 0064 | 0064_erros_sistema.sql | aplicada | 2026-12-24 |
+| 0065 | 0065_tipos_de_aluno.sql | aplicada | 2026-12-24 |

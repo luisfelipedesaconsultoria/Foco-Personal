@@ -1,3 +1,5 @@
+-- Aplicada em 24/12/2026 com a autorização do dono, depois do backup conferido (63 tabelas, 678 colunas, 2559 linhas) e conferida no banco real
+-- (checks ampliados, RLS ligado, sem privilégio para anon/authenticated, 8 linhas iniciais de histórico).
 -- Tipos de aluno (decisão do dono, 24/12/2026): presencial, consultoria e avulso.
 --  * alunos.tipo passa a aceitar 'avulso' (quem compra aula ou pacote, sem mensalidade). Quem já existe continua com o tipo que tem
 --    (presencial ou consultoria); nada é apagado nem reclassificado aqui.
