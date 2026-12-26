@@ -132,14 +132,14 @@ for (const tema of ["escuro", "claro"]) {
   confere(!erros.some(ruido), `(${tema}) sem erros de console`);
 }
 
-// ---- o atalho no botão + ----
+// ---- o atalho na Ação ----
 {
   const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador&tema=escuro`, async ({ ev, esperarTexto, foto }) => {
-    await esperarTexto("Hoje", 12000);
-    await ev(`document.querySelector('button[aria-label="Ações rápidas"]').click()`);
+    await esperarTexto("Ver fila", 12000);
+    await ev(`document.querySelector('button.btn-mais').click()`);
     await dormir(500);
     const t = await ev(`document.querySelector('[data-testid="acoes-treinador"]').innerText`);
-    confere(/Vender/.test(t) && !/Vender aulas/.test(t), "o botão + tem o verbo Vender (ligado por padrão), e a Nova venda continua no Financeiro");
+    confere(/Vender/.test(t) && !/Vender aulas/.test(t), "a Ação tem o verbo Vender (ligado por padrão), e a Nova venda continua no Financeiro");
     await ev(`document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }))`);
     await dormir(400);
     await ev(`history.pushState({}, "", "/treinador/financeiro#vendas"); window.dispatchEvent(new PopStateEvent("popstate"))`);

@@ -12,6 +12,7 @@ const TELAS = {
   ],
   treinador: [
     () => import("../pages/treinador/Comunidade"),
+    () => import("../pages/treinador/Negocio"),
     () => import("../pages/treinador/MensagensEAvisos"),
     () => import("../pages/treinador/AlunoDetalhe"),
     () => import("../pages/treinador/Atendimento"),

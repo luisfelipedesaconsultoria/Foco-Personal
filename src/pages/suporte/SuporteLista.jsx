@@ -70,7 +70,7 @@ export default function SuporteLista({ papel }) {
   const { data, loading, error, reload } = useSuporte();
   return (
     <div className="px-[18px] pt-4 pb-8 page-enter" data-testid="suporte-lista">
-      {papel === "treinador" && <BotaoVoltar onClick={() => navigate("/treinador/mais")}>Mais</BotaoVoltar>}
+      {papel === "treinador" && <BotaoVoltar onClick={() => navigate("/treinador/negocio")}>Negócio</BotaoVoltar>}
       <Titulo>Suporte</Titulo>
       <div className="text-apoio text-texto-2 mt-1">{papel === "admin" ? "Chamados dos personais, os que esperam você primeiro." : "Fale direto com a administração do Foco Personal."}</div>
       {loading && !data ? (

@@ -1,5 +1,5 @@
-// Navegação enxuta (modo demonstração): o botão + do personal e do aluno só têm verbos, sem destino repetido;
-// a tela Mais segue o funil do negócio; o aluno vê um passo de cada vez (Primeiros passos); login e abertura com movimento.
+// Navegação enxuta (modo demonstração): a Ação do personal e o botão + do aluno só têm verbos, sem destino repetido;
+// a tela Negócio segue o caminho do dinheiro; o aluno vê um passo de cada vez (Primeiros passos); login e abertura com movimento.
 //   1) VITE_ENABLE_DEMO=true npx vite --port 5199 --strictPort
 //   2) node scripts/fluxos-navegacao.mjs [pasta-de-fotos]
 import { sessao, dormir } from "./edge.mjs";
@@ -13,34 +13,32 @@ const confere = (ok, msg) => {
 const ruido = (e) => !/favicon|Failed to load resource|net::ERR|googleapis|gstatic|ytimg/i.test(e);
 const botoesDaFolha = (ev) => ev(`[...document.querySelectorAll('[role=dialog] button')].map((b) => b.innerText.trim().replace(/\\s+/g, " ")).filter(Boolean)`);
 const abrirMais = async (ev) => {
-  await ev(`document.querySelector('button[aria-label="Ações rápidas"]').click()`);
+  await ev(`document.querySelector('button.btn-mais').click()`);
   await dormir(600);
 };
 
 // ---------- Personal ----------
 {
-  console.log("Personal: botão + e Mais");
+  console.log("Personal: Ação e Negócio");
   const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador&tema=escuro`, async ({ ev, esperarTexto, temTexto, foto }) => {
-    await esperarTexto("Hoje", 12000);
+    await esperarTexto("Ver fila", 12000);
     await abrirMais(ev);
     const b = await botoesDaFolha(ev);
-    const esperados = ["Montar ou atribuir treino", "Avaliar aluno", "Vídeo para o aluno", "Avisar", "Cobrar", "Vender"];
-    for (const e of esperados) confere(b.some((t) => t.includes(e)), `+ tem ${e}`);
-    confere(b.some((t) => t.includes("Atender agora")), "+ tem o botão principal Atender agora");
-    for (const fora of ["Agenda", "Atenção", "Financeiro", "Presença de hoje", "Correções", "Relatório", "Convidar", "Novo aluno", "Aula ao vivo", "Recado em vídeo", "Periodizar", "Montar periodização"]) confere(!b.some((t) => t === fora || t.startsWith(fora)), `+ não repete ${fora}`);
-    confere(await ev(`document.querySelectorAll('[data-testid="acoes-treinador"] section').length`) === 3, "três grupos de ações (Treino e avaliação, Falar com o aluno, Receber) abaixo do botão principal");
-    confere(await ev(`[...document.querySelectorAll('[data-testid="acoes-treinador"] section')].every((s) => s.querySelectorAll('button').length <= 3)`), "no máximo três botões por grupo");
+    const esperados = ["Montar ou atribuir treino", "Avaliar", "Vídeo para", "Avisar", "Cobrar", "Vender aula ou pacote", "Marcar horário", "Abrir a ficha", "Buscar função"];
+    for (const e of esperados) confere(b.some((t) => t.includes(e)), `Ação tem ${e}`);
+    confere(b.some((t) => t.includes("Atender agora")), "Ação tem o botão principal Atender agora");
+    for (const fora of ["Agenda", "Atenção", "Financeiro", "Presença de hoje", "Correções", "Relatório", "Convidar", "Novo aluno", "Aula ao vivo", "Recado em vídeo", "Periodizar", "Montar periodização"]) confere(!b.some((t) => t === fora || t.startsWith(fora)), `Ação não repete ${fora}`);
     const alvos = await ev(`[...document.querySelectorAll('[role=dialog] button')].filter((x) => { const r = x.getBoundingClientRect(); return r.width < 44 || r.height < 44; }).length`);
     confere(alvos === 0, `todos os botões da folha têm 44 px ou mais (${alvos} pequenos)`);
     const altura = await ev(`document.querySelector('[role=dialog]').getBoundingClientRect().height`);
     confere(altura <= 844 * 0.9, `a folha cabe na tela (${Math.round(altura)}px)`);
-    await foto("navegacao-treinador-mais");
-    await ev(`history.pushState({}, "", "/treinador/mais"); window.dispatchEvent(new PopStateEvent("popstate"))`);
+    await foto("navegacao-treinador-acao");
+    await ev(`history.pushState({}, "", "/treinador/negocio"); window.dispatchEvent(new PopStateEvent("popstate"))`);
     await dormir(1200);
-    const ordem = await ev(`[...document.querySelectorAll('[data-testid^="mais-"] h2')].map((h) => h.innerText.trim()).join("|")`);
-    confere(ordem === "Crescer|Entregar e reter|Receber|Sua conta", `Mais segue o funil do negócio (${ordem})`);
-    confere(await temTexto("Convidar alunos"), "Convidar alunos mora em Mais (Crescer), não no +");
-    await foto("navegacao-treinador-mais-tela");
+    const ordem = await ev(`[...document.querySelectorAll('section[data-testid^="negocio-"] h2')].map((h) => h.innerText.trim()).join("|")`);
+    confere(ordem === "Receber|Crescer|No automático|Sua conta", `Negócio começa pelo dinheiro (${ordem})`);
+    confere(await temTexto("Convidar alunos"), "Convidar alunos mora em Negócio (Crescer), não na Ação");
+    await foto("navegacao-treinador-negocio");
   });
   confere(!erros.some(ruido), "sem erros de console");
 }

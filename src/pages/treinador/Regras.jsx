@@ -15,7 +15,7 @@ export default function Regras() {
   const aba = ABAS.some(([k]) => k === params.get("aba")) ? params.get("aba") : "regras";
   return (
     <div className="px-[18px] pt-5 pb-8 page-enter" data-testid="regras-e-avisos">
-      <NoCampo><BotaoVoltar onClick={() => navigate("/treinador/mais")} sobreCampo>Mais</BotaoVoltar></NoCampo>
+      <NoCampo><BotaoVoltar onClick={() => navigate("/treinador/negocio")} sobreCampo>Negócio</BotaoVoltar></NoCampo>
       <Titulo>Regras e avisos automáticos</Titulo>
       <AbasCampo abas={ABAS} valor={aba} onChange={(k) => setParams(k === "regras" ? {} : { aba: k }, { replace: true })} rotulo="Regras e avisos automáticos" />
       <div className="mt-4">{aba === "regras" ? <Combinados /> : <Automacoes />}</div>

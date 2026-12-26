@@ -97,8 +97,10 @@ const contagem = (ev) => ev(`(document.body.innerText.match(/(\\d+) exerc[ií]ci
 {
   console.log("Treinador");
   const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador&tema=claro`, async ({ abrirRecolhidos, ev, clicarTexto, esperarTexto, temTexto, foto }) => {
-    await esperarTexto("Olá");
-    confere(await temTexto("esperam por você"), "as novidades dos alunos entram na contagem da Atenção, no topo do início");
+    await esperarTexto("Ver fila", 12000);
+    await ev(`document.querySelector('[data-testid="ver-fila"]').click()`);
+    await dormir(800);
+    confere(await ev(`/novidades? dos alunos/.test(document.querySelector('[data-testid="fila-novidades"]')?.innerText || '')`), "as novidades dos alunos aparecem em Ver fila");
 
     await ir(ev, "/treinador/treinos", 2800);
     await clicarTexto("Exercícios", { seletor: "button" });

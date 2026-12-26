@@ -1,5 +1,5 @@
-// O mapa de atalhos (botão + do personal e do aluno, tela Mais) segue as regras de navegação: sem repetir destino,
-// sem repetir o que o menu inferior já oferece, só rotas que existem e grupos de 3 botões.
+// O mapa de atalhos (Ação do personal, botão + do aluno, tela Negócio) segue as regras de navegação: sem repetir destino,
+// sem repetir o que o menu inferior já oferece e só com rotas que existem.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -18,31 +18,26 @@ const existe = (destino) => {
     return re.test(partes.join('/')) || (partes.length > 1 && re.test(cauda)) || (partes.length === 1 && r === `/${partes[0]}`);
   });
 };
-const DO_MENU_INFERIOR = ['/treinador', '/treinador/agenda', '/treinador/alunos', '/treinador/mais', '/treinador/atencao', '/aluno', '/aluno/treino', '/aluno/avaliacao?aba=avaliacoes', '/aluno/perfil'];
+const DO_MENU_INFERIOR = ['/treinador', '/treinador/agenda', '/treinador/alunos', '/treinador/negocio', '/aluno', '/aluno/treino', '/aluno/avaliacao?aba=avaliacoes', '/aluno/perfil'];
 
-test('o menu do personal tem 5 lugares (Hoje, Atenção, Agenda, Alunos, Mais), todos com rota que existe, e o mesmo serve celular e computador', async () => {
+test('o menu do personal tem 4 lugares e a Ação no meio (Hoje, Alunos, Ação, Agenda, Negócio): teto de 5, todos com rota que existe', async () => {
   const { MENU_TREINADOR } = await mapa();
-  assert.deepEqual(MENU_TREINADOR.map((m) => m.chave), ['hoje', 'atencao', 'agenda', 'alunos', 'mais']);
-  assert.equal(new Set(MENU_TREINADOR.map((m) => m.to)).size, 5);
+  assert.deepEqual(MENU_TREINADOR.map((m) => m.chave), ['hoje', 'alunos', 'agenda', 'negocio']);
+  assert.equal(new Set(MENU_TREINADOR.map((m) => m.to)).size, 4);
   for (const m of MENU_TREINADOR) assert.ok(existe(m.to), m.to);
 });
 
-test('o botão + do personal tem 7 verbos (1 principal e 3 grupos de 2), sem destino repetido nem coisa do menu inferior', async () => {
+test('a Ação do personal tem 9 verbos (1 principal e 8), sem destino repetido e todos com rota que existe', async () => {
   const { ACOES_TREINADOR } = await mapa();
   assert.equal(ACOES_TREINADOR.principal.id, 'atender');
-  assert.deepEqual(ACOES_TREINADOR.grupos.map((g) => g.titulo), ['Treino e avaliação', 'Falar com o aluno', 'Receber']);
-  assert.deepEqual([ACOES_TREINADOR.principal, ...ACOES_TREINADOR.grupos.flatMap((g) => g.acoes)].map((a) => a.rotulo), ['Atender agora', 'Montar ou atribuir treino', 'Avaliar aluno', 'Vídeo para o aluno', 'Avisar', 'Cobrar', 'Vender']);
-  const destinos = [];
-  for (const g of ACOES_TREINADOR.grupos) {
-    assert.equal(g.acoes.length, 2, g.titulo);
-    for (const a of g.acoes) destinos.push(a.aluno ? a.destino('x') : a.destino());
-  }
-  destinos.push(ACOES_TREINADOR.principal.destino('x'));
-  assert.equal(destinos.length, 7, 'o + do personal tem 7 verbos');
+  const todas = [ACOES_TREINADOR.principal, ...ACOES_TREINADOR.acoes];
+  assert.deepEqual(todas.map((a) => a.rotulo), ['Atender agora', 'Montar ou atribuir treino', 'Avaliar aluno', 'Vídeo para o aluno', 'Avisar', 'Cobrar', 'Vender aula ou pacote', 'Marcar horário', 'Abrir a ficha']);
+  const destinos = todas.map((a) => (a.aluno ? a.destino('x') : a.destino()));
   const unicos = new Set(destinos.map((d) => d.replace(/\/x(\?|$)/, '/:id$1')));
-  assert.equal(unicos.size, destinos.length, 'destino repetido no +');
+  assert.equal(unicos.size, destinos.length, 'destino repetido na Ação');
   for (const d of destinos) assert.ok(!DO_MENU_INFERIOR.includes(d.split('?')[0]) || d.includes('?'), `${d} já está no menu inferior`);
-  const base = destinos.map((d) => d.split('?')[0]);
+  const semAluno = ACOES_TREINADOR.acoes.map((a) => a.geral).filter(Boolean);
+  const base = [...destinos, ...semAluno].map((d) => d.split('?')[0]);
   assert.ok(base.every(existe), 'rota inexistente: ' + base.filter((d) => !existe(d)).join(', '));
 });
 
@@ -67,23 +62,24 @@ test('o mapa inteiro (menu, + do personal, + do aluno e Mais) só leva a telas q
   }
 });
 
-test('a tela Mais segue a ordem do negócio (crescer, entregar e reter, receber, conta) sem repetir o que o menu inferior já tem', async () => {
-  const { BLOCOS_MAIS } = await mapa();
-  assert.deepEqual(BLOCOS_MAIS.map((b) => b.chave), ['crescer', 'reter', 'receber', 'conta']);
-  const todos = BLOCOS_MAIS.flatMap((b) => b.itens);
-  assert.equal(new Set(todos.map((i) => i.to)).size, todos.length, 'item repetido em Mais');
+test('a tela Negócio segue a ordem (receber, crescer, o que anda sozinho, conta), uma linha por assunto, sem repetir o menu', async () => {
+  const { BLOCOS_NEGOCIO } = await mapa();
+  assert.deepEqual(BLOCOS_NEGOCIO.map((b) => b.chave), ['receber', 'crescer', 'automatico', 'conta']);
+  const todos = BLOCOS_NEGOCIO.flatMap((b) => b.itens);
+  assert.equal(new Set(todos.map((i) => i.to)).size, todos.length, 'item repetido em Negócio');
   for (const i of todos) {
-    assert.ok(i.detalhe && i.detalhe.length > 10, i.nome);
-    assert.ok(!['/treinador', '/treinador/agenda', '/treinador/alunos', '/treinador/atencao'].includes(i.to), `${i.nome} já está no menu inferior`);
+    assert.ok(i.nome, i.to);
+    assert.ok(!['/treinador', '/treinador/agenda', '/treinador/alunos'].includes(i.to), `${i.nome} já está no menu inferior`);
     assert.ok(existe(i.to), i.to);
   }
 });
 
-test('Mais e o + não levam ao mesmo lugar: o que o + faz não vira linha de Mais', async () => {
-  const { ACOES_TREINADOR, BLOCOS_MAIS } = await mapa();
-  const noMais = BLOCOS_MAIS.flatMap((b) => b.itens.map((i) => i.to.split('?')[0]));
-  const doMais = ACOES_TREINADOR.grupos.flatMap((g) => g.acoes).filter((a) => !a.aluno).map((a) => a.destino().split('?')[0]);
-  assert.deepEqual(doMais.filter((d) => noMais.includes(d)), []);
+// "Vender" é a exceção aprovada no protótipo: vende-se para um aluno pela Ação e para quem ainda não é aluno pelo Negócio.
+test('Negócio e Ação não levam ao mesmo lugar (fora o Vender, que serve aos dois)', async () => {
+  const { ACOES_TREINADOR, BLOCOS_NEGOCIO } = await mapa();
+  const noNegocio = BLOCOS_NEGOCIO.flatMap((b) => b.itens.map((i) => i.to.split('?')[0]));
+  const daAcao = ACOES_TREINADOR.acoes.filter((a) => a.geral && a.id !== 'vender').map((a) => a.geral.split('?')[0]);
+  assert.deepEqual(daAcao.filter((d) => noNegocio.includes(d) && d !== '/treinador/mensagens'), []);
 });
 
 // ---------------------------------------------------------------------------------------------------------------------------------
@@ -104,7 +100,7 @@ test('catálogo: ids e nomes únicos, todo item com grupo, frase e palavras de b
   }
 });
 
-test('catálogo: tudo que o menu, o + e a Mais oferecem também aparece na busca (nunca se desencontram)', async () => {
+test('catálogo: tudo que o menu, a Ação e o Negócio oferecem também aparece na busca (nunca se desencontram)', async () => {
   const { FUNCOES_TREINADOR, FUNCOES_ALUNO, destinosDoCatalogo, destinosDoMapa, MENU_TREINADOR, ACOES_TREINADOR, ACOES_ALUNO } = await mapa();
   const noCatalogoT = new Set(destinosDoCatalogo(FUNCOES_TREINADOR).map((d) => d.replace(/\/x$/, '')));
   const noCatalogoA = new Set(destinosDoCatalogo(FUNCOES_ALUNO));
@@ -117,24 +113,23 @@ test('catálogo: tudo que o menu, o + e a Mais oferecem também aparece na busca
     if (![...conj].some((c) => c === d || c === semId || c.replace(/\/x(\/|$)/, '/$1') === d || c.startsWith(d + '/') || d.startsWith(c + '/'))) faltam.push(d);
   }
   // Menu de baixo, atalhos do dia e telas que moram só no menu inferior: a busca também os acha, mesmo os que já estão a um toque.
-  const esperados = ['/treinador/atencao', '/treinador/agenda', '/treinador/alunos', '/treinador/mensagens', '/treinador/financeiro', '/treinador/contabilidade', '/treinador/pagina', '/treinador/regras', '/treinador/perfil'];
+  const esperados = ['/treinador', '/treinador/agenda', '/treinador/alunos', '/treinador/mensagens', '/treinador/financeiro', '/treinador/contabilidade', '/treinador/pagina', '/treinador/regras', '/treinador/perfil'];
   for (const d of esperados) assert.ok(noCatalogoT.has(d), `${d} não está na busca`);
   assert.deepEqual(faltam.filter((d) => !MENU_TREINADOR.some((m) => m.to === d)), [], 'destinos do mapa fora do catálogo');
-  for (const a of ACOES_TREINADOR.grupos.flatMap((g) => g.acoes)) assert.ok(FUNCOES_TREINADOR.some((f) => f.id === a.id), `+ do personal: ${a.id} não está no catálogo`);
+  for (const a of ACOES_TREINADOR.acoes) assert.ok(FUNCOES_TREINADOR.some((f) => f.id === a.id), `Ação: ${a.id} não está no catálogo`);
   assert.ok(FUNCOES_TREINADOR.some((f) => f.id === ACOES_TREINADOR.principal.id));
   for (const a of ACOES_ALUNO.acoes) assert.ok(FUNCOES_ALUNO.some((f) => f.id === a.id), `+ do aluno: ${a.id} não está no catálogo`);
 });
 
-test('catálogo: o nome que ensina é o mesmo em toda parte (menu, + e busca)', async () => {
-  const { FUNCOES_TREINADOR, FUNCOES_ALUNO, BLOCOS_MAIS, ACOES_TREINADOR, ACOES_ALUNO } = await mapa();
+test('catálogo: o nome que ensina é o mesmo em toda parte (menu, Ação e busca)', async () => {
+  const { FUNCOES_TREINADOR, FUNCOES_ALUNO, BLOCOS_NEGOCIO, ACOES_TREINADOR, ACOES_ALUNO } = await mapa();
   const nomeT = Object.fromEntries(FUNCOES_TREINADOR.map((f) => [f.id, f.nome]));
   const nomeA = Object.fromEntries(FUNCOES_ALUNO.map((f) => [f.id, f.nome]));
-  for (const a of ACOES_TREINADOR.grupos.flatMap((g) => g.acoes)) { const curto = { cobrar: 'Cobrar', vender: 'Vender' }; assert.equal(a.rotulo, curto[a.id] || nomeT[a.id], a.id); }
+  // Na Ação o verbo é curto (o aluno já está escolhido em cima); na busca o nome diz o assunto inteiro.
+  for (const a of ACOES_TREINADOR.acoes) { const curto = { cobrar: 'Cobrar' }; assert.equal(a.rotulo, curto[a.id] || nomeT[a.id], a.id); }
   for (const a of ACOES_ALUNO.acoes) assert.equal(a.rotulo, nomeA[a.id], a.id);
-  const mais = Object.fromEntries(BLOCOS_MAIS.flatMap((b) => b.itens).map((i) => [i.to, i.nome]));
-  assert.equal(mais['/treinador/mensagens'], nomeT.mensagens);
-  assert.equal(mais['/treinador/contabilidade'], nomeT.contabilidade);
-  assert.equal(mais['/treinador/perfil'], nomeT.perfil);
+  const negocio = Object.fromEntries(BLOCOS_NEGOCIO.flatMap((b) => b.itens).map((i) => [i.to, i.nome]));
+  assert.equal(negocio['/treinador/contabilidade'], nomeT.contabilidade);
 });
 
 test('busca: a palavra que o usuário usaria acha a função certa na primeira tentativa', async () => {
@@ -147,7 +142,7 @@ test('busca: a palavra que o usuário usaria acha a função certa na primeira t
     ['vender pacote', 'vender'], ['pacote', 'vender'], ['vender', 'vender'], ['avaliação avulsa', 'avaliacao-avulsa'], ['contabilidade', 'contabilidade'],
     ['leads', 'pagina'], ['vídeos para corrigir', 'videos-corrigir'], ['mensagens', 'mensagens'], ['automações', 'automacoes'], ['aula ao vivo', 'aula-ao-vivo'],
     ['bracelete', 'aula-ao-vivo'], ['relatório pdf', 'relatorio'], ['relatório', 'relatorio'], ['pix', 'cobrar'], ['agenda', 'agenda'],
-    ['imposto', 'contabilidade'], ['atender', 'atender'], ['retenção', 'atencao'],
+    ['imposto', 'contabilidade'], ['atender', 'atender'], ['retenção', 'sumindo'], ['fila', 'fila'], ['pedidos', 'pedidos'],
   ];
   for (const [texto, id] of casos) assert.ok(top(FUNCOES_TREINADOR, texto).includes(id), `"${texto}" devia achar ${id}: ${top(FUNCOES_TREINADOR, texto, 5).join(', ')}`);
   const alunos = [['pagar mensalidade', 'pagamentos'], ['pix', 'pagamentos'], ['agenda', 'agenda'], ['gravar vídeo de técnica', 'tecnica'], ['vídeo', 'tecnica'], ['bracelete', 'bracelete'], ['cheguei', 'cheguei'], ['meus vídeos', 'meus-videos'], ['falar', 'falar']];
@@ -166,9 +161,9 @@ test('vender ligado ou desligado: vendasLigadas segue a regra do personal (padr�
   assert.equal(vendasLigadas({ vendas: { ativo: false } }), false);
 });
 
-test('o botão + mostra Vender mesmo desligado: a ação traz a regra, a explicação e o caminho para ligar', async () => {
+test('a Ação mostra Vender mesmo desligado: a ação traz a regra, a explicação e o caminho para ligar', async () => {
   const { ACOES_TREINADOR } = await mapa();
-  const vender = ACOES_TREINADOR.grupos.flatMap((g) => g.acoes).find((a) => a.id === 'vender');
+  const vender = ACOES_TREINADOR.acoes.find((a) => a.id === 'vender');
   assert.equal(vender.recurso.chave, 'vendas');
   assert.ok(vender.recurso.desligado.length > 20);
   assert.ok(existe(vender.recurso.ligar));

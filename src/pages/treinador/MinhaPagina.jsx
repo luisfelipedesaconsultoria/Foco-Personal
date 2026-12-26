@@ -185,7 +185,7 @@ export default function MinhaPagina() {
           <Recolhe titulo="Você decide" resumo="Preços, botão do WhatsApp e formulário" data-testid="pagina-decide">
             <Linha nome="Mostrar os preços" texto="Desligado, o visitante vê só o nome do serviço e combina o valor com você." ligado={p.mostrarPrecos} onChange={() => mudar("mostrarPrecos", !p.mostrarPrecos)} />
             <Linha nome="Botão do WhatsApp" texto={p.whatsapp ? "Quem visita chama você direto." : "Informe o WhatsApp em Perfil e marca para usar."} ligado={p.botaoWhatsapp && !!p.whatsapp} desabilitado={!p.whatsapp} onChange={() => mudar("botaoWhatsapp", !p.botaoWhatsapp)} />
-            <Linha nome={'Formulário "Quero treinar"'} texto="O visitante deixa nome e WhatsApp e você recebe um aviso na Atenção." ligado={p.formulario} onChange={() => mudar("formulario", !p.formulario)} />
+            <Linha nome={'Formulário "Quero treinar"'} texto="O visitante deixa nome e WhatsApp e o pedido entra na sua fila." ligado={p.formulario} onChange={() => mudar("formulario", !p.formulario)} />
           <TextoDestacado compacto className="mt-2" texto={"Os contatos ficam guardados por 90 dias e só você os vê. O visitante precisa aceitar que você fale com ele."} />
           </Recolhe>
 
@@ -197,9 +197,9 @@ export default function MinhaPagina() {
                 <div className="font-bold text-corpo">Quem pediu para treinar</div>
                 <div className="text-apoio text-texto-2 mt-0.5">{lista.data?.interessados?.length ? `${lista.data.interessados.length} pedido${lista.data.interessados.length === 1 ? "" : "s"}${novos ? ` · ${novos} esperando resposta` : ""}` : "Ninguém ainda"}</div>
               </div>
-              <BotaoPequeno onClick={() => navigate("/treinador/atencao")} data-testid="ver-pedidos-atencao" className="flex-shrink-0">Ver na Atenção</BotaoPequeno>
+              <BotaoPequeno onClick={() => navigate("/treinador/negocio?pedidos=1")} data-testid="ver-pedidos" className="flex-shrink-0">Ver pedidos</BotaoPequeno>
             </div>
-            <div className="text-legenda text-texto-2 mt-2 leading-relaxed">Os pedidos da sua página são tratados na Atenção, junto com o resto do que precisa de você.</div>
+            <div className="text-legenda text-texto-2 mt-2 leading-relaxed">Os pedidos da sua página entram na fila da Hoje, junto com o resto do que precisa de você.</div>
           </Card>
           <div className="mt-6 text-legenda text-texto-2"><Link to="/privacidade" className="underline inline-flex items-center min-h-[44px]">Política de privacidade</Link></div>
         </>

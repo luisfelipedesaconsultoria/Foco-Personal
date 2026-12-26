@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Link, useOutletContext } from "react-router-dom";
+import { Link, useOutletContext, useSearchParams } from "react-router-dom";
 import { useApiPost } from "../../hooks/useData";
 import { useToast } from "../../components/Toast";
 import { Card, Chip, Recolhe, TextoDestacado, BotaoPequeno } from "../../components/ui";
@@ -85,6 +85,7 @@ function Opcoes({ rotulo, children }) {
 
 // Regras e combinados do personal: o padrão para todos os alunos. Cada aluno pode ter uma exceção na ficha dele.
 export default function Combinados() {
+  const [params] = useSearchParams();
   const { treinador } = useOutletContext();
   const post = useApiPost();
   const toast = useToast();
@@ -179,7 +180,7 @@ export default function Combinados() {
   const mudarGuarda = (videosDias) =>
     salvar({ regras: { guarda: { videosDias } } }, () => { setGuarda({ videosDias }); guardar({ guarda: { videosDias } }); }, `Vídeos de correção guardados por ${videosDias} dias.`);
   const mudarVendas = (ativo) =>
-    salvar({ regras: { vendas: { ativo } } }, () => { setVendasRegra({ ativo }); guardar({ vendas: { ativo } }); }, ativo ? "Vender ligado: aula avulsa e pacote voltam ao botão + e à busca." : "Vender desligado. Ele continua no botão +, apagado, com o caminho para ligar.");
+    salvar({ regras: { vendas: { ativo } } }, () => { setVendasRegra({ ativo }); guardar({ vendas: { ativo } }); }, ativo ? "Vender ligado: aula avulsa e pacote voltam à Ação e à busca." : "Vender desligado. Ele continua no botão +, apagado, com o caminho para ligar.");
   const mudarAceite = (ativo) =>
     salvar({ regras: { aceite: { ativo } } }, () => { setAceite({ ativo }); guardar({ aceite: { ativo } }); }, ativo ? "Os alunos vão ser convidados a confirmar os combinados." : "Os alunos não precisam confirmar os combinados.");
 
@@ -194,7 +195,7 @@ export default function Combinados() {
         O app oferece as funções; você decide quais valem. Isto é o padrão para todos os seus alunos. Para um aluno específico, abra a ficha dele em <b>Combinados</b>.
       </div>
 
-      <Recolhe titulo="Regras por tipo de aluno" resumo="Presencial, consultoria e avulso podem ter regras diferentes do padrão" data-testid="resumo-regras-por-tipo">
+      <Recolhe titulo="Regras por tipo de aluno" resumo="Presencial, consultoria e avulso podem ter regras diferentes do padrão" data-testid="resumo-regras-por-tipo" defaultAberto={params.get("abrir") === "por-tipo"}>
         <RegrasPorTipo treinador={treinador} />
       </Recolhe>
 
@@ -235,7 +236,7 @@ export default function Combinados() {
         <TextoDestacado compacto className="mt-3" texto={"O aluno avisa pelo app, a aula vira reposição com prazo e você marca o novo horário. Em qualquer caso, você pode dar ou tirar a reposição de uma aula."} />
       </Bloco>
 
-      <Recolhe titulo="Quem aparece em Atenção" resumo={resumoSinais(atencao)} data-testid="combinados-atencao">
+      <Recolhe titulo="Quem entra na fila da Hoje" resumo={resumoSinais(atencao)} data-testid="combinados-atencao">
         <div className="text-legenda text-texto-2 leading-relaxed">Alunos que sumiram, convites parados, mensalidades e reposições aparecem sempre.</div>
         <div className="mt-2">
           {SINAIS_ATENCAO.map((sinal) => (
@@ -273,18 +274,18 @@ export default function Combinados() {
         </div>
         <Opcoes rotulo="Depois de chamar o aluno, esperar a resposta por">
           {ESPERA_DIAS.map((d) => (
-            <Chip key={d} ativo={atencao.espera === d} disabled={salvando} onClick={() => mudarAtencao({ espera: d }, d === 0 ? "Quem você chama continua na lista até o sinal passar." : `Quem você chama espera ${d} dias em \"Já chamados\" e volta para a frente se não responder.`)}>{d === 0 ? "Não separar" : `${d} dias`}</Chip>
+            <Chip key={d} ativo={atencao.espera === d} disabled={salvando} onClick={() => mudarAtencao({ espera: d }, d === 0 ? "Quem você chama continua na fila até o sinal passar." : `Quem você chama espera ${d} dias em \"Já chamados\" e volta para a frente se não responder.`)}>{d === 0 ? "Não separar" : `${d} dias`}</Chip>
           ))}
         </Opcoes>
         <Opcoes rotulo="Interessado que você chamou e não respondeu: lembrar depois de">
           {INTERESSADO_DIAS.map((d) => (
-            <Chip key={d} ativo={atencao.interessado === d} disabled={salvando} onClick={() => mudarAtencao({ interessado: d }, d === 0 ? "Quem pediu para treinar e foi chamado não volta para a Atenção." : `Quem você chamou e não virou aluno volta para a Atenção depois de ${d} dias.`)}>{d === 0 ? "Não lembrar" : `${d} dias`}</Chip>
+            <Chip key={d} ativo={atencao.interessado === d} disabled={salvando} onClick={() => mudarAtencao({ interessado: d }, d === 0 ? "Quem pediu para treinar e foi chamado não volta para a fila." : `Quem você chamou e não virou aluno volta para a fila depois de ${d} dias.`)}>{d === 0 ? "Não lembrar" : `${d} dias`}</Chip>
           ))}
         </Opcoes>
       </Recolhe>
 
-      <Recolhe titulo="Avisos de cuidado" resumo="Mensagens prontas em Atenção; nada sai sem você tocar" data-testid="combinados-cuidado">
-        <TextoDestacado compacto texto={"Mensagens prontas que aparecem em Atenção para você aprovar e enviar em um toque. Nada sai sem você tocar."} />
+      <Recolhe titulo="Avisos de cuidado" resumo="Mensagens prontas na fila da Hoje; nada sai sem você tocar" data-testid="combinados-cuidado">
+        <TextoDestacado compacto texto={"Mensagens prontas que aparecem na fila da Hoje para você aprovar e enviar em um toque. Nada sai sem você tocar."} />
         <div className="mt-2">
           {AVISOS_DE_CUIDADO.map((c) => (
             <LinhaLiga key={c.id} nome={c.nome} texto={c.texto} ligado={!!cuidado[c.id]} desabilitado={salvando} onChange={() => mudarCuidado({ [c.id]: !cuidado[c.id] }, cuidado[c.id] ? `${c.nome}: desligado.` : `${c.nome}: ligado.`)} />
@@ -389,7 +390,7 @@ export default function Combinados() {
         <TextoDestacado compacto className="mt-3" texto={"Fica registrado quando ele confirmou e o texto que leu. Se você mudar uma regra, o app pede de novo. Na ficha do aluno você vê quem já confirmou e pode lembrar quem não confirmou."} />
       </Bloco>
 
-      <Bloco titulo="Vender aula avulsa e pacote" resumo={vendasRegra.ativo ? "Ligado: aula avulsa e pacote de aulas com saldo, no botão + e no Financeiro" : "Desligado: o Vender fica apagado no botão +, com o caminho para ligar de novo"} ligado={!!vendasRegra.ativo} onChange={() => mudarVendas(!vendasRegra.ativo)} rotulo="Vender aula avulsa e pacote" desabilitado={salvando} />
+      <Bloco titulo="Vender aula avulsa e pacote" resumo={vendasRegra.ativo ? "Ligado: aula avulsa e pacote de aulas com saldo, em Ação e no Financeiro" : "Desligado: o Vender fica apagado no botão +, com o caminho para ligar de novo"} ligado={!!vendasRegra.ativo} onChange={() => mudarVendas(!vendasRegra.ativo)} rotulo="Vender aula avulsa e pacote" desabilitado={salvando} />
 
       <Recolhe titulo="Guarda dos vídeos de correção" resumo={`Guardados por ${guarda.videosDias} dias`} data-testid="combinados-guarda">
         <TextoDestacado compacto texto={"Os vídeos que os alunos enviam para você corrigir são apagados depois deste prazo. A correção e o seu comentário continuam. Vale para todos os seus alunos."} />

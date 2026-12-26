@@ -19,12 +19,12 @@ import { MENU_TREINADOR } from "../../lib/navegacao";
 import { MarcaPersonal } from "../../components/ui";
 import { CHAVE_ONDE_ESTAVA } from "../../components/Suporte";
 import { identidadeDoPerfil } from "../../lib/identidade";
-import { IconHome, IconPeople, IconGrid, IconAlert, IconCalendar } from "../../icons";
+import { IconHome, IconPeople, IconTrend, IconCalendar } from "../../icons";
 
-// O mesmo menu no celular (embaixo, com o + no meio) e no computador (na lateral): Hoje · Atenção · Agenda · Alunos · Mais (D1).
-// O selo de assuntos mora em Atenção. Treinos e Avaliações são abas de Alunos; a aula ao vivo marca Agenda e acende o +.
-const ICONE_DO_MENU = { hoje: IconHome, atencao: IconAlert, agenda: IconCalendar, alunos: IconPeople, mais: IconGrid };
-const montarMenu = (assuntos) => MENU_TREINADOR.map((m) => ({ to: m.to, icon: ICONE_DO_MENU[m.chave], label: m.rotulo, end: m.end, tambem: m.tambem, badge: m.chave === "atencao" ? assuntos : 0 }));
+// O mesmo menu no celular (embaixo, com a Ação no meio) e no computador (na lateral): Hoje · Alunos · Ação · Agenda · Negócio.
+// O que pede o personal está na fila da Hoje. Treinos e Avaliações são abas de Alunos; a aula ao vivo marca Agenda e acende o ponto na Ação.
+const ICONE_DO_MENU = { hoje: IconHome, alunos: IconPeople, agenda: IconCalendar, negocio: IconTrend };
+const MENU = MENU_TREINADOR.map((m) => ({ to: m.to, icon: ICONE_DO_MENU[m.chave], label: m.rotulo, end: m.end, tambem: m.tambem }));
 
 export default function TreinadorLayout() {
   const { isDemo, profile } = useAuth();
@@ -50,7 +50,6 @@ function LayoutCorpo({ treinador }) {
   const [rapidas, setRapidas] = useState(false);
   useEffect(() => precarregar("treinador"), []);
   const atencao = useAtencao();
-  const menu = montarMenu(atencao.total);
   const { pathname } = useLocation();
   // Guarda a última tela de trabalho: se o personal abrir um chamado de suporte, a administração vê onde ele estava.
   useEffect(() => {
@@ -64,7 +63,7 @@ function LayoutCorpo({ treinador }) {
 
   return (
     <div className="min-h-screen bg-fundo md:flex md:max-w-[1180px] md:mx-auto" data-densidade="treinador">
-      <MenuLateral itens={menu} topo={<MarcaPersonal identidade={identidadeDoPerfil(null, { treinador })} size={30} />} acao={{ rotulo: "Ações rápidas", onClick: () => setRapidas(true) }} />
+      <MenuLateral itens={MENU} topo={<MarcaPersonal identidade={identidadeDoPerfil(null, { treinador })} size={30} />} acao={{ rotulo: "Ação", onClick: () => setRapidas(true) }} />
 
       <div className="relative flex-1 min-w-0 max-w-[420px] mx-auto md:max-w-none md:mx-0 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-10 md:border-0 border-linha">
         <CampoLayout topo={<TopBar papel="treinador" treinador={treinador} onSair={handleLogout} />}>
@@ -75,7 +74,7 @@ function LayoutCorpo({ treinador }) {
           </div>
         </CampoLayout>
       </div>
-      <BottomNav items={menu} className="md:hidden" centro={{ rotulo: "Ações rápidas", onClick: () => setRapidas(true), indicador: !!aula?.ativa }} />
+      <BottomNav items={MENU} className="md:hidden" centro={{ rotulo: "Ação", escrito: true, onClick: () => setRapidas(true), indicador: !!aula?.ativa }} />
       {rapidas && <AcoesRapidasTreinador regras={treinador?.regras} onClose={() => setRapidas(false)} />}
       <AulaGlobaisTreinador />
     </div>

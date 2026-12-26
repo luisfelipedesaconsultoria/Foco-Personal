@@ -22,10 +22,11 @@ function diasDesde(dataIso, hojeIso) {
 }
 
 // Quando o personal já chamou e o prazo de espera passou: o pedido volta para a frente dizendo isso.
-export const textoSemRetorno = (dias) => `Você o chamou ${dias === 0 ? "hoje" : `há ${dias === 1 ? "1 dia" : `${dias} dias`}`} e ele ainda não voltou`;
+// Linhas curtas de contato: vão no rótulo do cartão da fila, ao lado do tipo do aluno.
+export const textoSemRetorno = (dias) => `chamado ${dias === 0 ? "hoje" : `há ${dias === 1 ? "1 dia" : `${dias} dias`}`}, sem retorno`;
 export const textoRetorno = (r) => `Chamado há ${r.chamadoDias === 0 ? "menos de 1 dia" : r.chamadoDias === 1 ? "1 dia" : `${r.chamadoDias} dias`} · voltou ${r.voltouDias === 0 ? "hoje" : r.voltouDias === 1 ? "ontem" : `há ${r.voltouDias} dias`}`;
 
-export const textoContato = (dias) => (dias === null || dias === undefined ? "Sem contato registrado nos últimos 60 dias" : dias === 0 ? "Último contato: hoje" : `Último contato há ${dias === 1 ? "1 dia" : `${dias} dias`}`);
+export const textoContato = (dias) => (dias === null || dias === undefined ? "sem contato recente" : dias === 0 ? "contato hoje" : `contato há ${dias === 1 ? "1 dia" : `${dias} dias`}`);
 
 
 function textoMotivo(m) {
@@ -99,7 +100,7 @@ export function montarItensAlunos({ alertas = [], pendencias = [], alunos = [], 
   const itens = [];
   for (const item of porAluno.values()) {
     item.motivos.sort((x, y) => PESO[x.tipo] - PESO[y.tipo] || y.dias - x.dias);
-    item.motivos = item.motivos.map((m) => ({ ...m, texto: textoMotivo(m) }));
+    item.motivos = item.motivos.map((m) => ({ ...m, texto: textoMotivo(m), rotulo: ROTULO[m.tipo] }));
     item.principal = item.motivos[0];
     item.rotulo = ROTULO[item.principal.tipo];
     item.urgente = item.motivos.some((m) => URGENTES.includes(m.tipo));
@@ -112,28 +113,6 @@ export function montarItensAlunos({ alertas = [], pendencias = [], alunos = [], 
   }
   itens.sort((x, y) => PESO[x.principal.tipo] - PESO[y.principal.tipo] || y.principal.dias - x.principal.dias || String(x.nome).localeCompare(String(y.nome), "pt-BR"));
   return itens;
-}
-
-// Resumo em uma linha, para a faixa de "Hoje": "2 alunos para chamar · 1 vídeo para corrigir".
-export function resumoAtencao({ itensAlunos = [], novidades = 0, videos = 0, ajustes = 0, cuidados = 0, aguardando = 0, chamados = 0, interessados = 0, remarcacoes = 0, revisoes = 0, semMensalidade = 0, semPix = false }) {
-  const partes = [];
-  if (aguardando) partes.push(plural(aguardando, "aluno esperando aprovação", "alunos esperando aprovação"));
-  if (interessados) partes.push(plural(interessados, "pedido para treinar", "pedidos para treinar"));
-  if (itensAlunos.length) partes.push(plural(itensAlunos.length, "aluno para chamar", "alunos para chamar"));
-  if (remarcacoes) partes.push(plural(remarcacoes, "pedido de remarcação", "pedidos de remarcação"));
-  if (revisoes) partes.push(plural(revisoes, "treino para revisar", "treinos para revisar"));
-  if (semMensalidade) partes.push(plural(semMensalidade, "aluno sem mensalidade", "alunos sem mensalidade"));
-  if (semPix) partes.push("chave Pix por cadastrar");
-  if (videos) partes.push(plural(videos, "vídeo para corrigir", "vídeos para corrigir"));
-  if (ajustes) partes.push(plural(ajustes, "ajuste de treino", "ajustes de treino"));
-  if (novidades) partes.push(plural(novidades, "novidade", "novidades"));
-  if (cuidados) partes.push(plural(cuidados, "aviso de cuidado", "avisos de cuidado"));
-  if (chamados) partes.push(plural(chamados, "aluno aguardando retorno", "alunos aguardando retorno"));
-  return partes.join(" · ");
-}
-
-export function totalAtencao({ itensAlunos = [], novidades = 0, videos = 0, ajustes = 0, cuidados = 0, aguardando = 0, interessados = 0, remarcacoes = 0, revisoes = 0, semMensalidade = 0, semPix = false }) {
-  return (semMensalidade > 0 ? 1 : 0) + (semPix ? 1 : 0) + (aguardando || 0) + (interessados || 0) + itensAlunos.length + (videos > 0 ? 1 : 0) + (novidades > 0 ? 1 : 0) + (ajustes || 0) + (cuidados || 0) + (remarcacoes || 0) + (revisoes > 0 ? 1 : 0);
 }
 
 // Pedidos de remarcação: o aluno avisou que não vai e sugeriu horários, e ainda não foi resolvido. A mesma regra vale na lista (Reposicao.jsx) e na contagem da Atenção.

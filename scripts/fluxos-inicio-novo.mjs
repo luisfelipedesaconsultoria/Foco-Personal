@@ -1,4 +1,4 @@
-// Início do aluno (herói, anéis, semana), Início do personal ("Na academia agora"), filtros Presencial/Online e respostas rápidas do chat.
+// Início do aluno (herói, anéis, semana), Hoje do personal (quem chegou na fila), filtros Presencial/Online e respostas rápidas do chat.
 //   1) VITE_ENABLE_DEMO=true npx vite --port 5199 --strictPort
 //   2) node scripts/fluxos-inicio-novo.mjs [pasta-de-fotos]
 import { sessao, dormir } from "./edge.mjs";
@@ -73,7 +73,7 @@ console.log("Aluno presencial com atendimento hoje: o atendimento aparece no dia
 console.log("Personal: quem chegou, filtros e chat");
 {
   const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
-    await esperarTexto("Olá,", 12000);
+    await esperarTexto("Ver fila", 12000);
     await dormir(1200);
     const capa = JSON.parse(await ev(`(() => {
       const c = document.querySelector('[data-testid="capa-marca"]');
@@ -86,11 +86,11 @@ console.log("Personal: quem chegou, filtros e chat");
     confere(capa.tile[0] >= 28 && capa.tile[0] <= 40 && capa.tile[0] === capa.tile[1], "a marca é contida: uma linha com o logo pequeno (logo " + capa.tile.join("×") + ")");
     confere(capa.conta[0] >= 44 && capa.conta[1] >= 44 && !capa.lateral, "o avatar do topo continua com 44 px ou mais e sem rolagem lateral");
     await foto("personal-capa");
-    const heroi = await ev(`document.querySelector('[data-testid="heroi-chegou"]')?.innerText || ""`);
-    confere(/Na academia agora/i.test(heroi) && /Paulo Rocha/i.test(heroi), "herói mostra quem chegou");
+    const heroi = await ev(`document.querySelector('[data-testid="decisao"][data-classe="chegou"]')?.innerText || ""`);
+    confere(/Chegou/i.test(heroi) && /Paulo Rocha/i.test(heroi), "o cartão da vez mostra quem chegou");
     confere(/Atender agora/i.test(heroi), "com o botão Atender agora");
     await foto("personal-chegou");
-    await ev(`document.querySelector('[data-testid="heroi-chegou"] button').click()`);
+    await ev(`document.querySelector('[data-testid="decisao-primario"]').click()`);
     await dormir(1200);
     confere((await ev(`location.pathname`)).includes("/treinador/atendimento/demo-4"), "o botão abre o atendimento do aluno");
   });

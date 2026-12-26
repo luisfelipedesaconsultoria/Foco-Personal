@@ -24,7 +24,7 @@ export default function Preparado() {
 
   return (
     <div className="px-[18px] pt-6 pb-8 page-enter">
-      <BotaoVoltar onClick={() => navigate("/treinador/atencao")}>Atenção</BotaoVoltar>
+      <BotaoVoltar onClick={() => navigate("/treinador")}>Hoje</BotaoVoltar>
       <Titulo>O que o sistema já preparou</Titulo>
       <NoCampo>
         <p className="frase !text-numero-medio order-2 mt-1 mb-1">{itens.length > 0 ? `${plural(itens.length, "ação pronta", "ações prontas")} para você.` : "Nada esperando por você."}</p>

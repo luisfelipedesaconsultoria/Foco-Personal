@@ -22,7 +22,7 @@ const STATUS = {
 };
 
 // Escolhe o exercício que entra no lugar de um que machuca: mesmo grupo muscular, composto antes de isolado.
-function TrocarPorDor({ item, onClose, onTrocado }) {
+export function TrocarPorDor({ item, onClose, onTrocado }) {
   const acoes = useAjustesAcoes();
   const toast = useToast();
   const [lista, setLista] = useState(null);

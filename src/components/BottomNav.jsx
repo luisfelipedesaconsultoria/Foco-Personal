@@ -53,7 +53,8 @@ function useMenuSobTeclado() {
 
 // Menu inferior: o item ativo ganha a cor da marca e um traço no topo (sem bloco de fundo) e cada alvo de toque tem
 // pelo menos 56 px de altura.
-// `centro` ({ rotulo, onClick }) põe o botão de ações rápidas no meio da barra, com 2 itens de cada lado.
+// `centro` ({ rotulo, onClick }) põe o botão de ações no meio da barra, com 2 itens de cada lado. `centro.escrito` (personal): o botão
+// é neutro, com o nome embaixo, e a cor da marca fica no ícone do item ativo (tinta).
 export default function BottomNav({ items, className = "", centro, largura = "max-w-[420px]" }) {
   const { pathname } = useLocation();
   const metade = Math.floor(items.length / 2);
@@ -76,7 +77,7 @@ export default function BottomNav({ items, className = "", centro, largura = "ma
         const isActive = tocado ? tocado === to : ativoPadrao || (tambem || []).some((p) => pathname.startsWith(p));
         return (
         <>
-          <span className="relative flex items-center justify-center h-7">
+          <span className={`relative flex items-center justify-center h-7 ${isActive && centro?.escrito ? "text-marca-texto" : ""}`}>
             <Icon size={24} duo={isActive} />
             {badge > 0 && <span key={badge} className="selo-pop absolute -top-0.5 -right-2.5 min-w-[17px] h-[17px] px-1 rounded-segmento bg-erro-fill text-selo font-extrabold flex items-center justify-center" style={{ color: "rgb(var(--cor-fundo))" }}>{badge > 9 ? "9+" : badge}</span>}
           </span>
@@ -93,7 +94,16 @@ export default function BottomNav({ items, className = "", centro, largura = "ma
       className={`nao-imprimir fixed bottom-0 inset-x-0 mx-auto w-full ${largura} bg-superficie border-t border-linha z-40 items-center px-1.5 pb-[env(safe-area-inset-bottom)] ${teclado ? "hidden" : "flex"} ${className}`}
     >
       {esquerda.map(renderItem)}
-      {centro && (
+      {centro?.escrito && (
+        <button onClick={centro.onClick} aria-haspopup="dialog" className="btn-mais relative flex-1 min-w-0 min-h-[56px] pt-1 flex flex-col items-center justify-center gap-1 text-selo font-extrabold text-texto toque">
+          <span className="chanfro c9 bg-superficie-2 w-[52px] h-7 flex items-center justify-center">
+            <IconPlus size={20} strokeWidth={2.4} />
+          </span>
+          <span className="leading-none">{centro.rotulo}</span>
+          {centro.indicador && <span className="ponto-ao-vivo absolute top-1 right-2 ring-2 ring-superficie" aria-label="Aula ao vivo no ar" />}
+        </button>
+      )}
+      {centro && !centro.escrito && (
         <button onClick={centro.onClick} aria-label={centro.rotulo || "Ações rápidas"} aria-haspopup="dialog" className="btn-mais relative mx-1.5 w-[52px] h-[46px] rounded-controle bg-marca text-sobre-marca flex items-center justify-center flex-shrink-0">
           <IconPlus size={24} strokeWidth={2.4} />
           {centro.indicador && <span className="ponto-ao-vivo absolute -top-1 -right-1 ring-2 ring-superficie" aria-label="Aula ao vivo no ar" />}

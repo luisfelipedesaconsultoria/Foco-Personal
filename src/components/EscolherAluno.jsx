@@ -8,16 +8,16 @@ import BotaoVoltar from "./BotaoVoltar";
 const iniciais = (nome) => String(nome || "").trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join("").toUpperCase() || "?";
 const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
-// Recentes: quem o personal escolheu por último ao usar uma ação rápida (guardado só neste aparelho).
+// Recentes: quem o personal escolheu por último na folha Ação ou na busca (guardado só neste aparelho).
 const CHAVE = "recentes:alunos";
-const lerRecentes = () => {
+export const lerRecentes = () => {
   try {
     return JSON.parse(window.localStorage.getItem(CHAVE) || "[]");
   } catch {
     return [];
   }
 };
-const guardarRecente = (id) => {
+export const guardarRecente = (id) => {
   try {
     window.localStorage.setItem(CHAVE, JSON.stringify([id, ...lerRecentes().filter((x) => x !== id)].slice(0, 8)));
   } catch {
@@ -25,7 +25,7 @@ const guardarRecente = (id) => {
   }
 };
 
-// "Para quem?": o conteúdo de uma folha que pergunta o aluno (os recentes primeiro, busca por nome). Serve ao botão + e à Buscar função.
+// "Para quem?": o conteúdo de uma folha que pergunta o aluno (os recentes primeiro, busca por nome). Serve à folha Ação e à Buscar função.
 // `geral` ({ rotulo, onClick }) acrescenta a saída "Para todos os alunos".
 export default function EscolherAluno({ onEscolher, onVoltar, geral = null }) {
   const { data: alunos } = useAlunos();

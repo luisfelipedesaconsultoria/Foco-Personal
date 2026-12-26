@@ -118,7 +118,7 @@ export default function ConvidarAlunos() {
 
   return (
     <div className="px-[18px] pt-5 pb-8 page-enter" data-testid="convidar-alunos">
-      <BotaoVoltar onClick={() => navigate("/treinador/mais")}>Mais</BotaoVoltar>
+      <BotaoVoltar onClick={() => navigate("/treinador/negocio")}>Negócio</BotaoVoltar>
       <Titulo>Convidar alunos</Titulo>
       <Card className="mt-3" data-testid="convite-padrao">
         <div className="font-bold text-corpo">Cadastre o aluno e mande o acesso</div>
@@ -198,7 +198,7 @@ export default function ConvidarAlunos() {
           <div className="min-w-0">
             <div className="font-bold text-corpo">Aprovar cada aluno antes de entrar</div>
             <div className="text-legenda text-texto-2 mt-0.5 leading-relaxed">
-              {aprovacao ? "Quem se cadastra com o código espera você aprovar em Atenção. Só depois usa o app." : "Quem se cadastra com o código entra direto, sem esperar você."}
+              {aprovacao ? "Quem se cadastra com o código espera você aprovar na Hoje. Só depois usa o app." : "Quem se cadastra com o código entra direto, sem esperar você."}
             </div>
           </div>
           <Interruptor ligado={aprovacao} rotulo="Aprovar cada aluno antes de entrar" desabilitado={ocupado} onChange={() => guardar(() => c.mudarRegra({ aprovacao: !aprovacao }), aprovacao ? "Alunos novos entram direto." : "Você aprova cada aluno novo.")} />

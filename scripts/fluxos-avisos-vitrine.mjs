@@ -63,7 +63,7 @@ console.log("Aluno: imagem para compartilhar");
 console.log("Treinador: sino e editor da vitrine");
 {
   const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador&tema=escuro`, async ({ abrirRecolhidos, ev, clicarTexto, esperarTexto, temTexto, foto }) => {
-    confere(await esperarTexto("por você", 12000), "início do personal com a Atenção no topo");
+    confere(await esperarTexto("Ver fila", 12000), "início do personal com a fila de decisões");
     await ev(`document.querySelector('button[aria-label^="Avisos"]').click()`);
     await dormir(600);
     confere((await temTexto("Ver avaliação")) && (await temTexto("Abrir financeiro")), "sino do treinador com ações por tipo");

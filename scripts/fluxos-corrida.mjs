@@ -127,8 +127,8 @@ console.log("Aluno: Treino leva ao plano de corrida");
 
 console.log("Personal: Para revisar (um toque marca; outro abre)");
 {
-  const { erros } = await sessao(`${base}?demo=treinador&ir=${encodeURIComponent("/treinador/atencao")}&tema=escuro`, async ({ ev, esperarTexto, foto }) => {
-    confere(await esperarTexto("Para revisar", 12000), "a Atenção mostra a fila de treinos para revisar");
+  const { erros } = await sessao(`${base}?demo=treinador&ir=${encodeURIComponent("/treinador?fila=1")}&tema=escuro`, async ({ ev, esperarTexto, foto }) => {
+    confere(await esperarTexto("Para revisar", 12000), "Ver fila mostra os treinos para revisar");
     const totalDaFila = async () => Number(((await ev(texto("para-revisar"))).match(/Para revisar · (\d+)/) || [])[1] || 0); // a lista mostra só 2 linhas: o que cai é o total do título
     const antes = await totalDaFila();
     confere(antes >= 1, `há treinos na fila (${antes})`);
@@ -140,7 +140,7 @@ console.log("Personal: Para revisar (um toque marca; outro abre)");
     await dormir(700);
     const sumiu = !(await ev(existe("para-revisar")));
     confere(sumiu || (await totalDaFila()) === antes - 1, "o ✓ tira a linha da fila sem abrir nada");
-    confere(await ev(`location.pathname === '/treinador/atencao'`), "e continua na Atenção");
+    confere(await ev(`location.pathname === '/treinador'`), "e continua na fila");
     if (await ev(existe("para-revisar"))) {
       await ev(`document.querySelector('[data-testid^="revisar-"] button').click()`);
       await dormir(1500);

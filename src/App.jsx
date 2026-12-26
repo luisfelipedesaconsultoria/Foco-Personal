@@ -81,9 +81,8 @@ const PerfilTreinador = lazy(() => import("./pages/treinador/Perfil"));
 const Atendimento = lazy(() => import("./pages/treinador/Atendimento"));
 const Agenda = lazy(() => import("./pages/Agenda"));
 const Ajustes = lazy(() => import("./pages/treinador/Ajustes"));
-const Atencao = lazy(() => import("./pages/treinador/Atencao"));
 const Preparado = lazy(() => import("./pages/treinador/Preparado"));
-const Mais = lazy(() => import("./pages/treinador/Mais"));
+const Negocio = lazy(() => import("./pages/treinador/Negocio"));
 const TutorialTreinador = lazy(() => import("./pages/treinador/Tutorial"));
 const SessaoAtendimento = lazy(() => import("./pages/treinador/Atendimento").then((m) => ({ default: m.SessaoAtendimento })));
 const SessaoTestes = lazy(() => import("./pages/treinador/Atendimento").then((m) => ({ default: m.SessaoTestes })));
@@ -436,9 +435,11 @@ function AppRoutes() {
         <Route path="atendimento/:alunoId" element={<Atendimento />} />
         <Route path="agenda" element={<Agenda papel="treinador" />} />
         <Route path="ajustes" element={<Ajustes />} />
-        <Route path="atencao" element={<Atencao />} />
+        {/* Endereços antigos (avisos já enviados, favoritos): a Atenção virou a fila da Hoje e a Mais virou Negócio. */}
+        <Route path="atencao" element={<Navigate to="/treinador?fila=1" replace />} />
         <Route path="preparado" element={<Preparado />} />
-        <Route path="mais" element={<Mais />} />
+        <Route path="negocio" element={<Negocio />} />
+        <Route path="mais" element={<Navigate to="/treinador/negocio" replace />} />
         <Route path="mensagens" element={<MensagensEAvisos />} />
         <Route path="regras" element={<Regras />} />
         <Route path="suporte" element={<SuporteLista papel="treinador" />} />
@@ -459,7 +460,7 @@ function AppRoutes() {
         <Route path="caixa" element={<Para to="/treinador/mensagens" />} />
         <Route path="automacoes" element={<Para to="/treinador/regras?aba=avisos" />} />
         <Route path="combinados" element={<Para to="/treinador/regras" />} />
-        <Route path="retencao" element={<Navigate to="/treinador/atencao" replace />} />
+        <Route path="retencao" element={<Navigate to="/treinador/negocio?sumindo=1" replace />} />
         <Route path="convidar" element={<ConvidarAlunos />} />
         <Route path="plano" element={<Plano />} />
         <Route path="contabilidade" element={<Contabilidade />} />

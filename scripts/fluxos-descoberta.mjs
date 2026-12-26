@@ -22,7 +22,8 @@ const achados = (ev) => ev(`[...document.querySelectorAll('[data-testid^="funcao
 console.log("Personal: Buscar função no Hoje (palavra do usuário -> casa certa)");
 for (const tema of ["escuro", "claro"]) {
   const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador&tema=${tema}`, async ({ ev, esperarTexto, foto }) => {
-    confere(await esperarTexto("Buscar função", 12000), `(${tema}) o campo Buscar função está no topo do Hoje`);
+    await esperarTexto("Ver fila", 12000);
+    confere(await existe(ev, "topo-buscar-funcao"), `(${tema}) Buscar função está no topo da Hoje`);
     await clicarId(ev, "topo-buscar-funcao");
     await dormir(600);
     confere(await existe(ev, "buscar-funcao"), `(${tema}) a busca abre`);
@@ -49,7 +50,7 @@ for (const tema of ["escuro", "claro"]) {
 console.log("Personal: função de aluno pergunta para quem e abre a casa já no contexto dele");
 {
   const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador&tema=escuro`, async ({ ev, esperarTexto, foto }) => {
-    await esperarTexto("Buscar função", 12000);
+    await esperarTexto("Ver fila", 12000);
     await clicarId(ev, "topo-buscar-funcao");
     await dormir(500);
     await digitar(ev, "gravar vídeo");
@@ -70,35 +71,38 @@ console.log("Personal: função de aluno pergunta para quem e abre a casa já no
   confere(erros.filter(ruido).length === 0, "sem erros de console");
 }
 
-console.log("Personal: Mais (subtítulo, Contabilidade e Buscar função)");
+console.log("Personal: Negócio e Buscar função dentro da Ação");
 for (const tema of ["escuro", "claro"]) {
-  const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/mais&tema=${tema}`, async ({ ev, esperarTexto, foto }) => {
-    confere(await esperarTexto("Financeiro, mensagens e mais", 12000), `(${tema}) subtítulo novo`);
-    confere(!(await ev(`document.body.innerText.includes('Nada aqui precisa de você todo dia')`)), `(${tema}) a frase antiga saiu`);
-    for (const t of ["Mensagens, vídeos e avisos", "Contabilidade", "Perfil, marca e plano", "Buscar função"]) confere(await ev(`document.body.innerText.includes(${q(t)})`), `(${tema}) Mais lista ${t}`);
-    await foto(`mais-${tema}`);
-    await clicarId(ev, "mais-buscar-funcao");
+  const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/negocio&tema=${tema}`, async ({ ev, esperarTexto, foto }) => {
+    confere(await esperarTexto("reais recebidos em", 12000), `(${tema}) Negócio abre com o dinheiro do mês`);
+    for (const t of ["Mensagens, vídeos e avisos", "Contabilidade", "Perfil, marca e plano"]) confere(await ev(`document.body.innerText.includes(${q(t)})`), `(${tema}) Negócio lista ${t}`);
+    await foto(`negocio-${tema}`);
+    await ev(`document.querySelector('button.btn-mais').click()`);
+    await dormir(700);
+    await clicarId(ev, "acao-buscar");
     await dormir(500);
-    confere(await existe(ev, "buscar-funcao"), `(${tema}) Buscar função abre pela Mais`);
+    confere(await existe(ev, "buscar-funcao"), `(${tema}) Buscar função abre pela Ação`);
   });
   confere(erros.filter(ruido).length === 0, `(${tema}) sem erros de console`);
 }
 
-console.log("Personal: botão + com 7 verbos, Vender desligado explica e o menu de baixo não some");
+console.log("Personal: Ação com os verbos, para todos ou para um aluno, e o menu de baixo não some");
 {
   const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador&tema=escuro`, async ({ ev, esperarTexto, foto, clicarTexto }) => {
-    await esperarTexto("Buscar função", 12000);
-    await ev(`document.querySelector('button[aria-label="Ações rápidas"]').click()`);
+    await esperarTexto("Ver fila", 12000);
+    await ev(`document.querySelector('button.btn-mais').click()`);
     await dormir(700);
-    confere(await existe(ev, "acoes-treinador"), "o + abre");
-    const ids = await ev(`[...document.querySelectorAll('[data-testid^="acao-"]')].map((e) => e.getAttribute('data-testid').slice(5)).join(',')`);
-    confere(ids === "atender,treino,avaliar,video-aluno,avisar,cobrar,vender", `7 verbos na ordem (${ids})`);
-    const nomes = await ev(`[...document.querySelectorAll('[data-testid^="acao-"]')].map((e) => e.innerText.trim().replace(/\\s+/g, ' ')).join('|')`);
-    confere(/Atender agora/.test(nomes) && /Vídeo para o aluno/.test(nomes) && /Montar ou atribuir treino/.test(nomes), `os nomes ensinam (${nomes})`);
-    await foto("mais-botao-escuro");
-    await clicarId(ev, "acao-atender");
+    confere(await existe(ev, "acoes-treinador"), "Ação abre");
+    const ids = await ev(`[...document.querySelectorAll('[data-testid^="acao-"]')].filter((e) => !/^acao-(para-quem|tipo|porque|buscar|outro-aluno)$/.test(e.getAttribute('data-testid'))).map((e) => e.getAttribute('data-testid').slice(5)).join(',')`);
+    confere(ids === "atender,treino,avaliar,video-aluno,avisar,cobrar,vender,marcar,ficha", `os verbos na ordem, com o principal primeiro (${ids})`);
+    const nomes = await ev(`[...document.querySelectorAll('[data-testid^="acao-"]')].filter((e) => !/^acao-(para-quem|tipo|porque|buscar|outro-aluno)$/.test(e.getAttribute('data-testid'))).map((e) => e.innerText.trim().replace(/\\s+/g, ' ')).join('|')`);
+    confere(/Atender agora/.test(nomes) && /Vídeo para /.test(nomes) && /Montar ou atribuir treino/.test(nomes), `os nomes ensinam (${nomes})`);
+    await foto("acao-escuro");
+    await ev(`[...document.querySelectorAll('[data-testid="acao-para-quem"] button')].find((b) => b.innerText.trim() === 'Todos').click()`);
+    await dormir(300);
+    await clicarId(ev, "acao-avaliar");
     await dormir(600);
-    confere(await existe(ev, "escolher-aluno"), "Atender agora pergunta para quem");
+    confere(await existe(ev, "escolher-aluno"), "com Todos, o verbo que precisa de um nome pergunta para quem");
     await ev(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`);
     await dormir(700);
     const visivel = await ev(`(() => { const n = document.querySelector('nav[aria-label="Menu principal"]'); return !!n && n.getBoundingClientRect().height > 20 && n.getAttribute('data-teclado') !== '1'; })()`);
@@ -116,9 +120,9 @@ console.log("Vender desligado: continua à vista, apagado, com a explicação e 
     confere((await ev(`document.querySelector('button[role="switch"][aria-label="Vender aula avulsa e pacote"]').getAttribute('aria-checked')`)) === "false", "a regra desliga");
     await ev(`history.pushState({}, "", "/treinador"); window.dispatchEvent(new PopStateEvent("popstate"))`);
     await dormir(1500);
-    await ev(`document.querySelector('button[aria-label="Ações rápidas"]').click()`);
+    await ev(`document.querySelector('button.btn-mais').click()`);
     await dormir(700);
-    confere(await existe(ev, "acao-vender"), "o verbo Vender não some do botão +");
+    confere(await existe(ev, "acao-vender"), "o verbo Vender não some da Ação");
     confere(await existe(ev, "vender-desligado"), "aparece a explicação de que está desligado");
     confere(await existe(ev, "ligar-vender"), "e o botão para ligar em Regras");
     await foto("vender-desligado");
@@ -131,10 +135,10 @@ console.log("Vender desligado: continua à vista, apagado, com a explicação e 
 
 console.log("Nomes que ensinam (menu, tela e aviso)");
 {
-  const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/atencao&tema=escuro`, async ({ ev, esperarTexto }) => {
-    confere(await esperarTexto("Retenção e pendências", 12000), "Atenção ganha o subtítulo retenção e pendências");
+  const { erros } = await sessao(`${base}?demo=treinador&ir=${encodeURIComponent("/treinador?fila=1")}&tema=escuro`, async ({ ev, esperarTexto }) => {
+    confere(await esperarTexto("Fila de decisões", 12000), "o que era Atenção chama Fila de decisões");
   });
-  confere(erros.filter(ruido).length === 0, "Atenção sem erros de console");
+  confere(erros.filter(ruido).length === 0, "fila sem erros de console");
 }
 {
   const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/treinos&tema=escuro`, async ({ ev, esperarTexto }) => {
@@ -172,10 +176,12 @@ console.log("Nomes que ensinam (menu, tela e aviso)");
 }
 {
   const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador&tema=escuro`, async ({ ev, esperarTexto }) => {
-    await esperarTexto("Buscar função", 12000);
-    const rotulos = await ev(`[...document.querySelectorAll('header button, header a')].map((b) => b.innerText.trim()).filter(Boolean).join('|')`);
-    confere(/Avisos/.test(rotulos) && /Conta/.test(rotulos), `os ícones do topo têm nome escrito (${rotulos})`);
-    confere(await esperarTexto("Comece por aqui", 4000), "checklist de valor aparece em conta nova");
+    await esperarTexto("Ver fila", 12000);
+    const rotulos = await ev(`[...document.querySelectorAll('header button, header a')].map((b) => b.getAttribute('aria-label') || b.innerText.trim()).filter(Boolean).join('|')`);
+    confere(/Menu da conta/.test(rotulos) && /Buscar função/.test(rotulos) && /Avisos/.test(rotulos), `o topo da Hoje tem conta, busca e avisos, com nome (${rotulos})`);
+    await ev(`document.querySelector('[data-testid="ver-fila"]').click()`);
+    await dormir(600);
+    confere(await esperarTexto("Comece por aqui", 4000), "checklist de valor aparece em conta nova, em Ver fila");
     confere(await ev(`document.body.innerText.includes('Atender e treinar:')`), "o primeiro trabalho é Atender e treinar");
   });
   confere(erros.filter(ruido).length === 0, "Hoje sem erros de console");

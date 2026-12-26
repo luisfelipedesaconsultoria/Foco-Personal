@@ -91,14 +91,17 @@ console.log("Personal: Montar treino abre a folha com a periodização de treino
   confere(!erros.some(ruido), "sem erros de console");
 }
 
-console.log("Personal: Montar treino pelo botão + abre a mesma folha na ficha do aluno");
+console.log("Personal: Montar treino pela Ação abre a mesma folha na ficha do aluno");
 {
   const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador&tema=escuro`, async ({ ev, esperarTexto }) => {
-    await esperarTexto("Olá,", 12000);
+    await esperarTexto("Ver fila", 12000);
     await dormir(600);
-    await ev(`document.querySelector('button[aria-label="Ações rápidas"]').click()`);
-    await dormir(500);
-    await ev(`[...document.querySelectorAll('[data-testid="acoes-treinador"] button')].find((b) => b.innerText.trim() === 'Montar ou atribuir treino').click()`);
+    await ev(`document.querySelector('button.btn-mais').click()`);
+    await dormir(900);
+    // Com "Todos", o verbo pergunta para quem.
+    await ev(`[...document.querySelectorAll('[data-testid="acao-para-quem"] button')].find((b) => b.innerText.trim() === 'Todos').click()`);
+    await dormir(300);
+    await ev(`document.querySelector('[data-testid="acao-treino"]').click()`);
     await dormir(500);
     await ev(`document.querySelector('[data-testid="escolher-aluno"] button').click()`);
     await dormir(700);

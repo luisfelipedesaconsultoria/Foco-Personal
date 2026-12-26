@@ -39,10 +39,10 @@ const contraste = (a, b) => {
 {
   console.log("Personal: folha de ações rápidas");
   const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador&tema=escuro`, async ({ ev, cmd, esperarTexto, foto }) => {
-    await esperarTexto("Hoje", 12000);
+    await esperarTexto("Ver fila", 12000);
     await cmd("Emulation.setEmulatedMedia", { features: [{ name: "pointer", value: "coarse" }] });
     const abrir = async () => {
-      await ev(`document.querySelector('button[aria-label="Ações rápidas"]').focus(); document.querySelector('button[aria-label="Ações rápidas"]').click()`);
+      await ev(`document.querySelector('button.btn-mais').focus(); document.querySelector('button.btn-mais').click()`);
       await dormir(700);
     };
     const existe = () => ev(`!!document.querySelector('[role=dialog]')`);
@@ -67,7 +67,7 @@ const contraste = (a, b) => {
     confere(durante !== null && durante !== "none", "a folha ainda está na tela e descendo logo após o Escape (saída animada)");
     await dormir(500);
     confere(!(await existe()), "a folha some depois da saída");
-    confere(await ev(`document.activeElement?.getAttribute('aria-label') === 'Ações rápidas'`), "o foco volta ao botão +");
+    confere(await ev(`!!document.activeElement?.classList.contains('btn-mais')`), "o foco volta ao botão Ação");
 
     // Arrastar a alça um pouco e soltar: volta ao lugar.
     await abrir();

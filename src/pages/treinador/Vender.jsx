@@ -95,7 +95,7 @@ export default function Vender() {
       <Titulo>Vender aulas</Titulo>
       {!vendasLigadas(treinador?.regras) && (
         <div className="mt-3" data-testid="vender-desligado">
-          <TextoDestacado compacto texto={"Vender está desligado nas suas regras. Ligue para o botão Vender voltar a ficar disponível no botão +."} />
+          <TextoDestacado compacto texto={"Vender está desligado nas suas regras. Ligue para o botão Vender voltar a ficar disponível em Ação."} />
           <BotaoPequeno onClick={() => navigate("/treinador/regras")} className="mt-2">Ligar em Regras</BotaoPequeno>
         </div>
       )}

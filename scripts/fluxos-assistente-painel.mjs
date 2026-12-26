@@ -17,9 +17,9 @@ const pequenos = (raiz) => `JSON.stringify([...document.querySelectorAll('${raiz
 
 for (const tema of ["escuro", "claro"]) {
   console.log(`Personal: painel O que o sistema já preparou (${tema}, 390×844)`);
-  const { erros } = await sessao(`${base}?demo=treinador&ir=${encodeURIComponent("/treinador/atencao")}&tema=${tema}`, async ({ ev, esperarTexto, temTexto, foto }) => {
-    confere(await esperarTexto("O sistema já preparou 6 ações", 15000), "a Atenção avisa quantas ações o sistema deixou prontas");
-    await ev(`document.querySelector('[data-testid="atencao-preparado"] button').click()`);
+  const { erros } = await sessao(`${base}?demo=treinador&ir=${encodeURIComponent("/treinador?fila=1")}&tema=${tema}`, async ({ ev, esperarTexto, temTexto, foto }) => {
+    confere(await esperarTexto("O sistema já preparou 6 ações", 15000), "Ver fila avisa quantas ações o sistema deixou prontas");
+    await ev(`document.querySelector('[data-testid="fila-preparado"]').click()`);
     confere(await esperarTexto("O que o sistema já preparou", 8000), "o link abre o painel");
     confere(await esperarTexto("6 ações prontas para você", 8000), "o painel conta as ações");
     await dormir(400);

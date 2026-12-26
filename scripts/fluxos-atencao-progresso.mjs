@@ -1,7 +1,7 @@
 // Radar de Atenção, avisos de cuidado, prova de progresso e aceite dos combinados (modo demonstração).
 //   1) VITE_ENABLE_DEMO=true npx vite --port 5199 --strictPort
 //   2) node scripts/fluxos-atencao-progresso.mjs [pasta-de-fotos]
-import { sessao, dormir } from "./edge.mjs";
+import { sessao, dormir, trazerDecisao, textoDoCartao } from "./edge.mjs";
 
 const base = "http://localhost:5199/";
 let falhas = 0;
@@ -14,23 +14,33 @@ const caminho = (ev) => ev(`location.pathname`);
 const interruptor = (ev, rotulo) => ev(`document.querySelector('button[role="switch"][aria-label=${JSON.stringify(rotulo)}]')?.getAttribute('aria-checked')`);
 const clicaRotulo = (ev, rotulo) => ev(`(() => { const e = document.querySelector('[aria-label=${JSON.stringify(rotulo)}]'); if (!e) return false; e.click(); return true; })()`);
 
-console.log("Personal: Atenção com novos motivos e avisos de cuidado");
+console.log("Personal: fila com os motivos de atenção e os avisos de cuidado");
 {
-  const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/atencao&tema=escuro`, async ({ abrirRecolhidos, ev, esperarTexto, temTexto, foto }) => {
-    await esperarTexto("Mensalidade atrasada há", 12000);
-    confere(await temTexto("faltas"), "mostra o motivo de faltas seguidas");
-    confere(await temTexto("check-in"), "mostra o motivo de parou o check-in");
-    confere(await temTexto("Último contato") || (await temTexto("contato")), "mostra quando foi o último contato");
-    confere(await temTexto("Cuidar dos alunos"), "seção de avisos de cuidado");
-    confere((await temTexto("Aniversário hoje")) && (await temTexto("Voltou a treinar")), "sugestões de aniversário e retorno");
+  const { erros } = await sessao(`${base}?demo=treinador&ir=${encodeURIComponent("/treinador?fila=1")}&tema=escuro`, async ({ abrirRecolhidos, ev, esperarTexto, temTexto, foto }) => {
+    await esperarTexto("Fila de decisões", 12000);
+    await dormir(800);
+    const linhas = () => ev(`[...document.querySelectorAll('[data-testid="fila-item"]')].map((b) => b.innerText.replace(/\\n/g, ' ')).join(' | ')`);
+    const antes = await linhas();
+    confere(/faltas/i.test(antes), "mostra o motivo de faltas seguidas");
+    confere(/check-in/i.test(antes), "mostra o motivo de parou o check-in");
+    confere(/Aniversário hoje/.test(antes) && /Voltou a treinar/.test(antes), "avisos de cuidado de aniversário e retorno estão na fila");
     await foto("atencao-radar-cuidado");
 
-    confere(await clicaRotulo(ev, "Enviar aviso de cuidado para Rebeca Vaz"), "enviar o aviso de aniversário pelo app");
+    confere(await trazerDecisao(ev, "Aniversário hoje"), "o aviso de aniversário vira o cartão da vez");
+    await ev(`document.querySelector('[data-testid="decisao-primario"]').click()`);
     await dormir(900);
-    confere(!(await temTexto("Aniversário hoje")), "a sugestão enviada sai da lista");
+    confere(await trazerDecisao(ev, "Voltou a treinar"), "o aviso de retorno vira o cartão da vez");
+    await ev(`document.querySelector('[data-testid="decisao-secundario"]').click()`);
+    await dormir(600);
     confere(await clicaRotulo(ev, "Dispensar sugestão para João Pedro"), "dispensar a sugestão de retorno");
     await dormir(900);
-    confere(!(await temTexto("Voltou a treinar")), "a sugestão dispensada sai da lista");
+    await ev(`document.querySelector('[data-testid="ver-fila"]').click()`);
+    await dormir(600);
+    const depois = await linhas();
+    confere(!/Aniversário hoje/.test(depois), "a sugestão enviada sai da fila");
+    confere(!/Voltou a treinar/.test(depois), "a sugestão dispensada sai da fila");
+    confere(await trazerDecisao(ev, "Faltas"), "um aluno com faltas vira o cartão da vez");
+    confere(/contato/i.test(await textoDoCartao(ev)), "o cartão mostra quando foi o último contato");
   });
   confere(!erros.some(ruido), "sem erros de console");
 }
@@ -38,7 +48,7 @@ console.log("Personal: Atenção com novos motivos e avisos de cuidado");
 console.log("Personal: regras do radar, cuidado e aceite");
 {
   const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/combinados&tema=escuro`, async ({ abrirRecolhidos, ev, clicarTexto, esperarTexto, temTexto, foto }) => {
-    await esperarTexto("Quem aparece em Atenção", 12000);
+    await esperarTexto("Quem entra na fila da Hoje", 12000);
     await abrirRecolhidos();
     for (const t of ["Avisos de cuidado", "Confirmar os combinados", "Guarda dos vídeos de correção"]) confere(await temTexto(t), `tela: ${t}`);
     await ev(`[...document.querySelectorAll('[aria-label="Guardar o vídeo por"] button')].find((b) => b.innerText.includes('30 dias')).click()`);
@@ -57,7 +67,7 @@ console.log("Personal: regras do radar, cuidado e aceite");
 console.log("Personal: exceções do aluno e prova de progresso");
 {
   const { erros } = await sessao(`${base}?demo=treinador&ir=${encodeURIComponent("/treinador/alunos/demo-1?aba=combinados")}&tema=escuro`, async ({ abrirRecolhidos, ev, esperarTexto, temTexto, foto }) => {
-    await esperarTexto("Lista Atenção para ele", 12000);
+    await esperarTexto("Quando entra na sua fila", 12000);
     for (const t of ["Avisos de cuidado", "Confirmação dos combinados"]) confere(await temTexto(t), `aba Combinados: ${t}`);
     await foto("combinados-aluno-aceite");
   });

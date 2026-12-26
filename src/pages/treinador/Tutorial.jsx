@@ -12,5 +12,5 @@ export default function TutorialTreinador() {
   const [params, setParams] = useSearchParams();
   const atual = params.get("aba") === "marketing" ? "marketing" : "uso";
   const trocar = (aba) => setParams(aba === "uso" ? {} : { aba }, { replace: true });
-  return <Tutorial key={atual} conteudo={atual === "marketing" ? GUIA_MARKETING : TUTORIAL_PERSONAL} voltar={{ to: "/treinador/mais", rotulo: "Mais" }} abas={{ lista: ABAS, atual, trocar }} />;
+  return <Tutorial key={atual} conteudo={atual === "marketing" ? GUIA_MARKETING : TUTORIAL_PERSONAL} voltar={{ to: "/treinador/negocio", rotulo: "Negócio" }} abas={{ lista: ABAS, atual, trocar }} />;
 }

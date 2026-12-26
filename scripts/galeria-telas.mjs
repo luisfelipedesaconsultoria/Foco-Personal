@@ -8,7 +8,7 @@ const tema = process.argv[3] || "escuro";
 const so = process.argv[4];
 const planos = {
   aluno: ["/aluno", "/aluno/treino", "/aluno/avaliacao", "/aluno/perfil", "/aluno/pagamentos", "/aluno/checkin", "/aluno/avisos", "/aluno/cardio"],
-  treinador: ["/treinador", "/treinador/atencao", "/treinador/alunos", "/treinador/mais", "/treinador/treinos", "/treinador/financeiro", "/treinador/agenda", "/treinador/comunicar", "/treinador/perfil", "/treinador/automacoes", "/treinador/combinados"],
+  treinador: ["/treinador", "/treinador?fila=1", "/treinador/alunos", "/treinador/negocio", "/treinador/treinos", "/treinador/financeiro", "/treinador/agenda", "/treinador/comunicar", "/treinador/perfil", "/treinador/automacoes", "/treinador/combinados"],
   admin: ["/admin", "/admin/treinadores"],
 };
 for (const [papel, rotas] of Object.entries(planos)) {

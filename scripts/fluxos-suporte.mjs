@@ -21,10 +21,12 @@ const semRolagemLateral = (ev) => ev("document.documentElement.scrollWidth <= wi
 
 // ---------- Personal ----------
 {
-  const { saida, erros } = await sessao(`${base}?demo=treinador&ir=/treinador/mais&tema=escuro`, async ({ ev, temTexto, esperarTexto, clicarTexto, foto }) => {
+  const { saida, erros } = await sessao(`${base}?demo=treinador&ir=/treinador/negocio&tema=escuro`, async ({ ev, temTexto, esperarTexto, clicarTexto, foto }) => {
     const r = {};
-    // A entrada está em Mais > Sua conta e mostra o selo de resposta nova.
-    r.entrada = await esperarTexto("Fale com a administração");
+    // A entrada está em Negócio > Sua conta e mostra quantas respostas novas há.
+    await esperarTexto("Sua conta", 12000);
+    await dormir(900);
+    r.entrada = await ev(`[...document.querySelectorAll('[data-testid="negocio-conta"] button')].some((b) => /Suporte/.test(b.innerText) && /resposta/.test(b.innerText))`);
     await foto("60-mais-suporte");
     await clicarTexto("Suporte", { seletor: "button" });
     r.lista = await esperarTexto("Seus chamados");
@@ -66,7 +68,7 @@ const semRolagemLateral = (ev) => ev("document.documentElement.scrollWidth <= wi
     r.lateral2 = await semRolagemLateral(ev);
     return r;
   });
-  confere("Suporte aparece em Mais > Sua conta com o selo de resposta nova", saida.entrada);
+  confere("Suporte aparece em Negócio > Sua conta com as respostas novas", saida.entrada);
   confere("Lista mostra o chamado respondido e os assuntos", saida.lista && saida.respondido);
   confere("Os 9 assuntos de um toque existem e têm alvo de 44 px ou mais", saida.assuntos === 9 && saida.alvos);
   confere("O assunto abre a mensagem já escrita e só libera o envio depois de completar", saida.modelo && saida.travado && saida.liberado);

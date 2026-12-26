@@ -65,7 +65,7 @@ export default function MensagensEAvisos() {
   const abas = ABAS.map(([k, r]) => [k, k === "receber" && esperando > 0 ? `${r} · ${esperando}` : r]);
   return (
     <div className="px-[18px] pt-5 pb-8 page-enter" data-testid="mensagens-e-avisos">
-      <NoCampo><BotaoVoltar onClick={() => navigate("/treinador/mais")} sobreCampo>Mais</BotaoVoltar></NoCampo>
+      <NoCampo><BotaoVoltar onClick={() => navigate("/treinador/negocio")} sobreCampo>Negócio</BotaoVoltar></NoCampo>
       <Titulo>Mensagens, vídeos e avisos</Titulo>
       <AbasCampo abas={abas} valor={aba} onChange={trocar} rotulo="Mensagens, vídeos e avisos" />
       <div className="mt-4">

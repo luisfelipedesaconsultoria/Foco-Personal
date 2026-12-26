@@ -18,9 +18,9 @@ export const GUIA_MARKETING = {
           para: "Faturar com o sistema é percorrer sempre o mesmo caminho: ser encontrado, converter o contato em aluno, entregar valor que ele enxerga, mantê-lo e receber indicações. Cada passo tem ferramentas prontas no app.",
           como: [
             "1. Atrair: sua página pública e de vendas, código e QR de convite, imagens de resultado para o Instagram.",
-            "2. Converter: a fila Quem pediu para treinar (em Atenção), a avaliação como porta de entrada e planos com preço claro.",
+            "2. Converter: os pedidos de quem quer treinar (na fila da Hoje), a avaliação como porta de entrada e planos com preço claro.",
             "3. Entregar: avaliação, prova de progresso, check-in diário, relatório e o atendimento com bracelete.",
-            "4. Reter: as listas Atenção e Retenção, o fim de ciclo, os avisos de cuidado e a cobrança automática.",
+            "4. Reter: a fila da Hoje, a lista de quem está sumindo, o fim de ciclo, os avisos de cuidado e a cobrança automática.",
             "5. Indicar: a prova de progresso e o card de atleta que o aluno compartilha, e o convite individual.",
           ],
           ganho: "Não precisa fazer tudo de uma vez: comece pelo passo em que você mais perde dinheiro hoje.",
@@ -30,11 +30,11 @@ export const GUIA_MARKETING = {
           para: "Quatro vazamentos comuns e onde o app ajuda a fechar cada um.",
           como: [
             "Gente que pede contato e some: use a fila Quem pediu para treinar e responda no mesmo dia (grupo Converter).",
-            "Aluno que desaparece no segundo ou terceiro mês: O cartão de retenção e a lista da Atenção mostram quem está esfriando antes de ele sair.",
+            "Aluno que desaparece no segundo ou terceiro mês: O cartão de retenção e a fila da Hoje mostram quem está esfriando antes de ele sair.",
             "Mensalidade atrasada: cobrança automática, lembretes e Pix no app (grupo Reter).",
             "Agenda com buraco: avaliações avulsas, turmas com bracelete e eventos com vagas (grupo Produtos).",
           ],
-          rota: "/treinador/atencao",
+          rota: "/treinador?fila=1",
         },
         {
           nome: "Seus números e sua meta do mês",
@@ -58,7 +58,7 @@ export const GUIA_MARKETING = {
           nome: "Sua página pública (o link do Instagram)",
           para: "Um endereço seu (/t/seu-nome) para colocar na bio. Quem gostou do seu conteúdo pede contato ali, sem você precisar passar telefone em comentário.",
           como: [
-            "Em Mais > Sua página pública, ligue a página (ela nasce desligada), escolha o endereço, a foto e a frase de apresentação.",
+            "Em Negócio > Sua página pública, ligue a página (ela nasce desligada), escolha o endereço, a foto e a frase de apresentação.",
             "Cadastre até 6 serviços com nome, descrição e preço (você decide se mostra os preços) e o seu WhatsApp para o botão de contato.",
             "Cada pedido vira um interessado: chega um aviso para você e ele entra na fila Quem pediu para treinar.",
             "Coloque o link na bio do Instagram, na assinatura do WhatsApp e nos stories, sempre com uma chamada clara: “Quero treinar com você”.",
@@ -95,7 +95,7 @@ export const GUIA_MARKETING = {
           nome: "Aula experimental com bracelete",
           para: "Na aula ao vivo, você pode incluir uma pessoa só por aquela aula, sem cadastro. Ela vê a própria frequência cardíaca, a zona e as calorias na tela da turma, e isso impressiona.",
           como: [
-            "Abra a aula (botão + ou Agenda), toque em Adicionar bracelete, escolha Só desta aula e informe a idade; a FC máxima e as zonas saem dela, e peso e FC medida são opcionais.",
+            "Abra a aula (botão Ação ou Agenda), toque em Adicionar bracelete, escolha Só desta aula e informe a idade; a FC máxima e as zonas saem dela, e peso e FC medida são opcionais.",
             "Convide amigos de alunos e seguidores locais para uma aula-teste gratuita ou com preço simbólico, com vagas limitadas.",
             "Ao final, mande a mensagem de convite com o link da sua página. Quem não tem cadastro não fica no histórico de ninguém, então peça o WhatsApp antes de começar.",
           ],
@@ -106,7 +106,7 @@ export const GUIA_MARKETING = {
           nome: "Resultado em imagem para o Instagram",
           para: "O app gera imagens prontas, nos formatos story, feed e quadrado, a partir dos dados reais do aluno.",
           como: [
-            "Relatório do período (Mais > Mensagens e avisos > Enviar): semana de treino ou comparação de avaliações; envie ao aluno e deixe-o postar marcando você.",
+            "Relatório do período (Negócio > Mensagens, vídeos e avisos > Enviar): semana de treino ou comparação de avaliações; envie ao aluno e deixe-o postar marcando você.",
             "Prova de progresso (na ficha do aluno): o destaque do aluno em um número, mais medidas, cargas e foto antes e depois lado a lado.",
             "O aluno escolhe se os números pessoais aparecem no cartão: respeite e ofereça a versão sem números.",
             "Conquistas: o card de atleta que o aluno gera e compartilha (sequência de treinos, nível e metas).",
@@ -134,16 +134,16 @@ export const GUIA_MARKETING = {
       itens: [
         {
           nome: "Responda o interessado em minutos",
-          para: "O pedido chega pela página, por um aviso e pela fila Quem pediu para treinar na Atenção, com botão de WhatsApp e mensagem pronta.",
+          para: "O pedido chega pela página, por um aviso e pela fila da Hoje, com botão de WhatsApp e mensagem pronta.",
           como: [
             "Toque em Chamar no WhatsApp: a mensagem de abertura já vai com o nome da pessoa; ajuste e envie.",
             "Depois da primeira conversa, toque em Cadastrar como aluno, em Enviar convite do app ou em Descartar.",
-            "Quem você chamou e não virou aluno volta para a Atenção depois de alguns dias, dizendo há quantos dias você o chamou, para você retomar ou encerrar. O prazo é escolha sua em Regras e combinados.",
+            "Quem você chamou e não virou aluno volta para a fila depois de alguns dias, dizendo há quantos dias você o chamou, para você retomar ou encerrar. O prazo é escolha sua em Regras e combinados.",
             "Responder em até uma hora multiplica a chance de fechar: o interesse esfria rápido.",
           ],
           ganho: "Nenhum contato se perde no meio das conversas: a fila lembra de quem ainda não decidiu.",
           mensagem: "Oi, [nome]! Aqui é o [seu nome], personal. Vi seu pedido e fiquei feliz com o contato. Para eu indicar o melhor caminho, me conta em uma frase: qual é o seu objetivo e quantas vezes por semana você consegue treinar?",
-          rota: "/treinador/atencao",
+          rota: "/treinador?fila=1",
         },
         {
           nome: "O diagnóstico de treino como primeira entrega",
@@ -151,7 +151,7 @@ export const GUIA_MARKETING = {
           como: [
             "Deixe ligada, em Convidar alunos, a regra Pedir o perfil de treino ao aluno novo: o formulário abre logo depois do termo de saúde.",
             "Quando ele responder, você recebe um aviso. Tocar nele abre a periodização já sugerida: você confere o que o sistema assumiu onde ele deixou em branco, ajusta e atribui.",
-            "Quem pediu para treinar e ainda não respondeu aparece em Atenção com o botão Pedir diagnóstico: um toque e ele recebe o aviso.",
+            "Quem pediu para treinar e ainda não respondeu aparece na fila da Hoje com o botão Pedir diagnóstico: um toque e ele recebe o aviso.",
             "O sistema já confere o treino contra as dores e o que o aluno quer evitar, sugere as trocas e escreve o porquê do treino. Mostre isso: o aluno vê que alguém olhou para ele, não para um modelo pronto.",
             "Conte isso na venda: \"você responde 2 minutos e eu monto o seu treino pelas suas respostas, dores e rotina\". Mostra método e cuidado antes do primeiro treino.",
           ],
@@ -269,7 +269,7 @@ export const GUIA_MARKETING = {
           para: "O aluno do tipo consultoria treina no app, sem horário marcado, e você acompanha à distância.",
           como: [
             "O aluno recebe o treino no celular, registra séries e cargas, grava vídeos de técnica para correção e manda mensagens.",
-            "Você acompanha pela lista Atenção, pelo check-in diário (energia, sono, humor e dor) e pela caixa de entrada, sem depender de agenda.",
+            "Você acompanha pela fila da Hoje, pelo check-in diário (energia, sono, humor e dor) e pela caixa de entrada, sem depender de agenda.",
             "Planos trimestral e semestral combinam bem com consultoria: o aluno se compromete e você planeja o seu tempo.",
             "Use o recado em vídeo para o aluno sentir presença: dois minutos por semana, gravados uma vez para todos.",
           ],
@@ -355,17 +355,17 @@ export const GUIA_MARKETING = {
           para: "O aluno responde em 15 segundos como está (energia, sono, humor e dor) e você vê o padrão na ficha.",
           como: [
             "No topo do Resumo da ficha, o gráfico mostra os últimos 7 dias, com avisos de sono baixo, queda de energia, dor repetida e melhora.",
-            "Quando o alerta aparece na lista Atenção, mande uma mensagem curta: “vi que seu sono caiu, quer aliviar o treino de amanhã?”.",
+            "Quando o alerta aparece na fila da Hoje, mande uma mensagem curta: “vi que seu sono caiu, quer aliviar o treino de amanhã?”.",
             "O check-in que você registra no presencial entra no mesmo histórico, e o aluno também enxerga.",
           ],
           ganho: "Cuidado visto e antecipado é o que faz o aluno dizer que o seu acompanhamento é diferente.",
-          rota: "/treinador/atencao",
+          rota: "/treinador?fila=1",
         },
         {
           nome: "Dicas do personal: presença que não depende de você",
           para: "Você escreve (ou escolhe entre as sugestões prontas) dicas curtas e o app as entrega nos dias que você marcar, para cada aluno conforme o nível e o objetivo dele.",
           como: [
-            "Em Mais > Mensagens e avisos > Enviar > Dica, toque em Adicionar todas nas sugestões prontas (mais de 100, de treino, alimentação, rotina, comportamento, recuperação, motivação, saúde e cardio) ou escreva as suas, escolha para quem vão (iniciantes, quem quer emagrecer, avançados…) e os dias da semana.",
+            "Em Negócio > Mensagens, vídeos e avisos > Enviar > Dica, toque em Adicionar todas nas sugestões prontas (mais de 100, de treino, alimentação, rotina, comportamento, recuperação, motivação, saúde e cardio) ou escreva as suas, escolha para quem vão (iniciantes, quem quer emagrecer, avançados…) e os dias da semana.",
             "O aluno recebe uma dica por dia marcado, toca no aviso e abre Conta > Dicas do seu personal, onde lê todas as que combinam com ele. Não há limite: ele só vê uma dica repetida depois de passar por todas.",
             "Preencha o nível e o objetivo na ficha de cada aluno: é isso que faz a dica certa chegar à pessoa certa.",
             "Use as dicas para reforçar o que você ensina: técnica, rotina, comportamento, sono, alimentação geral, motivação e o uso do app.",
@@ -399,13 +399,13 @@ export const GUIA_MARKETING = {
     {
       id: "reter",
       titulo: "Reter e vender mais ao mesmo aluno",
-      resumo: "Atenção, fim de ciclo, cuidado e cobrança",
+      resumo: "Fila da Hoje, fim de ciclo, cuidado e cobrança",
       itens: [
         {
           nome: "O assistente prepara a conversa certa na hora certa",
           para: "O app lê o que o aluno contou e fez e deixa pronta a mensagem de boas-vindas, de retomada ou de marco da meta. Você aprova em um toque.",
           como: [
-            "Abra o painel \"O que o sistema já preparou\" na Atenção: cada cartão traz o motivo, o texto pronto e o botão de enviar.",
+            "Abra o painel \"O que o sistema já preparou\" em Ver fila, na Hoje: cada cartão traz o motivo, o texto pronto e o botão de enviar.",
             "Aluno novo recebe boas-vindas com um começo leve; quem ainda não treinou ou está abaixo do ritmo recebe a retomada antes de sumir.",
             "Metade do caminho, reta final e última semana da meta viram mensagens de marco: o aluno sente que alguém acompanha o objetivo dele.",
             "Em Regras e combinados, Assistente, escolha o que fica em Perguntar, o que o app envia Sozinho e o que fica Desligado.",
@@ -415,21 +415,21 @@ export const GUIA_MARKETING = {
           rota: "/treinador/preparado",
         },
         {
-          nome: "Atenção e Retenção na sua rotina",
-          para: "Um aluno que sai custa três vezes mais do que um que fica. A lista Atenção mostra quem precisa de você e já traz a mensagem pronta.",
+          nome: "A fila da Hoje na sua rotina",
+          para: "Um aluno que sai custa três vezes mais do que um que fica. A fila da Hoje mostra quem precisa de você e já traz a mensagem pronta.",
           como: [
-            "Abra a Atenção todo dia: pagamento, sumiu, faltas, treina menos, sem check-in, ciclo terminou, saúde e check-in diário.",
+            "Abra a Hoje todo dia: pagamento, sumiu, faltas, treina menos, sem check-in, ciclo terminou, saúde e check-in diário.",
             "Toque em Enviar aviso: o aluno vai para Já chamados e a lista espera a resposta por alguns dias, depois volta dizendo há quantos dias você o chamou.",
             "Retenção separa os alunos em dia, esfriando (7 a 13 dias sem treinar) e em risco (14 ou mais): converse com quem esfria antes que vire risco.",
             "Em Voltaram depois do seu contato, veja o resultado das suas mensagens.",
           ],
           ganho: "Recuperar um aluno em risco vale mais do que captar um novo.",
-          rota: "/treinador/atencao",
+          rota: "/treinador?fila=1",
           mensagem: "Oi, [nome]! Senti sua falta nos treinos desta semana. Está tudo bem? Se a rotina apertou, posso ajustar o treino para uma versão mais curta e você não perde o ritmo.",
         },
         {
           nome: "Fim de ciclo é hora de renovar",
-          para: "Quando o ciclo da periodização termina, a Atenção mostra “Ciclo terminou” com a aderência do aluno e a sugestão do próximo ciclo.",
+          para: "Quando o ciclo da periodização termina, a fila da Hoje mostra “Ciclo terminou” com a aderência do aluno e a sugestão do próximo ciclo.",
           como: [
             "Aderência a partir do mínimo que você definiu (padrão 70%): sugere progredir. Abaixo disso: recomeçar mais leve para reconstruir a constância.",
             "Toque em Renovar ciclo, revise o resultado na montagem do plano e envie o recado ao aluno com a sua conversa.",
@@ -437,13 +437,13 @@ export const GUIA_MARKETING = {
           ],
           ganho: "A renovação acontece no mesmo dia em que o aluno vê o próprio progresso, o melhor momento para fechar.",
           mensagem: "[nome], fechamos mais um ciclo! Você fez [x]% das sessões. Preparei o próximo ciclo, [mais pesado / mais leve para reconstruir o ritmo]. Posso te mostrar amanhã e já marcar a sua reavaliação?",
-          rota: "/treinador/atencao",
+          rota: "/treinador?fila=1",
         },
         {
           nome: "Avisos de cuidado prontos",
           para: "Sugestões que o app monta e você envia em um toque: aniversário, volta após pausa, parabéns pela evolução, resumo do mês e hora de refazer os testes.",
           como: [
-            "Elas aparecem na Atenção, uma vez cada; depois de enviadas ou dispensadas, somem.",
+            "Elas aparecem na fila da Hoje, uma vez cada; depois de enviadas ou dispensadas, somem.",
             "Aniversário precisa da data de nascimento na ficha: preencha ao cadastrar.",
             "Você liga ou desliga cada tipo em Regras e combinados, para todos ou por aluno.",
             "O parabéns pela evolução usa os dados reais da avaliação nova: o elogio é específico, não genérico.",
@@ -538,7 +538,7 @@ export const GUIA_MARKETING = {
           nome: "Rotina semanal de 30 minutos",
           para: "Marketing que funciona é constante. Reserve meia hora por semana, sempre nos mesmos horários.",
           como: [
-            "Segunda: abra Hoje e Atenção; responda os interessados e mande as mensagens de quem esfriou.",
+            "Segunda: abra a Hoje; responda os interessados e mande as mensagens de quem esfriou.",
             "Terça: Financeiro; confira o que está em atraso e o que vence na semana.",
             "Quarta: gere uma imagem de resultado (relatório ou prova de progresso) e publique.",
             "Quinta: peça uma avaliação ou reteste a quem está no prazo e envie provas de progresso.",
@@ -580,7 +580,7 @@ export const GUIA_MARKETING = {
         {
           nome: "Acompanhamento depois de 3 dias",
           para: "A maioria das vendas acontece no segundo ou terceiro contato.",
-          como: ["Envie quando o interessado não respondeu; a fila da Atenção lembra você."],
+          como: ["Envie quando o interessado não respondeu; a fila da Hoje lembra você."],
           mensagem: "Oi, [nome]! Passando para saber se ficou alguma dúvida sobre o treino. Tenho [2] vagas abertas para começar na semana que vem. Quer que eu reserve uma para você?",
         },
         {

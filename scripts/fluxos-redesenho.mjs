@@ -74,19 +74,21 @@ const ruido = (e) => !/favicon|Failed to load resource|net::ERR|googleapis|gstat
 {
   console.log("Treinador");
   const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador&tema=claro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
-    confere(await esperarTexto("por você", 12000), "início Hoje com a Atenção no topo");
-    confere(await temTexto("Olá,"), "saudação no campo do topo");
-    confere((await rotulosNav(ev)) === "Hoje|Atenção|Agenda|Alunos|Mais", `menu do personal: ${await rotulosNav(ev)}`);
-    confere(await ev(`!!document.querySelector('nav[aria-label="Menu principal"] button[aria-label="Ações rápidas"]')`), "botão central (+) no meio do menu");
+    confere(await esperarTexto("Ver fila", 12000), "a Hoje abre na fila de decisões");
+    confere(await ev(`!!document.querySelector('header [data-testid="capa-nome"]')`), "a marca do personal no topo");
+    confere((await rotulosNav(ev)) === "Hoje|Alunos|Agenda|Negócio", `menu do personal: ${await rotulosNav(ev)}`);
+    confere(await ev(`/Ação/.test(document.querySelector('nav[aria-label="Menu principal"] button.btn-mais')?.innerText || '')`), "botão Ação, com nome, no meio do menu");
     confere(!(await temTexto("Ferramentas")) && !(await temTexto("Sala de cardio")), "início sem grade de ferramentas");
-    const linhas = await ev(`document.querySelectorAll("main .divide-y > div").length`);
-    confere(linhas <= 5, `fila com no máximo 5 linhas (${linhas})`);
+    const cartoes = await ev(`document.querySelectorAll('[data-testid="decisao"]').length`);
+    confere(cartoes === 1, `uma decisão por vez na Hoje (${cartoes})`);
     await foto("redesenho-treinador-hoje");
 
-    await ev(`document.querySelector('button[aria-label="Ações rápidas"]').click()`);
-    await dormir(600);
-    for (const a of ["Atender agora", "Avaliar aluno", "Cobrar", "Montar ou atribuir treino", "Avisar", "Vídeo para o aluno", "Vender"]) confere(await temTexto(a), `ação rápida: ${a}`);
-    await clicarTexto("Cobrar", { seletor: "button" });
+    await ev(`document.querySelector('button.btn-mais').click()`);
+    await dormir(900);
+    for (const a of ["Atender agora", "Avaliar", "Cobrar", "Montar ou atribuir treino", "Avisar", "Vídeo para", "Vender aula ou pacote"]) confere(await temTexto(a), `ação rápida: ${a}`);
+    await ev(`[...document.querySelectorAll('[data-testid="acao-para-quem"] button')].find((b) => b.innerText.trim() === 'Todos').click()`);
+    await dormir(300);
+    await ev(`document.querySelector('[data-testid="acao-cobrar"]').click()`);
     await dormir(500);
     confere(await temTexto("para quem?") && (await temTexto("Recentes")), "ação com aluno pergunta 'para quem?' com recentes");
     await clicarTexto("Rebeca Vaz", { seletor: "[role=dialog] button" });

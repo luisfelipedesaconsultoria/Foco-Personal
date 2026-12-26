@@ -1,58 +1,46 @@
-// O mapa de atalhos do app em um lugar só. Regra única (D1): menu inferior = lugares do dia; + = verbos sem casa; Mais = o resto,
-// agrupado; cabeçalho = só sino e aparelho; aba interna = recorte da mesma decisão, nunca função nova. O catálogo "Buscar função"
-// (FUNCOES_TREINADOR e FUNCOES_ALUNO, no fim) é a lista inteira do que o sistema faz, com o nome que ensina e a casa de cada função:
-// é uma busca que aponta para a casa, não um menu a mais, e o teste confere que tudo o que o menu, o + e a Mais oferecem está nele. O que o functions/test/navegacao.test.js confere:
-//   · o + só tem ações (verbos que o personal repete) e nenhuma delas tem casa própria no menu inferior nem na Mais.
-//   · nenhum destino aparece duas vezes entre o + e a Mais e todo destino é uma rota que existe.
-//   · cada grupo cabe em uma linha (menos escolhas, decisão mais rápida: lei de Hick) e o botão principal fica na zona do polegar (lei de Fitts).
+// O mapa de atalhos do app em um lugar só. Menu inferior = os lugares do trabalho (Hoje, Alunos, Agenda, Negócio) e, no meio, "Ação"
+// (os verbos, já com o aluno escolhido). Negócio = dinheiro, crescimento, o que anda sozinho e a conta. A Hoje executa a fila de decisões:
+// não é índice de telas. O catálogo "Buscar função" (FUNCOES_TREINADOR e FUNCOES_ALUNO, no fim) é a lista inteira do que o sistema faz, com o
+// nome que ensina e a casa de cada função: é uma busca que aponta para a casa, não um menu a mais. O que o functions/test/navegacao.test.js confere:
+//   · a Ação só tem verbos que o personal repete; o botão principal fica na zona do polegar (lei de Fitts).
+//   · nenhum destino aparece duas vezes em Negócio e todo destino é uma rota que existe.
+//   · tudo o que o menu, a Ação e o Negócio oferecem está no catálogo.
 
-// Menu inferior do personal: o mesmo no celular e no computador. O selo de assuntos mora em Atenção.
-// `tambem`: telas que pertencem a este item (ficam marcadas enquanto se está nelas).
+// Menu inferior do personal: o mesmo no celular e no computador. São quatro lugares; a Ação fica no meio. Sem selos: o que pede o
+// personal está na fila da Hoje. `tambem`: telas que pertencem a este item (ficam marcadas enquanto se está nelas).
 export const MENU_TREINADOR = [
-  { to: "/treinador", chave: "hoje", rotulo: "Hoje", end: true, tambem: ["/treinador/recibo"] },
-  { to: "/treinador/atencao", chave: "atencao", rotulo: "Atenção", tambem: ["/treinador/ajustes", "/treinador/preparado", "/treinador/retencao"] },
-  { to: "/treinador/agenda", chave: "agenda", rotulo: "Agenda", tambem: ["/treinador/cardio"] },
+  { to: "/treinador", chave: "hoje", rotulo: "Hoje", end: true, tambem: ["/treinador/recibo", "/treinador/ajustes", "/treinador/preparado"] },
   { to: "/treinador/alunos", chave: "alunos", rotulo: "Alunos", tambem: ["/treinador/atendimento", "/treinador/treinos", "/treinador/modelos"] },
+  { to: "/treinador/agenda", chave: "agenda", rotulo: "Agenda", tambem: ["/treinador/cardio"] },
   {
-    to: "/treinador/mais",
-    chave: "mais",
-    rotulo: "Mais",
+    to: "/treinador/negocio",
+    chave: "negocio",
+    rotulo: "Negócio",
     tambem: ["/treinador/suporte", "/treinador/tutorial", "/treinador/mensagens", "/treinador/caixa", "/treinador/videos", "/treinador/comunicar", "/treinador/notificacao", "/treinador/recados", "/treinador/dicas", "/treinador/publicar-relatorio", "/treinador/regras", "/treinador/combinados", "/treinador/automacoes", "/treinador/pagina", "/treinador/convidar", "/treinador/financeiro", "/treinador/vender", "/treinador/avaliacao-avulsa", "/treinador/perfil", "/treinador/plano", "/treinador/contabilidade"],
   },
 ];
 
-// Ações do personal: sete verbos (um em destaque e três grupos de dois). `aluno: true` pergunta "para quem?" antes de abrir (os recentes primeiro);
-// `geral` é a rota para "todos os alunos". `recurso` liga a ação a uma regra do personal: desligada, a ação continua lá, apagada, com a explicação
-// e o caminho para ligar (nunca some em silêncio).
+// Ação do personal: o verbo em destaque e a grade. `aluno: true` precisa de um aluno (escolhido na própria folha); `geral` é a rota
+// para "todos os alunos". `recurso` liga a ação a uma regra do personal: desligada, a ação continua lá, apagada, com a explicação e o
+// caminho para ligar (nunca some em silêncio).
 export const ACOES_TREINADOR = {
   principal: { id: "atender", rotulo: "Atender agora", detalhe: "Abre o treino do dia, as cargas e a presença do aluno.", aluno: true, destino: (id) => `/treinador/atendimento/${id}` },
-  grupos: [
+  acoes: [
+    { id: "treino", rotulo: "Montar ou atribuir treino", aluno: true, destino: (id) => `/treinador/alunos/${id}?acao=treino` },
+    { id: "avaliar", rotulo: "Avaliar aluno", aluno: true, destino: (id) => `/treinador/alunos/${id}?acao=avaliar` },
+    { id: "video-aluno", rotulo: "Vídeo para o aluno", aluno: true, geral: "/treinador/mensagens?aba=enviar&formato=video", destino: (id) => `/treinador/mensagens?aba=enviar&formato=video&aluno=${id}` },
+    { id: "avisar", rotulo: "Avisar", aluno: true, geral: "/treinador/mensagens?aba=enviar", destino: (id) => `/treinador/mensagens?aba=enviar&aluno=${id}` },
+    { id: "cobrar", rotulo: "Cobrar", aluno: true, destino: (id) => `/treinador/financeiro?nova=1&aluno=${id}` },
     {
-      titulo: "Treino e avaliação",
-      acoes: [
-        { id: "treino", rotulo: "Montar ou atribuir treino", aluno: true, destino: (id) => `/treinador/alunos/${id}?acao=treino` },
-        { id: "avaliar", rotulo: "Avaliar aluno", aluno: true, destino: (id) => `/treinador/alunos/${id}?acao=avaliar` },
-      ],
+      id: "vender",
+      rotulo: "Vender aula ou pacote",
+      geral: "/treinador/vender",
+      aluno: true,
+      destino: (id) => `/treinador/vender?aluno=${id}`,
+      recurso: { chave: "vendas", desligado: "Vender está desligado. Ligue para vender aula avulsa e pacote de aulas.", ligar: "/treinador/regras", ligarRotulo: "Ligar em Regras" },
     },
-    {
-      titulo: "Falar com o aluno",
-      acoes: [
-        { id: "video-aluno", rotulo: "Vídeo para o aluno", aluno: true, geral: "/treinador/mensagens?aba=enviar&formato=video", destino: (id) => `/treinador/mensagens?aba=enviar&formato=video&aluno=${id}` },
-        { id: "avisar", rotulo: "Avisar", aluno: true, geral: "/treinador/mensagens?aba=enviar", destino: (id) => `/treinador/mensagens?aba=enviar&aluno=${id}` },
-      ],
-    },
-    {
-      titulo: "Receber",
-      acoes: [
-        { id: "cobrar", rotulo: "Cobrar", aluno: true, destino: (id) => `/treinador/financeiro?nova=1&aluno=${id}` },
-        {
-          id: "vender",
-          rotulo: "Vender",
-          destino: () => "/treinador/vender",
-          recurso: { chave: "vendas", desligado: "Vender está desligado. Ligue para vender aula avulsa e pacote de aulas.", ligar: "/treinador/regras", ligarRotulo: "Ligar em Regras" },
-        },
-      ],
-    },
+    { id: "marcar", rotulo: "Marcar horário", aluno: true, geral: "/treinador/agenda?marcar=1", destino: (id) => `/treinador/agenda?marcar=1&aluno=${id}` },
+    { id: "ficha", rotulo: "Abrir a ficha", aluno: true, geral: "/treinador/alunos", destino: (id) => `/treinador/alunos/${id}` },
   ],
 };
 
@@ -68,52 +56,57 @@ export const ACOES_ALUNO = {
   ],
 };
 
-// A tela Mais do personal na ordem em que o negócio acontece: crescer, entregar e reter, receber, conta.
-export const BLOCOS_MAIS = [
-  {
-    chave: "crescer",
-    titulo: "Crescer",
-    itens: [
-      { to: "/treinador/pagina", icone: "megafone", nome: "Sua página pública", detalhe: "Endereço para o Instagram e pedidos de quem quer treinar" },
-      { to: "/treinador/convidar", icone: "convidar", nome: "Convidar alunos", detalhe: "Acesso ao app por senha provisória, link ou código" },
-    ],
-  },
-  {
-    chave: "reter",
-    titulo: "Entregar e reter",
-    itens: [
-      { to: "/treinador/mensagens", icone: "enviar", nome: "Mensagens, vídeos e avisos", detalhe: "Conversas, vídeo para o aluno, vídeos para corrigir e o que sai sozinho", comunicar: true },
-      { to: "/treinador/regras", icone: "ajustes", nome: "Regras e avisos automáticos", detalhe: "Atraso, faltas e reposição, lembretes e resumos já ligados" },
-    ],
-  },
+// A tela Negócio na ordem em que o dinheiro acontece: receber, crescer, o que anda sozinho e a conta.
+// `selo`: qual número acompanha a linha (a tela calcula).
+export const BLOCOS_NEGOCIO = [
   {
     chave: "receber",
     titulo: "Receber",
     itens: [
-      { to: "/treinador/financeiro", icone: "carteira", nome: "Financeiro", detalhe: "Cobranças, vendas, planos, Pix e recibos" },
-      { to: "/treinador/contabilidade", icone: "contabil", nome: "Contabilidade", detalhe: "Guia fiscal e simulador de imposto do seu negócio" },
+      { to: "/treinador/financeiro", nome: "Financeiro", selo: "abertas" },
+      { to: "/treinador/vender", nome: "Vender aula ou pacote" },
+      { to: "/treinador/avaliacao-avulsa", nome: "Avaliação avulsa" },
+      { to: "/treinador/contabilidade", nome: "Contabilidade" },
+    ],
+  },
+  {
+    chave: "crescer",
+    titulo: "Crescer",
+    itens: [
+      { to: "/treinador/negocio?pedidos=1", nome: "Pedidos de novos alunos", selo: "pedidos" },
+      { to: "/treinador/pagina", nome: "Sua página pública" },
+      { to: "/treinador/convidar", nome: "Convidar alunos" },
+    ],
+  },
+  {
+    chave: "automatico",
+    titulo: "No automático",
+    itens: [
+      { to: "/treinador/regras", nome: "Regras e avisos automáticos" },
+      { to: "/treinador/regras?abrir=por-tipo", nome: "Regras por tipo de aluno" },
+      { to: "/treinador/mensagens", nome: "Mensagens, vídeos e avisos", selo: "comunicacao" },
+      { to: "/treinador/negocio?sumindo=1", nome: "Quem está sumindo", selo: "sumindo" },
     ],
   },
   {
     chave: "conta",
     titulo: "Sua conta",
     itens: [
-      { to: "/treinador/perfil", icone: "atleta", nome: "Perfil, marca e plano", detalhe: "Dados, cor da marca, assinatura e conta" },
-      { to: "/treinador/suporte", icone: "suporte", nome: "Suporte", detalhe: "Fale com a administração: dúvidas, problemas e ideias", suporte: true },
-      { to: "/treinador/tutorial", icone: "info", nome: "Ajuda", detalhe: "Como usar cada tela e como atrair e vender com o sistema" },
+      { to: "/treinador/perfil", nome: "Perfil, marca e plano" },
+      { to: "/treinador/modelos", nome: "Modelos de avaliação" },
+      { to: "/treinador/suporte", nome: "Suporte", selo: "suporte" },
+      { to: "/treinador/tutorial", nome: "Ajuda" },
     ],
   },
 ];
 
-// Todas as rotas que o + e a Mais oferecem (sem o parâmetro), para o teste conferir que existem.
+// Todas as rotas que o menu de Ação e o Negócio oferecem (sem o parâmetro), para o teste conferir que existem.
 export function destinosDoMapa() {
   const lista = [];
   const base = (r) => String(r).split("?")[0].replace(/\/(demo|:)[^/]*$/, "");
-  const ex = (a) => (a.aluno ? a.destino("x") : a.destino());
-  lista.push(base(ex(ACOES_TREINADOR.principal)));
-  for (const g of ACOES_TREINADOR.grupos) for (const a of g.acoes) lista.push(base(ex(a)));
+  for (const a of [ACOES_TREINADOR.principal, ...ACOES_TREINADOR.acoes]) lista.push(base(a.destino("x")));
   for (const a of ACOES_ALUNO.acoes) if (a.destino) lista.push(base(a.destino));
-  for (const b of BLOCOS_MAIS) for (const i of b.itens) lista.push(base(i.to));
+  for (const b of BLOCOS_NEGOCIO) for (const i of b.itens) lista.push(base(i.to));
   return lista;
 }
 
@@ -158,7 +151,12 @@ export const FUNCOES_TREINADOR = [
   { id: "avisar", grupo: "Comunicar e reter", nome: "Avisar", detalhe: "Aviso no app e no celular, para um aluno ou para todos", icone: "enviar", aluno: true, geral: "/treinador/mensagens?aba=enviar", destino: (id) => `/treinador/mensagens?aba=enviar&aluno=${id}`, busca: "avisar aviso notificacao comunicado mensagem push" },
   { id: "dicas", grupo: "Comunicar e reter", nome: "Dicas para os alunos", detalhe: "Dicas de treino, alimentação e hábito que saem nos dias que você escolher", icone: "enviar", destino: "/treinador/mensagens?aba=enviar&formato=dica", busca: "dicas dica conteudo habito alimentacao semanal" },
   { id: "automacoes", grupo: "Comunicar e reter", nome: "Regras e avisos automáticos", detalhe: "Atraso, faltas, lembretes e resumos que saem sozinhos", icone: "ajustes", destino: "/treinador/regras?aba=avisos", busca: "automacoes automacao automatico avisos lembretes sozinho regras" },
-  { id: "atencao", grupo: "Comunicar e reter", nome: "Atenção: retenção e pendências", detalhe: "Quem está sumindo, o que espera resposta e o que precisa de você", icone: "atencao", destino: "/treinador/atencao", busca: "atencao retencao reter sumindo pendencias pendencia faltas evasao chamar" },
+  { id: "ficha", grupo: "Atender e treinar", nome: "Abrir a ficha", detalhe: "Tudo de um aluno: resumo, treino, evolução e cobrança", icone: "alunos", aluno: true, destino: (id) => `/treinador/alunos/${id}`, busca: "ficha aluno dados perfil historico resumo" },
+  { id: "fila", grupo: "Comunicar e reter", nome: "Fila de decisões", detalhe: "Quem chegou, quem precisa de você e o que espera resposta, na Hoje", icone: "atencao", destino: "/treinador?fila=1", busca: "fila decisoes hoje atencao pendencias pendencia chamar resolver aprovar remarcacao" },
+  { id: "sumindo", grupo: "Comunicar e reter", nome: "Quem está sumindo", detalhe: "Retenção da carteira e quem chamar antes que desista", icone: "atencao", destino: "/treinador/negocio?sumindo=1", busca: "sumindo sumiu retencao reter evasao desistindo faltas frequencia" },
+  { id: "pedidos", grupo: "Vender e cobrar", nome: "Pedidos de novos alunos", detalhe: "Quem pediu para treinar pela sua página pública", icone: "convidar", destino: "/treinador/negocio?pedidos=1", busca: "pedidos novos alunos interessados leads contato quero treinar" },
+  { id: "marcar", grupo: "Atender e treinar", nome: "Marcar horário", detalhe: "Atendimento, sessão, aula ou avaliação na agenda", icone: "agenda", destino: "/treinador/agenda?marcar=1", busca: "marcar horario agendar sessao aula remarcar novo compromisso" },
+  { id: "negocio", grupo: "Configurar", nome: "Negócio", detalhe: "Recebido no mês, cobranças, crescimento e a sua conta", icone: "carteira", destino: "/treinador/negocio", busca: "negocio menu mais numeros recebido faturamento" },
   // Configurar
   { id: "regras-por-tipo", grupo: "Configurar", nome: "Regras por tipo de aluno", detalhe: "Presencial, consultoria e avulso com regras e avisos diferentes", icone: "ajustes", destino: "/treinador/regras", busca: "regras por tipo aluno presencial consultoria avulso avisos falta bloqueio" },
   { id: "regras", grupo: "Configurar", nome: "Regras e combinados", detalhe: "Atraso, faltas, reposição, bloqueio e o que vale para cada aluno", icone: "ajustes", destino: "/treinador/regras", busca: "regras combinados bloqueio falta tolerancia atraso reposicao contrato" },
@@ -188,10 +186,15 @@ export const FUNCOES_ALUNO = [
 
 const semAcento = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
+// Palavras que só ligam a frase: "vídeo do exercício" procura "vídeo" e "exercício".
+const LIGACAO = new Set("a o as os de do da dos das para pra um uma em no na com meu minha".split(" "));
+
 // Busca por palavra do usuário: cada palavra digitada precisa começar uma palavra do nome, dos sinônimos ou da frase (sem acento, sem
 // diferenciar maiúscula). Nome vale mais que sinônimo, e sinônimo mais que a frase. Sem texto, devolve tudo na ordem do catálogo.
 export function buscarFuncoes(lista, texto) {
-  const palavras = semAcento(texto).split(/[^a-z0-9]+/).filter(Boolean);
+  const todas = semAcento(texto).split(/[^a-z0-9]+/).filter(Boolean);
+  const semLigacao = todas.filter((p) => !LIGACAO.has(p));
+  const palavras = semLigacao.length ? semLigacao : todas;
   if (!palavras.length) return lista.slice();
   const marcado = lista.map((f, ordem) => {
     const nome = semAcento(f.nome).split(/[^a-z0-9]+/);
@@ -210,7 +213,7 @@ export function buscarFuncoes(lista, texto) {
   return marcado.sort((a, b) => b.pontos - a.pontos || a.ordem - b.ordem).map((m) => m.f);
 }
 
-// Rotas do catálogo (sem parâmetro), para o teste conferir que existem e que o menu, o + e a Mais estão todos nele.
+// Rotas do catálogo (sem parâmetro), para o teste conferir que existem e que o menu, a Ação e o Negócio estão todos nele.
 export function destinosDoCatalogo(lista) {
   const base = (r) => String(r).split("?")[0];
   return lista.flatMap((f) => {

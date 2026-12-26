@@ -160,7 +160,7 @@ export default function PlanosPagamento({ treinador }) {
         <div className="flex items-center justify-between gap-3">
           <div>
             <div className="font-bold text-corpo">Vender aulas avulsas e pacotes</div>
-            <div className="text-legenda text-texto-2 mt-0.5 leading-relaxed">Liga a aba Vendas e o atalho no botão +. Desligado, o que você já vendeu continua guardado.</div>
+            <div className="text-legenda text-texto-2 mt-0.5 leading-relaxed">Liga a aba Vendas e o atalho em Ação. Desligado, o que você já vendeu continua guardado.</div>
           </div>
           <Interruptor ligado={vendas} onChange={alternarVendas} rotulo="Vender aulas avulsas e pacotes" />
         </div>

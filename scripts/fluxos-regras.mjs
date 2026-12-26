@@ -1,7 +1,7 @@
 // Regras e combinados, falta e reposição (modo demonstração).
 //   1) VITE_ENABLE_DEMO=true npx vite --port 5199 --strictPort
 //   2) node scripts/fluxos-regras.mjs [pasta-de-fotos]
-import { sessao, dormir } from "./edge.mjs";
+import { sessao, dormir, trazerDecisao, textoDoCartao } from "./edge.mjs";
 
 const base = "http://localhost:5199/";
 let falhas = 0;
@@ -20,7 +20,7 @@ console.log("Personal: Regras e combinados (padrão para todos)");
 {
   const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/mais&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
     await esperarTexto("Regras e avisos automáticos", 12000);
-    confere(await temTexto("Regras e avisos automáticos"), "Mais mostra o atalho Regras e avisos automáticos");
+    confere(await temTexto("Regras e avisos automáticos"), "Negócio mostra o atalho Regras e avisos automáticos");
     await clicarTexto("Regras e avisos automáticos", { seletor: "button" });
     await dormir(1200);
     confere((await caminho(ev)) === "/treinador/regras", "abre a tela de regras");
@@ -65,13 +65,20 @@ console.log("Personal: combinados de um aluno");
   confere(!erros.some(ruido), "sem erros de console");
 }
 
-console.log("Personal: reposição em Atenção e na agenda");
+console.log("Personal: reposição na fila e na agenda");
 {
-  const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/atencao&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
-    await esperarTexto("Alunos para chamar", 12000);
-    confere((await temTexto("1 reposição para marcar")) && (await temTexto("vence em 11 dias")), "Atenção mostra a reposição e o prazo");
-    await foto("atencao-reposicao");
-    await ev(`document.querySelector('button[aria-label="Marcar reposição de Rebeca Vaz"]').click()`);
+  const { erros } = await sessao(`${base}?demo=treinador&ir=${encodeURIComponent("/treinador?fila=1")}&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
+    await esperarTexto("Fila de decisões", 12000);
+    await dormir(800);
+    const marcar = `[...document.querySelectorAll('[data-testid="decisao"] button')].find((b) => b.innerText.trim() === 'Marcar reposição')`;
+    let cartaoComReposicao = false;
+    for (const t of ["Reposição", "Ciclo terminou", "Pagamento", "Faltas", "Aniversário"]) {
+      if ((await trazerDecisao(ev, "Rebeca Vaz", t)) && (await ev(`!!${marcar}`))) { cartaoComReposicao = true; break; }
+    }
+    confere(cartaoComReposicao, "o cartão da Rebeca tem o botão Marcar reposição");
+    confere(/reposição|reposições/i.test(await textoDoCartao(ev)) && /vence em 11 dias/.test(await textoDoCartao(ev)), "o cartão mostra a reposição e o prazo");
+    await foto("fila-reposicao");
+    await ev(`${marcar}.click()`);
     await esperarTexto("Reposições de Rebeca", 4000);
     confere(await temTexto("Avisou a tempo"), "lista a aula que ela desmarcou");
     await ev(`[...document.querySelectorAll('[role=dialog] button')].find((b) => b.innerText.trim().toLowerCase() === "marcar").click()`);

@@ -2,7 +2,7 @@
 //   1) VITE_ENABLE_DEMO=true npx vite --port 5199 --strictPort
 //   2) node scripts/fluxos-tipos-aluno.mjs [pasta-de-fotos]
 // Alunos da demonstração: Rebeca (consultoria, com uma aula avulsa hoje), João e Paulo (presencial), Marina (consultoria), Sofia (avulso, 1 aula de saldo).
-import { sessao, dormir } from "./edge.mjs";
+import { sessao, dormir, trazerDecisao, textoDoCartao } from "./edge.mjs";
 
 const base = "http://localhost:5199/";
 let falhas = 0;
@@ -137,16 +137,20 @@ console.log("Personal: agenda — cada tipo tem o seu compromisso");
 
 console.log("Personal: atenção respeita o tipo");
 {
-  const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/atencao&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
-    await esperarTexto("Alunos para chamar", 12000);
-    confere(await temTexto("Sofia Lima"), "avulso com pacote acabando aparece na Atenção");
-    confere(await temTexto("1 aula de saldo"), "com o motivo certo (saldo de aulas)");
-    const itemSofia = await ev(`[...document.querySelectorAll('[role=listitem]')].find((l) => l.innerText.includes('Sofia Lima'))?.innerText || ""`);
-    confere(!/sumiu|sem treinar|faltas|Sem atividade|Sem treino/i.test(itemSofia), `e sem sinal de presencial (${itemSofia.replace(/\n/g, " / ")})`);
-    confere(await existe(ev, '[role=tablist] [role=tab]') , "a Atenção filtra por tipo");
-    const abas = await ev(`[...document.querySelectorAll('[role=tab]')].map((t) => t.innerText.replace(/\\s+/g, ' ')).join('|')`);
-    confere(abas.includes("Consultoria") && abas.includes("Avulso") && abas.includes("Presencial"), `abas Presencial, Consultoria e Avulso (${abas})`);
-    await foto("tipos-atencao");
+  const { erros } = await sessao(`${base}?demo=treinador&ir=${encodeURIComponent("/treinador?fila=1")}&tema=escuro`, async ({ ev, esperarTexto, foto }) => {
+    await esperarTexto("Fila de decisões", 12000);
+    await dormir(900);
+    const grupo = '[role="group"][aria-label="Filtrar por tipo de aluno"]';
+    const filtros = await ev(`[...document.querySelectorAll('${grupo} button')].map((t) => t.innerText.replace(/\\s+/g, ' ')).join('|')`);
+    confere(filtros.includes("Consultoria") && filtros.includes("Avulso") && filtros.includes("Presencial"), `a fila filtra por Presencial, Consultoria e Avulso (${filtros})`);
+    await ev(`[...document.querySelectorAll('${grupo} button')].find((b) => b.innerText.startsWith('Avulso')).click()`);
+    await dormir(400);
+    confere(await ev(`[...document.querySelectorAll('[data-testid="fila-item"]')].some((b) => b.innerText.includes('Sofia Lima'))`), "avulso com pacote acabando aparece na fila");
+    await foto("tipos-fila");
+    confere(await trazerDecisao(ev, "Sofia Lima"), "e vira o cartão da vez");
+    const cartaoSofia = await textoDoCartao(ev);
+    confere(/aulas? restantes?|de saldo/i.test(cartaoSofia), "com o motivo certo (saldo de aulas)");
+    confere(!/sumiu|sem treinar|faltas|Sem atividade|Sem treino/i.test(cartaoSofia), `e sem sinal de presencial (${cartaoSofia.replace(/\n/g, " / ")})`);
   });
   confere(erros.filter(ruido).length === 0, `sem erros no console (${erros.filter(ruido).slice(0, 2).join(" | ")})`);
 }

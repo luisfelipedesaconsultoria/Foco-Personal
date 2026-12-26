@@ -594,6 +594,49 @@ svg.contornos { position: absolute; inset: 0; width: 100%; height: 100%; fill: n
 /* Numeral grande solto (sem caixa): peso, treinos, valores. */
 .numeral { font-family: "Archivo", "Figtree", system-ui, sans-serif; font-stretch: 78%; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; line-height: 1; }
 
+/* ---------- Instrumento: a Hoje do personal (redesenho, fase 1) ---------- */
+/* Chanfro nos cantos opostos, no lugar do arredondado. O foco do teclado fica por dentro, para o corte não o esconder. */
+.chanfro { --c: 9px; border-radius: 0 !important; clip-path: polygon(0 0, calc(100% - var(--c)) 0, 100% var(--c), 100% 100%, var(--c) 100%, 0 calc(100% - var(--c))); }
+.chanfro.c5 { --c: 5px; }
+.chanfro.c12 { --c: 12px; }
+.chanfro.c16 { --c: 16px; }
+.chanfro:focus-visible, .chanfro > :focus-visible { outline-offset: -4px; }
+.chanfro > span[aria-hidden="true"] { border-radius: 0 !important; }
+/* Botão principal: sombra dura que assenta ao pressionar. */
+.assenta { display: block; margin-bottom: 4px; --sombra: color-mix(in srgb, rgb(var(--cor-marca)) 55%, #000); filter: drop-shadow(0 4px 0 var(--sombra)); }
+.assenta:active { filter: none; }
+.assenta:active > * { transform: translateY(4px); }
+/* Topo neutro da Hoje: a cor do personal entra só como tinta (botão, numeral, filete). */
+.campo.campo:has(.topo-instrumento) { background: transparent; color: rgb(var(--cor-texto)); padding-bottom: 0; }
+.campo:has(.topo-instrumento) > svg.contornos { display: none; }
+.campo:has(.topo-instrumento) + .folha { margin-top: 0; border-radius: 0; background: transparent; }
+/* A Hoje ocupa a altura que sobra entre o topo e o menu: o cartão estica e o rodapé fica embaixo, sem rolar. */
+.hoje { --topo: 3.625rem; --menu: 62px; min-height: calc(100vh - var(--topo) - var(--menu)); min-height: calc(100dvh - var(--topo) - var(--menu) - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+@media (max-width: 767px) {
+  [data-densidade="treinador"] > div:has(.hoje) { padding-bottom: calc(62px + env(safe-area-inset-bottom)); }
+}
+.fila-cartao { position: relative; flex: 1 0 auto; display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; }
+.fila-filete { position: absolute; top: 0; right: 0; width: 40px; height: 40px; background: rgb(var(--cor-marca)); clip-path: polygon(17px 0, 24px 0, 100% 16px, 100% 23px); }
+.fila-nome { font-family: "Archivo", "Figtree", system-ui, sans-serif; font-stretch: 85%; font-weight: 800; font-size: 1.875rem; line-height: 1.05; letter-spacing: -0.01em; }
+.fila-numero { font-family: "Archivo", "Figtree", system-ui, sans-serif; font-stretch: 75%; font-weight: 800; font-variant-numeric: tabular-nums; font-size: 64px; line-height: 0.88; letter-spacing: -0.02em; color: rgb(var(--cor-marca-texto)); }
+.fila-numero.longo { font-size: 48px; }
+@media (min-height: 700px) { .fila-numero { font-size: 84px; } .fila-numero.longo { font-size: 60px; } }
+@media (min-height: 800px) { .fila-numero { font-size: 112px; } .fila-numero.longo { font-size: 76px; } }
+.fila-frase { line-height: 1.35; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+@media (max-height: 699px) { .fila-frase { -webkit-line-clamp: 2; } .fila-cartao { gap: 6px; padding: 10px 12px; } .fila-cartao.com-extras .fila-frase { -webkit-line-clamp: 1; } .fila-cartao.com-extras .fila-numero { font-size: 52px; } }
+/* A nota (o que mais há sobre o aluno) encolhe para uma linha nas telas baixas e abre inteira com um toque. */
+.fila-nota { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+@media (max-height: 759px) { .fila-nota { -webkit-line-clamp: 1; } }
+@media (max-height: 699px) { .fila-cartao.com-nota .fila-frase { -webkit-line-clamp: 1; } }
+.fila-nota.aberta { -webkit-line-clamp: unset; }
+.fila-marca { flex: 1; height: 4px; background: rgb(var(--cor-texto) / 0.18); transform: skewX(-35deg); }
+.fila-marca.cheia { background: rgb(var(--cor-texto)); }
+/* Cor com significado: pequena e sempre ao lado da palavra. */
+.fila-tom-ok { color: rgb(var(--cor-sucesso-texto)); }
+.f-linha .s.fila-tom-atn, .fila-tom-atn { color: rgb(var(--cor-atencao-texto)); }
+.f-linha .s.fila-tom-ok { color: rgb(var(--cor-sucesso-texto)); }
+.f-linha .s.fila-tom-erro, .fila-tom-erro { color: rgb(var(--cor-vermelho-texto)); }
+
 /* Lista em linhas: filete entre itens, sem cartão por item. */
 .linhas > * + * { border-top: 1px solid rgb(var(--cor-linha)); }
 .abas-campo { -webkit-mask-image: linear-gradient(90deg, #000 90%, transparent); mask-image: linear-gradient(90deg, #000 90%, transparent); padding-right: 24px; }

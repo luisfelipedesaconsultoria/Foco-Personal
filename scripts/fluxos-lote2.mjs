@@ -1,7 +1,7 @@
 // Lote 2: pedido de remarcação (aluno sugere, personal aceita), resumo do atendimento, meta de peso com projeção e admin.
 //   1) VITE_ENABLE_DEMO=true npx vite --port 5199 --strictPort
 //   2) node scripts/fluxos-lote2.mjs [pasta-de-fotos]
-import { sessao, dormir } from "./edge.mjs";
+import { sessao, dormir, trazerDecisao } from "./edge.mjs";
 
 const base = "http://localhost:5199/";
 let falhas = 0;
@@ -12,11 +12,14 @@ const confere = (ok, msg) => {
 const ruido = (e) => !/favicon|Failed to load resource|net::ERR|googleapis|gstatic|ytimg|youtube/i.test(e);
 const existe = (id) => `!!document.querySelector('[data-testid="${id}"]')`;
 
-console.log("Personal: pedidos de remarcação na Atenção");
+console.log("Personal: pedidos de remarcação na fila");
 {
-  const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/atencao&tema=escuro`, async ({ ev, esperarTexto, foto }) => {
-    await esperarTexto("Atenção", 12000);
+  const { erros } = await sessao(`${base}?demo=treinador&ir=${encodeURIComponent("/treinador?fila=1")}&tema=escuro`, async ({ ev, esperarTexto, foto }) => {
+    await esperarTexto("Fila de decisões", 12000);
     await dormir(1500);
+    confere(await trazerDecisao(ev, "Rebeca Vaz", "Remarcação"), "o pedido de remarcação está na fila");
+    await ev(`document.querySelector('[data-testid="decisao-secundario"]').click()`);
+    await dormir(800);
     confere(await ev(existe("pedidos-remarcacao")), "o cartão de pedidos aparece");
     const n = await ev(`document.querySelectorAll('[data-testid="aceitar-sugestao"]').length`);
     confere(n === 2, `dois horários sugeridos viram dois botões (${n})`);

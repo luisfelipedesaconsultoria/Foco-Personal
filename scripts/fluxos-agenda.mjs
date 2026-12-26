@@ -15,15 +15,15 @@ const caminho = (ev) => ev(`location.pathname + location.search`);
 console.log("Personal: menu curto, Hoje enxuto e ações rápidas");
 {
   const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
-    await esperarTexto("Olá", 12000);
+    await esperarTexto("Ver fila", 12000);
     await dormir(800);
     const menu = await ev(`[...document.querySelectorAll('nav[aria-label="Menu principal"] a')].map((a) => a.innerText.trim()).join("|")`);
-    confere(/Agenda/.test(menu) && /Mais/.test(menu) && !/Financeiro/.test(menu), `menu de baixo é Hoje, Agenda, Alunos e Mais (${menu.replace(/\n/g, " ")})`);
-    confere((await temTexto("Agenda de hoje")) && (await temTexto("Presença de hoje")) && !(await temTexto("recebido neste mês")), "o Hoje tem Agenda de hoje e Presença de hoje (os números do dinheiro ficam no Financeiro, ver A1)");
+    confere(/Agenda/.test(menu) && /Negócio/.test(menu) && !/Financeiro|Mais/.test(menu), `menu de baixo é Hoje, Alunos, Agenda e Negócio, com Ação no meio (${menu.replace(/\n/g, " ")})`);
+    confere((await ev(`!!document.querySelector('[data-testid="a-seguir"], [data-testid="tambem-chegou"]')`)) && !(await ev(`document.body.innerText.toLowerCase().includes("recebido")`)), "o Hoje mostra o que vem a seguir na agenda (os números do dinheiro ficam em Negócio e no Financeiro)");
     await foto("inicio-personal");
-    await ev(`document.querySelector('button[aria-label="Ações rápidas"]').click()`);
+    await ev(`document.querySelector('button.btn-mais').click()`);
     await dormir(500);
-    confere((await temTexto("Montar ou atribuir treino")) && (await temTexto("Avisar")) && (await temTexto("Cobrar")) && !(await ev(`!![...document.querySelectorAll('[role=dialog] button')].find((b) => b.innerText.trim() === "Agenda")`)), "ações rápidas só têm verbos (sem Agenda, que já é aba)");
+    confere((await temTexto("Montar ou atribuir treino")) && (await temTexto("Avisar")) && (await temTexto("Cobrar")) && !(await ev(`!![...document.querySelectorAll('[role=dialog] button')].find((b) => b.innerText.trim() === "Agenda")`)), "Ação só tem verbos (sem Agenda, que já é aba)");
   });
   if (erros.some(ruido)) console.log(erros.filter(ruido).slice(0, 4));
   confere(!erros.some(ruido), "sem erros de console");

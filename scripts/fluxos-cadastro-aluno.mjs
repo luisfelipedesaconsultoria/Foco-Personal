@@ -2,7 +2,7 @@
 // Modo demonstração, com a API do cadastro simulada na própria página.
 //   1) VITE_ENABLE_DEMO=true npx vite --port 5199 --strictPort
 //   2) node scripts/fluxos-cadastro-aluno.mjs [pasta-de-fotos]
-import { sessao, dormir } from "./edge.mjs";
+import { sessao, dormir, trazerDecisao } from "./edge.mjs";
 
 const base = "http://localhost:5199/";
 let falhas = 0;
@@ -59,7 +59,7 @@ console.log("Visitante: tela de entrada e cadastro com o código");
     await dormir(400);
     confere(await temTexto("pelo menos 8 caracteres"), "senha curta é recusada na tela");
     await ev(`window.__set(document.querySelector('input[name="password"]'), 'senha-forte-1')`);
-    confere((await ev(`document.querySelectorAll('[data-testid="seletor-formato"] [role=radio]').length`)) === 3, "o cadastro pergunta como treinar: presencial, consultoria de musculação ou de corrida");
+    confere((await ev(`document.querySelectorAll('[data-testid="seletor-formato"] [role=radio]').length`)) === 4, "o cadastro pergunta como treinar: presencial, consultoria de musculação, de corrida ou aula avulsa");
     await clicarTexto("Criar minha conta");
     await dormir(400);
     confere(await temTexto("Escolha como você quer treinar"), "sem escolher o formato não envia");
@@ -119,15 +119,17 @@ console.log("Personal: convidar, aprovar e filtrar");
     await esperarTexto("Política de privacidade", 12000);
     // aluno que se cadastrou sozinho e espera (entra na lista de demonstração antes de o personal abrir o app)
     await ev(`(async () => { const m = await ${demoModulo}; m.demoAlunos.push({ id: 'demo-9', treinadorId: 'demo-treinador', nome: 'Paula Aguiar', tipo: 'consultoria', status: 'aguardando', telefone: '11988887777', criadoEm: new Date().toISOString(), diasSemTreinar: null, comTreino: false }); })()`);
-    // dentro do app o redirecionamento padrão do login vence o "ir": entra no demo e só então vai para a Atenção
+    // dentro do app o redirecionamento padrão do login vence o "ir": entra no demo e só então vai para a fila
     await ir(ev, "/?demo=treinador&tema=claro");
     await esperarTexto("Hoje", 12000);
-    await ir(ev, "/treinador/atencao");
-    await esperarTexto("Quem precisa de você hoje", 12000);
-    confere(await esperarTexto("Esperando sua aprovação", 8000), "Atenção mostra quem espera a aprovação");
-    confere(await ev(`!!document.querySelector('[data-testid="aluno-aguardando"]')`) && (await temTexto("Paula Aguiar")), "com o nome do aluno");
-    confere(await ev(`!!document.querySelector('nav[aria-label="Menu principal"] a span span')`), "e o selo do menu aparece");
-    await foto("aprovar-1-atencao");
+    await ir(ev, "/treinador?fila=1");
+    await esperarTexto("Fila de decisões", 12000);
+    const linhaDaPaula = () => ev(`[...document.querySelectorAll('[data-testid="fila-item"]')].find((b) => b.innerText.includes('Paula Aguiar'))?.innerText || ''`);
+    for (let i = 0; i < 30 && !(await linhaDaPaula()); i++) await dormir(250);
+    confere(/Aprovar/.test(await linhaDaPaula()), "a fila mostra quem espera a aprovação, com o nome do aluno");
+    confere(await trazerDecisao(ev, "Paula Aguiar"), "e vira o cartão da vez");
+    confere(await ev(`/Aprovar como consultoria/.test(document.querySelector('[data-testid="decisao-primario"]')?.innerText || '')`), "com o botão de aprovar no tipo escolhido no cadastro");
+    await foto("aprovar-1-fila");
 
     // filtro na lista de alunos
     await ir(ev, "/treinador/alunos?filtro=aguardando");
@@ -138,15 +140,18 @@ console.log("Personal: convidar, aprovar e filtrar");
     await foto("aprovar-2-alunos");
 
     // recusar pede confirmação; aprovar vale na hora
-    await ir(ev, "/treinador/atencao");
-    await esperarTexto("Esperando sua aprovação", 8000);
-    await clicarTexto("Recusar", { seletor: "button" });
+    await ir(ev, "/treinador?fila=1");
+    await esperarTexto("Fila de decisões", 8000);
+    await trazerDecisao(ev, "Paula Aguiar");
+    await ev(`document.querySelector('[data-testid="decisao-secundario"]').click()`);
+    await dormir(600);
+    await ev(`[...document.querySelectorAll('[data-testid="aluno-aguardando"] button')].find((b) => b.innerText.trim() === 'Recusar').click()`);
     confere(await esperarTexto("Recusar o cadastro de Paula", 4000), "recusar pede confirmação");
     await clicarTexto("Voltar", { seletor: "button" });
     await ev(`[...document.querySelectorAll('[data-testid="aluno-aguardando"] button')].find((b) => b.innerText.trim() === 'Presencial').click()`);
-    await clicarTexto("Aprovar", { seletor: "button" });
+    await clicarTexto("Aprovar", { seletor: '[data-testid="aluno-aguardando"] button' });
     await dormir(900);
-    confere(!(await temTexto("Esperando sua aprovação")), "aprovado, ele sai da lista de espera");
+    confere(!(await ev(`/Paula Aguiar/.test(document.querySelector('[data-testid="decisao"]')?.innerText || '')`)), "aprovado, ele sai da fila");
     confere((await ev(`(async () => { const m = await ${demoModulo}; const a = m.demoAlunos.find((x) => x.id === 'demo-9'); return a.status + ':' + a.tipo; })()`)) === "ativo:presencial", "vira ativo com o atendimento escolhido");
     await foto("aprovar-3-depois");
 
@@ -197,8 +202,9 @@ console.log("Personal: convidar, aprovar e filtrar");
     confere(!(await temTexto("Aluno novo se cadastra sozinho?")), "as escolhas do código moram só em Convidar alunos (as Regras não repetem)");
 
     // contato da página pública vira convite
-    await ir(ev, "/treinador/atencao");
-    await esperarTexto("Quem pediu para treinar", 8000);
+    await ir(ev, "/treinador/negocio?pedidos=1");
+    await esperarTexto("Pedidos de novos alunos", 8000);
+    await dormir(600);
     await clicarTexto("Convidar para o app", { seletor: "button" });
     await dormir(700);
     confere(await ev(`!!document.querySelector('[data-testid="convite-do-contato"]')`), "contato da página: um toque gera o convite");

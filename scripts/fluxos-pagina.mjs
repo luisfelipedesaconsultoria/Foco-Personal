@@ -11,10 +11,10 @@ const confere = (ok, msg) => {
 };
 const ruido = (e) => !/favicon|Failed to load resource|net::ERR|googleapis|gstatic|ytimg|youtube/i.test(e);
 
-console.log("Personal: monta a página, vê os contatos e a Atenção");
+console.log("Personal: monta a página e vê os pedidos");
 {
   const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/mais&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
-    confere(await esperarTexto("Sua página pública", 12000), "o menu Mais mostra a página pública");
+    confere(await esperarTexto("Sua página pública", 12000), "Negócio mostra a página pública");
     await clicarTexto("Sua página pública");
     confere(await esperarTexto("Mostrar os preços", 8000) && (await temTexto("Endereço")), "abre o editor");
     confere(await temTexto("Mostrar os preços") && await temTexto("Botão do WhatsApp") && await temTexto('Formulário "Quero treinar"'), "o personal decide preço, WhatsApp e formulário");
@@ -27,20 +27,21 @@ console.log("Personal: monta a página, vê os contatos e a Atenção");
     await clicarTexto("Salvar página");
     await dormir(600);
     confere(await temTexto("Tudo salvo"), "salva a página");
-    confere(await temTexto("Quem pediu para treinar") && await ev(`!!document.querySelector('[data-testid="ver-pedidos-atencao"]')`), "mostra quantos pediram para treinar e leva à Atenção");
+    confere(await temTexto("Quem pediu para treinar") && await ev(`!!document.querySelector('[data-testid="ver-pedidos"]')`), "mostra quantos pediram para treinar e leva aos pedidos");
     confere(await ev(`!!document.querySelector('[data-testid="contato-do-perfil"]')`) && !(await ev(`!!document.querySelector('input[aria-label*="WhatsApp"]')`)), "WhatsApp e CREF vêm do Perfil e marca (uma fonte só)");
     await foto("pagina-editor");
-    await ev(`document.querySelector('[data-testid="ver-pedidos-atencao"]').click()`);
+    await ev(`document.querySelector('[data-testid="ver-pedidos"]').click()`);
     await dormir(900);
-    confere((await ev(`location.pathname`)) === "/treinador/atencao", "Ver na Atenção abre a Atenção, onde o pedido é tratado");
+    confere((await ev(`location.pathname + location.search`)) === "/treinador/negocio?pedidos=1", "Ver pedidos abre a folha em Negócio, onde o pedido é tratado");
   });
   confere(erros.filter(ruido).length === 0, "sem erros de console");
 }
 
-console.log("Personal: contato novo aparece na Atenção e vira aluno");
+console.log("Personal: contato novo aparece nos pedidos e vira aluno");
 {
-  const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/atencao&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
-    confere(await esperarTexto("Quem pediu para treinar", 12000), "a Atenção avisa quem pediu para treinar");
+  const { erros } = await sessao(`${base}?demo=treinador&ir=${encodeURIComponent("/treinador/negocio?pedidos=1")}&tema=escuro`, async ({ ev, clicarTexto, esperarTexto, temTexto, foto }) => {
+    confere(await esperarTexto("Pedidos de novos alunos", 12000), "Negócio mostra quem pediu para treinar");
+    await dormir(900);
     confere(await ev(`document.querySelector('[data-testid="interessado"]')?.innerText.includes('Paula Mendes')`), "mostra o contato com nome e serviço");
     await foto("pagina-atencao");
     await clicarTexto("Cadastrar como aluno");

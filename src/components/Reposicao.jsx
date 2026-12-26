@@ -12,28 +12,43 @@ const quandoTexto = (iso) => new Date(iso).toLocaleDateString("pt-BR", { weekday
 // "qui, 16/12 · 18:00"
 export const horarioTexto = (iso) => `${quandoTexto(iso).replace(".", "")} · ${horaDe(iso)}`;
 
+// Avisou em cima da hora ou o prazo passou: o personal está aceitando, então a aula passa a dar direito à reposição.
+const darDireito = (acoes, f) => (f.estado === "aberta" ? Promise.resolve() : acoes("ajustar", { id: f.id, reposicao: true }));
+
+// Aceitar um horário sugerido: o mesmo caminho no cartão da fila e na lista de pedidos.
+export function useAceitarRemarcacao() {
+  const acoes = useFaltasAcoes();
+  return async (f, inicio) => {
+    await darDireito(acoes, f);
+    await acoes("repor", { id: f.id, inicio, forcar: true });
+  };
+}
+
 // Pedidos de remarcação: o aluno avisou que não vai e sugeriu horários. O personal aceita um em um toque (a reposição é
 // marcada no horário e o aluno é avisado) ou escolhe outro. Só aparece quando há pedido.
-export function PedidosRemarcacao({ className = "" }) {
+// `somente`: mostra um pedido só (o da fila de decisões); `onFeito`: avisa quem abriu que ele foi resolvido.
+export function PedidosRemarcacao({ className = "", somente = null, onFeito }) {
   const { data, refetch } = useFaltas();
   const acoes = useFaltasAcoes();
+  const aceitarHorario = useAceitarRemarcacao();
   const toast = useToast();
   const [ocupado, setOcupado] = useState(null);
   const [resolvidos, setResolvidos] = useState(() => new Set());
   const [outro, setOutro] = useState(null);
-  const pedidos = pedidosDeRemarcacao(data?.faltas, resolvidos);
+  const pedidos = pedidosDeRemarcacao(data?.faltas, resolvidos).filter((f) => !somente || f.id === somente);
   if (!pedidos.length) return null;
 
-  // Avisou em cima da hora ou o prazo passou: o personal está aceitando, então a aula passa a dar direito à reposição.
-  const garantirDireito = (f) => (f.estado === "aberta" ? Promise.resolve() : acoes("ajustar", { id: f.id, reposicao: true }));
+  const resolver = (id) => {
+    setResolvidos((s) => new Set(s).add(id));
+    refetch();
+    onFeito?.(id);
+  };
   const aceitar = async (f, inicio) => {
     setOcupado(f.id + inicio);
     try {
-      await garantirDireito(f);
-      await acoes("repor", { id: f.id, inicio, forcar: true });
+      await aceitarHorario(f, inicio);
       toast(`Remarcado para ${horarioTexto(inicio)}. O aluno foi avisado.`, "ok");
-      setResolvidos((s) => new Set(s).add(f.id));
-      refetch();
+      resolver(f.id);
     } catch (err) {
       toast(err.message || "Não foi possível remarcar.");
     } finally {
@@ -42,7 +57,7 @@ export function PedidosRemarcacao({ className = "" }) {
   };
   const escolherOutro = async (f) => {
     try {
-      await garantirDireito(f);
+      await darDireito(acoes, f);
       setOutro(f);
     } catch (err) {
       toast(err.message || "Não foi possível abrir.");
@@ -70,7 +85,7 @@ export function PedidosRemarcacao({ className = "" }) {
           </div>
         ))}
       </section>
-      {outro && <FormReposicao falta={outro} onClose={() => setOutro(null)} onFeito={() => { setResolvidos((s) => new Set(s).add(outro.id)); setOutro(null); refetch(); }} />}
+      {outro && <FormReposicao falta={outro} onClose={() => setOutro(null)} onFeito={() => { resolver(outro.id); setOutro(null); }} />}
     </>
   );
 }

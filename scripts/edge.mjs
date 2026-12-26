@@ -139,3 +139,15 @@ export async function sessao(url, roteiro, { largura = 390, altura = 900, escala
     }
   }
 }
+
+// Fila de decisões da Hoje (?fila=1 ou "Ver fila"): traz para o cartão a decisão cuja linha tem todos os textos pedidos.
+export async function trazerDecisao(ev, ...textos) {
+  if (!(await ev(`!!document.querySelector('[data-testid="fila-lista"]')`))) {
+    await ev(`document.querySelector('[data-testid="ver-fila"]')?.click()`);
+    await dormir(600);
+  }
+  const achou = await ev(`(() => { const l = [...document.querySelectorAll('[data-testid="fila-item"]')].find((b) => ${JSON.stringify(textos)}.every((t) => b.innerText.includes(t))); l?.click(); return !!l; })()`);
+  await dormir(600);
+  return !!achou;
+}
+export const textoDoCartao = (ev) => ev(`document.querySelector('[data-testid="decisao"]')?.innerText || ''`);

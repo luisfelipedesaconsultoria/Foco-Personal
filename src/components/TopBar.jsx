@@ -3,7 +3,8 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { Sheet, OutlineButton } from "./ui";
 import { useAvisos } from "../hooks/useData";
 import PainelAvisos from "./PainelAvisos";
-import { IconBell, IconCalendar } from "../icons";
+import { IconBell, IconCalendar, IconSearch } from "../icons";
+import BuscarFuncao from "./BuscarFuncao";
 import { ESCALAS, escalaAtual, salvarEscala } from "../lib/escalaTexto";
 import { MODOS_TEMA, modoSalvo, salvarTema } from "../lib/tema";
 import { useAuth } from "../hooks/useAuth";
@@ -19,19 +20,18 @@ const BOTAO_TOPO = "relative min-w-[48px] h-12 px-1 flex flex-col items-center j
 
 // Sino com contador. Abre um painel flutuante sobre a tela atual: cada aviso leva direto ao assunto.
 // Aluno: o feed do personal. Treinador: o que os alunos fizeram e espera resposta.
-function Sino() {
+function Sino({ className = BOTAO_TOPO, seloClasse = "rounded-segmento bg-sobre-marca text-marca" }) {
   const [aberto, setAberto] = useState(false);
   const { pathname } = useLocation();
   const avisos = useAvisos();
-  // Na Atenção o número já está no menu: o sino não repete (D1).
-  const contagem = avisos.papel === "treinador" && pathname.startsWith("/treinador/atencao") ? 0 : avisos.naoLidos;
+  const contagem = avisos.naoLidos;
   useEffect(() => setAberto(false), [pathname]);
   return (
     <>
-      <button onClick={() => setAberto(true)} aria-haspopup="dialog" aria-label={contagem > 0 ? `Avisos, ${contagem} novos` : "Avisos"} className={BOTAO_TOPO}>
+      <button onClick={() => setAberto(true)} aria-haspopup="dialog" aria-label={contagem > 0 ? `Avisos, ${contagem} novos` : "Avisos"} className={className}>
         <span className="relative flex items-center justify-center h-6">
           <IconBell size={20} />
-          {contagem > 0 && <span key={contagem} className="selo-pop absolute -top-1 -right-2.5 min-w-[17px] h-[17px] px-1 rounded-segmento bg-sobre-marca text-marca text-selo font-extrabold flex items-center justify-center">{contagem > 9 ? "9+" : contagem}</span>}
+          {contagem > 0 && <span key={contagem} className={`selo-pop absolute -top-1 -right-2.5 min-w-[17px] h-[17px] px-1 ${seloClasse} text-selo font-extrabold flex items-center justify-center`}>{contagem > 9 ? "9+" : contagem}</span>}
         </span>
         <span className="text-selo font-bold leading-none" aria-hidden="true">Avisos</span>
       </button>
@@ -69,8 +69,34 @@ export default function TopBar({ papel, onSair, treinador, aluno }) {
     setEscala(v);
   };
 
+  // A Hoje do personal é o instrumento de atendimento: topo neutro, com a marca (que abre a conta), a busca de função e os avisos.
+  const instrumento = papel === "treinador" && pathname === "/treinador";
+  const [buscando, setBuscando] = useState(false);
+  const diaCurto = new Date().toLocaleDateString("pt-BR", { weekday: "short", day: "numeric", month: "long" }).replace(".", "");
+  const BOTAO_NEUTRO = "chanfro c9 bg-superficie relative min-w-[52px] h-12 px-1 flex flex-col items-center justify-center gap-1 toque flex-shrink-0";
+
   return (
     <>
+      {instrumento ? (
+        <header className="topo-instrumento nao-imprimir pt-[calc(0.625rem+env(safe-area-inset-top))]">
+          <div className="flex items-center gap-2 px-3.5">
+            <button type="button" onClick={() => setAberto(true)} aria-label="Menu da conta" aria-haspopup="dialog" className="flex-1 min-w-0 min-h-[48px] flex items-center gap-2 text-left toque" data-testid="capa-marca">
+              <span className="chanfro c9 flex flex-shrink-0">
+                <MarcaTile nome={ident.nome} logo={ident.logo} foto={ident.foto} size={36} />
+              </span>
+              <span className="min-w-0">
+                <span className="block truncate text-corpo font-bold leading-tight" data-testid="capa-nome">{ident.nome}</span>
+                <span className="block truncate text-legenda text-texto-2 first-letter:uppercase">{diaCurto}</span>
+              </span>
+            </button>
+            <button type="button" onClick={() => setBuscando(true)} aria-label="Buscar função" aria-haspopup="dialog" className={BOTAO_NEUTRO} data-testid="topo-buscar-funcao">
+              <span className="flex items-center justify-center h-6"><IconSearch size={20} /></span>
+              <span className="text-selo font-bold leading-none" aria-hidden="true">Buscar</span>
+            </button>
+            <Sino className={BOTAO_NEUTRO} seloClasse="bg-marca text-sobre-marca" />
+          </div>
+        </header>
+      ) : (
       <header className="nao-imprimir pt-[calc(0.75rem+env(safe-area-inset-top))] pb-1">
         <div className="flex items-center gap-3 pl-[18px] pr-[8px] min-h-[48px]">
           {!comCapa && <MarcaTile nome={ident?.nome || "Administração"} logo={ident?.logo} foto={ident?.foto} sistema={!ident} sobreCampo />}
@@ -106,6 +132,9 @@ export default function TopBar({ papel, onSair, treinador, aluno }) {
           </div>
         )}
       </header>
+      )}
+
+      {buscando && <BuscarFuncao papel="treinador" regras={treinador?.regras} onClose={() => setBuscando(false)} />}
 
       {aberto && (
         <Sheet title="Minha conta" onClose={() => setAberto(false)}>

@@ -1,6 +1,6 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Titulo } from "../components/Campo";
-import { useNavigate, useOutletContext } from "react-router-dom";
+import { useNavigate, useOutletContext, useSearchParams } from "react-router-dom";
 import { useAgenda, useAgendaAcoes, useAlunos, useFaltasAcoes } from "../hooks/useData";
 import { FormReposicao } from "../components/Reposicao";
 import Cheguei from "../components/Cheguei";
@@ -37,13 +37,13 @@ function Chave({ ligado, onChange, titulo, detalhe, testid }) {
 const rotuloCampo = "block text-legenda font-extrabold tracking-wide uppercase text-texto-2 mb-1.5";
 
 // Passo 2: só o que aquele tipo pede (aluno, título, dia, hora, duração, local, repetição, observação, aviso).
-function FormMarcar({ tipo, dia, onTrocar, onSalvo }) {
+function FormMarcar({ tipo, dia, alunoInicial = "", onTrocar, onSalvo }) {
   const c = CATEGORIAS[tipo];
   const acoes = useAgendaAcoes();
   const toast = useToast();
   const { data: alunos } = useAlunos();
   const [publico, setPublico] = useState(c.publicos[0]);
-  const [alunoId, setAlunoId] = useState("");
+  const [alunoId, setAlunoId] = useState(alunoInicial);
   const [titulo, setTitulo] = useState("");
   const [data, setData] = useState(dia);
   const [hora, setHora] = useState(tipo === "evento" ? "09:00" : "08:00");
@@ -58,6 +58,10 @@ function FormMarcar({ tipo, dia, onTrocar, onSalvo }) {
   const porTipo = ["atendimento", "sessao", "aula"].includes(tipo);
   const ativos = (alunos || []).filter(alunoAtivo).filter((a) => !porTipo || compromissosDoTipo(tipoDe(a)).includes(tipo));
   const nome = ativos.find((a) => a.id === alunoId)?.nome;
+  // Aluno que veio escolhido mas não combina com este tipo de compromisso não fica marcado às escondidas.
+  useEffect(() => {
+    if (alunos && alunoId && !nome) setAlunoId("");
+  }, [alunos, alunoId, nome]);
   const primeiro = nome ? nome.split(" ")[0] : "";
   const tituloAuto = tipo === "evento" || tipo === "outro" ? "" : primeiro && publico === "aluno" ? `${c.rotulo} · ${primeiro}` : c.rotulo;
   const precisaTitulo = tipo === "evento" || tipo === "outro";
@@ -188,8 +192,9 @@ function FormMarcar({ tipo, dia, onTrocar, onSalvo }) {
 
 // Marcar algo na agenda: primeiro escolhe o quê (atendimento, aula avulsa, avaliação física, evento...), depois só o que aquele tipo pede.
 // "Compromisso" cria do zero, sem tipo definido.
-function MarcarSheet({ dia, onClose, onSalvo }) {
-  const [tipo, setTipo] = useState(null);
+// `inicial`: veio de "Marcar horário" ou "Marcar sessão" com o aluno (e às vezes o tipo) já escolhidos.
+function MarcarSheet({ dia, inicial = null, onClose, onSalvo }) {
+  const [tipo, setTipo] = useState(() => (CATEGORIAS[inicial?.tipo] ? inicial.tipo : null));
   return (
     <Sheet title={tipo ? "Marcar na agenda" : "O que você quer marcar?"} onClose={onClose}>
       {!tipo ? (
@@ -209,7 +214,7 @@ function MarcarSheet({ dia, onClose, onSalvo }) {
           })}
         </div>
       ) : (
-        <FormMarcar tipo={tipo} dia={dia} onTrocar={() => setTipo(null)} onSalvo={onSalvo} />
+        <FormMarcar tipo={tipo} dia={dia} alunoInicial={inicial?.alunoId || ""} onTrocar={() => setTipo(null)} onSalvo={onSalvo} />
       )}
     </Sheet>
   );
@@ -478,6 +483,13 @@ export default function Agenda({ papel = "treinador" }) {
   const [filtro, setFiltro] = useState("tudo");
   const [alunoFiltro, setAlunoFiltro] = useState(null);
   const [marcando, setMarcando] = useState(false);
+  // "Marcar horário" da Ação chega por endereço: ?marcar=1 (ou o tipo) e, se já escolhido, &aluno=.
+  const [params, setParams] = useSearchParams();
+  const marcarPedido = params.get("marcar");
+  const fecharMarcar = () => {
+    setMarcando(false);
+    if (marcarPedido) setParams({}, { replace: true });
+  };
   const [acaoEv, setAcaoEv] = useState(null);
   const ehTreinador = papel === "treinador";
   const { aluno: alunoLogado } = useOutletContext() || {};
@@ -648,7 +660,7 @@ export default function Agenda({ papel = "treinador" }) {
         />
       )}
 
-      {marcando && <MarcarSheet dia={dia} onClose={() => setMarcando(false)} onSalvo={() => { setMarcando(false); refetch(); }} />}
+      {(marcando || (marcarPedido && ehTreinador)) && <MarcarSheet dia={dia} inicial={marcarPedido ? { tipo: marcarPedido, alunoId: params.get("aluno") } : null} onClose={fecharMarcar} onSalvo={() => { fecharMarcar(); refetch(); }} />}
       {acaoEv?.tipo === "evento" && <DetalheEvento ev={(data?.eventos || []).find((x) => x.id === acaoEv.id) || acaoEv} ehTreinador={ehTreinador} onClose={() => setAcaoEv(null)} onMudou={(fecha = true) => { if (fecha) setAcaoEv(null); refetch(true); }} />}
       {acaoEv && acaoEv.tipo !== "evento" && ehTreinador && <AcoesAtendimento ev={acaoEv} onClose={() => setAcaoEv(null)} onMudou={() => { setAcaoEv(null); refetch(); }} />}
       {acaoEv && acaoEv.tipo !== "evento" && !ehTreinador && <FaltaDoAluno ev={acaoEv} regra={alunoLogado?.regras?.falta} tipoAluno={alunoLogado?.tipo} onClose={() => setAcaoEv(null)} onMudou={() => { setAcaoEv(null); refetch(); }} />}

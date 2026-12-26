@@ -2,7 +2,7 @@
 // recebe a periodização já sugerida a partir das respostas, com o que ficou em branco explicado e a alternativa usada.
 //   1) VITE_ENABLE_DEMO=true npx vite --port 5199 --strictPort
 //   2) node scripts/fluxos-diagnostico.mjs [pasta-de-fotos]
-import { sessao, dormir } from "./edge.mjs";
+import { sessao, dormir, trazerDecisao, textoDoCartao } from "./edge.mjs";
 
 const base = "http://localhost:5199/";
 let falhas = 0;
@@ -119,13 +119,16 @@ console.log("Personal: aluno que deixou em branco (alternativas) e pedido do dia
   confere(!erros.some(ruido), "sem erros de console");
 }
 
-console.log("Personal: Atenção oferece pedir ou usar o diagnóstico");
+console.log("Personal: a fila oferece pedir ou usar o diagnóstico");
 {
-  const { erros } = await sessao(`${base}?demo=treinador&ir=/treinador/atencao&tema=escuro`, async ({ ev, esperarTexto, temTexto }) => {
-    confere(await esperarTexto("Marina Costa", 12000), "Marina aparece em Atenção");
-    confere(await temTexto("ainda não respondeu o diagnóstico"), "o motivo diz que falta o diagnóstico");
-    confere(await ev(`!!document.querySelector('[data-testid="pedir-diagnostico"]')`), "há o botão Pedir diagnóstico");
-    await ev(clicar("pedir-diagnostico"));
+  const { erros } = await sessao(`${base}?demo=treinador&ir=${encodeURIComponent("/treinador?fila=1")}&tema=escuro`, async ({ ev, esperarTexto, temTexto }) => {
+    await esperarTexto("Fila de decisões", 12000);
+    await dormir(800);
+    confere(await trazerDecisao(ev, "Marina Costa"), "Marina está na fila");
+    confere(/ainda não respondeu o diagnóstico/.test(await textoDoCartao(ev)), "o motivo diz que falta o diagnóstico");
+    const pedir = `[...document.querySelectorAll('[data-testid="decisao"] button')].find((b) => b.innerText.trim() === 'Pedir diagnóstico')`;
+    confere(await ev(`!!${pedir}`), "há o botão Pedir diagnóstico");
+    await ev(`${pedir}.click()`);
     await dormir(700);
     confere(await temTexto("Pedido enviado a Marina"), "pedir confirma o envio");
   });

@@ -44,7 +44,7 @@ function Grupo({ rotulo, children }) {
   );
 }
 
-// Combinados de um aluno: o personal decide, regra por regra, o que vale para ele. Sem escolha, vale o geral (Mais → Regras e combinados).
+// Combinados de um aluno: o personal decide, regra por regra, o que vale para ele. Sem escolha, vale o geral (Negócio → Regras e avisos automáticos).
 export default function CombinadosAluno({ aluno, onSalvo }) {
   const post = useApiPost();
   const toast = useToast();
@@ -85,7 +85,7 @@ export default function CombinadosAluno({ aluno, onSalvo }) {
   return (
     <div>
       <div className="text-apoio text-texto-2 leading-relaxed">
-        Aqui você escolhe o que vale só para {aluno.nome.split(" ")[0]}. Onde não houver escolha, vale o geral, definido em Mais → Regras e combinados.
+        Aqui você escolhe o que vale só para {aluno.nome.split(" ")[0]}. Onde não houver escolha, vale o geral, definido em Negócio → Regras e avisos automáticos.
       </div>
 
       <Card className="mt-3">
@@ -170,8 +170,8 @@ export default function CombinadosAluno({ aluno, onSalvo }) {
       </Card>
 
       <Card className="mt-3">
-        <div className="font-bold text-corpo">Lista Atenção para ele</div>
-        <div className="text-legenda text-texto-2 mt-1 leading-relaxed">Quais sinais colocam {aluno.nome.split(" ")[0]} na lista. Sumiu, mensalidade e reposição aparecem sempre.</div>
+        <div className="font-bold text-corpo">Quando entra na sua fila</div>
+        <div className="text-legenda text-texto-2 mt-1 leading-relaxed">Quais sinais colocam {aluno.nome.split(" ")[0]} na fila da Hoje. Sumiu, mensalidade e reposição aparecem sempre.</div>
         <div className="mt-3 space-y-2.5">
           {SINAIS_ATENCAO.map(({ id, nome }) => (
             <LinhaTres key={id} id={`sinal-${id}`} nome={nome} valor={propria("atencao", id)} geral={geralDe("atencao", id)} desabilitado={salvando} onChange={(x) => enviar({ atencao: { [id]: x } }, x === null ? `${nome}: segue o geral.` : x ? `${nome}: ligado só para ele.` : `${nome}: desligado para ele.`)} />

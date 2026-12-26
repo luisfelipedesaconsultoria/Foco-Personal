@@ -1,18 +1,22 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Sheet, inputCls, PrimaryButton, OutlineButton, Spinner, Chip } from "./ui";
-import { useApiPost, useTreinoAtribuido } from "../hooks/useData";
+import { useApiPost, useTreinoAtribuido, useAlunos, usePresenca, useAgenda } from "../hooks/useData";
 import { useToast } from "./Toast";
-import { IconCheckin, IconCard, IconCheck, IconDumbbell, IconMegaphone, IconSend, IconPlay, IconVideo, IconWallet, IconCamera } from "../icons";
+import { IconCheckin, IconCard, IconCheck, IconDumbbell, IconMegaphone, IconSend, IconPlay, IconVideo, IconWallet, IconCamera, IconCalendar, IconPeople, IconSearch } from "../icons";
 import { ACOES_TREINADOR, ACOES_ALUNO } from "../lib/navegacao";
 import { vendasLigadas } from "../lib/regras";
-import { acaoDoTipo, tipoDe, RAZOES, ROTULOS } from "../lib/tipoAluno";
+import { acaoDoTipo, tipoDe, ROTULOS } from "../lib/tipoAluno";
+import { alunoAtivo } from "../lib/situacaoAluno";
+import { hojeLocal } from "../lib/format";
+import { horaDe } from "../lib/agendaUi";
+import BuscarFuncao from "./BuscarFuncao";
 import BotaoVoltar from "./BotaoVoltar";
-import EscolherAluno from "./EscolherAluno";
+import EscolherAluno, { lerRecentes, guardarRecente } from "./EscolherAluno";
 import { GravarTecnica } from "./treino/TreinoUI";
 
 // Ícone de cada ação do mapa (src/lib/navegacao.js): o mapa diz o que existe; aqui só se escolhe o desenho.
-const ICONES = { treino: IconDumbbell, avaliar: IconCheckin, "video-aluno": IconVideo, avisar: IconMegaphone, cobrar: IconCard, vender: IconWallet, comecar: IconPlay, tecnica: IconCamera, cheguei: IconCheck, checkin: IconCheckin, falar: IconSend };
+const ICONES = { treino: IconDumbbell, avaliar: IconCheckin, "video-aluno": IconVideo, avisar: IconMegaphone, cobrar: IconCard, vender: IconWallet, comecar: IconPlay, tecnica: IconCamera, cheguei: IconCheck, checkin: IconCheckin, falar: IconSend, marcar: IconCalendar, ficha: IconPeople };
 
 // Só o botão principal da folha tem cor de destaque (efeito Von Restorff): os demais são todos iguais.
 function Botao({ icone: Icone, rotulo, onClick, desligado = false, ...rest }) {
@@ -24,67 +28,134 @@ function Botao({ icone: Icone, rotulo, onClick, desligado = false, ...rest }) {
   );
 }
 
-// Botão central do personal: os sete verbos que ele repete todo dia, a poucos toques. As que pedem um aluno
-// perguntam "Para quem?" mostrando primeiro os recentes. `regras`: o que o personal ligou ou desligou (Vender).
+const primeiroNome = (nome) => String(nome || "").trim().split(/\s+/)[0];
+const MAX_NA_FAIXA = 4;
+
+// "Ação" do personal: o aluno em cima (quem está na academia, o próximo da agenda e os recentes), o que o tipo dele permite como
+// botão principal e, abaixo, os verbos já com ele. "Todos" deixa só o que vale para qualquer aluno; o que precisa de um nome
+// pergunta "para quem?". `regras`: o que o personal ligou ou desligou (Vender).
 export function AcoesRapidasTreinador({ onClose, regras = null }) {
   const navigate = useNavigate();
-  const toast = useToast();
-  const [acao, setAcao] = useState(null);
-  const ir = (rota) => {
+  const hoje = hojeLocal();
+  const { data: alunos } = useAlunos();
+  const presenca = usePresenca(hoje);
+  const agenda = useAgenda(hoje, hoje, null, "treinador");
+  const [escolha, setEscolha] = useState(null); // id do aluno, "todos" ou null (vale o primeiro da faixa)
+  const [perguntando, setPerguntando] = useState(null); // ação que ainda precisa de um aluno
+  const [escolhendo, setEscolhendo] = useState(false);
+  const [buscando, setBuscando] = useState(false);
+  const [recentes] = useState(lerRecentes);
+  const venderLigado = vendasLigadas(regras);
+
+  const ativos = (alunos || []).filter(alunoAtivo);
+  const porId = new Map(ativos.map((a) => [a.id, a]));
+  const naAcademia = (presenca.data?.presentes || []).filter((p) => (p.origens || []).includes("chegada")).map((p) => p.alunoId);
+  const marcados = (agenda.data?.eventos || []).filter((e) => e.tipo === "agendado" && e.alunoId && Date.parse(e.quando) >= Date.now() - 30 * 60000);
+  const sugeridos = [...new Set([escolha, ...naAcademia, ...marcados.slice(0, 1).map((e) => e.alunoId), ...recentes, ...ativos.map((a) => a.id)])].filter((id) => porId.has(id)).slice(0, MAX_NA_FAIXA);
+  const atual = escolha === "todos" ? null : porId.get(escolha) || porId.get(sugeridos[0]) || null;
+  const tipo = atual ? tipoDe(atual) : null;
+  const marcadoHoje = atual && marcados.find((e) => e.alunoId === atual.id);
+  const situacao = atual && (naAcademia.includes(atual.id) ? "na academia agora" : marcadoHoje ? `marcado às ${horaDe(marcadoHoje.quando)}` : null);
+  // Atender (com presença) é do presencial ou do dia de uma aula avulsa contratada (lib/tipoAluno.js).
+  const podeAtender = !!atual && (acaoDoTipo("presenca", tipo) || !!atual.aulaHoje);
+
+  const ir = (rota, id) => {
+    if (id) guardarRecente(id);
     onClose();
     navigate(rota);
   };
-  // O aluno escolhido decide o destino: atender e cobrar só valem como o tipo dele permite (lib/tipoAluno.js).
-  const escolhido = (a, al) => {
-    const tipo = tipoDe(al);
-    if (a.id === "atender" && !acaoDoTipo("presenca", tipo) && !al.aulaHoje) {
-      toast(`${String(al.nome).split(" ")[0]} é aluno de ${ROTULOS[tipo].toLowerCase()}. ${RAZOES.presenca}`);
-      return;
-    }
-    if (a.id === "cobrar" && !acaoDoTipo("mensalidade", tipo)) {
-      ir(`/treinador/vender?aluno=${al.id}`);
-      return;
-    }
-    ir(a.destino(al.id));
+  const executar = (a, al) => {
+    if (a.recurso && !venderLigado) return ir("/treinador/regras");
+    if (!al) return a.geral ? ir(a.geral) : setPerguntando(a);
+    // Aluno avulso não tem mensalidade: cobrar é vender aula ou pacote.
+    if (a.id === "cobrar" && !acaoDoTipo("mensalidade", tipoDe(al))) return ir(`/treinador/vender?aluno=${al.id}`, al.id);
+    return ir(a.destino(al.id), al.id);
   };
-  const TODAS = [ACOES_TREINADOR.principal, ...ACOES_TREINADOR.grupos.flatMap((g) => g.acoes)];
-  const ACOES = Object.fromEntries(TODAS.map((a) => [a.id, a]));
-  const venderLigado = vendasLigadas(regras);
 
-  if (acao) {
-    const a = ACOES[acao];
+  if (buscando) return <BuscarFuncao papel="treinador" regras={regras} onClose={onClose} />;
+  if (perguntando || escolhendo) {
     return (
-      <Sheet title={`${a.rotulo}: para quem?`} onClose={onClose}>
-        <EscolherAluno onVoltar={() => setAcao(null)} onEscolher={(al) => escolhido(a, al)} geral={a.geral ? { rotulo: "Para todos os alunos", onClick: () => ir(a.geral) } : null} />
+      <Sheet title={perguntando ? `${perguntando.rotulo}: para quem?` : "Qual aluno?"} onClose={onClose}>
+        <EscolherAluno
+          onVoltar={() => {
+            setPerguntando(null);
+            setEscolhendo(false);
+          }}
+          onEscolher={(al) => {
+            if (perguntando) return executar(perguntando, al);
+            setEscolha(al.id);
+            setEscolhendo(false);
+            return undefined;
+          }}
+        />
       </Sheet>
     );
   }
 
+  const principal = !atual
+    ? { rotulo: "Avisar todos", id: "avisar-todos", fazer: () => ir("/treinador/mensagens?aba=enviar") }
+    : podeAtender
+      ? { rotulo: ACOES_TREINADOR.principal.rotulo, id: "atender", fazer: () => ir(ACOES_TREINADOR.principal.destino(atual.id), atual.id) }
+      : tipo === "avulso"
+        ? { rotulo: "Marcar aula", id: "marcar-aula", fazer: () => ir(`/treinador/agenda?marcar=aula&aluno=${atual.id}`, atual.id) }
+        : { rotulo: "Marcar sessão", id: "marcar-sessao", fazer: () => ir(`/treinador/agenda?marcar=sessao&aluno=${atual.id}`, atual.id) };
+  const porque = !atual
+    ? "Só o que vale para qualquer tipo de aluno."
+    : !podeAtender
+      ? "Sem “Atender agora”: presença vale para presencial ou no dia de uma aula avulsa contratada."
+      : tipo === "avulso"
+        ? "Sem mensalidade: aluno avulso paga por aula ou pacote."
+        : ACOES_TREINADOR.principal.detalhe;
+  const rotuloDe = (a) => {
+    if (a.id === "avaliar" && atual) return `Avaliar ${primeiroNome(atual.nome)}`;
+    if (a.id === "video-aluno") return atual ? `Vídeo para ${primeiroNome(atual.nome)}` : "Vídeo para todos";
+    return a.rotulo;
+  };
+  const pilula = (ativo) => `chanfro c9 flex-shrink-0 min-h-[44px] px-3 text-apoio font-bold toque ${ativo ? "bg-texto text-fundo" : "bg-superficie-2"}`;
+
   return (
-    <Sheet title="Ações rápidas" onClose={onClose}>
-      <div className="escalonar" data-testid="acoes-treinador">
-        <button onClick={() => setAcao(ACOES_TREINADOR.principal.id)} data-testid={`acao-${ACOES_TREINADOR.principal.id}`} className="toque w-full min-h-[68px] rounded-cartao bg-marca text-sobre-marca flex items-center justify-center gap-2.5 px-4 font-display font-extrabold text-corpo">
-          <IconPlay size={20} color="rgb(var(--cor-on-marca))" filled /> {ACOES_TREINADOR.principal.rotulo}
-        </button>
-        {ACOES_TREINADOR.grupos.map((g) => (
-          <section key={g.titulo} aria-label={g.titulo}>
-            <div className="text-legenda font-extrabold tracking-wider uppercase text-texto-2 mt-4 mb-2">{g.titulo}</div>
-            <div className="grid grid-cols-2 gap-2.5">
-              {g.acoes.map((a) => {
-                const desligado = !!a.recurso && !venderLigado;
-                return (
-                  <Botao key={a.id} icone={ICONES[a.id]} rotulo={a.rotulo} desligado={desligado} data-testid={`acao-${a.id}`} onClick={() => (desligado ? ir("/treinador/regras") : a.aluno ? setAcao(a.id) : ir(a.destino()))} />
-                );
-              })}
-            </div>
-          </section>
-        ))}
+    <Sheet title="Ação" onClose={onClose}>
+      <div data-testid="acoes-treinador" className="escalonar">
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Para quem" data-testid="acao-para-quem">
+          {sugeridos.map((id) => (
+            <button key={id} type="button" aria-pressed={atual?.id === id} onClick={() => setEscolha(id)} className={pilula(atual?.id === id)}>
+              {primeiroNome(porId.get(id).nome)}
+            </button>
+          ))}
+          <button type="button" aria-pressed={!atual} onClick={() => setEscolha("todos")} className={pilula(!atual)}>Todos</button>
+          {ativos.length > sugeridos.length && (
+            <button type="button" onClick={() => setEscolhendo(true)} className={pilula(false)} data-testid="acao-outro-aluno">Outro…</button>
+          )}
+        </div>
+        {atual && (
+          <div className="text-legenda text-texto-2 mt-2.5" data-testid="acao-tipo">
+            {ROTULOS[tipo]}
+            {situacao ? ` · ${situacao}` : ""}
+          </div>
+        )}
+        <span className="assenta mt-2">
+          <button type="button" onClick={principal.fazer} data-testid={`acao-${principal.id}`} className="chanfro c12 w-full min-h-[54px] px-4 bg-marca text-sobre-marca font-extrabold text-secao flex items-center justify-center text-center">
+            {principal.rotulo}
+          </button>
+        </span>
+        <p className="text-legenda text-texto-2 leading-snug" data-testid="acao-porque">{porque}</p>
+        <div className="grid grid-cols-2 gap-2 mt-3">
+          {ACOES_TREINADOR.acoes.map((a) => (
+            <button key={a.id} type="button" onClick={() => executar(a, atual)} aria-disabled={(a.recurso && !venderLigado) || undefined} data-testid={`acao-${a.id}`} className={`chanfro c9 bg-superficie-2 min-h-[52px] px-2.5 py-2 flex items-center gap-2 text-left text-apoio font-bold leading-tight toque ${a.recurso && !venderLigado ? "opacity-60" : ""}`}>
+              {React.createElement(ICONES[a.id], { size: 18, className: "flex-shrink-0" })}
+              <span className="min-w-0">{rotuloDe(a)}</span>
+            </button>
+          ))}
+        </div>
         {!venderLigado && (
-          <div className="mt-3 rounded-cartao border border-linha p-3" data-testid="vender-desligado">
-            <div className="text-apoio text-texto-2 leading-snug">{ACOES_TREINADOR.grupos.flatMap((g) => g.acoes).find((a) => a.recurso)?.recurso.desligado}</div>
+          <div className="mt-3 chanfro c9 bg-superficie-2 p-3" data-testid="vender-desligado">
+            <div className="text-apoio text-texto-2 leading-snug">{ACOES_TREINADOR.acoes.find((a) => a.recurso)?.recurso.desligado}</div>
             <OutlineButton onClick={() => ir("/treinador/regras")} data-testid="ligar-vender">Ligar em Regras</OutlineButton>
           </div>
         )}
+        <button type="button" onClick={() => setBuscando(true)} className="chanfro c9 mt-3 w-full min-h-[48px] px-3 bg-superficie-2 flex items-center justify-center gap-2 text-apoio font-bold toque" data-testid="acao-buscar">
+          <IconSearch size={18} /> Buscar função
+        </button>
       </div>
     </Sheet>
   );
